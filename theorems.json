@@ -59007,6 +59007,54 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (X : ℝ → H →L[ℂ] H),\n  (∀ (s : ℝ), HasDerivAt X (-(Complex.I / ↑system.hbar) • ⁅↑system.hamiltonian, X s⁆) s) →\n    ∀ (t : ℝ),\n      X t =\n        (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            (-t))\n          (X 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
+    "externalAxioms": [],
+    "docString": "Every norm-differentiable solution of the bounded von Neumann equation\nis the unitary orbit of its initial operator, even without positivity or\ntrace-class assumptions.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configuration_trajectory_eq_of_common_initial"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.freePropagator_eq_exp",
+      "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
+      "QuantumTheory.LinearResponse.heisenbergEvolution_heisenbergEvolution",
+      "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
+      "hasDerivAt_exp_conjugate_of_forced_commutator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configuration_trajectory_eq_of_common_initial"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (ρ : QuantumTheory.DensityOperator H),\n  Commute (↑system.hamiltonian) ρ.op → ∀ (t : ℝ), QuantumTheory.LinearResponse.evolveDensityOperator system ρ t = ρ",
     "standardAxioms": [
       "Classical.choice",
@@ -59935,6 +59983,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.freePropagatorGroup_fixed_of_hamiltonian_fixed",
       "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
@@ -59948,6 +59997,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.freePropagatorGroup_fixed_of_hamiltonian_fixed",
       "QuantumTheory.LinearResponse.freePropagator_apply_of_eigenvector",
       "QuantumTheory.LinearResponse.hasDerivAt_freePropagator",
@@ -59956,7 +60006,7 @@
       "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61204,6 +61254,7 @@
     "dependents": [
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.heisenbergEquation",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
       "QuantumTheory.LinearResponse.vonNeumannEquation",
@@ -61221,6 +61272,7 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.heisenbergEquation",
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
       "QuantumTheory.LinearResponse.vonNeumannEquation",
@@ -61229,7 +61281,7 @@
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution",
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61264,6 +61316,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.IsStationary.expectation_mul_heisenbergEvolution_neg",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.lie_heisenbergEvolution_eq_relativeTime",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder"
     ],
@@ -61272,10 +61325,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.IsStationary.expectation_mul_heisenbergEvolution_neg",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.lie_heisenbergEvolution_eq_relativeTime",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61361,6 +61415,7 @@
       "QuantumTheory.LinearResponse.commutatorSusceptibility_eq_timeDifference_of_stationary",
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density",
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_timeDifference",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag",
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
@@ -61377,13 +61432,14 @@
       "QuantumTheory.LinearResponse.commutatorSusceptibility_eq_timeDifference_of_stationary",
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density",
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_timeDifference",
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "QuantumTheory.LinearResponse.hasDerivAt_commutatorSusceptibility_lag",
       "QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
       "QuantumTheory.Transport.KuboTimeReversalData.commutatorSusceptibility_reverse",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62549,7 +62605,8 @@
       "QuantumTheory.LinearResponse.norm_lie_heisenbergEvolution_le",
       "QuantumTheory.LinearResponse.tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configuration_trajectory_eq_of_common_initial"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.heisenbergEvolution_apply"
@@ -62560,9 +62617,10 @@
       "QuantumTheory.LinearResponse.norm_lie_heisenbergEvolution_le",
       "QuantumTheory.LinearResponse.tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configuration_trajectory_eq_of_common_initial"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95122,6 +95180,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_configuration_lie",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
     "dependencies": [
@@ -95133,9 +95192,10 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_configuration_lie",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -96332,7 +96392,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ) (hbar_pos : 0 < hbar) (X : Ω → ℝ → H →L[ℂ] H),\n      (∀ (s : ℝ) (ω : Ω), HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω s⁆) s) →\n        ∀ (t₀ t : ℝ),\n          have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n          have m := fun s => ensemble.average fun ξ => X ξ s;\n          have g := fun ξ s => X ξ s - m s;\n          have c := -(Complex.I / ↑hbar);\n          have E :=\n            QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system);\n          have initial := fun ω => (E (t₀ - t)) (g ω t₀);\n          have born := fun ω => (E (-t)) (∫ (s : ℝ) in t₀..t, (E s) ⁅↑(ensemble.impurityPotential ω), m s⁆);\n          have remainder := fun ω =>\n            (E (-t))\n              (∫ (s : ℝ) in t₀..t,\n                (E s)\n                  (c •\n                    (⁅↑(ensemble.impurityPotential ω), g ω s⁆ -\n                      ensemble.average fun ξ => ⁅↑(ensemble.impurityPotential ξ), g ξ s⁆)));\n          HasDerivAt m\n            (((c • ⁅↑ensemble.baseHamiltonian, m t⁆ +\n                  c • ensemble.average fun ω => ⁅↑(ensemble.impurityPotential ω), initial ω⁆) +\n                c • c • ensemble.average fun ω => ⁅↑(ensemble.impurityPotential ω), born ω⁆) +\n              c • ensemble.average fun ω => ⁅↑(ensemble.impurityPotential ω), remainder ω⁆)\n            t",
     "standardAxioms": [
       "Classical.choice",
@@ -96340,7 +96400,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -96351,7 +96411,9 @@
     "docString": "Exact finite-time decomposition of the mean equation in the\nSchrödinger picture. The initial-fluctuation contribution, the two impurity\ncommutators (Born scattering term), and the remaining centered source are all\nretained. In particular no weak-disorder remainder estimate is claimed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
+    ],
     "dependencies": [
       "QuantumTheory.LinearResponse.heisenbergEvolution_heisenbergEvolution",
       "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
@@ -96360,8 +96422,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -96819,15 +96883,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ) (hbar_pos : 0 < hbar) (X : Ω → ℝ → H →L[ℂ] H),\n      (∀ (s : ℝ) (ω : Ω), HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω s⁆) s) →\n        ∀ (X₀ : H →L[ℂ] H),\n          (∀ (ω : Ω), X ω 0 = X₀) →\n            ∀ (M B : ℝ),\n              0 ≤ B →\n                (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ M) →\n                  (∀ (s : ℝ) (ω : Ω), ‖X ω s‖ ≤ B) →\n                    ∀ (t : ℝ),\n                      have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n                      have g := fun ξ s => X ξ s - ensemble.average fun ζ => X ζ s;\n                      have c := -(Complex.I / ↑hbar);\n                      have E :=\n                        QuantumTheory.LinearResponse.heisenbergEvolution\n                          (QuantumTheory.LinearResponse.freePropagatorGroup system);\n                      have remainder := fun ω =>\n                        (E (-t))\n                          (∫ (s : ℝ) in 0..t,\n                            (E s)\n                              (c •\n                                (⁅↑(ensemble.impurityPotential ω), g ω s⁆ -\n                                  ensemble.average fun ξ => ⁅↑(ensemble.impurityPotential ξ), g ξ s⁆)));\n                      ‖c • ensemble.average fun ω => ⁅↑(ensemble.impurityPotential ω), remainder ω⁆‖ ≤\n                        48 * ‖c‖ ^ 3 * M ^ 3 * B * |t| ^ 2",
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ) (hbar_pos : 0 < hbar) (X : Ω → ℝ → H →L[ℂ] H),\n      (∀ (s : ℝ) (ω : Ω), HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω s⁆) s) →\n        ∀ (X₀ : H →L[ℂ] H),\n          (∀ (ω : Ω), X ω 0 = X₀) →\n            ∀ (M : ℝ),\n              (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ M) →\n                ∀ (t : ℝ),\n                  have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n                  have g := fun ξ s => X ξ s - ensemble.average fun ζ => X ζ s;\n                  have c := -(Complex.I / ↑hbar);\n                  have E :=\n                    QuantumTheory.LinearResponse.heisenbergEvolution\n                      (QuantumTheory.LinearResponse.freePropagatorGroup system);\n                  have remainder := fun ω =>\n                    (E (-t))\n                      (∫ (s : ℝ) in 0..t,\n                        (E s)\n                          (c •\n                            (⁅↑(ensemble.impurityPotential ω), g ω s⁆ -\n                              ensemble.average fun ξ => ⁅↑(ensemble.impurityPotential ξ), g ξ s⁆)));\n                  ‖c • ensemble.average fun ω => ⁅↑(ensemble.impurityPotential ω), remainder ω⁆‖ ≤\n                    48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -96838,7 +96902,9 @@
     "docString": "The exact residual contribution in the mean equation after the Born\nscattering term has been separated is bounded by a cubic power of the\nuniform impurity norm. The estimate is at fixed finite time and does not\ncontrol the kinetic time scaling or the infinite-time Markov limit.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
+    ],
     "dependencies": [
       "LinearMap.norm_finiteWeightedAverage_le_of_forall",
       "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
@@ -96848,8 +96914,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97146,6 +97214,48 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ) (hbar_pos : 0 < hbar) (X : Ω → ℝ → H →L[ℂ] H),\n      (∀ (s : ℝ) (ω : Ω), HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω s⁆) s) →\n        ∀ (X₀ : H →L[ℂ] H),\n          (∀ (ω : Ω), X ω 0 = X₀) →\n            ∀ (M : ℝ),\n              (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ M) →\n                ∀ (t : ℝ),\n                  have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n                  have m := fun s => ensemble.average fun ξ => X ξ s;\n                  have c := -(Complex.I / ↑hbar);\n                  have E :=\n                    QuantumTheory.LinearResponse.heisenbergEvolution\n                      (QuantumTheory.LinearResponse.freePropagatorGroup system);\n                  have born := fun ω => (E (-t)) (∫ (s : ℝ) in 0..t, (E s) ⁅↑(ensemble.impurityPotential ω), m s⁆);\n                  ‖deriv m t -\n                        (c • ⁅↑ensemble.baseHamiltonian, m t⁆ +\n                          c • c • ensemble.average fun ω => ⁅↑(ensemble.impurityPotential ω), born ω⁆)‖ ≤\n                    48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "The averaged microscopic equation differs from its clean and second-order\nBorn scattering terms by at most a cubic impurity contribution for a common\ninitial operator. This is an estimate on the equation itself, at fixed time,\nnot a bound on the difference between solutions of two evolution equations.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.average_const",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.hasDerivAt_average_eq_born_add_remainder",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energy regulator : ℝ),\n  regulator ≠ 0 →\n    ‖ensemble.average fun ω =>\n          ensemble.freeGreenOfRegulator energy regulator * ↑(ensemble.impurityPotential ω) *\n                    ensemble.freeGreenOfRegulator energy regulator *\n                  ↑(ensemble.impurityPotential ω) *\n                ensemble.configurationGreenOfRegulator energy regulator ω *\n              ↑(ensemble.impurityPotential ω) *\n            ensemble.freeGreenOfRegulator energy regulator‖ ≤\n      |regulator|⁻¹ ^ 4 * ensemble.impurityThirdNormMoment",
     "standardAxioms": [
@@ -97238,7 +97348,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ),\n      0 < hbar →\n        ∀ (X : Ω → ℝ → H →L[ℂ] H),\n          (∀ (s : ℝ) (ω : Ω),\n              HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω s⁆) s) →\n            ∀ (X₀ : H →L[ℂ] H),\n              (∀ (ω : Ω), X ω 0 = X₀) →\n                ∀ (M B : ℝ),\n                  (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ M) →\n                    (∀ (s : ℝ) (ω : Ω), ‖X ω s‖ ≤ B) →\n                      ∀ (ω : Ω) (t : ℝ),\n                        ‖X ω t - ensemble.average fun ξ => X ξ t‖ ≤ 6 * ‖Complex.I / ↑hbar‖ * M * B * |t|",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble),\n  ensemble.IsCentered →\n    ∀ (hbar : ℝ),\n      0 < hbar →\n        ∀ (X : Ω → ℝ → H →L[ℂ] H),\n          (∀ (s : ℝ) (ω : Ω),\n              HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω s⁆) s) →\n            ∀ (X₀ : H →L[ℂ] H),\n              (∀ (ω : Ω), X ω 0 = X₀) →\n                ∀ (M : ℝ),\n                  (∀ (ω : Ω), ‖↑(ensemble.impurityPotential ω)‖ ≤ M) →\n                    ∀ (ω : Ω) (t : ℝ),\n                      ‖X ω t - ensemble.average fun ξ => X ξ t‖ ≤ 6 * ‖Complex.I / ↑hbar‖ * M * ‖X₀‖ * |t|",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97253,7 +97363,7 @@
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
     "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
     "externalAxioms": [],
-    "docString": "For a configuration-independent initial operator and uniformly bounded\nmicroscopic trajectories, the exact disorder fluctuation is first order in\nthe uniform impurity norm on every fixed finite time interval.",
+    "docString": "For a configuration-independent initial operator, unitary evolution bounds\nthe microscopic trajectories. The exact disorder fluctuation is first order in\nthe uniform impurity norm on every fixed finite time interval.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -97265,6 +97375,7 @@
       "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_const",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configuration_trajectory_eq_of_common_initial",
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_lie_le"
     ],
     "crossModuleDirectWrapper": false,
@@ -189649,6 +189760,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (hbar : ℝ),\n  0 < hbar →\n    ∀ (X : Ω → ℝ → H →L[ℂ] H),\n      (∀ (s : ℝ) (ω : Ω), HasDerivAt (X ω) (-(Complex.I / ↑hbar) • ⁅↑(ensemble.configurationHamiltonian ω), X ω s⁆) s) →\n        ∀ (X₀ : H →L[ℂ] H), (∀ (ω : Ω), X ω 0 = X₀) → ∀ (s : ℝ) (ω : Ω), ‖X ω s‖ = ‖X₀‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configuration_trajectory_eq_of_common_initial",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
+      "QuantumTheory.LinearResponse.norm_heisenbergEvolution"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (ω : Ω)\n  (Y : H →L[ℂ] H) (M B : ℝ),\n  ‖↑(ensemble.impurityPotential ω)‖ ≤ M → ‖Y‖ ≤ B → ‖⁅↑(ensemble.impurityPotential ω), Y⁆‖ ≤ 2 * M * B",
     "standardAxioms": [
       "Classical.choice",
@@ -190871,7 +191027,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -190883,15 +191039,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
       "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
