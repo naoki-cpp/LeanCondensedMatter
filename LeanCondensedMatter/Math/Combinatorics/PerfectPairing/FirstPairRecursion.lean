@@ -38,6 +38,10 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
     rintro ⟨h, -, -⟩
     exact absurd h (by simp [Pairing.firstPair])
   simp only [PairingOn.crossingCount, Pairing.crossingsWithFirstPair, Finset.card_filter]
+  change (∑ pq ∈ pairing.pairs ×ˢ pairing.pairs, if Crosses pq.1 pq.2 then (1 : ℕ) else 0) =
+    (∑ pq ∈ pairing.eraseZeroPair.pairs ×ˢ pairing.eraseZeroPair.pairs,
+      if Crosses pq.1 pq.2 then (1 : ℕ) else 0) +
+      ∑ q ∈ pairing.pairs, if Crosses pairing.firstPair q then 1 else 0
   rw [Finset.sum_product' pairing.pairs pairing.pairs
       (fun p q => if Crosses p q then (1 : ℕ) else 0),
     Finset.sum_product' pairing.eraseZeroPair.pairs pairing.eraseZeroPair.pairs
