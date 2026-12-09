@@ -228,7 +228,7 @@ theorem cartesianQuadrupoleDirection_conjTranspose (i j : Fin 3) :
   ext a b
   fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
     norm_num [cartesianQuadrupoleDirection, Matrix.conjTranspose_apply,
-      Complex.star_def, Matrix.neg_apply] <;> ring
+      Complex.star_def, Matrix.neg_apply]
 
 /-- The scalar phase direction has been removed. -/
 theorem cartesianQuadrupoleDirection_trace (i j : Fin 3) :
@@ -272,7 +272,7 @@ theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
     simp [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
       cartesianAngularMomentum, generatorMap, cartesianRotationGenerator,
       LinearMap.toMatrix'_apply, cross_apply, Matrix.mul_apply,
-      Fin.sum_univ_three, Matrix.one_apply, smul_eq_mul] <;>
+      Fin.sum_univ_three, smul_eq_mul] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 
 /-- Entrywise real/imaginary decomposition of a traceless skew-Hermitian
@@ -289,12 +289,14 @@ theorem cartesianSpecialUnitaryDirection_decomposition
       congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j) hG
   refine ⟨fun i j => (G i j).re, fun i j => (G i j).im, ?_, ?_, ?_, ?_⟩
   · ext i j
-    simpa [Complex.star_def, Matrix.transpose_apply] using congrArg Complex.re (h i j)
+    change (G j i).re = -(G i j).re
+    simpa [Complex.star_def] using congrArg Complex.re (h i j)
   · ext i j
     have hi := congrArg Complex.im (h i j)
     simp only [Complex.star_def, Complex.conj_im, Complex.neg_im] at hi
     exact neg_injective hi
-  · simpa [Matrix.trace, Fin.sum_univ_three] using congrArg Complex.im ht
+  · change (∑ i : Fin 3, (G i i).im) = 0
+    simpa [Matrix.trace, Fin.sum_univ_three] using congrArg Complex.im ht
   · intro i j
     apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im]
 
