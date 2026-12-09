@@ -504,9 +504,10 @@ noncomputable def bornCollisionIntegral (hbar : ℝ) (hbar_pos : 0 < hbar)
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let c : ℂ := -(Complex.I / (hbar : ℂ))
   let E := heisenbergEvolution (freePropagatorGroup system)
-  -(c • (c • ensemble.average (fun ω =>
+  let J : Ω → Op := fun ω =>
     ∫ τ in (0 : ℝ)..t, ⁅(ensemble.impurityPotential ω).1,
-      ⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆⁆)))
+      (⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆)⁆
+  -(c • (c • ensemble.average J))
 
 /-- If the earlier mean operator is reconstructed by free backward
 evolution of its present value, the time-nonlocal Born scattering term
@@ -525,13 +526,13 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
       E (-t) (∫ s in (0 : ℝ)..t, E s
         ⁅(ensemble.impurityPotential ω).1, E (t - s) A⁆)⁆)) =
     -(-(c • (c • ensemble.average (fun ω => ∫ τ in (0 : ℝ)..t,
-      ⁅(ensemble.impurityPotential ω).1, ⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆⁆))))
+      ⁅(ensemble.impurityPotential ω).1, (⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆)⁆))))
   rw [neg_neg]
   have hpoint (ω : Ω) :
       ⁅(ensemble.impurityPotential ω).1, E (-t) (∫ s in (0 : ℝ)..t,
         E s ⁅(ensemble.impurityPotential ω).1, E (t - s) A⁆)⁆ =
       ∫ τ in (0 : ℝ)..t, ⁅(ensemble.impurityPotential ω).1,
-        ⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆⁆ := by
+        (⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆)⁆ := by
     let V := (ensemble.impurityPotential ω).1
     let L : Op →L[ℂ] Op :=
       ((ContinuousLinearMap.mul ℂ Op).flip (freePropagator system (-t))).comp
@@ -556,7 +557,7 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
     simp_rw [hL, hC] at hmap
     change ⁅V, E (-t) (∫ s in (0 : ℝ)..t, f s)⁆ = _
     rw [hmap]
-    let k : ℝ → Op := fun τ => ⁅V, ⁅E (-τ) V, A⁆⁆
+    let k : ℝ → Op := fun τ => ⁅V, (⁅E (-τ) V, A⁆)⁆
     calc
       _ = ∫ s in (0 : ℝ)..t, k (t - s) := by
         apply intervalIntegral.integral_congr
