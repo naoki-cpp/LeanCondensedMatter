@@ -576,6 +576,64 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
           (f := k) (a := (0 : ℝ)) (b := t) t
   simp_rw [hpoint]
 
+/-- A uniform bound on the difference between two histories bounds the
+difference of their Born scattering contributions. In particular, one may
+take the second history to be the free backward evolution of the present
+mean operator. This does not assume that the history error is small. -/
+theorem norm_bornScatteringTerm_sub_le
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (m n : ℝ → Op)
+    (hm : Continuous m) (hn : Continuous n)
+    (M D : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (t : ℝ) (hD : ∀ s ∈ Set.uIoc 0 t, ‖m s - n s‖ ≤ D) :
+    ‖ensemble.bornScatteringTerm hbar hbar_pos m t -
+      ensemble.bornScatteringTerm hbar hbar_pos n t‖ ≤
+      4 * ‖Complex.I / (hbar : ℂ)‖ ^ 2 * M ^ 2 * D * |t| := by
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  let E := heisenbergEvolution (freePropagatorGroup system)
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  let F (p : ℝ → Op) (ω : Ω) : Op :=
+    ⁅(ensemble.impurityPotential ω).1, E (-t) (∫ s in (0 : ℝ)..t,
+      E s ⁅(ensemble.impurityPotential ω).1, p s⁆)⁆
+  let d : ℝ → Op := fun s => m s - n s
+  have hF (ω : Ω) : F m ω - F n ω = F d ω := by
+    have him : IntervalIntegrable (fun s => E s ⁅(ensemble.impurityPotential ω).1, m s⁆)
+        MeasureTheory.volume 0 t :=
+      (continuous_heisenberg_source system _ (ensemble.continuous_impurity_lie ω m hm)).intervalIntegrable 0 t
+    have hin : IntervalIntegrable (fun s => E s ⁅(ensemble.impurityPotential ω).1, n s⁆)
+        MeasureTheory.volume 0 t :=
+      (continuous_heisenberg_source system _ (ensemble.continuous_impurity_lie ω n hn)).intervalIntegrable 0 t
+    have hsplit (s : ℝ) : E s ⁅(ensemble.impurityPotential ω).1, d s⁆ =
+        E s ⁅(ensemble.impurityPotential ω).1, m s⁆ -
+          E s ⁅(ensemble.impurityPotential ω).1, n s⁆ := by
+      dsimp only [d]
+      rw [lie_sub, map_sub]
+    dsimp only [F]
+    simp_rw [hsplit]
+    rw [intervalIntegral.integral_sub him hin, map_sub, lie_sub]
+  change ‖c • (c • ensemble.average (F m)) -
+    c • (c • ensemble.average (F n))‖ ≤ _
+  rw [← smul_sub, ← smul_sub, ← map_sub]
+  have heq : F m - F n = F d := funext hF
+  rw [heq, norm_smul, norm_smul]
+  have hbound (ω : Ω) : ‖F d ω‖ ≤ 2 * M * ((2 * M * D) * |t|) := by
+    apply ensemble.norm_impurity_lie_le ω _ M _ (hpotential ω)
+    rw [show ‖E (-t) (∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆)‖ =
+      ‖∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖
+      from norm_heisenbergEvolution _ _ _]
+    simpa only [sub_zero] using intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := (0 : ℝ)) (b := t) (C := 2 * M * D)
+      (f := fun s => E s ⁅(ensemble.impurityPotential ω).1, d s⁆) (fun s hs => by
+        rw [show ‖E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖ =
+          ‖⁅(ensemble.impurityPotential ω).1, d s⁆‖ from norm_heisenbergEvolution _ _ _]
+        exact ensemble.norm_impurity_lie_le ω _ M D (hpotential ω) (hD s hs))
+  have havg := LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
+    ensemble.probability_nonneg ensemble.probability_sum (F d)
+    (2 * M * ((2 * M * D) * |t|)) hbound
+  calc
+    _ ≤ ‖c‖ * (‖c‖ * (2 * M * ((2 * M * D) * |t|))) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left havg (norm_nonneg _)) (norm_nonneg _)
+    _ = _ := by simp only [c, norm_neg]; ring
+
 /-- The averaged microscopic equation differs from its clean and second-order
 Born scattering terms by at most a cubic impurity contribution for a common
 initial operator. This is an estimate on the equation itself, at fixed time,
