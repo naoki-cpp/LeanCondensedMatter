@@ -25,7 +25,8 @@ set_option linter.style.header false
 # Strongly continuous Stone evolution
 
 This module constructs the unitary evolution of a self-adjoint LinearPMap and proves its group,
-continuity, domain-preservation, and exact generator-domain laws. Resolvent approximation and strong-limit
+continuity, domain-preservation, exact generator-domain laws, and uniqueness of the
+self-adjoint generator. The infinitesimal generator in the group convention is `-i A`. Resolvent approximation and strong-limit
 arguments are implementation details kept private here.
 -/
 
@@ -42,13 +43,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-- The unitary group obtained by exponentiating the bounded resolvent approximation `Aᵣ`. -/
 noncomputable def resolventApproximationEvolution
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) (t : ℝ) : H →L[ℂ] H :=
-  boundedUnitaryEvolution (boundedSelfAdjointApproximation A hA r hr) t
+  boundedEvolution (boundedSelfAdjointApproximation A hA r hr) t
 
 @[simp]
 theorem resolventApproximationEvolution_zero
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) :
     resolventApproximationEvolution A hA r hr 0 = 1 := by
-  exact boundedUnitaryEvolution_zero _
+  exact boundedEvolution_zero _
 
 /-- The resolvent-approximating evolution satisfies its bounded-generator equation vectorwise. -/
 theorem resolventApproximationEvolution_apply_hasDerivAt
@@ -56,7 +57,7 @@ theorem resolventApproximationEvolution_apply_hasDerivAt
     HasDerivAt (fun τ : ℝ => resolventApproximationEvolution A hA r hr τ x)
       ((resolventApproximationEvolution A hA r hr t *
         ((-I : ℂ) • boundedSelfAdjointApproximation A hA r hr)) x) t := by
-  exact boundedUnitaryEvolution_apply_hasDerivAt _ t x
+  exact boundedEvolution_apply_hasDerivAt _ t x
 
 /-- Difference estimate for the bounded resolvent-approximation evolutions. -/
 private theorem norm_resolventApproximationEvolution_sub_le
@@ -81,18 +82,18 @@ private theorem norm_resolventApproximationEvolution_sub_le
   have hadd : As + D = Ar := by
     simp [D]
   have hfactor :
-      boundedUnitaryEvolution Ar t =
-        boundedUnitaryEvolution As t * boundedUnitaryEvolution D t := by
+      boundedEvolution Ar t =
+        boundedEvolution As t * boundedEvolution D t := by
     rw [← hadd]
-    exact boundedUnitaryEvolution_add_generator_of_commute As D hAsD t
-  change ‖boundedUnitaryEvolution Ar t x - boundedUnitaryEvolution As t x‖ ≤ ‖D x‖ * |t|
+    exact boundedEvolution_add_generator_of_commute As D hAsD t
+  change ‖boundedEvolution Ar t x - boundedEvolution As t x‖ ≤ ‖D x‖ * |t|
   rw [hfactor]
   change
-    ‖boundedUnitaryEvolution As t (boundedUnitaryEvolution D t x) -
-        boundedUnitaryEvolution As t x‖ ≤ ‖D x‖ * |t|
-  rw [← (boundedUnitaryEvolution As t).map_sub]
-  rw [boundedUnitaryEvolution_apply_norm As hAs t]
-  exact norm_boundedUnitaryEvolution_apply_sub_le D hD t x
+    ‖boundedEvolution As t (boundedEvolution D t x) -
+        boundedEvolution As t x‖ ≤ ‖D x‖ * |t|
+  rw [← (boundedEvolution As t).map_sub]
+  rw [boundedEvolution_apply_norm As hAs t]
+  exact norm_boundedEvolution_apply_sub_le D hD t x
 
 /-- A total real-indexed version of the bounded resolvent approximation. -/
 private def boundedSelfAdjointApproximationAtScale
@@ -103,7 +104,7 @@ private def boundedSelfAdjointApproximationAtScale
 /-- Bounded evolution of the totalized self-adjoint resolvent approximation. -/
 private def resolventApproximationEvolutionAtScale
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r t : ℝ) : H →L[ℂ] H :=
-  boundedUnitaryEvolution (boundedSelfAdjointApproximationAtScale A hA r) t
+  boundedEvolution (boundedSelfAdjointApproximationAtScale A hA r) t
 
 /-- The totalized bounded generators converge on the original generator domain. -/
 private theorem tendsto_boundedSelfAdjointApproximationAtScale_apply
@@ -197,8 +198,8 @@ private theorem tendsto_resolventApproximationEvolutionAtScale_apply
       intro y z
       unfold resolventApproximationEvolutionAtScale boundedSelfAdjointApproximationAtScale
       rw [dist_eq_norm, dist_eq_norm, ←
-        (boundedUnitaryEvolution (boundedSelfAdjointApproximation A hA _ _) t).map_sub]
-      apply boundedUnitaryEvolution_apply_norm
+        (boundedEvolution (boundedSelfAdjointApproximation A hA _ _) t).map_sub]
+      apply boundedEvolution_apply_norm
       exact boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _
     · intro y hy
       exact resolventApproximationEvolutionAtScale_apply_domain_cauchySeq
@@ -223,7 +224,7 @@ private theorem resolventApproximationEvolutionAtScale_apply_norm
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r t : ℝ) (x : H) :
     ‖resolventApproximationEvolutionAtScale A hA r t x‖ = ‖x‖ := by
   unfold resolventApproximationEvolutionAtScale boundedSelfAdjointApproximationAtScale
-  apply boundedUnitaryEvolution_apply_norm
+  apply boundedEvolution_apply_norm
   exact boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _
 
 /-- The strong-limit Stone evolution preserves vector norms. -/
@@ -356,7 +357,7 @@ private theorem resolventEvolutionStrongLimit_add_time_apply
             resolventApproximationEvolutionAtScale A hA r t *
               resolventApproximationEvolutionAtScale A hA r s := by
         unfold resolventApproximationEvolutionAtScale
-        exact boundedUnitaryEvolution_add _ t s
+        exact boundedEvolution_add _ t s
       simpa using
         (congrArg (fun T : H →L[ℂ] H => T x) hgroup).symm)
 
@@ -425,9 +426,9 @@ private theorem norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain
       ‖A x‖ * |t| := by
   unfold resolventApproximationEvolutionAtScale boundedSelfAdjointApproximationAtScale
   calc
-    ‖boundedUnitaryEvolution (boundedSelfAdjointApproximation A hA _ _) t (x : H) - (x : H)‖
+    ‖boundedEvolution (boundedSelfAdjointApproximation A hA _ _) t (x : H) - (x : H)‖
         ≤ ‖boundedSelfAdjointApproximation A hA _ _ (x : H)‖ * |t| :=
-          norm_boundedUnitaryEvolution_apply_sub_le
+          norm_boundedEvolution_apply_sub_le
             (boundedSelfAdjointApproximation A hA _ _)
             (boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _) t (x : H)
     _ = ‖resolventRegularizer A hA _ _ (A x)‖ * |t| := by
@@ -556,7 +557,7 @@ private theorem stoneEvolution_nonrealResolvent_apply
             (nonrealResolvent A hA z hz) := by
         have hr : 0 < max 1 r := zero_lt_one.trans_le (le_max_left 1 r)
         unfold resolventApproximationEvolutionAtScale
-          boundedSelfAdjointApproximationAtScale boundedUnitaryEvolution
+          boundedSelfAdjointApproximationAtScale boundedEvolution
           boundedSelfAdjointApproximation
         apply Commute.exp_left
         apply Commute.smul_left
@@ -792,6 +793,23 @@ theorem mem_domain_iff_stoneEvolution_differentiableAt_zero
     exact (stoneEvolution_apply_hasDerivAt_zero A hA ⟨x, hx⟩).differentiableAt
   · intro hx
     exact mem_domain_of_stoneEvolution_hasDerivAt_zero A hA x _ hx.hasDerivAt
+
+/-- A self-adjoint operator is uniquely determined by its Stone evolution.
+Equality of the orbits determines both the domain and the infinitesimal generator
+`-i A`, and hence the self-adjoint generator `A`. -/
+theorem eq_of_stoneEvolution_eq
+    (A B : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
+    (h : stoneEvolution A hA = stoneEvolution B hB) : A = B := by
+  apply LinearPMap.ext
+  · ext x
+    rw [mem_domain_iff_stoneEvolution_differentiableAt_zero A hA,
+      mem_domain_iff_stoneEvolution_differentiableAt_zero B hB, h]
+  · intro x hxA hxB
+    have ha := stoneEvolution_apply_hasDerivAt_zero A hA ⟨x, hxA⟩
+    have hb := stoneEvolution_apply_hasDerivAt_zero B hB ⟨x, hxB⟩
+    rw [h] at ha
+    have heq := ha.unique hb
+    simpa [smul_smul] using congrArg (fun y : H => I • y) heq
 
 /-- The limiting evolution satisfies its strong generator equation at arbitrary time, with the
 right-hand side written as the evolved generator. -/
