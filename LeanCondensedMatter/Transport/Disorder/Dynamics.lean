@@ -551,7 +551,7 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
         (continuous_const.sub continuous_id)
     have hi : IntervalIntegrable f MeasureTheory.volume 0 t :=
       hf.intervalIntegrable 0 t
-    have hmap := (C.comp L).intervalIntegral_comp_comm hi
+    have hmap := ((C.comp L).intervalIntegral_comp_comm hi).symm
     change C (L (∫ s in (0 : ℝ)..t, f s)) =
       ∫ s in (0 : ℝ)..t, C (L (f s)) at hmap
     simp_rw [hL, hC] at hmap
