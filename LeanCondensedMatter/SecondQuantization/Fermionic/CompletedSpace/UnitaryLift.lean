@@ -29,7 +29,7 @@ private def completedExteriorRepresentation :
   ExteriorAlgebra.lift ℂ ⟨completedCreateField.toLinearMap, fun v => by
     have h := completedAnticomm_createField_createField v v
     have htwo : (2 : ℂ) • (completedCreateField v * completedCreateField v) = 0 := by
-      simpa only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add,
+      simpa only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add,
         two_smul] using h
     exact (smul_eq_zero.mp htwo).resolve_left (by norm_num)⟩
 
@@ -81,7 +81,7 @@ private theorem completedExterior_annihilate (v : Common.CompletedFock Mode)
       generalize completedExterior x = ψ
       have h := congrArg (fun T : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode =>
         T ψ) (completedAnticomm_adjoint_createField v w)
-      simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
+      simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
         mul_apply_eq_comp, smul_apply, ContinuousLinearMap.id_apply] at h
       exact eq_sub_of_add_eq h
 

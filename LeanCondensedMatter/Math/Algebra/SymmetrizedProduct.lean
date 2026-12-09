@@ -23,12 +23,12 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 /-- The symmetric product is half the exchange bracket at sign `-1`, as a bilinear map. -/
 noncomputable def symmetrizedProduct {A : Type*} [Ring A] [Algebra K A] :
     A →ₗ[K] A →ₗ[K] A :=
-  (1 / 2 : K) • ScalarExchange.zetaCommutator (-1 : K)
+  (1 / 2 : K) • ScalarExchange.qCommutator (-1 : K)
 
 theorem symmetrizedProduct_eq {A : Type*} [Ring A] [Algebra K A] (a b : A) :
     symmetrizedProduct (K := K) a b = (1 / 2 : K) • (a * b + b * a) := by
-  change (1 / 2 : K) • ScalarExchange.zetaCommutator (-1 : K) a b = _
-  rw [ScalarExchange.zetaCommutator_eq, neg_smul, one_smul, sub_neg_eq_add]
+  change (1 / 2 : K) • ScalarExchange.qCommutator (-1 : K) a b = _
+  rw [ScalarExchange.qCommutator_eq, neg_smul, one_smul, sub_neg_eq_add]
 
 theorem symmetrizedProduct_apply {W : Type*} [AddCommGroup W] [Module K W]
     (A B : W →ₗ[K] W) (v : W) :
