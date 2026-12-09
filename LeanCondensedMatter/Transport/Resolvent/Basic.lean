@@ -279,15 +279,15 @@ theorem retardedResolvent_eq_integral_boundedUnitaryEvolution
     retardedResolvent hamiltonian energy broadening =
       (-Complex.I) • ∫ t : ℝ in Set.Ioi 0,
         Complex.exp (Complex.I * spectralParameter .retarded energy broadening * (t : ℂ)) •
-          LinearPMap.boundedUnitaryEvolution hamiltonian t := by
+          LinearPMap.boundedEvolution hamiltonian t := by
   let z := spectralParameter .retarded energy broadening
   let r : ℂˣ := Units.mk0 (-Complex.I) (neg_ne_zero.mpr Complex.I_ne_zero)
   have hz : (0 : ℝ) < ((-Complex.I) * z).re := by
     simpa [Complex.mul_re, z, spectralParameter_im] using hη
   have hU (t : ℝ) :
       NormedSpace.exp (t • ((-Complex.I) • hamiltonian)) =
-        LinearPMap.boundedUnitaryEvolution hamiltonian t := by
-    simp only [LinearPMap.boundedUnitaryEvolution, ← Complex.coe_smul, smul_smul]
+        LinearPMap.boundedEvolution hamiltonian t := by
+    simp only [LinearPMap.boundedEvolution, ← Complex.coe_smul, smul_smul]
     congr 1
     module
   have hb (t : ℝ) (_ : 0 ≤ t) :
@@ -297,7 +297,7 @@ theorem retardedResolvent_eq_integral_boundedUnitaryEvolution
     simp only [zero_mul, Real.exp_zero, mul_one]
     apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
     intro x
-    rw [LinearPMap.boundedUnitaryEvolution_apply_norm hamiltonian hself t x, one_mul]
+    rw [LinearPMap.boundedEvolution_apply_norm hamiltonian hself t x, one_mul]
   have hL := NormedSpace.integral_exp_smul_eq_resolvent
     ((-Complex.I) • hamiltonian) ((-Complex.I) * z) 1 0 hz hb
   have hscale : ((↑r⁻¹ : ℂ) • resolvent hamiltonian z) =
