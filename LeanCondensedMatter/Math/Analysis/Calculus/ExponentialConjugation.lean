@@ -47,6 +47,10 @@ theorem hasDerivAt_exp_conjugate_of_forced_commutator
     ((Commute.refl a).neg_right.smul_right t).exp_right
   have h := ((hasDerivAt_exp_smul_const' (-a) t).mul hX).mul
     (hasDerivAt_exp_smul_const' a t)
+  change HasDerivAt (fun s : ℝ => exp (s • (-a)) * X s * exp (s • a))
+    (((-a) * exp (t • (-a)) * X t +
+      exp (t • (-a)) * (a * X t - X t * a + F)) * exp (t • a) +
+      (exp (t • (-a)) * X t) * (a * exp (t • a))) t at h
   convert h using 1
   rw [neg_mul, hc.eq]
   noncomm_ring
