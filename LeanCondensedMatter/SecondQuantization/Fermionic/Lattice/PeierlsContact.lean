@@ -72,8 +72,7 @@ theorem boundedPeierlsBondCurrent_zero (K : LocallyFiniteOperator ℂ Site)
     (ℏ q : ℂ) (x y : Site) :
     boundedPeierlsBondCurrent K ℏ q x y 0 =
       boundedBondCurrent ℏ q K x y := by
-  rw [boundedPeierlsBondCurrent, K.peierlsBondCurrentOperator_zero]
-  exact boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y
+  simp only [boundedPeierlsBondCurrent, K.peierlsBondCurrentOperator_zero, boundedBondCurrent]
 
 /-- The bounded transport preserves the weak algebraic derivative of the Peierls current family. -/
 theorem hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero
@@ -95,9 +94,7 @@ theorem boundedBondCurrent_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
     (x y : Site) :
     Φ (boundedBondCurrent ℏ q K x y) = boundedBondCurrent ℏ q K (e x) (e y) := by
-  rw [← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y,
-    ← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q (e x) (e y)]
-  simp only [LocallyFiniteOperator.oneParticleBondCurrent,
+  simp only [boundedBondCurrent, LocallyFiniteOperator.oneParticleBondCurrent,
     LocallyFiniteOperator.bondOperator, map_smul, map_sub, hUnit, hK]
 
 /-- The same matrix-unit relabeling transports the Peierls contact, including both
@@ -119,9 +116,8 @@ theorem boundedBondCurrent_eq_matrixUnit
     (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
     boundedBondCurrent ℏ q K x y =
       peierlsCoupling ℏ q •
-        (K.amplitude x y • boundedDgammaMatrixUnit x y -
-          K.amplitude y x • boundedDgammaMatrixUnit y x) := by
-  rw [← boundedOneBodyOperator_oneParticleBondCurrent K ℏ q x y]
+        (K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) -
+          K.amplitude y x • boundedOneBodyOperator (Finsupp.matrixUnit y x)) := by
   change boundedOneBodyOperator
     (peierlsCoupling ℏ q •
       (K.amplitude x y • Finsupp.matrixUnit x y -
@@ -137,7 +133,7 @@ theorem isSelfAdjoint_boundedBondCurrent_ofReal
     (ℏ q : ℝ) (x y : Site) :
     IsSelfAdjoint (boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y) := by
   rw [isSelfAdjoint_iff, boundedBondCurrent_eq_matrixUnit]
-  simp only [star_smul, star_sub, star_boundedDgammaMatrixUnit, hK x y, hK y x]
+  simp only [star_smul, star_sub, star_boundedOneBodyMatrixUnit, hK x y, hK y x]
   have hc : star (peierlsCoupling (ℏ : ℂ) (q : ℂ)) =
       -peierlsCoupling (ℏ : ℂ) (q : ℂ) := by
     simp [peierlsCoupling]

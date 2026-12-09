@@ -94,8 +94,8 @@ theorem twoSiteDimerHamiltonian_one_apply_antibonding :
 theorem twoSiteDimerCurrent_one_eq_matrixUnits :
     twoSiteDimerCurrent 1 =
       Complex.I •
-        (boundedDgammaMatrixUnit (0 : TwoSite) 1 -
-          boundedDgammaMatrixUnit (1 : TwoSite) 0) := by
+        (boundedOneBodyOperator (Finsupp.matrixUnit (0 : TwoSite) 1) -
+          boundedOneBodyOperator (Finsupp.matrixUnit (1 : TwoSite) 0)) := by
   unfold twoSiteDimerCurrent
   rw [boundedBondCurrent_eq_matrixUnit]
   norm_num [peierlsCoupling, LocallyFiniteOperator.amplitude, twoSiteDimerHopping]
@@ -145,15 +145,9 @@ theorem twoSiteDimerContact_one_eq_hamiltonian :
   norm_num [peierlsCoupling]
   unfold Lattice.boundedPeierlsBondHamiltonian
   rw [LocallyFiniteOperator.peierlsBondHamiltonian_zero]
-  have hdGammaAdd (S T : (TwoSite →₀ ℂ) →ₗ[ℂ] (TwoSite →₀ ℂ)) :
-      AlgebraicFock.dGamma ((TwoSite →₀ ℂ)) (S + T) =
-        AlgebraicFock.dGamma ((TwoSite →₀ ℂ)) S +
-          AlgebraicFock.dGamma ((TwoSite →₀ ℂ)) T := by
-    simpa only [AlgebraicFock.dGammaLinear_apply] using
-      (AlgebraicFock.dGammaLinear ((TwoSite →₀ ℂ))).map_add S T
-  simp [LocallyFiniteOperator.amplitude, twoSiteDimerHopping,
-    twoSiteDimerHamiltonian, Lattice.boundedOneBodyOperator_eq,
-    hdGammaAdd, boundedDgammaMatrixUnit, boundedLatticeOperator, add_comm]
+  simp only [map_add, map_smul, LocallyFiniteOperator.amplitude, twoSiteDimerHopping,
+    twoSiteDimerHamiltonian]
+  norm_num [add_comm]
 
 /-- The unit Peierls contact therefore has eigenvalue `-1` on the lower dimer state. -/
 theorem twoSiteDimerContact_one_apply_bonding :

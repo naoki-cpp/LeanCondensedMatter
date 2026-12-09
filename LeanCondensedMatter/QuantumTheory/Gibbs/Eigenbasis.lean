@@ -47,15 +47,15 @@ theorem eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift [Nonempt
     (hsum : EigenbasisGibbsSummable E β) (T : H →L[ℂ] H)
     (hT : ∀ i, T (b i) = 0 ∨
       ∃ (j : ι) (c : ℂ), T (b i) = c • b j ∧ E i - E j = q) :
-    (eigenbasisGibbsDensityOperator b E β hsum).op.comp T =
+    (eigenbasisGibbsDensityOperator b E β hsum).op * T =
       Complex.exp ((q * β : ℝ) : ℂ) •
-        T.comp (eigenbasisGibbsDensityOperator b E β hsum).op := by
+        (T * (eigenbasisGibbsDensityOperator b E β hsum).op) := by
   apply ContinuousLinearMap.ext_on
     (Submodule.dense_iff_topologicalClosure_eq_top.mpr b.dense_span)
   rintro _ ⟨i, rfl⟩
   rcases hT i with hi | ⟨j, c, hj, hgap⟩
-  · simp [ContinuousLinearMap.comp_apply, hi]
-  · simp only [ContinuousLinearMap.comp_apply, smul_apply,
+  · simp [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, hi]
+  · simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, smul_apply,
       eigenbasisGibbsDensityOperator_apply_basis, map_smul, hj, smul_smul]
     rw [eigenbasisGibbsProbability_eq_exp_gap_mul E β i j, hgap]
     simp only [Complex.ofReal_mul, Complex.ofReal_exp]

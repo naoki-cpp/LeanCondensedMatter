@@ -107,7 +107,7 @@ theorem completedAnticomm_create_annihilate (i j : Mode) :
 creation operator composed with annihilation. This identity is valid for
 an arbitrary ordered mode type and does not require a finite Fock space. -/
 theorem completedCreate_comp_completedAnnihilate_eq_numberOperator (i : Mode) :
-    (completedCreate i).comp (completedAnnihilate i) = completedNumberOperator i := by
+    completedCreate i * completedAnnihilate i = completedNumberOperator i := by
   apply Common.continuousLinearMap_ext_completedBasis
   intro n
   change completedCreate i (completedAnnihilate i (completedBasisState n)) =
