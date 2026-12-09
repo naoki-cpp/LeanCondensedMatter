@@ -2,7 +2,6 @@ import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.QuantumTheory.PeierlsLattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
-import Mathlib.Analysis.Matrix.Hermitian
 
 set_option linter.style.header false
 
@@ -14,11 +13,9 @@ arbitrary locally finite lattice. Here the site type is explicitly finite. The c
 identifies that exterior Fock representation with the occupation-subset representation, and the
 finite-Hilbert transport turns every algebraic endomorphism into a bounded operator.
 
-Both representation changes are algebra equivalences: conjugation by the occupation/exterior
-linear equivalence, followed in finite dimensions by the canonical algebraic-to-bounded Hilbert
-transport. Their composition therefore preserves linear combinations, identity, and composition
-without coordinate-level proofs. Matrix-unit actions on singleton states and adjoint
-identities are included in the same bounded realization.
+The one-body Lie homomorphism and matrix-unit identities are supplied by the
+algebraic Fock finite-Hilbert realization. This module specializes that realization
+to hopping Hamiltonians, bond currents, Peierls coupling and site relabeling.
 
 The resulting Hilbert space contains all occupation sectors of the finite site cutoff. No fixed
 particle-number sector is required for boundedness because the complete finite-lattice fermionic
