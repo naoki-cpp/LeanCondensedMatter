@@ -3,6 +3,9 @@ import LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
 import Mathlib.Analysis.Normed.Operator.Completeness
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Tactic.Module
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -843,6 +846,79 @@ theorem stoneEvolution_apply_hasDerivAt
   have h := stoneEvolution_apply_hasDerivAt_intertwined A hA x t
   rw [stoneEvolution_apply_domain A hA t x]
   exact h
+
+open MeasureTheory Set in
+/-- The positive-time Laplace integrand of a Stone orbit is Bochner integrable in the
+upper half-plane. This is a vector-valued integral, not an operator-norm integral. -/
+theorem integrableOn_exp_smul_stoneEvolution_Ioi
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im) (x : H) :
+    IntegrableOn (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA t x)
+      (Ioi 0) := by
+  have hcont : Continuous
+      (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA t x) :=
+    (Complex.continuous_exp.comp (continuous_id.smul continuous_const)).smul
+      (stoneEvolution_apply_continuous A hA x)
+  have hbase := integrableOn_exp_mul_Ioi (a := -z.im) (neg_lt_zero.mpr hz) 0
+  apply Integrable.mono' (hbase.mul_const ‖x‖) hcont.aestronglyMeasurable
+  filter_upwards with t
+  have hnorm : ‖stoneEvolution A hA t x‖ = ‖x‖ := by
+    exact ContinuousLinearMap.norm_map_of_mem_unitary
+      (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd t)).property x
+  rw [norm_smul, hnorm, Complex.norm_exp]
+  apply le_of_eq
+  congr 1
+  congr 1
+  change RCLike.re (t • (I * z)) = -z.im * t
+  rw [RCLike.smul_re]
+  simp [Complex.mul_re, mul_comm]
+
+open MeasureTheory Set in
+/-- The upper-half-plane resolvent is the vectorwise Laplace transform of the Stone group,
+with the sign fixed by the convention `R(z) = (A - z)⁻¹`.
+This specializes the resolvent integral representation of a strongly continuous semigroup
+(Engel–Nagel, *One-Parameter Semigroups for Linear Evolution Equations*, II.1.10). -/
+theorem nonrealResolvent_apply_eq_laplace_integral
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im) (x : H) :
+    nonrealResolvent A hA z (ne_of_gt hz) x =
+      I • ∫ t in Ioi (0 : ℝ), Complex.exp (t • (I * z)) • stoneEvolution A hA t x := by
+  let y : A.domain := ⟨nonrealResolvent A hA z (ne_of_gt hz) x,
+    nonrealResolvent_mem_domain A hA z (ne_of_gt hz) x⟩
+  let p (t : ℝ) := Complex.exp (t • (I * z))
+  let f (t : ℝ) := p t • stoneEvolution A hA t (y : H)
+  have hAy : A y = x + z • (y : H) :=
+    sub_eq_iff_eq_add.mp (apply_nonrealResolvent_sub_smul A hA z (ne_of_gt hz) x)
+  have hp (t : ℝ) : HasDerivAt p ((I * z) * p t) t := by
+    simpa only [p, ← Complex.exp_eq_exp_ℂ] using hasDerivAt_exp_smul_const' (I * z) t
+  have hd (t : ℝ) : HasDerivAt f
+      ((-I : ℂ) • (p t • stoneEvolution A hA t x)) t := by
+    apply ((hp t).fun_smul (stoneEvolution_apply_hasDerivAt_intertwined A hA y t)).congr_deriv
+    rw [hAy, (stoneEvolution A hA t).map_add, (stoneEvolution A hA t).map_smul]
+    module
+  have hInt : IntegrableOn (fun t : ℝ => (-I : ℂ) • (p t • stoneEvolution A hA t x))
+      (Ioi 0) :=
+    (integrableOn_exp_smul_stoneEvolution_Ioi A hA z hz x).smul (-I : ℂ)
+  have hlim : Tendsto f atTop (𝓝 0) := by
+    have he : Tendsto (fun t : ℝ => Real.exp (-z.im * t)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp
+        ((tendsto_const_mul_atBot_of_neg (neg_lt_zero.mpr hz)).2 tendsto_id)
+    have hnorm (t : ℝ) : ‖f t‖ = Real.exp (-z.im * t) * ‖(y : H)‖ := by
+      have hu : ‖stoneEvolution A hA t (y : H)‖ = ‖(y : H)‖ :=
+        ContinuousLinearMap.norm_map_of_mem_unitary
+          (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd t)).property _
+      rw [f, norm_smul, hu, p, Complex.norm_exp]
+      congr 1
+      congr 1
+      change RCLike.re (t • (I * z)) = -z.im * t
+      rw [RCLike.smul_re]
+      simp [Complex.mul_re, mul_comm]
+    apply (tendsto_zero_iff_norm_tendsto_zero).2
+    simpa only [hnorm, zero_mul] using he.mul_const ‖(y : H)‖
+  have hi := integral_Ioi_of_hasDerivAt_of_tendsto
+    ((hd 0).continuousAt.continuousWithinAt (s := Ici 0)) (fun t _ => hd t) hInt hlim
+  rw [integral_smul] at hi
+  have hf0 : f 0 = (y : H) := by simp [f, p, stoneEvolution_zero]
+  rw [hf0, zero_sub, neg_smul] at hi
+  exact (neg_injective hi).symm
 
 /-- Stone evolution multiplies a real-energy eigenvector by its scalar Schrödinger phase. The
 generator may be unbounded; only the eigenvector is required to lie in its domain. -/
