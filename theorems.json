@@ -29717,7 +29717,7 @@
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum",
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation",
-      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_rotate"
     ],
@@ -29728,7 +29728,7 @@
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum",
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation",
-      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_peel",
       "SecondQuantization.Common.tsumTrace_diagonalEvolution_comp_rotate"
     ],
@@ -36659,7 +36659,7 @@
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_eq"
+      "ScalarExchange.qCommutator_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42481,7 +42481,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {N : ℕ} [inst : NeZero N] (q r : ZMod N),\n  ((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.annihilateVector (ZMod.fourierBasis q)))\n      (SecondQuantization.Bosonic.createVector (ZMod.fourierBasis r)) =\n    if q = r then LinearMap.id else 0",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (q r : ZMod N),\n  ((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.annihilateVector (ZMod.fourierBasis q)))\n      (SecondQuantization.Bosonic.createVector (ZMod.fourierBasis r)) =\n    if q = r then LinearMap.id else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43232,7 +43232,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (hbar : ℝ) (twiceSpin : ℕ) (i : Mode),\n  ∀ ψ ∈ Models.HolsteinPrimakoff.physicalSubspace twiceSpin i,\n    (((ScalarExchange.zetaCommutator 1) (Models.HolsteinPrimakoff.spinPlus hbar twiceSpin i))\n          (Models.HolsteinPrimakoff.spinMinus hbar twiceSpin i))\n        ψ =\n      (2 * ↑hbar) • (Models.HolsteinPrimakoff.spinZ hbar twiceSpin i) ψ",
+    "statement": "∀ {Mode : Type u_1} (hbar : ℝ) (twiceSpin : ℕ) (i : Mode),\n  ∀ ψ ∈ Models.HolsteinPrimakoff.physicalSubspace twiceSpin i,\n    (((ScalarExchange.qCommutator 1) (Models.HolsteinPrimakoff.spinPlus hbar twiceSpin i))\n          (Models.HolsteinPrimakoff.spinMinus hbar twiceSpin i))\n        ψ =\n      (2 * ↑hbar) • (Models.HolsteinPrimakoff.spinZ hbar twiceSpin i) ψ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43253,7 +43253,7 @@
     "dependents": [],
     "dependencies": [
       "Models.HolsteinPrimakoff.spinZ_basisState",
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
       "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
     ],
@@ -43275,7 +43275,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (hbar : ℝ) (twiceSpin : ℕ) (i : Mode),\n  ((ScalarExchange.zetaCommutator 1) (Models.HolsteinPrimakoff.spinZ hbar twiceSpin i))\n      (Models.HolsteinPrimakoff.spinMinus hbar twiceSpin i) =\n    -↑hbar • Models.HolsteinPrimakoff.spinMinus hbar twiceSpin i",
+    "statement": "∀ {Mode : Type u_1} (hbar : ℝ) (twiceSpin : ℕ) (i : Mode),\n  ((ScalarExchange.qCommutator 1) (Models.HolsteinPrimakoff.spinZ hbar twiceSpin i))\n      (Models.HolsteinPrimakoff.spinMinus hbar twiceSpin i) =\n    -↑hbar • Models.HolsteinPrimakoff.spinMinus hbar twiceSpin i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43297,7 +43297,7 @@
     "dependencies": [
       "Models.HolsteinPrimakoff.spinMinus_basisState",
       "Models.HolsteinPrimakoff.spinZ_basisState",
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Bosonic.createOccupation_apply_same",
       "SecondQuantization.Common.linearMap_ext_basisState"
     ],
@@ -43319,7 +43319,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} (hbar : ℝ) (twiceSpin : ℕ) (i : Mode),\n  ((ScalarExchange.zetaCommutator 1) (Models.HolsteinPrimakoff.spinZ hbar twiceSpin i))\n      (Models.HolsteinPrimakoff.spinPlus hbar twiceSpin i) =\n    ↑hbar • Models.HolsteinPrimakoff.spinPlus hbar twiceSpin i",
+    "statement": "∀ {Mode : Type u_1} (hbar : ℝ) (twiceSpin : ℕ) (i : Mode),\n  ((ScalarExchange.qCommutator 1) (Models.HolsteinPrimakoff.spinZ hbar twiceSpin i))\n      (Models.HolsteinPrimakoff.spinPlus hbar twiceSpin i) =\n    ↑hbar • Models.HolsteinPrimakoff.spinPlus hbar twiceSpin i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43342,7 +43342,7 @@
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
       "Models.HolsteinPrimakoff.spinZ_basisState",
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Bosonic.removeOccupation_apply_same",
       "SecondQuantization.Common.linearMap_ext_basisState"
     ],
@@ -112868,7 +112868,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] {V : Type u_2} [inst_1 : AddCommGroup V] [inst_2 : _root_.Module R V] (ζ : R)\n  (A B : V →ₗ[R] V) (v : V), (((ScalarExchange.zetaCommutator ζ) A) B) v = A (B v) - ζ • B (A v)",
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] {V : Type u_2} [inst_1 : AddCommGroup V] [inst_2 : _root_.Module R V] (ζ : R)\n  (A B : V →ₗ[R] V) (v : V), (((ScalarExchange.qCommutator ζ) A) B) v = A (B v) - ζ • B (A v)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -112879,10 +112879,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "ScalarExchange.zetaCommutator_apply",
+    "name": "ScalarExchange.qCommutator_apply",
     "module": "LeanCondensedMatter.Math.Algebra.ScalarExchange",
     "externalAxioms": [],
-    "docString": "Evaluation of the generic fixed-sign bracket on R-linear endomorphisms.",
+    "docString": "Evaluation of the generic q-commutator on R-linear endomorphisms.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -112934,7 +112934,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra R A] (ζ : R) (a b : A),\n  ((ScalarExchange.zetaCommutator ζ) a) b = a * b - ζ • (b * a)",
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra R A] (ζ : R) (a b : A),\n  ((ScalarExchange.qCommutator ζ) a) b = a * b - ζ • (b * a)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -112945,7 +112945,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "ScalarExchange.zetaCommutator_eq",
+    "name": "ScalarExchange.qCommutator_eq",
     "module": "LeanCondensedMatter.Math.Algebra.ScalarExchange",
     "externalAxioms": [],
     "docString": "The bilinear exchange bracket evaluated on two algebra elements.",
@@ -113973,7 +113973,7 @@
       "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Bosonic.annihilate_fockVacuum",
       "SecondQuantization.Bosonic.comm_annihilate_create",
       "SecondQuantization.Bosonic.create_fockVacuum"
@@ -114187,7 +114187,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  ((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.annihilateVector v))\n      (SecondQuantization.Bosonic.annihilateVector w) =\n    0",
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  ((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.annihilateVector v))\n      (SecondQuantization.Bosonic.annihilateVector w) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114227,7 +114227,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  ((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.annihilateVector v))\n      (SecondQuantization.Bosonic.createVector w) =\n    inner ℂ v w • LinearMap.id",
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  ((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.annihilateVector v))\n      (SecondQuantization.Bosonic.createVector w) =\n    inner ℂ v w • LinearMap.id",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114271,7 +114271,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i j : Mode),\n  ((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.annihilate i))\n      (SecondQuantization.Bosonic.annihilate j) =\n    0",
+    "statement": "∀ {Mode : Type u_1} (i j : Mode),\n  ((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.annihilate i)) (SecondQuantization.Bosonic.annihilate j) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114318,7 +114318,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i j : Mode),\n  ((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.annihilate i)) (SecondQuantization.Bosonic.create j) =\n    if i = j then LinearMap.id else 0",
+    "statement": "∀ {Mode : Type u_1} (i j : Mode),\n  ((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.annihilate i)) (SecondQuantization.Bosonic.create j) =\n    if i = j then LinearMap.id else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114369,7 +114369,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  ((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.createVector v))\n      (SecondQuantization.Bosonic.createVector w) =\n    0",
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  ((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.createVector v))\n      (SecondQuantization.Bosonic.createVector w) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114409,7 +114409,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i j : Mode),\n  ((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.create i)) (SecondQuantization.Bosonic.annihilate j) =\n    if i = j then -LinearMap.id else 0",
+    "statement": "∀ {Mode : Type u_1} (i j : Mode),\n  ((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.create i)) (SecondQuantization.Bosonic.annihilate j) =\n    if i = j then -LinearMap.id else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -114453,7 +114453,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i j : Mode),\n  ((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.create i)) (SecondQuantization.Bosonic.create j) = 0",
+    "statement": "∀ {Mode : Type u_1} (i j : Mode),\n  ((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.create i)) (SecondQuantization.Bosonic.create j) = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -120425,7 +120425,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (s : SecondQuantization.Common.Statistics)\n  (energy : Config → ℝ) (β : ℝ) (n : ℕ)\n  (C :\n    Fin (2 * n) → SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (q : Fin (2 * n) → ℝ) (c : Fin (2 * n) → Fin (2 * n) → ℂ),\n  (∀ (i : Fin (2 * n)),\n      (SecondQuantization.Common.heisenbergEvolve energy (-β)) (C i) = Complex.exp ↑(q i * -β) • C i) →\n    (∀ (i j : Fin (2 * n)), i ≠ j → ((ScalarExchange.zetaCommutator ↑s.zetaInt) (C i)) (C j) = c i j • 1) →\n      (∀ (i : Fin (2 * n)), 1 - ↑s.zetaInt * Complex.exp ↑(q i * β) ≠ 0) →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (List.ofFn C).prod =\n          ∑ pairing,\n            Combinatorics.PairingOn.weight s pairing *\n              ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n                SecondQuantization.Common.finiteGibbsExpectation energy β (C pr.1 * C pr.2)",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (s : SecondQuantization.Common.Statistics)\n  (energy : Config → ℝ) (β : ℝ) (n : ℕ)\n  (C :\n    Fin (2 * n) → SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (q : Fin (2 * n) → ℝ) (c : Fin (2 * n) → Fin (2 * n) → ℂ),\n  (∀ (i : Fin (2 * n)),\n      (SecondQuantization.Common.heisenbergEvolve energy (-β)) (C i) = Complex.exp ↑(q i * -β) • C i) →\n    (∀ (i j : Fin (2 * n)), i ≠ j → ((ScalarExchange.qCommutator ↑s.zetaInt) (C i)) (C j) = c i j • 1) →\n      (∀ (i : Fin (2 * n)), 1 - ↑s.zetaInt * Complex.exp ↑(q i * β) ≠ 0) →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (List.ofFn C).prod =\n          ∑ pairing,\n            Combinatorics.PairingOn.weight s pairing *\n              ∏ pr ∈ Combinatorics.PairingOn.pairs pairing,\n                SecondQuantization.Common.finiteGibbsExpectation energy β (C pr.1 * C pr.2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134579,7 +134579,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ) (ζ c1j : ℂ)\n  (C1 Cj : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    ((ScalarExchange.zetaCommutator ζ) C1) Cj = c1j • 1 →\n      1 - ζ * Complex.exp ↑(q1 * β) ≠ 0 →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * Cj) = c1j / (1 - ζ * Complex.exp ↑(q1 * β))",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ) (ζ c1j : ℂ)\n  (C1 Cj : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    ((ScalarExchange.qCommutator ζ) C1) Cj = c1j • 1 →\n      1 - ζ * Complex.exp ↑(q1 * β) ≠ 0 →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * Cj) = c1j / (1 - ζ * Complex.exp ↑(q1 * β))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -134591,7 +134591,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+    "name": "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
     "externalAxioms": [],
     "docString": "**The genuine normalized 2-point Bloch–de Dominicis value**: `⟨C₁Cⱼ⟩ = c₁ⱼ/(1 - ζw₁)`,\ndividing the singleton-tail peel identity `(1 - ζw₁) Tr[e^{-βH₀}(C₁Cⱼ)] = c₁ⱼ Tr[e^{-βH₀}]` through\nby the genuine (nonzero) partition function and by the (assumed nonzero) `1 - ζw₁` factor —\nmatching the physics reference notes' `⟨Ĉ₁Ĉⱼ⟩ = C_{1,j}/(1 - ζw₁)` letter-for-letter rather than\nleaving it as an un-divided trace equation.",
@@ -134603,7 +134603,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.finiteGibbsExpectation_eq_trace_div",
-      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.traceFock_diagonalEvolution_ne_zero",
       "SecondQuantization.Common.tsumTrace_eq_traceFock"
     ],
@@ -134790,7 +134790,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectation",
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear",
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
     ],
@@ -134808,7 +134808,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectation",
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear",
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
     ],
@@ -134847,7 +134847,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
     ],
     "crossModuleDirectWrapper": false,
@@ -134950,7 +134950,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ((ScalarExchange.zetaCommutator ζ) C1) p.1 = p.2 • 1) →\n      1 - ζ ^ l.length * Complex.exp ↑(q1 * β) ≠ 0 →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * (List.map Prod.fst l).prod) =\n          (∑ j,\n              ζ ^ ↑j * l[↑j].2 *\n                SecondQuantization.Common.finiteGibbsExpectation energy β (List.map Prod.fst (l.eraseIdx ↑j)).prod) /\n            (1 - ζ ^ l.length * Complex.exp ↑(q1 * β))",
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ((ScalarExchange.qCommutator ζ) C1) p.1 = p.2 • 1) →\n      1 - ζ ^ l.length * Complex.exp ↑(q1 * β) ≠ 0 →\n        SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * (List.map Prod.fst l).prod) =\n          (∑ j,\n              ζ ^ ↑j * l[↑j].2 *\n                SecondQuantization.Common.finiteGibbsExpectation energy β (List.map Prod.fst (l.eraseIdx ↑j)).prod) /\n            (1 - ζ ^ l.length * Complex.exp ↑(q1 * β))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -138835,7 +138835,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q : ℝ) (ζ c : ℂ)\n  (C₁ C₂ : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C₁ = Complex.exp ↑(q * -β) • C₁ →\n    ((ScalarExchange.zetaCommutator ζ) C₁) C₂ = c • 1 →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β)) n n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β) * C₂) n k *\n                SecondQuantization.Common.matrixCoeff C₁ k n) →\n          Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β)) ≠ 0 →\n            1 - ζ * Complex.exp ↑(q * β) ≠ 0 →\n              Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β) * (C₁ * C₂)) /\n                  Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β)) =\n                c / (1 - ζ * Complex.exp ↑(q * β))",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q : ℝ) (ζ c : ℂ)\n  (C₁ C₂ : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C₁ = Complex.exp ↑(q * -β) • C₁ →\n    ((ScalarExchange.qCommutator ζ) C₁) C₂ = c • 1 →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β)) n n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff (SecondQuantization.Common.diagonalEvolution energy (-β) * C₂) n k *\n                SecondQuantization.Common.matrixCoeff C₁ k n) →\n          Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β)) ≠ 0 →\n            1 - ζ * Complex.exp ↑(q * β) ≠ 0 →\n              Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β) * (C₁ * C₂)) /\n                  Finsupp.tsumTrace (SecondQuantization.Common.diagonalEvolution energy (-β)) =\n                c / (1 - ζ * Complex.exp ↑(q * β))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -138847,14 +138847,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_zetaCommutator",
+    "name": "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_qCommutator",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.NormalizedTwoPointTrace",
     "externalAxioms": [],
     "docString": "Divide the summable two-point trace identity by the partition trace and exchange denominator.\nThe rotated double series supplies the trace interchange; no countability assumption is needed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator"
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator"
     ],
     "dependencies": [
       "Finsupp.tsumTrace_smul",
@@ -138863,7 +138863,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator"
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -140584,7 +140584,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.constantCoeff_dysonTraceSeries_ne_zero",
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
     ],
     "dependencies": [
@@ -140597,7 +140597,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.constantCoeff_dysonTraceSeries_ne_zero",
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
     ],
     "compiledConsumerCount": 3,
@@ -140661,7 +140661,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ((ScalarExchange.zetaCommutator ζ) C1) p.1 = p.2 • 1) →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff\n            (SecondQuantization.Common.diagonalEvolution energy (-β) * ScalarExchange.peelSum Prod.fst Prod.snd ζ l) n\n            n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff\n                  (SecondQuantization.Common.diagonalEvolution energy (-β) * (List.map Prod.fst l).prod) n k *\n                SecondQuantization.Common.matrixCoeff C1 k n) →\n          (1 - ζ ^ l.length * Complex.exp ↑(q1 * β)) *\n              Finsupp.tsumTrace\n                (SecondQuantization.Common.diagonalEvolution energy (-β) * (C1 * (List.map Prod.fst l).prod)) =\n            Finsupp.tsumTrace\n              (SecondQuantization.Common.diagonalEvolution energy (-β) * ScalarExchange.peelSum Prod.fst Prod.snd ζ l)",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ) (β q1 : ℝ) (ζ : ℂ)\n  (C1 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (l :\n    List ((SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) × ℂ)),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    (∀ p ∈ l, ((ScalarExchange.qCommutator ζ) C1) p.1 = p.2 • 1) →\n      (Summable fun n =>\n          SecondQuantization.Common.matrixCoeff\n            (SecondQuantization.Common.diagonalEvolution energy (-β) * ScalarExchange.peelSum Prod.fst Prod.snd ζ l) n\n            n) →\n        Summable\n            (Function.uncurry fun n k =>\n              SecondQuantization.Common.matrixCoeff\n                  (SecondQuantization.Common.diagonalEvolution energy (-β) * (List.map Prod.fst l).prod) n k *\n                SecondQuantization.Common.matrixCoeff C1 k n) →\n          (1 - ζ ^ l.length * Complex.exp ↑(q1 * β)) *\n              Finsupp.tsumTrace\n                (SecondQuantization.Common.diagonalEvolution energy (-β) * (C1 * (List.map Prod.fst l).prod)) =\n            Finsupp.tsumTrace\n              (SecondQuantization.Common.diagonalEvolution energy (-β) * ScalarExchange.peelSum Prod.fst Prod.snd ζ l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140681,7 +140681,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed",
-      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_zetaCommutator"
+      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_qCommutator"
     ],
     "dependencies": [
       "Finsupp.summable_diagonal_comp_of_summable_uncurry",
@@ -140694,7 +140694,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed",
-      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_zetaCommutator"
+      "SecondQuantization.Common.normalizedTsumTrace_comp_eq_div_of_qCommutator"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -140776,7 +140776,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear",
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
     ],
@@ -140786,7 +140786,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear",
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
     ],
@@ -144045,7 +144045,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C D : SecondQuantization.Common.FieldLabel Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.CompletedThermalLadder.operator C))\n      (SecondQuantization.Fermionic.CompletedThermalLadder.operator D) =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C D •\n      ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (C D : SecondQuantization.Common.FieldLabel Mode),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.CompletedThermalLadder.operator C))\n      (SecondQuantization.Fermionic.CompletedThermalLadder.operator D) =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion C D •\n      ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150324,7 +150324,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.annihilate i))\n      (SecondQuantization.Fermionic.annihilate j) =\n    0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.annihilate i))\n      (SecondQuantization.Fermionic.annihilate j) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150345,7 +150345,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.annihilate_comp_self",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_annihilate",
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator"
     ],
     "dependencies": [
       "SecondQuantization.Common.linearMap_ext_basisState",
@@ -150356,7 +150356,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.annihilate_comp_self",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_annihilate",
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -150373,7 +150373,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.annihilate i))\n      (SecondQuantization.Fermionic.create j) =\n    if i = j then LinearMap.id else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.annihilate i))\n      (SecondQuantization.Fermionic.create j) =\n    if i = j then LinearMap.id else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150394,7 +150394,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.anticomm_create_annihilate",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_create",
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator"
     ],
     "dependencies": [
       "SecondQuantization.Common.linearMap_ext_basisState",
@@ -150405,7 +150405,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.anticomm_create_annihilate",
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_create",
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -150422,7 +150422,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.annihilate i))\n        (SecondQuantization.Fermionic.create j))\n      (SecondQuantization.Common.basisState n) =\n    if i = j then SecondQuantization.Common.basisState n else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.annihilate i))\n        (SecondQuantization.Fermionic.create j))\n      (SecondQuantization.Common.basisState n) =\n    if i = j then SecondQuantization.Common.basisState n else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150445,7 +150445,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence.0.SecondQuantization.Fermionic.AlgebraicFock.eq_annihilate_of_vacuum_of_mixedCAR"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Fermionic.fermionSign_insertOccupation_of_not_lt",
       "SecondQuantization.Fermionic.fermionSign_removeOccupation_of_not_lt",
       "SecondQuantization.Fermionic.fermionSign_sq",
@@ -150479,7 +150479,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.create i))\n      (SecondQuantization.Fermionic.annihilate j) =\n    if i = j then LinearMap.id else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.create i))\n      (SecondQuantization.Fermionic.annihilate j) =\n    if i = j then LinearMap.id else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150498,7 +150498,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.anticomm_annihilate_create"
@@ -150506,7 +150506,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -150523,7 +150523,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.create i))\n      (SecondQuantization.Fermionic.create j) =\n    0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.create i)) (SecondQuantization.Fermionic.create j) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150544,7 +150544,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.completedAnticomm_create_create",
       "SecondQuantization.Fermionic.create_comp_self",
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator"
     ],
     "dependencies": [
       "SecondQuantization.Common.linearMap_ext_basisState",
@@ -150555,7 +150555,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.completedAnticomm_create_create",
       "SecondQuantization.Fermionic.create_comp_self",
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -151460,7 +151460,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (v w : ↥(SecondQuantization.Common.CompletedFock Mode)),\n  ((ScalarExchange.zetaCommutator (-1)) (star (SecondQuantization.Fermionic.completedCreateField v)))\n      (SecondQuantization.Fermionic.completedCreateField w) =\n    inner ℂ v w • ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (v w : ↥(SecondQuantization.Common.CompletedFock Mode)),\n  ((ScalarExchange.qCommutator (-1)) (star (SecondQuantization.Fermionic.completedCreateField v)))\n      (SecondQuantization.Fermionic.completedCreateField w) =\n    inner ℂ v w • ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151508,7 +151508,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.completedAnnihilate i))\n      (SecondQuantization.Fermionic.completedAnnihilate j) =\n    0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.completedAnnihilate i))\n      (SecondQuantization.Fermionic.completedAnnihilate j) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151530,7 +151530,7 @@
       "SecondQuantization.Fermionic.CompletedThermalLadder.completedAnticomm_operator_operator"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Common.continuousLinearMap_ext_algebraicCore",
       "SecondQuantization.Fermionic.anticomm_annihilate_annihilate",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations.0.SecondQuantization.Fermionic.completedAnnihilate_algebraicToCompleted"
@@ -151555,7 +151555,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.completedAnnihilate i))\n      (SecondQuantization.Fermionic.completedCreate j) =\n    if i = j then ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode) else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.completedAnnihilate i))\n      (SecondQuantization.Fermionic.completedCreate j) =\n    if i = j then ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode) else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151579,7 +151579,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.SmearedField.0.SecondQuantization.Fermionic.createFieldCore_anticomm"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Common.continuousLinearMap_ext_algebraicCore",
       "SecondQuantization.Fermionic.anticomm_annihilate_create",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations.0.SecondQuantization.Fermionic.completedAnnihilate_algebraicToCompleted",
@@ -151607,7 +151607,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (v w : ↥(SecondQuantization.Common.CompletedFock Mode)),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.completedCreateField v))\n      (SecondQuantization.Fermionic.completedCreateField w) =\n    0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (v w : ↥(SecondQuantization.Common.CompletedFock Mode)),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.completedCreateField v))\n      (SecondQuantization.Fermionic.completedCreateField w) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151649,7 +151649,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.completedCreate i))\n      (SecondQuantization.Fermionic.completedAnnihilate j) =\n    if i = j then ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode) else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.completedCreate i))\n      (SecondQuantization.Fermionic.completedAnnihilate j) =\n    if i = j then ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode) else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151693,7 +151693,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.completedCreate i))\n      (SecondQuantization.Fermionic.completedCreate j) =\n    0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  ((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.completedCreate i))\n      (SecondQuantization.Fermionic.completedCreate j) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151716,7 +151716,7 @@
       "SecondQuantization.Fermionic.completedAnticomm_createField_createField"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Common.continuousLinearMap_ext_algebraicCore",
       "SecondQuantization.Fermionic.anticomm_create_create",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations.0.SecondQuantization.Fermionic.completedCreate_algebraicToCompleted"
@@ -157989,10 +157989,10 @@
     ],
     "dependencies": [
       "Complex.one_add_exp_ofReal_ne_zero",
-      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator",
+      "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.grandCanonicalEnergy_eq_shifted",
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -158456,7 +158456,7 @@
       "Complex.one_add_exp_ofReal_ne_zero",
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis_orderIso",
       "SecondQuantization.Fermionic.heisenbergEvolve_timedFieldOperator",
-      "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_timedFieldOperator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -160053,6 +160053,100 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (A B : SecondQuantization.Common.FieldLabel Mode),\n  ((ScalarExchange.qCommutator ↑SecondQuantization.Common.Statistics.fermion.zetaInt)\n        (SecondQuantization.Fermionic.bareExternalFieldOperator A))\n      (SecondQuantization.Fermionic.bareExternalFieldOperator B) =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion A B • LinearMap.id",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
+    "externalAxioms": [],
+    "docString": "The bare fermionic zeta-commutator of two labelled fields is a scalar identity operator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
+      "SecondQuantization.Fermionic.qCommutator_timedFieldOperator"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.anticomm_annihilate_annihilate",
+      "SecondQuantization.Fermionic.anticomm_annihilate_create",
+      "SecondQuantization.Fermionic.anticomm_create_annihilate",
+      "SecondQuantization.Fermionic.anticomm_create_create"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
+      "SecondQuantization.Fermionic.qCommutator_timedFieldOperator"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (A B : SecondQuantization.Common.TimedField Mode),\n  ((ScalarExchange.qCommutator ↑SecondQuantization.Common.Statistics.fermion.zetaInt)\n        (SecondQuantization.Fermionic.timedFieldOperator ε A))\n      (SecondQuantization.Fermionic.timedFieldOperator ε B) =\n    SecondQuantization.Fermionic.timedFieldCommutatorCoeff ε A B • LinearMap.id",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.qCommutator_timedFieldOperator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
+    "externalAxioms": [],
+    "docString": "Two evolved fields satisfy the scalar zeta-commutator hypothesis.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator",
+      "SecondQuantization.Fermionic.timedFieldOperator_eq_smul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (x y : Site),\n  star (SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n    SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit y x)",
     "standardAxioms": [
       "Classical.choice",
@@ -160970,7 +161064,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction_eq",
       "SecondQuantization.Fermionic.heisenbergEvolve_timedFieldOperator",
-      "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_timedFieldOperator"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare"
@@ -160980,7 +161074,7 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction_eq",
       "SecondQuantization.Fermionic.heisenbergEvolve_timedFieldOperator",
-      "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator"
+      "SecondQuantization.Fermionic.qCommutator_timedFieldOperator"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -161846,100 +161940,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (A B : SecondQuantization.Common.FieldLabel Mode),\n  ((ScalarExchange.zetaCommutator ↑SecondQuantization.Common.Statistics.fermion.zetaInt)\n        (SecondQuantization.Fermionic.bareExternalFieldOperator A))\n      (SecondQuantization.Fermionic.bareExternalFieldOperator B) =\n    SecondQuantization.Common.FieldLabel.exchangeValue SecondQuantization.Common.Statistics.fermion A B • LinearMap.id",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
-    "externalAxioms": [],
-    "docString": "The bare fermionic zeta-commutator of two labelled fields is a scalar identity operator.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
-      "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.anticomm_annihilate_annihilate",
-      "SecondQuantization.Fermionic.anticomm_annihilate_create",
-      "SecondQuantization.Fermionic.anticomm_create_annihilate",
-      "SecondQuantization.Fermionic.anticomm_create_create"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
-      "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (ε : Mode → ℝ) (A B : SecondQuantization.Common.TimedField Mode),\n  ((ScalarExchange.zetaCommutator ↑SecondQuantization.Common.Statistics.fermion.zetaInt)\n        (SecondQuantization.Fermionic.timedFieldOperator ε A))\n      (SecondQuantization.Fermionic.timedFieldOperator ε B) =\n    SecondQuantization.Fermionic.timedFieldCommutatorCoeff ε A B • LinearMap.id",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.zetaCommutator_timedFieldOperator",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
-    "externalAxioms": [],
-    "docString": "Two evolved fields satisfy the scalar zeta-commutator hypothesis.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.timedFieldOperator_eq_smul",
-      "SecondQuantization.Fermionic.zetaCommutator_bareExternalFieldOperator"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181481,7 +181481,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i j : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.annihilate i))\n        (SecondQuantization.Bosonic.annihilate j))\n      (SecondQuantization.Common.basisState n) =\n    0",
+    "statement": "∀ {Mode : Type u_1} (i j : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.annihilate i)) (SecondQuantization.Bosonic.annihilate j))\n      (SecondQuantization.Common.basisState n) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181503,7 +181503,7 @@
       "SecondQuantization.Bosonic.comm_annihilate_annihilate"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Bosonic.annihilate_basisState_eq",
       "SecondQuantization.Bosonic.removeOccupation_apply_ne",
       "SecondQuantization.Bosonic.removeOccupation_comm"
@@ -181528,7 +181528,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i j : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.annihilate i)) (SecondQuantization.Bosonic.create j))\n      (SecondQuantization.Common.basisState n) =\n    if i = j then SecondQuantization.Common.basisState n else 0",
+    "statement": "∀ {Mode : Type u_1} (i j : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.annihilate i)) (SecondQuantization.Bosonic.create j))\n      (SecondQuantization.Common.basisState n) =\n    if i = j then SecondQuantization.Common.basisState n else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181550,7 +181550,7 @@
       "SecondQuantization.Bosonic.comm_annihilate_create"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Bosonic.annihilate_basisState_eq",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.createOccupation_apply_ne",
@@ -181579,7 +181579,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (i j : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (((ScalarExchange.zetaCommutator 1) (SecondQuantization.Bosonic.create i)) (SecondQuantization.Bosonic.create j))\n      (SecondQuantization.Common.basisState n) =\n    0",
+    "statement": "∀ {Mode : Type u_1} (i j : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.create i)) (SecondQuantization.Bosonic.create j))\n      (SecondQuantization.Common.basisState n) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181601,7 +181601,7 @@
       "SecondQuantization.Bosonic.comm_create_create"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Bosonic.createOccupation_apply_ne",
       "SecondQuantization.Bosonic.createOccupation_comm",
       "SecondQuantization.Bosonic.create_basisState_eq"
@@ -185975,7 +185975,7 @@
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_annihilateDual"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Common.linearMap_ext_basisState",
       "SecondQuantization.Fermionic.annihilate_basisState_of_not_mem",
       "SecondQuantization.Fermionic.anticomm_annihilate_create_basisState",
@@ -186402,7 +186402,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.annihilate i))\n        (SecondQuantization.Fermionic.annihilate j))\n      (SecondQuantization.Common.basisState n) =\n    0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.annihilate i))\n        (SecondQuantization.Fermionic.annihilate j))\n      (SecondQuantization.Common.basisState n) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186424,7 +186424,7 @@
       "SecondQuantization.Fermionic.anticomm_annihilate_annihilate"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Fermionic.toggleOccupation_comm",
       "SecondQuantization.Fermionic.toggleOccupation_of_mem",
       "SecondQuantization.Fermionic.toggleOccupation_of_not_mem",
@@ -186452,7 +186452,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (((ScalarExchange.zetaCommutator (-1)) (SecondQuantization.Fermionic.create i))\n        (SecondQuantization.Fermionic.create j))\n      (SecondQuantization.Common.basisState n) =\n    0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode) (n : SecondQuantization.Fermionic.Occupation Mode),\n  (((ScalarExchange.qCommutator (-1)) (SecondQuantization.Fermionic.create i)) (SecondQuantization.Fermionic.create j))\n      (SecondQuantization.Common.basisState n) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186474,7 +186474,7 @@
       "SecondQuantization.Fermionic.anticomm_create_create"
     ],
     "dependencies": [
-      "ScalarExchange.zetaCommutator_apply",
+      "ScalarExchange.qCommutator_apply",
       "SecondQuantization.Fermionic.toggleOccupation_comm",
       "SecondQuantization.Fermionic.toggleOccupation_of_mem",
       "SecondQuantization.Fermionic.toggleOccupation_of_not_mem",
@@ -187070,7 +187070,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (v w : Mode →₀ ℂ),\n  ((ScalarExchange.zetaCommutator (-1)) (star (SecondQuantization.Fermionic.createFieldCore✝ v)))\n      (SecondQuantization.Fermionic.createFieldCore✝ w) =\n    inner ℂ (SecondQuantization.Common.algebraicToCompleted v) (SecondQuantization.Common.algebraicToCompleted w) •\n      ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (v w : Mode →₀ ℂ),\n  ((ScalarExchange.qCommutator (-1)) (star (SecondQuantization.Fermionic.createFieldCore✝ v)))\n      (SecondQuantization.Fermionic.createFieldCore✝ w) =\n    inner ℂ (SecondQuantization.Common.algebraicToCompleted v) (SecondQuantization.Common.algebraicToCompleted w) •\n      ContinuousLinearMap.id ℂ ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
