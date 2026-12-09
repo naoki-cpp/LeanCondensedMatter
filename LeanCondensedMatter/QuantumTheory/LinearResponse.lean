@@ -1,5 +1,4 @@
-import LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate

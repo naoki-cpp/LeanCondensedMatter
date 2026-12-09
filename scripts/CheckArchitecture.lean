@@ -282,7 +282,7 @@ private def equationsOfMotionOwnerRequirements : Array OwnerRequirement :=
 
 private def conservationOwnerRequirements : Array OwnerRequirement :=
   let conservationModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
-  let densityExpectationModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
+  let densityExpectationModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
   #[
     { declaration := `QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian, moduleName := conservationModule },

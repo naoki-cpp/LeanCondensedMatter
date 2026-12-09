@@ -127,17 +127,26 @@
     {
       "id": "linearResponsePackageBoundary",
       "sourceRoots": [
+        "LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean",
+        "LeanCondensedMatter/QuantumTheory/DensityOperator/Expectation.lean",
         "LeanCondensedMatter/QuantumTheory/LinearResponse"
       ],
       "coveragePrefixes": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation",
+        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics"
       ],
       "layers": [
         {
-          "id": "expectation",
+          "id": "normalizedFunctional",
           "modulePrefixes": [
-            "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation"
+            "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional"
+          ]
+        },
+        {
+          "id": "densityExpectation",
+          "modulePrefixes": [
+            "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation"
           ]
         },
         {
@@ -149,7 +158,11 @@
       ],
       "edges": [
         {
-          "upstream": "expectation",
+          "upstream": "normalizedFunctional",
+          "downstream": "densityExpectation"
+        },
+        {
+          "upstream": "densityExpectation",
           "downstream": "dynamics"
         }
       ]
