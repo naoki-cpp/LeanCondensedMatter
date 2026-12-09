@@ -48,7 +48,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     (freeThermalPairValue (fun i => ε i - μ) β)
     (fun {_} d order => by
       unfold Common.orderedVertexPairingEvaluation
-      exact continuous_const) β
+      exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) β
   have hZ :
       PowerSeries.constantCoeff
           (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g)) = 1 :=
