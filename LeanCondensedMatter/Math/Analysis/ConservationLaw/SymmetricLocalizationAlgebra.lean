@@ -34,7 +34,7 @@ noncomputable def localizedQuantityFunctional
     (M : Test →ₗ[K] A) :
     A →ₗ[K] (Test →ₗ[K] A) :=
   ((LinearMap.llcomp K Test A A).flip M).comp
-    (LinearMap.symmetrizedProductBilinear (K := K) A).flip
+    (LinearMap.symmetrizedProduct (K := K) (A := A)).flip
 
 @[simp]
 theorem localizedQuantityFunctional_apply
