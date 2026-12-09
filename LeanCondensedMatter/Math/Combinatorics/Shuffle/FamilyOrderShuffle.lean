@@ -481,11 +481,13 @@ theorem sum_order_eq_mul_prod_sum_familyOrders
     _ = ∑ orders : FamilyOrdersOf F size,
         c * ∏ i, localWeight i (orders i) := by
       rw [Fintype.sum_prod_type]
-      exact Fintype.sum_congr _ _ hshuffle
+      apply Fintype.sum_congr
+      intro orders
+      exact hshuffle orders
     _ = _ := by
       rw [← Finset.mul_sum]
       congr 1
-      exact (Finset.prod_univ_sum
+      simpa using (Finset.prod_univ_sum
         (fun i => (Finset.univ : Finset (Fin (size i) ≃ F i))) localWeight).symm
 
 end Combinatorics
