@@ -38,6 +38,16 @@ def finiteHilbertEquiv (b : Module.Basis Mode ℂ V) :
     AlgebraicFock V ≃ₗ[ℂ] Common.FiniteHilbertFock (Occupation Mode) :=
   (occupationEquiv b).symm.trans Common.finiteHilbertFockEquiv
 
+/-- The degree-one embedding of a basis vector is the singleton occupation state. -/
+theorem finiteHilbertEquiv_oneParticle_basis (b : Module.Basis Mode ℂ V) (i : Mode) :
+    finiteHilbertEquiv b (oneParticle V (b i)) =
+      Common.finiteHilbertBasisState ({i} : Occupation Mode) := by
+  rw [← exteriorBasis_singleton b i]
+  change Common.finiteHilbertFockEquiv ((occupationEquiv b).symm
+    (b.ExteriorAlgebra {i})) = _
+  rw [occupationEquiv_symm_exteriorBasis]
+  exact Common.finiteHilbertFockEquiv_basisState _
+
 /-- Transport along a one-particle map carrying one indexed basis to another does
 not change the occupation-Hilbert coordinates of an exterior vector. This
 also applies to an algebraic one-particle space without an inner product. -/
@@ -482,22 +492,16 @@ theorem boundedOneBodyMatrixUnit_apply_singleton (x y : Site) :
     boundedOneBodyOperator (Finsupp.matrixUnit x y)
         (Common.finiteHilbertBasisState ({y} : Occupation Site)) =
       Common.finiteHilbertBasisState ({x} : Occupation Site) := by
-  rw [boundedOneBodyMatrixUnit_eq_create_comp_annihilate]
-  change finiteHilbertCreate x
-      (finiteHilbertAnnihilate y
-        (Common.finiteHilbertBasisState ({y} : Occupation Site))) = _
-  have hy : fermionSign y ({y} : Occupation Site) = 1 := by
-    calc
-      fermionSign y ({y} : Occupation Site) =
-          fermionSign y (insertOccupation y (vacuum : Occupation Site)) := by
-        simp [insertOccupation, vacuum]
-      _ = fermionSign y (vacuum : Occupation Site) :=
-        fermionSign_insertOccupation_of_not_lt (lt_irrefl y)
-      _ = 1 := fermionSign_vacuum y
-  rw [finiteHilbertAnnihilate_basisState_of_mem (by simp), hy]
-  simp only [Int.cast_one, one_smul]
-  rw [finiteHilbertCreate_basisState_of_not_mem (by simp [removeOccupation])]
-  simp [fermionSign, removeOccupation, insertOccupation]
+  let b : Module.Basis Site ℂ (Site →₀ ℂ) := Finsupp.basisSingleOne
+  rw [← AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b y,
+    ← AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b x]
+  change AlgebraicFock.finiteHilbertOperatorAlgEquiv b
+    (AlgebraicFock.dGamma _ (Finsupp.matrixUnit x y))
+    (AlgebraicFock.finiteHilbertEquiv b (AlgebraicFock.oneParticle _ (b y))) = _
+  rw [AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle]
+  congr 2
+  change Finsupp.single x (Finsupp.single y (1 : ℂ) y) = Finsupp.single x 1
+  rw [Finsupp.single_eq_same]
 
 /-- A bounded second-quantized matrix unit kills a one-particle singleton state whose occupied site
 is not its source site. -/
@@ -505,13 +509,16 @@ is not its source site. -/
 theorem boundedOneBodyMatrixUnit_apply_singleton_of_ne (x y z : Site) (h : z ≠ y) :
     boundedOneBodyOperator (Finsupp.matrixUnit x y)
         (Common.finiteHilbertBasisState ({z} : Occupation Site)) = 0 := by
-  rw [boundedOneBodyMatrixUnit_eq_create_comp_annihilate]
-  change finiteHilbertCreate x
-      (finiteHilbertAnnihilate y
-        (Common.finiteHilbertBasisState ({z} : Occupation Site))) = 0
-  rw [finiteHilbertAnnihilate_basisState_of_not_mem]
-  · exact map_zero _
-  · simpa [eq_comm] using h
+  let b : Module.Basis Site ℂ (Site →₀ ℂ) := Finsupp.basisSingleOne
+  rw [← AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b z]
+  change AlgebraicFock.finiteHilbertOperatorAlgEquiv b
+    (AlgebraicFock.dGamma _ (Finsupp.matrixUnit x y))
+    (AlgebraicFock.finiteHilbertEquiv b (AlgebraicFock.oneParticle _ (b z))) = 0
+  rw [AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle]
+  have hzero : Finsupp.matrixUnit (R := ℂ) x y (b z) = 0 := by
+    change Finsupp.single x (Finsupp.single z (1 : ℂ) y) = 0
+    rw [Finsupp.single_eq_of_ne (Ne.symm h), Finsupp.single_zero]
+  rw [hzero, map_zero, map_zero]
 
 /-- Taking the Hilbert-space adjoint reverses the oriented one-particle matrix unit. -/
 @[simp]
