@@ -67,5 +67,46 @@ theorem inner_heisenbergEvolution_of_eigenvectors
         inner ℂ final (A initial) := by ring
     _ = _ := by rw [hphase]
 
+/-- The backward Heisenberg Laplace transform multiplies each matrix element
+between energy eigenvectors by the corresponding resolvent denominator.
+No eigenbasis completeness, normalization or occupation data is needed. -/
+theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
+    (initial final : H) (energyInitial energyFinal : ℝ)
+    (hinitial : system.hamiltonian.1 initial = (energyInitial : ℂ) • initial)
+    (hfinal : system.hamiltonian.1 final = (energyFinal : ℂ) • final)
+    (A : H →L[ℂ] H) (η : ℝ) (hη : 0 < η) :
+    inner ℂ final (backwardHeisenbergLaplaceTransform system η A initial) =
+      ((η : ℂ) + Complex.I * (((energyFinal - energyInitial) / system.hbar : ℝ) : ℂ))⁻¹ *
+        inner ℂ final (A initial) := by
+  let z : ℂ := (η : ℂ) +
+    Complex.I * (((energyFinal - energyInitial) / system.hbar : ℝ) : ℂ)
+  let f : ℝ → H →L[ℂ] H := fun τ =>
+    Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+      heisenbergEvolution (freePropagatorGroup system) (-τ) A
+  let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
+    (innerSL ℂ final).comp (ContinuousLinearMap.apply ℂ H initial)
+  have hi : MeasureTheory.IntegrableOn f (Set.Ioi 0) MeasureTheory.volume :=
+    integrableOn_backwardHeisenbergLaplaceIntegrand system η hη A
+  change L (∫ τ in Set.Ioi (0 : ℝ), f τ) = _
+  rw [← L.integral_comp_comm hi]
+  have hp (τ : ℝ) :
+      L (f τ) = Complex.exp (-z * (τ : ℂ)) * inner ℂ final (A initial) := by
+    change inner ℂ final ((f τ) initial) = _
+    simp only [f, smul_apply, inner_smul_right,
+      inner_heisenbergEvolution_of_eigenvectors system initial final
+        energyInitial energyFinal hinitial hfinal A (-τ)]
+    rw [← mul_assoc, ← Complex.exp_add]
+    congr 2
+    dsimp only [z]
+    push_cast
+    ring
+  simp_rw [hp]
+  rw [MeasureTheory.integral_mul_const]
+  have hz : (-z).re < 0 := by
+    simpa [z] using neg_lt_zero.mpr hη
+  rw [show (∫ τ : ℝ in Set.Ioi 0, Complex.exp (-z * (τ : ℂ))) = z⁻¹ by
+    simpa using integral_exp_mul_complex_Ioi (a := -z) hz 0]
+  rfl
+
 end
 end QuantumTheory.LinearResponse
