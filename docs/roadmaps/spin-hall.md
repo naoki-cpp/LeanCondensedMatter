@@ -624,7 +624,7 @@ evaluation is the specialization
 `adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable`.
 It only requires probability one at the occupied orbital; nonnegative
 normalized probabilities force all other weights to vanish, as shown by
-`eigenbasisNormalizedExpectation_eq_pure_of_single`. The one-body and
+`eigenbasisNormalizedFunctional_eq_pure_of_single`. The one-body and
 many-body Hamiltonians must be related by finite second quantization and
 use the same hbar; these are explicit hypotheses.
 

@@ -87,12 +87,12 @@ theorem evolveDensityOperator_eq_self_of_commute_hamiltonian
 
 /-- A density operator commuting with the Hamiltonian defines a stationary normalized expectation
 for the existing linear-response API. -/
-theorem isStationary_toNormalizedExpectation_of_commute_hamiltonian
+theorem isStationary_toNormalizedFunctional_of_commute_hamiltonian
     (ρ : DensityOperator H) (hρ : Commute system.hamiltonian.1 ρ.op) :
-    IsStationary (freePropagatorGroup system) ρ.toNormalizedExpectation := by
+    IsStationary (freePropagatorGroup system) ρ.toNormalizedFunctional := by
   intro t A
-  rw [DensityOperator.toNormalizedExpectation_apply,
-    DensityOperator.toNormalizedExpectation_apply]
+  rw [DensityOperator.toNormalizedFunctional_apply,
+    DensityOperator.toNormalizedFunctional_apply]
   rw [heisenbergEvolution_apply,
     ← ρ.expectation_unitaryConjugate (freePropagatorGroup system (Multiplicative.ofAdd t)) A]
   exact congrArg (fun σ : DensityOperator H => σ.expectation A)
@@ -103,9 +103,9 @@ rank-one density expectation, including on non-self-adjoint operators. -/
 theorem isStationary_pure_of_eigenvector
     (ψ : ↥(Metric.sphere (0 : H) 1)) (energy : ℝ)
     (hψ : system.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
-    IsStationary (freePropagatorGroup system) (pure ψ).toNormalizedExpectation := by
+    IsStationary (freePropagatorGroup system) (pure ψ).toNormalizedFunctional := by
   intro t A
-  simp only [DensityOperator.toNormalizedExpectation_apply, DensityOperator.expectation_pure]
+  simp only [DensityOperator.toNormalizedFunctional_apply, DensityOperator.expectation_pure]
   rw [inner_heisenbergEvolution_of_eigenvectors system ψ.1 ψ.1 energy energy hψ hψ A t]
   simp
 

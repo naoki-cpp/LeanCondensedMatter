@@ -97,7 +97,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 susceptibility of its Hamiltonian time derivative. This uses bounded free
 dynamics, not a stationarity or spectral-basis hypothesis. -/
 theorem hasDerivAt_commutatorSusceptibility_lag
-    (system : BoundedFreeSystem H) (expectation : NormalizedExpectation H)
+    (system : BoundedFreeSystem H) (expectation : NormalizedFunctional H)
     (D B : H →L[ℂ] H) (t : ℝ) :
     HasDerivAt
       (fun s => commutatorSusceptibility (freePropagatorGroup system)
@@ -115,7 +115,7 @@ theorem hasDerivAt_commutatorSusceptibility_lag
 /-- On a nonnegative observation interval the causal kernel of a bounded free
 system is continuous, hence its phase-weighted integral exists. -/
 theorem intervalIntegrable_finiteTimeRetardedIntegrand
-    (system : BoundedFreeSystem H) (expectation : NormalizedExpectation H)
+    (system : BoundedFreeSystem H) (expectation : NormalizedFunctional H)
     (A B : H →L[ℂ] H) (ω η T : ℝ) (hT : 0 ≤ T) :
     IntervalIntegrable (fun s : ℝ => adiabaticFrequencyPhase ω η (T - s) *
       retardedSusceptibility (freePropagatorGroup system) system.hbar expectation A B T s)
@@ -152,7 +152,7 @@ lag phase `exp ((i ω - η) (T - s))` while the explicit observable variation co
 contact expectation at `T`. No stationarity or infinite-time limit is assumed. -/
 noncomputable def finiteTimeAdiabaticResponse
     (channel : ResponseChannel H)
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedFunctional H)
     (ω η T : ℝ) : ℂ :=
   (∫ s in (0 : ℝ)..T,
       adiabaticFrequencyPhase ω η (T - s) *
@@ -162,7 +162,7 @@ noncomputable def finiteTimeAdiabaticResponse
 /-- A fixed-observable channel has no contact contribution, so its finite-time adiabatic response is
 exactly the retarded measured/source transform. -/
 theorem finiteTimeAdiabaticResponse_fixed
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedFunctional H)
     (measured source : H →L[ℂ] H) (ω η T : ℝ) :
     (fixed measured source).finiteTimeAdiabaticResponse U hbar expectation ω η T =
       ∫ s in (0 : ℝ)..T,
@@ -176,7 +176,7 @@ theorem finiteTimeAdiabaticResponse_fixed
 stationary observable-variation expectation. The source value at observation time is factored out. -/
 theorem finiteTimeAdiabaticResponse_eq_stationaryLag
     (channel : ResponseChannel H)
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedFunctional H)
     (hstationary : IsStationary U expectation)
     (ω η : ℝ) {T : ℝ} (hT : 0 ≤ T) :
     channel.finiteTimeAdiabaticResponse U hbar expectation ω η T =
@@ -219,7 +219,7 @@ phase derivative times the displacement transform. The equal-time contact
 cancels the lower integration-by-parts boundary exactly. -/
 theorem finiteTimeAdiabaticResponse_of_displacement
     (channel : ResponseChannel H) (system : BoundedFreeSystem H)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D : H →L[ℂ] H)
     (hJ : channel.measured =
@@ -273,7 +273,7 @@ theorem finiteTimeAdiabaticResponse_linearMixing
     (R : I → I → ℂ) (S : J → J → ℂ)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (hbar : ℝ) (expectation : NormalizedFunctional H)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = ∑ k, R i k • measured k)
     (hSource : ∀ j, Φ (source j) = ∑ l, S j l • source l)
@@ -376,7 +376,7 @@ theorem finiteTimeAdiabaticResponse_exists_intertwiningMap
     (variation : I → J → (H →L[ℂ] H))
     (hU : ∀ g t, symmetry g (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (hbar : ℝ) (expectation : NormalizedFunctional H)
     (hω : ∀ g A, expectation (symmetry g A) = expectation A)
     (hMeasured : ∀ g i, symmetry g (measured i) =
       ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k)

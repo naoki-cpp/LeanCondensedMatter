@@ -82,7 +82,7 @@ theorem sourceCoupledInteractionPropagator_eq_positiveSourceDyson
 /-- Substituting `V(t) = -f(t) B` into the general response integral produces the conventional
 positive `i/ℏ` prefactor. -/
 theorem sourceCoupled_responseIntegral_eq
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (f : ℝ → ℝ) (B A : H →L[ℂ] H) (t : ℝ) :
     ((-(Complex.I / (hbar : ℂ))) •
       ∫ s in (0 : ℝ)..t,
@@ -132,7 +132,7 @@ theorem sourceCoupled_responseIntegral_eq
 /-- The bounded Kubo formula for the standard source convention
 `H_λ(t) = H₀ - λ f(t) B`. -/
 theorem hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (f : ℝ → ℝ) {B : H →L[ℂ] H} (hB : IsSelfAdjoint B)
     (A : H →L[ℂ] H) {β M t : ℝ} (hM : 0 ≤ M)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
@@ -164,7 +164,7 @@ theorem hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo
 /-- The bounded scalar-source Kubo formula written as a causal convolution with the retarded
 susceptibility. -/
 theorem hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_retarded
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional H)
     (f : ℝ → ℝ) {B : H →L[ℂ] H} (hB : IsSelfAdjoint B)
     (A : H →L[ℂ] H) {β M t : ℝ} (hM : 0 ≤ M)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
