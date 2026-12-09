@@ -95,9 +95,9 @@ theorem physicalGenerator_eq_of_schrodingerDerivative {W : Type*} [NormedAddComm
   rw [hc, one_smul]
 
 set_option maxHeartbeats 800000 in
-/-- The generator of an affine pullback. Spatial translations use direction
-`-v` and momentum translations use `v` under the negative Fourier phase
-convention. No operator-domain or self-adjointness claim is implicit. -/
+-- Explicit composition arguments avoid expensive normed-space instance search.
+/-- The generator of an affine pullback, including spatial translations
+with direction `-v`. No operator-domain or self-adjointness claim is implicit. -/
 theorem physicalGenerator_affinePullback {E W : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]

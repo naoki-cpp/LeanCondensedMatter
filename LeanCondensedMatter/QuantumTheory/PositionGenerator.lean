@@ -7,52 +7,29 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Position from momentum translations
+# Position and translations
 
-The real-space representation of a momentum translation multiplies each
-configuration by its position phase. The existing lattice position
-operator is recovered coordinatewise on the algebraic finite-support
-space. The continuum momentum-space derivative is supplied by
-`physicalGenerator_affinePullback`; Fourier equivalence on a
-specified analytic domain is a separate statement.
+Position is the coordinate multiplication operator in a configuration
+representation. Its phase action is meaningful even without a momentum
+representation. Canonical commutation requires the additional physical
+assumption of spatial translation covariance.
 -/
 
 namespace LatticeGeometry
 
 variable {Site E : Type*} [AddCommGroup E] [Module ℝ E]
 
-/-- Momentum translation in the real-space lattice representation.
-The phase sign corresponds to forward pullback in momentum space. -/
-noncomputable def momentumTranslation (geometry : LatticeGeometry Site E)
-    (d : E →ₗ[ℝ] ℝ) (ℏ t : ℝ) :
-    (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  Finsupp.diagonalOperator (fun x =>
-    Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) *
-      (d (geometry.position x) : ℂ))))
-
-/-- The already defined lattice position is the infinitesimal generator of
-the momentum-translation phase at every site. No finite lattice assumption
-or norm on the algebraic state space is needed. -/
+/-- The existing coordinate multiplication operator is also the generator
+of its position-dependent phase. This does not assume that the lattice
+admits a momentum representation. -/
 theorem directionalPosition_eq_physicalGenerator
     (geometry : LatticeGeometry Site E) (d : E →ₗ[ℝ] ℝ)
     (ℏ : ℝ) (hℏ : ℏ ≠ 0) (ψ : Site →₀ ℂ) (x : Site) :
     geometry.directionalPosition d ψ x =
       QuantumTheory.physicalGenerator ℏ (fun t : ℝ =>
-        geometry.momentumTranslation d ℏ t ψ x) := by
-  change Finsupp.diagonalOperator (fun y => (d (geometry.position y) : ℂ)) ψ x = _
-  simp only [momentumTranslation, Finsupp.diagonalOperator_apply]
-  exact (QuantumTheory.physicalGenerator_phase ℏ hℏ (d (geometry.position x)) (ψ x)).symm
-
-/-- The momentum-translation phases compose by addition of their parameters. -/
-theorem momentumTranslation_add (geometry : LatticeGeometry Site E)
-    (d : E →ₗ[ℝ] ℝ) (ℏ t s : ℝ) :
-    geometry.momentumTranslation d ℏ (t + s) =
-      geometry.momentumTranslation d ℏ t * geometry.momentumTranslation d ℏ s := by
-  unfold momentumTranslation
-  rw [← map_mul]
-  congr 1
-  funext x
-  simp only [Pi.mul_apply, Complex.ofReal_add, add_mul, Complex.exp_add]
+        Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) *
+          (d (geometry.position x) : ℂ))) * ψ x) :=
+  (QuantumTheory.physicalGenerator_phase ℏ hℏ (d (geometry.position x)) (ψ x)).symm
 
 end LatticeGeometry
 
@@ -117,7 +94,7 @@ theorem lie_position_momentum_of_translationCovariance
         ((c : ℂ) * inner ℂ (j φ) (j ψ)) 0 := by
       have ht : HasDerivAt (fun t : ℝ => t * c) c 0 := by
         simpa only [id_eq, one_mul] using (hasDerivAt_id (0 : ℝ)).mul_const c
-      simpa [hzero, Complex.real_smul] using ht.smul (hinner φ ψ)
+      simpa [hzero, Pi.smul_apply, Complex.real_smul] using ht.smul (hinner φ ψ)
     have hl := hinner (X φ) ψ
     rw [hfun] at hl
     have he := hl.unique ((hinner φ (X ψ)).add hproduct)

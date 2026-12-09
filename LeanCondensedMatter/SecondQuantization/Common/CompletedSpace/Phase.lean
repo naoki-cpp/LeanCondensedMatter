@@ -1,90 +1,66 @@
 import LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution
 import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 set_option linter.style.header false
 
 /-!
-# Phase rotations and their occupation generators
+# Real diagonal generators
 
-An arbitrary real diagonal weight defines a phase rotation on the entire
-completed configuration space. Its strongly differentiable vectors on
-the maximal weighted domain recover the existing diagonal operator.
-Particle number and charge are obtained by choosing the existing
-`particleNumber` and `occupationEnergy` weights. Composition, unitarity
-and the strong derivative follow from the existing Stone API, with the
-parameter normalized as `U(t) = exp(-it Q)`.
+The occupation grading and mode-weighted sums define the observables.
+Their unitary phases are the existing Stone evolution of the corresponding
+maximal diagonal operator, with dimensionless parameter (`ℏ = 1`).
+No new phase-operator definition or momentum representation is required.
 -/
 
 namespace SecondQuantization.Common
 
-noncomputable section
-
 variable {Config : Type*}
 
-private theorem diagonalPhase_norm (w t : ℝ) :
-    ‖Complex.exp (t • ((-Complex.I : ℂ) * (w : ℂ)))‖ ≤ 1 := by
-  rw [Complex.norm_exp]
-  simp [Complex.real_smul, Complex.mul_re]
-
-/-- Coordinate phase rotation for real configuration weights, independently
-of the generator-domain construction. -/
-def completedDiagonalPhase (w : Config → ℝ) (t : ℝ) :
-    CompletedFock Config →L[ℂ] CompletedFock Config :=
-  completedBoundedDiagonalOperator
-    (fun n => Complex.exp (t • ((-Complex.I : ℂ) * (w n : ℂ))))
-    zero_le_one (fun n => diagonalPhase_norm (w n) t)
-
-/-- The explicit phase action agrees with Stone evolution of the real
-maximal diagonal operator; equality on the dense basis suffices. -/
-theorem completedDiagonalPhase_eq_stoneEvolution (w : Config → ℝ) (t : ℝ) :
-    completedDiagonalPhase w t =
-      LinearPMap.stoneEvolution (completedDiagonalOperator (fun n => (w n : ℂ)))
-        (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp)) t := by
-  apply continuousLinearMap_ext_completedBasis
-  intro n
-  rw [completedDiagonalPhase, completedBoundedDiagonalOperator_basisState]
-  exact (LinearPMap.stoneEvolution_eigenvector
-    (completedDiagonalOperator (fun n => (w n : ℂ)))
-    (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp))
-    ⟨completedBasisState n, completedBasisState_mem_completedDiagonalDomain _ n⟩
-    (w n) (completedDiagonalOperator_basisState _ n) t).symm
+/-- Stone evolution of a real diagonal operator multiplies every
+configuration by its scalar phase. The number and charge cases use the
+existing particle-number and occupation-weighted sums respectively. -/
+theorem stoneEvolution_completedDiagonalOperator_apply (w : Config → ℝ)
+    (t : ℝ) (ψ : CompletedFock Config) (n : Config) :
+    LinearPMap.stoneEvolution (completedDiagonalOperator (fun c => (w c : ℂ)))
+      (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun c => by simp)) t ψ n =
+      Complex.exp (t • ((-Complex.I : ℂ) * (w n : ℂ))) * ψ n := by
+  let B := completedBoundedDiagonalOperator
+    (fun c => Complex.exp (t • ((-Complex.I : ℂ) * (w c : ℂ)))) zero_le_one
+    (fun c => by
+      rw [Complex.norm_exp]
+      simp [Complex.real_smul, Complex.mul_re])
+  have hB : B =
+      LinearPMap.stoneEvolution (completedDiagonalOperator (fun c => (w c : ℂ)))
+        (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun c => by simp)) t := by
+    apply continuousLinearMap_ext_completedBasis
+    intro c
+    dsimp only [B]
+    rw [completedBoundedDiagonalOperator_basisState]
+    exact (LinearPMap.stoneEvolution_eigenvector
+      (completedDiagonalOperator (fun c => (w c : ℂ)))
+      (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun c => by simp))
+      ⟨completedBasisState c, completedBasisState_mem_completedDiagonalDomain _ c⟩
+      (w c) (completedDiagonalOperator_basisState _ c) t).symm
+  rw [← hB]
+  rfl
 
 local instance (priority := 2000) : NormedSpace ℝ (CompletedFock Config) :=
   NormedSpace.complexToReal
 
-/-- The strong derivative recovers the existing diagonal operator on its
-maximal weighted domain, without assuming a bounded weight or finite basis. -/
-theorem completedDiagonalPhase_generator (w : Config → ℝ)
-    (ψ : (completedDiagonalOperator (fun n => (w n : ℂ))).domain) :
-    QuantumTheory.physicalGenerator 1 (fun t : ℝ => completedDiagonalPhase w t ψ) =
-      completedDiagonalOperator (fun n => (w n : ℂ)) ψ := by
+/-- The existing diagonal observable is its Stone phase's strong
+infinitesimal generator on its domain, with no boundedness hypothesis. -/
+theorem completedDiagonalOperator_eq_physicalGenerator (w : Config → ℝ)
+    (ψ : (completedDiagonalOperator (fun c => (w c : ℂ))).domain) :
+    completedDiagonalOperator (fun c => (w c : ℂ)) ψ =
+      QuantumTheory.physicalGenerator 1 (fun t : ℝ =>
+        LinearPMap.stoneEvolution (completedDiagonalOperator (fun c => (w c : ℂ)))
+          (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun c => by simp)) t ψ) := by
+  symm
   apply QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative 1 one_ne_zero
-  have h := LinearPMap.stoneEvolution_apply_hasDerivAt_zero
-    (completedDiagonalOperator (fun n => (w n : ℂ)))
-    (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp)) ψ
-  simpa only [completedDiagonalPhase_eq_stoneEvolution, Complex.ofReal_one, div_one] using h
-
-/-- Natural-number weights give a 2π-periodic unitary phase, in particular
-the total particle-number phase in either occupation representation. -/
-theorem completedDiagonalPhase_periodic_nat (w : Config → ℕ) :
-    Function.Periodic (completedDiagonalPhase (fun n => (w n : ℝ))) (2 * Real.pi) := by
-  intro θ
-  apply continuousLinearMap_ext_completedBasis
-  intro n
-  simp only [completedDiagonalPhase, completedBoundedDiagonalOperator_basisState,
-    add_smul, Complex.exp_add]
-  have h : Complex.exp ((2 * Real.pi : ℝ) •
-      ((-Complex.I : ℂ) * ((w n : ℝ) : ℂ))) = 1 := by
-    rw [Complex.real_smul, Complex.ofReal_natCast]
-    have he : ((↑(2 * Real.pi) : ℂ) * ((-Complex.I) * (w n : ℂ))) =
-        -((w n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) := by
-      push_cast
-      ring
-    rw [he, Complex.exp_neg, Complex.exp_nat_mul, Complex.exp_two_pi_mul_I, one_pow, inv_one]
-  rw [h, mul_one]
-
-end
+  simpa only [Complex.ofReal_one, div_one] using
+    LinearPMap.stoneEvolution_apply_hasDerivAt_zero
+      (completedDiagonalOperator (fun c => (w c : ℂ)))
+      (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun c => by simp)) ψ
 
 end SecondQuantization.Common
