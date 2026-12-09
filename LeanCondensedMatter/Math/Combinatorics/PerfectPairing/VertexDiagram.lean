@@ -83,7 +83,8 @@ theorem card_groupedLeg {β : Type*} [DecidableEq β] {T : Finset β}
     (f : ↥S → ↥T) (b : ↥T) :
     Fintype.card (d.groupedLeg f b) =
       ∑ v : {v : ↥S // f v = b}, Fintype.card (Leg (d.vertexLabel v.1)) := by
-  rw [groupedLeg, Fintype.card_lex, Fintype.card_sigma]
+  change Fintype.card (Lex (Σ v : {v : ↥S // f v = b}, Leg (d.vertexLabel v.1))) = _
+  rw [Fintype.card_lex, Fintype.card_sigma]
 
 /-- Grouping vertices changes leg coordinates, not their pairing. -/
 def groupedLegEquiv {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
