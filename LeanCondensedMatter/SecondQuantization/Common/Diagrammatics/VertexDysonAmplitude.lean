@@ -76,7 +76,7 @@ theorem pow_mul_orderedVertexIntegrand_eq_prod_components
             (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
       obtain ⟨i, l⟩ := p
       exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
-    simpa only [PairingOn.weight] using
+    simpa only [PairingOn.weight, FamilySlotShuffleTo.timeAssignment] using
       PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
         (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq)
         (((VertexDiagram.orderedDataEquiv
@@ -103,7 +103,6 @@ theorem pow_mul_orderedVertexIntegrand_eq_prod_components
     simp only [FamilySlotShuffleTo.timeAssignment,
       ← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]
   rw [← mul_assoc, hpair, htime, ← Finset.prod_mul_distrib]
-
 
 variable {α Label Field : Type*} {Leg : Label → Type*}
   [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
@@ -146,7 +145,7 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
       (fun B order => (hc _ order).mul
         (intervalIntegral.Continuous.measurableLocallyBounded
           (continuous_sequenceTimeFactor f hf
-            (fun i => (d.restrictComponent B.2).vertexLabel (order i))))))
+            (fun i => (d.restrictComponent B.2).vertexLabel (order i)))))
   unfold vertexDysonAmplitude
   rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
 
