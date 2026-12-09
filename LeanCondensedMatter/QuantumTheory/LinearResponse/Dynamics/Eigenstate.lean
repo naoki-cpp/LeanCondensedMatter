@@ -106,7 +106,6 @@ theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
     simpa [z] using neg_lt_zero.mpr hη
   rw [show (∫ τ : ℝ in Set.Ioi 0, Complex.exp (-z * (τ : ℂ))) = z⁻¹ by
     simpa using integral_exp_mul_complex_Ioi (a := -z) hz 0]
-  rfl
 
 end
 end QuantumTheory.LinearResponse
