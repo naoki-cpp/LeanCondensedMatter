@@ -328,8 +328,19 @@ private theorem norm_impurity_lie_le (ω : Ω) (Y : Op) (M B : ℝ)
         (mul_le_mul hB hM (norm_nonneg _) ((norm_nonneg _).trans hB))
     _ = _ := by ring
 
-/-- For a configuration-independent initial operator and uniformly bounded
-microscopic trajectories, the exact disorder fluctuation is first order in
+private theorem norm_configuration_trajectory_eq_of_common_initial
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (X : Ω → ℝ → Op)
+    (hX : ∀ s ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
+    (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀) (s : ℝ) (ω : Ω) :
+    ‖X ω s‖ = ‖X₀‖ := by
+  rw [eq_heisenbergEvolution_neg_of_vonNeumann
+    (ensemble.configurationSystem hbar hbar_pos ω) (X ω) (fun u => hX u ω) s,
+    norm_heisenbergEvolution, hinit ω]
+
+/-- For a configuration-independent initial operator, unitary evolution bounds
+the microscopic trajectories. The exact disorder fluctuation is first order in
 the uniform impurity norm on every fixed finite time interval. -/
 theorem norm_fluctuation_le_of_common_initial
     (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
@@ -338,11 +349,14 @@ theorem norm_fluctuation_le_of_common_initial
       ((-(Complex.I / (hbar : ℂ))) •
         ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
     (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀)
-    (M B : ℝ)
-    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
-    (htrajectory : ∀ s ω, ‖X ω s‖ ≤ B) (ω : Ω) (t : ℝ) :
+    (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (ω : Ω) (t : ℝ) :
     ‖X ω t - ensemble.average (fun ξ => X ξ t)‖ ≤
-      6 * ‖Complex.I / (hbar : ℂ)‖ * M * B * |t| := by
+      6 * ‖Complex.I / (hbar : ℂ)‖ * M * ‖X₀‖ * |t| := by
+  let B := ‖X₀‖
+  have htrajectory (s : ℝ) (ω : Ω) : ‖X ω s‖ ≤ B :=
+    (ensemble.norm_configuration_trajectory_eq_of_common_initial
+      hbar hbar_pos X hX X₀ hinit s ω).le
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let E := heisenbergEvolution (freePropagatorGroup system)
   let g := fun ξ s => X ξ s - ensemble.average (fun ζ => X ζ s)
@@ -398,9 +412,7 @@ theorem norm_born_remainder_le
       ((-(Complex.I / (hbar : ℂ))) •
         ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
     (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀)
-    (M B : ℝ) (hB : 0 ≤ B)
-    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
-    (htrajectory : ∀ s ω, ‖X ω s‖ ≤ B) (t : ℝ) :
+    (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M) (t : ℝ) :
     let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
     let g := fun ξ s => X ξ s - ensemble.average (fun ζ => X ζ s)
     let c : ℂ := -(Complex.I / (hbar : ℂ))
@@ -409,8 +421,10 @@ theorem norm_born_remainder_le
       (c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
         ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))))
     ‖c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, remainder ω⁆)‖ ≤
-      48 * ‖c‖ ^ 3 * M ^ 3 * B * |t| ^ 2 := by
+      48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2 := by
   intro system g c E remainder
+  let B := ‖X₀‖
+  have hB : 0 ≤ B := norm_nonneg _
   have hM : 0 ≤ M := ensemble.uniformPotentialBound_nonneg M hpotential
   let D : ℝ := 6 * ‖c‖ * M * B * |t|
   have hg (ξ : Ω) (s : ℝ) (hs : s ∈ Set.uIoc 0 t) : ‖g ξ s‖ ≤ D := by
@@ -425,7 +439,7 @@ theorem norm_born_remainder_le
         rw [abs_of_nonpos hmem.2, abs_of_nonpos ht']
         exact neg_le_neg hmem.1
     have h := ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
-      X hX X₀ hinit M B hpotential htrajectory ξ s
+      X hX X₀ hinit M hpotential ξ s
     change ‖g ξ s‖ ≤ _ at h
     dsimp only [D]
     calc
