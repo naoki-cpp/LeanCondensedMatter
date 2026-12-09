@@ -419,7 +419,10 @@ theorem exists_dissipative_scbaSolution_of_contracting
   have hu (sigma : D) : IsUnit (ensemble.scbaShift .retarded energy broadening sigma.1) := by
     exact QuantumTheory.dissipativeSpectralShift_isUnit
       ensemble.baseHamiltonian.1 sigma.1 ensemble.baseHamiltonian.2 z hz
-      (by simpa only [z, spectralParameter_im, γ] using sigma.2)
+      (by
+        intro ψ
+        change γ * (inner ℂ ψ (sigma.1 ψ)).im ≤ 0
+        exact sigma.2 ψ)
   let G (sigma : D) : H →L[ℂ] H := ↑((hu sigma).unit⁻¹)
   have hleft (sigma : D) : ensemble.scbaShift .retarded energy broadening sigma.1 * G sigma = 1 :=
     (hu sigma).mul_val_inv
