@@ -101,7 +101,8 @@ theorem hasDerivAt_apply_add_iff_exp_add_integral {E : Type*}
     change (exp (t • A) * exp (s • A)) x = _
     rw [add_smul, exp_add_of_commute (((Commute.refl A).smul_left t).smul_right s)]
   have hunit (t : ℝ) (x : E) : exp (t • A) (exp ((-t) • A) x) = x := by
-    rw [hgroup, add_neg_cancel, zero_smul, exp_zero] <;> rfl
+    rw [hgroup, add_neg_cancel, zero_smul, exp_zero]
+    rfl
   have hcont : Continuous (fun s : ℝ => exp ((-s) • A) (F s)) :=
     (exp_continuous.comp (continuous_neg.smul continuous_const)).clm_apply hF
   let J (t : ℝ) := ∫ s in t₀..t, exp ((-s) • A) (F s)

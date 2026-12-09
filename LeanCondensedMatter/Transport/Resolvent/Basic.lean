@@ -289,7 +289,7 @@ theorem retardedResolvent_eq_integral_boundedUnitaryEvolution
         LinearPMap.boundedUnitaryEvolution hamiltonian t := by
     simp only [LinearPMap.boundedUnitaryEvolution, ← Complex.coe_smul, smul_smul]
     congr 1
-    ring
+    module
   have hb (t : ℝ) (_ : 0 ≤ t) :
       ‖NormedSpace.exp (t • ((-Complex.I) • hamiltonian))‖ ≤
         (1 : ℝ) * Real.exp (0 * t) := by

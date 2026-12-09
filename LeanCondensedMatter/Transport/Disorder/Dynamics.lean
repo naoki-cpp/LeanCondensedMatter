@@ -710,19 +710,21 @@ theorem norm_average_sub_free_backward_le
       E u Y = NormedSpace.exp (u • (-a)) * Y * NormedSpace.exp (u • a) := by
     simp only [E, heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
       a, Complex.coe_smul, neg_smul, smul_neg]
-  have hd (u : ℝ) : HasDerivAt (fun v => E v (m v)) (E u (F u)) u := by
+  have hx (u : ℝ) : HasDerivAt m (a * m u - m u * a + F u) u := by
     have h := ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X u (hX u)
-    have hx : HasDerivAt m (a * m u - m u * a + F u) u := by
-      convert h using 1
-      dsimp only [a, schrodingerGenerator, system, F, g, m, c]
-      simp only [LieRing.of_associative_ring_bracket, smul_mul_assoc, mul_smul_comm,
-        smul_sub, smul_add]
-    simpa only [hevol] using
-      hasDerivAt_exp_conjugate_of_forced_commutator a m (F u) u hx
+    convert h using 1
+    dsimp only [a, schrodingerGenerator, system, F, g, m, c]
+    simp only [LieRing.of_associative_ring_bracket, smul_mul_assoc, mul_smul_comm,
+      smul_sub, smul_add]
   have hi : IntervalIntegrable (fun u => E u (F u)) MeasureTheory.volume s t :=
     (continuous_heisenberg_source system F hF).intervalIntegrable s t
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun u _ => hd u) hi
+  have hFTC : (∫ u in s..t, E u (F u)) = E t (m t) - E s (m s) := by
+    have h : E t (m t) = E s (m s) + ∫ u in s..t, E u (F u) := by
+      simpa only [hevol] using
+        exp_conjugate_eq_initial_add_integral_of_forced_commutator a m F s t hx
+          (by simpa only [hevol] using hi)
+    rw [h]
+    abel
   have hM : 0 ≤ M := ensemble.uniformPotentialBound_nonneg M hpotential
   let C : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t
   have hbound (u : ℝ) (hu : u ∈ Set.uIoc s t) : ‖E u (F u)‖ ≤ C := by
