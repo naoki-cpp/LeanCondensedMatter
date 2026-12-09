@@ -67,11 +67,11 @@ noncomputable def secondMomentStrength : ℂ :=
 
 /-- The canonical exact finite second-moment action becomes scalar multiplication when every
 impurity potential is scalar in the Dirac internal space. -/
-theorem exactSecondMoment_eq_strength_smul
+theorem secondMoment_eq_strength_smul
     (kernel : DiracHilbert →L[ℂ] DiracHilbert) :
-    model.ensemble.exactSecondMoment kernel =
+    model.ensemble.secondMoment kernel =
       model.secondMomentStrength • kernel := by
-  exact model.ensemble.exactSecondMoment_eq_scalarSecondMomentStrength_smul
+  exact model.ensemble.secondMoment_eq_scalarSecondMomentStrength_smul
     model.amplitude model.impurityPotential_eq kernel
 
 /-- Massive-Dirac scalar-disorder first-Born self-energy at an arbitrary signed regulator. This is
@@ -84,7 +84,7 @@ theorem bornSelfEnergyOfRegulator_eq_strength_smul
         resolvent (hamiltonianOperator v m px py)
           (spectralParameterOfRegulator energy regulator) := by
   unfold FiniteDisorderEnsemble.bornSelfEnergyOfRegulator
-  rw [model.exactSecondMoment_eq_strength_smul]
+  rw [model.secondMoment_eq_strength_smul]
   unfold FiniteDisorderEnsemble.freeGreenOfRegulator
   rw [model.baseHamiltonian_eq]
 

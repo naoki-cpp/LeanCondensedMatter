@@ -92,14 +92,14 @@ namespace FiniteDisorderEnsemble
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
 /-- Microscopic norm control of the exact finite second-moment action. -/
-theorem norm_exactSecondMoment_le_uniformPotential_sq
+theorem norm_secondMoment_le_uniformPotential_sq
     (kernel : H →L[ℂ] H) (potentialBound : ℝ)
     (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
-    ‖ensemble.exactSecondMoment kernel‖ ≤
+    ‖ensemble.secondMoment kernel‖ ≤
       potentialBound ^ 2 * ‖kernel‖ := by
   have hbound : 0 ≤ potentialBound :=
     ensemble.uniformPotentialBound_nonneg potentialBound hpotential
-  rw [ensemble.exactSecondMoment_eq_average]
+  rw [ensemble.secondMoment_eq_average]
   apply LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
     ensemble.probability_nonneg ensemble.probability_sum _ _
   intro ω
@@ -126,12 +126,12 @@ theorem norm_retardedAdvancedLadderCLM_le_uniformPotential_sq
   apply ContinuousLinearMap.opNorm_le_bound _
     (by positivity)
   intro vertex
-  change ‖ensemble.exactSecondMoment (leftGreen * vertex * rightGreen)‖ ≤
+  change ‖ensemble.secondMoment (leftGreen * vertex * rightGreen)‖ ≤
     (potentialBound ^ 2 * ‖leftGreen‖ * ‖rightGreen‖) * ‖vertex‖
   calc
-    ‖ensemble.exactSecondMoment (leftGreen * vertex * rightGreen)‖ ≤
+    ‖ensemble.secondMoment (leftGreen * vertex * rightGreen)‖ ≤
         potentialBound ^ 2 * ‖leftGreen * vertex * rightGreen‖ :=
-      ensemble.norm_exactSecondMoment_le_uniformPotential_sq
+      ensemble.norm_secondMoment_le_uniformPotential_sq
         _ potentialBound hpotential
     _ ≤ potentialBound ^ 2 *
         (‖leftGreen‖ * ‖vertex‖ * ‖rightGreen‖) :=

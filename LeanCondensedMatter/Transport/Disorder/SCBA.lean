@@ -59,8 +59,8 @@ theorem scbaStep_dissipative
     (hdiss : ∀ ψ : H, side.regulator broadening *
       (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
     (hG : ensemble.scbaShift side energy broadening selfEnergy * G = 1) (ψ : H) :
-    side.regulator broadening * (inner ℂ ψ (ensemble.exactSecondMoment G ψ)).im ≤ 0 := by
-  apply ensemble.exactSecondMoment_dissipative
+    side.regulator broadening * (inner ℂ ψ (ensemble.secondMoment G ψ)).im ≤ 0 := by
+  apply ensemble.secondMoment_dissipative
   intro v
   simpa only [spectralParameter_im] using
     (QuantumTheory.signed_im_inner_rightInverse_nonpos
@@ -80,8 +80,8 @@ theorem norm_scbaStep_sub_le
     (h₁ : ensemble.scbaShift side energy broadening selfEnergy₁ * G₁ = 1)
     (h₁left : G₁ * ensemble.scbaShift side energy broadening selfEnergy₁ = 1)
     (h₂ : ensemble.scbaShift side energy broadening selfEnergy₂ * G₂ = 1) :
-    ‖ensemble.exactSecondMoment G₁ - ensemble.exactSecondMoment G₂‖ ≤
-      ‖ensemble.exactSecondMomentCLM‖ * |side.regulator broadening|⁻¹ ^ 2 *
+    ‖ensemble.secondMoment G₁ - ensemble.secondMoment G₂‖ ≤
+      ‖ensemble.secondMoment‖ * |side.regulator broadening|⁻¹ ^ 2 *
         ‖selfEnergy₁ - selfEnergy₂‖ := by
   let B := |side.regulator broadening|⁻¹
   have hB (selfEnergy G : H →L[ℂ] H)
@@ -112,12 +112,12 @@ theorem norm_scbaStep_sub_le
         · exact hB selfEnergy₁ G₁ hdiss₁ h₁
         · exact hB selfEnergy₂ G₂ hdiss₂ h₂
       _ = B ^ 2 * ‖selfEnergy₁ - selfEnergy₂‖ := by ring
-  rw [← ensemble.exactSecondMoment_sub]
+  rw [← ensemble.secondMoment.map_sub]
   calc
-    ‖ensemble.exactSecondMoment (G₁ - G₂)‖ ≤
-        ‖ensemble.exactSecondMomentCLM‖ * ‖G₁ - G₂‖ :=
-      ensemble.exactSecondMomentCLM.le_opNorm _
-    _ ≤ ‖ensemble.exactSecondMomentCLM‖ * (B ^ 2 * ‖selfEnergy₁ - selfEnergy₂‖) :=
+    ‖ensemble.secondMoment (G₁ - G₂)‖ ≤
+        ‖ensemble.secondMoment‖ * ‖G₁ - G₂‖ :=
+      ensemble.secondMoment.le_opNorm _
+    _ ≤ ‖ensemble.secondMoment‖ * (B ^ 2 * ‖selfEnergy₁ - selfEnergy₂‖) :=
       mul_le_mul_of_nonneg_left hnorm (norm_nonneg _)
     _ = _ := by rw [mul_assoc]
 
@@ -147,7 +147,7 @@ structure FiniteSCBASolution
   retardedGreen : H →L[ℂ] H
   /-- Retarded self-energy fixed-point equation `Σᴿ = C₂(Ḡᴿ)`. -/
   retardedSelfEnergy_eq_secondMoment :
-    retardedSelfEnergy = ensemble.exactSecondMoment retardedGreen
+    retardedSelfEnergy = ensemble.secondMoment retardedGreen
   /-- The retarded shift is a left inverse of the supplied retarded Green operator. -/
   retardedShift_mul_green :
     ensemble.scbaShift .retarded energy broadening retardedSelfEnergy * retardedGreen = 1
@@ -178,19 +178,19 @@ noncomputable def selfEnergy (side : SpectralSide) : H →L[ℂ] H :=
 /-- The SCBA self-energy satisfies the same canonical second-moment fixed-point equation on either
 spectral side. The advanced case is derived from retarded data by adjoint compatibility. -/
 theorem selfEnergy_eq_secondMoment (side : SpectralSide) :
-    solution.selfEnergy side = ensemble.exactSecondMoment (solution.green side) := by
+    solution.selfEnergy side = ensemble.secondMoment (solution.green side) := by
   cases side with
   | retarded =>
       exact solution.retardedSelfEnergy_eq_secondMoment
   | advanced =>
       change star solution.retardedSelfEnergy =
-        ensemble.exactSecondMoment (star solution.retardedGreen)
+        ensemble.secondMoment (star solution.retardedGreen)
       calc
         star solution.retardedSelfEnergy =
-            star (ensemble.exactSecondMoment solution.retardedGreen) :=
+            star (ensemble.secondMoment solution.retardedGreen) :=
           congrArg star solution.retardedSelfEnergy_eq_secondMoment
-        _ = ensemble.exactSecondMoment (star solution.retardedGreen) :=
-          (ensemble.exactSecondMoment_star solution.retardedGreen).symm
+        _ = ensemble.secondMoment (star solution.retardedGreen) :=
+          (ensemble.secondMoment_star solution.retardedGreen).symm
 
 /-- The side-indexed SCBA shift is a left inverse of the side-indexed Green operator. -/
 theorem shift_mul_green (side : SpectralSide) :
@@ -246,11 +246,11 @@ theorem isSelfEnergy (side : SpectralSide) :
 canonical exact second-moment action applied to the Green-operator difference. -/
 theorem selfEnergy_sub_eq_secondMoment_green_sub :
     solution.selfEnergy .retarded - solution.selfEnergy .advanced =
-      ensemble.exactSecondMoment
+      ensemble.secondMoment
         (solution.green .retarded - solution.green .advanced) := by
   rw [solution.selfEnergy_eq_secondMoment .retarded,
     solution.selfEnergy_eq_secondMoment .advanced]
-  exact (ensemble.exactSecondMoment_sub _ _).symm
+  exact (ensemble.secondMoment.map_sub _ _).symm
 
 /-- The side-indexed SCBA Green operator is a unit whose inverse is its side-indexed shift. -/
 theorem green_isUnit (side : SpectralSide) :
