@@ -456,4 +456,36 @@ theorem FamilySlotShuffleTo.nonempty_iff_sum
       size (fun i => by simp) (Equiv.refl α)
     exact ⟨(dec order).2⟩
 
+/-- Sum over all orders of an arbitrary finite family by first summing over
+interleavings, then over the individual fiber orders. Empty fibers are retained,
+so the ordered support need not contain every vertex of a diagram. -/
+theorem sum_order_eq_mul_prod_sum_familyOrders
+    {ι α R : Type*} [Fintype ι] [Fintype α] [CommSemiring R]
+    (F : ι → Type*) [∀ i, Fintype (F i)] (size : ι → ℕ)
+    (hcard : ∀ i, Fintype.card (F i) = size i) {total : ℕ}
+    (e : α ≃ Σ i, F i)
+    (globalWeight : (Fin total ≃ α) → R)
+    (localWeight : ∀ i, (Fin (size i) ≃ F i) → R) (c : R)
+    (hshuffle : ∀ orders : FamilyOrdersOf F size,
+      (∑ shuffle : FamilySlotShuffleTo size total,
+        globalWeight (assembleFamilyOrderOfSize F size e orders shuffle)) =
+        c * ∏ i, localWeight i (orders i)) :
+    (∑ order : Fin total ≃ α, globalWeight order) =
+      c * ∏ i, ∑ order : Fin (size i) ≃ F i, localWeight i order := by
+  classical
+  calc
+    _ = ∑ x : FamilyOrdersOf F size × FamilySlotShuffleTo size total,
+        globalWeight (assembleFamilyOrderOfSize F size e x.1 x.2) := by
+      rw [← Equiv.sum_comp (familyOrderDecompositionEquivOfSize F size hcard e).symm]
+      rfl
+    _ = ∑ orders : FamilyOrdersOf F size,
+        c * ∏ i, localWeight i (orders i) := by
+      rw [Fintype.sum_prod_type]
+      exact Fintype.sum_congr _ _ hshuffle
+    _ = _ := by
+      rw [← Finset.mul_sum]
+      congr 1
+      exact (Finset.prod_univ_sum
+        (fun i => (Finset.univ : Finset (Fin (size i) ≃ F i))) localWeight).symm
+
 end Combinatorics
