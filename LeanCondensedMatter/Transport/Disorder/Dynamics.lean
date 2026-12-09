@@ -255,11 +255,11 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
   rw [← add_assoc] at h
   exact h
 
-/-- Exact finite-time memory decomposition of the mean equation in the
+/-- Exact finite-time decomposition of the mean equation in the
 Schrödinger picture. The initial-fluctuation contribution, the two impurity
-commutators (Born memory term), and the remaining centered source are all
+commutators (Born scattering term), and the remaining centered source are all
 retained. In particular no weak-disorder remainder estimate is claimed. -/
-theorem hasDerivAt_average_eq_born_memory_add_remainder
+theorem hasDerivAt_average_eq_born_add_remainder
     (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
     (X : Ω → ℝ → Op)
     (hX : ∀ s ω, HasDerivAt (X ω)
@@ -388,10 +388,10 @@ theorem norm_fluctuation_le_of_common_initial
   simpa only [g, c, norm_neg] using hint
 
 /-- The exact residual contribution in the mean equation after the Born
-memory term has been separated is bounded by a cubic power of the
+scattering term has been separated is bounded by a cubic power of the
 uniform impurity norm. The estimate is at fixed finite time and does not
 control the kinetic time scaling or the infinite-time Markov limit. -/
-theorem norm_born_memory_remainder_le
+theorem norm_born_remainder_le
     (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
     (X : Ω → ℝ → Op)
     (hX : ∀ s ω, HasDerivAt (X ω)
@@ -415,7 +415,15 @@ theorem norm_born_memory_remainder_le
   let D : ℝ := 6 * ‖c‖ * M * B * |t|
   have hg (ξ : Ω) (s : ℝ) (hs : s ∈ Set.uIoc 0 t) : ‖g ξ s‖ ≤ D := by
     have hsAbs : |s| ≤ |t| := by
-      simpa using abs_sub_left_of_mem_uIcc (Set.uIoc_subset_uIcc hs)
+      have hmem := Set.uIoc_subset_uIcc hs
+      by_cases ht : 0 ≤ t
+      · rw [Set.uIcc_of_le ht] at hmem
+        rw [abs_of_nonneg hmem.1, abs_of_nonneg ht]
+        exact hmem.2
+      · have ht' : t ≤ 0 := le_of_not_ge ht
+        rw [Set.uIcc_of_ge ht'] at hmem
+        rw [abs_of_nonpos hmem.2, abs_of_nonpos ht']
+        exact neg_le_neg hmem.1
     have h := ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
       X hX X₀ hinit M B hpotential htrajectory ξ s
     change ‖g ξ s‖ ≤ _ at h
