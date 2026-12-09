@@ -63,7 +63,7 @@ theorem integral_exp_smul_eq_resolvent {A : Type*} [NormedRing A]
     (hz : ω < z.re)
     (hbound : ∀ t : ℝ, 0 ≤ t → ‖exp (t • a)‖ ≤ C * Real.exp (ω * t)) :
     (∫ t : ℝ in Ioi 0, Complex.exp (-z * (t : ℂ)) • exp (t • a)) =
-      spectrum.resolvent a z := by
+      resolvent a z := by
   let +nondep : NormedAlgebra ℚ A := .restrictScalars ℚ ℂ A
   let b : A := a - algebraMap ℂ A z
   let F : ℝ → A := fun t => exp (t • b)
@@ -75,7 +75,8 @@ theorem integral_exp_smul_eq_resolvent {A : Type*} [NormedRing A]
       abel
     dsimp only [F]
     rw [ht, exp_add_of_commute (Algebra.commutes _ _),
-      ← algebraMap_exp_comm, ← Complex.exp_eq_exp_ℂ, Algebra.smul_def]
+      ← algebraMap_exp_comm, ← Complex.exp_eq_exp_ℂ]
+    exact (Algebra.smul_def _ _).symm
   have hnorm (t : ℝ) (ht : 0 ≤ t) :
       ‖F t‖ ≤ C * Real.exp ((ω - z.re) * t) := by
     rw [hsplit, norm_smul, Complex.norm_exp]
@@ -100,7 +101,7 @@ theorem integral_exp_smul_eq_resolvent {A : Type*} [NormedRing A]
     have hneg : Tendsto (fun t : ℝ => (ω - z.re) * t) atTop atBot :=
       (tendsto_const_mul_atBot_of_neg (sub_neg.mpr hz)).2 tendsto_id
     have hupper : Tendsto (fun t : ℝ => C * Real.exp ((ω - z.re) * t)) atTop (𝓝 0) := by
-      simpa only [mul_zero] using (Real.tendsto_exp_atBot.comp hneg).const_mul C
+      simpa only [Function.comp_apply, mul_zero] using (Real.tendsto_exp_atBot.comp hneg).const_mul C
     apply (tendsto_zero_iff_norm_tendsto_zero).2
     refine squeeze_zero' (Eventually.of_forall fun t => norm_nonneg (F t)) ?_ hupper
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
@@ -129,7 +130,7 @@ theorem integral_exp_smul_eq_resolvent {A : Type*} [NormedRing A]
   have hres : z ∈ resolventSet ℂ a :=
     ⟨⟨algebraMap ℂ A z - a, G, hleft, hright⟩, rfl⟩
   simp_rw [← hsplit]
-  change G = spectrum.resolvent a z
+  change G = resolvent a z
   rw [spectrum.resolvent_eq hres]
   calc
     G = (↑(hres.unit⁻¹) : A) * ((algebraMap ℂ A z - a) * G) := by

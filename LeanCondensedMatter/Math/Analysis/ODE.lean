@@ -57,50 +57,6 @@ theorem eq_exp_smul_initial_of_hasDerivAt {𝕜 E : Type*} [RCLike 𝕜]
     rw [← NormedSpace.exp_add, add_neg_cancel, NormedSpace.exp_zero]
   rw [← heq, smul_smul, hunit, one_smul]
 
-/-- A cubic generator with `G³ = -G` has a Rodrigues exponential in any
-complex Banach algebra. The parameter is real; both the exponential and
-polynomial are differentiated with the same complex scalar action. -/
-theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
-    [NormedAlgebra ℂ A] [CompleteSpace A] (G : A)
-    (hG : G * (G * G) = -G) (t : ℝ) :
-    NormedSpace.exp ((t : ℂ) • G) =
-      1 + (Real.sin t : ℂ) • G + (1 - (Real.cos t : ℂ)) • (G * G) := by
-  let U (s : ℝ) : A := 1 + (Real.sin s : ℂ) • G +
-    (1 - (Real.cos s : ℂ)) • (G * G)
-  have hU (s : ℝ) : HasDerivAt U (G * U s) s := by
-    have hs : HasDerivAt (fun r : ℝ => (Real.sin r : ℂ)) (Real.cos s : ℂ) s :=
-      (Real.hasDerivAt_sin s).ofReal_comp
-    have hc : HasDerivAt (fun r : ℝ => 1 - (Real.cos r : ℂ)) (Real.sin s : ℂ) s := by
-      simpa only [Complex.ofReal_neg, neg_neg] using
-        HasDerivAt.const_sub (1 : ℂ) (Real.hasDerivAt_cos s).ofReal_comp
-    have h := ((hs.smul_const G).const_add (1 : A)).add (hc.smul_const (G * G))
-    change HasDerivAt U _ s at h
-    apply h.congr_deriv
-    change (Real.cos s : ℂ) • G + (Real.sin s : ℂ) • (G * G) =
-      G * ((1 + (Real.sin s : ℂ) • G) + (1 - (Real.cos s : ℂ)) • (G * G))
-    rw [mul_add, mul_add, mul_one, mul_smul_comm, mul_smul_comm, hG, smul_neg]
-    module
-  have hExp (s : ℝ) : HasDerivAt (fun r : ℝ => NormedSpace.exp ((r : ℂ) • G))
-      (G * NormedSpace.exp ((s : ℂ) • G)) s := by
-    have h := (hasDerivAt_exp_smul_const' G (s : ℂ)).scomp s
-      Complex.ofRealCLM.hasDerivAt
-    simpa only [Function.comp_def, Complex.ofRealCLM_apply, Complex.ofReal_one, one_smul] using h
-  have hlip : LipschitzWith ‖G‖₊ (fun x : A => G * x) := by
-    apply LipschitzWith.of_dist_le_mul
-    intro x y
-    rw [dist_eq_norm, dist_eq_norm, ← mul_sub]
-    exact norm_mul_le G (x - y)
-  have h := ODE_solution_unique_univ
-    (v := fun (_ : ℝ) (x : A) => G * x)
-    (s := fun _ => Set.univ) (t₀ := 0)
-    (f := fun r : ℝ => NormedSpace.exp ((r : ℂ) • G)) (g := U)
-    (fun _ => hlip.lipschitzOnWith)
-    (fun r => ⟨hExp r, Set.mem_univ _⟩)
-    (fun r => ⟨hU r, Set.mem_univ _⟩)
-    (by simp [U])
-  exact congrFun h t
-
-
 /-- Variation of constants is equivalent to the forced initial-value problem in a Banach
 algebra. The exponential kernel reproduces every continuous forcing, and the solution is
 unique; for nonnegative time the integral is causal. The interval form avoids a distribution
@@ -142,6 +98,7 @@ theorem hasDerivAt_mul_add_iff_exp_add_integral {A : Type*} [NormedRing A]
     apply intervalIntegral.integral_congr
     intro s _
     change exp (t • a) * (exp ((-s) • a) * F s) = _
+    change exp (t • a) * (exp ((-s) • a) * F s) = exp ((t - s) • a) * F s
     rw [← mul_assoc, hgroup, sub_eq_add_neg]
   constructor
   · rintro ⟨hzero, hX⟩ t
@@ -163,6 +120,34 @@ theorem hasDerivAt_mul_add_iff_exp_add_integral {A : Type*} [NormedRing A]
     have heq : X = Y := funext fun t => (h t).trans (hformula t).symm
     rw [heq]
     exact ⟨hYzero, hY⟩
+
+/-- A cubic generator with `G³ = -G` has a Rodrigues exponential in any
+complex Banach algebra. The parameter is real; both the exponential and
+polynomial are differentiated with the same complex scalar action. -/
+theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
+    [NormedAlgebra ℂ A] [CompleteSpace A] (G : A)
+    (hG : G * (G * G) = -G) (t : ℝ) :
+    NormedSpace.exp ((t : ℂ) • G) =
+      1 + (Real.sin t : ℂ) • G + (1 - (Real.cos t : ℂ)) • (G * G) := by
+  let U (s : ℝ) : A := 1 + (Real.sin s : ℂ) • G +
+    (1 - (Real.cos s : ℂ)) • (G * G)
+  have hU (s : ℝ) : HasDerivAt U (G * U s) s := by
+    have hs : HasDerivAt (fun r : ℝ => (Real.sin r : ℂ)) (Real.cos s : ℂ) s :=
+      (Real.hasDerivAt_sin s).ofReal_comp
+    have hc : HasDerivAt (fun r : ℝ => 1 - (Real.cos r : ℂ)) (Real.sin s : ℂ) s := by
+      simpa only [Complex.ofReal_neg, neg_neg] using
+        HasDerivAt.const_sub (1 : ℂ) (Real.hasDerivAt_cos s).ofReal_comp
+    have h := ((hs.smul_const G).const_add (1 : A)).add (hc.smul_const (G * G))
+    change HasDerivAt U _ s at h
+    apply h.congr_deriv
+    change (Real.cos s : ℂ) • G + (Real.sin s : ℂ) • (G * G) =
+      G * ((1 + (Real.sin s : ℂ) • G) + (1 - (Real.cos s : ℂ)) • (G * G))
+    rw [mul_add, mul_add, mul_one, mul_smul_comm, mul_smul_comm, hG, smul_neg]
+    module
+  have h := (hasDerivAt_mul_add_iff_exp_add_integral G (1 : A) U
+    (fun _ => 0) continuous_const).mp
+    ⟨by simp [U], fun s => by simpa only [add_zero] using hU s⟩ t
+  simpa [U, Complex.coe_smul] using h.symm
 
 end NormedSpace
 
