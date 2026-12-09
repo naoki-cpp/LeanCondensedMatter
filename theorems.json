@@ -17030,7 +17030,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {K : Type u_1} {Test : Type u_2} [inst : Field K] [inst_1 : AddCommMonoid Test] [inst_2 : _root_.Module K Test]\n  {A : Type u_4} [inst_3 : Ring A] [inst_4 : Algebra K A] (M : Test →ₗ[K] A) (m : A) (f : Test),\n  ((ConservationLaw.localizedQuantityFunctional M) m) f = LinearMap.symmetrizedProduct (M f) m",
+    "statement": "∀ {K : Type u_1} {Test : Type u_2} [inst : Field K] [inst_1 : AddCommMonoid Test] [inst_2 : _root_.Module K Test]\n  {A : Type u_4} [inst_3 : Ring A] [inst_4 : Algebra K A] (M : Test →ₗ[K] A) (m : A) (f : Test),\n  ((ConservationLaw.localizedQuantityFunctional M) m) f = (LinearMap.symmetrizedProduct (M f)) m",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -36204,7 +36204,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (h a b : A),\n  ⁅h, LinearMap.symmetrizedProduct a b⁆ = LinearMap.symmetrizedProduct ⁅h, a⁆ b + LinearMap.symmetrizedProduct a ⁅h, b⁆",
+    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (h a b : A),\n  ⁅h, (LinearMap.symmetrizedProduct a) b⁆ =\n    (LinearMap.symmetrizedProduct ⁅h, a⁆) b + (LinearMap.symmetrizedProduct a) ⁅h, b⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -36225,7 +36225,9 @@
     "dependents": [
       "QuantumTheory.ConservationLaw.heisenbergEvolution_symmetrizedProduct"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "LinearMap.symmetrizedProduct_eq"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -36550,14 +36552,14 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {W : Type u_2} [inst_1 : AddCommGroup W] [inst_2 : _root_.Module K W]\n  (A B : W →ₗ[K] W) (v : W), (LinearMap.symmetrizedProduct A B) v = (1 / 2) • (A (B v) + B (A v))",
+    "terminal": false,
+    "statement": "∀ {K : Type u_1} [inst : Field K] {W : Type u_2} [inst_1 : AddCommGroup W] [inst_2 : _root_.Module K W]\n  (A B : W →ₗ[K] W) (v : W), ((LinearMap.symmetrizedProduct A) B) v = (1 / 2) • (A (B v) + B (A v))",
     "standardAxioms": [
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -36568,12 +36570,18 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
+    "dependents": [
+      "QuantumMechanics.SingleParticle.orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative"
+    ],
+    "dependencies": [
+      "LinearMap.symmetrizedProduct_eq"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -36587,7 +36595,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a b : A),\n  LinearMap.symmetrizedProduct a b = LinearMap.symmetrizedProduct b a",
+    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = (LinearMap.symmetrizedProduct b) a",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -36605,7 +36613,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "LinearMap.symmetrizedProduct_eq"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -36623,13 +36633,13 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a b : A),\n  LinearMap.symmetrizedProduct a b = (1 / 2) • (a * b + b * a)",
+    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = (1 / 2) • (a * b + b * a)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -36641,15 +36651,27 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie"
+      "LinearMap.lie_symmetrizedProduct",
+      "LinearMap.symmetrizedProduct_apply",
+      "LinearMap.symmetrizedProduct_comm",
+      "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie",
+      "LinearMap.symmetrizedProduct_nested",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "ScalarExchange.zetaCommutator_eq"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie"
+      "LinearMap.lie_symmetrizedProduct",
+      "LinearMap.symmetrizedProduct_apply",
+      "LinearMap.symmetrizedProduct_comm",
+      "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie",
+      "LinearMap.symmetrizedProduct_nested",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -36663,7 +36685,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  Commute a b → LinearMap.symmetrizedProduct a b = a * b",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  Commute a b → (LinearMap.symmetrizedProduct a) b = a * b",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -36705,7 +36727,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  LinearMap.symmetrizedProduct a b = a * b - (1 / 2) • ⁅a, b⁆",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = a * b - (1 / 2) • ⁅a, b⁆",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -36747,7 +36769,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a v m : A),\n  LinearMap.symmetrizedProduct (LinearMap.symmetrizedProduct a v) m =\n    LinearMap.symmetrizedProduct a (LinearMap.symmetrizedProduct v m) + (1 / 4) • ⁅v, ⁅a, m⁆⁆",
+    "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a v m : A),\n  (LinearMap.symmetrizedProduct ((LinearMap.symmetrizedProduct a) v)) m =\n    (LinearMap.symmetrizedProduct a) ((LinearMap.symmetrizedProduct v) m) + (1 / 4) • ⁅v, ⁅a, m⁆⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -36768,7 +36790,9 @@
     "dependents": [
       "ConservationLaw.localizationCorrectionCurrentFlux_apply"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "LinearMap.symmetrizedProduct_eq"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -36789,7 +36813,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a : A),\n  LinearMap.symmetrizedProduct a 1 = a",
+    "statement": "∀ {K : Type u_1} [inst : Field K] [NeZero 2] {A : Type u_2} [inst_2 : Ring A] [inst_3 : Algebra K A] (a : A),\n  (LinearMap.symmetrizedProduct a) 1 = a",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -54259,7 +54283,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ)\n  (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ) (f : ℝ × ℝ → ℝ) (Dψ : ℝ × ℝ →L[ℝ] ℂ) (Df : ℝ × ℝ →L[ℝ] ℝ),\n  HasFDerivAt (evaluate ψ) Dψ x →\n    HasFDerivAt f Df x →\n      (∀ (χ : V) (y : ℝ × ℝ), evaluate (M χ) y = ↑(f y) * evaluate χ y) →\n        (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n          (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n            (∀ (χ : V) (D : ℝ × ℝ →L[ℝ] ℂ),\n                HasFDerivAt (evaluate χ) D x →\n                  evaluate ((P u) χ) x = -Complex.I * ↑ℏ * D (1, 0) ∧\n                    evaluate ((P v) χ) x = -Complex.I * ↑ℏ * D (0, 1)) →\n              evaluate\n                  ((LinearMap.symmetrizedProduct M\n                      ((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]))\n                    ψ)\n                  x =\n                QuantumTheory.physicalGenerator ℏ fun t =>\n                  ↑√(QuantumMechanics.SingleParticle.localPlanarRotationJacobian f x t) *\n                    evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f x) x)",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ)\n  (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ) (f : ℝ × ℝ → ℝ) (Dψ : ℝ × ℝ →L[ℝ] ℂ) (Df : ℝ × ℝ →L[ℝ] ℝ),\n  HasFDerivAt (evaluate ψ) Dψ x →\n    HasFDerivAt f Df x →\n      (∀ (χ : V) (y : ℝ × ℝ), evaluate (M χ) y = ↑(f y) * evaluate χ y) →\n        (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n          (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n            (∀ (χ : V) (D : ℝ × ℝ →L[ℝ] ℂ),\n                HasFDerivAt (evaluate χ) D x →\n                  evaluate ((P u) χ) x = -Complex.I * ↑ℏ * D (1, 0) ∧\n                    evaluate ((P v) χ) x = -Complex.I * ↑ℏ * D (0, 1)) →\n              evaluate\n                  (((LinearMap.symmetrizedProduct M)\n                      ((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]))\n                    ψ)\n                  x =\n                QuantumTheory.physicalGenerator ℏ fun t =>\n                  ↑√(QuantumMechanics.SingleParticle.localPlanarRotationJacobian f x t) *\n                    evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f x) x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54279,6 +54303,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "LinearMap.symmetrizedProduct_apply",
       "QuantumMechanics.SingleParticle.halfDensityPlanarRotationDerivative_eq_symmetrized",
       "QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative"
     ],
@@ -54338,7 +54363,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h X m : 𝒜),\n  QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m =\n    LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) X) m +\n      LinearMap.symmetrizedProduct X ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h X m : 𝒜),\n  QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) X)) m +\n      (LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54462,7 +54487,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (LinearMap.symmetrizedProduct (P x) m) +\n          ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        LinearMap.symmetrizedProduct (P x) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) ((LinearMap.symmetrizedProduct (P x)) m) +\n          ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        (LinearMap.symmetrizedProduct (P x)) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54503,7 +54528,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A B : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (LinearMap.symmetrizedProduct A B) =\n    LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A) B +\n      LinearMap.symmetrizedProduct A ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) B)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A B : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) ((LinearMap.symmetrizedProduct A) B) =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A)) B +\n      (LinearMap.symmetrizedProduct A) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54589,7 +54614,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} [inst_2 : AddCommGroup Test]\n  [inst_3 : _root_.Module ℂ Test] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (f : Test),\n  (QuantumTheory.ConservationLaw.heisenbergSourceFunctional ℏ h M m) f =\n    LinearMap.symmetrizedProduct (M f) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} [inst_2 : AddCommGroup Test]\n  [inst_3 : _root_.Module ℂ Test] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (f : Test),\n  (QuantumTheory.ConservationLaw.heisenbergSourceFunctional ℏ h M m) f =\n    (LinearMap.symmetrizedProduct (M f)) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54627,7 +54652,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} [inst_2 : AddCommGroup Test]\n  [inst_3 : _root_.Module ℂ Test] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (f : Test),\n  (QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ h M m) f =\n    LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (M f)) m",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Test : Type u_2} [inst_2 : AddCommGroup Test]\n  [inst_3 : _root_.Module ℂ Test] (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜) (f : Test),\n  (QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ h M m) f =\n    (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (M f))) m",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54707,7 +54732,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {B : Type u_2} [inst_2 : AddCommGroup B]\n  [inst_3 : _root_.Module ℂ B] (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h A C : 𝒜),\n  L ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (LinearMap.symmetrizedProduct A C)) =\n    L (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A) C) +\n      L (LinearMap.symmetrizedProduct A ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) C))",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {B : Type u_2} [inst_2 : AddCommGroup B]\n  [inst_3 : _root_.Module ℂ B] (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h A C : 𝒜),\n  L ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) ((LinearMap.symmetrizedProduct A) C)) =\n    L ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) A)) C) +\n      L ((LinearMap.symmetrizedProduct A) ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) C))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54751,7 +54776,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        -LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (P x)) m",
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] (ℏ : ℝ) (h m : 𝒜)\n  (P : Site → 𝒜),\n  ∑ y, P y = 1 →\n    ∀ (x : Site),\n      ∑ y, QuantumTheory.ConservationLaw.finiteBondTransport ℏ h m P x y =\n        -(LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution ℏ h) (P x))) m",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56155,7 +56180,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.DensityOperator.toNormalizedFunctional_apply",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density",
+    "module": "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -63523,7 +63548,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H) (h X m : A)\n  (t s : ℝ),\n  QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n      (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) X) m)) source\n        t s +\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize (LinearMap.symmetrizedProduct X ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) m))) source\n        t s",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H) (h X m : A)\n  (t s : ℝ),\n  QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n      (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) X)) m))\n        source t s +\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergEvolution hbar h) m)))\n        source t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89140,7 +89165,7 @@
   },
   {
     "terminal": false,
-    "statement": "LinearMap.symmetrizedProduct QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero\n    (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) =\n  QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0",
+    "statement": "(LinearMap.symmetrizedProduct QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero)\n    (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) =\n  QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89162,6 +89187,7 @@
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDipoleDerivative_eq"
     ],
     "dependencies": [
+      "LinearMap.symmetrizedProduct_eq",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
     ],
     "crossModuleDirectWrapper": false,
@@ -90175,7 +90201,7 @@
   },
   {
     "terminal": true,
-    "statement": "have X :=\n  (QuantumTheory.SpinfulLattice.spinfulGeometry\n        QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n    (LinearMap.snd ℝ ℝ ℝ);\nhave m :=\n  (QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n    (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z);\nhave B :=\n  QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n    ⁅QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator,\n      (QuantumTheory.SpinfulLattice.spinfulGeometry\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n        (LinearMap.fst ℝ ℝ ℝ)⁆;\nhave F := SecondQuantization.Fermionic.boundedOneBodyOperator;\nhave many :=\n  SecondQuantization.Fermionic.Transport.finiteHoppingFreeSystem\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping_isSelfAdjoint 1 ⋯;\nhave data :=\n  QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied;\nhave ψ := ⟨data.basis QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied, ⋯⟩;\nhave J := fun k => F (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution 1 k) X) m);\nhave P := fun k => F (LinearMap.symmetrizedProduct X ((QuantumTheory.ConservationLaw.heisenbergEvolution 1 k) m));\nhave σ := fun channel =>\n  QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential { volume := 6, volume_pos := ⋯ } (7 / 10) (1 / 5)\n    (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup many) 1\n      (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional\n      (7 / 10) (1 / 5));\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  σ\n      { measured := J QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := J (-B) } +\n    σ\n      { measured := P QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := P (-B) }",
+    "statement": "have X :=\n  (QuantumTheory.SpinfulLattice.spinfulGeometry\n        QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n    (LinearMap.snd ℝ ℝ ℝ);\nhave m :=\n  (QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n    (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z);\nhave B :=\n  QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n    ⁅QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator,\n      (QuantumTheory.SpinfulLattice.spinfulGeometry\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n        (LinearMap.fst ℝ ℝ ℝ)⁆;\nhave F := SecondQuantization.Fermionic.boundedOneBodyOperator;\nhave many :=\n  SecondQuantization.Fermionic.Transport.finiteHoppingFreeSystem\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping_isSelfAdjoint 1 ⋯;\nhave data :=\n  QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied;\nhave ψ := ⟨data.basis QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied, ⋯⟩;\nhave J := fun k => F ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution 1 k) X)) m);\nhave P := fun k => F ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergEvolution 1 k) m));\nhave σ := fun channel =>\n  QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential { volume := 6, volume_pos := ⋯ } (7 / 10) (1 / 5)\n    (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup many) 1\n      (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional\n      (7 / 10) (1 / 5));\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  σ\n      { measured := J QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := J (-B) } +\n    σ\n      { measured := P QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := P (-B) }",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90216,7 +90242,7 @@
   },
   {
     "terminal": true,
-    "statement": "have K := QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping;\nhave D :=\n  SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n    (LinearMap.symmetrizedProduct\n      ((QuantumTheory.SpinfulLattice.spinfulGeometry\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n        (LinearMap.snd ℝ ℝ ℝ))\n      ((QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n        (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z)));\nhave B :=\n  SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n    (QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n      ⁅K.operator,\n        (QuantumTheory.SpinfulLattice.spinfulGeometry\n              QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n          (LinearMap.fst ℝ ℝ ℝ)⁆);\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  -QuantumTheory.LinearResponse.finiteLehmannTableResponse 1 (7 / 10) (1 / 5)\n        (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis\n          QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n          (QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied)\n          D B) /\n    6",
+    "statement": "have K := QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping;\nhave D :=\n  SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n    ((LinearMap.symmetrizedProduct\n        ((QuantumTheory.SpinfulLattice.spinfulGeometry\n              QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n          (LinearMap.snd ℝ ℝ ℝ)))\n      ((QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n        (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z)));\nhave B :=\n  SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n    (QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n      ⁅K.operator,\n        (QuantumTheory.SpinfulLattice.spinfulGeometry\n              QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n          (LinearMap.fst ℝ ℝ ℝ)⁆);\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  -QuantumTheory.LinearResponse.finiteLehmannTableResponse 1 (7 / 10) (1 / 5)\n        (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis\n          QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n          (QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied)\n          D B) /\n    6",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103055,7 +103081,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_3} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (F : A →ₗ⁅ℂ⁆ H →L[ℂ] H) (h X m B : A),\n  ↑system.hamiltonian = F h →\n    ∀ (ω η : ℝ),\n      0 < η →\n        have J := fun k =>\n          F (LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) X) m);\n        have P := fun k =>\n          F (LinearMap.symmetrizedProduct X ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) m));\n        have σ := fun channel =>\n          QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n            (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η);\n        σ\n            (QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement system.hbar (↑system.hamiltonian)\n              (F (LinearMap.symmetrizedProduct X m)) (F B) 1) =\n          σ { measured := J h, source := F B, observableVariation := J (-B) } +\n            σ { measured := P h, source := F B, observableVariation := P (-B) }",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_3} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (F : A →ₗ⁅ℂ⁆ H →L[ℂ] H) (h X m B : A),\n  ↑system.hamiltonian = F h →\n    ∀ (ω η : ℝ),\n      0 < η →\n        have J := fun k =>\n          F ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) X)) m);\n        have P := fun k =>\n          F ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergEvolution system.hbar k) m));\n        have σ := fun channel =>\n          QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n            (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n              expectation ω η);\n        σ\n            (QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement system.hbar (↑system.hamiltonian)\n              (F ((LinearMap.symmetrizedProduct X) m)) (F B) 1) =\n          σ { measured := J h, source := F B, observableVariation := J (-B) } +\n            σ { measured := P h, source := F B, observableVariation := P (-B) }",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -112983,14 +113009,14 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra R A] (ζ : R) (a b : A),\n  ((ScalarExchange.zetaCommutator ζ) a) b = a * b - ζ • (b * a)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -113001,12 +113027,16 @@
     "docString": "The bilinear exchange bracket evaluated on two algebra elements.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "LinearMap.symmetrizedProduct_eq"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "LinearMap.symmetrizedProduct_eq"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -145990,7 +146020,8 @@
     "dependencies": [
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.map_smul_sum_sum_eq_of_perm"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -146216,7 +146247,8 @@
     "dependencies": [
       "SecondQuantization.Fermionic.Lattice.boundedBondContact_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.map_smul_sum_sum_eq_of_perm"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -188240,6 +188272,50 @@
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "externalAxioms": [],
     "docString": "Under affine site relabeling the translation cancels from each displacement.\nThe transformed directional functional is a pullback by the linear part.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_3} {A : Type u_4} [inst : Fintype ι] [inst_1 : AddCommMonoid A] [inst_2 : _root_.Module ℂ A]\n  (Φ : A →ₗ[ℂ] A) (c : ℂ) (e : Equiv.Perm ι) (f g : ι → ι → A),\n  (∀ (x y : ι), Φ (f x y) = g (e x) (e y)) → Φ (c • ∑ x, ∑ y, f x y) = c • ∑ x, ∑ y, g x y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.map_smul_sum_sum_eq_of_perm",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
+    "externalAxioms": [],
+    "docString": "Transport a scaled double sum by a permutation of both indices.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
