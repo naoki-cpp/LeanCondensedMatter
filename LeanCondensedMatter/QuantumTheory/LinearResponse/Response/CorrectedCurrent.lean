@@ -44,10 +44,10 @@ theorem retardedSusceptibility_properCurrent_eq_add
       (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =
       retardedSusceptibility U hbar expectation
         (realize (LinearMap.symmetrizedProduct (K := ℂ)
-          (QuantumTheory.ConservationLaw.heisenbergEvolution hbar h X) m)) source t s +
+          (QuantumTheory.ConservationLaw.heisenbergDerivation hbar h X) m)) source t s +
       retardedSusceptibility U hbar expectation
         (realize (LinearMap.symmetrizedProduct (K := ℂ) X
-          (QuantumTheory.ConservationLaw.heisenbergEvolution hbar h m))) source t s := by
+          (QuantumTheory.ConservationLaw.heisenbergDerivation hbar h m))) source t s := by
   rw [QuantumTheory.ConservationLaw.dipoleDerivative_eq_transport_add_sourceMoment, map_add]
   exact (retardedSusceptibilityMeasuredLinearMap U hbar expectation source t s).map_add _ _
 

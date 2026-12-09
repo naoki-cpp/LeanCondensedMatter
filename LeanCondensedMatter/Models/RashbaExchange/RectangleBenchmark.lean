@@ -104,9 +104,9 @@ theorem conductivityYX_eq_conventional_add_torque :
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
     let J := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
-      (ConservationLaw.heisenbergEvolution 1 k X) m)
+      (ConservationLaw.heisenbergDerivation 1 k X) m)
     let P := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
-      X (ConservationLaw.heisenbergEvolution 1 k m))
+      X (ConservationLaw.heisenbergDerivation 1 k m))
     let σ := fun channel : ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Site)) =>
       QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
         ⟨6, by norm_num⟩ (7 / 10) (1 / 5)

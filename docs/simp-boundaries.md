@@ -127,7 +127,7 @@ The following declaration families are deliberate API normalization boundaries:
 - all current simp rules in `LinearResponse/PictureEquivalence`
 - all current simp rules in `LinearResponse/RetardedSusceptibility`
 - `gibbsState_op`
-- `ConservationLaw.heisenbergEvolution_apply`
+- `ConservationLaw.heisenbergDerivation_apply`
 - `QuantumTheory.ConservationLaw.heisenbergTransportFunctional_apply`
 - `QuantumTheory.ConservationLaw.heisenbergSourceFunctional_apply`
 - all current simp rules in `LinearResponse/KuboFormula`
