@@ -61,10 +61,10 @@ theorem heisenbergEvolution_symmetrizedProduct
         LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergEvolution ℏ h B) := by
   simp only [heisenbergEvolution_apply, LinearMap.lie_symmetrizedProduct, smul_add]
   have hleft :=
-    (((LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜).flip B).map_smul
+    (((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip B).map_smul
       (heisenbergScale ℏ) ⁅h, A⁆).symm
   have hright :=
-    ((LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜 A).map_smul
+    ((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜) A).map_smul
       (heisenbergScale ℏ) ⁅h, B⁆).symm
   exact congrArg₂ (· + ·) hleft hright
 
@@ -136,7 +136,7 @@ theorem finiteBondTransport_swap
     finiteBondTransport ℏ h m P y x = -finiteBondTransport ℏ h m P x y := by
   unfold finiteBondTransport
   rw [← neg_sub (P x * h * P y) (P y * h * P x), smul_neg]
-  exact ((LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜).flip m).map_neg _
+  exact ((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m).map_neg _
 
 /-- The sum of outgoing bond terms is the negative of the current influx
 in Go et al. (2020), Appendix F, Eq. (F6), with spin replaced by any observable.
@@ -154,7 +154,7 @@ theorem sum_finiteBondTransport_eq_neg_influx [Fintype Site]
       -heisenbergEvolution ℏ h (P x) := by
     rw [← Finset.smul_sum, hsum, heisenbergEvolution_apply,
       LieRing.of_associative_ring_bracket, ← smul_neg, neg_sub]
-  let F := (LinearMap.symmetrizedProductBilinear (K := ℂ) 𝒜).flip m
+  let F := (LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m
   change (∑ y : Site, F (heisenbergScale ℏ • (P x * h * P y - P y * h * P x))) =
     -F (heisenbergEvolution ℏ h (P x))
   rw [← map_sum, hneg, map_neg]
