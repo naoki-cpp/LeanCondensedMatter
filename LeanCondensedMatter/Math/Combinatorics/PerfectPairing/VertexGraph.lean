@@ -9,8 +9,11 @@ set_option linter.style.header false
 /-!
 # Vertex graphs induced by perfect pairings
 
-A perfect pairing of arbitrarily indexed legs induces a simple graph on any chosen vertex type once every
-leg is assigned to its incident vertex. Two distinct vertices are adjacent exactly when some paired
+A fixed-point-free involution of half-edges, together with an incidence map to vertices,
+is the standard half-edge presentation of an undirected multigraph (loops allowed).
+See M. Polyak, *Feynman diagrams for pedestrians and mathematicians*, §2.4,
+https://arxiv.org/abs/math/0406251. The construction here is its underlying simple graph.
+Parallel edges and loops remain in the pairing data. Two distinct vertices are adjacent exactly when some paired
 leg has one endpoint at each vertex.
 
 This construction is independent of diagram labels, particle statistics, and second quantization.
@@ -378,10 +381,10 @@ noncomputable def PairingOn.vertexGraphInduceHom
     · rw [hpartner ⟨i, hi'⟩ hj']
       exact (hvertex ⟨P.partner i, hj'⟩).trans (congrArg f (Subtype.ext hj))
 
-/-- A preconnected pairing graph is irreducible on a vertex domain when removing
-any pair with both endpoints in that domain preserves preconnectedness.
-The pair, rather than its underlying simple-graph edge, is removed. -/
-def PairingOn.IsIrreducibleOn {Leg Vertex : Type*} (P : PairingOn Leg)
+/-- A preconnected half-edge graph is bridge-free on a vertex domain when deleting
+any edge with both endpoints in that domain preserves preconnectedness.
+Edges are individual partner orbits, so parallel edges are not collapsed. -/
+def PairingOn.IsBridgeFreeOn {Leg Vertex : Type*} (P : PairingOn Leg)
     (vertex : Leg → Vertex) (internal : Vertex → Prop) : Prop :=
   (P.vertexGraph vertex).Preconnected ∧
     ∀ cut : Leg, (internal (vertex cut) ∧ internal (vertex (P.partner cut))) →
@@ -403,28 +406,30 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
   let G := P.vertexGraphWithoutPair vertex cut
   let B := G.componentBlock root
   let p : Leg → Prop := fun leg => vertex leg ∈ B
-  let q : Leg → Prop := fun leg => p leg ∧ leg ≠ cut ∧ P.partner leg ≠ cut
   have hm (leg : Leg) (hl : leg ≠ cut) (hp : P.partner leg ≠ cut) :
       p leg ↔ p (P.partner leg) := by
     have hr := P.reachable_partner_withoutPair vertex cut leg hl hp
     simp only [p, B, G.mem_componentBlock]
     exact ⟨fun h => hr.symm.trans h, fun h => hr.trans h⟩
-  have hq (leg : Leg) : q leg ↔ q (P.partner leg) := by
-    change (p leg ∧ leg ≠ cut ∧ P.partner leg ≠ cut) ↔
-      (p (P.partner leg) ∧ P.partner leg ≠ cut ∧
-        P.partner (P.partner leg) ≠ cut)
-    rw [P.partner_partner]
-    exact ⟨fun h => ⟨(hm leg h.2.1 h.2.2).1 h.1, h.2.2, h.2.1⟩,
-      fun h => ⟨(hm leg h.2.2 h.2.1).2 h.1, h.2.2, h.2.1⟩⟩
-  let e : (Unit ⊕ {leg // q leg}) ≃ {leg // p leg} :=
-    P.boundaryInteriorEquiv p q (fun _ : Unit => cut)
-      (by intro leg; simp [q]) (fun _ => hends)
-      (fun _ _ _ => Subsingleton.elim _ _)
-  have hcard := Fintype.card_congr e
-  simp only [Fintype.card_sum, Fintype.card_unit] at hcard
-  obtain ⟨k, hk⟩ := (P.restrict q hq).even_card
+  let x : {leg // p leg ∧ ¬ p (P.partner leg)} :=
+    ⟨P.facingLeg p cut, P.facingLeg_mem_and_partner_not_mem p cut hends⟩
+  have hx (i : {leg // p leg ∧ ¬ p (P.partner leg)}) : i = x := by
+    apply Subtype.ext
+    apply P.eq_facingLeg_of_mem p cut i.1 hends _ i.2.1
+    by_cases hi : i.1 = cut
+    · exact Or.inl hi
+    · right
+      by_contra hj
+      have hp : P.partner i.1 ≠ cut := by
+        intro he
+        exact hj (by rw [← he, P.partner_partner])
+      exact i.2.2 ((hm i.1 hi hp).1 i.2.1)
+  letI : Unique {leg // p leg ∧ ¬ p (P.partner leg)} :=
+    { default := x, uniq := hx }
+  have hcard := P.card_mod_two_eq_card_boundary p
+  rw [Fintype.card_unique] at hcard
   change Odd (Fintype.card {leg // p leg})
-  exact ⟨k, by omega⟩
+  exact ⟨Fintype.card {leg // p leg} / 2, by omega⟩
 
 open Classical in
 /-- If every unmarked vertex has an even number of incident legs, a component
