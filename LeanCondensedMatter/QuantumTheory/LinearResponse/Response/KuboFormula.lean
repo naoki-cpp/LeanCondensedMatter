@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
 import Mathlib.Analysis.Calculus.Deriv.Comp
