@@ -26,24 +26,19 @@ namespace QuantumTheory.Transport
 
 noncomputable section
 
-/-- The real-energy chain rule for a resolvent in a complex Banach algebra. -/
-private theorem hasDerivAt_resolvent_realEnergy {A : Type*}
-    [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
-    [NormedSpace ℝ A] [IsScalarTower ℝ ℂ A]
-    (a : A) (energy regulator : ℝ)
-    (hz : spectralParameterOfRegulator energy regulator ∈ resolventSet ℂ a) :
-    HasDerivAt
-      (fun x : ℝ => resolvent a (spectralParameterOfRegulator x regulator))
-      (-(resolvent a (spectralParameterOfRegulator energy regulator)) ^ 2)
-      energy := by
+/-- Restrict a complex derivative to the real-energy path at fixed regulator. -/
+private theorem hasDerivAt_realEnergy {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F]
+    (energy regulator : ℝ) {f : ℂ → F} {d : F}
+    (hf : HasDerivAt f d (spectralParameterOfRegulator energy regulator)) :
+    HasDerivAt (fun x : ℝ => f (spectralParameterOfRegulator x regulator)) d energy := by
   have hparameter :
       HasDerivAt (fun x : ℝ => spectralParameterOfRegulator x regulator)
         (1 : ℂ) energy := by
     simpa only [spectralParameterOfRegulator, Complex.ofRealCLM_apply, Complex.ofReal_one] using
       (Complex.ofRealCLM.hasDerivAt (x := energy)).add_const ((regulator : ℂ) * Complex.I)
-  simpa only [one_smul] using
-    (HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := A) energy
-      (spectrum.hasDerivAt_resolvent_const_left hz) hparameter)
+  simpa only [one_smul, Function.comp_def] using
+    (HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := F) energy hf hparameter)
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -56,11 +51,13 @@ theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy
       (fun x : ℝ => resolvent hamiltonian (spectralParameterOfRegulator x regulator))
       (-(resolvent hamiltonian (spectralParameterOfRegulator energy regulator)) ^ 2)
       energy := by
-  apply hasDerivAt_resolvent_realEnergy (A := H →L[ℂ] H)
-  exact spectrum.notMem_iff.mp
-    (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
-      hamiltonian hself (spectralParameterOfRegulator energy regulator)
-      (by rw [spectralParameterOfRegulator_im]; exact hregulator))
+  have hz : spectralParameterOfRegulator energy regulator ∈ resolventSet ℂ hamiltonian :=
+    spectrum.notMem_iff.mp
+      (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
+        hamiltonian hself (spectralParameterOfRegulator energy regulator)
+        (by rw [spectralParameterOfRegulator_im]; exact hregulator))
+  exact hasDerivAt_realEnergy (F := H →L[ℂ] H) energy regulator
+    (spectrum.hasDerivAt_resolvent_const_left hz)
 
 /-- At fixed nonzero signed regulator, the resolvent is continuous along the real-energy axis. -/
 theorem continuous_resolvent_spectralParameterOfRegulator_energy
