@@ -487,7 +487,7 @@ theorem boundedOneBodyMatrixUnit_apply_singleton (x y z : Site) :
   rw [AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle]
   by_cases h : z = y
   · subst z
-    rw [if_pos rfl, ← AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b x]
+    rw [ite_eq_left rfl, ← AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b x]
     have he : Finsupp.matrixUnit (R := ℂ) x y (b y) = b x := by
       change Finsupp.single x (Finsupp.single y (1 : ℂ) y) = Finsupp.single x 1
       rw [Finsupp.single_eq_same]
@@ -495,7 +495,7 @@ theorem boundedOneBodyMatrixUnit_apply_singleton (x y z : Site) :
   · have he : Finsupp.matrixUnit (R := ℂ) x y (b z) = 0 := by
       change Finsupp.single x (Finsupp.single z (1 : ℂ) y) = 0
       rw [Finsupp.single_eq_of_ne (Ne.symm h), Finsupp.single_zero]
-    simp only [he, map_zero, if_neg h]
+    simp only [he, map_zero, ite_eq_right h]
 
 /-- Taking the Hilbert-space adjoint reverses the oriented one-particle matrix unit. -/
 @[simp]
@@ -506,7 +506,7 @@ theorem star_boundedOneBodyMatrixUnit (x y : Site) :
   change star (Finsupp.single x (Finsupp.single j (1 : ℂ) y) i) =
     Finsupp.single y (Finsupp.single i (1 : ℂ) x) j
   by_cases hi : i = x <;> by_cases hj : j = y <;>
-    simp [Finsupp.single_apply, hi, hj, eq_comm]
+    simp [hi, hj]
 
 /-- A Hermitian coefficient matrix yields a self-adjoint Fock observable for any
 assignment of its labels to modes. No injectivity of the assignment is needed. -/
