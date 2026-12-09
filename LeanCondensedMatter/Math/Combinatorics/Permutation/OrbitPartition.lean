@@ -1,5 +1,6 @@
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Order.Partition.Finpartition
+import Mathlib.Geometry.Group.WordMetric
 
 set_option linter.style.header false
 
@@ -23,7 +24,8 @@ omits fixed-point 1-cycles, which contribute zero to this sum, so the native def
 with the same excess summed over the canonical orbit partition, including singleton fixed-point
 orbits with zero contribution. The closed formula `n - c(σ)` is proved in
 `cycleDefect_eq_card_sub_card_orbitFinpartition`. This is the classical formula for reflection
-length with respect to all transpositions; the word-length characterization is not yet formalized.
+length with respect to all transpositions; `transposition_wordLength_eq_cycleDefect`
+identifies the cycle statistic with Mathlib's shortest-word length.
 
 The decidability of `SameCycle` is taken as an instance argument by the structural partition API.
 The cycle-factor comparison uses Mathlib's canonical decidability instance supplied by the finite
@@ -259,7 +261,7 @@ the number of permutation orbits, including singleton fixed-point orbits.
 This is the standard closed formula for reflection length in a symmetric
 group (Petersen and Tenner, *The depth of a permutation*, §2,
 https://arxiv.org/abs/1202.4765). The characterization as the minimum number
-of transpositions is a separate statement, not asserted by this theorem. -/
+of transpositions is proved separately below. -/
 theorem cycleDefect_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
     cycleDefect σ = Fintype.card α - (orbitFinpartition σ).parts.card := by
   classical
@@ -275,5 +277,144 @@ theorem cycleDefect_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
       rw [P.sum_card_parts]
       simp
 
+
+/-- All transpositions generate the finite symmetric group. The word length
+is Mathlib's ordinary group word length, not a second project-local definition. -/
+def transpositionGenerators (α : Type*) [Fintype α] :
+    Group.Generators (Perm α) {σ : Perm α // σ.IsSwap} :=
+  Group.Generators.ofSet Equiv.Perm.closure_isSwap
+
+private theorem wordLength_swap_le (a b : α) (hab : a ≠ b) :
+    (transpositionGenerators α).wordLength (Equiv.swap a b) ≤ 1 := by
+  apply (transpositionGenerators α).wordLength_le_iff.mpr
+  refine ⟨[(⟨Equiv.swap a b, ⟨a, b, hab, rfl⟩⟩, true)], by simp, ?_⟩
+  simp [transpositionGenerators]
+
+private theorem wordLength_cycle_le (σ : Perm α) (hσ : σ.IsCycle) :
+    (transpositionGenerators α).wordLength σ ≤ σ.support.card - 1 := by
+  obtain ⟨x, hxmem⟩ := hσ.nonempty_support
+  have hx := Equiv.Perm.mem_support.mp hxmem
+  by_cases hxx : σ (σ x) = x
+  · have he := hσ.eq_swap_of_apply_apply_eq_self hx hxx
+    rw [he, Equiv.Perm.card_support_swap hx.symm]
+    exact wordLength_swap_le x (σ x) hx.symm
+  · let τ := Equiv.swap x (σ x) * σ
+    have hτ : τ.IsCycle := hσ.swap_mul hx hxx
+    have hcard : τ.support.card + 1 = σ.support.card := by
+      change (Equiv.swap x (σ x) * σ).support.card + 1 = σ.support.card
+      rw [Equiv.Perm.support_swap_mul_eq _ _ hxx, Finset.sdiff_singleton_eq_erase,
+        Finset.card_erase_add_one (Equiv.Perm.mem_support.mpr hx)]
+    have hrec := wordLength_cycle_le τ hτ
+    have hmul := (transpositionGenerators α).wordLength_mul_le (Equiv.swap x (σ x)) τ
+    have he : Equiv.swap x (σ x) * τ = σ := by simp [τ, ← mul_assoc]
+    rw [he] at hmul
+    have hs := wordLength_swap_le x (σ x) hx.symm
+    have hpos := hτ.two_le_card_support
+    omega
+termination_by σ.support.card
+decreasing_by
+  exact Equiv.Perm.card_support_swap_mul hx
+
+private theorem wordLength_le_cycleDefect (σ : Perm α) :
+    (transpositionGenerators α).wordLength σ ≤ cycleDefect σ := by
+  refine Equiv.Perm.cycle_induction_on
+    (fun τ => (transpositionGenerators α).wordLength τ ≤ cycleDefect τ) σ ?_ ?_ ?_
+  · simp [cycleDefect]
+  · intro τ hτ
+    simpa [cycleDefect, hτ.cycleType] using wordLength_cycle_le τ hτ
+  · intro τ υ hdis _ hτ hυ
+    have hsum := (transpositionGenerators α).wordLength_mul_le τ υ
+    have h₁ := cycleType_card_le_sum τ
+    have h₂ := cycleType_card_le_sum υ
+    simp only [cycleDefect, hdis.cycleType_mul, Multiset.sum_add, Multiset.card_add] at ⊢
+    unfold cycleDefect at hτ hυ
+    omega
+
+/-- Multiplication by a transposition can merge at most two old orbit blocks.
+The proof keeps every old block except the one containing the second endpoint
+and injects those blocks into the new orbit partition. -/
+private theorem cycleDefect_swap_mul_le (σ : Perm α) (a b : α) :
+    cycleDefect (Equiv.swap a b * σ) ≤ cycleDefect σ + 1 := by
+  classical
+  let τ : Perm α := Equiv.swap a b * σ
+  let P := orbitFinpartition σ
+  let Q := orbitFinpartition τ
+  let label (x : α) : Finset α :=
+    if P.part x = P.part b then P.part a else P.part x
+  have hpart (x : α) : P.part (σ x) = P.part x := by
+    apply P.part_eq_of_mem (P.part_mem.mpr (by simp))
+    exact (mem_part_orbitFinpartition_iff σ x (σ x)).mpr ⟨1, by simp⟩
+  have hmerge : label a = label b := by
+    by_cases h : P.part a = P.part b <;> simp [label, h]
+  have hswap (x : α) : label (Equiv.swap a b x) = label x := by
+    by_cases ha : x = a
+    · subst x
+      simpa only [Equiv.swap_apply_left] using hmerge.symm
+    · by_cases hb : x = b
+      · subst x
+        simpa only [Equiv.swap_apply_right] using hmerge
+      · rw [Equiv.swap_apply_of_ne_of_ne ha hb]
+  have hstep (x : α) : label (τ x) = label x := by
+    change label (Equiv.swap a b (σ x)) = label x
+    rw [hswap]
+    simp only [label, hpart]
+  have hlabel {x y : α} (h : τ.SameCycle x y) : label x = label y := by
+    obtain ⟨n, rfl⟩ := h.exists_nat_pow_eq
+    induction n with
+    | zero => simp
+    | succ n ih => rw [pow_succ', Equiv.Perm.mul_apply, hstep, ← ih]
+  let rep (B : Finset α) : α := if h : B.Nonempty then Classical.choose h else a
+  have hrep (B : Finset α) (hB : B ∈ P.parts) : rep B ∈ B := by
+    have hn := P.nonempty_of_mem_parts hB
+    simp only [rep, dif_pos hn]
+    exact Classical.choose_spec hn
+  have hinj : (P.parts.erase (P.part b)).card ≤ Q.parts.card := by
+    apply Finset.card_le_card_of_injOn (fun B => Q.part (rep B))
+    · intro B _
+      exact Q.part_mem.mpr (by simp)
+    · intro B hB C hC he
+      have hB' := Finset.mem_erase.mp hB
+      have hC' := Finset.mem_erase.mp hC
+      have hsame : τ.SameCycle (rep B) (rep C) := by
+        apply (mem_part_orbitFinpartition_iff τ (rep B) (rep C)).mp
+        change rep C ∈ Q.part (rep B)
+        rw [he]
+        exact Q.mem_part_self.mpr (by simp)
+      have hBrep := P.part_eq_of_mem hB'.2 (hrep B hB'.2)
+      have hCrep := P.part_eq_of_mem hC'.2 (hrep C hC'.2)
+      simpa [label, hBrep, hCrep, hB'.1, hC'.1] using hlabel hsame
+  rw [Finset.card_erase_of_mem (P.part_mem.mpr (by simp))] at hinj
+  have hP := P.card_parts_le_card
+  have hQ := Q.card_parts_le_card
+  rw [cycleDefect_eq_card_sub_card_orbitFinpartition,
+    cycleDefect_eq_card_sub_card_orbitFinpartition]
+  change Fintype.card α - Q.parts.card ≤ Fintype.card α - P.parts.card + 1
+  omega
+
+private theorem cycleDefect_wordProd_le
+    (l : List ({σ : Perm α // σ.IsSwap} × Bool)) :
+    cycleDefect ((transpositionGenerators α).wordProd l) ≤ l.length := by
+  induction l with
+  | nil => simp [cycleDefect]
+  | cons g l ih =>
+    obtain ⟨⟨s, hs⟩, b⟩ := g
+    obtain ⟨x, y, hxy, rfl⟩ := hs
+    have h := cycleDefect_swap_mul_le ((transpositionGenerators α).wordProd l) x y
+    cases b <;>
+      simpa only [Group.Generators.wordProd_cons, transpositionGenerators,
+        Group.Generators.ofSet_val, Subtype.coe_mk, Bool.cond_false, Bool.cond_true,
+        Equiv.symm_swap, List.length_cons] using h.trans (Nat.add_le_add_right ih 1)
+
+/-- Reflection length in a finite symmetric group is the cycle defect.
+This identifies the existing cycle statistic with the minimal word length
+for the generating set of all transpositions. -/
+theorem transposition_wordLength_eq_cycleDefect (σ : Perm α) :
+    (transpositionGenerators α).wordLength σ = cycleDefect σ := by
+  apply le_antisymm (wordLength_le_cycleDefect σ)
+  obtain ⟨l, hl, he⟩ := (transpositionGenerators α).exists_isGeodesic σ
+  have h := cycleDefect_wordProd_le l
+  rw [he] at h
+  rw [← hl.eq, he] at h
+  exact h
 
 end Combinatorics
