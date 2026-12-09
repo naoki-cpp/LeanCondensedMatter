@@ -870,7 +870,7 @@ theorem integrableOn_exp_smul_stoneEvolution_Ioi
   congr 1
   change RCLike.re (t • (I * z)) = -z.im * t
   rw [RCLike.smul_re]
-  simp [Complex.mul_re, mul_comm]
+  simp [mul_comm]
 
 open MeasureTheory Set in
 /-- The upper-half-plane resolvent is the vectorwise Laplace transform of the Stone group,
@@ -905,12 +905,13 @@ theorem nonrealResolvent_apply_eq_laplace_integral
       have hu : ‖stoneEvolution A hA t (y : H)‖ = ‖(y : H)‖ :=
         ContinuousLinearMap.norm_map_of_mem_unitary
           (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd t)).property _
-      rw [f, norm_smul, hu, p, Complex.norm_exp]
+      change ‖Complex.exp (t • (I * z)) • stoneEvolution A hA t (y : H)‖ = _
+      rw [norm_smul, hu, Complex.norm_exp]
       congr 1
       congr 1
       change RCLike.re (t • (I * z)) = -z.im * t
       rw [RCLike.smul_re]
-      simp [Complex.mul_re, mul_comm]
+      simp [mul_comm]
     apply (tendsto_zero_iff_norm_tendsto_zero).2
     simpa only [hnorm, zero_mul] using he.mul_const ‖(y : H)‖
   have hi := integral_Ioi_of_hasDerivAt_of_tendsto
