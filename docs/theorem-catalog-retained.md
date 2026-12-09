@@ -294,9 +294,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.Pairing.presentsPairs_of_partner_blockPair` — Criterion for presenting a pairing.
 - `Combinatorics.blockPair_apply` — The two positions of a block, written through the block-slot
   presentation.
-- `Combinatorics.cycleDefect_eq_sum_orbitFinpartition` — The cycle defect is the sum of `|B| - 1`
+- `Combinatorics.transposition_wordLength_eq_sum_orbitFinpartition` — Reflection length is the sum of `|B| - 1`
   over the canonical orbit blocks.
-- `Combinatorics.cycleDefect_mod_two` — The parity of the cycle defect agrees with the parity of
+- `Combinatorics.transposition_wordLength_mod_two` — The parity of reflection length agrees with the parity of
   `cycleType.sum + cycleType.card`.
 - `Combinatorics.not_orientedCrosses_self` — canonical irreflexivity fact for the pairing-crossing
   relation: a normalized pair never crosses itself.
