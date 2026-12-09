@@ -44157,82 +44157,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {A : Type u_1} [inst : NormedAddCommGroup A] [inst_1 : NormedSpace ℂ A] [inst_2 : MulOneClass A]\n  (f : NormalizedFunctional A) (a : A), connectedCorrelation (⇑f.toContinuousLinearMap) 1 a = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "NormalizedFunctional.connectedCorrelation_one_left",
-    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {A : Type u_1} [inst : NormedAddCommGroup A] [inst_1 : NormedSpace ℂ A] [inst_2 : MulOneClass A]\n  (f : NormalizedFunctional A) (a : A), connectedCorrelation (⇑f.toContinuousLinearMap) a 1 = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "NormalizedFunctional.connectedCorrelation_one_right",
-    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {V : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℂ V] [inst_2 : One V]\n  [inst_3 : NormedAddCommGroup W] [inst_4 : NormedSpace ℂ W] [inst_5 : One W] (f : NormalizedFunctional W)\n  (Φ : V →L[ℂ] W) (hΦ : Φ 1 = 1) (v : V), (f.pullback Φ hΦ).toContinuousLinearMap v = f.toContinuousLinearMap (Φ v)",
     "standardAxioms": [
       "Classical.choice",
@@ -95320,7 +95244,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    ((ensemble.average fun ω => (expectation ω).toContinuousLinearMap (A * B)) -\n        (ensemble.average fun ω => (expectation ω).toContinuousLinearMap A) *\n          ensemble.average fun ω => (expectation ω).toContinuousLinearMap B) -\n      ((ensemble.average fun ω => (expectation ω).toContinuousLinearMap A * (expectation ω).toContinuousLinearMap B) -\n        (ensemble.average fun ω => (expectation ω).toContinuousLinearMap A) *\n          ensemble.average fun ω => (expectation ω).toContinuousLinearMap B)",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} {Obs : Type u_3} [inst : Mul Obs] [inst_1 : NormedAddCommGroup H]\n  [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (expectation : Ω → Obs → ℂ) (A B : Obs),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    ((ensemble.average fun ω => expectation ω (A * B)) -\n        (ensemble.average fun ω => expectation ω A) * ensemble.average fun ω => expectation ω B) -\n      ((ensemble.average fun ω => expectation ω A * expectation ω B) -\n        (ensemble.average fun ω => expectation ω A) * ensemble.average fun ω => expectation ω B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95360,7 +95284,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    (ensemble.average fun ω => (expectation ω).toContinuousLinearMap (A * B)) -\n      ensemble.average fun ω => (expectation ω).toContinuousLinearMap A * (expectation ω).toContinuousLinearMap B",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} {Obs : Type u_3} [inst : Mul Obs] [inst_1 : NormedAddCommGroup H]\n  [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (expectation : Ω → Obs → ℂ) (A B : Obs),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    (ensemble.average fun ω => expectation ω (A * B)) - ensemble.average fun ω => expectation ω A * expectation ω B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95404,7 +95328,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] {α : Type u_3} [inst_4 : Fintype α]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (expectation : Ω → NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (coefficient : α → ℂ) (fourLeg : Ω → α → ℂ),\n  (∀ (ω : Ω), (expectation ω).toContinuousLinearMap (A * B) = ∑ a, coefficient a * fourLeg ω a) →\n    ensemble.averagedConnectedCorrelation expectation A B =\n      (∑ a, coefficient a * ensemble.average fun ω => fourLeg ω a) -\n        ensemble.average fun ω => (expectation ω).toContinuousLinearMap A * (expectation ω).toContinuousLinearMap B",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} {Obs : Type u_3} [inst : Mul Obs] [inst_1 : NormedAddCommGroup H]\n  [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω] {α : Type u_4} [inst_5 : Fintype α]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (expectation : Ω → Obs → ℂ) (A B : Obs)\n  (coefficient : α → ℂ) (fourLeg : Ω → α → ℂ),\n  (∀ (ω : Ω), expectation ω (A * B) = ∑ a, coefficient a * fourLeg ω a) →\n    ensemble.averagedConnectedCorrelation expectation A B =\n      (∑ a, coefficient a * ensemble.average fun ω => fourLeg ω a) -\n        ensemble.average fun ω => expectation ω A * expectation ω B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190726,6 +190650,74 @@
     "axioms": [
       "Classical.choice",
       "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Obs : Type u_1} {R : Type u_2} [inst : MulOneClass Obs] [inst_1 : MulOneClass R] [inst_2 : AddGroup R] (f : Obs → R),\n  f 1 = 1 → ∀ (a : Obs), connectedCorrelation f 1 a = 0",
+    "standardAxioms": [
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "connectedCorrelation_one_left",
+    "module": "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
+    "externalAxioms": [],
+    "docString": "A normalized function has vanishing connected correlation with the unit on the left.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Obs : Type u_1} {R : Type u_2} [inst : MulOneClass Obs] [inst_1 : MulOneClass R] [inst_2 : AddGroup R] (f : Obs → R),\n  f 1 = 1 → ∀ (a : Obs), connectedCorrelation f a 1 = 0",
+    "standardAxioms": [
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "connectedCorrelation_one_right",
+    "module": "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
+    "externalAxioms": [],
+    "docString": "A normalized function has vanishing connected correlation with the unit on the right.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
       "propext"
     ],
     "definitionallyEquivalentTo": [],

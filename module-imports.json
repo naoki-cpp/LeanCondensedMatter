@@ -1100,9 +1100,7 @@
     {
       "name": "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
       "sourceFile": "LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation"
-      ],
+      "imports": [],
       "externalImportCount": 2
     },
     {
@@ -6693,7 +6691,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/ConnectedCorrelation.lean",
       "imports": [
-        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+        "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
         "LeanCondensedMatter.Transport.Disorder.Finite"
       ],
       "externalImportCount": 0
