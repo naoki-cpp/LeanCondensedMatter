@@ -473,18 +473,6 @@ abbrev boundedOneBodyOperator :
 
 /-! ## Matrix units and adjoints -/
 
-/-- The bounded matrix-unit realization is the finite-Hilbert creation-annihilation bilinear. -/
-private theorem boundedOneBodyMatrixUnit_eq_create_comp_annihilate (x y : Site) :
-    boundedOneBodyOperator (Finsupp.matrixUnit x y) =
-      finiteHilbertCreate x * finiteHilbertAnnihilate y := by
-  change Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate (Finsupp.basisSingleOne : Module.Basis Site ℂ (Site →₀ ℂ))
-        (AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y))) = _
-  rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit,
-    finiteHilbertCreate, finiteHilbertAnnihilate]
-  exact map_mul (Common.finiteHilbertOperatorAlgEquiv (Config := Occupation Site))
-      (create x) (annihilate y)
-
 /-- On the one-particle occupation basis, the bounded second-quantized matrix unit sends the
 singleton state at `y` to the singleton state at `x`. -/
 @[simp]
@@ -499,9 +487,10 @@ theorem boundedOneBodyMatrixUnit_apply_singleton (x y : Site) :
     (AlgebraicFock.dGamma _ (Finsupp.matrixUnit x y))
     (AlgebraicFock.finiteHilbertEquiv b (AlgebraicFock.oneParticle _ (b y))) = _
   rw [AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle]
-  congr 2
-  change Finsupp.single x (Finsupp.single y (1 : ℂ) y) = Finsupp.single x 1
-  rw [Finsupp.single_eq_same]
+  have he : Finsupp.matrixUnit (R := ℂ) x y (b y) = b x := by
+    change Finsupp.single x (Finsupp.single y (1 : ℂ) y) = Finsupp.single x 1
+    rw [Finsupp.single_eq_same]
+  rw [he]
 
 /-- A bounded second-quantized matrix unit kills a one-particle singleton state whose occupied site
 is not its source site. -/
@@ -518,15 +507,18 @@ theorem boundedOneBodyMatrixUnit_apply_singleton_of_ne (x y z : Site) (h : z ≠
   have hzero : Finsupp.matrixUnit (R := ℂ) x y (b z) = 0 := by
     change Finsupp.single x (Finsupp.single z (1 : ℂ) y) = 0
     rw [Finsupp.single_eq_of_ne (Ne.symm h), Finsupp.single_zero]
-  rw [hzero, map_zero, map_zero]
+  simp only [hzero, map_zero]
 
 /-- Taking the Hilbert-space adjoint reverses the oriented one-particle matrix unit. -/
 @[simp]
 theorem star_boundedOneBodyMatrixUnit (x y : Site) :
     star (boundedOneBodyOperator (Finsupp.matrixUnit x y)) = boundedOneBodyOperator (Finsupp.matrixUnit y x) := by
-  rw [boundedOneBodyMatrixUnit_eq_create_comp_annihilate,
-    boundedOneBodyMatrixUnit_eq_create_comp_annihilate]
-  rw [star_mul, star_finiteHilbertAnnihilate, star_finiteHilbertCreate]
+  apply AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix
+  intro i j
+  change star (Finsupp.single x (Finsupp.single j (1 : ℂ) y) i) =
+    Finsupp.single y (Finsupp.single i (1 : ℂ) x) j
+  by_cases hi : i = x <;> by_cases hj : j = y <;>
+    simp [Finsupp.single_apply, hi, hj, eq_comm]
 
 /-- A Hermitian coefficient matrix yields a self-adjoint Fock observable for any
 assignment of its labels to modes. No injectivity of the assignment is needed. -/
