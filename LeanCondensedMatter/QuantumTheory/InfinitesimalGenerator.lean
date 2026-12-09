@@ -129,7 +129,7 @@ theorem physicalGenerator_momentumTranslation {E W : Type*}
     physicalGenerator ℏ (fun t : ℝ => ψ (p + t • v)) =
       (Complex.I * (ℏ : ℂ)) • D v := by
   have h := physicalGenerator_translation ℏ ψ p (-v) D hψ
-  simpa only [smul_neg, sub_neg_eq_add, map_neg, ← neg_smul, ← neg_mul, neg_neg] using h
+  simpa only [smul_neg, sub_neg_eq_add, map_neg, neg_mul, neg_smul, neg_neg] using h
 
 /-- A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,
 recovers multiplication by that weight. This includes position in
