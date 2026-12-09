@@ -18,7 +18,7 @@ Mathlib API before starting implementation.
 
 | Candidate | Existing canonical infrastructure | Possible new generalization | Priority |
 | --- | --- | --- | --- |
-| Z₂-graded operator algebra | `Statistics.zetaInt`, `ExchangeAlgebra`, `ScalarExchange.zetaCommutator` | Homogeneous parity and a graded commutator for mixed even/odd operators | First experiment |
+| Z₂-graded operator algebra | `Statistics.zetaInt`, `ExchangeAlgebra`, `ScalarExchange.qCommutator` | Homogeneous parity and a graded commutator for mixed even/odd operators | First experiment |
 | Multisource generating functional | Finite-set normalized moments/cumulants, formal-log bridge, connected decompositions | Genuine multi-insertion source variables and connected correlation functions | High, consumer-driven |
 | Parameter-dependent Green operators | `IsSelfEnergy`, resolvents, `SpectralSide`, SCBA | Analytic operator-valued Green families with a shared domain | Conditional |
 | Shuffle algebra of iterated integrals | `FamilySlotShuffleTo`, ordered-simplex integrands | Product-to-shuffle identities at a justified scalar-integral boundary | High, after audit |

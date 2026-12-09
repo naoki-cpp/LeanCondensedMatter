@@ -32,25 +32,25 @@ def annihilateVector (v : EuclideanSpace ℂ Mode) : Module.End ℂ (FockSpace M
   ∑ i, star (v i) • annihilate i
 
 theorem comm_annihilateVector_createVector (v w : EuclideanSpace ℂ Mode) :
-    ScalarExchange.zetaCommutator (1 : ℂ) (annihilateVector v) (createVector w) =
+    ScalarExchange.qCommutator (1 : ℂ) (annihilateVector v) (createVector w) =
       inner ℂ v w • LinearMap.id := by
   classical
-  change ScalarExchange.zetaCommutator (1 : ℂ)
+  change ScalarExchange.qCommutator (1 : ℂ)
     (∑ i, star (v i) • annihilate i) (∑ j, w j • create j) = _
   simp_rw [LinearMap.map_sum₂, map_sum]
   simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_annihilate_create]
   simp [PiLp.inner_apply, RCLike.inner_apply, mul_comm, Finset.sum_smul]
 
 theorem comm_createVector_createVector (v w : EuclideanSpace ℂ Mode) :
-    ScalarExchange.zetaCommutator (1 : ℂ) (createVector v) (createVector w) = 0 := by
-  change ScalarExchange.zetaCommutator (1 : ℂ)
+    ScalarExchange.qCommutator (1 : ℂ) (createVector v) (createVector w) = 0 := by
+  change ScalarExchange.qCommutator (1 : ℂ)
     (∑ i, v i • create i) (∑ j, w j • create j) = 0
   simp_rw [LinearMap.map_sum₂, map_sum]
   simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_create_create]
   simp
 
 theorem comm_annihilateVector_annihilateVector (v w : EuclideanSpace ℂ Mode) :
-    ScalarExchange.zetaCommutator (1 : ℂ) (annihilateVector v) (annihilateVector w) = 0 := by
+    ScalarExchange.qCommutator (1 : ℂ) (annihilateVector v) (annihilateVector w) = 0 := by
   rw [annihilateVector, annihilateVector]
   simp_rw [LinearMap.map_sum₂, map_sum]
   simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_annihilate_annihilate]

@@ -44,18 +44,18 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
     simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
       mul_comm (-β) (C.energyShift ξ)] using
       (externalFieldOperator_eq_smul_bare ξ (-β) C)
-  have hcomm : ScalarExchange.zetaCommutator (-1 : ℂ)
+  have hcomm : ScalarExchange.qCommutator (-1 : ℂ)
       (bareExternalFieldOperator C) (bareExternalFieldOperator D) =
         Common.FieldLabel.exchangeValue .fermion C D •
           (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
     simpa only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one] using
-      zetaCommutator_bareExternalFieldOperator C D
+      qCommutator_bareExternalFieldOperator C D
   have hne : (1 : ℂ) - (-1 : ℂ) *
       Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)) ≠ 0 := by
     simpa only [neg_one_mul, sub_neg_eq_add] using
       Complex.one_add_exp_ofReal_ne_zero (C.energyShift ξ * β)
   simpa only [neg_one_mul, sub_neg_eq_add, ξ, Module.End.mul_eq_comp] using
-    Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator
+    Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator
       (fermionEnergy ξ) β (C.energyShift ξ) (-1)
       (Common.FieldLabel.exchangeValue .fermion C D)
       (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
@@ -156,7 +156,7 @@ theorem grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
     refine ⟨(fun p => Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label),
       (fun a b => timedFieldCommutatorCoeff ε (fields (e.toEquiv a)) (fields (e.toEquiv b))),
       (fun p => heisenbergEvolve_timedFieldOperator ε (fun i => ε i - μ) β (fields (e.toEquiv p))),
-      (fun a b _ => zetaCommutator_timedFieldOperator ε (fields (e.toEquiv a)) (fields (e.toEquiv b))), ?_⟩
+      (fun a b _ => qCommutator_timedFieldOperator ε (fields (e.toEquiv a)) (fields (e.toEquiv b))), ?_⟩
     intro p
     simpa [Common.Statistics.zetaInt_fermion] using
       Complex.one_add_exp_ofReal_ne_zero

@@ -39,10 +39,10 @@ private theorem completedAnnihilate_algebraicToCompleted (i : Mode) (x : Occupat
 
 /-- Completed creation operators anticommute. -/
 theorem completedAnticomm_create_create (i j : Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (completedCreate i) (completedCreate j) = 0 := by
+    ScalarExchange.qCommutator (-1 : ℂ) (completedCreate i) (completedCreate j) = 0 := by
   apply Common.continuousLinearMap_ext_algebraicCore
   intro x
-  simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
+  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
     mul_apply_eq_comp]
   rw [completedCreate_algebraicToCompleted j x,
     completedCreate_algebraicToCompleted i (create j x),
@@ -51,16 +51,16 @@ theorem completedAnticomm_create_create (i j : Mode) :
   have hcar : create i (create j x) + create j (create i x) = 0 := by
     have h := congrArg (fun f : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode => f x)
       (anticomm_create_create i j)
-    simpa [ScalarExchange.zetaCommutator_apply] using h
+    simpa [ScalarExchange.qCommutator_apply] using h
   rw [hcar, map_zero]
   rfl
 
 /-- Completed annihilation operators anticommute. -/
 theorem completedAnticomm_annihilate_annihilate (i j : Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (completedAnnihilate i) (completedAnnihilate j) = 0 := by
+    ScalarExchange.qCommutator (-1 : ℂ) (completedAnnihilate i) (completedAnnihilate j) = 0 := by
   apply Common.continuousLinearMap_ext_algebraicCore
   intro x
-  simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
+  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
     mul_apply_eq_comp]
   rw [completedAnnihilate_algebraicToCompleted j x,
     completedAnnihilate_algebraicToCompleted i (annihilate j x),
@@ -69,17 +69,17 @@ theorem completedAnticomm_annihilate_annihilate (i j : Mode) :
   have hcar : annihilate i (annihilate j x) + annihilate j (annihilate i x) = 0 := by
     have h := congrArg (fun f : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode => f x)
       (anticomm_annihilate_annihilate i j)
-    simpa [ScalarExchange.zetaCommutator_apply] using h
+    simpa [ScalarExchange.qCommutator_apply] using h
   rw [hcar, map_zero]
   rfl
 
 /-- The mixed completed CAR: `{aᵢ, aⱼ†} = δᵢⱼ I`. -/
 theorem completedAnticomm_annihilate_create (i j : Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (completedAnnihilate i) (completedCreate j) =
+    ScalarExchange.qCommutator (-1 : ℂ) (completedAnnihilate i) (completedCreate j) =
       if i = j then ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) else 0 := by
   apply Common.continuousLinearMap_ext_algebraicCore
   intro x
-  simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
+  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
     mul_apply_eq_comp]
   rw [completedCreate_algebraicToCompleted j x,
     completedAnnihilate_algebraicToCompleted i (create j x),
@@ -90,16 +90,16 @@ theorem completedAnticomm_annihilate_create (i j : Mode) :
     have h := congrArg (fun f : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode => f x)
       (anticomm_annihilate_create i j)
     by_cases hij : i = j
-    · simpa [ScalarExchange.zetaCommutator_apply, hij] using h
-    · simpa [ScalarExchange.zetaCommutator_apply, hij] using h
+    · simpa [ScalarExchange.qCommutator_apply, hij] using h
+    · simpa [ScalarExchange.qCommutator_apply, hij] using h
   rw [hcar]
   by_cases hij : i = j <;> simp [hij]
 
 /-- Creation-first form of the mixed completed CAR. -/
 theorem completedAnticomm_create_annihilate (i j : Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (completedCreate i) (completedAnnihilate j) =
+    ScalarExchange.qCommutator (-1 : ℂ) (completedCreate i) (completedAnnihilate j) =
       if i = j then ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) else 0 := by
-  simpa only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add,
+  simpa only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add,
     add_comm, eq_comm] using completedAnticomm_annihilate_create j i
 
 

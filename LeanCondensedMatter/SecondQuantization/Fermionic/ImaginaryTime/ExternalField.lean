@@ -127,9 +127,9 @@ theorem externalFieldOperator_eq_smul_bare (ε : Mode → ℝ) (τ : ℝ)
       (imaginaryTimeEvolve_create ε τ) (imaginaryTimeEvolve_annihilate ε τ)
 
 /-- The bare fermionic zeta-commutator of two labelled fields is a scalar identity operator. -/
-theorem zetaCommutator_bareExternalFieldOperator
+theorem qCommutator_bareExternalFieldOperator
     (A B : Common.FieldLabel Mode) :
-    ScalarExchange.zetaCommutator ((Common.Statistics.fermion.zetaInt : ℤ) : ℂ)
+    ScalarExchange.qCommutator ((Common.Statistics.fermion.zetaInt : ℤ) : ℂ)
         (bareExternalFieldOperator A) (bareExternalFieldOperator B) =
       (Common.FieldLabel.exchangeValue Common.Statistics.fermion A B) •
         (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
@@ -153,14 +153,14 @@ theorem timedFieldOperator_eq_smul (ε : Mode → ℝ) (field : Common.TimedFiel
   externalFieldOperator_eq_smul_bare ε field.time field.label
 
 /-- Two evolved fields satisfy the scalar zeta-commutator hypothesis. -/
-theorem zetaCommutator_timedFieldOperator (ε : Mode → ℝ)
+theorem qCommutator_timedFieldOperator (ε : Mode → ℝ)
     (A B : Common.TimedField Mode) :
-    ScalarExchange.zetaCommutator ((Common.Statistics.fermion.zetaInt : ℤ) : ℂ)
+    ScalarExchange.qCommutator ((Common.Statistics.fermion.zetaInt : ℤ) : ℂ)
         (timedFieldOperator ε A) (timedFieldOperator ε B) =
       timedFieldCommutatorCoeff ε A B •
         (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
   rw [timedFieldOperator_eq_smul, timedFieldOperator_eq_smul,
-    LinearMap.map_smul₂, map_smul, smul_smul, zetaCommutator_bareExternalFieldOperator, smul_smul,
+    LinearMap.map_smul₂, map_smul, smul_smul, qCommutator_bareExternalFieldOperator, smul_smul,
     timedFieldCommutatorCoeff]
 
 /-- A field evolved with physical dispersion `ε` remains an eigenoperator of the

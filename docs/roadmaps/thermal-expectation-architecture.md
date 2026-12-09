@@ -339,7 +339,7 @@ sum conversion; their exchange/KMS and analytic conditions remain representation
 
 `Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean` applies the general trace peel
 theorem to a singleton coefficient-paired tail. Its
-`normalizedTsumTrace_comp_eq_div_of_zetaCommutator` accepts an arbitrary configuration type;
+`normalizedTsumTrace_comp_eq_div_of_qCommutator` accepts an arbitrary configuration type;
 finite types are included without a countability assumption. Partition-diagonal summability,
 rotated double-series summability, and nonzero partition and exchange denominators remain explicit.
 The singleton peel's diagonal summability follows by multiplying the partition diagonal series

@@ -277,13 +277,13 @@ test("exchange brackets preserve sign, order and distinction from general bracke
   const a = variable("A");
   const b = variable("B");
   const text = (text) => ({ kind: "text", text });
-  const render = (sign) => expressionToTex(app("ScalarExchange.zetaCommutator", sign, a, b));
+  const render = (sign) => expressionToTex(app("ScalarExchange.qCommutator", sign, a, b));
   assert.equal(render(text("1")), "\\left[\\mathrm{A}, \\mathrm{B}\\right]");
   assert.equal(render(text("-1")), "\\left\\{\\mathrm{A}, \\mathrm{B}\\right\\}");
   assert.equal(render(variable("ζ")), "\\left[\\mathrm{A}, \\mathrm{B}\\right]_{\\zeta}");
   assert.match(render(app("OfNat.ofNat")), /ofNat/);
   assert.equal(expressionToTex(app("Bracket.bracket", a, b)), "\\left[\\mathrm{A}, \\mathrm{B}\\right]");
-  assert.match(expressionToTex(app("Custom.zetaCommutator", text("-1"), a, b)), /zetaCommutator/);
+  assert.match(expressionToTex(app("Custom.qCommutator", text("-1"), a, b)), /qCommutator/);
 });
 
 
