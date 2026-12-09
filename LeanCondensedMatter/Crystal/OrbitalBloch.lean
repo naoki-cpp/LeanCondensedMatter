@@ -19,7 +19,7 @@ namespace LeanCondensedMatter.Crystal
 noncomputable section
 
 variable {V D A : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-  {L : Submodule ℤ V} [Fintype D] [Fintype A]
+  {L : Submodule ℤ V} [Fintype D]
 
 /-- The orbital matrix at k for a finite list of cell offsets and hopping blocks. -/
 def blochMatrix (R : D → L) (T : D → Matrix A A ℂ) (k : V) : Matrix A A ℂ :=
@@ -42,7 +42,9 @@ theorem blochMatrix_isHermitian (R : D → L) (T : D → Matrix A A ℂ)
   refine Eq.trans ?_ (Equiv.sum_comp rev (fun d => blochPhase k (R d) * T d a b))
   apply Finset.sum_congr rfl
   intro d _
-  simp [hR, hT, blochPhase, Complex.star_def, ← Complex.exp_conj, mul_comm]
+  simp [hR, hT, blochPhase, ← Complex.exp_conj, mul_comm]
+
+variable [Fintype A]
 
 /-- Translation-invariant hopping on cell and orbital kets. -/
 def orbitalHopping (R : D → L) (T : D → Matrix A A ℂ) :
@@ -57,8 +59,8 @@ def cellFourier (L : Submodule ℤ V) (A : Type*) [DecidableEq A]
     if a = p.2 then blochPhase k (-(p.1 : V)) else 0
 
 private theorem phase_shift (k x y : V) :
-    blochPhase k (-(x - y)) = blochPhase k y * blochPhase k (-x) := by
-  rw [neg_sub, sub_eq_add_neg]
+    blochPhase k (y - x) = blochPhase k y * blochPhase k (-x) := by
+  rw [sub_eq_add_neg]
   simp [blochPhase, inner_add_right, add_mul, Complex.exp_add]
 
 theorem cellFourier_orbitalHopping [DecidableEq A] (R : D → L)
