@@ -75,14 +75,14 @@ localization transport. -/
 theorem schwartzSpinorVelocityLocalizationFlux_eq_comp1D
     (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial)
     (internalH : InternalSpace.PauliMatrix) :
-    ((heisenbergEvolution ℏ (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)).comp
+    ((heisenbergDerivation ℏ (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)).comp
         SchwartzComponents1D.multiplicationLinear) =
       (_root_.ConservationLaw.localizedQuantityFunctional
         SchwartzComponents1D.multiplicationLinear
         (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)).comp SchwartzKinetic1D.derivative := by
   apply LinearMap.ext
   intro f
-  simp only [LinearMap.comp_apply, heisenbergEvolution_apply,
+  simp only [LinearMap.comp_apply, heisenbergDerivation_apply,
     _root_.ConservationLaw.localizedQuantityFunctional_apply]
   apply LinearMap.ext
   intro ψ
@@ -108,7 +108,7 @@ noncomputable def schwartzSpinCurrentRepresentation1D
       (_root_.ConservationLaw.localizedQuantityFunctional
         SchwartzComponents1D.multiplicationLinear) :=
   _root_.ConservationLaw.symmetrizedVelocityCurrentRepresentation
-    ((heisenbergEvolution ℏ (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)).comp SchwartzComponents1D.multiplicationLinear)
+    ((heisenbergDerivation ℏ (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)).comp SchwartzComponents1D.multiplicationLinear)
     (schwartzSpinOperatorLinear ℏ spinComponent)
     (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
     SchwartzKinetic1D.derivative

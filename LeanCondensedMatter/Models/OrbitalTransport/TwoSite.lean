@@ -251,7 +251,7 @@ theorem orbitalDipoleDerivative_eq :
       localTorque Δ (localOrbitalMoment 0) - bondFluxZeroToOne t := by
   intro Δ t
   rw [QuantumTheory.ConservationLaw.dipoleDerivative, orbitalDisplacement_eq]
-  simp only [QuantumTheory.ConservationLaw.heisenbergEvolution_apply,
+  simp only [QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
     QuantumTheory.ConservationLaw.heisenbergScale, Complex.ofReal_one, div_one,
     LieRing.of_associative_ring_bracket]
   exact eq_sub_of_add_eq (continuity_zero Δ t)

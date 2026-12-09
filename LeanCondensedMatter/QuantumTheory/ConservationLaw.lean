@@ -6,11 +6,16 @@ set_option linter.style.header false
 /-!
 # Quantum conservation laws
 
-The infinitesimal Heisenberg generator on a complex associative algebra is
+The Heisenberg derivation on a complex associative algebra is
 
 ```text
 δₕ(A) = (i / ℏ) [h,A].
 ```
+
+For a time-independent bounded self-adjoint Hamiltonian this is the infinitesimal generator
+of Heisenberg time evolution, not the finite-time automorphism itself. See Bratteli and
+Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*, Chapter 3, and
+Tarasov, *Fractional Heisenberg Equation* (2008), https://arxiv.org/abs/0804.0586.
 
 Its symmetric-product Leibniz rule gives localized transport and source functionals and
 the intrinsic flux balance when transport factors through differential test data.
@@ -39,27 +44,27 @@ variable {𝒜 : Type*} [Ring 𝒜] [Algebra ℂ 𝒜]
 noncomputable def heisenbergScale (ℏ : ℝ) : ℂ :=
   Complex.I / (ℏ : ℂ)
 
-/-- The infinitesimal Heisenberg evolution as a linear endomorphism of a complex associative algebra. -/
-noncomputable def heisenbergEvolution
+/-- The Heisenberg derivation as a linear endomorphism of a complex associative algebra. -/
+noncomputable def heisenbergDerivation
     (ℏ : ℝ) (h : 𝒜) :
     𝒜 →ₗ[ℂ] 𝒜 :=
   heisenbergScale ℏ • LieAlgebra.ad ℂ 𝒜 h
 
 @[simp]
-theorem heisenbergEvolution_apply
+theorem heisenbergDerivation_apply
     (ℏ : ℝ) (h A : 𝒜) :
-    heisenbergEvolution ℏ h A =
+    heisenbergDerivation ℏ h A =
       heisenbergScale ℏ • ⁅h, A⁆ :=
   rfl
 
-/-- Heisenberg evolution satisfies the symmetric-product Leibniz rule.
+/-- The Heisenberg derivation satisfies the symmetric-product Leibniz rule.
 This is the scaled form of the existing associative-algebra commutator identity. -/
-theorem heisenbergEvolution_symmetrizedProduct
+theorem heisenbergDerivation_symmetrizedProduct
     (ℏ : ℝ) (h A B : 𝒜) :
-    heisenbergEvolution ℏ h (LinearMap.symmetrizedProduct (K := ℂ) A B) =
-      LinearMap.symmetrizedProduct (K := ℂ) (heisenbergEvolution ℏ h A) B +
-        LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergEvolution ℏ h B) := by
-  simp only [heisenbergEvolution_apply, LinearMap.lie_symmetrizedProduct, smul_add]
+    heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) A B) =
+      LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h A) B +
+        LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergDerivation ℏ h B) := by
+  simp only [heisenbergDerivation_apply, LinearMap.lie_symmetrizedProduct, smul_add]
   have hleft :=
     (((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip B).map_smul
       (heisenbergScale ℏ) ⁅h, A⁆).symm
@@ -79,7 +84,7 @@ an assertion that the transported observable is conserved or that its local
 torque has a differential current representation. -/
 noncomputable def dipoleDerivative
     (ℏ : ℝ) (h X m : 𝒜) : 𝒜 :=
-  heisenbergEvolution ℏ h (LinearMap.symmetrizedProduct (K := ℂ) X m)
+  heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) X m)
 
 /-- The dipole derivative equals the transport term plus the symmetrized source moment.
 For angular momentum the source is torque, and its moment is the torque dipole.
@@ -88,27 +93,27 @@ assert origin independence or a local source-free balance. -/
 theorem dipoleDerivative_eq_transport_add_sourceMoment
     (ℏ : ℝ) (h X m : 𝒜) :
     dipoleDerivative ℏ h X m =
-      LinearMap.symmetrizedProduct (K := ℂ) (heisenbergEvolution ℏ h X) m +
-        LinearMap.symmetrizedProduct (K := ℂ) X (heisenbergEvolution ℏ h m) :=
-  heisenbergEvolution_symmetrizedProduct ℏ h X m
+      LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h X) m +
+        LinearMap.symmetrizedProduct (K := ℂ) X (heisenbergDerivation ℏ h m) :=
+  heisenbergDerivation_symmetrizedProduct ℏ h X m
 
 /-- A linear observable realization preserves the additive decomposition of the
 one-body symmetric-product derivative. No multiplication or Lie-bracket preservation is needed. -/
-theorem map_heisenbergEvolution_symmetrizedProduct
+theorem map_heisenbergDerivation_symmetrizedProduct
     {B : Type*} [AddCommGroup B] [Module ℂ B]
     (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h A C : 𝒜) :
-    L (heisenbergEvolution ℏ h (LinearMap.symmetrizedProduct (K := ℂ) A C)) =
-      L (LinearMap.symmetrizedProduct (K := ℂ) (heisenbergEvolution ℏ h A) C) +
-        L (LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergEvolution ℏ h C)) := by
-  rw [heisenbergEvolution_symmetrizedProduct, map_add]
+    L (heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) A C)) =
+      L (LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h A) C) +
+        L (LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergDerivation ℏ h C)) := by
+  rw [heisenbergDerivation_symmetrizedProduct, map_add]
 
 /-- A complex Lie algebra homomorphism intertwines the infinitesimal Heisenberg generators.
 Unlike the linear realization of a decomposition, this uses preservation of the Lie bracket. -/
-theorem map_heisenbergEvolution
+theorem map_heisenbergDerivation
     {B : Type*} [Ring B] [Algebra ℂ B]
     (L : 𝒜 →ₗ⁅ℂ⁆ B) (ℏ : ℝ) (h A : 𝒜) :
-    L (heisenbergEvolution ℏ h A) = heisenbergEvolution ℏ (L h) (L A) := by
-  simp only [heisenbergEvolution_apply, map_smul, LieHom.map_lie]
+    L (heisenbergDerivation ℏ h A) = heisenbergDerivation ℏ (L h) (L A) := by
+  simp only [heisenbergDerivation_apply, map_smul, LieHom.map_lie]
 
 section FiniteSites
 
@@ -145,18 +150,18 @@ theorem sum_finiteBondTransport_eq_neg_influx [Fintype Site]
     (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
     (hP : ∑ y : Site, P y = 1) (x : Site) :
     (∑ y : Site, finiteBondTransport ℏ h m P x y) =
-      -LinearMap.symmetrizedProduct (K := ℂ) (heisenbergEvolution ℏ h (P x)) m := by
+      -LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h (P x)) m := by
   classical
   have hsum : (∑ y : Site, (P x * h * P y - P y * h * P x)) = P x * h - h * P x := by
     simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
       hP, mul_one, one_mul]
   have hneg : (∑ y : Site, heisenbergScale ℏ • (P x * h * P y - P y * h * P x)) =
-      -heisenbergEvolution ℏ h (P x) := by
-    rw [← Finset.smul_sum, hsum, heisenbergEvolution_apply,
+      -heisenbergDerivation ℏ h (P x) := by
+    rw [← Finset.smul_sum, hsum, heisenbergDerivation_apply,
       LieRing.of_associative_ring_bracket, ← smul_neg, neg_sub]
   let F := (LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m
   change (∑ y : Site, F (heisenbergScale ℏ • (P x * h * P y - P y * h * P x))) =
-    -F (heisenbergEvolution ℏ h (P x))
+    -F (heisenbergDerivation ℏ h (P x))
   rw [← map_sum, hneg, map_neg]
 
 /-- Exact finite-site continuity with a source: the algebraic extension of
@@ -165,13 +170,13 @@ If the site localizer commutes with the internal generator, the symmetric
 localization is ordinary multiplication. The source includes hopping-induced
 torque, not only onsite symmetry breaking. No geometric embedding, current
 uniqueness or orbital conservation is asserted. -/
-theorem heisenbergEvolution_localized_add_sum_bondTransport [Fintype Site]
+theorem heisenbergDerivation_localized_add_sum_bondTransport [Fintype Site]
     (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
     (hP : ∑ y : Site, P y = 1) (x : Site) :
-    heisenbergEvolution ℏ h (LinearMap.symmetrizedProduct (K := ℂ) (P x) m) +
+    heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) (P x) m) +
       ∑ y : Site, finiteBondTransport ℏ h m P x y =
-      LinearMap.symmetrizedProduct (K := ℂ) (P x) (heisenbergEvolution ℏ h m) := by
-  rw [heisenbergEvolution_symmetrizedProduct,
+      LinearMap.symmetrizedProduct (K := ℂ) (P x) (heisenbergDerivation ℏ h m) := by
+  rw [heisenbergDerivation_symmetrizedProduct,
     sum_finiteBondTransport_eq_neg_influx ℏ h m P hP x]
   abel
 
@@ -189,7 +194,7 @@ noncomputable def heisenbergTransportFunctional
     (M : Test →ₗ[ℂ] 𝒜)
     (m : 𝒜) :
     Test →ₗ[ℂ] 𝒜 :=
-  _root_.ConservationLaw.localizedQuantityFunctional ((heisenbergEvolution ℏ h).comp M) m
+  _root_.ConservationLaw.localizedQuantityFunctional ((heisenbergDerivation ℏ h).comp M) m
 
 /-- The symmetrically localized source/torque functional in Heisenberg normalization. -/
 noncomputable def heisenbergSourceFunctional
@@ -197,7 +202,7 @@ noncomputable def heisenbergSourceFunctional
     (M : Test →ₗ[ℂ] 𝒜)
     (m : 𝒜) :
     Test →ₗ[ℂ] 𝒜 :=
-  _root_.ConservationLaw.localizedQuantityFunctional M (heisenbergEvolution ℏ h m)
+  _root_.ConservationLaw.localizedQuantityFunctional M (heisenbergDerivation ℏ h m)
 
 @[simp]
 theorem heisenbergTransportFunctional_apply
@@ -205,7 +210,7 @@ theorem heisenbergTransportFunctional_apply
     (M : Test →ₗ[ℂ] 𝒜)
     (m : 𝒜) (f : Test) :
     heisenbergTransportFunctional ℏ h M m f =
-      _root_.LinearMap.symmetrizedProduct (K := ℂ) (heisenbergEvolution ℏ h (M f)) m :=
+      _root_.LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h (M f)) m :=
   rfl
 
 @[simp]
@@ -214,7 +219,7 @@ theorem heisenbergSourceFunctional_apply
     (M : Test →ₗ[ℂ] 𝒜)
     (m : 𝒜) (f : Test) :
     heisenbergSourceFunctional ℏ h M m f =
-      _root_.LinearMap.symmetrizedProduct (K := ℂ) (M f) (heisenbergEvolution ℏ h m) :=
+      _root_.LinearMap.symmetrizedProduct (K := ℂ) (M f) (heisenbergDerivation ℏ h m) :=
   rfl
 
 /-- Heisenberg evolution of a symmetrically localized quantity gives the intrinsic balance
@@ -228,7 +233,7 @@ noncomputable def heisenbergIntrinsicSymmetricLocalizationBalanceLaw
     (htransport : Function.FactorsThrough
       (heisenbergTransportFunctional ℏ h M m) d) :
     _root_.ConservationLaw.FluxBalanceLaw
-      (heisenbergEvolution ℏ h)
+      (heisenbergDerivation ℏ h)
       (_root_.ConservationLaw.localizedQuantityFunctional M m)
       d where
   transport := heisenbergTransportFunctional ℏ h M m
@@ -237,7 +242,7 @@ noncomputable def heisenbergIntrinsicSymmetricLocalizationBalanceLaw
   balance := by
     apply LinearMap.ext
     intro f
-    exact heisenbergEvolution_symmetrizedProduct ℏ h (M f) m
+    exact heisenbergDerivation_symmetrizedProduct ℏ h (M f) m
 
 
 /-- The coordinate evaluation of a source-free current representation is the
@@ -247,7 +252,7 @@ theorem dipoleDerivative_eq_current
     (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜)
     (d : Test →ₗ[ℂ] OneForm)
     (R : _root_.ConservationLaw.DifferentialCurrentRepresentation d
-      ((heisenbergEvolution ℏ h).comp
+      ((heisenbergDerivation ℏ h).comp
         (_root_.ConservationLaw.localizedQuantityFunctional M m))) (f : Test) :
     dipoleDerivative ℏ h (M f) m = R.val (d f) :=
   congrArg (fun L : Test →ₗ[ℂ] 𝒜 => L f) R.property
@@ -260,7 +265,7 @@ theorem heisenbergLocalizedEvolution_eq_flux_add_torqueFlux
     (d : Test →ₗ[ℂ] OneForm) (J P : OneForm →ₗ[ℂ] 𝒜)
     (hJ : heisenbergTransportFunctional ℏ h M m = J.comp d)
     (hP : heisenbergSourceFunctional ℏ h M m = P.comp d) :
-    (heisenbergEvolution ℏ h).comp
+    (heisenbergDerivation ℏ h).comp
         (_root_.ConservationLaw.localizedQuantityFunctional M m) =
       (J + P).comp d := by
   have htransport : Function.FactorsThrough (heisenbergTransportFunctional ℏ h M m) d := by

@@ -116,9 +116,9 @@ theorem properCurrentConductivity_eq_add
     (F : A →ₗ⁅ℂ⁆ (H →L[ℂ] H)) (h X m B : A)
     (hH : system.hamiltonian.1 = F h) (ω η : ℝ) (hη : 0 < η) :
     let J := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)
-      (ConservationLaw.heisenbergEvolution system.hbar k X) m)
+      (ConservationLaw.heisenbergDerivation system.hbar k X) m)
     let P := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)
-      X (ConservationLaw.heisenbergEvolution system.hbar k m))
+      X (ConservationLaw.heisenbergDerivation system.hbar k m))
     let σ := fun channel : ResponseChannel H =>
       finiteVolumeConductivityFromVectorPotential volume ω η
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
@@ -129,13 +129,13 @@ theorem properCurrentConductivity_eq_add
       σ { measured := P h, source := F B, observableVariation := P (-B) } := by
   intro J P σ
   have hsplit (k : A) :
-      ConservationLaw.heisenbergEvolution system.hbar (F k)
+      ConservationLaw.heisenbergDerivation system.hbar (F k)
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J k + P k := by
-    rw [← ConservationLaw.map_heisenbergEvolution F]
-    exact ConservationLaw.map_heisenbergEvolution_symmetrizedProduct
+    rw [← ConservationLaw.map_heisenbergDerivation F]
+    exact ConservationLaw.map_heisenbergDerivation_symmetrizedProduct
       F.toLinearMap system.hbar k X m
   have hcontact :
-      ConservationLaw.heisenbergEvolution system.hbar (-(F B))
+      ConservationLaw.heisenbergDerivation system.hbar (-(F B))
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J (-B) + P (-B) := by
     simpa only [map_neg] using hsplit (-B)
   have hchannel :
@@ -143,9 +143,9 @@ theorem properCurrentConductivity_eq_add
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1 =
       { measured := J h + P h, source := F B, observableVariation := J (-B) + P (-B) } := by
     change ResponseChannel.mk
-      (ConservationLaw.heisenbergEvolution system.hbar system.hamiltonian.1
+      (ConservationLaw.heisenbergDerivation system.hbar system.hamiltonian.1
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) (F B)
-      (((1 : ℝ) : ℂ) • ConservationLaw.heisenbergEvolution system.hbar (-(F B))
+      (((1 : ℝ) : ℂ) • ConservationLaw.heisenbergDerivation system.hbar (-(F B))
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) = _
     rw [hH, Complex.ofReal_one, one_smul, hsplit h, hcontact]
   rw [hchannel]
