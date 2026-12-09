@@ -73,10 +73,16 @@ theorem cellFourier_orbitalHopping [DecidableEq A] (R : D → L)
   apply Finsupp.lhom_ext
   rintro ⟨x, b⟩ c
   funext a
-  simp [LinearMap.comp_apply, orbitalHopping, cellFourier, Finsupp.lift_apply,
+  suffices hsum : (∑ d, c * (T d a b * blochPhase k ((R d : V) - x))) =
+      ∑ d, blochPhase k (R d) * T d a b * (c * blochPhase k (-(x : V))) by
+    simpa [LinearMap.comp_apply, orbitalHopping, cellFourier, Finsupp.lift_apply,
     map_sum, Finset.sum_apply, Matrix.mulVecLin, Matrix.mulVec, dotProduct,
-    blochMatrix, mul_ite, phase_shift, Finset.mul_sum, Finset.sum_mul]
-  <;> apply Finset.sum_congr rfl <;> intros <;> ring
+      blochMatrix, mul_ite, Finset.mul_sum, Finset.sum_mul, mul_assoc,
+      mul_left_comm, mul_comm] using hsum
+  apply Finset.sum_congr rfl
+  intro d _
+  rw [phase_shift]
+  ring
 
 end
 
