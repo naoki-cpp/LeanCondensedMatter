@@ -303,8 +303,10 @@ their side-indexed consequences. The second-moment map represents the centered c
 for centered disorder. The retarded/advanced labels specify the regulator and adjoint convention;
 the Green and self-energy spectral-sign conditions are equivalent but not automatic.
 The exact bounded resolvent has the time-evolution representation in `Transport.Resolvent.Basic`;
-no corresponding Stieltjes-transform representation or controlled microscopic approximation is
-proved for the algebraic SCBA data. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
+at fixed positive broadening a contractive second-moment update constructs a dissipative SCBA
+solution from zero self-energy. For centered disorder the difference from the exact averaged
+resolvent is bounded by its cubic Born remainder and a fourth-order term. No global
+Stieltjes-transform representation or zero-broadening limit is proved for SCBA. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
 fixed-point/resummation algebra for bounded complex-linear endomorphisms. Conditional resummation
 and uniqueness use the canonical `IsUnit (1 - L)` hypothesis on the space where the ladder is
 represented; no geometric-series convergence is assumed. Concrete invariant subspaces, such as the

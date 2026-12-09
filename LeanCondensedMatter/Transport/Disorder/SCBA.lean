@@ -1,6 +1,7 @@
-import LeanCondensedMatter.Transport.Disorder.Moments
+import LeanCondensedMatter.Transport.Disorder.BornNormBound
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
+import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
 
@@ -37,9 +38,11 @@ cusps*, Documenta Math. 25 (2020), §2, doi:10.4171/dm/780, use the convention `
 select the solution by its imaginary part. Their Stieltjes-transform representation is not proved
 here; neither the sign alone nor the fixed-point equation identifies an approximation to the exact
 microscopic time evolution.
-No existence theorem for the nonlinear SCBA fixed point, ladder vertex, vertex-corrected
-conductivity, crossed diagram, trace per unit volume, thermodynamic limit, or zero-broadening limit
-is included here.
+At fixed positive broadening a sufficiently small second-moment norm gives a dissipative
+fixed point by contraction from zero self-energy. For centered disorder every dissipative
+fixed point differs from the exact averaged resolvent by the cubic Born remainder plus a
+fourth-order bound. Neither assertion is uniform as broadening tends to zero; no continuum,
+thermodynamic or transport limit is asserted.
 -/
 
 namespace QuantumTheory
@@ -288,7 +291,160 @@ theorem green_isUnit (side : SpectralSide) :
     solution.green_mul_shift side,
     solution.shift_mul_green side⟩, rfl⟩
 
+/-- A dissipative SCBA fixed point approximates the exact centered finite-disorder Green
+operator to second order in the impurity potential at a fixed nonzero regulator.
+The cubic exact Born remainder is inherited from the microscopic resolvent expansion;
+the difference of the SCBA fixed point from the same Born polynomial is fourth order
+in the potential, since the norm of the second-moment map is quadratic.
+This estimate is not uniform in the zero-broadening limit. -/
+theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
+    (hcentered : ensemble.IsCentered)
+    (hdiss : ∀ ψ : H, side.regulator broadening *
+      (inner ℂ ψ (solution.green side ψ)).im ≤ 0) :
+    ‖ensemble.averagedGreenOfRegulator energy (side.regulator broadening) -
+      solution.green side‖ ≤
+      |side.regulator broadening|⁻¹ ^ 4 * ensemble.impurityThirdNormMoment +
+        2 * |side.regulator broadening|⁻¹ ^ 5 * ‖ensemble.secondMoment‖ ^ 2 := by
+  let γ := side.regulator broadening
+  let B : ℝ := |γ|⁻¹
+  let G₀ := ensemble.freeGreenOfRegulator energy γ
+  let G := solution.green side
+  let C := ensemble.secondMoment
+  let P := G₀ + G₀ * C G₀ * G₀
+  have hγ : γ ≠ 0 := side.regulator_ne_zero (ne_of_gt solution.broadening_pos)
+  have hB : 0 ≤ B := inv_nonneg.mpr (abs_nonneg _)
+  have hfree : ‖G₀‖ ≤ B :=
+    norm_resolvent_spectralParameterOfRegulator_le
+      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy γ hγ
+  have hG : ‖G‖ ≤ B := by
+    simpa only [G, B, γ, spectralParameter_im] using
+      (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
+        ensemble.baseHamiltonian.1 (solution.selfEnergy side) G
+        ensemble.baseHamiltonian.2 (spectralParameter side energy broadening)
+        (by simpa only [spectralParameter_im] using hγ)
+        (by simpa only [spectralParameter_im] using
+          (solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)
+        (solution.shift_mul_green side))
+  have hdyson : G = G₀ + G₀ * C G * G := by
+    have h := (solution.isSelfEnergy side).leftDyson
+    rw [solution.selfEnergy_eq_secondMoment side] at h
+    exact h
+  have hdiff : G - G₀ = G₀ * C G * G := by
+    nth_rw 1 [hdyson]
+    abel
+  have hdiffNorm : ‖G - G₀‖ ≤ B ^ 3 * ‖C‖ := by
+    rw [hdiff]
+    calc
+      _ ≤ ‖G₀‖ * (‖C‖ * ‖G‖) * ‖G‖ := by
+        exact (norm_mul₃_le).trans (by gcongr; exact C.le_opNorm G)
+      _ ≤ B * (‖C‖ * B) * B := by gcongr
+      _ = _ := by ring
+  have hrem : G - P =
+      G₀ * C (G - G₀) * G + G₀ * C G₀ * (G - G₀) := by
+    dsimp only [P]
+    rw [map_sub]
+    calc
+      _ = (G - G₀) - G₀ * C G₀ * G₀ := by abel
+      _ = G₀ * C G * G - G₀ * C G₀ * G₀ := by rw [hdiff]
+      _ = _ := by noncomm_ring
+  have hterm₁ : ‖G₀ * C (G - G₀) * G‖ ≤ B ^ 5 * ‖C‖ ^ 2 := by
+    calc
+      _ ≤ ‖G₀‖ * (‖C‖ * ‖G - G₀‖) * ‖G‖ := by
+        exact (norm_mul₃_le).trans (by gcongr; exact C.le_opNorm _)
+      _ ≤ B * (‖C‖ * (B ^ 3 * ‖C‖)) * B := by gcongr
+      _ = _ := by ring
+  have hterm₂ : ‖G₀ * C G₀ * (G - G₀)‖ ≤ B ^ 5 * ‖C‖ ^ 2 := by
+    calc
+      _ ≤ ‖G₀‖ * (‖C‖ * ‖G₀‖) * ‖G - G₀‖ := by
+        exact (norm_mul₃_le).trans (by gcongr; exact C.le_opNorm _)
+      _ ≤ B * (‖C‖ * B) * (B ^ 3 * ‖C‖) := by gcongr
+      _ = _ := by ring
+  have hborn : ‖ensemble.averagedGreenOfRegulator energy γ - P‖ ≤
+      B ^ 4 * ensemble.impurityThirdNormMoment :=
+    ensemble.norm_averagedGreen_sub_bornSecondOrder_le energy γ hγ hcentered
+  have hscba : ‖G - P‖ ≤ 2 * B ^ 5 * ‖C‖ ^ 2 := by
+    rw [hrem]
+    calc
+      _ ≤ B ^ 5 * ‖C‖ ^ 2 + B ^ 5 * ‖C‖ ^ 2 :=
+        (norm_add_le _ _).trans (add_le_add hterm₁ hterm₂)
+      _ = _ := by ring
+  change ‖ensemble.averagedGreenOfRegulator energy γ - G‖ ≤
+    B ^ 4 * ensemble.impurityThirdNormMoment + 2 * B ^ 5 * ‖C‖ ^ 2
+  calc
+    _ = ‖(ensemble.averagedGreenOfRegulator energy γ - P) + (P - G)‖ := by
+      congr 1
+      abel
+    _ ≤ ‖ensemble.averagedGreenOfRegulator energy γ - P‖ + ‖G - P‖ := by
+      simpa only [norm_sub_rev P G] using
+        (norm_add_le (ensemble.averagedGreenOfRegulator energy γ - P) (P - G))
+    _ ≤ _ := add_le_add hborn hscba
+
 end FiniteSCBASolution
+
+
+/-- Starting with zero self-energy, the SCBA update acts on the closed set of dissipative
+self-energies. For a sufficiently small second-moment norm at fixed positive broadening,
+the Banach fixed-point theorem constructs a solution; its Green spectral sign is derived
+from the dissipative inverse and is not an independent field of the solution type. -/
+theorem exists_dissipative_scbaSolution_of_contracting
+    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    (energy broadening : ℝ) (hη : 0 < broadening)
+    (hsmall : ‖ensemble.secondMoment‖ *
+      |SpectralSide.retarded.regulator broadening|⁻¹ ^ 2 < 1) :
+    ∃ solution : FiniteSCBASolution ensemble energy broadening,
+      ∀ ψ : H, SpectralSide.retarded.regulator broadening *
+        (inner ℂ ψ (solution.retardedGreen ψ)).im ≤ 0 := by
+  let γ := SpectralSide.retarded.regulator broadening
+  let z := spectralParameter .retarded energy broadening
+  let D : Set (H →L[ℂ] H) :=
+    {Σ | ∀ ψ : H, γ * (inner ℂ ψ (Σ ψ)).im ≤ 0}
+  have hzero : (0 : H →L[ℂ] H) ∈ D := by
+    change ∀ ψ : H, γ * (inner ℂ ψ ((0 : H →L[ℂ] H) ψ)).im ≤ 0
+    simp
+  have hclosed : IsClosed D := by
+    have hc (ψ : H) : IsClosed {Σ : H →L[ℂ] H |
+        γ * (inner ℂ ψ (Σ ψ)).im ≤ 0} := by
+      apply isClosed_le _ continuous_const
+      fun_prop
+    convert isClosed_iInter hc using 1
+    ext Σ
+    simp [D]
+  letI : CompleteSpace D := hclosed.isComplete.completeSpace_coe
+  have hz : z.im ≠ 0 := by
+    simpa only [z, spectralParameter_im] using
+      SpectralSide.retarded.regulator_ne_zero (ne_of_gt hη)
+  have hu (Σ : D) : IsUnit (ensemble.scbaShift .retarded energy broadening Σ.1) := by
+    apply QuantumTheory.dissipativeSpectralShift_isUnit
+      ensemble.baseHamiltonian.1 Σ.1 ensemble.baseHamiltonian.2 z hz
+    simpa only [z, spectralParameter_im, γ] using Σ.2
+  let G (Σ : D) : H →L[ℂ] H := ↑((hu Σ).unit⁻¹)
+  have hleft (Σ : D) : ensemble.scbaShift .retarded energy broadening Σ.1 * G Σ = 1 :=
+    (hu Σ).mul_val_inv
+  have hright (Σ : D) : G Σ * ensemble.scbaShift .retarded energy broadening Σ.1 = 1 :=
+    (hu Σ).val_inv_mul
+  let step (Σ : D) : D := ⟨ensemble.secondMoment (G Σ),
+    fun ψ => ensemble.scbaStep_dissipative .retarded energy broadening Σ.1 (G Σ)
+      Σ.2 (hleft Σ) ψ⟩
+  let q : NNReal := ⟨‖ensemble.secondMoment‖ * |γ|⁻¹ ^ 2, by positivity⟩
+  have hc : ContractingWith q step := by
+    constructor
+    · exact hsmall
+    · apply LipschitzWith.of_dist_le_mul
+      intro Σ Τ
+      change dist (ensemble.secondMoment (G Σ)) (ensemble.secondMoment (G Τ)) ≤
+        (q : ℝ) * dist Σ.1 Τ.1
+      simp only [dist_eq_norm]
+      exact ensemble.norm_scbaStep_sub_le .retarded energy broadening
+        (ne_of_gt hη) Σ.1 Τ.1 (G Σ) (G Τ) Σ.2 Τ.2
+        (hleft Σ) (hright Σ) (hleft Τ)
+  let Σ₀ : D := ⟨0, hzero⟩
+  obtain ⟨Σ, hfixed, _, _⟩ := hc.exists_fixedPoint Σ₀ (edist_ne_top _ _)
+  have heq : Σ.1 = ensemble.secondMoment (G Σ) := by
+    exact (congrArg Subtype.val hfixed).symm
+  let solution : FiniteSCBASolution ensemble energy broadening :=
+    ⟨hη, Σ.1, G Σ, heq, hleft Σ, hright Σ⟩
+  refine ⟨solution, ?_⟩
+  exact (solution.green_dissipative_iff_selfEnergy_dissipative .retarded).mpr Σ.2
 
 end FiniteDisorderEnsemble
 
