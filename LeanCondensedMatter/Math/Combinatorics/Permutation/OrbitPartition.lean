@@ -280,7 +280,7 @@ theorem cycleDefect_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
 
 /-- All transpositions generate the finite symmetric group. The word length
 is Mathlib's ordinary group word length, not a second project-local definition. -/
-def transpositionGenerators (α : Type*) [Fintype α] :
+def transpositionGenerators (α : Type*) [DecidableEq α] [Fintype α] :
     Group.Generators (Perm α) {σ : Perm α // σ.IsSwap} :=
   Group.Generators.ofSet Equiv.Perm.closure_isSwap
 
@@ -362,7 +362,9 @@ private theorem cycleDefect_swap_mul_le (σ : Perm α) (a b : α) :
     obtain ⟨n, rfl⟩ := h.exists_nat_pow_eq
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ', Equiv.Perm.mul_apply, hstep, ← ih]
+    | succ n ih =>
+      rw [pow_succ', Equiv.Perm.mul_apply, hstep]
+      exact ih
   let rep (B : Finset α) : α := if h : B.Nonempty then Classical.choose h else a
   have hrep (B : Finset α) (hB : B ∈ P.parts) : rep B ∈ B := by
     have hn := P.nonempty_of_mem_parts hB
@@ -386,6 +388,7 @@ private theorem cycleDefect_swap_mul_le (σ : Perm α) (a b : α) :
   rw [Finset.card_erase_of_mem (P.part_mem.mpr (by simp))] at hinj
   have hP := P.card_parts_le_card
   have hQ := Q.card_parts_le_card
+  simp only [Finset.card_univ] at hP hQ
   rw [cycleDefect_eq_card_sub_card_orbitFinpartition,
     cycleDefect_eq_card_sub_card_orbitFinpartition]
   change Fintype.card α - Q.parts.card ≤ Fintype.card α - P.parts.card + 1
@@ -400,10 +403,9 @@ private theorem cycleDefect_wordProd_le
     obtain ⟨⟨s, hs⟩, b⟩ := g
     obtain ⟨x, y, hxy, rfl⟩ := hs
     have h := cycleDefect_swap_mul_le ((transpositionGenerators α).wordProd l) x y
-    cases b <;>
-      simpa only [Group.Generators.wordProd_cons, transpositionGenerators,
-        Group.Generators.ofSet_val, Subtype.coe_mk, Bool.cond_false, Bool.cond_true,
-        Equiv.symm_swap, List.length_cons] using h.trans (Nat.add_le_add_right ih 1)
+    cases b <;> rw [Group.Generators.wordProd_cons] <;>
+      change cycleDefect (Equiv.swap x y * (transpositionGenerators α).wordProd l) ≤
+        l.length + 1 <;> exact h.trans (Nat.add_le_add_right ih 1)
 
 /-- Reflection length in a finite symmetric group is the cycle defect.
 This identifies the existing cycle statistic with the minimal word length
