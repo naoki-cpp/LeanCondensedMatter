@@ -144,8 +144,6 @@ theorem boundedMixedDirectionalContact_swap
   rw [mul_comm]
 
 
-set_option maxHeartbeats 800000 in
--- The operator-valued double sum requires extra elaboration budget in Lean 4.36.
 /-- A hopping-preserving affine permutation transports the physical directional
 current by the pullback of the measurement direction. The only operator-level
 assumption is the implementation of site relabeling on bounded matrix units. -/
@@ -161,18 +159,15 @@ theorem boundedDirectionalCurrent_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedDirectionalCurrent geometry ℏ q K (direction.comp L)) =
       boundedDirectionalCurrent geometry ℏ q K direction := by
-  simp only [boundedDirectionalCurrent_eq_bondSum]
-  simp only [map_smul, map_sum, boundedBondCurrent_siteCovariance K ℏ q e Φ hK hUnit]
-  apply congrArg (fun A : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site =>
-    (2 : ℂ)⁻¹ • A)
-  refine Fintype.sum_equiv e _ _ ?_
-  intro x
-  refine Fintype.sum_equiv e _ _ ?_
-  intro y
-  rw [bondCoordinate_comp_sitePermutation geometry e L a hposition direction x y]
+  rw [boundedDirectionalCurrent_eq_bondSum, boundedDirectionalCurrent_eq_bondSum]
+  exact ConservationLaw.map_pairFlux_of_equiv e Φ
+    (boundedBondCurrent ℏ q K) (boundedBondCurrent ℏ q K)
+    (fun x y => (geometry.bondCoordinate (direction.comp L) x y : ℂ))
+    (fun x y => (geometry.bondCoordinate direction x y : ℂ))
+    (boundedBondCurrent_siteCovariance K ℏ q e Φ hK hUnit)
+    (fun x y => congrArg (fun r : ℝ => (r : ℂ))
+      (bondCoordinate_comp_sitePermutation geometry e L a hposition direction x y))
 
-set_option maxHeartbeats 800000 in
--- The operator-valued double sum requires extra elaboration budget in Lean 4.36.
 /-- The mixed Peierls contact transforms by the pullback in both directions.
 Both geometric weights are transported by the same site permutation, while
 the bond contact covariance follows from the hopping amplitudes and matrix units. -/
@@ -188,16 +183,16 @@ theorem boundedMixedDirectionalContact_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
     Φ (boundedMixedDirectionalContact geometry ℏ q K (measured.comp L) (source.comp L)) =
       boundedMixedDirectionalContact geometry ℏ q K measured source := by
-  simp only [boundedMixedDirectionalContact_eq_bondSum]
-  simp only [map_smul, map_sum, boundedBondContact_siteCovariance K ℏ q e Φ hK hUnit]
-  apply congrArg (fun A : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site =>
-    (2 : ℂ)⁻¹ • A)
-  refine Fintype.sum_equiv e _ _ ?_
-  intro x
-  refine Fintype.sum_equiv e _ _ ?_
-  intro y
-  rw [bondCoordinate_comp_sitePermutation geometry e L a hposition measured x y,
-    bondCoordinate_comp_sitePermutation geometry e L a hposition source x y]
+  rw [boundedMixedDirectionalContact_eq_bondSum, boundedMixedDirectionalContact_eq_bondSum]
+  exact ConservationLaw.map_pairFlux_of_equiv e Φ
+    (boundedBondContact K ℏ q) (boundedBondContact K ℏ q)
+    (fun x y => (geometry.bondCoordinate (measured.comp L) x y : ℂ) *
+      (geometry.bondCoordinate (source.comp L) x y : ℂ))
+    (fun x y => (geometry.bondCoordinate measured x y : ℂ) *
+      (geometry.bondCoordinate source x y : ℂ))
+    (boundedBondContact_siteCovariance K ℏ q e Φ hK hUnit)
+    (fun x y => by rw [bondCoordinate_comp_sitePermutation geometry e L a hposition measured x y,
+      bondCoordinate_comp_sitePermutation geometry e L a hposition source x y])
 
 /-- Hermitian hopping and real physical parameters make every geometric current component
 self-adjoint. -/
