@@ -410,7 +410,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.ODE",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/ODE.lean",
       "imports": [],
-      "externalImportCount": 12
+      "externalImportCount": 15
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
@@ -753,17 +753,9 @@
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.DeletedPositions",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard"
-      ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/InvolutionCard.lean",
-      "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
@@ -771,7 +763,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
@@ -803,7 +795,6 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents"
       ],
@@ -818,7 +809,6 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPairRecursion",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
@@ -3021,7 +3011,8 @@
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
       "sourceFile": "LeanCondensedMatter/Models/OrbitalRelaxation/Finite.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors"
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
+        "LeanCondensedMatter.QuantumTheory.AngularMomentum"
       ],
       "externalImportCount": 8
     },
@@ -3058,7 +3049,8 @@
       "sourceFile": "LeanCondensedMatter/Models/OrbitalTransport/Finite.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli"
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.QuantumTheory.AngularMomentum"
       ],
       "externalImportCount": 3
     },
@@ -3067,12 +3059,12 @@
       "sourceFile": "LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
+        "LeanCondensedMatter.QuantumTheory.AngularMomentum",
         "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
         "LeanCondensedMatter.Transport.Reciprocity.Kubo"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Models.Parabolic2DEG.Green",
@@ -3481,7 +3473,8 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Evolution/Interface1D.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D"
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D",
+        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
       ],
       "externalImportCount": 1
     },
@@ -3668,9 +3661,10 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/OrbitalAngularMomentum.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct"
+        "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
+        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
       ],
-      "externalImportCount": 10
+      "externalImportCount": 11
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle",
@@ -3688,6 +3682,16 @@
         "LeanCondensedMatter.QuantumMechanics.SingleParticle"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/AngularMomentum.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.ODE",
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
+      ],
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
@@ -3889,6 +3893,12 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/InfinitesimalGenerator.lean",
+      "imports": [],
+      "externalImportCount": 6
+    },
+    {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/ConservationLaws.lean",
       "imports": [
@@ -3922,6 +3932,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary",
         "LeanCondensedMatter.QuantumTheory.Postulates"
       ],
@@ -4396,9 +4407,10 @@
       "name": "LeanCondensedMatter.QuantumTheory.SpinHalf",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/SpinHalf.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli"
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
@@ -4423,11 +4435,13 @@
       "name": "LeanCondensedMatter.QuantumTheory",
       "sourceFile": "LeanCondensedMatter/QuantumTheory.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.AngularMomentum",
         "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.DensityOperator",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
         "LeanCondensedMatter.QuantumTheory.Entropy",
         "LeanCondensedMatter.QuantumTheory.Gibbs",
+        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
         "LeanCondensedMatter.QuantumTheory.LinearResponse",
         "LeanCondensedMatter.QuantumTheory.LocalizedSpin",
         "LeanCondensedMatter.QuantumTheory.Occupation",
@@ -5055,7 +5069,6 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Diagrammatics/ExternalInsertion/Components/ComponentRestriction.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents",
@@ -5934,7 +5947,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",

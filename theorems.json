@@ -5471,8 +5471,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
-      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition"
+      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne"
@@ -5481,10 +5480,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet",
-      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition"
+      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8482,7 +8480,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α),\n  Fintype.card α = 2 * Fintype.card pairing.NormalizedPair",
     "standardAxioms": [
       "Classical.choice",
@@ -8490,7 +8488,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -8501,12 +8499,16 @@
     "docString": "The normalized endpoint equivalence counts each pair exactly twice.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.PairingOn.even_card"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.even_card"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -9126,31 +9128,33 @@
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.PairingOn.even_card",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
     "externalAxioms": [],
-    "docString": "A finite type carrying a perfect pairing has even cardinality.",
-    "directWrapperTargetModule": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
-    "directWrapperOf": "Combinatorics.even_card_of_fixedPointFreeInvolution",
+    "docString": "A finite type carrying a perfect pairing has even cardinality. An auxiliary linear\norder selects one normalized representative per pair, independently of the original type.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.even_card_left",
       "Combinatorics.PairingOn.even_card_of_partner_mem",
-      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair",
+      "Combinatorics.even_card_of_fixedPointFreeInvolution"
     ],
     "dependencies": [
-      "Combinatorics.even_card_of_fixedPointFreeInvolution"
+      "Combinatorics.PairingOn.card_eq_two_mul_card_normalizedPair"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.even_card_left",
       "Combinatorics.PairingOn.even_card_of_partner_mem",
-      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair",
+      "Combinatorics.even_card_of_fixedPointFreeInvolution"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -9178,7 +9182,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Combinatorics.PairingOn.even_card_left",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
     "externalAxioms": [],
     "docString": "For a pairing on a disjoint union, an even right-hand cardinality forces an even\nleft-hand cardinality. No closure of either summand under the partner map is required.",
     "directWrapperTargetModule": null,
@@ -9222,7 +9226,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.PairingOn.even_card_of_partner_mem",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
     "externalAxioms": [],
     "docString": "**A set of positions closed under `partner` has even size.** Its elements come in pairs, so it\ncarries half as many pairs — the hypothesis a two-part splitting of the positions needs.",
     "directWrapperTargetModule": null,
@@ -13004,6 +13008,44 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} {β : Type u_4} {T : Finset β}\n  (d : Combinatorics.VertexDiagram Leg S) (f : ↥S → ↥T),\n  (d.grouped f).vertexGraph = d.pairing.vertexGraph (f ∘ Sigma.fst)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.VertexDiagram.grouped_vertexGraph",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
+    "externalAxioms": [],
+    "docString": "The grouped graph is induced by the same pairing with the composed\nincidence map; in particular no contraction is deleted when its endpoints\nbelong to the same composite vertex.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  [inst_1 : (a : Label) → Fintype (Leg a)] [inst_2 : (a : Label) → LinearOrder (Leg a)]\n  (d : Combinatorics.VertexDiagram Leg S) (orders : d.vertexGraph.componentPartitionOn.PartOrders)\n  (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle),\n  (∀ (a : Label), 2 ∣ Fintype.card (Leg a)) →\n    ((Combinatorics.VertexDiagram.orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle))\n              d).snd.crossingCount %\n        2 =\n      (∑ B, ((Combinatorics.VertexDiagram.orderedDataEquiv (orders B)) (d.restrictComponent ⋯)).snd.crossingCount) % 2",
     "standardAxioms": [
@@ -14148,7 +14190,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {n : ℕ} (h : Even Finset.univ.card) (hc : 2 * (Finset.univ.card / 2) = n) (i : Fin (2 * (Finset.univ.card / 2))),\n  ↑((Finset.univ.evenOrderIso h) i) = Fin.cast hc i",
     "standardAxioms": [
       "Classical.choice",
@@ -14167,20 +14209,14 @@
     "docString": "The increasing enumeration of the full finite index set in even-pair coordinates is a cast.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries_univ",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableFullSubsetMoment_eq_vacuumFree"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.univ_orderIsoOfFin_symm_val"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries_univ",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableFullSubsetMoment_eq_vacuumFree"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14194,7 +14230,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} [inst : Fintype α] (p : Equiv.Perm α),\n  Function.Involutive ⇑p → (∀ (x : α), p x ≠ x) → Even (Fintype.card α)",
     "standardAxioms": [
       "Classical.choice",
@@ -14202,27 +14238,25 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Combinatorics.even_card_of_fixedPointFreeInvolution",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.InvolutionCard",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
     "externalAxioms": [],
     "docString": "A fixed-point-free involution forces even cardinality.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
+    "dependents": [],
+    "dependencies": [
       "Combinatorics.PairingOn.even_card"
     ],
-    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.even_card"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27306,7 +27340,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -27318,8 +27352,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition"
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [
       "Combinatorics.univ_orderIsoOfFin_symm_val"
@@ -27327,10 +27360,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition"
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27352,7 +27384,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -27364,8 +27396,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition"
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount"
@@ -27373,10 +27404,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition"
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27398,7 +27428,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -27410,7 +27440,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.reindexUniv_orderedBlockInversionCount"
+      "Finpartition.reindexUniv_orderedBlockInversionCount",
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
@@ -27419,9 +27450,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.reindexUniv_orderedBlockInversionCount"
+      "Finpartition.reindexUniv_orderedBlockInversionCount",
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28392,15 +28424,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} [inst : LinearOrder α] (S : Finset α) (heven : Even S.card) (B : Finset (Fin (2 * (S.card / 2))))\n  (hB : Even B.card) (T : Finset α) (hT : Even T.card) (hT_eq : T = Finset.map (S.orderEmbOfFin ⋯).toEmbedding B)\n  (i : Fin (2 * (B.card / 2))),\n  ↑((S.evenOrderIso heven) ↑((B.evenOrderIso hB) i)) = ↑((T.evenOrderIso hT) (Fin.cast ⋯ i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -28411,18 +28443,14 @@
     "docString": "Nested increasing enumerations agree with the increasing enumeration of the image block.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetConnectedSeries_comp"
-    ],
+    "dependents": [],
     "dependencies": [
       "Finset.orderEmbOfFin_comp_image"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetConnectedSeries_comp"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37284,16 +37312,18 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
-      "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt"
+      "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
-      "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt"
+      "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37506,7 +37536,8 @@
       "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
       "LinearPMap.resolventApproximationEvolution_zero",
       "LinearPMap.stoneEvolution_zero",
-      "QuantumTheory.LinearResponse.freePropagator_zero"
+      "QuantumTheory.LinearResponse.freePropagator_zero",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -37515,9 +37546,10 @@
       "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
       "LinearPMap.resolventApproximationEvolution_zero",
       "LinearPMap.stoneEvolution_zero",
-      "QuantumTheory.LinearResponse.freePropagator_zero"
+      "QuantumTheory.LinearResponse.freePropagator_zero",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -44151,6 +44183,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] (G : A),\n  G * (G * G) = -G → ∀ (t : ℝ), NormedSpace.exp (↑t • G) = 1 + ↑(Real.sin t) • G + (1 - ↑(Real.cos t)) • (G * G)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormedSpace.exp_complex_smul_of_mul_cube_eq_neg",
+    "module": "LeanCondensedMatter.Math.Analysis.ODE",
+    "externalAxioms": [],
+    "docString": "A cubic generator with `G³ = -G` has a Rodrigues exponential in any\ncomplex Banach algebra. The parameter is real; both the exponential and\npolynomial are differentiated with the same complex scalar action.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianRotation_eq_exponential"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianRotation_eq_exponential"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} {E : Type u_2} {ι : Type u_3} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup E]\n  [inst_2 : InnerProductSpace 𝕜 E] [CompleteSpace E] {d : ι → E},\n  Orthonormal 𝕜 d → ∃ w b e, Function.Injective e ∧ ∀ (i : ι), b (e i) = d i",
     "standardAxioms": [
       "Classical.choice",
@@ -48339,6 +48413,47 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential)\n  (ψ : ↥QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D),\n  ↑(QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential) ψ =\n    QuantumTheory.physicalGenerator evolution.hbar fun t => (evolution.propagator t) ↑ψ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
+    "externalAxioms": [],
+    "docString": "On the Hamiltonian domain, the unbounded Hamiltonian is the same physical\ninfinitesimal generator of time translations as in bounded quantum theory.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hbar_ne_zero",
+      "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential),\n  evolution.hbar ≠ 0",
     "standardAxioms": [
@@ -48359,6 +48474,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.integral_density_rate_eq_zero",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval"
@@ -48367,11 +48483,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.integral_density_rate_eq_zero",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53674,8 +53791,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumMechanics.SingleParticle.halfDensityPlanarRotationDerivative_eq_symmetrized",
-      "QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator"
+      "QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum.0.QuantumMechanics.SingleParticle.hasDerivAt_inversePlanarRotation_zero"
@@ -53684,10 +53800,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumMechanics.SingleParticle.halfDensityPlanarRotationDerivative_eq_symmetrized",
-      "QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator"
+      "QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53740,7 +53855,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E),\n  ⁅M, QuantumMechanics.SingleParticle.orbitalAngularMomentum X P u v⁆ =\n    ⁅M, X u⁆ ∘ₗ P v + X u ∘ₗ ⁅M, P v⁆ - (⁅M, X v⁆ ∘ₗ P u + X v ∘ₗ ⁅M, P u⁆)",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E),\n  ⁅M, (QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]⁆ =\n    ⁅M, X u⁆ ∘ₗ P v + X u ∘ₗ ⁅M, P v⁆ - (⁅M, X v⁆ ∘ₗ P u + X v ∘ₗ ⁅M, P u⁆)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53782,7 +53897,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E),\n  ⁅M, X u⁆ = 0 →\n    ⁅M, X v⁆ = 0 →\n      ⁅M, QuantumMechanics.SingleParticle.orbitalAngularMomentum X P u v⁆ = X u ∘ₗ ⁅M, P v⁆ - X v ∘ₗ ⁅M, P u⁆",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E),\n  ⁅M, X u⁆ = 0 →\n    ⁅M, X v⁆ = 0 →\n      ⁅M, (QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]⁆ = X u ∘ₗ ⁅M, P v⁆ - X v ∘ₗ ⁅M, P u⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53826,7 +53941,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v w : E) (a b : ℂ),\n  ⁅X w, X u⁆ = 0 →\n    ⁅X w, X v⁆ = 0 →\n      ⁅X w, P u⁆ = a • LinearMap.id →\n        ⁅X w, P v⁆ = b • LinearMap.id →\n          ⁅X w, QuantumMechanics.SingleParticle.orbitalAngularMomentum X P u v⁆ = b • X u - a • X v",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v w : E) (a b : ℂ),\n  ⁅X w, X u⁆ = 0 →\n    ⁅X w, X v⁆ = 0 →\n      ⁅X w, P u⁆ = a • LinearMap.id →\n        ⁅X w, P v⁆ = b • LinearMap.id →\n          ⁅X w, (QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]⁆ = b • X u - a • X v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53910,7 +54025,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] {F : Type u_3} [inst_4 : AddCommGroup F] [inst_5 : _root_.Module ℂ F]\n  (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (T : F →ₗ[ℂ] E) (u v : F),\n  QuantumMechanics.SingleParticle.orbitalAngularMomentum (X ∘ₗ T) (P ∘ₗ T) u v =\n    QuantumMechanics.SingleParticle.orbitalAngularMomentum X P (T u) (T v)",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E),\n  (QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v] = X u ∘ₗ P v - X v ∘ₗ P u",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53922,10 +54037,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.orbitalAngularMomentum_comp",
+    "name": "QuantumMechanics.SingleParticle.orbitalAngularMomentum_apply",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
     "externalAxioms": [],
-    "docString": "The orbital component is natural under any linear reparametrization of\ndirections; it therefore does not depend on a chosen coordinate frame.",
+    "docString": "Coordinate evaluation of the alternating orbital map.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -53948,7 +54063,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ) (ψ : V) (x : ℝ × ℝ)\n  (D : ℝ × ℝ →L[ℝ] ℂ) (ℏ : ℝ),\n  HasFDerivAt (evaluate ψ) D x →\n    (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n      (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n        evaluate ((P u) ψ) x = -Complex.I * ↑ℏ * D (1, 0) →\n          evaluate ((P v) ψ) x = -Complex.I * ↑ℏ * D (0, 1) →\n            evaluate ((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P u v) ψ) x =\n              Complex.I * ↑ℏ * deriv (fun t => evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation t x)) 0",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ) (ψ : V) (x : ℝ × ℝ)\n  (D : ℝ × ℝ →L[ℝ] ℂ) (ℏ : ℝ),\n  HasFDerivAt (evaluate ψ) D x →\n    (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n      (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n        evaluate ((P u) ψ) x = -Complex.I * ↑ℏ * D (1, 0) →\n          evaluate ((P v) ψ) x = -Complex.I * ↑ℏ * D (0, 1) →\n            evaluate (((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]) ψ) x =\n              QuantumTheory.physicalGenerator ℏ fun t =>\n                evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation t x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53992,83 +54107,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u : E),\n  QuantumMechanics.SingleParticle.orbitalAngularMomentum X P u u = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.orbitalAngularMomentum_self",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
-    "externalAxioms": [],
-    "docString": "Orbital angular momentum vanishes on two equal directions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E),\n  QuantumMechanics.SingleParticle.orbitalAngularMomentum X P v u =\n    -QuantumMechanics.SingleParticle.orbitalAngularMomentum X P u v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.orbitalAngularMomentum_swap",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.OrbitalAngularMomentum",
-    "externalAxioms": [],
-    "docString": "Reversing the orientation of a plane reverses its orbital component.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ)\n  (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ) (f : ℝ × ℝ → ℝ) (Dψ : ℝ × ℝ →L[ℝ] ℂ) (Df : ℝ × ℝ →L[ℝ] ℝ),\n  HasFDerivAt (evaluate ψ) Dψ x →\n    HasFDerivAt f Df x →\n      (∀ (χ : V) (y : ℝ × ℝ), evaluate (M χ) y = ↑(f y) * evaluate χ y) →\n        (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n          (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n            (∀ (χ : V) (D : ℝ × ℝ →L[ℝ] ℂ),\n                HasFDerivAt (evaluate χ) D x →\n                  evaluate ((P u) χ) x = -Complex.I * ↑ℏ * D (1, 0) ∧\n                    evaluate ((P v) χ) x = -Complex.I * ↑ℏ * D (0, 1)) →\n              evaluate\n                  ((LinearMap.symmetrizedProduct M (QuantumMechanics.SingleParticle.orbitalAngularMomentum X P u v)) ψ)\n                  x =\n                Complex.I * ↑ℏ *\n                  deriv\n                    (fun t =>\n                      ↑√(QuantumMechanics.SingleParticle.localPlanarRotationJacobian f x t) *\n                        evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f x) x))\n                    0",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ)\n  (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ) (f : ℝ × ℝ → ℝ) (Dψ : ℝ × ℝ →L[ℝ] ℂ) (Df : ℝ × ℝ →L[ℝ] ℝ),\n  HasFDerivAt (evaluate ψ) Dψ x →\n    HasFDerivAt f Df x →\n      (∀ (χ : V) (y : ℝ × ℝ), evaluate (M χ) y = ↑(f y) * evaluate χ y) →\n        (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n          (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n            (∀ (χ : V) (D : ℝ × ℝ →L[ℝ] ℂ),\n                HasFDerivAt (evaluate χ) D x →\n                  evaluate ((P u) χ) x = -Complex.I * ↑ℏ * D (1, 0) ∧\n                    evaluate ((P v) χ) x = -Complex.I * ↑ℏ * D (0, 1)) →\n              evaluate\n                  ((LinearMap.symmetrizedProduct M\n                      ((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]))\n                    ψ)\n                  x =\n                QuantumTheory.physicalGenerator ℏ fun t =>\n                  ↑√(QuantumMechanics.SingleParticle.localPlanarRotationJacobian f x t) *\n                    evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f x) x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60147,6 +60186,48 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.LinearResponse.frequencyPhase_zero_frequency"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (x : H),\n  ↑system.hamiltonian x =\n    QuantumTheory.physicalGenerator system.hbar fun t => (QuantumTheory.LinearResponse.freePropagator system t) x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
+    "externalAxioms": [],
+    "docString": "The Hamiltonian is the physical infinitesimal generator of time translations\non every vector, with the same definition as other continuous transformations.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt",
+      "LinearPMap.boundedUnitaryEvolution_zero",
+      "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -88017,7 +88098,9 @@
       "QuantumTheory.Models.OrbitalRelaxation.evenQuarticCubature_orbitalDoubleCommutator",
       "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_orbitalDoubleCommutator"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalRelaxation.Finite.0.QuantumTheory.Models.OrbitalRelaxation.cartesianRotationGenerator_entries"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -88025,44 +88108,6 @@
       "QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_orbitalDoubleCommutator"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (axis : Fin 3),\n  Matrix.transpose (QuantumTheory.Models.OrbitalRelaxation.orbitalGenerator axis) =\n    -QuantumTheory.Models.OrbitalRelaxation.orbitalGenerator axis",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.OrbitalRelaxation.orbitalGenerator_transpose",
-    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
-    "externalAxioms": [],
-    "docString": "Each real Cartesian orbital generator is skew-symmetric.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88645,7 +88690,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (Δ t : ℝ),\n  Complex.I •\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t *\n            QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne -\n          QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne *\n            QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t) +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.bondFluxOneToZero t =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n      QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne",
+    "statement": "∀ (Δ t : ℝ),\n  Complex.I •\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t *\n            QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1 -\n          QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1 *\n            QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t) +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.bondFluxOneToZero t =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88683,7 +88728,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (Δ t : ℝ),\n  Complex.I •\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t *\n            QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero -\n          QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero *\n            QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t) +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.bondFluxZeroToOne t =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n      QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero",
+    "statement": "∀ (Δ t : ℝ),\n  Complex.I •\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t *\n            QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 -\n          QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 *\n            QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t) +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.bondFluxZeroToOne t =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88725,7 +88770,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (t : ℝ),\n  QuantumTheory.Models.OrbitalTransport.TwoSite.hopping t *\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero +\n        QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne) =\n    (QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero +\n        QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne) *\n      QuantumTheory.Models.OrbitalTransport.TwoSite.hopping t",
+    "statement": "∀ (t : ℝ),\n  QuantumTheory.Models.OrbitalTransport.TwoSite.hopping t *\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n        QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) =\n    (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n        QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) *\n      QuantumTheory.Models.OrbitalTransport.TwoSite.hopping t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88740,14 +88785,16 @@
     "name": "QuantumTheory.Models.OrbitalTransport.TwoSite.hopping_commutes_totalOrbital",
     "module": "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
     "externalAxioms": [],
-    "docString": "The hopping does not change the total internal orbital moment.",
+    "docString": "The hopping preserves the total internal orbital angular momentum.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.OrbitalTransport.TwoSite.bondFluxOneToZero_eq_neg",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.totalOrbitalEvolution"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -88769,7 +88816,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (site : Fin 2),\n  (fun i j =>\n      Complex.I * deriv (fun θ => QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation site θ i j) 0) =\n    if site = 0 then QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero\n    else QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne",
+    "statement": "∀ (site : Fin 2),\n  (fun i j =>\n      QuantumTheory.physicalGenerator 1 fun θ =>\n        QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation site θ i j) =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment site",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88784,12 +88831,13 @@
     "name": "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator",
     "module": "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
     "externalAxioms": [],
-    "docString": "The local orbital moments used in the continuity and reciprocity model are\nthe infinitesimal generators of rotations of its real orbital basis (`ℏ = 1`).\nThis is an internal orbital representation, not a claim about the full spatial\nangular momentum of a hopping electron.",
+    "docString": "The generator of the local orbital rotation is the site-local moment.\nThe derivative of the inactive block vanishes, and the active block is\nidentified by the shared Cartesian rotation theorem.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.hasDerivAt_planarRotationPullback_zero"
+      "QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -88809,7 +88857,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (Δ : ℝ),\n  QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n      QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero =\n    !![0, 2 * ↑Δ, 0, 0; 2 * ↑Δ, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]",
+    "statement": "∀ (Δ : ℝ),\n  QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0) =\n    !![0, 2 * ↑Δ, 0, 0; 2 * ↑Δ, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88830,7 +88878,9 @@
     "dependents": [
       "QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_ne_zero"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -88851,7 +88901,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (Δ : ℝ),\n  Δ ≠ 0 →\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n        QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero ≠\n      0",
+    "statement": "∀ (Δ : ℝ),\n  Δ ≠ 0 →\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0) ≠\n      0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88931,7 +88981,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (Δ t : ℝ),\n  QuantumTheory.ConservationLaw.dipoleDerivative 1 (QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t)\n      QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero +\n        QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne) =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n        QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero -\n      QuantumTheory.Models.OrbitalTransport.TwoSite.bondFluxZeroToOne t",
+    "statement": "∀ (Δ t : ℝ),\n  QuantumTheory.ConservationLaw.dipoleDerivative 1 (QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t)\n      QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n        QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0) -\n      QuantumTheory.Models.OrbitalTransport.TwoSite.bondFluxZeroToOne t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88972,7 +89022,7 @@
   },
   {
     "terminal": false,
-    "statement": "LinearMap.symmetrizedProduct QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero\n    (QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne) =\n  QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero",
+    "statement": "LinearMap.symmetrizedProduct QuantumTheory.Models.OrbitalTransport.TwoSite.chargeProjectorZero\n    (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) =\n  QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88993,7 +89043,9 @@
     "dependents": [
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDipoleDerivative_eq"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -89014,7 +89066,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (Δ t : ℝ),\n  Complex.I •\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t *\n          (QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero +\n            QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne) -\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero +\n            QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne) *\n          QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t) =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n        QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZZero +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n        QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalZOne",
+    "statement": "∀ (Δ t : ℝ),\n  Complex.I •\n      (QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t *\n          (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n            QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) -\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0 +\n            QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1) *\n          QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian Δ t) =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 0) +\n      QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque Δ\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment 1)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89075,7 +89127,9 @@
     "dependents": [
       "QuantumTheory.Models.OrbitalTransport.crystalFieldOrbitalTorque_one_ne_zero"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.planarOrbitalMatrix_eq_pauliY"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -93957,7 +94011,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (ℏ : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace) (speed : ℝ) (i j : Fin 2),\n  (↑speed • (QuantumTheory.SpinHalf.spinMatrix ℏ) component) i j =\n    Complex.I * ↑ℏ * deriv (fun t => QuantumTheory.SpinHalf.spinRotation component (t * speed) i j) 0",
+    "statement": "∀ (ℏ : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace) (speed : ℝ) (i j : Fin 2),\n  (↑speed • (QuantumTheory.SpinHalf.spinMatrix ℏ) component) i j =\n    QuantumTheory.physicalGenerator ℏ fun t => QuantumTheory.SpinHalf.spinRotation component (t * speed) i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93972,12 +94026,12 @@
     "name": "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
     "module": "LeanCondensedMatter.QuantumTheory.SpinHalf",
     "externalAxioms": [],
-    "docString": "The existing spin observable is the physical generator of the half-angle spinor\nrotation, including an arbitrary local angular speed. This is an entrywise derivative,\nnot a construction of a global group representation or a Hilbert-space domain theorem.",
+    "docString": "The spin observable is the physical generator of the spinor action,\nincluding arbitrary real angular speed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.QuantumTheory.SpinHalf.0.QuantumTheory.SpinHalf.hasDerivAt_spinRotation_entry_zero"
+      "QuantumTheory.physicalGenerator_exp"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -94037,7 +94091,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (component : QuantumTheory.SpinHalf.SpinSpace),\n  ((InternalSpace.pauliCombination fun axis => ↑(QuantumTheory.SpinHalf.pauliComponent✝ component axis)) *\n        InternalSpace.pauliCombination fun axis => ↑(QuantumTheory.SpinHalf.pauliComponent✝ component axis)) =\n      1 →\n    ∀ (t s : ℝ),\n      QuantumTheory.SpinHalf.spinRotation component (t + s) =\n        QuantumTheory.SpinHalf.spinRotation component t * QuantumTheory.SpinHalf.spinRotation component s",
+    "statement": "∀ (component : QuantumTheory.SpinHalf.SpinSpace) (t s : ℝ),\n  QuantumTheory.SpinHalf.spinRotation component (t + s) =\n    QuantumTheory.SpinHalf.spinRotation component t * QuantumTheory.SpinHalf.spinRotation component s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -94052,7 +94106,7 @@
     "name": "QuantumTheory.SpinHalf.spinRotation_add",
     "module": "LeanCondensedMatter.QuantumTheory.SpinHalf",
     "externalAxioms": [],
-    "docString": "The half-angle matrices compose additively for a unit Pauli axis, expressed by\nthe equivalent algebraic condition that its Pauli synthesis squares to the identity.\nThis is the fixed-axis one-parameter representation; no global parametrization of\nSU(2) by axis-angle coordinates is required.",
+    "docString": "The spinor action is a one-parameter group for every spin-space vector.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -106344,6 +106398,350 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ (ℏ : ℝ) (axis : Fin 3),\n  QuantumTheory.cartesianAngularMomentum ℏ axis * QuantumTheory.cartesianAngularMomentum ℏ (axis + 1) -\n      QuantumTheory.cartesianAngularMomentum ℏ (axis + 1) * QuantumTheory.cartesianAngularMomentum ℏ axis =\n    (Complex.I * ↑ℏ) • QuantumTheory.cartesianAngularMomentum ℏ (axis + 2)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianAngularMomentum_commutator",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The physical Cartesian components inherit the cyclic rotation bracket.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.cartesianRotationGenerator_commutator",
+      "QuantumTheory.generatorMap_lie"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (ℏ : ℝ) (axis i j : Fin 3),\n  QuantumTheory.cartesianAngularMomentum ℏ axis i j =\n    QuantumTheory.physicalGenerator ℏ fun t => QuantumTheory.cartesianRotation axis t i j",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The physical generator of the Cartesian exponential action.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator"
+    ],
+    "dependencies": [
+      "QuantumTheory.cartesianRotation_eq_exponential",
+      "QuantumTheory.physicalGenerator_exp"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {n : Type u_1} [inst : Fintype n] (radial : (n → ℂ) → ℂ) (A : Matrix n n ℂ) (c x : n → ℂ),\n  radial (A.mulVec x) = radial x →\n    QuantumTheory.cartesianOrbitalFunction radial c (A.mulVec x) =\n      QuantumTheory.cartesianOrbitalFunction radial (A.transpose.mulVec c) x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianOrbitalFunction_pullback",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "Pullback of a radial-envelope linear function along a matrix induces the\ntranspose on its coefficients, in any finite dimension.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianOrbitalFunction_rotation"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianOrbitalFunction_rotation"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (radial : (Fin 3 → ℂ) → ℂ) (axis : Fin 3) (t : ℝ) (c x : Fin 3 → ℂ),\n  radial ((QuantumTheory.cartesianRotation axis (-t)).mulVec x) = radial x →\n    QuantumTheory.cartesianOrbitalFunction radial c ((QuantumTheory.cartesianRotation axis (-t)).mulVec x) =\n      QuantumTheory.cartesianOrbitalFunction radial ((QuantumTheory.cartesianRotation axis t).mulVec c) x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianOrbitalFunction_rotation",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The vector rotation acts on the coefficients of the p-orbital subspace.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.cartesianOrbitalFunction_pullback",
+      "QuantumTheory.cartesianRotation_transpose"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] (axis : Fin 3),\n  have G := QuantumTheory.cartesianRotationGenerator;\n  G axis * G (axis + 1) - G (axis + 1) * G axis = G (axis + 2)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianRotationGenerator_commutator",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The cyclic basis bracket follows from the arbitrary-axis cross-product action.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "dependencies": [
+      "QuantumTheory.crossProduct_matrix_commutator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (axis : Fin 3) (t s : ℝ),\n  QuantumTheory.cartesianRotation axis (t + s) =\n    QuantumTheory.cartesianRotation axis t * QuantumTheory.cartesianRotation axis s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianRotation_add",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "Fixed-axis composition is Mathlib's exponential law.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.cartesianRotation_eq_exponential"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (axis : Fin 3) (t : ℝ),\n  QuantumTheory.cartesianRotation axis t = NormedSpace.exp (↑t • QuantumTheory.cartesianRotationGenerator axis)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianRotation_eq_exponential",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "Rodrigues' formula is the exponential of the vector representation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianRotation_add"
+    ],
+    "dependencies": [
+      "NormedSpace.exp_complex_smul_of_mul_cube_eq_neg",
+      "QuantumTheory.crossProduct_matrix_cube"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianRotation_add"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (axis : Fin 3) (t : ℝ), (QuantumTheory.cartesianRotation axis t).transpose = QuantumTheory.cartesianRotation axis (-t)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianRotation_transpose",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "Inverse rotations are transposes, by skewness of the generator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianOrbitalFunction_rotation"
+    ],
+    "dependencies": [
+      "QuantumTheory.crossProduct_matrix_transpose"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianOrbitalFunction_rotation"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {Ω : Type u_2} [inst_3 : MeasurableSpace Ω] (P : POVM H Ω) (ρ : QuantumTheory.DensityOperator H) (s : Set Ω)\n  (hs : MeasurableSet s), ↑↑(QuantumTheory.bornProbability P ρ s hs) = ρ.expectation (P.effect s)",
     "standardAxioms": [
@@ -106380,6 +106778,132 @@
       "QuantumTheory.bornMeasure_pure"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] (a b : Fin 3 → R),\n  LinearMap.toMatrix' (crossProduct a) * LinearMap.toMatrix' (crossProduct b) -\n      LinearMap.toMatrix' (crossProduct b) * LinearMap.toMatrix' (crossProduct a) =\n    LinearMap.toMatrix' (crossProduct ((crossProduct a) b))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.crossProduct_matrix_commutator",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The commutator of the cross-product endomorphisms is the action of the\ncross product of their axes. This is Mathlib's Jacobi identity in matrix form.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianRotationGenerator_commutator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianRotationGenerator_commutator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] (a : Fin 3 → R),\n  a ⬝ᵥ a = 1 →\n    have G := LinearMap.toMatrix' (crossProduct a);\n    G * (G * G) = -G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.crossProduct_matrix_cube",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The cross-product action of a unit axis satisfies the cubic relation.\nThis follows from the vector triple product, not matrix entry multiplication.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianRotation_eq_exponential"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianRotation_eq_exponential"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] (a : Fin 3 → R),\n  (LinearMap.toMatrix' (crossProduct a)).transpose = -LinearMap.toMatrix' (crossProduct a)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.crossProduct_matrix_transpose",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "Skewness of the cross-product action, independent of the choice of axis.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianRotation_transpose"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianRotation_transpose"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -107584,6 +108108,48 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝔤 : Type u_1} {A : Type u_2} [inst : LieRing 𝔤] [inst_1 : LieAlgebra ℂ 𝔤] [inst_2 : LieRing A]\n  [inst_3 : LieAlgebra ℂ A] (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) (a b : 𝔤),\n  ⁅(QuantumTheory.generatorMap ℏ ρ) a, (QuantumTheory.generatorMap ℏ ρ) b⁆ =\n    (Complex.I * ↑ℏ) • (QuantumTheory.generatorMap ℏ ρ) ⁅a, b⁆",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.generatorMap_lie",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "The physical generator bracket follows from preservation of the Lie bracket\nby the differential representation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.cartesianAngularMomentum_commutator"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -109580,6 +110146,312 @@
       "QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {𝔤 : Type u_1} {A : Type u_2} {W : Type u_3} [inst : LieRing 𝔤] [inst_1 : LieAlgebra ℂ 𝔤] [inst_2 : LieRing A]\n  [inst_3 : LieAlgebra ℂ A] [inst_4 : NormedAddCommGroup W] [inst_5 : NormedSpace ℝ W] [inst_6 : NormedSpace ℂ W]\n  (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) (a : 𝔤) (realize : A →ₗ[ℂ] W) (orbit : ℝ → W),\n  HasDerivAt orbit (realize (ρ a)) 0 →\n    QuantumTheory.physicalGenerator ℏ orbit = realize ((QuantumTheory.generatorMap ℏ ρ) a)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.physicalGenerator_eq_generatorMap",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "A differentiable realized orbit identifies the algebraic physical generator\nwith the infinitesimal action, including pointwise realizations on a domain.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : NormedSpace ℝ W] [inst_2 : NormedSpace ℂ W] (ℏ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {orbit : ℝ → W} {q : W}, HasDerivAt orbit (-(Complex.I / ↑ℏ) • q) 0 → QuantumTheory.physicalGenerator ℏ orbit = q",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "Recover a physical observable from a derivative normalized by Planck's\nconstant. The derivative hypothesis can concern only a vector in an operator\ndomain; boundedness of the generator is not required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+    ],
+    "dependencies": [
+      "QuantumTheory.physicalGenerator_of_hasDerivAt"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} {W : Type u_2} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A]\n  [inst_3 : NormedAddCommGroup W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (G : A) (e : A →L[ℂ] W),\n  (QuantumTheory.physicalGenerator ℏ fun t => e (NormedSpace.exp (↑t • G))) = (Complex.I * ↑ℏ) • e G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.physicalGenerator_exp",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "An exponential orbit can be realized in any complex normed vector space\nby a continuous linear map, including evaluation of an operator on a vector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
+    ],
+    "dependencies": [
+      "QuantumTheory.physicalGenerator_of_hasDerivAt"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : NormedSpace ℝ W] [inst_2 : NormedSpace ℂ W] (ℏ : ℝ)\n  {orbit : ℝ → W} {d : W}, HasDerivAt orbit d 0 → QuantumTheory.physicalGenerator ℏ orbit = (Complex.I * ↑ℏ) • d",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.physicalGenerator_of_hasDerivAt",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "A differentiable orbit gives the physical generator on its realized vector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative",
+      "QuantumTheory.physicalGenerator_exp",
+      "QuantumTheory.physicalGenerator_translation"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative",
+      "QuantumTheory.physicalGenerator_exp",
+      "QuantumTheory.physicalGenerator_translation"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {E : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup W]\n  [inst_3 : NormedSpace ℝ W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (ψ : E → W) (x v : E) (D : E →L[ℝ] W),\n  HasFDerivAt ψ D x → (QuantumTheory.physicalGenerator ℏ fun t => ψ (x - t • v)) = (-Complex.I * ↑ℏ) • D v",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.physicalGenerator_translation",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "Translation by a displacement acts on a wavefunction by inverse pullback.\nIts physical generator is the usual directional momentum, in any real\nnormed configuration space. This is a pointwise identity, not a claim of\nself-adjointness of an unbounded momentum operator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.physicalGenerator_of_hasDerivAt"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "QuantumTheory.planarOrbitalMatrix = InternalSpace.pauliY",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.planarOrbitalMatrix_eq_pauliY",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The full-angle restriction has the familiar Pauli-y matrix entries.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalTransport.crystalFieldOrbitalTorque_eq",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalTransport.crystalFieldOrbitalTorque_eq",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (i j : Fin 2),\n  QuantumTheory.planarOrbitalMatrix i j =\n    QuantumTheory.physicalGenerator 1 fun t => QuantumTheory.cartesianRotation 2 t i.castSucc j.castSucc",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator"
+    ],
+    "dependencies": [
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125118,17 +125990,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
-      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition"
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
-      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition"
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self"
     ],
     "compiledConsumerCount": 3,
     "axioms": [],
@@ -154748,6 +155620,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E : ℕ} {S : Finset (Fin (2 * E))} (π : Finpartition S),\n  (∀ (B : ↥π.parts), Even (↑B).card) →\n    (∀ (B C : ↥π.parts), B ≠ C → (∀ x ∈ ↑B, ∀ y ∈ ↑C, x < y) ∨ ∀ x ∈ ↑B, ∀ y ∈ ↑C, y < x) →\n      SecondQuantization.Fermionic.externalPartitionSourceSign π = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign",
+    "externalAxioms": [],
+    "docString": "Regrouping pairwise order-separated even blocks has trivial fermionic sign.\nEven cardinalities alone would not suffice for interleaved blocks.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
+    ],
+    "dependencies": [
+      "Finpartition.shuffleOfIncreasingOrder_blockInversionCount",
+      "SecondQuantization.Common.Statistics.zetaInt_fermion"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {E : ℕ} (S : Finset (Fin (2 * E))), SecondQuantization.Fermionic.externalPartitionSourceSign ⊤ = 1",
     "standardAxioms": [
       "Classical.choice",
@@ -155111,6 +156028,54 @@
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n  {S : Finset (Fin (2 * E))} {K : ℕ},\n  S.card = 2 * K →\n    0 < K →\n      ∀ (f : Fin (2 * K) → Fin (2 * E)),\n        StrictMono f →\n          (∀ (i : Fin (2 * K)), f i ∈ S) →\n            SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times S =\n                SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) ∧\n              SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times S =\n                SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
+    "externalAxioms": [],
+    "docString": "A nonempty even external subset can be evaluated using any increasing\nenumeration of its slots. This is reindexing of fields and times, not\npermutation invariance of Dyson integrals.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries_univ",
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_pair",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetConnectedSeries_comp"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries_univ",
+      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_pair",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetConnectedSeries_comp"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -156480,8 +157445,7 @@
       "SecondQuantization.Fermionic.connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant"
     ],
     "dependencies": [
-      "Combinatorics.evenOrderIso_univ_apply",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries_eq_of_index_cast"
+      "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -160504,11 +161468,10 @@
       "SecondQuantization.Fermionic.connectedBilinearObservableDysonSeries_eq_partitionSum"
     ],
     "dependencies": [
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_one_of_separated",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableFullSubsetMoment_eq_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_left",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_right"
+      "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_pair"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -178659,6 +179622,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (axis : Fin 3),\n  QuantumTheory.cartesianRotationGenerator axis =\n    ![!![0, 0, 0; 0, 0, -1; 0, 1, 0], !![0, 0, 1; 0, 0, 0; -1, 0, 0], !![0, -1, 0; 1, 0, 0; 0, 0, 0]] axis",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalRelaxation.Finite.0.QuantumTheory.Models.OrbitalRelaxation.cartesianRotationGenerator_entries",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.orbitalDoubleCommutator_eq_polynomial"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.orbitalDoubleCommutator_eq_polynomial"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (W : ℝ → ℝ) (p : Fin 6), ∑ q, QuantumTheory.Models.OrbitalRelaxation.octahedralKernel W p q = W 1 + W (-1) + 4 * W 0",
     "standardAxioms": [
       "Classical.choice",
@@ -178770,7 +179775,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.conjugate_matrixOperator"
+      "QuantumTheory.planarOrbitalMatrix_eq_pauliY",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.conjugate_matrixOperator",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -178862,6 +179869,101 @@
       "QuantumTheory.Models.OrbitalTransport.TwoSite.reciprocityData"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (site : Fin 2) (i j : Fin 4),\n  QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment site i j =\n    if\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.siteOrbitalBasis✝.symm i).1 = site ∧\n          (QuantumTheory.Models.OrbitalTransport.TwoSite.siteOrbitalBasis✝.symm j).1 = site then\n      QuantumTheory.planarOrbitalMatrix (QuantumTheory.Models.OrbitalTransport.TwoSite.siteOrbitalBasis✝.symm i).2\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.siteOrbitalBasis✝.symm j).2\n    else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_apply",
+    "module": "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.displacement_reverse",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (site : Fin 2),\n  QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment site =\n    if site = 0 then !![0, -Complex.I, 0, 0; Complex.I, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]\n    else !![0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, -Complex.I; 0, 0, Complex.I, 0]",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries",
+    "module": "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
+    "externalAxioms": [],
+    "docString": "Explicit coordinates for evaluating the finite model, derived from the\nsite projector and shared orbital generator rather than defining new operators.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.hopping_commutes_totalOrbital",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_eq",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
+    ],
+    "dependencies": [
+      "QuantumTheory.planarOrbitalMatrix_eq_pauliY",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.hopping_commutes_totalOrbital",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_eq",
+      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -180088,48 +181190,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.expectation_commutator_firstVariation_eq_integral"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (component : QuantumTheory.SpinHalf.SpinSpace) (speed : ℝ) (i j : Fin 2),\n  HasDerivAt (fun t => QuantumTheory.SpinHalf.spinRotation component (t * speed) i j)\n    (-Complex.I * ↑(speed / 2) *\n      InternalSpace.pauliCombination (fun axis => ↑(QuantumTheory.SpinHalf.pauliComponent✝ component axis)) i j)\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumTheory.SpinHalf.0.QuantumTheory.SpinHalf.hasDerivAt_spinRotation_entry_zero",
-    "module": "LeanCondensedMatter.QuantumTheory.SpinHalf",
-    "externalAxioms": [],
-    "docString": "Entrywise infinitesimal spinor rotation, allowing a real angular speed (in particular a\nposition-dependent angle evaluated at a fixed position).",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -186028,7 +187088,7 @@
   },
   {
     "terminal": false,
-    "statement": "SecondQuantization.Fermionic.externalPartitionSourceSign SecondQuantization.Fermionic.observablePairPartition = 1",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin 4 → SecondQuantization.Common.FieldLabel Mode) (times : Fin 4 → ℝ) (a b : Fin 4),\n  a < b →\n    SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g labels times {a, b} =\n      SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g\n        (fun e => labels (if e = 0 then a else b)) fun e => times (if e = 0 then a else b)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -186040,142 +187100,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.externalPartitionSourceSign_observablePairPartition",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "externalAxioms": [],
-    "docString": "The separated observable blocks have trivial Koszul sign. The two possible\norientations of their cross-block inversion count are zero and four.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
-    ],
-    "dependencies": [
-      "Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet",
-      "Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet",
-      "Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount",
-      "SecondQuantization.Common.Statistics.zetaInt_fermion"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin 4 → SecondQuantization.Common.FieldLabel Mode) (times : Fin 4 → ℝ),\n  SecondQuantization.Fermionic.externalSubsetMomentSeries ε β g labels times Finset.univ =\n    SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonSeries ε β g labels times",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableFullSubsetMoment_eq_vacuumFree",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "externalAxioms": [],
-    "docString": "Vacuum normalization with four external slots, expressed in the ambient\nsubset-moment API.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
-    ],
-    "dependencies": [
-      "Combinatorics.evenOrderIso_univ_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {a b : Fin 4}, a < b → ∀ (e : Fin 2 ≃o ↥{a, b}), ↑(e 0) = a ∧ ↑(e 1) = b",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observablePairOrderIso_endpoints",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "externalAxioms": [],
-    "docString": "An increasing enumeration of two distinct slots must send its two\nindices to the lower and upper slots respectively.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_left",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_right"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_left",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_right"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (τ τ' : ℝ) (i j k l : Mode),\n  SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g\n      (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n      (SecondQuantization.Common.pairedExternalTimes τ τ') {0, 1} =\n    SecondQuantization.Fermionic.singleObservableDiagramSeries ε β g τ i j",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_left",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_pair",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
     "externalAxioms": [],
     "docString": null,
@@ -186185,51 +187110,7 @@
       "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observablePairOrderIso_endpoints"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (τ τ' : ℝ) (i j k l : Mode),\n  SecondQuantization.Fermionic.externalSubsetConnectedDiagramSeries ε β g\n      (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n      (SecondQuantization.Common.pairedExternalTimes τ τ') {2, 3} =\n    SecondQuantization.Fermionic.singleObservableDiagramSeries ε β g τ' k l",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observableSubsetConnected_right",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.observablePairOrderIso_endpoints"
+      "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -186568,50 +187449,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K L : ℕ} (hKL : K = L) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) {ι : Type u_2}\n  (labels : ι → SecondQuantization.Common.FieldLabel Mode) (times : ι → ℝ) (f : Fin (2 * K) → ι) (q : Fin (2 * L) → ι),\n  (∀ (i : Fin (2 * K)), f i = q (Fin.cast ⋯ i)) →\n    SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g (labels ∘ f) (times ∘ f) =\n      SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g (labels ∘ q) (times ∘ q)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries_eq_of_index_cast",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
-    "externalAxioms": [],
-    "docString": "The connected series depends only on the ordered source indices, up to a cast of\nthe pair count.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries_univ",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetConnectedSeries_comp"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries_univ",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.externalSubsetConnectedSeries_comp"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} {E : ℕ} (μ : ℝ) (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode)\n  (times : Fin (2 * E) → ℝ) (S : Finset (Fin (2 * E))) (heven : Even S.card),\n  ∏ i ∈ S, PowerSeries.C (SecondQuantization.Fermionic.externalFieldChemicalPotentialFactor μ (times i) (labels i)) =\n    PowerSeries.C\n      (SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ\n        (Finset.restrictEvenOrder labels S heven) (Finset.restrictEvenOrder times S heven))",
     "standardAxioms": [
       "Classical.choice",
@@ -186677,8 +187514,7 @@
     ],
     "dependencies": [
       "Finpartition.reindexUnivPartsEquiv_card",
-      "Finset.evenOrderIso_comp_of_eq",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries_eq_of_index_cast"
+      "SecondQuantization.Fermionic.externalSubsetSeries_eq_of_enumeration"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
