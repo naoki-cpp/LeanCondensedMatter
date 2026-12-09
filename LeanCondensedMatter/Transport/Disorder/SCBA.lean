@@ -397,54 +397,58 @@ theorem exists_dissipative_scbaSolution_of_contracting
   let γ := SpectralSide.retarded.regulator broadening
   let z := spectralParameter .retarded energy broadening
   let D : Set (H →L[ℂ] H) :=
-    {Σ | ∀ ψ : H, γ * (inner ℂ ψ (Σ ψ)).im ≤ 0}
+    fun sigma => ∀ ψ : H, γ * (inner ℂ ψ (sigma ψ)).im ≤ 0
   have hzero : (0 : H →L[ℂ] H) ∈ D := by
     change ∀ ψ : H, γ * (inner ℂ ψ ((0 : H →L[ℂ] H) ψ)).im ≤ 0
     simp
   have hclosed : IsClosed D := by
-    have hc (ψ : H) : IsClosed {Σ : H →L[ℂ] H |
-        γ * (inner ℂ ψ (Σ ψ)).im ≤ 0} := by
+    have hc (ψ : H) : IsClosed {sigma : H →L[ℂ] H |
+        γ * (inner ℂ ψ (sigma ψ)).im ≤ 0} := by
       apply isClosed_le _ continuous_const
       fun_prop
-    convert isClosed_iInter hc using 1
-    ext Σ
-    simp [D]
+    have heq : D = ⋂ ψ : H, {sigma : H →L[ℂ] H |
+        γ * (inner ℂ ψ (sigma ψ)).im ≤ 0} := by
+      ext sigma
+      simp [D]
+    rw [heq]
+    exact isClosed_iInter hc
   letI : CompleteSpace D := hclosed.isComplete.completeSpace_coe
   have hz : z.im ≠ 0 := by
     simpa only [z, spectralParameter_im] using
       SpectralSide.retarded.regulator_ne_zero (ne_of_gt hη)
-  have hu (Σ : D) : IsUnit (ensemble.scbaShift .retarded energy broadening Σ.1) := by
-    apply QuantumTheory.dissipativeSpectralShift_isUnit
-      ensemble.baseHamiltonian.1 Σ.1 ensemble.baseHamiltonian.2 z hz
-    simpa only [z, spectralParameter_im, γ] using Σ.2
-  let G (Σ : D) : H →L[ℂ] H := ↑((hu Σ).unit⁻¹)
-  have hleft (Σ : D) : ensemble.scbaShift .retarded energy broadening Σ.1 * G Σ = 1 :=
-    (hu Σ).mul_val_inv
-  have hright (Σ : D) : G Σ * ensemble.scbaShift .retarded energy broadening Σ.1 = 1 :=
-    (hu Σ).val_inv_mul
-  let step (Σ : D) : D := ⟨ensemble.secondMoment (G Σ),
-    fun ψ => ensemble.scbaStep_dissipative .retarded energy broadening Σ.1 (G Σ)
-      Σ.2 (hleft Σ) ψ⟩
+  have hu (sigma : D) : IsUnit (ensemble.scbaShift .retarded energy broadening sigma.1) := by
+    exact QuantumTheory.dissipativeSpectralShift_isUnit
+      ensemble.baseHamiltonian.1 sigma.1 ensemble.baseHamiltonian.2 z hz
+      (by simpa only [z, spectralParameter_im, γ] using sigma.2)
+  let G (sigma : D) : H →L[ℂ] H := ↑((hu sigma).unit⁻¹)
+  have hleft (sigma : D) : ensemble.scbaShift .retarded energy broadening sigma.1 * G sigma = 1 :=
+    (hu sigma).mul_val_inv
+  have hright (sigma : D) : G sigma * ensemble.scbaShift .retarded energy broadening sigma.1 = 1 :=
+    (hu sigma).val_inv_mul
+  let step (sigma : D) : D := ⟨ensemble.secondMoment (G sigma),
+    fun ψ => ensemble.scbaStep_dissipative .retarded energy broadening sigma.1 (G sigma)
+      sigma.2 (hleft sigma) ψ⟩
   let q : NNReal := ⟨‖ensemble.secondMoment‖ * |γ|⁻¹ ^ 2, by positivity⟩
   have hc : ContractingWith q step := by
     constructor
     · exact hsmall
     · apply LipschitzWith.of_dist_le_mul
-      intro Σ Τ
-      change dist (ensemble.secondMoment (G Σ)) (ensemble.secondMoment (G Τ)) ≤
-        (q : ℝ) * dist Σ.1 Τ.1
+      intro sigma tau
+      change dist (ensemble.secondMoment (G sigma)) (ensemble.secondMoment (G tau)) ≤
+        (q : ℝ) * dist sigma.1 tau.1
       simp only [dist_eq_norm]
       exact ensemble.norm_scbaStep_sub_le .retarded energy broadening
-        (ne_of_gt hη) Σ.1 Τ.1 (G Σ) (G Τ) Σ.2 Τ.2
-        (hleft Σ) (hright Σ) (hleft Τ)
-  let Σ₀ : D := ⟨0, hzero⟩
-  obtain ⟨Σ, hfixed, _, _⟩ := hc.exists_fixedPoint Σ₀ (edist_ne_top _ _)
-  have heq : Σ.1 = ensemble.secondMoment (G Σ) := by
+        (ne_of_gt hη) sigma.1 tau.1 (G sigma) (G tau) sigma.2 tau.2
+        (hleft sigma) (hright sigma) (hleft tau)
+  let initial : D := ⟨0, hzero⟩
+  obtain ⟨sigma, hfixed, _, _⟩ := hc.exists_fixedPoint initial (edist_ne_top _ _)
+  have heq : sigma.1 = ensemble.secondMoment (G sigma) := by
+    change step sigma = sigma at hfixed
     exact (congrArg Subtype.val hfixed).symm
   let solution : FiniteSCBASolution ensemble energy broadening :=
-    ⟨hη, Σ.1, G Σ, heq, hleft Σ, hright Σ⟩
+    ⟨hη, sigma.1, G sigma, heq, hleft sigma, hright sigma⟩
   refine ⟨solution, ?_⟩
-  exact (solution.green_dissipative_iff_selfEnergy_dissipative .retarded).mpr Σ.2
+  exact (solution.green_dissipative_iff_selfEnergy_dissipative .retarded).mpr sigma.2
 
 end FiniteDisorderEnsemble
 
