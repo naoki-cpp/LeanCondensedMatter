@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic
+import LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional
 
 set_option linter.style.header false
 
@@ -19,7 +19,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- A density operator as the normalized functional interface used by linear response. -/
 noncomputable def DensityOperator.toNormalizedFunctional
-    (ρ : DensityOperator H) : LinearResponse.NormalizedFunctional H where
+    (ρ : DensityOperator H) : NormalizedFunctional (H →L[ℂ] H) where
   toContinuousLinearMap := ρ.expectation
   map_one := by
     change ρ.expectation (ContinuousLinearMap.id ℂ H) = 1

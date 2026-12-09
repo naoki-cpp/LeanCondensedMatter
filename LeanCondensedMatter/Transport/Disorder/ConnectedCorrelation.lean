@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Transport.Disorder.Finite
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic
+import LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional
 
 set_option linter.style.header false
 
@@ -31,13 +31,13 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [Fin
 /-- Average the connected product after taking the supplied expectation in each configuration. -/
 noncomputable def averagedConnectedCorrelation
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (expectation : Ω → NormalizedFunctional H) (A B : H →L[ℂ] H) : ℂ :=
+    (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) : ℂ :=
   ensemble.average (fun ω => connectedCorrelation (expectation ω) A B)
 
 /-- The disconnected product remains inside the disorder average. -/
 theorem averagedConnectedCorrelation_eq_average_sub
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (expectation : Ω → NormalizedFunctional H) (A B : H →L[ℂ] H) :
+    (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) :
     ensemble.averagedConnectedCorrelation expectation A B =
       ensemble.average (fun ω => expectation ω (A * B)) -
         ensemble.average (fun ω => expectation ω A * expectation ω B) := by
@@ -48,7 +48,7 @@ theorem averagedConnectedCorrelation_eq_average_sub
 /-- The connected correlation of averaged one-point functions differs by disorder covariance. -/
 theorem averagedConnectedCorrelation_eq_annealed_sub_covariance
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (expectation : Ω → NormalizedFunctional H) (A B : H →L[ℂ] H) :
+    (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) :
     ensemble.averagedConnectedCorrelation expectation A B =
       (ensemble.average (fun ω => expectation ω (A * B)) -
         ensemble.average (fun ω => expectation ω A) *
@@ -64,7 +64,7 @@ The expansion is a required hypothesis, not a consequence of the ensemble interf
 theorem averagedConnectedCorrelation_eq_fourLegAverage
     {α : Type*} [Fintype α]
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (expectation : Ω → NormalizedFunctional H) (A B : H →L[ℂ] H)
+    (expectation : Ω → NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H)
     (coefficient : α → ℂ) (fourLeg : Ω → α → ℂ)
     (hfourLeg : ∀ ω, expectation ω (A * B) =
       ∑ a : α, coefficient a * fourLeg ω a) :

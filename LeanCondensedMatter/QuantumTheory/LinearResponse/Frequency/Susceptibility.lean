@@ -34,13 +34,13 @@ variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
 /-- The causal one-time-difference kernel obtained by fixing the source time to zero. -/
 noncomputable def retardedTimeDifferenceKernel
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (τ : ℝ) : ℂ :=
   retardedSusceptibility U hbar expectation A B τ 0
 
 @[simp]
 theorem retardedTimeDifferenceKernel_eq_zero_of_neg
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) {τ : ℝ} (hτ : τ < 0) :
     retardedTimeDifferenceKernel U hbar expectation A B τ = 0 := by
   simpa [retardedTimeDifferenceKernel] using
@@ -48,7 +48,7 @@ theorem retardedTimeDifferenceKernel_eq_zero_of_neg
 
 @[simp]
 theorem retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) {τ : ℝ} (hτ : 0 ≤ τ) :
     retardedTimeDifferenceKernel U hbar expectation A B τ =
       commutatorSusceptibility U hbar expectation A B τ 0 := by
@@ -56,7 +56,7 @@ theorem retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
 
 /-- A stationary expectation makes the full retarded susceptibility a function only of `t - s`. -/
 theorem retardedSusceptibility_eq_retardedTimeDifferenceKernel_of_stationary
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary U expectation)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     retardedSusceptibility U hbar expectation A B t s =
@@ -81,13 +81,13 @@ theorem frequencyPhase_zero_time (ω : ℝ) :
 
 /-- The oscillatory integrand defining the frequency-domain retarded susceptibility. -/
 noncomputable def frequencySusceptibilityIntegrand
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω τ : ℝ) : ℂ :=
   frequencyPhase ω τ * retardedTimeDifferenceKernel U hbar expectation A B τ
 
 @[simp]
 theorem frequencySusceptibilityIntegrand_eq_zero_of_neg
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω : ℝ) {τ : ℝ} (hτ : τ < 0) :
     frequencySusceptibilityIntegrand U hbar expectation A B ω τ = 0 := by
   simp [frequencySusceptibilityIntegrand,
@@ -95,7 +95,7 @@ theorem frequencySusceptibilityIntegrand_eq_zero_of_neg
 
 @[simp]
 theorem frequencySusceptibilityIntegrand_zero_frequency
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (τ : ℝ) :
     frequencySusceptibilityIntegrand U hbar expectation A B 0 τ =
       retardedTimeDifferenceKernel U hbar expectation A B τ := by
@@ -106,13 +106,13 @@ theorem frequencySusceptibilityIntegrand_zero_frequency
 The integral is totalized in the same sense as Mathlib's Bochner integral. Results that use its
 analytic properties carry the required integrability hypotheses explicitly. -/
 noncomputable def frequencyDomainSusceptibility
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω : ℝ) : ℂ :=
   ∫ τ : ℝ, frequencySusceptibilityIntegrand U hbar expectation A B ω τ
 
 /-- At zero frequency, the transform is the integral of the causal time-difference kernel. -/
 theorem frequencyDomainSusceptibility_zero_frequency
-    (expectation : NormalizedFunctional H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) :
     frequencyDomainSusceptibility U hbar expectation A B 0 =
       ∫ τ : ℝ, retardedTimeDifferenceKernel U hbar expectation A B τ := by

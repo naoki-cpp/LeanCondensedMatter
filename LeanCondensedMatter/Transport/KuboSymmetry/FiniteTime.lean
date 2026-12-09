@@ -52,7 +52,7 @@ noncomputable def finiteTimeVectorPotentialConductivityTensor
     (measured source : I → (H →L[ℂ] H))
     (variation : I → I → (H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) (expectation : NormalizedFunctional H) :
+    (hbar ω η T : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)) :
     ConductivityTensor I where
   component i j := finiteVolumeConductivityFromVectorPotential volume ω η
     (({ measured := measured i, source := source j,
@@ -72,7 +72,7 @@ theorem finiteTimeVectorPotentialConductivityTensor_linearMixing
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) (expectation : NormalizedFunctional H)
+    (hbar ω η T : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = ∑ k, R i k • measured k)
     (hSource : ∀ j, Φ (source j) = ∑ l, S j l • source l)
@@ -128,7 +128,7 @@ theorem finiteTimeVectorPotentialConductivityTensor_exists_intertwiningMap
     (hU : ∀ g t, symmetry g (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) (expectation : NormalizedFunctional H)
+    (hbar ω η T : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ g A, expectation (symmetry g A) = expectation A)
     (hMeasured : ∀ g i, symmetry g (measured i) =
       ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k)

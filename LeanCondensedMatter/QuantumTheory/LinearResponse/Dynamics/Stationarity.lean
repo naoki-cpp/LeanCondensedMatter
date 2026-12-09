@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic
+import LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
 
 set_option linter.style.header false
@@ -20,13 +20,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H))
 
 /-- Stationarity means invariance under the free Heisenberg evolution. -/
-def IsStationary (expectation : NormalizedFunctional H) : Prop :=
+def IsStationary (expectation : NormalizedFunctional (H →L[ℂ] H)) : Prop :=
   ∀ t A, expectation (heisenbergEvolution U t A) = expectation A
 
 /-- Stationarity moves a relative-time evolution from the right factor to the left factor
 of a two-point product. No self-adjointness or generator assumption is required. -/
 theorem IsStationary.expectation_mul_heisenbergEvolution_neg
-    {expectation : NormalizedFunctional H} (h : IsStationary U expectation)
+    {expectation : NormalizedFunctional (H →L[ℂ] H)} (h : IsStationary U expectation)
     (A B : H →L[ℂ] H) (t : ℝ) :
     expectation (A * heisenbergEvolution U (-t) B) =
       expectation (heisenbergEvolution U t A * B) := by

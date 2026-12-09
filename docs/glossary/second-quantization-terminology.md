@@ -42,7 +42,7 @@ and mention an identifier only when the implementation matters.
 
 ## Naming rules
 
-- `LinearResponse.NormalizedFunctional` requires only continuity, complex linearity and `f(1) = 1`; it need not be positive. See Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*, §2.3, for the additional positivity condition on states.
+- `NormalizedFunctional` requires only continuity, complex linearity and `f(1) = 1`; it need not be positive. See Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*, §2.3, for the additional positivity condition on states.
 - Reserve “state” and “expectation” for normalized positive functionals or density operators with the
   required proofs.
 - Reserve “Gibbs” and “thermal” for positive Boltzmann specializations, not arbitrary complex

@@ -229,12 +229,12 @@ private def freeDynamicsOwnerRequirements : Array OwnerRequirement := #[
 ]
 
 private def normalizedFunctionalOwnerRequirements : Array OwnerRequirement := #[
-  { declaration := `QuantumTheory.LinearResponse.NormalizedFunctional,
-    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic },
-  { declaration := `QuantumTheory.LinearResponse.NormalizedFunctional.pullback,
-    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic },
-  { declaration := `QuantumTheory.LinearResponse.NormalizedFunctional.pullback_apply,
-    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic },
+  { declaration := `NormalizedFunctional,
+    moduleName := `LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional },
+  { declaration := `NormalizedFunctional.pullback,
+    moduleName := `LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional },
+  { declaration := `NormalizedFunctional.pullback_apply,
+    moduleName := `LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional },
   { declaration := `QuantumTheory.LinearResponse.IsStationary,
     moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity },
   { declaration := `QuantumTheory.LinearResponse.expectation_heisenbergEvolution_zero,
