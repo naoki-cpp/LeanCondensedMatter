@@ -121,12 +121,12 @@ Born approximation. The bound is not uniform in `γ → 0` and does not identify
 continuum white-noise scalar-disorder strength or yield a DC/Hall conductivity estimate.
 
 
-`Disorder.TwoParticle` proves the **exact finite-ensemble two-Green decomposition**
+`Disorder.TwoGreen` proves the **exact finite-ensemble two-Green decomposition**
 `E[G₁ J G₂] = E[G₁] J E[G₂] + E[(G₁-E[G₁]) J (G₂-E[G₂])]`
 for independently supplied signed regulators and an arbitrary bounded insertion `J`.
 The connected term is a disorder covariance, not a diffuson, non-crossing vertex correction,
 or an assertion that a supplied Born/SCBA ladder equals the exact connected response.
-`Disorder.TwoParticleNormBound` now derives a fixed-regulator uniform-amplitude estimate
+The same module derives a fixed-regulator uniform-amplitude estimate
 `‖C(Gᴸ,J,Gᴿ)‖ ≤ 4 M² ‖J‖ / (|γᴸ|² |γᴿ|²)` from the exact Dyson identity and
 self-adjoint resolvent norm bounds, where `‖Vω‖ ≤ M` for all configurations. It needs no
 centering or Gaussian statistics, but is **not** a proof of equality or closeness to a ladder
