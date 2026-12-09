@@ -57,14 +57,14 @@ noncomputable def schrodingerGenerator : H →L[ℂ] H :=
 
 /-- The free Schrödinger propagator `U₀(t) = exp (-(i t / ℏ) H₀)`. -/
 noncomputable def freePropagator (t : ℝ) : H →L[ℂ] H :=
-  LinearPMap.boundedUnitaryEvolution
+  LinearPMap.boundedEvolution
     (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) t
 
 /-- The explicit Schrödinger exponential form of the free propagator. -/
 theorem freePropagator_eq_exp (t : ℝ) :
     freePropagator system t =
       NormedSpace.exp ((t : ℂ) • schrodingerGenerator system) := by
-  rw [freePropagator, LinearPMap.boundedUnitaryEvolution]
+  rw [freePropagator, LinearPMap.boundedEvolution]
   congr 1
   simp only [schrodingerGenerator, smul_smul, div_eq_mul_inv]
   congr 1
@@ -77,14 +77,14 @@ theorem hamiltonian_eq_physicalGenerator (x : H) :
       physicalGenerator system.hbar (fun t : ℝ => freePropagator system t x) := by
   symm
   apply physicalGenerator_eq_of_schrodingerDerivative system.hbar system.hbar_pos.ne'
-  have hd := LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt
+  have hd := LinearPMap.boundedEvolution_apply_hasDerivAt
     (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) 0 x
   simpa [freePropagator, smul_smul, div_eq_mul_inv, neg_mul] using hd
 
 @[simp]
 theorem freePropagator_zero : freePropagator system 0 = 1 := by
   simp only [freePropagator,
-    LinearPMap.boundedUnitaryEvolution_zero]
+    LinearPMap.boundedEvolution_zero]
 
 private theorem scaledHamiltonian_isSelfAdjoint :
     IsSelfAdjoint (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) := by
@@ -96,7 +96,7 @@ private theorem scaledHamiltonian_isSelfAdjoint :
 /-- The adjoint of the free propagator is the negative-time propagator. -/
 theorem star_freePropagator (t : ℝ) :
     star (freePropagator system t) = freePropagator system (-t) :=
-  LinearPMap.boundedUnitaryEvolution_star _ (scaledHamiltonian_isSelfAdjoint system) t
+  LinearPMap.boundedEvolution_star _ (scaledHamiltonian_isSelfAdjoint system) t
 
 /-- The bounded Schrödinger propagators as a one-parameter unitary group. -/
 noncomputable def freePropagatorGroup : Multiplicative ℝ →* unitary (H →L[ℂ] H) :=
@@ -142,7 +142,7 @@ theorem heisenbergEvolution_freePropagatorGroup_apply (t : ℝ) (A : H →L[ℂ]
 theorem continuous_freePropagator : Continuous (freePropagator system) := by
   change Continuous (fun t : ℝ => freePropagator system t)
   simpa only [freePropagator] using
-    (LinearPMap.boundedUnitaryEvolution_continuous
+    (LinearPMap.boundedEvolution_continuous
       (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1))
 
 /-- Free Heisenberg evolution of a fixed bounded observable is norm-continuous in time. -/

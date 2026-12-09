@@ -56,11 +56,11 @@ theorem pairEndpointInversionCount_mod_two_eq_crossesIndicator {α : Type*} [Lin
     (h11 : left.1 ≠ right.1) (h12 : left.1 ≠ right.2)
     (h21 : left.2 ≠ right.1) (h22 : left.2 ≠ right.2) :
     pairEndpointInversionCount left right % 2 =
-      if Crosses left right ∨ Crosses right left then 1 else 0 := by
+      if Crosses left right then 1 else 0 := by
   rcases left with ⟨a, b⟩
   rcases right with ⟨c, d⟩
   simp only at hleft hright h11 h12 h21 h22 ⊢
-  simp only [pairEndpointInversionCount, Crosses]
+  simp only [pairEndpointInversionCount, Crosses, OrientedCrosses]
   rcases lt_or_gt_of_ne h11 with hac | hca
   · have hca' := lt_asymm hac
     have hda' := lt_asymm (lt_trans hac hright)
@@ -83,7 +83,7 @@ theorem PairingOn.pairEndpointInversionCount_modEq_crossesIndicator
     {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
     (p q : pairing.NormalizedPair) (hne : p ≠ q) :
     Nat.ModEq 2 (pairEndpointInversionCount p.1 q.1)
-      (if Crosses p.1 q.1 ∨ Crosses q.1 p.1 then 1 else 0) := by
+      (if Crosses p.1 q.1 then 1 else 0) := by
   have h := pairing.pairEndpoint_ne_of_normalizedPair_ne p q hne
   refine (pairEndpointInversionCount_mod_two_eq_crossesIndicator p.1 q.1
     (pairing.pairs_normalized p.2) (pairing.pairs_normalized q.2)
@@ -109,11 +109,11 @@ theorem PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions
     (hright : ∀ q, (right q).1 =
         (rightPos (rightEquiv (q, 0)), rightPos (rightEquiv (q, 1))) ∨
       (right q).1 = (rightPos (rightEquiv (q, 1)), rightPos (rightEquiv (q, 0)))) :
-    ((∑ p : A, ∑ q : B, if Crosses (left p).1 (right q).1 then 1 else 0) +
-      (∑ q : B, ∑ p : A, if Crosses (right q).1 (left p).1 then 1 else 0)) % 2 =
+    ((∑ p : A, ∑ q : B, if OrientedCrosses (left p).1 (right q).1 then 1 else 0) +
+      (∑ q : B, ∑ p : A, if OrientedCrosses (right q).1 (left p).1 then 1 else 0)) % 2 =
       (∑ p : L, ∑ q : R, if rightPos q < leftPos p then 1 else 0) % 2 := by
   classical
-  rw [sum_sum_crosses_oriented_add, ← Fintype.sum_prod_type']
+  rw [sum_sum_orientedCrosses_add, ← Fintype.sum_prod_type']
   rw [← Equiv.sum_comp
     ((Equiv.prodProdProdComm A B (Fin 2) (Fin 2)).trans
       (Equiv.prodCongr leftEquiv rightEquiv))
@@ -163,11 +163,11 @@ theorem PairingOn.crossingCount_mod_two_eq_local_add_positionInversions
       (fun q => Or.inl (by
         simpa only [PairingOn.pairEndpointEquiv_apply, pairEndpointAt_zero, pairEndpointAt_one] using
           hrightPair q))
-  rw [pairing.crossingCount_eq_sum_sum_crosses_of_equiv emb, Fintype.sum_sum_type]
+  rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv emb, Fintype.sum_sum_type]
   simp_rw [Fintype.sum_sum_type, Finset.sum_add_distrib]
-  rw [P.sum_sum_crosses_map_eq_crossingCount leftPos hleft
+  rw [P.sum_sum_orientedCrosses_map_eq_crossingCount leftPos hleft
       (fun p => (emb (Sum.inl p)).1) (Equiv.refl _) hleftPair,
-    Q.sum_sum_crosses_map_eq_crossingCount rightPos hright
+    Q.sum_sum_orientedCrosses_map_eq_crossingCount rightPos hright
       (fun p => (emb (Sum.inr p)).1) (Equiv.refl _) hrightPair]
   omega
 
@@ -177,7 +177,7 @@ variable {α ι : Type*} [Fintype α] [LinearOrder α] [Fintype ι] [LinearOrder
 
 private noncomputable def crossIndicator (pairing : PairingOn α) (e : ι ≃ pairing.NormalizedPair)
     (k l : ι) : ℕ :=
-  if Crosses (e k).1 (e l).1 then 1 else 0
+  if OrientedCrosses (e k).1 (e l).1 then 1 else 0
 
 variable [LocallyFiniteOrderTop ι] [LocallyFiniteOrderBot ι]
 
@@ -188,8 +188,8 @@ private theorem crossingCount_eq_sum_Ioi_crossIndicator (pairing : PairingOn α)
         (crossIndicator pairing e k l + crossIndicator pairing e l k) := by
   classical
   have hdiag : ∀ k : ι, crossIndicator pairing e k k = 0 :=
-    fun k => ite_eq_right (not_crosses_self _)
-  rw [pairing.crossingCount_eq_sum_sum_crosses_of_equiv e]
+    fun k => ite_eq_right (not_orientedCrosses_self _)
+  rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv e]
   calc
     (∑ k : ι, ∑ l : ι, crossIndicator pairing e k l) =
         ∑ k : ι, ∑ l ∈ ({k} : Finset ι)ᶜ, crossIndicator pairing e k l :=
@@ -214,7 +214,7 @@ theorem PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
   change pairEndpointInversionCount (present k) (present l) % 2 =
     (crossIndicator pairing e k l + crossIndicator pairing e l k) % 2
   rw [pairEndpointInversionCount_eq_of_eq_or_swap _ _ _ _ (hpres k) (hpres l),
-    crossIndicator, crossIndicator, crossesIndicator_add]
+    crossIndicator, crossIndicator, orientedCrossesIndicator_add]
   exact pairing.pairEndpointInversionCount_modEq_crossesIndicator (e k) (e l)
     (fun h => (ne_of_lt (Finset.mem_Ioi.1 hl)) (e.injective h))
 
@@ -228,9 +228,10 @@ variable {α ι : Type*} [Fintype α] [LinearOrder α]
 /-- Oriented crossing count from the pairs of component `B` to the pairs of component `C`. -/
 noncomputable def PairingOn.componentCrossingCount (pairing : PairingOn α)
     (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair) (B C : ι) : ℕ :=
-  ∑ x : F B × F C, if Crosses (e ⟨B, x.1⟩).1 (e ⟨C, x.2⟩).1 then 1 else 0
+  ∑ x : F B × F C, if OrientedCrosses (e ⟨B, x.1⟩).1 (e ⟨C, x.2⟩).1 then 1 else 0
 
-/-- Unoriented geometric crossing count between two components, summing both orientations. -/
+/-- Symmetric crossing count between two component families. For distinct components it counts
+geometric crossings once; on the diagonal it is twice the within-component count. -/
 noncomputable def PairingOn.componentGeometricCrossingCount (pairing : PairingOn α)
     (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair) (B C : ι) : ℕ :=
   pairing.componentCrossingCount e B C + pairing.componentCrossingCount e C B
@@ -294,7 +295,7 @@ theorem PairingOn.crossingCount_eq_sum_componentCrossingCount [Fintype ι] (pair
     (e : (Σ B : ι, F B) ≃ pairing.NormalizedPair) :
     pairing.crossingCount = ∑ B : ι, ∑ C : ι, pairing.componentCrossingCount e B C := by
   classical
-  rw [pairing.crossingCount_eq_sum_sum_crosses_of_equiv e, Fintype.sum_sigma]
+  rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv e, Fintype.sum_sigma]
   simp_rw [Fintype.sum_sigma]
   simp only [PairingOn.componentCrossingCount, Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun B _ => Finset.sum_comm
@@ -363,7 +364,7 @@ theorem PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter [Fintype ι]
       apply Finset.sum_congr rfl
       intro B _
       rw [PairingOn.componentCrossingCount, Fintype.sum_prod_type]
-      exact (localPairing B).sum_sum_crosses_map_eq_crossingCount (position B) (hmono B)
+      exact (localPairing B).sum_sum_orientedCrosses_map_eq_crossingCount (position B) (hmono B)
         (fun p => (e ⟨B, p⟩).1) (Equiv.refl _) (hpair B)
 
 /-- For an order-preserving component-pair decomposition, even local vertex fibers
