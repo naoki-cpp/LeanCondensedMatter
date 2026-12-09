@@ -123,7 +123,8 @@ private theorem continuous_average_operators (Y : Ω → ℝ → Op)
     (hY : ∀ ω, Continuous (Y ω)) :
     Continuous (fun s => ensemble.average (fun ω => Y ω s)) := by
   simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
-  exact continuous_finsetSum _ fun ω _ => continuous_const.smul (hY ω)
+  exact continuous_finsetSum _ fun ω _ =>
+    (hY ω).const_smul (ensemble.probability ω : ℂ)
 
 private theorem continuous_heisenberg_source (system : BoundedFreeSystem H)
     (F : ℝ → Op) (hF : Continuous F) :
@@ -167,13 +168,12 @@ theorem fluctuation_interactionPicture_eq_initial_add_integral
   have hmean := ensemble.continuous_average_operators X hcont
   have hsource : Continuous F := by
     dsimp only [F]
-    exact continuous_const.smul
-      ((ensemble.continuous_impurity_lie ω (X ω) (hcont ω)).sub
+    exact ((ensemble.continuous_impurity_lie ω (X ω) (hcont ω)).sub
         (ensemble.continuous_average_operators
           (fun ξ s => ⁅(ensemble.impurityPotential ξ).1,
             X ξ s - ensemble.average (fun ζ => X ζ s)⁆)
           (fun ξ => ensemble.continuous_impurity_lie ξ _
-            ((hcont ξ).sub hmean))))
+            ((hcont ξ).sub hmean)))).const_smul (-(Complex.I / (hbar : ℂ)))
   have hF := (continuous_heisenberg_source system F hsource).intervalIntegrable t₀ t
   let a := schrodingerGenerator system
   have hg (s : ℝ) : HasDerivAt g (a * g s - g s * a + F s) s := by
@@ -223,12 +223,12 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
   have hm : Continuous m := ensemble.continuous_average_operators X hcont
   have hg (ξ : Ω) : Continuous (g ξ) := (hcont ξ).sub hm
   have hA : Continuous A :=
-    continuous_const.smul (ensemble.continuous_impurity_lie ω m hm)
-  have hB : Continuous B := continuous_const.smul
+    (ensemble.continuous_impurity_lie ω m hm).const_smul c
+  have hB : Continuous B :=
     ((ensemble.continuous_impurity_lie ω (g ω) (hg ω)).sub
       (ensemble.continuous_average_operators
         (fun ξ s => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)
-        (fun ξ => ensemble.continuous_impurity_lie ξ (g ξ) (hg ξ))))
+        (fun ξ => ensemble.continuous_impurity_lie ξ (g ξ) (hg ξ)))).const_smul c
   have hsplit (s : ℝ) :
       c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
         ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)) =
@@ -291,7 +291,7 @@ theorem hasDerivAt_average_eq_born_memory_add_remainder
     have he := congrArg (E (-t)) h
     simp only [map_add, map_smul, E, heisenbergEvolution_heisenbergEvolution,
       add_neg_cancel, heisenbergEvolution_zero] at he
-    simpa only [initial, born, remainder, E, sub_eq_add_neg] using he
+    simpa only [initial, born, remainder, E, sub_eq_add_neg, map_smul] using he
   have hd := ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X t (hX t)
   change HasDerivAt m (c • (⁅ensemble.baseHamiltonian.1, m t⁆ +
     ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, g ω t⁆))) t at hd
