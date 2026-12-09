@@ -174,7 +174,10 @@ theorem fluctuation_interactionPicture_eq_initial_add_integral
             X ξ s - ensemble.average (fun ζ => X ζ s)⁆)
           (fun ξ => ensemble.continuous_impurity_lie ξ _
             ((hcont ξ).sub hmean)))).const_smul (-(Complex.I / (hbar : ℂ)))
-  have hF := (continuous_heisenberg_source system F hsource).intervalIntegrable t₀ t
+  have hF : IntervalIntegrable
+      (fun s => heisenbergEvolution (freePropagatorGroup system) s (F s))
+      MeasureTheory.volume t₀ t :=
+    (continuous_heisenberg_source system F hsource).intervalIntegrable t₀ t
   let a := schrodingerGenerator system
   have hg (s : ℝ) : HasDerivAt g (a * g s - g s * a + F s) s := by
     have hd := ensemble.hasDerivAt_fluctuation_of_vonNeumann hcentered hbar X s (hX s) ω
@@ -234,8 +237,7 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
         ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)) =
         A s + B s := by
     dsimp only [A, B, g]
-    simp only [LieRing.of_associative_ring_bracket, mul_sub, sub_mul,
-      smul_sub, smul_add]
+    simp only [LieRing.of_associative_ring_bracket, mul_sub, sub_mul, smul_sub]
     abel
   have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
     hcentered hbar hbar_pos X hX ω t₀ t
@@ -306,7 +308,8 @@ theorem hasDerivAt_average_eq_born_memory_add_remainder
     abel
   rw [hfun, map_add, map_add, map_smul] at hd
   simp only [smul_add] at hd
-  convert hd using 1 <;> abel
+  convert hd using 1
+  abel
 
 /-- The mean equation holds for the actual configuration-wise bounded
 density evolution, with arbitrary initial density operators. -/
