@@ -299,9 +299,12 @@ averaged Green operator on an arbitrary complete complex Hilbert space and defin
 applying the exact second-moment action to the clean Green operator at arbitrary `γ`.
 
 `Disorder.SCBA` records supplied self-consistent approximation data and derives its side-indexed
-consequences. Here retarded/advanced branch semantics are part of the physical approximation data,
-so SCBA remains explicitly `SpectralSide`-aware rather than being treated as an analytic regulator
-wrapper. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
+consequences. The retarded imaginary quadratic form is required to be nonpositive; a fixed-point
+equation alone does not select the physical branch (Alt, Erdős and Krüger,
+[The Dyson Equation with Linear Self-Energy](https://arxiv.org/abs/1804.07752), with `m = -G`).
+This is a sign condition at a supplied spectral parameter, not an existence or analyticity theorem.
+The second moment represents the centered-disorder covariance only when `IsCentered` holds.
+SCBA remains explicitly `SpectralSide`-aware rather than being an analytic regulator wrapper. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
 fixed-point/resummation algebra for bounded complex-linear endomorphisms. Conditional resummation
 and uniqueness use the canonical `IsUnit (1 - L)` hypothesis on the space where the ladder is
 represented; no geometric-series convergence is assumed. Concrete invariant subspaces, such as the

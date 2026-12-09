@@ -14,8 +14,11 @@ second-moment bounded complex-linear map from the finite-disorder moment layer. 
 retarded self-consistent Born approximation (SCBA) data, while advanced data are derived by adjoint
 through the common `SpectralSide` interface.
 
-SCBA is not identified with the exact finite disorder average. A solution stores only its retarded
-self-energy fixed-point equation and a two-sided inverse identity for the retarded Green operator.
+SCBA is not identified with the exact finite disorder average. A solution stores its retarded self-energy fixed-point equation, two-sided inverse identities,
+and the retarded Green operator's nonpositive imaginary quadratic form. The latter selects
+the physical spectral sign at the supplied energy and regulator; algebraic fixed points alone
+do not impose it. See Alt, Erdős and Krüger, *The Dyson Equation with Linear Self-Energy*
+(https://arxiv.org/abs/1804.07752), with their convention `m = -G`.
 The advanced Green operator and self-energy are derived by adjoint compatibility, while side-indexed
 fixed-point and inverse equations are proved from that supplied retarded data. Both spectral sides use
 the same canonical second-moment action, whose complex linearity and adjoint compatibility are proved
@@ -28,6 +31,9 @@ routing definitions. The bounded algebraic foundation is dimension-independent;
 finite-dimensionality is added only at ordinary-trace and finite-matrix vertex boundaries.
 
 The SCBA update preserves dissipativity and satisfies a conditional norm Lipschitz bound.
+For a centered ensemble the second moment is the covariance action; otherwise the equations
+are a supplied linear-self-energy closure, not a derivation of the centered-disorder SCBA.
+The sign condition at one spectral parameter does not establish analyticity in that parameter.
 No existence theorem for the nonlinear SCBA fixed point, ladder vertex, vertex-corrected
 conductivity, crossed diagram, trace per unit volume, thermodynamic limit, or zero-broadening limit
 is included here.
@@ -135,8 +141,8 @@ private theorem star_scbaShift_retarded
 The structure records approximation equations rather than identifying these operators with the
 exact ensemble average. The self-energy map is the canonical exact second-moment action `C₂`; no
 separate covariance object or compatibility proof is supplied. Advanced Green and self-energy data
-are derived by adjoint, so only the independent retarded fixed-point and two-sided inverse identities
-are stored. -/
+are derived by adjoint. The independent retarded data include the spectral sign condition;
+no existence or global analyticity of the physical branch is asserted. -/
 structure FiniteSCBASolution
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (energy broadening : ℝ) where
   /-- The SCBA regulator remains strictly positive. -/
@@ -145,6 +151,8 @@ structure FiniteSCBASolution
   retardedSelfEnergy : H →L[ℂ] H
   /-- Retarded SCBA Green operator. -/
   retardedGreen : H →L[ℂ] H
+  /-- Retarded spectral sign: the imaginary quadratic form is nonpositive. -/
+  retardedGreen_im_nonpos : ∀ ψ : H, (inner ℂ ψ (retardedGreen ψ)).im ≤ 0
   /-- Retarded self-energy fixed-point equation `Σᴿ = C₂(Ḡᴿ)`. -/
   retardedSelfEnergy_eq_secondMoment :
     retardedSelfEnergy = ensemble.secondMoment retardedGreen
@@ -174,6 +182,14 @@ noncomputable def selfEnergy (side : SpectralSide) : H →L[ℂ] H :=
   match side with
   | .retarded => solution.retardedSelfEnergy
   | .advanced => star solution.retardedSelfEnergy
+
+/-- The retarded self-energy inherits the physical imaginary sign from the Green operator. -/
+theorem retardedSelfEnergy_im_nonpos (ψ : H) :
+    (inner ℂ ψ (solution.retardedSelfEnergy ψ)).im ≤ 0 := by
+  rw [solution.retardedSelfEnergy_eq_secondMoment]
+  simpa only [one_mul] using
+    (ensemble.secondMoment_dissipative 1 solution.retardedGreen
+      (fun v => by simpa only [one_mul] using solution.retardedGreen_im_nonpos v) ψ)
 
 /-- The SCBA self-energy satisfies the same canonical second-moment fixed-point equation on either
 spectral side. The advanced case is derived from retarded data by adjoint compatibility. -/
