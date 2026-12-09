@@ -7832,7 +7832,7 @@
     "dependencies": [
       "Combinatorics.Pairing.firstPair_mem_pairs",
       "Combinatorics.Pairing.pairs_erase_firstPair_eq_image",
-      "Combinatorics.crosses_map_iff"
+      "Combinatorics.orientedCrosses_map_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -8523,6 +8523,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : Fintype α] (P : Combinatorics.PairingOn α) (p : α → Prop),\n  Fintype.card { i // p i } % 2 = Fintype.card { i // p i ∧ ¬p (P.partner i) } % 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
+    "externalAxioms": [],
+    "docString": "Cut parity: the number of selected half-edges has the same parity as the\nnumber of pairs crossing the cut. Each crossing pair has exactly one selected\nendpoint; the remaining selected half-edges form complete pairs.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.even_card",
+      "Combinatorics.PairingOn.partner_partner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] {P : ι → Type u_4} [inst_3 : (B : ι) → Fintype (P B)]\n  (pairing : Combinatorics.PairingOn α) (e : (B : ι) × F B ≃ pairing.NormalizedPair)\n  (endpointEquiv : (B : ι) → F B × Fin 2 ≃ P B) (position : (B : ι) → P B → α),\n  (∀ (B : ι) (p : F B),\n      ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 0)), position B ((endpointEquiv B) (p, 1))) ∨\n        ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 1)), position B ((endpointEquiv B) (p, 0)))) →\n    ∀ (B C : ι),\n      B ≠ C →\n        pairing.componentGeometricCrossingCount e B C % 2 = (∑ p, ∑ q, if position C q < position B p then 1 else 0) % 2",
     "standardAxioms": [
       "Classical.choice",
@@ -8636,9 +8681,9 @@
       "Combinatorics.PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv",
       "Combinatorics.PairingOn.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono",
-      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount"
+      "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -8682,54 +8727,12 @@
       "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv"
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α),\n  pairing.crossingCount = ∑ x, if Combinatorics.Crosses ↑x.1 ↑x.2 then 1 else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.crossingCount_eq_sum_crosses",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
-    "externalAxioms": [],
-    "docString": "`crossingCount` as a `0`-or-`1` sum over all ordered normalized-pair pairs.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -8770,7 +8773,7 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
-      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
+      "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
       "Combinatorics.finset_sum_sum_eq_sum_diag_add_sum_offDiag"
     ],
     "crossModuleDirectWrapper": false,
@@ -8794,7 +8797,49 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {A : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype A]\n  (pairing : Combinatorics.PairingOn α) (e : A ≃ pairing.NormalizedPair),\n  pairing.crossingCount = ∑ p, ∑ q, if Combinatorics.Crosses ↑(e p) ↑(e q) then 1 else 0",
+    "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α),\n  pairing.crossingCount = ∑ x, if Combinatorics.OrientedCrosses ↑x.1 ↑x.2 then 1 else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.crossingCount_eq_sum_orientedCrosses",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
+    "externalAxioms": [],
+    "docString": "`crossingCount` as a `0`-or-`1` sum over all ordered normalized-pair pairs.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {A : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype A]\n  (pairing : Combinatorics.PairingOn α) (e : A ≃ pairing.NormalizedPair),\n  pairing.crossingCount = ∑ p, ∑ q, if Combinatorics.OrientedCrosses ↑(e p) ↑(e q) then 1 else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8806,7 +8851,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
+    "name": "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
     "externalAxioms": [],
     "docString": "Any equivalence presenting the normalized pairs reindexes the crossing count.",
@@ -8816,11 +8861,11 @@
       "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
       "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
-      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
+      "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_crosses"
+      "Combinatorics.PairingOn.crossingCount_eq_sum_orientedCrosses"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -8828,7 +8873,7 @@
       "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
       "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
-      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
+      "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
     ],
     "compiledConsumerCount": 5,
@@ -8868,9 +8913,9 @@
       "Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv",
       "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
-      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
+      "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
       "Combinatorics.pairEndpointAt_one",
       "Combinatorics.pairEndpointAt_zero"
     ],
@@ -8941,7 +8986,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut leg : α),\n  p cut ∧ ¬p (P.partner cut) ∨ p (P.partner cut) ∧ ¬p cut →\n    leg = cut ∨ leg = P.partner cut → p leg → leg = P.facingLeg p cut",
     "standardAxioms": [
       "Classical.choice",
@@ -8949,7 +8994,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -8960,12 +9005,16 @@
     "docString": "A member of a pair crossing a predicate boundary is its facing endpoint.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -9138,9 +9187,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
       "Combinatorics.PairingOn.even_card_left",
       "Combinatorics.PairingOn.even_card_of_partner_mem",
-      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair",
       "Combinatorics.even_card_of_fixedPointFreeInvolution"
     ],
     "dependencies": [
@@ -9149,9 +9198,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
       "Combinatorics.PairingOn.even_card_left",
       "Combinatorics.PairingOn.even_card_of_partner_mem",
-      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair",
       "Combinatorics.even_card_of_fixedPointFreeInvolution"
     ],
     "compiledConsumerCount": 4,
@@ -9490,7 +9539,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {α : Type u_1} (P : Combinatorics.PairingOn α) (p : α → Prop) (cut : α),\n  p cut ∧ ¬p (P.partner cut) ∨ p (P.partner cut) ∧ ¬p cut → p (P.facingLeg p cut) ∧ ¬p (P.partner (P.facingLeg p cut))",
     "standardAxioms": [
       "Classical.choice",
@@ -9498,7 +9547,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -9509,12 +9558,16 @@
     "docString": "The chosen endpoint belongs to the predicate and its partner does not,\nprovided exactly one endpoint of the pair belongs to it.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10055,7 +10108,9 @@
       "Combinatorics.PairingOn.exists_marked_vertex_of_cut"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.even_card",
+      "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
+      "Combinatorics.PairingOn.eq_facingLeg_of_mem",
+      "Combinatorics.PairingOn.facingLeg_mem_and_partner_not_mem",
       "Combinatorics.PairingOn.partner_partner",
       "Combinatorics.PairingOn.reachable_partner_withoutPair",
       "SimpleGraph.mem_componentBlock"
@@ -10304,7 +10359,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α)\n  (p q : pairing.NormalizedPair),\n  p ≠ q →\n    Combinatorics.pairEndpointInversionCount ↑p ↑q ≡\n      if Combinatorics.Crosses ↑p ↑q ∨ Combinatorics.Crosses ↑q ↑p then 1 else 0 [MOD 2]",
+    "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α)\n  (p q : pairing.NormalizedPair),\n  p ≠ q → Combinatorics.pairEndpointInversionCount ↑p ↑q ≡ if Combinatorics.Crosses ↑p ↑q then 1 else 0 [MOD 2]",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10556,6 +10611,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.Pairing.crossingsWithFirstPair_mod_two",
+      "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
       "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne",
       "Combinatorics.PairingOn.isSplit_inr",
       "Combinatorics.PairingOn.ne_facingLeg_of_ne_pair",
@@ -10571,6 +10627,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.Pairing.crossingsWithFirstPair_mod_two",
+      "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
       "Combinatorics.PairingOn.facingLeg_ne_of_pair_ne",
       "Combinatorics.PairingOn.isSplit_inr",
       "Combinatorics.PairingOn.ne_facingLeg_of_ne_pair",
@@ -10581,7 +10638,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.isSplit_firstPair",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.exists_mem_pairs_inl_inl_of_not_isBipartite"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Quot.sound"
     ],
@@ -11562,7 +11619,7 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
-      "Combinatorics.crossesIndicator_add",
+      "Combinatorics.orientedCrossesIndicator_add",
       "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
     ],
@@ -11586,7 +11643,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {A : Type u_2} {B : Type u_3} {L : Type u_4} {R : Type u_5} [inst : Fintype α] [inst_1 : LinearOrder α]\n  [inst_2 : Fintype A] [inst_3 : Fintype B] [inst_4 : Fintype L] [inst_5 : Fintype R]\n  (pairing : Combinatorics.PairingOn α) (left : A → pairing.NormalizedPair) (right : B → pairing.NormalizedPair),\n  (∀ (p : A) (q : B), left p ≠ right q) →\n    ∀ (leftEquiv : A × Fin 2 ≃ L) (rightEquiv : B × Fin 2 ≃ R) (leftPos : L → α) (rightPos : R → α),\n      (∀ (p : A),\n          ↑(left p) = (leftPos (leftEquiv (p, 0)), leftPos (leftEquiv (p, 1))) ∨\n            ↑(left p) = (leftPos (leftEquiv (p, 1)), leftPos (leftEquiv (p, 0)))) →\n        (∀ (q : B),\n            ↑(right q) = (rightPos (rightEquiv (q, 0)), rightPos (rightEquiv (q, 1))) ∨\n              ↑(right q) = (rightPos (rightEquiv (q, 1)), rightPos (rightEquiv (q, 0)))) →\n          ((∑ p, ∑ q, if Combinatorics.Crosses ↑(left p) ↑(right q) then 1 else 0) +\n                ∑ q, ∑ p, if Combinatorics.Crosses ↑(right q) ↑(left p) then 1 else 0) %\n              2 =\n            (∑ p, ∑ q, if rightPos q < leftPos p then 1 else 0) % 2",
+    "statement": "∀ {α : Type u_1} {A : Type u_2} {B : Type u_3} {L : Type u_4} {R : Type u_5} [inst : Fintype α] [inst_1 : LinearOrder α]\n  [inst_2 : Fintype A] [inst_3 : Fintype B] [inst_4 : Fintype L] [inst_5 : Fintype R]\n  (pairing : Combinatorics.PairingOn α) (left : A → pairing.NormalizedPair) (right : B → pairing.NormalizedPair),\n  (∀ (p : A) (q : B), left p ≠ right q) →\n    ∀ (leftEquiv : A × Fin 2 ≃ L) (rightEquiv : B × Fin 2 ≃ R) (leftPos : L → α) (rightPos : R → α),\n      (∀ (p : A),\n          ↑(left p) = (leftPos (leftEquiv (p, 0)), leftPos (leftEquiv (p, 1))) ∨\n            ↑(left p) = (leftPos (leftEquiv (p, 1)), leftPos (leftEquiv (p, 0)))) →\n        (∀ (q : B),\n            ↑(right q) = (rightPos (rightEquiv (q, 0)), rightPos (rightEquiv (q, 1))) ∨\n              ↑(right q) = (rightPos (rightEquiv (q, 1)), rightPos (rightEquiv (q, 0)))) →\n          ((∑ p, ∑ q, if Combinatorics.OrientedCrosses ↑(left p) ↑(right q) then 1 else 0) +\n                ∑ q, ∑ p, if Combinatorics.OrientedCrosses ↑(right q) ↑(left p) then 1 else 0) %\n              2 =\n            (∑ p, ∑ q, if rightPos q < leftPos p then 1 else 0) % 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11614,7 +11671,7 @@
       "Combinatorics.pairEndpointAt_zero",
       "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap",
       "Combinatorics.pairEndpointInversionCount_eq_sum",
-      "Combinatorics.sum_sum_crosses_oriented_add"
+      "Combinatorics.sum_sum_orientedCrosses_add"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -11637,7 +11694,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {A : Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : LinearOrder β]\n  [inst_3 : Fintype A] (pairing : Combinatorics.PairingOn α) (f : α → β),\n  StrictMono f →\n    ∀ (pairImage : A → β × β) (e : A ≃ pairing.NormalizedPair),\n      (∀ (p : A), pairImage p = (f (↑(e p)).1, f (↑(e p)).2)) →\n        (∑ p, ∑ q, if Combinatorics.Crosses (pairImage p) (pairImage q) then 1 else 0) = pairing.crossingCount",
+    "statement": "∀ {α : Type u_1} {β : Type u_2} {A : Type u_3} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : LinearOrder β]\n  [inst_3 : Fintype A] (pairing : Combinatorics.PairingOn α) (f : α → β),\n  StrictMono f →\n    ∀ (pairImage : A → β × β) (e : A ≃ pairing.NormalizedPair),\n      (∀ (p : A), pairImage p = (f (↑(e p)).1, f (↑(e p)).2)) →\n        (∑ p, ∑ q, if Combinatorics.OrientedCrosses (pairImage p) (pairImage q) then 1 else 0) = pairing.crossingCount",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11649,7 +11706,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount",
+    "name": "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
     "externalAxioms": [],
     "docString": "Reindex the double crossing sum through a finite presentation of a pairing's normalized\npairs whose endpoints are mapped by a strictly increasing position map.",
@@ -11661,8 +11718,8 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
-      "Combinatorics.crosses_map_iff"
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv",
+      "Combinatorics.orientedCrosses_map_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -13886,78 +13943,28 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : Preorder α] [inst_1 : DecidableLT α] (left right : α × α),\n  ((if Combinatorics.Crosses left right then 1 else 0) + if Combinatorics.Crosses right left then 1 else 0) =\n    if Combinatorics.Crosses left right ∨ Combinatorics.Crosses right left then 1 else 0",
-    "standardAxioms": [
-      "propext"
-    ],
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} [inst : LT α] (left right : α × α), Combinatorics.Crosses left right ↔ Combinatorics.Crosses right left",
+    "standardAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.crossesIndicator_add",
+    "name": "Combinatorics.crosses_comm",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
     "externalAxioms": [],
-    "docString": "The two oriented crossing indicators are disjoint, so their sum counts geometric crossings\nwithout double counting.",
+    "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
-      "Combinatorics.sum_sum_crosses_oriented_add"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
-      "Combinatorics.sum_sum_crosses_oriented_add"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : LinearOrder α] [inst_1 : Preorder β] (f : α → β),\n  StrictMono f → ∀ (a b c e : α), Combinatorics.Crosses (f a, f b) (f c, f e) ↔ Combinatorics.Crosses (a, b) (c, e)",
-    "standardAxioms": [
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.crosses_map_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
-    "externalAxioms": [],
-    "docString": "A strictly monotone embedding preserves and reflects the crossing relation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.Pairing.crossingCount_eraseZeroPair",
-      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.Pairing.crossingCount_eraseZeroPair",
-      "Combinatorics.PairingOn.sum_sum_crosses_map_eq_crossingCount"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "propext"
-    ],
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
     "replacementCandidateCount": 0,
@@ -14941,7 +14948,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : Preorder α] (p : α × α), ¬Combinatorics.Crosses p p",
+    "statement": "∀ {α : Type u_1} [inst : Preorder α] (p : α × α), ¬Combinatorics.OrientedCrosses p p",
     "standardAxioms": [],
     "soleCompiledConsumerPrivate": true,
     "singleCompiledConsumer": true,
@@ -14949,7 +14956,7 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Combinatorics.not_crosses_self",
+    "name": "Combinatorics.not_orientedCrosses_self",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
     "externalAxioms": [],
     "docString": null,
@@ -14966,6 +14973,86 @@
     ],
     "compiledConsumerCount": 1,
     "axioms": [],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : Preorder α] [inst_1 : DecidableLT α] (left right : α × α),\n  ((if Combinatorics.OrientedCrosses left right then 1 else 0) +\n      if Combinatorics.OrientedCrosses right left then 1 else 0) =\n    if Combinatorics.Crosses left right then 1 else 0",
+    "standardAxioms": [
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.orientedCrossesIndicator_add",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
+    "externalAxioms": [],
+    "docString": "The two oriented crossing indicators are disjoint, so their sum counts geometric crossings\nwithout double counting.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
+      "Combinatorics.sum_sum_orientedCrosses_add"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
+      "Combinatorics.sum_sum_orientedCrosses_add"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : LinearOrder α] [inst_1 : Preorder β] (f : α → β),\n  StrictMono f →\n    ∀ (a b c e : α), Combinatorics.OrientedCrosses (f a, f b) (f c, f e) ↔ Combinatorics.OrientedCrosses (a, b) (c, e)",
+    "standardAxioms": [
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.orientedCrosses_map_iff",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
+    "externalAxioms": [],
+    "docString": "A strictly monotone embedding preserves and reflects the crossing relation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.Pairing.crossingCount_eraseZeroPair",
+      "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.Pairing.crossingCount_eraseZeroPair",
+      "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "propext"
+    ],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
     "replacementCandidateCount": 0,
@@ -15164,7 +15251,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : LinearOrder α] (left right : α × α),\n  left.1 < left.2 →\n    right.1 < right.2 →\n      left.1 ≠ right.1 →\n        left.1 ≠ right.2 →\n          left.2 ≠ right.1 →\n            left.2 ≠ right.2 →\n              Combinatorics.pairEndpointInversionCount left right % 2 =\n                if Combinatorics.Crosses left right ∨ Combinatorics.Crosses right left then 1 else 0",
+    "statement": "∀ {α : Type u_1} [inst : LinearOrder α] (left right : α × α),\n  left.1 < left.2 →\n    right.1 < right.2 →\n      left.1 ≠ right.1 →\n        left.1 ≠ right.2 →\n          left.2 ≠ right.1 →\n            left.2 ≠ right.2 →\n              Combinatorics.pairEndpointInversionCount left right % 2 =\n                if Combinatorics.Crosses left right then 1 else 0",
     "standardAxioms": [
       "propext"
     ],
@@ -16351,7 +16438,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {A : Type u_2} {B : Type u_3} [inst : Preorder α] [inst_1 : DecidableLT α] [inst_2 : Fintype A]\n  [inst_3 : Fintype B] (left : A → α × α) (right : B → α × α),\n  ((∑ p, ∑ q, if Combinatorics.Crosses (left p) (right q) then 1 else 0) +\n      ∑ q, ∑ p, if Combinatorics.Crosses (right q) (left p) then 1 else 0) =\n    ∑ x, if Combinatorics.Crosses (left x.1) (right x.2) ∨ Combinatorics.Crosses (right x.2) (left x.1) then 1 else 0",
+    "statement": "∀ {α : Type u_1} {A : Type u_2} {B : Type u_3} [inst : Preorder α] [inst_1 : DecidableLT α] [inst_2 : Fintype A]\n  [inst_3 : Fintype B] (left : A → α × α) (right : B → α × α),\n  ((∑ p, ∑ q, if Combinatorics.OrientedCrosses (left p) (right q) then 1 else 0) +\n      ∑ q, ∑ p, if Combinatorics.OrientedCrosses (right q) (left p) then 1 else 0) =\n    ∑ x, if Combinatorics.Crosses (left x.1) (right x.2) then 1 else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16363,7 +16450,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.sum_sum_crosses_oriented_add",
+    "name": "Combinatorics.sum_sum_orientedCrosses_add",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
     "externalAxioms": [],
     "docString": "Summing both crossing orientations over two finite families counts each geometric crossing\nonce, without any disjointness or normalization assumption on the families.",
@@ -16373,7 +16460,7 @@
       "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
     ],
     "dependencies": [
-      "Combinatorics.crossesIndicator_add"
+      "Combinatorics.orientedCrossesIndicator_add"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -21685,6 +21772,8 @@
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate"
     ],
     "dependencies": [
+      "NormedSpace.hasDerivAt_apply_add_iff_exp_add_integral",
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply",
       "hasDerivAt_exp_conjugate"
     ],
     "crossModuleDirectWrapper": false,
@@ -34364,6 +34453,84 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] (R : D → ↥L) (T : D → Matrix A A ℂ) (rev : Equiv.Perm D),\n  (∀ (d : D), R (rev d) = -R d) →\n    (∀ (d : D) (a b : A), T (rev d) a b = star (T d b a)) → ∀ (k : V), (Crystal.blochMatrix R T k).IsHermitian",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.blochMatrix_isHermitian",
+    "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] (R : D → ↥L) (T : D → Matrix A A ℂ) (k : V) {G : V},\n  G ∈ Crystal.reciprocalLattice L → Crystal.blochMatrix R T (k + G) = Crystal.blochMatrix R T k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.blochMatrix_periodic",
+    "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] {L : Submodule ℤ K} (k : K) {G R : K},\n  G ∈ Crystal.reciprocalLattice L → R ∈ L → Crystal.blochPhase (k + G) R = Crystal.blochPhase k R",
     "standardAxioms": [
@@ -34372,7 +34539,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -34384,6 +34551,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LeanCondensedMatter.Crystal.blochMatrix_periodic",
       "QuantumTheory.Models.KronigPenney.cellBlochPhase_add_eq_of_mem_reciprocalLattice"
     ],
     "dependencies": [
@@ -34392,9 +34560,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.blochMatrix_periodic",
       "QuantumTheory.Models.KronigPenney.cellBlochPhase_add_eq_of_mem_reciprocalLattice"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34515,6 +34684,46 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] [inst_3 : Fintype A] [inst_4 : DecidableEq A] (R : D → ↥L)\n  (T : D → Matrix A A ℂ) (k : V) (ψ : ↥L × A →₀ ℂ),\n  (Crystal.cellFourier L A k) ((Crystal.orbitalHopping R T) ψ) =\n    (Crystal.blochMatrix R T k).mulVec ((Crystal.cellFourier L A k) ψ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.cellFourier_orbitalHopping",
+    "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.OrbitalBloch.0.LeanCondensedMatter.Crystal.phase_shift"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -37049,6 +37258,7 @@
     "directWrapperTargetModule": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
     "directWrapperOf": "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain",
     "dependents": [
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.stoneEvolution_apply_domain"
     ],
@@ -37058,10 +37268,369 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.stoneEvolution_apply_domain"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B : H →L[ℂ] H)\n  (t s : ℝ), LinearPMap.boundedEvolution B (t + s) = LinearPMap.boundedEvolution B t * LinearPMap.boundedEvolution B s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedEvolution_add",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": "Exponentials of scalar multiples of one bounded operator form a one-parameter group.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B C : H →L[ℂ] H),\n  Commute B C →\n    ∀ (t : ℝ), LinearPMap.boundedEvolution (B + C) t = LinearPMap.boundedEvolution B t * LinearPMap.boundedEvolution C t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedEvolution_add_generator_of_commute",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": "Evolutions generated by commuting bounded operators factor through the sum of generators.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolution_sub_le"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolution_sub_le"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B : H →L[ℂ] H)\n  (t : ℝ) (x : H),\n  HasDerivAt (fun τ => (LinearPMap.boundedEvolution B τ) x) ((LinearPMap.boundedEvolution B t * -Complex.I • B) x) t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedEvolution_apply_hasDerivAt",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": "The bounded-generator differential equation after evaluating the propagator on a vector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.norm_boundedEvolution_apply_sub_le",
+      "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.norm_boundedEvolution_apply_sub_le",
+      "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H), IsSelfAdjoint B → ∀ (t : ℝ) (x : H), ‖(LinearPMap.boundedEvolution B t) x‖ = ‖x‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedEvolution_apply_norm",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": "A bounded self-adjoint exponential preserves the norm of every vector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.norm_boundedEvolution_apply_sub_le",
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolution_sub_le",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+    ],
+    "dependencies": [
+      "LinearPMap.boundedEvolution_mem_unitary"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.norm_boundedEvolution_apply_sub_le",
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolution_sub_le",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
+    ],
+    "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B : H →L[ℂ] H),\n  Continuous (LinearPMap.boundedEvolution B)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedEvolution_continuous",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": "The bounded exponential group is continuous in operator norm, hence in particular strongly\ncontinuous on every vector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.continuous_freePropagator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.continuous_freePropagator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H), IsSelfAdjoint B → ∀ (t : ℝ), LinearPMap.boundedEvolution B t ∈ unitary (H →L[ℂ] H)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedEvolution_mem_unitary",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": "The exponential of a bounded self-adjoint generator is unitary.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.boundedEvolution_apply_norm"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.boundedEvolution_apply_norm"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H),\n  IsSelfAdjoint B → ∀ (t : ℝ), star (LinearPMap.boundedEvolution B t) = LinearPMap.boundedEvolution B (-t)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedEvolution_star",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": "For self-adjoint `B`, the adjoint evolution is evolution at negative time.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.star_freePropagator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.star_freePropagator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (B : H →L[ℂ] H),\n  LinearPMap.boundedEvolution B 0 = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.boundedEvolution_zero",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.norm_boundedEvolution_apply_sub_le",
+      "LinearPMap.resolventApproximationEvolution_zero",
+      "LinearPMap.stoneEvolution_zero",
+      "QuantumTheory.LinearResponse.freePropagator_zero",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.norm_boundedEvolution_apply_sub_le",
+      "LinearPMap.resolventApproximationEvolution_zero",
+      "LinearPMap.stoneEvolution_zero",
+      "QuantumTheory.LinearResponse.freePropagator_zero",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+    ],
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37270,362 +37839,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B : H →L[ℂ] H)\n  (t s : ℝ),\n  LinearPMap.boundedUnitaryEvolution B (t + s) =\n    LinearPMap.boundedUnitaryEvolution B t * LinearPMap.boundedUnitaryEvolution B s",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.boundedUnitaryEvolution_add",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "externalAxioms": [],
-    "docString": "Exponentials of scalar multiples of one bounded operator form a one-parameter group.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B C : H →L[ℂ] H),\n  Commute B C →\n    ∀ (t : ℝ),\n      LinearPMap.boundedUnitaryEvolution (B + C) t =\n        LinearPMap.boundedUnitaryEvolution B t * LinearPMap.boundedUnitaryEvolution C t",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "LinearPMap.boundedUnitaryEvolution_add_generator_of_commute",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "externalAxioms": [],
-    "docString": "Evolutions generated by commuting bounded operators factor through the sum of generators.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolution_sub_le"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolution_sub_le"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B : H →L[ℂ] H)\n  (t : ℝ) (x : H),\n  HasDerivAt (fun τ => (LinearPMap.boundedUnitaryEvolution B τ) x)\n    ((LinearPMap.boundedUnitaryEvolution B t * -Complex.I • B) x) t",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "externalAxioms": [],
-    "docString": "The bounded-generator differential equation after evaluating the propagator on a vector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
-      "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
-      "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H), IsSelfAdjoint B → ∀ (t : ℝ) (x : H), ‖(LinearPMap.boundedUnitaryEvolution B t) x‖ = ‖x‖",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.boundedUnitaryEvolution_apply_norm",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "externalAxioms": [],
-    "docString": "A bounded self-adjoint exponential preserves the norm of every vector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolution_sub_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
-    ],
-    "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_mem_unitary"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolution_sub_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B : H →L[ℂ] H),\n  Continuous (LinearPMap.boundedUnitaryEvolution B)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.boundedUnitaryEvolution_continuous",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "externalAxioms": [],
-    "docString": "The bounded exponential group is continuous in operator norm, hence in particular strongly\ncontinuous on every vector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.continuous_freePropagator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.continuous_freePropagator"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H), IsSelfAdjoint B → ∀ (t : ℝ), LinearPMap.boundedUnitaryEvolution B t ∈ unitary (H →L[ℂ] H)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.boundedUnitaryEvolution_mem_unitary",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "externalAxioms": [],
-    "docString": "The exponential of a bounded self-adjoint generator is unitary.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.boundedUnitaryEvolution_apply_norm"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.boundedUnitaryEvolution_apply_norm"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H),\n  IsSelfAdjoint B → ∀ (t : ℝ), star (LinearPMap.boundedUnitaryEvolution B t) = LinearPMap.boundedUnitaryEvolution B (-t)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.boundedUnitaryEvolution_star",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "externalAxioms": [],
-    "docString": "For self-adjoint `B`, the adjoint evolution is evolution at negative time.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.star_freePropagator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.star_freePropagator"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] (B : H →L[ℂ] H),\n  LinearPMap.boundedUnitaryEvolution B 0 = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.boundedUnitaryEvolution_zero",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
-      "LinearPMap.resolventApproximationEvolution_zero",
-      "LinearPMap.stoneEvolution_zero",
-      "QuantumTheory.LinearResponse.freePropagator_zero",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
-      "LinearPMap.resolventApproximationEvolution_zero",
-      "LinearPMap.stoneEvolution_zero",
-      "QuantumTheory.LinearResponse.freePropagator_zero",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
-    ],
-    "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0),\n  star (A.cayleyTransform hA z hz) = A.cayleyTransform hA (star z) ⋯",
     "standardAxioms": [
       "Classical.choice",
@@ -37785,6 +37998,47 @@
     ],
     "compiledConsumerCount": 1,
     "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A B : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B), A.stoneEvolution hA = B.stoneEvolution hB → A = B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.eq_of_stoneEvolution_eq",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "A self-adjoint operator is uniquely determined by its Stone evolution.\nEquality of the orbits determines both the domain and the infinitesimal generator\n`-i A`, and hence the self-adjoint generator `A`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
+      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -37959,6 +38213,98 @@
     ],
     "compiledConsumerCount": 1,
     "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : H),\n  x ∈ A.domain ↔ DifferentiableAt ℝ (fun t => (A.stoneEvolution hA t) x) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "The domain of a self-adjoint generator is exactly the set of vectors with a\nstrongly differentiable Stone orbit at zero (the generator-domain part of Stone's theorem).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.eq_of_stoneEvolution_eq"
+    ],
+    "dependencies": [
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
+      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.eq_of_stoneEvolution_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x v : H), HasDerivAt (fun t => (A.stoneEvolution hA t) x) v 0 → x ∈ A.domain",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "A differentiable Stone orbit at zero must belong to the original generator domain.\nApply a bounded nonreal resolvent to the derivative, then use its inverse identity.\nThis recovers the domain without a spectral-measure construction.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero"
+    ],
+    "dependencies": [
+      "LinearPMap.apply_nonrealResolvent_sub_smul",
+      "LinearPMap.nonrealResolvent_mem_domain",
+      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -38230,6 +38576,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.stoneEvolution_apply_domain",
       "LinearPMap.stoneEvolution_mem_domain"
@@ -38238,11 +38585,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.stoneEvolution_apply_domain",
       "LinearPMap.stoneEvolution_mem_domain"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38348,7 +38696,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H), IsSelfAdjoint B → ∀ (t : ℝ) (x : H), ‖(LinearPMap.boundedUnitaryEvolution B t) x - x‖ ≤ ‖B x‖ * |t|",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H), IsSelfAdjoint B → ∀ (t : ℝ) (x : H), ‖(LinearPMap.boundedEvolution B t) x - x‖ ≤ ‖B x‖ * |t|",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38360,7 +38708,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
+    "name": "LinearPMap.norm_boundedEvolution_apply_sub_le",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
     "externalAxioms": [],
     "docString": "The displacement under bounded self-adjoint evolution is controlled by the generator on the\ninitial vector.",
@@ -38371,9 +38719,9 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_resolventApproximationEvolution_sub_le"
     ],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt",
-      "LinearPMap.boundedUnitaryEvolution_apply_norm",
-      "LinearPMap.boundedUnitaryEvolution_zero"
+      "LinearPMap.boundedEvolution_apply_hasDerivAt",
+      "LinearPMap.boundedEvolution_apply_norm",
+      "LinearPMap.boundedEvolution_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -38601,12 +38949,12 @@
     "externalAxioms": [],
     "docString": "The resolvent-approximating evolution satisfies its bounded-generator equation vectorwise.",
     "directWrapperTargetModule": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "directWrapperOf": "LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt",
+    "directWrapperOf": "LinearPMap.boundedEvolution_apply_hasDerivAt",
     "dependents": [
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero"
     ],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt"
+      "LinearPMap.boundedEvolution_apply_hasDerivAt"
     ],
     "crossModuleDirectWrapper": true,
     "completedMention": false,
@@ -38645,12 +38993,12 @@
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-    "directWrapperOf": "LinearPMap.boundedUnitaryEvolution_zero",
+    "directWrapperOf": "LinearPMap.boundedEvolution_zero",
     "dependents": [
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero"
     ],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_zero"
+      "LinearPMap.boundedEvolution_zero"
     ],
     "crossModuleDirectWrapper": true,
     "completedMention": false,
@@ -39091,6 +39439,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.eq_of_stoneEvolution_eq",
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
     ],
@@ -39104,10 +39455,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.eq_of_stoneEvolution_eq",
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39329,7 +39683,7 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_continuousAt_zero_domain"
     ],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_zero",
+      "LinearPMap.boundedEvolution_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -44304,11 +44658,147 @@
     "dependents": [
       "QuantumTheory.cartesianRotation_eq_exponential"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "NormedSpace.hasDerivAt_apply_add_iff_exp_add_integral"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.cartesianRotation_eq_exponential"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [CompleteSpace E] (A : E →L[ℝ] E)\n  (X F : ℝ → E) (t₀ t : ℝ),\n  (∀ (s : ℝ), HasDerivAt X (A (X s) + F s) s) →\n    IntervalIntegrable (fun s => (NormedSpace.exp (-s • A)) (F s)) MeasureTheory.volume t₀ t →\n      (NormedSpace.exp (-t • A)) (X t) =\n        (NormedSpace.exp (-t₀ • A)) (X t₀) + ∫ (s : ℝ) in t₀..t, (NormedSpace.exp (-s • A)) (F s)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormedSpace.exp_neg_apply_eq_initial_add_integral_of_hasDerivAt",
+    "module": "LeanCondensedMatter.Math.Analysis.ODE",
+    "externalAxioms": [],
+    "docString": "The integrated interaction-picture equation for a bounded linear generator.\nOnly the transformed source must be integrable on the selected interval.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "NormedSpace.hasDerivAt_apply_add_iff_exp_add_integral",
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "NormedSpace.hasDerivAt_apply_add_iff_exp_add_integral",
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [CompleteSpace E] (A : E →L[ℝ] E) (x₀ : E)\n  (X F : ℝ → E) (t₀ : ℝ),\n  Continuous F →\n    ((X t₀ = x₀ ∧ ∀ (t : ℝ), HasDerivAt X (A (X t) + F t) t) ↔\n      ∀ (t : ℝ), X t = (NormedSpace.exp ((t - t₀) • A)) x₀ + ∫ (s : ℝ) in t₀..t, (NormedSpace.exp ((t - s) • A)) (F s))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormedSpace.hasDerivAt_apply_add_iff_exp_add_integral",
+    "module": "LeanCondensedMatter.Math.Analysis.ODE",
+    "externalAxioms": [],
+    "docString": "Variation of constants is equivalent to the forced initial-value problem for a bounded\nlinear generator on a real Banach space, including the underlying real space of a complex\nBanach space. The exponential kernel reproduces every continuous forcing; uniqueness is\npart of the equivalence.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
+      "NormedSpace.exp_complex_smul_of_mul_cube_eq_neg",
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
+    ],
+    "dependencies": [
+      "NormedSpace.exp_neg_apply_eq_initial_add_integral_of_hasDerivAt"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
+      "NormedSpace.exp_complex_smul_of_mul_cube_eq_neg",
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] (a : A) (z : ℂ) (C ω : ℝ),\n  ω < z.re →\n    (∀ (t : ℝ), 0 ≤ t → ‖NormedSpace.exp (t • a)‖ ≤ C * Real.exp (ω * t)) →\n      ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (-z * ↑t) • NormedSpace.exp (t • a) = resolvent a z",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormedSpace.integral_exp_smul_eq_resolvent",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Exponential",
+    "externalAxioms": [],
+    "docString": "The half-line Laplace transform of a Banach-algebra exponential is the generator's\nresolvent in its exponential-growth half-plane. Both inverse identities follow by integrating\nthe derivative of the shifted exponential. This is the bounded-generator case of\nEngel and Nagel, *One-Parameter Semigroups for Linear Evolution Equations*, II.1.10.\nNo inverse-Laplace, unbounded-domain or approximation theorem is assumed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -58558,7 +59048,7 @@
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source"
     ],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_continuous"
+      "LinearPMap.boundedEvolution_continuous"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -58607,7 +59097,8 @@
       "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
       "QuantumTheory.LinearResponse.staticTransitionFirstVariation_eq_timeIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_bornCollisionKernel"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.continuous_freePropagator",
@@ -58623,9 +59114,10 @@
       "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
       "QuantumTheory.LinearResponse.staticTransitionFirstVariation_eq_timeIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_bornCollisionKernel"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59061,7 +59553,7 @@
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
       "QuantumTheory.LinearResponse.heisenbergEvolution_heisenbergEvolution",
       "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
-      "hasDerivAt_exp_conjugate_of_forced_commutator"
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -60071,7 +60563,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_zero"
+      "LinearPMap.boundedEvolution_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -60313,8 +60805,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt",
-      "LinearPMap.boundedUnitaryEvolution_zero",
+      "LinearPMap.boundedEvolution_apply_hasDerivAt",
+      "LinearPMap.boundedEvolution_zero",
       "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative"
     ],
     "crossModuleDirectWrapper": false,
@@ -62648,6 +63140,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornCollisionKernel_le",
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configuration_trajectory_eq_of_common_initial"
     ],
     "dependencies": [
@@ -62662,9 +63155,10 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornCollisionKernel_le",
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configuration_trajectory_eq_of_common_initial"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64040,7 +64534,7 @@
       "QuantumTheory.LinearResponse.vonNeumannEquation"
     ],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_star",
+      "LinearPMap.boundedEvolution_star",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free.0.QuantumTheory.LinearResponse.scaledHamiltonian_isSelfAdjoint"
     ],
     "crossModuleDirectWrapper": false,
@@ -96056,6 +96550,44 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (hbar : ℝ)\n  (hbar_pos : 0 < hbar) (t : ℝ) (A : H →L[ℂ] H),\n  ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos 0 t A =\n    ensemble.bornCollisionIntegral hbar hbar_pos t A",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_zero_rate",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energyLeft regulatorLeft energyRight regulatorRight : ℝ) (vertex : H →L[ℂ] H),\n  ensemble.firstBornTwoGreenRungOfRegulators energyLeft regulatorLeft energyRight regulatorRight vertex =\n    ensemble.average fun ω =>\n      ensemble.freeGreenOfRegulator energyLeft regulatorLeft * ↑(ensemble.impurityPotential ω) *\n            ensemble.freeGreenOfRegulator energyLeft regulatorLeft *\n          vertex *\n        (ensemble.freeGreenOfRegulator energyRight regulatorRight * ↑(ensemble.impurityPotential ω) *\n          ensemble.freeGreenOfRegulator energyRight regulatorRight)",
     "standardAxioms": [
@@ -96383,6 +96915,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (hbar : ℝ)\n  (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (ω : Ω) (A : H →L[ℂ] H),\n      MeasureTheory.IntegrableOn (fun τ => Complex.exp (-↑η * ↑τ) • ensemble.bornCollisionKernel hbar hbar_pos ω A τ)\n        (Set.Ioi 0) MeasureTheory.volume",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "At every positive switching rate the operator-valued integrand is\nBochner integrable, by unitarity of the free evolution and exponential\ndomination.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_bornCollisionKernel",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornCollisionKernel_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energy regulator : ℝ) (hregulator : regulator ≠ 0) (selfEnergy : H →L[ℂ] H),\n  QuantumTheory.Transport.IsSelfEnergy (ensemble.freeGreenOfRegulator energy regulator)\n      (ensemble.averagedGreenOfRegulator energy regulator) selfEnergy ↔\n    selfEnergy = ensemble.exactSelfEnergyOfRegulator energy regulator hregulator",
     "standardAxioms": [
       "Classical.choice",
@@ -96553,7 +97130,7 @@
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source",
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie",
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_lie_le",
-      "hasDerivAt_exp_conjugate_of_forced_commutator"
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -97880,6 +98457,46 @@
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_star",
       "QuantumTheory.Transport.star_resolvent_spectralParameterOfRegulator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (hbar : ℝ)\n  (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (A : H →L[ℂ] H),\n      Filter.Tendsto (fun t => ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos η t A) Filter.atTop\n        (nhds (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "At fixed positive switching rate, the finite observation-time\ncollision integral converges in operator norm to the half-line integral.\nRegulator removal and kinetic scaling are separate limits.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -104212,6 +104829,50 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (energy broadening : ℝ),\n      0 < broadening →\n        QuantumTheory.Transport.retardedResolvent hamiltonian energy broadening =\n          -Complex.I •\n            ∫ (t : ℝ) in Set.Ioi 0,\n              Complex.exp\n                  (Complex.I *\n                      QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded energy\n                        broadening *\n                    ↑t) •\n                LinearPMap.boundedEvolution hamiltonian t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution",
+    "module": "LeanCondensedMatter.Transport.Resolvent.Basic",
+    "externalAxioms": [],
+    "docString": "The existing retarded resolvent is the positive-time Laplace transform of the\nbounded Schrödinger evolution, with time measured in units of reduced Planck's constant.\nThe positive regulator supplies convergence; no independent Green operator is introduced.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearPMap.boundedEvolution_apply_norm",
+      "NormedSpace.integral_exp_smul_eq_resolvent",
+      "QuantumTheory.Transport.spectralParameterOfRegulator_im",
+      "QuantumTheory.Transport.spectralParameterOfRegulator_re",
+      "QuantumTheory.Transport.spectralParameter_retarded_ofRegulator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ (sourceEnergy targetEnergy offset broadening : ℝ) (forward reverse : ℂ),\n  broadening ≠ 0 →\n    QuantumTheory.Transport.scalarBastinBandPairContribution sourceEnergy targetEnergy (targetEnergy + offset)\n        broadening forward reverse =\n      -2 * Complex.I * ↑(Lorentzian.spectralKernel offset broadening) *\n        QuantumTheory.Transport.interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse\n          (offset, broadening)",
     "standardAxioms": [
@@ -104543,6 +105204,7 @@
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_mul_spectralShift",
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution",
       "QuantumTheory.Transport.spectralParameter_im",
       "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
@@ -104562,12 +105224,13 @@
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_mul_spectralShift",
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution",
       "QuantumTheory.Transport.spectralParameter_im",
       "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.UltravioletSelfEnergy.0.QuantumTheory.Models.MassiveDirac.bornSelfEnergyScalarWeight_ne_zero"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 15,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104602,6 +105265,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution",
       "QuantumTheory.Transport.spectralParameter_re",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
@@ -104610,10 +105274,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution",
       "QuantumTheory.Transport.spectralParameter_re",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104841,6 +105506,7 @@
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator",
       "QuantumTheory.Transport.tendsto_scalarBastinBandPairContribution_zero",
@@ -104856,6 +105522,7 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
+      "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedUnitaryEvolution",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator",
       "QuantumTheory.Transport.tendsto_scalarBastinBandPairContribution_zero",
@@ -104863,7 +105530,7 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -107099,6 +107766,160 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ (i j : Fin 3),\n  QuantumTheory.cartesianOrbitalQuadrupole i j =\n    (1 / 2) •\n        (QuantumTheory.cartesianAngularMomentum 1 i * QuantumTheory.cartesianAngularMomentum 1 j +\n          QuantumTheory.cartesianAngularMomentum 1 j * QuantumTheory.cartesianAngularMomentum 1 i) -\n      (if i = j then 2 / 3 else 0) • 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianOrbitalQuadrupole_eq_angularMomentum",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The conventional traceless anticommutator is a realization of the\ninternal generator, not its defining equation. The angular momenta\nare dimensionless; the Cartesian Casimir is 2.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (i j a b : Fin 3),\n  QuantumTheory.cartesianOrbitalQuadrupole i j a b =\n    QuantumTheory.physicalGenerator 1 fun t => NormedSpace.exp (↑t • QuantumTheory.cartesianQuadrupoleDirection i j) a b",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The quadrupole is the physical infinitesimal generator of the\nexponential of its internal direction.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.physicalGenerator_exp"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (i j : Fin 3),\n  (QuantumTheory.cartesianQuadrupoleDirection i j).conjTranspose = -QuantumTheory.cartesianQuadrupoleDirection i j",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianQuadrupoleDirection_conjTranspose",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The quadrupolar direction is skew-Hermitian.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (i j : Fin 3), (QuantumTheory.cartesianQuadrupoleDirection i j).trace = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianQuadrupoleDirection_trace",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "The scalar phase direction has been removed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] (axis : Fin 3),\n  have G := QuantumTheory.cartesianRotationGenerator;\n  G axis * G (axis + 1) - G (axis + 1) * G axis = G (axis + 2)",
     "standardAxioms": [
@@ -107261,6 +108082,44 @@
       "QuantumTheory.cartesianOrbitalFunction_rotation"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (G : Matrix (Fin 3) (Fin 3) ℂ),\n  G.conjTranspose = -G →\n    G.trace = 0 →\n      ∃ A B, A.transpose = -A ∧ B.transpose = B ∧ B.trace = 0 ∧ ∀ (i j : Fin 3), G i j = ↑(A i j) + Complex.I * ↑(B i j)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.cartesianSpecialUnitaryDirection_decomposition",
+    "module": "LeanCondensedMatter.QuantumTheory.AngularMomentum",
+    "externalAxioms": [],
+    "docString": "Entrywise real/imaginary decomposition of a traceless skew-Hermitian\nCartesian generator into the rotation and quadrupole sectors. This\nstatement does not yet identify the two sectors as irreducible modules.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110743,7 +111602,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
     ],
     "dependencies": [
       "QuantumTheory.physicalGenerator_of_hasDerivAt"
@@ -110752,9 +111612,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator"
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163854,6 +164715,95 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] (k x y : V),\n  Crystal.blochPhase k (y - x) = Crystal.blochPhase k y * Crystal.blochPhase k (-x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.OrbitalBloch.0.LeanCondensedMatter.Crystal.phase_shift",
+    "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.cellFourier_orbitalHopping"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.cellFourier_orbitalHopping"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A] (a b : A) (t : ℝ),\n  (NormedSpace.exp (t • ((ContinuousLinearMap.mul ℝ A) a - (ContinuousLinearMap.mul ℝ A).flip a))) b =\n    NormedSpace.exp (t • a) * b * NormedSpace.exp (-(t • a))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
+    "externalAxioms": [],
+    "docString": "The exponential of the bounded commutator operator acts by conjugation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
+    ],
+    "dependencies": [
+      "NormedSpace.hasDerivAt_apply_add_iff_exp_add_integral",
+      "hasDerivAt_exp_conjugate"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.map_exp_conjugate_of_commutator",
+      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] (V : ℝ → A) (n : ℕ) (τ : ℝ),\n  Dyson.coeff (fun σ => -V σ) n τ = (-1) ^ n • Dyson.coeff V n τ",
     "standardAxioms": [
       "Classical.choice",
@@ -166457,8 +167407,8 @@
       "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv",
-      "Combinatorics.not_crosses_self"
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv",
+      "Combinatorics.not_orientedCrosses_self"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -173962,7 +174912,7 @@
     "dependencies": [
       "LinearPMap.boundedSelfAdjointApproximation_apply_domain",
       "LinearPMap.boundedSelfAdjointApproximation_isSelfAdjoint",
-      "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le",
+      "LinearPMap.norm_boundedEvolution_apply_sub_le",
       "LinearPMap.norm_resolventRegularizer_le"
     ],
     "crossModuleDirectWrapper": false,
@@ -174008,11 +174958,11 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_domain_cauchySeq"
     ],
     "dependencies": [
+      "LinearPMap.boundedEvolution_add_generator_of_commute",
+      "LinearPMap.boundedEvolution_apply_norm",
       "LinearPMap.boundedSelfAdjointApproximation_commute",
       "LinearPMap.boundedSelfAdjointApproximation_isSelfAdjoint",
-      "LinearPMap.boundedUnitaryEvolution_add_generator_of_commute",
-      "LinearPMap.boundedUnitaryEvolution_apply_norm",
-      "LinearPMap.norm_boundedUnitaryEvolution_apply_sub_le"
+      "LinearPMap.norm_boundedEvolution_apply_sub_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -174149,8 +175099,8 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_comp_apply"
     ],
     "dependencies": [
-      "LinearPMap.boundedSelfAdjointApproximation_isSelfAdjoint",
-      "LinearPMap.boundedUnitaryEvolution_apply_norm"
+      "LinearPMap.boundedEvolution_apply_norm",
+      "LinearPMap.boundedSelfAdjointApproximation_isSelfAdjoint"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -174196,7 +175146,7 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_continuous_domain"
     ],
     "dependencies": [
-      "LinearPMap.boundedUnitaryEvolution_add",
+      "LinearPMap.boundedEvolution_add",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_comp_apply"
     ],
@@ -174424,6 +175374,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.stoneEvolution_apply_domain",
       "LinearPMap.stoneEvolution_mem_domain"
     ],
@@ -174437,10 +175388,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.stoneEvolution_apply_domain",
       "LinearPMap.stoneEvolution_mem_domain"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174529,8 +175481,8 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_comp_apply"
     ],
     "dependencies": [
+      "LinearPMap.boundedEvolution_apply_norm",
       "LinearPMap.boundedSelfAdjointApproximation_isSelfAdjoint",
-      "LinearPMap.boundedUnitaryEvolution_apply_norm",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.cauchySeq_apply_of_isometry_of_dense",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_domain_cauchySeq"
     ],
@@ -189789,6 +190741,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (hbar : ℝ)\n  (hbar_pos : 0 < hbar) (ω : Ω) (A : H →L[ℂ] H), Continuous (ensemble.bornCollisionKernel hbar hbar_pos ω A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_bornCollisionKernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_impurity_lie"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (F : ℝ → H →L[ℂ] H),\n  Continuous F →\n    Continuous fun s =>\n      (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system) s)\n        (F s)",
     "standardAxioms": [
       "Classical.choice",
@@ -189865,7 +190862,8 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_born_add_remainder",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_bornCollisionKernel"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -189875,9 +190873,55 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_born_add_remainder",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_bornCollisionKernel"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (hbar : ℝ)\n  (hbar_pos : 0 < hbar) (ω : Ω) (A : H →L[ℂ] H) (τ : ℝ),\n  ‖ensemble.bornCollisionKernel hbar hbar_pos ω A τ‖ ≤ 4 * ‖↑(ensemble.impurityPotential ω)‖ ^ 2 * ‖A‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornCollisionKernel_le",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_impurity_lie_le"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.integrableOn_regularizedBornCollisionKernel"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189959,7 +191003,8 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornCollisionKernel_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -189968,9 +191013,10 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornCollisionKernel_le"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -190918,7 +191964,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -190926,21 +191972,26 @@
     "name": "exp_conjugate_eq_initial_add_integral_of_forced_commutator",
     "module": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
     "externalAxioms": [],
-    "docString": "Integrated interaction-picture equation for a forced commutator flow.\nThe integrability hypothesis concerns only the transformed source; no\ninvertibility or long-time limit is assumed.",
+    "docString": "Integrated interaction-picture equation for a forced commutator flow.\nThe integrability hypothesis concerns only the transformed source; no\nlong-time limit is assumed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral"
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le"
     ],
     "dependencies": [
-      "hasDerivAt_exp_conjugate_of_forced_commutator"
+      "NormedSpace.exp_neg_apply_eq_initial_add_integral_of_hasDerivAt",
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral"
+      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.fluctuation_interactionPicture_eq_initial_add_integral",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191286,60 +192337,16 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.map_exp_conjugate_of_commutator",
-      "QuantumTheory.LinearResponse.heisenbergEquation"
+      "QuantumTheory.LinearResponse.heisenbergEquation",
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.map_exp_conjugate_of_commutator",
-      "QuantumTheory.LinearResponse.heisenbergEquation"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℝ A] [CompleteSpace A] (a : A) (X : ℝ → A) (F : A)\n  (t : ℝ),\n  HasDerivAt X (a * X t - X t * a + F) t →\n    HasDerivAt (fun s => NormedSpace.exp (s • -a) * X s * NormedSpace.exp (s • a))\n      (NormedSpace.exp (t • -a) * F * NormedSpace.exp (t • a)) t",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "hasDerivAt_exp_conjugate_of_forced_commutator",
-    "module": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
-    "externalAxioms": [],
-    "docString": "In the interaction picture, a forced commutator equation loses its\nhomogeneous commutator term.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.eq_heisenbergEvolution_neg_of_vonNeumann",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
-      "exp_conjugate_eq_initial_add_integral_of_forced_commutator"
+      "QuantumTheory.LinearResponse.heisenbergEquation",
+      "_private.LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation.0.exp_commutator_apply"
     ],
     "compiledConsumerCount": 3,
     "axioms": [

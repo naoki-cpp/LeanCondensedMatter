@@ -45,6 +45,14 @@
       "externalImportCount": 11
     },
     {
+      "name": "LeanCondensedMatter.Crystal.OrbitalBloch",
+      "sourceFile": "LeanCondensedMatter/Crystal/OrbitalBloch.lean",
+      "imports": [
+        "LeanCondensedMatter.Crystal.Brillouin"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Crystal.Periodicity",
       "sourceFile": "LeanCondensedMatter/Crystal/Periodicity.lean",
       "imports": [
@@ -87,6 +95,7 @@
         "LeanCondensedMatter.Crystal.Lattice",
         "LeanCondensedMatter.Crystal.LatticePointGroup.Gram",
         "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
+        "LeanCondensedMatter.Crystal.OrbitalBloch",
         "LeanCondensedMatter.Crystal.Periodicity",
         "LeanCondensedMatter.Crystal.PointGroup",
         "LeanCondensedMatter.Crystal.Symmetry",
@@ -153,7 +162,9 @@
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/ExponentialConjugation.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.ODE"
+      ],
       "externalImportCount": 5
     },
     {
@@ -412,7 +423,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.ODE",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/ODE.lean",
       "imports": [],
-      "externalImportCount": 15
+      "externalImportCount": 19
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
@@ -1437,7 +1448,7 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory.Exponential",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Exponential.lean",
       "imports": [],
-      "externalImportCount": 2
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.L2Multiplication",
@@ -3700,7 +3711,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
@@ -6722,7 +6733,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Disorder.Moments"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Finite",
@@ -6993,6 +7004,8 @@
       "name": "LeanCondensedMatter.Transport.Resolvent.Basic",
       "sourceFile": "LeanCondensedMatter/Transport/Resolvent/Basic.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+        "LeanCondensedMatter.Math.OperatorTheory.Exponential",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent"
       ],
       "externalImportCount": 1
