@@ -4,6 +4,9 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import LeanCondensedMatter.Math.Analysis.ODE
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 
@@ -196,6 +199,104 @@ theorem planarOrbitalMatrix_eq_rotationGenerator (i j : Fin 2) :
   change Complex.I * cartesianRotationGenerator (R := ℂ) 2 i.castSucc j.castSucc =
     (Complex.I * ((1 : ℝ) : ℂ)) * cartesianRotationGenerator (R := ℂ) 2 i.castSucc j.castSucc
   simp
+
+/-! ## Quadrupolar directions of the Cartesian three-orbital representation
+
+The compact real Lie algebra of traceless skew-Hermitian matrices splits
+into real skew matrices and imaginary symmetric traceless matrices.
+The latter directions generate orbital quadrupoles (the traceless part
+of orbital angular position), not spatial rotations. The normalization
+here is dimensionless, with the generator convention at ℏ = 1.
+
+See Han et al., Phys. Rev. Lett. 134, 036305 (2025), and the spin-1
+dipole/quadrupole SU(3) representation in Nat. Commun. 14, 3626 (2023),
+doi:10.1038/s41467-023-39232-8.
+-/
+
+/-- Symmetric trace-free Cartesian tensor direction, multiplied by i
+to give a candidate infinitesimal special-unitary action. -/
+noncomputable def cartesianQuadrupoleDirection (i j : Fin 3) :
+    Matrix (Fin 3) (Fin 3) ℂ :=
+  fun a b => Complex.I * ((1 / 2 : ℂ) *
+    ((if a = i ∧ b = j then 1 else 0) + (if a = j ∧ b = i then 1 else 0)) -
+      (if i = j ∧ a = b then 1 / 3 else 0))
+
+/-- The quadrupolar direction is skew-Hermitian. -/
+theorem cartesianQuadrupoleDirection_conjTranspose (i j : Fin 3) :
+    (cartesianQuadrupoleDirection i j).conjTranspose =
+      -cartesianQuadrupoleDirection i j := by
+  ext a b
+  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
+    norm_num [cartesianQuadrupoleDirection, Matrix.conjTranspose_apply,
+      Complex.star_def, Matrix.neg_apply] <;> ring
+
+/-- The scalar phase direction has been removed. -/
+theorem cartesianQuadrupoleDirection_trace (i j : Fin 3) :
+    Matrix.trace (cartesianQuadrupoleDirection i j) = 0 := by
+  fin_cases i <;> fin_cases j <;>
+    norm_num [cartesianQuadrupoleDirection, Matrix.trace, Fin.sum_univ_three] <;> ring
+
+/-- Dimensionless orbital quadrupole, defined from the internal Lie direction
+rather than from products of angular momentum. -/
+noncomputable def cartesianOrbitalQuadrupole (i j : Fin 3) :
+    Matrix (Fin 3) (Fin 3) ℂ :=
+  generatorMap 1
+    (LieHom.id : Matrix (Fin 3) (Fin 3) ℂ →ₗ⁅ℂ⁆ Matrix (Fin 3) (Fin 3) ℂ)
+    (cartesianQuadrupoleDirection i j)
+
+open scoped Matrix.Norms.L2Operator in
+/-- The quadrupole is the physical infinitesimal generator of the
+exponential of its internal direction. -/
+theorem cartesianOrbitalQuadrupole_eq_generator (i j a b : Fin 3) :
+    cartesianOrbitalQuadrupole i j a b =
+      physicalGenerator 1 (fun t : ℝ =>
+        (NormedSpace.exp ((t : ℂ) • cartesianQuadrupoleDirection i j)) a b) := by
+  let G := cartesianQuadrupoleDirection i j
+  change (Complex.I * ((1 : ℝ) : ℂ)) * G a b =
+    physicalGenerator 1 (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) a b)
+  rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) a b) =
+    (fun t : ℝ => (Matrix.entryLinearMap ℂ ℂ a b).toContinuousLinearMap
+      (NormedSpace.exp ((t : ℂ) • G))) from rfl,
+    physicalGenerator_exp, smul_eq_mul]; rfl
+
+/-- The conventional traceless anticommutator is a realization of the
+internal generator, not its defining equation. The angular momenta
+are dimensionless; the Cartesian Casimir is 2. -/
+theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
+    cartesianOrbitalQuadrupole i j =
+      (1 / 2 : ℂ) • (cartesianAngularMomentum 1 i * cartesianAngularMomentum 1 j +
+        cartesianAngularMomentum 1 j * cartesianAngularMomentum 1 i) -
+      (if i = j then (2 / 3 : ℂ) else 0) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+  ext a b
+  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
+    simp [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
+      cartesianAngularMomentum, generatorMap, cartesianRotationGenerator,
+      LinearMap.toMatrix'_apply, cross_apply, Matrix.mul_apply,
+      Fin.sum_univ_three, Matrix.one_apply, smul_eq_mul] <;>
+    ring_nf <;> simp [Complex.I_sq] <;> ring
+
+/-- Entrywise real/imaginary decomposition of a traceless skew-Hermitian
+Cartesian generator into the rotation and quadrupole sectors. This
+statement does not yet identify the two sectors as irreducible modules. -/
+theorem cartesianSpecialUnitaryDirection_decomposition
+    (G : Matrix (Fin 3) (Fin 3) ℂ)
+    (hG : G.conjTranspose = -G) (ht : Matrix.trace G = 0) :
+    ∃ A B : Matrix (Fin 3) (Fin 3) ℝ,
+      A.transpose = -A ∧ B.transpose = B ∧ Matrix.trace B = 0 ∧
+        ∀ i j, G i j = (A i j : ℂ) + Complex.I * (B i j : ℂ) := by
+  have h (i j : Fin 3) : star (G j i) = -G i j := by
+    simpa [Matrix.conjTranspose_apply] using
+      congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j) hG
+  refine ⟨fun i j => (G i j).re, fun i j => (G i j).im, ?_, ?_, ?_, ?_⟩
+  · ext i j
+    simpa [Complex.star_def, Matrix.transpose_apply] using congrArg Complex.re (h i j)
+  · ext i j
+    have hi := congrArg Complex.im (h i j)
+    simp only [Complex.star_def, Complex.conj_im, Complex.neg_im] at hi
+    exact neg_injective hi
+  · simpa [Matrix.trace, Fin.sum_univ_three] using congrArg Complex.im ht
+  · intro i j
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im]
 
 end Cartesian
 
