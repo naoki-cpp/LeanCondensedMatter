@@ -116,6 +116,36 @@ theorem physicalGenerator_translation {E W : Type*}
       (f := fun t : ℝ => x - t • v) hψ hpath hbase.symm
   rw [physicalGenerator_of_hasDerivAt ℏ hd, map_neg, smul_neg, ← neg_smul, neg_mul]
 
+/-- Momentum-space translation acts by forward pullback for the Fourier convention
+`ψ̃(p) = ∫ exp(-i p·x/ℏ) ψ(x) dx`. The directional position generator is
+`+iℏ D_v`, in contrast to the sign of the spatial translation generator.
+This statement is pointwise and does not assert an unbounded operator domain. -/
+theorem physicalGenerator_momentumTranslation {E W : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
+    (ℏ : ℝ) (ψ : E → W) (p v : E) (D : E →L[ℝ] W)
+    (hψ : HasFDerivAt ψ D p) :
+    physicalGenerator ℏ (fun t : ℝ => ψ (p + t • v)) =
+      (Complex.I * (ℏ : ℂ)) • D v := by
+  have h := physicalGenerator_translation ℏ ψ p (-v) D hψ
+  simpa only [smul_neg, sub_neg_eq_add, map_neg, ← neg_smul, ← neg_mul, neg_neg] using h
+
+/-- A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,
+recovers multiplication by that weight. This includes position in
+configuration space and charge in an occupation representation. -/
+theorem physicalGenerator_phase (ℏ : ℝ) (hℏ : ℏ ≠ 0) (w : ℝ) (z : ℂ) :
+    physicalGenerator ℏ
+      (fun t : ℝ => Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))) * z) =
+      (w : ℂ) * z := by
+  apply physicalGenerator_eq_of_schrodingerDerivative ℏ hℏ
+  let c : ℂ := -(Complex.I / (ℏ : ℂ)) * (w : ℂ)
+  have hc : HasDerivAt (fun s : ℂ => Complex.exp (s * c)) c 0 := by
+    simpa only [id_eq, zero_mul, Complex.exp_zero, one_mul] using
+      ((hasDerivAt_id (0 : ℂ)).mul_const c).cexp
+  have hr := hc.comp_ofReal
+  have hm := hr.mul_const z
+  simpa only [c, smul_eq_mul, mul_assoc] using hm
+
 /-- An exponential orbit can be realized in any complex normed vector space
 by a continuous linear map, including evaluation of an operator on a vector. -/
 theorem physicalGenerator_exp {A W : Type*} [NormedRing A]
