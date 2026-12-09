@@ -363,7 +363,8 @@ theorem nonrealResolvent_eq_neg_resolvent_of_apply_eq
     rw [← hB y, ← neg_sub, hy]
   have he := congrArg (fun T : H →L[ℂ] H => T (y : H)) hinv
   change resolvent B z ((algebraMap ℂ (H →L[ℂ] H) z - B) (y : H)) = (y : H) at he
-  rw [hshift, map_neg] at he
+  rw [hshift, (resolvent B z).map_neg x] at he
+  change (y : H) = -(resolvent B z) x
   exact he.symm
 
 /-- Resolvents commute with applying the generator on its domain in the expected affine form. -/
