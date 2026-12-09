@@ -507,7 +507,7 @@ noncomputable def bornCollisionIntegral (hbar : ℝ) (hbar_pos : 0 < hbar)
   let J : Ω → Op := fun ω =>
     ∫ τ in (0 : ℝ)..t, ⁅(ensemble.impurityPotential ω).1,
       (⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆)⁆
-  -(c • (c • ensemble.average J))
+  Neg.neg (c • (c • ensemble.average J))
 
 /-- If the earlier mean operator is reconstructed by free backward
 evolution of its present value, the time-nonlocal Born scattering term
