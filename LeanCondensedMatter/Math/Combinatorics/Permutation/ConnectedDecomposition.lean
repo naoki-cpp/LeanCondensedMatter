@@ -538,6 +538,7 @@ theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
   intro σ
   change ζ ^ (transpositionGenerators α).wordLength σ * (∏ i : α, K i (σ i)) =
     ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : (univ : Finset α), K i (σ i)
-  rw [Finset.prod_coe_sort]
+  rw [Finset.prod_coe_sort (univ : Finset α) (fun i : α => K i (σ i))]
+  simp
 
 end Combinatorics
