@@ -100,25 +100,9 @@ theorem completedFock_stoneEvolution_hasDerivAt_zero
     rw [hT v] at h
     exact h
 
-private theorem completedExterior_ker_le_dGamma
-    (A : Common.CompletedFock Mode →ₗ.[ℂ] Common.CompletedFock Mode)
-    (hA : IsSelfAdjoint A) (D : Submodule ℂ (Common.CompletedFock Mode))
-    (T : D →ₗ[ℂ] D) (hdom : ∀ v : D, (v : Common.CompletedFock Mode) ∈ A.domain)
-    (hT : ∀ v : D, A ⟨v, hdom v⟩ = (T v : Common.CompletedFock Mode)) :
-    LinearMap.ker (completedExterior.comp (ExteriorAlgebra.map D.subtype).toLinearMap) ≤
-      LinearMap.ker ((completedExterior.comp (ExteriorAlgebra.map D.subtype).toLinearMap).comp
-        (AlgebraicFock.dGamma D T)) := by
-  intro x hx
-  have hx' : completedExterior (ExteriorAlgebra.map D.subtype x) = 0 := hx
-  have hd := completedFock_stoneEvolution_hasDerivAt_zero A hA D T hdom hT x
-  simp only [hx', map_zero] at hd
-  have hz := hd.unique (hasDerivAt_const 0 (0 : CompletedFockSpace Mode))
-  exact (smul_eq_zero.mp hz).resolve_left (by norm_num)
-
-/-- The second-quantized Hamiltonian restricted to finite exterior expressions with factors
-in an explicitly invariant one-particle subspace. The domain is the realized image of that
-exterior algebra. The Stone derivative guarantees independence of the chosen expression.
-No closure or self-adjointness claim is included in this definition. -/
+/-- The second-quantized Hamiltonian on finite exterior expressions is the restriction
+of the exact strong derivative generator to their realized image. The derivative
+formula for `dGamma` guarantees independence of the chosen expression automatically. -/
 def completedFockHamiltonianOn
     (A : Common.CompletedFock Mode →ₗ.[ℂ] Common.CompletedFock Mode)
     (hA : IsSelfAdjoint A) (D : Submodule ℂ (Common.CompletedFock Mode))
@@ -126,31 +110,35 @@ def completedFockHamiltonianOn
     (hT : ∀ v : D, A ⟨v, hdom v⟩ = (T v : Common.CompletedFock Mode)) :
     CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode := by
   let J := (completedExterior (Mode := Mode)).comp (ExteriorAlgebra.map D.subtype).toLinearMap
-  let L := J.comp (AlgebraicFock.dGamma D T)
-  have hker : LinearMap.ker J ≤ LinearMap.ker L :=
-    completedExterior_ker_le_dGamma A hA D T hdom hT
-  exact
-    { domain := LinearMap.range J
-      toFun := ((LinearMap.ker J).liftQ L hker).comp J.quotKerEquivRange.symm.toLinearMap }
+  let U := completedFockUnitaryGroup (LinearPMap.stoneEvolutionUnitaryGroup A hA)
+  let G := LinearPMap.unitaryGroupGenerator U
+  have hle : LinearMap.range J ≤ G.domain := by
+    rintro _ ⟨x, rfl⟩
+    exact (LinearPMap.mem_unitaryGroupGenerator_domain_iff U _).mpr
+      (completedFock_stoneEvolution_hasDerivAt_zero A hA D T hdom hT x).differentiableAt
+  exact ⟨LinearMap.range J, G.toFun.comp (Submodule.inclusion hle)⟩
 
-/-- The realized partial Hamiltonian acts by the existing algebraic `dGamma` on each
-finite exterior expression, independently of its representation. -/
+/-- The restriction acts by the existing algebraic `dGamma` on each realized exterior
+expression, by uniqueness of the strong derivative. -/
 theorem completedFockHamiltonianOn_apply
     (A : Common.CompletedFock Mode →ₗ.[ℂ] Common.CompletedFock Mode)
     (hA : IsSelfAdjoint A) (D : Submodule ℂ (Common.CompletedFock Mode))
     (T : D →ₗ[ℂ] D) (hdom : ∀ v : D, (v : Common.CompletedFock Mode) ∈ A.domain)
-    (hT : ∀ v : D, A ⟨v, hdom v⟩ = (T v : Common.CompletedFock Mode))
-    (x : AlgebraicFock D) :
+    (hT : ∀ v : D, A ⟨v, hdom v⟩ = (T v : Common.CompletedFock Mode)) :
+    ∀ x : AlgebraicFock D,
     completedFockHamiltonianOn A hA D T hdom hT
       ⟨completedExterior (ExteriorAlgebra.map D.subtype x), ⟨x, rfl⟩⟩ =
         completedExterior (ExteriorAlgebra.map D.subtype (AlgebraicFock.dGamma D T x)) := by
-  let J := (completedExterior (Mode := Mode)).comp (ExteriorAlgebra.map D.subtype).toLinearMap
-  change ((LinearMap.ker J).liftQ (J.comp (AlgebraicFock.dGamma D T))
-    (completedExterior_ker_le_dGamma A hA D T hdom hT))
-      (J.quotKerEquivRange.symm ⟨J x, LinearMap.mem_range_self J x⟩) = _
-  exact congrArg ((LinearMap.ker J).liftQ (J.comp (AlgebraicFock.dGamma D T))
-    (completedExterior_ker_le_dGamma A hA D T hdom hT))
-      (LinearMap.quotKerEquivRange_symm_apply_image (f := J) x (LinearMap.mem_range_self J x))
+  intro x
+  let U := completedFockUnitaryGroup (LinearPMap.stoneEvolutionUnitaryGroup A hA)
+  let y : (LinearPMap.unitaryGroupGenerator U).domain :=
+    ⟨completedExterior (ExteriorAlgebra.map D.subtype x),
+      (LinearPMap.mem_unitaryGroupGenerator_domain_iff U _).mpr
+        (completedFock_stoneEvolution_hasDerivAt_zero A hA D T hdom hT x).differentiableAt⟩
+  change LinearPMap.unitaryGroupGenerator U y = _
+  have h := (LinearPMap.unitaryGroupGenerator_hasDerivAt_zero U y).unique
+    (completedFock_stoneEvolution_hasDerivAt_zero A hA D T hdom hT x)
+  simpa [smul_smul] using congrArg (fun v : CompletedFockSpace Mode => Complex.I • v) h
 
 /-- Every vector in the realized Hamiltonian's domain has lifted Stone derivative `-i Hψ`.
 This is an operator statement on the explicit partial domain, without a maximal-domain claim. -/
@@ -186,8 +174,7 @@ theorem completedFockHamiltonianOn_dense_domain
     simpa only [heq] using hD v
   exact completedExterior_map_denseRange D.subtype hj
 
-/-- The realized partial Fock Hamiltonian is symmetric. This follows from differentiating
-unitarity on two domain vectors and does not require density of the chosen one-particle subspace. -/
+/-- The realized partial Fock Hamiltonian is symmetric. It is a restriction of the exact symmetric group generator and does not require density of the chosen one-particle subspace. -/
 theorem completedFockHamiltonianOn_isFormalAdjoint
     (A : Common.CompletedFock Mode →ₗ.[ℂ] Common.CompletedFock Mode)
     (hA : IsSelfAdjoint A) (D : Submodule ℂ (Common.CompletedFock Mode))
@@ -196,18 +183,13 @@ theorem completedFockHamiltonianOn_isFormalAdjoint
     (completedFockHamiltonianOn A hA D T hdom hT).IsFormalAdjoint
       (completedFockHamiltonianOn A hA D T hdom hT) := by
   intro ψ φ
-  have hd := (completedFockHamiltonianOn_hasDerivAt_zero A hA D T hdom hT ψ).inner ℂ
-    (completedFockHamiltonianOn_hasDerivAt_zero A hA D T hdom hT φ)
-  simp only [Unitary.inner_map_map] at hd
-  have hz := hd.unique (hasDerivAt_const 0 (inner ℂ (ψ : CompletedFockSpace Mode)
-    (φ : CompletedFockSpace Mode)))
-  have hz' : (-Complex.I) * inner ℂ (ψ : CompletedFockSpace Mode)
-        (completedFockHamiltonianOn A hA D T hdom hT φ) +
-      Complex.I * inner ℂ (completedFockHamiltonianOn A hA D T hdom hT ψ)
-        (φ : CompletedFockSpace Mode) = 0 := by
-    simpa [inner_smul_left, inner_smul_right] using hz
-  apply mul_left_cancel₀ (show Complex.I ≠ 0 by norm_num)
-  linear_combination hz'
+  let U := completedFockUnitaryGroup (LinearPMap.stoneEvolutionUnitaryGroup A hA)
+  have hle := LinearPMap.le_unitaryGroupGenerator_of_hasDerivAt_zero U
+    (completedFockHamiltonianOn A hA D T hdom hT)
+    (completedFockHamiltonianOn_hasDerivAt_zero A hA D T hdom hT)
+  rw [LinearPMap.apply_comp_inclusion hle ψ, LinearPMap.apply_comp_inclusion hle φ]
+  exact LinearPMap.unitaryGroupGenerator_isFormalAdjoint U
+    (Submodule.inclusion hle.1 ψ) (Submodule.inclusion hle.1 φ)
 
 end
 end SecondQuantization.Fermionic
