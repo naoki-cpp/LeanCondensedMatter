@@ -14,7 +14,8 @@ For a bounded self-adjoint Hamiltonian `H`, write the complex spectral parameter
 z(E, γ) = E + iγ.
 ```
 
-A positive signed regulator is retarded and a negative one is advanced. The `SpectralSide` API
+A positive signed regulator selects the retarded half-plane and a negative one the advanced
+half-plane. The `SpectralSide` API
 packages these two physical branches through `side.regulator η`, while the underlying algebraic
 results are stated for any nonzero signed regulator.
 
@@ -32,7 +33,9 @@ namespace Transport
 
 noncomputable section
 
-/-- Retarded/advanced choice for a complex spectral parameter. -/
+/-- Choice of sign in a side-indexed spectral parameter. For positive broadening, `retarded`
+selects the upper half-plane and `advanced` the lower half-plane. The constructors do not
+assert that a boundary limit exists. -/
 inductive SpectralSide
   | retarded
   | advanced
@@ -152,14 +155,6 @@ theorem star_spectralParameter (side : SpectralSide) (energy broadening : ℝ) :
     star (spectralParameter side energy broadening) =
       spectralParameter side.opposite energy broadening := by
   simp [spectralParameter]
-
-/-- The retarded spectral parameter `E + iη`. -/
-def retardedSpectralParameter (energy broadening : ℝ) : ℂ :=
-  spectralParameter .retarded energy broadening
-
-/-- The advanced spectral parameter `E - iη`. -/
-def advancedSpectralParameter (energy broadening : ℝ) : ℂ :=
-  spectralParameter .advanced energy broadening
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
