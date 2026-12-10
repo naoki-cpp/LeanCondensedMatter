@@ -83,7 +83,7 @@ theorem hasDerivAt_perturbedDensityOperator_zero_of_bound
     hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hM hV ht
   simpa [perturbedDensityOperator, densityOperatorFirstVariation,
     ContinuousLinearMap.adjointConjugate] using
-      ContinuousLinearMap.hasDerivAt_adjointConjugate hU ρ.op
+      ContinuousLinearMap.hasDerivAt_adjointConjugate hU (hasDerivAt_const (x := (0 : ℝ)) ρ.op)
 
 /-- If the first propagator variation is skew-adjoint, the density variation is its commutator with
 `ρ₀`. -/

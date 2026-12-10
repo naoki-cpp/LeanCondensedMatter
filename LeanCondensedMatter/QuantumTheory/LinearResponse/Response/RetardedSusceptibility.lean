@@ -193,27 +193,6 @@ theorem retardedSusceptibility_eq_timeDifference_of_stationary
   · have hdiff : ¬ 0 ≤ t - s := fun hnonneg => h (sub_nonneg.mp hnonneg)
     simp [retardedSusceptibility, h, hdiff]
 
-/-- The scalar-source response integral is the causal convolution with the retarded
-susceptibility. -/
-theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ} (ht : 0 ≤ t) :
-    ((Complex.I / (hbar : ℂ)) •
-      ∫ s in (0 : ℝ)..t,
-        (f s : ℂ) *
-          expectation
-            ⁅heisenbergEvolution U t A,
-              heisenbergEvolution U s B⁆) =
-      ∫ s in (0 : ℝ)..t,
-        (f s : ℂ) * retardedSusceptibility U hbar expectation A B t s := by
-  rw [← intervalIntegral.integral_smul]
-  apply intervalIntegral.integral_congr
-  intro s hs
-  have hs' : s ∈ Icc (0 : ℝ) t := by
-    simpa [uIcc_of_le ht] using hs
-  simp [retardedSusceptibility, hs'.2, commutatorSusceptibility, smul_eq_mul]
-  ring
-
 /-- The retarded response kernel is complex-bilinear in the measured and source operators. -/
 noncomputable def retardedSusceptibilityBilinearMap
     (expectation : NormalizedFunctional (H →L[ℂ] H)) (t s : ℝ) :

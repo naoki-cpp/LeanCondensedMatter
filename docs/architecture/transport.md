@@ -145,8 +145,8 @@ and conditional improper limits without a physical momentum measure.
 `QuantumTheory.LinearResponse.RetardedSusceptibility` owns the commutator and causal kernels,
 their stationarity laws, and linearity in the measured observable. It depends on the expectation
 and free-dynamics interface rather than perturbative derivation. `ResponseChannel` consumes this
-kernel directly. `SourceCoupling` owns the source-coupled Kubo derivative theorem, while
-`ObservableVariation` adds the affine measured-observable/contact contribution. Consumers of
+kernel directly. `KuboFormula` derives the contact from an arbitrary differentiable observable
+path, and `SourceCoupling` identifies the complete causal channel response. Consumers of
 channel data or frequency kernels therefore need not import the Dyson/Kubo derivation.
 
 `Resolvent.Basic` owns the signed spectral parameter `z(E, γ) = E + iγ`, `SpectralSide`, and the
@@ -189,9 +189,9 @@ distinct explicit conditions.
 
 ## Stationary channel response
 
-For a real-valued external profile, the derivative theorem in `LinearResponse.Response.ObservableVariation`
-uses `ResponseChannel.causalResponse` directly. Its `observableVariation` is the actual coefficient
-`A₁` in `A₀ + λ A₁`; the channel does not multiply it by the external profile again. A geometric
+For a real-valued external profile, the derivative theorem in `LinearResponse.Response.SourceCoupling`
+uses `ResponseChannel.causalResponse` directly. Its `observableVariation` is the actual derivative
+`A₁ = A'(0)` of the measured observable; the channel does not multiply it by the external profile again. A geometric
 current with contact operator `C` supplies `A₁ = f(t) C`. At observation time the normalized cosine
 profile gives `A₁ = C`, while the sine profile gives `A₁ = 0`, using the generic profile computation
 rules in `LinearResponse.Frequency.AdiabaticSwitching`. Current self-adjointness is supplied by the lattice

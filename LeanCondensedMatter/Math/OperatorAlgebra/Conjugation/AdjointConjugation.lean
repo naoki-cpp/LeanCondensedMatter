@@ -27,15 +27,15 @@ namespace ContinuousLinearMap
 @[expose] noncomputable def adjointConjugate (U T : H →L[𝕜] H) : H →L[𝕜] H :=
   U * T * star U
 
-/-- For a differentiable path of bounded operators `U`, the adjoint conjugate of a fixed `T` has
-the stated derivative. No unitarity assumption on `U` is needed. -/
+/-- Differentiate the adjoint conjugation of a varying operator. The fixed-operator case
+is obtained by taking a constant path; no unitarity assumption is needed. -/
 theorem hasDerivAt_adjointConjugate
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {U : ℝ → H →L[ℂ] H} {U' : H →L[ℂ] H} {x : ℝ}
-    (hU : HasDerivAt U U' x) (T : H →L[ℂ] H) :
-    HasDerivAt (fun s => adjointConjugate (U s) T)
-      (U' * T * star (U x) + U x * T * star U') x := by
-  exact (hU.mul_const T).mul hU.star
+    {U T : ℝ → H →L[ℂ] H} {U' T' : H →L[ℂ] H} {x : ℝ}
+    (hU : HasDerivAt U U' x) (hT : HasDerivAt T T' x) :
+    HasDerivAt (fun s => adjointConjugate (U s) (T s))
+      ((U' * T x + U x * T') * star (U x) + U x * T x * star U') x := by
+  exact (hU.mul hT).mul hU.star
 
 /-- Adjoint conjugation transports a rank-one operator by applying the conjugating operator to both
 vectors. -/
