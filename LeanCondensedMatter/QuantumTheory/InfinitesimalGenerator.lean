@@ -9,57 +9,21 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 set_option linter.style.header false
 
 /-!
-# Physical infinitesimal generators
+# Scaled derivatives of transformation orbits
 
 For a differentiable orbit of a continuous transformation with convention
 `U(s) = exp(-i s Q / ℏ)`, its dimensionful generator is `i ℏ` times the
 derivative at zero. This is independent of whether the parameter is time,
-a displacement, or a rotation angle. The scaled differential Lie
-representation gives the physical commutator. Self-adjointness, integration
-to a unitary group, domain questions and conservation under the dynamics
-are separate properties.
+a displacement, or a rotation angle. The derivative of an arbitrary curve is not an operator generator.
+Self-adjointness, integration to a unitary group, domain questions and
+conservation under the dynamics are separate properties. The Lie algebra
+representation itself preserves brackets; its scalar multiple need not.
 -/
 
 namespace QuantumTheory
 
-/-- Dimensionful infinitesimal generator of a differentiable orbit at parameter zero.
-The orbit can be vector-valued or a scalar realization of an operator action.
-The totalized derivative alone does not assert differentiability. -/
-noncomputable def physicalGenerator {W : Type*} [NormedAddCommGroup W]
-    [NormedSpace ℝ W] [NormedSpace ℂ W] (ℏ : ℝ) (orbit : ℝ → W) : W :=
-  (Complex.I * (ℏ : ℂ)) • deriv orbit 0
-
-/-- Scale a differential Lie representation by `i ℏ` to obtain the physical generator map. -/
-noncomputable def generatorMap {𝔤 A : Type*}
-    [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
-    (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) : 𝔤 →ₗ[ℂ] A :=
-  (Complex.I * (ℏ : ℂ)) • ρ.toLinearMap
-
-/-- The physical generator bracket follows from preservation of the Lie bracket
-by the differential representation. -/
-theorem generatorMap_lie {𝔤 A : Type*}
-    [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
-    (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) (a b : 𝔤) :
-    ⁅generatorMap ℏ ρ a, generatorMap ℏ ρ b⁆ =
-      (Complex.I * (ℏ : ℂ)) • generatorMap ℏ ρ ⁅a, b⁆ := by
-  change ⁅(Complex.I * (ℏ : ℂ)) • ρ a, (Complex.I * (ℏ : ℂ)) • ρ b⁆ =
-    (Complex.I * (ℏ : ℂ)) • ((Complex.I * (ℏ : ℂ)) • ρ ⁅a, b⁆)
-  rw [smul_lie, lie_smul, ρ.map_lie]
-
-/-- A differentiable realized orbit identifies the algebraic physical generator
-with the infinitesimal action, including pointwise realizations on a domain. -/
-theorem physicalGenerator_eq_generatorMap {𝔤 A W : Type*}
-    [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
-    [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) (a : 𝔤) (realize : A →ₗ[ℂ] W)
-    (orbit : ℝ → W) (h : HasDerivAt orbit (realize (ρ a)) 0) :
-    physicalGenerator ℏ orbit = realize (generatorMap ℏ ρ a) := by
-  change (Complex.I * (ℏ : ℂ)) • deriv orbit 0 =
-    realize ((Complex.I * (ℏ : ℂ)) • ρ a)
-  rw [h.deriv, map_smul]
-
 /-- Commuting differential actions combine to a single Lie representation.
-Its physical generator and commutator are supplied by the general map API. -/
+The sum preserves the Lie bracket when the two images commute. -/
 def commutingLieHomSum {𝔤 A : Type*}
     [LieRing 𝔤] [LieAlgebra ℂ 𝔤] [LieRing A] [LieAlgebra ℂ A]
     (ρ τ : 𝔤 →ₗ⁅ℂ⁆ A) (h : ∀ a b, ⁅ρ a, τ b⁆ = 0) : 𝔤 →ₗ⁅ℂ⁆ A where
@@ -72,36 +36,29 @@ def commutingLieHomSum {𝔤 A : Type*}
     simp only [ρ.map_lie, τ.map_lie, add_lie, lie_add, h, hz, add_zero, zero_add]
 
 
-/-- A differentiable orbit gives the physical generator on its realized vector. -/
-theorem physicalGenerator_of_hasDerivAt {W : Type*} [NormedAddCommGroup W]
-    [NormedSpace ℝ W] [NormedSpace ℂ W] (ℏ : ℝ)
-    {orbit : ℝ → W} {d : W} (h : HasDerivAt orbit d 0) :
-    physicalGenerator ℏ orbit = (Complex.I * (ℏ : ℂ)) • d := by
-  rw [physicalGenerator, h.deriv]
-
 /-- Recover a physical observable from a derivative normalized by Planck's
 constant. The derivative hypothesis can concern only a vector in an operator
 domain; boundedness of the generator is not required. -/
-theorem physicalGenerator_eq_of_schrodingerDerivative {W : Type*} [NormedAddCommGroup W]
+theorem smul_deriv_eq_of_schrodingerDerivative {W : Type*} [NormedAddCommGroup W]
     [NormedSpace ℝ W] [NormedSpace ℂ W] (ℏ : ℝ) (hℏ : ℏ ≠ 0)
     {orbit : ℝ → W} {q : W}
     (h : HasDerivAt orbit ((-(Complex.I / (ℏ : ℂ))) • q) 0) :
-    physicalGenerator ℏ orbit = q := by
-  rw [physicalGenerator_of_hasDerivAt ℏ h, smul_smul]
+    (Complex.I * (ℏ : ℂ)) • deriv orbit 0 = q := by
+  rw [h.deriv, smul_smul]
   have hn : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
   have hc : (Complex.I * (ℏ : ℂ)) * (-(Complex.I / (ℏ : ℂ))) = 1 := by
     field_simp
     simp [Complex.I_sq]
   rw [hc, one_smul]
 
-/-- The generator of an affine pullback, including spatial translations
+/-- The scaled derivative of an affine pullback, including spatial translations
 with direction `-v`. No operator-domain or self-adjointness claim is implicit. -/
-theorem physicalGenerator_affinePullback {E W : Type*}
+theorem smul_deriv_affinePullback {E W : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
     (ℏ : ℝ) (ψ : E → W) (x v : E) (D : E →L[ℝ] W)
     (hψ : HasFDerivAt ψ D x) :
-    physicalGenerator ℏ (fun t : ℝ => ψ (x + t • v)) =
+    (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => ψ (x + t • v)) 0 =
       (Complex.I * (ℏ : ℂ)) • D v := by
   have hp : HasDerivAt (fun t : ℝ => t • v) v 0 := by
     simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
@@ -110,16 +67,15 @@ theorem physicalGenerator_affinePullback {E W : Type*}
     HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := E) (E := W)
       (l := ψ) (l' := D) (f := fun t : ℝ => x + t • v) (f' := v)
       0 hψ hpath (by simp)
-  exact physicalGenerator_of_hasDerivAt ℏ hd
+  rw [hd.deriv]
 
 /-- A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,
 recovers multiplication by that weight. This includes position in
 configuration space and charge in an occupation representation. -/
-theorem physicalGenerator_phase (ℏ : ℝ) (hℏ : ℏ ≠ 0) (w : ℝ) (z : ℂ) :
-    physicalGenerator ℏ
-      (fun t : ℝ => Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))) * z) =
+theorem smul_deriv_phase (ℏ : ℝ) (hℏ : ℏ ≠ 0) (w : ℝ) (z : ℂ) :
+    (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))) * z) 0 =
       (w : ℂ) * z := by
-  apply physicalGenerator_eq_of_schrodingerDerivative ℏ hℏ
+  apply smul_deriv_eq_of_schrodingerDerivative ℏ hℏ
   let c : ℂ := -(Complex.I / (ℏ : ℂ)) * (w : ℂ)
   have hc : HasDerivAt (fun s : ℂ => Complex.exp (s * c)) c ((0 : ℝ) : ℂ) := by
     simpa only [Complex.ofReal_zero, id_eq, zero_mul, Complex.exp_zero, one_mul] using
@@ -130,11 +86,11 @@ theorem physicalGenerator_phase (ℏ : ℝ) (hℏ : ℏ ≠ 0) (w : ℝ) (z : �
 
 /-- An exponential orbit can be realized in any complex normed vector space
 by a continuous linear map, including evaluation of an operator on a vector. -/
-theorem physicalGenerator_exp {A W : Type*} [NormedRing A]
+theorem smul_deriv_exp {A W : Type*} [NormedRing A]
     [NormedAlgebra ℂ A] [CompleteSpace A]
     [NormedAddCommGroup W] [NormedSpace ℂ W] (ℏ : ℝ) (G : A)
     (e : A →L[ℂ] W) :
-    physicalGenerator ℏ (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) =
+    (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) 0 =
       (Complex.I * (ℏ : ℂ)) • e G := by
   have hc : HasDerivAt (fun z : ℂ => NormedSpace.exp (z • G)) G 0 := by
     simpa only [zero_smul, NormedSpace.exp_zero, mul_one] using
@@ -146,6 +102,6 @@ theorem physicalGenerator_exp {A W : Type*} [NormedRing A]
   have hr := he.scomp (0 : ℝ) Complex.ofRealCLM.hasDerivAt
   have hd : HasDerivAt (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) (e G) 0 := by
     simpa only [Function.comp_def, Complex.ofRealCLM_apply, Complex.ofReal_one, one_smul] using hr
-  exact physicalGenerator_of_hasDerivAt ℏ hd
+  rw [hd.deriv]
 
 end QuantumTheory

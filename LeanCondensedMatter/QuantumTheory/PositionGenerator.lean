@@ -22,14 +22,14 @@ variable {Site E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- The existing coordinate multiplication operator is also the generator
 of its position-dependent phase. This does not assume that the lattice
 admits a momentum representation. -/
-theorem directionalPosition_eq_physicalGenerator
+theorem directionalPosition_eq_smul_deriv
     (geometry : LatticeGeometry Site E) (d : E →ₗ[ℝ] ℝ)
     (ℏ : ℝ) (hℏ : ℏ ≠ 0) (ψ : Site →₀ ℂ) (x : Site) :
     geometry.directionalPosition d ψ x =
-      QuantumTheory.physicalGenerator ℏ (fun t : ℝ =>
+      (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ =>
         Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) *
-          (d (geometry.position x) : ℂ))) * ψ x) :=
-  (QuantumTheory.physicalGenerator_phase ℏ hℏ (d (geometry.position x)) (ψ x)).symm
+          (d (geometry.position x) : ℂ))) * ψ x) 0 :=
+  (QuantumTheory.smul_deriv_phase ℏ hℏ (d (geometry.position x)) (ψ x)).symm
 
 end LatticeGeometry
 

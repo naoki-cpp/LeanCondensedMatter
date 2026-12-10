@@ -66,13 +66,12 @@ theorem ContinuumSchrodingerEvolution1D.hbar_ne_zero : evolution.hbar ≠ 0 :=
 
 /-- On the Hamiltonian domain, the unbounded Hamiltonian is the same physical
 infinitesimal generator of time translations as in bounded quantum theory. -/
-theorem ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator
+theorem ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv
     (ψ : continuumH2Domain1D) :
     continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential ψ =
-      QuantumTheory.physicalGenerator evolution.hbar
-        (fun t : ℝ => evolution.propagator t (ψ : ContinuumL2Wavefunction1D)) := by
+      (Complex.I * (evolution.hbar : ℂ)) • deriv (fun t : ℝ => evolution.propagator t (ψ : ContinuumL2Wavefunction1D)) 0 := by
   symm
-  apply QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative
+  apply QuantumTheory.smul_deriv_eq_of_schrodingerDerivative
     evolution.hbar evolution.hbar_ne_zero
   let H := continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
   have hψ : (⟨evolution.propagator 0 (ψ : ContinuumL2Wavefunction1D),

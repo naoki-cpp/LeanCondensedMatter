@@ -76,11 +76,11 @@ theorem freePropagator_eq_exp (t : ℝ) :
 
 /-- The Hamiltonian is the physical infinitesimal generator of time translations
 on every vector, with the same definition as other continuous transformations. -/
-theorem hamiltonian_eq_physicalGenerator (x : H) :
+theorem hamiltonian_eq_smul_deriv (x : H) :
     system.hamiltonian.1 x =
-      physicalGenerator system.hbar (fun t : ℝ => freePropagator system t x) := by
+      (Complex.I * (system.hbar : ℂ)) • deriv (fun t : ℝ => freePropagator system t x) 0 := by
   symm
-  apply physicalGenerator_eq_of_schrodingerDerivative system.hbar system.hbar_pos.ne'
+  apply smul_deriv_eq_of_schrodingerDerivative system.hbar system.hbar_pos.ne'
   have hd := LinearPMap.boundedEvolution_apply_hasDerivAt
     (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) 0 x
   simpa [freePropagator, smul_smul, div_eq_mul_inv, neg_mul] using hd
