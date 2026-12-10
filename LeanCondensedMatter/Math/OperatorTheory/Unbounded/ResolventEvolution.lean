@@ -442,7 +442,7 @@ private theorem norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain
 
 /-- The limiting Stone evolution inherits the domain displacement estimate
 `‖U(t)x - x‖ ≤ ‖A x‖ |t|`. -/
-theorem norm_stoneEvolution_orbit_sub_le_domain
+theorem norm_stoneEvolution_apply_sub_le_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
     ‖stoneEvolution A hA t (x : H) - (x : H)‖ ≤
       ‖A x‖ * |t| := by
@@ -466,7 +466,7 @@ private theorem stoneEvolution_apply_continuousAt_zero_domain
   apply continuousAt_of_locally_lipschitz zero_lt_one ‖A x‖
   intro t _
   simpa [stoneEvolution_zero, dist_eq_norm, Real.dist_eq] using
-    norm_stoneEvolution_orbit_sub_le_domain A hA t x
+    norm_stoneEvolution_apply_sub_le_domain A hA t x
 
 /-- On the generator domain, the limiting Stone evolution is continuous at every time. -/
 private theorem stoneEvolution_apply_continuous_domain
@@ -924,8 +924,7 @@ private theorem nonrealResolvent_apply_eq_laplace_integral_mul
     rw [hAy, (stoneEvolution A hA (s * t)).map_sub, (stoneEvolution A hA (s * t)).map_smul]
     dsimp only [w, k, f, g]
     module
-  have hc : w.re + 0 < 0 := by simpa only [w, Complex.mul_re, Complex.I_re, Complex.I_im, zero_mul, one_mul,
-      zero_sub, add_zero] using neg_lt_zero.mpr hs
+  have hc : w.re + 0 < 0 := by simpa [w] using neg_lt_zero.mpr hs
   have hg : Continuous g := continuous_const.smul
     ((stoneEvolution_apply_continuous A hA x).comp (continuous_const.mul continuous_id))
   have h := NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt w f g
