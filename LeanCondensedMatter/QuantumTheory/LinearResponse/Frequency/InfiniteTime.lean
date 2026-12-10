@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.ODE
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -90,18 +91,12 @@ theorem tendsto_adiabaticFrequencyPhase_mul_of_bounded
     (K : ℝ → ℂ) (ω η : ℝ) (hη : 0 < η) (C : ℝ)
     (hK : ∀ t, ‖K t‖ ≤ C) :
     Tendsto (fun T : ℝ => adiabaticFrequencyPhase ω η T * K T) atTop (𝓝 0) := by
-  have hneg : Tendsto (fun T : ℝ => -η * T) atTop atBot :=
-    (tendsto_const_mul_atBot_of_neg (neg_lt_zero.mpr hη)).2 tendsto_id
-  have hexp : Tendsto (fun T : ℝ => Real.exp (-η * T)) atTop (𝓝 0) :=
-    Real.tendsto_exp_atBot.comp hneg
-  have hupper : Tendsto (fun T : ℝ => Real.exp (-η * T) * C) atTop (𝓝 0) := by
-    simpa only [zero_mul] using hexp.mul_const C
-  apply (tendsto_zero_iff_norm_tendsto_zero).2
-  refine squeeze_zero (fun T => norm_nonneg _) (fun T => ?_) hupper
+  apply NormedSpace.tendsto_zero_of_norm_le_exp_mul _ C (-η) (neg_lt_zero.mpr hη)
+  intro T _
   have hphase : ‖adiabaticFrequencyPhase ω η T‖ = Real.exp (-η * T) := by
     rw [adiabaticFrequencyPhase, Complex.norm_exp]
     simp [Complex.mul_re, Complex.sub_re, Complex.sub_im]
-  rw [norm_mul, hphase]
+  rw [norm_mul, hphase, mul_comm C]
   exact mul_le_mul_of_nonneg_left (hK T) (Real.exp_nonneg _)
 
 /-- For bounded free dynamics, every commutator lag kernel is automatically
