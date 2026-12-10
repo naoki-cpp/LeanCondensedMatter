@@ -541,8 +541,8 @@ Phys. Rev. B 112, 085104 (2025), doi:10.1103/qscv-qxqt. -/
 noncomputable def projectorCurvatureComplex (P X Y : H →L[ℂ] H) : ℂ :=
   Complex.I * ContinuousLinearMap.finiteDimensionalOperatorTrace (P * (X * Y - Y * X))
 
-/-- The projector curvature expression is alternating in the derivative arguments. -/
 omit [CompleteSpace H] in
+/-- The projector curvature expression is antisymmetric in the derivative arguments. -/
 theorem projectorCurvatureComplex_swap (P X Y : H →L[ℂ] H) :
     projectorCurvatureComplex P Y X = -projectorCurvatureComplex P X Y := by
   have h : P * (Y * X - X * Y) = -(P * (X * Y - Y * X)) := by noncomm_ring
