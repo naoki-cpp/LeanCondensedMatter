@@ -78,13 +78,13 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_
   have hret :
       retardedResolvent (hamiltonianOperator v m px py) probeEnergy broadening =
         pauliGreenOperator .retarded v m px py probeEnergy broadening := by
-    simpa [retardedResolvent, retardedSpectralParameter, pauliGreenOperator] using
+    simpa [retardedResolvent, pauliGreenOperator] using
       resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
         v m px py probeEnergy broadening (ne_of_gt hbroadening)
   have hadv :
       advancedResolvent (hamiltonianOperator v m px py) probeEnergy broadening =
         pauliGreenOperator .advanced v m px py probeEnergy broadening := by
-    simpa [advancedResolvent, advancedSpectralParameter, pauliGreenOperator] using
+    simpa [advancedResolvent, pauliGreenOperator] using
       resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
         v m px py probeEnergy (-broadening)
         (neg_ne_zero.mpr (ne_of_gt hbroadening))

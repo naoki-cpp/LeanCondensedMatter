@@ -80,8 +80,8 @@ noncomputable def projectorBastinOperatorIntegrand
   bastinOperatorKernelFromPropagators
     (currentBoundedOperator params 0 px py)
     (currentBoundedOperator params 1 px py)
-    (projectorResolvent (retardedSpectralParameter probeEnergy broadening) params px py)
-    (projectorResolvent (advancedSpectralParameter probeEnergy broadening) params px py)
+    (projectorResolvent (spectralParameter .retarded probeEnergy broadening) params px py)
+    (projectorResolvent (spectralParameter .advanced probeEnergy broadening) params px py)
 
 /-- Ordinary trace of the projector-expanded Bastin kernel. -/
 noncomputable def projectorBastinTraceIntegrand
