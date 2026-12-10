@@ -86,8 +86,15 @@ private theorem distributionalLaplacian_eq_of_schwartz_inner
     ← laplacian_schwartzConj1D]
   exact hcore g
 
-set_option maxHeartbeats 800000 in
--- Elaborating the specialized partial-operator adjoint requires extra budget in Lean 4.36.
+/-- Evaluate the adjoint pairing when the value of the original operator is known. -/
+private theorem inner_adjoint_eq_of_apply_eq {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (A : H →ₗ.[ℂ] H) (hdense : Dense (A.domain : Set H))
+    (u : A.adjoint.domain) (v : A.domain) {w : H} (hw : A v = w) :
+    inner ℂ (v : H) (A.adjoint u) = inner ℂ w (u : H) := by
+  rw [← hw]
+  exact ((LinearPMap.adjoint_isFormalAdjoint (T := A) hdense).symm v u).symm
+
 private theorem adjoint_inner_schwartz
     (u : continuumH2LaplacianPMap1D.adjoint.domain) (g : SchwartzMap ℝ ℂ) :
     inner ℂ ((schwartzConj1D g).toLp 2 (volume : Measure ℝ))
@@ -101,15 +108,8 @@ private theorem adjoint_inner_schwartz
     change continuumH2Laplacian1D ⟨f.toLp 2 (volume : Measure ℝ),
       schwartz_toLp_mem_continuumH2Domain1D f⟩ = _
     exact continuumH2Laplacian1D_schwartz_toLp f
-  have hformal : continuumH2LaplacianPMap1D.IsFormalAdjoint
-      continuumH2LaplacianPMap1D.adjoint :=
-    (LinearPMap.adjoint_isFormalAdjoint
-      (T := continuumH2LaplacianPMap1D) continuumH2Domain1D_dense).symm
-  have h := hformal gCore u
-  change inner ℂ (continuumH2LaplacianPMap1D gCore) (u : ContinuumL2Wavefunction1D) =
-    inner ℂ (f.toLp 2 (volume : Measure ℝ)) (continuumH2LaplacianPMap1D.adjoint u) at h
-  rw [hvalue] at h
-  exact h.symm
+  exact inner_adjoint_eq_of_apply_eq (H := ContinuumL2Wavefunction1D)
+    continuumH2LaplacianPMap1D continuumH2Domain1D_dense u gCore hvalue
 
 /-- Every vector in the adjoint domain of the free `H²` Laplacian already belongs to `H²`. -/
 theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
