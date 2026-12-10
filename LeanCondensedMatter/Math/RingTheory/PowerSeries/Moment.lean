@@ -27,20 +27,6 @@ noncomputable def powerSeriesMomentSetFunction
   map_empty := by
     simp [egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]
 
-/-- Equality of the bundled power-series moment function with normalized finite-set moment data is
-equivalent to equality of the factorial-normalized coefficients on every finite set. -/
-theorem powerSeriesMomentSetFunction_eq_iff
-    {α R : Type*} [Semiring R] (Z : PowerSeries R)
-    (hZ : PowerSeries.constantCoeff Z = 1)
-    (M : NormalizedSetFunction α R) :
-    powerSeriesMomentSetFunction Z hZ = M ↔
-      ∀ S : Finset α, egfCoeff Z S.card = M S := by
-  constructor
-  · rintro rfl S
-    rfl
-  · intro h
-    exact NormalizedSetFunction.ext h
-
 end Combinatorics
 
 /-! ## Formal-log cumulant coefficients and moment recurrence -/
