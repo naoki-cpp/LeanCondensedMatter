@@ -631,7 +631,10 @@ theorem stoneEvolution_apply_domain
   rw [huxrx]
   have hshift : z • R (U y) - A rx = U y := by
     simpa [rx, R] using smul_sub_apply_nonrealResolvent A hA z hz (U y)
-  have hAeq : A rx = z • R (U y) - U y := by rw [← hshift]; abel
+  have hAeq : A rx = z • R (U y) - U y := by
+    calc
+      A rx = z • R (U y) - (z • R (U y) - A rx) := by abel
+      _ = _ := by rw [hshift]
   have hUy : U y = z • U (x : H) - U (A x) := by
     dsimp [y]
     rw [U.map_sub, U.map_smul]
@@ -911,7 +914,10 @@ private theorem nonrealResolvent_apply_eq_laplace_integral_mul
   let p (t : ℝ) := Complex.exp (t • (I * w))
   let f (t : ℝ) := p t • stoneEvolution A hA (s * t) (y : H)
   have hAy : A y = z • (y : H) - x := by
-    rw [← smul_sub_apply_nonrealResolvent A hA z hz x]; abel
+    have hshift : z • (y : H) - A y = x := smul_sub_apply_nonrealResolvent A hA z hz x
+    calc
+      A y = z • (y : H) - (z • (y : H) - A y) := by abel
+      _ = _ := by rw [hshift]
   have hp (t : ℝ) : HasDerivAt p ((I * w) * p t) t := by
     simpa only [p, ← Complex.exp_eq_exp_ℂ] using hasDerivAt_exp_smul_const' (I * w) t
   have hd (t : ℝ) : HasDerivAt f
