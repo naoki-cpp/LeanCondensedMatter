@@ -230,26 +230,15 @@ private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
     exact (mem_part_orbitFinpartition_iff σ x (σ x)).mpr ⟨1, by simp⟩
   have hmerge : label a = label b := by
     by_cases h : P.part a = P.part b <;> simp [label, h]
-  have hswap (x : α) : label (Equiv.swap a b x) = label x := by
-    by_cases ha : x = a
-    · subst x
-      simpa only [Equiv.swap_apply_left] using hmerge.symm
-    · by_cases hb : x = b
-      · subst x
-        simpa only [Equiv.swap_apply_right] using hmerge
-      · rw [Equiv.swap_apply_of_ne_of_ne ha hb]
   have hstep (x : α) : label (τ x) = label x := by
     change label (Equiv.swap a b (σ x)) = label x
-    rw [hswap]
+    rw [Equiv.apply_swap_eq_self hmerge]
     simp only [label, hpart]
   have hlabel {x y : α} (h : τ.SameCycle x y) : label x = label y := by
     obtain ⟨n, rfl⟩ := h.exists_nat_pow_eq
-    clear h
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', Equiv.Perm.mul_apply, hstep]
-      exact ih
+    have he := Function.iterate_invariant
+      (f := (τ : α → α)) (g := label) (funext hstep) n
+    simpa only [Function.comp_apply, Equiv.Perm.coe_pow] using (congrFun he x).symm
   obtain ⟨R, _, hR⟩ := Q.exists_subset_part_bijOn
   have hsurj : Set.SurjOn label (↑R : Set α)
       (↑(P.parts.erase (P.part b)) : Set (Finset α)) := by
