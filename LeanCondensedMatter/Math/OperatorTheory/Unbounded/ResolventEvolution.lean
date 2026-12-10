@@ -442,7 +442,7 @@ private theorem norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain
 
 /-- The limiting Stone evolution inherits the domain displacement estimate
 `‖U(t)x - x‖ ≤ ‖A x‖ |t|`. -/
-theorem norm_stoneEvolution_apply_sub_le_domain
+theorem norm_stoneEvolution_orbit_sub_le_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
     ‖stoneEvolution A hA t (x : H) - (x : H)‖ ≤
       ‖A x‖ * |t| := by
@@ -466,7 +466,7 @@ private theorem stoneEvolution_apply_continuousAt_zero_domain
   apply continuousAt_of_locally_lipschitz zero_lt_one ‖A x‖
   intro t _
   simpa [stoneEvolution_zero, dist_eq_norm, Real.dist_eq] using
-    norm_stoneEvolution_apply_sub_le_domain A hA t x
+    norm_stoneEvolution_orbit_sub_le_domain A hA t x
 
 /-- On the generator domain, the limiting Stone evolution is continuous at every time. -/
 private theorem stoneEvolution_apply_continuous_domain
@@ -861,20 +861,12 @@ theorem stoneEvolution_apply_hasDerivAt_div
   simpa only [one_div, ← smul_assoc, hcoeff, Function.comp_def] using hU.scomp t hscale
 
 
-/-- Exponential decay of either time direction of a Stone orbit. -/
-private theorem norm_exp_smul_stoneEvolution_mul
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (s t : ℝ) (x : H) :
-    ‖Complex.exp (t • (I * z)) • stoneEvolution A hA (s * t) x‖ =
-      Real.exp (-z.im * t) * ‖x‖ := by
-  have hu : ‖stoneEvolution A hA (s * t) x‖ = ‖x‖ :=
-    ContinuousLinearMap.norm_map_of_mem_unitary
-      (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd (s * t))).property x
-  rw [norm_smul, hu, Complex.norm_exp]
-  congr 1
-  congr 1
-  change RCLike.re (t • (I * z)) = -z.im * t
-  rw [RCLike.smul_re]
-  simp [mul_comm]
+/-- A Stone orbit preserves vector norms under either direction of time. -/
+private theorem norm_stoneEvolution_orbit
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : H) :
+    ‖stoneEvolution A hA t x‖ = ‖x‖ :=
+  ContinuousLinearMap.norm_map_of_mem_unitary
+    (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd t)).property x
 
 open MeasureTheory Set in
 private theorem integrableOn_exp_smul_stoneEvolution_mul_Ioi
@@ -886,10 +878,12 @@ private theorem integrableOn_exp_smul_stoneEvolution_mul_Ioi
       (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA (s * t) x) :=
     (Complex.continuous_exp.comp (continuous_id.smul continuous_const)).smul
       ((stoneEvolution_apply_continuous A hA x).comp (continuous_const.mul continuous_id))
-  have hbase := integrableOn_exp_mul_Ioi (a := -z.im) (neg_lt_zero.mpr hz) 0
-  apply Integrable.mono' (hbase.mul_const ‖x‖) hcont.aestronglyMeasurable
-  filter_upwards with t
-  exact le_of_eq (norm_exp_smul_stoneEvolution_mul A hA z s t x)
+  have hre : (I * z).re + 0 < 0 := by simpa using neg_lt_zero.mpr hz
+  apply NormedSpace.integrableOn_of_norm_le_exp_mul _ ‖x‖ ((I * z).re + 0) hre
+    hcont.aestronglyMeasurable
+  intro t _
+  apply NormedSpace.norm_exp_smul_le_of_norm_le_exp_mul
+  rw [norm_stoneEvolution_orbit, zero_mul, Real.exp_zero, mul_one]
 
 open MeasureTheory Set in
 /-- The positive-time Stone orbit is Bochner integrable after exponential damping
@@ -910,45 +904,41 @@ private theorem nonrealResolvent_apply_eq_laplace_integral_mul
       (-((s : ℂ) * I)) • ∫ t in Ioi (0 : ℝ),
         Complex.exp (t • (I * ((s : ℂ) * z))) • stoneEvolution A hA (s * t) x := by
   let y : A.domain := ⟨nonrealResolvent A hA z hz x, nonrealResolvent_mem_domain A hA z hz x⟩
-  let w : ℂ := (s : ℂ) * z
-  let p (t : ℝ) := Complex.exp (t • (I * w))
-  let f (t : ℝ) := p t • stoneEvolution A hA (s * t) (y : H)
+  let w : ℂ := I * ((s : ℂ) * z)
+  let k : ℂ := -((s : ℂ) * I)
+  let f (t : ℝ) := stoneEvolution A hA (s * t) (y : H)
+  let g (t : ℝ) := k • stoneEvolution A hA (s * t) x
   have hAy : A y = z • (y : H) - x := by
     have hshift : z • (y : H) - A y = x := smul_sub_apply_nonrealResolvent A hA z hz x
     calc
       A y = z • (y : H) - (z • (y : H) - A y) := by abel
       _ = _ := by rw [hshift]
-  have hp (t : ℝ) : HasDerivAt p ((I * w) * p t) t := by
-    simpa only [p, ← Complex.exp_eq_exp_ℂ] using hasDerivAt_exp_smul_const' (I * w) t
-  have hd (t : ℝ) : HasDerivAt f
-      (((s : ℂ) * I) • (p t • stoneEvolution A hA (s * t) x)) t := by
-    have hu : HasDerivAt (fun τ : ℝ => stoneEvolution A hA (s * τ) (y : H))
+  have hd (t : ℝ) : HasDerivAt f (-(w • f t) - g t) t := by
+    have ht : HasDerivAt (fun τ : ℝ => s * τ) s t := by
+      simpa using (hasDerivAt_id t).const_mul s
+    have h := (stoneEvolution_apply_hasDerivAt_intertwined A hA y (s * t)).scomp t ht
+    have hu : HasDerivAt f
         (((s : ℂ) * (-I : ℂ)) • stoneEvolution A hA (s * t) (A y)) t := by
-      have ht : HasDerivAt (fun τ : ℝ => s * τ) s t := by
-        simpa using (hasDerivAt_id t).const_mul s
-      have h := (stoneEvolution_apply_hasDerivAt_intertwined A hA y (s * t)).scomp t ht
-      simpa only [Function.comp_def, ← Complex.coe_smul, smul_smul] using h
-    apply ((hp t).fun_smul hu).congr_deriv
+      simpa only [f, Function.comp_def, ← Complex.coe_smul, smul_smul] using h
+    apply hu.congr_deriv
     rw [hAy, (stoneEvolution A hA (s * t)).map_sub, (stoneEvolution A hA (s * t)).map_smul]
-    dsimp only [w]
+    dsimp only [w, k, f, g]
     module
-  have hInt : IntegrableOn (fun t : ℝ =>
-      ((s : ℂ) * I) • (p t • stoneEvolution A hA (s * t) x)) (Ioi 0) :=
-    (integrableOn_exp_smul_stoneEvolution_mul_Ioi A hA w hs s x).smul _
-  have hlim : Tendsto f atTop (𝓝 0) := by
-    have he : Tendsto (fun t : ℝ => Real.exp (-w.im * t)) atTop (𝓝 0) :=
-      Real.tendsto_exp_atBot.comp
-        ((tendsto_const_mul_atBot_of_neg (neg_lt_zero.mpr hs)).2 tendsto_id)
-    have hnorm (t : ℝ) : ‖f t‖ = Real.exp (-w.im * t) * ‖(y : H)‖ :=
-      norm_exp_smul_stoneEvolution_mul A hA w s t (y : H)
-    apply (tendsto_zero_iff_norm_tendsto_zero).2
-    simpa only [hnorm, zero_mul] using he.mul_const ‖(y : H)‖
-  have hi := integral_Ioi_of_hasDerivAt_of_tendsto
-    ((hd 0).continuousAt.continuousWithinAt (s := Ici 0)) (fun t _ => hd t) hInt hlim
-  rw [integral_smul] at hi
-  have hf0 : f 0 = (y : H) := by simp [f, p, stoneEvolution_zero]
-  rw [hf0, zero_sub] at hi
-  simpa only [neg_neg, neg_smul] using (congrArg Neg.neg hi).symm
+  have hc : w.re + 0 < 0 := by simpa only [w, Complex.mul_re, Complex.I_re, Complex.I_im, zero_mul, one_mul,
+      zero_sub, add_zero] using neg_lt_zero.mpr hs
+  have hg : Continuous g := continuous_const.smul
+    ((stoneEvolution_apply_continuous A hA x).comp (continuous_const.mul continuous_id))
+  have h := NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt w f g
+    ‖(y : H)‖ (‖k‖ * ‖x‖) 0 hc hd hg
+    (fun t _ => by simp only [f, norm_stoneEvolution_orbit, zero_mul, Real.exp_zero, mul_one, le_refl])
+    (fun t _ => by simp only [g, norm_smul, norm_stoneEvolution_orbit, zero_mul, Real.exp_zero, mul_one, le_refl])
+  have heq : (fun t : ℝ => Complex.exp (t • w) • g t) =
+      fun t : ℝ => k • (Complex.exp (t • w) • stoneEvolution A hA (s * t) x) := by
+    funext t
+    dsimp only [g]
+    rw [smul_smul, smul_smul, mul_comm]
+  rw [heq, integral_smul] at h
+  simpa only [f, w, k, mul_zero, stoneEvolution_zero, one_apply_eq_self] using h.symm
 
 open MeasureTheory Set in
 /-- Upper-half-plane resolvent as the positive-time vectorwise Laplace integral,
