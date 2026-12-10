@@ -580,7 +580,10 @@ theorem cayleyTransform_sub_one_injective
   change (star z - z) • nonrealResolvent A hA z hz x =
     (star z - z) • nonrealResolvent A hA z hz y at h
   have h' := congrArg (fun v : H => (star z - z)⁻¹ • v) h
-  simpa [smul_smul, star_sub_ne_zero z hz] using h'
+  change (star z - z)⁻¹ • ((star z - z) • nonrealResolvent A hA z hz x) =
+    (star z - z)⁻¹ • ((star z - z) • nonrealResolvent A hA z hz y) at h'
+  simp only [smul_smul, inv_mul_cancel₀ (star_sub_ne_zero z hz), one_smul] at h'
+  exact h'
 
 /-- The range of the Cayley transform minus the identity recovers the exact
 domain of the unbounded self-adjoint operator (not just a dense core). -/
