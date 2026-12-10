@@ -196,26 +196,8 @@ noncomputable def finiteCutoffContinuumBornDysonCurrentRungVector
 
 /-! ## Ladder specialization -/
 
-/-- Regularity condition under which the finite-cutoff Born-Dyson in-plane ladder coefficient vector
-represents the actual fixed-point solution. -/
-def finiteCutoffContinuumBornDysonLadderRegular
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : Prop :=
-  inPlaneLadderDeterminant
-    (finiteCutoffContinuumBornDysonCurrentRungVector
-      v m probeEnergy broadening disorderStrength hbar pMax) ≠ 0
-
-/-- At zero disorder the finite-cutoff Born-Dyson ladder determinant is one. -/
-@[simp]
-theorem finiteCutoffContinuumBornDysonLadderRegular_zero_disorder
-    (v m probeEnergy broadening hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonLadderRegular
-      v m probeEnergy broadening 0 hbar pMax := by
-  simp [finiteCutoffContinuumBornDysonLadderRegular,
-    finiteCutoffContinuumBornDysonCurrentRungVector, inPlaneLadderDeterminant]
-
 /-- Canonical normalized finite-`η` Born-Dyson ladder fixed-point vector for a bare `σₓ` source.
-The interpretation as the actual fixed-point solution requires
-`finiteCutoffContinuumBornDysonLadderRegular`. -/
+The fixed-point interpretation requires invertibility of the shifted ladder operator. -/
 noncomputable def finiteCutoffContinuumBornDysonLadderSolvedVector
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : InPlaneCoefficientVector :=
   inPlaneLadderSolvedVector
