@@ -44,11 +44,9 @@ example
     exact PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))
   have hMoment :
-      Combinatorics.powerSeriesMomentSetFunction (α := Fin n) Z hZ =
-        W.normalizedObjectMoment := by
-    simpa only [Z, W] using
-      (dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
-        (N := n) heven legs ε β g hZ)
+      ∀ S : Finset (Fin n), PowerSeries.egfCoeff Z S.card = W.objectMoment S := by
+    intro S
+    exact dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment heven legs ε β g S
   calc
     (n.factorial : ℂ) *
         PowerSeries.coeff n

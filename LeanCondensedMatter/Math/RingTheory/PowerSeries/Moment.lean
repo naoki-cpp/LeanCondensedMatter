@@ -6,28 +6,9 @@ set_option linter.style.header false
 /-!
 # Factorial-normalized power-series moments
 
-This module packages factorial-normalized power-series coefficients as finite-set moment data.
-The moment interface is independent of set-partition inversion and applies to replica and
-Möbius-inversion constructions. The triangular recurrence for the factorial-scaled formal
-logarithm follows from the general coefficient multiplication and differentiation laws.
+The triangular recurrence for factorial-normalized formal-log coefficients follows from the
+general coefficient multiplication and differentiation laws, independently of set-partition inversion.
 -/
-
-namespace Combinatorics
-
-open PowerSeries
-
-/-- Factorial-normalized coefficients of a unit-constant power series, bundled as normalized
-finite-set moment data. -/
-noncomputable def powerSeriesMomentSetFunction
-    {α R : Type*} [Semiring R] (Z : PowerSeries R)
-    (hZ : PowerSeries.constantCoeff Z = 1) :
-    {f : Finset α → R // f ∅ = 1} :=
-  ⟨fun S => egfCoeff Z S.card, by
-    simp [egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]⟩
-
-end Combinatorics
-
-/-! ## Formal-log cumulant coefficients and moment recurrence -/
 
 open scoped BigOperators
 

@@ -416,10 +416,9 @@ hypotheses, and analytic limitations are documented in the
 ## Normalized moment and connected-decomposition boundary
 
 The statistics-independent algebraic boundary is owned by `Math.Combinatorics`.
-The canonical normalized finite-set representation is the subtype `{f : Finset α → R // f ∅ = 1}`,
-`powerSeriesMomentSetFunction` packages factorial-normalized coefficients of a unit-constant formal
-power series into that representation, and `MultiplicativeWeight` expresses factorization over
-connected components. The formal linked-cluster bridge consumes these objects directly.
+The formal linked-cluster bridge compares `PowerSeries.egfCoeff Z S.card` directly with
+`W.objectMoment S`, where `Z` has constant coefficient one and `MultiplicativeWeight` expresses
+factorization over connected components.
 
 There is no separate analytic source-functional wrapper in the current API. Finite-mode
 external-insertion subset moments and their Koszul-weighted source cumulants are implemented

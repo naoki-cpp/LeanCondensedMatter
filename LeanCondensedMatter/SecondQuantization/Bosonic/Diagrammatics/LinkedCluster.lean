@@ -54,12 +54,10 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
           (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g)) = 1 :=
     constantCoeff_grandCanonicalGibbsDysonSeries ε β μ hpos (Common.fieldInteractionOn Finset.univ create annihilate legs g)
   have hMoment :
-      Combinatorics.powerSeriesMomentSetFunction (α := Fin n)
-          (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g)) hZ =
-        W.normalizedObjectMoment := by
-    apply Subtype.ext
-    funext S
-    change PowerSeries.egfCoeff _ S.card = _
+      ∀ S : Finset (Fin n), PowerSeries.egfCoeff
+          (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))
+          S.card = W.objectMoment S := by
+    intro S
     simp only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries]
     change
       (S.card.factorial : ℂ) *
