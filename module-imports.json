@@ -852,7 +852,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/OrbitPartition.lean",
       "imports": [],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge",
@@ -1441,7 +1441,9 @@
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Evolution/Bounded.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Exponential"
+      ],
       "externalImportCount": 10
     },
     {
@@ -1580,7 +1582,7 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/BoundedResolvent.lean",
       "imports": [],
-      "externalImportCount": 14
+      "externalImportCount": 15
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation",
@@ -1599,7 +1601,7 @@
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation"
       ],
-      "externalImportCount": 16
+      "externalImportCount": 19
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded",
@@ -3945,7 +3947,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary",
         "LeanCondensedMatter.QuantumTheory.Postulates"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
@@ -4219,7 +4221,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling",
@@ -6815,11 +6817,11 @@
       "name": "LeanCondensedMatter.Transport.Disorder.SCBA",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/SCBA.lean",
       "imports": [
-        "LeanCondensedMatter.Transport.Disorder.Moments",
+        "LeanCondensedMatter.Transport.Disorder.BornNormBound",
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.TMatrix",
