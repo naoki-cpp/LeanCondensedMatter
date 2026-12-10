@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -526,6 +527,105 @@ theorem berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements [DecidableEq �
       ← mul_div_assoc]
 
 end PointwiseEigenbasisData
+
+
+section Projector
+
+variable [FiniteDimensional ℂ H]
+
+/-- The scalar trace of the projector curvature in the convention
+`A = i ⟨φ,dφ⟩`: `i Tr(P [X,Y])`. The arguments X and Y represent the
+directional derivatives of P; no periodicity, Hamiltonian or global frame
+is needed for the pointwise expression. See Mitscherling, Avdoshkin and Moore,
+Phys. Rev. B 112, 085104 (2025), Table I. -/
+noncomputable def projectorCurvatureComplex (P X Y : H →L[ℂ] H) : ℂ :=
+  Complex.I * ContinuousLinearMap.finiteDimensionalOperatorTrace (P * (X * Y - Y * X))
+
+/-- The projector curvature expression is alternating in the derivative arguments. -/
+theorem projectorCurvatureComplex_swap (P X Y : H →L[ℂ] H) :
+    projectorCurvatureComplex P Y X = -projectorCurvatureComplex P X Y := by
+  have h : P * (Y * X - X * Y) = -(P * (X * Y - Y * X)) := by noncomm_ring
+  simp [projectorCurvatureComplex, h]
+
+/-- The trace expression is real for self-adjoint arguments. Idempotence is not
+required for this algebraic identity. -/
+theorem projectorCurvatureComplex_isSelfAdjoint (P X Y : H →L[ℂ] H)
+    (hP : IsSelfAdjoint P) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y) :
+    IsSelfAdjoint (projectorCurvatureComplex P X Y) := by
+  let C := X * Y - Y * X
+  have hC : star C = -C := by
+    dsimp [C]
+    rw [star_sub, star_mul, star_mul, hX, hY]
+    noncomm_ring
+  have htrace :
+      star (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H) (P * C)) =
+        -ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H) (P * C) := by
+    rw [← ContinuousLinearMap.finiteDimensionalOperatorTrace_star, star_mul, hC, hP,
+      neg_mul, map_neg, ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm C P]
+  change star (Complex.I * ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H) (P * C)) =
+    Complex.I * ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H) (P * C)
+  rw [star_mul, htrace]
+  simp [mul_comm]
+
+/-- The projector expression on a rank-one orthogonal projector and its differentiated
+vectors agrees with the eigenvector curvature, without choosing a global gauge. -/
+theorem rankOneProjectorCurvature_eq
+    (φ du dv : H)
+    (hnorm : ‖φ‖ = 1)
+    (hu : inner ℂ du φ + inner ℂ φ du = 0)
+    (hv : inner ℂ dv φ + inner ℂ φ dv = 0) :
+    projectorCurvatureComplex (InnerProductSpace.rankOne ℂ φ φ)
+      (InnerProductSpace.rankOne ℂ du φ + InnerProductSpace.rankOne ℂ φ du)
+      (InnerProductSpace.rankOne ℂ dv φ + InnerProductSpace.rankOne ℂ φ dv) =
+      ((-2 * (inner ℂ du dv).im : ℝ) : ℂ) := by
+  unfold projectorCurvatureComplex
+  have hinner : inner ℂ φ φ = 1 := by
+    rw [inner_self_eq_norm_sq_to_K, hnorm]
+    norm_num
+  have hu' : inner ℂ φ du = -inner ℂ du φ := by
+    linear_combination hu
+  have hv' : inner ℂ φ dv = -inner ℂ dv φ := by
+    linear_combination hv
+  let U :=
+    InnerProductSpace.rankOne ℂ du φ + InnerProductSpace.rankOne ℂ φ du
+  let V :=
+    InnerProductSpace.rankOne ℂ dv φ + InnerProductSpace.rankOne ℂ φ dv
+  have htrace (T : H →L[ℂ] H) :
+      ContinuousLinearMap.finiteDimensionalOperatorTrace
+          (InnerProductSpace.rankOne ℂ φ φ * T) =
+        inner ℂ φ (T φ) := by
+    rw [show
+        InnerProductSpace.rankOne ℂ φ φ * T =
+          InnerProductSpace.rankOne ℂ φ (T.adjoint φ) by
+      simp [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp]]
+    simp [ContinuousLinearMap.finiteDimensionalOperatorTrace_apply,
+      InnerProductSpace.trace_rankOne, ContinuousLinearMap.adjoint_inner_left]
+  have hcommApply :
+      (U * V - V * U) φ =
+        (inner ℂ du dv - inner ℂ dv du) • φ := by
+    dsimp [U, V]
+    simp [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_apply,
+      hnorm, hu', hv']
+    module
+  change Complex.I * ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (InnerProductSpace.rankOne ℂ φ φ * (U * V - V * U)) =
+    ((-2 * (inner ℂ du dv).im : ℝ) : ℂ)
+  rw [htrace, hcommApply, inner_smul_right, hinner, mul_one]
+  have him :
+      -(inner ℂ dv du).im = (inner ℂ du dv).im := by
+    have h := congrArg Complex.im (inner_conj_symm (𝕜 := ℂ) du dv)
+    simpa only [Complex.conj_im] using h
+  have hre :
+      (inner ℂ dv du).re = (inner ℂ du dv).re := by
+    have h := congrArg Complex.re (inner_conj_symm (𝕜 := ℂ) du dv)
+    simpa only [Complex.conj_re] using h
+  apply Complex.ext
+  · simp [Complex.mul_re]
+    linarith
+  · simp [Complex.mul_im]
+    linarith
+
+end Projector
 
 end
 end BerryGeometry
