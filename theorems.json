@@ -20593,7 +20593,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {U : ℝ → H →L[ℂ] H} {U' : H →L[ℂ] H} {x : ℝ},\n  HasDerivAt U U' x →\n    ∀ (T : H →L[ℂ] H), HasDerivAt (fun s => (U s).adjointConjugate T) (U' * T * star (U x) + U x * T * star U') x",
+    "statement": "∀ {H : Type u_3} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {U T : ℝ → H →L[ℂ] H} {U' T' : H →L[ℂ] H} {x : ℝ},\n  HasDerivAt U U' x →\n    HasDerivAt T T' x →\n      HasDerivAt (fun s => (U s).adjointConjugate (T s)) ((U' * T x + U x * T') * star (U x) + U x * T x * star U') x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20608,7 +20608,7 @@
     "name": "ContinuousLinearMap.hasDerivAt_adjointConjugate",
     "module": "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation",
     "externalAxioms": [],
-    "docString": "For a differentiable path of bounded operators `U`, the adjoint conjugate of a fixed `T` has\nthe stated derivative. No unitarity assumption on `U` is needed.",
+    "docString": "Differentiate the adjoint conjugation of a varying operator. The fixed-operator case\nis obtained by taking a constant path; no unitarity assumption is needed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -57662,7 +57662,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)) (f : ℝ → ℝ),\n  IsSelfAdjoint channel.source →\n    ∀ {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β,\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source) s‖ ≤\n              M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable\n                (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source))\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  QuantumTheory.LinearResponse.affinePerturbedExpectation U hbar expectation\n                    (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source) channel.measured\n                    channel.observableVariation lam t)\n                (channel.causalResponse U hbar expectation f t) 0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)) (f : ℝ → ℝ),\n  IsSelfAdjoint channel.source →\n    ∀ {A : ℝ → H →L[ℂ] H},\n      A 0 = channel.measured →\n        HasDerivAt A channel.observableVariation 0 →\n          ∀ {β M t : ℝ},\n            0 ≤ M →\n              (∀ s ∈ Set.Icc 0 β,\n                  ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                        (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source) s‖ ≤\n                    M) →\n                t ∈ Set.Icc 0 β →\n                  IntervalIntegrable\n                      (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                        (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source))\n                      MeasureTheory.volume 0 t →\n                    HasDerivAt\n                      (fun lam =>\n                        (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation\n                            (QuantumTheory.LinearResponse.sourceCoupledPerturbation f channel.source) lam t)\n                          (A lam))\n                      (channel.causalResponse U hbar expectation f t) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57674,17 +57674,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.ObservableVariation",
+    "name": "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling",
     "externalAxioms": [],
-    "docString": "For a real-valued source profile, the affine expectation derivative is the channel's causal\nresponse. The observable variation is the actual affine coefficient, including any source factor\nspecified by the caller; it is not automatically multiplied by the profile at observation time.",
+    "docString": "The full causal response of a channel is the derivative of the actual source-dependent\nexpectation. The observable need only be differentiable at zero source amplitude; its value and\nderivative must agree with the measured operator and explicit variation of the channel.\nThe profile is not multiplied into the observable derivative a second time.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo",
       "QuantumTheory.LinearResponse.isSelfAdjoint_sourceCoupledPerturbation",
-      "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq",
       "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq_retardedSusceptibility"
     ],
     "crossModuleDirectWrapper": false,
@@ -60612,53 +60611,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (A₀ A₁ : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam => QuantumTheory.LinearResponse.affinePerturbedExpectation U hbar expectation V A₀ A₁ lam t)\n                ((-(Complex.I / ↑hbar) •\n                    ∫ (s : ℝ) in 0..t,\n                      expectation.toContinuousLinearMap\n                        ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A₀,\n                          QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆) +\n                  expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A₁))\n                0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.ObservableVariation",
-    "externalAxioms": [],
-    "docString": "General bounded Kubo formula for an affine source-dependent measured observable. The response\nis the usual commutator integral plus the explicit observable-variation/contact contribution.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo",
-      "QuantumTheory.LinearResponse.timeDependentInteractionPropagator_zero_coupling",
-      "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (D B : H →L[ℂ] H) (t : ℝ),\n  HasDerivAt\n    (fun s =>\n      QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n        system.hbar expectation D B s 0)\n    (QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n      system.hbar expectation ((Complex.I / ↑system.hbar) • ⁅↑system.hamiltonian, D⁆) B t 0)\n    t",
     "standardAxioms": [
       "Classical.choice",
@@ -60790,93 +60742,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (f : ℝ → ℝ) {B : H →L[ℂ] H},\n  IsSelfAdjoint B →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β,\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s‖ ≤\n              M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable\n                (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B))\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation\n                      (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) lam t)\n                    A)\n                ((Complex.I / ↑hbar) •\n                  ∫ (s : ℝ) in 0..t,\n                    ↑(f s) *\n                      expectation.toContinuousLinearMap\n                        ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                          (QuantumTheory.LinearResponse.heisenbergEvolution U s) B⁆)\n                0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling",
-    "externalAxioms": [],
-    "docString": "The bounded Kubo formula for the standard source convention\n`H_λ(t) = H₀ - λ f(t) B`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_retarded"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo",
-      "QuantumTheory.LinearResponse.isSelfAdjoint_sourceCoupledPerturbation",
-      "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_retarded"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (f : ℝ → ℝ) {B : H →L[ℂ] H},\n  IsSelfAdjoint B →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β,\n            ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s‖ ≤\n              M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable\n                (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                  (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B))\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation\n                      (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) lam t)\n                    A)\n                (∫ (s : ℝ) in 0..t,\n                  ↑(f s) * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s)\n                0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_retarded",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling",
-    "externalAxioms": [],
-    "docString": "The bounded scalar-source Kubo formula written as a causal convolution with the retarded\nsusceptibility.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo",
-      "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq_retardedSusceptibility"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) {V : ℝ → H →L[ℂ] H} {β M t : ℝ},\n  0 ≤ M →\n    (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n      t ∈ Set.Icc 0 β →\n        HasDerivAt (fun lam => QuantumTheory.LinearResponse.timeDependentInteractionPropagator U hbar V lam t)\n          (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) 0",
     "standardAxioms": [
       "Classical.choice",
@@ -60926,14 +60791,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H} (A : H →L[ℂ] H) {β M t : ℝ},\n  0 ≤ M →\n    (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n      t ∈ Set.Icc 0 β →\n        HasDerivAt\n          (fun lam =>\n            (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t) A)\n          (expectation.toContinuousLinearMap\n            (star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) *\n                (QuantumTheory.LinearResponse.heisenbergEvolution U t) A +\n              (QuantumTheory.LinearResponse.heisenbergEvolution U t) A *\n                QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t))\n          0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H},\n  HasDerivAt A A' 0 →\n    ∀ {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            HasDerivAt\n              (fun lam =>\n                (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t)\n                  (A lam))\n              (expectation.toContinuousLinearMap\n                (star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) *\n                      (QuantumTheory.LinearResponse.heisenbergEvolution U t) (A 0) +\n                    (QuantumTheory.LinearResponse.heisenbergEvolution U t) A' +\n                  (QuantumTheory.LinearResponse.heisenbergEvolution U t) (A 0) *\n                    QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t))\n              0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -60941,11 +60806,10 @@
     "name": "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
     "externalAxioms": [],
-    "docString": "Applying the ordinary expectation to the observable first variation gives the derivative of the\npulled-back perturbed expectation.",
+    "docString": "Applying the expectation to the differentiated observable gives the full first variation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint"
     ],
     "dependencies": [
@@ -60956,10 +60820,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60974,14 +60837,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                MeasureTheory.volume 0 t →\n              HasDerivAt\n                (fun lam =>\n                  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t)\n                    A)\n                (-(Complex.I / ↑hbar) •\n                  ∫ (s : ℝ) in 0..t,\n                    expectation.toContinuousLinearMap\n                      ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                        QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆)\n                0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H},\n      HasDerivAt A A' 0 →\n        ∀ {β M t : ℝ},\n          0 ≤ M →\n            (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n              t ∈ Set.Icc 0 β →\n                IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                    MeasureTheory.volume 0 t →\n                  HasDerivAt\n                    (fun lam =>\n                      (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam\n                          t)\n                        (A lam))\n                    ((-(Complex.I / ↑hbar) •\n                        ∫ (s : ℝ) in 0..t,\n                          expectation.toContinuousLinearMap\n                            ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) (A 0),\n                              QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆) +\n                      expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A'))\n                    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -60989,12 +60852,11 @@
     "name": "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
     "externalAxioms": [],
-    "docString": "The general bounded Kubo formula for the pullback of an ordinary expectation by a pointwise\nHermitian, interval-integrable perturbation.",
+    "docString": "General bounded Kubo formula for a Hermitian interval-integrable perturbation and an\narbitrary differentiable measured observable. The contact is its explicit first derivative,\nnot an independent response assumption.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo"
+      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.expectation_commutator_firstVariation_eq_integral",
@@ -61003,10 +60865,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo"
+      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61021,7 +60882,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (A : H →L[ℂ] H) {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            HasDerivAt\n              (fun lam =>\n                (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t) A)\n              (expectation.toContinuousLinearMap\n                ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                  QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t⁆)\n              0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H},\n      HasDerivAt A A' 0 →\n        ∀ {β M t : ℝ},\n          0 ≤ M →\n            (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n              t ∈ Set.Icc 0 β →\n                HasDerivAt\n                  (fun lam =>\n                    (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam\n                        t)\n                      (A lam))\n                  (expectation.toContinuousLinearMap\n                      ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) (A 0),\n                        QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t⁆ +\n                    expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A'))\n                  0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61036,7 +60897,7 @@
     "name": "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
     "externalAxioms": [],
-    "docString": "For a Hermitian perturbation, the expectation first variation is the ordinary expectation of\n`[A_I(t), K_V(t)]`.",
+    "docString": "Hermiticity of the perturbation gives the commutator response plus the explicit derivative\nof the measured observable.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -61067,7 +60928,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) {V : ℝ → H →L[ℂ] H} (A : H →L[ℂ] H) {β M t : ℝ},\n  0 ≤ M →\n    (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n      t ∈ Set.Icc 0 β →\n        HasDerivAt (fun lam => QuantumTheory.LinearResponse.timeDependentPerturbedObservable U hbar V A lam t)\n          (star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) *\n              (QuantumTheory.LinearResponse.heisenbergEvolution U t) A +\n            (QuantumTheory.LinearResponse.heisenbergEvolution U t) A *\n              QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t)\n          0",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) {V A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H},\n  HasDerivAt A A' 0 →\n    ∀ {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            HasDerivAt (fun lam => QuantumTheory.LinearResponse.timeDependentPerturbedObservable U hbar V (A lam) lam t)\n              (star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) *\n                    (QuantumTheory.LinearResponse.heisenbergEvolution U t) (A 0) +\n                  (QuantumTheory.LinearResponse.heisenbergEvolution U t) A' +\n                (QuantumTheory.LinearResponse.heisenbergEvolution U t) (A 0) *\n                  QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t)\n              0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61082,7 +60943,7 @@
     "name": "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedObservable_zero_of_bound",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
     "externalAxioms": [],
-    "docString": "The first variation of `U† A_I U` before imposing Hermiticity of the perturbation.",
+    "docString": "First variation of a differentiable measured observable conjugated by the interaction\npropagator, before imposing Hermiticity of the perturbation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -61091,6 +60952,7 @@
     "dependencies": [
       "ContinuousLinearMap.hasDerivAt_adjointConjugate",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentInteractionPropagator_zero_of_bound",
+      "QuantumTheory.LinearResponse.heisenbergEvolution_apply",
       "QuantumTheory.LinearResponse.timeDependentInteractionPropagator_zero_coupling"
     ],
     "crossModuleDirectWrapper": false,
@@ -61407,6 +61269,7 @@
     "dependents": [
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density",
       "QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedObservable_zero_of_bound",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
       "QuantumTheory.LinearResponse.heisenbergEvolution_symmetry",
@@ -61420,6 +61283,7 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density",
       "QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian",
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedObservable_zero_of_bound",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian",
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
       "QuantumTheory.LinearResponse.heisenbergEvolution_symmetry",
@@ -61427,7 +61291,7 @@
       "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
       "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62369,7 +62233,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -62381,17 +62245,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded",
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo"
+      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded",
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo"
+      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64209,27 +64071,26 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (f : ℝ → ℝ) (B A : H →L[ℂ] H) (t : ℝ),\n  -(Complex.I / ↑hbar) •\n      ∫ (s : ℝ) in 0..t,\n        expectation.toContinuousLinearMap\n          ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n            QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n              (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s⁆ =\n    (Complex.I / ↑hbar) •\n      ∫ (s : ℝ) in 0..t,\n        ↑(f s) *\n          expectation.toContinuousLinearMap\n            ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n              (QuantumTheory.LinearResponse.heisenbergEvolution U s) B⁆",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ},\n  0 ≤ t →\n    -(Complex.I / ↑hbar) •\n        ∫ (s : ℝ) in 0..t,\n          expectation.toContinuousLinearMap\n            ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n              QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U\n                (QuantumTheory.LinearResponse.sourceCoupledPerturbation f B) s⁆ =\n      ∫ (s : ℝ) in 0..t, ↑(f s) * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq",
+    "name": "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq_retardedSusceptibility",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling",
     "externalAxioms": [],
-    "docString": "Substituting `V(t) = -f(t) B` into the general response integral produces the conventional\npositive `i/ℏ` prefactor.",
+    "docString": "The source substitution gives the causal susceptibility integral with the positive\n`i/ℏ` convention, for a nonnegative observation time.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded",
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo"
+      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.timeDependentInteractionPerturbation_sourceCoupledPerturbation"
@@ -64237,54 +64098,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded",
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_kubo"
+      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded"
     ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ},\n  0 ≤ t →\n    (Complex.I / ↑hbar) •\n        ∫ (s : ℝ) in 0..t,\n          ↑(f s) *\n            expectation.toContinuousLinearMap\n              ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n                (QuantumTheory.LinearResponse.heisenbergEvolution U s) B⁆ =\n      ∫ (s : ℝ) in 0..t, ↑(f s) * QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq_retardedSusceptibility",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
-    "externalAxioms": [],
-    "docString": "The scalar-source response integral is the causal convolution with the retarded\nsusceptibility.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded",
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_retarded"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded",
-      "QuantumTheory.LinearResponse.hasDerivAt_sourceCoupledPerturbedExpectation_zero_of_bound_retarded"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64771,14 +64587,14 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.sourceCoupledInteractionPropagator_eq_positiveSourceDyson",
-      "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq"
+      "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq_retardedSusceptibility"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.sourceCoupledInteractionPropagator_eq_positiveSourceDyson",
-      "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq"
+      "QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq_retardedSusceptibility"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -64902,7 +64718,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
       "QuantumTheory.LinearResponse.hasDerivAt_perturbedDensityOperator_zero_of_bound",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedObservable_zero_of_bound",
       "QuantumTheory.LinearResponse.perturbedDensityOperator_zero_coupling",
@@ -64915,14 +64730,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
       "QuantumTheory.LinearResponse.hasDerivAt_perturbedDensityOperator_zero_of_bound",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedObservable_zero_of_bound",
       "QuantumTheory.LinearResponse.perturbedDensityOperator_zero_coupling",
       "QuantumTheory.LinearResponse.tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound",
       "QuantumTheory.LinearResponse.timeDependentPerturbedObservable_zero_coupling"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64996,7 +64810,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply",
@@ -65008,13 +64821,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_affinePerturbedExpectation_zero_of_bound_kubo",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95480,46 +95292,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} {Obs : Type u_3} [inst : Mul Obs] [inst_1 : NormedAddCommGroup H]\n  [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (expectation : Ω → Obs → ℂ) (A B : Obs),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    ((ensemble.average fun ω => expectation ω (A * B)) -\n        (ensemble.average fun ω => expectation ω A) * ensemble.average fun ω => expectation ω B) -\n      ((ensemble.average fun ω => expectation ω A * expectation ω B) -\n        (ensemble.average fun ω => expectation ω A) * ensemble.average fun ω => expectation ω B)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_annealed_sub_covariance",
-    "module": "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
-    "externalAxioms": [],
-    "docString": "The connected correlation of averaged one-point functions differs by disorder covariance.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_average_sub"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} {Obs : Type u_3} [inst : Mul Obs] [inst_1 : NormedAddCommGroup H]\n  [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (expectation : Ω → Obs → ℂ) (A B : Obs),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    (ensemble.average fun ω => expectation ω (A * B)) - ensemble.average fun ω => expectation ω A * expectation ω B",
     "standardAxioms": [
@@ -95540,17 +95312,57 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_annealed_sub_covariance",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_connectedCorrelation_sub_disorderCovariance",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_fourLegAverage"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_annealed_sub_covariance",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_connectedCorrelation_sub_disorderCovariance",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_fourLegAverage"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} {Obs : Type u_3} [inst : Mul Obs] [inst_1 : NormedAddCommGroup H]\n  [inst_2 : InnerProductSpace ℂ H] [inst_3 : CompleteSpace H] [inst_4 : Fintype Ω]\n  (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (expectation : Ω → Obs → ℂ) (A B : Obs),\n  ensemble.averagedConnectedCorrelation expectation A B =\n    connectedCorrelation (fun X => ensemble.average fun ω => expectation ω X) A B -\n      connectedCorrelation (fun X => ensemble.average X) (fun ω => expectation ω A) fun ω => expectation ω B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_connectedCorrelation_sub_disorderCovariance",
+    "module": "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
+    "externalAxioms": [],
+    "docString": "The law of total covariance, written using the same ordered connected correlation at both\nlevels. Averaging the configuration functions is not a partition-function reweighting.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedConnectedCorrelation_eq_average_sub"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163365,48 +163177,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b s t : V),\n  (G ⊔ SimpleGraph.edge a b).Preconnected →\n    ¬G.Reachable s t → G.Reachable s a ∧ G.Reachable t b ∨ G.Reachable s b ∧ G.Reachable t a",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": "When adding one edge makes a graph preconnected, two vertices still disconnected in\nthe original graph belong to opposite endpoint components.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SimpleGraph.reachable_side_of_sup_edge_preconnected"
-    ],
-    "dependencies": [
-      "SimpleGraph.reachable_one_endpoint_of_reachable_sup_edge"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SimpleGraph.reachable_side_of_sup_edge_preconnected"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (v w : V),\n  w ∈ G.componentBlock v ↔ G.Reachable w v",
     "standardAxioms": [
       "Classical.choice",
@@ -163734,87 +163504,6 @@
     ],
     "compiledConsumerCount": 3,
     "axioms": [],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b x : V),\n  (G ⊔ SimpleGraph.edge a b).Reachable x a → G.Reachable x a ∨ G.Reachable x b",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SimpleGraph.reachable_one_endpoint_of_reachable_sup_edge",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": "If a walk from `x` to `a` uses edges of a graph together with the one\nedge `a-b`, then `x` was already connected to `a` or `b` in the original graph.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
-      "SimpleGraph.reachable_side_of_sup_edge_preconnected"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
-      "SimpleGraph.reachable_side_of_sup_edge_preconnected"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {V : Type u_1} (G : SimpleGraph V) (a b s t : V),\n  (G ⊔ SimpleGraph.edge a b).Preconnected → ¬G.Reachable s t → ∀ (v : V), G.Reachable s v ∨ G.Reachable t v",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SimpleGraph.reachable_side_of_sup_edge_preconnected",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": "If adjoining one edge gives a preconnected graph but two vertices remain\ndisconnected without it, every vertex lies in one of their two components.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SimpleGraph.endpoints_opposite_sides_of_sup_edge_preconnected",
-      "SimpleGraph.reachable_one_endpoint_of_reachable_sup_edge"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
     "replacementCandidateCount": 0,
@@ -180097,6 +179786,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {A : ℝ → ℂ} {x : ℝ} (c d₀ d₁ : ℂ),\n  ContinuousAt A x → A x - d₀ ≠ 0 → A x - d₁ ≠ 0 → ContinuousAt (fun t => c * A t * ((A t - d₁)⁻¹ - (A t - d₀)⁻¹)) x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide.0.QuantumTheory.Models.MassiveDirac.continuousAt_sameSideEndpoint",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide",
+    "externalAxioms": [],
+    "docString": "Continuity of the same-side endpoint is a scalar continuity statement away from its poles.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide.0.QuantumTheory.Models.MassiveDirac.continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide.0.QuantumTheory.Models.MassiveDirac.continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy hbar pMax : ℝ),\n  |m| < probeEnergy →\n    probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n      ContinuousAt\n        (fun disorderStrength =>\n          QuantumTheory.Models.MassiveDirac.zeroBroadeningSameSideRadialEndpoint side v m probeEnergy disorderStrength\n            hbar pMax)\n        0",
     "standardAxioms": [
       "Classical.choice",
@@ -180118,7 +179849,9 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_disorderStrength_mul_zeroBroadeningSameSideRadialEndpoint_disorder_zero"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide.0.QuantumTheory.Models.MassiveDirac.continuousAt_sameSideEndpoint"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [

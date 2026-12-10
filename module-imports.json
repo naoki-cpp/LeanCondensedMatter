@@ -4196,17 +4196,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent"
       ],
-      "externalImportCount": 5
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.ObservableVariation",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Response/ObservableVariation.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling"
-      ],
-      "externalImportCount": 2
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
@@ -4220,8 +4210,8 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Response/SourceCoupling.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula"
       ],
       "externalImportCount": 1
     },
@@ -4241,7 +4231,6 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.CorrectedCurrent",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.DensitySusceptibility",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.ObservableVariation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Symmetry"
