@@ -46,7 +46,7 @@ or full Mathlib dependency graph.
 `Math.FunctionalAnalysis.NormalizedFunctional` is independent of quantum theory. `QuantumTheory.DensityOperator.Expectation` realizes that interface
 from a physical density operator. `Dynamics` owns the free system and its action on states and
 observables. `Perturbation` supplies time-dependent evolution; `Response` relates its first variation
-to measured/source observables, including an explicit affine observable variation.
+to measured/source observables, including the derivative of a differentiable measured-observable path.
 
 `Frequency` owns the transform convention, real-valued harmonic profiles, convergence hypotheses
 and filter orders. `Lehmann.Transition` is scalar transition data independent of the operator

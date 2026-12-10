@@ -441,8 +441,8 @@ construction, not yet a stationary-state benchmark, a norm
 derivative/perturbed-expectation theorem for the full Peierls
 family, a local torque-divergence law, or a bulk/DC conductivity
 limit. For affine source perturbations, reuse
-`ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded`
-under its stated self-adjointness and analytic hypotheses.
+`ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded`
+with the actual observable path, its value and derivative at zero, and the stated self-adjointness and analytic hypotheses.
 
 **Finite-volume DC caution.** The global displacement is bounded on
 each finite lattice. In a stationary state of the same finite closed

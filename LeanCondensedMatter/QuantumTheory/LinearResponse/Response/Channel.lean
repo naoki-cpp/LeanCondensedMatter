@@ -6,7 +6,7 @@ set_option linter.style.header false
 # Response channels for bounded observables
 
 The generic causal Kubo API keeps the measured observable and source coupling independent, while
-`ObservableVariation` keeps the first-order source dependence of the measured observable explicit.
+`KuboFormula` derives the explicit first-order source dependence of the measured observable.
 This module packages those three pieces as neutral response-channel data:
 
 ```text
@@ -42,7 +42,7 @@ structure ResponseChannel (H : Type*) [NormedAddCommGroup H] [InnerProductSpace 
   measured : H →L[ℂ] H
   /-- Operator coupled to the scalar source. -/
   source : H →L[ℂ] H
-  /-- Actual coefficient of the affine measured-observable variation at observation time.
+  /-- Actual derivative of the measured-observable path at zero source amplitude and observation time.
   Any source-profile factor prescribed for that coefficient is supplied by the caller. -/
   observableVariation : H →L[ℂ] H
 

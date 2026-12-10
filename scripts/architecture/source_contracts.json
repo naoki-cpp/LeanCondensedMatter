@@ -177,7 +177,6 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.DensitySusceptibility",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.ObservableVariation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.CorrectedCurrent"
       ]
