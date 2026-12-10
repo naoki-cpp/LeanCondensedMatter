@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Algebra.QCommutator
+import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.Module
@@ -10,8 +10,11 @@ set_option linter.style.header false
 # Symmetrized products in associative algebras
 
 The bilinear product `(1 / 2) • (a * b + b * a)` is defined on arbitrary
-associative ring algebras over a field. Operator evaluation and identity lemmas
-express its endomorphism representation.
+associative ring algebras over a field. When two is invertible this is the Jordan
+product, also used for the multiplication on Mathlib's `SymAlg` type. Here we
+retain the original associative algebra and its bilinear map, without replacing
+its multiplication or requiring invertibility of two for every identity.
+Operator evaluation expresses its endomorphism representation.
 -/
 
 namespace LinearMap
@@ -20,15 +23,14 @@ variable {K : Type*} [Field K]
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- The symmetric product is half the exchange bracket at sign `-1`, as a bilinear map. -/
+/-- The symmetric product is half the sum of multiplication and flipped multiplication. -/
 noncomputable def symmetrizedProduct {A : Type*} [Ring A] [Algebra K A] :
     A →ₗ[K] A →ₗ[K] A :=
-  (1 / 2 : K) • ScalarExchange.qCommutator (-1 : K)
+  (1 / 2 : K) • (LinearMap.mul K A + (LinearMap.mul K A).flip)
 
 theorem symmetrizedProduct_eq {A : Type*} [Ring A] [Algebra K A] (a b : A) :
-    symmetrizedProduct (K := K) a b = (1 / 2 : K) • (a * b + b * a) := by
-  change (1 / 2 : K) • ScalarExchange.qCommutator (-1 : K) a b = _
-  rw [ScalarExchange.qCommutator_eq, neg_smul, one_smul, sub_neg_eq_add]
+    symmetrizedProduct (K := K) a b = (1 / 2 : K) • (a * b + b * a) :=
+  rfl
 
 theorem symmetrizedProduct_apply {W : Type*} [AddCommGroup W] [Module K W]
     (A B : W →ₗ[K] W) (v : W) :
