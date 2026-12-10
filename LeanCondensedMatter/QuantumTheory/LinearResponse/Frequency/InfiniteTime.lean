@@ -173,7 +173,7 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
       rw [← integral_add hf hg]
       apply setIntegral_congr_fun measurableSet_Ioi
       intro τ hτ
-      have h := (retardedSusceptibilityMeasuredLinearMap U system.hbar expectation B τ 0).map_add A C
+      have h := ((retardedSusceptibilityBilinearMap U system.hbar expectation τ 0).flip B).map_add A C
       change retardedSusceptibility U system.hbar expectation (A + C) B τ 0 =
         retardedSusceptibility U system.hbar expectation A B τ 0 +
           retardedSusceptibility U system.hbar expectation C B τ 0 at h
@@ -207,7 +207,7 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
       rw [← integral_smul]
       apply setIntegral_congr_fun measurableSet_Ioi
       intro τ hτ
-      have h := (retardedSusceptibilityMeasuredLinearMap U system.hbar expectation B τ 0).map_smul c A
+      have h := ((retardedSusceptibilityBilinearMap U system.hbar expectation τ 0).flip B).map_smul c A
       change retardedSusceptibility U system.hbar expectation (c • A) B τ 0 =
         c • retardedSusceptibility U system.hbar expectation A B τ 0 at h
       simp only [retardedSusceptibility_eq_commutatorSusceptibility_of_le

@@ -2,6 +2,7 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
 import Mathlib.Tactic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.LinearAlgebra.BilinearMap
 
 set_option linter.style.header false
 
@@ -213,50 +214,35 @@ theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
   simp [retardedSusceptibility, hs'.2, commutatorSusceptibility, smul_eq_mul]
   ring
 
-/-- With source and times fixed, retarded susceptibility is a complex-linear functional of the
-measured observable. -/
-noncomputable def retardedSusceptibilityMeasuredLinearMap
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (source : H →L[ℂ] H) (t s : ℝ) :
-    (H →L[ℂ] H) →ₗ[ℂ] ℂ where
-  toFun := fun measured =>
-    retardedSusceptibility U hbar expectation measured source t s
-  map_add' := fun A₁ A₂ => by
-    by_cases h : s ≤ t
-    · simp [retardedSusceptibility, commutatorSusceptibility,
-        LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
-      ring
-    · simp [retardedSusceptibility, h]
-  map_smul' := fun c A => by
-    by_cases h : s ≤ t
-    · simp [retardedSusceptibility, commutatorSusceptibility,
-        LieRing.of_associative_ring_bracket, h, smul_eq_mul]
-      ring
-    · simp [retardedSusceptibility, h]
-
-
-/-- With the measured observable and times fixed, the retarded kernel is also
-complex-linear in the source-coupling operator. Together with
-`retardedSusceptibilityMeasuredLinearMap`, this supplies the two independent
-linear slots needed for spatial symmetries mixing current components. -/
-noncomputable def retardedSusceptibilitySourceLinearMap
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (measured : H →L[ℂ] H) (t s : ℝ) :
-    (H →L[ℂ] H) →ₗ[ℂ] ℂ where
-  toFun := fun source =>
-    retardedSusceptibility U hbar expectation measured source t s
-  map_add' := fun B₁ B₂ => by
-    by_cases h : s ≤ t
-    · simp [retardedSusceptibility, commutatorSusceptibility,
-        LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
-      ring
-    · simp [retardedSusceptibility, h]
-  map_smul' := fun c B => by
-    by_cases h : s ≤ t
-    · simp [retardedSusceptibility, commutatorSusceptibility,
-        LieRing.of_associative_ring_bracket, h, smul_eq_mul]
-      ring
-    · simp [retardedSusceptibility, h]
+/-- The retarded response kernel is complex-bilinear in the measured and source operators. -/
+noncomputable def retardedSusceptibilityBilinearMap
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (t s : ℝ) :
+    (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) →ₗ[ℂ] ℂ :=
+  LinearMap.mk₂ ℂ (fun A B => retardedSusceptibility U hbar expectation A B t s)
+    (fun A₁ A₂ B => by
+      by_cases h : s ≤ t
+      · simp [retardedSusceptibility, commutatorSusceptibility,
+          LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
+        ring
+      · simp [retardedSusceptibility, h])
+    (fun c A B => by
+      by_cases h : s ≤ t
+      · simp [retardedSusceptibility, commutatorSusceptibility,
+          LieRing.of_associative_ring_bracket, h, smul_eq_mul]
+        ring
+      · simp [retardedSusceptibility, h])
+    (fun A B₁ B₂ => by
+      by_cases h : s ≤ t
+      · simp [retardedSusceptibility, commutatorSusceptibility,
+          LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
+        ring
+      · simp [retardedSusceptibility, h])
+    (fun c A B => by
+      by_cases h : s ≤ t
+      · simp [retardedSusceptibility, commutatorSusceptibility,
+          LieRing.of_associative_ring_bracket, h, smul_eq_mul]
+        ring
+      · simp [retardedSusceptibility, h])
 
 end
 end LinearResponse
