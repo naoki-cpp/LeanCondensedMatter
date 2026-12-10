@@ -70,8 +70,8 @@ noncomputable def projectorBastinOperatorIntegrand
     DiracHilbert →L[ℂ] DiracHilbert :=
   bastinOperatorKernelFromPropagators
     (currentOperator 0 e v) (currentOperator 1 e v)
-    (projectorResolvent (retardedSpectralParameter probeEnergy broadening) v m px py)
-    (projectorResolvent (advancedSpectralParameter probeEnergy broadening) v m px py)
+    (projectorResolvent (spectralParameter .retarded probeEnergy broadening) v m px py)
+    (projectorResolvent (spectralParameter .advanced probeEnergy broadening) v m px py)
 
 /-- Ordinary trace of the projector-expanded Bastin operator kernel. -/
 noncomputable def projectorBastinTraceIntegrand
