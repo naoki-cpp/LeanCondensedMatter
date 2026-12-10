@@ -20442,50 +20442,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] {ι : Type u_2} {κ : Type u_3}\n  (d : HilbertBasis ι ℂ H) (f : HilbertBasis κ ℂ H) (T : H →L[ℂ] H) {a : ℝ},\n  HasSum (fun i => ‖T (d i)‖ ^ 2) a → HasSum (fun p => ‖inner ℂ (T (d p.1)) (f p.2)‖ ^ 2) a",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "ContinuousLinearMap.hasSum_norm_sq_matrix_coeff",
-    "module": "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt",
-    "externalAxioms": [],
-    "docString": "The squared matrix coefficients over any two Hilbert bases sum to the\nsquare-norm sum of the operator images on the domain basis.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
-    ],
-    "dependencies": [
-      "HilbertBasis.hasSum_norm_sq_inner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : IsCompactOperator ⇑T),\n  (↑T).IsSymmetric →\n    ∀ {ι : Type u_2} (b : HilbertBasis ι ℂ H) (j : T.EigenvectorIndex → ι),\n      (∀ (a : T.EigenvectorIndex), b (j a) = ContinuousLinearMap.eigenvectorFamily hT a) →\n        ∀ x ∉ Set.range j, T (b x) = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -30007,21 +29963,65 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.hasSum_norm_sq_matrix_coeff",
       "ContinuousLinearMap.isTraceClass_rankOne_self",
-      "HilbertBasis.summable_weighted_norm_sq_inner",
+      "HilbertBasis.hasSum_weighted_norm_sq_inner",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.IsHilbertSchmidt.norm_sub_finiteRangeApprox_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.hasSum_norm_sq_matrix_coeff",
       "ContinuousLinearMap.isTraceClass_rankOne_self",
-      "HilbertBasis.summable_weighted_norm_sq_inner",
+      "HilbertBasis.hasSum_weighted_norm_sq_inner",
       "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.IsHilbertSchmidt.norm_sub_finiteRangeApprox_le"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝕜 : Type u_1} {E : Type u_2} {ι : Type u_3} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup E]\n  [inst_2 : InnerProductSpace 𝕜 E] {κ : Type u_4} (b : HilbertBasis ι 𝕜 E) (p : κ → ℝ),\n  (∀ (i : κ), 0 ≤ p i) →\n    ∀ (x : κ → E) {a : ℝ},\n      HasSum (fun i => p i * ‖x i‖ ^ 2) a → HasSum (fun ij => p ij.1 * ‖inner 𝕜 (b ij.2) (x ij.1)‖ ^ 2) a",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "HilbertBasis.hasSum_weighted_norm_sq_inner",
+    "module": "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
+    "externalAxioms": [],
+    "docString": "Weighted Parseval for an arbitrary vector family, with the total sum preserved.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "HilbertBasis.summable_weighted_norm_sq_inner",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
+    ],
+    "dependencies": [
+      "HilbertBasis.hasSum_norm_sq_inner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "HilbertBasis.summable_weighted_norm_sq_inner",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30189,7 +30189,7 @@
       "HilbertBasis.summable_norm_weighted_inner_mul_inner"
     ],
     "dependencies": [
-      "HilbertBasis.hasSum_norm_sq_inner"
+      "HilbertBasis.hasSum_weighted_norm_sq_inner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -74849,11 +74849,11 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient",
-      "QuantumTheory.Transport.inPlaneLadderAction_apply_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_y",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_y"
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_y",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_y",
+      "QuantumTheory.Transport.inPlaneLadderAction_apply_x"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -76696,7 +76696,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_retarded_sub_advanced",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_x"
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -76957,7 +76957,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (source : Fin 2) (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  (hunit :\n    IsUnit\n      (1 -\n        QuantumTheory.Transport.inPlaneLadderCLM\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy broadening\n            disorderStrength hbar pMax))),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator source e\n      v m probeEnergy broadening disorderStrength hbar pMax =\n    QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n      ((QuantumTheory.Transport.inPlaneRotationMatrix\n            (QuantumTheory.Transport.resummedLadderVertex\n              (QuantumTheory.Transport.inPlaneLadderCLM\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy\n                  broadening disorderStrength hbar pMax))\n              hunit QuantumTheory.Transport.inPlaneLadderBareXSource)).transpose\n        source)",
+    "statement": "∀ (source : Fin 2) (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  (hunit :\n    IsUnit\n      (1 -\n        QuantumTheory.Transport.inPlaneLadderCLM\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy broadening\n            disorderStrength hbar pMax))),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator source e\n      v m probeEnergy broadening disorderStrength hbar pMax =\n    QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n      ((QuantumTheory.Transport.inPlaneIsotropicMatrix\n            (QuantumTheory.Transport.resummedLadderVertex\n              (QuantumTheory.Transport.inPlaneLadderCLM\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy\n                  broadening disorderStrength hbar pMax))\n              hunit QuantumTheory.Transport.inPlaneLadderBareXSource)).transpose\n        source)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -77113,9 +77113,9 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.inPlaneLadderAction_apply_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_x"
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
+      "QuantumTheory.Transport.inPlaneLadderAction_apply_x"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -84961,7 +84961,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryTransverseWeakDisorder.0.QuantumTheory.Models.MassiveDirac.currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator"
     ],
     "crossModuleDirectWrapper": false,
@@ -85929,7 +85929,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.continuous_inPlaneCurrentOperator",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix"
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -100707,7 +100707,7 @@
   },
   {
     "terminal": false,
-    "statement": "Continuous QuantumTheory.Transport.inPlaneRotationMatrix",
+    "statement": "Continuous QuantumTheory.Transport.inPlaneIsotropicMatrix",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100719,10 +100719,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.continuous_inPlaneRotationMatrix",
+    "name": "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
     "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
     "externalAxioms": [],
-    "docString": "The represented in-plane rotation depends continuously on the full coefficient vector.",
+    "docString": "The represented isotropic matrix depends continuously on the full coefficient vector.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -100730,10 +100730,10 @@
       "QuantumTheory.Transport.tendsto_inPlaneLadderAction"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_y",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_y"
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_y",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_y"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -102214,6 +102214,206 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneIsotropicMatrix rung 0 0 = rung 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
+    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+    ],
+    "compiledConsumerCount": 7,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneIsotropicMatrix rung 0 1 = -rung 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_y",
+    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneIsotropicMatrix rung 1 0 = rung 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
+    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+    ],
+    "compiledConsumerCount": 7,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneIsotropicMatrix rung 1 1 = rung 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_y",
+    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (rung coefficients : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneLadderAction rung coefficients 0 = rung 0 * coefficients 0 - rung 1 * coefficients 1",
     "standardAxioms": [
       "Classical.choice",
@@ -102678,206 +102878,6 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneRotationMatrix rung 0 0 = rung 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_x",
-    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "compiledConsumerCount": 7,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneRotationMatrix rung 0 1 = -rung 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_y",
-    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneRotationMatrix rung 1 0 = rung 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_x",
-    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "compiledConsumerCount": 7,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneRotationMatrix rung 1 1 = rung 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_y",
-    "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -106118,7 +106118,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegral_broadening_zero"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.continuous_inPlaneRotationMatrix"
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -172048,19 +172048,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.familyOrder_eq_of_strictMono",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.card_familyGlobalSlots",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.familyOrderOfOrder_slot"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.card_familyGlobalSlots"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.familyOrder_eq_of_strictMono",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.card_familyGlobalSlots",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.familyGlobalSlotEquiv",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.familyOrderOfOrder_slot"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.card_familyGlobalSlots"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -172096,8 +172093,7 @@
       "Combinatorics.familyOrdersOfOrder_strictMono"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.card_familyGlobalSlots",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.familyGlobalSlot_injective"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle.0.Combinatorics.card_familyGlobalSlots"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -173173,7 +173169,7 @@
       "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt"
     ],
     "dependencies": [
-      "ContinuousLinearMap.hasSum_norm_sq_matrix_coeff",
+      "HilbertBasis.hasSum_weighted_norm_sq_inner",
       "summable_norm_inner_and_tsum_le_of_hasSum_norm_sq"
     ],
     "crossModuleDirectWrapper": false,
@@ -180325,10 +180321,10 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_y",
       "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_x",
       "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
     ],
     "crossModuleDirectWrapper": false,
@@ -180599,10 +180595,10 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_x",
       "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_x",
       "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
     ],
     "crossModuleDirectWrapper": false,
@@ -180692,12 +180688,12 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_yy_eq_xx"
     ],
     "dependencies": [
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_y",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
+      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_y",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_x",
-      "QuantumTheory.Transport.inPlaneLadderAction_apply_y",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_x_y",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_x",
-      "QuantumTheory.Transport.inPlaneRotationMatrix_apply_y_y"
+      "QuantumTheory.Transport.inPlaneLadderAction_apply_y"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
