@@ -400,8 +400,29 @@ private theorem gaussianCrossed_radialRAProduct_eq_realLorentzian
       push_cast
       ring
 
-set_option maxHeartbeats 800000 in
--- The explicit finite-cutoff Lorentzian integral comparison needs extra elaboration budget.
+/-- Extract the momentum-independent factor after replacing a radial denominator. -/
+private theorem integral_radial_cubic_weight
+    (v b : ℝ) (measure factor : ℂ) (K D d : ℝ → ℂ)
+    (hD : ∀ p, D p = d p) :
+    measure * (∫ p in (0 : ℝ)..b,
+      2 * (p : ℂ) * (K p * ((D p)⁻¹ * (((v * p : ℝ) : ℂ) ^ 2) * factor))) =
+      (2 * measure * (v : ℂ) ^ 2 * factor) *
+        ∫ p in (0 : ℝ)..b, (p : ℂ) ^ 3 * K p * (d p)⁻¹ := by
+  calc
+    _ = measure * ∫ p in (0 : ℝ)..b,
+        (2 * (v : ℂ) ^ 2 * factor) * ((p : ℂ) ^ 3 * K p * (d p)⁻¹) := by
+      apply congrArg (fun z : ℂ => measure * z)
+      apply intervalIntegral.integral_congr
+      intro p _
+      change 2 * (p : ℂ) * (K p * ((D p)⁻¹ * (((v * p : ℝ) : ℂ) ^ 2) * factor)) =
+        (2 * (v : ℂ) ^ 2 * factor) * ((p : ℂ) ^ 3 * K p * (d p)⁻¹)
+      rw [hD p]
+      push_cast
+      ring
+    _ = _ := by
+      rw [intervalIntegral.integral_const_mul]
+      ring
+
 /-- The *physical* finite-broadening Gaussian-crossed K2 current is a
 nonconstant Bessel-weighted **real Lorentzian radial integral**. The
 effective center and width retain the actual cutoff-dependent Born-Dyson
@@ -432,33 +453,18 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
-  let kernel := fun p : ℝ =>
-    (p : ℂ) ^ 3 * polarFourierSecondCosineAngularKernel (p * radius / hbar) *
-      (((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2 : ℝ) : ℂ)⁻¹
   have hdiag :=
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics
       v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax).2
   dsimp only at hdiag
-  calc
-    _ = measure * ∫ p in (0 : ℝ)..pMax,
-        (2 * (v : ℂ) ^ 2 * factor) * kernel p := by
-          rw [hdiag]
-          apply congrArg (fun z : ℂ => measure * z)
-          apply intervalIntegral.integral_congr
-          intro p _
-          dsimp only
-          rw [gaussianCrossed_radialRAProduct_eq_realLorentzian
-            v m probeEnergy broadening disorderStrength hbar pMax p hbroadening]
-          dsimp [D0, kernel, factor]
-          push_cast
-          ring
-    _ = (2 * measure * (v : ℂ) ^ 2 * factor) *
-          ∫ p in (0 : ℝ)..pMax, kernel p := by
-            rw [intervalIntegral.integral_const_mul]
-            ring
-    _ = _ := rfl
-
+  exact hdiag.trans (integral_radial_cubic_weight v pMax measure factor
+    (fun p => polarFourierSecondCosineAngularKernel (p * radius / hbar))
+    (fun p => finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p probeEnergy broadening disorderStrength hbar pMax)
+    (fun p => (((D0.re - v ^ 2 * p ^ 2) ^ 2 + D0.im ^ 2 : ℝ) : ℂ))
+    (fun p => gaussianCrossed_radialRAProduct_eq_realLorentzian
+      v m probeEnergy broadening disorderStrength hbar pMax p hbroadening))
 
 /-- The **actual Dyson K2 off-shell spectral contribution vanishes in the
 zero-width limit** on any fixed radial interval uniformly separated from
