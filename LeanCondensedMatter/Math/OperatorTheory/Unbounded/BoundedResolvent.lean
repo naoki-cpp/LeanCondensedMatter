@@ -360,7 +360,7 @@ theorem nonrealResolvent_eq_resolvent_of_apply_eq
     exact hres.val_inv_mul
   have hshift : (algebraMap ℂ (H →L[ℂ] H) z - B) (y : H) = x := by
     rw [Algebra.algebraMap_eq_smul_one]
-    change z • (y : H) - B (y : H) = -x
+    change z • (y : H) - B (y : H) = x
     rw [← hB y, hy]
   have he := congrArg (fun T : H →L[ℂ] H => T (y : H)) hinv
   change resolvent B z ((algebraMap ℂ (H →L[ℂ] H) z - B) (y : H)) = (y : H) at he
@@ -428,7 +428,7 @@ theorem nonrealResolvent_commute
         _ = (w - z) • nonrealResolvent A hA w hw
               (nonrealResolvent A hA z hz y) := by
           module
-    have hne : w - z ≠ 0 := sub_ne_zero.mpr hzw.symm
+    have hne : w - z ≠ 0 := sub_ne_zero.mpr (Ne.symm hzw)
     have hcancel := congrArg (fun v : H => (w - z)⁻¹ • v) hscaled
     simpa [smul_smul, hne] using hcancel
 
