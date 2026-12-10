@@ -370,12 +370,6 @@ theorem PairingOn.pairEndpointEquiv_apply {α : Type*} [Fintype α] [LinearOrder
     pairing.pairEndpointEquiv x = pairEndpointAt x.1.1 x.2 :=
   rfl
 
-/-- The normalized endpoint equivalence counts each pair exactly twice. -/
-theorem PairingOn.card_eq_two_mul_card_normalizedPair {α : Type*} [Fintype α] [LinearOrder α]
-    (pairing : PairingOn α) : Fintype.card α = 2 * Fintype.card pairing.NormalizedPair := by
-  simpa only [Fintype.card_prod, Fintype.card_fin, Nat.mul_comm] using
-    (Fintype.card_congr pairing.pairEndpointEquiv).symm
-
 private theorem PairingOn.pairEndpointEquiv_symm_pair_eq_or_swap
     {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α)
     (x y : α) (hpartner : pairing.partner x = y) :
