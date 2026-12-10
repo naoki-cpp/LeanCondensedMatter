@@ -55,7 +55,15 @@ theorem averagedConnectedCorrelation_eq_connectedCorrelation_sub_disorderCovaria
       connectedCorrelation (fun X : Ω → ℂ => ensemble.average X)
         (fun ω => expectation ω A) (fun ω => expectation ω B) := by
   rw [averagedConnectedCorrelation_eq_average_sub]
-  simp only [connectedCorrelation]
+  change
+    ensemble.average (fun ω => expectation ω (A * B)) -
+        ensemble.average (fun ω => expectation ω A * expectation ω B) =
+      (ensemble.average (fun ω => expectation ω (A * B)) -
+        ensemble.average (fun ω => expectation ω A) *
+          ensemble.average (fun ω => expectation ω B)) -
+      (ensemble.average (fun ω => expectation ω A * expectation ω B) -
+        ensemble.average (fun ω => expectation ω A) *
+          ensemble.average (fun ω => expectation ω B))
   ring
 
 /-- A supplied configuration-wise four-leg expansion commutes with finite averaging.
