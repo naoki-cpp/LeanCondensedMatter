@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Combinatorics.SimpleGraph.Operations
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
@@ -454,30 +454,27 @@ theorem PairingOn.exists_marked_vertex_of_cut
   change Odd (Fintype.card {leg : Leg // vertex leg ∈ B}) at hodd
   by_contra h
   have hnot (v : ↥B) : ¬ marked v.1 := fun hv => h ⟨v.1, v.2, hv⟩
-  let e : {leg : Leg // vertex leg ∈ B} ≃
-      (Σ v : ↥B, {leg : Leg // vertex leg = v.1}) :=
-    { toFun := fun l => ⟨⟨vertex l.1, l.2⟩, ⟨l.1, rfl⟩⟩
-      invFun := fun v => ⟨v.2.1, v.2.2.symm ▸ v.1.2⟩
-      left_inv := by intro l; rfl
-      right_inv := by
-        rintro ⟨⟨v, hv⟩, ⟨l, hl⟩⟩
-        change vertex l = v at hl
-        subst v
-        rfl }
-  have hsum (T : Finset ↥B) :
-      Even (∑ v ∈ T, Fintype.card {leg : Leg // vertex leg = v.1}) := by
-    induction T using Finset.induction_on with
-    | empty => simp
-    | @insert v T hv ih =>
-      rw [Finset.sum_insert hv]
-      exact (heven v.1 (hnot v)).add ih
-  have hcard := Fintype.card_congr e
-  rw [Fintype.card_sigma] at hcard
-  have he := hsum Finset.univ
-  rw [← hcard] at he
-  obtain ⟨k, hk⟩ := hodd
-  obtain ⟨j, hj⟩ := he
-  omega
+  let S : Finset Leg := Finset.univ.filter (fun leg => vertex leg ∈ B)
+  have hcard := Finset.card_eq_sum_card_fiberwise (f := vertex) (s := S) (t := B)
+    (by intro leg hleg; exact (Finset.mem_filter.mp hleg).2)
+  have hdvd : 2 ∣ S.card := by
+    rw [hcard]
+    apply Finset.dvd_sum
+    intro v hv
+    have hfiber : S.filter (fun leg => vertex leg = v) =
+        Finset.univ.filter (fun leg => vertex leg = v) := by
+      ext leg
+      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · exact And.right
+      · intro h
+        exact ⟨h.symm ▸ hv, h⟩
+    rw [hfiber, ← Fintype.card_subtype]
+    exact even_iff_two_dvd.mp (heven v (hnot ⟨v, hv⟩))
+  have hs : Fintype.card {leg : Leg // vertex leg ∈ B} = S.card :=
+    Fintype.card_subtype _
+  rw [← hs, ← even_iff_two_dvd] at hdvd
+  exact (Nat.not_even_iff_odd.mpr hodd) hdvd
 
 open Classical in
 /-- In a preconnected pairing graph whose unmarked vertices have even leg
