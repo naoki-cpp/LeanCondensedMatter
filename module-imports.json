@@ -553,8 +553,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/ConnectedDecomposition.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore"
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment"
       ],
       "externalImportCount": 2
     },
@@ -590,16 +589,9 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Normalized.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore"
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/NormalizedCore.lean",
-      "imports": [],
-      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica",
@@ -628,7 +620,6 @@
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica"
       ],
       "externalImportCount": 0
@@ -845,7 +836,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/OrbitPartition.lean",
       "imports": [],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge",
@@ -1129,7 +1120,9 @@
     {
       "name": "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/FiniteAngularKernel.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision"
+      ],
       "externalImportCount": 8
     },
     {
@@ -1183,6 +1176,12 @@
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/FiniteAverage.lean",
       "imports": [],
       "externalImportCount": 8
+    },
+    {
+      "name": "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+      "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/FiniteCollision.lean",
+      "imports": [],
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
@@ -1266,6 +1265,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.AffineSpace.Translation",
         "LeanCondensedMatter.Math.LinearAlgebra.Eigenspace.Conjugation",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
@@ -1662,7 +1662,6 @@
       "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/Moment.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization"
       ],
@@ -6736,6 +6735,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Disorder.Moments"
@@ -6920,7 +6920,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.KuboBastin.CommonEnergy",
@@ -7079,15 +7079,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Transport.Streda.GeneralizedStatic",
-      "sourceFile": "LeanCondensedMatter/Transport/Streda/GeneralizedStatic.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.KuboBastin.Finite",
-        "LeanCondensedMatter.Transport.Streda.Integration"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Streda.Integration",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/Integration.lean",
       "imports": [],
@@ -7127,16 +7118,6 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.Transport.Streda.StaticChannelIdentification",
-      "sourceFile": "LeanCondensedMatter/Transport/Streda/StaticChannelIdentification.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
-        "LeanCondensedMatter.Transport.Streda.GeneralizedStatic",
-        "LeanCondensedMatter.Transport.Streda.TraceSpectral"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Streda.TraceKernel",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/TraceKernel.lean",
       "imports": [
@@ -7170,13 +7151,11 @@
       "imports": [
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
-        "LeanCondensedMatter.Transport.Streda.GeneralizedStatic",
         "LeanCondensedMatter.Transport.Streda.Integration",
         "LeanCondensedMatter.Transport.Streda.InterbandPole",
         "LeanCondensedMatter.Transport.Streda.OperatorKernel",
         "LeanCondensedMatter.Transport.Streda.ResponseMatrixRepresentation",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
-        "LeanCondensedMatter.Transport.Streda.StaticChannelIdentification",
         "LeanCondensedMatter.Transport.Streda.TraceKernel",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation",
         "LeanCondensedMatter.Transport.Streda.TraceSpectral"

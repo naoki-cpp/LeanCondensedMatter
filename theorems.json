@@ -7342,7 +7342,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) (S : Finset α),\n  W.normalizedObjectMoment.toFun S = W.objectMoment S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) (S : Finset α),\n  ↑W.normalizedObjectMoment S = W.objectMoment S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7380,7 +7380,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) {S : Finset α},\n  S ≠ ∅ → ↑W.normalizedObjectMoment.cumulant S = W.connectedContribution S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) {S : Finset α},\n  S ≠ ∅ → Finpartition.cumulantFromMoment (↑W.normalizedObjectMoment) S = W.connectedContribution S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7460,251 +7460,6 @@
       "Combinatorics.permutationSum_eq_momentFromCumulant"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (m : Combinatorics.NormalizedSetFunction α R) (S : Finset α),\n  ↑m.cumulant S = Finpartition.cumulantFromMoment m.toFun S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.NormalizedSetFunction.cumulant_apply",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (κ : { f // f ∅ = 0 }),\n  (Combinatorics.NormalizedSetFunction.moment κ).cumulant = κ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.NormalizedSetFunction.cumulant_moment",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
-    "externalAxioms": [],
-    "docString": "Cumulant after moment is the identity on normalized finite-set functions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Finpartition.cumulantFromMoment_momentFromCumulant"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.NormalizedSetFunction.momentCumulantEquiv"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : One R] {f g : Combinatorics.NormalizedSetFunction α R},\n  (∀ (S : Finset α), f.toFun S = g.toFun S) → f = g",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.NormalizedSetFunction.ext",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.NormalizedSetFunction.ext_iff",
-      "Combinatorics.NormalizedSetFunction.moment_cumulant",
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.NormalizedSetFunction.ext_iff",
-      "Combinatorics.NormalizedSetFunction.moment_cumulant",
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : One R] {f g : Combinatorics.NormalizedSetFunction α R},\n  f = g ↔ ∀ (S : Finset α), f.toFun S = g.toFun S",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.NormalizedSetFunction.ext_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.NormalizedSetFunction.ext"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (κ : { f // f ∅ = 0 }) (S : Finset α),\n  (Combinatorics.NormalizedSetFunction.moment κ).toFun S = Finpartition.momentFromCumulant (↑κ) S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.NormalizedSetFunction.moment_apply",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (m : Combinatorics.NormalizedSetFunction α R), Combinatorics.NormalizedSetFunction.moment m.cumulant = m",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.NormalizedSetFunction.moment_cumulant",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
-    "externalAxioms": [],
-    "docString": "Moment after cumulant is the identity on normalized finite-set functions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.NormalizedSetFunction.ext",
-      "Finpartition.momentFromCumulant_cumulantFromMoment"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.NormalizedSetFunction.momentCumulantEquiv"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24649,7 +24404,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (data : FiniteAngularKernel.AngularKernelMoments Ω) (p : Ω) (i : Fin 3),\n  FiniteAngularKernel.angularCollision data.kernel (fun q => data.direction q i) p =\n    -data.momentumRate * data.direction p i",
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (data : FiniteAngularKernel.AngularKernelMoments Ω) (p : Ω) (i : Fin 3),\n  finiteCollision data.kernel (fun q => data.direction q i) p = -data.momentumRate * data.direction p i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24669,7 +24424,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "FiniteAngularKernel.angularCollision_of_gain"
+      "finiteCollision_of_gain"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -24689,7 +24444,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (data : FiniteAngularKernel.AngularKernelMoments Ω) (p : Ω) (i j : Fin 3),\n  FiniteAngularKernel.angularCollision data.kernel (FiniteAngularKernel.quadrupoleMode data.direction i j) p =\n    -data.degreeTwoRate * FiniteAngularKernel.quadrupoleMode data.direction i j p",
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (data : FiniteAngularKernel.AngularKernelMoments Ω) (p : Ω) (i j : Fin 3),\n  finiteCollision data.kernel (FiniteAngularKernel.quadrupoleMode data.direction i j) p =\n    -data.degreeTwoRate * FiniteAngularKernel.quadrupoleMode data.direction i j p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24711,8 +24466,8 @@
       "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.quadrupoleAmplitude_eq"
     ],
     "dependencies": [
-      "FiniteAngularKernel.angularCollision_of_gain",
-      "_private.LeanCondensedMatter.Math.Geometry.FiniteAngularKernel.0.FiniteAngularKernel.AngularKernelMoments.quadrupole_gain"
+      "_private.LeanCondensedMatter.Math.Geometry.FiniteAngularKernel.0.FiniteAngularKernel.AngularKernelMoments.quadrupole_gain",
+      "finiteCollision_of_gain"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -24720,136 +24475,6 @@
       "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.quadrupoleAmplitude_eq"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (kernel : Ω → Ω → ℝ) (c : ℝ) (f : Ω → ℝ) (p : Ω),\n  FiniteAngularKernel.angularCollision kernel (fun q => c * f q) p = c * FiniteAngularKernel.angularCollision kernel f p",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "FiniteAngularKernel.angularCollision_const_mul",
-    "module": "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
-    "externalAxioms": [],
-    "docString": "Multiplying an angular mode by a constant commutes with finite scattering.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.quadrupoleAmplitude_eq"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.quadrupoleAmplitude_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (kernel : Ω → Ω → ℝ) (f : Ω → ℝ) (p : Ω),\n  FiniteAngularKernel.angularCollision kernel f p = ∑ q, kernel p q * f q - (∑ q, kernel p q) * f p",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "FiniteAngularKernel.angularCollision_eq",
-    "module": "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "FiniteAngularKernel.angularCollision_of_gain"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "FiniteAngularKernel.angularCollision_of_gain"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (kernel : Ω → Ω → ℝ) (f : Ω → ℝ) (total gain : ℝ) (p : Ω),\n  ∑ q, kernel p q = total →\n    ∑ q, kernel p q * f q = gain * f p → FiniteAngularKernel.angularCollision kernel f p = (gain - total) * f p",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "FiniteAngularKernel.angularCollision_of_gain",
-    "module": "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
-    "externalAxioms": [],
-    "docString": "If a finite kernel has constant row sum and the gain operator acts by a scalar,\nthe gain-minus-loss operator acts by the difference of the two coefficients.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "FiniteAngularKernel.AngularKernelMoments.collision_coordinate",
-      "FiniteAngularKernel.AngularKernelMoments.collision_quadrupole"
-    ],
-    "dependencies": [
-      "FiniteAngularKernel.angularCollision_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "FiniteAngularKernel.AngularKernelMoments.collision_coordinate",
-      "FiniteAngularKernel.AngularKernelMoments.collision_quadrupole"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25661,7 +25286,9 @@
       "Finpartition.cumulantFromMoment_eq_zero_of_straddles"
     ],
     "dependencies": [
-      "Finpartition.cumulantFromMoment_momentFromCumulant",
+      "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
+      "Finpartition.momentFromCumulant_cumulantFromMoment",
+      "Finpartition.weightedMomentFromCumulant_one",
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
     ],
     "crossModuleDirectWrapper": false,
@@ -25788,9 +25415,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
-      "Combinatorics.NormalizedSetFunction.cumulant_moment",
       "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.momentFromCumulant_cumulantFromMoment"
     ],
     "dependencies": [
@@ -25801,12 +25426,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
-      "Combinatorics.NormalizedSetFunction.cumulant_moment",
       "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.momentFromCumulant_cumulantFromMoment"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25915,7 +25538,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    ∀ (κ κ' : Finset α → R),\n      (∀ (S : Finset α),\n          S ≠ ∅ → Finpartition.weightedMomentFromCumulant w κ S = Finpartition.weightedMomentFromCumulant w κ' S) →\n        ∀ (S : Finset α), S ≠ ∅ → κ S = κ' S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    ∀ (κ κ' : Finset α → R) {S : Finset α},\n      (∀ T ⊆ S,\n          T ≠ ∅ → Finpartition.weightedMomentFromCumulant w κ T = Finpartition.weightedMomentFromCumulant w κ' T) →\n        S ≠ ∅ → κ S = κ' S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25930,10 +25553,11 @@
     "name": "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
     "externalAxioms": [],
-    "docString": "Unit-top weighted moments determine all nonempty connected weights. The empty-set\nconnected value is invisible to the transform because partition blocks are nonempty.",
+    "docString": "Unit-top weighted moments on nonempty subsets of `S` determine its connected weight.\nThe transform never reads an empty block.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.momentFromCumulant_cumulantFromMoment",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
     ],
@@ -25944,10 +25568,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.momentFromCumulant_cumulantFromMoment",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26027,7 +25652,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.NormalizedSetFunction.moment_cumulant",
+      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.weightedCumulantFromMoment_one",
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
     ],
@@ -26038,7 +25663,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.NormalizedSetFunction.moment_cumulant",
+      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.weightedCumulantFromMoment_one",
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
     ],
@@ -26064,7 +25689,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -26076,8 +25701,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
     "dependencies": [
       "Finpartition.weightedMomentFromCumulant_empty",
@@ -26086,10 +25710,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.momentFromCumulant_eq_of_card_recurrence",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28168,6 +27791,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
+      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.momentFromCumulant_empty",
       "Finpartition.weightedCumulantFromMoment_one"
     ],
@@ -28176,10 +27800,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
+      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.momentFromCumulant_empty",
       "Finpartition.weightedCumulantFromMoment_one"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32622,7 +32247,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E]\n  (geometry : LatticeGeometry Site E) (d : E →ₗ[ℝ] ℝ) (ℏ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ : Site →₀ ℂ) (x : Site),\n      ((geometry.directionalPosition d) ψ) x =\n        QuantumTheory.physicalGenerator ℏ fun t =>\n          Complex.exp (↑t * (-(Complex.I / ↑ℏ) * ↑(d (geometry.position x)))) * ψ x",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E]\n  (geometry : LatticeGeometry Site E) (d : E →ₗ[ℝ] ℝ) (ℏ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ : Site →₀ ℂ) (x : Site),\n      ((geometry.directionalPosition d) ψ) x =\n        (Complex.I * ↑ℏ) • deriv (fun t => Complex.exp (↑t * (-(Complex.I / ↑ℏ) * ↑(d (geometry.position x)))) * ψ x) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32634,7 +32259,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "LatticeGeometry.directionalPosition_eq_physicalGenerator",
+    "name": "LatticeGeometry.directionalPosition_eq_smul_deriv",
     "module": "LeanCondensedMatter.QuantumTheory.PositionGenerator",
     "externalAxioms": [],
     "docString": "The existing coordinate multiplication operator is also the generator\nof its position-dependent phase. This does not assume that the lattice\nadmits a momentum representation.",
@@ -32642,7 +32267,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.physicalGenerator_phase"
+      "QuantumTheory.smul_deriv_phase"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -37084,7 +36709,7 @@
     "dependents": [
       "LinearPMap.norm_boundedEvolution_apply_sub_le",
       "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -37092,7 +36717,7 @@
     "compiledConsumers": [
       "LinearPMap.norm_boundedEvolution_apply_sub_le",
       "LinearPMap.resolventApproximationEvolution_apply_hasDerivAt",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -37310,7 +36935,7 @@
       "LinearPMap.resolventApproximationEvolution_zero",
       "LinearPMap.stoneEvolution_zero",
       "QuantumTheory.LinearResponse.freePropagator_zero",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -37320,7 +36945,7 @@
       "LinearPMap.resolventApproximationEvolution_zero",
       "LinearPMap.stoneEvolution_zero",
       "QuantumTheory.LinearResponse.freePropagator_zero",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator"
+      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -41286,7 +40911,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -41298,15 +40923,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Lorentzian.norm_spectralKernel_mul_le"
+      "Lorentzian.norm_spectralKernel_mul_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_nonneg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Lorentzian.norm_spectralKernel_mul_le"
+      "Lorentzian.norm_spectralKernel_mul_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_nonneg"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49381,7 +49008,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential)\n  (ψ : ↥QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D),\n  ↑(QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential) ψ =\n    QuantumTheory.physicalGenerator evolution.hbar fun t => (evolution.propagator t) ↑ψ",
+    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential)\n  (ψ : ↥QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D),\n  ↑(QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential) ψ =\n    (Complex.I * ↑evolution.hbar) • deriv (fun t => (evolution.propagator t) ↑ψ) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49393,7 +49020,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
+    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
     "externalAxioms": [],
     "docString": "On the Hamiltonian domain, the unbounded Hamiltonian is the same physical\ninfinitesimal generator of time translations as in bounded quantum theory.",
@@ -49402,7 +49029,7 @@
     "dependents": [],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hbar_ne_zero",
-      "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative"
+      "QuantumTheory.smul_deriv_eq_of_schrodingerDerivative"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -49441,7 +49068,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.integral_density_rate_eq_zero",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval"
@@ -49450,7 +49077,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.integral_density_rate_eq_zero",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity",
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval"
@@ -55030,7 +54657,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ) (ψ : V) (x : ℝ × ℝ)\n  (D : ℝ × ℝ →L[ℝ] ℂ) (ℏ : ℝ),\n  HasFDerivAt (evaluate ψ) D x →\n    (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n      (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n        evaluate ((P u) ψ) x = -Complex.I * ↑ℏ * D (1, 0) →\n          evaluate ((P v) ψ) x = -Complex.I * ↑ℏ * D (0, 1) →\n            evaluate (((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]) ψ) x =\n              QuantumTheory.physicalGenerator ℏ fun t =>\n                evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation t x)",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ) (ψ : V) (x : ℝ × ℝ)\n  (D : ℝ × ℝ →L[ℝ] ℂ) (ℏ : ℝ),\n  HasFDerivAt (evaluate ψ) D x →\n    (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n      (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n        evaluate ((P u) ψ) x = -Complex.I * ↑ℏ * D (1, 0) →\n          evaluate ((P v) ψ) x = -Complex.I * ↑ℏ * D (0, 1) →\n            evaluate (((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]) ψ) x =\n              (Complex.I * ↑ℏ) •\n                deriv (fun t => evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation t x)) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55074,7 +54701,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ)\n  (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ) (f : ℝ × ℝ → ℝ) (Dψ : ℝ × ℝ →L[ℝ] ℂ) (Df : ℝ × ℝ →L[ℝ] ℝ),\n  HasFDerivAt (evaluate ψ) Dψ x →\n    HasFDerivAt f Df x →\n      (∀ (χ : V) (y : ℝ × ℝ), evaluate (M χ) y = ↑(f y) * evaluate χ y) →\n        (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n          (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n            (∀ (χ : V) (D : ℝ × ℝ →L[ℝ] ℂ),\n                HasFDerivAt (evaluate χ) D x →\n                  evaluate ((P u) χ) x = -Complex.I * ↑ℏ * D (1, 0) ∧\n                    evaluate ((P v) χ) x = -Complex.I * ↑ℏ * D (0, 1)) →\n              evaluate\n                  (((LinearMap.symmetrizedProduct M)\n                      ((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]))\n                    ψ)\n                  x =\n                QuantumTheory.physicalGenerator ℏ fun t =>\n                  ↑√(QuantumMechanics.SingleParticle.localPlanarRotationJacobian f x t) *\n                    evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f x) x)",
+    "statement": "∀ {E : Type u_1} {V : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℂ E] [inst_2 : AddCommGroup V]\n  [inst_3 : _root_.Module ℂ V] (M : V →ₗ[ℂ] V) (X P : E →ₗ[ℂ] V →ₗ[ℂ] V) (u v : E) (evaluate : V →ₗ[ℂ] ℝ × ℝ → ℂ)\n  (ψ : V) (x : ℝ × ℝ) (ℏ : ℝ) (f : ℝ × ℝ → ℝ) (Dψ : ℝ × ℝ →L[ℝ] ℂ) (Df : ℝ × ℝ →L[ℝ] ℝ),\n  HasFDerivAt (evaluate ψ) Dψ x →\n    HasFDerivAt f Df x →\n      (∀ (χ : V) (y : ℝ × ℝ), evaluate (M χ) y = ↑(f y) * evaluate χ y) →\n        (∀ (χ : V), evaluate ((X u) χ) x = ↑x.1 * evaluate χ x) →\n          (∀ (χ : V), evaluate ((X v) χ) x = ↑x.2 * evaluate χ x) →\n            (∀ (χ : V) (D : ℝ × ℝ →L[ℝ] ℂ),\n                HasFDerivAt (evaluate χ) D x →\n                  evaluate ((P u) χ) x = -Complex.I * ↑ℏ * D (1, 0) ∧\n                    evaluate ((P v) χ) x = -Complex.I * ↑ℏ * D (0, 1)) →\n              evaluate\n                  (((LinearMap.symmetrizedProduct M)\n                      ((QuantumMechanics.SingleParticle.orbitalAngularMomentum X P) ![u, v]))\n                    ψ)\n                  x =\n                (Complex.I * ↑ℏ) •\n                  deriv\n                    (fun t =>\n                      ↑√(QuantumMechanics.SingleParticle.localPlanarRotationJacobian f x t) *\n                        evaluate ψ (QuantumMechanics.SingleParticle.inversePlanarRotation (t * f x) x))\n                    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60190,6 +59817,7 @@
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
       "QuantumTheory.Transport.finiteConductivityTableValue_ofEigenbasis",
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
     "dependencies": [
@@ -60201,9 +59829,10 @@
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility",
       "QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable",
       "QuantumTheory.Transport.finiteConductivityTableValue_ofEigenbasis",
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann",
       "SecondQuantization.Fermionic.Transport.adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60874,7 +60503,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (x : H),\n  ↑system.hamiltonian x =\n    QuantumTheory.physicalGenerator system.hbar fun t => (QuantumTheory.LinearResponse.freePropagator system t) x",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (x : H),\n  ↑system.hamiltonian x =\n    (Complex.I * ↑system.hbar) • deriv (fun t => (QuantumTheory.LinearResponse.freePropagator system t) x) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -60886,7 +60515,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator",
+    "name": "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
     "externalAxioms": [],
     "docString": "The Hamiltonian is the physical infinitesimal generator of time translations\non every vector, with the same definition as other continuous transformations.",
@@ -60896,7 +60525,7 @@
     "dependencies": [
       "LinearPMap.boundedEvolution_apply_hasDerivAt",
       "LinearPMap.boundedEvolution_zero",
-      "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative"
+      "QuantumTheory.smul_deriv_eq_of_schrodingerDerivative"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -63669,16 +63298,18 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
-      "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral"
+      "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
+      "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.ordered_frequencyTerm_sub_static"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
-      "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral"
+      "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
+      "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.ordered_frequencyTerm_sub_static"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -73662,7 +73293,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_radialKernel_integral",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.psi_diagonal_product"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.psi_minor_eq_of_moments"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -88055,7 +87686,7 @@
     ],
     "dependencies": [
       "FiniteAngularKernel.AngularKernelMoments.collision_quadrupole",
-      "FiniteAngularKernel.angularCollision_const_mul"
+      "finiteCollision_const_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -89349,7 +88980,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (site : Fin 2),\n  (fun i j =>\n      QuantumTheory.physicalGenerator 1 fun θ =>\n        QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation site θ i j) =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment site",
+    "statement": "∀ (site : Fin 2),\n  (fun i j =>\n      (Complex.I * ↑1) •\n        deriv (fun θ => QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation site θ i j) 0) =\n    QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment site",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -94378,7 +94009,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (ℏ : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace) (speed : ℝ) (i j : Fin 2),\n  (↑speed • (QuantumTheory.SpinHalf.spinMatrix ℏ) component) i j =\n    QuantumTheory.physicalGenerator ℏ fun t => QuantumTheory.SpinHalf.spinRotation component (t * speed) i j",
+    "statement": "∀ (ℏ : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace) (speed : ℝ) (i j : Fin 2),\n  (↑speed • (QuantumTheory.SpinHalf.spinMatrix ℏ) component) i j =\n    (Complex.I * ↑ℏ) • deriv (fun t => QuantumTheory.SpinHalf.spinRotation component (t * speed) i j) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -94398,7 +94029,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.physicalGenerator_exp"
+      "QuantumTheory.smul_deriv_exp"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -96866,15 +96497,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (i : ι), ↑ensemble.baseHamiltonian (b i) = ↑(energy i) • b i) →\n        ∀ (A : QuantumTheory.Observable H) (occupation : ι → ℝ),\n          (∀ (i : ι), ↑A (b i) = ↑(occupation i) • b i) →\n            ∀ (m : ι),\n              inner ℂ (b m) ((ensemble.regularizedBornCollisionIntegral hbar hbar_pos η ↑A) (b m)) =\n                ∑ n,\n                  (↑(2 / hbar ^ 2 * Lorentzian.spectralKernel ((energy m - energy n) / hbar) η) *\n                      ensemble.average fun ω => ↑(‖inner ℂ (b m) (↑(ensemble.impurityPotential ω) (b n))‖ ^ 2)) *\n                    ↑(occupation m - occupation n)",
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (i : ι), ↑ensemble.baseHamiltonian (b i) = ↑(energy i) • b i) →\n        ∀ (A : QuantumTheory.Observable H) (occupation : ι → ℝ),\n          (∀ (i : ι), ↑A (b i) = ↑(occupation i) • b i) →\n            ∀ (m : ι),\n              inner ℂ (b m) ((ensemble.regularizedBornCollisionIntegral hbar hbar_pos η ↑A) (b m)) =\n                -↑(finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy) occupation m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -96885,7 +96516,9 @@
     "docString": "The positive-rate Born collision integral on a diagonal operator is\nthe finite energy-basis gain-loss sum. The Lorentzian is expressed in\nfrequency units, with switching rate `η` (inverse time). This is the\nregularized form of the diagonal collision term in Eq. (27) of Culcer,\nSekine and MacDonald (2017), not the zero-rate continuum limit.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
+    ],
     "dependencies": [
       "LinearMap.map_finiteWeightedSum",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
@@ -96893,8 +96526,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -98118,6 +97753,88 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar η : ℝ),\n  0 ≤ η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ) (m n : ι),\n      0 ≤ ensemble.regularizedBornTransitionRate hbar η b energy m n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_nonneg",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "The regularized Born transition weights are nonnegative.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Lorentzian.spectralKernel_nonneg"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ) (m n : ι),\n  ensemble.regularizedBornTransitionRate hbar η b energy m n =\n    ensemble.regularizedBornTransitionRate hbar η b energy n m",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_symm",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "Self-adjoint impurity potentials and even Lorentzian detuning give\nsymmetric transition rates, including degenerate energies.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (retardedGreen advancedGreen vertex : H →L[ℂ] H),\n  (ensemble.retardedAdvancedLadderCLM retardedGreen advancedGreen) vertex =\n    ensemble.secondMoment (retardedGreen * vertex * advancedGreen)",
     "standardAxioms": [
       "Classical.choice",
@@ -98508,6 +98225,48 @@
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_star",
       "QuantumTheory.Transport.star_resolvent_spectralParameterOfRegulator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (i : ι), ↑ensemble.baseHamiltonian (b i) = ↑(energy i) • b i) →\n        ∀ (A : QuantumTheory.Observable H) (occupation : ι → ℝ),\n          (∀ (i : ι), ↑A (b i) = ↑(occupation i) • b i) →\n            ∑ m, inner ℂ (b m) ((ensemble.regularizedBornCollisionIntegral hbar hbar_pos η ↑A) (b m)) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "Total diagonal occupation is conserved by the finite-basis Born\ncollision operator. This cancellation does not assert dynamical closure\nof the diagonal sector or a continuum kinetic limit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_symm",
+      "sum_finiteCollision_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -99352,7 +99111,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {response : ℂ} (representation : QuantumTheory.Transport.RegularizedStredaRepresentation response),\n  response =\n    QuantumTheory.Transport.regularizedStredaFermiSurface representation.toRegularizedStredaIntegralData +\n      QuantumTheory.Transport.regularizedStredaFermiSea representation.toRegularizedStredaIntegralData",
     "standardAxioms": [
       "Classical.choice",
@@ -99371,20 +99130,14 @@
     "docString": "Any response equipped with the explicit energy representation and analytic hypotheses splits\nas its named regularized Fermi-surface and Fermi-sea contributions.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.TracedStredaAnalyticData.staticChannelConductivity_eq_surface_add_sea",
-      "QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse_eq_surface_add_sea_add_observableVariation"
-    ],
+    "dependents": [],
     "dependencies": [
       "QuantumTheory.Transport.regularizedBastinEnergyIntegral_eq_surface_add_sea"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.TracedStredaAnalyticData.staticChannelConductivity_eq_surface_add_sea",
-      "QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse_eq_surface_add_sea_add_observableVariation"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -99761,140 +99514,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] [inst_4 : FiniteDimensional ℂ H]\n  (convention : QuantumTheory.Transport.PositiveVolume) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (eta lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ),\n  QuantumTheory.Transport.StaticChannelTracedBastinIdentity convention system data channel eta lowerEnergy upperEnergy\n      occupation →\n    QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse system data channel eta =\n      ↑convention.volume * -↑eta *\n        QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral (↑system.hamiltonian) channel.measured\n          channel.source (QuantumTheory.Transport.kuboBastinEnergyBroadening system.hbar eta) lowerEnergy upperEnergy\n          occupation",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.channelResponse_eq_scaledTracedBastin",
-    "module": "LeanCondensedMatter.Transport.Streda.StaticChannelIdentification",
-    "externalAxioms": [],
-    "docString": "The assumed identity identifies the complete response, including observable variation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_tracedBastin"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_vertexSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_tracedBastin"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] [inst_4 : FiniteDimensional ℂ H]\n  (convention : QuantumTheory.Transport.PositiveVolume) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (eta lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ),\n  QuantumTheory.Transport.StaticChannelTracedBastinIdentity convention system data channel eta lowerEnergy upperEnergy\n      occupation →\n    0 < eta →\n      QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential convention 0 eta\n          (QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse system data channel eta) =\n        QuantumTheory.Transport.regularizedBastinSpectralEnergyIntegral system data channel.measured channel.source\n          (QuantumTheory.Transport.kuboBastinEnergyBroadening system.hbar eta) lowerEnergy upperEnergy occupation",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_spectralEnergyIntegral",
-    "module": "LeanCondensedMatter.Transport.Streda.StaticChannelIdentification",
-    "externalAxioms": [],
-    "docString": "At positive switching rate the same conditional identification has a spectral form.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_tracedBastin",
-      "QuantumTheory.Transport.kuboBastinEnergyBroadening_pos",
-      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] [inst_4 : FiniteDimensional ℂ H]\n  (convention : QuantumTheory.Transport.PositiveVolume) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (eta lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ),\n  QuantumTheory.Transport.StaticChannelTracedBastinIdentity convention system data channel eta lowerEnergy upperEnergy\n      occupation →\n    eta ≠ 0 →\n      QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential convention 0 eta\n          (QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse system data channel eta) =\n        QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral (↑system.hamiltonian) channel.measured\n          channel.source (QuantumTheory.Transport.kuboBastinEnergyBroadening system.hbar eta) lowerEnergy upperEnergy\n          occupation",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_tracedBastin",
-    "module": "LeanCondensedMatter.Transport.Streda.StaticChannelIdentification",
-    "externalAxioms": [],
-    "docString": "Nonzero switching rate permits cancellation of the exact static normalization.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_spectralEnergyIntegral",
-      "QuantumTheory.Transport.TracedStredaAnalyticData.staticChannelConductivity_eq_surface_add_sea"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.channelResponse_eq_scaledTracedBastin",
-      "QuantumTheory.Transport.finiteVolumeConductivityDenominator_ne_zero",
-      "QuantumTheory.Transport.finiteVolumeConductivityNormalization_zero_frequency"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_spectralEnergyIntegral",
-      "QuantumTheory.Transport.TracedStredaAnalyticData.staticChannelConductivity_eq_surface_add_sea"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100405,47 +100024,6 @@
     "dependencies": [
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedBastinEnergyIntegral_eq_traced",
       "QuantumTheory.Transport.regularizedBastinEnergyIntegral_eq_sea_of_occupationDerivative_eq_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] [inst_4 : FiniteDimensional ℂ H]\n  (convention : QuantumTheory.Transport.PositiveVolume) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (eta lowerEnergy upperEnergy : ℝ)\n  (occupation occupationDerivative : ℝ → ℂ)\n  (analyticData :\n    QuantumTheory.Transport.TracedStredaAnalyticData (↑system.hamiltonian) channel.measured channel.source\n      (QuantumTheory.Transport.kuboBastinEnergyBroadening system.hbar eta) lowerEnergy upperEnergy occupation\n      occupationDerivative),\n  QuantumTheory.Transport.StaticChannelTracedBastinIdentity convention system data channel eta lowerEnergy upperEnergy\n      occupation →\n    eta ≠ 0 →\n      QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential convention 0 eta\n          (QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse system data channel eta) =\n        QuantumTheory.Transport.regularizedStredaFermiSurface analyticData.toRegularizedStredaIntegralData +\n          QuantumTheory.Transport.regularizedStredaFermiSea analyticData.toRegularizedStredaIntegralData",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.TracedStredaAnalyticData.staticChannelConductivity_eq_surface_add_sea",
-    "module": "LeanCondensedMatter.Transport.Streda.StaticChannelIdentification",
-    "externalAxioms": [],
-    "docString": "The identified normalized complete response has the regularized surface-plus-sea split.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.RegularizedStredaRepresentation.response_eq_surface_add_sea",
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_tracedBastin"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -101178,6 +100756,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (volume : QuantumTheory.Transport.PositiveVolume) (hbar ω η : ℝ)\n  (table : QuantumTheory.Transport.FiniteConductivityTable ι),\n  0 < hbar →\n    0 < η →\n      (∀ (m n : ι),\n          table.lehmann.energy m = table.lehmann.energy n → table.lehmann.probability m = table.lehmann.probability n) →\n        QuantumTheory.Transport.finiteConductivityTableValue volume hbar ω η table =\n          (∑ mn,\n                Complex.I * ↑hbar * ↑(table.lehmann.probability mn.2 - table.lehmann.probability mn.1) *\n                      table.lehmann.matrixA mn.1 mn.2 *\n                    table.lehmann.matrixB mn.2 mn.1 /\n                  (↑(table.lehmann.energy mn.1 - table.lehmann.energy mn.2) *\n                    (↑(table.lehmann.energy mn.1 - table.lehmann.energy mn.2) + ↑hbar * ↑ω +\n                      Complex.I * (↑hbar * ↑η)))) /\n              ↑volume.volume +\n            (QuantumTheory.LinearResponse.finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact) *\n              QuantumTheory.Transport.finiteVolumeConductivityNormalization volume ω η",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann",
+    "module": "LeanCondensedMatter.Transport.FiniteConductivityTable",
+    "externalAxioms": [],
+    "docString": "Exact finite Kubo–Greenwood subtraction formula, with the possible uncancelled\nstatic response displayed separately. The first sum has one unshifted energy\ndifference and one causal shifted difference, not two independently broadened\nsingle-particle Green functions. The only zero-gap condition is that occupations\nagree within each degenerate eigenspace.\n\nIf the static paramagnetic response and contact cancel, the last term vanishes.\nSuch cancellation must be established from the physical source/observable coupling;\nit is not an assumption of this identity. No thermodynamic or DC limit is taken.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.finiteVolumeConductivityDenominator_ne_zero",
+      "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.ordered_frequencyTerm_sub_static"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (omega eta : ℝ),\n  QuantumTheory.Transport.finiteConductivityTableValue volume system.hbar omega eta\n      (QuantumTheory.Transport.finiteConductivityTableOfEigenbasis system data channel) =\n    (QuantumTheory.LinearResponse.eigenbasisLehmannSeries system data channel.measured channel.source omega eta +\n        (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data).toContinuousLinearMap\n          channel.observableVariation) *\n      QuantumTheory.Transport.finiteVolumeConductivityNormalization volume omega eta",
     "standardAxioms": [
       "Classical.choice",
@@ -101452,7 +101075,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -101464,19 +101087,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.channelResponse_eq_scaledTracedBastin",
-      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_occupationResolved",
-      "QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse_eq_surface_add_sea_add_observableVariation"
+      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_occupationResolved"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.channelResponse_eq_scaledTracedBastin",
-      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_occupationResolved",
-      "QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse_eq_surface_add_sea_add_observableVariation"
+      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_occupationResolved"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101524,47 +101143,6 @@
       "QuantumTheory.Models.RashbaExchange.projectorBastinTraceIntegrandFor_eq_band_sum"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (eta : ℝ)\n  (representation :\n    QuantumTheory.Transport.RegularizedStredaRepresentation\n      (QuantumTheory.Transport.finiteStaticKuboBastinChannelVertexResponse system data channel eta)),\n  QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse system data channel eta =\n    QuantumTheory.Transport.regularizedStredaFermiSurface representation.toRegularizedStredaIntegralData +\n        QuantumTheory.Transport.regularizedStredaFermiSea representation.toRegularizedStredaIntegralData +\n      (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data).toContinuousLinearMap\n        channel.observableVariation",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.finiteStaticKuboBastinChannelResponse_eq_surface_add_sea_add_observableVariation",
-    "module": "LeanCondensedMatter.Transport.Streda.GeneralizedStatic",
-    "externalAxioms": [],
-    "docString": "Once the static two-vertex response is equipped with an explicit regularized Středa energy\nrepresentation, the complete generalized response is its surface-plus-sea decomposition plus the\nunchanged observable-variation expectation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.RegularizedStredaRepresentation.response_eq_surface_add_sea",
-      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_vertexSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101730,14 +101308,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_tracedBastin",
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann",
       "QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential_neg_factor"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_tracedBastin",
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann",
       "QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential_neg_factor"
     ],
     "compiledConsumerCount": 2,
@@ -101798,7 +101376,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (convention : QuantumTheory.Transport.PositiveVolume) (eta : ℝ),\n  QuantumTheory.Transport.finiteVolumeConductivityNormalization convention 0 eta = (↑convention.volume * -↑eta)⁻¹",
     "standardAxioms": [
       "Classical.choice",
@@ -101806,7 +101384,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -101817,16 +101395,12 @@
     "docString": "At zero frequency, the electric-field normalization keeps the finite switching rate and volume\nexplicit.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_tracedBastin"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_tracedBastin"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -102868,8 +102442,54 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (ω η : ℝ),\n  0 < η →\n    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n        (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n          (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) ω η) =\n      QuantumTheory.Transport.finiteConductivityTableValue volume system.hbar ω η\n        (QuantumTheory.Transport.finiteConductivityTableOfEigenbasis system data channel)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
+    "module": "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis",
+    "externalAxioms": [],
+    "docString": "At positive switching rate the normalized infinite-observation-time response\nof any channel in a finite eigenbasis state is exactly its scalar conductivity\ntable evaluation (the finite Kubo–Greenwood representation).\nNo current realization or particle statistics enters the identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries",
+      "QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform_commutator_eq_susceptibility",
+      "QuantumTheory.Transport.finiteConductivityTableValue_ofEigenbasis"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (ω η : ℝ),\n  0 < η →\n    (∀ (m n : ι), data.energy m = data.energy n → data.probability m = data.probability n) →\n      QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η\n          (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n            (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data) ω η) =\n        (∑ mn,\n              Complex.I * ↑system.hbar * ↑(data.probability mn.2 - data.probability mn.1) *\n                    inner ℂ (data.basis mn.1) (channel.measured (data.basis mn.2)) *\n                  inner ℂ (data.basis mn.2) (channel.source (data.basis mn.1)) /\n                (↑(data.energy mn.1 - data.energy mn.2) *\n                  (↑(data.energy mn.1 - data.energy mn.2) + ↑system.hbar * ↑ω + Complex.I * (↑system.hbar * ↑η)))) /\n            ↑volume.volume +\n          (QuantumTheory.LinearResponse.eigenbasisLehmannSeries system data channel.measured channel.source 0 0 +\n              (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data).toContinuousLinearMap\n                channel.observableVariation) *\n            QuantumTheory.Transport.finiteVolumeConductivityNormalization volume ω η",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -102881,17 +102501,17 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
+    "name": "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann",
     "module": "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis",
     "externalAxioms": [],
-    "docString": "At positive switching rate the normalized infinite-observation-time response\nof any channel in a finite eigenbasis state is exactly its scalar conductivity\ntable evaluation (the finite Kubo–Greenwood representation).\nNo current realization or particle statistics enters the identity.",
+    "docString": "The physical finite-eigenbasis channel conductivity admits the exact static-subtracted\nLehmann representation. The leftover static response, including the actual contact, is\nkept explicit. Equal probabilities on degenerate energy levels suffice; no trace-level\nBastin identity or Ward identity is assumed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries",
-      "QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform_commutator_eq_susceptibility",
-      "QuantumTheory.Transport.finiteConductivityTableValue_ofEigenbasis"
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_ofEigenbasis",
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann",
+      "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -103270,7 +102890,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -103282,17 +102902,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_spectralEnergyIntegral",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_spectralEnergyIntegral",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104345,7 +103963,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] [inst_4 : FiniteDimensional ℂ H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (current₁ current₂ : H →L[ℂ] H)\n  (broadening lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ),\n  0 < broadening →\n    QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral (↑system.hamiltonian) current₁ current₂ broadening\n        lowerEnergy upperEnergy occupation =\n      QuantumTheory.Transport.regularizedBastinSpectralEnergyIntegral system data current₁ current₂ broadening\n        lowerEnergy upperEnergy occupation",
     "standardAxioms": [
       "Classical.choice",
@@ -104353,7 +103971,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -104364,18 +103982,14 @@
     "docString": "At positive broadening, the canonical traced Bastin energy integral is exactly its finite\neigenbasis spectral energy integral.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_spectralEnergyIntegral"
-    ],
+    "dependents": [],
     "dependencies": [
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_spectral_sum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.StaticChannelTracedBastinIdentity.staticConductivity_eq_spectralEnergyIntegral"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -107627,8 +107241,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.cartesianRotationGenerator_commutator",
-      "QuantumTheory.generatorMap_lie"
+      "QuantumTheory.cartesianRotationGenerator_commutator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -107648,7 +107261,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ℏ : ℝ) (axis i j : Fin 3),\n  QuantumTheory.cartesianAngularMomentum ℏ axis i j =\n    QuantumTheory.physicalGenerator ℏ fun t => QuantumTheory.cartesianRotation axis t i j",
+    "statement": "∀ (ℏ : ℝ) (axis i j : Fin 3),\n  QuantumTheory.cartesianAngularMomentum ℏ axis i j =\n    (Complex.I * ↑ℏ) • deriv (fun t => QuantumTheory.cartesianRotation axis t i j) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -107671,7 +107284,7 @@
     ],
     "dependencies": [
       "QuantumTheory.cartesianRotation_eq_exponential",
-      "QuantumTheory.physicalGenerator_exp"
+      "QuantumTheory.smul_deriv_exp"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -107814,7 +107427,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (i j a b : Fin 3),\n  QuantumTheory.cartesianOrbitalQuadrupole i j a b =\n    QuantumTheory.physicalGenerator 1 fun t => NormedSpace.exp (↑t • QuantumTheory.cartesianQuadrupoleDirection i j) a b",
+    "statement": "∀ (i j a b : Fin 3),\n  QuantumTheory.cartesianOrbitalQuadrupole i j a b =\n    (Complex.I * ↑1) • deriv (fun t => NormedSpace.exp (↑t • QuantumTheory.cartesianQuadrupoleDirection i j) a b) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -107834,7 +107447,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.physicalGenerator_exp"
+      "QuantumTheory.smul_deriv_exp"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -109510,48 +109123,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {𝔤 : Type u_1} {A : Type u_2} [inst : LieRing 𝔤] [inst_1 : LieAlgebra ℂ 𝔤] [inst_2 : LieRing A]\n  [inst_3 : LieAlgebra ℂ A] (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) (a b : 𝔤),\n  ⁅(QuantumTheory.generatorMap ℏ ρ) a, (QuantumTheory.generatorMap ℏ ρ) b⁆ =\n    (Complex.I * ↑ℏ) • (QuantumTheory.generatorMap ℏ ρ) ⁅a, b⁆",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.generatorMap_lie",
-    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
-    "externalAxioms": [],
-    "docString": "The physical generator bracket follows from preservation of the Lie bracket\nby the differential representation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.cartesianAngularMomentum_commutator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.cartesianAngularMomentum_commutator"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -111548,270 +111119,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {E : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup W]\n  [inst_3 : NormedSpace ℝ W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (ψ : E → W) (x v : E) (D : E →L[ℝ] W),\n  HasFDerivAt ψ D x → (QuantumTheory.physicalGenerator ℏ fun t => ψ (x + t • v)) = (Complex.I * ↑ℏ) • D v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.physicalGenerator_affinePullback",
-    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
-    "externalAxioms": [],
-    "docString": "The generator of an affine pullback, including spatial translations\nwith direction `-v`. No operator-domain or self-adjointness claim is implicit.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.physicalGenerator_of_hasDerivAt"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {𝔤 : Type u_1} {A : Type u_2} {W : Type u_3} [inst : LieRing 𝔤] [inst_1 : LieAlgebra ℂ 𝔤] [inst_2 : LieRing A]\n  [inst_3 : LieAlgebra ℂ A] [inst_4 : NormedAddCommGroup W] [inst_5 : NormedSpace ℝ W] [inst_6 : NormedSpace ℂ W]\n  (ℏ : ℝ) (ρ : 𝔤 →ₗ⁅ℂ⁆ A) (a : 𝔤) (realize : A →ₗ[ℂ] W) (orbit : ℝ → W),\n  HasDerivAt orbit (realize (ρ a)) 0 →\n    QuantumTheory.physicalGenerator ℏ orbit = realize ((QuantumTheory.generatorMap ℏ ρ) a)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.physicalGenerator_eq_generatorMap",
-    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
-    "externalAxioms": [],
-    "docString": "A differentiable realized orbit identifies the algebraic physical generator\nwith the infinitesimal action, including pointwise realizations on a domain.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : NormedSpace ℝ W] [inst_2 : NormedSpace ℂ W] (ℏ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {orbit : ℝ → W} {q : W}, HasDerivAt orbit (-(Complex.I / ↑ℏ) • q) 0 → QuantumTheory.physicalGenerator ℏ orbit = q",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative",
-    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
-    "externalAxioms": [],
-    "docString": "Recover a physical observable from a derivative normalized by Planck's\nconstant. The derivative hypothesis can concern only a vector in an operator\ndomain; boundedness of the generator is not required.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator",
-      "QuantumTheory.physicalGenerator_phase"
-    ],
-    "dependencies": [
-      "QuantumTheory.physicalGenerator_of_hasDerivAt"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_physicalGenerator",
-      "QuantumTheory.LinearResponse.hamiltonian_eq_physicalGenerator",
-      "QuantumTheory.physicalGenerator_phase"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {A : Type u_1} {W : Type u_2} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A]\n  [inst_3 : NormedAddCommGroup W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (G : A) (e : A →L[ℂ] W),\n  (QuantumTheory.physicalGenerator ℏ fun t => e (NormedSpace.exp (↑t • G))) = (Complex.I * ↑ℏ) • e G",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.physicalGenerator_exp",
-    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
-    "externalAxioms": [],
-    "docString": "An exponential orbit can be realized in any complex normed vector space\nby a continuous linear map, including evaluation of an operator on a vector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
-      "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
-    ],
-    "dependencies": [
-      "QuantumTheory.physicalGenerator_of_hasDerivAt"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
-      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
-      "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : NormedSpace ℝ W] [inst_2 : NormedSpace ℂ W] (ℏ : ℝ)\n  {orbit : ℝ → W} {d : W}, HasDerivAt orbit d 0 → QuantumTheory.physicalGenerator ℏ orbit = (Complex.I * ↑ℏ) • d",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.physicalGenerator_of_hasDerivAt",
-    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
-    "externalAxioms": [],
-    "docString": "A differentiable orbit gives the physical generator on its realized vector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.physicalGenerator_affinePullback",
-      "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative",
-      "QuantumTheory.physicalGenerator_exp"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.physicalGenerator_affinePullback",
-      "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative",
-      "QuantumTheory.physicalGenerator_exp"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (ℏ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (w : ℝ) (z : ℂ),\n      (QuantumTheory.physicalGenerator ℏ fun t => Complex.exp (↑t * (-(Complex.I / ↑ℏ) * ↑w)) * z) = ↑w * z",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.physicalGenerator_phase",
-    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
-    "externalAxioms": [],
-    "docString": "A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,\nrecovers multiplication by that weight. This includes position in\nconfiguration space and charge in an occupation representation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LatticeGeometry.directionalPosition_eq_physicalGenerator"
-    ],
-    "dependencies": [
-      "QuantumTheory.physicalGenerator_eq_of_schrodingerDerivative"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LatticeGeometry.directionalPosition_eq_physicalGenerator"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "QuantumTheory.planarOrbitalMatrix = InternalSpace.pauliY",
     "standardAxioms": [
@@ -111859,7 +111166,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (i j : Fin 2),\n  QuantumTheory.planarOrbitalMatrix i j =\n    QuantumTheory.physicalGenerator 1 fun t => QuantumTheory.cartesianRotation 2 t i.castSucc j.castSucc",
+    "statement": "∀ (i j : Fin 2),\n  QuantumTheory.planarOrbitalMatrix i j =\n    (Complex.I * ↑1) • deriv (fun t => QuantumTheory.cartesianRotation 2 t i.castSucc j.castSucc) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -112458,6 +111765,180 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {E : Type u_1} {W : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [inst_2 : NormedAddCommGroup W]\n  [inst_3 : NormedSpace ℝ W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (ψ : E → W) (x v : E) (D : E →L[ℝ] W),\n  HasFDerivAt ψ D x → (Complex.I * ↑ℏ) • deriv (fun t => ψ (x + t • v)) 0 = (Complex.I * ↑ℏ) • D v",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.smul_deriv_affinePullback",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "The scaled derivative of an affine pullback, including spatial translations\nwith direction `-v`. No operator-domain or self-adjointness claim is implicit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {W : Type u_1} [inst : NormedAddCommGroup W] [inst_1 : NormedSpace ℝ W] [inst_2 : NormedSpace ℂ W] (ℏ : ℝ),\n  ℏ ≠ 0 → ∀ {orbit : ℝ → W} {q : W}, HasDerivAt orbit (-(Complex.I / ↑ℏ) • q) 0 → (Complex.I * ↑ℏ) • deriv orbit 0 = q",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.smul_deriv_eq_of_schrodingerDerivative",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "Recover a physical observable from a derivative normalized by Planck's\nconstant. The derivative hypothesis can concern only a vector in an operator\ndomain; boundedness of the generator is not required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv",
+      "QuantumTheory.smul_deriv_phase"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
+      "QuantumTheory.LinearResponse.hamiltonian_eq_smul_deriv",
+      "QuantumTheory.smul_deriv_phase"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} {W : Type u_2} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A]\n  [inst_3 : NormedAddCommGroup W] [inst_4 : NormedSpace ℂ W] (ℏ : ℝ) (G : A) (e : A →L[ℂ] W),\n  (Complex.I * ↑ℏ) • deriv (fun t => e (NormedSpace.exp (↑t • G))) 0 = (Complex.I * ↑ℏ) • e G",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.smul_deriv_exp",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "An exponential orbit can be realized in any complex normed vector space\nby a continuous linear map, including evaluation of an operator on a vector.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative",
+      "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
+      "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (ℏ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (w : ℝ) (z : ℂ), (Complex.I * ↑ℏ) • deriv (fun t => Complex.exp (↑t * (-(Complex.I / ↑ℏ) * ↑w)) * z) 0 = ↑w * z",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.smul_deriv_phase",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": "A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,\nrecovers multiplication by that weight. This includes position in\nconfiguration space and charge in an occupation representation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LatticeGeometry.directionalPosition_eq_smul_deriv"
+    ],
+    "dependencies": [
+      "QuantumTheory.smul_deriv_eq_of_schrodingerDerivative"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LatticeGeometry.directionalPosition_eq_smul_deriv"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -118152,7 +117633,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.NormalizedSetFunction.ext",
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
       "SecondQuantization.Bosonic.coeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries",
@@ -155475,7 +154955,6 @@
       "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
     ],
     "dependencies": [
-      "Combinatorics.NormalizedSetFunction.ext",
       "SecondQuantization.Fermionic.dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude"
     ],
     "crossModuleDirectWrapper": false,
@@ -167163,7 +166642,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] {m : Finset α → R} {A B : Finset α},\n  Finpartition.IsIndependentAcross m A B →\n    ∀ T ⊆ A ∪ B, Finpartition.momentFromCumulant (Finpartition.splitCumulant m A B) T = m T",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] {m : Finset α → R} {A B : Finset α},\n  Finpartition.IsIndependentAcross m A B →\n    ∀ T ⊆ A ∪ B, T ≠ ∅ → Finpartition.momentFromCumulant (Finpartition.splitCumulant m A B) T = m T",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167185,7 +166664,6 @@
       "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le"
     ],
     "dependencies": [
-      "Finpartition.momentFromCumulant_empty",
       "Finpartition.sum_Iic_partitionProduct_eq",
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
     ],
@@ -169753,7 +169231,6 @@
     "dependents": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_isCycleOn",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
     ],
     "dependencies": [],
@@ -169762,10 +169239,9 @@
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_isCycleOn",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -169843,9 +169319,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_apply_mem"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -170620,7 +170094,7 @@
     "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition.0.Combinatorics.cycleType_sub_swap_mul_le",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition",
     "externalAxioms": [],
-    "docString": "Multiplication by a transposition can merge at most two old orbit blocks.\nThe proof keeps every old block except the one containing the second endpoint\nand injects those blocks into the new orbit partition.",
+    "docString": "Multiplication by a transposition can merge at most two old orbit blocks.\nThe merged-block label is constant on the new orbits. Representatives of those\norbits therefore surject onto the old blocks other than the second endpoint's block.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -181208,7 +180682,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -181221,9 +180695,53 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.psi_minor_eq_of_moments"
     ],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.psi_minor_eq_of_moments"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (B X S T U W b x f g i a t : ℂ),\n  B = b →\n    X = x →\n      S = f * ((i - a) / 2) - g * T →\n        U = (i + a) / 2 →\n          W = (i - a) / 2 →\n            T = t → X * S - B * (T ^ 2 + U * W) = x * (f * ((i - a) / 2) - g * t) - b * (t ^ 2 + (i ^ 2 - a ^ 2) / 4)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.psi_minor_eq_of_moments",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
+    "externalAxioms": [],
+    "docString": "Substitute the scalar and diagonal current moments before evaluating the real minor.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.psi_diagonal_product"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -191629,6 +191147,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (hbar ω η Em En pm pn : ℝ) (a b : ℂ),\n  0 < hbar →\n    0 < η →\n      (Em = En → pm = pn) →\n        (QuantumTheory.LinearResponse.orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm ω η -\n            (QuantumTheory.LinearResponse.orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm 0 0 =\n          QuantumTheory.Transport.adiabaticElectricFieldFactor ω η *\n            (Complex.I * ↑hbar * ↑(pn - pm) * a * b /\n              (↑(Em - En) * (↑(Em - En) + ↑hbar * ↑ω + Complex.I * (↑hbar * ↑η))))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.ordered_frequencyTerm_sub_static",
+    "module": "LeanCondensedMatter.Transport.FiniteConductivityTable",
+    "externalAxioms": [],
+    "docString": "The exact scalar subtraction at nonzero switching rate. The zero-rate value here is\nthe algebraic static Lehmann term, not a zero-rate Bochner integral. Equal occupation on\ndegenerate energies makes the zero-gap transition vanish.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.orderedLehmannTransitionData_frequencyTerm_eq_energy"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (sys : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : H →L[ℂ] H),\n  IsSelfAdjoint A →\n    ∀ (t : ℝ),\n      star\n          ((QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup sys) t)\n            A) =\n        (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup sys) t) A",
     "standardAxioms": [
       "Classical.choice",
@@ -192721,6 +192283,136 @@
       "gibbs_peierls_bogoliubov_eq_iff_eigenvector"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (kernel : Ω → Ω → ℝ) (c : ℝ) (f : Ω → ℝ) (p : Ω),\n  finiteCollision kernel (fun q => c * f q) p = c * finiteCollision kernel f p",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "finiteCollision_const_mul",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+    "externalAxioms": [],
+    "docString": "Multiplying the state by a scalar commutes with finite scattering.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.quadrupoleAmplitude_eq"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.quadrupoleAmplitude_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (kernel : Ω → Ω → ℝ) (f : Ω → ℝ) (p : Ω),\n  finiteCollision kernel f p = ∑ q, kernel p q * f q - (∑ q, kernel p q) * f p",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "finiteCollision_eq",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "finiteCollision_of_gain"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "finiteCollision_of_gain"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (kernel : Ω → Ω → ℝ) (f : Ω → ℝ) (total gain : ℝ) (p : Ω),\n  ∑ q, kernel p q = total → ∑ q, kernel p q * f q = gain * f p → finiteCollision kernel f p = (gain - total) * f p",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "finiteCollision_of_gain",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+    "externalAxioms": [],
+    "docString": "A gain eigenmode with constant loss rate is a collision eigenmode.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "FiniteAngularKernel.AngularKernelMoments.collision_coordinate",
+      "FiniteAngularKernel.AngularKernelMoments.collision_quadrupole"
+    ],
+    "dependencies": [
+      "finiteCollision_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "FiniteAngularKernel.AngularKernelMoments.collision_coordinate",
+      "FiniteAngularKernel.AngularKernelMoments.collision_quadrupole"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -194339,6 +194031,48 @@
     "completedMention": false,
     "compiledConsumers": [
       "gibbs_peierls_bogoliubov"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (kernel : Ω → Ω → ℝ) (f : Ω → ℝ),\n  (∀ (p q : Ω), kernel p q = kernel q p) → ∑ p, finiteCollision kernel f p = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "sum_finiteCollision_eq_zero",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+    "externalAxioms": [],
+    "docString": "A symmetric finite transition kernel conserves total occupation.\nNonnegativity of the kernel is not needed for this cancellation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
