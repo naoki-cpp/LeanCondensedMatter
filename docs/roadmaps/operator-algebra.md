@@ -16,7 +16,7 @@ from the quadratic-energy identity.
 
 The ordinary associative commutator is available through Mathlib's
 Lie bracket `⁅A, B⁆ = A * B - B * A`. The standard q-commutator
-`ScalarExchange.qCommutator` in `Math/Algebra/ScalarExchange.lean`
+`ScalarExchange.qCommutator` in `Math/Algebra/QCommutator.lean`
 expresses `A * B - ζ • (B * A)` for complex algebras, with the ordinary
 bracket recovered at `ζ = 1`. Second-quantization consumers select
 the exchange scalar through `Statistics.zetaInt`.
