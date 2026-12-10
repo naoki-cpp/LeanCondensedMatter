@@ -46935,13 +46935,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.physicalMomentumFourierPhase_polarPoint2D"
+      "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.physicalMomentumFourierPhase_polarPoint2D"
+      "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -47215,7 +47215,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics"
+      "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
     "dependencies": [
       "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients"
@@ -47223,7 +47223,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics"
+      "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -74121,7 +74121,7 @@
       "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
-      "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics",
+      "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedCurrentCoefficientVector_vertex"
     ],
     "crossModuleDirectWrapper": false,
@@ -76500,7 +76500,7 @@
     "dependencies": [
       "AngularHarmonics.AngularHarmonicCoefficients.eval_map",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix_polar_eq",
-      "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics"
+      "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -96945,7 +96945,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energy regulator : ℝ),\n  regulator ≠ 0 →\n    ∀ (v : H),\n      (inner ℂ ((ensemble.averagedGreenOfRegulator energy regulator) v) v).im =\n        regulator * ∑ ω, ensemble.probability ω * ‖(ensemble.configurationGreenOfRegulator energy regulator ω) v‖ ^ 2",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  (energy regulator : ℝ),\n  regulator ≠ 0 →\n    ∀ (v : H),\n      (inner ℂ v ((ensemble.averagedGreenOfRegulator energy regulator) v)).im =\n        -regulator * ∑ ω, ensemble.probability ω * ‖(ensemble.configurationGreenOfRegulator energy regulator ω) v‖ ^ 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -96957,17 +96957,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_averagedGreenOfRegulator_apply_self",
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply",
     "module": "LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy",
     "externalAxioms": [],
-    "docString": "The exact finite disorder average inherits the signed-regulator Herglotz identity.",
+    "docString": "The imaginary part of the averaged resolvent quadratic form is the weighted sum of the\nconfiguration identities in the convention `G(z) = (z - H)⁻¹`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy.0.QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_antilipschitz"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self"
+      "QuantumTheory.Transport.spectralParameterOfRegulator_im",
+      "QuantumTheory.im_inner_self_resolvent_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -101336,7 +101337,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (hbar pMax radius angle : ℝ) (coefficients : ℝ → AngularHarmonics.AngularHarmonicCoefficients ℂ),\n  QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier hbar pMax (fun p θ => (coefficients p).eval θ)\n      (PolarRadialKernels.polarPoint2D radius angle) =\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p *\n          (PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) * (coefficients p).constant +\n              PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n                (↑(Real.cos angle) * (coefficients p).firstCosine + ↑(Real.sin angle) * (coefficients p).firstSine) +\n            PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n              ((↑(Real.cos angle) ^ 2 - ↑(Real.sin angle) ^ 2) * (coefficients p).secondCosine +\n                ↑(Real.cos angle) * ↑(Real.sin angle) * (coefficients p).secondMixed))",
+    "statement": "∀ (hbar pMax radius angle : ℝ) (coefficients : ℝ → AngularHarmonics.AngularHarmonicCoefficients ℂ),\n  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => (coefficients p).eval θ)\n      (PolarRadialKernels.polarPoint2D radius angle) =\n    ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p *\n          (PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) * (coefficients p).constant +\n              PolarRadialKernels.polarFourierFirstCosineAngularKernel (p * radius / hbar) *\n                (↑(Real.cos angle) * (coefficients p).firstCosine + ↑(Real.sin angle) * (coefficients p).firstSine) +\n            PolarRadialKernels.polarFourierSecondCosineAngularKernel (p * radius / hbar) *\n              ((↑(Real.cos angle) ^ 2 - ↑(Real.sin angle) ^ 2) * (coefficients p).secondCosine +\n                ↑(Real.cos angle) * ↑(Real.sin angle) * (coefficients p).secondMixed))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101348,10 +101349,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics",
+    "name": "QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics",
     "module": "LeanCondensedMatter.Transport.Analysis.PolarFourier",
     "externalAxioms": [],
-    "docString": "Finite-cutoff polar Fourier reduction of canonical harmonic coefficients at an arbitrary polar\nreal-space point.",
+    "docString": "Inverse Fourier integral of angular harmonic coefficients at an arbitrary polar\nposition, reduced to the zeroth, first and second angular kernels.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -101359,8 +101360,8 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral"
     ],
     "dependencies": [
-      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted",
-      "QuantumTheory.Transport.physicalMomentumFourierPhase_polarPoint2D"
+      "PolarRadialKernels.dotProduct_polarPoint2D",
+      "PolarRadialKernels.integral_polarFourierRadialPhase_harmonicCoefficients_shifted"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -102154,52 +102155,6 @@
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.hasDerivAt_retardedAdvancedResolvents_energy"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (energy regulator : ℝ),\n      regulator ≠ 0 →\n        ∀ (v : H),\n          (inner ℂ ((resolvent hamiltonian (QuantumTheory.Transport.spectralParameterOfRegulator energy regulator)) v)\n                v).im =\n            regulator *\n              ‖(resolvent hamiltonian (QuantumTheory.Transport.spectralParameterOfRegulator energy regulator)) v‖ ^ 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self",
-    "module": "LeanCondensedMatter.Transport.Resolvent.Basic",
-    "externalAxioms": [],
-    "docString": "The resolvent quadratic form has the signed-regulator Herglotz identity in the orientation\n`⟪Gv,v⟫`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_averagedGreenOfRegulator_apply_self"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.spectralParameterOfRegulator_im",
-      "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator",
-      "QuantumTheory.im_inner_rightInverse_apply_self"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_averagedGreenOfRegulator_apply_self"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -103692,50 +103647,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.norm_radialSpectatorResolvent_le_inv_margin"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (hbar p θ radius angle : ℝ),\n  QuantumTheory.Transport.physicalMomentumFourierPhase hbar (PolarRadialKernels.polarPoint2D p θ)\n      (PolarRadialKernels.polarPoint2D radius angle) =\n    PolarRadialKernels.polarFourierRadialPhase (p * radius / hbar) (θ - angle)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.physicalMomentumFourierPhase_polarPoint2D",
-    "module": "LeanCondensedMatter.Transport.Analysis.PolarFourier",
-    "externalAxioms": [],
-    "docString": "The physical polar Fourier phase at a polar real-space point depends only on the angular\ndifference `θ - φ`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics"
-    ],
-    "dependencies": [
-      "PolarRadialKernels.dotProduct_polarPoint2D"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -105311,10 +105222,10 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornSelfEnergyOfRegulator_dissipative",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply",
       "QuantumTheory.Transport.advancedResolvent_eq_integral_boundedEvolution",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "QuantumTheory.Transport.hasDerivAt_resolvent_spectralParameterOfRegulator_energy",
-      "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self",
       "QuantumTheory.Transport.norm_resolvent_spectralParameterOfRegulator_le",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
@@ -105332,10 +105243,10 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornSelfEnergyOfRegulator_dissipative",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply",
       "QuantumTheory.Transport.advancedResolvent_eq_integral_boundedEvolution",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "QuantumTheory.Transport.hasDerivAt_resolvent_spectralParameterOfRegulator_energy",
-      "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self",
       "QuantumTheory.Transport.norm_resolvent_spectralParameterOfRegulator_le",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
@@ -105833,7 +105744,6 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator",
-      "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self",
       "QuantumTheory.Transport.norm_resolvent_spectralParameterOfRegulator_le",
       "QuantumTheory.Transport.spectralShift_mul_spectralResolvent",
       "_private.LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy.0.QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_antilipschitz"
@@ -105849,12 +105759,11 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator",
-      "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self",
       "QuantumTheory.Transport.norm_resolvent_spectralParameterOfRegulator_le",
       "QuantumTheory.Transport.spectralShift_mul_spectralResolvent",
       "_private.LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy.0.QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_antilipschitz"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110791,7 +110700,52 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian selfEnergy G : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (z : ℂ),\n      ((algebraMap ℂ (H →L[ℂ] H)) z - hamiltonian - selfEnergy) * G = 1 →\n        ∀ (ψ : H), (inner ℂ (G ψ) ψ).im = z.im * ‖G ψ‖ ^ 2 - (inner ℂ (G ψ) (selfEnergy (G ψ))).im",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (operator : H →L[ℂ] H),\n  IsSelfAdjoint operator →\n    ∀ (z : ℂ), z.im ≠ 0 → ∀ (v : H), (inner ℂ v ((resolvent operator z) v)).im = -z.im * ‖(resolvent operator z) v‖ ^ 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.im_inner_self_resolvent_apply",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
+    "externalAxioms": [],
+    "docString": "Imaginary part of the resolvent quadratic form in the convention\n`G(z) = (z - A)⁻¹`. For self-adjoint `A` and nonreal `z`,\nthe negative of this quadratic form has nonnegative imaginary part in the upper half-plane.\nThe identity is the sign-reversed version of Teschl, *Mathematical Methods in Quantum Mechanics*,\nfirst ed., Eq. (3.45), whose resolvent is `(A - z)⁻¹`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply"
+    ],
+    "dependencies": [
+      "QuantumTheory.im_inner_self_rightInverse_apply",
+      "QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian selfEnergy G : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (z : ℂ),\n      ((algebraMap ℂ (H →L[ℂ] H)) z - hamiltonian - selfEnergy) * G = 1 →\n        ∀ (ψ : H), (inner ℂ ψ (G ψ)).im = (inner ℂ (G ψ) (selfEnergy (G ψ))).im - z.im * ‖G ψ‖ ^ 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -110803,14 +110757,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.im_inner_rightInverse_apply_self",
+    "name": "QuantumTheory.im_inner_self_rightInverse_apply",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
     "externalAxioms": [],
     "docString": "Imaginary quadratic form of a right inverse of a shifted self-adjoint operator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self",
+      "QuantumTheory.im_inner_self_resolvent_apply",
       "QuantumTheory.signed_im_inner_rightInverse_nonpos"
     ],
     "dependencies": [
@@ -110819,7 +110773,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self",
+      "QuantumTheory.im_inner_self_resolvent_apply",
       "QuantumTheory.signed_im_inner_rightInverse_nonpos"
     ],
     "compiledConsumerCount": 2,
@@ -110856,14 +110810,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.im_inner_rightInverse_apply_self",
+      "QuantumTheory.im_inner_self_rightInverse_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent.0.QuantumTheory.dissipativeSpectralShift_abs_im_inner_lower"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.im_inner_rightInverse_apply_self",
+      "QuantumTheory.im_inner_self_rightInverse_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent.0.QuantumTheory.dissipativeSpectralShift_abs_im_inner_lower"
     ],
     "compiledConsumerCount": 2,
@@ -111539,7 +111493,8 @@
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_mul_spectralShift",
-      "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator"
+      "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator",
+      "QuantumTheory.im_inner_self_resolvent_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -111550,9 +111505,10 @@
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_eigenvector",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_eq_sum",
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_mul_spectralShift",
-      "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator"
+      "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator",
+      "QuantumTheory.im_inner_self_resolvent_apply"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -112205,7 +112161,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.scbaStep_dissipative"
     ],
     "dependencies": [
-      "QuantumTheory.im_inner_rightInverse_apply_self"
+      "QuantumTheory.im_inner_self_rightInverse_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -191409,14 +191365,14 @@
     "name": "_private.LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy.0.QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_antilipschitz",
     "module": "LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy",
     "externalAxioms": [],
-    "docString": "The Herglotz identity and one positive-probability resolvent give a uniform inverse-norm bound\nfor the exact averaged Green operator at any nonzero signed regulator.",
+    "docString": "The imaginary-part identity and one positive-probability resolvent give a uniform inverse-norm bound\nfor the exact averaged Green operator at any nonzero signed regulator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_isUnit"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_averagedGreenOfRegulator_apply_self",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply",
       "QuantumTheory.Transport.spectralShift_mul_resolvent_spectralParameterOfRegulator"
     ],
     "crossModuleDirectWrapper": false,
