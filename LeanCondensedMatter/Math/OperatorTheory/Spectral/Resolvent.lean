@@ -142,7 +142,9 @@ theorem im_inner_self_rightInverse_apply
     simpa using congrArg (fun A : H →L[ℂ] H => A ψ) hG
   have him := im_inner_spectralShift_sub_apply hamiltonian selfEnergy hself z (G ψ)
   rw [happly] at him
-  rw [inner_im_symm (𝕜 := ℂ) ψ (G ψ), him]
+  have hsymm : (inner ℂ ψ (G ψ)).im = -(inner ℂ (G ψ) ψ).im :=
+    inner_im_symm (𝕜 := ℂ) ψ (G ψ)
+  rw [hsymm, him]
   ring
 
 /-- A right inverse of a dissipative nonreal shift has the opposite imaginary sign. -/
