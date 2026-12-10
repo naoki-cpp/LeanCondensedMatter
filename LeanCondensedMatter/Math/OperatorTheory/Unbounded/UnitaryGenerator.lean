@@ -3,6 +3,7 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Algebra.Group.TypeTags.Basic
@@ -49,18 +50,26 @@ private def unitaryGroupGeneratorDomain : Submodule ℂ H where
   carrier := {x | DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t x) 0}
   zero_mem' := by
     change DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t 0) 0
-    simpa only [map_zero] using (hasDerivAt_const (0 : ℝ) (0 : H)).differentiableAt
+    rw [show (fun t : ℝ => unitaryGroupMap U t 0) = (fun _ : ℝ => (0 : H)) from
+      funext fun t => (unitaryGroupMap U t).map_zero]
+    exact (hasDerivAt_const (0 : ℝ) (0 : H)).differentiableAt
   add_mem' := by
     intro x y hx hy
     change DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t x) 0 at hx
     change DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t y) 0 at hy
     change DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t (x + y)) 0
-    simpa only [map_add] using hx.add hy
+    rw [show (fun t : ℝ => unitaryGroupMap U t (x + y)) =
+      (fun t : ℝ => unitaryGroupMap U t x + unitaryGroupMap U t y) from
+        funext fun t => (unitaryGroupMap U t).map_add x y]
+    exact (hx.hasDerivAt.add hy.hasDerivAt).differentiableAt
   smul_mem' := by
     intro c x hx
     change DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t x) 0 at hx
     change DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t (c • x)) 0
-    simpa only [map_smul] using (hx.hasDerivAt.const_smul c).differentiableAt
+    rw [show (fun t : ℝ => unitaryGroupMap U t (c • x)) =
+      (fun t : ℝ => c • unitaryGroupMap U t x) from
+        funext fun t => (unitaryGroupMap U t).map_smul c x]
+    exact (hx.hasDerivAt.const_smul c).differentiableAt
 
 /-- The self-adjoint-generator convention for a unitary group, on precisely the
 strongly differentiable orbits. Strong continuity and self-adjointness are separate
@@ -75,15 +84,22 @@ def unitaryGroupGenerator : H →ₗ.[ℂ] H where
           x.property
         have hy : DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t (y : H)) 0 :=
           y.property
-        change I • deriv (fun t : ℝ => unitaryGroupMap U t ((x : H) + (y : H))) 0 = _
-        simp only [map_add, deriv_fun_add hx hy, smul_add]
+        change I • deriv (fun t : ℝ => unitaryGroupMap U t ((x : H) + (y : H))) 0 =
+          I • deriv (fun t : ℝ => unitaryGroupMap U t (x : H)) 0 +
+            I • deriv (fun t : ℝ => unitaryGroupMap U t (y : H)) 0
+        rw [show (fun t : ℝ => unitaryGroupMap U t ((x : H) + (y : H))) =
+          (fun t : ℝ => unitaryGroupMap U t (x : H) + unitaryGroupMap U t (y : H)) from
+            funext fun t => (unitaryGroupMap U t).map_add _ _, deriv_fun_add hx hy, smul_add]
       map_smul' := by
         intro c x
         have hx : DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t (x : H)) 0 :=
           x.property
         change I • deriv (fun t : ℝ => unitaryGroupMap U t (c • (x : H))) 0 =
           c • (I • deriv (fun t : ℝ => unitaryGroupMap U t (x : H)) 0)
-        simp only [map_smul, deriv_fun_const_smul c hx, smul_smul, mul_comm I c] }
+        rw [show (fun t : ℝ => unitaryGroupMap U t (c • (x : H))) =
+          (fun t : ℝ => c • unitaryGroupMap U t (x : H)) from
+            funext fun t => (unitaryGroupMap U t).map_smul _ _,
+          deriv_fun_const_smul c hx, smul_smul, smul_smul, mul_comm I c] }
 
 /-- The domain is exactly the set of differentiable vectors, not an arbitrarily chosen core. -/
 theorem mem_unitaryGroupGenerator_domain_iff (x : H) :
@@ -99,6 +115,24 @@ theorem unitaryGroupGenerator_hasDerivAt_zero (x : (unitaryGroupGenerator U).dom
   change HasDerivAt (fun t : ℝ => unitaryGroupMap U t (x : H))
     ((-I : ℂ) • (I • deriv (fun t : ℝ => unitaryGroupMap U t (x : H)) 0)) 0
   simpa [smul_smul] using hx.hasDerivAt
+
+/-- Any partial operator inducing the group derivative on its domain is a restriction
+of the exact generator. No continuity or self-adjointness assumption is needed. -/
+theorem le_unitaryGroupGenerator_of_hasDerivAt_zero (A : H →ₗ.[ℂ] H)
+    (h : ∀ x : A.domain,
+      HasDerivAt (fun t : ℝ => (U (Multiplicative.ofAdd t) : H →L[ℂ] H) (x : H))
+        ((-I : ℂ) • A x) 0) :
+    A ≤ unitaryGroupGenerator U := by
+  refine ⟨fun x hx => (mem_unitaryGroupGenerator_domain_iff U x).mpr
+    (h ⟨x, hx⟩).differentiableAt, ?_⟩
+  intro x y hxy
+  have hx := h x
+  have hy := unitaryGroupGenerator_hasDerivAt_zero U y
+  have hf : (fun t : ℝ => unitaryGroupMap U t (x : H)) =
+      (fun t : ℝ => unitaryGroupMap U t (y : H)) := funext fun t => congrArg (unitaryGroupMap U t) hxy
+  change HasDerivAt (fun t : ℝ => unitaryGroupMap U t (x : H)) _ 0 at hx
+  rw [hf] at hx
+  simpa [smul_smul] using congrArg (fun v : H => I • v) (hx.unique hy)
 
 /-- Translating the parameter transports the derivative by the group action. -/
 theorem unitaryGroupGenerator_hasDerivAt (x : (unitaryGroupGenerator U).domain) (s : ℝ) :
@@ -132,22 +166,31 @@ theorem unitaryGroupGenerator_isFormalAdjoint :
   apply mul_left_cancel₀ I_ne_zero
   linear_combination hz'
 
-/-- The generator domain is invariant under the group. -/
-theorem unitaryGroupGenerator_mem_domain
+private theorem unitaryGroupGenerator_translated_hasDerivAt_zero
     (x : (unitaryGroupGenerator U).domain) (s : ℝ) :
-    (U (Multiplicative.ofAdd s) : H →L[ℂ] H) (x : H) ∈
-      (unitaryGroupGenerator U).domain := by
+    HasDerivAt (fun t : ℝ => unitaryGroupMap U t (unitaryGroupMap U s (x : H)))
+      ((-I : ℂ) • unitaryGroupMap U s (unitaryGroupGenerator U x)) 0 := by
   have heq : (fun t : ℝ => unitaryGroupMap U t (unitaryGroupMap U s (x : H))) =
       fun t : ℝ => unitaryGroupMap U s (unitaryGroupMap U t (x : H)) := by
     funext t
     change (unitaryGroupMap U t * unitaryGroupMap U s) (x : H) =
       (unitaryGroupMap U s * unitaryGroupMap U t) (x : H)
     rw [← unitaryGroupMap_add, ← unitaryGroupMap_add, add_comm t s]
-  apply (mem_unitaryGroupGenerator_domain_iff U _).mpr
-  change DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t (unitaryGroupMap U s (x : H))) 0
   rw [heq]
-  exact (((unitaryGroupMap U s).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
-    (unitaryGroupGenerator_hasDerivAt_zero U x)).differentiableAt
+  have hm := ((unitaryGroupMap U s).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
+    (unitaryGroupGenerator_hasDerivAt_zero U x)
+  change HasDerivAt (fun t : ℝ => unitaryGroupMap U s (unitaryGroupMap U t (x : H)))
+    (unitaryGroupMap U s ((-I : ℂ) • unitaryGroupGenerator U x)) 0 at hm
+  rw [(unitaryGroupMap U s).map_smul] at hm
+  exact hm
+
+/-- The generator domain is invariant under the group. -/
+theorem unitaryGroupGenerator_mem_domain
+    (x : (unitaryGroupGenerator U).domain) (s : ℝ) :
+    (U (Multiplicative.ofAdd s) : H →L[ℂ] H) (x : H) ∈
+      (unitaryGroupGenerator U).domain :=
+  (mem_unitaryGroupGenerator_domain_iff U _).mpr
+    (unitaryGroupGenerator_translated_hasDerivAt_zero U x s).differentiableAt
 
 /-- The generator commutes with the group on its invariant domain. -/
 theorem unitaryGroupGenerator_apply_domain
@@ -155,36 +198,25 @@ theorem unitaryGroupGenerator_apply_domain
     unitaryGroupGenerator U ⟨(U (Multiplicative.ofAdd s) : H →L[ℂ] H) (x : H),
       unitaryGroupGenerator_mem_domain U x s⟩ =
       (U (Multiplicative.ofAdd s) : H →L[ℂ] H) (unitaryGroupGenerator U x) := by
-  let y : (unitaryGroupGenerator U).domain :=
-    ⟨unitaryGroupMap U s (x : H), unitaryGroupGenerator_mem_domain U x s⟩
-  have h := unitaryGroupGenerator_hasDerivAt_zero U y
-  have heq : (fun t : ℝ => unitaryGroupMap U t (y : H)) =
-      fun t : ℝ => unitaryGroupMap U s (unitaryGroupMap U t (x : H)) := by
-    funext t
-    change (unitaryGroupMap U t * unitaryGroupMap U s) (x : H) =
-      (unitaryGroupMap U s * unitaryGroupMap U t) (x : H)
-    rw [← unitaryGroupMap_add, ← unitaryGroupMap_add, add_comm t s]
-  change HasDerivAt (fun t : ℝ => unitaryGroupMap U t (y : H))
-    ((-I : ℂ) • unitaryGroupGenerator U y) 0 at h
-  rw [heq] at h
-  have hm := ((unitaryGroupMap U s).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
-    (unitaryGroupGenerator_hasDerivAt_zero U x)
-  have hm' : HasDerivAt (fun t : ℝ => unitaryGroupMap U s (unitaryGroupMap U t (x : H)))
-      ((-I : ℂ) • unitaryGroupMap U s (unitaryGroupGenerator U x)) 0 := by
-    simpa only [Function.comp_def, ContinuousLinearMap.restrictScalars_apply, map_smul] using hm
-  have hh := h.unique hm'
-  simpa [smul_smul, y] using congrArg (fun v : H => I • v) hh
+  have h := unitaryGroupGenerator_hasDerivAt_zero U
+    ⟨_, unitaryGroupGenerator_mem_domain U x s⟩
+  have hh := h.unique (unitaryGroupGenerator_translated_hasDerivAt_zero U x s)
+  simpa [smul_smul] using congrArg (fun v : H => I • v) hh
 
 private theorem unitaryGroupMap_inner (t : ℝ) (x y : H) :
     inner ℂ x (unitaryGroupMap U t y) = inner ℂ (unitaryGroupMap U (-t) x) y := by
   calc
     _ = inner ℂ (unitaryGroupMap U t (unitaryGroupMap U (-t) x))
         (unitaryGroupMap U t y) := by
-      rw [← ContinuousLinearMap.mul_apply_eq_comp, ← unitaryGroupMap_add,
-        add_neg_cancel, unitaryGroupMap_zero, one_apply_eq_self]
+      have h : unitaryGroupMap U t (unitaryGroupMap U (-t) x) = x := by
+        change (unitaryGroupMap U t * unitaryGroupMap U (-t)) x = x
+        rw [← unitaryGroupMap_add, add_neg_cancel, unitaryGroupMap_zero, one_apply_eq_self]
+      rw [h]
     _ = _ := Unitary.inner_map_map (U (Multiplicative.ofAdd t)) _ _
 
 variable (hU : ∀ x : H, Continuous (fun t : ℝ => (U (Multiplicative.ofAdd t) : H →L[ℂ] H) x))
+
+include hU
 
 /-- Integrated orbits are differentiable vectors. This is the standard averaging
 argument for density of the generator domain of a strongly continuous group. -/
@@ -202,7 +234,9 @@ theorem integral_unitaryGroup_mem_generator_domain (x : H) (b : ℝ) :
       funext t
       rw [unitaryGroupMap_add]
       rfl
-    rw [heq, intervalIntegral.integral_comp_add_left, add_zero]
+    rw [heq]
+    rw [intervalIntegral.integral_comp_add_left (a := (0 : ℝ)) (b := b)
+      (fun t => unitaryGroupMap U t x) s, add_zero]
     have h := intervalIntegral.integral_add_adjacent_intervals
       (hcont.intervalIntegrable 0 s) (hcont.intervalIntegrable s (s + b))
     rw [← h]
@@ -212,7 +246,9 @@ theorem integral_unitaryGroup_mem_generator_domain (x : H) (b : ℝ) :
   have hb := (hF b).scomp_of_eq (0 : ℝ) ((hasDerivAt_id (0 : ℝ)).add_const b) (by simp)
   have hd : HasDerivAt (fun s : ℝ => F (s + b) - F s)
       (unitaryGroupMap U b x - unitaryGroupMap U 0 x) 0 := by
-    simpa only [Function.comp_def, id_eq, one_smul] using hb.sub (hF 0)
+    have hb' : HasDerivAt (fun s : ℝ => F (s + b)) (unitaryGroupMap U b x) 0 := by
+      simpa only [Function.comp_def, id_eq, one_smul] using hb
+    exact hb'.sub (hF 0)
   apply (mem_unitaryGroupGenerator_domain_iff U _).mpr
   change DifferentiableAt ℝ (fun s : ℝ => unitaryGroupMap U s (F b)) 0
   simp_rw [hshift]
@@ -259,7 +295,7 @@ theorem unitaryGroupGenerator_isSelfAdjoint :
   have hF (t : ℝ) : HasDerivAt F ((-I : ℂ) • unitaryGroupMap U t a) t :=
     ((continuous_const.smul (hU a)).integral_hasStrictDerivAt 0 t).hasDerivAt.const_add w
   have hvec (t : ℝ) : unitaryGroupMap U t w = F t := by
-    apply hdense.eq_of_inner_left ℂ
+    apply hdense.eq_of_inner_right ℂ
     intro y hy
     let yd : A.domain := ⟨y, hy⟩
     have hweak (s : ℝ) : HasDerivAt (fun r : ℝ => inner ℂ y (unitaryGroupMap U r w))
@@ -268,7 +304,9 @@ theorem unitaryGroupGenerator_isSelfAdjoint :
           (I • unitaryGroupMap U (-s) (A yd)) s := by
         have h := (unitaryGroupGenerator_hasDerivAt U yd (-s)).scomp s
           ((hasDerivAt_id s).neg)
-        simpa [Function.comp_def, A, yd] using h
+        change HasDerivAt (fun r : ℝ => unitaryGroupMap U (-r) y)
+          ((-1 : ℝ) • ((-I : ℂ) • unitaryGroupMap U (-s) (A yd))) s at h
+        rwa [neg_one_smul, neg_smul, neg_neg] at h
       have h := hrev.inner ℂ (hasDerivAt_const s w)
       have heq : (fun r : ℝ => inner ℂ (unitaryGroupMap U (-r) y) w) =
           fun r : ℝ => inner ℂ y (unitaryGroupMap U r w) :=
@@ -289,7 +327,9 @@ theorem unitaryGroupGenerator_isSelfAdjoint :
       have h := ((innerSL ℂ y).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s (hF s)
       have h' : HasDerivAt (fun r : ℝ => inner ℂ y (F r))
           (inner ℂ y ((-I : ℂ) • unitaryGroupMap U s a)) s := h
-      simpa only [sub_self] using (hweak s).sub h'
+      have hh := (hweak s).sub h'
+      rw [sub_self] at hh
+      exact hh
     have hc := is_const_of_deriv_eq_zero
       (fun s => (hdiff s).differentiableAt) (fun s => (hdiff s).deriv) t 0
     apply sub_eq_zero.mp
