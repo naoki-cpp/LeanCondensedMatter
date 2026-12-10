@@ -365,7 +365,8 @@ The fibers are arbitrary finite types, including empty ones. Fixed external
 times can be parameters of the global and local integrands; only the slots
 of these fibers are integrated. -/
 theorem sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders
-    {α : Type*} [Fintype α] (F : ι → Type*) [∀ i, Fintype (F i)]
+    {α : Type*} [Fintype α] [DecidableEq α]
+    (F : ι → Type*) [∀ i, Fintype (F i)] [∀ i, DecidableEq (F i)]
     (size : ι → ℕ) (hcard : ∀ i, Fintype.card (F i) = size i)
     {total : ℕ} (hTotal : (∑ i, size i) = total) (e : α ≃ Σ i, F i)
     (β : ℝ)

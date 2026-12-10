@@ -3,6 +3,7 @@ import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Perm
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 set_option linter.style.header false
@@ -461,8 +462,8 @@ theorem FamilySlotShuffleTo.nonempty_iff_sum
 interleavings, then over the individual fiber orders. Empty fibers are retained,
 so the ordered support need not contain every vertex of a diagram. -/
 theorem sum_order_eq_mul_prod_sum_familyOrders
-    {ι α R : Type*} [Fintype ι] [Fintype α] [CommSemiring R]
-    (F : ι → Type*) [∀ i, Fintype (F i)] (size : ι → ℕ)
+    {ι α R : Type*} [Fintype ι] [Fintype α] [DecidableEq α] [CommSemiring R]
+    (F : ι → Type*) [∀ i, Fintype (F i)] [∀ i, DecidableEq (F i)] (size : ι → ℕ)
     (hcard : ∀ i, Fintype.card (F i) = size i) {total : ℕ}
     (e : α ≃ Σ i, F i)
     (globalWeight : (Fin total ≃ α) → R)
