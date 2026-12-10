@@ -198,10 +198,12 @@ with the Dyson self-energy remain separate problems.
 
 ## Higher-point diagram-selection boundary
 
-`ExternalComponentReplicaPolynomial.lean` separately defines a finite-order polynomial
+`vacuumFreeExternalComponentPolynomial` in `ExternalInsertion/DysonSeries.lean` defines a finite-order polynomial
 weighted by the number of externally supported components. Its linear coefficient selects
 fully externally connected signed diagram amplitudes starting from vacuum-free diagrams.
-This is a combinatorial replica-selection statement, **not** itself a physical source
+This is a combinatorial component-selection statement, analogous to extracting the linear
+replica coefficient in C. D. White, [*An Introduction to Webs*](https://arxiv.org/abs/1507.02167), §3;
+it is **not** itself a physical source
 generating-functional identity or an analytic replica-number continuation. The physical
 finite-mode higher-point cumulant identity above is proved by signed moments instead.
 

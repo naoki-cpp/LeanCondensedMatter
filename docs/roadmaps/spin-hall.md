@@ -171,11 +171,11 @@ reciprocity, and bulk/device limits require additional model-specific hypotheses
 grid with two spin modes per sampled momentum**, then constructs the finite fermionic
 Fock Hamiltonian **directly** via `boundedOneBodyOperator`, without a
 fictitious real-space hopping adapter. The shared finite-Fock
-`Lattice.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` proves self-adjointness
+`SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` proves self-adjointness
 for Hermitian coefficient matrices with arbitrary mode assignments; summing these blocks is used by
 `boundedFiniteMomentumBlockOneBody_selfAdjoint` and
 `finiteRashbaMomentumFockHamiltonian_selfAdjoint`. The related
-`Lattice.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` also replaces the
+`SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` also replaces the
 older, repeated proof in `Validation.TwoSiteOrbitalResponse`.
 Its mixed response channel uses the bounded lift of the symmetric velocity/spin product
 and a signed charge velocity source `dΓ(q v_j)`. An observable-variation/contact operator is an
@@ -209,7 +209,7 @@ Rashba Hamiltonian and physical spin operator `S(n)`, the exact Heisenberg ident
 
 If a position representation also satisfies the *explicit* assumption
 `δ_H(X_i) = v_i`, the first term is the existing conventional spin current;
-the second term is the torque dipole. `map_heisenbergEvolution_symmetrizedProduct` lifts this identity to the full finite
+the second term is the torque dipole. `map_heisenbergDerivation_symmetrizedProduct` lifts this identity to the full finite
 fermionic Fock space, with the bounded lift of the symmetric velocity/spin product as the conventional term.
 
 **Important limitation:** a finite set of sampled momenta alone does not
@@ -370,11 +370,11 @@ derivative of a symmetrized position–observable dipole, with its decomposition
 obtained from the existing symmetric-product commutator rule. A source-free flux
 requires the source to factor through differential tests; only a representation
 of the full evolution gives the corresponding coordinate current.
-`QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct` lifts it through
+`QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct` lifts it through
 any linear observable realization (including the bounded one-body lift), forming the
 symmetric products **before** second quantization. The earlier momentum
 spin-displacement proofs consume these shared results rather than repeat
-their algebra. The separate `map_heisenbergEvolution` theorem uses a Lie homomorphism
+their algebra. The separate `map_heisenbergDerivation` theorem uses a Lie homomorphism
 when the generator itself is transported.
 
 Specializing the same generic theorem to the actual `realSpaceRashbaHopping`
@@ -624,7 +624,7 @@ evaluation is the specialization
 `adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable`.
 It only requires probability one at the occupied orbital; nonnegative
 normalized probabilities force all other weights to vanish, as shown by
-`eigenbasisNormalizedExpectation_eq_pure_of_single`. The one-body and
+`eigenbasisNormalizedFunctional_eq_pure_of_single`. The one-body and
 many-body Hamiltonians must be related by finite second quantization and
 use the same hbar; these are explicit hypotheses.
 

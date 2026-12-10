@@ -42,7 +42,7 @@ homomorphic normalization rules:
 - `ConservationLaw.localizedQuantityFunctional_apply`
 - `orderedSimplexIntegral_zero`
 - `orderedSimplexIntegral_zero_fun`
-- `boundedUnitaryEvolution_zero`
+- `boundedEvolution_zero`
 - `resolventApproximationEvolution_zero`
 - `stoneEvolution_zero`
 - `Fredholm.diagonalDet_fintype`
@@ -122,12 +122,12 @@ The following declaration families are deliberate API normalization boundaries:
 - all current simp rules in `LinearResponse/Frequency/AdiabaticSwitching`
 - all current simp rules in `LinearResponse/FrequencyDomain`
 - all current simp rules in `POVM/Discrete`
-- `NormalizedExpectation.pullback_apply`
+- `NormalizedFunctional.pullback_apply`
 - all current simp rules in `LinearResponse/Lehmann/FiniteTable`
 - all current simp rules in `LinearResponse/PictureEquivalence`
 - all current simp rules in `LinearResponse/RetardedSusceptibility`
 - `gibbsState_op`
-- `ConservationLaw.heisenbergEvolution_apply`
+- `ConservationLaw.heisenbergDerivation_apply`
 - `QuantumTheory.ConservationLaw.heisenbergTransportFunctional_apply`
 - `QuantumTheory.ConservationLaw.heisenbergSourceFunctional_apply`
 - all current simp rules in `LinearResponse/KuboFormula`
@@ -156,8 +156,8 @@ The following declaration families are deliberate API normalization boundaries:
 - `eigenbasisTransitionData_energyGap`
 - `eigenbasisTransitionData_weight_diag`
 - `norm_freePropagator_apply`
-- `DensityOperator.toNormalizedExpectation_apply`
-- `timeDependentPerturbedNormalizedExpectation_apply`
+- `DensityOperator.toNormalizedFunctional_apply`
+- `timeDependentPerturbedNormalizedFunctional_apply`
 
 ## Green: SecondQuantization
 
@@ -253,7 +253,7 @@ a substantive proof step, a coordinate/representation expansion, a model-specifi
 or a concrete example computation.
 
 - `symmetrizedProduct_apply` — explicit endomorphism representation expansion of the bilinear symmetric product; preserve the bundled product and its linearity by default.
-- `zetaCommutator_apply` — explicit expansion of the scalar exchange bracket into nested endomorphism applications; preserve the bracket for algebraic exchange identities by default.
+- `qCommutator_apply` — explicit expansion of the scalar exchange bracket into nested endomorphism applications; preserve the bracket for algebraic exchange identities by default.
 - `finiteDimensionalOperatorTrace_apply` — explicit representation bridge from the bundled continuous trace functional to `LinearMap.trace`; preserve the bundled functional for general linearity and trace identities.
 - `PairingOn.restrictAlongEquiv_partner_symm_val` — explicit change of coordinates from a restricted pairing to the ambient partner; retain the basic subtype coercion rule `PairingOn.restrict_partner_val` instead.
 - `PairingOn.partner_splitLeft`, `PairingOn.partner_splitRight` — conditional restriction bridges that introduce local pairing coordinates from an ambient partner; use explicitly when the splitting is part of the argument.

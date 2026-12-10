@@ -71,10 +71,20 @@ noncomputable def vertexGraph (d : VertexDiagram Leg S) : SimpleGraph ↥S :=
   PairingOn.vertexGraph d.pairing Sigma.fst
 
 /-- The legs incident to a grouped vertex are the dependent disjoint union
-of the original vertex legs over its fiber. -/
+of the original vertex legs over its fiber, with lexicographic order when
+the original vertices and local leg types are ordered. -/
 abbrev groupedLeg {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
     (f : ↥S → ↥T) (b : ↥T) : Type _ :=
-  Σ v : {v : ↥S // f v = b}, Leg (d.vertexLabel v.1)
+  Lex (Σ v : {v : ↥S // f v = b}, Leg (d.vertexLabel v.1))
+
+/-- The number of legs of a composite vertex is the sum of its constituent arities. -/
+theorem card_groupedLeg {β : Type*} [DecidableEq β] {T : Finset β}
+    [∀ a, Fintype (Leg a)] (d : VertexDiagram Leg S)
+    (f : ↥S → ↥T) (b : ↥T) :
+    Fintype.card (d.groupedLeg f b) =
+      ∑ v : {v : ↥S // f v = b}, Fintype.card (Leg (d.vertexLabel v.1)) := by
+  change Fintype.card (Lex (Σ v : {v : ↥S // f v = b}, Leg (d.vertexLabel v.1))) = _
+  rw [Fintype.card_lex, Fintype.card_sigma]
 
 /-- Grouping vertices changes leg coordinates, not their pairing. -/
 def groupedLegEquiv {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)

@@ -94,8 +94,6 @@ theorem physicalGenerator_eq_of_schrodingerDerivative {W : Type*} [NormedAddComm
     simp [Complex.I_sq]
   rw [hc, one_smul]
 
-set_option maxHeartbeats 800000 in
--- Explicit composition arguments avoid expensive normed-space instance search.
 /-- The generator of an affine pullback, including spatial translations
 with direction `-v`. No operator-domain or self-adjointness claim is implicit. -/
 theorem physicalGenerator_affinePullback {E W : Type*}
@@ -109,8 +107,9 @@ theorem physicalGenerator_affinePullback {E W : Type*}
     simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
   have hpath : HasDerivAt (fun t : ℝ => x + t • v) v 0 := hp.const_add x
   have hd : HasDerivAt (fun t : ℝ => ψ (x + t • v)) (D v) 0 :=
-    HasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ))
-      (f := fun t : ℝ => x + t • v) hψ hpath (by simp)
+    HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := E) (E := W)
+      (l := ψ) (l' := D) (f := fun t : ℝ => x + t • v) (f' := v)
+      0 hψ hpath (by simp)
   exact physicalGenerator_of_hasDerivAt ℏ hd
 
 /-- A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,

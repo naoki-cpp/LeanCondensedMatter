@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import Mathlib.Analysis.Matrix.Hermitian
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.FiniteHilbertCreationAnnihilation
@@ -28,11 +30,23 @@ noncomputable section
 variable {Mode V : Type*} [LinearOrder Mode] [Fintype Mode]
 variable [AddCommGroup V] [Module ℂ V]
 
+attribute [local instance 100] LieRing.ofAssociativeRing
+
 /-- Finite occupation-Hilbert coordinates on exterior Fock vectors, determined by a
 one-particle basis. This is a linear equivalence, without an assertion of isometry. -/
 def finiteHilbertEquiv (b : Module.Basis Mode ℂ V) :
     AlgebraicFock V ≃ₗ[ℂ] Common.FiniteHilbertFock (Occupation Mode) :=
   (occupationEquiv b).symm.trans Common.finiteHilbertFockEquiv
+
+/-- The degree-one embedding of a basis vector is the singleton occupation state. -/
+theorem finiteHilbertEquiv_oneParticle_basis (b : Module.Basis Mode ℂ V) (i : Mode) :
+    finiteHilbertEquiv b (oneParticle V (b i)) =
+      Common.finiteHilbertBasisState ({i} : Occupation Mode) := by
+  rw [← exteriorBasis_singleton b i]
+  change Common.finiteHilbertFockEquiv ((occupationEquiv b).symm
+    (b.ExteriorAlgebra {i})) = _
+  rw [occupationEquiv_symm_exteriorBasis]
+  exact Common.finiteHilbertFockEquiv_basisState _
 
 /-- Transport along a one-particle map carrying one indexed basis to another does
 not change the occupation-Hilbert coordinates of an exterior vector. This
@@ -66,6 +80,22 @@ def finiteHilbertOperatorAlgEquiv (b : Module.Basis Mode ℂ V) :
         Common.FiniteHilbertFock (Occupation Mode)) :=
   ((finiteHilbertEquiv b).conjAlgEquiv ℂ).trans
     (Module.End.toContinuousLinearMap (Common.FiniteHilbertFock (Occupation Mode)))
+
+/-- Second quantization in finite occupation-Hilbert coordinates, as a Lie homomorphism.
+The one-particle vector space need not carry a Hilbert structure. -/
+def finiteHilbertDgamma (b : Module.Basis Mode ℂ V) :
+    (V →ₗ[ℂ] V) →ₗ⁅ℂ⁆
+      (Common.FiniteHilbertFock (Occupation Mode) →L[ℂ]
+        Common.FiniteHilbertFock (Occupation Mode)) where
+  toLinearMap := (finiteHilbertOperatorAlgEquiv b).toLinearMap.comp
+    (dGammaLieHom V).toLinearMap
+  map_lie' := by
+    intro S T
+    change finiteHilbertOperatorAlgEquiv b (dGamma V ⁅S, T⁆) =
+      ⁅finiteHilbertOperatorAlgEquiv b (dGamma V S),
+        finiteHilbertOperatorAlgEquiv b (dGamma V T)⁆
+    rw [← dGamma_lie]
+    simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
 
 /-- The finite-Hilbert operator realization acts on the corresponding vector coordinates. -/
 theorem finiteHilbertOperator_apply (b : Module.Basis Mode ℂ V)
@@ -234,8 +264,8 @@ Hilbert space, in an arbitrary orthonormal basis. -/
 def finiteHilbertSecondQuantization (b : OrthonormalBasis Mode ℂ H) :
     (H →L[ℂ] H) →L[ℂ] (Common.FiniteHilbertFock (Occupation Mode) →L[ℂ]
       Common.FiniteHilbertFock (Occupation Mode)) :=
-  ((finiteHilbertOperatorAlgEquiv b.toBasis).toLinearMap.comp
-    ((dGammaLinear H).comp (Module.End.toContinuousLinearMap H).symm.toLinearMap)).toContinuousLinearMap
+  ((finiteHilbertDgamma b.toBasis).toLinearMap.comp
+    (Module.End.toContinuousLinearMap H).symm.toLinearMap).toContinuousLinearMap
 
 /-- The bounded lift preserves commutators, not products. -/
 theorem finiteSecondQuantization_lie {b : OrthonormalBasis Mode ℂ H}
@@ -243,13 +273,10 @@ theorem finiteSecondQuantization_lie {b : OrthonormalBasis Mode ℂ H}
     finiteHilbertSecondQuantization b ⁅A, B⁆ =
       ⁅finiteHilbertSecondQuantization b A, finiteHilbertSecondQuantization b B⁆ := by
   let e : (H →ₗ[ℂ] H) ≃ₐ[ℂ] (H →L[ℂ] H) := Module.End.toContinuousLinearMap H
-  change finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (e.symm (A * B - B * A))) =
-    ⁅finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (e.symm A)),
-      finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H (e.symm B))⁆
+  change finiteHilbertDgamma b.toBasis (e.symm (A * B - B * A)) =
+    ⁅finiteHilbertDgamma b.toBasis (e.symm A), finiteHilbertDgamma b.toBasis (e.symm B)⁆
   rw [map_sub, map_mul, map_mul]
-  change finiteHilbertOperatorAlgEquiv b.toBasis (dGamma H ⁅e.symm A, e.symm B⁆) = _
-  rw [← dGamma_lie]
-  simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
+  exact (finiteHilbertDgamma b.toBasis).map_lie (e.symm A) (e.symm B)
 
 /-- The degree-one restriction is the original one-particle operator. -/
 theorem finiteSecondQuantization_apply_oneParticle {b : OrthonormalBasis Mode ℂ H}
@@ -425,3 +452,77 @@ theorem finiteHilbertMap_conj_dGamma_of_basis
 
 end
 end SecondQuantization.Fermionic.AlgebraicFock
+
+namespace SecondQuantization.Fermionic
+
+open scoped BigOperators
+
+noncomputable section
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+variable {Site : Type*} [LinearOrder Site] [Fintype Site]
+
+/-- Bounded second quantization in canonical free-module coordinates.
+The labels are arbitrary modes, not necessarily spatial sites. -/
+abbrev boundedOneBodyOperator :
+    ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) →ₗ⁅ℂ⁆
+      (Common.FiniteHilbertFock (Occupation Site) →L[ℂ]
+        Common.FiniteHilbertFock (Occupation Site)) :=
+  AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne
+
+/-! ## Matrix units and adjoints -/
+
+/-- On singleton occupations the bounded lift acts as the original matrix unit. -/
+@[simp]
+theorem boundedOneBodyMatrixUnit_apply_singleton (x y z : Site) :
+    boundedOneBodyOperator (Finsupp.matrixUnit x y)
+        (Common.finiteHilbertBasisState ({z} : Occupation Site)) =
+      if z = y then Common.finiteHilbertBasisState ({x} : Occupation Site) else 0 := by
+  let b : Module.Basis Site ℂ (Site →₀ ℂ) := Finsupp.basisSingleOne
+  rw [← AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b z]
+  change AlgebraicFock.finiteHilbertOperatorAlgEquiv b
+    (AlgebraicFock.dGamma _ (Finsupp.matrixUnit x y))
+    (AlgebraicFock.finiteHilbertEquiv b (AlgebraicFock.oneParticle _ (b z))) = _
+  rw [AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle]
+  by_cases h : z = y
+  · subst z
+    rw [ite_eq_left rfl, ← AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b x]
+    have he : Finsupp.matrixUnit (R := ℂ) x y (b y) = b x := by
+      change Finsupp.single x (Finsupp.single y (1 : ℂ) y) = Finsupp.single x 1
+      rw [Finsupp.single_eq_same]
+    rw [he]
+  · have he : Finsupp.matrixUnit (R := ℂ) x y (b z) = 0 := by
+      change Finsupp.single x (Finsupp.single z (1 : ℂ) y) = 0
+      rw [Finsupp.single_eq_of_ne (Ne.symm h), Finsupp.single_zero]
+    simp only [he, map_zero, ite_eq_right h]
+
+/-- Taking the Hilbert-space adjoint reverses the oriented one-particle matrix unit. -/
+@[simp]
+theorem star_boundedOneBodyMatrixUnit (x y : Site) :
+    star (boundedOneBodyOperator (Finsupp.matrixUnit x y)) = boundedOneBodyOperator (Finsupp.matrixUnit y x) := by
+  apply AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix
+  intro i j
+  change star (Finsupp.single x (Finsupp.single j (1 : ℂ) y) i) =
+    Finsupp.single y (Finsupp.single i (1 : ℂ) x) j
+  by_cases hi : i = x <;> by_cases hj : j = y <;>
+    simp [hi, hj]
+
+/-- A Hermitian coefficient matrix yields a self-adjoint Fock observable for any
+assignment of its labels to modes. No injectivity of the assignment is needed. -/
+theorem isSelfAdjoint_sum_boundedOneBodyMatrixUnit
+    {Label : Type*} [Fintype Label] (site : Label → Site)
+    (A : Matrix Label Label ℂ) (hA : A.IsHermitian) :
+    IsSelfAdjoint
+      (∑ i : Label, ∑ j : Label, A i j • boundedOneBodyOperator (Finsupp.matrixUnit (site i) (site j))) := by
+  have hentry (i j : Label) : star (A j i) = A i j := by
+    have h := congrArg (fun B : Matrix Label Label ℂ => B i j) hA.star_eq
+    simpa [Matrix.conjTranspose_apply] using h
+  rw [isSelfAdjoint_iff]
+  simp only [star_sum, star_smul, star_boundedOneBodyMatrixUnit]
+  rw [Finset.sum_comm]
+  simp_rw [hentry]
+
+end
+
+end SecondQuantization.Fermionic

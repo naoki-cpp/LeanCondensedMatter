@@ -94,7 +94,9 @@ theorem lie_position_momentum_of_translationCovariance
         ((c : ℂ) * inner ℂ (j φ) (j ψ)) 0 := by
       have ht : HasDerivAt (fun t : ℝ => t * c) c 0 := by
         simpa only [id_eq, one_mul] using (hasDerivAt_id (0 : ℝ)).mul_const c
-      simpa [hzero, Pi.smul_apply, Complex.real_smul] using ht.smul (hinner φ ψ)
+      have hd := ht.smul (hinner φ ψ)
+      change HasDerivAt (fun t : ℝ => (t * c) • inner ℂ (j φ) (j (U t ψ))) _ 0 at hd
+      simpa [hzero, Complex.real_smul] using hd
     have hl := hinner (X φ) ψ
     rw [hfun] at hl
     have he := hl.unique ((hinner φ (X ψ)).add hproduct)

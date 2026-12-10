@@ -82,7 +82,7 @@ theorem grandCanonicalGibbsDensityOperator_comp_operator
 coefficient times the identity. -/
 theorem completedAnticomm_operator_operator
     (C D : Common.FieldLabel Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (operator C) (operator D) =
+    ScalarExchange.qCommutator (-1 : ℂ) (operator C) (operator D) =
       Common.FieldLabel.exchangeValue .fermion C D •
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
   cases C <;> cases D <;>
@@ -123,7 +123,7 @@ private theorem operator_mul_operator_eq_exchange
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
   rw [hone]
   have h := completedAnticomm_operator_operator C D
-  simp only [ScalarExchange.zetaCommutator_eq] at h
+  simp only [ScalarExchange.qCommutator_eq] at h
   exact sub_eq_iff_eq_add.mp h
 
 private theorem operator_comp_operatorProduct_eq_peelSum

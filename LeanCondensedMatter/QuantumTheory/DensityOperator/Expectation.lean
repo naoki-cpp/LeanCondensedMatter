@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Pure
+import LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional
 
 /-!
 # Expectations of bounded operators
@@ -154,5 +155,19 @@ theorem DensityOperator.expectation_conjStarAlgEquiv_of_fixed
       rw [hconj, map_mul, hρ]
     _ = _ := (ρ.isTraceClass.comp_right A).trace_adjointConjugate (W : H →L[ℂ] H)
       (Unitary.mem_iff.mp (Unitary.linearIsometryEquiv.symm W).property).1
+
+/-- The normalized functional associated with the density operator's trace expectation. -/
+noncomputable def DensityOperator.toNormalizedFunctional
+    (ρ : DensityOperator H) : NormalizedFunctional (H →L[ℂ] H) where
+  toContinuousLinearMap := ρ.expectation
+  map_one := by
+    change ρ.expectation (ContinuousLinearMap.id ℂ H) = 1
+    exact ρ.expectation_id
+
+@[simp]
+theorem DensityOperator.toNormalizedFunctional_apply
+    (ρ : DensityOperator H) (A : H →L[ℂ] H) :
+    ρ.toNormalizedFunctional A = ρ.expectation A :=
+  rfl
 
 end QuantumTheory

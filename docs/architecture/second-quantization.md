@@ -9,7 +9,7 @@ This note records the stable ownership and dependency boundaries of
 ### Current linear-response interface
 
 The shared theory in `QuantumTheory.LinearResponse` takes a one-parameter unitary group,
-a normalized expectation functional, and bounded measured/source operators. It imposes
+a normalized continuous functional, and bounded measured/source operators. It imposes
 neither H = dΓ(h) nor an equilibrium state. An interacting reference system can use this
 interface when it supplies the required dynamics, state realization, and analytic hypotheses;
 this is not a construction of arbitrary interacting Fock dynamics.
@@ -20,8 +20,8 @@ self-adjoint generator. It still acts on bounded observables: allowing an unboun
 generator does not make the measured observable, current, or perturbation unbounded.
 The Stone generator must incorporate the chosen physical time scaling explicitly.
 
-`Expectation.Basic` defines `NormalizedExpectation` as a continuous complex-linear functional
-on bounded operators with value one on the identity; positivity is not a field of this minimal
+`Math.FunctionalAnalysis.NormalizedFunctional` defines `NormalizedFunctional` as a continuous complex-linear functional
+on a normed space with a distinguished unit with value one on the identity; positivity is not a field of this minimal
 interface. `DensityOperator` realizations provide physical expectations separately.
 `Response.Channel` stores bounded measured, source, and explicit observable-variation operators,
 so contact contributions are part of the response data rather than silently omitted.
@@ -46,7 +46,7 @@ for the current group-based response scope and its remaining conditions.
 Implementation anchors:
 
 - [reference group and bounded Hamiltonian realization](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean);
-- [minimal expectation functional](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Expectation/Basic.lean);
+- [normalized functional](../../LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean);
 - [bounded response channel](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean);
 - [bounded time-dependent perturbation](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/TimeDependent.lean);
 - [finite-Fock one-electron reduction](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/OneParticleResponse.lean).
@@ -290,7 +290,7 @@ condition and the parity of the two one-legged external vertices proves that the
 always coincide.
 
 
-`PairingOn.IsIrreducibleOn` owns the mathematical cut-connectivity predicate for any vertex
+`PairingOn.IsBridgeFreeOn` owns the mathematical cut-connectivity predicate for any vertex
 domain. It removes a selected *pair*, not the simple-graph edge representing potentially parallel
 pairs. `ExternalInsertionDiagram.IsOneParticleIrreducible` in `ExternalInsertion.Core.Diagram`
 specializes this predicate to the interaction sector and excludes the zero-interaction bare line.

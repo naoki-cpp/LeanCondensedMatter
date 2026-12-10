@@ -228,13 +228,13 @@ private def freeDynamicsOwnerRequirements : Array OwnerRequirement := #[
     moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free },
 ]
 
-private def normalizedExpectationOwnerRequirements : Array OwnerRequirement := #[
-  { declaration := `QuantumTheory.LinearResponse.NormalizedExpectation,
-    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic },
-  { declaration := `QuantumTheory.LinearResponse.NormalizedExpectation.pullback,
-    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic },
-  { declaration := `QuantumTheory.LinearResponse.NormalizedExpectation.pullback_apply,
-    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic },
+private def normalizedFunctionalOwnerRequirements : Array OwnerRequirement := #[
+  { declaration := `NormalizedFunctional,
+    moduleName := `LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional },
+  { declaration := `NormalizedFunctional.pullback,
+    moduleName := `LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional },
+  { declaration := `NormalizedFunctional.pullback_apply,
+    moduleName := `LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional },
   { declaration := `QuantumTheory.LinearResponse.IsStationary,
     moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity },
   { declaration := `QuantumTheory.LinearResponse.expectation_heisenbergEvolution_zero,
@@ -282,7 +282,7 @@ private def equationsOfMotionOwnerRequirements : Array OwnerRequirement :=
 
 private def conservationOwnerRequirements : Array OwnerRequirement :=
   let conservationModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
-  let densityExpectationModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
+  let densityExpectationModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
   #[
     { declaration := `QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
@@ -291,9 +291,9 @@ private def conservationOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.LinearResponse.expectation_hamiltonian_evolveDensityOperator, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
     { declaration := `QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian, moduleName := conservationModule },
-    { declaration := `QuantumTheory.LinearResponse.isStationary_toNormalizedExpectation_of_commute_hamiltonian, moduleName := conservationModule },
-    { declaration := `QuantumTheory.DensityOperator.toNormalizedExpectation, moduleName := densityExpectationModule },
-    { declaration := `QuantumTheory.DensityOperator.toNormalizedExpectation_apply, moduleName := densityExpectationModule },
+    { declaration := `QuantumTheory.LinearResponse.isStationary_toNormalizedFunctional_of_commute_hamiltonian, moduleName := conservationModule },
+    { declaration := `QuantumTheory.DensityOperator.toNormalizedFunctional, moduleName := densityExpectationModule },
+    { declaration := `QuantumTheory.DensityOperator.toNormalizedFunctional_apply, moduleName := densityExpectationModule },
     { declaration := `QuantumTheory.DensityOperator.ext,
       moduleName := `LeanCondensedMatter.QuantumTheory.DensityOperator.Basic },
   ]
@@ -342,9 +342,9 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
     { declaration := `QuantumTheory.bornPMF_apply, moduleName := bornModule },
     { declaration := `QuantumTheory.LinearResponse.eigenbasisDensityOperator, moduleName := eigenbasisDynamicsModule },
     { declaration := `QuantumTheory.LinearResponse.eigenbasisDensityOperator_apply_basis, moduleName := eigenbasisDynamicsModule },
-    { declaration := `QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation, moduleName := eigenbasisDynamicsModule },
-    { declaration := `QuantumTheory.LinearResponse.eigenbasisNormalizedExpectation_apply, moduleName := eigenbasisDynamicsModule },
-    { declaration := `QuantumTheory.LinearResponse.isStationary_eigenbasisNormalizedExpectation, moduleName := eigenbasisDynamicsModule },
+    { declaration := `QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional, moduleName := eigenbasisDynamicsModule },
+    { declaration := `QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional_apply, moduleName := eigenbasisDynamicsModule },
+    { declaration := `QuantumTheory.LinearResponse.isStationary_eigenbasisNormalizedFunctional, moduleName := eigenbasisDynamicsModule },
     { declaration := `QuantumTheory.eigenbasisGibbsDensityOperator, moduleName := gibbsEigenbasisModule },
     { declaration := `SecondQuantization.Common.finiteGibbsExpectationLinearMap, moduleName := finiteGibbsModule },
     { declaration := `SecondQuantization.Common.finiteGibbsExpectation, moduleName := finiteGibbsModule },
@@ -406,7 +406,7 @@ private def checks : Array NamedCheck := #[
   { name := "snapshot health", run := checkSnapshotHealth },
   { name := "density canonical owners", run := fun s => checkOwnerRequirements s densityOwnerRequirements },
   { name := "free dynamics owners", run := fun s => checkOwnerRequirements s freeDynamicsOwnerRequirements },
-  { name := "normalized-expectation owners", run := fun s => checkOwnerRequirements s normalizedExpectationOwnerRequirements },
+  { name := "normalized-functional owners", run := fun s => checkOwnerRequirements s normalizedFunctionalOwnerRequirements },
   { name := "picture-equivalence owners", run := fun s => checkOwnerRequirements s pictureEquivalenceOwnerRequirements },
   { name := "equations-of-motion owners", run := fun s => checkOwnerRequirements s equationsOfMotionOwnerRequirements },
   { name := "conservation-law owners", run := fun s => checkOwnerRequirements s conservationOwnerRequirements },

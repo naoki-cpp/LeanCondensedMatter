@@ -30,7 +30,7 @@ namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulLattice
 open QuantumTheory.LinearResponse
-open SecondQuantization.Fermionic.Lattice
+open SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice
 
 noncomputable section
 

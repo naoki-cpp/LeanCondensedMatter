@@ -40,14 +40,17 @@ def dispersion (J a k : ℝ) : ℝ := 2 * J * (1 - Real.cos (a * k))
 The mode label is modulo N; representatives differing by 2 pi/a have the same energy. -/
 def wavevector (a : ℝ) (q : ZMod N) : ℝ := 2 * Real.pi * q.val / (N * a)
 
-set_option maxHeartbeats 800000 in
--- The field simplification of the periodic wavevector exceeds the default budget in Lean 4.36.
+omit [NeZero N] in
 theorem dispersion_wavevector (J a : ℝ) (ha : a ≠ 0) (q : ZMod N) :
     dispersion J a (wavevector a q) = ZMod.cyclicLaplacianEigenvalue J q := by
-  have hN : (N : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne N
-  unfold dispersion wavevector ZMod.cyclicLaplacianEigenvalue
-  congr 2
-  field_simp [hN, ha]
+  have harg : a * wavevector a q = 2 * Real.pi * (q.val / N) := by
+    unfold wavevector
+    calc
+      _ = (2 * Real.pi * (q.val : ℝ) * a) / ((N : ℝ) * a) := by
+        rw [← mul_div_assoc, mul_comm a (2 * Real.pi * (q.val : ℝ))]
+      _ = 2 * Real.pi * (q.val / N) := by
+        rw [mul_div_mul_right _ _ ha, mul_div_assoc]
+  rw [dispersion, ZMod.cyclicLaplacianEigenvalue, harg]
 
 /-- Quadratic small-wavevector behavior through nonzero k, for a positive lattice spacing.
 This is a limit of the dispersion expression, not a thermodynamic-limit theorem. -/

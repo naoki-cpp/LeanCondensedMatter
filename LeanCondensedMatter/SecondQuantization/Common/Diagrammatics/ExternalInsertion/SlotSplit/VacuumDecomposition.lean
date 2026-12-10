@@ -1,16 +1,141 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.ExternalSupportDecomposition
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.InteractionSector
 
 set_option linter.style.header false
 
 /-!
-# Vacuum-freeness of the external-bearing diagram
+# Vacuum component decomposition
 
-The slot splitting preserves and reflects reachability between vertices on its external-bearing
-side. Hence restricting a diagram to all components meeting the external sector leaves no vacuum
-components, without requiring distinct external vertices to be mutually connected.
+Split an external-insertion diagram into the components meeting external vertices
+and the complementary vacuum diagram. Pairings respect this partition, the two
+pieces reconstruct the original diagram, and reachability is preserved within
+both sides. The external-bearing piece has no vacuum components, but need not
+be fully connected. This is the combinatorial boundary for vacuum-bubble
+cancellation in normalized correlators; see David Tong, *Quantum Field Theory*,
+§3.7.1 (https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html).
 -/
+
+namespace SecondQuantization
+namespace Common
+
+open Combinatorics
+
+variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
+
+/-- The canonical divide between externally supported interaction slots and the remaining vacuum
+slots is respected by the ambient pairing. -/
+theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart
+    {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    d.pairing.IsSplit
+      (externalInsertionSlotLegSplitting (E := E)
+        (externallySupportedInteractionPart_subset d.vertexGraph)) := by
+  classical
+  let T := (externallySupportedInteractionPart d.vertexGraph)
+  let hT : T ⊆ S := (externallySupportedInteractionPart_subset d.vertexGraph)
+  let split := externalInsertionSlotLegSplitting (E := E) hT
+  have hleft (leg : Fin (2 * (2 * S.card + E))) :
+      (∃ i : Fin (2 * (2 * T.card + E)), split (Sum.inl i) = leg) ↔
+        ComponentMeetsExternal
+          (d.vertexGraph.componentBlock (externalInsertionVertexOfLeg leg)) := by
+    constructor
+    · rintro ⟨i, rfl⟩
+      obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective i
+      dsimp only [split]
+      rcases x with e | ⟨v, l⟩
+      · rw [externalInsertionSlotLegSplitting_external]
+        change ComponentMeetsExternal
+          (d.vertexGraph.componentBlock
+            (externalInsertionVertexOfLeg (externalInsertionExternalLeg E S e)))
+        simpa using
+          (show ComponentMeetsExternal (d.vertexGraph.componentBlock (Sum.inl e)) from
+            ⟨e, d.vertexGraph.self_mem_componentBlock (Sum.inl e)⟩)
+      · rw [externalInsertionSlotLegSplitting_left_interaction]
+        let vS : ↥S := ⟨v.1, hT v.2⟩
+        change ComponentMeetsExternal
+          (d.vertexGraph.componentBlock
+            (externalInsertionVertexOfLeg (externalInsertionInteractionLeg (E := E) vS l)))
+        simpa using (mem_externallySupportedInteractionPart d.vertexGraph vS).1 v.2
+    · obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E S).symm.surjective leg
+      intro hmeet
+      rcases x with e | ⟨v, l⟩
+      · exact ⟨(externalInsertionLegEquiv E T).symm (Sum.inl e),
+          externalInsertionSlotLegSplitting_external hT e⟩
+      · change ComponentMeetsExternal
+          (d.vertexGraph.componentBlock
+            (externalInsertionVertexOfLeg (externalInsertionInteractionLeg (E := E) v l))) at hmeet
+        rw [externalInsertionVertexOfLeg_interactionLeg] at hmeet
+        have hvT : v.1 ∈ T := (mem_externallySupportedInteractionPart d.vertexGraph v).2 hmeet
+        exact ⟨(externalInsertionLegEquiv E T).symm (Sum.inr (⟨v.1, hvT⟩, l)),
+          externalInsertionSlotLegSplitting_left_interaction hT ⟨v.1, hvT⟩ l⟩
+  exact pairing_isSplit_of_externalComponent d.pairing
+    (externalInsertionVertexOfLeg (E := E)) split hleft
+
+end Common
+end SecondQuantization
+
+namespace SecondQuantization
+namespace Common
+
+variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
+
+/-- The external-bearing diagram obtained by retaining all connected components meeting the
+external sector. Multiple externally supported connected components are retained. -/
+noncomputable def ExternalInsertionDiagram.externalBearingDiagram
+    {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N
+      (externallySupportedInteractionPart d.vertexGraph) :=
+  d.slotSplitExternal (externallySupportedInteractionPart_subset d.vertexGraph)
+    d.pairing_isSplit_externallySupportedInteractionPart
+
+/-- The canonical external-bearing restriction retains all external labels. -/
+@[simp]
+theorem ExternalInsertionDiagram.externalBearingDiagram_externalLabel
+    {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (e : Fin (2 * E)) :
+    d.externalBearingDiagram.externalLabel e = d.externalLabel e := rfl
+
+/-- Embedding the external-bearing pairing into the original leg coordinates
+intertwines its partner map with the ambient pairing partner. -/
+theorem ExternalInsertionDiagram.externalBearingDiagram_partner
+    {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (i : Fin (2 * (2 * (externallySupportedInteractionPart d.vertexGraph).card + E))) :
+    d.pairing.partner
+        (externalInsertionSlotLegSplitting (E := E)
+          (externallySupportedInteractionPart_subset d.vertexGraph) (Sum.inl i)) =
+      externalInsertionSlotLegSplitting (E := E)
+        (externallySupportedInteractionPart_subset d.vertexGraph)
+        (Sum.inl (d.externalBearingDiagram.pairing.partner i)) :=
+  Combinatorics.PairingOn.partner_splitLeft
+    (externalInsertionSlotLegSplitting (E := E) (externallySupportedInteractionPart_subset d.vertexGraph))
+    d.pairing_isSplit_externallySupportedInteractionPart i
+
+/-- The ordinary quartic diagram formed by the vacuum components of an external-insertion
+diagram. -/
+noncomputable def ExternalInsertionDiagram.vacuumDiagram
+    {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ (externallySupportedInteractionPart d.vertexGraph)) :=
+  d.slotSplitVacuum (externallySupportedInteractionPart_subset d.vertexGraph)
+    d.pairing_isSplit_externallySupportedInteractionPart
+
+/-- The canonical external-bearing and vacuum diagrams reconstruct the original diagram. -/
+theorem ExternalInsertionDiagram.externalBearing_vacuum_reconstruction
+    {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    ExternalInsertionDiagram.ofSlotSplit
+        (externallySupportedInteractionPart_subset d.vertexGraph)
+        d.externalBearingDiagram d.vacuumDiagram = d :=
+  d.ofSlotSplit_slotSplit (externallySupportedInteractionPart_subset d.vertexGraph)
+    d.pairing_isSplit_externallySupportedInteractionPart
+
+end Common
+end SecondQuantization
 
 namespace SecondQuantization
 namespace Common

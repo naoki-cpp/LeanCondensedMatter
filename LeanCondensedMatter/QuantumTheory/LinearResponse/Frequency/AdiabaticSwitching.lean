@@ -93,14 +93,14 @@ theorem adiabaticSineSource_at_observation (ω η T : ℝ) :
 
 /-- The switched oscillatory integrand `exp ((i ω - η) τ) χᴿ_AB(τ)`. -/
 noncomputable def adiabaticFrequencySusceptibilityIntegrand
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η τ : ℝ) : ℂ :=
   adiabaticFrequencyPhase ω η τ *
     retardedTimeDifferenceKernel U hbar expectation A B τ
 
 @[simp]
 theorem adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η : ℝ) {τ : ℝ} (hτ : τ < 0) :
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ = 0 := by
   simp [adiabaticFrequencySusceptibilityIntegrand,
@@ -108,7 +108,7 @@ theorem adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg
 
 @[simp]
 theorem adiabaticFrequencySusceptibilityIntegrand_zero_rate
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω τ : ℝ) :
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω 0 τ =
       frequencySusceptibilityIntegrand U hbar expectation A B ω τ := by
@@ -117,7 +117,7 @@ theorem adiabaticFrequencySusceptibilityIntegrand_zero_rate
 
 @[simp]
 theorem adiabaticFrequencySusceptibilityIntegrand_zero_frequency
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (η τ : ℝ) :
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η τ =
       Complex.exp (-(η : ℂ) * (τ : ℂ)) *
@@ -126,14 +126,14 @@ theorem adiabaticFrequencySusceptibilityIntegrand_zero_frequency
 
 /-- Explicit assumptions for a physically adiabatic fixed-rate transform. -/
 def AdiabaticIntegrable
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η : ℝ) : Prop :=
   0 < η ∧ MeasureTheory.Integrable
     (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)
 
 /-- Integrability of the switched kernel carried by `AdiabaticIntegrable`. -/
 theorem AdiabaticIntegrable.integrable
-    {expectation : NormalizedExpectation H}
+    {expectation : NormalizedFunctional (H →L[ℂ] H)}
     {A B : H →L[ℂ] H} {ω η : ℝ}
     (hInt : AdiabaticIntegrable U hbar expectation A B ω η) :
     MeasureTheory.Integrable
@@ -142,7 +142,7 @@ theorem AdiabaticIntegrable.integrable
 
 /-- A zero switching rate is not an adiabatic rate. -/
 theorem not_adiabaticIntegrable_zero_rate
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω : ℝ) :
     ¬ AdiabaticIntegrable U hbar expectation A B ω 0 := by
   simp [AdiabaticIntegrable]
@@ -150,14 +150,14 @@ theorem not_adiabaticIntegrable_zero_rate
 /-- Totalized fixed-rate adiabatically switched retarded susceptibility.  Theorems using
 convergence carry `AdiabaticIntegrable` explicitly. -/
 noncomputable def adiabaticFrequencyDomainSusceptibility
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η : ℝ) : ℂ :=
   ∫ τ : ℝ,
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ
 
 /-- At zero frequency, only the exponential damping remains. -/
 theorem adiabaticFrequencyDomainSusceptibility_zero_frequency
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (η : ℝ) :
     adiabaticFrequencyDomainSusceptibility U hbar expectation A B 0 η =
       ∫ τ : ℝ,
@@ -169,7 +169,7 @@ theorem adiabaticFrequencyDomainSusceptibility_zero_frequency
 /-- At zero switching rate, the totalized switched integral is exactly the unswitched transform.
 This is an identity at fixed rate, not a statement about the limit `η → 0⁺`. -/
 theorem integral_adiabaticFrequencySusceptibilityIntegrand_zero_rate_eq_frequencyDomain
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω : ℝ) :
     (∫ τ : ℝ,
         adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω 0 τ) =

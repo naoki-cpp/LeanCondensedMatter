@@ -75,12 +75,12 @@ theorem finiteStaticKuboBastinChannelResponse_eq_surface_add_sea_add_observableV
     finiteStaticKuboBastinChannelResponse system data channel eta =
       (regularizedStredaFermiSurface representation.toRegularizedStredaIntegralData +
         regularizedStredaFermiSea representation.toRegularizedStredaIntegralData) +
-      eigenbasisNormalizedExpectation system data channel.observableVariation := by
+      eigenbasisNormalizedFunctional system data channel.observableVariation := by
   change finiteKuboBastinSpectralChannelResponse system data channel 0 eta = _
   rw [finiteKuboBastinSpectralChannelResponse_eq_vertexSum]
   exact congrArg
     (fun response : ℂ =>
-      response + eigenbasisNormalizedExpectation system data channel.observableVariation)
+      response + eigenbasisNormalizedFunctional system data channel.observableVariation)
     representation.response_eq_surface_add_sea
 
 end

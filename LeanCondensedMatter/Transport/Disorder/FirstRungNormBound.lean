@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation
+import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.NoncommRing
@@ -43,7 +44,7 @@ noncomputable def firstBornTwoGreenRungOfRegulators
     (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
   let left := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
   let right := ensemble.freeGreenOfRegulator energyRight regulatorRight
-  left * ensemble.exactSecondMoment (left * vertex * right) * right
+  left * ensemble.secondMoment (left * vertex * right) * right
 
 /-- The first covariance rung is the exact average of two first-order Dyson insertions.
 The order of all noncommuting operators is preserved. -/
@@ -72,12 +73,12 @@ theorem firstBornTwoGreenRungOfRegulators_eq_average_firstDyson
       (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
       ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) freeLeft freeRight).toLinearMap term)
   have hterm :
-      ensemble.exactSecondMoment (freeLeft * vertex * freeRight) = ensemble.average term := by
-    exact ensemble.exactSecondMoment_eq_average (freeLeft * vertex * freeRight)
+      ensemble.secondMoment (freeLeft * vertex * freeRight) = ensemble.average term := by
+    exact ensemble.secondMoment_eq_average (freeLeft * vertex * freeRight)
   calc
     ensemble.firstBornTwoGreenRungOfRegulators
         energyLeft regulatorLeft energyRight regulatorRight vertex =
-        freeLeft * ensemble.exactSecondMoment (freeLeft * vertex * freeRight) * freeRight := rfl
+        freeLeft * ensemble.secondMoment (freeLeft * vertex * freeRight) * freeRight := rfl
     _ = freeLeft * ensemble.average term * freeRight := by rw [hterm]
     _ = ensemble.average (fun ω => freeLeft * term ω * freeRight) := hfactor
     _ = ensemble.average (fun ω =>

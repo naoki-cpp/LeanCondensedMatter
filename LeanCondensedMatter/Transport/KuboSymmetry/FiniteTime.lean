@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
@@ -52,7 +52,7 @@ noncomputable def finiteTimeVectorPotentialConductivityTensor
     (measured source : I → (H →L[ℂ] H))
     (variation : I → I → (H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) (expectation : NormalizedExpectation H) :
+    (hbar ω η T : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H)) :
     ConductivityTensor I where
   component i j := finiteVolumeConductivityFromVectorPotential volume ω η
     (({ measured := measured i, source := source j,
@@ -72,7 +72,7 @@ theorem finiteTimeVectorPotentialConductivityTensor_linearMixing
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) (expectation : NormalizedExpectation H)
+    (hbar ω η T : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = ∑ k, R i k • measured k)
     (hSource : ∀ j, Φ (source j) = ∑ l, S j l • source l)
@@ -128,7 +128,7 @@ theorem finiteTimeVectorPotentialConductivityTensor_exists_intertwiningMap
     (hU : ∀ g t, symmetry g (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) (expectation : NormalizedExpectation H)
+    (hbar ω η T : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ g A, expectation (symmetry g A) = expectation A)
     (hMeasured : ∀ g i, symmetry g (measured i) =
       ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k)
@@ -183,21 +183,21 @@ theorem finiteTimeGibbsConductivity_linearMixing
     (i j : I) :
     let σ := finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
       measured source variation volume system.hbar ω η T
-      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedExpectation
+      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional
     (∑ k, ∑ l, (R i k * S j l) * σ.component k l) = σ.component i j := by
   let ρ := QuantumTheory.gibbsState system.hamiltonian β
   have hρ : W.conjStarAlgEquiv ρ.op = ρ.op :=
     QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed system.hamiltonian β W.conjStarAlgEquiv hH
   have hω (A : H →L[ℂ] H) :
-      ρ.toNormalizedExpectation (W.conjStarAlgEquiv A) = ρ.toNormalizedExpectation A := by
-    simpa only [QuantumTheory.DensityOperator.toNormalizedExpectation_apply] using
+      ρ.toNormalizedFunctional (W.conjStarAlgEquiv A) = ρ.toNormalizedFunctional A := by
+    simpa only [QuantumTheory.DensityOperator.toNormalizedFunctional_apply] using
       ρ.expectation_conjStarAlgEquiv_of_fixed W hρ A
   exact finiteTimeVectorPotentialConductivityTensor_linearMixing
     (freePropagatorGroup system) W.conjStarAlgEquiv measured source variation R S
     (freePropagatorGroup_fixed_of_hamiltonian_fixed system W.conjStarAlgEquiv hH)
-    volume system.hbar ω η T ρ.toNormalizedExpectation hω hMeasured hSource hVariation
+    volume system.hbar ω η T ρ.toNormalizedFunctional hω hMeasured hSource hVariation
     (fun k l => intervalIntegrable_finiteTimeRetardedIntegrand
-      system ρ.toNormalizedExpectation (measured k) (source l) ω η T hT) i j
+      system ρ.toNormalizedFunctional (measured k) (source l) ω η T hT) i j
 
 end
 end QuantumTheory.Transport

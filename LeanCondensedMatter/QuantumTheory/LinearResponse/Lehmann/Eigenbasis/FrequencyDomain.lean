@@ -39,16 +39,16 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (omega eta : ℝ) (hη : 0 < eta) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedExpectation system data) A B omega eta =
+        (eigenbasisNormalizedFunctional system data) A B omega eta =
       eigenbasisLehmannSeries system data A B omega eta := by
   rw [adiabaticFrequencyDomainSusceptibility,
     integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
       (freePropagatorGroup system) system.hbar
-      (eigenbasisNormalizedExpectation system data) A B omega eta]
+      (eigenbasisNormalizedFunctional system data) A B omega eta]
   calc
     (∫ τ : ℝ in Ioi 0,
         adiabaticFrequencySusceptibilityIntegrand (freePropagatorGroup system) system.hbar
-          (eigenbasisNormalizedExpectation system data) A B omega eta τ) =
+          (eigenbasisNormalizedFunctional system data) A B omega eta τ) =
       ∫ τ : ℝ in Ioi 0,
         ∑' mn : ι × ι,
           (eigenbasisTransitionData system data A B mn).adiabaticTimeTerm omega eta τ := by
@@ -74,7 +74,7 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (omega eta : ℝ) (hη : 0 < eta) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedExpectation system data) A B omega eta =
+        (eigenbasisNormalizedFunctional system data) A B omega eta =
       ∑ mn : ι × ι,
         (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta := by
   rw [adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries

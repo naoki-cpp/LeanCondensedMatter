@@ -40,7 +40,7 @@ structure StaticChannelTracedBastinIdentity
         regularizedTracedBastinEnergyIntegral system.hamiltonian.1
         channel.measured channel.source (kuboBastinEnergyBroadening system.hbar eta)
         lowerEnergy upperEnergy occupation -
-      eigenbasisNormalizedExpectation system data channel.observableVariation
+      eigenbasisNormalizedFunctional system data channel.observableVariation
 
 /-- The assumed identity identifies the complete response, including observable variation. -/
 theorem StaticChannelTracedBastinIdentity.channelResponse_eq_scaledTracedBastin
@@ -59,7 +59,7 @@ theorem StaticChannelTracedBastinIdentity.channelResponse_eq_scaledTracedBastin
   change finiteKuboBastinSpectralChannelResponse system data channel 0 eta = _
   rw [finiteKuboBastinSpectralChannelResponse_eq_vertexSum]
   change finiteStaticKuboBastinChannelVertexResponse system data channel eta +
-    eigenbasisNormalizedExpectation system data channel.observableVariation = _
+    eigenbasisNormalizedFunctional system data channel.observableVariation = _
   rw [identity.vertexResponse_eq_scaledTracedBastin_sub_observableVariation]
   ring
 

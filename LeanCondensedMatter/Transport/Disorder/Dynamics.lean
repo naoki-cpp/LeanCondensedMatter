@@ -2,6 +2,8 @@ import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation
 import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -328,8 +330,19 @@ private theorem norm_impurity_lie_le (ω : Ω) (Y : Op) (M B : ℝ)
         (mul_le_mul hB hM (norm_nonneg _) ((norm_nonneg _).trans hB))
     _ = _ := by ring
 
-/-- For a configuration-independent initial operator and uniformly bounded
-microscopic trajectories, the exact disorder fluctuation is first order in
+private theorem norm_configuration_trajectory_eq_of_common_initial
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (X : Ω → ℝ → Op)
+    (hX : ∀ s ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
+    (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀) (s : ℝ) (ω : Ω) :
+    ‖X ω s‖ = ‖X₀‖ := by
+  rw [eq_heisenbergEvolution_neg_of_vonNeumann
+    (ensemble.configurationSystem hbar hbar_pos ω) (X ω) (fun u => hX u ω) s,
+    norm_heisenbergEvolution, hinit ω]
+
+/-- For a configuration-independent initial operator, unitary evolution bounds
+the microscopic trajectories. The exact disorder fluctuation is first order in
 the uniform impurity norm on every fixed finite time interval. -/
 theorem norm_fluctuation_le_of_common_initial
     (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
@@ -338,11 +351,14 @@ theorem norm_fluctuation_le_of_common_initial
       ((-(Complex.I / (hbar : ℂ))) •
         ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
     (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀)
-    (M B : ℝ)
-    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
-    (htrajectory : ∀ s ω, ‖X ω s‖ ≤ B) (ω : Ω) (t : ℝ) :
+    (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (ω : Ω) (t : ℝ) :
     ‖X ω t - ensemble.average (fun ξ => X ξ t)‖ ≤
-      6 * ‖Complex.I / (hbar : ℂ)‖ * M * B * |t| := by
+      6 * ‖Complex.I / (hbar : ℂ)‖ * M * ‖X₀‖ * |t| := by
+  let B := ‖X₀‖
+  have htrajectory (s : ℝ) (ω : Ω) : ‖X ω s‖ ≤ B :=
+    (ensemble.norm_configuration_trajectory_eq_of_common_initial
+      hbar hbar_pos X hX X₀ hinit s ω).le
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let E := heisenbergEvolution (freePropagatorGroup system)
   let g := fun ξ s => X ξ s - ensemble.average (fun ζ => X ζ s)
@@ -398,9 +414,7 @@ theorem norm_born_remainder_le
       ((-(Complex.I / (hbar : ℂ))) •
         ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
     (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀)
-    (M B : ℝ) (hB : 0 ≤ B)
-    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
-    (htrajectory : ∀ s ω, ‖X ω s‖ ≤ B) (t : ℝ) :
+    (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M) (t : ℝ) :
     let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
     let g := fun ξ s => X ξ s - ensemble.average (fun ζ => X ζ s)
     let c : ℂ := -(Complex.I / (hbar : ℂ))
@@ -409,8 +423,10 @@ theorem norm_born_remainder_le
       (c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
         ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))))
     ‖c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, remainder ω⁆)‖ ≤
-      48 * ‖c‖ ^ 3 * M ^ 3 * B * |t| ^ 2 := by
+      48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2 := by
   intro system g c E remainder
+  let B := ‖X₀‖
+  have hB : 0 ≤ B := norm_nonneg _
   have hM : 0 ≤ M := ensemble.uniformPotentialBound_nonneg M hpotential
   let D : ℝ := 6 * ‖c‖ * M * B * |t|
   have hg (ξ : Ω) (s : ℝ) (hs : s ∈ Set.uIoc 0 t) : ‖g ξ s‖ ≤ D := by
@@ -425,7 +441,7 @@ theorem norm_born_remainder_le
         rw [abs_of_nonpos hmem.2, abs_of_nonpos ht']
         exact neg_le_neg hmem.1
     have h := ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
-      X hX X₀ hinit M B hpotential htrajectory ξ s
+      X hX X₀ hinit M hpotential ξ s
     change ‖g ξ s‖ ≤ _ at h
     dsimp only [D]
     calc
@@ -469,6 +485,462 @@ theorem norm_born_remainder_le
   calc
     _ ≤ ‖c‖ * (2 * M * ((4 * ‖c‖ * M * D) * |t|)) :=
       mul_le_mul_of_nonneg_left havg (norm_nonneg _)
+    _ = _ := by dsimp only [D]; ring
+
+/-- Second-order Born scattering contribution to the Schrödinger-picture
+mean equation, with the entire earlier operator trajectory retained. -/
+noncomputable def bornScatteringTerm (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (m : ℝ → Op) (t : ℝ) : Op :=
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  let E := heisenbergEvolution (freePropagatorGroup system)
+  c • (c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1,
+    E (-t) (∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, m s⁆)⁆))
+
+/-- Configuration-wise double commutator in the Born collision integral,
+with the free evolution convention of Culcer, Sekine and MacDonald,
+Phys. Rev. B 96, 035106 (2017), Eq. (24). -/
+noncomputable def bornCollisionKernel (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (ω : Ω) (A : Op) (τ : ℝ) : Op :=
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  ⁅(ensemble.impurityPotential ω).1,
+    (⁅heisenbergEvolution (freePropagatorGroup system) (-τ)
+      (ensemble.impurityPotential ω).1, A⁆)⁆
+
+private noncomputable def bornCollisionLinearMap (ω : Ω) (A : Op) : Op →L[ℂ] Op :=
+  (ContinuousLinearMap.mul ℂ Op (ensemble.impurityPotential ω).1 -
+    (ContinuousLinearMap.mul ℂ Op).flip (ensemble.impurityPotential ω).1).comp
+      ((ContinuousLinearMap.mul ℂ Op).flip A - ContinuousLinearMap.mul ℂ Op A)
+
+private theorem bornCollisionLinearMap_apply (ω : Ω) (A W : Op) :
+    ensemble.bornCollisionLinearMap ω A W =
+      ⁅(ensemble.impurityPotential ω).1, (⁅W, A⁆)⁆ := rfl
+
+/-- Finite upper-time-cutoff version of the collision integral in the Born
+approximation (Culcer, Sekine and MacDonald, Eq. (24)). The sign convention
+is that the collision integral is added to the left-hand side of the
+kinetic equation. No convergence of the infinite-time integral is asserted. -/
+noncomputable def bornCollisionIntegral (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (t : ℝ) (A : Op) : Op :=
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  let J : Ω → Op := fun ω =>
+    ∫ τ in (0 : ℝ)..t, ensemble.bornCollisionKernel hbar hbar_pos ω A τ
+  Neg.neg (c • (c • ensemble.average J))
+
+/-- Exponentially regularized finite-time Born collision integral, with
+switching rate `η` in inverse time units. -/
+noncomputable def finiteTimeRegularizedBornCollisionIntegral
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η t : ℝ) (A : Op) : Op :=
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  let J : Ω → Op := fun ω =>
+    ∫ τ in (0 : ℝ)..t, Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+      ensemble.bornCollisionKernel hbar hbar_pos ω A τ
+  Neg.neg (c • (c • ensemble.average J))
+
+@[simp]
+theorem finiteTimeRegularizedBornCollisionIntegral_zero_rate
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (t : ℝ) (A : Op) :
+    ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos 0 t A =
+      ensemble.bornCollisionIntegral hbar hbar_pos t A := by
+  simp only [finiteTimeRegularizedBornCollisionIntegral, bornCollisionIntegral,
+    Complex.ofReal_zero, neg_zero, zero_mul, Complex.exp_zero, one_smul]
+
+/-- Exponentially regularized half-line collision integral. This is not
+a claim of existence of the unregularized Markov limit. -/
+noncomputable def regularizedBornCollisionIntegral
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (A : Op) : Op :=
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  let J : Ω → Op := fun ω =>
+    ∫ τ in Set.Ioi (0 : ℝ), Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+      ensemble.bornCollisionKernel hbar hbar_pos ω A τ
+  Neg.neg (c • (c • ensemble.average J))
+
+/-- At every positive switching rate the operator-valued integrand is
+Bochner integrable, by unitarity of the free evolution and exponential
+domination. -/
+theorem integrableOn_regularizedBornCollisionKernel
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η)
+    (ω : Ω) (A : Op) :
+    IntegrableOn (fun τ : ℝ => Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+      ensemble.bornCollisionKernel hbar hbar_pos ω A τ)
+      (Set.Ioi 0) MeasureTheory.volume := by
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  let V := (ensemble.impurityPotential ω).1
+  let L := ensemble.bornCollisionLinearMap ω A
+  let f : ℝ → Op := fun τ => Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+    heisenbergEvolution (freePropagatorGroup system) (-τ) V
+  have hi : IntegrableOn f (Set.Ioi 0) MeasureTheory.volume :=
+    integrableOn_backwardHeisenbergLaplaceIntegrand system η hη V
+  have h := L.integrable_comp hi
+  simpa only [IntegrableOn, Function.comp_def, L, f, map_smul, bornCollisionLinearMap_apply,
+    bornCollisionKernel, system, V] using h
+
+/-- The regularized Born collision integral is the double commutator
+with the backward Heisenberg Laplace transform of each impurity potential.
+The scalar energy-gap law for this transform is independent of disorder. -/
+theorem regularizedBornCollisionIntegral_eq_laplaceTransform
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η) (A : Op) :
+    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+    let c : ℂ := -(Complex.I / (hbar : ℂ))
+    ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A =
+      -(c • (c • ensemble.average (fun ω =>
+        ⁅(ensemble.impurityPotential ω).1,
+          (⁅backwardHeisenbergLaplaceTransform system η
+            (ensemble.impurityPotential ω).1, A⁆)⁆))) := by
+  intro system c
+  have h (ω : Ω) :
+      (∫ τ in Set.Ioi (0 : ℝ), Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+        ensemble.bornCollisionKernel hbar hbar_pos ω A τ) =
+      ⁅(ensemble.impurityPotential ω).1,
+        (⁅backwardHeisenbergLaplaceTransform system η (ensemble.impurityPotential ω).1, A⁆)⁆ := by
+    let V := (ensemble.impurityPotential ω).1
+    let L := ensemble.bornCollisionLinearMap ω A
+    let f : ℝ → Op := fun τ => Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+      heisenbergEvolution (freePropagatorGroup system) (-τ) V
+    have hi : IntegrableOn f (Set.Ioi 0) MeasureTheory.volume :=
+      integrableOn_backwardHeisenbergLaplaceIntegrand system η hη V
+    have heq := L.integral_comp_comm hi
+    simpa only [L, f, map_smul, bornCollisionLinearMap_apply,
+      bornCollisionKernel, backwardHeisenbergLaplaceTransform, system, V] using heq
+  simp only [regularizedBornCollisionIntegral, h, c]
+
+/-- At fixed positive switching rate, the finite observation-time
+collision integral converges in operator norm to the half-line integral.
+Regulator removal and kinetic scaling are separate limits. -/
+theorem tendsto_finiteTimeRegularizedBornCollisionIntegral
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (hη : 0 < η) (A : Op) :
+    Filter.Tendsto
+      (fun t : ℝ => ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos η t A)
+      Filter.atTop
+      (nhds (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A)) := by
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  let f : Ω → ℝ → Op := fun ω τ => Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+    ensemble.bornCollisionKernel hbar hbar_pos ω A τ
+  have hω (ω : Ω) : Filter.Tendsto
+      (fun t : ℝ => ∫ τ in (0 : ℝ)..t, f ω τ)
+      Filter.atTop (nhds (∫ τ in Set.Ioi (0 : ℝ), f ω τ)) :=
+    MeasureTheory.intervalIntegral_tendsto_integral_Ioi
+      (μ := MeasureTheory.volume) (f := f ω) (b := fun t : ℝ => t) 0
+      (ensemble.integrableOn_regularizedBornCollisionKernel hbar hbar_pos η hη ω A)
+      Filter.tendsto_id
+  have hmean : Filter.Tendsto
+      (fun t : ℝ => ensemble.average (fun ω => ∫ τ in (0 : ℝ)..t, f ω τ))
+      Filter.atTop (nhds (ensemble.average (fun ω => ∫ τ in Set.Ioi (0 : ℝ), f ω τ))) := by
+    simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
+    exact tendsto_finsetSum _ fun ω _ =>
+      tendsto_const_nhds.smul (hω ω)
+  exact ((tendsto_const_nhds (x := c)).smul
+    ((tendsto_const_nhds (x := c)).smul hmean)).neg
+
+/-- If the earlier mean operator is reconstructed by free backward
+evolution of its present value, the time-nonlocal Born scattering term
+is exactly the negative finite-time collision integral. This is an
+identity for the specified trajectory, not a claim that the actual
+disordered mean follows the clean equation. -/
+theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (t : ℝ) (A : Op) :
+    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+    let E := heisenbergEvolution (freePropagatorGroup system)
+    ensemble.bornScatteringTerm hbar hbar_pos (fun s => E (t - s) A) t =
+      -ensemble.bornCollisionIntegral hbar hbar_pos t A := by
+  intro system E
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  change c • (c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1,
+      E (-t) (∫ s in (0 : ℝ)..t, E s
+        ⁅(ensemble.impurityPotential ω).1, E (t - s) A⁆)⁆)) =
+    -(-(c • (c • ensemble.average (fun ω => ∫ τ in (0 : ℝ)..t,
+      ⁅(ensemble.impurityPotential ω).1, (⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆)⁆))))
+  rw [neg_neg]
+  have hpoint (ω : Ω) :
+      ⁅(ensemble.impurityPotential ω).1, E (-t) (∫ s in (0 : ℝ)..t,
+        E s ⁅(ensemble.impurityPotential ω).1, E (t - s) A⁆)⁆ =
+      ∫ τ in (0 : ℝ)..t, ⁅(ensemble.impurityPotential ω).1,
+        (⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆)⁆ := by
+    let V := (ensemble.impurityPotential ω).1
+    let L : Op →L[ℂ] Op :=
+      ((ContinuousLinearMap.mul ℂ Op).flip (freePropagator system (-t))).comp
+        (ContinuousLinearMap.mul ℂ Op (freePropagator system t))
+    let C : Op →L[ℂ] Op :=
+      ContinuousLinearMap.mul ℂ Op V - (ContinuousLinearMap.mul ℂ Op).flip V
+    have hL (Y : Op) : L Y = E (-t) Y := by
+      change freePropagator system t * Y * freePropagator system (-t) = _
+      simp only [E, heisenbergEvolution_freePropagatorGroup_apply, neg_neg]
+    have hC (Y : Op) : C Y = ⁅V, Y⁆ := rfl
+    let f : ℝ → Op := fun s => E s ⁅V, E (t - s) A⁆
+    have hf : Continuous f := by
+      apply continuous_heisenberg_source
+      apply ensemble.continuous_impurity_lie
+      exact (continuous_heisenbergEvolution system A).comp
+        (continuous_const.sub continuous_id)
+    have hi : IntervalIntegrable f MeasureTheory.volume 0 t :=
+      hf.intervalIntegrable 0 t
+    have hmap := ((C.comp L).intervalIntegral_comp_comm hi).symm
+    change C (L (∫ s in (0 : ℝ)..t, f s)) =
+      ∫ s in (0 : ℝ)..t, C (L (f s)) at hmap
+    simp_rw [hL, hC] at hmap
+    change ⁅V, E (-t) (∫ s in (0 : ℝ)..t, f s)⁆ = _
+    rw [hmap]
+    let k : ℝ → Op := fun τ => ⁅V, (⁅E (-τ) V, A⁆)⁆
+    calc
+      _ = ∫ s in (0 : ℝ)..t, k (t - s) := by
+        apply intervalIntegral.integral_congr
+        intro s _
+        have hrel (Y : Op) : E (-t) (E s Y) = E (s - t) Y := by
+          simpa only [E, sub_eq_add_neg] using
+            heisenbergEvolution_heisenbergEvolution (freePropagatorGroup system) Y s (-t)
+        have hc : E (s - t) (E (t - s) A) = A := by
+          simp only [E, heisenbergEvolution_heisenbergEvolution,
+            show t - s + (s - t) = 0 by ring, heisenbergEvolution_zero]
+        dsimp only [f, k]
+        rw [hrel]
+        simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul, hc,
+          show -(t - s) = s - t by ring]
+      _ = ∫ τ in (0 : ℝ)..t, k τ := by
+        simpa using intervalIntegral.integral_comp_sub_left
+          (f := k) (a := (0 : ℝ)) (b := t) t
+  simp_rw [hpoint]
+
+/-- A uniform bound on the difference between two histories bounds the
+difference of their Born scattering contributions. In particular, one may
+take the second history to be the free backward evolution of the present
+mean operator. This does not assume that the history error is small. -/
+theorem norm_bornScatteringTerm_sub_le
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (m n : ℝ → Op)
+    (hm : Continuous m) (hn : Continuous n)
+    (M D : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (t : ℝ) (hD : ∀ s ∈ Set.uIoc 0 t, ‖m s - n s‖ ≤ D) :
+    ‖ensemble.bornScatteringTerm hbar hbar_pos m t -
+      ensemble.bornScatteringTerm hbar hbar_pos n t‖ ≤
+      4 * ‖Complex.I / (hbar : ℂ)‖ ^ 2 * M ^ 2 * D * |t| := by
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  let E := heisenbergEvolution (freePropagatorGroup system)
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  let F (p : ℝ → Op) (ω : Ω) : Op :=
+    ⁅(ensemble.impurityPotential ω).1, E (-t) (∫ s in (0 : ℝ)..t,
+      E s ⁅(ensemble.impurityPotential ω).1, p s⁆)⁆
+  let d : ℝ → Op := fun s => m s - n s
+  have hF (ω : Ω) : F m ω - F n ω = F d ω := by
+    have him : IntervalIntegrable (fun s => E s ⁅(ensemble.impurityPotential ω).1, m s⁆)
+        MeasureTheory.volume 0 t :=
+      (continuous_heisenberg_source system _ (ensemble.continuous_impurity_lie ω m hm)).intervalIntegrable 0 t
+    have hin : IntervalIntegrable (fun s => E s ⁅(ensemble.impurityPotential ω).1, n s⁆)
+        MeasureTheory.volume 0 t :=
+      (continuous_heisenberg_source system _ (ensemble.continuous_impurity_lie ω n hn)).intervalIntegrable 0 t
+    have hsplit (s : ℝ) : E s ⁅(ensemble.impurityPotential ω).1, d s⁆ =
+        E s ⁅(ensemble.impurityPotential ω).1, m s⁆ -
+          E s ⁅(ensemble.impurityPotential ω).1, n s⁆ := by
+      dsimp only [d]
+      rw [lie_sub, map_sub]
+    dsimp only [F]
+    simp_rw [hsplit]
+    rw [intervalIntegral.integral_sub him hin, map_sub, lie_sub]
+  change ‖c • (c • ensemble.average (F m)) -
+    c • (c • ensemble.average (F n))‖ ≤ _
+  rw [← smul_sub, ← smul_sub, ← map_sub]
+  have heq : F m - F n = F d := funext hF
+  rw [heq, norm_smul, norm_smul]
+  have hbound (ω : Ω) : ‖F d ω‖ ≤ 2 * M * ((2 * M * D) * |t|) := by
+    apply ensemble.norm_impurity_lie_le ω _ M _ (hpotential ω)
+    rw [show ‖E (-t) (∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆)‖ =
+      ‖∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖
+      from norm_heisenbergEvolution _ _ _]
+    simpa only [sub_zero] using intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := (0 : ℝ)) (b := t) (C := 2 * M * D)
+      (f := fun s => E s ⁅(ensemble.impurityPotential ω).1, d s⁆) (fun s hs => by
+        rw [show ‖E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖ =
+          ‖⁅(ensemble.impurityPotential ω).1, d s⁆‖ from norm_heisenbergEvolution _ _ _]
+        exact ensemble.norm_impurity_lie_le ω _ M D (hpotential ω) (hD s hs))
+  have havg := LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
+    ensemble.probability_nonneg ensemble.probability_sum (F d)
+    (2 * M * ((2 * M * D) * |t|)) hbound
+  calc
+    _ ≤ ‖c‖ * (‖c‖ * (2 * M * ((2 * M * D) * |t|))) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left havg (norm_nonneg _)) (norm_nonneg _)
+    _ = _ := by simp only [c, norm_neg]; ring
+
+/-- The averaged microscopic equation differs from its clean and second-order
+Born scattering terms by at most a cubic impurity contribution for a common
+initial operator. This is an estimate on the equation itself, at fixed time,
+not a bound on the difference between solutions of two evolution equations. -/
+theorem norm_deriv_average_sub_born_le
+    (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (X : Ω → ℝ → Op)
+    (hX : ∀ s ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
+    (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀)
+    (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M) (t : ℝ) :
+    let m := fun s => ensemble.average (fun ξ => X ξ s)
+    let c : ℂ := -(Complex.I / (hbar : ℂ))
+    ‖deriv m t - (c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
+      ensemble.bornScatteringTerm hbar hbar_pos m t)‖ ≤
+      48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2 := by
+  intro m c
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  let E := heisenbergEvolution (freePropagatorGroup system)
+  let born := fun ω => E (-t) (∫ s in (0 : ℝ)..t, E s
+    ⁅(ensemble.impurityPotential ω).1, m s⁆)
+  change ‖deriv m t - (c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
+    c • (c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, born ω⁆)))‖ ≤ _
+  let g := fun ξ s => X ξ s - m s
+  let remainder := fun ω => E (-t) (∫ s in (0 : ℝ)..t, E s
+      (c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
+        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))))
+  have hd := ensemble.hasDerivAt_average_eq_born_add_remainder
+    hcentered hbar hbar_pos X hX 0 t
+  change HasDerivAt m
+    (c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
+      c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, E (0 - t) (g ω 0)⁆) +
+      c • (c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, born ω⁆)) +
+      c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, remainder ω⁆)) t at hd
+  have hg (ω : Ω) : g ω 0 = 0 := by
+    simp only [g, m, hinit, ensemble.average_const, sub_self]
+  simp only [hg, map_zero, lie_zero, ensemble.average_const, smul_zero, add_zero] at hd
+  rw [hd.deriv, add_sub_cancel_left]
+  exact ensemble.norm_born_remainder_le hcentered hbar hbar_pos X hX X₀ hinit M hpotential t
+
+/-- The exact mean history differs from free backward propagation of its
+present value only at second order in the impurity norm. The estimate uses
+the first-order fluctuation bound, not a Markov approximation. -/
+theorem norm_average_sub_free_backward_le
+    (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (X : Ω → ℝ → Op)
+    (hX : ∀ s ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
+    (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀)
+    (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (s t : ℝ) (hs : 0 ≤ s) (hst : s ≤ t) :
+    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+    let m := fun u => ensemble.average (fun ξ => X ξ u)
+    ‖m s - heisenbergEvolution (freePropagatorGroup system) (t - s) (m t)‖ ≤
+      12 * ‖Complex.I / (hbar : ℂ)‖ ^ 2 * M ^ 2 * ‖X₀‖ * t * (t - s) := by
+  intro system m
+  let E := heisenbergEvolution (freePropagatorGroup system)
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  let a := schrodingerGenerator system
+  let g := fun ξ u => X ξ u - m u
+  let F : ℝ → Op := fun u => c • ensemble.average (fun ξ =>
+    ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)
+  have hcont (ξ : Ω) : Continuous (X ξ) :=
+    continuous_iff_continuousAt.2 fun u => (hX u ξ).continuousAt
+  have hm : Continuous m := ensemble.continuous_average_operators X hcont
+  have hF : Continuous F :=
+    (ensemble.continuous_average_operators
+      (fun ξ u => ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)
+      (fun ξ => ensemble.continuous_impurity_lie ξ _ ((hcont ξ).sub hm))).const_smul c
+  have hevol (u : ℝ) (Y : Op) :
+      E u Y = NormedSpace.exp (u • (-a)) * Y * NormedSpace.exp (u • a) := by
+    simp only [E, heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
+      a, Complex.coe_smul, neg_smul, smul_neg]
+  have hx (u : ℝ) : HasDerivAt m (a * m u - m u * a + F u) u := by
+    have h := ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar X u (hX u)
+    convert h using 1
+    dsimp only [a, schrodingerGenerator, system, F, g, m, c]
+    simp only [LieRing.of_associative_ring_bracket, smul_mul_assoc, mul_smul_comm,
+      smul_sub, smul_add]
+  have hi : IntervalIntegrable (fun u => E u (F u)) MeasureTheory.volume s t :=
+    (continuous_heisenberg_source system F hF).intervalIntegrable s t
+  have hFTC : (∫ u in s..t, E u (F u)) = E t (m t) - E s (m s) := by
+    have h : E t (m t) = E s (m s) + ∫ u in s..t, E u (F u) := by
+      simpa only [hevol] using
+        exp_conjugate_eq_initial_add_integral_of_forced_commutator a m F s t hx
+          (by simpa only [hevol] using hi)
+    rw [h]
+    abel
+  have hM : 0 ≤ M := ensemble.uniformPotentialBound_nonneg M hpotential
+  let C : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t
+  have hbound (u : ℝ) (hu : u ∈ Set.uIoc s t) : ‖E u (F u)‖ ≤ C := by
+    rw [Set.uIoc_of_le hst] at hu
+    have hu₀ : 0 ≤ u := hs.trans hu.1.le
+    let D : ℝ := 6 * ‖c‖ * M * ‖X₀‖ * u
+    have hg (ξ : Ω) : ‖g ξ u‖ ≤ D := by
+      simpa only [g, m, D, c, norm_neg, abs_of_nonneg hu₀] using
+        ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
+          X hX X₀ hinit M hpotential ξ u
+    have havg : ‖ensemble.average (fun ξ =>
+        ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)‖ ≤ 2 * M * D :=
+      LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
+        ensemble.probability_nonneg ensemble.probability_sum _ _
+        (fun ξ => ensemble.norm_impurity_lie_le ξ _ M D (hpotential ξ) (hg ξ))
+    rw [show ‖E u (F u)‖ = ‖F u‖ from norm_heisenbergEvolution _ _ _]
+    dsimp only [F]
+    rw [norm_smul]
+    calc
+      _ ≤ ‖c‖ * (2 * M * D) := mul_le_mul_of_nonneg_left havg (norm_nonneg _)
+      _ = (12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖) * u := by dsimp only [D]; ring
+      _ ≤ C := mul_le_mul_of_nonneg_left hu.2 (by positivity)
+  have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const
+    (a := s) (b := t) (C := C) (f := fun u => E u (F u)) hbound
+  rw [hFTC, abs_of_nonneg (sub_nonneg.mpr hst)] at hnorm
+  have heq : E s (E (t - s) (m t)) = E t (m t) := by
+    simp only [E, heisenbergEvolution_heisenbergEvolution, sub_add_cancel]
+  change ‖m s - E (t - s) (m t)‖ ≤ _
+  calc
+    _ = ‖E s (m s - E (t - s) (m t))‖ := (norm_heisenbergEvolution _ _ _).symm
+    _ = ‖E t (m t) - E s (m s)‖ := by rw [map_sub, heq, norm_sub_rev]
+    _ ≤ _ := by simpa only [C, c, norm_neg] using hnorm
+
+/-- Finite-time time-local Born equation: in addition to the cubic Born
+remainder, replacing the actual history by the clean backward evolution
+costs at most a fourth-order impurity contribution. The estimate is on
+the exact derivative, not on a long-time kinetic limit. -/
+theorem norm_deriv_average_add_collisionIntegral_le
+    (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (X : Ω → ℝ → Op)
+    (hX : ∀ s ω, HasDerivAt (X ω)
+      ((-(Complex.I / (hbar : ℂ))) •
+        ⁅(ensemble.configurationHamiltonian ω).1, X ω s⁆) s)
+    (X₀ : Op) (hinit : ∀ ω, X ω 0 = X₀)
+    (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (t : ℝ) (ht : 0 ≤ t) :
+    let m := fun s => ensemble.average (fun ξ => X ξ s)
+    let c : ℂ := -(Complex.I / (hbar : ℂ))
+    ‖deriv m t - c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
+      ensemble.bornCollisionIntegral hbar hbar_pos t (m t)‖ ≤
+      48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * t ^ 2 +
+        48 * ‖c‖ ^ 4 * M ^ 4 * ‖X₀‖ * t ^ 3 := by
+  intro m c
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  let E := heisenbergEvolution (freePropagatorGroup system)
+  let n : ℝ → Op := fun s => E (t - s) (m t)
+  let D : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t ^ 2
+  have hm : Continuous m := ensemble.continuous_average_operators X
+    (fun ξ => continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt)
+  have hn : Continuous n := (continuous_heisenbergEvolution system (m t)).comp
+    (continuous_const.sub continuous_id)
+  have hD (s : ℝ) (hs : s ∈ Set.uIoc 0 t) : ‖m s - n s‖ ≤ D := by
+    rw [Set.uIoc_of_le ht] at hs
+    have h := ensemble.norm_average_sub_free_backward_le hcentered hbar hbar_pos
+      X hX X₀ hinit M hpotential s t hs.1.le hs.2
+    change ‖m s - n s‖ ≤ _ at h
+    calc
+      _ ≤ 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t * (t - s) := by
+        simpa only [c, norm_neg] using h
+      _ ≤ (12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t) * t :=
+        mul_le_mul_of_nonneg_left (sub_le_self t hs.1.le) (by positivity)
+      _ = D := by dsimp only [D]; ring
+  have hlocal := ensemble.norm_bornScatteringTerm_sub_le hbar hbar_pos m n
+    hm hn M D hpotential t hD
+  have heq : ensemble.bornScatteringTerm hbar hbar_pos n t =
+      -ensemble.bornCollisionIntegral hbar hbar_pos t (m t) :=
+    ensemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral hbar hbar_pos t (m t)
+  rw [heq, sub_neg_eq_add, abs_of_nonneg ht] at hlocal
+  have hborn := ensemble.norm_deriv_average_sub_born_le hcentered hbar hbar_pos
+    X hX X₀ hinit M hpotential t
+  change ‖deriv m t - (c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
+      ensemble.bornScatteringTerm hbar hbar_pos m t)‖ ≤ _ at hborn
+  rw [abs_of_nonneg ht] at hborn
+  let P := ensemble.bornScatteringTerm hbar hbar_pos m t
+  let J := ensemble.bornCollisionIntegral hbar hbar_pos t (m t)
+  let Q := c • ⁅ensemble.baseHamiltonian.1, m t⁆
+  change ‖deriv m t - Q + J‖ ≤ _
+  rw [show deriv m t - Q + J = (deriv m t - (Q + P)) + (P + J) by abel]
+  calc
+    _ ≤ ‖deriv m t - (Q + P)‖ + ‖P + J‖ := norm_add_le _ _
+    _ ≤ 48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * t ^ 2 +
+        4 * ‖c‖ ^ 2 * M ^ 2 * D * t :=
+      add_le_add hborn (by simpa only [P, J, c, norm_neg] using hlocal)
     _ = _ := by dsimp only [D]; ring
 
 /-- The mean equation holds for the actual configuration-wise bounded

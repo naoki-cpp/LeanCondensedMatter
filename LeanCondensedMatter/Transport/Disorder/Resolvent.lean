@@ -1,7 +1,13 @@
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
+import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
+
+import Mathlib.Analysis.Normed.Ring.Basic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -158,6 +164,77 @@ theorem configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_right
     ensemble energy regulator hregulator ω
   nth_rw 1 [hdyson, hdyson]
   noncomm_ring
+
+/-- A single exact resolvent differs from the clean resolvent by at most a first-order
+impurity contribution, uniformly at a fixed nonzero signed regulator. -/
+theorem norm_configurationGreen_sub_free_le
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω)
+    (potentialBound : ℝ)
+    (hpotential : ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
+    ‖ensemble.configurationGreenOfRegulator energy regulator ω -
+        ensemble.freeGreenOfRegulator energy regulator‖ ≤
+      (|regulator|⁻¹) ^ 2 * potentialBound := by
+  let G₀ := ensemble.freeGreenOfRegulator energy regulator
+  let Gω := ensemble.configurationGreenOfRegulator energy regulator ω
+  let V := (ensemble.impurityPotential ω).1
+  let B : ℝ := |regulator|⁻¹
+  have hfree : ‖G₀‖ ≤ B :=
+    norm_resolvent_spectralParameterOfRegulator_le
+      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
+      energy regulator hregulator
+  have hconfig : ‖Gω‖ ≤ B :=
+    norm_resolvent_spectralParameterOfRegulator_le
+      (ensemble.configurationHamiltonian ω).1
+      (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
+  have hdyson : Gω - G₀ = G₀ * V * Gω := by
+    have h := ensemble.configurationGreenOfRegulator_eq_free_add_dyson_left
+      energy regulator hregulator ω
+    change Gω = G₀ + G₀ * V * Gω at h
+    nth_rw 1 [h]
+    abel
+  change ‖Gω - G₀‖ ≤ B ^ 2 * potentialBound
+  rw [hdyson]
+  calc
+    ‖G₀ * V * Gω‖ ≤ (‖G₀‖ * ‖V‖) * ‖Gω‖ :=
+      norm_mul₃_le
+    _ ≤ (B * potentialBound) * B := by
+      gcongr
+      exact mul_nonneg (inv_nonneg.mpr (abs_nonneg regulator))
+        ((norm_nonneg V).trans hpotential)
+    _ = B ^ 2 * potentialBound := by ring
+
+/-- A finite disorder average is as close to the clean Green operator as each configuration
+at a common uniform potential bound. -/
+theorem norm_averagedGreen_sub_free_le
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0)
+    (potentialBound : ℝ)
+    (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
+    ‖ensemble.averagedGreenOfRegulator energy regulator -
+        ensemble.freeGreenOfRegulator energy regulator‖ ≤
+      (|regulator|⁻¹) ^ 2 * potentialBound := by
+  exact LinearMap.norm_finiteWeightedAverage_sub_le_of_forall ensemble.probability
+    ensemble.probability_nonneg ensemble.probability_sum
+    (ensemble.configurationGreenOfRegulator energy regulator)
+    (ensemble.freeGreenOfRegulator energy regulator) _
+    (fun ω => ensemble.norm_configurationGreen_sub_free_le
+      energy regulator hregulator ω potentialBound (hpotential ω))
+
+/-- The configuration-to-average Green fluctuation is first order in a uniform
+impurity bound, without any centering or Gaussian assumption. -/
+theorem norm_configurationGreen_sub_averaged_le
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω)
+    (potentialBound : ℝ)
+    (hpotential : ∀ ξ, ‖(ensemble.impurityPotential ξ).1‖ ≤ potentialBound) :
+    ‖ensemble.configurationGreenOfRegulator energy regulator ω -
+        ensemble.averagedGreenOfRegulator energy regulator‖ ≤
+      2 * (|regulator|⁻¹) ^ 2 * potentialBound := by
+  rw [mul_assoc]
+  exact LinearMap.norm_sub_finiteWeightedAverage_le_of_forall ensemble.probability
+      ensemble.probability_nonneg ensemble.probability_sum
+      (ensemble.configurationGreenOfRegulator energy regulator)
+      (ensemble.freeGreenOfRegulator energy regulator) _
+      (fun ξ => ensemble.norm_configurationGreen_sub_free_le
+        energy regulator hregulator ξ potentialBound (hpotential ξ)) ω
 
 end FiniteDisorderEnsemble
 

@@ -278,8 +278,9 @@ configuration-dependent observables. The ensemble-independent connected two-poin
 functional and ordered multiplication of observables, not Gibbs, KMS, or Gaussianity.
 For a normalized expectation it is the physical second cumulant; normalization makes
 identity insertions vanish.
-`Disorder.ConnectedCorrelation` takes a supplied normalized expectation for each configuration
-and averages that connected correlation **after** evaluating each configuration's expectation.
+`Disorder.ConnectedCorrelation` takes a scalar-valued function on any multiplicative domain for each
+configuration and averages the connected subtraction **after** evaluating each configuration's function.
+Normalization and linearity are not needed for these identities; physical expectations specialize them.
 The disconnected product remains inside the average; its difference from the product of
 separately averaged one-point functions is the disorder covariance. A four-leg expansion
 must be supplied explicitly.
@@ -297,10 +298,15 @@ averaged Green operator on an arbitrary complete complex Hilbert space and defin
 `Disorder.Born` owns `bornSelfEnergyOfRegulator`, the conventional first-Born self-energy obtained by
 applying the exact second-moment action to the clean Green operator at arbitrary `γ`.
 
-`Disorder.SCBA` records supplied self-consistent approximation data and derives its side-indexed
-consequences. Here retarded/advanced branch semantics are part of the physical approximation data,
-so SCBA remains explicitly `SpectralSide`-aware rather than being treated as an analytic regulator
-wrapper. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
+`Disorder.SCBA` records supplied algebraic self-consistent approximation equations and derives
+their side-indexed consequences. The second-moment map represents the centered covariance only
+for centered disorder. The retarded/advanced labels specify the regulator and adjoint convention;
+the Green and self-energy spectral-sign conditions are equivalent but not automatic.
+The exact bounded resolvent has the time-evolution representation in `Transport.Resolvent.Basic`;
+at fixed positive broadening a contractive second-moment update constructs a dissipative SCBA
+solution from zero self-energy. For centered disorder the difference from the exact averaged
+resolvent is bounded by its cubic Born remainder and a fourth-order term. No global
+Stieltjes-transform representation or zero-broadening limit is proved for SCBA. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
 fixed-point/resummation algebra for bounded complex-linear endomorphisms. Conditional resummation
 and uniqueness use the canonical `IsUnit (1 - L)` hypothesis on the space where the ladder is
 represented; no geometric-series convergence is assumed. Concrete invariant subspaces, such as the

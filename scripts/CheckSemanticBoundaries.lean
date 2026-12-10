@@ -66,7 +66,7 @@ private def boundedDimensionIndependentModules : Array Name := #[
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws,
   `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
-  `LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density,
+  `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation,
   `LeanCondensedMatter.QuantumTheory.DensityOperator.Basic,
   `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal,
 ]
@@ -86,12 +86,12 @@ private def boundaryRules : Array BoundaryRule := #[
     forbiddenModulePrefixes := #[]
   },
   {
-    id := "linear-response expectation layering"
-    modulePrefixes := #[`LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Basic]
+    id := "normalized functional layering"
+    modulePrefixes := #[`LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional]
     forbiddenConstants := #[]
     forbiddenModulePrefixes := #[
       `LeanCondensedMatter.Math.Analysis.Dyson,
-      `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
+      `LeanCondensedMatter.QuantumTheory,
     ]
   },
   {

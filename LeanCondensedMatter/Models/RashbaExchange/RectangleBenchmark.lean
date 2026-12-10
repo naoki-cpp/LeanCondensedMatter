@@ -17,7 +17,7 @@ spin `σ_z / 2` as in the reference. No bulk or DC limit is taken.
 namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulLattice QuantumTheory.LinearResponse
-open SecondQuantization.Fermionic.Lattice SecondQuantization.Fermionic.Transport
+open SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice SecondQuantization.Fermionic.Transport
 open SecondQuantization.Fermionic.AlgebraicFock (finiteSecondQuantization
   finiteSecondQuantization_ofAlgebraic)
 
@@ -87,7 +87,7 @@ def conductivityYX : ℂ :=
     ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
       (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
-      (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
+      (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional (7 / 10) (1 / 5))
 
 /-- The same physical benchmark splits into the one-body conventional spin
 current and torque dipole, each with its own source-induced contact.
@@ -104,15 +104,15 @@ theorem conductivityYX_eq_conventional_add_torque :
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
     let J := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
-      (ConservationLaw.heisenbergEvolution 1 k X) m)
+      (ConservationLaw.heisenbergDerivation 1 k X) m)
     let P := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
-      X (ConservationLaw.heisenbergEvolution 1 k m))
+      X (ConservationLaw.heisenbergDerivation 1 k m))
     let σ := fun channel : ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Site)) =>
       QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
         ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
           (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
-            (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
+            (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional (7 / 10) (1 / 5))
     conductivityYX =
       σ { measured := J hopping.operator, source := F B, observableVariation := J (-B) } +
       σ { measured := P hopping.operator, source := F B, observableVariation := P (-B) } := by
@@ -123,7 +123,7 @@ theorem conductivityYX_eq_conventional_add_torque :
   have h := QuantumTheory.Transport.properCurrentConductivity_eq_add
     ⟨6, by norm_num⟩ many
     (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
-        (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedExpectation
+        (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional
     F hopping.operator X m B rfl (7 / 10) (1 / 5) (by norm_num)
   change σ (ResponseChannel.ofDisplacement 1 many.hamiltonian.1
       (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1) =

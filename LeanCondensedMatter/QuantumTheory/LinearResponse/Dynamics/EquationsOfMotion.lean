@@ -87,6 +87,32 @@ theorem heisenbergEquation_initial (A : H →L[ℂ] H) (t : ℝ) :
   simpa only [map_smul, LieRing.of_associative_ring_bracket, map_sub, map_mul, hH] using
     (heisenbergEquation system A t)
 
+/-- Every norm-differentiable solution of the bounded von Neumann equation
+is the unitary orbit of its initial operator, even without positivity or
+trace-class assumptions. -/
+theorem eq_heisenbergEvolution_neg_of_vonNeumann
+    (X : ℝ → H →L[ℂ] H)
+    (hX : ∀ s, HasDerivAt X
+      ((-(Complex.I / (system.hbar : ℂ))) • ⁅system.hamiltonian.1, X s⁆) s)
+    (t : ℝ) :
+    X t = heisenbergEvolution (freePropagatorGroup system) (-t) (X 0) := by
+  let a := schrodingerGenerator system
+  let E := heisenbergEvolution (freePropagatorGroup system)
+  have hevol (s : ℝ) (Y : H →L[ℂ] H) :
+      E s Y = NormedSpace.exp (s • (-a)) * Y * NormedSpace.exp (s • a) := by
+    simp only [E, heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
+      a, Complex.coe_smul, neg_smul, smul_neg]
+  have hx (s : ℝ) : HasDerivAt X (a * X s - X s * a + 0) s := by
+    convert hX s using 1
+    simp only [add_zero, a, schrodingerGenerator, LieRing.of_associative_ring_bracket,
+      smul_mul_assoc, mul_smul_comm, smul_sub]
+  have hconst := exp_conjugate_eq_initial_add_integral_of_forced_commutator
+    a X (fun _ => 0) 0 t hx (by simp)
+  simp only [mul_zero, zero_mul, intervalIntegral.integral_zero, add_zero, ← hevol] at hconst
+  have he := congrArg (E (-t)) hconst
+  simpa only [E, heisenbergEvolution_heisenbergEvolution, add_neg_cancel,
+    zero_add, heisenbergEvolution_zero] using he
+
 /-- Explicit bounded von Neumann equation
 `dρ/dt = -(i/ℏ) [H₀, ρ]`. -/
 theorem vonNeumannEquation (ρ : DensityOperator H) (t : ℝ) :
