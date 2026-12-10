@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
