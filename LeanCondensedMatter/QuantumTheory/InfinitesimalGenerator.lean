@@ -1,6 +1,7 @@
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -93,29 +94,39 @@ theorem physicalGenerator_eq_of_schrodingerDerivative {W : Type*} [NormedAddComm
     simp [Complex.I_sq]
   rw [hc, one_smul]
 
-/-- Translation by a displacement acts on a wavefunction by inverse pullback.
-Its physical generator is the usual directional momentum, in any real
-normed configuration space. This is a pointwise identity, not a claim of
-self-adjointness of an unbounded momentum operator. -/
-theorem physicalGenerator_translation {E W : Type*}
+/-- The generator of an affine pullback, including spatial translations
+with direction `-v`. No operator-domain or self-adjointness claim is implicit. -/
+theorem physicalGenerator_affinePullback {E W : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
     (ℏ : ℝ) (ψ : E → W) (x v : E) (D : E →L[ℝ] W)
     (hψ : HasFDerivAt ψ D x) :
-    physicalGenerator ℏ (fun t : ℝ => ψ (x - t • v)) =
-      (-Complex.I * (ℏ : ℂ)) • D v := by
-  have hpath : HasDerivAt (fun t : ℝ => x - t • v) (-v) 0 := by
-    have hv : HasDerivAt (fun t : ℝ => t • v) v 0 := by
-      simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
-    exact HasDerivAt.const_sub x hv
-  have hbase : x - (0 : ℝ) • v = x := by simp
-  have hd : HasDerivAt (fun t : ℝ => ψ (x - t • v)) (D (-v)) 0 :=
+    physicalGenerator ℏ (fun t : ℝ => ψ (x + t • v)) =
+      (Complex.I * (ℏ : ℂ)) • D v := by
+  have hp : HasDerivAt (fun t : ℝ => t • v) v 0 := by
+    simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const v
+  have hpath : HasDerivAt (fun t : ℝ => x + t • v) v 0 := hp.const_add x
+  have hd : HasDerivAt (fun t : ℝ => ψ (x + t • v)) (D v) 0 :=
     HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := E) (E := W)
-      (l := ψ) (l' := D) (f := fun t : ℝ => x - t • v) (f' := -v)
-      0 hψ hpath hbase.symm
-  calc
-    _ = (Complex.I * (ℏ : ℂ)) • D (-v) := physicalGenerator_of_hasDerivAt ℏ hd
-    _ = _ := by rw [map_neg, smul_neg, ← neg_smul, neg_mul]
+      (l := ψ) (l' := D) (f := fun t : ℝ => x + t • v) (f' := v)
+      0 hψ hpath (by simp)
+  exact physicalGenerator_of_hasDerivAt ℏ hd
+
+/-- A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,
+recovers multiplication by that weight. This includes position in
+configuration space and charge in an occupation representation. -/
+theorem physicalGenerator_phase (ℏ : ℝ) (hℏ : ℏ ≠ 0) (w : ℝ) (z : ℂ) :
+    physicalGenerator ℏ
+      (fun t : ℝ => Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))) * z) =
+      (w : ℂ) * z := by
+  apply physicalGenerator_eq_of_schrodingerDerivative ℏ hℏ
+  let c : ℂ := -(Complex.I / (ℏ : ℂ)) * (w : ℂ)
+  have hc : HasDerivAt (fun s : ℂ => Complex.exp (s * c)) c ((0 : ℝ) : ℂ) := by
+    simpa only [Complex.ofReal_zero, id_eq, zero_mul, Complex.exp_zero, one_mul] using
+      ((hasDerivAt_id (0 : ℂ)).mul_const c).cexp
+  have hr := hc.comp_ofReal
+  have hm := hr.mul_const z
+  simpa only [c, smul_eq_mul, mul_assoc] using hm
 
 /-- An exponential orbit can be realized in any complex normed vector space
 by a continuous linear map, including evaluation of an operator on a vector. -/

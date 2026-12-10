@@ -847,6 +847,25 @@ theorem stoneEvolution_apply_hasDerivAt
   rw [stoneEvolution_apply_domain A hA t x]
   exact h
 
+/-- Reparametrizing Stone evolution by physical time gives the normalized
+Schrödinger derivative on the same operator domain. The parameter scale is
+explicit; no second self-adjoint generator or Stone construction is needed. -/
+theorem stoneEvolution_apply_hasDerivAt_div
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) (hbar t : ℝ) :
+    HasDerivAt (fun s : ℝ => stoneEvolution A hA (s / hbar) (x : H))
+      ((-(Complex.I / (hbar : ℂ))) •
+        A ⟨stoneEvolution A hA (t / hbar) (x : H),
+          stoneEvolution_mem_domain A hA (t / hbar) x⟩) t := by
+  have hU := stoneEvolution_apply_hasDerivAt A hA x (t / hbar)
+  have hscale : HasDerivAt (fun s : ℝ => s / hbar) (1 / hbar) t := by
+    simpa [div_eq_mul_inv] using (hasDerivAt_id t).mul_const hbar⁻¹
+  have hcoeff : (hbar⁻¹ : ℝ) • (-Complex.I : ℂ) =
+      -(Complex.I / (hbar : ℂ)) := by
+    change ((hbar⁻¹ : ℝ) : ℂ) * (-Complex.I) = _
+    rw [show ((hbar⁻¹ : ℝ) : ℂ) = (hbar : ℂ)⁻¹ from RCLike.ofReal_inv hbar]
+    ring
+  simpa only [one_div, ← smul_assoc, hcoeff, Function.comp_def] using hU.scomp t hscale
+
 open MeasureTheory Set in
 /-- The positive-time Laplace integrand of a Stone orbit is Bochner integrable in the
 upper half-plane. This is a vector-valued integral, not an operator-norm integral. -/
