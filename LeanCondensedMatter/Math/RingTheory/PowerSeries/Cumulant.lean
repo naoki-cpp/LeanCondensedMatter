@@ -53,20 +53,14 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution
     {Z : PowerSeries R} (hZ : PowerSeries.constantCoeff Z = 1)
     {α : Type*} [DecidableEq α]
     {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
-    (hMoment :
-      powerSeriesMomentSetFunction (α := α) Z hZ = W.normalizedObjectMoment)
+    (hMoment : ∀ T : Finset α, egfCoeff Z T.card = W.objectMoment T)
     {s : Finset α} (hs : s ≠ ∅) :
     (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
       W.connectedContribution s := by
-  calc
-    (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
-        Finpartition.cumulantFromMoment (powerSeriesMomentSetFunction (α := α) Z hZ).val s := by
-      change (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
-        Finpartition.cumulantFromMoment
-          (fun T : Finset α => egfCoeff Z T.card) s
-      exact factorial_mul_coeff_logOf_eq_cumulantFromMoment hZ s
-    _ = Finpartition.cumulantFromMoment W.normalizedObjectMoment.val s := by rw [hMoment]
-    _ = W.connectedContribution s :=
-      W.normalizedObjectMoment_cumulant_eq_connectedContribution hs
+  rw [factorial_mul_coeff_logOf_eq_cumulantFromMoment hZ s]
+  change Finpartition.cumulantFromMoment (fun T : Finset α => egfCoeff Z T.card) s =
+    W.connectedContribution s
+  rw [funext hMoment]
+  exact W.cumulantFromMoment_objectMoment_eq_connectedContribution hs
 
 end Combinatorics

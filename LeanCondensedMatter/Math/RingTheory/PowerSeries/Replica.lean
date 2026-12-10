@@ -301,20 +301,15 @@ polynomials, not through cumulant inversion. -/
 theorem factorial_mul_coeff_logOf_eq_connectedContribution_replica
     {Z : PowerSeries R} (hZ : constantCoeff Z = 1)
     {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
-    (hMoment :
-      powerSeriesMomentSetFunction (α := α) Z hZ = W.normalizedObjectMoment)
+    (hMoment : ∀ T : Finset α, egfCoeff Z T.card = W.objectMoment T)
     {s : Finset α} (hs : s ≠ ∅) :
     (s.card.factorial : R) * coeff s.card (logOf Z) =
       W.connectedContribution s := by
-  have hMomentCoeff :
-      ∀ T : Finset α, egfCoeff Z T.card = W.normalizedObjectMoment.val T :=
-    fun T => congrArg (fun M : {f : Finset α → R // f ∅ = 1} => M.val T) hMoment
   have hpoly := congrArg (fun p : Polynomial R => p.coeff 1)
     (replicaCoeffPolynomial_eq_replicaPolynomial hZ W.connectedContribution s (fun T => by
       calc
         (T.card.factorial : R) * coeff T.card Z = W.objectMoment T := by
-          simpa only [egfCoeff,
-            MultiplicativeWeight.normalizedObjectMoment_apply] using hMomentCoeff T
+          exact hMoment T
         _ = Finpartition.momentFromCumulant W.connectedContribution T :=
           W.objectMoment_eq_momentFromCumulant T))
   rw [PowerSeries.replicaCoeffPolynomial_coeff_one hZ s.card,

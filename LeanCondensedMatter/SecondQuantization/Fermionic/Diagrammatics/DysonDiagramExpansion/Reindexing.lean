@@ -46,22 +46,19 @@ theorem dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude
 
 open scoped BigOperators
 
-/-- The normalized fermionic Dyson partition-series moments are precisely the normalized
+/-- The normalized fermionic Dyson partition-series moments are precisely the
 object moments of the field-vertex Wick-diagram connected decomposition. -/
 theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) {N : ℕ}
-    (hZ : PowerSeries.constantCoeff
+    (S : Finset (Fin N)) :
+    PowerSeries.egfCoeff
       (PowerSeries.normalizeByConstantCoeff
-        (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))) = 1) :
-    Combinatorics.powerSeriesMomentSetFunction (α := Fin N)
-        (PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))) hZ =
-      (wickDiagramMultiplicativeWeight (N := N) heven legs ε β g).normalizedObjectMoment := by
-  apply Subtype.ext
-  funext S
+        (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
+      S.card =
+      (wickDiagramMultiplicativeWeight (N := N) heven legs ε β g).objectMoment S := by
   change
     (S.card.factorial : ℂ) *
         PowerSeries.coeff S.card

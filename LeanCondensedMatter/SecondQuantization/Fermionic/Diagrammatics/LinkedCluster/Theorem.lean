@@ -42,13 +42,12 @@ theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWick
     PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))
   have hMoment :
-      Combinatorics.powerSeriesMomentSetFunction (α := Fin n)
+      ∀ S : Finset (Fin n), PowerSeries.egfCoeff
           (PowerSeries.normalizeByConstantCoeff
-            (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))) hZ =
-        W.normalizedObjectMoment := by
-    simpa only [W] using
-      (dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
-        (N := n) heven legs ε β g hZ)
+            (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
+          S.card = W.objectMoment S := by
+    intro S
+    exact dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment heven legs ε β g S
   calc
     (n.factorial : ℂ) *
         PowerSeries.coeff n

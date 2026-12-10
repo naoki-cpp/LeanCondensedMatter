@@ -119,17 +119,5 @@ theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
       W.objectWeight W.connectedWeight
       (fun d => by simpa only [one_mul] using W.weight_decompose d))
 
-/-- The total object moment, bundled with its canonical empty-set normalization.
-This construction uses only the forward connected-decomposition moment theorem. -/
-noncomputable def normalizedObjectMoment : {f : Finset α → R // f ∅ = 1} :=
-  ⟨W.objectMoment, by
-    rw [W.objectMoment_eq_momentFromCumulant]
-    exact Finpartition.momentFromCumulant_empty W.connectedContribution⟩
-
-@[simp]
-theorem normalizedObjectMoment_apply (S : Finset α) :
-    W.normalizedObjectMoment.val S = W.objectMoment S :=
-  rfl
-
 end MultiplicativeWeight
 end Combinatorics

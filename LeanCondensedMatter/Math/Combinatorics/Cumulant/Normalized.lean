@@ -48,12 +48,11 @@ namespace MultiplicativeWeight
 variable {α R : Type*} [DecidableEq α] [CommRing R]
 variable {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
 
-/-- On a nonempty set, the cumulant of the normalized object moment is the connected-object
+/-- On a nonempty set, the cumulant of the object moment is the connected-object
 contribution. -/
-theorem normalizedObjectMoment_cumulant_eq_connectedContribution
+theorem cumulantFromMoment_objectMoment_eq_connectedContribution
     {S : Finset α} (hS : S ≠ ∅) :
-    Finpartition.cumulantFromMoment W.normalizedObjectMoment.val S = W.connectedContribution S := by
-  change Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S
+    Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S := by
   rw [show W.objectMoment = Finpartition.momentFromCumulant W.connectedContribution from
     funext fun T => W.objectMoment_eq_momentFromCumulant T]
   exact Finpartition.cumulantFromMoment_momentFromCumulant W.connectedContribution
