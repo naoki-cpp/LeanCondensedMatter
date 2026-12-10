@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.ODE
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
 import Mathlib.Analysis.Normed.Operator.Completeness
@@ -791,22 +792,38 @@ theorem mem_domain_iff_stoneEvolution_differentiableAt_zero
   · intro hx
     exact mem_domain_of_stoneEvolution_hasDerivAt_zero A hA x _ hx.hasDerivAt
 
-/-- A self-adjoint operator is uniquely determined by its Stone evolution.
-Equality of the orbits determines both the domain and the infinitesimal generator
-`-i A`, and hence the self-adjoint generator `A`. -/
+/-- Taking the strong derivative generator of the Stone group recovers exactly the
+original self-adjoint operator, including its domain. -/
+theorem unitaryGroupGenerator_stoneEvolutionUnitaryGroup
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) :
+    unitaryGroupGenerator (stoneEvolutionUnitaryGroup A hA) = A := by
+  apply LinearPMap.ext
+  · ext x
+    rw [mem_unitaryGroupGenerator_domain_iff,
+      mem_domain_iff_stoneEvolution_differentiableAt_zero A hA]
+    rfl
+  · intro x hxU hxA
+    have hu := unitaryGroupGenerator_hasDerivAt_zero (stoneEvolutionUnitaryGroup A hA) ⟨x, hxU⟩
+    have ha := stoneEvolution_apply_hasDerivAt_zero A hA ⟨x, hxA⟩
+    simp only [stoneEvolutionUnitaryGroup_apply] at hu
+    have heq := hu.unique ha
+    simpa [smul_smul] using congrArg (fun y : H => I • y) heq
+
+/-- A self-adjoint operator is uniquely determined by its Stone evolution, since
+the exact strong derivative generator recovers it. -/
 theorem eq_of_stoneEvolution_eq
     (A B : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
     (h : stoneEvolution A hA = stoneEvolution B hB) : A = B := by
-  apply LinearPMap.ext
-  · ext x
-    rw [mem_domain_iff_stoneEvolution_differentiableAt_zero A hA,
-      mem_domain_iff_stoneEvolution_differentiableAt_zero B hB, h]
-  · intro x hxA hxB
-    have ha := stoneEvolution_apply_hasDerivAt_zero A hA ⟨x, hxA⟩
-    have hb := stoneEvolution_apply_hasDerivAt_zero B hB ⟨x, hxB⟩
-    rw [h] at ha
-    have heq := ha.unique hb
-    simpa [smul_smul] using congrArg (fun y : H => I • y) heq
+  have hg : stoneEvolutionUnitaryGroup A hA = stoneEvolutionUnitaryGroup B hB := by
+    apply MonoidHom.ext
+    intro t
+    apply Subtype.ext
+    exact congrFun h t.toAdd
+  calc
+    A = unitaryGroupGenerator (stoneEvolutionUnitaryGroup A hA) :=
+      (unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA).symm
+    _ = unitaryGroupGenerator (stoneEvolutionUnitaryGroup B hB) := congrArg unitaryGroupGenerator hg
+    _ = B := unitaryGroupGenerator_stoneEvolutionUnitaryGroup B hB
 
 /-- The limiting evolution satisfies its strong generator equation at arbitrary time, with the
 right-hand side written as the evolved generator. -/
@@ -1017,6 +1034,58 @@ theorem inner_stoneEvolution_eigenvector
     simp [Complex.mul_re]
   rw [Complex.conj_mul', hnorm]
   norm_num
+
+/-- Integrating the exact generator of a strongly continuous one-parameter unitary
+group recovers the original group. Together with generator recovery and self-adjointness
+this is Stone's correspondence, with `U(t) = exp(-i t A)`. -/
+theorem stoneEvolutionUnitaryGroup_unitaryGroupGenerator
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H))
+    (hU : ∀ x : H, Continuous (fun t : ℝ => (U (Multiplicative.ofAdd t) : H →L[ℂ] H) x)) :
+    stoneEvolutionUnitaryGroup (unitaryGroupGenerator U)
+      (unitaryGroupGenerator_isSelfAdjoint U hU) = U := by
+  let A := unitaryGroupGenerator U
+  let hA : IsSelfAdjoint A := unitaryGroupGenerator_isSelfAdjoint U hU
+  let V (t : ℝ) : H →L[ℂ] H := U (Multiplicative.ofAdd t)
+  have hVzero : V 0 = 1 := congrArg Subtype.val U.map_one
+  have hdense : Dense (A.domain : Set H) := unitaryGroupGenerator_denseDomain U hU
+  apply MonoidHom.ext
+  intro t
+  apply Subtype.ext
+  change stoneEvolution A hA t.toAdd = V t.toAdd
+  apply ContinuousLinearMap.ext_on hdense
+  intro x hx
+  let xd : A.domain := ⟨x, hx⟩
+  have hinner (s : ℝ) : HasDerivAt (fun r : ℝ =>
+      inner ℂ (stoneEvolution A hA r x) (V r x)) 0 s := by
+    let u : A.domain := ⟨stoneEvolution A hA s x, stoneEvolution_mem_domain A hA s xd⟩
+    let v : A.domain := ⟨V s x, unitaryGroupGenerator_mem_domain U xd s⟩
+    have hu : HasDerivAt (fun r : ℝ => stoneEvolution A hA r x)
+        ((-I : ℂ) • A u) s := stoneEvolution_apply_hasDerivAt A hA xd s
+    have hv : HasDerivAt (fun r : ℝ => V r x) ((-I : ℂ) • A v) s := by
+      have h := unitaryGroupGenerator_hasDerivAt U xd s
+      have heq : A v = V s (A xd) := unitaryGroupGenerator_apply_domain U xd s
+      rw [heq]
+      exact h
+    have hsymm := unitaryGroupGenerator_isFormalAdjoint U u v
+    change inner ℂ (A u) (V s x) = inner ℂ (stoneEvolution A hA s x) (A v) at hsymm
+    simpa [inner_smul_left, inner_smul_right, hsymm] using hu.inner ℂ hv
+  have hmix (s : ℝ) :
+      inner ℂ (stoneEvolution A hA s x) (V s x) = inner ℂ x x := by
+    have hc := is_const_of_deriv_eq_zero
+      (fun r => (hinner r).differentiableAt) (fun r => (hinner r).deriv) s 0
+    simpa [stoneEvolution_zero, hVzero] using hc
+  let u := stoneEvolution A hA t.toAdd x
+  let v := V t.toAdd x
+  have huu : inner ℂ u u = inner ℂ x x :=
+    Unitary.inner_map_map (stoneEvolutionUnitaryGroup A hA t) x x
+  have hvv : inner ℂ v v = inner ℂ x x := Unitary.inner_map_map (U t) x x
+  have huv : inner ℂ u v = inner ℂ x x := hmix t.toAdd
+  have hvu : inner ℂ v u = inner ℂ x x := by
+    rw [← inner_conj_symm, huv]
+    simp
+  have hz : inner ℂ (u - v) (u - v) = 0 := by
+    simp only [inner_sub_left, inner_sub_right, huu, hvv, huv, hvu, sub_self]
+  exact sub_eq_zero.mp (inner_self_eq_zero.mp hz)
 
 end
 
