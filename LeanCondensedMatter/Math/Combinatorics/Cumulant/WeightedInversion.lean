@@ -21,26 +21,26 @@ namespace Finpartition
 
 variable {α R : Type*} [DecidableEq α] [CommRing R]
 
-/-- Unit-top weighted moments determine all nonempty connected weights. The empty-set
-connected value is invisible to the transform because partition blocks are nonempty. -/
+/-- Unit-top weighted moments on nonempty subsets of `S` determine its connected weight.
+The transform never reads an empty block. -/
 theorem eq_on_nonempty_of_weightedMomentFromCumulant_eq
     (w : ∀ S : Finset α, Finpartition S → R)
     (hTop : ∀ S : Finset α, w S ⊤ = 1)
-    (κ κ' : Finset α → R)
-    (hMoments : ∀ S : Finset α, S ≠ ∅ →
-      weightedMomentFromCumulant w κ S =
-        weightedMomentFromCumulant w κ' S) :
-    ∀ S : Finset α, S ≠ ∅ → κ S = κ' S := by
+    (κ κ' : Finset α → R) {S : Finset α}
+    (hMoments : ∀ T ≤ S, T ≠ ∅ →
+      weightedMomentFromCumulant w κ T = weightedMomentFromCumulant w κ' T)
+    (hS : S ≠ ∅) : κ S = κ' S := by
   classical
-  intro S
+  revert hMoments hS
   refine Finset.strongInductionOn S ?_
-  intro S ih hS
+  intro S ih hMoments hS
   have hprod (π : Finpartition S) (hne : π ≠ ⊤) :
       partitionProduct κ π = partitionProduct κ' π := by
     unfold partitionProduct
     apply Finset.prod_congr rfl
     intro B hB
-    exact ih B (part_ssubset_of_ne_top π hne hB) (π.ne_bot hB)
+    exact ih B (part_ssubset_of_ne_top π hne hB)
+      (fun T hT => hMoments T (hT.trans (π.le hB))) (π.ne_bot hB)
   have hrest :
       (∑ π : {π : Finpartition S // π ≠ ⊤},
         w S π.1 * partitionProduct κ π.1) =
@@ -49,7 +49,7 @@ theorem eq_on_nonempty_of_weightedMomentFromCumulant_eq
     apply Finset.sum_congr rfl
     intro π _
     rw [hprod π.1 π.2]
-  have hsource := hMoments S hS
+  have hsource := hMoments S le_rfl hS
   rw [weightedMomentFromCumulant_eq_sum_proper_add_top w κ S hS (hTop S),
     weightedMomentFromCumulant_eq_sum_proper_add_top w κ' S hS (hTop S),
     hrest] at hsource
@@ -138,9 +138,9 @@ theorem weightedCumulantFromMoment_eq_of_moment_eq
   by_cases hS : S = ∅
   · rw [hS, weightedCumulantFromMoment_empty, hκ]
   · exact eq_on_nonempty_of_weightedMomentFromCumulant_eq w hTop _ _
-      (fun T hT => by
+      (fun T _ hT => by
         rw [weightedMomentFromCumulant_weightedCumulantFromMoment w M hTop T,
-          ite_eq_right hT, hMoments T hT]) S hS
+          ite_eq_right hT, hMoments T hT]) hS
 
 /-- The inverse weighted moment transform commutes with multiplication by element weights. -/
 theorem weightedCumulantFromMoment_mul_elementWeights

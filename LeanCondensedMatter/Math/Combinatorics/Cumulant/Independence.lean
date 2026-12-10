@@ -9,8 +9,6 @@ If a moment function valued in a commutative ring factors across a disjoint pair
 every cumulant that straddles both regions vanishes.
 -/
 
-open IncidenceAlgebra
-
 variable {α R : Type*} [DecidableEq α]
 
 namespace Finpartition
@@ -57,13 +55,10 @@ private theorem momentFromCumulant_splitCumulant_of_le {m : Finset α → R}
 
 private theorem momentFromCumulant_splitCumulant_eq {m : Finset α → R} {A B : Finset α}
     (hind : IsIndependentAcross m A B) :
-    ∀ T ≤ A ⊔ B, momentFromCumulant (splitCumulant m A B) T = m T := by
+    ∀ T ≤ A ⊔ B, T ≠ ∅ → momentFromCumulant (splitCumulant m A B) T = m T := by
   classical
-  obtain ⟨hAB, hm0, hfact⟩ := hind
-  intro T hT
-  by_cases hT0 : T = ⊥
-  · subst T
-    exact (momentFromCumulant_empty (splitCumulant m A B)).trans hm0.symm
+  obtain ⟨hAB, -, hfact⟩ := hind
+  intro T hT hT0
   by_cases hTA : T ≤ A
   · exact momentFromCumulant_splitCumulant_of_le hT0 (Or.inl hTA)
   by_cases hTB : T ≤ B
@@ -113,14 +108,12 @@ private theorem momentFromCumulant_splitCumulant_eq {m : Finset α → R} {A B :
 theorem cumulantFromMoment_eq_splitCumulant_of_le {m : Finset α → R} {A B : Finset α}
     (hind : IsIndependentAcross m A B) {T : Finset α} (hT : T ≤ A ⊔ B) (hT0 : T ≠ ⊥) :
     cumulantFromMoment m T = splitCumulant m A B T := by
-  have hkey : cumulantFromMoment m T =
-      cumulantFromMoment (momentFromCumulant (splitCumulant m A B)) T := by
-    simp only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT0), partitionProduct]
-    refine Finset.sum_congr rfl fun π _ => ?_
-    congr 1
-    exact Finset.prod_congr rfl fun C hC =>
-      (momentFromCumulant_splitCumulant_eq hind C ((π.le hC).trans hT)).symm
-  rw [hkey, cumulantFromMoment_momentFromCumulant (splitCumulant m A B) hT0]
+  refine eq_on_nonempty_of_weightedMomentFromCumulant_eq (fun _ _ => 1)
+    (fun _ => rfl) (cumulantFromMoment m) (splitCumulant m A B) ?_ hT0
+  intro S hST hS
+  rw [weightedMomentFromCumulant_one, weightedMomentFromCumulant_one,
+    momentFromCumulant_cumulantFromMoment m hS,
+    momentFromCumulant_splitCumulant_eq hind S (hST.trans hT) hS]
 
 /-- Any set straddling both independent regions has vanishing cumulant. -/
 theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Finset α}
