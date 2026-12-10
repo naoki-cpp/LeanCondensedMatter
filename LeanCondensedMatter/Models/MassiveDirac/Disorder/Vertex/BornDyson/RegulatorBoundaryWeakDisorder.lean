@@ -375,10 +375,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     fin_cases output
     · simpa [n0,
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-        inPlaneRotationMatrix, inPlaneCoefficientVector, pow_two] using hX
+        inPlaneIsotropicMatrix, pauliRungNumerator, pow_two] using hX
     · simpa [n0,
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-        inPlaneRotationMatrix, inPlaneCoefficientVector, pow_two] using hY
+        inPlaneIsotropicMatrix, pauliRungNumerator, pow_two] using hY
   have hclosed := hnum'.mul hkernel.ofReal
   have htarget :
       n0 * ((((2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))⁻¹ * Real.pi : ℝ) : ℂ)) =
