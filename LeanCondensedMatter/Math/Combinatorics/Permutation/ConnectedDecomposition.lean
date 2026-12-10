@@ -508,21 +508,10 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn
     (∑ d : SingleOrbitPerm (univ : Finset α),
       ζ ^ ((univ : Finset α).card - 1) *
         ∏ i : (univ : Finset α), K i (d.1 i)) = _
-  calc
-    (∑ d : SingleOrbitPerm (univ : Finset α),
-      ζ ^ ((univ : Finset α).card - 1) *
-        ∏ i : (univ : Finset α), K i (d.1 i)) =
-      ∑ σ : {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)},
-        ζ ^ ((univ : Finset α).card - 1) *
-          ∏ i : (univ : Finset α), K i ((fullCycleEquivSingleOrbitPermUniv σ).1 i) := by
-      exact (Equiv.sum_comp (fullCycleEquivSingleOrbitPermUniv (α := α)) (fun d =>
-        ζ ^ ((univ : Finset α).card - 1) *
-          ∏ i : (univ : Finset α), K i (d.1 i))).symm
-    _ = ∑ σ : {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)},
-        ζ ^ ((univ : Finset α).card - 1) * ∏ i : α, K i (σ.1 i) := by
-      apply Finset.sum_congr rfl
-      intro σ _
-      simp [fullCycleEquivSingleOrbitPermUniv]
+  symm
+  refine Fintype.sum_equiv (fullCycleEquivSingleOrbitPermUniv (α := α)) _ _ ?_
+  intro σ
+  simp [fullCycleEquivSingleOrbitPermUniv]
 
 /-- The arbitrary-`ζ` permutation sum is the moment transform of the single-cycle contribution. -/
 theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
@@ -530,11 +519,6 @@ theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
     permutationSum ζ K S =
       Finpartition.momentFromCumulant (singleCycleContribution ζ K) S :=
   (permutationMultiplicativeWeight (α := α) ζ K).objectMoment_eq_momentFromCumulant S
-
-private noncomputable def permEquivObjectUniv :
-    Equiv.Perm α ≃ (permutationConnectedDecomposition α).Object (univ : Finset α) := by
-  change Equiv.Perm α ≃ SupportedPerm (univ : Finset α)
-  exact (Equiv.subtypeUnivEquiv fun _ => by simp).symm
 
 /-- On the full finite index type, the connected-decomposition backend is the usual direct sum over
 all permutations with weight `ζ ^ wordLength`. This is the bridge consumed by the perfect-pairing
@@ -547,24 +531,13 @@ theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
   letI : Fintype ((permutationConnectedDecomposition α).Object (univ : Finset α)) :=
     (permutationConnectedDecomposition α).fintypeObject univ
   rw [permutationSum, MultiplicativeWeight.objectMoment]
-  calc
-    (∑ d : (permutationConnectedDecomposition α).Object (univ : Finset α),
-        (permutationMultiplicativeWeight (α := α) ζ K).objectWeight d) =
-      ∑ σ : Equiv.Perm α,
-        (permutationMultiplicativeWeight (α := α) ζ K).objectWeight
-          (permEquivObjectUniv (α := α) σ) := by
-      exact (Equiv.sum_comp (permEquivObjectUniv (α := α))
-        (fun d => (permutationMultiplicativeWeight (α := α) ζ K).objectWeight d)).symm
-    _ = ∑ σ : Equiv.Perm α, ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : α, K i (σ i) := by
-      apply Finset.sum_congr rfl
-      intro σ _
-      change ζ ^ (transpositionGenerators α).wordLength σ * (∏ i : (univ : Finset α), K i (σ i)) =
-        ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : α, K i (σ i)
-      congr 1
-      calc
-        (∏ i : (univ : Finset α), K i (σ i)) =
-            ∏ i ∈ (univ : Finset α), K i (σ i) := by
-          exact Finset.prod_coe_sort (univ : Finset α) (fun i : α => K i (σ i))
-        _ = ∏ i : α, K i (σ i) := by simp
+  let e : Equiv.Perm α ≃ (permutationConnectedDecomposition α).Object (univ : Finset α) :=
+    (Equiv.subtypeUnivEquiv fun _ => by simp).symm
+  symm
+  refine Fintype.sum_equiv e _ _ ?_
+  intro σ
+  change ζ ^ (transpositionGenerators α).wordLength σ * (∏ i : α, K i (σ i)) =
+    ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : (univ : Finset α), K i (σ i)
+  rw [Finset.prod_coe_sort]
 
 end Combinatorics
