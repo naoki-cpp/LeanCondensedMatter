@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RegulatorBoundary
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -30,25 +31,15 @@ open QuantumTheory.Transport
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
     (i j : Fin 2)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) : ℂ :=
-  let rung := inPlaneCoefficientVector
+  inPlaneIsotropicMatrix (pauliSandwichInPlaneCoefficients
     (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-        .retarded v m probeEnergy disorderStrength hbar pMax *
-      finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-        .advanced v m probeEnergy disorderStrength hbar pMax -
-      finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-        .retarded v m probeEnergy disorderStrength hbar pMax *
-      finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-        .advanced v m probeEnergy disorderStrength hbar pMax)
-    (Complex.I *
-      (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-          .advanced v m probeEnergy disorderStrength hbar pMax *
-        finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-          .retarded v m probeEnergy disorderStrength hbar pMax -
-      finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-          .retarded v m probeEnergy disorderStrength hbar pMax *
-        finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-          .advanced v m probeEnergy disorderStrength hbar pMax))
-  inPlaneRotationMatrix rung i j
+      .retarded v m probeEnergy disorderStrength hbar pMax)
+    (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
+      .advanced v m probeEnergy disorderStrength hbar pMax)
+    (finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
+      .retarded v m probeEnergy disorderStrength hbar pMax)
+    (finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
+      .advanced v m probeEnergy disorderStrength hbar pMax)) i j
 
 /-- The zero-broadening transverse yx angular numerator is exactly linear in the disorder
 strength. This is a fixed-disorder boundary identity, not a weak-disorder limit. -/
@@ -69,7 +60,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroade
       finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_retarded_sub_advanced
         v m probeEnergy pMax hvelocity
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
-  simp only [inPlaneRotationMatrix_apply_y_x, inPlaneCoefficientVector]
+  simp only [inPlaneIsotropicMatrix_apply_y_x, pauliSandwichInPlaneCoefficients]
   unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
     finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
   change Complex.I *
@@ -119,16 +110,16 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_b
   fin_cases i <;> fin_cases j
   · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      inPlaneRotationMatrix, inPlaneCoefficientVector] using hX
+      inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients] using hX
   · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      inPlaneRotationMatrix, inPlaneCoefficientVector] using hY.neg
+      inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients] using hY.neg
   · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      inPlaneRotationMatrix, inPlaneCoefficientVector] using hY
+      inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients] using hY
   · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      inPlaneRotationMatrix, inPlaneCoefficientVector] using hX
+      inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients] using hX
 
 /-- Fixed-`p` zero-broadening boundary of normalized output/input current-rung entry `(i,j)`. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary

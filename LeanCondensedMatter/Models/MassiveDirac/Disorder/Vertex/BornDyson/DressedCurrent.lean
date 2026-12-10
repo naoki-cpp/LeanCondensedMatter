@@ -33,7 +33,7 @@ open QuantumTheory.Transport Filter
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
     (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : InPlaneCoefficientVector :=
-  Matrix.transpose (inPlaneRotationMatrix
+  Matrix.transpose (inPlaneIsotropicMatrix
     (finiteCutoffContinuumBornDysonLadderSolvedVector
       v m probeEnergy broadening disorderStrength hbar pMax)) source
 
@@ -59,7 +59,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperat
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
         source e v m probeEnergy broadening disorderStrength hbar pMax =
       inPlaneCurrentOperator e v
-        (Matrix.transpose (inPlaneRotationMatrix
+        (Matrix.transpose (inPlaneIsotropicMatrix
           (resummedLadderVertex
             (inPlaneLadderCLM
               (finiteCutoffContinuumBornDysonCurrentRungVector
@@ -79,7 +79,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperat
   fin_cases source <;>
     simp [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator,
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
-      inPlaneCurrentOperator, Matrix.transpose, inPlaneRotationMatrix,
+      inPlaneCurrentOperator, Matrix.transpose, inPlaneIsotropicMatrix,
       inPlaneLadderBareXSource, inPlaneCoefficientVector]
 
 /-! ## Fixed-disorder zero-broadening insertion -/
@@ -91,7 +91,7 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCur
     DiracHilbert →L[ℂ] DiracHilbert :=
   let solved := finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
     v m probeEnergy disorderStrength hbar pMax
-  let dressed := Matrix.transpose (inPlaneRotationMatrix solved) source
+  let dressed := Matrix.transpose (inPlaneIsotropicMatrix solved) source
   inPlaneCurrentOperator e v dressed
 
 /-- At fixed positive disorder, every source-indexed RA dressed current approaches the current built
@@ -117,9 +117,9 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurre
     tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one
       regime hrenorm hdet
   have hInsertion : Continuous fun coefficients : InPlaneCoefficientVector =>
-      inPlaneCurrentOperator e regime.v (Matrix.transpose (inPlaneRotationMatrix coefficients) source) := by
+      inPlaneCurrentOperator e regime.v (Matrix.transpose (inPlaneIsotropicMatrix coefficients) source) := by
     exact (continuous_inPlaneCurrentOperator e regime.v).comp
-      ((continuous_apply source).comp continuous_inPlaneRotationMatrix.matrix_transpose)
+      ((continuous_apply source).comp continuous_inPlaneIsotropicMatrix.matrix_transpose)
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperatorZeroBroadeningBoundary

@@ -58,9 +58,9 @@ _Avoid_: finite-mode MassiveDirac system
 
 ## Current response
 
-**Current-rung**:
-A finite-broadening Born-Dyson coefficient describing how an in-plane source current is transferred to measured in-plane directions before it is inserted into a response trace. It is not itself a conductivity or a complete response value.
-_Avoid_: conductivity, dressed response, full ladder observable
+**Single ladder rung and ladder-kernel matrix entry**:
+The ladder kernel acts on a vertex by one impurity scattering insertion between retarded and advanced propagators. Its in-plane Pauli representation has matrix entries indexed by output and input directions; the first column is the action on the bare `σₓ` vertex. A current-rung coefficient is such a matrix entry, not the dressed vertex or a conductivity. The isotropic matrix `[[X,-Y],[Y,X]]` need not be a rotation matrix.
+_Avoid_: conductivity, dressed response, rotation matrix for arbitrary `X,Y`
 
 **Dressed current insertion**:
 A source-indexed current operator after the retarded-advanced ladder dressing has been applied. It belongs to the retarded-advanced block; same-side remainders and response normalization remain separate physical contributions.

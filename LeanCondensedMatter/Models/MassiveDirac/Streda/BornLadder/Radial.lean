@@ -139,7 +139,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadi
   let dressed :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
       source v m probeEnergy broadening disorderStrength hbar pMax
-  let bare := Matrix.transpose (inPlaneRotationMatrix inPlaneLadderBareXSource) source
+  let bare := Matrix.transpose (inPlaneIsotropicMatrix inPlaneLadderBareXSource) source
   let aR := finiteCutoffContinuumBornDysonScalarCoefficient
     .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
   let dR := finiteCutoffContinuumBornDysonPauliCoefficient .z
@@ -170,7 +170,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
   let dressed :=
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
       source v m probeEnergy broadening disorderStrength hbar pMax
-  let bare := Matrix.transpose (inPlaneRotationMatrix inPlaneLadderBareXSource) source
+  let bare := Matrix.transpose (inPlaneIsotropicMatrix inPlaneLadderBareXSource) source
   let aR := finiteCutoffContinuumBornDysonScalarCoefficient
     .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
   let bR := finiteCutoffContinuumBornDysonPauliCoefficient .x
@@ -195,7 +195,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
   have hbareInPlane :
       currentOperator source e v = inPlaneCurrentOperator e v bare := by
     fin_cases source <;>
-      simp [bare, inPlaneLadderBareXSource, Matrix.transpose, inPlaneRotationMatrix,
+      simp [bare, inPlaneLadderBareXSource, Matrix.transpose, inPlaneIsotropicMatrix,
         inPlaneCoefficientVector, inPlaneCurrentOperator]
   let angularTrace (aL aR bL bR dL dR : ℂ)
       (coefficients : InPlaneCoefficientVector) : ℝ → ℂ :=
@@ -283,9 +283,9 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngu
     dsimp only <;>
     simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
       Matrix.transpose_apply, inPlaneLadderAction_apply_x,
-      inPlaneLadderAction_apply_y, inPlaneRotationMatrix_apply_x_x,
-      inPlaneRotationMatrix_apply_x_y, inPlaneRotationMatrix_apply_y_x,
-      inPlaneRotationMatrix_apply_y_y, inPlaneLadderBareXSource, inPlaneCoefficientVector,
+      inPlaneLadderAction_apply_y, inPlaneIsotropicMatrix_apply_x_x,
+      inPlaneIsotropicMatrix_apply_x_y, inPlaneIsotropicMatrix_apply_y_x,
+      inPlaneIsotropicMatrix_apply_y_y, inPlaneLadderBareXSource, inPlaneCoefficientVector,
       Matrix.cons_val_zero, Matrix.cons_val_one] <;>
     ring
 
