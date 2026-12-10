@@ -1,4 +1,5 @@
 import Mathlib.GroupTheory.Perm.Cycle.Type
+import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 import Mathlib.Order.Partition.Finpartition
 import Mathlib.Geometry.Group.WordMetric
 
@@ -41,13 +42,9 @@ theorem isCycleOn_univ_iff_cycleType_eq_singleton_card [Nontrivial α] (σ : Per
     have hcycle : σ.IsCycle := by
       apply (Equiv.Perm.card_cycleType_eq_one).1
       simp [htype]
-    have hsingleton :
-        ({σ.support.card} : Multiset ℕ) = {Fintype.card α} := by
-      calc
-        ({σ.support.card} : Multiset ℕ) = σ.cycleType := hcycle.cycleType.symm
-        _ = {Fintype.card α} := htype
     have hcard : σ.support.card = Fintype.card α := by
-      simpa using hsingleton
+      rw [← σ.sum_cycleType, htype]
+      simp
     have hsupp : σ.support = (Finset.univ : Finset α) :=
       (Finset.card_eq_iff_eq_univ σ.support).1 hcard
     have hset : {x : α | σ x ≠ x} = _root_.Set.univ := by
@@ -71,18 +68,8 @@ def orbitFinpartition (σ : Perm α) [DecidableRel σ.SameCycle] :
 
 private theorem cycleType_card_le_sum (σ : Perm α) :
     σ.cycleType.card ≤ σ.cycleType.sum := by
-  have h : ∀ s : Multiset ℕ, (∀ a ∈ s, 1 ≤ a) → s.card ≤ s.sum := by
-    intro s hs
-    induction s using Multiset.induction_on with
-    | empty => simp
-    | @cons a s ih =>
-        have ha : 1 ≤ a := hs a (by simp)
-        have hs' : ∀ b ∈ s, 1 ≤ b := by
-          intro b hb
-          exact hs b (by simp [hb])
-        simpa [Nat.add_comm] using Nat.add_le_add ha (ih hs')
-  exact h σ.cycleType fun _ ha =>
-    Nat.le_of_lt (Equiv.Perm.one_lt_of_mem_cycleType ha)
+  simpa using (Multiset.card_nsmul_le_sum (s := σ.cycleType) (a := (1 : ℕ))
+    (fun _ hn => Nat.le_of_lt (Equiv.Perm.one_lt_of_mem_cycleType hn)))
 
 private theorem cycleType_sub_eq_sum_cycleFactorsFinset (σ : Perm α) :
     σ.cycleType.sum - σ.cycleType.card = ∑ c ∈ σ.cycleFactorsFinset, (c.support.card - 1) := by
@@ -110,13 +97,8 @@ private theorem support_cycleOf_eq_orbitPart (σ : Perm α)
     (x : α) (hx : x ∈ σ.support) :
     (σ.cycleOf x).support = (orbitFinpartition σ).part x := by
   ext y
-  constructor
-  · intro hy
-    exact (mem_part_orbitFinpartition_iff σ x y).2
-      ((Equiv.Perm.mem_support_cycleOf_iff' (Equiv.Perm.mem_support.mp hx)).1 hy)
-  · intro hy
-    exact (Equiv.Perm.mem_support_cycleOf_iff' (Equiv.Perm.mem_support.mp hx)).2
-      ((mem_part_orbitFinpartition_iff σ x y).1 hy)
+  rw [Equiv.Perm.mem_support_cycleOf_iff' (Equiv.Perm.mem_support.mp hx),
+    mem_part_orbitFinpartition_iff]
 
 private theorem cycleType_sub_eq_sum_orbitFinpartition (σ : Perm α) :
     σ.cycleType.sum - σ.cycleType.card =
