@@ -948,7 +948,7 @@ private theorem nonrealResolvent_apply_eq_laplace_integral_mul
   rw [integral_smul] at hi
   have hf0 : f 0 = (y : H) := by simp [f, p, stoneEvolution_zero]
   rw [hf0, zero_sub] at hi
-  simpa only [neg_smul] using (congrArg Neg.neg hi).symm
+  simpa only [neg_neg, neg_smul] using (congrArg Neg.neg hi).symm
 
 open MeasureTheory Set in
 /-- Upper-half-plane resolvent as the positive-time vectorwise Laplace integral,
