@@ -111,22 +111,22 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Math.Algebra.QCommutator",
+      "sourceFile": "LeanCondensedMatter/Math/Algebra/QCommutator.lean",
+      "imports": [],
+      "externalImportCount": 8
+    },
+    {
       "name": "LeanCondensedMatter.Math.Algebra.Restriction",
       "sourceFile": "LeanCondensedMatter/Math/Algebra/Restriction.lean",
       "imports": [],
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Math.Algebra.ScalarExchange",
-      "sourceFile": "LeanCondensedMatter/Math/Algebra/ScalarExchange.lean",
-      "imports": [],
-      "externalImportCount": 8
-    },
-    {
       "name": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
       "sourceFile": "LeanCondensedMatter/Math/Algebra/SymmetrizedProduct.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange"
+        "LeanCondensedMatter.Math.Algebra.QCommutator"
       ],
       "externalImportCount": 4
     },
@@ -135,8 +135,8 @@
       "sourceFile": "LeanCondensedMatter/Math/Algebra.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.Algebra.Restriction",
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct"
       ],
       "externalImportCount": 0
@@ -4456,7 +4456,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation"
       ],
       "externalImportCount": 0
@@ -4742,7 +4742,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OperatorPeel",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/OperatorPeel.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable"
       ],
       "externalImportCount": 0
@@ -4880,7 +4880,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Algebra/ExchangeAlgebra.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics"
       ],
@@ -5306,7 +5306,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/DiagonalEvolution.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
@@ -5533,7 +5533,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.Unnormalized.PeelFirstTrace",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/BlochDeDominicis/Unnormalized/PeelFirstTrace.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.KMSRotation"
       ],
@@ -5784,7 +5784,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/CanonicalAnticommutationRelations.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian"
@@ -6255,7 +6255,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/ExternalField.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.TimeOrdering",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution"
@@ -6278,7 +6278,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField"
@@ -6349,7 +6349,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Completed/BlochDeDominicis.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.ScalarExchange",
+        "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
