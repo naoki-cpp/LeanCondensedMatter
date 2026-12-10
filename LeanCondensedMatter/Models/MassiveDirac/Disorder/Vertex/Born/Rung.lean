@@ -162,14 +162,14 @@ private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverse
     rw [pow_two, Complex.I_mul_I]
   fin_cases output
   · unfold continuumBornRetardedAdvancedPauliXAngularCoefficient
-      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient
+      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient pauliRungNumerator
     unfold continuumBornPauliGreenScalarCoefficient continuumBornPauliGreenPauliCoefficient
     simp [InternalSpace.pauliAxisComponent, continuumBornEffectiveEnergy, continuumBornEffectiveMass]
     ring_nf
     simp [hI]
     ring
   · unfold continuumBornRetardedAdvancedPauliXAngularCoefficient
-      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient
+      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient pauliRungNumerator
     unfold continuumBornPauliGreenScalarCoefficient continuumBornPauliGreenPauliCoefficient
     simp [InternalSpace.pauliAxisComponent, continuumBornEffectiveEnergy, continuumBornEffectiveMass]
     ring_nf
