@@ -46,12 +46,14 @@ commutative ring:
 
 ```text
 cumulantFromMoment m S
-  = ∑ π : Finpartition S, μ(π, ⊤) ∏ B ∈ π.parts, m B.
+  = ∑ π : Finpartition S, μ(π, ⊤) ∏ B ∈ π.parts, m B.  (S ≠ ∅)
+cumulantFromMoment m ∅ = 0.
 ```
 
-The two constructions are mutual inverses on nonempty sets. The nonempty hypothesis is genuine:
-`momentFromCumulant κ ∅ = 1` independently of `κ ∅`. The normalized bundled API that removes this
-pointwise side condition lives in `Math/Combinatorics/Cumulant/Normalized.lean`.
+The two constructions are mutual inverses on nonempty sets. The empty moment is always one,
+and the empty cumulant is zero. The bundled equivalence between these two domains in
+`Math/Combinatorics/Cumulant/Normalized.lean` removes the pointwise nonemptiness condition;
+the zero convention agrees with normalized formal logarithms and the weighted cumulant inverse.
 
 The proof uses the refinement-product decomposition to factor partition products and applies Möbius
 inversion on the partition lattice.

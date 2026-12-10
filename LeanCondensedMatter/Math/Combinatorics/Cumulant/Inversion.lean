@@ -9,8 +9,9 @@ set_option linter.style.header false
 The finite-set moment transform is defined over commutative semirings in
 `Combinatorics/Cumulant/Moment.lean`. This module adds the Möbius-inverse cumulant transform and the
 pointwise inversion theorems, which require a commutative ring. Their low-level pointwise inversion
-requires a nonempty finite set; a normalized bundled API removes that side condition in
-`Combinatorics/Cumulant/Normalized.lean`.
+requires a nonempty finite set. The empty moment is one, while the empty cumulant is zero,
+as in the partition-weighted inverse and the formal-log convention. The bundled equivalence
+in `Combinatorics/Cumulant/Normalized.lean` enforces these distinct boundary values.
 -/
 
 open IncidenceAlgebra
@@ -19,17 +20,16 @@ variable {α R : Type*} [DecidableEq α] [CommRing R]
 
 namespace Finpartition
 
-/-- Cumulant transform obtained by Möbius inversion on the partition lattice. -/
+/-- Cumulant transform obtained by Möbius inversion on nonempty partition supports,
+with zero empty-set value (the constant coefficient of a normalized formal logarithm). -/
 noncomputable def cumulantFromMoment (m : Finset α → R) (S : Finset α) : R :=
-  ∑ π : Finpartition S, mu R π ⊤ * partitionProduct m π
+  if S = ∅ then 0 else ∑ π : Finpartition S, mu R π ⊤ * partitionProduct m π
 
-/-- The Möbius-inverse cumulant transform is normalized to `1` at the empty set,
-independently of the input moment function. -/
+/-- The empty cumulant vanishes independently of the input moment function. -/
 @[simp]
 theorem cumulantFromMoment_empty (m : Finset α → R) :
-    cumulantFromMoment m ∅ = 1 := by
-  change weightedMomentFromCumulant (fun _ π => mu R π ⊤) m ∅ = 1
-  rw [weightedMomentFromCumulant_empty, mu_self]
+    cumulantFromMoment m ∅ = 0 := by
+  simp [cumulantFromMoment]
 
 /-- Pointwise Möbius inversion, away from the empty finite set. -/
 theorem cumulantFromMoment_momentFromCumulant (κ : Finset α → R)
@@ -44,7 +44,7 @@ theorem cumulantFromMoment_momentFromCumulant (κ : Finset α → R)
     (fun _ => rfl) (⊤ : Finpartition S)
   rw [hIic] at hmain
   rw [partitionProduct_top hS κ] at hmain
-  rw [hmain, cumulantFromMoment]
+  rw [hmain, cumulantFromMoment, ite_eq_right (show S ≠ ∅ from hS)]
   exact Finset.sum_congr rfl fun π _ => by rw [sum_Iic_partitionProduct_eq κ π]
 
 /-- Möbius-weighted refinement sums factor into blockwise cumulants. -/
@@ -54,7 +54,8 @@ theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
       partitionProduct (cumulantFromMoment m) π := by
   classical
   calc
-    _ = ∏ B : π.parts, cumulantFromMoment m (B : Finset α) := by
+    _ = ∏ B : π.parts, ∑ q : Finpartition (B : Finset α),
+        mu R q ⊤ * partitionProduct m q := by
       apply sum_Iic_eq_prod_sum_of_bind π (fun ρ => mu R ρ π * partitionProduct m ρ)
         (fun _ q => mu R q ⊤ * partitionProduct m q)
       intro Q
@@ -63,6 +64,10 @@ theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
         ← Finset.prod_mul_distrib]
       exact Finset.prod_congr rfl fun B _ => by
         rw [restrict_bind_eq π (fun B hB => Q ⟨B, hB⟩) B.2]
+    _ = ∏ B : π.parts, cumulantFromMoment m (B : Finset α) := by
+      apply Finset.prod_congr rfl
+      intro B _
+      rw [cumulantFromMoment, ite_eq_right (show (B : Finset α) ≠ ∅ from π.ne_bot B.2)]
     _ = _ := Finset.prod_coe_sort π.parts (cumulantFromMoment m)
 
 /-- Reverse pointwise inversion, by triangular uniqueness of the unit-top Möbius-weighted
@@ -74,6 +79,8 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     (fun _ π => mu R π ⊤) (fun _ => by rw [mu_self])
     (momentFromCumulant (cumulantFromMoment m)) m ?_ S hS
   intro T hT
-  exact cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT
+  simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT),
+    weightedMomentFromCumulant] using
+    (cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT)
 
 end Finpartition

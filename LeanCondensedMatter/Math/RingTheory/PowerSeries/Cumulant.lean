@@ -24,11 +24,14 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 factorial-normalized coefficients of `Z`. -/
 theorem factorial_mul_coeff_logOf_eq_cumulantFromMoment
     {Z : PowerSeries R} (hZ : PowerSeries.constantCoeff Z = 1)
-    {α : Type*} [DecidableEq α] {s : Finset α} (hs : s ≠ ∅) :
+    {α : Type*} [DecidableEq α] (s : Finset α) :
     (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
       Finpartition.cumulantFromMoment
         (fun T : Finset α =>
           (T.card.factorial : R) * PowerSeries.coeff T.card Z) s := by
+  by_cases hs : s = ∅
+  · subst s
+    simp [PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.constantCoeff_logOf hZ]
   let κ : Finset α → R := fun T => egfCoeff (PowerSeries.logOf Z) T.card
   have hm :
       (fun T : Finset α => egfCoeff Z T.card) =
@@ -57,12 +60,12 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution
       W.connectedContribution s := by
   calc
     (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
-        (powerSeriesMomentSetFunction (α := α) Z hZ).cumulant s := by
+        (powerSeriesMomentSetFunction (α := α) Z hZ).cumulant.val s := by
       change (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
         Finpartition.cumulantFromMoment
           (fun T : Finset α => egfCoeff Z T.card) s
-      exact factorial_mul_coeff_logOf_eq_cumulantFromMoment hZ hs
-    _ = W.normalizedObjectMoment.cumulant s := by rw [hMoment]
+      exact factorial_mul_coeff_logOf_eq_cumulantFromMoment hZ s
+    _ = W.normalizedObjectMoment.cumulant.val s := by rw [hMoment]
     _ = W.connectedContribution s :=
       W.normalizedObjectMoment_cumulant_eq_connectedContribution hs
 
