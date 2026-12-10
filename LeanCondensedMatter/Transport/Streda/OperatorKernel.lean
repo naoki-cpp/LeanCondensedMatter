@@ -14,12 +14,10 @@ finite-dimensional trace. At fixed positive broadening it defines:
 * a scaled surface primitive compatible with the sign convention used by the integration-by-parts
   layer;
 * its exact real-energy derivative;
-* the canonical static Kubo–Bastin operator integrand and its simultaneous-current-sign symmetry; and
-* the residual sea kernel required to make the finite-broadening pointwise identity exact.
+* the canonical static Kubo–Bastin operator integrand and its simultaneous-current-sign symmetry.
 
-The residual sea kernel is defined before any identification with the conventional Smrčka–Středa
-`II` formula. Such an identification can require additional trace cyclicity and limiting
-hypotheses, and is deliberately kept as a later theorem rather than built into the definition.
+The conventional Smrčka–Středa II kernel and the permutation-symmetrized split belong to
+`Streda.TraceKernel`: their identification uses trace cyclicity, not an operator identity.
 No trace, occupation integral, zero-broadening, DC-limit, disorder, or thermodynamic statement is
 made here.
 -/
@@ -289,23 +287,6 @@ theorem regularizedBastinOperatorIntegrand_neg_neg
   unfold regularizedBastinOperatorIntegrand
   noncomm_ring
 
-/-- Finite-broadening residual after removing the derivative of the chosen surface primitive from
-the canonical Bastin operator integrand. Keeping this remainder distinct from the conventional
-Smrčka–Středa `II` term is motivated by Bonbien and Manchon, *Phys. Rev. B* **102**, 085113 (2020),
-[doi:10.1103/PhysRevB.102.085113](https://doi.org/10.1103/PhysRevB.102.085113), whose symmetrized
-trace decomposition avoids the overlap of the conventional `I`/`II` terms. The conventional
-Smrcka--Streda `I`/`II` terminology is sourced to L. Smrcka and P. Streda, *J. Phys. C* **10**,
-2153 (1977), [doi:10.1088/0022-3719/10/12/021](https://doi.org/10.1088/0022-3719/10/12/021).
-No direct identification of this operator remainder with the paper's trace-level sea term is
-asserted here. -/
-noncomputable def regularizedStredaResidualSeaOperatorKernel
-    (hamiltonian current₁ current₂ : H →L[ℂ] H)
-    (energy broadening : ℝ) : H →L[ℂ] H :=
-  regularizedBastinOperatorIntegrand
-      hamiltonian current₁ current₂ energy broadening -
-    regularizedStredaSurfacePrimitiveOperatorDerivative
-      hamiltonian current₁ current₂ energy broadening
-
 /-- At fixed positive broadening, the canonical static Bastin operator integrand is continuous in
 real energy. -/
 theorem continuous_regularizedBastinOperatorIntegrand_energy
@@ -323,36 +304,6 @@ theorem continuous_regularizedBastinOperatorIntegrand_energy
       hamiltonian hself current₁ current₂ broadening hbroadening
   unfold regularizedBastinOperatorIntegrand
   exact (hleftDerivative.mul hdifference).neg
-
-/-- At fixed positive broadening, the residual sea operator kernel is continuous in real energy. -/
-theorem continuous_regularizedStredaResidualSeaOperatorKernel_energy
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (current₁ current₂ : H →L[ℂ] H)
-    (broadening : ℝ) (hbroadening : 0 < broadening) :
-    Continuous (fun energy : ℝ =>
-      regularizedStredaResidualSeaOperatorKernel
-        hamiltonian current₁ current₂ energy broadening) := by
-  unfold regularizedStredaResidualSeaOperatorKernel
-  exact
-    (continuous_regularizedBastinOperatorIntegrand_energy
-      hamiltonian hself current₁ current₂ broadening hbroadening).sub
-      (continuous_regularizedStredaSurfacePrimitiveOperatorDerivative_energy
-        hamiltonian hself current₁ current₂ broadening hbroadening)
-
-/-- Pointwise finite-broadening decomposition into the surface-primitive derivative and the
-residual sea kernel. -/
-theorem regularizedBastinOperatorIntegrand_eq_surfaceDerivative_add_residualSea
-    {KSpace : Type*} [NormedAddCommGroup KSpace] [InnerProductSpace ℂ KSpace]
-    (hamiltonian current₁ current₂ : KSpace →L[ℂ] KSpace)
-    (energy broadening : ℝ) :
-    regularizedBastinOperatorIntegrand
-        hamiltonian current₁ current₂ energy broadening =
-      regularizedStredaSurfacePrimitiveOperatorDerivative
-          hamiltonian current₁ current₂ energy broadening +
-        regularizedStredaResidualSeaOperatorKernel
-          hamiltonian current₁ current₂ energy broadening := by
-  unfold regularizedStredaResidualSeaOperatorKernel
-  abel
 
 end
 

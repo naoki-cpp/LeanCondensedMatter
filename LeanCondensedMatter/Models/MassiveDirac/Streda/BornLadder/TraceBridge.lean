@@ -41,7 +41,7 @@ current in the RR/AA same-side remainder. -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
     (measured source : Fin 2)
     (e v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  retardedAdvancedVertexTraceKernel
+  twoGreenVertexTraceKernel
       (currentOperator measured e v)
       (finiteCutoffContinuumBornDysonGreenOperator
         .retarded v m px py probeEnergy broadening disorderStrength hbar pMax)

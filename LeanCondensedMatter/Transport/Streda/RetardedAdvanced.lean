@@ -32,16 +32,11 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [FiniteDimensional ℂ H]
 
 /-- Finite-dimensional trace block with independently supplied left/right Green operators and
-measured/source vertices.  This neutral owner is reused by the RA and same-side specializations. -/
+measured/source vertices.  This is the common RA and same-side trace block. -/
 noncomputable def twoGreenVertexTraceKernel
     (measuredVertex leftGreen sourceVertex rightGreen : H →L[ℂ] H) : ℂ :=
   finiteDimensionalOperatorTrace
     (measuredVertex * leftGreen * sourceVertex * rightGreen)
-
-/-- Retarded-advanced vertex trace block `Tr[J_meas Gᴿ Γ Gᴬ]` for supplied Green operators. -/
-noncomputable def retardedAdvancedVertexTraceKernel
-    (measuredVertex retardedGreen sourceVertex advancedGreen : H →L[ℂ] H) : ℂ :=
-  twoGreenVertexTraceKernel measuredVertex retardedGreen sourceVertex advancedGreen
 
 /-- Explicit same-side half-sum accompanying the RA block for arbitrary measured/source vertices.
 The advanced term retains the current order produced directly by the Smrčka–Středa surface factor. -/
@@ -56,7 +51,7 @@ noncomputable def sameSideVertexTraceRemainder
 supply. -/
 noncomputable def suppliedGreenStredaSurfacePrimitiveTraceKernel
     (measuredVertex retardedGreen sourceVertex advancedGreen : H →L[ℂ] H) : ℂ :=
-  retardedAdvancedVertexTraceKernel
+  twoGreenVertexTraceKernel
       measuredVertex retardedGreen sourceVertex advancedGreen -
     sameSideVertexTraceRemainder
       measuredVertex sourceVertex retardedGreen advancedGreen
@@ -89,7 +84,7 @@ theorem regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
   unfold regularizedStredaSurfacePrimitiveTrace
     regularizedStredaSurfacePrimitiveOperator smrckaStredaSurfaceFactor
     retardedAdvancedResolventDifference suppliedGreenStredaSurfacePrimitiveTraceKernel
-    retardedAdvancedVertexTraceKernel sameSideVertexTraceRemainder twoGreenVertexTraceKernel
+    sameSideVertexTraceRemainder twoGreenVertexTraceKernel
   change finiteDimensionalOperatorTrace
       ((-(1 / 2 : ℂ)) •
         ((measuredVertex * R * sourceVertex - sourceVertex * A * measuredVertex) * (R - A))) = _

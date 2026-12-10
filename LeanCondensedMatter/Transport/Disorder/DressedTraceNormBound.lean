@@ -45,7 +45,7 @@ theorem norm_averagedTwoGreenTrace_sub_dressed_le_residuals
     ‖ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
         energyLeft regulatorLeft energyRight regulatorRight
         measuredVertex bareSourceVertex -
-      retardedAdvancedVertexTraceKernel
+      twoGreenVertexTraceKernel
         measuredVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen‖ ≤
       ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) *
         (‖ensemble.averagedGreenOfRegulator energyLeft regulatorLeft -

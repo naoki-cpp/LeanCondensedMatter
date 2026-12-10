@@ -100,7 +100,7 @@ theorem averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq
     ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
         energyLeft regulatorLeft energyRight regulatorRight
         measuredVertex bareSourceVertex -
-      retardedAdvancedVertexTraceKernel
+      twoGreenVertexTraceKernel
         measuredVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen =
       ContinuousLinearMap.finiteDimensionalOperatorTrace
         (measuredVertex *
@@ -131,7 +131,7 @@ theorem averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq
               suppliedRightGreen) := by
     noncomm_ring
   rw [ensemble.averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected]
-  simpa only [twoGreenVertexTraceKernel, retardedAdvancedVertexTraceKernel,
+  simpa only [twoGreenVertexTraceKernel,
     map_add, map_sub, mul_assoc] using congrArg trace hoperator
 
 end FiniteDisorderEnsemble

@@ -7,14 +7,14 @@ set_option linter.style.header false
 # Traced finite-dimensional data for the regularized Středa split
 
 The transport layer supplies a smooth operator-valued surface primitive, its exact real-energy
-derivative, a canonical static Bastin integrand, and a residual sea kernel. In finite dimension the
+derivative, a canonical static Bastin integrand, and the conventional II trace kernel. In finite dimension the
 ordinary trace turns these into scalar energy kernels. This module inserts those traced kernels into
 `RegularizedStredaIntegralData`.
 
 `TracedStredaKernelFacts` owns the Hamiltonian, broadening, and occupation regularity shared by every
 current pair in one traced Středa calculation. The pair-specific adapter adds only the
 integration-by-parts boundary condition. Integrability of the canonical traced surface derivative
-and occupied surface/sea products is derived once from the shared facts and the trace-kernel
+and occupied conventional I/II products is derived once from the shared facts and the trace-kernel
 continuity theorems.
 
 A chosen response still becomes a representation only after an explicit equality with the canonical
@@ -108,7 +108,7 @@ noncomputable def TracedStredaKernelFacts.toRegularizedStredaIntegralData
     regularizedStredaSurfacePrimitiveTraceDerivative
       hamiltonian current₁ current₂ energy broadening
   seaKernel := fun energy =>
-    regularizedStredaResidualSeaTraceKernel
+    regularizedStredaIITraceKernel
       hamiltonian current₁ current₂ energy broadening
   occupation_continuous := facts.occupation_continuous
   surfacePrimitive_continuous := fun energy _ =>
@@ -130,7 +130,7 @@ noncomputable def TracedStredaKernelFacts.toRegularizedStredaIntegralData
   seaProduct_intervalIntegrable :=
     ContinuousOn.intervalIntegrable
       (facts.occupation_continuous.mul
-        (continuous_regularizedStredaResidualSeaTraceKernel_energy
+        (continuous_regularizedStredaIITraceKernel_energy
           hamiltonian facts.hamiltonian_selfAdjoint current₁ current₂
           broadening facts.broadening_pos).continuousOn)
   boundary_vanishes := boundary_vanishes
@@ -162,7 +162,7 @@ theorem TracedStredaAnalyticData.regularizedBastinEnergyIntegral_eq_traced
   unfold regularizedBastinEnergyIntegral regularizedTracedBastinEnergyIntegral
     TracedStredaAnalyticData.toRegularizedStredaIntegralData
     TracedStredaKernelFacts.toRegularizedStredaIntegralData
-  simp_rw [regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_residualSea]
+  simp_rw [regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
 
 /-- A traced Bastin energy integral with identically zero occupation derivative is carried entirely
 by the residual Fermi-sea term. -/

@@ -192,7 +192,6 @@ The following current simp boundaries are Green:
 - all current simp rules in `Resolvent/Basic`
 - `FiniteDisorderEnsemble.average_const` — a normalized average of a constant family reduces to its value.
 - `ConductivityTensor.hallComponent_self`
-- `StaticStredaResponseMatrix.fermiSea_self`
 - `energySq_neg_momentum`
 - `oppositeBand_lower`
 - `oppositeBand_upper`
