@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.BigOperators
 
@@ -122,15 +121,14 @@ theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
 
 /-- The total object moment, bundled with its canonical empty-set normalization.
 This construction uses only the forward connected-decomposition moment theorem. -/
-noncomputable def normalizedObjectMoment : NormalizedSetFunction α R where
-  toFun := W.objectMoment
-  map_empty := by
+noncomputable def normalizedObjectMoment : {f : Finset α → R // f ∅ = 1} :=
+  ⟨W.objectMoment, by
     rw [W.objectMoment_eq_momentFromCumulant]
-    exact Finpartition.momentFromCumulant_empty W.connectedContribution
+    exact Finpartition.momentFromCumulant_empty W.connectedContribution⟩
 
 @[simp]
 theorem normalizedObjectMoment_apply (S : Finset α) :
-    W.normalizedObjectMoment S = W.objectMoment S :=
+    W.normalizedObjectMoment.val S = W.objectMoment S :=
   rfl
 
 end MultiplicativeWeight

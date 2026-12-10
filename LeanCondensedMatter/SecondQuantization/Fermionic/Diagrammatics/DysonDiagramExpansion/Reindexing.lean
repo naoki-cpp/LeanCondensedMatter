@@ -60,8 +60,8 @@ theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
         (PowerSeries.normalizeByConstantCoeff
           (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))) hZ =
       (wickDiagramMultiplicativeWeight (N := N) heven legs ε β g).normalizedObjectMoment := by
-  apply Combinatorics.NormalizedSetFunction.ext
-  intro S
+  apply Subtype.ext
+  funext S
   change
     (S.card.factorial : ℂ) *
         PowerSeries.coeff S.card

@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore
 
 set_option linter.style.header false
 
@@ -22,10 +21,9 @@ finite-set moment data. -/
 noncomputable def powerSeriesMomentSetFunction
     {α R : Type*} [Semiring R] (Z : PowerSeries R)
     (hZ : PowerSeries.constantCoeff Z = 1) :
-    NormalizedSetFunction α R where
-  toFun := fun S => egfCoeff Z S.card
-  map_empty := by
-    simp [egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]
+    {f : Finset α → R // f ∅ = 1} :=
+  ⟨fun S => egfCoeff Z S.card, by
+    simp [egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]⟩
 
 end Combinatorics
 

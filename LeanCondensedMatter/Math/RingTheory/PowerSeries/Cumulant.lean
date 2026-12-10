@@ -60,12 +60,12 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution
       W.connectedContribution s := by
   calc
     (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
-        (powerSeriesMomentSetFunction (α := α) Z hZ).cumulant.val s := by
+        Finpartition.cumulantFromMoment (powerSeriesMomentSetFunction (α := α) Z hZ).val s := by
       change (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
         Finpartition.cumulantFromMoment
           (fun T : Finset α => egfCoeff Z T.card) s
       exact factorial_mul_coeff_logOf_eq_cumulantFromMoment hZ s
-    _ = W.normalizedObjectMoment.cumulant.val s := by rw [hMoment]
+    _ = Finpartition.cumulantFromMoment W.normalizedObjectMoment.val s := by rw [hMoment]
     _ = W.connectedContribution s :=
       W.normalizedObjectMoment_cumulant_eq_connectedContribution hs
 

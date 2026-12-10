@@ -130,7 +130,7 @@ partition series. This is a formal partition-function quotient, not a claim that
 thermal state is the vacuum.
 
 The statistics-independent normalized moment boundary is expressed by
-`Combinatorics.NormalizedSetFunction`, `Combinatorics.powerSeriesMomentSetFunction`, and
+the subtype `{f : Finset α → R // f ∅ = 1}`, `Combinatorics.powerSeriesMomentSetFunction`, and
 `Combinatorics.MultiplicativeWeight`. The zero-source linked-cluster theorem uses these objects
 directly. Finite-mode fermionic external-subset moments and connected source cumulants
 are formal Dyson series, with Koszul-signed partition weights. The arbitrary-external

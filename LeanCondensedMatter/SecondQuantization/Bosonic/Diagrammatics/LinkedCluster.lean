@@ -57,8 +57,8 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
       Combinatorics.powerSeriesMomentSetFunction (α := Fin n)
           (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g)) hZ =
         W.normalizedObjectMoment := by
-    apply Combinatorics.NormalizedSetFunction.ext
-    intro S
+    apply Subtype.ext
+    funext S
     change PowerSeries.egfCoeff _ S.card = _
     simp only [PowerSeries.egfCoeff, coeff_grandCanonicalGibbsDysonSeries]
     change

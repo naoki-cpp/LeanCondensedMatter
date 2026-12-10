@@ -416,7 +416,7 @@ hypotheses, and analytic limitations are documented in the
 ## Normalized moment and connected-decomposition boundary
 
 The statistics-independent algebraic boundary is owned by `Math.Combinatorics`.
-`NormalizedSetFunction` is the canonical normalized finite-set representation,
+The canonical normalized finite-set representation is the subtype `{f : Finset α → R // f ∅ = 1}`,
 `powerSeriesMomentSetFunction` packages factorial-normalized coefficients of a unit-constant formal
 power series into that representation, and `MultiplicativeWeight` expresses factorization over
 connected components. The formal linked-cluster bridge consumes these objects directly.
