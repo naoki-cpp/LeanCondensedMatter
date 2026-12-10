@@ -1299,7 +1299,7 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
     cases a with
     | inl a =>
       cases x with
-      | inl x => fin_cases a <;> fin_cases x <;> decide
+      | inl x => fin_cases a <;> fin_cases x <;> simp [pairedExternalEventBlock, owner]
       | inr x => fin_cases a <;> simp [pairedExternalEventBlock, owner]
     | inr a =>
       cases x <;> simp [pairedExternalEventBlock, owner]
@@ -1323,7 +1323,8 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
         simp [externalInsertionTimedEventRank, owner] at h ⊢ <;> omega
   · intro a
     cases a with
-    | inl a => fin_cases a <;> simp [pairedExternalEventBlock, externalInsertionTimedEventRank]
+    | inl a =>
+      fin_cases a <;> simp [pairedExternalEventBlock, externalInsertionTimedEventRank, Fin.lt_def]
     | inr v => simp [pairedExternalEventBlock]
 
 /-- Exchanging two bilinear blocks has four odd-leg inversions and therefore
