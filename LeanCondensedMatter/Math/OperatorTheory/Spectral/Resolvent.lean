@@ -132,17 +132,18 @@ theorem im_inner_spectralShift_sub_apply
   simp only [Complex.sub_im, Complex.mul_im, hre, hzero, hH, mul_zero, zero_add, sub_zero]
 
 /-- Imaginary quadratic form of a right inverse of a shifted self-adjoint operator. -/
-theorem im_inner_rightInverse_apply_self
+theorem im_inner_self_rightInverse_apply
     (hamiltonian selfEnergy G : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
     (z : ℂ) (hG : (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) * G = 1)
     (ψ : H) :
-    (inner ℂ (G ψ) ψ).im =
-      z.im * ‖G ψ‖ ^ 2 - (inner ℂ (G ψ) (selfEnergy (G ψ))).im := by
+    (inner ℂ ψ (G ψ)).im =
+      (inner ℂ (G ψ) (selfEnergy (G ψ))).im - z.im * ‖G ψ‖ ^ 2 := by
   have happly : (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) (G ψ) = ψ := by
     simpa using congrArg (fun A : H →L[ℂ] H => A ψ) hG
   have him := im_inner_spectralShift_sub_apply hamiltonian selfEnergy hself z (G ψ)
   rw [happly] at him
-  exact him
+  rw [inner_im_symm (𝕜 := ℂ) ψ (G ψ), him]
+  ring
 
 /-- A right inverse of a dissipative nonreal shift has the opposite imaginary sign. -/
 theorem signed_im_inner_rightInverse_nonpos
@@ -150,9 +151,7 @@ theorem signed_im_inner_rightInverse_nonpos
     (z : ℂ) (hdiss : ∀ ψ : H, z.im * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
     (hG : (algebraMap ℂ (H →L[ℂ] H) z - hamiltonian - selfEnergy) * G = 1)
     (ψ : H) : z.im * (inner ℂ ψ (G ψ)).im ≤ 0 := by
-  have hsymm : (inner ℂ ψ (G ψ)).im = -(inner ℂ (G ψ) ψ).im :=
-    inner_im_symm (𝕜 := ℂ) ψ (G ψ)
-  rw [hsymm, im_inner_rightInverse_apply_self hamiltonian selfEnergy G hself z hG ψ]
+  rw [im_inner_self_rightInverse_apply hamiltonian selfEnergy G hself z hG ψ]
   nlinarith only [hdiss (G ψ), mul_nonneg (sq_nonneg z.im) (sq_nonneg ‖G ψ‖)]
 
 /-- A nonreal dissipative shift has a uniform lower bound on its imaginary quadratic form. -/
@@ -244,6 +243,24 @@ theorem not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
   exact hz (IsSelfAdjoint.im_eq_zero_of_mem_spectrum
     (A := H →L[ℂ] H) hself hmem)
 
+
+/-- Imaginary part of the resolvent quadratic form in the convention
+`G(z) = (z - A)⁻¹`. For self-adjoint `A` and nonreal `z`,
+the negative of this quadratic form has nonnegative imaginary part in the upper half-plane.
+The identity is the sign-reversed version of Teschl, *Mathematical Methods in Quantum Mechanics*,
+first ed., Eq. (3.45), whose resolvent is `(A - z)⁻¹`. -/
+theorem im_inner_self_resolvent_apply
+    (operator : H →L[ℂ] H) (hself : IsSelfAdjoint operator)
+    (z : ℂ) (hz : z.im ≠ 0) (v : H) :
+    (inner ℂ v (resolvent operator z v)).im =
+      -z.im * ‖resolvent operator z v‖ ^ 2 := by
+  have hres : z ∈ resolventSet ℂ operator :=
+    spectrum.notMem_iff.mp (not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero operator hself z hz)
+  have hG : (algebraMap ℂ (H →L[ℂ] H) z - operator - 0) * resolvent operator z = 1 := by
+    rw [sub_zero, spectrum.resolvent_eq hres]
+    exact hres.mul_val_inv
+  simpa only [zero_apply, inner_zero_right, Complex.zero_im, zero_sub, neg_mul] using
+    im_inner_self_rightInverse_apply operator 0 (resolvent operator z) hself z hG v
 
 end
 
