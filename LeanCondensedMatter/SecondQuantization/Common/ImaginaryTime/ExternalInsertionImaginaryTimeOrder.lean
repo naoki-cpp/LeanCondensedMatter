@@ -1320,15 +1320,20 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
       | inl y =>
         fin_cases y <;> simp [externalInsertionTimedEventRank] at h <;> omega
       | inr y =>
-        simp [externalInsertionTimedEventRank, owner] at h ⊢ <;> omega
+        simp [externalInsertionTimedEventRank, owner] at h ⊢
+        omega
   · intro a
     cases a with
     | inl a =>
-      fin_cases a <;> simp [pairedExternalEventBlock, externalInsertionTimedEventRank]
-      · change (0 : ℕ) < 1
-        decide
-      · change (2 : ℕ) < 3
-        decide
+      fin_cases a
+      · have h : Fin.castAdd n (0 : Fin 4) < Fin.castAdd n (1 : Fin 4) := by
+          change (0 : ℕ) < 1
+          decide
+        simpa [pairedExternalEventBlock, externalInsertionTimedEventRank] using h
+      · have h : Fin.castAdd n (2 : Fin 4) < Fin.castAdd n (3 : Fin 4) := by
+          change (2 : ℕ) < 3
+          decide
+        simpa [pairedExternalEventBlock, externalInsertionTimedEventRank] using h
     | inr v => simp [pairedExternalEventBlock]
 
 /-- Exchanging two bilinear blocks has four odd-leg inversions and therefore
