@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Algebra.ScalarExchange
+import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
