@@ -95,7 +95,7 @@ The main semantic boundaries are:
 
 - finite spectral index and finite Hilbert-space dimension are separate assumptions;
 - ordinary operator trace is introduced only where an operator-valued kernel is traced;
-- Středa response matrices are response-level objects, not physical conductivity tensors;
+- traced Bastin response matrices are ordinary complex matrices, not physical conductivity tensors;
 - physical prefactors, volume or continuum normalization, and limiting procedures remain explicit
   before constructing a `Core.ConductivityTensor`;
 - `FiniteConductivityTable` is an electrical-conductivity adapter downstream of the generic
@@ -171,7 +171,9 @@ available.
 `KuboBastin` owns the finite/pure-point response algebra built on that spectral adapter. `Streda` owns the static
 conventional I operator primitive, conventional II trace kernel, and traced response representation.
 The exact trace decomposition and Bonbien–Manchon permutation projections distinguish the
-conventional I/II split from overlap-free surface/sea contributions. The layer also owns the representation-level
+conventional I/II split from overlap-free surface/sea contributions. The complete finite-window
+response is an ordinary complex matrix, and its symmetric and antisymmetric components are
+identified with the surface and sea integrals without storing separate response invariants. The layer also owns the representation-level
 `ℏ/(2π)` trace prefactor and its composition with an explicitly supplied continuum-measure
 normalization. `Core.ConductivityTensor` is independent of either representation.
 

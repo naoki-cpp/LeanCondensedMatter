@@ -216,7 +216,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
         fun θ : ℝ => ra θ - (1 / 2 : ℂ) * (rr θ + aa θ) := by
     funext θ
     unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge
-      retardedAdvancedVertexTraceKernel sameSideVertexTraceRemainder twoGreenVertexTraceKernel
+      sameSideVertexTraceRemainder twoGreenVertexTraceKernel
     rw [hmeasured, hbareInPlane]
     unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
     simp only [hcurrent]
