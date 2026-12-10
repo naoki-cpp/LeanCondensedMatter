@@ -468,7 +468,7 @@ theorem PairingOn.exists_marked_vertex_of_cut
       constructor
       · exact And.right
       · intro h
-        exact ⟨h ▸ hv, h⟩
+        exact ⟨h.symm ▸ hv, h⟩
     rw [hfiber, ← Fintype.card_subtype]
     exact even_iff_two_dvd.mp (heven v (hnot ⟨v, hv⟩))
   have hs : Fintype.card {leg : Leg // vertex leg ∈ B} = S.card :=
