@@ -298,7 +298,7 @@ using a zero-consumer signal as grounds for changing its retention.
   over the canonical orbit blocks.
 - `Combinatorics.cycleDefect_mod_two` — The parity of the cycle defect agrees with the parity of
   `cycleType.sum + cycleType.card`.
-- `Combinatorics.not_crosses_self` — canonical irreflexivity fact for the pairing-crossing
+- `Combinatorics.not_orientedCrosses_self` — canonical irreflexivity fact for the pairing-crossing
   relation: a normalized pair never crosses itself.
 - `Combinatorics.singleCycleContribution_factor_exchangeWeight` — A connected
   permutation on `S` carries the common exchange factor `ζ ^ (|S| - 1)`, factored from the

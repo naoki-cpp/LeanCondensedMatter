@@ -935,8 +935,7 @@ theorem integral_stoneEvolution_eq_integral_boundedEvolution_apply
   change nonrealResolvent A hA z (ne_of_gt hz) x = (-resolvent B z) x at he
   rw [nonrealResolvent_apply_eq_laplace_integral A hA z hz,
     resolvent_eq_integral_boundedEvolution B hB z hz] at he
-  simp only [ContinuousLinearMap.neg_apply, ContinuousLinearMap.smul_apply,
-    neg_smul, neg_neg] at he
+  simp only [smul_apply, neg_smul, neg_neg] at he
   simpa [smul_smul] using congrArg (fun v : H => (-I : ℂ) • v) he
 
 /-- Stone evolution multiplies a real-energy eigenvector by its scalar Schrödinger phase. The
