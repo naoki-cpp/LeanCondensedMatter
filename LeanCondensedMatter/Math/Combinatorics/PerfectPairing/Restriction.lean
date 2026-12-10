@@ -481,21 +481,11 @@ theorem PairingOn.even_card {α : Type*} [Fintype α] (P : PairingOn α) :
     ext x
     simpa only [pow_two, Equiv.Perm.mul_apply, Equiv.Perm.one_apply] using
       P.partner_involutive x
-  have horder := orderOf_dvd_of_pow_eq_one hsq
-  have htype : P.partner.cycleType =
-      Multiset.replicate P.partner.cycleType.card 2 := by
-    apply Multiset.eq_replicate_card.mpr
-    intro n hn
-    have hle := Nat.le_of_dvd (by decide : 0 < 2)
-      ((Equiv.Perm.dvd_of_mem_cycleType hn).trans horder)
-    have hge := Equiv.Perm.two_le_of_mem_cycleType hn
-    omega
   have hsupp : P.partner.support = Finset.univ := by
     ext x
     simp [P.partner_ne x]
-  have hsum := P.partner.sum_cycleType
-  rw [hsupp, Finset.card_univ, htype, Multiset.sum_replicate] at hsum
-  exact ⟨P.partner.cycleType.card, by simpa [nsmul_eq_mul, two_mul, mul_comm] using hsum.symm⟩
+  have hdvd := Equiv.Perm.two_dvd_card_support hsq
+  rwa [hsupp, Finset.card_univ, ← even_iff_two_dvd] at hdvd
 
 open Classical in
 /-- Cut parity: the number of selected half-edges has the same parity as the
