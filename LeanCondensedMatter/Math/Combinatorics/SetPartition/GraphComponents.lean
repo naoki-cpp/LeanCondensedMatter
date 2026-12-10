@@ -248,30 +248,10 @@ section AmbientFinset
 
 variable {α : Type*} [DecidableEq α] {s : Finset α}
 
-/-- Classify an ambient vertex by the connected component of its subtype vertex when it lies in
-`s`. Vertices outside `s` are kept distinct and do not occur in `componentPartitionOn`. -/
-private noncomputable def componentClassOn (G : SimpleGraph ↥s) (x : α) :
-    α ⊕ G.ConnectedComponent :=
-  if hx : x ∈ s then
-    Sum.inr (G.connectedComponentMk ⟨x, hx⟩)
-  else
-    Sum.inl x
-
-/-- Ambient equivalence relation induced by graph connectedness inside `s`. -/
-private noncomputable def componentSetoidOn (G : SimpleGraph ↥s) : Setoid α :=
-  Setoid.ker G.componentClassOn
-
-private theorem componentSetoidOn_rel_iff_reachable (G : SimpleGraph ↥s) (v w : ↥s) :
-    G.componentSetoidOn (v : α) (w : α) ↔ G.Reachable v w := by
-  rw [componentSetoidOn, Setoid.ker_def]
-  simp only [componentClassOn, dite_eq_left v.2, dite_eq_left w.2, Sum.inr.injEq]
-  exact ConnectedComponent.eq
-
-open Classical in
-/-- The connected-component partition of a graph on `↥s`, viewed as a partition of the ambient
-finset `s`. -/
+/-- The connected-component partition of a graph on `↥s`, transported to the ambient
+finset `s` by the canonical subtype embedding. -/
 noncomputable def componentPartitionOn (G : SimpleGraph ↥s) : Finpartition s :=
-  Finpartition.ofSetSetoid G.componentSetoidOn s
+  Finpartition.reindexUnivEquiv s (Equiv.refl ↥s) G.componentPartition
 
 open Classical in
 /-- The connected-component block containing `v`, viewed as a finite subset of the ambient type. -/
@@ -282,13 +262,20 @@ noncomputable def componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) : Finset α
 theorem mem_componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) {x : α} :
     x ∈ G.componentBlockOn v ↔ ∃ hx : x ∈ s, G.Reachable ⟨x, hx⟩ v := by
   classical
-  rw [componentBlockOn, componentPartitionOn, Finpartition.mem_part_ofSetSetoid_iff_rel]
+  let emb : ↥s ↪ α := ⟨Subtype.val, Subtype.val_injective⟩
+  let B := G.componentBlock v
+  have hB : B.map emb ∈ G.componentPartitionOn.parts := by
+    change B.map emb ∈ G.componentPartition.parts.map (Finset.mapEmbedding emb).toEmbedding
+    exact Finset.mem_map.mpr ⟨B, G.componentBlock_mem_componentPartition v, rfl⟩
+  have hv : (v : α) ∈ B.map emb :=
+    Finset.mem_map.mpr ⟨v, G.self_mem_componentBlock v, rfl⟩
+  rw [componentBlockOn, G.componentPartitionOn.part_eq_of_mem hB hv]
   constructor
-  · rintro ⟨_, hx, hrel⟩
-    refine ⟨hx, ?_⟩
-    exact ((G.componentSetoidOn_rel_iff_reachable v ⟨x, hx⟩).1 hrel).symm
-  · rintro ⟨hx, hreach⟩
-    exact ⟨v.2, hx, (G.componentSetoidOn_rel_iff_reachable v ⟨x, hx⟩).2 hreach.symm⟩
+  · intro hx
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_map.mp hx
+    exact ⟨w.2, (G.mem_componentBlock v w).1 hw⟩
+  · rintro ⟨hx, hr⟩
+    exact Finset.mem_map.mpr ⟨⟨x, hx⟩, (G.mem_componentBlock v _).2 hr, rfl⟩
 
 /-- Reachable subtype vertices determine the same ambient component block. -/
 theorem componentBlockOn_eq_of_reachable (G : SimpleGraph ↥s) {v w : ↥s}
