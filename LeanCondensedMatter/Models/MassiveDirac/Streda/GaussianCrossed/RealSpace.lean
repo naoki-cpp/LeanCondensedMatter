@@ -196,7 +196,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentB
     v m probeEnergy broadening disorderStrength hbar pMax
   let vertex : Matrix2 := factor • directionPauli source
   fun i j =>
-    finiteCutoffPhysicalMomentumPolarFourier hbar pMax
+    finiteCutoffMomentumPolarInverseFourier hbar pMax
       (fun p θ =>
         (finiteCutoffContinuumBornDysonGreenMatrix
             .advanced v m (p * Real.cos θ) (p * Real.sin θ)
@@ -538,7 +538,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
     simpa [coefficients] using
       (gaussianCrossedCurrentCoefficientVector_vertex source factor)
   change
-    finiteCutoffPhysicalMomentumPolarFourier hbar pMax
+    finiteCutoffMomentumPolarInverseFourier hbar pMax
       (fun p θ =>
         (finiteCutoffContinuumBornDysonGreenMatrix
             .advanced v m (p * Real.cos θ) (p * Real.sin θ)
@@ -570,7 +570,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
     finiteCutoffContinuumBornDysonRadialPauliData,
     factor, coefficients, harmonics, entryHarmonics, AngularHarmonicCoefficients.map,
     advanced, retarded] using
-    (finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics
+    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
       hbar pMax radius angle (entryHarmonics i j))
 
 
