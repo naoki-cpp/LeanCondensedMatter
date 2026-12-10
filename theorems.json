@@ -36933,58 +36933,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H),\n  ↑A ⟨(A.nonrealResolvent hA z hz) y, ⋯⟩ - z • (A.nonrealResolvent hA z hz) y = y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.apply_nonrealResolvent_sub_smul",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
-    "externalAxioms": [],
-    "docString": "The bounded resolvent is a right inverse of the nonreal shift.",
-    "directWrapperTargetModule": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
-    "directWrapperOf": "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain",
-    "dependents": [
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
-      "LinearPMap.nonrealResolvent_eq_neg_resolvent_of_apply_eq",
-      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.stoneEvolution_apply_domain"
-    ],
-    "dependencies": [
-      "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
-      "LinearPMap.nonrealResolvent_eq_neg_resolvent_of_apply_eq",
-      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.stoneEvolution_apply_domain"
-    ],
-    "compiledConsumerCount": 5,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [CompleteSpace H] (B : H →L[ℂ] H)\n  (t s : ℝ), LinearPMap.boundedEvolution B (t + s) = LinearPMap.boundedEvolution B t * LinearPMap.boundedEvolution B s",
     "standardAxioms": [
       "Classical.choice",
@@ -37624,7 +37572,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (u : ↥A.domain),\n  (A.cayleyTransform hA z hz) (↑A u - z • ↑u) = ↑A u - star z • ↑u",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (u : ↥A.domain),\n  (A.cayleyTransform hA z hz) (z • ↑u - ↑A u) = star z • ↑u - ↑A u",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37639,7 +37587,7 @@
     "name": "LinearPMap.cayleyTransform_shift_apply",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
     "externalAxioms": [],
-    "docString": "The Cayley transform sends `(A-z)u` to `(A-star z)u`.",
+    "docString": "The Cayley transform sends `(z-A)u` to `(star z-A)u`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -37792,7 +37740,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ),\n  0 < z.im →\n    ∀ (x : H),\n      MeasureTheory.IntegrableOn (fun t => Complex.exp (t • (Complex.I * z)) • (A.stoneEvolution hA t) x) (Set.Ioi 0)\n        MeasureTheory.volume",
     "standardAxioms": [
       "Classical.choice",
@@ -37800,7 +37748,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -37808,21 +37756,57 @@
     "name": "LinearPMap.integrableOn_exp_smul_stoneEvolution_Ioi",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
-    "docString": "The positive-time Laplace integrand of a Stone orbit is Bochner integrable in the\nupper half-plane. This is a vector-valued integral, not an operator-norm integral.",
+    "docString": "The positive-time Stone orbit is Bochner integrable after exponential damping\nin the upper half-plane.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral"
-    ],
+    "dependents": [],
     "dependencies": [
-      "LinearPMap.stoneEvolution_apply_continuous"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral"
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
     ],
-    "compiledConsumerCount": 1,
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ),\n  z.im < 0 →\n    ∀ (x : H),\n      MeasureTheory.IntegrableOn (fun t => Complex.exp (t • (Complex.I * -z)) • (A.stoneEvolution hA (-t)) x)\n        (Set.Ioi 0) MeasureTheory.volume",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.integrableOn_exp_smul_stoneEvolution_neg_Ioi",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "The negative-time Stone orbit is Bochner integrable after exponential damping\nin the lower half-plane (written with a positive integration variable).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37852,13 +37836,13 @@
     "name": "LinearPMap.integral_stoneEvolution_eq_integral_boundedEvolution_apply",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
-    "docString": "On a bounded realization, the vectorwise Stone Laplace integral agrees with evaluation\nof the operator-norm Bochner integral. The opposite resolvent sign conventions cancel.",
+    "docString": "On a bounded realization, the vectorwise Stone Laplace integral agrees with evaluation\nof the operator-norm Bochner integral. Both resolvents use the same spectral shift convention.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
       "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
-      "LinearPMap.nonrealResolvent_eq_neg_resolvent_of_apply_eq",
+      "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
       "LinearPMap.resolvent_eq_integral_boundedEvolution"
     ],
     "crossModuleDirectWrapper": false,
@@ -38076,8 +38060,8 @@
       "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero"
     ],
     "dependencies": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_mem_domain",
+      "LinearPMap.smul_sub_apply_nonrealResolvent",
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
     ],
@@ -38209,8 +38193,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
+      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral_neg_time",
       "LinearPMap.nonrealResolvent_commute",
-      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.resolventRegularizer_apply_domain",
       "LinearPMap.stoneEvolution_apply_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le",
@@ -38220,14 +38205,15 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
+      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral_neg_time",
       "LinearPMap.nonrealResolvent_commute",
-      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.resolventRegularizer_apply_domain",
       "LinearPMap.stoneEvolution_apply_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38242,7 +38228,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im) (x : H),\n  (A.nonrealResolvent hA z ⋯) x =\n    Complex.I • ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (t • (Complex.I * z)) • (A.stoneEvolution hA t) x",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im) (x : H),\n  (A.nonrealResolvent hA z ⋯) x =\n    -Complex.I • ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (t • (Complex.I * z)) • (A.stoneEvolution hA t) x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38257,18 +38243,15 @@
     "name": "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
-    "docString": "The upper-half-plane resolvent is the vectorwise Laplace transform of the Stone group,\nwith the sign fixed by the convention `R(z) = (A - z)⁻¹`.\nThis specializes the resolvent integral representation of a strongly continuous semigroup\n(Engel–Nagel, *One-Parameter Semigroups for Linear Evolution Equations*, II.1.10).",
+    "docString": "Upper-half-plane resolvent as the positive-time vectorwise Laplace integral,\nwith convention `R(z) = (z - A)⁻¹` (Engel–Nagel, II.1.10).",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.integral_stoneEvolution_eq_integral_boundedEvolution_apply"
     ],
     "dependencies": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
-      "LinearPMap.integrableOn_exp_smul_stoneEvolution_Ioi",
-      "LinearPMap.nonrealResolvent_mem_domain",
-      "LinearPMap.stoneEvolution_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+      "LinearPMap.nonrealResolvent_apply",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -38289,8 +38272,49 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im < 0) (x : H),\n  (A.nonrealResolvent hA z ⋯) x =\n    Complex.I • ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (t • (Complex.I * -z)) • (A.stoneEvolution hA (-t)) x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.nonrealResolvent_apply_eq_laplace_integral_neg_time",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "Lower-half-plane resolvent as the negative-time vectorwise Laplace integral,\nwith a positive integration variable and convention `R(z) = (z - A)⁻¹`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearPMap.nonrealResolvent_apply",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (x : ↥A.domain),\n  (A.nonrealResolvent hA z hz) (↑A x) = ↑x + z • (A.nonrealResolvent hA z hz) ↑x",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (x : ↥A.domain),\n  (A.nonrealResolvent hA z hz) (↑A x) = z • (A.nonrealResolvent hA z hz) ↑x - ↑x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38311,9 +38335,7 @@
     "dependents": [
       "LinearPMap.boundedSelfAdjointApproximation_apply_domain",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.resolventRegularizer_apply_domain",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain"
+      "LinearPMap.resolventRegularizer_apply_domain"
     ],
     "dependencies": [
       "LinearPMap.nonrealResolvent_shift_apply"
@@ -38323,11 +38345,9 @@
     "compiledConsumers": [
       "LinearPMap.boundedSelfAdjointApproximation_apply_domain",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.resolventRegularizer_apply_domain",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain"
+      "LinearPMap.resolventRegularizer_apply_domain"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38389,7 +38409,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H),\n  (∀ (x : ↥A.domain), ↑A x = B ↑x) →\n    ∀ (z : ℂ) (hz : z.im ≠ 0), z ∈ resolventSet ℂ B → A.nonrealResolvent hA z hz = -resolvent B z",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H),\n  (∀ (x : ↥A.domain), ↑A x = B ↑x) →\n    ∀ (z : ℂ) (hz : z.im ≠ 0), z ∈ resolventSet ℂ B → A.nonrealResolvent hA z hz = resolvent B z",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38401,18 +38421,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "LinearPMap.nonrealResolvent_eq_neg_resolvent_of_apply_eq",
+    "name": "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
     "externalAxioms": [],
-    "docString": "The partial-operator and Banach-algebra resolvents agree up to their opposite\nshift conventions whenever the partial operator acts as the bounded operator on its domain.\nThe domain need not be assumed to be the entire space.",
+    "docString": "The partial-operator and Banach-algebra resolvents agree whenever the partial operator acts as the bounded operator on its domain.\nThe domain need not be assumed to be the entire space.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.integral_stoneEvolution_eq_integral_boundedEvolution_apply"
     ],
     "dependencies": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
-      "LinearPMap.nonrealResolvent_mem_domain"
+      "LinearPMap.nonrealResolvent_mem_domain",
+      "LinearPMap.smul_sub_apply_nonrealResolvent"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -38454,22 +38474,22 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
-      "LinearPMap.nonrealResolvent_eq_neg_resolvent_of_apply_eq",
+      "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain"
+      "LinearPMap.stoneEvolution_mem_domain",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
-      "LinearPMap.nonrealResolvent_eq_neg_resolvent_of_apply_eq",
+      "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
       "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain"
+      "LinearPMap.stoneEvolution_mem_domain",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -38486,7 +38506,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (x : ↥A.domain),\n  (A.nonrealResolvent hA z hz) (↑A x - z • ↑x) = ↑x",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (x : ↥A.domain),\n  (A.nonrealResolvent hA z hz) (z • ↑x - ↑A x) = ↑x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38506,16 +38526,20 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.cayleyTransform_shift_apply",
-      "LinearPMap.nonrealResolvent_apply_operator"
+      "LinearPMap.nonrealResolvent_apply_operator",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "LinearPMap.stoneEvolution_mem_domain"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.cayleyTransform_shift_apply",
-      "LinearPMap.nonrealResolvent_apply_operator"
+      "LinearPMap.nonrealResolvent_apply_operator",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "LinearPMap.stoneEvolution_mem_domain"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38530,7 +38554,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z w : ℂ) (hz : z.im ≠ 0) (hw : w.im ≠ 0) (y : H),\n  (A.nonrealResolvent hA z hz) y - (A.nonrealResolvent hA w hw) y =\n    (z - w) • (A.nonrealResolvent hA z hz) ((A.nonrealResolvent hA w hw) y)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z w : ℂ) (hz : z.im ≠ 0) (hw : w.im ≠ 0) (y : H),\n  (A.nonrealResolvent hA z hz) y - (A.nonrealResolvent hA w hw) y =\n    (w - z) • (A.nonrealResolvent hA z hz) ((A.nonrealResolvent hA w hw) y)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38545,17 +38569,16 @@
     "name": "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
     "externalAxioms": [],
-    "docString": "Pointwise resolvent identity for the convention `R(z) = (A-z)⁻¹`.",
+    "docString": "Pointwise resolvent identity for the convention `R(z) = (z-A)⁻¹`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.nonrealResolvent_commute"
     ],
     "dependencies": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
-      "LinearPMap.nonrealResolvent_apply",
       "LinearPMap.nonrealResolvent_apply_operator",
-      "LinearPMap.nonrealResolvent_mem_domain"
+      "LinearPMap.nonrealResolvent_mem_domain",
+      "LinearPMap.smul_sub_apply_nonrealResolvent"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -38901,7 +38924,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) (x : ↥A.domain),\n  (A.resolventRegularizer hA r hr) ↑x =\n    ↑x -\n      ↑(1 / 2) •\n        ((A.nonrealResolvent hA (star (↑r * Complex.I)) ⋯) (↑A x) + (A.nonrealResolvent hA (↑r * Complex.I) ⋯) (↑A x))",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) (x : ↥A.domain),\n  (A.resolventRegularizer hA r hr) ↑x =\n    ↑x +\n      ↑(1 / 2) •\n        ((A.nonrealResolvent hA (star (↑r * Complex.I)) ⋯) (↑A x) + (A.nonrealResolvent hA (↑r * Complex.I) ⋯) (↑A x))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39056,6 +39079,7 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.integral_stoneEvolution_eq_integral_boundedEvolution_apply",
+      "LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time",
       "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedEvolution"
     ],
     "dependencies": [
@@ -39066,9 +39090,54 @@
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.integral_stoneEvolution_eq_integral_boundedEvolution_apply",
+      "LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time",
       "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedEvolution"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B : H →L[ℂ] H),\n  IsSelfAdjoint B →\n    ∀ (z : ℂ),\n      z.im < 0 →\n        resolvent B z =\n          Complex.I • ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (Complex.I * -z * ↑t) • LinearPMap.boundedEvolution B (-t)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+    "externalAxioms": [],
+    "docString": "The lower-half-plane resolvent is the negative-time Laplace integral.\nApply the upper-half-plane theorem to the reversed self-adjoint generator and parameter.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.advancedResolvent_eq_integral_boundedEvolution"
+    ],
+    "dependencies": [
+      "LinearPMap.resolvent_eq_integral_boundedEvolution"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.advancedResolvent_eq_integral_boundedEvolution"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39102,19 +39171,71 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_adjoint",
+      "LinearPMap.smul_sub_apply_nonrealResolvent",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.cayleyTransform_conj_comp"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_adjoint",
+      "LinearPMap.smul_sub_apply_nonrealResolvent",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.cayleyTransform_conj_comp"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H),\n  z • (A.nonrealResolvent hA z hz) y - ↑A ⟨(A.nonrealResolvent hA z hz) y, ⋯⟩ = y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.smul_sub_apply_nonrealResolvent",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
+    "externalAxioms": [],
+    "docString": "The bounded resolvent is a right inverse of the nonreal shift.",
+    "directWrapperTargetModule": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
+    "directWrapperOf": "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain",
+    "dependents": [
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
+      "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
+      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "dependencies": [
+      "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
+      "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
+      "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39232,8 +39353,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.integrableOn_exp_smul_stoneEvolution_Ioi",
-      "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator"
+      "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
     ],
     "dependencies": [
       "LinearPMap.stoneEvolution_joint_continuous"
@@ -39241,8 +39362,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.integrableOn_exp_smul_stoneEvolution_Ioi",
-      "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator"
+      "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -39281,10 +39402,10 @@
       "LinearPMap.stoneEvolution_apply_hasDerivAt"
     ],
     "dependencies": [
-      "LinearPMap.apply_nonrealResolvent_sub_smul",
       "LinearPMap.nonrealResolvent_apply",
-      "LinearPMap.nonrealResolvent_apply_operator",
       "LinearPMap.nonrealResolvent_mem_domain",
+      "LinearPMap.nonrealResolvent_shift_apply",
+      "LinearPMap.smul_sub_apply_nonrealResolvent",
       "LinearPMap.stoneEvolution_mem_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
     ],
@@ -39568,8 +39689,8 @@
       "LinearPMap.stoneEvolution_apply_hasDerivAt_div"
     ],
     "dependencies": [
-      "LinearPMap.nonrealResolvent_apply_operator",
       "LinearPMap.nonrealResolvent_mem_domain",
+      "LinearPMap.nonrealResolvent_shift_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -39655,11 +39776,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
       "LinearPMap.stoneEvolution_eigenvector",
       "LinearPMap.stoneEvolution_star",
       "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_continuousAt_zero_domain"
     ],
     "dependencies": [
@@ -39669,11 +39790,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
       "LinearPMap.stoneEvolution_eigenvector",
       "LinearPMap.stoneEvolution_star",
       "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_continuousAt_zero_domain"
     ],
     "compiledConsumerCount": 6,
@@ -100194,6 +100315,48 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (energy broadening : ℝ),\n      0 < broadening →\n        QuantumTheory.Transport.advancedResolvent hamiltonian energy broadening =\n          Complex.I •\n            ∫ (t : ℝ) in Set.Ioi 0,\n              Complex.exp\n                  (Complex.I *\n                      -QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced energy\n                          broadening *\n                    ↑t) •\n                LinearPMap.boundedEvolution hamiltonian (-t)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.advancedResolvent_eq_integral_boundedEvolution",
+    "module": "LeanCondensedMatter.Transport.Resolvent.Basic",
+    "externalAxioms": [],
+    "docString": "The advanced resolvent is the lower-half-plane Laplace integral of the reversed\nbounded evolution (time in units of reduced Planck's constant).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time",
+      "QuantumTheory.Transport.spectralParameterOfRegulator_im",
+      "QuantumTheory.Transport.spectralParameter_advanced_ofRegulator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ (gap : ℝ) (forward reverse : ℂ) (p : ℝ × ℝ),\n  gap + p.1 ≠ 0 → ContinuousAt (QuantumTheory.Transport.interbandPoleRegularFactor gap forward reverse) p",
     "standardAxioms": [
@@ -104805,6 +104968,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornSelfEnergyOfRegulator_dissipative",
+      "QuantumTheory.Transport.advancedResolvent_eq_integral_boundedEvolution",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "QuantumTheory.Transport.hasDerivAt_resolvent_spectralParameterOfRegulator_energy",
       "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self",
@@ -104825,6 +104989,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
       "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornSelfEnergyOfRegulator_dissipative",
+      "QuantumTheory.Transport.advancedResolvent_eq_integral_boundedEvolution",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "QuantumTheory.Transport.hasDerivAt_resolvent_spectralParameterOfRegulator_energy",
       "QuantumTheory.Transport.im_inner_resolvent_spectralParameterOfRegulator_apply_self",
@@ -104838,7 +105003,7 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.UltravioletSelfEnergy.0.QuantumTheory.Models.MassiveDirac.bornSelfEnergyScalarWeight_ne_zero"
     ],
-    "compiledConsumerCount": 15,
+    "compiledConsumerCount": 16,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104967,6 +105132,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
+      "QuantumTheory.Transport.advancedResolvent_eq_integral_boundedEvolution",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
       "QuantumTheory.Transport.tendsto_scalarBastinBandPairContribution_zero",
@@ -104981,6 +105147,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
+      "QuantumTheory.Transport.advancedResolvent_eq_integral_boundedEvolution",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_advanced_ofRegulator",
       "QuantumTheory.Transport.tendsto_scalarBastinBandPairContribution_zero",
@@ -104988,7 +105155,7 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174252,7 +174419,7 @@
     "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent.0.LinearPMap.isSelfAdjoint_shiftDomainMap_range_isClosed",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
     "externalAxioms": [],
-    "docString": "The range of a nonreal shift of a self-adjoint operator is closed.\n\nIf `(A - z) xₙ` converges, the nonreal-shift lower bound makes `xₙ` a Cauchy sequence. Completeness\nprovides a limit `x`, and the closed graph of the self-adjoint operator recovers `x ∈ D(A)` together\nwith the limiting value of `A x`.",
+    "docString": "The range of a nonreal shift of a self-adjoint operator is closed.\n\nIf `(z - A) xₙ` converges, the nonreal-shift lower bound makes `xₙ` a Cauchy sequence. Completeness\nprovides a limit `x`, and the closed graph of the self-adjoint operator recovers `x ∈ D(A)` together\nwith the limiting value of `A x`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -174769,6 +174936,150 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ),\n  0 < z.im →\n    ∀ (s : ℝ) (x : H),\n      MeasureTheory.IntegrableOn (fun t => Complex.exp (t • (Complex.I * z)) • (A.stoneEvolution hA (s * t)) x)\n        (Set.Ioi 0) MeasureTheory.volume",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.integrableOn_exp_smul_stoneEvolution_Ioi",
+      "LinearPMap.integrableOn_exp_smul_stoneEvolution_neg_Ioi",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "dependencies": [
+      "LinearPMap.stoneEvolution_apply_continuous",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_exp_smul_stoneEvolution_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.integrableOn_exp_smul_stoneEvolution_Ioi",
+      "LinearPMap.integrableOn_exp_smul_stoneEvolution_neg_Ioi",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (s : ℝ),\n  0 < (↑s * z).im →\n    ∀ (x : H),\n      (A.nonrealResolvent hA z hz) x =\n        -(↑s * Complex.I) •\n          ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (t • (Complex.I * (↑s * z))) • (A.stoneEvolution hA (s * t)) x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "A single reparameterized orbit proof supplies both halves of the resolvent.\nFor time scaling `s`, the damped phase has spectral parameter `s z`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
+      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral_neg_time"
+    ],
+    "dependencies": [
+      "LinearPMap.nonrealResolvent_mem_domain",
+      "LinearPMap.smul_sub_apply_nonrealResolvent",
+      "LinearPMap.stoneEvolution_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_exp_smul_stoneEvolution_mul",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
+      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral_neg_time"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (s t : ℝ) (x : H),\n  ‖Complex.exp (t • (Complex.I * z)) • (A.stoneEvolution hA (s * t)) x‖ = Real.exp (-z.im * t) * ‖x‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_exp_smul_stoneEvolution_mul",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "Exponential decay of either time direction of a Stone orbit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r t : ℝ) (x : ↥A.domain),\n  ‖(LinearPMap.resolventApproximationEvolutionAtScale✝ A hA r t) ↑x - ↑x‖ ≤ ‖↑A x‖ * |t|",
     "standardAxioms": [
       "Classical.choice",
@@ -175208,9 +175519,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
       "LinearPMap.stoneEvolution_apply_hasDerivAt",
-      "LinearPMap.stoneEvolution_eigenvector"
+      "LinearPMap.stoneEvolution_eigenvector",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "dependencies": [
       "LinearPMap.stoneEvolution_add",
@@ -175219,9 +175530,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
       "LinearPMap.stoneEvolution_apply_hasDerivAt",
-      "LinearPMap.stoneEvolution_eigenvector"
+      "LinearPMap.stoneEvolution_eigenvector",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -179121,12 +179432,55 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.boundaryRAProduct_eq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.boundaryRAProduct_eq",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.intervalIntegral_mul_inv_ofReal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (s t b : ℝ) (D : ℝ → ℂ) (d : ℝ → ℝ),\n  (∀ (p : ℝ), D p = ↑(d p)) → ∫ (p : ℝ) in 0..b, ↑s * ↑p * ↑t * (D p)⁻¹ = ↑(t * s * ∫ (p : ℝ) in 0..b, p / d p)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.intervalIntegral_mul_inv_ofReal",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder",
+    "externalAxioms": [],
+    "docString": "Transfer a scaled reciprocal kernel to a real interval integral.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.currentRungBoundary_eq_lorentzianIntegral"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.currentRungBoundary_eq_lorentzianIntegral"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
