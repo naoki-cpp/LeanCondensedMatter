@@ -238,7 +238,8 @@ theorem integral_unitaryGroup_mem_generator_domain (x : H) (b : ℝ) :
     rw [intervalIntegral.integral_comp_add_left (a := (0 : ℝ)) (b := b)
       (fun t => unitaryGroupMap U t x) s, add_zero]
     have h := intervalIntegral.integral_add_adjacent_intervals
-      (hcont.intervalIntegrable 0 s) (hcont.intervalIntegrable s (s + b))
+      (hcont.intervalIntegrable (μ := volume) 0 s)
+      (hcont.intervalIntegrable (μ := volume) s (s + b))
     rw [← h]
     abel
   have hF (t : ℝ) : HasDerivAt F (unitaryGroupMap U t x) t :=
