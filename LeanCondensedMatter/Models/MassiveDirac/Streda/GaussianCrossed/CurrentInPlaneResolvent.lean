@@ -222,8 +222,38 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
   ring
 
 
-set_option maxHeartbeats 800000 in
--- The finite-cutoff Hessian and resolvent integral comparison needs extra elaboration budget.
+/-- Normalize a cubic Fourier moment before specializing the scalar weights. -/
+private theorem integral_cubic_resolvent_difference
+    (v b : ℝ) (measure factor : ℂ) (K R A : ℝ → ℂ) :
+    measure * (∫ p in (0 : ℝ)..b,
+      (2 * (p : ℂ) * K p * ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (R p - A p)) =
+      2 * (v : ℂ) ^ 2 * factor * measure *
+        ∫ p in (0 : ℝ)..b, (p : ℂ) ^ 3 * K p * (R p - A p) := by
+  calc
+    _ = measure * ∫ p in (0 : ℝ)..b,
+        (2 * (v : ℂ) ^ 2 * factor) * ((p : ℂ) ^ 3 * K p * (R p - A p)) := by
+      apply congrArg (fun z : ℂ => measure * z)
+      apply intervalIntegral.integral_congr
+      intro p _
+      change (2 * (p : ℂ) * K p * ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (R p - A p) =
+        (2 * (v : ℂ) ^ 2 * factor) * ((p : ℂ) ^ 3 * K p * (R p - A p))
+      push_cast
+      ring
+    _ = _ := by rw [intervalIntegral.integral_const_mul]; ring
+
+/-- Combine two scalar Hessian moment identities with a current difference. -/
+private theorem current_gap_eq_hessian_of_moments
+    (r v factor h measure gap j R A R₁ A₁ R₂ A₂ : ℂ)
+    (hk : gap * j = 2 * v ^ 2 * factor * measure * (R - A))
+    (hR : h ^ 2 * (r * R₂ - R₁) = -r * measure * R)
+    (hA : h ^ 2 * (r * A₂ - A₁) = -r * measure * A) :
+    r * gap * j = -2 * v ^ 2 * factor * h ^ 2 * (r * (R₂ - A₂) - (R₁ - A₁)) := by
+  calc
+    _ = r * (gap * j) := by ring
+    _ = r * (2 * v ^ 2 * factor * measure * (R - A)) := by rw [hk]
+    _ = -2 * v ^ 2 * factor * ((-r * measure * R) - (-r * measure * A)) := by ring
+    _ = _ := by rw [← hR, ← hA]; ring
+
 /-- **Physical traceless K2 current = radial Green Hessian.**
 At any finite momentum cutoff and nonzero external broadening, the
 retarded/advanced spectral-gap-multiplied difference of the two
@@ -258,6 +288,12 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
+  let gap := finiteCutoffContinuumBornDysonRASpectralGap
+    v m probeEnergy broadening disorderStrength hbar pMax
+  let j := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+      .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius -
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+      .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
   let k2 : ℝ → ℂ := fun p =>
     polarFourierSecondCosineAngularKernel (p * radius / hbar)
   let invR : ℝ → ℂ := fun p =>
@@ -266,96 +302,48 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
   let invA : ℝ → ℂ := fun p =>
     (finiteCutoffContinuumBornDysonDenominator
       .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹
-  let momentR : ℝ → ℂ := fun p => (p : ℂ) ^ 3 * k2 p * invR p
-  let momentA : ℝ → ℂ := fun p => (p : ℂ) ^ 3 * k2 p * invA p
+  let momentR : ℂ := ∫ p in (0 : ℝ)..pMax, (p : ℂ) ^ 3 * k2 p * invR p
+  let momentA : ℂ := ∫ p in (0 : ℝ)..pMax, (p : ℂ) ^ 3 * k2 p * invA p
   have hk2 := (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference
     v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax).2
-  dsimp only [finiteCutoffContinuumBornDysonRASpectralGap] at hk2
-  have hkernel (p : ℝ) :
-      (2 * (p : ℂ) *
-        (-(((2 * Real.pi : ℝ) : ℂ) *
-          Complex.besselJ 2 ((p * radius / hbar : ℝ) : ℂ))) *
+  have hraw : gap * j = measure * ∫ p in (0 : ℝ)..pMax,
+      (2 * (p : ℂ) * k2 p * ((((v * p : ℝ) : ℂ) ^ 2) * factor)) *
+        (invR p - invA p) := by
+    refine hk2.trans ?_
+    apply congrArg (fun z : ℂ => measure * z)
+    apply intervalIntegral.integral_congr
+    intro p _
+    change (2 * (p : ℂ) * (-(((2 * Real.pi : ℝ) : ℂ) *
+        Complex.besselJ 2 ((p * radius / hbar : ℝ) : ℂ))) *
         ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (invR p - invA p) =
-        (2 * (v : ℂ) ^ 2 * factor) *
-          ((p : ℂ) ^ 3 * k2 p * (invR p - invA p)) := by
-    dsimp [k2, factor]
-    rw [polarFourierSecondCosineAngularKernel_eq_besselJ]
-    push_cast
-    ring
-  have hk :
-      finiteCutoffContinuumBornDysonRASpectralGap
-          v m probeEnergy broadening disorderStrength hbar pMax *
-        (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-            .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius -
-         finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-            .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius) =
-        2 * (v : ℂ) ^ 2 * factor * measure *
-          ∫ p in (0 : ℝ)..pMax,
-            (p : ℂ) ^ 3 * k2 p * (invR p - invA p) := by
-    calc
-      _ = measure * ∫ p in (0 : ℝ)..pMax,
-            (2 * (v : ℂ) ^ 2 * factor) *
-              ((p : ℂ) ^ 3 * k2 p * (invR p - invA p)) := by
-            unfold finiteCutoffContinuumBornDysonRASpectralGap
-            rw [hk2]
-            apply congrArg (fun z : ℂ => measure * z)
-            apply intervalIntegral.integral_congr
-            intro p _
-            exact hkernel p
-      _ = _ := by
-            rw [intervalIntegral.integral_const_mul]
-            ring
+      (2 * (p : ℂ) * k2 p * ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (invR p - invA p)
+    rw [show k2 p = _ from polarFourierSecondCosineAngularKernel_eq_besselJ _]
+  have harg : Continuous (fun p : ℝ => p * radius / hbar) := by fun_prop
   have hsplit :
-      (∫ p in (0 : ℝ)..pMax,
-        (p : ℂ) ^ 3 * k2 p * (invR p - invA p)) =
-      (∫ p in (0 : ℝ)..pMax, momentR p) -
-        ∫ p in (0 : ℝ)..pMax, momentA p := by
-    exact finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
+      (∫ p in (0 : ℝ)..pMax, (p : ℂ) ^ 3 * k2 p * (invR p - invA p)) =
+        momentR - momentA :=
+    finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
       v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
       (fun p : ℝ => (p : ℂ) ^ 3 * k2 p)
       ((Complex.continuous_ofReal.pow 3).mul
-        (continuous_polarFourierSecondCosineAngularKernel.comp (by fun_prop)))
-  have hR := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian
-    .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    hhbar hbroadening hdisorder hpMax
-  have hA := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian
-    .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-    hhbar hbroadening hdisorder hpMax
-  have hdiff :
-      (hbar : ℂ) ^ 2 *
-        ((radius : ℂ) *
-          (deriv (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-            .retarded v m probeEnergy broadening disorderStrength hbar pMax r)) radius -
-           deriv (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-            .advanced v m probeEnergy broadening disorderStrength hbar pMax r)) radius) -
-         (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-            .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
-          deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-            .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius)) =
-      -(radius : ℂ) * measure *
-        ((∫ p in (0 : ℝ)..pMax, momentR p) -
-          ∫ p in (0 : ℝ)..pMax, momentA p) := by
-    convert congrArg₂ (fun x y : ℂ => x - y) hR hA using 1 <;> ring
-  calc
-    (radius : ℂ) *
-        finiteCutoffContinuumBornDysonRASpectralGap
-          v m probeEnergy broadening disorderStrength hbar pMax *
-        (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-            .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius -
-         finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-            .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius) =
-      (radius : ℂ) * (2 * (v : ℂ) ^ 2 * factor * measure) *
-        ((∫ p in (0 : ℝ)..pMax, momentR p) -
-          ∫ p in (0 : ℝ)..pMax, momentA p) := by
-          have hx := congrArg (fun z : ℂ => (radius : ℂ) * z) hk
-          rw [hsplit] at hx
-          convert hx using 1 <;> ring
-    _ = _ := by
-          have hx := congrArg (fun z : ℂ => -2 * (v : ℂ) ^ 2 * factor * z) hdiff
-          convert hx.symm using 1 <;> ring
-
-
+        (continuous_polarFourierSecondCosineAngularKernel.comp harg))
+  have hk : gap * j = 2 * (v : ℂ) ^ 2 * factor * measure * (momentR - momentA) :=
+    hraw.trans ((integral_cubic_resolvent_difference v pMax measure factor k2 invR invA).trans
+      (congrArg (fun z : ℂ => 2 * (v : ℂ) ^ 2 * factor * measure * z) hsplit))
+  let FR := fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+    .retarded v m probeEnergy broadening disorderStrength hbar pMax r
+  let FA := fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+    .advanced v m probeEnergy broadening disorderStrength hbar pMax r
+  exact current_gap_eq_hessian_of_moments (radius : ℂ) (v : ℂ) factor (hbar : ℂ)
+    measure gap j momentR momentA (deriv FR radius) (deriv FA radius)
+    (deriv (deriv FR) radius) (deriv (deriv FA) radius) hk
+    (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian
+      .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
+      hhbar hbroadening hdisorder hpMax)
+    (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian
+      .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
+      hhbar hbroadening hdisorder hpMax)
 
 /-- The *actual* R/A Dyson propagator product at finite broadening is a
 real radial Lorentzian denominator. The spectral center and width are
