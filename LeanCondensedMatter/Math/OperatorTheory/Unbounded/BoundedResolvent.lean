@@ -376,7 +376,11 @@ theorem nonrealResolvent_apply_operator
   have h := nonrealResolvent_shift_apply A hA z hz x
   rw [(nonrealResolvent A hA z hz).map_sub,
     (nonrealResolvent A hA z hz).map_smul] at h
-  exact (eq_sub_iff_add_eq).2 (by rw [← h]; abel)
+  calc
+    nonrealResolvent A hA z hz (A x) =
+        z • nonrealResolvent A hA z hz (x : H) -
+          (z • nonrealResolvent A hA z hz (x : H) - nonrealResolvent A hA z hz (A x)) := by abel
+    _ = _ := by rw [h]
 
 /-- Pointwise resolvent identity for the convention `R(z) = (z-A)⁻¹`. -/
 theorem nonrealResolvent_sub_nonrealResolvent_apply
