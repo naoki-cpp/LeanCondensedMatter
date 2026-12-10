@@ -57,10 +57,10 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
   dsimp only
   simp only [inPlaneLadderAction_apply_x, Matrix.transpose_apply,
-    inPlaneRotationMatrix_apply_x_x, inPlaneRotationMatrix_apply_y_x,
+    inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x,
     inPlaneLadderBareXSource, inPlaneCoefficientVector,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  unfold pauliRungAngularCoefficient
+  unfold pauliRungAngularCoefficient pauliRungNumerator
     finiteCutoffContinuumBornDysonScalarCoefficient
     finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.pauliAxisComponent
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, mul_one, sub_zero]
@@ -111,11 +111,11 @@ theorem finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIn
       simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
         finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
         inPlaneLadderAction_apply_x, Matrix.transpose_apply,
-        inPlaneRotationMatrix_apply_x_x, inPlaneRotationMatrix_apply_x_y,
-        inPlaneRotationMatrix_apply_y_x, inPlaneRotationMatrix_apply_y_y,
+        inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_x_y,
+        inPlaneIsotropicMatrix_apply_y_x, inPlaneIsotropicMatrix_apply_y_y,
         inPlaneLadderBareXSource, inPlaneCoefficientVector,
         Matrix.cons_val_zero, Matrix.cons_val_one,
-        mul_zero, pauliRungAngularCoefficient, sub_self]
+        mul_zero, pauliRungAngularCoefficient, pauliRungNumerator, sub_self]
       ring
     _ = _ := by
       dsimp only
