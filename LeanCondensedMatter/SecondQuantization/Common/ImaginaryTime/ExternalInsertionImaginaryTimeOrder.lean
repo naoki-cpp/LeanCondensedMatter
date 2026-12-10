@@ -1288,8 +1288,10 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
     (orderedExternalInsertionTimedEvents times σ)
     (orderedExternalInsertionTimedEvents_nodup times σ)
     (orderedExternalInsertionTimedEvents_all_mem times σ)
-    ((orderedExternalInsertionTimedEvents_pairwise times σ).imp
-      (fun h => (externalInsertionTimedEventBeforeOrEqual_iff times σ _ _).1 h))
+    (by
+      apply (orderedExternalInsertionTimedEvents_pairwise (E := 1) times σ).imp
+      intro a b h
+      exact (externalInsertionTimedEventBeforeOrEqual_iff times σ a b).1 h)
     owner pairedExternalEventBlock ?_ ?_ ?_ ?_
   · intro a x
     cases a with
