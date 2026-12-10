@@ -423,7 +423,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.ODE",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/ODE.lean",
       "imports": [],
-      "externalImportCount": 19
+      "externalImportCount": 22
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
@@ -1442,7 +1442,9 @@
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Exponential",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Exponential.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.ODE"
+      ],
       "externalImportCount": 8
     },
     {
@@ -3980,6 +3982,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/InfiniteTime.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.ODE",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability"
       ],

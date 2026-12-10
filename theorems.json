@@ -7380,7 +7380,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) {S : Finset α},\n  S ≠ ∅ → W.normalizedObjectMoment.cumulant.toFun S = W.connectedContribution S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) {S : Finset α},\n  S ≠ ∅ → ↑W.normalizedObjectMoment.cumulant S = W.connectedContribution S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7474,7 +7474,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (m : Combinatorics.NormalizedSetFunction α R) (S : Finset α),\n  m.cumulant.toFun S = Finpartition.cumulantFromMoment m.toFun S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (m : Combinatorics.NormalizedSetFunction α R) (S : Finset α),\n  ↑m.cumulant S = Finpartition.cumulantFromMoment m.toFun S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7512,7 +7512,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (κ : Combinatorics.NormalizedSetFunction α R), κ.moment.cumulant = κ",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (κ : { f // f ∅ = 0 }),\n  (Combinatorics.NormalizedSetFunction.moment κ).cumulant = κ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7532,7 +7532,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.NormalizedSetFunction.ext",
       "Finpartition.cumulantFromMoment_momentFromCumulant"
     ],
     "crossModuleDirectWrapper": false,
@@ -7573,7 +7572,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.NormalizedSetFunction.cumulant_moment",
       "Combinatorics.NormalizedSetFunction.ext_iff",
       "Combinatorics.NormalizedSetFunction.moment_cumulant",
       "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
@@ -7583,13 +7581,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.NormalizedSetFunction.cumulant_moment",
       "Combinatorics.NormalizedSetFunction.ext_iff",
       "Combinatorics.NormalizedSetFunction.moment_cumulant",
       "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
       "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -7641,7 +7638,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (κ : Combinatorics.NormalizedSetFunction α R) (S : Finset α),\n  κ.moment.toFun S = Finpartition.momentFromCumulant κ.toFun S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (κ : { f // f ∅ = 0 }) (S : Finset α),\n  (Combinatorics.NormalizedSetFunction.moment κ).toFun S = Finpartition.momentFromCumulant (↑κ) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7679,7 +7676,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (m : Combinatorics.NormalizedSetFunction α R), m.cumulant.moment = m",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  (m : Combinatorics.NormalizedSetFunction α R), Combinatorics.NormalizedSetFunction.moment m.cumulant = m",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14138,7 +14135,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ {α : Type u_2} [inst_2 : DecidableEq α] {s : Finset α},\n      s ≠ ∅ →\n        ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf =\n          Finpartition.cumulantFromMoment (fun T => ↑T.card.factorial * (PowerSeries.coeff T.card) Z) s",
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ {α : Type u_2} [inst_2 : DecidableEq α] (s : Finset α),\n      ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf =\n        Finpartition.cumulantFromMoment (fun T => ↑T.card.factorial * (PowerSeries.coeff T.card) Z) s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14161,6 +14158,7 @@
     ],
     "dependencies": [
       "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
+      "Finpartition.cumulantFromMoment_empty",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
       "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
@@ -25596,15 +25594,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (m : Finset α → R),\n  Finpartition.cumulantFromMoment m ∅ = 1",
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (m : Finset α → R),\n  Finpartition.cumulantFromMoment m ∅ = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -25612,17 +25610,19 @@
     "name": "Finpartition.cumulantFromMoment_empty",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
     "externalAxioms": [],
-    "docString": "The Möbius-inverse cumulant transform is normalized to `1` at the empty set,\nindependently of the input moment function.",
+    "docString": "The empty cumulant vanishes independently of the input moment function.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Finpartition.weightedMomentFromCumulant_empty"
+    "dependents": [
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
     ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27934,7 +27934,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.cumulantFromMoment_empty",
       "Finpartition.momentFromCumulant_empty",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
@@ -27944,13 +27943,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.cumulantFromMoment_empty",
       "Finpartition.momentFromCumulant_empty",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39354,7 +39352,8 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "dependencies": [
       "LinearPMap.stoneEvolution_joint_continuous"
@@ -39363,9 +39362,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -44917,6 +44917,98 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] (f : ℝ → E) (C a : ℝ),\n  a < 0 →\n    MeasureTheory.AEStronglyMeasurable f (MeasureTheory.volume.restrict (Set.Ioi 0)) →\n      (∀ (t : ℝ), 0 ≤ t → ‖f t‖ ≤ C * Real.exp (a * t)) → MeasureTheory.IntegrableOn f (Set.Ioi 0) MeasureTheory.volume",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormedSpace.integrableOn_of_norm_le_exp_mul",
+    "module": "LeanCondensedMatter.Math.Analysis.ODE",
+    "externalAxioms": [],
+    "docString": "An exponentially decaying norm majorant ensures half-line Bochner integrability.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt",
+      "NormedSpace.integral_exp_smul_eq_resolvent",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt",
+      "NormedSpace.integral_exp_smul_eq_resolvent",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [CompleteSpace E] (c : ℂ) (f g : ℝ → E)\n  (Cf Cg ω : ℝ),\n  c.re + ω < 0 →\n    (∀ (t : ℝ), HasDerivAt f (-(c • f t) - g t) t) →\n      Continuous g →\n        (∀ (t : ℝ), 0 ≤ t → ‖f t‖ ≤ Cf * Real.exp (ω * t)) →\n          (∀ (t : ℝ), 0 ≤ t → ‖g t‖ ≤ Cg * Real.exp (ω * t)) → ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (t • c) • g t = f 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt",
+    "module": "LeanCondensedMatter.Math.Analysis.ODE",
+    "externalAxioms": [],
+    "docString": "The orbit identity behind the semigroup resolvent Laplace formula (Engel–Nagel,\n*One-Parameter Semigroups for Linear Evolution Equations*, II.1.10).\nFor `f' = -c f - g`, exponential growth bounds and `Re c + ω < 0` imply\n`∫₀∞ exp(tc) g(t) dt = f(0)`. In the semigroup application take\n`f(t) = T(t)y`, `g(t) = T(t)(λ-G)y`, and `c = -λ`.\nNo semigroup structure, self-adjointness, or bounded generator is required by this\nanalytic identity; existence of the inverse of the generator shift is a separate question.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "dependencies": [
+      "NormedSpace.integrableOn_of_norm_le_exp_mul",
+      "NormedSpace.norm_exp_smul_le_of_norm_le_exp_mul",
+      "NormedSpace.tendsto_zero_of_norm_le_exp_mul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] (a : A) (z : ℂ) (C ω : ℝ),\n  ω < z.re →\n    (∀ (t : ℝ), 0 ≤ t → ‖NormedSpace.exp (t • a)‖ ≤ C * Real.exp (ω * t)) →\n      ∫ (t : ℝ) in Set.Ioi 0, Complex.exp (-z * ↑t) • NormedSpace.exp (t • a) = resolvent a z",
     "standardAxioms": [
       "Classical.choice",
@@ -44938,13 +45030,106 @@
     "dependents": [
       "LinearPMap.resolvent_eq_integral_boundedEvolution"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "NormedSpace.integrableOn_of_norm_le_exp_mul",
+      "NormedSpace.tendsto_zero_of_norm_le_exp_mul"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.resolvent_eq_integral_boundedEvolution"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] (c : ℂ) (v : E) (C ω t : ℝ),\n  ‖v‖ ≤ C * Real.exp (ω * t) → ‖Complex.exp (t • c) • v‖ ≤ C * Real.exp ((c.re + ω) * t)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormedSpace.norm_exp_smul_le_of_norm_le_exp_mul",
+    "module": "LeanCondensedMatter.Math.Analysis.ODE",
+    "externalAxioms": [],
+    "docString": "Multiplying an orbit of exponential growth by a complex exponential shifts the growth bound\nby the real part of the exponent.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] (f : ℝ → E) (C a : ℝ),\n  a < 0 → (∀ (t : ℝ), 0 ≤ t → ‖f t‖ ≤ C * Real.exp (a * t)) → Filter.Tendsto f Filter.atTop (nhds 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "NormedSpace.tendsto_zero_of_norm_le_exp_mul",
+    "module": "LeanCondensedMatter.Math.Analysis.ODE",
+    "externalAxioms": [],
+    "docString": "An exponentially decaying norm majorant forces the orbit to vanish at infinity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt",
+      "NormedSpace.integral_exp_smul_eq_resolvent",
+      "QuantumTheory.LinearResponse.tendsto_adiabaticFrequencyPhase_mul_of_bounded"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt",
+      "NormedSpace.integral_exp_smul_eq_resolvent",
+      "QuantumTheory.LinearResponse.tendsto_adiabaticFrequencyPhase_mul_of_bounded"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64582,7 +64767,9 @@
     "dependents": [
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "NormedSpace.tendsto_zero_of_norm_le_exp_mul"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -71536,7 +71723,8 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_radialRAProduct_eq_realLorentzian"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_radialRAProduct_eq_realLorentzian",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.integral_radial_cubic_weight"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -163263,6 +163451,7 @@
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleOrbit_eq_subsetTimes",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected",
+      "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg"
     ],
@@ -163289,10 +163478,11 @@
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleOrbit_eq_subsetTimes",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum",
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected",
+      "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg"
     ],
-    "compiledConsumerCount": 21,
+    "compiledConsumerCount": 22,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163428,6 +163618,7 @@
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentBlock_eq_of_reachable",
       "SimpleGraph.connected_induce_componentBlock",
+      "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock"
@@ -163453,11 +163644,12 @@
       "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.componentBlock_eq_of_reachable",
       "SimpleGraph.connected_induce_componentBlock",
+      "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.mem_componentBlock_iff_of_reachable",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock"
     ],
-    "compiledConsumerCount": 20,
+    "compiledConsumerCount": 21,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163498,7 +163690,9 @@
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.SimpleGraph.componentSetoidOn_rel_iff_reachable"
+      "SimpleGraph.componentBlock_mem_componentPartition",
+      "SimpleGraph.mem_componentBlock",
+      "SimpleGraph.self_mem_componentBlock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -163873,6 +164067,7 @@
       "SecondQuantization.Common.componentMeetsExternal_iff_exists_eq_componentBlock",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_forall_component_meetsExternal",
       "SimpleGraph.componentBlock_eq_iff_reachable",
+      "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.reachable_finTwo_of_even_left_components"
     ],
     "dependencies": [
@@ -163887,9 +164082,10 @@
       "SecondQuantization.Common.componentMeetsExternal_iff_exists_eq_componentBlock",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_forall_component_meetsExternal",
       "SimpleGraph.componentBlock_eq_iff_reachable",
+      "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.reachable_finTwo_of_even_left_components"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171684,48 +171880,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_2} [inst : DecidableEq α] {s : Finset α} (G : SimpleGraph ↥s) (v w : ↥s),\n  (SimpleGraph.componentSetoidOn✝ G) ↑v ↑w ↔ G.Reachable v w",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents.0.SimpleGraph.componentSetoidOn_rel_iff_reachable",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SimpleGraph.mem_componentBlockOn"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SimpleGraph.mem_componentBlockOn"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (n k : ℕ), ∑ i ∈ Finset.range (n + 1), n.choose i * i.stirlingSecond k = (n + 1).stirlingSecond (k + 1)",
     "standardAxioms": [
       "Classical.choice",
@@ -174956,21 +175110,21 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.integrableOn_exp_smul_stoneEvolution_Ioi",
-      "LinearPMap.integrableOn_exp_smul_stoneEvolution_neg_Ioi",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+      "LinearPMap.integrableOn_exp_smul_stoneEvolution_neg_Ioi"
     ],
     "dependencies": [
       "LinearPMap.stoneEvolution_apply_continuous",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_exp_smul_stoneEvolution_mul"
+      "NormedSpace.integrableOn_of_norm_le_exp_mul",
+      "NormedSpace.norm_exp_smul_le_of_norm_le_exp_mul",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_stoneEvolution_orbit"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.integrableOn_exp_smul_stoneEvolution_Ioi",
-      "LinearPMap.integrableOn_exp_smul_stoneEvolution_neg_Ioi",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+      "LinearPMap.integrableOn_exp_smul_stoneEvolution_neg_Ioi"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175010,9 +175164,10 @@
     "dependencies": [
       "LinearPMap.nonrealResolvent_mem_domain",
       "LinearPMap.smul_sub_apply_nonrealResolvent",
+      "LinearPMap.stoneEvolution_apply_continuous",
       "LinearPMap.stoneEvolution_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_exp_smul_stoneEvolution_mul",
+      "NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_stoneEvolution_orbit",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
     ],
     "crossModuleDirectWrapper": false,
@@ -175020,50 +175175,6 @@
     "compiledConsumers": [
       "LinearPMap.nonrealResolvent_apply_eq_laplace_integral",
       "LinearPMap.nonrealResolvent_apply_eq_laplace_integral_neg_time"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (s t : ℝ) (x : H),\n  ‖Complex.exp (t • (Complex.I * z)) • (A.stoneEvolution hA (s * t)) x‖ = Real.exp (-z.im * t) * ‖x‖",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_exp_smul_stoneEvolution_mul",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
-    "externalAxioms": [],
-    "docString": "Exponential decay of either time direction of a Stone orbit.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -175161,6 +175272,50 @@
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_stoneEvolution_sub_resolventApproximationEvolution_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventApproximationEvolutionAtScale_apply_domain_cauchySeq"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : H), ‖(A.stoneEvolution hA t) x‖ = ‖x‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_stoneEvolution_orbit",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "A Stone orbit preserves vector norms under either direction of time.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.integrableOn_exp_smul_stoneEvolution_mul_Ioi",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -180811,6 +180966,48 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul",
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonDenominator"
     ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (v b : ℝ) (measure factor : ℂ) (K D d : ℝ → ℂ),\n  (∀ (p : ℝ), D p = d p) →\n    measure * ∫ (p : ℝ) in 0..b, 2 * ↑p * (K p * ((D p)⁻¹ * ↑(v * p) ^ 2 * factor)) =\n      2 * measure * ↑v ^ 2 * factor * ∫ (p : ℝ) in 0..b, ↑p ^ 3 * K p * (d p)⁻¹",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.integral_radial_cubic_weight",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
+    "externalAxioms": [],
+    "docString": "Extract the momentum-independent factor after replacing a radial denominator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian"
+    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
