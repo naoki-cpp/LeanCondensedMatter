@@ -20,6 +20,7 @@ E  transport/disorder      Kubo–Bastin/Středa, resolvents, disorder, Born/SCB
 
 | Target | Track | Status | Details |
 |---|---|---|---|
+| Atomic orbitals, rotations and cubic crystal fields | A/C/E | `idea` | [atomic orbitals](roadmaps/atomic-orbitals.md) |
 | Minimal bounded axiomatic quantum theory | A | `proved` | [quantum-theory foundations](roadmaps/quantum-theory-foundations.md#minimal-bounded-theory) |
 | Exact finite-spin spectrum and algebraic Holstein–Primakoff/quadratic-magnon constructions | A/C/D | SW1–SW3 `proved` | [spin waves](roadmaps/spin-waves.md) |
 | Free-magnon interactions, macroscopic magnetic response, and dipolar-exchange film modes | A/C/D | SW4–SW6 `idea` | [spin waves](roadmaps/spin-waves.md) |
