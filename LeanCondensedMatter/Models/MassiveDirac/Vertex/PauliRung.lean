@@ -39,10 +39,14 @@ open MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
 
-/-- Direction-indexed full-angle coefficient vector of a retarded-advanced polar Pauli rung. -/
-def pauliRungAngularCoefficient (aR aA dR dA : ℂ) : Fin 2 → ℂ :=
-  ![(((2 * Real.pi : ℝ) : ℂ)) * (aR * aA - dR * dA),
-    (((2 * Real.pi : ℝ) : ℂ)) * Complex.I * (aA * dR - aR * dA)]
+/-- In-plane Pauli sandwich coefficients before the full-angle factor `2π`.
+When the inputs are propagator numerators, these are the corresponding rung numerators. -/
+def pauliRungNumerator (aR aA dR dA : ℂ) : InPlaneCoefficientVector :=
+  ![aR * aA - dR * dA, Complex.I * (aA * dR - aR * dA)]
+
+/-- Full-angle coefficient vector of an in-plane polar Pauli rung. -/
+def pauliRungAngularCoefficient (aR aA dR dA : ℂ) : InPlaneCoefficientVector :=
+  fun i => ((2 * Real.pi : ℝ) : ℂ) * pauliRungNumerator aR aA dR dA i
 
 /-- Constant, first, and second angular harmonics of
 `polarPauliMatrix aL bL dL θ * Γ * polarPauliMatrix aR bR dR θ` for an arbitrary in-plane `Γ`. -/
@@ -148,7 +152,7 @@ theorem integral_polarPauliOperator_inPlane_eq
       rw [inPlanePauliVertexOperator_eq_matrixOperator]
       change L (((2 * Real.pi : ℝ) : ℂ) • H.constant) = L _
       apply congrArg L
-      simp [H, polarPauliInPlaneHarmonics, pauliRungAngularCoefficient,
+      simp [H, polarPauliInPlaneHarmonics, pauliRungAngularCoefficient, pauliRungNumerator,
         inPlaneLadderAction_apply_x, inPlaneLadderAction_apply_y, smul_add, smul_smul]
       module
 
