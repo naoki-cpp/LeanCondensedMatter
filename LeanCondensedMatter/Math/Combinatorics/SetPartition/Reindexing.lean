@@ -73,7 +73,8 @@ noncomputable def reindexEmbeddingEquiv
       exact (Finset.disjoint_map emb).2 (π.disjoint hC hD (ne_of_apply_ne part hne))
     sup_parts := by
       rw [Finset.sup_map, ← ht]
-      exact π.sup_parts_apply (fun A B => Finset.map_union A B) (Finset.map_empty emb)
+      exact π.sup_parts_apply (f := fun B => B.map emb)
+        (fun A B => Finset.map_union A B) (Finset.map_empty emb)
     bot_notMem := by
       intro h
       obtain ⟨B, hB, he⟩ := Finset.mem_map.mp h
@@ -91,7 +92,8 @@ noncomputable def reindexEmbeddingEquiv
     sup_parts := by
       rw [Finset.sup_image]
       calc
-        _ = g t := σ.sup_parts_apply (fun A B => by
+        _ = g t := σ.sup_parts_apply (f := g) (fun A B => by
+          change g (A ∪ B) = g A ∪ g B
           ext i
           simp [g, and_or_left]) (by simp [g])
         _ = s := ht ▸ hgf s (by rfl)
