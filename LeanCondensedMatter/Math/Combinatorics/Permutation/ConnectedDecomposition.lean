@@ -417,21 +417,6 @@ private theorem supported_wordLength_eq_sum_orbitFinpartitionOn {S : Finset α}
     _ = ∑ B ∈ (orbitFinpartitionOn S σ.1).parts, (B.card - 1) := by
       rfl
 
-private theorem pow_wordLength_eq_prod_orbitBlocks {R : Type*} [CommMonoid R]
-    (ζ : R) {S : Finset α} (σ : SupportedPerm S) :
-    ζ ^ (transpositionGenerators α).wordLength σ.1 =
-      ∏ B : (orbitFinpartitionOn S σ.1).parts, ζ ^ ((B : Finset α).card - 1) := by
-  classical
-  rw [supported_wordLength_eq_sum_orbitFinpartitionOn σ]
-  calc
-    ζ ^ (∑ B ∈ (orbitFinpartitionOn S σ.1).parts, (B.card - 1)) =
-        ∏ B ∈ (orbitFinpartitionOn S σ.1).parts, ζ ^ (B.card - 1) := by
-      rw [← Finset.prod_pow_eq_pow_sum]
-    _ = ∏ B : (orbitFinpartitionOn S σ.1).parts,
-        ζ ^ ((B : Finset α).card - 1) := by
-      exact Finset.prod_subtype (orbitFinpartitionOn S σ.1).parts (fun _ => Iff.rfl)
-        (fun B : Finset α => ζ ^ (B.card - 1))
-
 private theorem kernelProduct_eq_prod_orbitBlocks {R : Type*} [CommMonoid R]
     (K : α → α → R) {S : Finset α} (σ : SupportedPerm S) :
     (∏ i : S, K i (σ.1 i)) =
@@ -452,8 +437,10 @@ private noncomputable def permutationMultiplicativeWeight {R : Type*} [CommSemir
       ∏ B : (orbitFinpartitionOn S σ.1).parts,
         (ζ ^ ((B : Finset α).card - 1) *
           ∏ i : (B : Finset α), K i ((restrictOrbitBlockConnected σ B).1 i))
-    rw [Finset.prod_mul_distrib, pow_wordLength_eq_prod_orbitBlocks ζ σ,
-      kernelProduct_eq_prod_orbitBlocks K σ]
+    rw [Finset.prod_mul_distrib, ← kernelProduct_eq_prod_orbitBlocks K σ,
+      supported_wordLength_eq_sum_orbitFinpartitionOn σ, ← Finset.prod_pow_eq_pow_sum,
+      Finset.prod_coe_sort (orbitFinpartitionOn S σ.1).parts
+        (fun B : Finset α => ζ ^ (B.card - 1))]
 
 /-- The arbitrary-`ζ` permutation sum on a finite support set. This is the sole project-local
 permutation-sum backend; the weight is instantiated through the generic connected-decomposition
@@ -488,11 +475,6 @@ noncomputable local instance fullCycleFintype :
     Fintype {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)} :=
   Fintype.ofFinite _
 
-private noncomputable def fullCycleEquivSingleOrbitPermUniv :
-    {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)} ≃
-      SingleOrbitPerm (univ : Finset α) :=
-  Equiv.subtypeEquivRight fun _ => by simp
-
 /-- On the full finite index type, the connected contribution is the direct sum over permutations
 that are a single cycle on the whole type, with the universal connected-cycle weight. -/
 theorem singleCycleContribution_univ_eq_sum_isCycleOn
@@ -507,10 +489,12 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn
     (∑ d : SingleOrbitPerm (univ : Finset α),
       ζ ^ ((univ : Finset α).card - 1) *
         ∏ i : (univ : Finset α), K i (d.1 i)) = _
+  let e : {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)} ≃
+      SingleOrbitPerm (univ : Finset α) := Equiv.subtypeEquivRight fun _ => by simp
   symm
-  refine Fintype.sum_equiv (fullCycleEquivSingleOrbitPermUniv (α := α)) _ _ ?_
+  refine Fintype.sum_equiv e _ _ ?_
   intro σ
-  simp [fullCycleEquivSingleOrbitPermUniv]
+  simp [e]
 
 /-- The arbitrary-`ζ` permutation sum is the moment transform of the single-cycle contribution. -/
 theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
