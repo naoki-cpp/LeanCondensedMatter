@@ -569,6 +569,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Inversion.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius"
       ],
@@ -583,15 +584,6 @@
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement"
       ],
       "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Normalized.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica",
@@ -619,7 +611,6 @@
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica"
       ],
       "externalImportCount": 0
@@ -1656,8 +1647,9 @@
       "name": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment"
       ],
       "externalImportCount": 0
@@ -6749,7 +6741,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Dynamics.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
-        "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
