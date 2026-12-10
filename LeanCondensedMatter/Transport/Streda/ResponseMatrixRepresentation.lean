@@ -134,14 +134,14 @@ theorem fermiSeaMatrix_swap
     TracedStredaKernelFacts.toRegularizedStredaIntegralData
   rw [show
       (fun energy => occupation energy *
-        regularizedStredaResidualSeaTraceKernel
+        regularizedStredaIITraceKernel
           hamiltonian (current i) (current j) energy broadening) =
       (fun energy =>
         -(occupation energy *
-          regularizedStredaResidualSeaTraceKernel
+          regularizedStredaIITraceKernel
             hamiltonian (current j) (current i) energy broadening)) by
     funext energy
-    rw [regularizedStredaResidualSeaTraceKernel_swap]
+    rw [regularizedStredaIITraceKernel_swap]
     ring]
   rw [intervalIntegral.integral_neg]
 

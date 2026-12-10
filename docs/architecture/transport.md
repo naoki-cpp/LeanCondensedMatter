@@ -169,7 +169,9 @@ adapter rather than owning duplicate pure-point spectral proofs.
 available.
 
 `KuboBastin` owns the finite/pure-point response algebra built on that spectral adapter. `Streda` owns the static
-surface/sea operator and traced response representation, together with the representation-level
+conventional I operator primitive, conventional II trace kernel, and traced response representation.
+The exact trace decomposition and Bonbien–Manchon permutation projections distinguish the
+conventional I/II split from overlap-free surface/sea contributions. The layer also owns the representation-level
 `ℏ/(2π)` trace prefactor and its composition with an explicitly supplied continuum-measure
 normalization. `Core.ConductivityTensor` is independent of either representation.
 
