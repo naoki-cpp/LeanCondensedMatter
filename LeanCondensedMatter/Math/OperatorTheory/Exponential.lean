@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.ODE
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.Normed.Algebra.Spectrum
@@ -89,23 +90,11 @@ theorem integral_exp_smul_eq_resolvent {A : Type*} [NormedRing A]
       _ = C * Real.exp ((ω - z.re) * t) := by
         rw [← show -z.re * t + ω * t = (ω - z.re) * t by ring, Real.exp_add]
         ring
-  have hmajor : IntegrableOn (fun t : ℝ => C * Real.exp ((ω - z.re) * t)) (Ioi 0) :=
-    (integrableOn_exp_mul_Ioi (sub_neg.mpr hz) 0).const_mul C
   have hcont : Continuous F := continuous_iff_continuousAt.mpr fun t =>
     (hasDerivAt_exp_smul_const' b t).continuousAt
-  have hint : IntegrableOn F (Ioi 0) := by
-    apply hmajor.mono' hcont.aestronglyMeasurable
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    exact hnorm t (le_of_lt ht)
-  have hlim : Tendsto F atTop (𝓝 0) := by
-    have hneg : Tendsto (fun t : ℝ => (ω - z.re) * t) atTop atBot :=
-      (tendsto_const_mul_atBot_of_neg (sub_neg.mpr hz)).2 tendsto_id
-    have hupper : Tendsto (fun t : ℝ => C * Real.exp ((ω - z.re) * t)) atTop (𝓝 0) := by
-      simpa only [Function.comp_apply, mul_zero] using (Real.tendsto_exp_atBot.comp hneg).const_mul C
-    apply (tendsto_zero_iff_norm_tendsto_zero).2
-    refine squeeze_zero' (Eventually.of_forall fun t => norm_nonneg (F t)) ?_ hupper
-    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-    exact hnorm t ht
+  have hint := integrableOn_of_norm_le_exp_mul F C (ω - z.re) (sub_neg.mpr hz)
+    hcont.aestronglyMeasurable hnorm
+  have hlim := tendsto_zero_of_norm_le_exp_mul F C (ω - z.re) (sub_neg.mpr hz) hnorm
   let G : A := ∫ t : ℝ in Ioi 0, F t
   have hl := integral_Ioi_of_hasDerivAt_of_tendsto'
     (a := (0 : ℝ)) (f := F) (f' := fun t => b * F t)
