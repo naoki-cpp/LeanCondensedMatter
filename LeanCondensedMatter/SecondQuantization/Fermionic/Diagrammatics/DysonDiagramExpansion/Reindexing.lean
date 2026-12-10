@@ -59,14 +59,14 @@ theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
         (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
       S.card =
       (wickDiagramMultiplicativeWeight (N := N) heven legs ε β g).objectMoment S := by
-  change
-    (S.card.factorial : ℂ) *
-        PowerSeries.coeff S.card
-          (PowerSeries.normalizeByConstantCoeff
-            (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))) =
-      ∑ d : Combinatorics.VertexDiagram (fun q => Fin (width q)) S, wickDiagramAmplitude legs ε β g d
-  rw [← dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude heven legs ε β g S]
-  rfl
+  rw [dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude heven legs ε β g S]
+  unfold MultiplicativeWeight.objectMoment
+  exact @Fintype.sum_equiv _ _ ℂ inferInstance
+    ((VertexDiagram.connectedDecomposition (α := Fin N)
+      (fun q => Fin (width q))).fintypeObject S) inferInstance
+    (Equiv.refl (VertexDiagram (fun q => Fin (width q)) S))
+    (fun d => wickDiagramAmplitude legs ε β g d)
+    (fun d => wickDiagramAmplitude legs ε β g d) (fun _ => rfl)
 
 end Fermionic
 end SecondQuantization
