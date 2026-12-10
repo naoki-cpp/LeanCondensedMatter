@@ -39,6 +39,16 @@ open Filter
 def spectralKernel (offset broadening : ℝ) : ℝ :=
   broadening / (broadening ^ 2 + offset ^ 2)
 
+/-- The sum of the two oppositely detuned Laplace denominators is twice the
+real Lorentzian. Both sides use the same totalized inverse convention. -/
+theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
+    (offset rate : ℝ) :
+    ((rate : ℂ) + Complex.I * (offset : ℂ))⁻¹ +
+      ((rate : ℂ) - Complex.I * (offset : ℂ))⁻¹ =
+      ((2 * spectralKernel offset rate : ℝ) : ℂ) := by
+  apply Complex.ext <;>
+    simp [Complex.normSq_apply, spectralKernel, pow_two] <;> ring
+
 /-- For nonnegative broadening the Lorentzian spectral kernel is nonnegative. -/
 theorem spectralKernel_nonneg
     (offset broadening : ℝ) (hbroadening : 0 ≤ broadening) :
