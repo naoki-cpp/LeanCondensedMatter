@@ -4,6 +4,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Order.Prod.Lex.Basic
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import Mathlib.Tactic.FinCases
@@ -1336,21 +1337,58 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
         simpa [pairedExternalEventBlock, externalInsertionTimedEventRank] using h
     | inr v => simp [pairedExternalEventBlock]
 
-/-- Exchanging two bilinear blocks has four odd-leg inversions and therefore
-no fermionic exchange sign, including at equal times. -/
+/-- Time-local composite sources of even fermionic parity have no overall
+exchange sign. A monotone owner map describes consecutive external blocks;
+the times are constant on each block. Interactions already have even arity.
+This includes empty blocks and arbitrary equal-time ties. -/
+theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign_of_even_blocks
+    {ι : Type*} [LinearOrder ι] [Finite ι] {E n : ℕ}
+    (owner : Fin (2 * E) → ι) (hmono : Monotone owner)
+    (hcard : ∀ v, 2 ∣ Fintype.card {a // owner a = v})
+    (time : ι → ℝ) (σ : Fin n → ℝ) :
+    Equiv.Perm.sign (externalInsertionStandardToMixedAtomicPositionEquiv
+      (E := E) (time ∘ owner) σ) = 1 := by
+  classical
+  have hcmp (a b : Fin (2 * E)) :
+      (a.val < b.val ∧ time (owner a) < time (owner b)) ↔
+        (owner a < owner b ∧ time (owner a) < time (owner b)) := by
+    constructor
+    · rintro ⟨hab, ht⟩
+      exact ⟨lt_of_le_of_ne (hmono (show a ≤ b from le_of_lt (show a < b from hab)))
+        (fun h => (ne_of_lt ht) (congrArg time h)), ht⟩
+    · rintro ⟨hab, ht⟩
+      exact ⟨show a < b from lt_of_not_ge (fun h => (not_lt_of_ge (hmono h)) hab), ht⟩
+  have hdiv : 2 ∣ ∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
+      if a.val < b.val ∧ time (owner a) < time (owner b) then 1 else 0 := by
+    simp_rw [hcmp]
+    refine Finset.dvd_sum fun a _ => ?_
+    refine Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.sigmaFiberEquiv owner).symm
+      (fun b => if owner a < owner b ∧ time (owner a) < time (owner b) then 1 else 0)
+      ?_ hcard
+    intro b c h
+    change owner b = owner c at h
+    rw [h]
+  rw [externalInsertionStandardToMixedAtomicPositionEquiv_sign]
+  change (-1 : ℤˣ) ^ (∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
+    if a.val < b.val ∧ time (owner a) < time (owner b) then 1 else 0) = _
+  rw [Int.units_pow_eq_pow_mod_two (-1 : ℤˣ) _, Nat.mod_eq_zero_of_dvd hdiv, pow_zero]
+
+/-- Bilinear insertions are the two-block specialization of even-source parity. -/
 theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign_paired
     {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ) :
     Equiv.Perm.sign (externalInsertionStandardToMixedAtomicPositionEquiv
       (E := 2) (pairedExternalTimes τ τ') σ) = 1 := by
-  classical
-  rw [externalInsertionStandardToMixedAtomicPositionEquiv_sign]
-  change (-1 : ℤˣ) ^ (∑ a : Fin 4, ∑ b : Fin 4,
-    if a.val < b.val ∧ pairedExternalTimes τ τ' a < pairedExternalTimes τ τ' b
-    then 1 else 0) = _
-  simp only [Fin.sum_univ_four]
-  by_cases h : τ < τ'
-  · simpa [pairedExternalTimes, h] using (show (-1 : ℤˣ) ^ 4 = 1 by decide)
-  · simp [pairedExternalTimes, h]
+  have ht : pairedExternalTimes τ τ' =
+      (fun e : Fin 2 => if e = 0 then τ else τ') ∘
+        (fun e : Fin 4 => if e.val < 2 then (0 : Fin 2) else 1) := by
+    funext e
+    fin_cases e <;> rfl
+  rw [ht]
+  exact externalInsertionStandardToMixedAtomicPositionEquiv_sign_of_even_blocks
+    (E := 2) (fun e => if e.val < 2 then (0 : Fin 2) else 1)
+    (by intro a b h; fin_cases a <;> fin_cases b <;> simp_all)
+    (by intro v; fin_cases v <;> decide)
+    (fun e => if e = 0 then τ else τ') σ
 
 /-- At two external insertions, the full atomic permutation reverses sign
 exactly when the two external fields are exchanged. Interaction times,
