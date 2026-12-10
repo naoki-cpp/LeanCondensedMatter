@@ -220,7 +220,6 @@ The following current simp boundaries are Green:
 - `gaussianCrossedTraceKernel_psi_im`
 - `finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_zero_disorder`
 - `finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_zero_disorder`
-- `finiteCutoffContinuumBornDysonLadderRegular_zero_disorder`
 - `finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder`
 - `pointwiseEigenbasisData_energy`
 - `pointwiseEigenbasisData_hamiltonianDerivative`

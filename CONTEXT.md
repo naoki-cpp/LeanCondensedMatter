@@ -66,6 +66,6 @@ _Avoid_: conductivity, dressed response, full ladder observable
 A source-indexed current operator after the retarded-advanced ladder dressing has been applied. It belongs to the retarded-advanced block; same-side remainders and response normalization remain separate physical contributions.
 _Avoid_: full Středa response, exact disorder-averaged current
 
-**Ladder regularity**:
-The nonvanishing condition that allows a total algebraic ladder solution to be interpreted as the physical fixed-point solution. The algebraic solution itself exists independently of this interpretation condition.
-_Avoid_: existence of the ladder solution, disorder positivity
+**Invertibility of the shifted ladder operator**:
+Invertibility of `I - L`, where `L` is the ladder action. In the two-component representation this is equivalent to a nonzero determinant and guarantees a unique solution of the vertex equation. Totalized algebraic coefficients can be defined without this condition.
+_Avoid_: disorder positivity, convergence of the ladder series without a separate convergence proof
