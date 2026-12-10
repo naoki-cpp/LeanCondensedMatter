@@ -118,8 +118,8 @@ is only a wrapper around Mathlib's recurrence.
   shuffle, pairing, and diagrammatic consumers;
 - `Math/Combinatorics/Order/Finite.lean` owns increasing enumeration and canonical finite-slot
   standardization and finite-sum rank transport independently of shuffles;
-- `Math/Combinatorics/Order/Stable.lean` owns lexicographic precedence with ranked ties;
-  it is independent of the finite-index representation of those ranks;
+- imaginary-time event precedence uses Mathlib's `OrderDual` and `Prod.Lex` in the
+  external-insertion imaginary-time module; no separate combinatorics wrapper is needed;
 - `Math/Combinatorics/Shuffle/` owns order-preserving binary and finite-family shuffles, their signs,
   inversion counts, recursive decompositions, and finite-partition order adapters;
 - Mathlib provides `SimpleGraph.reachableSetoid`, connected components, and
