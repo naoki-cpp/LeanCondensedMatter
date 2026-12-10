@@ -36,7 +36,7 @@ theorem factorial_mul_coeff_logOf_eq_cumulantFromMoment
     funext T
     symm
     apply Finpartition.momentFromCumulant_eq_of_card_recurrence
-    · simp [κ, egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]
+    · simp [egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]
     · exact powerSeriesMomentCoeff_succ_recurrence hZ
   change egfCoeff (PowerSeries.logOf Z) s.card =
     Finpartition.cumulantFromMoment (fun T : Finset α => egfCoeff Z T.card) s
