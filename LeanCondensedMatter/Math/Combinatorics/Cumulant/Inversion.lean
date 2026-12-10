@@ -77,8 +77,8 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     momentFromCumulant (cumulantFromMoment m) S = m S := by
   refine eq_on_nonempty_of_weightedMomentFromCumulant_eq
     (fun _ π => mu R π ⊤) (fun _ => by rw [mu_self])
-    (momentFromCumulant (cumulantFromMoment m)) m ?_ S hS
-  intro T hT
+    (momentFromCumulant (cumulantFromMoment m)) m ?_ hS
+  intro T _ hT
   simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT),
     weightedMomentFromCumulant] using
     (cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT)
