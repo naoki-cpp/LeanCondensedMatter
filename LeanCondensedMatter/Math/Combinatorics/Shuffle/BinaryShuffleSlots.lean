@@ -90,21 +90,21 @@ theorem leftSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictMo
         simp only [Fin.tail, leftSlot_consLeft_zero, leftSlot_consLeft_succ]
         change 0 < (leftSlot σ j).val + 1
         lia
-      · simpa only [Fin.tail, leftSlot_consLeft_succ, Function.comp_def] using
-          (Fin.cast_strictMono (show (m + n) + 1 = m + 1 + n by omega)).comp
-            (Fin.strictMono_succ.comp (leftSlot_strictMono σ))
+      · intro i j hij
+        simp only [Fin.tail, leftSlot_consLeft_succ]
+        exact Fin.cast_strictMono _ (Fin.strictMono_succ (leftSlot_strictMono σ hij))
   | m, n + 1, .consRight σ => by
-      simpa only [leftSlot_consRight, Function.comp_def] using
-        (Fin.cast_strictMono (show (m + n) + 1 = m + (n + 1) by omega)).comp
-          (Fin.strictMono_succ.comp (leftSlot_strictMono σ))
+      intro i j hij
+      simp only [leftSlot_consRight]
+      exact Fin.cast_strictMono _ (Fin.strictMono_succ (leftSlot_strictMono σ hij))
 
 /-- Right local slots retain their internal order in ambient coordinates. -/
 theorem rightSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictMono (rightSlot σ)
   | 0, 0, .nil => fun i => Fin.elim0 i
   | m + 1, n, .consLeft σ => by
-      simpa only [rightSlot_consLeft, Function.comp_def] using
-        (Fin.cast_strictMono (show (m + n) + 1 = m + 1 + n by omega)).comp
-          (Fin.strictMono_succ.comp (rightSlot_strictMono σ))
+      intro i j hij
+      simp only [rightSlot_consLeft]
+      exact Fin.cast_strictMono _ (Fin.strictMono_succ (rightSlot_strictMono σ hij))
   | m, n + 1, .consRight σ => by
       rw [← Fin.cons_self_tail (rightSlot (.consRight σ)), Fin.strictMono_cons]
       constructor
@@ -112,9 +112,9 @@ theorem rightSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictM
         simp only [Fin.tail, rightSlot_consRight_zero, rightSlot_consRight_succ]
         change 0 < (rightSlot σ j).val + 1
         lia
-      · simpa only [Fin.tail, rightSlot_consRight_succ, Function.comp_def] using
-          (Fin.cast_strictMono (show (m + n) + 1 = m + (n + 1) by omega)).comp
-            (Fin.strictMono_succ.comp (rightSlot_strictMono σ))
+      · intro i j hij
+        simp only [Fin.tail, rightSlot_consRight_succ]
+        exact Fin.cast_strictMono _ (Fin.strictMono_succ (rightSlot_strictMono σ hij))
 
 /-- Forget the recursive presentation and retain only the ambient slot equivalence. -/
 def toSlotShuffle {m n : ℕ} (σ : BinaryShuffle m n) : SlotShuffle m n where
