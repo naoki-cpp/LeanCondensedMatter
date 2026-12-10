@@ -84,12 +84,11 @@ theorem tendsto_integral_regularizedBornRate
       Lorentzian.spectralKernel gap (hbar * η) * weight gap)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi * weight 0)) := by
     simpa only [Function.comp_def, factor, ← Complex.ofReal_mul,
-      intervalIntegral.integral_ofReal, Complex.ofReal_re, Complex.real_smul,
-      ← Complex.ofReal_mul] using hreal
+      intervalIntegral.integral_ofReal, Complex.ofReal_re, Complex.real_smul] using hreal
   have hscaled := hbase.const_mul (2 / hbar)
   rw [show (2 / hbar) * (Real.pi * weight 0) =
     (2 * Real.pi / hbar) * weight 0 by ring] at hscaled
-  apply hscaled.congr' 
+  apply hscaled.congr'
   filter_upwards [self_mem_nhdsWithin] with η hη
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
