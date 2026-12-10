@@ -56,8 +56,8 @@ noncomputable def projectorBastinTraceIntegrandFor
     (bastinOperatorKernelFromPropagators
       (currentBoundedOperator params μ px py)
       (currentBoundedOperator params ν px py)
-      (projectorResolvent (retardedSpectralParameter probeEnergy broadening) params px py)
-      (projectorResolvent (advancedSpectralParameter probeEnergy broadening) params px py))
+      (projectorResolvent (spectralParameter .retarded probeEnergy broadening) params px py)
+      (projectorResolvent (spectralParameter .advanced probeEnergy broadening) params px py))
 
 /-- Exact ordered source/target band-pair expansion for arbitrary current directions. -/
 theorem projectorBastinTraceIntegrandFor_eq_band_sum
@@ -76,11 +76,11 @@ theorem projectorBastinTraceIntegrandFor_eq_band_sum
       (bandProjectorOperator_completeOrthogonalIdempotents params px py hE).toOrthogonalIdempotents
       (fun band : TwoBand =>
         scalarResolventCoefficient
-          (retardedSpectralParameter probeEnergy broadening)
+          (spectralParameter .retarded probeEnergy broadening)
           (bandEnergy params band px py))
       (fun band : TwoBand =>
         scalarResolventCoefficient
-          (advancedSpectralParameter probeEnergy broadening)
+          (spectralParameter .advanced probeEnergy broadening)
           (bandEnergy params band px py))
       (currentBoundedOperator params μ px py)
       (currentBoundedOperator params ν px py))
