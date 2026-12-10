@@ -67,38 +67,6 @@ open Set MeasureTheory Filter Topology
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
-/-- The switched response observed only over the finite causal window `(0,T]`. -/
-noncomputable def finiteTimeAdiabaticFrequencyDomainSusceptibility
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) (omega eta T : ℝ) : ℂ :=
-  ∫ τ : ℝ in Ioc 0 T,
-    adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ
-
-/-- Integrability of the switched integrand makes growing observation windows converge to its
-causal whole-line transform. No sign condition on the rate is needed beyond integrability. -/
-theorem tendsto_finiteTimeAdiabaticFrequencyDomainSusceptibility_atTop
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) (omega eta : ℝ)
-    (hInt : Integrable
-      (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)) :
-    Tendsto
-      (fun T : ℝ =>
-        finiteTimeAdiabaticFrequencyDomainSusceptibility U hbar
-          expectation A B omega eta T)
-      atTop
-      (𝓝 (adiabaticFrequencyDomainSusceptibility U hbar
-        expectation A B omega eta)) := by
-  rw [adiabaticFrequencyDomainSusceptibility,
-    integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
-      U hbar expectation A B omega eta]
-  have ht := intervalIntegral_tendsto_integral_Ioi
-    (μ := volume)
-    (f := adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)
-    (b := fun T : ℝ => T) (0 : ℝ) hInt.integrableOn tendsto_id
-  apply ht.congr'
-  filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
-  exact intervalIntegral.integral_of_le hT
-
 /-- On the causal half-line the commutator lag transform equals the whole-line retarded
 susceptibility. This is an identity of totalized integrals, not a regulator-removal limit. -/
 theorem infiniteTimeAdiabaticTransform_commutator_eq_susceptibility

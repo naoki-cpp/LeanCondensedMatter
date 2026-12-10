@@ -342,8 +342,6 @@ private theorem inner_finiteRangeApprox_apply {ι : Type*} [DecidableEq ι]
   simp [finiteRangeApprox, InnerProductSpace.rankOne_apply, inner_sum, inner_smul_right,
     orthonormal_iff_ite.mp d.orthonormal, ContinuousLinearMap.adjoint_inner_left]
 
-set_option maxHeartbeats 800000 in
--- The operator-norm estimate and summable tail comparison exceed the default budget in Lean 4.36.
 private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι ℂ H)
     {T : H →L[ℂ] H} (hd : Summable (fun i => ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2))
     (s : Finset ι) :
@@ -355,19 +353,25 @@ private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι 
   refine (T - finiteRangeApprox d T s).opNorm_le_bound (Real.sqrt_nonneg tail) fun x => ?_
   rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg (Real.sqrt_nonneg tail) (norm_nonneg x)),
     mul_pow, Real.sq_sqrt htail_nonneg]
-  have hzero :
-      ∑ i ∈ s, ‖(inner ℂ (d i) ((T - finiteRangeApprox d T s) x) : ℂ)‖ ^ 2 = 0 :=
-    Finset.sum_eq_zero fun i hi => by
-      simp [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply, hi]
-  have htail := s.hasSum_iff_compl.mp
-    (d.hasSum_norm_sq_inner ((T - finiteRangeApprox d T s) x))
+  let y := (T - finiteRangeApprox d T s) x
+  change ‖y‖ ^ 2 ≤ tail * ‖x‖ ^ 2
+  have hentry (i : ι) : inner ℂ (d i) y =
+      if i ∈ s then 0 else inner ℂ ((ContinuousLinearMap.adjoint T) (d i)) x := by
+    dsimp only [y]
+    rw [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply]
+    split_ifs with hi
+    · exact sub_self _
+    · rw [sub_zero, ContinuousLinearMap.adjoint_inner_left]
+  have hzero : ∑ i ∈ s, ‖(inner ℂ (d i) y : ℂ)‖ ^ 2 = 0 :=
+    Finset.sum_eq_zero fun i hi => by rw [hentry, ite_eq_left hi, norm_zero, zero_pow (by decide)]
+  have htail := s.hasSum_iff_compl.mp (d.hasSum_norm_sq_inner y)
   rw [hzero, sub_zero] at htail
-  exact hasSum_le (fun i => by
-    rw [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply, ite_eq_right i.2, sub_zero,
-      ← ContinuousLinearMap.adjoint_inner_left T x (d i), Function.comp_apply, ← mul_pow]
-    exact pow_le_pow_left₀ (norm_nonneg _)
-      (norm_inner_le_norm ((ContinuousLinearMap.adjoint T) (d i)) x) 2)
-    htail ((hd.subtype (fun j => j ∉ s)).hasSum.mul_right (‖x‖ ^ 2))
+  have hbound (i : {j // j ∉ s}) :
+      ‖(inner ℂ (d i) y : ℂ)‖ ^ 2 ≤
+        ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2 * ‖x‖ ^ 2 := by
+    rw [hentry, ite_eq_right i.2, ← mul_pow]
+    exact pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
+  exact hasSum_le hbound htail ((hd.subtype (fun j => j ∉ s)).hasSum.mul_right (‖x‖ ^ 2))
 
 /-- Every Hilbert--Schmidt operator is compact. -/
 theorem isCompact {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :

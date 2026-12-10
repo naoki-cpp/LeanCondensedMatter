@@ -415,16 +415,16 @@ private theorem orbitBlock_inter_card_sub_one_eq {S : Finset α} (σ : Supported
         simpa [hyx] using hxB
     simp [hsingle, hxS]
 
-private theorem supported_cycleDefect_eq_sum_orbitFinpartitionOn {S : Finset α}
+private theorem supported_wordLength_eq_sum_orbitFinpartitionOn {S : Finset α}
     (σ : SupportedPerm S) :
-    cycleDefect σ.1 =
+    (transpositionGenerators α).wordLength σ.1 =
       ∑ B ∈ (orbitFinpartitionOn S σ.1).parts, (B.card - 1) := by
   classical
   let P := orbitFinpartition σ.1
   have hsub : S ⊆ (univ : Finset α) := by simp
   calc
-    cycleDefect σ.1 = ∑ B ∈ P.parts, (B.card - 1) := by
-      simpa [P] using cycleDefect_eq_sum_orbitFinpartition σ.1
+    (transpositionGenerators α).wordLength σ.1 = ∑ B ∈ P.parts, (B.card - 1) := by
+      simpa [P] using transposition_wordLength_eq_sum_orbitFinpartition σ.1
     _ = ∑ B ∈ P.parts, ((B ∩ S).card - 1) := by
       apply Finset.sum_congr rfl
       intro B hB
@@ -435,12 +435,12 @@ private theorem supported_cycleDefect_eq_sum_orbitFinpartitionOn {S : Finset α}
     _ = ∑ B ∈ (orbitFinpartitionOn S σ.1).parts, (B.card - 1) := by
       rfl
 
-private theorem pow_cycleDefect_eq_prod_orbitBlocks {R : Type*} [CommMonoid R]
+private theorem pow_wordLength_eq_prod_orbitBlocks {R : Type*} [CommMonoid R]
     (ζ : R) {S : Finset α} (σ : SupportedPerm S) :
-    ζ ^ cycleDefect σ.1 =
+    ζ ^ (transpositionGenerators α).wordLength σ.1 =
       ∏ B : (orbitFinpartitionOn S σ.1).parts, ζ ^ ((B : Finset α).card - 1) := by
   classical
-  rw [supported_cycleDefect_eq_sum_orbitFinpartitionOn σ]
+  rw [supported_wordLength_eq_sum_orbitFinpartitionOn σ]
   calc
     ζ ^ (∑ B ∈ (orbitFinpartitionOn S σ.1).parts, (B.card - 1)) =
         ∏ B ∈ (orbitFinpartitionOn S σ.1).parts, ζ ^ (B.card - 1) := by
@@ -463,14 +463,14 @@ private theorem kernelProduct_eq_prod_orbitBlocks {R : Type*} [CommMonoid R]
 private noncomputable def permutationMultiplicativeWeight {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) :
     MultiplicativeWeight (permutationConnectedDecomposition α) R where
-  objectWeight {S} σ := ζ ^ cycleDefect σ.1 * ∏ i : S, K i (σ.1 i)
+  objectWeight {S} σ := ζ ^ (transpositionGenerators α).wordLength σ.1 * ∏ i : S, K i (σ.1 i)
   connectedWeight {S} σ := ζ ^ (S.card - 1) * ∏ i : S, K i (σ.1 i)
   weight_decompose {S} σ := by
-    change ζ ^ cycleDefect σ.1 * (∏ i : S, K i (σ.1 i)) =
+    change ζ ^ (transpositionGenerators α).wordLength σ.1 * (∏ i : S, K i (σ.1 i)) =
       ∏ B : (orbitFinpartitionOn S σ.1).parts,
         (ζ ^ ((B : Finset α).card - 1) *
           ∏ i : (B : Finset α), K i ((restrictOrbitBlockConnected σ B).1 i))
-    rw [Finset.prod_mul_distrib, pow_cycleDefect_eq_prod_orbitBlocks ζ σ,
+    rw [Finset.prod_mul_distrib, pow_wordLength_eq_prod_orbitBlocks ζ σ,
       kernelProduct_eq_prod_orbitBlocks K σ]
 
 /-- The arbitrary-`ζ` permutation sum on a finite support set. This is the sole project-local
@@ -554,12 +554,12 @@ private noncomputable def permEquivObjectUniv :
   exact (Equiv.subtypeUnivEquiv fun _ => by simp).symm
 
 /-- On the full finite index type, the connected-decomposition backend is the usual direct sum over
-all permutations with weight `ζ ^ cycleDefect`. This is the bridge consumed by the perfect-pairing
+all permutations with weight `ζ ^ wordLength`. This is the bridge consumed by the perfect-pairing
 reduction; it is not a second backend. -/
 theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) :
     permutationSum ζ K univ =
-      ∑ σ : Equiv.Perm α, ζ ^ cycleDefect σ * ∏ i : α, K i (σ i) := by
+      ∑ σ : Equiv.Perm α, ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : α, K i (σ i) := by
   classical
   letI : Fintype ((permutationConnectedDecomposition α).Object (univ : Finset α)) :=
     (permutationConnectedDecomposition α).fintypeObject univ
@@ -572,11 +572,11 @@ theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
           (permEquivObjectUniv (α := α) σ) := by
       exact (Equiv.sum_comp (permEquivObjectUniv (α := α))
         (fun d => (permutationMultiplicativeWeight (α := α) ζ K).objectWeight d)).symm
-    _ = ∑ σ : Equiv.Perm α, ζ ^ cycleDefect σ * ∏ i : α, K i (σ i) := by
+    _ = ∑ σ : Equiv.Perm α, ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : α, K i (σ i) := by
       apply Finset.sum_congr rfl
       intro σ _
-      change ζ ^ cycleDefect σ * (∏ i : (univ : Finset α), K i (σ i)) =
-        ζ ^ cycleDefect σ * ∏ i : α, K i (σ i)
+      change ζ ^ (transpositionGenerators α).wordLength σ * (∏ i : (univ : Finset α), K i (σ i)) =
+        ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : α, K i (σ i)
       congr 1
       calc
         (∏ i : (univ : Finset α), K i (σ i)) =

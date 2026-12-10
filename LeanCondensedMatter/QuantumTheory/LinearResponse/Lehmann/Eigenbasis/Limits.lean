@@ -34,14 +34,16 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
     (hregular : EigenbasisStaticNonresonant system data A B) :
     HasLongTimeThenLocalStaticThenAdiabaticLimit
         (fun T omega eta =>
-          finiteTimeAdiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-            (eigenbasisNormalizedFunctional system data) A B omega eta T)
+          finiteTimeAdiabaticTransform
+            (retardedTimeDifferenceKernel (freePropagatorGroup system) system.hbar
+              (eigenbasisNormalizedFunctional system data) A B) omega eta T)
         (Finset.univ.sum fun mn : ι × ι =>
           (eigenbasisTransitionData system data A B mn).frequencyTerm 0 0) ∧
       HasLongTimeThenLocalAdiabaticThenStaticLimit
         (fun T omega eta =>
-          finiteTimeAdiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-            (eigenbasisNormalizedFunctional system data) A B omega eta T)
+          finiteTimeAdiabaticTransform
+            (retardedTimeDifferenceKernel (freePropagatorGroup system) system.hbar
+              (eigenbasisNormalizedFunctional system data) A B) omega eta T)
         (Finset.univ.sum fun mn : ι × ι =>
           (eigenbasisTransitionData system data A B mn).frequencyTerm 0 0) := by
   let F : ℝ → ℝ → ℂ := fun omega eta =>
@@ -53,8 +55,9 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
   have hlong : ∀ omega eta, 0 < eta →
       Tendsto
         (fun T =>
-          finiteTimeAdiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-            (eigenbasisNormalizedFunctional system data) A B omega eta T)
+          finiteTimeAdiabaticTransform
+            (retardedTimeDifferenceKernel (freePropagatorGroup system) system.hbar
+              (eigenbasisNormalizedFunctional system data) A B) omega eta T)
         atTop
         (𝓝 (F omega eta)) := by
     intro omega eta hη
@@ -66,10 +69,18 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
     have hInt := adiabaticIntegrable_of_pos
       (freePropagatorGroup system) system.hbar (eigenbasisNormalizedFunctional system data)
       A B omega eta hη hMeas
-    have hlong := tendsto_finiteTimeAdiabaticFrequencyDomainSusceptibility_atTop
-      (freePropagatorGroup system) system.hbar (eigenbasisNormalizedFunctional system data)
-      A B omega eta hInt.integrable
-    rw [adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
+    have hlong := hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform
+      (retardedTimeDifferenceKernel (freePropagatorGroup system) system.hbar
+        (eigenbasisNormalizedFunctional system data) A B) omega eta hInt.integrable.integrableOn
+    have hEq : infiniteTimeAdiabaticTransform
+        (retardedTimeDifferenceKernel (freePropagatorGroup system) system.hbar
+          (eigenbasisNormalizedFunctional system data) A B) omega eta =
+        adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
+          (eigenbasisNormalizedFunctional system data) A B omega eta :=
+      (integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
+        (freePropagatorGroup system) system.hbar (eigenbasisNormalizedFunctional system data)
+        A B omega eta).symm
+    rw [hEq, adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
       system data A B omega eta hη] at hlong
     exact hlong
   exact ⟨⟨_, hlong, hlimits.1⟩, ⟨_, hlong, hlimits.2⟩⟩

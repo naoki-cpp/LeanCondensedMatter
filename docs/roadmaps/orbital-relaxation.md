@@ -88,10 +88,9 @@ This Cartesian labeling does not identify the crystal orbital fiber or the paper
 
 ### Missing orbital-to-band bridge
 
-The repository has crystal sites, translation/lattice structure, a Bloch phase,
-and separate one-body hopping machinery. It does not yet combine them into a
-three-orbital-per-site Bloch Hamiltonian or derive this particular `H(k)` from
-one. A minimal bridge needs:
+The [atomic orbital roadmap](atomic-orbitals.md) specifies the local basis.
+The finite-range Bloch transform is available. Deriving this particular
+`H(k)` still requires the following inputs and proofs.
 
 1. An explicitly labeled local orbital fiber (`d_xy`, `d_yz`, `d_zx`) at each
    crystal site and a specified inner product. State whether these are atomic
@@ -101,7 +100,7 @@ one. A minimal bridge needs:
    operators onto that fiber. Fix phases, basis order, units, and the sign of
    the effective `l = 1` representation. Its matrix similarity to a `p`-orbital
    representation does not identify the underlying atomic orbitals.
-3. Translation-covariant orbital-indexed hopping, its Fourier/Bloch transform,
+3. Model-specific hopping blocks for the existing orbital Bloch transform,
    and a proof that its three-by-three fiber Hamiltonian has the chosen
    symmetry. Crystal symmetry alone constrains allowed terms; it does not
    determine the coefficients `t` and `r`.
@@ -233,10 +232,10 @@ spin-1 orbital module proves matrix and conditional-rate identities, but does
 not supply a Keldysh lesser Green function, a model-specific Born self-energy,
 or the multipolar kinetic closure.
 `Crystal.AtomicConfiguration` supplies site/species geometry;
-`Crystal.Brillouin` supplies the Bloch phase and Brillouin quotient; and the
-fermionic lattice modules supply one-body hopping. They do not currently
-provide the local `t₂g` orbital fiber, its physical `l = 2` projection, or a
-Bloch-transform theorem for orbital-indexed hopping.
+`Crystal.Brillouin` supplies the Bloch phase and Brillouin quotient.
+`Crystal.OrbitalBloch` proves reciprocal periodicity, Hermiticity under
+reverse adjoint pairing and `cellFourier_orbitalHopping` on finite-support
+states. The local `t₂g` basis and physical `l = 2` compression remain open.
 
 The explicit six-direction cubic scattering benchmark in
 [`Models/OrbitalRelaxation/OctahedralScattering.lean`](../../LeanCondensedMatter/Models/OrbitalRelaxation/OctahedralScattering.lean)

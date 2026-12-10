@@ -38,7 +38,7 @@ namespace FiniteDisorderEnsemble
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
 /-- The exact finite disorder average inherits the signed-regulator Herglotz identity. -/
-private theorem im_inner_averagedGreenOfRegulator_apply_self
+theorem im_inner_averagedGreenOfRegulator_apply_self
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) (v : H) :
     (inner ℂ (ensemble.averagedGreenOfRegulator energy regulator v) v).im =
       regulator *
