@@ -130,15 +130,21 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         vertexDysonAmplitude g f s field kernel (d.restrictComponent B.2) t := by
   classical
+  let π := d.vertexGraph.componentPartitionOn
+  have hcard : (∑ B : π.parts, B.1.card) = S.card := by
+    rw [Finset.sum_coe_sort]
+    exact π.sum_card_parts
   have hsum :=
-    Finpartition.sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders
-      d.vertexGraph.componentPartitionOn t
+    sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders
+      (fun B : π.parts => ↥B.1) (fun B => B.1.card)
+      (fun B => Fintype.card_coe B.1) hcard π.equivSigmaParts t
       (fun order τ => orderedVertexPairingEvaluation s field kernel d order τ *
         sequenceTimeFactor f (fun i => d.vertexLabel (order i)) τ)
       (fun B order τ => orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2) order τ *
         sequenceTimeFactor f (fun i => (d.restrictComponent B.2).vertexLabel (order i)) τ)
-      (fun orders shuffle => funext fun τ => by
-        simpa only [pow_zero, one_mul, FamilySlotShuffleTo.ambientIntegrand] using
+      1 (fun orders shuffle => funext fun τ => by
+        simpa only [pow_zero, one_mul, FamilySlotShuffleTo.ambientIntegrand,
+          Finpartition.assembleOrder, π] using
           pow_mul_orderedVertexIntegrand_eq_prod_components f s field kernel d orders shuffle 0
             (by simpa only [Nat.add_zero] using
               d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven) τ)
@@ -146,6 +152,7 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
         (intervalIntegral.Continuous.measurableLocallyBounded
           (continuous_sequenceTimeFactor f hf
             (fun i => (d.restrictComponent B.2).vertexLabel (order i)))))
+  simp only [one_mul] at hsum
   unfold vertexDysonAmplitude
   rw [d.pow_card_mul_vertexWeight_eq_prod_components (-1 : ℂ) g, hsum, ← Finset.prod_mul_distrib]
 

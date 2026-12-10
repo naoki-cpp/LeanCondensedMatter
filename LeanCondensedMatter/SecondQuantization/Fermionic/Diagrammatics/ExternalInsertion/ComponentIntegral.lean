@@ -82,10 +82,6 @@ theorem ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_ordere
   have hTotal : (∑ B, size B) = (Finset.univ : Finset (Fin n)).card := by
     simpa [size] using
       (sum_interactionSector_card_eq d.vertexGraph)
-  have hshuffle :=
-    FamilySlotShuffleTo.sum_integral_eq_prod
-      size (Finset.univ : Finset (Fin n)).card hTotal β localIntegrand
-      hlocal
   change
     (∑ shuffle : d.ComponentInteractionOrderShuffle,
       intervalIntegral.orderedSimplexIntegral
@@ -99,9 +95,9 @@ theorem ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_ordere
         ∏ B : d.vertexGraph.componentPartition.parts,
           ExternalInsertionWickDiagram.dysonAmplitude (d.componentOrderedDiagram B) ε β g
             (d.componentExternalTime externalTime B)
-  rw [Finset.sum_congr rfl fun shuffle _ => by
-    rw [hfactor shuffle, intervalIntegral.orderedSimplexIntegral_smul]]
-  rw [← Finset.mul_sum, hshuffle]
+  rw [FamilySlotShuffleTo.sum_integral_eq_mul_prod size
+    (Finset.univ : Finset (Fin n)).card hTotal β localIntegrand _
+      (componentExternalOrderSign d blockOrder) hfactor hlocal]
   apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
   apply Finset.prod_congr rfl
   intro B _
