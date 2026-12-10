@@ -83,4 +83,13 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     weightedMomentFromCumulant] using
     (cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT)
 
+/-- The ordinary Möbius formula is the unit-weight specialization of the recursive inverse,
+including its zero value on empty support. -/
+theorem weightedCumulantFromMoment_one (m : Finset α → R) :
+    weightedCumulantFromMoment (fun _ _ => 1) m = cumulantFromMoment m := by
+  apply weightedCumulantFromMoment_eq_of_moment_eq (fun _ _ => 1) m
+    (cumulantFromMoment m) (fun _ => rfl) (cumulantFromMoment_empty m)
+  intro S hS
+  rw [weightedMomentFromCumulant_one, momentFromCumulant_cumulantFromMoment m hS]
+
 end Finpartition

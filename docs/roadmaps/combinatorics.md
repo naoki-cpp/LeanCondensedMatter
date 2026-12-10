@@ -54,6 +54,9 @@ The two constructions are mutual inverses on nonempty sets. The empty moment is 
 and the empty cumulant is zero. The bundled equivalence between these two domains in
 `Math/Combinatorics/Cumulant/Normalized.lean` removes the pointwise nonemptiness condition;
 the zero convention agrees with normalized formal logarithms and the weighted cumulant inverse.
+The recursive unit-top weighted inverse reconstructs nonempty moments without any assumption on the
+input empty value. With all partition weights equal to one, `weightedCumulantFromMoment_one`
+identifies it with the ordinary Möbius formula on every finite support.
 
 The proof uses the refinement-product decomposition to factor partition products and applies Möbius
 inversion on the partition lattice.

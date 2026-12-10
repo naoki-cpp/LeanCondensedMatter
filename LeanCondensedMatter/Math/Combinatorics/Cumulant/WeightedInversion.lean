@@ -104,55 +104,54 @@ theorem weightedCumulantFromMoment_eq_sub_properPartitions
     partitionProduct (weightedCumulantFromMoment w M) π.1
   exact Finset.prod_coe_sort π.1.parts (weightedCumulantFromMoment w M)
 
-/-- A unit-top weighted moment transform reconstructs the original
-normalized moments from its recursively defined connected weights. -/
+/-- Reconstruction recovers every nonempty input moment. The empty moment is one,
+regardless of the input's empty value. -/
 theorem weightedMomentFromCumulant_weightedCumulantFromMoment
     (w : ∀ S : Finset α, Finpartition S → R)
     (M : Finset α → R)
     (hTop : ∀ S : Finset α, w S ⊤ = 1)
-    (hEmpty : M ∅ = 1)
     (S : Finset α) :
-    weightedMomentFromCumulant w (weightedCumulantFromMoment w M) S = M S := by
+    weightedMomentFromCumulant w (weightedCumulantFromMoment w M) S =
+      if S = ∅ then 1 else M S := by
   classical
   let κ := weightedCumulantFromMoment w M
   by_cases hS : S = ∅
   · subst S
-    rw [weightedMomentFromCumulant_empty, hTop]
-    exact hEmpty.symm
-  · have hrec := weightedCumulantFromMoment_eq_sub_properPartitions w M S hS
+    simp [hTop]
+  · rw [ite_eq_right hS]
+    have hrec := weightedCumulantFromMoment_eq_sub_properPartitions w M S hS
     change κ S = M S -
       ∑ π : {π : Finpartition S // π ≠ ⊤},
         w S π.1 * partitionProduct κ π.1 at hrec
     rw [weightedMomentFromCumulant_eq_sum_proper_add_top w κ S hS (hTop S)]
     rw [hrec, add_comm, sub_add_cancel]
 
-/-- A normalized moment identity uniquely identifies the recursive inverse
-with any proposed connected function vanishing at the empty set. -/
+/-- Nonempty moment identities uniquely determine the zero-empty recursive inverse. -/
 theorem weightedCumulantFromMoment_eq_of_moment_eq
     (w : ∀ S : Finset α, Finpartition S → R)
     (M κ : Finset α → R)
     (hTop : ∀ S : Finset α, w S ⊤ = 1)
     (hκ : κ ∅ = 0)
-    (hMoments : ∀ S : Finset α, M S = weightedMomentFromCumulant w κ S) :
+    (hMoments : ∀ S : Finset α, S ≠ ∅ → M S = weightedMomentFromCumulant w κ S) :
     weightedCumulantFromMoment w M = κ := by
-  have hEmpty : M ∅ = 1 := by rw [hMoments ∅, weightedMomentFromCumulant_empty, hTop]
   funext S
   by_cases hS : S = ∅
   · rw [hS, weightedCumulantFromMoment_empty, hκ]
   · exact eq_on_nonempty_of_weightedMomentFromCumulant_eq w hTop _ _
-      (fun T _ => (weightedMomentFromCumulant_weightedCumulantFromMoment
-        w M hTop hEmpty T).trans (hMoments T)) S hS
+      (fun T hT => by
+        rw [weightedMomentFromCumulant_weightedCumulantFromMoment w M hTop T,
+          ite_eq_right hT, hMoments T hT]) S hS
 
 /-- The inverse weighted moment transform commutes with multiplication by element weights. -/
 theorem weightedCumulantFromMoment_mul_elementWeights
     (w : ∀ S : Finset α, Finpartition S → R) (a : α → R) (M : Finset α → R)
-    (hTop : ∀ S : Finset α, w S ⊤ = 1) (hEmpty : M ∅ = 1) :
+    (hTop : ∀ S : Finset α, w S ⊤ = 1) :
     weightedCumulantFromMoment w (fun S => (∏ x ∈ S, a x) * M S) =
       fun S => (∏ x ∈ S, a x) * weightedCumulantFromMoment w M S := by
   apply weightedCumulantFromMoment_eq_of_moment_eq w _ _ hTop
   · simp
-  · intro S
+  · intro S hS
     rw [weightedMomentFromCumulant_mul_elementWeights,
-      weightedMomentFromCumulant_weightedCumulantFromMoment w M hTop hEmpty]
+      weightedMomentFromCumulant_weightedCumulantFromMoment w M hTop S, ite_eq_right hS]
 
 end Finpartition
