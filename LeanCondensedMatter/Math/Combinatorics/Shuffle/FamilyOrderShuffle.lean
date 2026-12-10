@@ -129,12 +129,13 @@ private noncomputable def familyGlobalSlotEquiv {total : ℕ}
     (ambientEquiv : α ≃ Σ i, F i)
     (order : Fin total ≃ α) (i : ι) :
     F i ≃ ↥(familyGlobalSlots F ambientEquiv order i) :=
-  (Equiv.ofInjective
-      (fun x : F i => order.symm (ambientEquiv.symm ⟨i, x⟩))
-      (familyGlobalSlot_injective F ambientEquiv order i)).trans
-    (Set.equivOfEq (by
-      ext x
-      simp [familyGlobalSlots]))
+  Equiv.ofBijective
+    (fun x => ⟨order.symm (ambientEquiv.symm ⟨i, x⟩),
+      Finset.mem_image.mpr ⟨x, Finset.mem_univ _, rfl⟩⟩)
+    ⟨fun _ _ h => familyGlobalSlot_injective F ambientEquiv order i (congrArg Subtype.val h),
+      fun y => by
+        obtain ⟨x, _, hx⟩ := Finset.mem_image.mp y.2
+        exact ⟨x, Subtype.ext hx⟩⟩
 
 /-- Canonical increasing-slot order on one fiber induced by a global order. -/
 private noncomputable def familyOrderOfOrder {total : ℕ} (size : ι → ℕ)
@@ -160,25 +161,10 @@ private theorem familyOrderOfOrder_slot {total : ℕ} (size : ι → ℕ)
     order.symm (ambientEquiv.symm ⟨i, familyOrderOfOrder F size hcard ambientEquiv order i j⟩) =
       ((familyGlobalSlots F ambientEquiv order i).orderIsoOfFin
         ((card_familyGlobalSlots F ambientEquiv order i).trans (hcard i)) j : Fin total) := by
-  change
-    order.symm
-        (ambientEquiv.symm
-          ⟨i, (familyGlobalSlotEquiv F ambientEquiv order i).symm
-            ((familyGlobalSlots F ambientEquiv order i).orderIsoOfFin
-              ((card_familyGlobalSlots F ambientEquiv order i).trans (hcard i)) j)⟩) = _
-  let y :=
-    (familyGlobalSlots F ambientEquiv order i).orderIsoOfFin
-      ((card_familyGlobalSlots F ambientEquiv order i).trans (hcard i)) j
-  have h := congrArg Subtype.val
-      ((familyGlobalSlotEquiv F ambientEquiv order i).apply_symm_apply y)
-  have hval (x : F i) :
-      ((familyGlobalSlotEquiv F ambientEquiv order i x :
-        ↥(familyGlobalSlots F ambientEquiv order i)) : Fin total) =
-        order.symm (ambientEquiv.symm ⟨i, x⟩) := by
-    simp only [familyGlobalSlotEquiv, Equiv.trans_apply, Equiv.ofInjective_apply]
-    rw [Set.equivOfEq_apply]
-  rw [hval] at h
-  exact h
+  exact congrArg Subtype.val
+    ((familyGlobalSlotEquiv F ambientEquiv order i).apply_symm_apply
+      ((familyGlobalSlots F ambientEquiv order i).orderIsoOfFin
+        ((card_familyGlobalSlots F ambientEquiv order i).trans (hcard i)) j))
 
 /-- The extracted local order of each fiber is strictly increasing in ambient slot number. -/
 theorem familyOrdersOfOrder_strictMono {total : ℕ} (size : ι → ℕ)
