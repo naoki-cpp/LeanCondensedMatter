@@ -214,8 +214,8 @@ private theorem wordLength_le_cycleType_sub (σ : Perm α) :
     omega
 
 /-- Multiplication by a transposition can merge at most two old orbit blocks.
-The proof keeps every old block except the one containing the second endpoint
-and injects those blocks into the new orbit partition. -/
+The merged-block label is constant on the new orbits. Representatives of those
+orbits therefore surject onto the old blocks other than the second endpoint's block. -/
 private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
     (Equiv.swap a b * σ).cycleType.sum - (Equiv.swap a b * σ).cycleType.card ≤
       σ.cycleType.sum - σ.cycleType.card + 1 := by
@@ -250,27 +250,21 @@ private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
     | succ n ih =>
       rw [pow_succ', Equiv.Perm.mul_apply, hstep]
       exact ih
-  let rep (B : Finset α) : α := if h : B.Nonempty then Classical.choose h else a
-  have hrep (B : Finset α) (hB : B ∈ P.parts) : rep B ∈ B := by
-    have hn := P.nonempty_of_mem_parts hB
-    simp only [rep, dite_eq_left hn]
-    exact Classical.choose_spec hn
-  have hinj : (P.parts.erase (P.part b)).card ≤ Q.parts.card := by
-    apply Finset.card_le_card_of_injOn (fun B => Q.part (rep B))
-    · intro B _
-      exact Q.part_mem.mpr (by simp)
-    · intro B hB C hC he
-      have hB' := Finset.mem_erase.mp hB
-      have hC' := Finset.mem_erase.mp hC
-      have hsame : τ.SameCycle (rep B) (rep C) := by
-        apply (mem_part_orbitFinpartition_iff τ (rep B) (rep C)).mp
-        change rep C ∈ Q.part (rep B)
-        change Q.part (rep B) = Q.part (rep C) at he
-        rw [he]
-        exact Q.mem_part_self.mpr (by simp)
-      have hBrep := P.part_eq_of_mem hB'.2 (hrep B hB'.2)
-      have hCrep := P.part_eq_of_mem hC'.2 (hrep C hC'.2)
-      simpa [label, hBrep, hCrep, hB'.1, hC'.1] using hlabel hsame
+  obtain ⟨R, _, hR⟩ := Q.exists_subset_part_bijOn
+  have hsurj : Set.SurjOn label (↑R : Set α)
+      (↑(P.parts.erase (P.part b)) : Set (Finset α)) := by
+    intro B hB
+    have hB' := Finset.mem_erase.mp hB
+    obtain ⟨x, _, hpx⟩ := P.part_surjOn hB'.2
+    obtain ⟨y, hy, hyq⟩ := hR.2.2 (Q.part_mem.mpr (by simp : x ∈ univ))
+    have hs : τ.SameCycle y x := (mem_part_orbitFinpartition_iff τ y x).1 (by
+      change x ∈ Q.part y
+      rw [hyq]
+      exact Q.mem_part_self.mpr (by simp))
+    exact ⟨y, hy, (hlabel hs).trans (by simp [label, hpx, hB'.1])⟩
+  have hinj : (P.parts.erase (P.part b)).card ≤ Q.parts.card :=
+    (Finset.card_le_card_of_surjOn label hsurj).trans
+      (Finset.card_le_card_of_injOn Q.part hR.1 hR.2.1)
   rw [Finset.card_erase_of_mem (P.part_mem.mpr (by simp))] at hinj
   have hP := P.card_parts_le_card
   have hQ := Q.card_parts_le_card
