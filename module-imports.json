@@ -1102,6 +1102,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Geometry/Berry/Pointwise.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
       ],
       "externalImportCount": 6
@@ -5315,6 +5316,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/ImaginaryTime/ExternalInsertionImaginaryTimeOrder.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
@@ -7172,8 +7174,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Topology.lean",
       "imports": [
         "LeanCondensedMatter.Crystal.Brillouin",
-        "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace"
+        "LeanCondensedMatter.Math.Geometry.Berry.Pointwise"
       ],
       "externalImportCount": 6
     },
