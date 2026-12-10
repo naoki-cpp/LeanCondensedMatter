@@ -63,48 +63,44 @@ noncomputable def reindexEmbeddingEquiv
       rw [← ht] at hxt
       obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hxt
       exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr ⟨hi, hx⟩, rfl⟩
-  let forward (π : Finpartition s) : Finpartition t :=
-    Finpartition.ofExistsUnique (π.parts.map part)
-      (by
-        intro T hT
-        obtain ⟨B, hB, rfl⟩ := Finset.mem_map.mp hT
-        rw [← ht]
-        exact (Finset.map_subset_map).2 (π.le hB))
-      (by
-        intro x hx
-        rw [← ht] at hx
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hx
-        obtain ⟨B, hB, hiB⟩ := π.exists_mem hi
-        refine ⟨part B, ⟨Finset.mem_map.mpr ⟨B, hB, rfl⟩,
-          (Finset.mem_map' emb).2 hiB⟩, ?_⟩
-        rintro T ⟨hT, hiT⟩
-        obtain ⟨C, hC, rfl⟩ := Finset.mem_map.mp hT
-        exact congrArg part (π.eq_of_mem_parts hC hB ((Finset.mem_map' emb).1 hiT) hiB))
-      (by
-        intro hEmpty
-        obtain ⟨B, hB, hBEmpty⟩ := Finset.mem_map.mp hEmpty
-        exact π.ne_empty hB (Finset.map_eq_empty.mp hBEmpty))
-  let backward (σ : Finpartition t) : Finpartition s :=
-    Finpartition.ofExistsUnique (σ.parts.image g)
-      (by
-        intro T hT
-        obtain ⟨B, _, rfl⟩ := Finset.mem_image.mp hT
-        exact Finset.filter_subset _ _)
-      (by
-        intro i hi
-        have hit : emb i ∈ t := ht ▸ (Finset.mem_map' emb).2 hi
-        obtain ⟨B, hB, hiB⟩ := σ.exists_mem hit
-        refine ⟨g B, ⟨Finset.mem_image.mpr ⟨B, hB, rfl⟩,
-          Finset.mem_filter.mpr ⟨hi, hiB⟩⟩, ?_⟩
-        rintro T ⟨hT, hiT⟩
-        obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hT
-        exact congrArg g (σ.eq_of_mem_parts hC hB (Finset.mem_filter.mp hiT).2 hiB))
-      (by
-        intro hEmpty
-        obtain ⟨B, hB, h⟩ := Finset.mem_image.mp hEmpty
-        apply σ.ne_empty hB
-        rw [← hfg B (σ.le hB), h]
-        rfl)
+  let forward (π : Finpartition s) : Finpartition t where
+    parts := π.parts.map part
+    supIndep := by
+      rw [Finset.supIndep_iff_pairwiseDisjoint]
+      intro A hA B hB hne
+      obtain ⟨C, hC, rfl⟩ := Finset.mem_map.mp hA
+      obtain ⟨D, hD, rfl⟩ := Finset.mem_map.mp hB
+      exact (Finset.disjoint_map emb).2 (π.disjoint hC hD (ne_of_apply_ne part hne))
+    sup_parts := by
+      rw [Finset.sup_map, ← ht]
+      exact π.sup_parts_apply (fun A B => Finset.map_union A B) (Finset.map_empty emb)
+    bot_notMem := by
+      intro h
+      obtain ⟨B, hB, he⟩ := Finset.mem_map.mp h
+      exact π.ne_empty hB (Finset.map_eq_empty.mp he)
+  let backward (σ : Finpartition t) : Finpartition s where
+    parts := σ.parts.image g
+    supIndep := by
+      rw [Finset.supIndep_iff_pairwiseDisjoint]
+      intro A hA B hB hne
+      obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hA
+      obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hB
+      exact Finset.disjoint_left.mpr fun i hi hj =>
+        Finset.disjoint_left.mp (σ.disjoint hC hD (ne_of_apply_ne g hne))
+          (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hj).2
+    sup_parts := by
+      rw [Finset.sup_image]
+      calc
+        _ = g t := σ.sup_parts_apply (fun A B => by
+          ext i
+          simp [g, and_or_left]) (by simp [g])
+        _ = s := ht ▸ hgf s (by rfl)
+    bot_notMem := by
+      intro h
+      obtain ⟨B, hB, he⟩ := Finset.mem_image.mp h
+      apply σ.ne_empty hB
+      rw [← hfg B (σ.le hB), he]
+      rfl
   refine ⟨forward, backward, ?_, ?_⟩
   · intro π
     apply Finpartition.ext
