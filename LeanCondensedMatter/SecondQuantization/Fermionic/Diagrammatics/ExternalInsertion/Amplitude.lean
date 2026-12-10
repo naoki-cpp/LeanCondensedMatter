@@ -246,8 +246,6 @@ private theorem ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative
   rw [hlegs]
   ring
 
-set_option maxHeartbeats 800000 in
--- The finite chamber product continuity proof exceeds the default Lean 4.36 budget.
 /-- The arbitrary-external fermionic Dyson fixed-time integrand is measurable
 and uniformly bounded on each finite interaction-time cube. -/
 theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude
@@ -265,13 +263,30 @@ theorem ExternalInsertionWickDiagram.measurableLocallyBounded_dysonFixedTimeAmpl
     simpa [externalInsertionOrderSignatureFiber] using
       measurableSet_externalInsertionOrderSignatureFiber externalTime s
   · intro s
-    unfold ExternalInsertionWickDiagram.dysonFixedTimeChamberRepresentative
-    apply continuous_const.mul
-    apply continuous_finsetProd
-    intro pr _
-    simp only [grandCanonicalTimedFieldPairContraction_eq, Function.comp_apply,
-      orderedExternalInsertionLegField]
-    split <;> split <;> dsimp only <;> fun_prop
+    let σ₀ := intervalIntegral.finiteSignatureBase (externalInsertionOrderSignature externalTime) s
+    let p := d.pairingInMixedOrder externalTime σ₀
+    let order := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ₀
+    let fields (σ : Fin n → ℝ) (a : Fin (2 * (2 * n + E))) :=
+      orderedExternalInsertionLegField d.externalLabel externalTime d.vertexLabelSequence σ
+        (order a)
+    let weight : ℂ := (-1 : ℂ) ^ n * externalInsertionMixedAtomicOrderSign externalTime σ₀ *
+      d.vertexWeight g * p.weight Common.Statistics.fermion
+    have htime (a : Fin (2 * (2 * n + E))) :
+        Continuous (fun σ : Fin n → ℝ => (fields σ a).time) := by
+      dsimp only [fields]
+      cases h : order a with
+      | inl e => exact continuous_const
+      | inr leg => exact continuous_apply leg.1.1
+    have hfield (a : Fin (2 * (2 * n + E))) (σ : Fin n → ℝ) :
+        (⟨(fields σ a).time, (fields 0 a).label⟩ : TimedField Mode) = fields σ a := by
+      dsimp only [fields]
+      cases order a <;> rfl
+    change Continuous (fun σ : Fin n → ℝ => p.evaluation weight
+      (fun a b => grandCanonicalTimedFieldPairContraction ε β 0 (fields σ a) (fields σ b)))
+    simpa only [hfield] using
+      (continuous_grandCanonicalTimedFieldPairingEvaluation
+        (X := Fin n → ℝ) (α := Fin (2 * (2 * n + E))) ε β 0 p weight
+        (fun a => (fields 0 a).label) (fun a σ => (fields σ a).time) htime)
   · intro σ
     symm
     apply d.dysonFixedTimeChamberRepresentative_eq_of_sameChamber
