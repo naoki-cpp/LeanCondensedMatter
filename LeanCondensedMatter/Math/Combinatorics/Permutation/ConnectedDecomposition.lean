@@ -98,29 +98,15 @@ private theorem extendBlockPerm_apply_not_mem (B : Finset α) (τ : Equiv.Perm B
 private theorem extendBlockPerm_isCycleOn (B : Finset α) (τ : Equiv.Perm B)
     (hτ : τ.IsCycleOn Set.univ) :
     (extendBlockPerm B τ).IsCycleOn (B : Set α) := by
-  constructor
-  · refine Set.BijOn.mk ?_ (extendBlockPerm B τ).injective.injOn ?_
-    · intro x hx
-      have hxB : x ∈ B := by simpa using hx
-      rw [extendBlockPerm_apply_mem B τ hxB]
-      exact (τ ⟨x, hxB⟩).2
-    · intro y hy
-      have hyB : y ∈ B := by simpa using hy
-      let yB : B := ⟨y, hyB⟩
-      let xB : B := τ.symm yB
-      refine ⟨(xB : α), ?_, ?_⟩
-      · simpa using xB.2
-      · rw [extendBlockPerm_apply_mem B τ xB.2]
-        simp [xB, yB]
-  · intro x hx y hy
-    have hxB : x ∈ B := by simpa using hx
-    have hyB : y ∈ B := by simpa using hy
-    let xB : B := ⟨x, hxB⟩
-    let yB : B := ⟨y, hyB⟩
-    have hsub : τ.SameCycle xB yB := hτ.2 (by simp) (by simp)
-    have hext := (Equiv.Perm.sameCycle_extendDomain
-      (g := τ) (f := Equiv.refl B) (x := xB) (y := yB)).2 hsub
-    simpa [extendBlockPerm, xB, yB] using hext
+  have hset : ((fun x : ↥B => (x : α)) ∘ Equiv.refl ↥B) ''
+      (Set.univ : Set ↥B) = (B : Set α) := by
+    ext x
+    constructor
+    · rintro ⟨y, _, rfl⟩
+      exact y.2
+    · intro hx
+      exact ⟨⟨x, hx⟩, Set.mem_univ _, rfl⟩
+  simpa only [extendBlockPerm, hset] using hτ.extendDomain (Equiv.refl ↥B)
 
 variable [Fintype α]
 
@@ -143,25 +129,22 @@ private theorem mem_part_orbitFinpartitionOn_iff (S : Finset α) (σ : Equiv.Per
   let P := orbitFinpartition σ
   let Q := P.restrict (by simp : S ⊆ (univ : Finset α))
   change b ∈ Q.part a ↔ a ∈ S ∧ b ∈ S ∧ σ.SameCycle a b
-  by_cases ha : a ∈ S
-  · have hpa : P.part a ∈ P.parts := P.part_mem.2 (by simp)
-    have haa : a ∈ P.part a := P.mem_part (by simp)
-    have hne : P.part a ∩ S ≠ ∅ :=
-      Finset.nonempty_iff_ne_empty.mp ⟨a, by simp [haa, ha]⟩
-    have hpartMem : P.part a ∩ S ∈ Q.parts := by
-      change P.part a ∩ S ∈ (P.parts.image (· ∩ S)).erase ∅
-      exact Finset.mem_erase.mpr
-        ⟨hne, Finset.mem_image.mpr ⟨P.part a, hpa, rfl⟩⟩
-    have hq : Q.part a = P.part a ∩ S :=
-      Q.part_eq_of_mem hpartMem (by simp [haa, ha])
-    rw [hq, Finset.mem_inter, mem_part_orbitFinpartition_iff]
-    constructor
-    · rintro ⟨hsame, hbS⟩
-      exact ⟨ha, hbS, hsame⟩
-    · rintro ⟨_, hbS, hsame⟩
-      exact ⟨hsame, hbS⟩
-  · have hq : Q.part a = ∅ := Q.part_eq_empty.2 ha
-    simp [hq, ha]
+  rw [Finpartition.mem_part_iff_exists]
+  constructor
+  · rintro ⟨B, hB, hb, ha⟩
+    change B ∈ (P.parts.image (· ∩ S)).erase ∅ at hB
+    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp (Finset.mem_erase.mp hB).2
+    exact ⟨(Finset.mem_inter.mp ha).2, (Finset.mem_inter.mp hb).2,
+      (mem_part_orbitFinpartition_iff σ a b).1
+        (P.mem_part_iff_exists.2 ⟨C, hC, (Finset.mem_inter.mp hb).1,
+          (Finset.mem_inter.mp ha).1⟩)⟩
+  · rintro ⟨ha, hb, hs⟩
+    have haa : a ∈ P.part a ∩ S := Finset.mem_inter.mpr ⟨P.mem_part (by simp), ha⟩
+    refine ⟨P.part a ∩ S, ?_, Finset.mem_inter.mpr
+      ⟨(mem_part_orbitFinpartition_iff σ a b).2 hs, hb⟩, haa⟩
+    change P.part a ∩ S ∈ (P.parts.image (· ∩ S)).erase ∅
+    exact Finset.mem_erase.mpr ⟨Finset.nonempty_iff_ne_empty.mp ⟨a, haa⟩,
+      Finset.mem_image.mpr ⟨P.part a, P.part_mem.2 (by simp), rfl⟩⟩
 
 private theorem SupportedPerm.apply_mem {S : Finset α} (σ : SupportedPerm S)
     {x : α} (hx : x ∈ S) : σ.1 x ∈ S := by
