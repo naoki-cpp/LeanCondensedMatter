@@ -3,6 +3,7 @@ import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 set_option linter.style.header false
 
