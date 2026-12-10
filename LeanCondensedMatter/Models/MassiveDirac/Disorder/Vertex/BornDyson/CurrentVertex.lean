@@ -99,7 +99,7 @@ denominator is attached. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator
     (i j : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  inPlaneIsotropicMatrix (pauliRungNumerator
+  inPlaneIsotropicMatrix (pauliSandwichInPlaneCoefficients
     (finiteCutoffContinuumBornEffectiveEnergy
       .retarded v m probeEnergy broadening disorderStrength hbar pMax)
     (finiteCutoffContinuumBornEffectiveEnergy
@@ -142,9 +142,9 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
   fin_cases i <;> fin_cases j <;>
     simp [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
-      inPlaneIsotropicMatrix, inPlaneCoefficientVector,
+      inPlaneIsotropicMatrix,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      pauliRungAngularCoefficient, pauliRungNumerator,
+      pauliRungAngularCoefficient, pauliSandwichInPlaneCoefficients,
       finiteCutoffContinuumBornDysonScalarCoefficient,
       finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
       mul_inv_rev] <;>
