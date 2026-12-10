@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Algebra.ScalarExchange
+import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops

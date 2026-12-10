@@ -320,7 +320,7 @@ remain separate targets.
 
 ## Scalar exchange expansion
 
-`ScalarExchange.peelSum` in `Math/Algebra/ScalarExchange.lean` directly defines the finite
+`ScalarExchange.peelSum` in `Math/Algebra/QCommutator.lean` directly defines the finite
 position-indexed exchange sum, for both labelled factors and factors paired with scalar coefficients.
 It preserves the order of the remaining factors after deleting one position and accepts an arbitrary
 exchange factor. The exchange-product theorem derives the recursive step locally. Common finite Gibbs, bosonic free Gibbs, and completed

@@ -10,9 +10,9 @@ import Mathlib.Algebra.BigOperators.Fin
 set_option linter.style.header false
 
 /-!
-# Scalar exchange algebra
+# q-Commutators
 
-This module owns the representation-independent algebra behind scalar-parameter exchange relations.
+This module develops q-commutators and the associated ordered-product exchange identities.
 
 For an associative unital algebra over a commutative ring, the q-commutator (with parameter written `ζ` here) is
 
