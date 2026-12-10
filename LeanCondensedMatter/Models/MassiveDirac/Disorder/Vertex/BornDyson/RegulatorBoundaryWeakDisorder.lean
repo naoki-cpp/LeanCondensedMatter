@@ -106,7 +106,9 @@ private theorem intervalIntegral_mul_inv_ofReal
     _ = ∫ p in (0 : ℝ)..b, (((t * s) * (p / d p) : ℝ) : ℂ) := by
       apply intervalIntegral.integral_congr
       intro p _
-      rw [hD]
+      change (s : ℂ) * (p : ℂ) * (t : ℂ) * (D p)⁻¹ =
+        (((t * s) * (p / d p) : ℝ) : ℂ)
+      rw [hD p]
       push_cast
       simp only [div_eq_mul_inv]
       ring
