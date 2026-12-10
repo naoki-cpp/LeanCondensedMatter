@@ -30,7 +30,8 @@ F_mn^μ = ⟪φ_m, (∂_μ H) φ_n⟫.
 ```
 
 The full band-index Berry-connection matrix is Hermitian for each direction; only its diagonal
-entries are asserted to be real. This module deliberately does not define Berry phase along paths, global topology, transport response, or disorder.
+entries are asserted to be real. The projector trace formula and its rank-one identification are also pointwise identities.
+This module does not define Berry phase along paths, global topology, transport response, or disorder.
 -/
 
 namespace BerryGeometry
@@ -528,7 +529,6 @@ theorem berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements [DecidableEq �
 
 end PointwiseEigenbasisData
 
-
 section Projector
 
 variable [FiniteDimensional ℂ H]
@@ -537,7 +537,7 @@ variable [FiniteDimensional ℂ H]
 `A = i ⟨φ,dφ⟩`: `i Tr(P [X,Y])`. The arguments X and Y represent the
 directional derivatives of P; no periodicity, Hamiltonian or global frame
 is needed for the pointwise expression. See Mitscherling, Avdoshkin and Moore,
-Phys. Rev. B 112, 085104 (2025), Table I. -/
+Phys. Rev. B 112, 085104 (2025), doi:10.1103/qscv-qxqt. -/
 noncomputable def projectorCurvatureComplex (P X Y : H →L[ℂ] H) : ℂ :=
   Complex.I * ContinuousLinearMap.finiteDimensionalOperatorTrace (P * (X * Y - Y * X))
 
