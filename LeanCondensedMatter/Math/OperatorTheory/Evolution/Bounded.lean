@@ -177,6 +177,25 @@ theorem resolvent_eq_integral_boundedEvolution
   simpa only [r, Units.val_mk0, hU,
     neg_mul, neg_neg] using he.symm
 
+open MeasureTheory Set in
+/-- The lower-half-plane resolvent is the negative-time Laplace integral.
+Apply the upper-half-plane theorem to the reversed self-adjoint generator and parameter. -/
+theorem resolvent_eq_integral_boundedEvolution_neg_time
+    (B : H →L[ℂ] H) (hB : IsSelfAdjoint B) (z : ℂ) (hz : z.im < 0) :
+    resolvent B z =
+      I • ∫ t : ℝ in Ioi 0, Complex.exp (I * (-z) * (t : ℂ)) •
+        boundedEvolution B (-t) := by
+  have hneg : resolvent (-B) (-z) = -resolvent B z := by
+    simpa [Units.smul_def] using
+      (spectrum.units_smul_resolvent (r := (-1 : ℂˣ)) (s := z) (a := B)).symm
+  have hU (t : ℝ) : boundedEvolution (-B) t = boundedEvolution B (-t) := by
+    simp [boundedEvolution, smul_neg, neg_smul]
+  have h := resolvent_eq_integral_boundedEvolution (-B) hB.neg (-z)
+    (by simpa using neg_pos.mpr hz)
+  rw [hneg] at h
+  simp only [hU, neg_smul] at h
+  exact neg_injective h
+
 end
 
 end LinearPMap
