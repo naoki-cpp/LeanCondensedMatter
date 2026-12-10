@@ -31889,7 +31889,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -31902,7 +31902,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.psi_trace_difference_eq_minors_of_parity"
     ],
     "dependencies": [
       "InternalSpace.dotProduct_pauliAxis",
@@ -31913,7 +31913,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.psi_trace_difference_eq_minors_of_parity"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -73240,8 +73240,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_psi_sub_swapped",
-      "QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_x_sub_swapped"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_sourcePair_sub"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -73385,12 +73384,12 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_real_minor"
     ],
     "dependencies": [
-      "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_y_zero_eq_neg_x_one",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.psi_trace_difference_eq_minors_of_parity"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -78064,7 +78063,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -78077,13 +78076,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_sourcePair_sub"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_sourcePair_sub"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -78150,7 +78149,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -78163,13 +78162,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_sourcePair_sub"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_sourcePair_sub"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -180979,6 +180978,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (diagram : QuantumTheory.Models.MassiveDirac.GaussianCrossedDiagram)\n  (greenR greenA : ℝ → QuantumTheory.Models.MassiveDirac.Matrix2)\n  (current : Fin 2 → ℝ → QuantumTheory.Models.MassiveDirac.Matrix2) (radius : ℝ),\n  QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel diagram greenR greenA\n        (fun axis ρ => current (if axis = 0 then 0 else 1) ρ) radius -\n      QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel diagram greenR greenA\n        (fun axis ρ => current (if axis = 0 then 1 else 0) ρ) radius =\n    match diagram with\n    | QuantumTheory.Models.MassiveDirac.GaussianCrossedDiagram.x =>\n      ((current 0 radius * greenR (-radius) * current 1 radius -\n            current 1 radius * greenR (-radius) * current 0 radius) *\n          greenA (-radius)).trace\n    | QuantumTheory.Models.MassiveDirac.GaussianCrossedDiagram.psi =>\n      have amplitude :=\n        (current 0 radius * greenR (-radius) * greenR radius * current 1 (-radius) -\n            current 1 radius * greenR (-radius) * greenR radius * current 0 (-radius)).trace;\n      amplitude + (starRingEnd ℂ) amplitude",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_sourcePair_sub",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral",
+    "externalAxioms": [],
+    "docString": "Reduce source-pair reindexing before specializing the radial matrix fields.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_psi_sub_swapped",
+      "QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel_x_sub_swapped"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (diagram : QuantumTheory.Models.MassiveDirac.GaussianCrossedDiagram)\n  (greenRetarded greenAdvanced : ℝ → QuantumTheory.Models.MassiveDirac.Matrix2)\n  (current : Fin 2 → ℝ → QuantumTheory.Models.MassiveDirac.Matrix2) (radius angle : ℝ),\n  QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel diagram\n      (fun ρ => InternalSpace.inPlaneSpinRotation angle * greenRetarded ρ * InternalSpace.inPlaneSpinRotation (-angle))\n      (fun ρ => InternalSpace.inPlaneSpinRotation angle * greenAdvanced ρ * InternalSpace.inPlaneSpinRotation (-angle))\n      (fun source ρ =>\n        InternalSpace.inPlaneSpinRotation angle * current source ρ * InternalSpace.inPlaneSpinRotation (-angle))\n      radius =\n    QuantumTheory.Models.MassiveDirac.gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced current radius",
     "standardAxioms": [
       "Classical.choice",
@@ -181049,6 +181093,50 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (Jx GR Jy JxNeg GRNeg JyNeg : QuantumTheory.Models.MassiveDirac.Matrix2),\n  GRNeg = QuantumTheory.Models.MassiveDirac.sigmaZ * GR * QuantumTheory.Models.MassiveDirac.sigmaZ →\n    JxNeg = -(QuantumTheory.Models.MassiveDirac.sigmaZ * Jx * QuantumTheory.Models.MassiveDirac.sigmaZ) →\n      JyNeg = -(QuantumTheory.Models.MassiveDirac.sigmaZ * Jy * QuantumTheory.Models.MassiveDirac.sigmaZ) →\n        GR 0 1 = GR 1 0 →\n          InternalSpace.pauliVectorCoefficient Jy InternalSpace.PauliAxis.x =\n              -InternalSpace.pauliVectorCoefficient Jx InternalSpace.PauliAxis.y →\n            have amplitude :=\n              8 * Complex.I * InternalSpace.pauliVectorCoefficient GR InternalSpace.PauliAxis.z *\n                (InternalSpace.pauliVectorCoefficient GR InternalSpace.PauliAxis.x *\n                    (InternalSpace.pauliScalarCoefficient Jx *\n                        InternalSpace.pauliVectorCoefficient Jy InternalSpace.PauliAxis.y -\n                      InternalSpace.pauliScalarCoefficient Jy *\n                        InternalSpace.pauliVectorCoefficient Jx InternalSpace.PauliAxis.y) -\n                  InternalSpace.pauliScalarCoefficient GR *\n                    (InternalSpace.pauliVectorCoefficient Jx InternalSpace.PauliAxis.y ^ 2 +\n                      InternalSpace.pauliVectorCoefficient Jx InternalSpace.PauliAxis.x *\n                        InternalSpace.pauliVectorCoefficient Jy InternalSpace.PauliAxis.y));\n            have traceDiff := (Jx * GRNeg * GR * JyNeg - Jy * GRNeg * GR * JxNeg).trace;\n            traceDiff + (starRingEnd ℂ) traceDiff = amplitude + (starRingEnd ℂ) amplitude",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral.0.QuantumTheory.Models.MassiveDirac.psi_trace_difference_eq_minors_of_parity",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral",
+    "externalAxioms": [],
+    "docString": "Substitute radial parity at the matrix level, then use the transverse-minor identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors"
+    ],
+    "dependencies": [
+      "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
