@@ -960,7 +960,7 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
           (orderedExternalInsertionTimedEvents externalTime σ).idxOf (.inl a) ↔
           externalTime a < externalTime b := by
       rw [hidx, externalInsertionTimedEventBeforeOrEqual_iff]
-      simp [externalInsertionTimedEventTime, hnot]
+      simp [externalInsertionTimedEventTime, externalInsertionTimedEventRank, hnot]
     simp [externalInsertionTimedEventRank, hab, htime]
   · simp [externalInsertionTimedEventRank, hab]
 
