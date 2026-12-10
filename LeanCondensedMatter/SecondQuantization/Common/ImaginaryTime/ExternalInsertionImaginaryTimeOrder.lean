@@ -1282,16 +1282,18 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
     | .inl e => .inl (if e.val < 2 then 0 else 1)
     | .inr v => .inr v
   refine orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone
-    (pairedExternalTimes τ τ') σ (externalInsertionTimedEventTime times σ)
-    externalInsertionTimedEventRank
-    (fun _ _ h => finSumFinEquiv.injective (Fin.ext h))
-    (orderedExternalInsertionTimedEvents times σ)
-    (orderedExternalInsertionTimedEvents_nodup times σ)
-    (orderedExternalInsertionTimedEvents_all_mem times σ)
+    (ι := ExternalInsertionTimedEvent 1 n) (E := 2)
+    (pairedExternalTimes τ τ') σ (externalInsertionTimedEventTime (E := 1) times σ)
+    (externalInsertionTimedEventRank (E := 1) (n := n))
+    (fun _ _ h =>
+      (finSumFinEquiv : ExternalInsertionTimedEvent 1 n ≃ Fin (2 + n)).injective (Fin.ext h))
+    (orderedExternalInsertionTimedEvents (E := 1) times σ)
+    (orderedExternalInsertionTimedEvents_nodup (E := 1) times σ)
+    (orderedExternalInsertionTimedEvents_all_mem (E := 1) times σ)
     (by
       apply (orderedExternalInsertionTimedEvents_pairwise (E := 1) times σ).imp
       intro a b h
-      exact (externalInsertionTimedEventBeforeOrEqual_iff times σ a b).1 h)
+      exact (externalInsertionTimedEventBeforeOrEqual_iff (E := 1) times σ a b).1 h)
     owner pairedExternalEventBlock ?_ ?_ ?_ ?_
   · intro a x
     cases a with
@@ -1318,8 +1320,7 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
       | inl y =>
         fin_cases y <;> simp [externalInsertionTimedEventRank] at h <;> omega
       | inr y =>
-        simp [externalInsertionTimedEventRank, owner] at h ⊢
-        omega
+        simp [externalInsertionTimedEventRank, owner] at h ⊢ <;> omega
   · intro a
     cases a with
     | inl a => fin_cases a <;> simp [pairedExternalEventBlock, externalInsertionTimedEventRank]
