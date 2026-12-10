@@ -587,7 +587,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `PVM.ofEffects_E` — Canonical `@[simp]` singleton-effect computation rule for a discrete PVM constructed from effects, even though its proof uses the underlying POVM rule.
 - `QuantumTheory.bornPMF_apply` — Canonical `@[simp]` bridge from evaluation of the discrete Born PMF to the measurable-event probability at a singleton.
 
-- `ContinuousLinearMap.hasSum_norm_sq_matrix_coeff` — Two-basis Parseval identity for the squared matrix coefficients of a bounded operator under the stated square-summability hypothesis; used for both factors in the Hilbert–Schmidt product estimate.
+- `HilbertBasis.hasSum_weighted_norm_sq_inner` — Weighted Parseval identity for an arbitrary vector family, preserving the total squared-norm sum; shared by weighted coefficient summability and Hilbert–Schmidt estimates.
 - `InternalSpace.inPlaneSpinRotation_conjugate_diagonal` — Diagonal matrix entries are invariant under the concrete spinor conjugation, independently of the off-diagonal phase factors.
 - `FiniteAngularKernel.signedAxis_total_moment` — Dimension-independent total angular gain moment for a signed-axis kernel; the octahedral model is only its three-dimensional specialization.
 - `Finset.orderEmbOfFin_comp_image` — Coherence of increasing finite-set enumerations under restriction to a subset of indices, independently of its diagrammatic consumer.

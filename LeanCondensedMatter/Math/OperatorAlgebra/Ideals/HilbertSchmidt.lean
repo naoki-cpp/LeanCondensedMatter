@@ -28,24 +28,6 @@ images on the basis vectors are summable. Its relation to the basis-independent 
 def IsHilbertSchmidtWrt {ι : Type*} (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H) : Prop :=
   Summable (fun i => ‖T (d i)‖ ^ 2)
 
-/-- The squared matrix coefficients over any two Hilbert bases sum to the
-square-norm sum of the operator images on the domain basis. -/
-theorem hasSum_norm_sq_matrix_coeff {ι κ : Type*} (d : HilbertBasis ι ℂ H)
-    (f : HilbertBasis κ ℂ H) (T : H →L[ℂ] H) {a : ℝ}
-    (hd : HasSum (fun i => ‖T (d i)‖ ^ 2) a) :
-    HasSum (fun p : ι × κ => ‖(inner ℂ (T (d p.1)) (f p.2) : ℂ)‖ ^ 2) a := by
-  classical
-  set g : ι × κ → ℝ := fun p => ‖(inner ℂ (T (d p.1)) (f p.2) : ℂ)‖ ^ 2 with hg_def
-  have hg_nonneg : ∀ p, 0 ≤ g p := fun p => sq_nonneg _
-  have hrow : ∀ i, HasSum (fun j => g (i, j)) (‖T (d i)‖ ^ 2) := fun i => by
-    simpa only [hg_def, norm_inner_symm (𝕜 := ℂ) (T (d i))] using
-      f.hasSum_norm_sq_inner (T (d i))
-  have hg_summable : Summable g :=
-    (summable_prod_of_nonneg hg_nonneg).mpr ⟨fun i => (hrow i).summable, by
-      simpa only [fun i => (hrow i).tsum_eq] using hd.summable⟩
-  rw [← (hg_summable.hasSum.prod_fiberwise hrow).unique hd]
-  exact hg_summable.hasSum
-
 /-- **`T` is Hilbert–Schmidt**, independently of any particular choice of Hilbert basis. -/
 def IsHilbertSchmidt (T : H →L[ℂ] H) : Prop :=
   ∃ (w : Set H) (d : HilbertBasis w ℂ H), IsHilbertSchmidtWrt d T
@@ -102,10 +84,14 @@ private theorem hasSum_inner_adjoint_apply {ι κ : Type*} (d : HilbertBasis ι 
   set g : ι × κ → ℂ :=
     fun p => (inner ℂ (S (d p.1)) (f p.2) : ℂ) * (inner ℂ (f p.2) (T (d p.1)) : ℂ) with hg_def
   have hg_summable : Summable g := by
-    have h := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
-      (hasSum_norm_sq_matrix_coeff d f T hTd.hasSum)
-      (hasSum_norm_sq_matrix_coeff d f S hSd.hasSum)
-    simpa only [hg_def, RCLike.inner_apply, inner_conj_symm] using Summable.of_norm h.1
+    have hS := f.hasSum_weighted_norm_sq_inner (fun _ : ι => 1) (fun _ => zero_le_one)
+      (fun i => S (d i)) (by simpa only [one_mul] using hSd.hasSum)
+    have hT := f.hasSum_weighted_norm_sq_inner (fun _ : ι => 1) (fun _ => zero_le_one)
+      (fun i => T (d i)) (by simpa only [one_mul] using hTd.hasSum)
+    simp only [one_mul] at hS hT
+    have h := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ) hS hT
+    simpa only [hg_def, RCLike.inner_apply, inner_conj_symm, mul_comm] using
+      Summable.of_norm h.1
   -- Row sums of `g`: the resolution of the identity along `f`, applied to `⟪S dᵢ, T dᵢ⟫`.
   have hrow : ∀ i, HasSum (fun j => g (i, j)) ((inner ℂ (S (d i)) (T (d i)) : ℂ)) := fun i =>
     f.hasSum_inner_mul_inner (S (d i)) (T (d i))
