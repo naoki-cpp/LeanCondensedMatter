@@ -847,25 +847,15 @@ theorem stoneEvolution_apply_hasDerivAt
   rw [stoneEvolution_apply_domain A hA t x]
   exact h
 
-open MeasureTheory Set in
-/-- The positive-time Laplace integrand of a Stone orbit is Bochner integrable in the
-upper half-plane. This is a vector-valued integral, not an operator-norm integral. -/
-theorem integrableOn_exp_smul_stoneEvolution_Ioi
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im) (x : H) :
-    IntegrableOn (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA t x)
-      (Ioi 0) := by
-  have hcont : Continuous
-      (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA t x) :=
-    (Complex.continuous_exp.comp (continuous_id.smul continuous_const)).smul
-      (stoneEvolution_apply_continuous A hA x)
-  have hbase := integrableOn_exp_mul_Ioi (a := -z.im) (neg_lt_zero.mpr hz) 0
-  apply Integrable.mono' (hbase.mul_const ‖x‖) hcont.aestronglyMeasurable
-  filter_upwards with t
-  have hnorm : ‖stoneEvolution A hA t x‖ = ‖x‖ := by
-    exact ContinuousLinearMap.norm_map_of_mem_unitary
-      (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd t)).property x
-  rw [norm_smul, hnorm, Complex.norm_exp]
-  apply le_of_eq
+/-- Exponential decay of either time direction of a Stone orbit. -/
+private theorem norm_exp_smul_stoneEvolution_mul
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (s t : ℝ) (x : H) :
+    ‖Complex.exp (t • (I * z)) • stoneEvolution A hA (s * t) x‖ =
+      Real.exp (-z.im * t) * ‖x‖ := by
+  have hu : ‖stoneEvolution A hA (s * t) x‖ = ‖x‖ :=
+    ContinuousLinearMap.norm_map_of_mem_unitary
+      (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd (s * t))).property x
+  rw [norm_smul, hu, Complex.norm_exp]
   congr 1
   congr 1
   change RCLike.re (t • (I * z)) = -z.im * t
@@ -873,45 +863,67 @@ theorem integrableOn_exp_smul_stoneEvolution_Ioi
   simp [mul_comm]
 
 open MeasureTheory Set in
-/-- The upper-half-plane resolvent is the vectorwise Laplace transform of the Stone group,
-with the sign fixed by the convention `R(z) = (A - z)⁻¹`.
-This specializes the resolvent integral representation of a strongly continuous semigroup
-(Engel–Nagel, *One-Parameter Semigroups for Linear Evolution Equations*, II.1.10). -/
-theorem nonrealResolvent_apply_eq_laplace_integral
+private theorem integrableOn_exp_smul_stoneEvolution_mul_Ioi
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im)
+    (s : ℝ) (x : H) :
+    IntegrableOn (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA (s * t) x)
+      (Ioi 0) := by
+  have hcont : Continuous
+      (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA (s * t) x) :=
+    (Complex.continuous_exp.comp (continuous_id.smul continuous_const)).smul
+      ((stoneEvolution_apply_continuous A hA x).comp (continuous_const.mul continuous_id))
+  have hbase := integrableOn_exp_mul_Ioi (a := -z.im) (neg_lt_zero.mpr hz) 0
+  apply Integrable.mono' (hbase.mul_const ‖x‖) hcont.aestronglyMeasurable
+  filter_upwards with t
+  exact le_of_eq (norm_exp_smul_stoneEvolution_mul A hA z s t x)
+
+open MeasureTheory Set in
+/-- The positive-time Stone orbit is Bochner integrable after exponential damping
+in the upper half-plane. -/
+theorem integrableOn_exp_smul_stoneEvolution_Ioi
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im) (x : H) :
-    nonrealResolvent A hA z (ne_of_gt hz) x =
-      I • ∫ t in Ioi (0 : ℝ), Complex.exp (t • (I * z)) • stoneEvolution A hA t x := by
-  let y : A.domain := ⟨nonrealResolvent A hA z (ne_of_gt hz) x,
-    nonrealResolvent_mem_domain A hA z (ne_of_gt hz) x⟩
-  let p (t : ℝ) := Complex.exp (t • (I * z))
-  let f (t : ℝ) := p t • stoneEvolution A hA t (y : H)
+    IntegrableOn (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA t x)
+      (Ioi 0) := by
+  simpa only [one_mul] using integrableOn_exp_smul_stoneEvolution_mul_Ioi A hA z hz 1 x
+
+open MeasureTheory Set in
+/-- A single reparameterized orbit proof supplies both halves of the resolvent.
+For time scaling `s`, the damped phase has spectral parameter `s z`. -/
+private theorem nonrealResolvent_apply_eq_laplace_integral_mul
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
+    (s : ℝ) (hs : 0 < ((s : ℂ) * z).im) (x : H) :
+    nonrealResolvent A hA z hz x =
+      ((s : ℂ) * I) • ∫ t in Ioi (0 : ℝ),
+        Complex.exp (t • (I * ((s : ℂ) * z))) • stoneEvolution A hA (s * t) x := by
+  let y : A.domain := ⟨nonrealResolvent A hA z hz x, nonrealResolvent_mem_domain A hA z hz x⟩
+  let w : ℂ := (s : ℂ) * z
+  let p (t : ℝ) := Complex.exp (t • (I * w))
+  let f (t : ℝ) := p t • stoneEvolution A hA (s * t) (y : H)
   have hAy : A y = x + z • (y : H) :=
-    sub_eq_iff_eq_add.mp (apply_nonrealResolvent_sub_smul A hA z (ne_of_gt hz) x)
-  have hp (t : ℝ) : HasDerivAt p ((I * z) * p t) t := by
-    simpa only [p, ← Complex.exp_eq_exp_ℂ] using hasDerivAt_exp_smul_const' (I * z) t
+    sub_eq_iff_eq_add.mp (apply_nonrealResolvent_sub_smul A hA z hz x)
+  have hp (t : ℝ) : HasDerivAt p ((I * w) * p t) t := by
+    simpa only [p, ← Complex.exp_eq_exp_ℂ] using hasDerivAt_exp_smul_const' (I * w) t
   have hd (t : ℝ) : HasDerivAt f
-      ((-I : ℂ) • (p t • stoneEvolution A hA t x)) t := by
-    apply ((hp t).fun_smul (stoneEvolution_apply_hasDerivAt_intertwined A hA y t)).congr_deriv
-    rw [hAy, (stoneEvolution A hA t).map_add, (stoneEvolution A hA t).map_smul]
+      (-((s : ℂ) * I) • (p t • stoneEvolution A hA (s * t) x)) t := by
+    have hu : HasDerivAt (fun τ : ℝ => stoneEvolution A hA (s * τ) (y : H))
+        (((s : ℂ) * (-I : ℂ)) • stoneEvolution A hA (s * t) (A y)) t := by
+      have ht : HasDerivAt (fun τ : ℝ => s * τ) s t := by
+        simpa using (hasDerivAt_id t).const_mul s
+      have h := (stoneEvolution_apply_hasDerivAt_intertwined A hA y (s * t)).scomp t ht
+      simpa only [Function.comp_def, ← Complex.coe_smul, smul_smul] using h
+    apply ((hp t).fun_smul hu).congr_deriv
+    rw [hAy, (stoneEvolution A hA (s * t)).map_add, (stoneEvolution A hA (s * t)).map_smul]
+    dsimp only [w]
     module
-  have hInt : IntegrableOn (fun t : ℝ => (-I : ℂ) • (p t • stoneEvolution A hA t x))
-      (Ioi 0) :=
-    (integrableOn_exp_smul_stoneEvolution_Ioi A hA z hz x).smul (-I : ℂ)
+  have hInt : IntegrableOn (fun t : ℝ =>
+      (-((s : ℂ) * I)) • (p t • stoneEvolution A hA (s * t) x)) (Ioi 0) :=
+    (integrableOn_exp_smul_stoneEvolution_mul_Ioi A hA w hs s x).smul _
   have hlim : Tendsto f atTop (𝓝 0) := by
-    have he : Tendsto (fun t : ℝ => Real.exp (-z.im * t)) atTop (𝓝 0) :=
+    have he : Tendsto (fun t : ℝ => Real.exp (-w.im * t)) atTop (𝓝 0) :=
       Real.tendsto_exp_atBot.comp
-        ((tendsto_const_mul_atBot_of_neg (neg_lt_zero.mpr hz)).2 tendsto_id)
-    have hnorm (t : ℝ) : ‖f t‖ = Real.exp (-z.im * t) * ‖(y : H)‖ := by
-      have hu : ‖stoneEvolution A hA t (y : H)‖ = ‖(y : H)‖ :=
-        ContinuousLinearMap.norm_map_of_mem_unitary
-          (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd t)).property _
-      change ‖Complex.exp (t • (I * z)) • stoneEvolution A hA t (y : H)‖ = _
-      rw [norm_smul, hu, Complex.norm_exp]
-      congr 1
-      congr 1
-      change RCLike.re (t • (I * z)) = -z.im * t
-      rw [RCLike.smul_re]
-      simp [mul_comm]
+        ((tendsto_const_mul_atBot_of_neg (neg_lt_zero.mpr hs)).2 tendsto_id)
+    have hnorm (t : ℝ) : ‖f t‖ = Real.exp (-w.im * t) * ‖(y : H)‖ :=
+      norm_exp_smul_stoneEvolution_mul A hA w s t (y : H)
     apply (tendsto_zero_iff_norm_tendsto_zero).2
     simpa only [hnorm, zero_mul] using he.mul_const ‖(y : H)‖
   have hi := integral_Ioi_of_hasDerivAt_of_tendsto
@@ -920,6 +932,36 @@ theorem nonrealResolvent_apply_eq_laplace_integral
   have hf0 : f 0 = (y : H) := by simp [f, p, stoneEvolution_zero]
   rw [hf0, zero_sub, neg_smul] at hi
   exact (neg_injective hi).symm
+
+open MeasureTheory Set in
+/-- Upper-half-plane resolvent as the positive-time vectorwise Laplace integral,
+with convention `R(z) = (A - z)⁻¹` (Engel–Nagel, II.1.10). -/
+theorem nonrealResolvent_apply_eq_laplace_integral
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im) (x : H) :
+    nonrealResolvent A hA z (ne_of_gt hz) x =
+      I • ∫ t in Ioi (0 : ℝ), Complex.exp (t • (I * z)) • stoneEvolution A hA t x := by
+  simpa using nonrealResolvent_apply_eq_laplace_integral_mul A hA z (ne_of_gt hz)
+    1 (by simpa using hz) x
+
+open MeasureTheory Set in
+/-- The negative-time Stone orbit is Bochner integrable after exponential damping
+in the lower half-plane (written with a positive integration variable). -/
+theorem integrableOn_exp_smul_stoneEvolution_neg_Ioi
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im < 0) (x : H) :
+    IntegrableOn (fun t : ℝ => Complex.exp (t • (I * (-z))) • stoneEvolution A hA (-t) x)
+      (Ioi 0) := by
+  simpa using integrableOn_exp_smul_stoneEvolution_mul_Ioi A hA (-z)
+    (by simpa using neg_pos.mpr hz) (-1) x
+
+open MeasureTheory Set in
+/-- Lower-half-plane resolvent as the negative-time vectorwise Laplace integral,
+with a positive integration variable and convention `R(z) = (A - z)⁻¹`. -/
+theorem nonrealResolvent_apply_eq_laplace_integral_neg_time
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im < 0) (x : H) :
+    nonrealResolvent A hA z (ne_of_lt hz) x =
+      (-I : ℂ) • ∫ t in Ioi (0 : ℝ), Complex.exp (t • (I * (-z))) • stoneEvolution A hA (-t) x := by
+  simpa using nonrealResolvent_apply_eq_laplace_integral_mul A hA z (ne_of_lt hz)
+    (-1) (by simpa using neg_pos.mpr hz) x
 
 open MeasureTheory Set in
 /-- On a bounded realization, the vectorwise Stone Laplace integral agrees with evaluation
