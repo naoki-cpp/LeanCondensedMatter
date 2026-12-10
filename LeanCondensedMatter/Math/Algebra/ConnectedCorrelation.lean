@@ -1,10 +1,14 @@
 import Mathlib.Algebra.Ring.Basic
 
 /-!
-# Connected two-point product
+# Ordered connected two-point correlation
 
 The ordered connected subtraction is an algebraic expression for any function on a multiplicative
 domain. It does not require linearity, normalization, or a Hilbert space.
+For scalar-valued moments with a fixed operator order, this is the two-label partition-lattice
+cumulant (the one-block moment minus the product of the two singleton moments). The elementary
+formula has weaker algebraic assumptions than the general Möbius transform. See Kubo,
+J. Phys. Soc. Jpn. 17, 1100–1120 (1962), and Speed, Aust. J. Stat. 25, 378–388 (1983).
 -/
 
 /-- The ordered second connected product associated with a function. -/
