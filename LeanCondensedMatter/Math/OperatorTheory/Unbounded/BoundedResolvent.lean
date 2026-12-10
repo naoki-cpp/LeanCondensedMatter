@@ -343,6 +343,26 @@ theorem nonrealResolvent_shift_apply
     nonrealResolvent A hA z hz (z • (x : H) - A x) = (x : H) := by
   exact congrArg Subtype.val ((nonrealShiftLinearEquiv A hA z hz).symm_apply_apply x)
 
+/-- The bounded resolvent is injective even when the original generator is unbounded. -/
+theorem nonrealResolvent_injective
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
+    Function.Injective (nonrealResolvent A hA z hz) := by
+  intro x y hxy
+  apply (nonrealShiftLinearEquiv A hA z hz).symm.injective
+  apply Subtype.ext
+  exact hxy
+
+/-- The range of a nonreal resolvent is exactly the unbounded generator domain. -/
+theorem nonrealResolvent_range
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
+    LinearMap.range (nonrealResolvent A hA z hz).toLinearMap = A.domain := by
+  apply le_antisymm
+  · rintro _ ⟨y, rfl⟩
+    exact nonrealResolvent_mem_domain A hA z hz y
+  · intro x hx
+    let u : A.domain := ⟨x, hx⟩
+    exact ⟨z • x - A u, nonrealResolvent_shift_apply A hA z hz u⟩
+
 /-- The partial-operator and Banach-algebra resolvents agree whenever the partial operator acts as the bounded operator on its domain.
 The domain need not be assumed to be the entire space. -/
 theorem nonrealResolvent_eq_resolvent_of_apply_eq
@@ -469,6 +489,15 @@ theorem nonrealResolvent_adjoint
           inner ℂ (star z • (u : H) - x) (v : H) := by rw [hAu]
     _ = inner ℂ x (v : H) := by rw [inner_sub_left, inner_smul_left]; simp
 
+/-- The bounded nonreal resolvent of a self-adjoint operator is normal.
+This follows from the adjoint and resolvent commutation identities, without
+a spectral representation of the unbounded operator. -/
+theorem nonrealResolvent_isStarNormal
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
+    IsStarNormal (nonrealResolvent A hA z hz) := by
+  rw [isStarNormal_iff, nonrealResolvent_adjoint]
+  exact nonrealResolvent_commute A hA (star z) z (star_im_ne_zero hz) hz
+
 /-- Cayley transform associated with a nonreal spectral parameter. -/
 noncomputable def cayleyTransform
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
@@ -525,6 +554,92 @@ theorem cayleyTransform_mem_unitary
   rw [cayleyTransform_adjoint]
   exact ⟨cayleyTransform_conj_comp A hA z hz,
     by simpa using cayleyTransform_conj_comp A hA (star z) (star_im_ne_zero hz)⟩
+
+private theorem star_sub_ne_zero (z : ℂ) (hz : z.im ≠ 0) : star z - z ≠ 0 := by
+  intro h
+  have him := congrArg Complex.im (sub_eq_zero.mp h)
+  have he : -z.im = z.im := by simpa using him
+  exact hz (by linarith)
+
+private theorem cayleyTransform_sub_one
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
+    cayleyTransform A hA z hz - 1 =
+      (star z - z) • nonrealResolvent A hA z hz := by
+  unfold cayleyTransform
+  abel
+
+/-- The difference between the Cayley transform and the identity is a nonzero scalar
+multiple of the resolvent. Thus the point 1 on the unit circle is not an eigenvalue,
+even when it belongs to the spectrum of the transform. -/
+theorem cayleyTransform_sub_one_injective
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
+    Function.Injective (cayleyTransform A hA z hz - 1 : H →L[ℂ] H) := by
+  rw [cayleyTransform_sub_one]
+  intro x y h
+  apply nonrealResolvent_injective A hA z hz
+  change (star z - z) • nonrealResolvent A hA z hz x =
+    (star z - z) • nonrealResolvent A hA z hz y at h
+  have h' := congrArg (fun v : H => (star z - z)⁻¹ • v) h
+  simpa [smul_smul, star_sub_ne_zero z hz] using h'
+
+/-- The range of the Cayley transform minus the identity recovers the exact
+domain of the unbounded self-adjoint operator (not just a dense core). -/
+theorem cayleyTransform_sub_one_range
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
+    LinearMap.range (cayleyTransform A hA z hz - 1 : H →L[ℂ] H).toLinearMap =
+      A.domain := by
+  rw [cayleyTransform_sub_one]
+  apply le_antisymm
+  · rintro _ ⟨y, rfl⟩
+    change (star z - z) • nonrealResolvent A hA z hz y ∈ A.domain
+    exact A.domain.smul_mem _ (nonrealResolvent_mem_domain A hA z hz y)
+  · intro x hx
+    have hmem : (star z - z)⁻¹ • x ∈ A.domain := A.domain.smul_mem _ hx
+    rw [← nonrealResolvent_range A hA z hz] at hmem
+    obtain ⟨y, hy⟩ := hmem
+    refine ⟨y, ?_⟩
+    change (star z - z) • nonrealResolvent A hA z hz y = x
+    change nonrealResolvent A hA z hz y = (star z - z)⁻¹ • x at hy
+    rw [hy, smul_smul, mul_inv_cancel₀ (star_sub_ne_zero z hz), one_smul]
+
+/-- The inverse Cayley formula on the exact generator domain, expressed without
+a totalized inverse. If `u = (C - 1)y`, then
+`A u = z u - (star z - z)y`. -/
+theorem cayleyTransform_sub_one_apply_operator
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H)
+    (u : A.domain) (hu : (u : H) = (cayleyTransform A hA z hz - 1) y) :
+    A u = z • (u : H) - (star z - z) • y := by
+  let R := nonrealResolvent A hA z hz
+  let v : A.domain := ⟨R y, nonrealResolvent_mem_domain A hA z hz y⟩
+  have hshift : z • (v : H) - A v = y :=
+    smul_sub_apply_nonrealResolvent A hA z hz y
+  have hv : u = (star z - z) • v := by
+    apply Subtype.ext
+    rw [hu, cayleyTransform_sub_one]
+    rfl
+  rw [hv, A.map_smul, ← hshift]
+  change (star z - z) • A v =
+    z • ((star z - z) • (v : H)) - (star z - z) • (z • (v : H) - A v)
+  module
+
+/-- A nonreal Cayley transform determines a self-adjoint operator uniquely,
+including its domain. This is the injective direction of the Cayley correspondence. -/
+theorem eq_of_cayleyTransform_eq
+    (A B : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
+    (z : ℂ) (hz : z.im ≠ 0) (h : cayleyTransform A hA z hz = cayleyTransform B hB z hz) :
+    A = B := by
+  have hdom : A.domain = B.domain := by
+    rw [← cayleyTransform_sub_one_range A hA z hz, ← cayleyTransform_sub_one_range B hB z hz, h]
+  apply LinearPMap.ext hdom
+  intro x hxA hxB
+  have hx : x ∈ LinearMap.range (cayleyTransform A hA z hz - 1 : H →L[ℂ] H).toLinearMap := by
+    rw [cayleyTransform_sub_one_range A hA z hz]
+    exact hxA
+  obtain ⟨y, hy⟩ := hx
+  have hyA : x = (cayleyTransform A hA z hz - 1) y := hy.symm
+  have hyB : x = (cayleyTransform B hB z hz - 1) y := by rwa [← h]
+  exact (cayleyTransform_sub_one_apply_operator A hA z hz y ⟨x, hxA⟩ hyA).trans
+    (cayleyTransform_sub_one_apply_operator B hB z hz y ⟨x, hxB⟩ hyB).symm
 
 end
 
