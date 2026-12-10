@@ -7,10 +7,11 @@ set_option linter.style.header false
 /-!
 # Normalized finite-set functions and moment–cumulant equivalence
 
-A normalized finite-set function takes the value `1` on the empty set. On this natural domain the
-moment and cumulant transforms are genuine mutually inverse endomorphisms, so public users do not
-need to carry a nonemptiness side condition at every evaluation. The connected-decomposition
-inversion theorem identifies normalized object cumulants with connected contributions.
+Moment functions take the value `1` at the empty set, whereas cumulant functions take `0`.
+These distinct conditions make the transforms mutually inverse without a nonemptiness hypothesis
+at each evaluation. This agrees with the constant coefficients of a normalized generating series
+and its formal logarithm. See Speed, Aust. J. Stat. 25 (1983), 378–388, and the exponential formula.
+The connected-decomposition inversion theorem identifies nonempty cumulants with connected weights.
 -/
 
 namespace Combinatorics
@@ -20,44 +21,47 @@ namespace NormalizedSetFunction
 variable {α R : Type*} [DecidableEq α] [CommRing R]
 
 /-- Moment transform on normalized finite-set functions. -/
-noncomputable def moment (κ : NormalizedSetFunction α R) : NormalizedSetFunction α R where
-  toFun := Finpartition.momentFromCumulant κ
-  map_empty := Finpartition.momentFromCumulant_empty κ
+noncomputable def moment (κ : {f : Finset α → R // f ∅ = 0}) :
+    NormalizedSetFunction α R where
+  toFun := Finpartition.momentFromCumulant κ.val
+  map_empty := Finpartition.momentFromCumulant_empty κ.val
 
 /-- Cumulant transform on normalized finite-set functions. -/
-noncomputable def cumulant (m : NormalizedSetFunction α R) : NormalizedSetFunction α R where
-  toFun := Finpartition.cumulantFromMoment m
-  map_empty := Finpartition.cumulantFromMoment_empty m
+noncomputable def cumulant (m : NormalizedSetFunction α R) :
+    {f : Finset α → R // f ∅ = 0} :=
+  ⟨Finpartition.cumulantFromMoment m, Finpartition.cumulantFromMoment_empty m⟩
 
 @[simp]
-theorem moment_apply (κ : NormalizedSetFunction α R) (S : Finset α) :
-    κ.moment S = Finpartition.momentFromCumulant κ S :=
+theorem moment_apply (κ : {f : Finset α → R // f ∅ = 0}) (S : Finset α) :
+    moment κ S = Finpartition.momentFromCumulant κ.val S :=
   rfl
 
 @[simp]
 theorem cumulant_apply (m : NormalizedSetFunction α R) (S : Finset α) :
-    m.cumulant S = Finpartition.cumulantFromMoment m S :=
+    m.cumulant.val S = Finpartition.cumulantFromMoment m S :=
   rfl
 
 /-- Cumulant after moment is the identity on normalized finite-set functions. -/
-theorem cumulant_moment (κ : NormalizedSetFunction α R) : κ.moment.cumulant = κ := by
-  ext S
+theorem cumulant_moment (κ : {f : Finset α → R // f ∅ = 0}) :
+    (moment κ).cumulant = κ := by
+  apply Subtype.ext
+  funext S
   by_cases hS : S = ∅
   · subst S
-    rw [κ.moment.cumulant.map_empty, κ.map_empty]
-  · exact Finpartition.cumulantFromMoment_momentFromCumulant κ hS
+    exact (cumulant (moment κ)).property.trans κ.property.symm
+  · exact Finpartition.cumulantFromMoment_momentFromCumulant κ.val hS
 
 /-- Moment after cumulant is the identity on normalized finite-set functions. -/
-theorem moment_cumulant (m : NormalizedSetFunction α R) : m.cumulant.moment = m := by
+theorem moment_cumulant (m : NormalizedSetFunction α R) : moment m.cumulant = m := by
   ext S
   by_cases hS : S = ∅
   · subst S
-    rw [m.cumulant.moment.map_empty, m.map_empty]
+    rw [(moment m.cumulant).map_empty, m.map_empty]
   · exact Finpartition.momentFromCumulant_cumulantFromMoment m hS
 
-/-- Moment and cumulant coordinates are equivalent on normalized finite-set functions. -/
+/-- Zero-empty cumulant coordinates and unit-empty moment coordinates are equivalent. -/
 noncomputable def momentCumulantEquiv :
-    NormalizedSetFunction α R ≃ NormalizedSetFunction α R where
+    {f : Finset α → R // f ∅ = 0} ≃ NormalizedSetFunction α R where
   toFun := moment
   invFun := cumulant
   left_inv := cumulant_moment
@@ -77,7 +81,7 @@ variable {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
 contribution. -/
 theorem normalizedObjectMoment_cumulant_eq_connectedContribution
     {S : Finset α} (hS : S ≠ ∅) :
-    W.normalizedObjectMoment.cumulant S = W.connectedContribution S := by
+    W.normalizedObjectMoment.cumulant.val S = W.connectedContribution S := by
   change Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S
   rw [show W.objectMoment = Finpartition.momentFromCumulant W.connectedContribution from
     funext fun T => W.objectMoment_eq_momentFromCumulant T]
