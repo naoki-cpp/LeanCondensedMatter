@@ -49,13 +49,13 @@ theorem retardedSusceptibility_properCurrent_eq_add
         (realize (LinearMap.symmetrizedProduct (K := ℂ) X
           (QuantumTheory.ConservationLaw.heisenbergDerivation hbar h m))) source t s := by
   rw [QuantumTheory.ConservationLaw.dipoleDerivative_eq_transport_add_sourceMoment, map_add]
-  exact (retardedSusceptibilityMeasuredLinearMap U hbar expectation source t s).map_add _ _
+  exact ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip source).map_add _ _
 
 /-- Retarded response of a realized flux, linear in the test object. -/
 def fluxRetardedResponse
     (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
     (Φ : Test →ₗ[ℂ] A) (t s : ℝ) : Test →ₗ[ℂ] ℂ :=
-  (retardedSusceptibilityMeasuredLinearMap U hbar expectation source t s).comp
+  ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip source).comp
     (realize.comp Φ)
 
 /-- Response channel for a corrected current component with independent source and variation. -/
