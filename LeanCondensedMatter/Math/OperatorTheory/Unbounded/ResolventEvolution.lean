@@ -923,7 +923,8 @@ theorem stoneEvolutionUnitaryGroup_unitaryGroupGenerator
   intro t
   apply Subtype.ext
   change stoneEvolution A hA t.toAdd = V t.toAdd
-  apply ContinuousLinearMap.ext_on hdense
+  apply DFunLike.ext'
+  apply (stoneEvolution A hA t.toAdd).continuous.ext_on hdense (V t.toAdd).continuous
   intro x hx
   let xd : A.domain := ⟨x, hx⟩
   have hinner (s : ℝ) : HasDerivAt (fun r : ℝ =>
