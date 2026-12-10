@@ -242,7 +242,6 @@ theorem besselJ_nat_hasDerivAt (k : ℕ) (w : ℂ) :
     funext (besselJ_nat_eq k)
   have hnext : Complex.besselJ ((k + 1 : ℕ) : ℂ) w = P w * (w / 2) * Hnext := by
     rw [besselJ_nat_eq (k + 1) w, pow_succ]
-    rfl
   have hvalue : D * H w + P w * (Hnext * (-(w / 2))) =
       D * H w - Complex.besselJ ((k + 1 : ℕ) : ℂ) w := by
     rw [hnext]
