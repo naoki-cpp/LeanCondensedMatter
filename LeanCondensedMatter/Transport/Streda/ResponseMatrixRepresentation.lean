@@ -63,9 +63,10 @@ theorem regularizedTracedBastinResponseMatrix_antisymm
   intro energy _
   calc
     _ = occupation energy * ((B i j energy - B j i energy) / 2) := by ring
-    _ = _ := by exact congrArg (fun z : ℂ => occupation energy * z)
-      (regularizedBastinTraceIntegrand_antisymm hamiltonian (current i) (current j)
-        energy broadening)
+    _ = _ := by
+      exact congrArg (fun z : ℂ => occupation energy * z)
+        (regularizedBastinTraceIntegrand_antisymm hamiltonian (current i) (current j)
+          energy broadening)
 
 /-- The symmetric projection of the full response is the overlap-free surface integral.
 The conventional II terms cancel and the symmetric I primitive is identified by cyclicity. -/
@@ -132,9 +133,10 @@ theorem regularizedTracedBastinResponseMatrix_symm
       intro energy _
       calc
         _ = occupationDerivative energy * ((P i j energy + P j i energy) / 2) := by ring
-        _ = _ := by exact congrArg (fun z : ℂ => occupationDerivative energy * z)
-          (regularizedStredaSurfacePrimitiveTrace_symm hamiltonian (current i) (current j)
-            energy broadening)
+        _ = _ := by
+          exact congrArg (fun z : ℂ => occupationDerivative energy * z)
+            (regularizedStredaSurfacePrimitiveTrace_symm hamiltonian (current i) (current j)
+              energy broadening)
 
 end
 end QuantumTheory.Transport
