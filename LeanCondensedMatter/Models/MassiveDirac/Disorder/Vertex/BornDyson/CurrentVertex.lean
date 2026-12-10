@@ -59,7 +59,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
     (i j : Fin 2)
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  inPlaneRotationMatrix
+  inPlaneIsotropicMatrix
     (finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
       v m p probeEnergy broadening disorderStrength hbar pMax) i j
 
@@ -99,25 +99,15 @@ denominator is attached. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator
     (i j : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
-  let rung := inPlaneCoefficientVector
+  inPlaneIsotropicMatrix (pauliRungNumerator
     (finiteCutoffContinuumBornEffectiveEnergy
-        .retarded v m probeEnergy broadening disorderStrength hbar pMax *
-      finiteCutoffContinuumBornEffectiveEnergy
-        .advanced v m probeEnergy broadening disorderStrength hbar pMax -
-      finiteCutoffContinuumBornEffectiveMass
-        .retarded v m probeEnergy broadening disorderStrength hbar pMax *
-      finiteCutoffContinuumBornEffectiveMass
-        .advanced v m probeEnergy broadening disorderStrength hbar pMax)
-    (Complex.I *
-      (finiteCutoffContinuumBornEffectiveEnergy
-          .advanced v m probeEnergy broadening disorderStrength hbar pMax *
-        finiteCutoffContinuumBornEffectiveMass
-          .retarded v m probeEnergy broadening disorderStrength hbar pMax -
-      finiteCutoffContinuumBornEffectiveEnergy
-          .retarded v m probeEnergy broadening disorderStrength hbar pMax *
-        finiteCutoffContinuumBornEffectiveMass
-          .advanced v m probeEnergy broadening disorderStrength hbar pMax))
-  inPlaneRotationMatrix rung i j
+      .retarded v m probeEnergy broadening disorderStrength hbar pMax)
+    (finiteCutoffContinuumBornEffectiveEnergy
+      .advanced v m probeEnergy broadening disorderStrength hbar pMax)
+    (finiteCutoffContinuumBornEffectiveMass
+      .retarded v m probeEnergy broadening disorderStrength hbar pMax)
+    (finiteCutoffContinuumBornEffectiveMass
+      .advanced v m probeEnergy broadening disorderStrength hbar pMax)) i j
 
 /-- The common finite-`η` RA denominator product is nonzero whenever the Born-Dyson invertibility
 hypotheses hold. -/
@@ -152,9 +142,9 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
   fin_cases i <;> fin_cases j <;>
     simp [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
-      inPlaneRotationMatrix, inPlaneCoefficientVector,
+      inPlaneIsotropicMatrix, inPlaneCoefficientVector,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      pauliRungAngularCoefficient,
+      pauliRungAngularCoefficient, pauliRungNumerator,
       finiteCutoffContinuumBornDysonScalarCoefficient,
       finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
       mul_inv_rev] <;>
@@ -172,7 +162,8 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
       i j v m p probeEnergy broadening disorderStrength hbar pMax
 
-/-- Normalized finite-cutoff finite-`η` current-rung entry `(i,j)` supplied downstream. -/
+/-- Entry `(i,j)` of the finite-cutoff finite-`η` ladder kernel in the in-plane Pauli basis.
+It is a matrix coefficient of the single-rung action, not a dressed vertex. -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
     (i j : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : ℂ :=
@@ -188,7 +179,7 @@ noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeff
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
     weightedMomentumMeasurePrefactor]
 
-/-- Canonical finite-`η` source-`σₓ` current rung as one in-plane coefficient vector. -/
+/-- First column of the finite-`η` ladder kernel: the single-rung action on `σₓ`. -/
 noncomputable def finiteCutoffContinuumBornDysonCurrentRungVector
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) : InPlaneCoefficientVector :=
   fun output => finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
