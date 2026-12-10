@@ -25602,9 +25602,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.cumulantFromMoment_empty",
@@ -25614,15 +25614,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
+      "Finpartition.weightedCumulantFromMoment_one"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
+      "Finpartition.weightedCumulantFromMoment_one"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26026,6 +26028,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.NormalizedSetFunction.moment_cumulant",
+      "Finpartition.weightedCumulantFromMoment_one",
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
     ],
     "dependencies": [
@@ -26036,9 +26039,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.NormalizedSetFunction.moment_cumulant",
+      "Finpartition.weightedCumulantFromMoment_one",
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27775,7 +27779,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M κ : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    κ ∅ = 0 →\n      (∀ (S : Finset α), M S = Finpartition.weightedMomentFromCumulant w κ S) →\n        Finpartition.weightedCumulantFromMoment w M = κ",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M κ : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    κ ∅ = 0 →\n      (∀ (S : Finset α), S ≠ ∅ → M S = Finpartition.weightedMomentFromCumulant w κ S) →\n        Finpartition.weightedCumulantFromMoment w M = κ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27790,28 +27794,29 @@
     "name": "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
     "externalAxioms": [],
-    "docString": "A normalized moment identity uniquely identifies the recursive inverse\nwith any proposed connected function vanishing at the empty set.",
+    "docString": "Nonempty moment identities uniquely determine the zero-empty recursive inverse.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
+      "Finpartition.weightedCumulantFromMoment_one",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
     "dependencies": [
       "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
       "Finpartition.weightedCumulantFromMoment_empty",
-      "Finpartition.weightedMomentFromCumulant_empty",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
+      "Finpartition.weightedCumulantFromMoment_one",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27868,7 +27873,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (a : α → R) (M : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    M ∅ = 1 →\n      (Finpartition.weightedCumulantFromMoment w fun S => (∏ x ∈ S, a x) * M S) = fun S =>\n        (∏ x ∈ S, a x) * Finpartition.weightedCumulantFromMoment w M S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (a : α → R) (M : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    (Finpartition.weightedCumulantFromMoment w fun S => (∏ x ∈ S, a x) * M S) = fun S =>\n      (∏ x ∈ S, a x) * Finpartition.weightedCumulantFromMoment w M S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27914,6 +27919,49 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (m : Finset α → R),\n  Finpartition.weightedCumulantFromMoment (fun x x_1 => 1) m = Finpartition.cumulantFromMoment m",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.weightedCumulantFromMoment_one",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
+    "externalAxioms": [],
+    "docString": "The ordinary Möbius formula is the unit-weight specialization of the recursive inverse,\nincluding its zero value on empty support.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Finpartition.cumulantFromMoment_empty",
+      "Finpartition.momentFromCumulant_cumulantFromMoment",
+      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
+      "Finpartition.weightedMomentFromCumulant_one"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (partitionWeight : (S : Finset α) → Finpartition S → R) (κ : Finset α → R),\n  Finpartition.weightedMomentFromCumulant partitionWeight κ ∅ = partitionWeight ∅ ⊤",
     "standardAxioms": [
@@ -27935,7 +27983,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.momentFromCumulant_empty",
-      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
     ],
@@ -27944,11 +27991,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.momentFromCumulant_empty",
-      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
       "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28122,16 +28168,18 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
-      "Finpartition.momentFromCumulant_empty"
+      "Finpartition.momentFromCumulant_empty",
+      "Finpartition.weightedCumulantFromMoment_one"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
-      "Finpartition.momentFromCumulant_empty"
+      "Finpartition.momentFromCumulant_empty",
+      "Finpartition.weightedCumulantFromMoment_one"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28146,7 +28194,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    M ∅ = 1 →\n      ∀ (S : Finset α), Finpartition.weightedMomentFromCumulant w (Finpartition.weightedCumulantFromMoment w M) S = M S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    ∀ (S : Finset α),\n      Finpartition.weightedMomentFromCumulant w (Finpartition.weightedCumulantFromMoment w M) S =\n        if S = ∅ then 1 else M S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28161,7 +28209,7 @@
     "name": "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
     "externalAxioms": [],
-    "docString": "A unit-top weighted moment transform reconstructs the original\nnormalized moments from its recursively defined connected weights.",
+    "docString": "Reconstruction recovers every nonempty input moment. The empty moment is one,\nregardless of the input's empty value.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -71770,7 +71818,9 @@
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_eq_besselJ",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.current_gap_eq_hessian_of_moments",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.integral_cubic_resolvent_difference"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -157285,7 +157335,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -157297,17 +157347,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment.0.SecondQuantization.Fermionic.grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of_shifted"
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -180804,6 +180852,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (r v factor h measure gap j R A R₁ A₁ R₂ A₂ : ℂ),\n  gap * j = 2 * v ^ 2 * factor * measure * (R - A) →\n    h ^ 2 * (r * R₂ - R₁) = -r * measure * R →\n      h ^ 2 * (r * A₂ - A₁) = -r * measure * A → r * gap * j = -2 * v ^ 2 * factor * h ^ 2 * (r * (R₂ - A₂) - (R₁ - A₁))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.current_gap_eq_hessian_of_moments",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
+    "externalAxioms": [],
+    "docString": "Combine two scalar Hessian moment identities with a current difference.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n              QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar pMax\n              radius -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n              QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar pMax\n              radius =\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              ↑p * PolarRadialKernels.polarFourierZerothAngularKernel (p * radius / hbar) *\n                ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                      QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar\n                      pMax)⁻¹ -\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                      QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar\n                      pMax)⁻¹)",
     "standardAxioms": [
       "Classical.choice",
@@ -180970,6 +181060,48 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (v b : ℝ) (measure factor : ℂ) (K R A : ℝ → ℂ),\n  measure * ∫ (p : ℝ) in 0..b, 2 * ↑p * K p * (↑(v * p) ^ 2 * factor) * (R p - A p) =\n    2 * ↑v ^ 2 * factor * measure * ∫ (p : ℝ) in 0..b, ↑p ^ 3 * K p * (R p - A p)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.integral_cubic_resolvent_difference",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
+    "externalAxioms": [],
+    "docString": "Normalize a cubic Fourier moment before specializing the scalar weights.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -189485,8 +189617,7 @@
     ],
     "dependencies": [
       "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
-      "SecondQuantization.Fermionic.externalSubsetMomentSeries_empty"
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_top"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
