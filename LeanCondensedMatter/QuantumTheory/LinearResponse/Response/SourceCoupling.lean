@@ -104,7 +104,8 @@ theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
   change (-(Complex.I / (hbar : ℂ))) *
     expectation.toContinuousLinearMap
       ((-(f s : ℂ)) • ⁅heisenbergEvolution U t A, heisenbergEvolution U s B⁆) = _
-  simp [retardedSusceptibility, hs'.2, commutatorSusceptibility, smul_eq_mul] <;> ring
+  simp [retardedSusceptibility, hs'.2, commutatorSusceptibility]
+  ring
 
 /-- The full causal response of a channel is the derivative of the actual source-dependent
 expectation. The observable need only be differentiable at zero source amplitude; its value and
