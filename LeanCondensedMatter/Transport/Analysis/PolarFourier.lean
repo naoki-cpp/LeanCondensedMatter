@@ -6,13 +6,14 @@ import Mathlib.LinearAlgebra.Matrix.DotProduct
 set_option linter.style.header false
 
 /-!
-# Physical momentum Fourier phases and polar transform
+# Momentum-to-position inverse Fourier integral in polar coordinates
 
-The Cartesian phase is defined for arbitrary finite dimension. The two-dimensional
-angular Fourier–Bessel kernel and its analytic identities are provided by
-`Analysis.Fourier.PolarRadialKernels.Core`. This physical adapter relates polar
-momenta to Cartesian Fourier phases and defines the finite-cutoff transform
-with the continuum momentum measure `d²p / (2πℏ)²`.
+We use the convention `exp(+i p·r/ℏ)` for momentum-to-position reconstruction,
+with `p` the momentum, not the wave vector `k = p/ℏ`. The two-dimensional
+Fourier–Bessel kernels are provided by `Analysis.Fourier.PolarRadialKernels.Core`.
+The inverse Fourier integral has the measure `d²p / (2πℏ)²` and a finite radial cutoff.
+The physical interpretation takes `ℏ ≠ 0` and a nonnegative cutoff; the interval
+integral is defined algebraically for all real parameters.
 -/
 
 namespace QuantumTheory
@@ -27,38 +28,21 @@ noncomputable section
 open MeasureTheory
 open scoped Interval ComplexConjugate
 
-/-- Physical finite-dimensional Fourier phase `exp(i p·r / ℏ)` in Cartesian coordinates. -/
-def physicalMomentumFourierPhase {n : ℕ}
-    (hbar : ℝ) (momentum position : Fin n → ℝ) : ℂ :=
-  Complex.exp
-    (Complex.I * ((((dotProduct momentum position) / hbar : ℝ) : ℂ)))
-
-/-- The physical polar Fourier phase at a polar real-space point depends only on the angular
-difference `θ - φ`. -/
-theorem physicalMomentumFourierPhase_polarPoint2D
-    (hbar p θ radius angle : ℝ) :
-    physicalMomentumFourierPhase hbar (polarPoint2D p θ) (polarPoint2D radius angle) =
-      polarFourierRadialPhase (p * radius / hbar) (θ - angle) := by
-  unfold physicalMomentumFourierPhase polarFourierRadialPhase
-  rw [dotProduct_polarPoint2D]
-  apply congrArg Complex.exp
-  push_cast
-  ring_nf
-
-/-- Finite-cutoff polar Fourier transform of a complex scalar momentum field with the physical
-momentum measure `d²p / (2πℏ)²` included exactly once. -/
-noncomputable def finiteCutoffPhysicalMomentumPolarFourier
+/-- Finite-cutoff inverse Fourier integral of a complex momentum field in polar coordinates,
+including the momentum measure `d²p / (2πℏ)²` exactly once. -/
+noncomputable def finiteCutoffMomentumPolarInverseFourier
     (hbar pMax : ℝ) (field : ℝ → ℝ → ℂ) (r : Fin 2 → ℝ) : ℂ :=
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        ((p : ℂ) * physicalMomentumFourierPhase hbar (polarPoint2D p θ) r) * field p θ
+        ((p : ℂ) * Complex.exp
+          (Complex.I * (((dotProduct (polarPoint2D p θ) r / hbar : ℝ) : ℂ)))) * field p θ
 
-/-- Finite-cutoff polar Fourier reduction of canonical harmonic coefficients at an arbitrary polar
-real-space point. -/
-theorem finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics
+/-- Inverse Fourier integral of angular harmonic coefficients at an arbitrary polar
+position, reduced to the zeroth, first and second angular kernels. -/
+theorem finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
     (hbar pMax radius angle : ℝ) (coefficients : ℝ → AngularHarmonicCoefficients ℂ) :
-    finiteCutoffPhysicalMomentumPolarFourier hbar pMax
+    finiteCutoffMomentumPolarInverseFourier hbar pMax
         (fun p θ => (coefficients p).eval θ) (polarPoint2D radius angle) =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
@@ -72,11 +56,20 @@ theorem finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics
                     (((Real.sin angle : ℝ) : ℂ) ^ 2)) * (coefficients p).secondCosine +
                   (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
                     (coefficients p).secondMixed)) := by
-  unfold finiteCutoffPhysicalMomentumPolarFourier
+  unfold finiteCutoffMomentumPolarInverseFourier
   apply congrArg (((momentumMeasurePrefactor hbar : ℝ) : ℂ) * ·)
   apply intervalIntegral.integral_congr
   intro p _
-  simp_rw [physicalMomentumFourierPhase_polarPoint2D]
+  have hphase (θ : ℝ) :
+      Complex.exp (Complex.I * (((dotProduct (polarPoint2D p θ)
+        (polarPoint2D radius angle) / hbar : ℝ) : ℂ))) =
+        polarFourierRadialPhase (p * radius / hbar) (θ - angle) := by
+    unfold polarFourierRadialPhase
+    rw [dotProduct_polarPoint2D]
+    apply congrArg Complex.exp
+    push_cast
+    ring_nf
+  simp_rw [hphase]
   exact integral_polarFourierRadialPhase_harmonicCoefficients_shifted (coefficients p)
     (p * radius / hbar) p angle
 
