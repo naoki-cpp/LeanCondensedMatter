@@ -288,6 +288,19 @@ noncomputable def advancedResolvent
     (hamiltonian : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
   spectralResolvent .advanced hamiltonian energy broadening
 
+/-- The advanced resolvent is the lower-half-plane Laplace integral of the reversed
+bounded evolution (time in units of reduced Planck's constant). -/
+theorem advancedResolvent_eq_integral_boundedEvolution
+    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (energy broadening : ℝ) (hη : 0 < broadening) :
+    advancedResolvent hamiltonian energy broadening =
+      Complex.I • ∫ t : ℝ in Set.Ioi 0,
+        Complex.exp (Complex.I * (-spectralParameter .advanced energy broadening) * (t : ℂ)) •
+          LinearPMap.boundedEvolution hamiltonian (-t) := by
+  exact LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time hamiltonian hself
+    (spectralParameter .advanced energy broadening) (by
+      simpa [spectralParameter_im, SpectralSide.regulator, SpectralSide.sign] using neg_lt_zero.mpr hη)
+
 /-- The side-indexed shifted operator multiplied by the canonical spectral resolvent is the
 identity. -/
 theorem spectralShift_mul_spectralResolvent
