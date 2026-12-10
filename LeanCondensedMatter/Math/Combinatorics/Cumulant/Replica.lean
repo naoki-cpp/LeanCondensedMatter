@@ -129,7 +129,7 @@ theorem sum_partitionProduct_momentFromCumulant_partsCard_eq
         (Nat.stirlingSecond ρ.parts.card k : R) * partitionProduct κ ρ := by
           apply Fintype.sum_congr
           intro ρ
-          simp [card_coarsenings_parts_eq_stirlingSecond, nsmul_eq_mul]
+          simp [card_coarsenings_with_card_parts_eq_stirlingSecond, nsmul_eq_mul]
 
 
 section Ring
