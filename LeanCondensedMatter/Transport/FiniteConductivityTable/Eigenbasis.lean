@@ -209,6 +209,7 @@ theorem infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann
         eigenbasisNormalizedFunctional system data channel.observableVariation) *
       finiteVolumeConductivityNormalization volume ω η = _
   rw [finiteLehmannTableResponse_ofEigenbasis]
+  simp only [finiteConductivityTableOfEigenbasis, finiteLehmannTableOfEigenbasis]
 
 end
 end QuantumTheory.Transport
