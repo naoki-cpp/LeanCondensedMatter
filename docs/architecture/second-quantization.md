@@ -290,7 +290,7 @@ condition and the parity of the two one-legged external vertices proves that the
 always coincide.
 
 
-`PairingOn.IsIrreducibleOn` owns the mathematical cut-connectivity predicate for any vertex
+`PairingOn.IsBridgeFreeOn` owns the mathematical cut-connectivity predicate for any vertex
 domain. It removes a selected *pair*, not the simple-graph edge representing potentially parallel
 pairs. `ExternalInsertionDiagram.IsOneParticleIrreducible` in `ExternalInsertion.Core.Diagram`
 specializes this predicate to the interaction sector and excludes the zero-interaction bare line.

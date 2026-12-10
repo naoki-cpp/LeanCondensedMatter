@@ -110,8 +110,8 @@ import crossing geometry. Products use `PairingOn.prod_pairs_eq_prod_of_equiv` d
 parities and position-inversion parity for any two-family presentation of the normalized pairs.
 The binary split is a downstream specialization via its normalized-pair equivalence.
 
-The within-sector crossing sums use `PairingOn.sum_sum_crosses_map_eq_crossingCount`, obtained by
-reindexing the normalized-pair crossing count and applying `crosses_map_iff`.
+The within-sector crossing sums use `PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount`, obtained by
+reindexing the normalized-pair crossing count and applying `orientedCrosses_map_iff`.
 The binary parity laws allow endpoint reversals; the compatible-endpoint hypotheses of family
 component crossings do not replace those laws directly.
 

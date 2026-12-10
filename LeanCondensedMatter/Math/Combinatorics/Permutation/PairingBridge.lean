@@ -68,9 +68,9 @@ private theorem exchangeUnitWeight_neg_one_pow {R : Type*} [CommSemiring R]
 private theorem exchangeUnitWeight_sign_eq_cycleWeight {α R : Type*}
     [Fintype α] [DecidableEq α] [CommSemiring R]
     (ζ : R) (hζ : ζ * ζ = 1) (σ : Equiv.Perm α) :
-    exchangeUnitWeight ζ (Equiv.Perm.sign σ) = ζ ^ cycleDefect σ := by
+    exchangeUnitWeight ζ (Equiv.Perm.sign σ) = ζ ^ (transpositionGenerators α).wordLength σ := by
   rw [Equiv.Perm.sign_of_cycleType, exchangeUnitWeight_neg_one_pow ζ hζ]
-  exact pow_eq_pow_of_modEq (n := 2) (cycleDefect_mod_two σ) (by simpa only [pow_two] using hζ)
+  exact pow_eq_pow_of_modEq (n := 2) (transposition_wordLength_mod_two σ) (by simpa only [pow_two] using hζ)
 
 /-! ## Private pairing ↔ permutation implementation -/
 
@@ -210,7 +210,7 @@ noncomputable def sideSplittingWeight {R : Type*} [CommSemiring R]
 private theorem pairingWeight_sidePairing {R : Type*} [CommSemiring R]
     (ζ : R) (hζ : ζ * ζ = 1) (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
     ζ ^ (sidePairing e σ).crossingCount =
-      sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ζ ^ cycleDefect σ := by
+      sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ζ ^ (transpositionGenerators (Fin m)).wordLength σ := by
   have h := congrArg (exchangeUnitWeight ζ)
     (neg_one_pow_crossingCount_eq_of_sidePairing e σ)
   simp only [exchangeUnitWeight_mul ζ hζ, exchangeUnitWeight_neg_one_pow ζ hζ] at h
