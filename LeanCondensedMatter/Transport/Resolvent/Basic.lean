@@ -273,7 +273,7 @@ noncomputable def retardedResolvent
 /-- The existing retarded resolvent is the positive-time Laplace transform of the
 bounded Schrödinger evolution, with time measured in units of reduced Planck's constant.
 The positive regulator supplies convergence; no independent Green operator is introduced. -/
-theorem retardedResolvent_eq_integral_boundedUnitaryEvolution
+theorem retardedResolvent_eq_integral_boundedEvolution
     (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
     (energy broadening : ℝ) (hη : 0 < broadening) :
     retardedResolvent hamiltonian energy broadening =
