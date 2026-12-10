@@ -25,77 +25,16 @@ theorem reachable_sup_edge_of_reachable
     (hab : G.Reachable a b) {u v : V}
     (h : (G ⊔ SimpleGraph.edge a b).Reachable u v) :
     G.Reachable u v := by
-  refine h.elim ?_
-  intro p
-  induction p with
-  | nil =>
-      exact SimpleGraph.Reachable.refl _
-  | @cons x y z hxy p ih =>
-      have hxy' : G.Reachable x y := by
-        rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) x y).1 hxy with hG | hEdge
-        · exact SimpleGraph.Adj.reachable hG
-        · rcases ((SimpleGraph.edge_adj a b x y).1 hEdge).1 with
-            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact hab
-          · exact hab.symm
-      exact hxy'.trans (ih p.reachable)
-
-/-- If a walk from `x` to `a` uses edges of a graph together with the one
-edge `a-b`, then `x` was already connected to `a` or `b` in the original graph. -/
-theorem reachable_one_endpoint_of_reachable_sup_edge
-    (G : SimpleGraph V) (a b x : V)
-    (h : (G ⊔ SimpleGraph.edge a b).Reachable x a) :
-    G.Reachable x a ∨ G.Reachable x b := by
-  have transport {u v : V}
-      (p : (G ⊔ SimpleGraph.edge a b).Walk u v)
-      (hv : G.Reachable v a ∨ G.Reachable v b) :
-      G.Reachable u a ∨ G.Reachable u b := by
-    induction p with
-    | nil =>
-        exact hv
-    | @cons u v w huv p ih =>
-        have htail : G.Reachable v a ∨ G.Reachable v b := ih hv
-        rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) u v).1 huv with hG | hedge
-        · rcases htail with ha | hb
-          · exact Or.inl ((SimpleGraph.Adj.reachable hG).trans ha)
-          · exact Or.inr ((SimpleGraph.Adj.reachable hG).trans hb)
-        · rcases ((SimpleGraph.edge_adj a b u v).1 hedge).1 with
-            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact Or.inl (SimpleGraph.Reachable.refl _)
-          · exact Or.inr (SimpleGraph.Reachable.refl _)
-  exact h.elim fun p => transport p (Or.inl (SimpleGraph.Reachable.refl a))
-
-/-- When adding one edge makes a graph preconnected, two vertices still disconnected in
-the original graph belong to opposite endpoint components. -/
-theorem endpoints_opposite_sides_of_sup_edge_preconnected
-    (G : SimpleGraph V) (a b s t : V)
-    (hpre : (G ⊔ SimpleGraph.edge a b).Preconnected)
-    (hsep : ¬ G.Reachable s t) :
-    (G.Reachable s a ∧ G.Reachable t b) ∨
-      (G.Reachable s b ∧ G.Reachable t a) := by
-  rcases G.reachable_one_endpoint_of_reachable_sup_edge a b s (hpre s a) with hsa | hsb
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b t (hpre t a) with hta | htb
-    · exact False.elim (hsep (hsa.trans hta.symm))
-    · exact Or.inl ⟨hsa, htb⟩
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b t (hpre t a) with hta | htb
-    · exact Or.inr ⟨hsb, hta⟩
-    · exact False.elim (hsep (hsb.trans htb.symm))
-
-/-- If adjoining one edge gives a preconnected graph but two vertices remain
-disconnected without it, every vertex lies in one of their two components. -/
-theorem reachable_side_of_sup_edge_preconnected
-    (G : SimpleGraph V) (a b s t : V)
-    (hpre : (G ⊔ SimpleGraph.edge a b).Preconnected)
-    (hsep : ¬ G.Reachable s t) (v : V) :
-    G.Reachable s v ∨ G.Reachable t v := by
-  rcases G.endpoints_opposite_sides_of_sup_edge_preconnected a b s t hpre hsep with
-    ⟨hsa, htb⟩ | ⟨hsb, hta⟩
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b v (hpre v a) with hva | hvb
-    · exact Or.inl (hsa.trans hva.symm)
-    · exact Or.inr (htb.trans hvb.symm)
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b v (hpre v a) with hva | hvb
-    · exact Or.inr (hta.trans hva.symm)
-    · exact Or.inl (hsb.trans hvb.symm)
+  have hle : (G ⊔ SimpleGraph.edge a b).Adj ≤ Relation.ReflTransGen G.Adj := by
+    intro x y hxy
+    rw [← G.reachable_eq_reflTransGen]
+    rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) x y).1 hxy with hG | hEdge
+    · exact hG.reachable
+    · rcases ((SimpleGraph.edge_adj a b x y).1 hEdge).1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hab
+      · exact hab.symm
+  rw [reachable_iff_reflTransGen] at h ⊢
+  exact Relation.reflTransGen_closed hle u v h
 
 /-- A path in a subgraph can avoid an edge when both endpoints of the path
 are disconnected from one endpoint of that edge after its deletion in the
