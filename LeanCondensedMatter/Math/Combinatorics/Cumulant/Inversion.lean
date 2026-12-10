@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius
 
 set_option linter.style.header false
@@ -10,8 +11,10 @@ The finite-set moment transform is defined over commutative semirings in
 `Combinatorics/Cumulant/Moment.lean`. This module adds the Möbius-inverse cumulant transform and the
 pointwise inversion theorems, which require a commutative ring. Their low-level pointwise inversion
 requires a nonempty finite set. The empty moment is one, while the empty cumulant is zero,
-as in the partition-weighted inverse and the formal-log convention. The bundled equivalence
-in `Combinatorics/Cumulant/Normalized.lean` enforces these distinct boundary values.
+as in the partition-weighted inverse and the formal-log convention. The moment–cumulant equivalence
+below enforces these distinct boundary values. See Speed, Aust. J. Stat. 25 (1983), 378–388.
+The same inversion identifies the cumulants of a multiplicatively weighted object family with
+its connected-object weights.
 -/
 
 open IncidenceAlgebra
@@ -92,4 +95,45 @@ theorem weightedCumulantFromMoment_one (m : Finset α → R) :
   intro S hS
   rw [weightedMomentFromCumulant_one, momentFromCumulant_cumulantFromMoment m hS]
 
+/-- Zero-empty cumulant coordinates and unit-empty moment coordinates are equivalent. -/
+noncomputable def momentCumulantEquiv :
+    {f : Finset α → R // f ∅ = 0} ≃ {f : Finset α → R // f ∅ = 1} where
+  toFun κ := ⟨momentFromCumulant κ.val, momentFromCumulant_empty κ.val⟩
+  invFun m := ⟨cumulantFromMoment m.val, cumulantFromMoment_empty m.val⟩
+  left_inv κ := by
+    apply Subtype.ext
+    funext S
+    change cumulantFromMoment (momentFromCumulant κ.val) S = κ.val S
+    by_cases hS : S = ∅
+    · subst S
+      rw [cumulantFromMoment_empty, κ.property]
+    · exact cumulantFromMoment_momentFromCumulant κ.val hS
+  right_inv m := by
+    apply Subtype.ext
+    funext S
+    change momentFromCumulant (cumulantFromMoment m.val) S = m.val S
+    by_cases hS : S = ∅
+    · subst S
+      rw [momentFromCumulant_empty, m.property]
+    · exact momentFromCumulant_cumulantFromMoment m.val hS
+
 end Finpartition
+
+namespace Combinatorics
+
+namespace MultiplicativeWeight
+
+variable {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
+
+/-- On a nonempty set, the cumulant of the object moment is the connected-object
+contribution. -/
+theorem cumulantFromMoment_objectMoment_eq_connectedContribution
+    {S : Finset α} (hS : S ≠ ∅) :
+    Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S := by
+  rw [show W.objectMoment = Finpartition.momentFromCumulant W.connectedContribution from
+    funext fun T => W.objectMoment_eq_momentFromCumulant T]
+  exact Finpartition.cumulantFromMoment_momentFromCumulant W.connectedContribution
+    (S := S) hS
+
+end MultiplicativeWeight
+end Combinatorics

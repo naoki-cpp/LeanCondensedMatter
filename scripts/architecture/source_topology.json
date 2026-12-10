@@ -179,7 +179,6 @@
       ],
       "forbiddenPrefixes": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius",
         "Mathlib.Data.Complex",
         "Mathlib.LinearAlgebra.Matrix.Determinant",
@@ -194,7 +193,6 @@
       ],
       "forbiddenPrefixes": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant"
       ]
     },

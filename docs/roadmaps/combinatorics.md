@@ -52,7 +52,7 @@ cumulantFromMoment m ∅ = 0.
 
 The two constructions are mutual inverses on nonempty sets. The empty moment is always one,
 and the empty cumulant is zero. The bundled equivalence between these two domains in
-`Math/Combinatorics/Cumulant/Normalized.lean` removes the pointwise nonemptiness condition;
+`Math/Combinatorics/Cumulant/Inversion.lean` removes the pointwise nonemptiness condition;
 the zero convention agrees with normalized formal logarithms and the weighted cumulant inverse.
 The recursive unit-top weighted inverse reconstructs nonempty moments without any assumption on the
 input empty value. With all partition weights equal to one, `weightedCumulantFromMoment_one`
@@ -76,7 +76,7 @@ Physics-specific notions of state or operator independence belong downstream.
 Status: `proved`.
 
 `Math/Combinatorics/Cumulant/ConnectedDecomposition.lean` and
-`Math/Combinatorics/Cumulant/Normalized.lean` package multiplicative
+`Math/Combinatorics/Cumulant/Inversion.lean` package multiplicative
 connected-component decompositions and identify their connected contributions with finite-set
 cumulants. These are the combinatorial APIs consumed by linked-cluster developments.
 
