@@ -643,7 +643,6 @@ noncomputable def connectedDecomposition (Leg : Label → Type*)
     [Fintype Label] [∀ a, Fintype (Leg a)] : ConnectedDecomposition α where
   Object S := VertexDiagram Leg S
   ConnectedObject S := {d : VertexDiagram Leg S // d.IsConnected}
-  fintypeObject _ := inferInstance
   fintypeConnectedObject _ := Fintype.ofFinite _
   decompose _ := componentDecompositionEquiv
 

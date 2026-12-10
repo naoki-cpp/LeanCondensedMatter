@@ -9,7 +9,8 @@ set_option linter.style.header false
 
 A combinatorial object family may decompose uniquely into a partition of its vertex set and one
 connected object on every block. Weight data are layered separately, so the same decomposition can
-be reused with different coefficient rings and physical amplitudes.
+be reused with different coefficient rings and physical amplitudes. Only the connected-object family
+requires a finite enumeration; finiteness of all objects follows from the decomposition equivalence.
 
 The finite-sum factorization retains an arbitrary partition-dependent coefficient. Multiplicative
 weights specialize that coefficient to one, giving the ordinary moment identity.
@@ -28,8 +29,6 @@ structure ConnectedDecomposition (α : Type u) [DecidableEq α] where
   Object : Finset α → Type v
   /-- Connected objects supported on a finite vertex set. -/
   ConnectedObject : Finset α → Type v
-  /-- Finiteness of the object family on each finite vertex set. -/
-  fintypeObject : ∀ S, Fintype (Object S)
   /-- Finiteness of the connected-object family on each finite vertex set. -/
   fintypeConnectedObject : ∀ S, Fintype (ConnectedObject S)
   /-- Equivalence between an object and its partition-indexed connected components. -/
@@ -49,10 +48,19 @@ structure MultiplicativeWeight {α : Type*} [DecidableEq α]
 
 namespace ConnectedDecomposition
 
-attribute [local instance] ConnectedDecomposition.fintypeObject
-  ConnectedDecomposition.fintypeConnectedObject
+attribute [local instance] ConnectedDecomposition.fintypeConnectedObject
 
-variable {α R : Type*} [DecidableEq α] [CommSemiring R]
+variable {α : Type*} [DecidableEq α]
+
+/-- The finite object family is enumerated by its partition-indexed connected components. -/
+noncomputable def fintypeObject (D : ConnectedDecomposition α) (S : Finset α) :
+    Fintype (D.Object S) := by
+  classical
+  exact Fintype.ofEquiv _ (D.decompose S).symm
+
+attribute [local instance] ConnectedDecomposition.fintypeObject
+
+variable {R : Type*} [CommSemiring R]
 
 /-- A connected decomposition transports object weights on a fixed support to a partition-weighted
 moment. The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed.

@@ -348,7 +348,6 @@ private noncomputable def permutationConnectedDecomposition
     (α : Type*) [DecidableEq α] [Fintype α] : ConnectedDecomposition α where
   Object := SupportedPerm
   ConnectedObject := SingleOrbitPerm
-  fintypeObject := fun _ => Fintype.ofFinite _
   fintypeConnectedObject := fun _ => Fintype.ofFinite _
   decompose := fun S =>
     { toFun := decomposePermutation S
