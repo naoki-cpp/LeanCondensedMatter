@@ -238,23 +238,26 @@ covariance from a hopping-preserving configuration symmetry. For a planar
 quarter-turn, apply `ConductivityTensor.isQuarterTurnInvariant_iff_isPlanarIsotropic`
 to the resulting tensor constraint. A proper rotation does not forbid Hall response.
 
-## Static response identification
+## Static response and regularization boundary
 
-`Streda.StaticChannelIdentification` owns the conditional identification of a complete static
-channel response with the traced Bastin integral. `StaticChannelTracedBastinIdentity` is an explicit
-assumption equating the vertex response to `V (-η)` times the traced integral minus the
-observable-variation expectation. It does not prove a model-specific Ward identity. Measured and
-source operators remain independent; the complete response includes the observable variation
-before the static electric-field normalization is cancelled. This differs from the vertex-only
-representation consumed by `Streda.GeneralizedStatic`. Nonzero switching rate suffices for
-normalization cancellation; the spectral integral identification requires positive switching rate.
+`FiniteConductivityTable.finiteConductivityTableValue_eq_subtractedLehmann` proves the
+exact finite spectral subtraction at positive switching rate. The normalized physical
+channel theorem in `FiniteConductivityTable.Eigenbasis` uses the existing Lehmann response
+and its actual contact. Occupations must agree within degenerate eigenspaces. The static
+residual is `χ(0,0) + ⟨C⟩`, where the zero-rate value is the algebraic Lehmann evaluation,
+not an unsubtracted time integral. The conventional subtracted Kubo–Greenwood term has
+one unshifted energy gap and one shifted gap. A static contact cancellation requires
+an independently proved physical identity (for example from a consistent gauge coupling).
 
-For finite disorder ensembles, apply `FiniteDisorderEnsemble.average` directly to the
-configuration-wise `finiteKuboBastinSpectralChannelResponse` with the common finite-volume
-normalization at zero driving frequency.
-A per-configuration `StaticChannelTracedBastinIdentity`, if available, can be applied under that
-finite average without a second-quantization-specific averaging wrapper. The Ward/f-sum identity
-is still a model-dependent assumption, not established by ensemble averaging.
+Do not equate this exact finite-rate response to the separately regularized traced
+Bastin kernel merely by identifying its single-particle broadening with `ℏη`.
+The exact spectral measure in the Bastin derivation and a finite Lorentzian replacing it
+are different objects; a controlled bridge requires spectral-measure/limit arguments.
+See Bastin et al., J. Phys. Chem. Solids 32, 1811–1824 (1971),
+[doi:10.1016/S0022-3697(71)80147-6](https://doi.org/10.1016/S0022-3697(71)80147-6),
+and [On the delta function broadening in the Kubo–Greenwood equation](https://doi.org/10.1016/j.cpc.2020.107714).
+Finite disorder averages preserve exact identities, not an unproved identification
+between these regularizations.
 
 ## Disorder boundary
 
