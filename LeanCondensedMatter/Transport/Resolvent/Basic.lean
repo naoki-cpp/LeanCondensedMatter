@@ -192,24 +192,6 @@ theorem resolvent_spectralParameterOfRegulator_mul_spectralShift
   rw [spectrum.resolvent_eq hres]
   exact hres.val_inv_mul
 
-/-- The resolvent quadratic form has the signed-regulator Herglotz identity in the orientation
-`⟪Gv,v⟫`. -/
-theorem im_inner_resolvent_spectralParameterOfRegulator_apply_self
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (v : H) :
-    (inner ℂ
-      (resolvent hamiltonian (spectralParameterOfRegulator energy regulator) v) v).im =
-      regulator *
-        ‖resolvent hamiltonian (spectralParameterOfRegulator energy regulator) v‖ ^ 2 := by
-  have him := QuantumTheory.im_inner_rightInverse_apply_self hamiltonian 0
-    (resolvent hamiltonian (spectralParameterOfRegulator energy regulator)) hself
-    (spectralParameterOfRegulator energy regulator)
-    (by
-      rw [sub_zero]
-      exact spectralShift_mul_resolvent_spectralParameterOfRegulator
-        hamiltonian hself energy regulator hregulator) v
-  simpa using him
-
 /-- Uniform resolvent norm bound for a bounded self-adjoint Hamiltonian at any nonzero
 signed regulator: no spectral gap or finite-dimensionality is needed. -/
 theorem norm_resolvent_spectralParameterOfRegulator_le
