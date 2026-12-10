@@ -634,7 +634,7 @@ private theorem inner_bornLaplaceDoubleCommutator_diag
   have hC (i j : ι) : inner ℂ (b i) (C (b j)) =
       ((occupation j : ℂ) - (occupation i : ℂ)) * inner ℂ (b i) (W (b j)) := by
     change inner ℂ (b i) ((W * A.1 - A.1 * W) (b j)) = _
-    simp only [ContinuousLinearMap.sub_apply, mul_apply_eq_comp, inner_sub_right]
+    simp only [sub_apply, mul_apply_eq_comp, inner_sub_right]
     rw [hdiag j, map_smul, inner_smul_right,
       ← A.2.isSymmetric.apply_clm (b i) (W (b j)), hdiag i, inner_smul_left]
     simp [sub_mul]
@@ -652,7 +652,7 @@ private theorem inner_bornLaplaceDoubleCommutator_diag
       exact (ensemble.impurityPotential ω).2.isSymmetric.apply_clm _ _
     rw [← hc, Complex.mul_conj, Complex.normSq_eq_norm_sq]
   change inner ℂ (b m) ((V * C - C * V) (b m)) = _
-  rw [ContinuousLinearMap.sub_apply, inner_sub_right, hprod, hprod, ← Finset.sum_sub_distrib]
+  rw [sub_apply, inner_sub_right, hprod, hprod, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro n _
   rw [hC n m, hC m n, hW n m, hW m n]
@@ -715,7 +715,8 @@ theorem inner_regularizedBornCollisionIntegral_diag
     have hh : (hbar : ℂ) ≠ 0 := by exact_mod_cast hbar_pos.ne'
     dsimp only [c]
     push_cast
-    field_simp [hh] <;> simp [Complex.I_mul_I]
+    field_simp [hh]
+    simp
   simp only [smul_eq_mul]
   rw [← mul_assoc, ← neg_mul, hc]
   simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
