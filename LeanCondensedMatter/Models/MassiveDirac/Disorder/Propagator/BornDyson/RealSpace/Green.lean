@@ -41,7 +41,7 @@ noncomputable def finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)
     (r : Fin 2 → ℝ) : Matrix2 :=
   fun i j =>
-    finiteCutoffPhysicalMomentumPolarFourier hbar pMax
+    finiteCutoffMomentumPolarInverseFourier hbar pMax
       (fun p θ =>
         finiteCutoffContinuumBornDysonGreenMatrix
           side v m (p * Real.cos θ) (p * Real.sin θ)
@@ -169,7 +169,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
     simpa only [entryHarmonics, AngularHarmonicCoefficients.eval_map,
       Matrix.entryLinearMap_apply] using congrArg (fun M : Matrix2 => M i j) (hfield p θ)
   change
-    finiteCutoffPhysicalMomentumPolarFourier hbar pMax
+    finiteCutoffMomentumPolarInverseFourier hbar pMax
         (fun p θ =>
           finiteCutoffContinuumBornDysonGreenMatrix
             side v m (p * Real.cos θ) (p * Real.sin θ)
@@ -180,7 +180,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
     entryHarmonics, AngularHarmonicCoefficients.map, harmonics, data,
     finiteCutoffContinuumBornDysonRadialPauliData, Matrix.zero_apply,
     smul_eq_mul] using
-    (finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics
+    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
       hbar pMax radius angle (entryHarmonics i j))
 
 /-- The radial-axis Green matrix follows by setting the polar angle to zero in the
