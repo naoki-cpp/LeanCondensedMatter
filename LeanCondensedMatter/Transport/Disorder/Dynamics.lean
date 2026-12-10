@@ -49,7 +49,6 @@ theorem regularizedBornRate_eq_energyWidth
   have hd' : (hbar * η) ^ 2 + gap ^ 2 ≠ 0 := by positivity
   unfold regularizedBornRate Lorentzian.spectralKernel
   field_simp [hhbar.ne', hd, hd']
-  ring
 
 /-- The energy-integrated positive-rate Born kernel converges to the
 on-shell weight times the golden-rule prefactor. The weight is supplied
@@ -93,6 +92,8 @@ theorem tendsto_integral_regularizedBornRate
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro gap _
+  change (2 / hbar) * (Lorentzian.spectralKernel gap (hbar * η) * weight gap) =
+    regularizedBornRate hbar η gap (weight gap)
   rw [regularizedBornRate_eq_energyWidth hbar η gap (weight gap) hhbar hη, mul_assoc]
 
 end QuantumTheory.Transport
