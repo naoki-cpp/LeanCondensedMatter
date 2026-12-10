@@ -20634,7 +20634,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.integral_vectorSpectralMeasure",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarSpectral",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarMeasure",
     "externalAxioms": [],
     "docString": "The scalar vector measure represents every continuous real spectral test function.",
     "directWrapperTargetModule": null,
@@ -20642,7 +20642,7 @@
     "dependents": [
       "ContinuousLinearMap.spectralPVM_represents_continuous",
       "ContinuousLinearMap.vectorSpectralMeasure_univ",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_inner"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_inner"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -20650,7 +20650,7 @@
     "compiledConsumers": [
       "ContinuousLinearMap.spectralPVM_represents_continuous",
       "ContinuousLinearMap.vectorSpectralMeasure_univ",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_inner"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_inner"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -21452,7 +21452,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.spectralEvent_diagonal",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
     "externalAxioms": [],
     "docString": "Its diagonal matrix elements are scalar spectral masses.",
     "directWrapperTargetModule": null,
@@ -21462,7 +21462,7 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.spectralOperatorIntegral_diagonal",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralIndicator_memLp"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralIndicator_memLp"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -21497,7 +21497,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.spectralEvent_mul",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
     "externalAxioms": [],
     "docString": "Spectral projections multiply by intersection of measurable events.",
     "directWrapperTargetModule": null,
@@ -21508,7 +21508,7 @@
       "ContinuousLinearMap.spectralEvent_diagonal",
       "ContinuousLinearMap.spectralL2_inner",
       "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEvent_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEvent_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -21541,26 +21541,26 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.spectralL2_inner",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
     "externalAxioms": [],
     "docString": "The complex inner product of two real cyclic spectral vectors is their real L² pairing.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.spectralEvent_mul",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_inner"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_inner"
     ],
     "dependencies": [
       "ContinuousLinearMap.spectralL2_toLp",
       "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralDense",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_inner"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralDense",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_inner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.spectralEvent_mul",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_inner"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_inner"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -21590,27 +21590,27 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.spectralL2_toLp",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.spectralL2_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_inner",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
     ],
     "dependencies": [
       "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralDense",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_norm"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralDense",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_norm"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.spectralL2_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_inner",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -21682,7 +21682,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.spectralOperatorIntegral_diagonal",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -21693,7 +21693,7 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.coe_diagonalExpectationValue",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_inner"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_inner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -22006,7 +22006,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarSpectral",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarMeasure",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -22017,12 +22017,12 @@
       "ContinuousLinearMap.spectralL2_toLp",
       "ContinuousLinearMap.vectorSpectralMeasure_univ",
       "QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralDense",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_smul_add",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralIndicator_memLp"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralDense",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_inner",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_norm",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_inner",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_smul_add",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralIndicator_memLp"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -22034,12 +22034,12 @@
       "ContinuousLinearMap.spectralL2_toLp",
       "ContinuousLinearMap.vectorSpectralMeasure_univ",
       "QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralDense",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_smul_add",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralIndicator_memLp"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralDense",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_inner",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_norm",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_inner",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_smul_add",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralIndicator_memLp"
     ],
     "compiledConsumerCount": 12,
     "axioms": [
@@ -22069,7 +22069,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "ContinuousLinearMap.vectorSpectralMeasure_univ",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarSpectral",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarMeasure",
     "externalAxioms": [],
     "docString": "The vector spectral measure has total mass equal to the squared vector norm.",
     "directWrapperTargetModule": null,
@@ -35757,9 +35757,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "LinearMap.symmetrizedProduct_eq"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -36147,9 +36145,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "LinearMap.symmetrizedProduct_eq"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -36185,29 +36181,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearMap.lie_symmetrizedProduct",
       "LinearMap.symmetrizedProduct_apply",
-      "LinearMap.symmetrizedProduct_comm",
-      "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie",
-      "LinearMap.symmetrizedProduct_nested",
-      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
+      "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie"
     ],
-    "dependencies": [
-      "ScalarExchange.qCommutator_eq"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearMap.lie_symmetrizedProduct",
       "LinearMap.symmetrizedProduct_apply",
-      "LinearMap.symmetrizedProduct_comm",
-      "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie",
-      "LinearMap.symmetrizedProduct_nested",
-      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct",
-      "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
+      "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -36326,9 +36310,7 @@
     "dependents": [
       "ConservationLaw.localizationCorrectionCurrentFlux_apply"
     ],
-    "dependencies": [
-      "LinearMap.symmetrizedProduct_eq"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -55548,7 +55530,6 @@
       "QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct"
     ],
     "dependencies": [
-      "LinearMap.symmetrizedProduct_eq",
       "QuantumTheory.ConservationLaw.heisenbergDerivation_mul"
     ],
     "crossModuleDirectWrapper": false,
@@ -89701,7 +89682,6 @@
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDipoleDerivative_eq"
     ],
     "dependencies": [
-      "LinearMap.symmetrizedProduct_eq",
       "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalMoment_entries"
     ],
     "crossModuleDirectWrapper": false,
@@ -114078,14 +114058,14 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra R A] (ζ : R) (a b : A),\n  ((ScalarExchange.qCommutator ζ) a) b = a * b - ζ • (b * a)",
     "standardAxioms": [
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -114096,16 +114076,12 @@
     "docString": "The bilinear exchange bracket evaluated on two algebra elements.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "LinearMap.symmetrizedProduct_eq"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "LinearMap.symmetrizedProduct_eq"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -173815,496 +173791,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {X : Type u_2} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X]\n  [inst_3 : CompactSpace X] {μ ν : MeasureTheory.Measure X} [inst_4 : MeasureTheory.IsFiniteMeasure μ]\n  [inst_5 : MeasureTheory.IsFiniteMeasure ν] (h : μ ≤ ν) (f : C(X, ℝ)),\n  (ContinuousLinearMap.restrictL2✝ h) ((ContinuousMap.toLp 2 ν ℝ) f) = (ContinuousMap.toLp 2 μ ℝ) f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_continuous",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_toLp"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {X : Type u_2} [inst : MeasurableSpace X] {μ ν : MeasureTheory.Measure X} (h : μ ≤ ν) {u : ↥(MeasureTheory.Lp ℝ 2 ν)}\n  {v : ↥(MeasureTheory.Lp ℝ 2 μ)}, ↑↑u =ᵐ[μ] ↑↑v → (ContinuousLinearMap.restrictL2✝ h) u = v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_eq",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_toLp"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_toLp"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {X : Type u_2} [inst : MeasurableSpace X] {μ ν : MeasureTheory.Measure X} (h : μ ≤ ν) {f : X → ℝ}\n  (hν : MeasureTheory.MemLp f 2 ν) (hμ : MeasureTheory.MemLp f 2 μ),\n  (ContinuousLinearMap.restrictL2✝ h) (MeasureTheory.MemLp.toLp f hν) = MeasureTheory.MemLp.toLp f hμ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_toLp",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_continuous",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_continuous",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (x : H),\n  DenseRange ⇑(ContinuousMap.toLp 2 (ContinuousLinearMap.vectorSpectralMeasure A x) ℝ)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralDense",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": "Continuous spectral functions are dense in the cyclic scalar L² space.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.spectralL2_inner",
-      "ContinuousLinearMap.spectralL2_toLp"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.spectralL2",
-      "ContinuousLinearMap.spectralL2_inner",
-      "ContinuousLinearMap.spectralL2_toLp"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (x : H) (f g : C(↑(spectrum ℝ ↑A), ℝ)),\n  inner ℂ ((ContinuousLinearMap.spectralEval✝ A x) f) ((ContinuousLinearMap.spectralEval✝ A x) g) =\n    ↑(inner ℝ ((ContinuousMap.toLp 2 (ContinuousLinearMap.vectorSpectralMeasure A x) ℝ) f)\n        ((ContinuousMap.toLp 2 (ContinuousLinearMap.vectorSpectralMeasure A x) ℝ) g))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_inner",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.spectralL2_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_norm"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.integral_vectorSpectralMeasure",
-      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.spectralL2_inner",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_norm"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (x : H) (f : C(↑(spectrum ℝ ↑A), ℝ)),\n  ‖(ContinuousLinearMap.spectralEval✝ A x) f‖ =\n    ‖(ContinuousMap.toLp 2 (ContinuousLinearMap.vectorSpectralMeasure A x) ℝ) f‖",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_norm",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.spectralL2_toLp"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEval_inner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.spectralL2",
-      "ContinuousLinearMap.spectralL2_toLp"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (s : Set ↑(spectrum ℝ ↑A)) (hs : MeasurableSet s) (x : H),\n  ↑(ContinuousLinearMap.spectralEvent A s hs) x =\n    (ContinuousLinearMap.spectralL2 A x) (MeasureTheory.indicatorConstLp 2 hs ⋯ 1)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralEvent_apply",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.spectralEvent_mul"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.spectralEvent_mul"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (f : ↑(spectrum ℝ ↑A) → ℝ)\n  (hf : ∀ (x : H), MeasureTheory.MemLp f 2 (ContinuousLinearMap.vectorSpectralMeasure A x)),\n  (ContinuousLinearMap.spectralFunctionLinear✝ A f hf).IsSymmetric",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionLinear_symmetric",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_inner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (f : ↑(spectrum ℝ ↑A) → ℝ)\n  (hf : ∀ (x : H), MeasureTheory.MemLp f 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) (x : H),\n  inner ℂ (ContinuousLinearMap.spectralFunctionVector✝ A f hf x) x =\n    ↑(∫ (t : ↑(spectrum ℝ ↑A)), f t ∂ContinuousLinearMap.vectorSpectralMeasure A x)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_inner",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": "The diagonal pairing of the spectral integral is its scalar integral.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.spectralOperatorIntegral_diagonal",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionLinear_symmetric"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.spectralL2_inner",
-      "ContinuousLinearMap.spectralL2_toLp",
-      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.spectralOperatorIntegral_diagonal",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionLinear_symmetric"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (f : ↑(spectrum ℝ ↑A) → ℝ)\n  (hf : ∀ (x : H), MeasureTheory.MemLp f 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) (c : ℂ) (x y : H),\n  ContinuousLinearMap.spectralFunctionVector✝ A f hf (c • x + y) =\n    c • ContinuousLinearMap.spectralFunctionVector✝ A f hf x + ContinuousLinearMap.spectralFunctionVector✝ A f hf y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralFunctionVector_smul_add",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": "Linearity extends from continuous functions using one measure dominating\nthe three cyclic vector measures.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "ContinuousLinearMap.spectralL2_toLp",
-      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_continuous",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.restrictL2_toLp"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (s : Set ↑(spectrum ℝ ↑A)),\n  MeasurableSet s → ∀ (x : H), MeasureTheory.MemLp (s.indicator 1) 2 (ContinuousLinearMap.vectorSpectralMeasure A x)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral.0.ContinuousLinearMap.spectralIndicator_memLp",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ContinuousLinearMap.spectralEvent_diagonal"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ContinuousLinearMap.spectralEvent",
-      "ContinuousLinearMap.spectralEvent_diagonal"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : IsCompactOperator ⇑T),\n  (↑T).IsSymmetric →\n    (Module.End.eigenspace (↑T) 0 ⊔\n          Submodule.span ℂ (Set.range (ContinuousLinearMap.eigenvectorFamily hT))).topologicalClosure =\n      ⊤",
     "standardAxioms": [
       "Classical.choice",
@@ -174380,6 +173866,496 @@
       "ContinuousLinearMap.orthogonal_closure_span_eigenvectorFamily"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {X : Type u_2} [inst : TopologicalSpace X] [inst_1 : MeasurableSpace X] [inst_2 : BorelSpace X]\n  [inst_3 : CompactSpace X] {μ ν : MeasureTheory.Measure X} [inst_4 : MeasureTheory.IsFiniteMeasure μ]\n  [inst_5 : MeasureTheory.IsFiniteMeasure ν] (h : μ ≤ ν) (f : C(X, ℝ)),\n  (ContinuousLinearMap.restrictL2✝ h) ((ContinuousMap.toLp 2 ν ℝ) f) = (ContinuousMap.toLp 2 μ ℝ) f",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_continuous",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_toLp"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {X : Type u_2} [inst : MeasurableSpace X] {μ ν : MeasureTheory.Measure X} (h : μ ≤ ν) {u : ↥(MeasureTheory.Lp ℝ 2 ν)}\n  {v : ↥(MeasureTheory.Lp ℝ 2 μ)}, ↑↑u =ᵐ[μ] ↑↑v → (ContinuousLinearMap.restrictL2✝ h) u = v",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_eq",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_toLp"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_toLp"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {X : Type u_2} [inst : MeasurableSpace X] {μ ν : MeasureTheory.Measure X} (h : μ ≤ ν) {f : X → ℝ}\n  (hν : MeasureTheory.MemLp f 2 ν) (hμ : MeasureTheory.MemLp f 2 μ),\n  (ContinuousLinearMap.restrictL2✝ h) (MeasureTheory.MemLp.toLp f hν) = MeasureTheory.MemLp.toLp f hμ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_toLp",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_continuous",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_continuous",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_smul_add"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (x : H),\n  DenseRange ⇑(ContinuousMap.toLp 2 (ContinuousLinearMap.vectorSpectralMeasure A x) ℝ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralDense",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": "Continuous spectral functions are dense in the cyclic scalar L² space.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.spectralL2_inner",
+      "ContinuousLinearMap.spectralL2_toLp"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.spectralL2",
+      "ContinuousLinearMap.spectralL2_inner",
+      "ContinuousLinearMap.spectralL2_toLp"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (x : H) (f g : C(↑(spectrum ℝ ↑A), ℝ)),\n  inner ℂ ((ContinuousLinearMap.spectralEval✝ A x) f) ((ContinuousLinearMap.spectralEval✝ A x) g) =\n    ↑(inner ℝ ((ContinuousMap.toLp 2 (ContinuousLinearMap.vectorSpectralMeasure A x) ℝ) f)\n        ((ContinuousMap.toLp 2 (ContinuousLinearMap.vectorSpectralMeasure A x) ℝ) g))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_inner",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.spectralL2_inner",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_norm"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.integral_vectorSpectralMeasure",
+      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.spectralL2_inner",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_norm"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (x : H) (f : C(↑(spectrum ℝ ↑A), ℝ)),\n  ‖(ContinuousLinearMap.spectralEval✝ A x) f‖ =\n    ‖(ContinuousMap.toLp 2 (ContinuousLinearMap.vectorSpectralMeasure A x) ℝ) f‖",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_norm",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.spectralL2_toLp"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEval_inner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.spectralL2",
+      "ContinuousLinearMap.spectralL2_toLp"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (s : Set ↑(spectrum ℝ ↑A)) (hs : MeasurableSet s) (x : H),\n  ↑(ContinuousLinearMap.spectralEvent A s hs) x =\n    (ContinuousLinearMap.spectralL2 A x) (MeasureTheory.indicatorConstLp 2 hs ⋯ 1)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralEvent_apply",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.spectralEvent_mul"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.spectralEvent_mul"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (f : ↑(spectrum ℝ ↑A) → ℝ)\n  (hf : ∀ (x : H), MeasureTheory.MemLp f 2 (ContinuousLinearMap.vectorSpectralMeasure A x)),\n  (ContinuousLinearMap.spectralFunctionLinear✝ A f hf).IsSymmetric",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionLinear_symmetric",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_inner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (f : ↑(spectrum ℝ ↑A) → ℝ)\n  (hf : ∀ (x : H), MeasureTheory.MemLp f 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) (x : H),\n  inner ℂ (ContinuousLinearMap.spectralFunctionVector✝ A f hf x) x =\n    ↑(∫ (t : ↑(spectrum ℝ ↑A)), f t ∂ContinuousLinearMap.vectorSpectralMeasure A x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_inner",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": "The diagonal pairing of the spectral integral is its scalar integral.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.spectralOperatorIntegral_diagonal",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionLinear_symmetric"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.spectralL2_inner",
+      "ContinuousLinearMap.spectralL2_toLp",
+      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.spectralOperatorIntegral_diagonal",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionLinear_symmetric"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (f : ↑(spectrum ℝ ↑A) → ℝ)\n  (hf : ∀ (x : H), MeasureTheory.MemLp f 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) (c : ℂ) (x y : H),\n  ContinuousLinearMap.spectralFunctionVector✝ A f hf (c • x + y) =\n    c • ContinuousLinearMap.spectralFunctionVector✝ A f hf x + ContinuousLinearMap.spectralFunctionVector✝ A f hf y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralFunctionVector_smul_add",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": "Linearity extends from continuous functions using one measure dominating\nthe three cyclic vector measures.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "ContinuousLinearMap.spectralL2_toLp",
+      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_continuous",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.restrictL2_toLp"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : { T // IsSelfAdjoint T }) (s : Set ↑(spectrum ℝ ↑A)),\n  MeasurableSet s → ∀ (x : H), MeasureTheory.MemLp (s.indicator 1) 2 (ContinuousLinearMap.vectorSpectralMeasure A x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral.0.ContinuousLinearMap.spectralIndicator_memLp",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.spectralEvent_diagonal"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.spectralEvent",
+      "ContinuousLinearMap.spectralEvent_diagonal"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

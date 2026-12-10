@@ -117,18 +117,16 @@
       "externalImportCount": 8
     },
     {
-      "name": "LeanCondensedMatter.Math.Algebra.Restriction",
-      "sourceFile": "LeanCondensedMatter/Math/Algebra/Restriction.lean",
+      "name": "LeanCondensedMatter.Math.Algebra.SubalgebraRestriction",
+      "sourceFile": "LeanCondensedMatter/Math/Algebra/SubalgebraRestriction.lean",
       "imports": [],
       "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
       "sourceFile": "LeanCondensedMatter/Math/Algebra/SymmetrizedProduct.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Algebra.QCommutator"
-      ],
-      "externalImportCount": 4
+      "imports": [],
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Algebra",
@@ -136,7 +134,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
         "LeanCondensedMatter.Math.Algebra.QCommutator",
-        "LeanCondensedMatter.Math.Algebra.Restriction",
+        "LeanCondensedMatter.Math.Algebra.SubalgebraRestriction",
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct"
       ],
       "externalImportCount": 0
@@ -1492,8 +1490,8 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure",
         "LeanCondensedMatter.Math.OperatorTheory.POVM.Moment",
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus"
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral"
       ],
       "externalImportCount": 2
     },
@@ -1507,14 +1505,6 @@
         "LeanCondensedMatter.Math.OperatorTheory.POVM.SpectralResolution"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
-      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Spectral/CyclicSpectral.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarSpectral"
-      ],
-      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Spectral.EigenvectorFamily",
@@ -1533,14 +1523,22 @@
       "externalImportCount": 9
     },
     {
+      "name": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Spectral/Integral.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarMeasure"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Spectral/Resolvent.lean",
       "imports": [],
       "externalImportCount": 8
     },
     {
-      "name": "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarSpectral",
-      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Spectral/ScalarSpectral.lean",
+      "name": "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarMeasure",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Spectral/ScalarMeasure.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
       ],
@@ -1550,11 +1548,11 @@
       "name": "LeanCondensedMatter.Math.OperatorTheory.Spectral",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Spectral.lean",
       "imports": [
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.EigenvectorFamily",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarSpectral"
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarMeasure"
       ],
       "externalImportCount": 0
     },
@@ -1776,7 +1774,7 @@
       "name": "LeanCondensedMatter.Models.HolsteinPrimakoff.MultiSite",
       "sourceFile": "LeanCondensedMatter/Models/HolsteinPrimakoff/MultiSite.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.Restriction",
+        "LeanCondensedMatter.Math.Algebra.SubalgebraRestriction",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Models.HolsteinPrimakoff",
         "LeanCondensedMatter.QuantumTheory.LocalizedSpin"
