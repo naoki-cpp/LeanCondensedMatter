@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
-import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
+import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FieldSimp
@@ -27,6 +27,76 @@ doi:10.1103/PhysRevB.96.035106.
 The impurity mean is assumed zero relative to the supplied base Hamiltonian.
 No continuum, kinetic closure, or long-time limit is taken.
 -/
+
+namespace QuantumTheory.Transport
+
+open Filter MeasureTheory
+open scoped Interval
+
+/-- Lorentzian-broadened Born transition rate for a supplied squared matrix
+element (or spectral weight), with energy detuning and inverse-time regulator.
+This scalar rate does not assume a discrete or continuous spectrum. -/
+noncomputable def regularizedBornRate (hbar η gap weight : ℝ) : ℝ :=
+  (2 / hbar ^ 2) * Lorentzian.spectralKernel (gap / hbar) η * weight
+
+/-- The inverse-time regulator corresponds to energy half-width `hbar * η`.
+In energy units the scalar prefactor is `2 / hbar`. -/
+theorem regularizedBornRate_eq_energyWidth
+    (hbar η gap weight : ℝ) (hhbar : 0 < hbar) (hη : 0 < η) :
+    regularizedBornRate hbar η gap weight =
+      (2 / hbar) * Lorentzian.spectralKernel gap (hbar * η) * weight := by
+  have hd : η ^ 2 + (gap / hbar) ^ 2 ≠ 0 := by positivity
+  have hd' : (hbar * η) ^ 2 + gap ^ 2 ≠ 0 := by positivity
+  unfold regularizedBornRate Lorentzian.spectralKernel
+  field_simp [hhbar.ne', hd, hd']
+  ring
+
+/-- The energy-integrated positive-rate Born kernel converges to the
+on-shell weight times the golden-rule prefactor. The weight is supplied
+as a continuous energy density on a fixed window around the shell.
+This is a distributional test against an energy density, not a
+thermodynamic limit of finite ensembles or a kinetic approximation. -/
+theorem tendsto_integral_regularizedBornRate
+    (hbar radius : ℝ) (hhbar : 0 < hbar) (hradius : 0 < radius)
+    (weight : ℝ → ℝ) (hweight : ContinuousOn weight (Set.Icc (-radius) radius)) :
+    Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
+      regularizedBornRate hbar η gap (weight gap))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds ((2 * Real.pi / hbar) * weight 0)) := by
+  let factor : ℝ × ℝ → ℂ := fun p => (weight p.1 : ℂ)
+  have hrect : ∃ etaMax : ℝ, 0 < etaMax ∧ ContinuousOn factor
+      (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) etaMax) := by
+    refine ⟨1, by norm_num, ?_⟩
+    exact Complex.continuous_ofReal.continuousOn.comp
+      (hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1))
+      (fun _ _ => Set.mem_univ _)
+  have h := Lorentzian.tendsto_integral_spectralKernel_mul factor radius hradius hrect
+  have hwidth : Tendsto (fun η : ℝ => hbar * η)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, ?_⟩
+    · have hcont : Continuous (fun η : ℝ => hbar * η) := continuous_const.mul continuous_id
+      simpa using (hcont.tendsto 0).mono_left
+        (show nhdsWithin (0 : ℝ) (Set.Ioi 0) ≤ nhds 0 from inf_le_left)
+    · filter_upwards [self_mem_nhdsWithin] with η hη
+      exact mul_pos hhbar hη
+  have hreal := (Complex.continuous_re.tendsto (Real.pi • factor (0, 0))).comp (h.comp hwidth)
+  have hbase : Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
+      Lorentzian.spectralKernel gap (hbar * η) * weight gap)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi * weight 0)) := by
+    simpa only [Function.comp_def, factor, ← Complex.ofReal_mul,
+      intervalIntegral.integral_ofReal, Complex.ofReal_re, Complex.real_smul,
+      ← Complex.ofReal_mul] using hreal
+  have hscaled := hbase.const_mul (2 / hbar)
+  rw [show (2 / hbar) * (Real.pi * weight 0) =
+    (2 * Real.pi / hbar) * weight 0 by ring] at hscaled
+  apply hscaled.congr' 
+  filter_upwards [self_mem_nhdsWithin] with η hη
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro gap _
+  rw [regularizedBornRate_eq_energyWidth hbar η gap (weight gap) hhbar hη, mul_assoc]
+
+end QuantumTheory.Transport
 
 namespace QuantumTheory.Transport.FiniteDisorderEnsemble
 
@@ -679,16 +749,16 @@ disorder average of the squared impurity matrix element is real. -/
 noncomputable def regularizedBornTransitionRate
     {ι : Type*} [Fintype ι] (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) : ℝ :=
-  (2 / hbar ^ 2) * Lorentzian.spectralKernel ((energy m - energy n) / hbar) η *
-    ∑ ω, ensemble.probability ω *
-      ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))‖ ^ 2
+  regularizedBornRate hbar η (energy m - energy n)
+    (∑ ω, ensemble.probability ω *
+      ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))‖ ^ 2)
 
 /-- The regularized Born transition weights are nonnegative. -/
 theorem regularizedBornTransitionRate_nonneg
     {ι : Type*} [Fintype ι] (hbar η : ℝ) (hη : 0 ≤ η) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) :
     0 ≤ ensemble.regularizedBornTransitionRate hbar η b energy m n := by
-  unfold regularizedBornTransitionRate
+  unfold regularizedBornTransitionRate regularizedBornRate
   exact mul_nonneg (mul_nonneg (by positivity) (Lorentzian.spectralKernel_nonneg _ _ hη))
     (Finset.sum_nonneg fun ω _ => mul_nonneg (ensemble.probability_nonneg ω) (sq_nonneg _))
 
@@ -715,7 +785,7 @@ theorem regularizedBornTransitionRate_symm
     apply Finset.sum_congr rfl
     intro ω _
     rw [hnorm ω]
-  simp only [regularizedBornTransitionRate, hgap, Lorentzian.spectralKernel, neg_sq, hs]
+  simp only [regularizedBornTransitionRate, regularizedBornRate, hgap, Lorentzian.spectralKernel, neg_sq, hs]
 
 /-- The positive-rate Born collision integral on a diagonal operator is
 the finite energy-basis gain-loss sum. The Lorentzian is expressed in
@@ -778,7 +848,7 @@ theorem inner_regularizedBornCollisionIntegral_diag
     push_cast
     ring
   rw [hraw]
-  simp only [finiteCollision, regularizedBornTransitionRate, average,
+  simp only [finiteCollision, regularizedBornTransitionRate, regularizedBornRate, average,
     LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
     Complex.ofReal_sum, Complex.ofReal_mul, smul_eq_mul, ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
