@@ -207,16 +207,23 @@ private theorem continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary] using
       (show (((probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0 by
         exact_mod_cast hp)
+  have hc (z : ℂ) : Continuous (fun _ : ℝ => z) := continuous_const
+  have hscale : Continuous (fun W : ℝ =>
+      ((W * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ)) :=
+    Complex.continuous_ofReal.comp (continuous_id.mul continuous_const)
+  let B := finiteCutoffContinuumBornDenominatorIntegralBoundaryValue side v m probeEnergy pMax
   have hE : Continuous (fun W : ℝ =>
       finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
         side v m probeEnergy W hbar pMax) := by
-    unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-    fun_prop
+    change Continuous (fun W : ℝ => (probeEnergy : ℂ) -
+      ((W * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) * ((probeEnergy : ℂ) * B))
+    exact (hc (probeEnergy : ℂ)).sub (hscale.mul (hc ((probeEnergy : ℂ) * B)))
   have hM : Continuous (fun W : ℝ =>
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
         side v m probeEnergy W hbar pMax) := by
-    unfold finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-    fun_prop
+    change Continuous (fun W : ℝ => (m : ℂ) +
+      ((W * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) * ((m : ℂ) * B))
+    exact (hc (m : ℂ)).add (hscale.mul (hc ((m : ℂ) * B)))
   have hA : ContinuousAt A 0 := ((hE.pow 2).sub (hM.pow 2)).continuousAt
   exact continuousAt_sameSideEndpoint (((2 * v ^ 2 : ℝ) : ℂ)⁻¹)
     ((v ^ 2 * (0 : ℝ) ^ 2 : ℝ) : ℂ) ((v ^ 2 * pMax ^ 2 : ℝ) : ℂ) hA
