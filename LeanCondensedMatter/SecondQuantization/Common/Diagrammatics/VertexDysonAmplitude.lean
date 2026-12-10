@@ -143,7 +143,8 @@ theorem vertexDysonAmplitude_eq_prod_components [DecidableEq α]
       (fun B order τ => orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2) order τ *
         sequenceTimeFactor f (fun i => (d.restrictComponent B.2).vertexLabel (order i)) τ)
       1 (fun orders shuffle => funext fun τ => by
-        simpa only [pow_zero, one_mul, FamilySlotShuffleTo.ambientIntegrand] using
+        simpa only [pow_zero, one_mul, FamilySlotShuffleTo.ambientIntegrand,
+          Finpartition.assembleOrder, π] using
           pow_mul_orderedVertexIntegrand_eq_prod_components f s field kernel d orders shuffle 0
             (by simpa only [Nat.add_zero] using
               d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle heven) τ)
