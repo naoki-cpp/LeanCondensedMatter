@@ -77,10 +77,10 @@ theorem twoLevel_scalarCurrent_streda_sum_one_one :
     regularizedStredaSurfacePrimitiveTraceDerivative
         twoLevelSystem.hamiltonian.1
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 +
-      regularizedStredaResidualSeaTraceKernel
+      regularizedStredaIITraceKernel
         twoLevelSystem.hamiltonian.1
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
-  rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_residualSea]
+  rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
   exact twoLevel_scalarCurrent_bastinTrace_one_one
 
 end

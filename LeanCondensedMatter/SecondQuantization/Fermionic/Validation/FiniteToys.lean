@@ -66,11 +66,11 @@ theorem twoLevel_zeroCurrent_streda_sum_zero
         twoLevelSystem.hamiltonian.1
         (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
         twoLevelScalarCurrent energy broadening +
-      regularizedStredaResidualSeaTraceKernel
+      regularizedStredaIITraceKernel
         twoLevelSystem.hamiltonian.1
         (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
         twoLevelScalarCurrent energy broadening = 0 := by
-  rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_residualSea]
+  rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
   simp [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand]
 
 /-- Two-site type used by the finite tight-binding dimer validation. -/

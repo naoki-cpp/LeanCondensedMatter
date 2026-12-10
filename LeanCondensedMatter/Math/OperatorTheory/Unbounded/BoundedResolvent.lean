@@ -23,10 +23,10 @@ For a symmetric partially defined operator on a complex Hilbert space, the nonre
 bounded below by `|im z|` on its domain. For a self-adjoint operator, its graph is closed and
 self-adjoint maximality makes the range dense, so the shift is bijective. Its inverse is a
 continuous linear map into the operator domain with pointwise norm bound `|im z|⁻¹`.
-Composition with the domain inclusion yields the bounded resolvent `R(z) = (A - z)⁻¹`.
+Composition with the domain inclusion yields the bounded resolvent `R(z) = (z - A)⁻¹`.
 The inverse identities give the resolvent identity and pairwise commutation. The adjoint is
 the resolvent at the conjugate spectral parameter, and the associated Cayley transform
-`1 + (z - star z) • R(z)` is unitary. These results supply the bounded approximation theory
+`1 + (star z - z) • R(z)` is unitary. These results supply the bounded approximation theory
 used in the Stone construction.
 -/
 
@@ -40,9 +40,9 @@ open scoped InnerProductSpace Topology
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 variable {A : H →ₗ.[ℂ] H}
 
-/-- The domain-level linear map `x ↦ A x - z x` associated with a partial operator. -/
+/-- The domain-level linear map `x ↦ z x - A x` associated with a partial operator. -/
 def shiftDomainMap (A : H →ₗ.[ℂ] H) (z : ℂ) : A.domain →ₗ[ℂ] H :=
-  A.toFun - z • A.domain.subtype
+  z • A.domain.subtype - A.toFun
 
 /-- For a symmetric partial operator, the quadratic form `⟪x, A x⟫` is real on the domain. -/
 theorem IsFormalAdjoint.im_inner_self_apply_eq_zero
@@ -128,11 +128,13 @@ private theorem isSelfAdjoint_shiftDomainMap_injective
     Function.Injective (shiftDomainMap A z) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
   intro x hx
-  exact (isSelfAdjoint_sub_smul_eq_zero_iff hA hz x).mp hx
+  apply (isSelfAdjoint_sub_smul_eq_zero_iff hA hz x).mp
+  change z • (x : H) - A x = 0 at hx
+  exact sub_eq_zero.mpr (sub_eq_zero.mp hx).symm
 
 /-- The range of a nonreal shift of a self-adjoint operator is closed.
 
-If `(A - z) xₙ` converges, the nonreal-shift lower bound makes `xₙ` a Cauchy sequence. Completeness
+If `(z - A) xₙ` converges, the nonreal-shift lower bound makes `xₙ` a Cauchy sequence. Completeness
 provides a limit `x`, and the closed graph of the self-adjoint operator recovers `x ∈ D(A)` together
 with the limiting value of `A x`. -/
 private theorem isSelfAdjoint_shiftDomainMap_range_isClosed
@@ -161,7 +163,8 @@ private theorem isSelfAdjoint_shiftDomainMap_range_isClosed
             |z.im| * ‖(((x m - x n : A.domain) : H))‖ := by
               simp only [dist_eq_norm, Submodule.coe_sub]
         _ ≤ ‖shiftDomainMap A z (x m - x n)‖ := by
-          exact hbound
+          change |z.im| * ‖(((x m - x n : A.domain) : H))‖ ≤ ‖z • (((x m - x n : A.domain) : H)) - A (x m - x n)‖
+          rwa [norm_sub_rev]
         _ = dist (u m) (u n) := by
           rw [hshift, dist_eq_norm]
     have hlt :
@@ -169,26 +172,26 @@ private theorem isSelfAdjoint_shiftDomainMap_range_isClosed
       lt_of_le_of_lt hbound' (hN m hm n hn)
     nlinarith [hlt]
   obtain ⟨xlim, hxlim⟩ := cauchySeq_tendsto_of_complete hxCauchy
-  have hAeq : ∀ n, A (x n) = u n + z • (x n : H) := by
+  have hAeq : ∀ n, A (x n) = z • (x n : H) - u n := by
     intro n
     have hn := hx n
-    change A (x n) - z • (x n : H) = u n at hn
+    change z • (x n : H) - A (x n) = u n at hn
     rw [← hn]
     abel
-  have hAseq : Tendsto (fun n => A (x n)) atTop (𝓝 (y + z • xlim)) := by
-    exact (huy.add (hxlim.const_smul z)).congr'
+  have hAseq : Tendsto (fun n => A (x n)) atTop (𝓝 (z • xlim - y)) := by
+    exact ((hxlim.const_smul z).sub huy).congr'
       (Eventually.of_forall fun n => (hAeq n).symm)
   have hpair :
-      Tendsto (fun n => ((x n : H), A (x n))) atTop (𝓝 (xlim, y + z • xlim)) :=
+      Tendsto (fun n => ((x n : H), A (x n))) atTop (𝓝 (xlim, z • xlim - y)) :=
     hxlim.prodMk_nhds hAseq
-  have hgraph : (xlim, y + z • xlim) ∈ A.graph := by
+  have hgraph : (xlim, z • xlim - y) ∈ A.graph := by
     apply hA.isClosed.mem_of_tendsto hpair
     exact Eventually.of_forall fun n => (A.mem_graph_iff').2 ⟨x n, rfl⟩
   obtain ⟨xdom, hxdom⟩ := (A.mem_graph_iff').1 hgraph
   have hxdom_val : (xdom : H) = xlim := congrArg Prod.fst hxdom
-  have hA_val : A xdom = y + z • xlim := congrArg Prod.snd hxdom
+  have hA_val : A xdom = z • xlim - y := congrArg Prod.snd hxdom
   refine ⟨xdom, ?_⟩
-  change A xdom - z • (xdom : H) = y
+  change z • (xdom : H) - A xdom = y
   rw [hA_val, hxdom_val]
   abel
 
@@ -206,9 +209,9 @@ private theorem isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot
       inner ℂ (star z • w) (x : H) = inner ℂ w (A x) := by
     intro x
     have hz0 := hzero x
-    change inner ℂ w (A x - z • (x : H)) = 0 at hz0
+    change inner ℂ w (z • (x : H) - A x) = 0 at hz0
     rw [inner_sub_right, inner_smul_right] at hz0
-    have hzrel : inner ℂ w (A x) = z * inner ℂ w (x : H) := sub_eq_zero.mp hz0
+    have hzrel : inner ℂ w (A x) = z * inner ℂ w (x : H) := (sub_eq_zero.mp hz0).symm
     calc
       inner ℂ (star z • w) (x : H) = z * inner ℂ w (x : H) := by
         rw [inner_smul_left]
@@ -277,9 +280,8 @@ private theorem nonrealShiftLinearEquiv_symm_norm_le
   have hbound := isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul hA z x
   have hright : shiftDomainMap A z x = y := by
     exact e.apply_symm_apply y
-  have hright' : A x - z • (x : H) = y := by
-    exact hright
-  rw [hright'] at hbound
+  have hright' : z • (x : H) - A x = y := hright
+  rw [norm_sub_rev, hright'] at hbound
   have himpos : 0 < |z.im| := abs_pos.mpr hz
   have hdiv : ‖(x : H)‖ ≤ ‖y‖ / |z.im| := by
     apply (le_div_iff₀ himpos).2
@@ -301,7 +303,7 @@ theorem shiftDomainMap_nonrealShiftInverseDomain
       ((nonrealShiftLinearEquiv A hA z hz).symm y) = y
   exact (nonrealShiftLinearEquiv A hA z hz).apply_symm_apply y
 
-/-- The bounded resolvent `(A - z)⁻¹` as an operator on the ambient Hilbert space. -/
+/-- The bounded resolvent `(z - A)⁻¹` as an operator on the ambient Hilbert space. -/
 noncomputable def nonrealResolvent
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
     H →L[ℂ] H :=
@@ -327,44 +329,42 @@ theorem nonrealResolvent_mem_domain
   (nonrealShiftInverseDomain A hA z hz y).property
 
 /-- The bounded resolvent is a right inverse of the nonreal shift. -/
-theorem apply_nonrealResolvent_sub_smul
+theorem smul_sub_apply_nonrealResolvent
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
-    A ⟨nonrealResolvent A hA z hz y,
-        nonrealResolvent_mem_domain A hA z hz y⟩ -
-      z • nonrealResolvent A hA z hz y = y := by
+    z • nonrealResolvent A hA z hz y -
+      A ⟨nonrealResolvent A hA z hz y,
+        nonrealResolvent_mem_domain A hA z hz y⟩ = y := by
   exact shiftDomainMap_nonrealShiftInverseDomain A hA z hz y
 
 /-- The bounded resolvent is also a left inverse of the nonreal shift on the original domain. -/
 theorem nonrealResolvent_shift_apply
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
     (x : A.domain) :
-    nonrealResolvent A hA z hz (A x - z • (x : H)) = (x : H) := by
+    nonrealResolvent A hA z hz (z • (x : H) - A x) = (x : H) := by
   exact congrArg Subtype.val ((nonrealShiftLinearEquiv A hA z hz).symm_apply_apply x)
 
-/-- The partial-operator and Banach-algebra resolvents agree up to their opposite
-shift conventions whenever the partial operator acts as the bounded operator on its domain.
+/-- The partial-operator and Banach-algebra resolvents agree whenever the partial operator acts as the bounded operator on its domain.
 The domain need not be assumed to be the entire space. -/
-theorem nonrealResolvent_eq_neg_resolvent_of_apply_eq
+theorem nonrealResolvent_eq_resolvent_of_apply_eq
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H)
     (hB : ∀ x : A.domain, A x = B (x : H))
     (z : ℂ) (hz : z.im ≠ 0) (hres : z ∈ resolventSet ℂ B) :
-    nonrealResolvent A hA z hz = -resolvent B z := by
+    nonrealResolvent A hA z hz = resolvent B z := by
   ext x
   let y : A.domain := ⟨nonrealResolvent A hA z hz x,
     nonrealResolvent_mem_domain A hA z hz x⟩
-  have hy : A y - z • (y : H) = x :=
-    apply_nonrealResolvent_sub_smul A hA z hz x
+  have hy : z • (y : H) - A y = x :=
+    smul_sub_apply_nonrealResolvent A hA z hz x
   have hinv : resolvent B z * (algebraMap ℂ (H →L[ℂ] H) z - B) = 1 := by
     rw [spectrum.resolvent_eq hres]
     exact hres.val_inv_mul
-  have hshift : (algebraMap ℂ (H →L[ℂ] H) z - B) (y : H) = -x := by
+  have hshift : (algebraMap ℂ (H →L[ℂ] H) z - B) (y : H) = x := by
     rw [Algebra.algebraMap_eq_smul_one]
     change z • (y : H) - B (y : H) = -x
-    rw [← hB y, ← neg_sub, hy]
+    rw [← hB y, hy]
   have he := congrArg (fun T : H →L[ℂ] H => T (y : H)) hinv
   change resolvent B z ((algebraMap ℂ (H →L[ℂ] H) z - B) (y : H)) = (y : H) at he
-  rw [hshift, (resolvent B z).map_neg x] at he
-  change (y : H) = -(resolvent B z) x
+  rw [hshift] at he
   exact he.symm
 
 /-- Resolvents commute with applying the generator on its domain in the expected affine form. -/
@@ -372,37 +372,30 @@ theorem nonrealResolvent_apply_operator
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
     (x : A.domain) :
     nonrealResolvent A hA z hz (A x) =
-      (x : H) + z • nonrealResolvent A hA z hz (x : H) := by
+      z • nonrealResolvent A hA z hz (x : H) - (x : H) := by
   have h := nonrealResolvent_shift_apply A hA z hz x
   rw [(nonrealResolvent A hA z hz).map_sub,
     (nonrealResolvent A hA z hz).map_smul] at h
-  exact sub_eq_iff_eq_add.mp h
+  exact (eq_sub_iff_add_eq).2 (by rw [← h]; abel)
 
-/-- Pointwise resolvent identity for the convention `R(z) = (A-z)⁻¹`. -/
+/-- Pointwise resolvent identity for the convention `R(z) = (z-A)⁻¹`. -/
 theorem nonrealResolvent_sub_nonrealResolvent_apply
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A)
     (z w : ℂ) (hz : z.im ≠ 0) (hw : w.im ≠ 0) (y : H) :
     nonrealResolvent A hA z hz y - nonrealResolvent A hA w hw y =
-      (z - w) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) := by
+      (w - z) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) := by
   let x : A.domain :=
     ⟨nonrealResolvent A hA w hw y, nonrealResolvent_mem_domain A hA w hw y⟩
-  have hy : A x - w • (x : H) = y := by
-    simpa [x] using apply_nonrealResolvent_sub_smul A hA w hw y
+  have hy : w • (x : H) - A x = y :=
+    smul_sub_apply_nonrealResolvent A hA w hw y
   calc
     nonrealResolvent A hA z hz y - nonrealResolvent A hA w hw y =
-        nonrealResolvent A hA z hz (A x - w • (x : H)) - (x : H) := by
-      rw [hy]
-    _ = (nonrealResolvent A hA z hz (A x) -
-          w • nonrealResolvent A hA z hz (x : H)) - (x : H) := by
-      rw [(nonrealResolvent A hA z hz).map_sub,
-        (nonrealResolvent A hA z hz).map_smul]
-    _ = ((x : H) + z • nonrealResolvent A hA z hz (x : H) -
-          w • nonrealResolvent A hA z hz (x : H)) - (x : H) := by
+        nonrealResolvent A hA z hz (w • (x : H) - A x) - (x : H) := by rw [hy]
+    _ = (w • nonrealResolvent A hA z hz (x : H) -
+          nonrealResolvent A hA z hz (A x)) - (x : H) := by
+      rw [(nonrealResolvent A hA z hz).map_sub, (nonrealResolvent A hA z hz).map_smul]
+    _ = (w - z) • nonrealResolvent A hA z hz (x : H) := by
       rw [nonrealResolvent_apply_operator A hA z hz x]
-    _ = (z - w) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) := by
-      change ((x : H) + z • nonrealResolvent A hA z hz (x : H) -
-          w • nonrealResolvent A hA z hz (x : H)) - (x : H) =
-        (z - w) • nonrealResolvent A hA z hz (x : H)
       module
 
 /-- Bounded nonreal resolvents of one self-adjoint operator commute pairwise. -/
@@ -419,20 +412,20 @@ theorem nonrealResolvent_commute
   · have h₁ := nonrealResolvent_sub_nonrealResolvent_apply A hA z w hz hw y
     have h₂ := nonrealResolvent_sub_nonrealResolvent_apply A hA w z hw hz y
     have hscaled :
-        (z - w) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
-          (z - w) • nonrealResolvent A hA w hw (nonrealResolvent A hA z hz y) := by
+        (w - z) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
+          (w - z) • nonrealResolvent A hA w hw (nonrealResolvent A hA z hz y) := by
       calc
-        (z - w) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
+        (w - z) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
             nonrealResolvent A hA z hz y - nonrealResolvent A hA w hw y := h₁.symm
         _ = -(nonrealResolvent A hA w hw y - nonrealResolvent A hA z hz y) := by
           module
-        _ = -((w - z) • nonrealResolvent A hA w hw
+        _ = -((z - w) • nonrealResolvent A hA w hw
               (nonrealResolvent A hA z hz y)) := by rw [h₂]
-        _ = (z - w) • nonrealResolvent A hA w hw
+        _ = (w - z) • nonrealResolvent A hA w hw
               (nonrealResolvent A hA z hz y) := by
           module
-    have hne : z - w ≠ 0 := sub_ne_zero.mpr hzw
-    have hcancel := congrArg (fun v : H => (z - w)⁻¹ • v) hscaled
+    have hne : w - z ≠ 0 := sub_ne_zero.mpr hzw.symm
+    have hcancel := congrArg (fun v : H => (w - z)⁻¹ • v) hscaled
     simpa [smul_smul, hne] using hcancel
 
 private theorem star_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) : (star z).im ≠ 0 := by
@@ -451,11 +444,11 @@ theorem nonrealResolvent_adjoint
   intro x y
   let u : A.domain := nonrealShiftInverseDomain A hA (star z) (star_im_ne_zero hz) x
   let v : A.domain := nonrealShiftInverseDomain A hA z hz y
-  have hu : A u - star z • (u : H) = x := by
+  have hu : star z • (u : H) - A u = x := by
     exact shiftDomainMap_nonrealShiftInverseDomain A hA (star z) (star_im_ne_zero hz) x
-  have hv : A v - z • (v : H) = y := by
+  have hv : z • (v : H) - A v = y := by
     exact shiftDomainMap_nonrealShiftInverseDomain A hA z hz y
-  have hAu : A u = x + star z • (u : H) := by
+  have hAu : A u = star z • (u : H) - x := by
     rw [← hu]
     abel
   have hformal : A.IsFormalAdjoint A := by
@@ -463,31 +456,29 @@ theorem nonrealResolvent_adjoint
     simpa only [hadj] using LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
   change inner ℂ (u : H) y = inner ℂ x (v : H)
   calc
-    inner ℂ (u : H) y = inner ℂ (u : H) (A v - z • (v : H)) := by rw [hv]
-    _ = inner ℂ (u : H) (A v) - z * inner ℂ (u : H) (v : H) := by
+    inner ℂ (u : H) y = inner ℂ (u : H) (z • (v : H) - A v) := by rw [hv]
+    _ = z * inner ℂ (u : H) (v : H) - inner ℂ (u : H) (A v) := by
       rw [inner_sub_right, inner_smul_right]
-    _ = inner ℂ (A u) (v : H) - z * inner ℂ (u : H) (v : H) := by
+    _ = z * inner ℂ (u : H) (v : H) - inner ℂ (A u) (v : H) := by
       rw [← hformal u v]
-    _ = inner ℂ (x + star z • (u : H)) (v : H) -
-          z * inner ℂ (u : H) (v : H) := by rw [hAu]
-    _ = inner ℂ x (v : H) := by
-      rw [inner_add_left, inner_smul_left]
-      simp
+    _ = z * inner ℂ (u : H) (v : H) -
+          inner ℂ (star z • (u : H) - x) (v : H) := by rw [hAu]
+    _ = inner ℂ x (v : H) := by rw [inner_sub_left, inner_smul_left]; simp
 
 /-- Cayley transform associated with a nonreal spectral parameter. -/
 noncomputable def cayleyTransform
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
     H →L[ℂ] H :=
-  1 + (z - star z) • nonrealResolvent A hA z hz
+  1 + (star z - z) • nonrealResolvent A hA z hz
 
-/-- The Cayley transform sends `(A-z)u` to `(A-star z)u`. -/
+/-- The Cayley transform sends `(z-A)u` to `(star z-A)u`. -/
 theorem cayleyTransform_shift_apply
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
     (u : A.domain) :
-    cayleyTransform A hA z hz (A u - z • (u : H)) =
-      A u - star z • (u : H) := by
-  change (A u - z • (u : H)) +
-    (z - star z) • nonrealResolvent A hA z hz (A u - z • (u : H)) = _
+    cayleyTransform A hA z hz (z • (u : H) - A u) =
+      star z • (u : H) - A u := by
+  change (z • (u : H) - A u) +
+    (star z - z) • nonrealResolvent A hA z hz (z • (u : H) - A u) = _
   rw [nonrealResolvent_shift_apply A hA z hz u]
   module
 
@@ -507,18 +498,18 @@ private theorem cayleyTransform_conj_comp
   apply ContinuousLinearMap.ext
   intro y
   let u : A.domain := nonrealShiftInverseDomain A hA z hz y
-  have hy : A u - z • (u : H) = y := by
+  have hy : z • (u : H) - A u = y := by
     exact shiftDomainMap_nonrealShiftInverseDomain A hA z hz y
   calc
     (cayleyTransform A hA (star z) (star_im_ne_zero hz) *
         cayleyTransform A hA z hz) y =
         cayleyTransform A hA (star z) (star_im_ne_zero hz)
-          (A u - star z • (u : H)) := by
+          (star z • (u : H) - A u) := by
             rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, ← hy]
             rw [cayleyTransform_shift_apply]
-    _ = A u - star (star z) • (u : H) := by
+    _ = star (star z) • (u : H) - A u := by
       rw [cayleyTransform_shift_apply]
-    _ = A u - z • (u : H) := by simp
+    _ = z • (u : H) - A u := by simp
     _ = y := hy
     _ = (1 : H →L[ℂ] H) y := by rfl
 

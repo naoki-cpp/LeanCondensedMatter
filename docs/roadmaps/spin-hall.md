@@ -183,7 +183,7 @@ explicit input rather than implicitly set to zero. The finite-grid retarded Kubo
 kernel is evaluated directly with the existing `ResponseChannel.retardedKernel`
 and `freePropagatorGroup` APIs. Spin-polarization linearity follows from the
 linearity of `spinOneBodyLinear`, the symmetric product, the bounded one-body lift, and
-`retardedSusceptibilityMeasuredLinearMap`; redundant model-local wrappers were
+the measured slot of `retardedSusceptibilityBilinearMap`; redundant model-local wrappers were
 deleted instead of introducing duplicate theorems.
 
 This is a momentum-grid (not real-space) realization, so the electric source is

@@ -214,10 +214,10 @@ theorem retardedSusceptibility_linearMixing
         ∑ l, S j l *
           retardedSusceptibility U hbar expectation (measured k) (source l) t s := by
     change
-      (retardedSusceptibilitySourceLinearMap U hbar expectation (measured k) t s)
+      (retardedSusceptibilityBilinearMap U hbar expectation t s (measured k))
           (∑ l, S j l • source l) =
         ∑ l, S j l *
-          (retardedSusceptibilitySourceLinearMap U hbar expectation (measured k) t s)
+          (retardedSusceptibilityBilinearMap U hbar expectation t s (measured k))
             (source l)
     simp only [map_sum, map_smul, smul_eq_mul]
   have hMeasuredLinear :
@@ -228,12 +228,12 @@ theorem retardedSusceptibility_linearMixing
           retardedSusceptibility U hbar expectation (measured k)
             (∑ l, S j l • source l) t s := by
     change
-      (retardedSusceptibilityMeasuredLinearMap U hbar expectation
-        (∑ l, S j l • source l) t s)
+      ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip
+        (∑ l, S j l • source l))
           (∑ k, R i k • measured k) =
         ∑ k, R i k *
-          (retardedSusceptibilityMeasuredLinearMap U hbar expectation
-            (∑ l, S j l • source l) t s) (measured k)
+          ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip
+        (∑ l, S j l • source l)) (measured k)
     simp only [map_sum, map_smul, smul_eq_mul]
   have hsym := retardedSusceptibility_symmetry U Φ hU hbar expectation hω
     (measured i) (source j) t s

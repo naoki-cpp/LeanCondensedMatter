@@ -41,6 +41,13 @@ generator through the existing Stone evolution. The Stone generator includes the
 scale; it is not automatically a physical Hamiltonian with an implicit factor of `ℏ⁻¹`.
 The bounded representation's application formula remains explicit for operator-coordinate and
 differential calculations.
+The Stone API identifies the self-adjoint generator domain exactly with strong differentiability
+of its orbit at zero (`mem_domain_iff_stoneEvolution_differentiableAt_zero`) and proves generator
+uniqueness (`eq_of_stoneEvolution_eq`). The abstract Hilbert-space structure alone does not
+select a position, momentum, particle number or charge. These are supplied by the configuration
+and symmetry data of a physical representation. Coordinate multiplication and occupation weights
+remain the definitions of their observables; the generic diagonal Stone phase and the general
+Stone derivative describe the associated transformations without redefining those observables.
 
 `Response/RetardedSusceptibility` and `Response/Channel` take the propagator group and an explicit
 real `hbar` rather than a bounded system. Their bounded observables, causal support, stationarity
