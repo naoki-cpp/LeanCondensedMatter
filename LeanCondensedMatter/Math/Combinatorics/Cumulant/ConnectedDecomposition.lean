@@ -53,6 +53,7 @@ attribute [local instance] ConnectedDecomposition.fintypeConnectedObject
 variable {α : Type*} [DecidableEq α]
 
 /-- The finite object family is enumerated by its partition-indexed connected components. -/
+@[instance_reducible]
 noncomputable def fintypeObject (D : ConnectedDecomposition α) (S : Finset α) :
     Fintype (D.Object S) := by
   classical

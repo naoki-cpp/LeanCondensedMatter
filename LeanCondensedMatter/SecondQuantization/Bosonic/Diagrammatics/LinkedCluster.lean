@@ -66,8 +66,12 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
             heven legs ε β μ hpos g S β
       _ = _ := by
         unfold Combinatorics.MultiplicativeWeight.objectMoment
-        exact Fintype.sum_equiv (Equiv.refl (Combinatorics.VertexDiagram
-          (fun q => Fin (width q)) S)) _ _ (fun _ => rfl)
+        exact @Fintype.sum_equiv _ _ ℂ inferInstance
+          ((Combinatorics.VertexDiagram.connectedDecomposition (α := Fin n)
+            (fun q => Fin (width q))).fintypeObject S) inferInstance
+          (Equiv.refl (Combinatorics.VertexDiagram (fun q => Fin (width q)) S))
+          (fun d => dysonThermalAmplitude legs ε β μ g d β)
+          (fun d => dysonThermalAmplitude legs ε β μ g d β) (fun _ => rfl)
   have huniv : (Finset.univ : Finset (Fin n)) ≠ ∅ :=
     (Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩).ne_empty
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
