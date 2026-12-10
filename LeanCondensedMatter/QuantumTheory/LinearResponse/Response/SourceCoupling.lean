@@ -99,6 +99,7 @@ theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
   intro s hs
   have hs' : s ∈ Icc (0 : ℝ) t := by
     simpa [uIcc_of_le ht] using hs
+  dsimp only
   rw [timeDependentInteractionPerturbation_sourceCoupledPerturbation, lie_smul]
   change (-(Complex.I / (hbar : ℂ))) *
     expectation.toContinuousLinearMap
