@@ -82,8 +82,30 @@ private theorem ordered_frequencyTerm_sub_static
       have him : hbar * η = 0 := by
         simpa using congrArg Complex.im hz
       exact (mul_ne_zero hhbar.ne' hη.ne') him
-    unfold adiabaticElectricFieldFactor
-    field_simp [hgap, hz]
+    let d : ℂ := ((Em - En : ℝ) : ℂ)
+    let z : ℂ := d + (hbar : ℂ) * (ω : ℂ) +
+      Complex.I * ((hbar : ℂ) * (η : ℂ))
+    let N : ℂ := ((pn - pm : ℝ) : ℂ) * a * b
+    have hd : d ≠ 0 := hgap
+    have hz' : z ≠ 0 := hz
+    have hfactor : d - z =
+        adiabaticElectricFieldFactor ω η * (Complex.I * (hbar : ℂ)) := by
+      dsimp only [z, adiabaticElectricFieldFactor]
+      calc
+        _ = -(hbar : ℂ) * (ω : ℂ) -
+            Complex.I * ((hbar : ℂ) * (η : ℂ)) := by ring
+        _ = _ := by
+          rw [show (-(η : ℂ) + Complex.I * (ω : ℂ)) *
+              (Complex.I * (hbar : ℂ)) =
+              -(η : ℂ) * Complex.I * (hbar : ℂ) +
+                Complex.I ^ 2 * (ω : ℂ) * (hbar : ℂ) by ring,
+            Complex.I_sq]
+          ring
+    change N / z - N / d = adiabaticElectricFieldFactor ω η *
+      (Complex.I * (hbar : ℂ) * ((pn - pm : ℝ) : ℂ) * a * b / (d * z))
+    rw [div_sub_div N N hz' hd, mul_comm z d]
+    rw [show N * d - z * N = N * (d - z) by ring, hfactor]
+    dsimp only [N]
     ring
 
 /-- Exact finite Kubo–Greenwood subtraction formula, with the possible uncancelled
