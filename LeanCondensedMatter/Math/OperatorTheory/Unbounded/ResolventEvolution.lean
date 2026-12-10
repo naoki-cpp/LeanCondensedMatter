@@ -535,129 +535,6 @@ open scoped InnerProductSpace Topology
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Nonreal resolvent commutation passes through the vectorwise strong limit. -/
-private theorem stoneEvolution_nonrealResolvent_apply
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A)
-    (t : ℝ) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
-    stoneEvolution A hA t (nonrealResolvent A hA z hz y) =
-      nonrealResolvent A hA z hz (stoneEvolution A hA t y) := by
-  have hleft :=
-    tendsto_resolventApproximationEvolutionAtScale_apply A hA t
-      (nonrealResolvent A hA z hz y)
-  have hright :
-      Tendsto
-        (fun r : ℝ =>
-          nonrealResolvent A hA z hz
-            (resolventApproximationEvolutionAtScale A hA r t y))
-        atTop
-        (𝓝 (nonrealResolvent A hA z hz
-          (stoneEvolution A hA t y))) := by
-    exact ((nonrealResolvent A hA z hz).continuous.tendsto _).comp
-      (tendsto_resolventApproximationEvolutionAtScale_apply A hA t y)
-  exact tendsto_nhds_unique
-    (hleft.congr' (Eventually.of_forall fun r => by
-      have hcomm :
-          Commute (resolventApproximationEvolutionAtScale A hA r t)
-            (nonrealResolvent A hA z hz) := by
-        have hr : 0 < max 1 r := zero_lt_one.trans_le (le_max_left 1 r)
-        unfold resolventApproximationEvolutionAtScale
-          boundedSelfAdjointApproximationAtScale boundedEvolution
-          boundedSelfAdjointApproximation
-        apply Commute.exp_left
-        apply Commute.smul_left
-        apply Commute.smul_left
-        apply Commute.add_left
-        · exact nonrealResolvent_commute A hA (((max 1 r : ℝ) : ℂ) * I) z
-            (by simpa using ne_of_gt hr) hz
-        · exact nonrealResolvent_commute A hA (star (((max 1 r : ℝ) : ℂ) * I)) z
-            (by simpa using neg_ne_zero.mpr (ne_of_gt hr)) hz
-      have happ := congrArg (fun T : H →L[ℂ] H => T y) hcomm.eq
-      simpa using happ))
-    hright
-
-/-- The limiting Stone evolution preserves the original self-adjoint operator domain. -/
-theorem stoneEvolution_mem_domain
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
-    stoneEvolution A hA t (x : H) ∈ A.domain := by
-  let z : ℂ := I
-  have hz : z.im ≠ 0 := by
-    norm_num [z]
-  let y : H := z • (x : H) - A x
-  have hxrepr : nonrealResolvent A hA z hz y = (x : H) := by
-    exact nonrealResolvent_shift_apply A hA z hz x
-  have hcomm :=
-    stoneEvolution_nonrealResolvent_apply A hA t z hz y
-  have hrepr :
-      stoneEvolution A hA t (x : H) =
-        nonrealResolvent A hA z hz
-          (stoneEvolution A hA t y) := by
-    calc
-      stoneEvolution A hA t (x : H) =
-          stoneEvolution A hA t
-            (nonrealResolvent A hA z hz y) := by rw [hxrepr]
-      _ = nonrealResolvent A hA z hz
-            (stoneEvolution A hA t y) := hcomm
-  rw [hrepr]
-  exact nonrealResolvent_mem_domain A hA z hz _
-
-/-- On its original domain, the unbounded self-adjoint generator intertwines with the limiting
-Stone evolution. -/
-theorem stoneEvolution_apply_domain
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
-    A ⟨stoneEvolution A hA t (x : H),
-        stoneEvolution_mem_domain A hA t x⟩ =
-      stoneEvolution A hA t (A x) := by
-  let U : H →L[ℂ] H := stoneEvolution A hA t
-  let z : ℂ := I
-  have hz : z.im ≠ 0 := by
-    simpa [z] using I_im_ne_zero
-  let R : H →L[ℂ] H := nonrealResolvent A hA z hz
-  let y : H := z • (x : H) - A x
-  have hxrepr : R y = (x : H) := by
-    exact nonrealResolvent_shift_apply A hA z hz x
-  have hcomm : U (R y) = R (U y) := by
-    exact stoneEvolution_nonrealResolvent_apply A hA t z hz y
-  have hUrepr : U (x : H) = R (U y) := by
-    calc
-      U (x : H) = U (R y) := by rw [hxrepr]
-      _ = R (U y) := hcomm
-  let ux : A.domain :=
-    ⟨U (x : H), stoneEvolution_mem_domain A hA t x⟩
-  let rx : A.domain :=
-    ⟨R (U y), nonrealResolvent_mem_domain A hA z hz (U y)⟩
-  have huxrx : ux = rx := by
-    apply Subtype.ext
-    exact hUrepr
-  change A ux = U (A x)
-  rw [huxrx]
-  have hshift : z • R (U y) - A rx = U y := by
-    simpa [rx, R] using smul_sub_apply_nonrealResolvent A hA z hz (U y)
-  have hAeq : A rx = z • R (U y) - U y := by
-    calc
-      A rx = z • R (U y) - (z • R (U y) - A rx) := by abel
-      _ = _ := by rw [hshift]
-  have hUy : U y = z • U (x : H) - U (A x) := by
-    dsimp [y]
-    rw [U.map_sub, U.map_smul]
-  calc
-    A rx = z • R (U y) - U y := hAeq
-    _ = z • U (x : H) - (z • U (x : H) - U (A x)) := by
-      rw [← hUrepr, hUy]
-    _ = U (A x) := by module
-
-end
-
-end LinearPMap
-
-namespace LinearPMap
-
-noncomputable section
-
-open Complex Filter
-open scoped InnerProductSpace Topology
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
 /-- A fixed bounded approximating evolution differs from the limiting evolution by at most its
 generator error times `|t|`, on the original generator domain. -/
 private theorem norm_stoneEvolution_sub_resolventApproximationEvolution_le
@@ -751,63 +628,65 @@ theorem stoneEvolution_apply_hasDerivAt_zero
     ((-I : ℂ) • A x)
   exact lt_of_le_of_lt htri (by linarith)
 
-/-- A differentiable Stone orbit at zero must belong to the original generator domain.
-Apply a bounded nonreal resolvent to the derivative, then use its inverse identity.
-This recovers the domain without a spectral-measure construction. -/
-theorem mem_domain_of_stoneEvolution_hasDerivAt_zero
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x v : H)
-    (hv : HasDerivAt (fun t : ℝ => stoneEvolution A hA t x) v 0) :
-    x ∈ A.domain := by
-  let z : ℂ := I
-  have hz : z.im ≠ 0 := by simpa [z] using I_im_ne_zero
-  let R : H →L[ℂ] H := nonrealResolvent A hA z hz
-  let rx : A.domain := ⟨R x, nonrealResolvent_mem_domain A hA z hz x⟩
-  have hcomm : (fun t : ℝ => R (stoneEvolution A hA t x)) =
-      (fun t : ℝ => stoneEvolution A hA t (R x)) := by
-    funext t
-    exact (stoneEvolution_nonrealResolvent_apply A hA t z hz x).symm
-  have hmapped := (R.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0 hv
-  have hmapped' : HasDerivAt (fun t : ℝ => R (stoneEvolution A hA t x)) (R v) 0 :=
-    hmapped
-  rw [hcomm] at hmapped'
-  have hderiv : R v = (-I : ℂ) • A rx :=
-    hmapped'.unique (stoneEvolution_apply_hasDerivAt_zero A hA rx)
-  have hgen : I • R v = A rx := by
-    rw [hderiv, smul_smul]
-    simp
-  have hrepr : R (z • x - I • v) = x := by
-    rw [R.map_sub, R.map_smul, R.map_smul, hgen]
-    exact smul_sub_apply_nonrealResolvent A hA z hz x
-  rw [← hrepr]
-  exact nonrealResolvent_mem_domain A hA z hz _
-
-/-- The domain of a self-adjoint generator is exactly the set of vectors with a
-strongly differentiable Stone orbit at zero (the generator-domain part of Stone's theorem). -/
-theorem mem_domain_iff_stoneEvolution_differentiableAt_zero
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : H) :
-    x ∈ A.domain ↔ DifferentiableAt ℝ (fun t : ℝ => stoneEvolution A hA t x) 0 := by
-  constructor
-  · intro hx
-    exact (stoneEvolution_apply_hasDerivAt_zero A hA ⟨x, hx⟩).differentiableAt
-  · intro hx
-    exact mem_domain_of_stoneEvolution_hasDerivAt_zero A hA x _ hx.hasDerivAt
-
-/-- Taking the strong derivative generator of the Stone group recovers exactly the
-original self-adjoint operator, including its domain. -/
+/-- The exact derivative generator extends the original self-adjoint operator.
+Its symmetry and maximality of the adjoint then imply equality, without a
+second resolvent calculation or a spectral-measure construction. -/
 theorem unitaryGroupGenerator_stoneEvolutionUnitaryGroup
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) :
     unitaryGroupGenerator (stoneEvolutionUnitaryGroup A hA) = A := by
-  apply LinearPMap.ext
-  · ext x
-    rw [mem_unitaryGroupGenerator_domain_iff,
-      mem_domain_iff_stoneEvolution_differentiableAt_zero A hA]
-    rfl
-  · intro x hxU hxA
-    have hu := unitaryGroupGenerator_hasDerivAt_zero (stoneEvolutionUnitaryGroup A hA) ⟨x, hxU⟩
-    have ha := stoneEvolution_apply_hasDerivAt_zero A hA ⟨x, hxA⟩
-    simp only [stoneEvolutionUnitaryGroup_apply] at hu
-    have heq := hu.unique ha
-    simpa [smul_smul] using congrArg (fun y : H => I • y) heq
+  let U := stoneEvolutionUnitaryGroup A hA
+  let B := unitaryGroupGenerator U
+  have hAB : A ≤ B :=
+    le_unitaryGroupGenerator_of_hasDerivAt_zero U A
+      (fun x => stoneEvolution_apply_hasDerivAt_zero A hA x)
+  have hformal : A.IsFormalAdjoint B := by
+    intro x y
+    rw [LinearPMap.apply_comp_inclusion hAB x]
+    exact unitaryGroupGenerator_isFormalAdjoint U (Submodule.inclusion hAB.1 x) y
+  have hBA := hformal.le_adjoint hA.dense_domain
+  rw [LinearPMap.isSelfAdjoint_def.mp hA] at hBA
+  exact le_antisymm hBA hAB
+
+/-- The domain is precisely the strongly differentiable vectors at zero. -/
+theorem mem_domain_iff_stoneEvolution_differentiableAt_zero
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : H) :
+    x ∈ A.domain ↔ DifferentiableAt ℝ (fun t : ℝ => stoneEvolution A hA t x) 0 := by
+  have h := mem_unitaryGroupGenerator_domain_iff (stoneEvolutionUnitaryGroup A hA) x
+  rw [unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA] at h
+  exact h
+
+/-- A differentiable Stone orbit at zero belongs to the generator domain. -/
+theorem mem_domain_of_stoneEvolution_hasDerivAt_zero
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x v : H)
+    (hv : HasDerivAt (fun t : ℝ => stoneEvolution A hA t x) v 0) :
+    x ∈ A.domain :=
+  (mem_domain_iff_stoneEvolution_differentiableAt_zero A hA x).mpr hv.differentiableAt
+
+/-- The Stone group preserves its original generator domain. -/
+theorem stoneEvolution_mem_domain
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
+    stoneEvolution A hA t (x : H) ∈ A.domain := by
+  let U := stoneEvolutionUnitaryGroup A hA
+  have h := unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA
+  have hAB : A ≤ unitaryGroupGenerator U := le_of_eq h.symm
+  have hBA : unitaryGroupGenerator U ≤ A := le_of_eq h
+  exact hBA.1 (unitaryGroupGenerator_mem_domain U ⟨x, hAB.1 x.property⟩ t)
+
+/-- The Stone group intertwines the generator on its invariant domain. -/
+theorem stoneEvolution_apply_domain
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
+    A ⟨stoneEvolution A hA t (x : H), stoneEvolution_mem_domain A hA t x⟩ =
+      stoneEvolution A hA t (A x) := by
+  let U := stoneEvolutionUnitaryGroup A hA
+  let B := unitaryGroupGenerator U
+  have h := unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA
+  have hAB : A ≤ B := le_of_eq h.symm
+  let y : B.domain := ⟨x, hAB.1 x.property⟩
+  let v : B.domain := ⟨stoneEvolution A hA t (x : H), unitaryGroupGenerator_mem_domain U y t⟩
+  calc
+    _ = B v := hAB.2 rfl
+    _ = stoneEvolution A hA t (B y) := unitaryGroupGenerator_apply_domain U y t
+    _ = _ := congrArg (stoneEvolution A hA t) (hAB.2 (x := x) (y := y) rfl).symm
 
 /-- A self-adjoint operator is uniquely determined by its Stone evolution, since
 the exact strong derivative generator recovers it. -/
@@ -825,27 +704,19 @@ theorem eq_of_stoneEvolution_eq
     _ = unitaryGroupGenerator (stoneEvolutionUnitaryGroup B hB) := congrArg unitaryGroupGenerator hg
     _ = B := unitaryGroupGenerator_stoneEvolutionUnitaryGroup B hB
 
-/-- The limiting evolution satisfies its strong generator equation at arbitrary time, with the
-right-hand side written as the evolved generator. -/
+/-- The arbitrary-time derivative follows from the general group generator. -/
 private theorem stoneEvolution_apply_hasDerivAt_intertwined
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) (s : ℝ) :
     HasDerivAt (fun t : ℝ => stoneEvolution A hA t (x : H))
       ((-I : ℂ) • stoneEvolution A hA s (A x)) s := by
-  have hzero := stoneEvolution_apply_hasDerivAt_zero A hA x
-  have hmapped :=
-    ((stoneEvolution A hA s).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0 hzero
-  have htranslated :
-      HasDerivAt
-        (fun h : ℝ => stoneEvolution A hA (s + h) (x : H))
-        ((-I : ℂ) • stoneEvolution A hA s (A x)) 0 := by
-    convert hmapped using 1
-    · funext h
-      rw [stoneEvolution_add]
-      rfl
-    · exact ((stoneEvolution A hA s).map_smul _ _).symm
-  have hshift :=
-    htranslated.scomp_of_eq s ((hasDerivAt_id s).sub_const s) (by simp)
-  simpa [Function.comp_def] using hshift
+  let U := stoneEvolutionUnitaryGroup A hA
+  have hAB : A ≤ unitaryGroupGenerator U :=
+    le_of_eq (unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA).symm
+  let y : (unitaryGroupGenerator U).domain := ⟨x, hAB.1 x.property⟩
+  have h := unitaryGroupGenerator_hasDerivAt U y s
+  have heq : unitaryGroupGenerator U y = A x := (hAB.2 (x := x) (y := y) rfl).symm
+  rw [heq] at h
+  exact h
 
 /-- Strong Stone derivative on the preserved generator domain. -/
 theorem stoneEvolution_apply_hasDerivAt
