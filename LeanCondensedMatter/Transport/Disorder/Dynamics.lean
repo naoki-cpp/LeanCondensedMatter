@@ -677,7 +677,7 @@ private theorem inner_bornLaplaceDoubleCommutator_diag
 /-- Positive-rate Born transition kernel in a finite energy basis. The
 disorder average of the squared impurity matrix element is real. -/
 noncomputable def regularizedBornTransitionRate
-    {ι : Type*} (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H)
+    {ι : Type*} [Fintype ι] (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) : ℝ :=
   (2 / hbar ^ 2) * Lorentzian.spectralKernel ((energy m - energy n) / hbar) η *
     ∑ ω, ensemble.probability ω *
@@ -685,7 +685,7 @@ noncomputable def regularizedBornTransitionRate
 
 /-- The regularized Born transition weights are nonnegative. -/
 theorem regularizedBornTransitionRate_nonneg
-    {ι : Type*} (hbar η : ℝ) (hη : 0 ≤ η) (b : OrthonormalBasis ι ℂ H)
+    {ι : Type*} [Fintype ι] (hbar η : ℝ) (hη : 0 ≤ η) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) :
     0 ≤ ensemble.regularizedBornTransitionRate hbar η b energy m n := by
   unfold regularizedBornTransitionRate
@@ -695,7 +695,7 @@ theorem regularizedBornTransitionRate_nonneg
 /-- Self-adjoint impurity potentials and even Lorentzian detuning give
 symmetric transition rates, including degenerate energies. -/
 theorem regularizedBornTransitionRate_symm
-    {ι : Type*} (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H)
+    {ι : Type*} [Fintype ι] (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) :
     ensemble.regularizedBornTransitionRate hbar η b energy m n =
       ensemble.regularizedBornTransitionRate hbar η b energy n m := by
@@ -708,13 +708,14 @@ theorem regularizedBornTransitionRate_symm
       rw [inner_conj_symm]
       exact (ensemble.impurityPotential ω).2.isSymmetric.apply_clm _ _
     rw [← hc, starRingEnd_apply, norm_star]
-  unfold regularizedBornTransitionRate
-  rw [hgap]
-  simp only [Lorentzian.spectralKernel, neg_sq]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro ω _
-  rw [hnorm ω]
+  have hs : (∑ ω, ensemble.probability ω *
+      ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))‖ ^ 2) =
+      ∑ ω, ensemble.probability ω *
+        ‖inner ℂ (b n) ((ensemble.impurityPotential ω).1 (b m))‖ ^ 2 := by
+    apply Finset.sum_congr rfl
+    intro ω _
+    rw [hnorm ω]
+  simp only [regularizedBornTransitionRate, hgap, Lorentzian.spectralKernel, neg_sq, hs]
 
 /-- The positive-rate Born collision integral on a diagonal operator is
 the finite energy-basis gain-loss sum. The Lorentzian is expressed in
