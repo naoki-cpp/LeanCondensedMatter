@@ -175,8 +175,15 @@ theorem tendsto_finiteBroadeningSameSideRadialEndpoint_broadening_zero
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary, mul_assoc] using
     (hconst.mul hA).mul ((hDMax.inv₀ hdenMax).sub (hD0.inv₀ hden0))
 
-set_option maxHeartbeats 800000 in
--- Elaboration of the boundary denominator continuity proof exceeds the default budget in Lean 4.36.
+/-- Continuity of the same-side endpoint is a scalar continuity statement away from its poles. -/
+private theorem continuousAt_sameSideEndpoint {A : ℝ → ℂ} {x : ℝ}
+    (c d₀ d₁ : ℂ) (hA : ContinuousAt A x)
+    (h₀ : A x - d₀ ≠ 0) (h₁ : A x - d₁ ≠ 0) :
+    ContinuousAt (fun t => c * A t * ((A t - d₁)⁻¹ - (A t - d₀)⁻¹)) x := by
+  have hD (d : ℂ) : ContinuousAt (fun t => A t - d) x :=
+    hA.sub continuousAt_const
+  exact (continuousAt_const.mul hA).mul (((hD d₁).inv₀ h₁).sub ((hD d₀).inv₀ h₀))
+
 private theorem continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero
     (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ)
     (hmetal : |m| < probeEnergy)
@@ -185,46 +192,36 @@ private theorem continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero
       (fun disorderStrength : ℝ =>
         zeroBroadeningSameSideRadialEndpoint
           side v m probeEnergy disorderStrength hbar pMax) 0 := by
+  let A : ℝ → ℂ := fun W =>
+    finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
+      side v m probeEnergy W hbar pMax ^ 2 -
+    finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
+      side v m probeEnergy W hbar pMax ^ 2
   have hgap : 0 < probeEnergy ^ 2 - m ^ 2 := by
     have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
     rw [← sq_abs m]
     nlinarith [abs_nonneg m]
-  have hmax : probeEnergy ^ 2 - m ^ 2 - v ^ 2 * pMax ^ 2 < 0 := by
-    linarith
-  have hden0 :
-      finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-        side v m 0 probeEnergy 0 hbar pMax ≠ 0 := by
-    have hreal : probeEnergy ^ 2 - m ^ 2 ≠ 0 := ne_of_gt hgap
-    simpa [finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary,
-      finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
+  have hden (p : ℝ) (hp : probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2 ≠ 0) :
+      A 0 - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 := by
+    simpa [A, finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary] using
-      (show (((probeEnergy ^ 2 - m ^ 2 : ℝ) : ℂ)) ≠ 0 by exact_mod_cast hreal)
-  have hdenMax :
-      finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-        side v m pMax probeEnergy 0 hbar pMax ≠ 0 := by
-    have hreal : probeEnergy ^ 2 - m ^ 2 - v ^ 2 * pMax ^ 2 ≠ 0 := ne_of_lt hmax
-    simpa [finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary,
-      finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
-      finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary] using
-      (show (((probeEnergy ^ 2 - m ^ 2 - v ^ 2 * pMax ^ 2 : ℝ) : ℂ)) ≠ 0 by
-        exact_mod_cast hreal)
-  have hA : ContinuousAt
-      (fun disorderStrength : ℝ =>
-        finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-          side v m probeEnergy disorderStrength hbar pMax ^ 2 -
-        finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-          side v m probeEnergy disorderStrength hbar pMax ^ 2) 0 := by
+      (show (((probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0 by
+        exact_mod_cast hp)
+  have hE : Continuous (fun W : ℝ =>
+      finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
+        side v m probeEnergy W hbar pMax) := by
     unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-      finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
     fun_prop
-  have hD (p : ℝ) : ContinuousAt
-      (fun disorderStrength : ℝ =>
-        finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-          side v m p probeEnergy disorderStrength hbar pMax) 0 := by
-    exact hA.sub continuousAt_const
-  unfold zeroBroadeningSameSideRadialEndpoint
-  exact (continuousAt_const.mul hA).mul
-    (((hD pMax).inv₀ hdenMax).sub ((hD 0).inv₀ hden0))
+  have hM : Continuous (fun W : ℝ =>
+      finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
+        side v m probeEnergy W hbar pMax) := by
+    unfold finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
+    fun_prop
+  have hA : ContinuousAt A 0 := ((hE.pow 2).sub (hM.pow 2)).continuousAt
+  exact continuousAt_sameSideEndpoint (((2 * v ^ 2 : ℝ) : ℂ)⁻¹)
+    ((v ^ 2 * (0 : ℝ) ^ 2 : ℝ) : ℂ) ((v ^ 2 * pMax ^ 2 : ℝ) : ℂ) hA
+    (hden 0 (by simpa using ne_of_gt hgap))
+    (hden pMax (ne_of_lt (sub_neg.mpr hcutoff)))
 
 /-- The zero-broadening same-side endpoint stays finite as disorder vanishes, so multiplying it by
 the disorder strength sends it to zero. -/
