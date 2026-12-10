@@ -46,8 +46,18 @@ theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
     ((rate : ℂ) + Complex.I * (offset : ℂ))⁻¹ +
       ((rate : ℂ) - Complex.I * (offset : ℂ))⁻¹ =
       ((2 * spectralKernel offset rate : ℝ) : ℂ) := by
-  apply Complex.ext <;>
-    simp [Complex.normSq_apply, spectralKernel, pow_two] <;> ring
+  apply Complex.ext
+  · simp only [Complex.add_re, Complex.sub_re, Complex.inv_re, Complex.ofReal_re,
+      Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im,
+      zero_mul, mul_zero, sub_zero, add_zero, Complex.normSq_apply,
+      Complex.add_im, Complex.sub_im, Complex.mul_im, one_mul, zero_add]
+    unfold spectralKernel
+    ring
+  · simp only [Complex.add_im, Complex.sub_im, Complex.inv_im, Complex.ofReal_im,
+      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
+      zero_mul, mul_zero, one_mul, zero_add, add_zero, zero_sub,
+      Complex.normSq_apply, Complex.add_re, Complex.sub_re, Complex.mul_re, sub_zero]
+    ring
 
 /-- For nonnegative broadening the Lorentzian spectral kernel is nonnegative. -/
 theorem spectralKernel_nonneg
