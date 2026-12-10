@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Math.Combinatorics.Order.Stable
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
