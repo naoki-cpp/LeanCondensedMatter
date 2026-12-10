@@ -115,7 +115,7 @@ theorem cumulantFromMoment_eq_splitCumulant_of_le {m : Finset α → R} {A B : F
     cumulantFromMoment m T = splitCumulant m A B T := by
   have hkey : cumulantFromMoment m T =
       cumulantFromMoment (momentFromCumulant (splitCumulant m A B)) T := by
-    simp only [cumulantFromMoment, if_neg hT0, partitionProduct]
+    simp only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT0), partitionProduct]
     refine Finset.sum_congr rfl fun π _ => ?_
     congr 1
     exact Finset.prod_congr rfl fun C hC =>
