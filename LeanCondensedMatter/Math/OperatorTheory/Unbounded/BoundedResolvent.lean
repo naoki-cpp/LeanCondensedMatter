@@ -1,4 +1,5 @@
 import Mathlib.Analysis.InnerProductSpace.LinearPMap
+import Mathlib.Analysis.Normed.Algebra.Spectrum
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Normed.Group.Completeness
@@ -339,6 +340,32 @@ theorem nonrealResolvent_shift_apply
     (x : A.domain) :
     nonrealResolvent A hA z hz (A x - z • (x : H)) = (x : H) := by
   exact congrArg Subtype.val ((nonrealShiftLinearEquiv A hA z hz).symm_apply_apply x)
+
+/-- The partial-operator and Banach-algebra resolvents agree up to their opposite
+shift conventions whenever the partial operator acts as the bounded operator on its domain.
+The domain need not be assumed to be the entire space. -/
+theorem nonrealResolvent_eq_neg_resolvent_of_apply_eq
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H)
+    (hB : ∀ x : A.domain, A x = B (x : H))
+    (z : ℂ) (hz : z.im ≠ 0) (hres : z ∈ resolventSet ℂ B) :
+    nonrealResolvent A hA z hz = -resolvent B z := by
+  ext x
+  let y : A.domain := ⟨nonrealResolvent A hA z hz x,
+    nonrealResolvent_mem_domain A hA z hz x⟩
+  have hy : A y - z • (y : H) = x :=
+    apply_nonrealResolvent_sub_smul A hA z hz x
+  have hinv : resolvent B z * (algebraMap ℂ (H →L[ℂ] H) z - B) = 1 := by
+    rw [spectrum.resolvent_eq hres]
+    exact hres.val_inv_mul
+  have hshift : (algebraMap ℂ (H →L[ℂ] H) z - B) (y : H) = -x := by
+    rw [Algebra.algebraMap_eq_smul_one]
+    change z • (y : H) - B (y : H) = -x
+    rw [← hB y, ← neg_sub, hy]
+  have he := congrArg (fun T : H →L[ℂ] H => T (y : H)) hinv
+  change resolvent B z ((algebraMap ℂ (H →L[ℂ] H) z - B) (y : H)) = (y : H) at he
+  rw [hshift, (resolvent B z).map_neg x] at he
+  change (y : H) = -(resolvent B z) x
+  exact he.symm
 
 /-- Resolvents commute with applying the generator on its domain in the expected affine form. -/
 theorem nonrealResolvent_apply_operator
