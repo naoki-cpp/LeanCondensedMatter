@@ -148,21 +148,17 @@ def inPlaneShiftMatrix (rung : InPlaneCoefficientVector) : Matrix (Fin 2) (Fin 2
   simp [inPlaneShiftMatrix, inPlaneRotationMatrix, inPlaneLadderDeterminant]
   ring
 
-/-- The determinant condition is exactly sufficient for the generic shifted-ladder
-endomorphism to be a unit on the represented in-plane coefficient space. -/
-theorem inPlaneLadderShift_isUnit
-    (rung : InPlaneCoefficientVector) (hdet : inPlaneLadderDeterminant rung ≠ 0) :
-    IsUnit (1 - inPlaneLadderCLM rung) := by
+/-- The shifted ladder endomorphism is invertible exactly when its matrix determinant is nonzero. -/
+theorem inPlaneLadderShift_isUnit_iff
+    (rung : InPlaneCoefficientVector) :
+    IsUnit (1 - inPlaneLadderCLM rung) ↔ inPlaneLadderDeterminant rung ≠ 0 := by
   let E : Matrix (Fin 2) (Fin 2) ℂ ≃ₐ[ℂ]
       (InPlaneCoefficientVector →L[ℂ] InPlaneCoefficientVector) :=
     Matrix.toLinAlgEquiv'.trans (Module.End.toContinuousLinearMap InPlaneCoefficientVector)
-  have hmatrix : IsUnit (inPlaneShiftMatrix rung) :=
-    (Matrix.isUnit_iff_isUnit_det _).2 (by
-      rw [inPlaneShiftMatrix_det]
-      exact isUnit_iff_ne_zero.mpr hdet)
-  change IsUnit (1 - E (inPlaneRotationMatrix rung))
-  rw [← map_one E, ← map_sub E]
-  exact (isUnit_map_iff E _).2 hmatrix
+  change IsUnit (1 - E (inPlaneRotationMatrix rung)) ↔ inPlaneLadderDeterminant rung ≠ 0
+  rw [← map_one E, ← map_sub E, isUnit_map_iff E]
+  change IsUnit (inPlaneShiftMatrix rung) ↔ _
+  rw [Matrix.isUnit_iff_isUnit_det, inPlaneShiftMatrix_det, isUnit_iff_ne_zero]
 
 /-- Convergence of rung vectors propagates to the shifted-ladder determinant. -/
 theorem tendsto_inPlaneLadderDeterminant
@@ -233,15 +229,15 @@ theorem inPlaneLadderSolvedVector_fixedPoint
 
 /-- The explicit two-component solution is the generic algebraically resummed ladder vertex. -/
 theorem inPlaneLadderSolvedVector_eq_resummedLadderVertex
-    (rung : InPlaneCoefficientVector) (hdet : inPlaneLadderDeterminant rung ≠ 0) :
+    (rung : InPlaneCoefficientVector) (hunit : IsUnit (1 - inPlaneLadderCLM rung)) :
     inPlaneLadderSolvedVector rung =
       resummedLadderVertex
-        (inPlaneLadderCLM rung) (inPlaneLadderShift_isUnit rung hdet)
+        (inPlaneLadderCLM rung) hunit
         inPlaneLadderBareXSource := by
   exact eq_resummedLadderVertex_of_fixedPoint
-    (inPlaneLadderCLM rung) (inPlaneLadderShift_isUnit rung hdet)
+    (inPlaneLadderCLM rung) hunit
     inPlaneLadderBareXSource (inPlaneLadderSolvedVector rung)
-    (by simpa only [inPlaneLadderCLM_apply] using inPlaneLadderSolvedVector_fixedPoint rung hdet)
+    (by simpa only [inPlaneLadderCLM_apply] using inPlaneLadderSolvedVector_fixedPoint rung ((inPlaneLadderShift_isUnit_iff rung).mp hunit))
 
 /-- With no transverse rung mixing, the vector solution reduces to the scalar ladder factor in the
 longitudinal component and zero in the transverse component. -/
