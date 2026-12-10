@@ -637,7 +637,7 @@ private theorem inner_bornLaplaceDoubleCommutator_diag
     simp only [ContinuousLinearMap.sub_apply, mul_apply_eq_comp, inner_sub_right]
     rw [hdiag j, map_smul, inner_smul_right,
       ← A.2.isSymmetric.apply_clm (b i) (W (b j)), hdiag i, inner_smul_left]
-    simp only [map_real, sub_mul]
+    simp [sub_mul]
   have hW (i j : ι) : inner ℂ (b i) (W (b j)) =
       ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹ *
         inner ℂ (b i) (V (b j)) :=
@@ -715,10 +715,10 @@ theorem inner_regularizedBornCollisionIntegral_diag
     have hh : (hbar : ℂ) ≠ 0 := by exact_mod_cast hbar_pos.ne'
     dsimp only [c]
     push_cast
-    field_simp [hh]
-    simp [Complex.I_mul_I]
-  simp only [smul_eq_mul, ← mul_assoc, ← neg_mul, hc,
-    average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
+    field_simp [hh] <;> simp [Complex.I_mul_I]
+  simp only [smul_eq_mul]
+  rw [← mul_assoc, ← neg_mul, hc]
+  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
     smul_eq_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
