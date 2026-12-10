@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 
 set_option linter.style.header false
