@@ -723,7 +723,7 @@ theorem inner_regularizedBornCollisionIntegral_diag
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro n _
-  rw [Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro ω _
   push_cast
