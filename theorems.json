@@ -7341,46 +7341,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) (S : Finset α),\n  ↑W.normalizedObjectMoment S = W.objectMoment S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_apply",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) {S : Finset α},\n  S ≠ ∅ → Finpartition.cumulantFromMoment (↑W.normalizedObjectMoment) S = W.connectedContribution S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R]\n  {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R) {S : Finset α},\n  S ≠ ∅ → Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7392,10 +7354,10 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
+    "name": "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
     "externalAxioms": [],
-    "docString": "On a nonempty set, the cumulant of the normalized object moment is the connected-object\ncontribution.",
+    "docString": "On a nonempty set, the cumulant of the object moment is the connected-object\ncontribution.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -7444,7 +7406,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
+      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
       "Combinatorics.permutationSum_eq_momentFromCumulant"
     ],
@@ -7455,7 +7417,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
+      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
       "Combinatorics.permutationSum_eq_momentFromCumulant"
     ],
@@ -13798,7 +13760,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {Z : PowerSeries R} (hZ : PowerSeries.constantCoeff Z = 1)\n  {α : Type u_2} [inst_2 : DecidableEq α] {D : Combinatorics.ConnectedDecomposition α}\n  (W : Combinatorics.MultiplicativeWeight D R),\n  Combinatorics.powerSeriesMomentSetFunction Z hZ = W.normalizedObjectMoment →\n    ∀ {s : Finset α}, s ≠ ∅ → ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf = W.connectedContribution s",
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ {α : Type u_2} [inst_2 : DecidableEq α] {D : Combinatorics.ConnectedDecomposition α}\n      (W : Combinatorics.MultiplicativeWeight D R),\n      (∀ (T : Finset α), Z.egfCoeff T.card = W.objectMoment T) →\n        ∀ {s : Finset α}, s ≠ ∅ → ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf = W.connectedContribution s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13820,7 +13782,7 @@
       "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude"
     ],
     "dependencies": [
-      "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
+      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
       "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
     ],
     "crossModuleDirectWrapper": false,
@@ -13843,7 +13805,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [inst_2 : CharZero R] {Z : PowerSeries R}\n  (hZ : PowerSeries.constantCoeff Z = 1) {D : Combinatorics.ConnectedDecomposition α}\n  (W : Combinatorics.MultiplicativeWeight D R),\n  Combinatorics.powerSeriesMomentSetFunction Z hZ = W.normalizedObjectMoment →\n    ∀ {s : Finset α}, s ≠ ∅ → ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf = W.connectedContribution s",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [inst_2 : CharZero R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ {D : Combinatorics.ConnectedDecomposition α} (W : Combinatorics.MultiplicativeWeight D R),\n      (∀ (T : Finset α), Z.egfCoeff T.card = W.objectMoment T) →\n        ∀ {s : Finset α}, s ≠ ∅ → ↑s.card.factorial * (PowerSeries.coeff s.card) Z.logOf = W.connectedContribution s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25414,7 +25376,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
+      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
       "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
       "Finpartition.momentFromCumulant_cumulantFromMoment"
     ],
@@ -25425,7 +25387,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.MultiplicativeWeight.normalizedObjectMoment_cumulant_eq_connectedContribution",
+      "Combinatorics.MultiplicativeWeight.cumulantFromMoment_objectMoment_eq_connectedContribution",
       "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
       "Finpartition.momentFromCumulant_cumulantFromMoment"
     ],
@@ -37342,13 +37304,12 @@
     "name": "LinearPMap.eq_of_stoneEvolution_eq",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
-    "docString": "A self-adjoint operator is uniquely determined by its Stone evolution.\nEquality of the orbits determines both the domain and the infinitesimal generator\n`-i A`, and hence the self-adjoint generator `A`.",
+    "docString": "A self-adjoint operator is uniquely determined by its Stone evolution, since\nthe exact strong derivative generator recovers it.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
-      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero"
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -37534,6 +37495,51 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))),\n  (∀ (x : H), Continuous fun t => ↑(U (Multiplicative.ofAdd t)) x) →\n    ∀ (x : H) (b : ℝ), ∫ (t : ℝ) in 0..b, ↑(U (Multiplicative.ofAdd t)) x ∈ (LinearPMap.unitaryGroupGenerator U).domain",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.integral_unitaryGroup_mem_generator_domain",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "Integrated orbits are differentiable vectors. This is the standard averaging\nargument for density of the generator domain of a strongly continuous group.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.unitaryGroupGenerator_denseDomain"
+    ],
+    "dependencies": [
+      "LinearPMap.mem_unitaryGroupGenerator_domain_iff",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_add"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.unitaryGroupGenerator_denseDomain"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {𝕜 : Type u_4} {H : Type u_5} [inst : RCLike 𝕜] [inst_1 : NormedAddCommGroup H] [inst_2 : InnerProductSpace 𝕜 H]\n  [inst_3 : CompleteSpace H] {A : H →ₗ.[𝕜] H},\n  Dense ↑A.domain → A.IsFormalAdjoint A → (IsSelfAdjoint A ↔ A.adjoint.domain ≤ A.domain)",
     "standardAxioms": [
       "Classical.choice",
@@ -37553,6 +37559,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isSelfAdjoint",
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint"
     ],
@@ -37560,10 +37567,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_isSelfAdjoint",
       "QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37608,6 +37616,53 @@
       "LinearPMap.nonrealShiftLinearEquiv"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (A : H →ₗ.[ℂ] H),\n  (∀ (x : ↥A.domain), HasDerivAt (fun t => ↑(U (Multiplicative.ofAdd t)) ↑x) (-Complex.I • ↑A x) 0) →\n    A ≤ LinearPMap.unitaryGroupGenerator U",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.le_unitaryGroupGenerator_of_hasDerivAt_zero",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "Any partial operator inducing the group derivative on its domain is a restriction\nof the exact generator. No continuity or self-adjointness assumption is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_isFormalAdjoint"
+    ],
+    "dependencies": [
+      "LinearPMap.mem_unitaryGroupGenerator_domain_iff",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_isFormalAdjoint"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37679,20 +37734,20 @@
     "name": "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
-    "docString": "The domain of a self-adjoint generator is exactly the set of vectors with a\nstrongly differentiable Stone orbit at zero (the generator-domain part of Stone's theorem).",
+    "docString": "The domain is precisely the strongly differentiable vectors at zero.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.eq_of_stoneEvolution_eq"
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero"
     ],
     "dependencies": [
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
-      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero"
+      "LinearPMap.mem_unitaryGroupGenerator_domain_iff",
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.eq_of_stoneEvolution_eq"
+      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -37708,7 +37763,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x v : H), HasDerivAt (fun t => (A.stoneEvolution hA t) x) v 0 → x ∈ A.domain",
     "standardAxioms": [
       "Classical.choice",
@@ -37716,7 +37771,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -37724,24 +37779,17 @@
     "name": "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
-    "docString": "A differentiable Stone orbit at zero must belong to the original generator domain.\nApply a bounded nonreal resolvent to the derivative, then use its inverse identity.\nThis recovers the domain without a spectral-measure construction.",
+    "docString": "A differentiable Stone orbit at zero belongs to the generator domain.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero"
-    ],
+    "dependents": [],
     "dependencies": [
-      "LinearPMap.nonrealResolvent_mem_domain",
-      "LinearPMap.smul_sub_apply_nonrealResolvent",
-      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -37784,6 +37832,60 @@
     ],
     "compiledConsumerCount": 1,
     "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (x : H),\n  x ∈ (LinearPMap.unitaryGroupGenerator U).domain ↔ DifferentiableAt ℝ (fun t => ↑(U (Multiplicative.ofAdd t)) x) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.mem_unitaryGroupGenerator_domain_iff",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "The domain is exactly the set of differentiable vectors, not an arbitrarily chosen core.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.integral_unitaryGroup_mem_generator_domain",
+      "LinearPMap.le_unitaryGroupGenerator_of_hasDerivAt_zero",
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt_zero",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+      "LinearPMap.unitaryGroupGenerator_mem_domain",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_apply"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.integral_unitaryGroup_mem_generator_domain",
+      "LinearPMap.le_unitaryGroupGenerator_of_hasDerivAt_zero",
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt_zero",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+      "LinearPMap.unitaryGroupGenerator_mem_domain",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_apply"
+    ],
+    "compiledConsumerCount": 7,
+    "axioms": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -37868,9 +37970,7 @@
       "LinearPMap.nonrealResolvent_apply_eq_laplace_integral_neg_time",
       "LinearPMap.nonrealResolvent_commute",
       "LinearPMap.resolventRegularizer_apply_domain",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -37880,11 +37980,9 @@
       "LinearPMap.nonrealResolvent_apply_eq_laplace_integral_neg_time",
       "LinearPMap.nonrealResolvent_commute",
       "LinearPMap.resolventRegularizer_apply_domain",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38040,9 +38138,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "retainedNeedsReview": false,
+    "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.nonrealResolvent_commute",
@@ -38052,8 +38150,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.boundedSelfAdjointApproximation_commute",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "LinearPMap.boundedSelfAdjointApproximation_commute"
     ],
     "dependencies": [
       "LinearPMap.nonrealResolvent_apply",
@@ -38062,10 +38159,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.boundedSelfAdjointApproximation_commute",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "LinearPMap.boundedSelfAdjointApproximation_commute"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38144,25 +38240,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38197,20 +38287,16 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.cayleyTransform_shift_apply",
-      "LinearPMap.nonrealResolvent_apply_operator",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain"
+      "LinearPMap.nonrealResolvent_apply_operator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LinearPMap.cayleyTransform_shift_apply",
-      "LinearPMap.nonrealResolvent_apply_operator",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain"
+      "LinearPMap.nonrealResolvent_apply_operator"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38888,10 +38974,8 @@
     "directWrapperTargetModule": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
     "directWrapperOf": "LinearPMap.shiftDomainMap_nonrealShiftInverseDomain",
     "dependents": [
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.stoneEvolution_apply_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "dependencies": [
@@ -38900,13 +38984,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
       "LinearPMap.nonrealResolvent_eq_resolvent_of_apply_eq",
       "LinearPMap.nonrealResolvent_sub_nonrealResolvent_apply",
-      "LinearPMap.stoneEvolution_apply_domain",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38958,8 +39040,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t s : ℝ),\n  A.stoneEvolution hA (t + s) = A.stoneEvolution hA t * A.stoneEvolution hA s",
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H)))\n  (hU : ∀ (x : H), Continuous fun t => ↑(U (Multiplicative.ofAdd t)) x),\n  (LinearPMap.unitaryGroupGenerator U).stoneEvolutionUnitaryGroup ⋯ = U",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38971,6 +39053,54 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
+    "name": "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "Integrating the exact generator of a strongly continuous one-parameter unitary\ngroup recovers the original group. Together with generator recovery and self-adjointness\nthis is Stone's correspondence, with `U(t) = exp(-i t A)`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearPMap.stoneEvolution_apply_hasDerivAt",
+      "LinearPMap.stoneEvolution_mem_domain",
+      "LinearPMap.stoneEvolution_zero",
+      "LinearPMap.unitaryGroupGenerator_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_denseDomain",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt",
+      "LinearPMap.unitaryGroupGenerator_isFormalAdjoint",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+      "LinearPMap.unitaryGroupGenerator_mem_domain"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t s : ℝ),\n  A.stoneEvolution hA (t + s) = A.stoneEvolution hA t * A.stoneEvolution hA s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
     "name": "LinearPMap.stoneEvolution_add",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
@@ -38978,8 +39108,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.stoneEvolution_star",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+      "LinearPMap.stoneEvolution_star"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply"
@@ -38987,10 +39116,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.stoneEvolution_star",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+      "LinearPMap.stoneEvolution_star"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39068,19 +39196,17 @@
     "name": "LinearPMap.stoneEvolution_apply_domain",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
-    "docString": "On its original domain, the unbounded self-adjoint generator intertwines with the limiting\nStone evolution.",
+    "docString": "The Stone group intertwines the generator on its invariant domain.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "LinearPMap.stoneEvolution_apply_hasDerivAt"
     ],
     "dependencies": [
-      "LinearPMap.nonrealResolvent_apply",
-      "LinearPMap.nonrealResolvent_mem_domain",
-      "LinearPMap.nonrealResolvent_shift_apply",
-      "LinearPMap.smul_sub_apply_nonrealResolvent",
       "LinearPMap.stoneEvolution_mem_domain",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "LinearPMap.unitaryGroupGenerator_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_mem_domain",
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -39109,7 +39235,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -39121,6 +39247,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
       "LinearPMap.stoneEvolution_apply_hasDerivAt_div"
     ],
     "dependencies": [
@@ -39131,9 +39258,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
       "LinearPMap.stoneEvolution_apply_hasDerivAt_div"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39208,11 +39336,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearPMap.eq_of_stoneEvolution_eq",
-      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
-      "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup",
+      "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero"
     ],
     "dependencies": [
       "LinearPMap.boundedSelfAdjointApproximation_strong_convergence",
@@ -39224,13 +39349,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearPMap.eq_of_stoneEvolution_eq",
-      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
-      "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup",
+      "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39353,27 +39475,28 @@
     "name": "LinearPMap.stoneEvolution_mem_domain",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
-    "docString": "The limiting Stone evolution preserves the original self-adjoint operator domain.",
+    "docString": "The Stone group preserves its original generator domain.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
       "LinearPMap.stoneEvolution_apply_domain",
       "LinearPMap.stoneEvolution_apply_hasDerivAt",
       "LinearPMap.stoneEvolution_apply_hasDerivAt_div"
     ],
     "dependencies": [
-      "LinearPMap.nonrealResolvent_mem_domain",
-      "LinearPMap.nonrealResolvent_shift_apply",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "LinearPMap.unitaryGroupGenerator_mem_domain",
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
       "LinearPMap.stoneEvolution_apply_domain",
       "LinearPMap.stoneEvolution_apply_hasDerivAt",
       "LinearPMap.stoneEvolution_apply_hasDerivAt_div"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -39449,6 +39572,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
       "LinearPMap.stoneEvolution_eigenvector",
       "LinearPMap.stoneEvolution_star",
@@ -39463,6 +39587,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
       "LinearPMap.stoneEvolution_eigenvector",
       "LinearPMap.stoneEvolution_star",
@@ -39470,7 +39595,416 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_continuousAt_zero_domain"
     ],
+    "compiledConsumerCount": 7,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (x : ↥(LinearPMap.unitaryGroupGenerator U).domain) (s : ℝ),\n  ↑(LinearPMap.unitaryGroupGenerator U) ⟨↑(U (Multiplicative.ofAdd s)) ↑x, ⋯⟩ =\n    ↑(U (Multiplicative.ofAdd s)) (↑(LinearPMap.unitaryGroupGenerator U) x)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.unitaryGroupGenerator_apply_domain",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "The generator commutes with the group on its invariant domain.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint"
+    ],
+    "dependencies": [
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt_zero",
+      "LinearPMap.unitaryGroupGenerator_mem_domain",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupGenerator_translated_hasDerivAt_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))),\n  (∀ (x : H), Continuous fun t => ↑(U (Multiplicative.ofAdd t)) x) → Dense ↑(LinearPMap.unitaryGroupGenerator U).domain",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.unitaryGroupGenerator_denseDomain",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "Strong continuity implies a dense generator domain. Instead of dividing averaged\nvectors by the interval length, differentiate their primitive after testing against\nthe orthogonal complement of the domain.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint"
+    ],
+    "dependencies": [
+      "LinearPMap.integral_unitaryGroup_mem_generator_domain",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (x : ↥(LinearPMap.unitaryGroupGenerator U).domain) (s : ℝ),\n  HasDerivAt (fun t => ↑(U (Multiplicative.ofAdd t)) ↑x)\n    (-Complex.I • ↑(U (Multiplicative.ofAdd s)) (↑(LinearPMap.unitaryGroupGenerator U) x)) s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.unitaryGroupGenerator_hasDerivAt",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "Translating the parameter transports the derivative by the group action.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+    ],
+    "dependencies": [
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_add"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (x : ↥(LinearPMap.unitaryGroupGenerator U).domain),\n  HasDerivAt (fun t => ↑(U (Multiplicative.ofAdd t)) ↑x) (-Complex.I • ↑(LinearPMap.unitaryGroupGenerator U) x) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.unitaryGroupGenerator_hasDerivAt_zero",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "The group derivative at zero is the infinitesimal generator in the convention `-i A`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.le_unitaryGroupGenerator_of_hasDerivAt_zero",
+      "LinearPMap.unitaryGroupGenerator_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt",
+      "LinearPMap.unitaryGroupGenerator_isFormalAdjoint",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_apply",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupGenerator_translated_hasDerivAt_zero"
+    ],
+    "dependencies": [
+      "LinearPMap.mem_unitaryGroupGenerator_domain_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.le_unitaryGroupGenerator_of_hasDerivAt_zero",
+      "LinearPMap.unitaryGroupGenerator_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt",
+      "LinearPMap.unitaryGroupGenerator_isFormalAdjoint",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_apply",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupGenerator_translated_hasDerivAt_zero"
+    ],
     "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))),\n  (LinearPMap.unitaryGroupGenerator U).IsFormalAdjoint (LinearPMap.unitaryGroupGenerator U)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.unitaryGroupGenerator_isFormalAdjoint",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "Unitarity makes the self-adjoint-generator convention symmetric on its exact domain.\nNo continuity or density assumption is required for this statement.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_isFormalAdjoint"
+    ],
+    "dependencies": [
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_isFormalAdjoint"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))),\n  (∀ (x : H), Continuous fun t => ↑(U (Multiplicative.ofAdd t)) x) → IsSelfAdjoint (LinearPMap.unitaryGroupGenerator U)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "Stone's converse: the generator of a strongly continuous one-parameter unitary\ngroup is self-adjoint. Testing the integrated evolution against its dense domain\nupgrades the weak equation on the adjoint domain to a strong derivative.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator"
+    ],
+    "dependencies": [
+      "LinearPMap.isSelfAdjoint_iff_adjoint_domain_le_of_isFormalAdjoint",
+      "LinearPMap.mem_unitaryGroupGenerator_domain_iff",
+      "LinearPMap.unitaryGroupGenerator_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_denseDomain",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt",
+      "LinearPMap.unitaryGroupGenerator_isFormalAdjoint",
+      "LinearPMap.unitaryGroupGenerator_mem_domain",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_inner",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (x : ↥(LinearPMap.unitaryGroupGenerator U).domain) (s : ℝ),\n  ↑(U (Multiplicative.ofAdd s)) ↑x ∈ (LinearPMap.unitaryGroupGenerator U).domain",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.unitaryGroupGenerator_mem_domain",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": "The generator domain is invariant under the group.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "LinearPMap.stoneEvolution_mem_domain",
+      "LinearPMap.unitaryGroupGenerator_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint"
+    ],
+    "dependencies": [
+      "LinearPMap.mem_unitaryGroupGenerator_domain_iff",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupGenerator_translated_hasDerivAt_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "LinearPMap.stoneEvolution_mem_domain",
+      "LinearPMap.unitaryGroupGenerator_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint"
+    ],
+    "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A), LinearPMap.unitaryGroupGenerator (A.stoneEvolutionUnitaryGroup hA) = A",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "externalAxioms": [],
+    "docString": "The exact derivative generator extends the original self-adjoint operator.\nIts symmetry and maximality of the adjoint then imply equality, without a\nsecond resolvent calculation or a spectral-measure construction.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.eq_of_stoneEvolution_eq",
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "LinearPMap.stoneEvolution_mem_domain",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+    ],
+    "dependencies": [
+      "LinearPMap.le_unitaryGroupGenerator_of_hasDerivAt_zero",
+      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
+      "LinearPMap.unitaryGroupGenerator_isFormalAdjoint"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.eq_of_stoneEvolution_eq",
+      "LinearPMap.mem_domain_iff_stoneEvolution_differentiableAt_zero",
+      "LinearPMap.stoneEvolution_apply_domain",
+      "LinearPMap.stoneEvolution_mem_domain",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined"
+    ],
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -70357,7 +70891,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠\n        0 →\n      ∀ᶠ (broadening : ℝ) in nhdsWithin 0 (Set.Ioi 0),\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderRegular regime.v regime.m\n          regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax",
+    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠\n        0 →\n      ∀ᶠ (broadening : ℝ) in nhdsWithin 0 (Set.Ioi 0),\n        IsUnit\n          (1 -\n            QuantumTheory.Transport.inPlaneLadderCLM\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector regime.v regime.m\n                regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -70369,15 +70903,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderRegular_broadening_zero_of_boundary_realRenormalization_lt_one",
+    "name": "QuantumTheory.Models.MassiveDirac.eventually_isUnit_finiteCutoffContinuumBornDysonLadderShift_broadening_zero_of_boundary_realRenormalization_lt_one",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary",
     "externalAxioms": [],
-    "docString": "A nonzero boundary determinant implies finite-`η` ladder regularity for all sufficiently small\npositive broadenings.",
+    "docString": "A nonzero boundary determinant implies invertibility of the shifted finite-`η` ladder operator for all sufficiently small\npositive broadenings.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_of_boundary_realRenormalization_lt_one"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_of_boundary_realRenormalization_lt_one",
+      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -74339,46 +74874,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ (v m probeEnergy broadening hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderRegular v m probeEnergy broadening 0 hbar pMax",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderRegular_zero_disorder",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.CurrentVertex",
-    "externalAxioms": [],
-    "docString": "At zero disorder the finite-cutoff Born-Dyson ladder determinant is one.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_zero_disorder"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ (v m probeEnergy broadening hbar pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector v m probeEnergy broadening 0 hbar\n      pMax =\n    QuantumTheory.Transport.inPlaneLadderBareXSource",
     "standardAxioms": [
@@ -76286,7 +76781,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderRegular_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor_zero_disorder"
     ],
@@ -76294,11 +76788,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderRegular_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector_zero_disorder",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor_zero_disorder"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -76464,7 +76957,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (source : Fin 2) (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  (hregular :\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderRegular v m probeEnergy broadening\n      disorderStrength hbar pMax),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator source e\n      v m probeEnergy broadening disorderStrength hbar pMax =\n    QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n      ((QuantumTheory.Transport.inPlaneRotationMatrix\n            (QuantumTheory.Transport.resummedLadderVertex\n              (QuantumTheory.Transport.inPlaneLadderCLM\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy\n                  broadening disorderStrength hbar pMax))\n              ⋯ QuantumTheory.Transport.inPlaneLadderBareXSource)).transpose\n        source)",
+    "statement": "∀ (source : Fin 2) (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  (hunit :\n    IsUnit\n      (1 -\n        QuantumTheory.Transport.inPlaneLadderCLM\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy broadening\n            disorderStrength hbar pMax))),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator source e\n      v m probeEnergy broadening disorderStrength hbar pMax =\n    QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n      ((QuantumTheory.Transport.inPlaneRotationMatrix\n            (QuantumTheory.Transport.resummedLadderVertex\n              (QuantumTheory.Transport.inPlaneLadderCLM\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m probeEnergy\n                  broadening disorderStrength hbar pMax))\n              hunit QuantumTheory.Transport.inPlaneLadderBareXSource)).transpose\n        source)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -76479,12 +76972,11 @@
     "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_eq_rotatedResummed",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
     "externalAxioms": [],
-    "docString": "Under ladder regularity, every source-indexed insertion is the rotated canonical\nresummed source-`x` ladder vertex. The same rotation determines both in-plane source directions.",
+    "docString": "When the shifted ladder operator is invertible, every source-indexed insertion is the rotated canonical\nresummed source-`x` ladder vertex. The same rotation determines both in-plane source directions.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex"
     ],
     "crossModuleDirectWrapper": false,
@@ -84738,7 +85230,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderRegular_broadening_zero_of_boundary_realRenormalization_lt_one"
+      "QuantumTheory.Models.MassiveDirac.eventually_isUnit_finiteCutoffContinuumBornDysonLadderShift_broadening_zero_of_boundary_realRenormalization_lt_one"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one",
@@ -84747,7 +85239,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderRegular_broadening_zero_of_boundary_realRenormalization_lt_one"
+      "QuantumTheory.Models.MassiveDirac.eventually_isUnit_finiteCutoffContinuumBornDysonLadderShift_broadening_zero_of_boundary_realRenormalization_lt_one"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -101925,7 +102417,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneLadderDeterminant rung ≠ 0 → IsUnit (1 - QuantumTheory.Transport.inPlaneLadderCLM rung)",
+    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  IsUnit (1 - QuantumTheory.Transport.inPlaneLadderCLM rung) ↔ QuantumTheory.Transport.inPlaneLadderDeterminant rung ≠ 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101937,14 +102429,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.inPlaneLadderShift_isUnit",
+    "name": "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff",
     "module": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
     "externalAxioms": [],
-    "docString": "The determinant condition is exactly sufficient for the generic shifted-ladder\nendomorphism to be a unit on the represented in-plane coefficient space.",
+    "docString": "The shifted ladder endomorphism is invertible exactly when its matrix determinant is nonzero.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_eq_rotatedResummed",
+      "QuantumTheory.Models.MassiveDirac.eventually_isUnit_finiteCutoffContinuumBornDysonLadderShift_broadening_zero_of_boundary_realRenormalization_lt_one",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex"
     ],
     "dependencies": [
@@ -101953,7 +102445,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_eq_rotatedResummed",
+      "QuantumTheory.Models.MassiveDirac.eventually_isUnit_finiteCutoffContinuumBornDysonLadderShift_broadening_zero_of_boundary_realRenormalization_lt_one",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex"
     ],
     "compiledConsumerCount": 2,
@@ -102063,7 +102555,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector)\n  (hdet : QuantumTheory.Transport.inPlaneLadderDeterminant rung ≠ 0),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung =\n    QuantumTheory.Transport.resummedLadderVertex (QuantumTheory.Transport.inPlaneLadderCLM rung) ⋯\n      QuantumTheory.Transport.inPlaneLadderBareXSource",
+    "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector)\n  (hunit : IsUnit (1 - QuantumTheory.Transport.inPlaneLadderCLM rung)),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung =\n    QuantumTheory.Transport.resummedLadderVertex (QuantumTheory.Transport.inPlaneLadderCLM rung) hunit\n      QuantumTheory.Transport.inPlaneLadderBareXSource",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -102086,7 +102578,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Transport.eq_resummedLadderVertex_of_fixedPoint",
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit",
+      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
     ],
     "crossModuleDirectWrapper": false,
@@ -102419,13 +102911,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit"
+      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit"
+      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -153140,14 +153632,16 @@
     "name": "SecondQuantization.Fermionic.completedFockHamiltonianOn_apply",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator",
     "externalAxioms": [],
-    "docString": "The realized partial Hamiltonian acts by the existing algebraic `dGamma` on each\nfinite exterior expression, independently of its representation.",
+    "docString": "The restriction acts by the existing algebraic `dGamma` on each realized exterior\nexpression, by uniqueness of the strong derivative.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.completedFockHamiltonianOn_hasDerivAt_zero"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator.0.SecondQuantization.Fermionic.completedExterior_ker_le_dGamma"
+      "LinearPMap.mem_unitaryGroupGenerator_domain_iff",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt_zero",
+      "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -153269,11 +153763,13 @@
     "name": "SecondQuantization.Fermionic.completedFockHamiltonianOn_isFormalAdjoint",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator",
     "externalAxioms": [],
-    "docString": "The realized partial Fock Hamiltonian is symmetric. This follows from differentiating\nunitarity on two domain vectors and does not require density of the chosen one-particle subspace.",
+    "docString": "The realized partial Fock Hamiltonian is symmetric. It is a restriction of the exact symmetric group generator and does not require density of the chosen one-particle subspace.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "LinearPMap.le_unitaryGroupGenerator_of_hasDerivAt_zero",
+      "LinearPMap.unitaryGroupGenerator_isFormalAdjoint",
       "SecondQuantization.Fermionic.completedFockHamiltonianOn_hasDerivAt_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -153685,8 +154181,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.completedFockHamiltonianOn_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator.0.SecondQuantization.Fermionic.completedExterior_ker_le_dGamma"
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_apply",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_hasDerivAt_zero"
     ],
     "dependencies": [
       "LinearPMap.stoneEvolution_apply_hasDerivAt_zero",
@@ -153696,8 +154192,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.completedFockHamiltonianOn_hasDerivAt_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator.0.SecondQuantization.Fermionic.completedExterior_ker_le_dGamma"
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_apply",
+      "SecondQuantization.Fermionic.completedFockHamiltonianOn_hasDerivAt_zero"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -154932,7 +155428,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {width : Label → ℕ} (heven : ∀ (a : Label), 2 ∣ width a)\n  (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)\n  (g : Label → ℂ) {N : ℕ}\n  (hZ :\n    PowerSeries.constantCoeff\n        (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n            (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n              SecondQuantization.Fermionic.annihilate legs g)).normalizeByConstantCoeff =\n      1),\n  Combinatorics.powerSeriesMomentSetFunction\n      (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n          (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n            SecondQuantization.Fermionic.annihilate legs g)).normalizeByConstantCoeff\n      hZ =\n    (SecondQuantization.Fermionic.wickDiagramMultiplicativeWeight heven legs ε β g).normalizedObjectMoment",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {Label : Type u_2} [inst_2 : Fintype Label]\n  {width : Label → ℕ} (heven : ∀ (a : Label), 2 ∣ width a)\n  (legs : (q : Label) → Fin (width q) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ)\n  (g : Label → ℂ) {N : ℕ} (S : Finset (Fin N)),\n  (SecondQuantization.Common.dysonTraceSeries (SecondQuantization.Fermionic.fermionEnergy ε) β\n            (SecondQuantization.Common.fieldInteractionOn Finset.univ SecondQuantization.Fermionic.create\n              SecondQuantization.Fermionic.annihilate legs g)).normalizeByConstantCoeff.egfCoeff\n      S.card =\n    (SecondQuantization.Fermionic.wickDiagramMultiplicativeWeight heven legs ε β g).objectMoment S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -154947,7 +155443,7 @@
     "name": "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing",
     "externalAxioms": [],
-    "docString": "The normalized fermionic Dyson partition-series moments are precisely the normalized\nobject moments of the field-vertex Wick-diagram connected decomposition.",
+    "docString": "The normalized fermionic Dyson partition-series moments are precisely the\nobject moments of the field-vertex Wick-diagram connected decomposition.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -174378,8 +174874,7 @@
       "LinearPMap.norm_resolventRegularizer_sub_le",
       "LinearPMap.resolventRegularizer_apply_domain",
       "LinearPMap.resolventRegularizer_isSelfAdjoint",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_imaginaryParameter_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_imaginaryParameter_le"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.imaginaryParameter_im"
@@ -174396,10 +174891,9 @@
       "LinearPMap.resolventRegularizer",
       "LinearPMap.resolventRegularizer_apply_domain",
       "LinearPMap.resolventRegularizer_isSelfAdjoint",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_imaginaryParameter_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_imaginaryParameter_le"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174535,8 +175029,7 @@
       "LinearPMap.norm_resolventRegularizer_sub_le",
       "LinearPMap.resolventRegularizer_apply_domain",
       "LinearPMap.resolventRegularizer_isSelfAdjoint",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -174551,10 +175044,9 @@
       "LinearPMap.resolventRegularizer",
       "LinearPMap.resolventRegularizer_apply_domain",
       "LinearPMap.resolventRegularizer_isSelfAdjoint",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply"
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.norm_resolvent_star_imaginaryParameter_le"
     ],
-    "compiledConsumerCount": 11,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175191,7 +175683,7 @@
     "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_apply_hasDerivAt_intertwined",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
     "externalAxioms": [],
-    "docString": "The limiting evolution satisfies its strong generator equation at arbitrary time, with the\nright-hand side written as the evolved generator.",
+    "docString": "The arbitrary-time derivative follows from the general group generator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -175200,8 +175692,8 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
     ],
     "dependencies": [
-      "LinearPMap.stoneEvolution_add",
-      "LinearPMap.stoneEvolution_apply_hasDerivAt_zero"
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt",
+      "LinearPMap.unitaryGroupGenerator_stoneEvolutionUnitaryGroup"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -175209,58 +175701,6 @@
       "LinearPMap.stoneEvolution_apply_hasDerivAt",
       "LinearPMap.stoneEvolution_eigenvector",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.nonrealResolvent_apply_eq_laplace_integral_mul"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (z : ℂ) (hz : z.im ≠ 0) (y : H),\n  (A.stoneEvolution hA t) ((A.nonrealResolvent hA z hz) y) = (A.nonrealResolvent hA z hz) ((A.stoneEvolution hA t) y)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
-    "externalAxioms": [],
-    "docString": "Nonreal resolvent commutation passes through the vectorwise strong limit.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain"
-    ],
-    "dependencies": [
-      "LinearPMap.nonrealResolvent_apply",
-      "LinearPMap.nonrealResolvent_commute",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.imaginaryParameter_im_ne_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation.0.LinearPMap.star_imaginaryParameter_im_ne_zero",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.mem_domain_of_stoneEvolution_hasDerivAt_zero",
-      "LinearPMap.stoneEvolution_apply_domain",
-      "LinearPMap.stoneEvolution_mem_domain"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -175347,7 +175787,6 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_stoneEvolution_sub_resolventApproximationEvolution_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_apply_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_comp_apply"
     ],
     "dependencies": [
@@ -175364,10 +175803,9 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.norm_stoneEvolution_sub_resolventApproximationEvolution_le",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_apply_norm",
-      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.stoneEvolution_nonrealResolvent_apply",
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.tendsto_resolventApproximationEvolutionAtScale_comp_apply"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175413,6 +175851,192 @@
       "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution.0.LinearPMap.resolventEvolutionStrongLimit_add_time_apply"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (x : ↥(LinearPMap.unitaryGroupGenerator U).domain) (s : ℝ),\n  HasDerivAt (fun t => (LinearPMap.unitaryGroupMap✝ U t) ((LinearPMap.unitaryGroupMap✝ U s) ↑x))\n    (-Complex.I • (LinearPMap.unitaryGroupMap✝ U s) (↑(LinearPMap.unitaryGroupGenerator U) x)) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupGenerator_translated_hasDerivAt_zero",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.unitaryGroupGenerator_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_mem_domain"
+    ],
+    "dependencies": [
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_add"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.unitaryGroupGenerator_apply_domain",
+      "LinearPMap.unitaryGroupGenerator_mem_domain"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (s t : ℝ),\n  LinearPMap.unitaryGroupMap✝ U (s + t) = LinearPMap.unitaryGroupMap✝ U s * LinearPMap.unitaryGroupMap✝ U t",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_add",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.integral_unitaryGroup_mem_generator_domain",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupGenerator_translated_hasDerivAt_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_inner"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.integral_unitaryGroup_mem_generator_domain",
+      "LinearPMap.unitaryGroupGenerator_hasDerivAt",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupGenerator_translated_hasDerivAt_zero",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_inner"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (t : ℝ) (x y : H),\n  inner ℂ x ((LinearPMap.unitaryGroupMap✝ U t) y) = inner ℂ ((LinearPMap.unitaryGroupMap✝ U (-t)) x) y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_inner",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_add",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))), LinearPMap.unitaryGroupMap✝ U 0 = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_zero",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearPMap.unitaryGroupGenerator_denseDomain",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_inner"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearPMap.unitaryGroupGenerator_denseDomain",
+      "LinearPMap.unitaryGroupGenerator_isSelfAdjoint",
+      "_private.LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator.0.LinearPMap.unitaryGroupMap_inner"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -188061,51 +188685,6 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.completedAnticomm_annihilate_create",
       "SecondQuantization.Fermionic.completedAnticomm_create_create"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode]\n  (A : ↥(SecondQuantization.Common.CompletedFock Mode) →ₗ.[ℂ] ↥(SecondQuantization.Common.CompletedFock Mode)),\n  IsSelfAdjoint A →\n    ∀ (D : Submodule ℂ ↥(SecondQuantization.Common.CompletedFock Mode)) (T : ↥D →ₗ[ℂ] ↥D)\n      (hdom : ∀ (v : ↥D), ↑v ∈ A.domain),\n      (∀ (v : ↥D), ↑A ⟨↑v, ⋯⟩ = ↑(T v)) →\n        (SecondQuantization.Fermionic.completedExterior ∘ₗ (ExteriorAlgebra.map D.subtype).toLinearMap).ker ≤\n          ((SecondQuantization.Fermionic.completedExterior ∘ₗ (ExteriorAlgebra.map D.subtype).toLinearMap) ∘ₗ\n              SecondQuantization.Fermionic.AlgebraicFock.dGamma (↥D) T).ker",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator.0.SecondQuantization.Fermionic.completedExterior_ker_le_dGamma",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Generator",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.completedFockHamiltonianOn_apply"
-    ],
-    "dependencies": [
-      "SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.completedFockHamiltonianOn",
-      "SecondQuantization.Fermionic.completedFockHamiltonianOn_apply"
     ],
     "compiledConsumerCount": 2,
     "axioms": [

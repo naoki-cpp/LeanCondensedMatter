@@ -1594,9 +1594,18 @@
         "LeanCondensedMatter.Math.Analysis.ODE",
         "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
-        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation"
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator"
       ],
       "externalImportCount": 19
+    },
+    {
+      "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/UnitaryGenerator.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint"
+      ],
+      "externalImportCount": 12
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded",
@@ -1605,7 +1614,8 @@
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation",
-        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution"
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator"
       ],
       "externalImportCount": 0
     },
