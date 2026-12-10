@@ -11,6 +11,7 @@ set_option linter.style.header false
 Finite partitions of a finite set with exactly `k` blocks are counted by the Stirling number of
 the second kind.  The proof uses the distinguished-block decomposition and the standard Stirling
 recurrence, and is independent of incidence-algebra or Möbius-inversion machinery.
+See NIST DLMF §26.8(i), https://dlmf.nist.gov/26.8.i, for the counting interpretation.
 -/
 
 namespace Finpartition
@@ -67,7 +68,7 @@ private theorem sum_choose_mul_stirlingSecond_complement (n k : ℕ) :
 
 /-- Finite partitions with exactly `k` blocks are counted by the Stirling number of the second
 kind. -/
-theorem card_parts_eq_stirlingSecond (s : Finset α) (k : ℕ) :
+theorem card_partitions_with_card_parts_eq_stirlingSecond (s : Finset α) (k : ℕ) :
     Fintype.card {P : Finpartition s // P.parts.card = k} =
       Nat.stirlingSecond s.card k := by
   classical
@@ -78,7 +79,6 @@ theorem card_parts_eq_stirlingSecond (s : Finset α) (k : ℕ) :
       (fun n k => by
         simpa only [Nat.cast_id, mul_one] using
           (sum_choose_mul_stirlingSecond_complement n k).symm) s k).symm
-
 
 /-- A sum of a function of the number of blocks groups by Stirling multiplicities. -/
 theorem sum_partsCard_eq_stirlingSecond {R : Type*} [CommSemiring R]
@@ -95,11 +95,11 @@ theorem sum_partsCard_eq_stirlingSecond {R : Type*} [CommSemiring R]
   calc
     _ = ∑ _ : {π : Finpartition s // π.parts.card = k}, f k :=
       Finset.sum_subtype _ (fun π : Finpartition s => by simp) (fun _ => f k)
-    _ = _ := by simp [card_parts_eq_stirlingSecond, nsmul_eq_mul]
+    _ = _ := by simp [card_partitions_with_card_parts_eq_stirlingSecond, nsmul_eq_mul]
 
 /-- Coarsenings of `π` with exactly `k` blocks are counted by the Stirling number of the second
 kind on the block set of `π`. -/
-theorem card_coarsenings_parts_eq_stirlingSecond {s : Finset α}
+theorem card_coarsenings_with_card_parts_eq_stirlingSecond {s : Finset α}
     (π : Finpartition s) (k : ℕ) :
     Fintype.card
         {σ : {σ : Finpartition s // π ≤ σ} // σ.1.parts.card = k} =
@@ -115,6 +115,6 @@ theorem card_coarsenings_parts_eq_stirlingSecond {s : Finset α}
           intro σ
           rw [card_parts_coarseningsEquivBlockPartitions]
     _ = Nat.stirlingSecond π.parts.card k :=
-      card_parts_eq_stirlingSecond π.parts k
+      card_partitions_with_card_parts_eq_stirlingSecond π.parts k
 
 end Finpartition

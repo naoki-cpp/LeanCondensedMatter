@@ -99,9 +99,10 @@ uses the public coordinate/order facts.
 Mathlib's `Nat.stirlingSecond` and `Nat.stirlingSecond_succ_succ` supply the
 number and its recurrence, but do not directly count the subtype of `Finpartition s`
 with exactly `k` blocks. `SetPartition/Stirling.lean` proves
-`Finpartition.card_parts_eq_stirlingSecond` using distinguished-block decomposition.
+`Finpartition.card_partitions_with_card_parts_eq_stirlingSecond` using distinguished-block decomposition.
 The binomial-convolution and reflected-index identities remain private proof lemmas.
-`Finpartition.card_coarsenings_parts_eq_stirlingSecond` is a separate transport of
+The counting interpretation agrees with [NIST DLMF §26.8(i)](https://dlmf.nist.gov/26.8.i).
+`Finpartition.card_coarsenings_with_card_parts_eq_stirlingSecond` is a separate transport of
 this count through `coarseningsEquivBlockPartitions`; neither public counting theorem
 is only a wrapper around Mathlib's recurrence.
 
