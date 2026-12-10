@@ -7576,7 +7576,8 @@
       "Combinatorics.NormalizedSetFunction.cumulant_moment",
       "Combinatorics.NormalizedSetFunction.ext_iff",
       "Combinatorics.NormalizedSetFunction.moment_cumulant",
-      "Combinatorics.powerSeriesMomentSetFunction_eq_iff"
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -7585,9 +7586,10 @@
       "Combinatorics.NormalizedSetFunction.cumulant_moment",
       "Combinatorics.NormalizedSetFunction.ext_iff",
       "Combinatorics.NormalizedSetFunction.moment_cumulant",
-      "Combinatorics.powerSeriesMomentSetFunction_eq_iff"
+      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
+      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -14112,7 +14114,6 @@
     ],
     "dependencies": [
       "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
-      "Combinatorics.powerSeriesMomentSetFunction_eq_iff",
       "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial",
       "Finpartition.replicaPolynomial_coeff_one",
       "PowerSeries.replicaCoeffPolynomial_coeff_one"
@@ -14159,8 +14160,9 @@
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution"
     ],
     "dependencies": [
+      "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
+      "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -15122,8 +15124,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
+      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf"
     ],
     "dependencies": [
       "PowerSeries.derivative_logOf_mul",
@@ -15133,58 +15135,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf",
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment",
+      "PowerSeries.iteratedDeriv_clog_eq_factorial_mul_coeff_logOf"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : Semiring R] (Z : PowerSeries R) (hZ : PowerSeries.constantCoeff Z = 1)\n  (M : Combinatorics.NormalizedSetFunction α R),\n  Combinatorics.powerSeriesMomentSetFunction Z hZ = M ↔ ∀ (S : Finset α), Z.egfCoeff S.card = M.toFun S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.powerSeriesMomentSetFunction_eq_iff",
-    "module": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment",
-    "externalAxioms": [],
-    "docString": "Equality of the bundled power-series moment function with normalized finite-set moment data is\nequivalent to equality of the factorial-normalized coefficients on every finite set.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
-    ],
-    "dependencies": [
-      "Combinatorics.NormalizedSetFunction.ext"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
-      "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
-      "SecondQuantization.Fermionic.dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26152,7 +26106,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -26165,7 +26119,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
     ],
     "dependencies": [
       "Finpartition.momentFromCumulant_empty",
@@ -26175,7 +26129,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf"
+      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -36214,6 +36168,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_twoGreenVertexTraceKernel_eq_trace_insertion",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_scalarSecondMomentStrength_smul",
@@ -36228,13 +36183,14 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_twoGreenVertexTraceKernel_eq_trace_insertion",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_scalarSecondMomentStrength_smul",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_mul_of_commutes",
       "SecondQuantization.Fermionic.coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -40913,6 +40869,48 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (offset rate : ℝ),\n  (↑rate + Complex.I * ↑offset)⁻¹ + (↑rate - Complex.I * ↑offset)⁻¹ = ↑(2 * Lorentzian.spectralKernel offset rate)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel",
+    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+    "externalAxioms": [],
+    "docString": "The sum of the two oppositely detuned Laplace denominators is twice the\nreal Lorentzian. Both sides use the same totalized inverse convention.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -61678,15 +61676,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (initial final : H) (energyInitial energyFinal : ℝ),\n  ↑system.hamiltonian initial = ↑energyInitial • initial →\n    ↑system.hamiltonian final = ↑energyFinal • final →\n      ∀ (A : H →L[ℂ] H) (η : ℝ),\n        0 < η →\n          inner ℂ final ((QuantumTheory.LinearResponse.backwardHeisenbergLaplaceTransform system η A) initial) =\n            (↑η + Complex.I * ↑((energyFinal - energyInitial) / system.hbar))⁻¹ * inner ℂ final (A initial)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -61697,15 +61695,19 @@
     "docString": "The backward Heisenberg Laplace transform multiplies each matrix element\nbetween energy eigenvectors by the corresponding resolvent denominator.\nNo eigenbasis completeness, normalization or occupation data is needed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
+    ],
     "dependencies": [
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
       "QuantumTheory.LinearResponse.integrableOn_backwardHeisenbergLaplaceIntegrand"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -96505,6 +96507,48 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (i : ι), ↑ensemble.baseHamiltonian (b i) = ↑(energy i) • b i) →\n        ∀ (A : QuantumTheory.Observable H) (occupation : ι → ℝ),\n          (∀ (i : ι), ↑A (b i) = ↑(occupation i) • b i) →\n            ∀ (m : ι),\n              inner ℂ (b m) ((ensemble.regularizedBornCollisionIntegral hbar hbar_pos η ↑A) (b m)) =\n                ∑ n,\n                  (↑(2 / hbar ^ 2 * Lorentzian.spectralKernel ((energy m - energy n) / hbar) η) *\n                      ensemble.average fun ω => ↑(‖inner ℂ (b m) (↑(ensemble.impurityPotential ω) (b n))‖ ^ 2)) *\n                    ↑(occupation m - occupation n)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "The positive-rate Born collision integral on a diagonal operator is\nthe finite energy-basis gain-loss sum. The Lorentzian is expressed in\nfrequency units, with switching rate `η` (inverse time). This is the\nregularized form of the diagonal collision term in Eq. (27) of Culcer,\nSekine and MacDonald (2017), not the zero-rate continuum limit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearMap.map_finiteWeightedSum",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (hbar : ℝ)\n  (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (ω : Ω) (A : H →L[ℂ] H),\n      MeasureTheory.IntegrableOn (fun τ => Complex.exp (-↑η * ↑τ) • ensemble.bornCollisionKernel hbar hbar_pos ω A τ)\n        (Set.Ioi 0) MeasureTheory.volume",
     "standardAxioms": [
@@ -97670,7 +97714,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble) (hbar : ℝ)\n  (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (A : H →L[ℂ] H),\n      have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n      have c := -(Complex.I / ↑hbar);\n      ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A =\n        -(c •\n            c •\n              ensemble.average fun ω =>\n                ⁅↑(ensemble.impurityPotential ω),\n                  ⁅QuantumTheory.LinearResponse.backwardHeisenbergLaplaceTransform system η\n                      ↑(ensemble.impurityPotential ω),\n                    A⁆⁆)",
     "standardAxioms": [
       "Classical.choice",
@@ -97678,7 +97722,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -97689,14 +97733,18 @@
     "docString": "The regularized Born collision integral is the double commutator\nwith the backward Heisenberg Laplace transform of each impurity potential.\nThe scalar energy-gap law for this transform is independent of disorder.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+    ],
     "dependencies": [
       "QuantumTheory.LinearResponse.integrableOn_backwardHeisenbergLaplaceIntegrand"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117699,8 +117747,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Combinatorics.NormalizedSetFunction.ext",
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
-      "Combinatorics.powerSeriesMomentSetFunction_eq_iff",
       "SecondQuantization.Bosonic.coeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dysonThermalAmplitude",
@@ -155022,7 +155070,7 @@
       "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude"
     ],
     "dependencies": [
-      "Combinatorics.powerSeriesMomentSetFunction_eq_iff",
+      "Combinatorics.NormalizedSetFunction.ext",
       "SecondQuantization.Fermionic.dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude"
     ],
     "crossModuleDirectWrapper": false,
@@ -175476,51 +175524,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : CommRing R] [inst_1 : Algebra ℚ R] {α : Type u_2} [inst_2 : DecidableEq α] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (s : Finset α), Finpartition.momentFromCumulant (fun T => Z.logOf.egfCoeff T.card) s = Z.egfCoeff s.card",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant.0.Combinatorics.momentFromCumulant_egfCoeff_logOf",
-    "module": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
-    ],
-    "dependencies": [
-      "Combinatorics.powerSeriesMomentCoeff_succ_recurrence",
-      "Finpartition.momentFromCumulant_eq_of_card_recurrence"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.factorial_mul_coeff_logOf_eq_cumulantFromMoment"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {R : Type u_2} [inst : Field R] [CharZero R] (Z : PowerSeries R) (n k : ℕ),\n  Combinatorics.egfBlockCoeff✝ Z (n + 1) (k + 1) =\n    ∑ j ∈ Finset.range (n + 1),\n      ↑(n.choose j) * (↑(j + 1).factorial * (PowerSeries.coeff (j + 1)) Z) * Combinatorics.egfBlockCoeff✝ Z (n - j) k",
     "standardAxioms": [
       "Classical.choice",
@@ -180604,48 +180607,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (h : ℝ → AngularHarmonics.AngularHarmonicCoefficients QuantumTheory.Models.MassiveDirac.Matrix2) (i j : Fin 2)\n  {k0 k1 k2 : ℝ → ℂ},\n  Continuous k0 →\n    Continuous k1 →\n      Continuous k2 →\n        (Continuous fun p => (h p).constant i j) →\n          (Continuous fun p => (h p).firstCosine i j) →\n            (Continuous fun p => (h p).secondCosine i j) →\n              Continuous fun p =>\n                (↑p • (k0 p • (h p).constant + k1 p • (h p).firstCosine + k2 p • (h p).secondCosine)) i j",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_harmonicEntries",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_polarPauliInPlaneHarmonics_entry"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_polarPauliInPlaneHarmonics_entry"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {aL bL dL aR bR dR k0 k1 k2 : ℝ → ℂ} (coefficients : QuantumTheory.Transport.InPlaneCoefficientVector) (i j : Fin 2),\n  Continuous aL →\n    Continuous bL →\n      Continuous dL →\n        Continuous aR →\n          Continuous bR →\n            Continuous dR →\n              Continuous k0 →\n                Continuous k1 →\n                  Continuous k2 →\n                    Continuous fun p =>\n                      have h :=\n                        QuantumTheory.Models.MassiveDirac.polarPauliInPlaneHarmonics (aL p) (bL p) (dL p) (aR p) (bR p)\n                          (dR p) coefficients;\n                      (↑p • (k0 p • h.constant + k1 p • h.firstCosine + k2 p • h.secondCosine)) i j",
     "standardAxioms": [
       "Classical.choice",
@@ -180667,9 +180628,7 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace.0.QuantumTheory.Models.MassiveDirac.continuous_weighted_harmonicEntries"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -190792,6 +190751,51 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le"
     ],
     "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (i : ι), ↑ensemble.baseHamiltonian (b i) = ↑(energy i) • b i) →\n        ∀ (A : QuantumTheory.Observable H) (occupation : ι → ℝ),\n          (∀ (i : ι), ↑A (b i) = ↑(occupation i) • b i) →\n            ∀ (ω : Ω) (m : ι),\n              have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n              have V := ↑(ensemble.impurityPotential ω);\n              inner ℂ (b m)\n                  (⁅V, ⁅QuantumTheory.LinearResponse.backwardHeisenbergLaplaceTransform system η V, ↑A⁆⁆ (b m)) =\n                ∑ n,\n                  ↑(2 * Lorentzian.spectralKernel ((energy m - energy n) / hbar) η * ‖inner ℂ (b m) (V (b n))‖ ^ 2 *\n                      (occupation m - occupation n))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "For a diagonal observable in a finite orthonormal energy basis, the\nconfiguration-wise double commutator with the Laplace-transformed impurity\nhas the gain-loss form. Opposite detunings combine into the real Lorentzian.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+    ],
+    "dependencies": [
+      "Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel",
+      "QuantumTheory.LinearResponse.inner_backwardHeisenbergLaplaceTransform_of_eigenvectors"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
