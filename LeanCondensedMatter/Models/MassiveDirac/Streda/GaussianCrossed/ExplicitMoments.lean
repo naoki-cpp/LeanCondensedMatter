@@ -257,8 +257,17 @@ private theorem psi_diagonal_product (t i a : ℂ) :
 private def psiRealMinorChannels (z q : ℂ) : ℂ :=
   ((-8 * (z.re * q.im + z.im * q.re) : ℝ) : ℂ)
 
-set_option maxHeartbeats 1200000 in
--- The model-specific coefficient substitutions require extra elaboration budget in Lean 4.36.
+/-- Substitute the scalar and diagonal current moments before evaluating the real minor. -/
+private theorem psi_minor_eq_of_moments
+    (B X S T U W b x f g i a t : ℂ)
+    (hb : B = b) (hx : X = x)
+    (hs : S = f * ((i - a) / 2) - g * T)
+    (hu : U = (i + a) / 2) (hw : W = (i - a) / 2) (ht : T = t) :
+    X * S - B * (T ^ 2 + U * W) =
+      x * (f * ((i - a) / 2) - g * t) -
+        b * (t ^ 2 + (i ^ 2 - a ^ 2) / 4) := by
+  rw [hb, hx, hs, hu, hw, ht, psi_diagonal_product]
+
 /-- The finite-regulator Psi antisymmetric radial trace in explicit K0/K1/K2 moments.
 No radial integration or regulator limit is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments
@@ -329,8 +338,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
       (x * (moments.firstX * ((moments.isotropic - moments.anisotropic) / 2) -
         moments.firstY * moments.transverse) -
         b * (moments.transverse ^ 2 + (moments.isotropic ^ 2 - moments.anisotropic ^ 2) / 4))
-  rw [hz, hx, hb, hs, hd.1, hd.2, ht,
-    psi_diagonal_product]
+  exact congrArg₂ psiRealMinorChannels hz
+    (psi_minor_eq_of_moments B (G .x) (S 0 * J .y 1 - S 1 * J .y 0)
+      (J .y 0) (J .x 0) (J .y 1) b x moments.firstX moments.firstY
+      moments.isotropic moments.anisotropic moments.transverse hb hx hs hd.1 hd.2 ht)
 
 
 end
