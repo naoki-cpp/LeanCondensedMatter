@@ -710,12 +710,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Order.Stable",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Order/Stable.lean",
-      "imports": [],
-      "externalImportCount": 4
-    },
-    {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/Core.lean",
       "imports": [],
@@ -807,11 +801,10 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing",
@@ -998,7 +991,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
@@ -3526,7 +3519,7 @@
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.SelfAdjoint1D"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution",
@@ -3907,7 +3900,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/InfinitesimalGenerator.lean",
       "imports": [],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
@@ -4372,6 +4365,15 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.QuantumTheory.PositionGenerator",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/PositionGenerator.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Geometry.Lattice.Discrete",
+        "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.QuantumTheory.Postulates",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Postulates.lean",
       "imports": [
@@ -4442,6 +4444,7 @@
         "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
         "LeanCondensedMatter.QuantumTheory.PeierlsPhase",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant",
+        "LeanCondensedMatter.QuantumTheory.PositionGenerator",
         "LeanCondensedMatter.QuantumTheory.Postulates",
         "LeanCondensedMatter.QuantumTheory.ScatteringRate",
         "LeanCondensedMatter.QuantumTheory.SpinHalf",
@@ -5003,6 +5006,15 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Phase",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/CompletedSpace/Phase.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
+        "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/CompletedSpace.lean",
       "imports": [
@@ -5012,7 +5024,8 @@
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Diagonal",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.FiniteCompatibility",
-        "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Heat"
+        "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Heat",
+        "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.Phase"
       ],
       "externalImportCount": 0
     },
@@ -5308,14 +5321,13 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap",
-        "LeanCondensedMatter.Math.Combinatorics.Order.Stable",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
@@ -6269,7 +6281,6 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.ScalarExchange",
-        "LeanCondensedMatter.Math.Combinatorics.Order.Stable",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField"
@@ -7111,7 +7122,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
