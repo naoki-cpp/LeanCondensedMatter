@@ -308,7 +308,7 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution_replica
       W.connectedContribution s := by
   have hMomentCoeff :
       ∀ T : Finset α, egfCoeff Z T.card = W.normalizedObjectMoment T :=
-    (powerSeriesMomentSetFunction_eq_iff Z hZ W.normalizedObjectMoment).mp hMoment
+    fun T => congrArg (fun M : NormalizedSetFunction α R => M T) hMoment
   have hpoly := congrArg (fun p : Polynomial R => p.coeff 1)
     (replicaCoeffPolynomial_eq_replicaPolynomial hZ W.connectedContribution s (fun T => by
       calc

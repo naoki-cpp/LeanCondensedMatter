@@ -20,16 +20,6 @@ open PowerSeries
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
-private theorem momentFromCumulant_egfCoeff_logOf
-    {α : Type*} [DecidableEq α] {Z : PowerSeries R}
-    (hZ : PowerSeries.constantCoeff Z = 1) (s : Finset α) :
-    Finpartition.momentFromCumulant
-        (fun T : Finset α => egfCoeff (PowerSeries.logOf Z) T.card) s =
-      egfCoeff Z s.card := by
-  apply Finpartition.momentFromCumulant_eq_of_card_recurrence
-  · simp [egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]
-  · exact powerSeriesMomentCoeff_succ_recurrence hZ
-
 /-- Factorial-normalized coefficients of `logOf Z` are the finite-set cumulants of the
 factorial-normalized coefficients of `Z`. -/
 theorem factorial_mul_coeff_logOf_eq_cumulantFromMoment
@@ -44,10 +34,12 @@ theorem factorial_mul_coeff_logOf_eq_cumulantFromMoment
       (fun T : Finset α => egfCoeff Z T.card) =
         Finpartition.momentFromCumulant κ := by
     funext T
-    exact (momentFromCumulant_egfCoeff_logOf hZ T).symm
-  change egfCoeff (PowerSeries.logOf Z) s.card = _
-  change _ = Finpartition.cumulantFromMoment
-    (fun T : Finset α => egfCoeff Z T.card) s
+    symm
+    apply Finpartition.momentFromCumulant_eq_of_card_recurrence
+    · simp [egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]
+    · exact powerSeriesMomentCoeff_succ_recurrence hZ
+  change egfCoeff (PowerSeries.logOf Z) s.card =
+    Finpartition.cumulantFromMoment (fun T : Finset α => egfCoeff Z T.card) s
   rw [hm]
   exact (Finpartition.cumulantFromMoment_momentFromCumulant κ hs).symm
 
