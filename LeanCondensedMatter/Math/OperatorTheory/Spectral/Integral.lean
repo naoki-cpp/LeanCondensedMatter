@@ -1,15 +1,18 @@
-import LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarSpectral
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.ScalarMeasure
 import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
-# Cyclic spectral integration
+# Spectral integrals of real functions and spectral projections
 
 For each vector, the continuous functional calculus preserves the scalar spectral
 L² inner product. Density of continuous functions extends it uniquely to all of L².
 Change of measure lets the same measurable function be evaluated in several cyclic
 spaces, yielding linearity in the underlying Hilbert-space vector.
+The resulting spectral operator integral is defined for real functions satisfying
+an L² condition for every vector. Measurable-set indicators give spectral projections;
+the normalized projection-valued measure is assembled in `POVM.SpectralResolution`.
 -/
 
 noncomputable section
