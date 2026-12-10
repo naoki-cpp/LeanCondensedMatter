@@ -85,10 +85,10 @@ private theorem hasDerivAt_retardedAdvancedResolvents_energy
     HasDerivAt (fun x : ℝ => advancedResolvent hamiltonian x broadening)
       (-(advancedResolvent hamiltonian energy broadening) ^ 2) energy := by
   constructor
-  · simpa [retardedResolvent, retardedSpectralParameter] using
+  · simpa [retardedResolvent] using
       hasDerivAt_resolvent_spectralParameterOfRegulator_energy
         hamiltonian hself energy broadening (ne_of_gt hbroadening)
-  · simpa [advancedResolvent, advancedSpectralParameter] using
+  · simpa [advancedResolvent] using
       hasDerivAt_resolvent_spectralParameterOfRegulator_energy
         hamiltonian hself energy (-broadening) (neg_ne_zero.mpr (ne_of_gt hbroadening))
 
@@ -175,10 +175,10 @@ private theorem continuous_retardedAdvancedResolvents_energy
     Continuous (fun energy : ℝ => retardedResolvent hamiltonian energy broadening) ∧
     Continuous (fun energy : ℝ => advancedResolvent hamiltonian energy broadening) := by
   constructor
-  · simpa [retardedResolvent, retardedSpectralParameter] using
+  · simpa [retardedResolvent] using
       continuous_resolvent_spectralParameterOfRegulator_energy
         hamiltonian hself broadening (ne_of_gt hbroadening)
-  · simpa [advancedResolvent, advancedSpectralParameter] using
+  · simpa [advancedResolvent] using
       continuous_resolvent_spectralParameterOfRegulator_energy
         hamiltonian hself (-broadening) (neg_ne_zero.mpr (ne_of_gt hbroadening))
 
