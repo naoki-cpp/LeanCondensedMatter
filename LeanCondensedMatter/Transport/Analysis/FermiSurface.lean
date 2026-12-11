@@ -2,6 +2,8 @@ import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.NormNum
@@ -128,7 +130,8 @@ theorem circleCollision_eq_neg_source_iff_gain_fixedPoint
     circleCollision W f φ = -source φ ↔
       f φ = (source φ + circleGain W f φ) / AngularHarmonics.circleMean W := by
   rw [circleCollision_eq_gain_sub W f hW hf φ, eq_div_iff htotal]
-  constructor <;> intro h <;> linarith [h, mul_comm (AngularHarmonics.circleMean W) (f φ)]
+  rw [mul_comm (f φ) (AngularHarmonics.circleMean W)]
+  constructor <;> intro h <;> linarith
 
 /-- First-harmonic transport loss rate of a differential scattering kernel
 with respect to the normalized full-circle measure. -/
@@ -192,6 +195,28 @@ theorem circleCollision_firstHarmonic (W : ℝ → ℝ) (hW : Continuous W)
   rw [intervalIntegral.integral_add h1 h2, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul, hsin]
   ring
+
+/-- The unnormalized gain action on the first harmonic has eigenvalue
+equal to the first cosine moment. Dividing by the total scattering weight
+gives the normalized ladder eigenvalue. -/
+theorem circleGain_firstHarmonic
+    (W : ℝ → ℝ) (hW : Continuous W)
+    (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ) (a b φ : ℝ) :
+    circleGain W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
+      AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ) *
+        (a * Real.cos φ + b * Real.sin φ) := by
+  have hf : Continuous (fun θ : ℝ => a * Real.cos θ + b * Real.sin θ) :=
+    (continuous_const.mul Real.continuous_cos).add (continuous_const.mul Real.continuous_sin)
+  have h := circleCollision_firstHarmonic W hW hsym a b φ
+  rw [circleCollision_eq_gain_sub _ _ hW hf,
+    circleTransportRate_eq_mean_sub_cos W hW] at h
+  calc
+    _ = -(AngularHarmonics.circleMean W -
+          AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ)) *
+          (a * Real.cos φ + b * Real.sin φ) +
+        AngularHarmonics.circleMean W * (a * Real.cos φ + b * Real.sin φ) := by
+          linarith only [h]
+    _ = _ := by ring
 
 /-- The driven stationary linearized Boltzmann equation on the first
 angular harmonic of an isotropic Fermi circle. The physical collision
