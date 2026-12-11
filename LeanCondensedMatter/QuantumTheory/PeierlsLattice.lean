@@ -81,7 +81,7 @@ theorem peierlsDiagonalHamiltonian_zero
 /-- The infinitesimal generator of exact-difference Peierls conjugation
 is the negative current commutator. Only finite coordinates are needed
 for algebraic differentiation against every linear functional. -/
-theorem hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero [Fintype Site]
+theorem hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero [Finite Site]
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q : ℂ) :
     HasAlgebraicDerivAt (K.peierlsDiagonalHamiltonian f ℏ q)
       ((-peierlsCoupling ℏ q) • ⁅K, Finsupp.diagonalOperator f⁆) 0 := by
