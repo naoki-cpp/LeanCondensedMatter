@@ -58,7 +58,9 @@ theorem mu_orderIso_apply {R α β : Type*} [Ring R]
         (∑ t ∈ Finset.Icc a b, mu R (e a) (e t)) =
           ∑ u ∈ Finset.Icc (e a) (e b), mu R (e a) u := by
       exact Finset.sum_equiv e.toEquiv
-        (fun t => by simp only [Finset.mem_Icc, e.le_iff_le])
+        (fun t => by
+          change t ∈ Icc a b ↔ e t ∈ Icc (e a) (e b)
+          simp only [Finset.mem_Icc, e.le_iff_le])
         (fun _ _ => rfl)
     change (∑ t ∈ Icc a b, mu R (e a) (e t)) = _
     rw [hsum, sum_Icc_mu_right]
