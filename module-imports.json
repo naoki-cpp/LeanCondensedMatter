@@ -143,7 +143,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/AlgebraicDerivative.lean",
       "imports": [],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval",
@@ -911,7 +911,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/SetPartition/Refinement.lean",
       "imports": [],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
@@ -6311,6 +6311,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/GeometricCurrent.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
         "LeanCondensedMatter.Math.Geometry.Lattice.Discrete",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"

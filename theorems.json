@@ -16868,6 +16868,50 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {R : Type u_5} {I : Type u_6} {V : Type u_7} [inst : Field R] [inst_1 : AddCommGroup V] [inst_2 : _root_.Module R V]\n  {W : Type u_8} [inst_3 : AddCommGroup W] [inst_4 : _root_.Module R W] [inst_5 : Fintype I] (e : Equiv.Perm I)\n  (T : V →ₗ[R] W) (B : I → I → V) (C : I → I → W) (a b : I → I → R),\n  (∀ (x y : I), T (B x y) = C (e x) (e y)) →\n    (∀ (x y : I), a x y = b (e x) (e y)) → T ((ConservationLaw.pairFlux B) a) = (ConservationLaw.pairFlux C) b",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ConservationLaw.map_pairFlux_of_equiv",
+    "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
+    "externalAxioms": [],
+    "docString": "A relabeling of both pair arguments transports the weighted flux.\nThe target module and linear realization need not carry operator or spatial structure.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid Test]\n  [inst_2 : _root_.Module K Test] [inst_3 : AddCommMonoid OneForm] [inst_4 : _root_.Module K OneForm] {A : Type u_4}\n  [inst_5 : Ring A] [inst_6 : Algebra K A] (L : Test →ₗ[K] A) (m velocity : A) (d : Test →ₗ[K] OneForm)\n  (N : OneForm →ₗ[K] A),\n  L = (ConservationLaw.localizedQuantityFunctional N) velocity ∘ₗ d →\n    (ConservationLaw.localizedQuantityFunctional L) m = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d",
     "standardAxioms": [
@@ -25748,18 +25792,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.bind_restrict_eq_of_le",
-      "Finpartition.restrict_bind_eq",
-      "Finpartition.restrict_self_part_eq_top"
+      "Finpartition.restrict_bind_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.bind_restrict_eq_of_le",
-      "Finpartition.restrict_bind_eq",
-      "Finpartition.restrict_self_part_eq_top"
+      "Finpartition.restrict_bind_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27033,9 +27075,7 @@
     "dependents": [
       "Finpartition.mu_eq_prod_restrict"
     ],
-    "dependencies": [
-      "Finpartition.mem_restrict_iff"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -30068,6 +30108,46 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {L : Type u_4} [inst_1 : LieRing L] [inst_2 : LieAlgebra 𝕜 L]\n  {F : 𝕜 → L} {F' : L} {A : 𝕜},\n  HasAlgebraicDerivAt F F' A → ∀ (D : L), HasAlgebraicDerivAt (fun z => ⁅F z, D⁆) ⁅F', D⁆ A",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "HasAlgebraicDerivAt.lie_const",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
+    "externalAxioms": [],
+    "docString": "Taking a Lie bracket with a fixed right argument commutes with algebraic differentiation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "HasAlgebraicDerivAt.map"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} {V : Type u_2} {W : Type u_3} [inst : NontriviallyNormedField 𝕜] [inst_1 : AddCommGroup V]\n  [inst_2 : _root_.Module 𝕜 V] [inst_3 : AddCommGroup W] [inst_4 : _root_.Module 𝕜 W] {F : 𝕜 → V} {F' : V} {A : 𝕜},\n  HasAlgebraicDerivAt F F' A → ∀ (T : V →ₗ[𝕜] W), HasAlgebraicDerivAt (fun z => T (F z)) (T F') A",
     "standardAxioms": [
@@ -30088,7 +30168,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero",
+      "HasAlgebraicDerivAt.lie_const",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero"
     ],
@@ -30096,7 +30176,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero",
+      "HasAlgebraicDerivAt.lie_const",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero"
     ],
@@ -35983,7 +36063,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_twoGreenVertexTraceKernel_eq_trace_insertion",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_scalarSecondMomentStrength_smul",
@@ -35998,7 +36078,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_twoGreenVertexTraceKernel_eq_trace_insertion",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.mul_secondMoment_of_commutes",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.secondMoment_eq_scalarSecondMomentStrength_smul",
@@ -41043,7 +41123,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -41056,13 +41136,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -59915,9 +59995,7 @@
     "dependents": [
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula.0.QuantumTheory.LinearResponse.commutatorExpectation_apply"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -61932,7 +62010,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.inner_heisenbergEvolution_of_eigenvectors",
@@ -61941,7 +62019,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -65050,7 +65128,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
-      "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
     "dependencies": [
@@ -65060,51 +65137,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
-      "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (t : ℝ),\n  (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V 0 t) A =\n    expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
-    "externalAxioms": [],
-    "docString": "At zero coupling, the perturbed functional is the ordinary expectation composed with free\nHeisenberg evolution.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_apply",
-      "QuantumTheory.LinearResponse.timeDependentPerturbedObservable_zero_coupling"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -65309,7 +65344,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
-      "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
     "dependencies": [
@@ -65319,10 +65353,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
-      "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -96727,14 +96760,59 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
     ],
     "dependencies": [
-      "LinearMap.map_finiteWeightedSum",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
-      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag"
+      "Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_inner_regularizedBornCollisionIntegral_diag_eq_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (i : ι), ↑ensemble.baseHamiltonian (b i) = ↑(energy i) • b i) →\n        ∀ (A : QuantumTheory.Observable H) (occupation : ι → ℝ),\n          (∀ (i : ι), ↑A (b i) = ↑(occupation i) • b i) →\n            ∀ (m l : ι),\n              inner ℂ (b m) ((ensemble.regularizedBornCollisionIntegral hbar hbar_pos η ↑A) (b l)) =\n                ∑ n,\n                  (↑(1 / hbar ^ 2) *\n                      ensemble.average fun ω =>\n                        inner ℂ (b m) (↑(ensemble.impurityPotential ω) (b n)) *\n                          inner ℂ (b n) (↑(ensemble.impurityPotential ω) (b l))) *\n                    ((↑(occupation l) - ↑(occupation n)) * (↑η + Complex.I * ↑((energy n - energy l) / hbar))⁻¹ -\n                      (↑(occupation n) - ↑(occupation m)) * (↑η + Complex.I * ↑((energy m - energy n) / hbar))⁻¹)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "The regularized Born collision integral on a diagonal density matrix,\nevaluated at arbitrary output indices. This is the finite-energy-basis form\nof the collision-induced coherence source in Culcer, Sekine and MacDonald\n(2017), Sec. IV B, Eqs. (24), (27), (28), before removing the regulator.\nNo momentum-diagonal disorder law or continuum principal-value limit is\nassumed. In particular, a diagonal input need not have diagonal output.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+    ],
+    "dependencies": [
+      "LinearMap.map_finiteWeightedSum",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
+      "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -97935,7 +98013,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.integrableOn_backwardHeisenbergLaplaceIntegrand"
@@ -97943,7 +98021,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -147120,10 +147198,10 @@
       "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
     ],
     "dependencies": [
+      "ConservationLaw.map_pairFlux_of_equiv",
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.map_smul_sum_sum_eq_of_perm"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -147346,10 +147424,10 @@
       "SecondQuantization.Fermionic.Transport.finiteTimeGeometricConductivity_linearMixing"
     ],
     "dependencies": [
+      "ConservationLaw.map_pairFlux_of_equiv",
       "SecondQuantization.Fermionic.Lattice.boundedBondContact_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.map_smul_sum_sum_eq_of_perm"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -147541,7 +147619,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ)\n  (c : ℂ)\n  (D :\n    SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n      SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n  HasAlgebraicDerivAt\n    (fun A =>\n      c • ⁅SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)\n    (c • ⁅-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction, D⁆) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)\n    (-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147553,56 +147631,13 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
-    "externalAxioms": [],
-    "docString": "The Heisenberg derivative of a source-independent bounded observable has\nan explicit Peierls-source variation given by the same commutator with the\nnegative charge-current source. This holds for spin displacement and any\nother fixed observable.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "HasAlgebraicDerivAt.map",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)\n    (-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction) 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "externalAxioms": [],
     "docString": "The global geometric Peierls Hamiltonian differentiates to minus the directional current.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero"
-    ],
+    "dependents": [],
     "dependencies": [
       "HasAlgebraicDerivAt.comp_const_mul_zero",
       "HasAlgebraicDerivAt.const_smul",
@@ -147612,10 +147647,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183161,48 +183194,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (expectation : NormalizedFunctional (H →L[ℂ] H)) (A X : H →L[ℂ] H),\n  (QuantumTheory.LinearResponse.commutatorExpectation✝ expectation A) X = expectation.toContinuousLinearMap ⁅A, X⁆",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula.0.QuantumTheory.LinearResponse.commutatorExpectation_apply",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.expectation_commutator_firstVariation_eq_integral"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.expectation_commutator_firstVariation_eq_integral"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (B K C : H →L[ℂ] H), star K = -K → star K * B + C + B * K = ⁅B, K⁆ + C",
     "standardAxioms": [
       "Classical.choice",
@@ -189898,50 +189889,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_3} {A : Type u_4} [inst : Fintype ι] [inst_1 : AddCommMonoid A] [inst_2 : _root_.Module ℂ A]\n  (Φ : A →ₗ[ℂ] A) (c : ℂ) (e : Equiv.Perm ι) (f g : ι → ι → A),\n  (∀ (x y : ι), Φ (f x y) = g (e x) (e y)) → Φ (c • ∑ x, ∑ y, f x y) = c • ∑ x, ∑ y, g x y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.map_smul_sum_sum_eq_of_perm",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
-    "externalAxioms": [],
-    "docString": "Transport a scaled double sum by a permutation of both indices.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β : ℝ),\n  QuantumTheory.EigenbasisGibbsSummable ε β → Summable fun n => ∏ i ∈ n, QuantumTheory.eigenbasisBoltzmannWeight ε β i",
     "standardAxioms": [
       "Classical.choice",
@@ -191388,7 +191335,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (i : ι), ↑ensemble.baseHamiltonian (b i) = ↑(energy i) • b i) →\n        ∀ (A : QuantumTheory.Observable H) (occupation : ι → ℝ),\n          (∀ (i : ι), ↑A (b i) = ↑(occupation i) • b i) →\n            ∀ (ω : Ω) (m : ι),\n              have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n              have V := ↑(ensemble.impurityPotential ω);\n              inner ℂ (b m)\n                  (⁅V, ⁅QuantumTheory.LinearResponse.backwardHeisenbergLaplaceTransform system η V, ↑A⁆⁆ (b m)) =\n                ∑ n,\n                  ↑(2 * Lorentzian.spectralKernel ((energy m - energy n) / hbar) η * ‖inner ℂ (b m) (V (b n))‖ ^ 2 *\n                      (occupation m - occupation n))",
+    "statement": "∀ {H : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype Ω] (ensemble : QuantumTheory.Transport.FiniteDisorderEnsemble)\n  {ι : Type u_3} [inst_4 : Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ),\n  0 < η →\n    ∀ (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ),\n      (∀ (i : ι), ↑ensemble.baseHamiltonian (b i) = ↑(energy i) • b i) →\n        ∀ (A : QuantumTheory.Observable H) (occupation : ι → ℝ),\n          (∀ (i : ι), ↑A (b i) = ↑(occupation i) • b i) →\n            ∀ (ω : Ω) (m l : ι),\n              have system := { hamiltonian := ensemble.baseHamiltonian, hbar := hbar, hbar_pos := hbar_pos };\n              have V := ↑(ensemble.impurityPotential ω);\n              inner ℂ (b m)\n                  (⁅V, ⁅QuantumTheory.LinearResponse.backwardHeisenbergLaplaceTransform system η V, ↑A⁆⁆ (b l)) =\n                ∑ n,\n                  inner ℂ (b m) (V (b n)) * inner ℂ (b n) (V (b l)) *\n                    ((↑(occupation l) - ↑(occupation n)) * (↑η + Complex.I * ↑((energy n - energy l) / hbar))⁻¹ -\n                      (↑(occupation n) - ↑(occupation m)) * (↑η + Complex.I * ↑((energy m - energy n) / hbar))⁻¹)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191400,23 +191347,22 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator_diag",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.inner_bornLaplaceDoubleCommutator",
     "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
     "externalAxioms": [],
-    "docString": "For a diagonal observable in a finite orthonormal energy basis, the\nconfiguration-wise double commutator with the Laplace-transformed impurity\nhas the gain-loss form. Opposite detunings combine into the real Lorentzian.",
+    "docString": "The configuration-wise double commutator on a diagonal input, with\narbitrary output indices in the energy basis. Both complex Laplace denominators\nare retained, including the dispersive part for unequal output indices.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal"
     ],
     "dependencies": [
-      "Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel",
       "QuantumTheory.LinearResponse.inner_backwardHeisenbergLaplaceTransform_of_eigenvectors"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
