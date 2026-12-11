@@ -8,8 +8,9 @@ set_option linter.style.header false
 # Structural properties of the incidence-algebra Möbius function
 
 The Möbius function is invariant under order isomorphism, agrees with the ambient order when
-computed in a finite principal interval, and is multiplicative over finite dependent products. The
-coefficient ring is an arbitrary commutative ring; no partition-lattice or complex-number
+computed in a principal interval, and is multiplicative over finite dependent products. The
+coefficient ring need only be a ring for invariance and restriction, and a commutative ring for
+the product formula; no partition-lattice or complex-number
 specialization is built into this module.
 -/
 
@@ -36,7 +37,7 @@ theorem eq_mu_of_sum_Icc {R α : Type*} [Ring R]
   exact left_inv_eq_right_inv hleft (zeta_mul_mu (𝕜 := R) (α := α))
 
 /-- The Möbius function is invariant under an order isomorphism. -/
-theorem mu_orderIso_apply {R α β : Type*} [CommRing R]
+theorem mu_orderIso_apply {R α β : Type*} [Ring R]
     [PartialOrder α] [PartialOrder β]
     [LocallyFiniteOrder α] [LocallyFiniteOrder β] [DecidableEq α] [DecidableEq β]
     (e : α ≃o β) (x y : α) :
@@ -56,21 +57,9 @@ theorem mu_orderIso_apply {R α β : Type*} [CommRing R]
     have hsum :
         (∑ t ∈ Finset.Icc a b, mu R (e a) (e t)) =
           ∑ u ∈ Finset.Icc (e a) (e b), mu R (e a) u := by
-      refine Finset.sum_bij' (fun t _ => e t) (fun u _ => e.symm u) ?_ ?_ ?_ ?_ ?_
-      · intro t ht
-        exact Finset.mem_Icc.2 ⟨
-          e.le_iff_le.2 (Finset.mem_Icc.1 ht).1,
-          e.le_iff_le.2 (Finset.mem_Icc.1 ht).2⟩
-      · intro u hu
-        exact Finset.mem_Icc.2 ⟨
-          e.le_iff_le.mp (by simpa using (Finset.mem_Icc.1 hu).1),
-          e.le_iff_le.mp (by simpa using (Finset.mem_Icc.1 hu).2)⟩
-      · intro t _
-        simp
-      · intro u _
-        simp
-      · intro t _
-        simp
+      exact Finset.sum_equiv e.toEquiv
+        (fun t => by simp only [Finset.mem_Icc, e.le_iff_le])
+        (fun _ _ => rfl)
     change (∑ t ∈ Icc a b, mu R (e a) (e t)) = _
     rw [hsum, sum_Icc_mu_right]
     simp only [e.injective.eq_iff]
@@ -101,7 +90,7 @@ theorem map_mu_apply {R S α : Type*} [Ring R] [Ring S]
 /-- Restricting the ambient Möbius function to an order-convex subtype gives the subtype Möbius
 function. The proof uses uniqueness of the inverse of `zeta`, rather than repeating the recursive
 construction of `mu` inside the subtype. -/
-private theorem mu_subtype_apply_of_interval_closed {R α : Type*} [CommRing R]
+private theorem mu_subtype_apply_of_interval_closed {R α : Type*} [Ring R]
     [PartialOrder α] [LocallyFiniteOrder α] [DecidableEq α]
     {p : α → Prop} [LocallyFiniteOrder {t : α // p t}]
     (hclosed : ∀ {a b : {t : α // p t}} {t : α}, a.1 ≤ t → t ≤ b.1 → p t)
@@ -147,30 +136,18 @@ private theorem mu_subtype_apply_of_interval_closed {R α : Type*} [CommRing R]
       simp [h, hv]
   exact (congrArg (fun f : IncidenceAlgebra R {t : α // p t} => f x y) hrestricted).symm
 
-/-- A finite principal lower interval inherits a locally finite order. -/
-noncomputable instance instLocallyFiniteOrderSubtypeLe {α : Type*} [Fintype α]
-    [PartialOrder α] {z : α} : LocallyFiniteOrder {t : α // t ≤ z} := by
-  classical
-  exact Fintype.toLocallyFiniteOrder
-
-/-- The Möbius function computed in a finite principal lower interval agrees with the ambient
+/-- The Möbius function computed in a principal lower interval agrees with the ambient
 Möbius function. -/
-theorem mu_subtype_le_apply {R α : Type*} [CommRing R]
-    [Fintype α] [PartialOrder α] [LocallyFiniteOrder α]
+theorem mu_subtype_le_apply {R α : Type*} [Ring R]
+    [PartialOrder α] [LocallyFiniteOrder α] [DecidableLE α]
     [DecidableEq α] {z : α} (x y : {t : α // t ≤ z}) :
     mu R x y = mu R x.1 y.1 :=
   mu_subtype_apply_of_interval_closed (fun {_a b _t} _ htb => htb.trans b.2) x y
 
-/-- A finite principal upper interval inherits a locally finite order. -/
-noncomputable instance instLocallyFiniteOrderSubtypeGe {α : Type*} [Fintype α]
-    [PartialOrder α] {z : α} : LocallyFiniteOrder {t : α // z ≤ t} := by
-  classical
-  exact Fintype.toLocallyFiniteOrder
-
-/-- The Möbius function computed in a finite principal upper interval agrees with the ambient
+/-- The Möbius function computed in a principal upper interval agrees with the ambient
 Möbius function. -/
-theorem mu_subtype_ge_apply {R α : Type*} [CommRing R]
-    [Fintype α] [PartialOrder α] [LocallyFiniteOrder α]
+theorem mu_subtype_ge_apply {R α : Type*} [Ring R]
+    [PartialOrder α] [LocallyFiniteOrder α] [DecidableLE α]
     [DecidableEq α] {z : α} (x y : {t : α // z ≤ t}) :
     mu R x y = mu R x.1 y.1 :=
   mu_subtype_apply_of_interval_closed (fun {a _b _t} hat _ => a.2.trans hat) x y
