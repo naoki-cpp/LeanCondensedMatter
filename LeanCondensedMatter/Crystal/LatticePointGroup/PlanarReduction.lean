@@ -5,7 +5,8 @@ Authors: Naoki Yano
 -/
 import Mathlib.Algebra.Module.ZLattice.Basic
 import Mathlib.Algebra.Module.Submodule.Map
-import Mathlib.Algebra.Order.Floor.Ring
+import Mathlib.Algebra.Order.Round
+import Mathlib.LinearAlgebra.Transvection.Basic
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.Analysis.InnerProductSpace.Trace
@@ -20,7 +21,8 @@ import Mathlib.Topology.Algebra.OpenSubgroup
 
 Integer shears and swaps act on planar Gram matrices. Discreteness gives finitely many
 bounded lattice vectors and a shortest primitive basis vector, from which a Gauss-reduced
-basis is constructed.
+basis is constructed by an integral transvection. This is an existence proof, not a verified
+implementation of the iterative Gauss algorithm or a proof of successive-minimum optimality.
 -/
 
 namespace LeanCondensedMatter.Crystal
@@ -66,27 +68,17 @@ theorem exists_gram_integerShear_reduced
          !![G 0 0, G 0 1 - (n : ℝ) * G 0 0;
             G 0 1 - (n : ℝ) * G 0 0,
             G 1 1 - 2 * (n : ℝ) * G 0 1 + (n : ℝ) ^ 2 * G 0 0]) := by
-  let a : ℝ := G 0 0
-  let b : ℝ := G 0 1
-  let x : ℝ := b / a + 1 / 2
-  let n : ℤ := ⌊x⌋
-  have ha : 0 < a := hPos
-  have hane : a ≠ 0 := ne_of_gt ha
-  have hnLow : (n : ℝ) ≤ x := Int.floor_le x
-  have hnHigh : x < (n : ℝ) + 1 := Int.lt_floor_add_one x
-  have hLower : -(a / 2) ≤ b - (n : ℝ) * a := by
-    have h := mul_le_mul_of_nonneg_right hnLow ha.le
-    change (n : ℝ) * a ≤ (b / a + 1 / 2) * a at h
-    rw [add_mul, div_mul_cancel₀ b hane] at h
-    nlinarith
-  have hUpper : b - (n : ℝ) * a ≤ a / 2 := by
-    have h := mul_lt_mul_of_pos_right hnHigh ha
-    change (b / a + 1 / 2) * a < ((n : ℝ) + 1) * a at h
-    rw [add_mul, div_mul_cancel₀ b hane] at h
-    nlinarith
+  let n : ℤ := round (G 0 1 / G 0 0)
   refine ⟨n, ?_, gram_integerShear G hSymm n⟩
-  change |b - (n : ℝ) * a| ≤ a / 2
-  exact abs_le.mpr ⟨hLower, hUpper⟩
+  have heq : G 0 1 - (n : ℝ) * G 0 0 =
+      (G 0 1 / G 0 0 - (n : ℝ)) * G 0 0 := by
+    rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt hPos)]
+  rw [heq, abs_mul, abs_of_pos hPos]
+  calc
+    _ ≤ (1 / 2 : ℝ) * G 0 0 :=
+      mul_le_mul_of_nonneg_right (abs_sub_round (G 0 1 / G 0 0)) hPos.le
+    _ = _ := by ring
+
 
 /-- Swapping the planar basis vectors and then applying an integer shear
 is an integral primitive basis change of determinant minus one. -/
@@ -197,52 +189,30 @@ theorem exists_basis_shortest_first_vector [FiniteDimensional ℝ V]
   simpa [Module.Basis.reindex_apply] using hSwap
 
 
-/-- The elementary shear on the integer coordinate plane. -/
-private def integerShearCoordinates (n : ℤ) :
-    (Fin 2 → ℤ) ≃ₗ[ℤ] (Fin 2 → ℤ) where
-  toFun x := ![x 0 + n * x 1, x 1]
-  invFun x := ![x 0 - n * x 1, x 1]
-  left_inv x := by
-    funext i
-    fin_cases i <;> simp
-  right_inv x := by
-    funext i
-    fin_cases i <;> simp
-  map_add' x y := by
-    funext i
-    fin_cases i <;> simp; ring
-  map_smul' r x := by
-    funext i
-    fin_cases i <;> simp; ring
-
-/-- Change the second vector of an integral basis by an integer multiple
-of its first vector, without changing the first vector or the lattice. -/
+/-- The elementary integral basis shear is the transvection with coordinate
+functional `c.coord 1` and vector `-(n • c 0)`. -/
 private noncomputable def integerShearBasis
     {L : Submodule ℤ V}
     (c : Module.Basis (Fin 2) ℤ L) (n : ℤ) :
     Module.Basis (Fin 2) ℤ L :=
-  c.map (((c.equivFun).trans (integerShearCoordinates (-n))).trans c.equivFun.symm)
+  c.map (LinearEquiv.transvection (f := c.coord 1) (v := -(n • c 0))
+    (by simp [Module.Basis.coord_apply]))
 
 omit [InnerProductSpace ℝ V] in
 private theorem integerShearBasis_apply_zero
     {L : Submodule ℤ V}
     (c : Module.Basis (Fin 2) ℤ L) (n : ℤ) :
     integerShearBasis c n 0 = c 0 := by
-  apply c.equivFun.injective
-  ext i
-  fin_cases i <;>
-    simp [integerShearBasis, integerShearCoordinates, Module.Basis.map_apply,
-      Module.Basis.equivFun_self]
+  simp [integerShearBasis, Module.Basis.map_apply, LinearMap.transvection.apply,
+    Module.Basis.coord_apply]
 
 omit [InnerProductSpace ℝ V] in
 private theorem integerShearBasis_apply_one
     {L : Submodule ℤ V}
     (c : Module.Basis (Fin 2) ℤ L) (n : ℤ) :
     integerShearBasis c n 1 = c 1 - n • c 0 := by
-  apply c.equivFun.injective
-  ext i
-  fin_cases i <;>
-    simp [integerShearBasis, integerShearCoordinates, Module.Basis.map_apply]
+  simp [integerShearBasis, Module.Basis.map_apply, LinearMap.transvection.apply,
+    Module.Basis.coord_apply, sub_eq_add_neg]
 
 /-- Every discrete rank-two integral lattice admits a Gauss-reduced primitive
 basis. Its Gram matrix has nondecreasing diagonal coefficients and its
@@ -307,8 +277,8 @@ squared norms strictly decrease at every step. Applied to the first vectors
 of successive primitive bases, this rules out infinitely many swap-and-shear
 descent steps from a fixed initial metric.
 
-The separate task of assembling a Gauss-reduced basis still has to track
-the basis transformations between steps. -/
+This rules out infinite descent; it does not implement the iteration or
+track the basis transformations between steps. -/
 theorem not_exists_bounded_strict_norm_sq_descent [FiniteDimensional ℝ V]
     (L : Submodule ℤ V) [DiscreteTopology L] (R : ℝ) :
     ¬ ∃ v : ℕ → L,
