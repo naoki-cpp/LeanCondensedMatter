@@ -17,7 +17,11 @@ is obtained by recursion on strict subsets, fixing the recovered empty value to 
 The empty-partition coefficient is independent of the inverse.
 
 This construction requires neither the ordinary moment transform nor the
-partition-lattice Möbius formula.
+partition-lattice Möbius formula. The map on finite-set functions is generally nonlinear:
+only the single-block term is linear in the full-support value. Unit top coefficients suffice
+for triangular inversion; they do not imply an ordinary incidence-algebra Möbius formula.
+The ordinary moment–cumulant relation (Speed, 1983, https://doi.org/10.1111/j.1467-842X.1983.tb00391.x)
+is the unit-weight specialization, whereas the fermionic source cumulant uses signed weights.
 -/
 
 open scoped BigOperators
@@ -67,12 +71,8 @@ theorem weightedPartitionSum_eq_sum_proper_add_top
       (∑ π : {π : Finpartition S // π ≠ ⊤},
         w S π.1 * partitionProduct κ π.1) + κ S := by
   classical
-  let f : Finpartition S → R := fun π => w S π * partitionProduct κ π
-  change (∑ π : Finpartition S, f π) = _
-  have htop : f (⊤ : Finpartition S) = κ S := by
-    change w S ⊤ * partitionProduct κ (⊤ : Finpartition S) = κ S
-    rw [hTop, partitionProduct_top hS, one_mul]
-  rw [Fintype.sum_eq_add_sum_subtype_ne f ⊤, htop, add_comm]
+  rw [weightedPartitionSum, Fintype.sum_eq_add_sum_subtype_ne _ ⊤,
+    hTop, partitionProduct_top hS, one_mul, add_comm]
 
 /-- Vanishing on all proper subsets reduces the weighted partition sum to its top term. -/
 theorem weightedPartitionSum_eq_of_proper_zero
@@ -138,9 +138,8 @@ theorem eq_on_nonempty_of_weightedPartitionSum_eq [IsLeftCancelAdd R]
         w S π.1 * partitionProduct κ π.1) =
       (∑ π : {π : Finpartition S // π ≠ ⊤},
         w S π.1 * partitionProduct κ' π.1) := by
-    apply Finset.sum_congr rfl
-    intro π _
-    rw [hprod π.1 π.2]
+    exact Finset.sum_congr rfl fun π _ =>
+      congrArg (fun z => w S π.1 * z) (hprod π.1 π.2)
   have hsource := hMoments S le_rfl hS
   rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS (hTop S hS),
     weightedPartitionSum_eq_sum_proper_add_top w κ' S hS (hTop S hS),
@@ -194,13 +193,9 @@ theorem weightedCumulantFromMoment_eq_sub_properPartitions
   rw [WellFounded.fix_eq]
   simp only [hS, ite_false]
   congr 1
-  apply Finset.sum_congr rfl
-  intro π _
-  apply congrArg (fun z : R => w S π.1 * z)
-  change (∏ B : π.1.parts,
-      weightedCumulantFromMoment w M (B : Finset α)) =
-    partitionProduct (weightedCumulantFromMoment w M) π.1
-  exact Finset.prod_coe_sort π.1.parts (weightedCumulantFromMoment w M)
+  exact Finset.sum_congr rfl fun π _ =>
+    congrArg (fun z : R => w S π.1 * z)
+      (Finset.prod_coe_sort π.1.parts (weightedCumulantFromMoment w M))
 
 /-- Reconstruction recovers every nonempty input value. At empty support it gives the
 empty-partition coefficient, regardless of the input's empty value. -/

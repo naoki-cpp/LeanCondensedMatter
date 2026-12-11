@@ -40,13 +40,10 @@ theorem cumulantFromMoment_momentFromCumulant (κ : Finset α → R)
     {S : Finset α} (hS : S ≠ ⊥) :
     cumulantFromMoment (momentFromCumulant κ) S = κ S := by
   classical
-  have hIic : Finset.Iic (⊤ : Finpartition S) = Finset.univ := by
-    ext π
-    simp
   have hmain := moebius_inversion_bot (α := Finpartition S)
     (fun π => partitionProduct κ π) (fun σ => ∑ π ∈ Finset.Iic σ, partitionProduct κ π)
     (fun _ => rfl) (⊤ : Finpartition S)
-  rw [hIic] at hmain
+  rw [Finset.Iic_top] at hmain
   rw [partitionProduct_top hS κ] at hmain
   rw [hmain, cumulantFromMoment, ite_eq_right (show S ≠ ∅ from hS),
     weightedPartitionSum]
