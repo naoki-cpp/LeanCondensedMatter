@@ -59,3 +59,16 @@ The directories describe semantic responsibilities, not an assertion of a strict
 order. A response kernel depends on free dynamics, while the Kubo theorem also depends on
 perturbations. The scalar Lehmann core remains independent of operator frequency-response proofs.
 Transport realizations and conductivity normalization remain downstream.
+
+`Lehmann.FiniteTable` owns the exact static subtraction for arbitrary measured and source
+vertices (`finiteLehmannTableResponse_sub_static`). For a harmonic source with rate `η - iω`,
+the subtraction factors into the negative of that rate times a finite spectral sum. Electrical
+conductivity consumes the same identity, with its own contact and volume normalization.
+This is also a starting point for spin or orbital pumping driven by a changing exchange field:
+choose the measured current and exchange source in the existing `ResponseChannel`, rather than
+introducing a parallel response formalism. See Chen and Zhang, [Phys. Rev. Lett. 114, 126602 (2015)](https://doi.org/10.1103/PhysRevLett.114.126602),
+Eqs. (1)–(3), for the spin-current application. The algebraic static value is not the unswitched
+Bochner integral; removal of the regulator for the source-velocity coefficient, identification
+of the physical exchange/current vertices, and the paper's Fermi-surface Green-function
+representation require separate proofs. A fixed-reference linear response alone does not
+establish a cycle-averaged DC pumped current.
