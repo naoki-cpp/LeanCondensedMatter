@@ -62,6 +62,6 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution
   change Finpartition.cumulantFromMoment (fun T : Finset α => egfCoeff Z T.card) s =
     W.connectedContribution s
   rw [funext hMoment]
-  exact W.cumulantFromMoment_objectMoment_eq_connectedContribution hs
+  exact W.cumulantFromMoment_objectMoment_eq_connectedContribution
 
 end Combinatorics
