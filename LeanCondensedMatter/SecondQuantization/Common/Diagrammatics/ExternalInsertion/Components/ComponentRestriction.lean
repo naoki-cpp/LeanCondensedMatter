@@ -65,17 +65,6 @@ noncomputable def componentLegDataEquiv
     (p := fun leg : External ⊕ (↥S × Local) => componentLegVertex leg ∈ B)).trans
       (Equiv.sumCongr eLeft eRight)
 
-/-- If a component contains no external vertex, its legs are exactly its interaction vertices paired
-with their local-leg data. -/
-noncomputable def vacuumComponentLegDataEquiv
-    {S : Finset Vertex} (B : Finset (External ⊕ ↥S))
-    (hVac : ComponentIsVacuum B) :
-    {leg : External ⊕ (↥S × Local) // componentLegVertex leg ∈ B} ≃
-      ↥(interactionSector B) × Local := by
-  letI : IsEmpty ↥(Finset.toLeft B) :=
-    ⟨fun e => hVac ⟨e.1, Finset.mem_toLeft.1 e.2⟩⟩
-  exact (componentLegDataEquiv B).trans (Equiv.emptySum _ _)
-
 end
 
 variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
@@ -298,42 +287,6 @@ noncomputable def ExternalInsertionDiagram.componentBlockLegEquiv
         (interactionSector
           (B : Finset (ExternalInsertionVertex E S)))).symm
 
-/-- A component in the flattened description is the same vertex subset in
-the intrinsic description. -/
-private theorem ExternalInsertionDiagram.vertexDiagram_component_mem {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts) :
-    B.1 ∈ (ExternalInsertionDiagram.vertexDiagramEquiv d).1.vertexGraph.componentPartitionOn.parts := by
-  rw [d.vertexDiagram_componentPartition]
-  exact B.2
-
-/-- Convert the old local flat leg numbers to the legs of the actual
-component restriction of the intrinsic diagram. -/
-private noncomputable def ExternalInsertionDiagram.componentVertexLegEquiv
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (B : d.vertexGraph.componentPartition.parts) :
-    Fin (2 * (2 * (interactionSector B.1).card + d.externalPairCount B)) ≃
-      (Σ v : ↥B.1, Sum.elim (fun _ : ExternalLabel => PUnit)
-        (fun _ : InternalLabel => Fin 4)
-        (((ExternalInsertionDiagram.vertexDiagramEquiv d).1.restrictComponent
-          (d.vertexDiagram_component_mem B)).vertexLabel v)) := by
-  let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
-  let hB := d.vertexDiagram_component_mem B
-  let e := d.vertexDiagramLegEquiv.subtypeEquiv (p := d.legInComponent B.1)
-    (q := fun p => p.1.1 ∈ B.1) (fun i => by
-      rw [d.vertexDiagramLegEquiv_vertex, d.legInComponent_iff_vertex_mem B.2])
-  let f : {p : (Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
-        Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
-          (D.vertexLabel v)) // p.1.1 ∈ B.1} ≃
-      (Σ v : ↥B.1, Sum.elim (fun _ : ExternalLabel => PUnit)
-        (fun _ : InternalLabel => Fin 4) ((D.restrictComponent hB).vertexLabel v)) :=
-    { toFun := fun p => ⟨⟨p.1.1.1, p.2⟩, p.1.2⟩
-      invFun := fun p => ⟨D.includeLeg (D.vertexGraph.componentPartitionOn.le hB) p, p.1.2⟩
-      left_inv := by rintro ⟨⟨⟨v, hv⟩, l⟩, h⟩; rfl
-      right_inv := by rintro ⟨⟨v, h⟩, l⟩; rfl }
-  exact (d.componentBlockLegEquiv B).symm.trans (e.trans f)
-
 /-- Restrict one connected component to a standalone external-insertion diagram on its local
 external and interaction sectors. -/
 noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)}
@@ -346,9 +299,8 @@ noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)
   vertexLabel v :=
     d.vertexLabel ⟨v.1, interactionSector_subset
       (B : Finset (ExternalInsertionVertex E S)) v.2⟩
-  pairing :=
-    ((ExternalInsertionDiagram.vertexDiagramEquiv d).1.restrictComponent
-      (d.vertexDiagram_component_mem B)).pairing.transport (d.componentVertexLegEquiv B)
+  pairing := d.pairing.restrictAlongEquiv (d.legInComponent B.1)
+    (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B)
 
 /-- Embed a flattened leg of a restricted component into the ambient diagram's fixed flattened-leg
 enumeration. -/
@@ -369,22 +321,9 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_p
     (p : Fin (2 * (2 * (interactionSector
       (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B))) :
     d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner p) =
-      d.pairing.partner (d.componentDiagramLeg B p) := by
-  let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
-  let hB := d.vertexDiagram_component_mem B
-  let e := d.componentVertexLegEquiv B
-  let f := d.vertexDiagramLegEquiv
-  have hp := D.restrictComponent_partner hB (e p)
-  have hlocal : e ((d.restrictComponent B).pairing.partner p) =
-      (D.restrictComponent hB).pairing.partner (e p) := by
-    simp only [ExternalInsertionDiagram.restrictComponent, D, e,
-      PairingOn.transport_partner, Equiv.apply_symm_apply]
-  rw [← hlocal] at hp
-  change D.pairing.partner (f (d.componentDiagramLeg B p)) =
-    f (d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner p)) at hp
-  rw [show D.pairing = d.pairing.transport f.symm from d.vertexDiagram_pairing,
-    PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply] at hp
-  exact (f.injective hp).symm
+      d.pairing.partner (d.componentDiagramLeg B p) :=
+  d.pairing.restrictAlongEquiv_partner_symm_val (d.legInComponent B.1)
+    (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B) p
 
 /-- On an external slot, the component leg embedding is the ambient external slot selected by
 the component's increasing external-sector order. -/

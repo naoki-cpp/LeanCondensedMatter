@@ -763,14 +763,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_componentExternalFamily_heq
     (layout.assembleDiagram_componentExternalSector_external S F hconnected e)).trans
     (heq_of_eq (funext fun i => congrArg f (layout.sourceEquiv_symm_apply B i).symm))
 
-private theorem componentDiagramLeg_injective
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (C : d.vertexGraph.componentPartition.parts) :
-    Function.Injective (d.componentDiagramLeg C) := by
-  intro p q h
-  exact (d.componentBlockLegEquiv C).symm.injective (Subtype.ext h)
-
 /-- Restricting an assembled diagram to a connected component recovers its original
 local diagram, including the labels and pairing, up to the dependent indices. -/
 theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
@@ -816,7 +808,7 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
       rw [PairingOn.transport_partner, Equiv.symm_symm, h, Equiv.apply_symm_apply]
     refine aux (d.restrictComponent C).pairing (F B).pairing k ?_
     intro i
-    apply componentDiagramLeg_injective d C
+    apply (d.componentLegShuffle.strictMono C).injective
     rw [d.componentDiagramLeg_restrictComponent_pairing_partner,
       layout.componentDiagramLeg_eq_blockLeg S F hconnected e
         (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm i),
