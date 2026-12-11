@@ -82,7 +82,7 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     {S : Finset α} (hS : S ≠ ⊥) :
     momentFromCumulant (cumulantFromMoment m) S = m S := by
   refine eq_on_nonempty_of_weightedPartitionSum_eq
-    (fun _ π => mu R π ⊤) (fun _ => by rw [mu_self])
+    (fun _ π => mu R π ⊤) (fun _ _ => by rw [mu_self])
     (momentFromCumulant (cumulantFromMoment m)) m ?_ hS
   intro T _ hT
   simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT)] using
@@ -93,7 +93,7 @@ including its zero value on empty support. -/
 theorem weightedCumulantFromMoment_one (m : Finset α → R) :
     weightedCumulantFromMoment (fun _ _ => 1) m = cumulantFromMoment m := by
   apply weightedCumulantFromMoment_eq_of_moment_eq (fun _ _ => 1) m
-    (cumulantFromMoment m) (fun _ => rfl) (cumulantFromMoment_empty m)
+    (cumulantFromMoment m) (fun _ _ => rfl) (cumulantFromMoment_empty m)
   intro S hS
   exact (momentFromCumulant_cumulantFromMoment m hS).symm
 

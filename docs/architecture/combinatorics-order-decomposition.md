@@ -206,7 +206,8 @@ and `bind` laws over a commutative monoid. It does not depend on the moment tran
 Möbius inversion.
 
 `SetPartition.WeightedSum` owns weighted sums of block products over a commutative semiring,
-and triangular uniqueness and recursive inversion for unit-top coefficients over a commutative ring.
+triangular uniqueness under additive cancellation, and recursive inversion over a commutative ring.
+Only nonempty supports require unit top coefficients.
 `Cumulant.Moment` specializes the forward sum to unit weights; its distinguished-block product
 law is the adapter to the distinguished-block decomposition. `Cumulant.Inversion` adds the closed
 Möbius formula and proves its reverse inversion using that same uniqueness theorem. Restriction

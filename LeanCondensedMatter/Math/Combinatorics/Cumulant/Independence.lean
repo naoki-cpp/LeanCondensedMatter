@@ -110,7 +110,7 @@ theorem cumulantFromMoment_eq_splitCumulant_of_le {m : Finset α → R} {A B : F
     (hind : IsIndependentAcross m A B) {T : Finset α} (hT : T ≤ A ⊔ B) (hT0 : T ≠ ⊥) :
     cumulantFromMoment m T = splitCumulant m A B T := by
   refine eq_on_nonempty_of_weightedPartitionSum_eq (fun _ _ => 1)
-    (fun _ => rfl) (cumulantFromMoment m) (splitCumulant m A B) ?_ hT0
+    (fun _ _ => rfl) (cumulantFromMoment m) (splitCumulant m A B) ?_ hT0
   intro S hST hS
   change momentFromCumulant (cumulantFromMoment m) S = momentFromCumulant (splitCumulant m A B) S
   rw [momentFromCumulant_cumulantFromMoment m hS,
