@@ -93,36 +93,26 @@ theorem gram_congruence
 /-- A real-linear automorphism that preserves a full basis Gram matrix is
 an isometry. If it also preserves lattice membership, it belongs to the
 intrinsic lattice point group. This separates the metric and arithmetic
-parts of constructing Bravais-lattice symmetries. -/
+parts of constructing Bravais-lattice symmetries. Equality of the two bilinear
+forms on the basis suffices, without a finite-index hypothesis. -/
 def ofBasisGramPreservingLinearEquiv
-    {ι : Type*} [Fintype ι]
+    {ι : Type*}
     (L : Submodule ℤ V) (b : Module.Basis ι ℝ V)
     (f : V ≃ₗ[ℝ] V)
     (hL : ∀ x : V, f x ∈ L ↔ x ∈ L)
     (hGram : Matrix.gram ℝ (fun i => f (b i)) =
       Matrix.gram ℝ (fun i => b i)) :
     latticePointGroup L := by
-  classical
-  have hBasis (i j : ι) :
-      inner ℝ (f (b i)) (f (b j)) = inner ℝ (b i) (b j) := by
-    have h := congrArg (fun G : Matrix ι ι ℝ => G i j) hGram
-    simpa [Matrix.gram_apply] using h
+  have hForm : (innerₗ V).compl₁₂ f.toLinearMap f.toLinearMap = innerₗ V := by
+    apply b.ext
+    intro i
+    apply b.ext
+    intro j
+    change inner ℝ (f (b i)) (f (b j)) = inner ℝ (b i) (b j)
+    exact congrArg (fun G : Matrix ι ι ℝ => G i j) hGram
   have hInner (x y : V) :
-      inner ℝ (f x) (f y) = inner ℝ x y := by
-    have hx := b.sum_repr x
-    have hy := b.sum_repr y
-    calc
-      inner ℝ (f x) (f y) =
-          inner ℝ (f (∑ i, b.repr x i • b i))
-            (f (∑ j, b.repr y j • b j)) := by rw [hx, hy]
-      _ = inner ℝ (∑ i, b.repr x i • f (b i))
-            (∑ j, b.repr y j • f (b j)) := by
-          simp only [map_sum, map_smul]
-      _ = inner ℝ (∑ i, b.repr x i • b i)
-            (∑ j, b.repr y j • b j) := by
-          simp only [sum_inner, inner_sum, inner_smul_left, inner_smul_right]
-          simp only [hBasis]
-      _ = inner ℝ x y := by rw [hx, hy]
+      inner ℝ (f x) (f y) = inner ℝ x y :=
+    congrArg (fun B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ => B x y) hForm
   refine ⟨f.isometryOfInner hInner, mem_latticePointGroup.mpr ?_⟩
   intro x
   simpa only [LinearEquiv.coe_isometryOfInner] using hL x
@@ -185,7 +175,7 @@ Gram matrix of its integral basis determines an intrinsic lattice-point-group
 isometry. This is the converse to the intrinsic Gram congruence at the
 coordinate-free lattice-automorphism level. -/
 noncomputable def ofIntegralLinearEquivGramPreserving [FiniteDimensional ℝ V]
-    {ι : Type*} [Fintype ι]
+    {ι : Type*}
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (b : Module.Basis ι ℤ L) (e : L ≃ₗ[ℤ] L)
     (hGram :
@@ -243,7 +233,7 @@ automorphism restricts back to that automorphism. This makes the metric
 extension compatible with the original integral action. -/
 @[simp]
 theorem restrict_ofIntegralLinearEquivGramPreserving [FiniteDimensional ℝ V]
-    {ι : Type*} [Fintype ι]
+    {ι : Type*}
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (b : Module.Basis ι ℤ L) (e : L ≃ₗ[ℤ] L)
     (hGram :
@@ -304,7 +294,7 @@ coordinate-free round trip between lattice symmetries and Gram-preserving
 integral lattice automorphisms. -/
 @[simp]
 theorem ofIntegralLinearEquivGramPreserving_restrict [FiniteDimensional ℝ V]
-    {ι : Type*} [Fintype ι]
+    {ι : Type*}
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (b : Module.Basis ι ℤ L) (g : latticePointGroup L) :
     ofIntegralLinearEquivGramPreserving L b (restrict L g)
