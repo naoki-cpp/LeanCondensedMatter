@@ -148,8 +148,9 @@ theorem extendIntegralLinearEquiv_apply_basis [FiniteDimensional ℝ V]
     _ = extendIntegralLinearEquiv L b e (b.ofZLatticeBasis ℝ L i) :=
       congrArg (extendIntegralLinearEquiv L b e) (b.ofZLatticeBasis_apply ℝ L i).symm
     _ = _ := by
-      simp only [extendIntegralLinearEquiv, Module.Basis.equiv_apply, Equiv.refl_apply,
-        Module.Basis.ofZLatticeBasis_apply, Module.Basis.map_apply]
+      unfold extendIntegralLinearEquiv
+      rw [Module.Basis.equiv_apply, Equiv.refl_apply, Module.Basis.ofZLatticeBasis_apply,
+        Module.Basis.map_apply]
 
 /-- An integral-linear lattice automorphism extends to an ambient real-linear
 automorphism that preserves lattice membership in both directions. -/
