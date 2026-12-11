@@ -36798,14 +36798,14 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (a b : A),\n  (LinearMap.symmetrizedProduct a) b = (LinearMap.symmetrizedProduct b) a",
     "standardAxioms": [
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -36816,12 +36816,16 @@
     "docString": "Symmetric multiplication is commutative.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -37009,7 +37013,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -37021,7 +37025,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ConservationLaw.correctedChargeCurrentFlux_eq"
+      "ConservationLaw.correctedChargeCurrentFlux_eq",
+      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
     ],
     "dependencies": [
       "LinearMap.symmetrizedProduct_eq_mul_of_commutes"
@@ -37029,9 +37034,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ConservationLaw.correctedChargeCurrentFlux_eq"
+      "ConservationLaw.correctedChargeCurrentFlux_eq",
+      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -55246,6 +55252,47 @@
       "LinearMap.symmetrizedProduct_apply",
       "QuantumMechanics.SingleParticle.halfDensityPlanarRotationDerivative_eq_symmetrized",
       "QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h X m : 𝒜) (a : ℂ),\n  QuantumTheory.ConservationLaw.dipoleDerivative ℏ h (X + a • 1) m =\n    QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m +\n      a • (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) m",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one",
+    "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+    "externalAxioms": [],
+    "docString": "Changing the position coordinate by a scalar multiple of the identity changes the\ndipole derivative by the corresponding multiple of the total source. Thus the proper-current\noperator need not be origin independent for a nonconserved observable. This is the algebraic\ncounterpart of the zero-average-torque condition in Shi et al. (2006), Eqs. (2)–(5);\nit does not identify operator-level conservation with vanishing average torque.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearMap.symmetrizedProduct_comm",
+      "LinearMap.symmetrizedProduct_one_right"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
