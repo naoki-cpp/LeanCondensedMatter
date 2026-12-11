@@ -108,6 +108,23 @@ theorem dipoleDerivative_eq_transport_add_sourceMoment
         LinearMap.symmetrizedProduct (K := ℂ) X (heisenbergDerivation ℏ h m) :=
   heisenbergDerivation_symmetrizedProduct ℏ h X m
 
+/-- Changing the position coordinate by a scalar multiple of the identity changes the
+dipole derivative by the corresponding multiple of the total source. Thus the proper-current
+operator need not be origin independent for a nonconserved observable. This is the algebraic
+counterpart of the zero-average-torque condition in Shi et al. (2006), Eqs. (2)–(5);
+it does not identify operator-level conservation with vanishing average torque. -/
+theorem dipoleDerivative_add_smul_one
+    (ℏ : ℝ) (h X m : 𝒜) (a : ℂ) :
+    dipoleDerivative ℏ h (X + a • (1 : 𝒜)) m =
+      dipoleDerivative ℏ h X m + a • heisenbergDerivation ℏ h m := by
+  let F := (LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m
+  have hF : F 1 = m := by
+    change LinearMap.symmetrizedProduct (K := ℂ) (1 : 𝒜) m = m
+    rw [LinearMap.symmetrizedProduct_comm, LinearMap.symmetrizedProduct_one_right]
+  change heisenbergDerivation ℏ h (F (X + a • (1 : 𝒜))) =
+    heisenbergDerivation ℏ h (F X) + a • heisenbergDerivation ℏ h m
+  simp only [map_add, map_smul, hF]
+
 /-- A linear observable realization preserves the additive decomposition of the
 one-body symmetric-product derivative. No multiplication or Lie-bracket preservation is needed. -/
 theorem map_heisenbergDerivation_symmetrizedProduct

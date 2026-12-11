@@ -223,6 +223,16 @@ is the torque dipole when the transported observable is angular momentum.
 `properCurrentConductivity_eq_add` carries both terms, including contact variations,
 through any matching complex Lie realization at positive switching rate. Neither
 identity alone establishes an origin-independent or locally conserved current.
+`dipoleDerivative_add_smul_one` makes the origin dependence explicit: shifting
+the position by `a • 1` adds `a • heisenbergDerivation ℏ h m` to the dipole
+derivative. For any linear expectation, a vanishing average source therefore
+suffices for origin independence of the expectation at a fixed state, not
+necessarily of the operator or its driven response. Shi et al.,
+[Phys. Rev. Lett. 96, 076604 (2006)](https://doi.org/10.1103/PhysRevLett.96.076604),
+Eqs. (2)–(5), separately require a torque-divergence representation and a boundary
+condition to identify the bulk averaged current with the spin-displacement derivative.
+The abstract factorization in `FluxBalanceLaw.absorbSource` does not by itself
+supply those continuum boundary conditions.
 
 `QuantumTheory.LinearResponse.Response.CorrectedCurrent`
 owns `fluxRetardedResponse` and the corrected-current response laws for an arbitrary linear realization
