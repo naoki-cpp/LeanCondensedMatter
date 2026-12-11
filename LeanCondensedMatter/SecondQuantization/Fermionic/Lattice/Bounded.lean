@@ -146,7 +146,7 @@ theorem exists_unitary_sitePermutation
     change Common.finiteHilbertFockEquiv (Common.basisState i) =
       Common.finiteHilbertBasisState i
     exact Common.finiteHilbertFockEquiv_basisState i
-  have hket (i : Site) : f (latticeKet i) = latticeKet (p i) :=
+  have hket (i : Site) : f (Finsupp.single i (1 : ℂ)) = Finsupp.single (p i) (1 : ℂ) :=
     Finsupp.domLCongr_single p i (1 : ℂ)
   have hf : e.toLinearEquiv.toLinearMap.comp j.toLinearMap = j.toLinearMap.comp f := by
     apply b₀.ext
@@ -159,18 +159,18 @@ theorem exists_unitary_sitePermutation
       f.comp (Finsupp.matrixUnit x y) = (Finsupp.matrixUnit (p x) (p y)).comp f := by
     apply b₀.ext
     intro z
-    change f (Finsupp.matrixUnit x y (latticeKet z)) =
-      Finsupp.matrixUnit (p x) (p y) (f (latticeKet z))
-    change f (Finsupp.single x (latticeKet z y)) =
-      Finsupp.single (p x) (f (latticeKet z) (p y))
+    change f (Finsupp.matrixUnit x y (Finsupp.single z (1 : ℂ))) =
+      Finsupp.matrixUnit (p x) (p y) (f (Finsupp.single z (1 : ℂ)))
+    change f (Finsupp.single x ((Finsupp.single z (1 : ℂ)) y)) =
+      Finsupp.single (p x) (f (Finsupp.single z (1 : ℂ)) (p y))
     rw [hket z]
     by_cases h : z = y
     · subst z
-      simp only [latticeKet, Finsupp.single_eq_same]
+      simp only [Finsupp.single_eq_same]
       exact hket x
     · have hyz : y ≠ z := Ne.symm h
       have hp : p y ≠ p z := fun heq => hyz (p.injective heq)
-      simp [latticeKet, Finsupp.single_eq_of_ne hyz,
+      simp [Finsupp.single_eq_of_ne hyz,
         Finsupp.single_eq_of_ne hp]
   refine ⟨AlgebraicFock.finiteHilbertMap b b e, ?_⟩
   intro x y
