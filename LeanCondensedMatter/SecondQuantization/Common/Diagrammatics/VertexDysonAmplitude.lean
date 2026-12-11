@@ -72,7 +72,7 @@ theorem pow_mul_orderedVertexIntegrand_eq_prod_components
         ∏ B : d.vertexGraph.componentPartitionOn.parts,
           orderedVertexPairingEvaluation s field kernel (d.restrictComponent B.2)
             (orders B) (shuffle.timeAssignment τ B) := by
-    unfold orderedVertexPairingEvaluation
+    unfold orderedVertexPairingEvaluation vertexPairingEvaluation
     have hcast {a b : Label} (h : a = b) (l : Leg a) (t : ℝ) :
         field b (Equiv.cast (congrArg Leg h) l) t = field a l t := by
       subst b

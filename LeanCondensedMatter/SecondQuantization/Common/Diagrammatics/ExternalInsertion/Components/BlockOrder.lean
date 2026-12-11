@@ -59,29 +59,9 @@ theorem ExternalInsertionDiagram.physicalBlockInteractionShuffleEquiv_ambientRel
         ((d.physicalBlockInteractionShuffleEquiv hVac anchor) τ) =
       ρ.ambientRelabel τ := by
   classical
-  let e := vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
-  let f : d.vertexGraph.componentPartition.parts → ℕ :=
-    fun C => (interactionSector
-      (C : Finset (ExternalInsertionVertex E S))).card
-  let g : (externalComponentPartition d.vertexGraph).parts → ℕ :=
-    fun P => ((d.externalBlockLayout hVac anchor).interactionBlock S P).card
-  have hfg : (fun P => f (e.symm P)) = g := by
-    funext P
-    exact (congrArg Finset.card
-      (d.externalBlockLayout_interactionBlock hVac anchor P)).symm
-  let rename := FamilySlotShuffleTo.reindexEquiv (total := S.card) e.symm f
-  let cast : FamilySlotShuffleTo (fun P => f (e.symm P)) S.card ≃
-      FamilySlotShuffleTo g S.card :=
-    Equiv.cast (congrArg (fun s => FamilySlotShuffleTo s S.card) hfg)
-  have hcast :
-      ((cast (rename ρ)).ambientRelabel (cast (rename τ))) =
-        (rename ρ).ambientRelabel (rename τ) :=
-    FamilySlotShuffleTo.castSize_ambientRelabel hfg (rename ρ) (rename τ)
-  calc
-    _ = (rename ρ).ambientRelabel (rename τ) := by
-      change (cast (rename ρ)).ambientRelabel (cast (rename τ)) = _
-      exact hcast
-    _ = _ := FamilySlotShuffleTo.reindexEquiv_ambientRelabel e.symm f ρ τ
+  unfold ExternalInsertionDiagram.physicalBlockInteractionShuffleEquiv
+  simp only [Equiv.trans_apply, FamilySlotShuffleTo.castSize_ambientRelabel,
+    FamilySlotShuffleTo.reindexEquiv_ambientRelabel]
 
 /-- The actual physical owner of an ambient slot in a component shuffle
 is the external-partition block of the graph component owning that slot. -/
@@ -95,27 +75,9 @@ theorem ExternalInsertionDiagram.physicalBlockInteractionShuffleEquiv_owner
       vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
         (ρ.slotEquiv.symm v).1 := by
   classical
-  let e := vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
-  let f : d.vertexGraph.componentPartition.parts → ℕ :=
-    fun C => (interactionSector
-      (C : Finset (ExternalInsertionVertex E S))).card
-  let g : (externalComponentPartition d.vertexGraph).parts → ℕ :=
-    fun P => ((d.externalBlockLayout hVac anchor).interactionBlock S P).card
-  have hfg : (fun P => f (e.symm P)) = g := by
-    funext P
-    exact (congrArg Finset.card
-      (d.externalBlockLayout_interactionBlock hVac anchor P)).symm
-  let rename := FamilySlotShuffleTo.reindexEquiv (total := S.card) e.symm f
-  let cast : FamilySlotShuffleTo (fun P => f (e.symm P)) S.card ≃
-      FamilySlotShuffleTo g S.card :=
-    Equiv.cast (congrArg (fun s => FamilySlotShuffleTo s S.card) hfg)
-  have hcast :
-      ((cast (rename ρ)).slotEquiv.symm v).1 =
-        ((rename ρ).slotEquiv.symm v).1 :=
-    FamilySlotShuffleTo.castSize_owner hfg (rename ρ) v
-  change ((cast (rename ρ)).slotEquiv.symm v).1 = _
-  rw [hcast]
-  exact FamilySlotShuffleTo.reindexEquiv_owner e.symm f ρ v
+  unfold ExternalInsertionDiagram.physicalBlockInteractionShuffleEquiv
+  simp only [Equiv.trans_apply, FamilySlotShuffleTo.castSize_owner,
+    FamilySlotShuffleTo.reindexEquiv_owner, Equiv.symm_symm]
 
 /-- The canonical graph-component shuffle of a vacuum-free physical
 diagram has exactly the interaction owner prescribed by its physical
