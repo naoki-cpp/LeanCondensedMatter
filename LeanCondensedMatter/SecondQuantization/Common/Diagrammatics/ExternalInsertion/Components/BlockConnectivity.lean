@@ -808,7 +808,8 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
       rw [PairingOn.transport_partner, Equiv.symm_symm, h, Equiv.apply_symm_apply]
     refine aux (d.restrictComponent C).pairing (F B).pairing k ?_
     intro i
-    apply (d.componentLegShuffle.strictMono C).injective
+    apply (show StrictMono (d.componentDiagramLeg C) from
+      d.componentLegShuffle.strictMono C).injective
     rw [d.componentDiagramLeg_restrictComponent_pairing_partner,
       layout.componentDiagramLeg_eq_blockLeg S F hconnected e
         (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm i),
