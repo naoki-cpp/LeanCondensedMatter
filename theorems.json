@@ -60222,6 +60222,50 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (hbar ω η : ℝ) (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι),\n  0 < hbar →\n    0 < η →\n      (∀ (m n : ι), table.energy m = table.energy n → table.probability m = table.probability n) →\n        QuantumTheory.LinearResponse.finiteLehmannTableResponse hbar ω η table -\n            QuantumTheory.LinearResponse.finiteLehmannTableResponse hbar 0 0 table =\n          (-↑η + Complex.I * ↑ω) *\n            ∑ mn,\n              Complex.I * ↑hbar * ↑(table.probability mn.2 - table.probability mn.1) * table.matrixA mn.1 mn.2 *\n                  table.matrixB mn.2 mn.1 /\n                (↑(table.energy mn.1 - table.energy mn.2) *\n                  (↑(table.energy mn.1 - table.energy mn.2) + ↑hbar * ↑ω + Complex.I * (↑hbar * ↑η)))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+    "externalAxioms": [],
+    "docString": "Exact static subtraction for any finite measured/source Lehmann table.\nFor a source with time profile `exp ((η - iω)t)`, the factor `iω - η`\nis minus the source's time-derivative rate. Thus the negative of the\ndisplayed spectral sum is the regulated response coefficient to the\nsource velocity after subtracting the algebraic static response.\nEqual occupation on degenerate energies removes zero-gap transitions.\nThis is a finite spectral identity, not a zero-regulator or DC limit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable.0.QuantumTheory.LinearResponse.ordered_frequencyTerm_sub_static"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {ι : Type u_1} (hbar : ℝ) (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι) (mn : ι × ι),\n  (QuantumTheory.LinearResponse.finiteLehmannTableTransitionData hbar table mn).energyGap =\n    QuantumTheory.LinearResponse.orderedLehmannEnergyGap (table.energy mn.1) (table.energy mn.2)",
     "standardAxioms": [
@@ -63654,7 +63698,7 @@
     "dependents": [
       "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
-      "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.ordered_frequencyTerm_sub_static"
+      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable.0.QuantumTheory.LinearResponse.ordered_frequencyTerm_sub_static"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -63662,7 +63706,7 @@
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
-      "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.ordered_frequencyTerm_sub_static"
+      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable.0.QuantumTheory.LinearResponse.ordered_frequencyTerm_sub_static"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -101483,8 +101527,8 @@
       "QuantumTheory.Transport.infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.finiteVolumeConductivityDenominator_ne_zero",
-      "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.ordered_frequencyTerm_sub_static"
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static",
+      "QuantumTheory.Transport.finiteVolumeConductivityDenominator_ne_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -183145,6 +183189,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (hbar ω η Em En pm pn : ℝ) (a b : ℂ),\n  0 < hbar →\n    0 < η →\n      (Em = En → pm = pn) →\n        (QuantumTheory.LinearResponse.orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm ω η -\n            (QuantumTheory.LinearResponse.orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm 0 0 =\n          (-↑η + Complex.I * ↑ω) *\n            (Complex.I * ↑hbar * ↑(pn - pm) * a * b /\n              (↑(Em - En) * (↑(Em - En) + ↑hbar * ↑ω + Complex.I * (↑hbar * ↑η))))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable.0.QuantumTheory.LinearResponse.ordered_frequencyTerm_sub_static",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+    "externalAxioms": [],
+    "docString": "The exact scalar subtraction at nonzero switching rate. The zero-rate value here is\nthe algebraic static Lehmann term, not a zero-rate Bochner integral. Equal occupation on\ndegenerate energies makes the zero-gap transition vanish.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.orderedLehmannTransitionData_frequencyTerm_eq_energy"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_sub_static"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {κ : Type u_1} (s : Finset κ) (hbar : ℝ) (transition : κ → QuantumTheory.LinearResponse.LehmannTransitionData hbar),\n  hbar ≠ 0 →\n    (∀ j ∈ s, (transition j).weight = 0 ∨ (transition j).energyGap ≠ 0) →\n      ∀ᶠ (omega : ℝ) in nhds 0,\n        QuantumTheory.LinearResponse.HasAdiabaticRemovalLimit\n          (fun eta => ∑ j ∈ s, (transition j).frequencyTerm omega eta) (∑ j ∈ s, (transition j).frequencyTerm omega 0)",
     "standardAxioms": [
       "Classical.choice",
@@ -191674,50 +191762,6 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.shift_mul_green"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (hbar ω η Em En pm pn : ℝ) (a b : ℂ),\n  0 < hbar →\n    0 < η →\n      (Em = En → pm = pn) →\n        (QuantumTheory.LinearResponse.orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm ω η -\n            (QuantumTheory.LinearResponse.orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm 0 0 =\n          QuantumTheory.Transport.adiabaticElectricFieldFactor ω η *\n            (Complex.I * ↑hbar * ↑(pn - pm) * a * b /\n              (↑(Em - En) * (↑(Em - En) + ↑hbar * ↑ω + Complex.I * (↑hbar * ↑η))))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.FiniteConductivityTable.0.QuantumTheory.Transport.ordered_frequencyTerm_sub_static",
-    "module": "LeanCondensedMatter.Transport.FiniteConductivityTable",
-    "externalAxioms": [],
-    "docString": "The exact scalar subtraction at nonzero switching rate. The zero-rate value here is\nthe algebraic static Lehmann term, not a zero-rate Bochner integral. Equal occupation on\ndegenerate energies makes the zero-gap transition vanish.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.orderedLehmannTransitionData_frequencyTerm_eq_energy"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.finiteConductivityTableValue_eq_subtractedLehmann"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

@@ -4081,7 +4081,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Limits",
