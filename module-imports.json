@@ -589,6 +589,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Replica.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling",
         "LeanCondensedMatter.Math.Combinatorics.StirlingPolynomial"
       ],
@@ -900,6 +901,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/SetPartition/MobiusFormula.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling",
         "LeanCondensedMatter.Math.Combinatorics.StirlingPolynomial"
       ],
@@ -1122,7 +1124,7 @@
       "name": "LeanCondensedMatter.Math.Geometry.Lattice.Discrete",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/Lattice/Discrete.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator"
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator"
       ],
       "externalImportCount": 4
     },
@@ -1182,18 +1184,10 @@
       "externalImportCount": 4
     },
     {
-      "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator",
-      "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Finsupp/LocallyFiniteOperator.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator"
-      ],
-      "externalImportCount": 3
-    },
-    {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Finsupp/Operator.lean",
       "imports": [],
-      "externalImportCount": 7
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
@@ -1259,7 +1253,6 @@
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
         "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",

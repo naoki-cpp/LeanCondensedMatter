@@ -25448,52 +25448,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] {m : Finset α → R} {A B : Finset α},\n  Finpartition.IsIndependentAcross m A B →\n    ∀ {T : Finset α}, T ⊆ A ∪ B → T ≠ ⊥ → Finpartition.cumulantFromMoment m T = Finpartition.splitCumulant m A B T",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
-    "externalAxioms": [],
-    "docString": "The true cumulant agrees with `splitCumulant` on every nonempty subset of the two regions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Finpartition.cumulantFromMoment_eq_zero_of_straddles"
-    ],
-    "dependencies": [
-      "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
-      "Finpartition.momentFromCumulant_cumulantFromMoment",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Finpartition.cumulantFromMoment_eq_zero_of_straddles"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] {m : Finset α → R} {A B : Finset α},\n  Finpartition.IsIndependentAcross m A B → A ≠ ⊥ → B ≠ ⊥ → Finpartition.cumulantFromMoment m (A ∪ B) = 0",
     "standardAxioms": [
@@ -25550,14 +25504,18 @@
     "name": "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
     "externalAxioms": [],
-    "docString": "Any set straddling both independent regions has vanishing cumulant.",
+    "docString": "Mixed cumulants vanish across independent regions (Speed, 1983). In the moment\nexpansion, refinements of the two-region partition reproduce the factorized moment.\nEvery other proper partition has a mixed block, whose cumulant vanishes inductively.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.cumulantFromMoment_eq_zero_of_isIndependentAcross"
     ],
     "dependencies": [
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le"
+      "Finpartition.momentFromCumulant_cumulantFromMoment",
+      "Finpartition.momentFromCumulant_eq_sum",
+      "Finpartition.part_ssubset_of_ne_top",
+      "Finpartition.partitionProduct_top",
+      "Finpartition.sum_Iic_partitionProduct_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -25741,7 +25699,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.momentFromCumulant_cumulantFromMoment",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
     ],
@@ -25752,11 +25709,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
       "Finpartition.momentFromCumulant_cumulantFromMoment",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25836,9 +25792,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
-      "Finpartition.weightedCumulantFromMoment_one",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
+      "Finpartition.weightedCumulantFromMoment_one"
     ],
     "dependencies": [
       "Finpartition.cumulantFromMoment_momentFromCumulant",
@@ -25847,11 +25802,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
-      "Finpartition.weightedCumulantFromMoment_one",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
+      "Finpartition.weightedCumulantFromMoment_one"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25975,21 +25929,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.momentFromCumulant_eq_sum_blockContaining",
-      "Finpartition.sum_Iic_partitionProduct_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
+      "Finpartition.sum_Iic_partitionProduct_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.momentFromCumulant_eq_sum_blockContaining",
-      "Finpartition.sum_Iic_partitionProduct_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
+      "Finpartition.sum_Iic_partitionProduct_eq"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26075,6 +26027,7 @@
       "Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer",
       "Combinatorics.descPochhammer_coeff_one_succ",
       "Finpartition.card_parts_coarseningsEquivBlockPartitions",
+      "Finpartition.parts_card_eq_one_iff_parts_eq_singleton",
       "Finpartition.sum_partsCard_eq_stirlingSecond"
     ],
     "crossModuleDirectWrapper": false,
@@ -26379,6 +26332,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
       "Finpartition.weightedPartitionSum_eq_of_proper_zero"
     ],
@@ -26386,10 +26340,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
       "Finpartition.weightedPartitionSum_eq_of_proper_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26593,6 +26548,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
       "Finpartition.weightedPartitionSum_eq_sum_proper_add_top"
     ],
@@ -26600,10 +26556,57 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
       "Finpartition.weightedPartitionSum_eq_sum_proper_add_top"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} (π : Finpartition s), π.parts.card = 1 ↔ π.parts = {s}",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finpartition.parts_card_eq_one_iff_parts_eq_singleton",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
+    "externalAxioms": [],
+    "docString": "A finite set partition has one block exactly when its block family is the singleton support.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.mu_bot_top_eq_factorial",
+      "Finpartition.replicaPolynomial_coeff_one",
+      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.mu_bot_top_eq_factorial",
+      "Finpartition.replicaPolynomial_coeff_one",
+      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26858,7 +26861,9 @@
     "dependents": [
       "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Finpartition.parts_card_eq_one_iff_parts_eq_singleton"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -27334,9 +27339,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
-      "Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
+      "Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq"
     ],
     "dependencies": [
       "Finpartition.momentFromCumulant_eq_sum",
@@ -27346,9 +27351,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
-      "Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
+      "Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -35499,7 +35504,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearMap.bondOperator_swap",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": "Reversing the bond orientation negates the one-particle bond operator.",
     "directWrapperTargetModule": null,
@@ -35848,7 +35853,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearMap.lie_matrixUnit_self",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": "The commutator with a diagonal matrix unit is the negative finite sum of antisymmetric pairs.",
     "directWrapperTargetModule": null,
@@ -36229,7 +36234,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LinearMap.ofFiniteAmplitudes_apply",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -127557,6 +127562,7 @@
       "SecondQuantization.Fermionic.vacuumFreeExternalComponentPolynomial_coeff_one"
     ],
     "dependencies": [
+      "Finpartition.parts_card_eq_one_iff_parts_eq_singleton",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton"
     ],
     "crossModuleDirectWrapper": false,
@@ -167076,97 +167082,6 @@
       "BesselSecondKind.norm_besselY1HarmonicTerm_le_two_expTerm"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] {m : Finset α → R} {A B : Finset α},\n  Finpartition.IsIndependentAcross m A B →\n    ∀ T ⊆ A ∪ B, T ≠ ∅ → Finpartition.momentFromCumulant (Finpartition.splitCumulant m A B) T = m T",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le"
-    ],
-    "dependencies": [
-      "Finpartition.momentFromCumulant_eq_sum",
-      "Finpartition.sum_Iic_partitionProduct_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] {m : Finset α → R} {A B T : Finset α},\n  T ≠ ⊥ → T ⊆ A ∨ T ⊆ B → Finpartition.momentFromCumulant (Finpartition.splitCumulant m A B) T = m T",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
-    ],
-    "dependencies": [
-      "Finpartition.momentFromCumulant_cumulantFromMoment",
-      "Finpartition.momentFromCumulant_eq_sum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
