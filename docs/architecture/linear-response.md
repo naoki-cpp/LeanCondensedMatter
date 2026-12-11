@@ -85,3 +85,13 @@ Bochner integral; removal of the regulator for the source-velocity coefficient, 
 of the physical exchange/current vertices, and the paper's Fermi-surface Green-function
 representation require separate proofs. A fixed-reference linear response alone does not
 establish a cycle-averaged DC pumped current.
+
+At a regular static point the derivative of the complex-energy response is the finite sum
+of the negative transition numerators divided by squared energy gaps. The static source-velocity
+coefficient for the harmonic convention above is `iℏ χ'(0)`; this finite closed-system derivative
+must not be identified with the dissipative metallic Fermi-surface term of Chen–Zhang S8.
+Separately, `InternalSpace.trace_pauliAffine_transverse` gives the exact transverse Pauli trace
+for two propagators diagonal along a common axis, reducing the spin dependence in S10–S11
+to a direct projection and a cross product. Identifying the physical current and exchange vertices,
+the spatial derivative, and the retarded/advanced Fermi-surface approximation remains a separate
+spin-pumping target. The two results do not assume the standard mixing-conductance formula.

@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Linear
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -135,6 +136,59 @@ theorem analyticOnNhd_finiteLehmannTableComplexEnergyResponse
   intro heq
   have him : z.im = 0 := by simpa using congrArg Complex.im heq
   exact (ne_of_gt hz) him
+
+/-- Complex derivative of the finite Lehmann response at a regular point.
+A transition with equal occupations is the constant zero function, even
+when its denominator vanishes. The hypothesis is the same as for analyticity. -/
+theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ)
+    (hregular : ∀ m n, table.probability m = table.probability n ∨
+      ((table.energy m - table.energy n : ℝ) : ℂ) + z ≠ 0) :
+    HasDerivAt (finiteLehmannTableComplexEnergyResponse table)
+      (∑ mn : ι × ι,
+        -(((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
+          table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) /
+          ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z) ^ 2)) z := by
+  unfold finiteLehmannTableComplexEnergyResponse
+  apply HasDerivAt.fun_sum
+  intro mn _
+  rcases hregular mn.1 mn.2 with hp | hd
+  · simp only [hp, sub_self, Complex.ofReal_zero, zero_mul, neg_zero, zero_div]
+    exact hasDerivAt_const z 0
+  · let N : ℂ := ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
+      table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
+    let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
+    have hden : HasDerivAt (fun x : ℂ => d + x) 1 z := by
+      apply (hasDerivAt_const_add_iff d).2
+      exact hasDerivAt_id z
+    change HasDerivAt (fun x : ℂ => N / (d + x)) (-N / (d + z) ^ 2) z
+    simpa only [zero_mul, mul_one, zero_sub] using
+      (hasDerivAt_const z N).fun_div hden hd
+
+/-- Static derivative in a finite diagonal ensemble with equal occupations
+at degenerate energies. With time dependence `exp ((η - iω)t)`, the
+adiabatic coefficient of the source velocity is `iℏ` times this derivative.
+No continuum, infinite-system dissipation, or Fermi-surface approximation
+is used. -/
+theorem deriv_finiteLehmannTableComplexEnergyResponse_zero
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι)
+    (hdeg : ∀ m n, table.energy m = table.energy n →
+      table.probability m = table.probability n) :
+    deriv (finiteLehmannTableComplexEnergyResponse table) 0 =
+      ∑ mn : ι × ι,
+        -(((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
+          table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) /
+          ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) ^ 2) := by
+  have hregular : ∀ m n, table.probability m = table.probability n ∨
+      ((table.energy m - table.energy n : ℝ) : ℂ) + (0 : ℂ) ≠ 0 := by
+    intro m n
+    by_cases h : table.energy m = table.energy n
+    · exact Or.inl (hdeg m n h)
+    · right
+      rw [add_zero]
+      exact_mod_cast sub_ne_zero.mpr h
+  simpa only [add_zero] using
+    (hasDerivAt_finiteLehmannTableComplexEnergyResponse table 0 hregular).deriv
 
 /-- The exact scalar subtraction at nonzero switching rate. The zero-rate value here is
 the algebraic static Lehmann term, not a zero-rate Bochner integral. Equal occupation on
