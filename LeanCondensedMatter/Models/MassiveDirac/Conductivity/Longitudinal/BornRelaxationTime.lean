@@ -1,5 +1,8 @@
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate
+import LeanCondensedMatter.Transport.Analysis.FermiSurface
+import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -33,6 +36,49 @@ namespace QuantumTheory.Models.MassiveDirac
 noncomputable section
 
 open QuantumTheory.Transport
+
+/-- The Born collision on the upper-band Fermi circle admits the driven
+stationary first-harmonic solution, and its current is the existing Born-RTA
+conductivity times the electric field. The shell reduction and linearized
+driving equation are the kinetic model; no exact Kubo limit is claimed. -/
+theorem stationaryBornFermiCircle_current_eq
+    (e field hbar v m fermiEnergy disorderStrength : ℝ)
+    (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
+    (hmF : |m| < fermiEnergy) :
+    let τ := continuumBornUpperBandPositiveTransportLifetime
+      v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF
+    let speed := radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy)
+    let response : ℝ → ℝ := fun θ => (e * field * speed * τ.lifetime) * Real.cos θ
+    (∀ φ, continuumBornUpperBandFermiCircleRatePrefactor
+        v fermiEnergy disorderStrength hbar *
+        circleCollision (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
+          response φ = -(e * field * speed * Real.cos φ)) ∧
+      e * upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy *
+        AngularHarmonics.circleMean (fun θ => (speed * Real.cos θ) * response θ) =
+      field * zeroTemperatureRelaxationTimeLongitudinalConductivity
+        e hbar v m fermiEnergy τ := by
+  intro τ speed response
+  constructor
+  · intro φ
+    have hW : Continuous (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy) := by
+      unfold upperBandFermiSurfaceScalarOverlapWeight
+      fun_prop
+    have hsym : ∀ θ, upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy
+        (2 * Real.pi - θ) = upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy θ := by
+      intro θ
+      simp only [upperBandFermiSurfaceScalarOverlapWeight, Real.cos_two_pi_sub]
+    apply circleCollision_stationary_electricField _ hW hsym _ e field speed τ
+    change continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar *
+      (continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar)⁻¹ = 1
+    exact mul_inv_cancel₀
+      (continuumBornUpperBandTransportScatteringRate_pos
+        v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF).ne'
+  · change e * upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy *
+        AngularHarmonics.circleMean (fun θ => (speed * Real.cos θ) *
+          ((e * field * speed * τ.lifetime) * Real.cos θ)) = _
+    rw [circle_electricField_current_eq]
+    unfold zeroTemperatureRelaxationTimeLongitudinalConductivity
+    rw [isotropicFermiSurfaceMeanSquareVelocityX, isotropicMeanSquareRadialGroupVelocityX_eq]
 
 private theorem continuumBornUpperBandTransportLifetime_eq_closed
     (v m fermiEnergy disorderStrength hbar : ℝ)
