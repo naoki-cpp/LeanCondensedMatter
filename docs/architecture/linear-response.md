@@ -16,6 +16,7 @@ LinearResponse/
     ├── Transition.lean
     ├── FiniteTable.lean
     ├── Limits.lean
+    ├── Matsubara.lean
     └── Eigenbasis/
         ├── Data.lean
         ├── Dynamics.lean
@@ -59,6 +60,18 @@ The directories describe semantic responsibilities, not an assertion of a strict
 order. A response kernel depends on free dynamics, while the Kubo theorem also depends on
 perturbations. The scalar Lehmann core remains independent of operator frequency-response proofs.
 Transport realizations and conductivity normalization remain downstream.
+
+The finite complex-energy response in `Lehmann.FiniteTable` is a finite sum of simple
+spectral fractions with real energy gaps. Mathlib's analytic finite sums and quotients
+(`Mathlib.Analysis.Analytic.Constructions`) establish its analyticity on the upper half-plane
+and at regular real points, including terms with identically zero occupation difference.
+`Lehmann.Matsubara` proves the positive imaginary-axis values directly by the Euclidean
+Gibbs Fourier coefficient; the existing retarded fixed-rate response is its value at
+`z = ℏω + iℏη` for positive `ℏ` and `η`. The same finite complex-energy function thus supplies
+both evaluations. Totalized values at poles are not boundary limits. Analyticity alone
+does not ensure uniqueness from the discrete Matsubara values; no rational-function
+uniqueness, distributional boundary value, thermodynamic limit or Baym–Mermin uniqueness
+is asserted.
 
 `Lehmann.FiniteTable` owns the exact static subtraction for arbitrary measured and source
 vertices (`finiteLehmannTableResponse_sub_static`). For a harmonic source with rate `η - iω`,
