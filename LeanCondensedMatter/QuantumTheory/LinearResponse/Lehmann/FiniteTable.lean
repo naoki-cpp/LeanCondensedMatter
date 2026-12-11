@@ -1,4 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition
+import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.Analytic.Linear
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -71,6 +73,68 @@ noncomputable def finiteLehmannTableResponse
   ∑ mn : ι × ι,
     (finiteLehmannTableTransitionData hbar table mn).frequencyTerm omega eta
 
+
+/-- The finite Lehmann response as a function of complex energy, independent of the
+choice of units for time. Division is totalized; a value at an actual pole is
+not interpreted as a boundary limit. -/
+noncomputable def finiteLehmannTableComplexEnergyResponse
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ) : ℂ :=
+  ∑ mn : ι × ι,
+    ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
+      table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
+      (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)
+
+/-- The existing fixed-rate evaluation is the complex-energy response at
+`z = ℏω + iℏη`. No positive-rate assumption is needed for this algebraic identity. -/
+theorem finiteLehmannTableResponse_eq_complexEnergyResponse
+    {ι : Type*} [Fintype ι] (hbar ω η : ℝ) (table : FiniteLehmannTable ι)
+    (hhbar : hbar ≠ 0) :
+    finiteLehmannTableResponse hbar ω η table =
+      finiteLehmannTableComplexEnergyResponse table
+        ((hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))) := by
+  unfold finiteLehmannTableResponse finiteLehmannTableComplexEnergyResponse
+  apply Finset.sum_congr rfl
+  intro mn _
+  rw [finiteLehmannTableTransitionData,
+    orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ hhbar,
+    add_assoc]
+
+/-- The finite response is analytic wherever each transition either has
+equal occupations (hence vanishes identically) or a nonzero denominator.
+In particular, the static point can be included if all degenerate energies
+have equal occupations. -/
+theorem analyticAt_finiteLehmannTableComplexEnergyResponse
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ)
+    (hregular : ∀ m n, table.probability m = table.probability n ∨
+      ((table.energy m - table.energy n : ℝ) : ℂ) + z ≠ 0) :
+    AnalyticAt ℂ (finiteLehmannTableComplexEnergyResponse table) z := by
+  unfold finiteLehmannTableComplexEnergyResponse
+  apply Finset.analyticAt_fun_sum Finset.univ
+  intro mn _
+  rcases hregular mn.1 mn.2 with hp | hd
+  · simp only [hp, sub_self, Complex.ofReal_zero, zero_mul, zero_div]
+    exact analyticAt_const
+  · have hnum : AnalyticAt ℂ (fun _ : ℂ =>
+        ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
+          table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) z := analyticAt_const
+    have hden : AnalyticAt ℂ (fun x : ℂ =>
+        ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + x) z :=
+      analyticAt_const.fun_add analyticAt_id
+    exact hnum.fun_div hden hd
+
+/-- All finite Lehmann response tables are holomorphic on the open upper
+half-plane; no Gibbs or nondegeneracy hypothesis is required. -/
+theorem analyticOnNhd_finiteLehmannTableComplexEnergyResponse
+    {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) :
+    AnalyticOnNhd ℂ (finiteLehmannTableComplexEnergyResponse table)
+      {z : ℂ | 0 < z.im} := by
+  intro z hz
+  apply analyticAt_finiteLehmannTableComplexEnergyResponse
+  intro m n
+  right
+  intro heq
+  have him : z.im = 0 := by simpa using congrArg Complex.im heq
+  exact (ne_of_gt hz) him
 
 /-- The exact scalar subtraction at nonzero switching rate. The zero-rate value here is
 the algebraic static Lehmann term, not a zero-rate Bochner integral. Equal occupation on
