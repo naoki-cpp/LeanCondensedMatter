@@ -106,26 +106,13 @@ theorem replicaCoeffPolynomial_eval_nat [CharZero R]
   rw [hEval, hTruncate, ← hPow]
 
 
-private theorem coeff_one_descPochhammer_succ (k : ℕ) :
-    (descPochhammer R (k + 1)).coeff 1 = (-1 : R) ^ k * (k.factorial : R) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-      rw [descPochhammer_succ_right]
-      rw [← Polynomial.C_eq_natCast (R := R) (k + 1)]
-      rw [show 1 = 0 + 1 by rfl, Polynomial.coeff_mul_X_sub_C]
-      rw [Polynomial.coeff_zero_eq_eval_zero,
-        descPochhammer_ne_zero_eval_zero (R := R) (Nat.succ_ne_zero k), ih]
-      simp [Nat.factorial_succ, pow_succ]
-      ring
-
 private theorem inv_factorial_mul_coeff_one_descPochhammer [CharZero R] (k : ℕ) :
     (k.factorial : R)⁻¹ * (descPochhammer R k).coeff 1 =
       coeff k (log R) := by
   cases k with
   | zero => simp [Polynomial.coeff_one]
   | succ k =>
-      rw [coeff_one_descPochhammer_succ, coeff_log]
+      rw [Combinatorics.descPochhammer_coeff_one_succ, coeff_log]
       simp only [Nat.succ_ne_zero, ite_false]
       simp [Nat.factorial_succ, pow_succ, div_eq_mul_inv]
       have hkfac : (k.factorial : R) ≠ 0 :=
