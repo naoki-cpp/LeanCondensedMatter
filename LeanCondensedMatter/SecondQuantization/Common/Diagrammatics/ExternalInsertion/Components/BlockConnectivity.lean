@@ -128,18 +128,9 @@ theorem ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram
   have howner (e f : Fin (2 * E)) :
       (layout.sourceEquiv e).1 = (layout.sourceEquiv f).1 ↔
         f ∈ layout.partition.part e := by
-    constructor
-    · intro h
-      have heq : layout.partition.part f = layout.partition.part e := by
-        simpa only [layout.sourceEquiv_fst] using
-          (congrArg Subtype.val h).symm
-      exact (layout.partition.mem_part_iff_part_eq_part
-        (Finset.mem_univ f) (Finset.mem_univ e)).2 heq
-    · intro h
-      have heq := (layout.partition.mem_part_iff_part_eq_part
-        (Finset.mem_univ f) (Finset.mem_univ e)).1 h
-      apply Subtype.ext
-      simpa only [layout.sourceEquiv_fst] using heq.symm
+    rw [Subtype.ext_iff, layout.sourceEquiv_fst, layout.sourceEquiv_fst, eq_comm]
+    exact (layout.partition.mem_part_iff_part_eq_part
+      (Finset.mem_univ f) (Finset.mem_univ e)).symm
   have hpart (e : Fin (2 * E)) :
       (externalComponentPartition (layout.assembleDiagram S F).vertexGraph).part e =
         layout.partition.part e := by
@@ -185,18 +176,12 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_
         (Sum.inl e)) =
       layout.interactionBlock S (layout.sourceEquiv e).1 := by
   classical
-  let d := layout.assembleDiagram S F
-  ext v
-  rw [mem_interactionSector, ExternalInsertionBlockLayout.interactionBlock, Finset.mem_filter]
-  constructor
-  · rintro ⟨hv, hmem⟩
-    exact ⟨hv, (layout.assembleDiagram_reachable_iff_same_block S F hconnected
-      (Sum.inr ⟨v, hv⟩) (Sum.inl e)).mp
-        ((d.vertexGraph.mem_componentBlock (Sum.inl e) (Sum.inr ⟨v, hv⟩)).mp hmem)⟩
-  · rintro ⟨hv, howner⟩
-    exact ⟨hv, (d.vertexGraph.mem_componentBlock (Sum.inl e) (Sum.inr ⟨v, hv⟩)).mpr
-      ((layout.assembleDiagram_reachable_iff_same_block S F hconnected
-        (Sum.inr ⟨v, hv⟩) (Sum.inl e)).mpr howner)⟩
+  unfold ExternalInsertionBlockLayout.interactionBlock
+  apply interactionSector_eq_filter
+  intro v
+  rw [(layout.assembleDiagram S F).vertexGraph.mem_componentBlock,
+    layout.assembleDiagram_reachable_iff_same_block S F hconnected]
+  rfl
 
 /-- The legs of the *actual physical* connected component containing
 an external insertion are exactly the legs assigned to its independent
@@ -553,22 +538,14 @@ theorem ExternalInsertionDiagram.externalBlockLayout_interactionBlock
       _ ↔ (Sum.inr V : ExternalInsertionVertex E S) ∈ (equiv.symm P).1 := by
         rw [Subtype.ext_iff]
         exact d.vertexGraph.componentBlock_eq_iff_mem (equiv.symm P).2 (Sum.inr V)
+  unfold ExternalInsertionBlockLayout.interactionBlock
+  symm
+  have hf := interactionSector_eq_filter _
+    (fun a => (d.externalBlockLayout hVac anchor).interactionOwner a = P)
+    (fun v => (howner v).symm)
+  rw [hf]
   ext v
-  constructor
-  · intro hv
-    have hfilter : v ∈ S ∧
-        (d.externalBlockLayout hVac anchor).interactionOwner v = P := by
-      simpa only [ExternalInsertionBlockLayout.interactionBlock,
-        Finset.mem_filter] using hv
-    exact (mem_interactionSector _ v).2
-      ⟨hfilter.1, (howner ⟨v, hfilter.1⟩).1 hfilter.2⟩
-  · intro hv
-    obtain ⟨hvS, hmem⟩ := (mem_interactionSector _ v).1 hv
-    simpa only [ExternalInsertionBlockLayout.interactionBlock,
-      Finset.mem_filter] using (show v ∈ S ∧
-      (d.externalBlockLayout hVac anchor).interactionOwner v = P from
-        ⟨hvS, (howner ⟨v, hvS⟩).2 hmem⟩)
-
+  simp only [Finset.mem_filter]
 
 /-- The external block owner of every physical vertex is precisely the
 external support of its actual graph component. This includes occupied
@@ -614,12 +591,9 @@ theorem ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block
     exact (d.externalBlockLayout_vertexPart hVac anchor x).trans
       (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac (C x)).symm
   rw [howner v, howner w]
-  constructor
-  · intro h
-    exact congrArg e (Subtype.ext (d.vertexGraph.componentBlock_eq_of_reachable h))
-  · intro h
-    exact (d.vertexGraph.componentBlock_eq_iff_reachable v w).mp
-      (congrArg Subtype.val (e.injective h))
+  change d.vertexGraph.Reachable v w ↔ e (C v) = e (C w)
+  rw [e.injective.eq_iff, Subtype.ext_iff,
+    d.vertexGraph.componentBlock_eq_iff_reachable]
 
 /-- The physical component layout does not split a paired propagator
 between external blocks: both endpoints of every pair lie in the
