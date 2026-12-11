@@ -104,6 +104,16 @@ theorem diagonalOperator_single (a : Config → R) (c : Config) :
     rfl
   · rw [Finsupp.single_eq_of_ne h, mul_zero, mul_zero]
 
+/-- Left and right diagonal multiplication rescale the target and source
+coordinates, respectively. No finite-index or invertibility assumption is needed. -/
+theorem diagonalOperator_mul_mul_diagonalOperator_single_apply
+    (a b : Config → R) (K : (Config →₀ R) →ₗ[R] (Config →₀ R)) (x y : Config) :
+    (diagonalOperator a * (K * diagonalOperator b)) (Finsupp.single y 1) x =
+      (a x * b y) * K (Finsupp.single y 1) x := by
+  rw [Module.End.mul_eq_comp, LinearMap.comp_apply, Module.End.mul_eq_comp,
+    LinearMap.comp_apply, diagonalOperator_single, map_smul,
+    diagonalOperator_apply, Finsupp.smul_apply, smul_eq_mul, mul_assoc]
+
 /-- The representation recovers the scalar family from its action on basis vectors. -/
 theorem diagonalOperator_injective :
     Function.Injective (diagonalOperator (R := R) (Config := Config)) := by
