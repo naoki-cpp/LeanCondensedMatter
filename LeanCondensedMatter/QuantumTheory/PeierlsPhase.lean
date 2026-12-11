@@ -31,7 +31,8 @@ theorem peierlsPhase_zero (c : ℂ) : peierlsPhase c 0 = 1 := by
 /-- The same scalar derivative applies to either signed orientation. -/
 theorem hasDerivAt_peierlsPhase_zero (c : ℂ) :
     HasDerivAt (peierlsPhase c) (-c) 0 := by
-  simpa [peierlsPhase] using
+  change HasDerivAt (fun A : ℂ => Complex.exp (-c * A)) (-c) 0
+  simpa using
     (hasDerivAt_const_mul (x := (0 : ℂ)) (-c)).cexp
 
 end PeierlsPhase
