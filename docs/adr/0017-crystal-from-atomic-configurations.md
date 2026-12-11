@@ -12,7 +12,7 @@ Use the full species-preserving symmetry group as the space-symmetry group. The 
 
 Use the reciprocal pairing `(2π)⁻¹⟨G,R⟩` for the physical Bloch-phase convention. The Brillouin quotient is Mathlib's additive quotient directly; for a full reciprocal lattice in finite-dimensional real momentum space it is a torus. A chosen fundamental domain uses ordinary set integrals, with independence of the domain for periodic integrands supplied by `MeasureTheory.IsAddFundamentalDomain.setIntegral_eq`. Reuse Mathlib's affine/isometry, group-action, subgroup/quotient, and lattice structures. Add project-specific abstractions only when they carry mathematical content beyond those canonical structures.
 
-Lattice geometry and atomic-configuration classification have separate owners.
+Lattice geometry and atomic-configuration classification have separate owners. The intrinsic lattice point group is the setwise stabilizer of the integral submodule under ambient linear isometries (the Bravais group for a full Euclidean lattice). Its integral representation uses `LinearEquiv.ofSubmodules` after restriction of scalars; the configuration point-group representation is the restriction along subgroup inclusion.
 [Gram matrices and lattice automorphisms](../../LeanCondensedMatter/Crystal/LatticePointGroup/Gram.lean),
 and [planar basis reduction](../../LeanCondensedMatter/Crystal/LatticePointGroup/PlanarReduction.lean)
 describe the lattice itself. The coordinate-only [planar Gram constraints](../../LeanCondensedMatter/Math/Geometry/Lattice/PlanarGram.lean)
