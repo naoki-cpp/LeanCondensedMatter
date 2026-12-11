@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
+import LeanCondensedMatter.Transport.Analysis.FermiSurface
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
@@ -95,6 +96,83 @@ theorem tendsto_integral_regularizedBornRate
   change (2 / hbar) * (Lorentzian.spectralKernel gap (hbar * η) * weight gap) =
     regularizedBornRate hbar η gap (weight gap)
   rw [regularizedBornRate_eq_energyWidth hbar η gap (weight gap) hhbar hη, mul_assoc]
+
+/-- On a regular increasing radial dispersion branch, the golden-rule
+limit of the angle-reduced momentum integral is the on-shell angular weight
+times the radial density of states. The coefficient is the normalized
+unit-ball volume, and the radial measure is its derivative. The supplied
+continuous inverse branch identifies the shell at zero detuning.
+
+The endpoints are chosen at symmetric energy offsets. No coarea theorem,
+angular integration, or continuum limit of a finite ensemble is asserted. -/
+theorem tendsto_radial_integral_regularizedBornRate
+    (d : ℕ) (coefficient hbar a b radius : ℝ)
+    (hhbar : 0 < hbar) (hab : a ≤ b) (hradius : 0 < radius)
+    (gap slope inverse weight : ℝ → ℝ)
+    (hderiv : ∀ p ∈ Set.Icc a b, HasDerivAt gap (slope p) p)
+    (hslope : ContinuousOn slope (Set.Icc a b))
+    (hslopePos : ∀ p ∈ Set.Icc a b, 0 < slope p)
+    (hleft : gap a = -radius) (hright : gap b = radius)
+    (hgap : Set.MapsTo gap (Set.Icc a b) (Set.Icc (-radius) radius))
+    (hinverse : ContinuousOn inverse (Set.Icc (-radius) radius))
+    (hinverseMap : Set.MapsTo inverse (Set.Icc (-radius) radius) (Set.Icc a b))
+    (hinverseLeft : ∀ p ∈ Set.Icc a b, inverse (gap p) = p)
+    (hweight : ContinuousOn weight (Set.Icc a b)) :
+    Tendsto (fun η : ℝ => ∫ p in a..b,
+      regularizedBornRate hbar η (gap p) (weight p) *
+        (coefficient * ((d : ℝ) * p ^ (d - 1))))
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds ((2 * Real.pi / hbar) *
+        (radialDensityOfStates d coefficient (inverse 0) (slope (inverse 0)) *
+          weight (inverse 0)))) := by
+  let g : ℝ → ℝ := fun p =>
+    coefficient * ((d : ℝ) * p ^ (d - 1) / slope p) * weight p
+  let density : ℝ → ℝ := g ∘ inverse
+  have hg : ContinuousOn g (Set.Icc a b) := by
+    dsimp only [g]
+    exact (continuousOn_const.mul
+      ((continuousOn_const.mul (continuousOn_id.pow _)).div hslope
+        (fun p hp => (hslopePos p hp).ne'))).mul hweight
+  have hdensity : ContinuousOn density (Set.Icc (-radius) radius) :=
+    hg.comp hinverse hinverseMap
+  have hzero : (0 : ℝ) ∈ Set.Icc (-radius) radius :=
+    ⟨by linarith, hradius.le⟩
+  have hlimit := tendsto_integral_regularizedBornRate hbar radius hhbar hradius
+    density hdensity
+  have hvalue : density 0 =
+      radialDensityOfStates d coefficient (inverse 0) (slope (inverse 0)) *
+        weight (inverse 0) := by
+    simp only [density, Function.comp_apply, g, radialDensityOfStates,
+      abs_of_pos (hslopePos (inverse 0) (hinverseMap hzero))]
+  rw [hvalue] at hlimit
+  apply hlimit.congr'
+  filter_upwards [self_mem_nhdsWithin] with η hη
+  let F : ℝ → ℝ := fun x => regularizedBornRate hbar η x (density x)
+  have hF : ContinuousOn F (Set.Icc (-radius) radius) := by
+    dsimp only [F, regularizedBornRate]
+    exact (continuousOn_const.mul
+      ((Lorentzian.continuous_spectralKernel_fixed_broadening η
+        (ne_of_gt hη)).comp (continuous_id.div_const hbar)).continuousOn).mul hdensity
+  have himage : Set.MapsTo id (gap '' Set.uIcc a b)
+      (Set.Icc (-radius) radius) := by
+    rw [Set.uIcc_of_le hab]
+    rintro x ⟨p, hp, rfl⟩
+    exact hgap hp
+  have hsub := intervalIntegral.integral_comp_mul_deriv'
+    (a := a) (b := b) (f := gap) (f' := slope) (g := F)
+    (fun p hp => hderiv p (by simpa only [Set.uIcc_of_le hab] using hp))
+    (by simpa only [Set.uIcc_of_le hab] using hslope)
+    (hF.mono fun x hx => himage hx)
+  change (∫ x in -radius..radius, F x) = _
+  rw [← hleft, ← hright, ← hsub]
+  apply intervalIntegral.integral_congr
+  intro p hp
+  have hp' : p ∈ Set.Icc a b := by simpa only [Set.uIcc_of_le hab] using hp
+  change F (gap p) * slope p =
+    regularizedBornRate hbar η (gap p) (weight p) *
+      (coefficient * ((d : ℝ) * p ^ (d - 1)))
+  simp only [F, density, Function.comp_apply, hinverseLeft p hp', g, regularizedBornRate]
+  field_simp [(hslopePos p hp').ne']
 
 end QuantumTheory.Transport
 
