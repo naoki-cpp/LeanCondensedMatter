@@ -42066,6 +42066,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    ∀ (k : ℝ),\n      (have A := !![0, -1; 1, k];\n        A.transpose * G * A = G) ↔\n        G 0 0 = G 1 1 ∧ 2 * G 0 1 = k * G 0 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Matrix.gram_companion_iff",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
+    "externalAxioms": [],
+    "docString": "The companion matrix of `X² - k X + 1` preserves a symmetric planar\nform exactly when the diagonal entries agree and twice the cross term is\n`k` times their common value. The quarter-turn and sixth-turn cases are\nobtained by setting `k` to zero and one.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Matrix.gram_sixthTurn_either_iff"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Matrix.gram_sixthTurn_either_iff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ) (A : Matrix (Fin 2) (Fin 2) ℤ),\n  A 0 0 = 1 ∧ A 1 0 = 0 →\n    A.det = -1 → (A.map Int.cast).transpose * G * A.map Int.cast = G → 2 * G 0 1 = ↑(A 0 1) * G 0 0",
     "standardAxioms": [
       "Classical.choice",
@@ -42096,44 +42138,6 @@
       "Matrix.gram_reduced_fixedFirst_reflection_cases"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    ((have A := !![0, -1; 1, 0];\n      A.transpose * G * A = G) ↔\n      G 0 0 = G 1 1 ∧ G 0 1 = 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.gram_quarterTurn_iff",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
-    "externalAxioms": [],
-    "docString": "For a symmetric planar metric, the quarter-turn acts isometrically exactly\nwhen the two primitive vectors are orthogonal and have equal squared lengths.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42376,97 +42380,12 @@
       "Matrix.gram_reduced_sixthTurn_iff_boundary"
     ],
     "dependencies": [
-      "Matrix.gram_sixthTurn_iff",
-      "Matrix.gram_sixthTurn_opposite_iff"
+      "Matrix.gram_companion_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Matrix.gram_reduced_sixthTurn_iff_boundary"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    ((have A := !![0, -1; 1, 1];\n      A.transpose * G * A = G) ↔\n      G 0 0 = G 1 1 ∧ 2 * G 0 1 = G 0 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.gram_sixthTurn_iff",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
-    "externalAxioms": [],
-    "docString": "For a symmetric planar metric, the order-six integral rotation acts\nisometrically exactly when the primitive basis has the hexagonal Gram form.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Matrix.gram_sixthTurn_either_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Matrix.gram_sixthTurn_either_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    ((have A := !![0, 1; -1, 1];\n      A.transpose * G * A = G) ↔\n      G 0 0 = G 1 1 ∧ 2 * G 0 1 = -G 0 0)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.gram_sixthTurn_opposite_iff",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
-    "externalAxioms": [],
-    "docString": "The opposite orientation of the sixth-turn integral coordinate\nmatrix preserves a symmetric planar Gram metric exactly when the primitive\nbasis has equal squared lengths and a negative equilateral cross term.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Matrix.gram_sixthTurn_either_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Matrix.gram_sixthTurn_either_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
