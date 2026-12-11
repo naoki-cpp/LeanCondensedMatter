@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.LocallyFiniteOperator
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Algebra.Module.Pi
 import Mathlib.Algebra.Module.LinearMap.End
