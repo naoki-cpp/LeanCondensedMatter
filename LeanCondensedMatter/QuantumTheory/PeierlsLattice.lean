@@ -225,7 +225,7 @@ theorem peierlsDiagonalHamiltonian_bondCurrent
   unfold oneParticleBondCurrent bondOperator peierlsBondCurrentOperator amplitude
   rw [peierlsDiagonalHamiltonian_entry, peierlsDiagonalHamiltonian_entry,
     peierlsPhase_swap_difference (peierlsCoupling ℏ q) (f x) (f y) A]
-  simp only [smul_sub, smul_smul, sub_eq_add_neg, neg_mul, neg_smul, mul_assoc]
+  module
 
 /-- The zero-source contact equals minus the square of the coupling times
 the zero-source link Hamiltonian: J'(0) = -H''(0). -/
