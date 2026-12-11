@@ -232,7 +232,9 @@ theorem besselJ_nat_hasDerivAt (k : ℕ) (w : ℂ) :
   have hh : HasDerivAt
       (fun t : ℂ => Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)} (-(t / 2) ^ 2))
       (Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} (-(w / 2) ^ 2) * (-(w / 2))) w :=
-    (regularizedHGFun_zero_singleton_nat_hasDerivAt k (-(w / 2) ^ 2)).comp w harg
+    HasDerivAt.comp (h := fun t : ℂ => -(t / 2) ^ 2)
+      (h₂ := Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)}) w
+      (regularizedHGFun_zero_singleton_nat_hasDerivAt k (-(w / 2) ^ 2)) harg
   let H : ℂ → ℂ := fun t =>
     Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)} (-(t / 2) ^ 2)
   let Hnext : ℂ := Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} (-(w / 2) ^ 2)

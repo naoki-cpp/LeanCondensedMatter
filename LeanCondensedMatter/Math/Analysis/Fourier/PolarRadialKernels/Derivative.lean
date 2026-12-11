@@ -326,10 +326,11 @@ theorem prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
           rw [intervalIntegral.integral_const_mul]
     _ = prefactor * ∫ p in (0 : ℝ)..pMax,
           -(radius : ℂ) * (p : ℂ) ^ 2 * k2 p * weight p := by
-          congr 1
-          apply intervalIntegral.integral_congr
-          intro p _
-          exact hpoint p
+          exact congrArg (fun z : ℂ => prefactor * z)
+            (intervalIntegral.integral_congr (a := 0) (b := pMax)
+              (f := fun p => (scale : ℂ) ^ 2 * ((radius : ℂ) * second p - first p))
+              (g := fun p => -(radius : ℂ) * (p : ℂ) ^ 2 * k2 p * weight p)
+              (fun p _ => hpoint p))
     _ = _ := by
       simp only [mul_assoc]
       rw [intervalIntegral.integral_const_mul]
