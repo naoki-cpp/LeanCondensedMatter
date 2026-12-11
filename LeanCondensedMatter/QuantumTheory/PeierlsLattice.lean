@@ -33,9 +33,9 @@ specializations remain downstream in `Fermionic.Transport`. -/
 noncomputable def peierlsBondHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  peierlsForwardPhase ℏ q A •
+  peierlsPhase (peierlsCoupling ℏ q) A •
       (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y) +
-    peierlsReversePhase ℏ q A •
+    peierlsPhase (-peierlsCoupling ℏ q) A •
       (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
 
 @[simp]
@@ -107,10 +107,11 @@ theorem hasAlgebraicDerivAt_peierlsBondHamiltonian_zero
     HasAlgebraicDerivAt (K.peierlsBondHamiltonian ℏ q x y)
       (-K.oneParticleBondCurrent ℏ q x y) 0 := by
   have hforward := hasAlgebraicDerivAt_smul_const
-    (hasDerivAt_peierlsForwardPhase_zero ℏ q)
+    (hasDerivAt_peierlsPhase_zero (peierlsCoupling ℏ q))
     (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y)
-  have hreverse := hasAlgebraicDerivAt_smul_const
-    (hasDerivAt_peierlsReversePhase_zero ℏ q)
+  have hr : HasDerivAt (peierlsPhase (-peierlsCoupling ℏ q)) (peierlsCoupling ℏ q) 0 := by
+    simpa only [neg_neg] using hasDerivAt_peierlsPhase_zero (-peierlsCoupling ℏ q)
+  have hreverse := hasAlgebraicDerivAt_smul_const hr
     (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
   have hsum := hforward.add hreverse
   unfold peierlsBondHamiltonian oneParticleBondCurrent bondOperator
@@ -124,31 +125,17 @@ link-Hamiltonian derivative. -/
 noncomputable def peierlsBondCurrentOperator (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  (peierlsCoupling ℏ q * peierlsForwardPhase ℏ q A) •
+  (peierlsCoupling ℏ q * peierlsPhase (peierlsCoupling ℏ q) A) •
       (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y) +
-    ((-peierlsCoupling ℏ q) * peierlsReversePhase ℏ q A) •
+    ((-peierlsCoupling ℏ q) * peierlsPhase (-peierlsCoupling ℏ q) A) •
       (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
 
-/-- The first source derivative of the Peierls current. Both hopping orientations carry the
-coefficient `-(i q / ℏ)²`; it is kept in factorized form to match the derivative construction. -/
+/-- The zero-source contact equals minus the square of the coupling times
+the zero-source link Hamiltonian: J'(0) = -H''(0). -/
 noncomputable def oneParticleBondContact (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  (peierlsCoupling ℏ q * (-peierlsCoupling ℏ q)) •
-      (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y) +
-    ((-peierlsCoupling ℏ q) * peierlsCoupling ℏ q) •
-      (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
-
-/-- The bond contact is the zero-source Peierls bond Hamiltonian multiplied by
-`-(i q / ℏ)²`. This is the bond-level diamagnetic identity behind the contact term. -/
-theorem oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (x y : Site) :
-    K.oneParticleBondContact ℏ q x y =
-      (-((peierlsCoupling ℏ q) ^ 2)) •
-        K.peierlsBondHamiltonian ℏ q x y 0 := by
-  rw [K.peierlsBondHamiltonian_zero]
-  unfold oneParticleBondContact
-  module
+  (-(peierlsCoupling ℏ q) ^ 2) • K.peierlsBondHamiltonian ℏ q x y 0
 
 /-- At zero gauge field, the Peierls current family is the continuity-derived current. -/
 @[simp]
@@ -165,15 +152,18 @@ theorem hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero
     HasAlgebraicDerivAt (K.peierlsBondCurrentOperator ℏ q x y)
       (K.oneParticleBondContact ℏ q x y) 0 := by
   have hforward := hasAlgebraicDerivAt_smul_const
-    ((hasDerivAt_peierlsForwardPhase_zero ℏ q).const_mul
+    ((hasDerivAt_peierlsPhase_zero (peierlsCoupling ℏ q)).const_mul
       (peierlsCoupling ℏ q))
     (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y)
+  have hr : HasDerivAt (peierlsPhase (-peierlsCoupling ℏ q)) (peierlsCoupling ℏ q) 0 := by
+    simpa only [neg_neg] using hasDerivAt_peierlsPhase_zero (-peierlsCoupling ℏ q)
   have hreverse := hasAlgebraicDerivAt_smul_const
-    ((hasDerivAt_peierlsReversePhase_zero ℏ q).const_mul
-      (-peierlsCoupling ℏ q))
+    (hr.const_mul (-peierlsCoupling ℏ q))
     (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
   unfold peierlsBondCurrentOperator oneParticleBondContact
-  exact hforward.add hreverse
+  rw [peierlsBondHamiltonian_zero]
+  convert hforward.add hreverse using 1
+  module
 
 
 /-- The mixed Peierls contact is the bond contact evaluated on products of
@@ -189,7 +179,7 @@ theorem oneParticleMixedTestContact_eq_bondSum [Fintype Site]
   rw [Finsupp.eq_half_sum_matrixUnit_add_swap
     ⁅⁅K, Finsupp.diagonalOperator source⁆, Finsupp.diagonalOperator measured⁆]
   simp only [Finsupp.lie_diagonalOperator_single_apply,
-    oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero, peierlsBondHamiltonian_zero]
+    oneParticleBondContact, peierlsBondHamiltonian_zero]
   rw [smul_comm (-(peierlsCoupling ℏ q) ^ 2) ((2 : ℂ)⁻¹)]
   congr 1
   simp only [Finset.smul_sum]
