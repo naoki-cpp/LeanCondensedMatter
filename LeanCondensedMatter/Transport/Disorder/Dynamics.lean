@@ -814,10 +814,10 @@ theorem inner_regularizedBornCollisionIntegral
     let a := fun i j => inner ℂ (b i) (A (b j))
     let r := fun i j => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹
     let k := fun ω i j => ∑ n : ι,
-      r i n * v ω i n * a n j - a i n * (r n j * v ω n j)
+      (r i n * v ω i n * a n j - a i n * (r n j * v ω n j))
     inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) =
       ((1 / hbar ^ 2 : ℝ) : ℂ) * ensemble.average (fun ω =>
-        ∑ n : ι, v ω m n * k ω n l - k ω m n * v ω n l) := by
+        ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l)) := by
   intro v a r k
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let c : ℂ := -(Complex.I / (hbar : ℂ))
@@ -847,7 +847,7 @@ theorem inner_regularizedBornCollisionIntegral
     rw [sub_apply, inner_sub_right, hprod, hprod, ← Finset.sum_sub_distrib]
     simp only [hW, k, a]
   have hpoint (ω : Ω) : L (F ω) =
-      ∑ n : ι, v ω m n * k ω n l - k ω m n * v ω n l := by
+      ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l) := by
     let V := (ensemble.impurityPotential ω).1
     let C : Op := ⁅W ω, A⁆
     change inner ℂ (b m) ((V * C - C * V) (b l)) = _
@@ -889,7 +889,7 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
   let a := fun (i j : ι) => inner ℂ (b i) (A.1 (b j))
   let r := fun (i j : ι) => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹
   let k := fun (ω : Ω) (i j : ι) => ∑ n : ι,
-    r i n * v ω i n * a n j - a i n * (r n j * v ω n j)
+    (r i n * v ω i n * a n j - a i n * (r n j * v ω n j))
   have ha (i j : ι) : a i j = if i = j then (occupation j : ℂ) else 0 := by
     change inner ℂ (b i) (A.1 (b j)) = _
     rw [hdiag j, inner_smul_right, (orthonormal_iff_ite.mp b.orthonormal) i j]
@@ -918,13 +918,13 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
     b energy heigen A.1 m l
   change inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 (b l)) =
     ((1 / hbar ^ 2 : ℝ) : ℂ) * ensemble.average (fun ω =>
-      ∑ n : ι, v ω m n * k ω n l - k ω m n * v ω n l) at h
+      ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l)) at h
   rw [h]
   simp_rw [hk]
   have hpoint (ω : Ω) :
-      (∑ n : ι, v ω m n * (((occupation l : ℂ) - (occupation n : ℂ)) *
+      (∑ n : ι, (v ω m n * (((occupation l : ℂ) - (occupation n : ℂ)) *
           (r n l * v ω n l)) -
-        (((occupation n : ℂ) - (occupation m : ℂ)) * (r m n * v ω m n)) * v ω n l) =
+        (((occupation n : ℂ) - (occupation m : ℂ)) * (r m n * v ω m n)) * v ω n l)) =
       ∑ n : ι, (v ω m n * v ω n l) *
         ((((occupation l : ℂ) - (occupation n : ℂ)) * r n l) -
           (((occupation n : ℂ) - (occupation m : ℂ)) * r m n)) := by
