@@ -398,9 +398,10 @@ limits remain separate tasks.
 The shared `GeometricCurrent.boundedDirectionalPeierlsHamiltonian_zero`
 identifies the zero-source family with the original bounded hopping
 Hamiltonian (including onsite terms).
-`hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero`
-transports its existing algebraic derivative through the linear
-commutator with any fixed bounded observable.
+The derivative `hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero`
+can be transported through the linear commutator with any fixed bounded observable
+by `HasAlgebraicDerivAt.map`, using the flipped adjoint map
+`(LieAlgebra.ad ℂ _).toLinearMap.flip D` and the desired scalar factor.
 
 For a finite spinful lattice, the existing spinful geometry gives
 `D_i^a = dΓ({X_i,S_a}/2)`. With the geometric charge current B_j
@@ -416,8 +417,9 @@ J_i^a(0) = dΓ(δ_H({X_i,S_a}/2))
 The shared `ResponseChannel.ofDisplacement` accepts the lifted displacement and source
 directly, including the observation-time profile factor. The existing
 `boundedDirectionalPeierlsHamiltonian_zero` and
-`hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero` establish
-the zero-source value and the unit-source weak algebraic derivative for any fixed displacement;
+`hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero`, followed by
+`HasAlgebraicDerivAt.map` on the fixed-displacement commutator, establish
+the zero-source value and the unit-source weak algebraic derivative;
 the general `retardedSusceptibility_properCurrent_eq_add` decomposes the mixed retarded
 kernel into conventional spin and torque-dipole contributions with the same charge source.
 The general `retardedSusceptibility_sameTime_eq_commutatorVariation` identifies the
