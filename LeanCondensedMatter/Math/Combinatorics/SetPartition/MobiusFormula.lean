@@ -39,7 +39,10 @@ theorem mu_bot_top_eq_factorial {S : Finset α} (hS : S ≠ ∅) :
       (fun σ => (Finset.mem_Ici : σ ∈ Finset.Ici π ↔ π ≤ σ)) f,
       ← Equiv.sum_comp e.symm (fun σ : {σ : Finpartition S // π ≤ σ} => f σ.1)]
     have he (Q : Finpartition π.parts) : (e.symm Q).1.parts.card = Q.parts.card := by
-      simpa [e] using (card_parts_coarseningsOrderIsoBlockPartitions π (e.symm Q)).symm
+      have hc := card_parts_coarseningsOrderIsoBlockPartitions π (e.symm Q)
+      change (e (e.symm Q)).parts.card = (e.symm Q).1.parts.card at hc
+      rw [e.apply_symm_apply] at hc
+      exact hc.symm
     change _ = ∑ Q : Finpartition π.parts, (descPochhammer ℤ (e.symm Q).1.parts.card).coeff 1
     simp_rw [he]
     rw [sum_partsCard_eq_stirlingSecond π.parts (fun k => (descPochhammer ℤ k).coeff 1)]
