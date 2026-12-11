@@ -93,6 +93,15 @@ def traceClassSubmodule : Submodule ℂ (H →L[ℂ] H) where
     rw [IsTraceClassWrt] at hsum
     exact (hsum.mul_left ‖c‖).congr fun i => (diagonalExpectationValue_abs_smul c T (d i)).symm
 
+/-- Additivity of the trace on its trace-class domain. -/
+theorem IsTraceClass.trace_add {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
+    ((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).trace =
+      hT.trace + hR.trace := by
+  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+  let hTR : IsTraceClass (T + R) := (traceClassSubmodule (H := H)).add_mem hT hR
+  apply (hTR.hasSum_trace d).unique
+  simpa only [add_apply, inner_add_right] using (hT.hasSum_trace d).add (hR.hasSum_trace d)
+
 /-- The canonical trace is a complex-linear functional on the trace-class submodule. -/
 noncomputable def traceClassTrace : traceClassSubmodule (H := H) →ₗ[ℂ] ℂ where
   toFun T := (show IsTraceClass (T : H →L[ℂ] H) from T.property).trace
@@ -101,9 +110,7 @@ noncomputable def traceClassTrace : traceClassSubmodule (H := H) →ₗ[ℂ] ℂ
     let hB : IsTraceClass (B : H →L[ℂ] H) := B.property
     let hAB : IsTraceClass ((A : H →L[ℂ] H) + (B : H →L[ℂ] H)) := (A + B).property
     change hAB.trace = hA.trace + hB.trace
-    obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-    apply (hAB.hasSum_trace d).unique
-    simpa only [add_apply, inner_add_right] using (hA.hasSum_trace d).add (hB.hasSum_trace d)
+    exact hA.trace_add hB
   map_smul' c A := by
     let hA : IsTraceClass (A : H →L[ℂ] H) := A.property
     let hCA : IsTraceClass (c • (A : H →L[ℂ] H)) := (c • A).property
@@ -113,15 +120,6 @@ noncomputable def traceClassTrace : traceClassSubmodule (H := H) →ₗ[ℂ] ℂ
     simpa only [smul_apply, inner_smul_right] using (hA.hasSum_trace d).mul_left c
 
 namespace IsTraceClass
-
-/-- Additivity of the trace on its trace-class domain. -/
-theorem trace_add {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
-    ((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).trace =
-      hT.trace + hR.trace := by
-  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  let hTR : IsTraceClass (T + R) := (traceClassSubmodule (H := H)).add_mem hT hR
-  apply (hTR.hasSum_trace d).unique
-  simpa only [add_apply, inner_add_right] using (hT.hasSum_trace d).add (hR.hasSum_trace d)
 
 /-- If `T` is trace class and `W` is bounded, then `Tr(TW) = Tr(WT)`. -/
 theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[ℂ] H) :
