@@ -115,6 +115,7 @@ theorem card_coarsenings_with_card_parts_eq_stirlingSecond {s : Finset α}
           intro σ
           change σ.1.parts.card = k ↔
             (coarseningsOrderIsoBlockPartitions π σ).parts.card = k
+          change σ.1.parts.card = k ↔ (coarseningsOrderIsoBlockPartitions π σ).parts.card = k
           rw [card_parts_coarseningsOrderIsoBlockPartitions]
     _ = Nat.stirlingSecond π.parts.card k :=
       card_partitions_with_card_parts_eq_stirlingSecond π.parts k
