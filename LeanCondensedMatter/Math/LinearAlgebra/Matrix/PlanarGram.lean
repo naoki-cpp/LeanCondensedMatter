@@ -58,9 +58,12 @@ theorem gram_companion_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
   constructor
   · intro hInv
     dsimp at hInv
-    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
-    have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01
+    have h00 : G 1 1 = G 0 0 := by
+      simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
+    have h01 : -G 1 0 + G 1 1 * k = G 0 1 := by
+      simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
     refine ⟨h00.symm, ?_⟩
     rw [h00, ← hSymm] at h01
     linarith
