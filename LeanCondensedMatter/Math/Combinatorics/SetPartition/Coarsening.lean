@@ -63,7 +63,9 @@ private def liftBlockPartition (π : Finpartition a) (Q : Finpartition π.parts)
     exact π.supIndep.disjoint_sup_sup (Q.le hC) (Q.le hD) (Q.disjoint hC hD hCD)
   · rw [Finset.sup_image]
     change (Q.parts.sup fun C => C.sup id) = a
-    rw [← Finset.sup_biUnion, Q.biUnion_parts, π.sup_parts]
+    rw [← Finset.sup_biUnion]
+    change (Q.parts.biUnion id).sup id = a
+    rw [Q.biUnion_parts, π.sup_parts]
   · intro h
     obtain ⟨C, hC, he⟩ := Finset.mem_image.mp h
     obtain ⟨A, hA⟩ := Q.nonempty_of_mem_parts hC
