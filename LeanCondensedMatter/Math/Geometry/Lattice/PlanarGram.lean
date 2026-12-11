@@ -39,7 +39,8 @@ theorem gram_sixthTurn_either_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
       !![0, -1; 1, 1] = G ∨
     (!![0, 1; -1, 1] : Matrix (Fin 2) (Fin 2) ℝ).transpose * G *
       !![0, 1; -1, 1] = G) ↔ _
-  rw [hTranspose, hNeg, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
+  rw [hTranspose, hNeg]
+  simp only [Matrix.neg_mul, Matrix.mul_neg, neg_neg]
   rw [gram_companion_iff G hSymm 1, gram_companion_iff G hSymm (-1)]
   simp only [one_mul, neg_one_mul]
   by_cases h : 0 ≤ G 0 1
