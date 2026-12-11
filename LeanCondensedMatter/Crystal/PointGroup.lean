@@ -31,7 +31,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 open scoped Pointwise
 
 /-- Ambient linear isometries act on vectors by evaluation. -/
-local instance : MulAction (V ≃ₗᵢ[ℝ] V) V where
+local instance linearIsometryMulAction : MulAction (V ≃ₗᵢ[ℝ] V) V where
   smul g x := g x
   one_smul _ := rfl
   mul_smul _ _ _ := rfl
