@@ -90,7 +90,8 @@ theorem boundedDirectionalCurrent_eq_bondSum
       _ = _ := by
         change ConservationLaw.pairFlux (K.oneParticleBondCurrent ℏ q)
           (ConservationLaw.pairDifference f) + 0 = _
-        rw [add_zero, ConservationLaw.pairFlux_apply]
+        simp only [add_zero, ConservationLaw.pairFlux_apply, ConservationLaw.pairDifference,
+          LinearMap.pi_apply, LinearMap.sub_apply, LinearMap.proj_apply]
   have h := congrArg D hbal
   simp only [lie_smul, smul_smul, map_smul, map_sum] at h
   have hc : (Complex.I / ℏ) * q = QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q := by
