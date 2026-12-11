@@ -72,20 +72,25 @@ theorem peierlsDiagonalHamiltonian_eq_bondSum [Fintype Site]
     rw [← Complex.exp_add]
     congr 2
     ring
-  change H = _
-  rw [Finsupp.eq_half_sum_matrixUnit_add_swap H]
-  simp only [hentry, peierlsBondHamiltonian, smul_smul]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  apply Finset.sum_congr rfl
-  intro y _
-  have hs : peierlsPhase (peierlsCoupling ℏ q) ((f x - f y) * A) =
+  have hs (x y : Site) : peierlsPhase (peierlsCoupling ℏ q) ((f x - f y) * A) =
       peierlsPhase (-peierlsCoupling ℏ q) ((f y - f x) * A) := by
     unfold peierlsPhase
     congr 1
     ring
-  rw [hs]
+  change H = _
+  calc
+    H = (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        (H (Finsupp.single y 1) x • Finsupp.matrixUnit x y +
+          H (Finsupp.single x 1) y • Finsupp.matrixUnit y x) :=
+      Finsupp.eq_half_sum_matrixUnit_add_swap H
+    _ = _ := by
+      refine congrArg (fun T : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) => (2 : ℂ)⁻¹ • T) ?_
+      apply Finset.sum_congr rfl
+      intro x _
+      apply Finset.sum_congr rfl
+      intro y _
+      simp only [hentry x y, hentry y x, hs x y, peierlsBondHamiltonian, smul_smul]
+
 
 /-- The one-particle continuity-derived current on an oriented bond. -/
 noncomputable def oneParticleBondCurrent (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
