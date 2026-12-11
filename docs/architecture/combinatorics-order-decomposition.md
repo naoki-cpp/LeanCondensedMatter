@@ -205,9 +205,9 @@ proofs; vertex-slot geometry and mixed-time order geometry remain separate downs
 and `bind` laws over a commutative monoid. It does not depend on the moment transform or
 Möbius inversion.
 
-`Cumulant.Moment` owns sums over partitions and therefore requires a commutative semiring.
-Its distinguished-block product law is the adapter to the distinguished-block decomposition.
-`Cumulant.WeightedInversion` supplies triangular uniqueness on nonempty sets for any unit-top
-partition weight, together with the recursive inverse. `Cumulant.Inversion` adds the closed
+`SetPartition.WeightedSum` owns weighted sums of block products over a commutative semiring,
+and triangular uniqueness and recursive inversion for unit-top coefficients over a commutative ring.
+`Cumulant.Moment` specializes the forward sum to unit weights; its distinguished-block product
+law is the adapter to the distinguished-block decomposition. `Cumulant.Inversion` adds the closed
 Möbius formula and proves its reverse inversion using that same uniqueness theorem. Restriction
 and independence-specific product laws remain in `Cumulant.Independence`.

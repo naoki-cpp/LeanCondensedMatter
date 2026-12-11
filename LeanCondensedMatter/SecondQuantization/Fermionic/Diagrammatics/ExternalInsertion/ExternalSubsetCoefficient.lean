@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Algebra.Order.Antidiag.Pi
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly

@@ -172,6 +172,7 @@
     {
       "id": "combinatoricsLowLevelClosure",
       "roots": [
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
