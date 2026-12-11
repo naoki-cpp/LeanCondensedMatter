@@ -31,8 +31,7 @@ noncomputable def bilinearObservableInsertion (ε : Mode → ℝ) (τ : ℝ)
     OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
   ∑ i : Mode, ∑ j : Mode,
     kernel i j •
-      (externalFieldOperator ε τ (.creation i)).comp
-        (externalFieldOperator ε τ (.annihilation j))
+      (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))
 
 /-- Multiplying two finite bilinear observable insertions is exactly a sum
 over four elementary fermionic external-field operators, with the order
@@ -41,15 +40,11 @@ vacuum-bubble cancellation is claimed. -/
 theorem bilinearObservableInsertion_comp_eq_four_fields
     (ε : Mode → ℝ) (τ τ' : ℝ)
     (leftKernel rightKernel : Mode → Mode → ℂ) :
-    (bilinearObservableInsertion ε τ leftKernel).comp
-        (bilinearObservableInsertion ε τ' rightKernel) =
+    (bilinearObservableInsertion ε τ leftKernel * bilinearObservableInsertion ε τ' rightKernel) =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) •
-          (((externalFieldOperator ε τ (.creation i)).comp
-              (externalFieldOperator ε τ (.annihilation j))).comp
-            ((externalFieldOperator ε τ' (.creation k)).comp
-              (externalFieldOperator ε τ' (.annihilation l)))) := by
-  simp only [bilinearObservableInsertion, ← Module.End.mul_eq_comp]
+          (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
+  simp only [bilinearObservableInsertion]
   simp_rw [Finset.sum_mul]
   simp_rw [Finset.mul_sum]
   simp only [smul_mul_assoc, mul_smul_comm, smul_smul, mul_comm]
@@ -72,10 +67,7 @@ theorem timeOrderedBilinearObservables_eq_four_fields_of_gt
     timeOrderedBilinearObservables ε leftKernel rightKernel τ τ' =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) •
-          (((externalFieldOperator ε τ (.creation i)).comp
-              (externalFieldOperator ε τ (.annihilation j))).comp
-            ((externalFieldOperator ε τ' (.creation k)).comp
-              (externalFieldOperator ε τ' (.annihilation l)))) := by
+          (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
   rw [timeOrderedBilinearObservables,
     Common.timeOrderedProduct_of_gt Common.Statistics.boson _ _ h]
   exact bilinearObservableInsertion_comp_eq_four_fields ε τ τ' leftKernel rightKernel
@@ -87,15 +79,11 @@ theorem bilinearObservablePair_expectation_eq_four_fields
     (expectation : (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) →ₗ[ℂ] ℂ)
     (leftKernel rightKernel : Mode → Mode → ℂ) :
     expectation
-        ((bilinearObservableInsertion ε τ leftKernel).comp
-          (bilinearObservableInsertion ε τ' rightKernel)) =
+        ((bilinearObservableInsertion ε τ leftKernel * bilinearObservableInsertion ε τ' rightKernel)) =
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) *
           expectation
-            (((externalFieldOperator ε τ (.creation i)).comp
-                (externalFieldOperator ε τ (.annihilation j))).comp
-              ((externalFieldOperator ε τ' (.creation k)).comp
-                (externalFieldOperator ε τ' (.annihilation l)))) := by
+            (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
   rw [bilinearObservableInsertion_comp_eq_four_fields]
   simp only [map_sum, map_smul, smul_eq_mul]
 
@@ -109,10 +97,7 @@ theorem timeOrderedBilinearObservables_eq_four_fields_of_lt
     timeOrderedBilinearObservables ε leftKernel rightKernel τ τ' =
       ∑ k : Mode, ∑ l : Mode, ∑ i : Mode, ∑ j : Mode,
         (rightKernel k l * leftKernel i j) •
-          (((externalFieldOperator ε τ' (.creation k)).comp
-              (externalFieldOperator ε τ' (.annihilation l))).comp
-            ((externalFieldOperator ε τ (.creation i)).comp
-              (externalFieldOperator ε τ (.annihilation j)))) := by
+          (((externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)) * (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)))) := by
   rw [timeOrderedBilinearObservables,
     Common.timeOrderedProduct_of_lt Common.Statistics.boson _ _ h]
   simp only [Common.Statistics.zetaInt_boson, Int.cast_one, one_smul]
@@ -141,8 +126,7 @@ theorem bilinearObservable_expectation_eq_two_fields
       ∑ i : Mode, ∑ j : Mode,
         kernel i j *
           expectation
-            ((externalFieldOperator ε τ (.creation i)).comp
-              (externalFieldOperator ε τ (.annihilation j))) := by
+            ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) := by
   simp only [bilinearObservableInsertion, map_sum, map_smul, smul_eq_mul]
 
 /-- The connected two-observable subtraction is a four-field sum with only the
@@ -159,17 +143,12 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_four_fields
       ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
         (leftKernel i j * rightKernel k l) *
           (expectation
-              (((externalFieldOperator ε τ (.creation i)).comp
-                  (externalFieldOperator ε τ (.annihilation j))).comp
-                ((externalFieldOperator ε τ' (.creation k)).comp
-                  (externalFieldOperator ε τ' (.annihilation l)))) -
+              (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) -
             expectation
-                ((externalFieldOperator ε τ (.creation i)).comp
-                  (externalFieldOperator ε τ (.annihilation j))) *
+                ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) *
               expectation
-                ((externalFieldOperator ε τ' (.creation k)).comp
-                  (externalFieldOperator ε τ' (.annihilation l)))) := by
-  simp only [connectedCorrelation, Module.End.mul_eq_comp]
+                ((externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
+  unfold connectedCorrelation
   rw [bilinearObservablePair_expectation_eq_four_fields,
     bilinearObservable_expectation_eq_two_fields,
     bilinearObservable_expectation_eq_two_fields]
@@ -198,7 +177,7 @@ theorem imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInse
       bilinearObservableInsertion ε τ (fun i j => b.repr (A (b j)) i) := by
   rw [AlgebraicFock.occupationConjugate_dGamma_eq_sum]
   simp only [imaginaryTimeEvolve, bilinearObservableInsertion, externalFieldOperator_creation,
-    externalFieldOperator_annihilation, ← Module.End.mul_eq_comp, map_sum, map_smul, map_mul]
+    externalFieldOperator_annihilation, map_sum, map_smul, map_mul]
 
 end
 end SecondQuantization.Fermionic

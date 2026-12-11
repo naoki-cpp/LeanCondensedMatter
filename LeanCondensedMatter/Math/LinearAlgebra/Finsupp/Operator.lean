@@ -60,7 +60,8 @@ theorem eq_half_sum_matrixUnit_add_swap {S : Type*} [Field S] [NeZero (2 : S)]
     A = (2 : S)⁻¹ • ∑ x : ι, ∑ y : ι,
       (A (Finsupp.single y 1) x • matrixUnit x y +
         A (Finsupp.single x 1) y • matrixUnit y x) := by
-  let B (x y : ι) := A (Finsupp.single y 1) x • matrixUnit x y
+  let B (x y : ι) : (ι →₀ S) →ₗ[S] (ι →₀ S) :=
+    A (Finsupp.single y 1) x • matrixUnit x y
   change A = (2 : S)⁻¹ • ∑ x : ι, ∑ y : ι, (B x y + B y x)
   simp only [Finset.sum_add_distrib]
   rw [show (∑ x : ι, ∑ y : ι, B y x) = ∑ x : ι, ∑ y : ι, B x y
