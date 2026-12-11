@@ -43,16 +43,8 @@ theorem gram_sixthTurn_either_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
   simp only [Matrix.neg_mul, Matrix.mul_neg, neg_neg]
   rw [gram_companion_iff G hSymm 1, gram_companion_iff G hSymm (-1)]
   simp only [one_mul, neg_one_mul]
-  by_cases h : 0 ≤ G 0 1
-  · rw [abs_of_nonneg h]
-    constructor
-    · rintro (h' | h') <;> exact ⟨h'.1, by linarith [h'.2]⟩
-    · exact Or.inl
-  · rw [abs_of_neg (lt_of_not_ge h)]
-    constructor
-    · rintro (h' | h') <;> exact ⟨h'.1, by linarith [h'.2]⟩
-    · rintro ⟨hd, ho⟩
-      exact Or.inr ⟨hd, by linarith⟩
+  rw [← and_or_left, ← abs_eq_abs, abs_of_pos hPos, abs_mul,
+    abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))]
 
 /-- On the Gauss-reduced metric region, a sixth-turn integral symmetry exists
 in one of the two orientations exactly on the boundary where the shorter
@@ -89,16 +81,8 @@ theorem gram_shearReflection_either_iff
       2 * |G 0 1| = G 0 0 := by
   rw [gram_shearReflection_iff G hSymm 1, gram_shearReflection_iff G hSymm (-1)]
   simp only [one_mul, neg_one_mul]
-  by_cases h : 0 ≤ G 0 1
-  · rw [abs_of_nonneg h]
-    constructor
-    · rintro (h' | h') <;> linarith
-    · exact Or.inl
-  · rw [abs_of_neg (lt_of_not_ge h)]
-    constructor
-    · rintro (h' | h') <;> linarith
-    · intro h'
-      exact Or.inr (by linarith)
+  rw [← abs_eq_abs, abs_of_pos hPos, abs_mul,
+    abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))]
 
 /-- Three explicitly exhibited kinds of integral reflection witness pick out
 the three walls of the planar Gauss-reduced metric region: an orthogonal
@@ -167,22 +151,16 @@ theorem gram_reduced_fixedFirst_reflection_cases
       (A 0 1 = 1 ∧ 2 * G 0 1 = G 0 0) := by
   have hRelation :=
     gram_fixedFirst_reflection_relation G A hFirst hDet hInv
-  have hBound : |G 0 1| ≤ G 0 0 / 2 := by linarith
-  have hAbs := abs_le.mp hBound
-  have hLower : -(G 0 0) ≤ (A 0 1 : ℝ) * G 0 0 := by
-    rw [← hRelation]
-    linarith [hAbs.1]
-  have hUpper : (A 0 1 : ℝ) * G 0 0 ≤ G 0 0 := by
-    rw [← hRelation]
-    linarith [hAbs.2]
-  have hIntBound : (-1 : ℝ) ≤ (A 0 1 : ℝ) ∧ (A 0 1 : ℝ) ≤ 1 := by
-    constructor
-    · apply (mul_le_mul_iff_of_pos_right hPos).mp
-      nlinarith [hLower]
-    · apply (mul_le_mul_iff_of_pos_right hPos).mp
-      nlinarith [hUpper]
+  have hAbs : |(A 0 1 : ℝ)| ≤ 1 := by
+    apply (mul_le_mul_iff_of_pos_right hPos).mp
+    calc
+      |(A 0 1 : ℝ)| * G 0 0 = |(A 0 1 : ℝ) * G 0 0| := by
+        rw [abs_mul, abs_of_pos hPos]
+      _ = 2 * |G 0 1| := by
+        rw [← hRelation, abs_mul, abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))]
+      _ ≤ 1 * G 0 0 := by simpa only [one_mul] using hOff
   have hZBound : (-1 : ℤ) ≤ A 0 1 ∧ A 0 1 ≤ 1 := by
-    exact_mod_cast hIntBound
+    exact_mod_cast (abs_le.mp hAbs)
   have hCases : A 0 1 = -1 ∨ A 0 1 = 0 ∨ A 0 1 = 1 := by
     omega
   rcases hCases with hNeg | hZero | hOne
