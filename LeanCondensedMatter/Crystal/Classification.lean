@@ -108,18 +108,9 @@ faithful. -/
 theorem pointGroupLatticeRepresentation_injective (X : AtomicConfiguration E Species)
     (hX : X.Periodic (V := V)) :
     Function.Injective (X.pointGroupLatticeRepresentation (V := V)) := by
-  intro g h hgh
-  have heq : (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap =
-      (h : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap := by
-    apply LinearMap.ext_on hX.isZLattice.span_top
-    intro x hx
-    exact congrArg Subtype.val (DFunLike.congr_fun hgh
-      (⟨x, hx⟩ : AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))))
-  apply Subtype.ext
-  apply LinearIsometryEquiv.ext
-  intro x
-  exact LinearMap.congr_fun heq x
-
+  exact (latticePointGroup.representation_injective _
+    hX.isZLattice.span_top).comp
+      (Subgroup.inclusion_injective (X.pointGroup_le_latticePointGroup (V := V)))
 
 /-- After choosing an integral basis of the translation lattice, the point group acts by
 invertible integer matrices. Coordinates are selected here, not stored in the configuration.

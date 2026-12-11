@@ -299,21 +299,27 @@ theorem ofIntegralLinearEquivGramPreserving_restrict [FiniteDimensional ℝ V]
     (b : Module.Basis ι ℤ L) (g : latticePointGroup L) :
     ofIntegralLinearEquivGramPreserving L b (restrict L g)
       (gram_restrict L b g) = g := by
-  have hLin :
-      (ofIntegralLinearEquivGramPreserving L b (restrict L g)
-        (gram_restrict L b g) : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap =
-        (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap := by
-    apply (b.ofZLatticeBasis ℝ L).ext
-    intro i
-    rw [b.ofZLatticeBasis_apply ℝ L i]
-    change extendIntegralLinearEquiv L b (restrict L g) ((b i : L) : V) =
-      (g : V ≃ₗᵢ[ℝ] V) ((b i : L) : V)
-    rw [extendIntegralLinearEquiv_apply_basis]
-    rfl
-  apply Subtype.ext
-  apply LinearIsometryEquiv.ext
-  intro x
-  exact LinearMap.congr_fun hLin x
+  apply representation_injective L (IsZLattice.span_top (K := ℝ) (L := L))
+  exact restrict_ofIntegralLinearEquivGramPreserving L b (restrict L g) (gram_restrict L b g)
+
+/-- For a full lattice, the image of the integral representation consists
+exactly of the integral automorphisms preserving the basis Gram matrix.
+Together with `representationEquivRange`, this realizes the Bravais group
+without defining a second group or choosing coordinates for its multiplication. -/
+theorem mem_representation_range_iff_gram [FiniteDimensional ℝ V]
+    {ι : Type*}
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
+    (b : Module.Basis ι ℤ L) (e : L ≃ₗ[ℤ] L) :
+    e ∈ (representation L).range ↔
+      Matrix.gram ℝ (fun i => ((e (b i) : L) : V)) =
+        Matrix.gram ℝ (fun i => ((b i : L) : V)) := by
+  rw [MonoidHom.mem_range]
+  constructor
+  · rintro ⟨g, rfl⟩
+    exact gram_restrict L b g
+  · intro hGram
+    exact ⟨ofIntegralLinearEquivGramPreserving L b e hGram,
+      restrict_ofIntegralLinearEquivGramPreserving L b e hGram⟩
 
 /-- A unimodular integer matrix is realized as the integral-coordinate action
 of an intrinsic lattice isometry if and only if it stabilizes the basis Gram

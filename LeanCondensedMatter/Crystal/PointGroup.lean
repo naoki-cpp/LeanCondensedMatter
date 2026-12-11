@@ -71,6 +71,29 @@ def representation (L : Submodule ℤ V) : latticePointGroup L →* (L ≃ₗ[�
     ext v
     rfl
 
+/-- Restriction to a spanning integral submodule is faithful, since real-linear
+maps are determined by their values on any real spanning set. -/
+theorem representation_injective (L : Submodule ℤ V)
+    (hspan : Submodule.span ℝ (L : Set V) = ⊤) :
+    Function.Injective (representation L) := by
+  intro g h hgh
+  have heq : (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap =
+      (h : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap := by
+    apply LinearMap.ext_on hspan
+    intro x hx
+    exact congrArg Subtype.val (DFunLike.congr_fun hgh (⟨x, hx⟩ : L))
+  apply Subtype.ext
+  apply LinearIsometryEquiv.ext
+  intro x
+  exact LinearMap.congr_fun heq x
+
+/-- The point group of a spanning integral submodule is isomorphic to the
+image of its integral representation, without choosing a basis. -/
+noncomputable def representationEquivRange (L : Submodule ℤ V)
+    (hspan : Submodule.span ℝ (L : Set V) = ⊤) :
+    latticePointGroup L ≃* (representation L).range :=
+  MonoidHom.ofInjective (representation_injective L hspan)
+
 end latticePointGroup
 
 namespace AtomicConfiguration
