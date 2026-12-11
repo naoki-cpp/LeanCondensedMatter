@@ -5731,8 +5731,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationEquivalence",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/AlgebraicFock/OccupationEquivalence.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Basic",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation"
       ],
       "externalImportCount": 2
     },
@@ -5786,7 +5786,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.QCommutator",
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian"
       ],
       "externalImportCount": 0
