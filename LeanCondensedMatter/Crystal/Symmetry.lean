@@ -49,6 +49,7 @@ variable [MetricSpace E]
 
 open scoped Pointwise
 
+/-- Ambient isometries act on points by evaluation. -/
 local instance : MulAction (E ≃ᵢ E) E where
   smul g x := g x
   one_smul _ := rfl
