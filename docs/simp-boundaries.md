@@ -64,7 +64,7 @@ rules, or empty/zero cases. In particular this covers the current simp API in:
 - `Shuffle/FinpartitionOrderShuffle`
 - `FiniteIndex/DeletedPositions`
 - `SetPartition/GraphComponents`
-- `Cumulant/Normalized`
+- `SetPartition/WeightedSum`
 - `Cumulant/Moment`
 - `Cumulant/Inversion`
 - `PerfectPairing/Core`

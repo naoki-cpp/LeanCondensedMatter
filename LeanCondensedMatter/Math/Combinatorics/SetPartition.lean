@@ -6,6 +6,7 @@ import LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.MobiusFormula
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 
 set_option linter.style.header false
@@ -14,5 +15,6 @@ set_option linter.style.header false
 # Set partitions
 
 Set-partition theory: reindexing, refinement and coarsening, Möbius inversion, distinguished blocks, Stirling
-numbers, finite-partition products, graph-component partitions, and explicit Möbius formulas.
+numbers, finite-partition products and weighted sums, triangular inversion, graph-component partitions,
+and explicit Möbius formulas.
 -/

@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius
 

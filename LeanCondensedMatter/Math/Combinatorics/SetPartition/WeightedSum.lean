@@ -1,23 +1,122 @@
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Ring.Defs
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Order.Partition.Finpartition
 
 set_option linter.style.header false
 
 /-!
-# Triangular inversion of a weighted partition sum
+# Weighted partition sums and triangular inversion
 
-The partition weight is arbitrary except that the single-block partition
-has weight one. Thus the transform is triangular in strict subsets, with
-unit diagonal, and has a unique inverse once the empty-set moment is fixed.
+The weighted sum of products over the blocks of finite partitions is defined over a
+commutative semiring. With unit coefficient on the top partition, it is triangular
+on nonempty finite supports. Over a commutative ring its inverse is obtained by
+recursion on strict subsets, with the empty value of the recovered function fixed to zero.
 
-Unlike ordinary moment–cumulant inversion, this does not use the unsigned
-partition-lattice Möbius function: an arbitrary partition-dependent weight
-need not be multiplicative under refinement.
+This construction requires neither the ordinary moment transform nor the
+partition-lattice Möbius formula.
 -/
 
 open scoped BigOperators
 
 namespace Finpartition
+
+section Semiring
+
+variable {α R : Type*} [DecidableEq α] [CommSemiring R]
+
+/-- Sum over all partitions of a finite support, with a partition-dependent coefficient
+multiplying the product of an arbitrary finite-set function over the blocks. -/
+noncomputable def weightedPartitionSum
+    (partitionWeight : ∀ S : Finset α, Finpartition S → R)
+    (f : Finset α → R) (S : Finset α) : R :=
+  ∑ π : Finpartition S, partitionWeight S π * partitionProduct f π
+
+/-- The weighted partition sum on the empty support is its coefficient on the unique
+(top) empty partition. The empty block product is one, irrespective of the input's empty value.
+
+In particular, a signed moment transform is normalized as soon as its
+empty-partition sign is one. -/
+@[simp]
+theorem weightedPartitionSum_empty
+    (partitionWeight : ∀ S : Finset α, Finpartition S → R)
+    (κ : Finset α → R) :
+    weightedPartitionSum partitionWeight κ ∅ =
+      partitionWeight ∅ ⊤ := by
+  classical
+  letI : Unique (Finpartition (∅ : Finset α)) :=
+    inferInstanceAs (Unique (Finpartition (⊥ : Finset α)))
+  rw [weightedPartitionSum, Fintype.sum_unique]
+  have htop : (default : Finpartition (∅ : Finset α)) = ⊤ :=
+    Subsingleton.elim _ _
+  have hparts : (⊤ : Finpartition (∅ : Finset α)).parts = ∅ := by simp
+  simp only [htop]
+  simp [partitionProduct, hparts]
+
+/-- With unit top coefficient, the single-block term contributes the input on the full
+nonempty support; all remaining terms involve proper subsets. -/
+theorem weightedPartitionSum_eq_sum_proper_add_top
+    (w : ∀ S : Finset α, Finpartition S → R)
+    (κ : Finset α → R)
+    (S : Finset α) (hS : S ≠ ∅)
+    (hTop : w S ⊤ = 1) :
+    weightedPartitionSum w κ S =
+      (∑ π : {π : Finpartition S // π ≠ ⊤},
+        w S π.1 * partitionProduct κ π.1) + κ S := by
+  classical
+  let f : Finpartition S → R := fun π => w S π * partitionProduct κ π
+  change (∑ π : Finpartition S, f π) = _
+  have htop : f (⊤ : Finpartition S) = κ S := by
+    change w S ⊤ * partitionProduct κ (⊤ : Finpartition S) = κ S
+    rw [hTop, partitionProduct_top hS, one_mul]
+  rw [Fintype.sum_eq_add_sum_subtype_ne f ⊤, htop, add_comm]
+
+/-- Vanishing on all proper subsets reduces the weighted partition sum to its top term. -/
+theorem weightedPartitionSum_eq_of_proper_zero
+    (w : ∀ S : Finset α, Finpartition S → R)
+    (κ : Finset α → R)
+    (S : Finset α) (hS : S ≠ ∅)
+    (hTop : w S ⊤ = 1)
+    (hzero : ∀ B : Finset α, B ⊂ S → κ B = 0) :
+    weightedPartitionSum w κ S = κ S := by
+  classical
+  rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS hTop]
+  have hrest :
+      (∑ π : {π : Finpartition S // π ≠ ⊤},
+        w S π.1 * partitionProduct κ π.1) = 0 := by
+    apply Finset.sum_eq_zero
+    intro π _
+    obtain ⟨B, hB⟩ := (Finpartition.parts_nonempty_iff (P := π.1)).2 hS
+    have hproper : B ⊂ S := part_ssubset_of_ne_top π.1 π.2 hB
+    have hprod : partitionProduct κ π.1 = 0 := by
+      unfold partitionProduct
+      exact Finset.prod_eq_zero hB (hzero B hproper)
+    rw [hprod, mul_zero]
+  rw [hrest, zero_add]
+
+/-- Multiplying each block value by the product of its element weights
+multiplies the weighted partition sum by the product over its support.
+The partition weight is arbitrary; no restriction on the element weights
+(such as nonvanishing) is needed. -/
+theorem weightedPartitionSum_mul_elementWeights
+    (w : ∀ S : Finset α, Finpartition S → R)
+    (a : α → R) (κ : Finset α → R) (S : Finset α) :
+    weightedPartitionSum w
+        (fun B => (∏ x ∈ B, a x) * κ B) S =
+      (∏ x ∈ S, a x) * weightedPartitionSum w κ S := by
+  classical
+  unfold weightedPartitionSum
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro π _
+  simp only [partitionProduct, Finset.prod_mul_distrib, prod_prod_parts]
+  ac_rfl
+
+end Semiring
+
+section Ring
 
 variable {α R : Type*} [DecidableEq α] [CommRing R]
 
@@ -153,5 +252,7 @@ theorem weightedCumulantFromMoment_mul_elementWeights
   · intro S hS
     rw [weightedPartitionSum_mul_elementWeights,
       weightedPartitionSum_weightedCumulantFromMoment w M hTop S, ite_eq_right hS]
+
+end Ring
 
 end Finpartition
