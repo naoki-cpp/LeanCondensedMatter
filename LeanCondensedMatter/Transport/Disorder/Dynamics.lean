@@ -893,13 +893,26 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
   have ha (i j : ι) : a i j = if i = j then (occupation j : ℂ) else 0 := by
     change inner ℂ (b i) (A.1 (b j)) = _
     rw [hdiag j, inner_smul_right, (orthonormal_iff_ite.mp b.orthonormal) i j]
-    split <;> simp_all
+    split <;> simp
   have hk (ω : Ω) (i j : ι) :
       k ω i j = ((occupation j : ℂ) - (occupation i : ℂ)) * (r i j * v ω i j) := by
     dsimp only [k]
     rw [Finset.sum_sub_distrib]
-    simp only [ha, mul_ite, ite_mul, mul_zero, zero_mul, Finset.sum_ite_eq',
-      Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    have h₁ : (∑ n : ι, r i n * v ω i n * a n j) =
+        r i j * v ω i j * (occupation j : ℂ) := by
+      rw [Finset.sum_eq_single j]
+      · simp [ha]
+      · intro n _ hn
+        simp [ha, hn]
+      · simp
+    have h₂ : (∑ n : ι, a i n * (r n j * v ω n j)) =
+        (occupation i : ℂ) * (r i j * v ω i j) := by
+      rw [Finset.sum_eq_single i]
+      · simp [ha]
+      · intro n _ hn
+        simp [ha, Ne.symm hn]
+      · simp
+    rw [h₁, h₂]
     ring
   have h := ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη
     b energy heigen A.1 m l
