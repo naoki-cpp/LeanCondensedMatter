@@ -96,10 +96,55 @@ are periodic; the formula itself is defined on real-angle representatives. -/
 def circleCollision (W f : ℝ → ℝ) (φ : ℝ) : ℝ :=
   AngularHarmonics.circleMean (fun θ => W θ * (f (φ + θ) - f φ))
 
+/-- Unnormalized angular gain action of the same differential scattering
+kernel as `circleCollision`. The total loss rate is the circle mean of
+the kernel. -/
+def circleGain (W f : ℝ → ℝ) (φ : ℝ) : ℝ :=
+  AngularHarmonics.circleMean (fun θ => W θ * f (φ + θ))
+
+/-- The gain and loss terms have the same angular measure and kernel. -/
+theorem circleCollision_eq_gain_sub
+    (W f : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f) (φ : ℝ) :
+    circleCollision W f φ =
+      circleGain W f φ - AngularHarmonics.circleMean W * f φ := by
+  have hg : IntervalIntegrable (fun θ => W θ * f (φ + θ))
+      volume 0 (2 * Real.pi) :=
+    (hW.mul (hf.comp (continuous_const.add continuous_id))).intervalIntegrable _ _
+  have hl : IntervalIntegrable (fun θ => W θ * f φ) volume 0 (2 * Real.pi) :=
+    (hW.mul continuous_const).intervalIntegrable _ _
+  unfold circleCollision circleGain AngularHarmonics.circleMean
+  simp_rw [mul_sub]
+  rw [intervalIntegral.integral_sub hg hl, intervalIntegral.integral_mul_const]
+  ring
+
+/-- At nonzero total scattering rate, the stationary shell collision equation
+is equivalent to a fixed-point equation for the normalized angular gain.
+This is the on-shell ladder algebra; identifying the gain with a microscopic
+retarded-advanced rung requires a separate shell-limit theorem. The source
+and response are arbitrary continuous angular profiles, not just first harmonics. -/
+theorem circleCollision_eq_neg_source_iff_gain_fixedPoint
+    (W f source : ℝ → ℝ) (hW : Continuous W) (hf : Continuous f)
+    (htotal : AngularHarmonics.circleMean W ≠ 0) (φ : ℝ) :
+    circleCollision W f φ = -source φ ↔
+      f φ = (source φ + circleGain W f φ) / AngularHarmonics.circleMean W := by
+  rw [circleCollision_eq_gain_sub W f hW hf φ, eq_div_iff htotal]
+  constructor <;> intro h <;> linarith [h, mul_comm (AngularHarmonics.circleMean W) (f φ)]
+
 /-- First-harmonic transport loss rate of a differential scattering kernel
 with respect to the normalized full-circle measure. -/
 def circleTransportRate (W : ℝ → ℝ) : ℝ :=
   AngularHarmonics.circleMean (fun θ => W θ * (1 - Real.cos θ))
+
+/-- The transport rate is the total angular loss rate minus the first
+cosine gain moment. -/
+theorem circleTransportRate_eq_mean_sub_cos (W : ℝ → ℝ) (hW : Continuous W) :
+    circleTransportRate W = AngularHarmonics.circleMean W -
+      AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ) := by
+  unfold circleTransportRate AngularHarmonics.circleMean
+  simp_rw [mul_sub, mul_one]
+  rw [intervalIntegral.integral_sub (hW.intervalIntegrable _ _)
+    ((hW.mul Real.continuous_cos).intervalIntegrable _ _)]
+  ring
 
 /-- Nonnegative differential scattering weights give a nonnegative rate. -/
 theorem circleTransportRate_nonneg (W : ℝ → ℝ)
