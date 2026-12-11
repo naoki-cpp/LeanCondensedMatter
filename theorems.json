@@ -5125,7 +5125,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R]\n  (D : Combinatorics.ConnectedDecomposition α) (S : Finset α) (partitionWeight : (T : Finset α) → Finpartition T → R)\n  (objectWeight : D.Object S → R) (connectedWeight : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ (d : D.Object S),\n      objectWeight d = partitionWeight S ((D.decompose S) d).fst * ∏ B, connectedWeight (((D.decompose S) d).snd B)) →\n    ∑ d, objectWeight d = Finpartition.weightedMomentFromCumulant partitionWeight (fun T => ∑ d, connectedWeight d) S",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {R : Type u_2} [inst_1 : CommSemiring R]\n  (D : Combinatorics.ConnectedDecomposition α) (S : Finset α) (partitionWeight : (T : Finset α) → Finpartition T → R)\n  (objectWeight : D.Object S → R) (connectedWeight : {T : Finset α} → D.ConnectedObject T → R),\n  (∀ (d : D.Object S),\n      objectWeight d = partitionWeight S ((D.decompose S) d).fst * ∏ B, connectedWeight (((D.decompose S) d).snd B)) →\n    ∑ d, objectWeight d = Finpartition.weightedPartitionSum partitionWeight (fun T => ∑ d, connectedWeight d) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -5137,10 +5137,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.ConnectedDecomposition.sum_objectWeight_eq_weightedMomentFromCumulant",
+    "name": "Combinatorics.ConnectedDecomposition.sum_objectWeight_eq_weightedPartitionSum",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
     "externalAxioms": [],
-    "docString": "A connected decomposition transports object weights on a fixed support to a partition-weighted\nmoment. The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed.\nWeight factorization is required only for objects on the support being summed.",
+    "docString": "A connected decomposition transports object weights on a fixed support to a weighted\npartition sum. The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed.\nWeight factorization is required only for objects on the support being summed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -5386,8 +5386,8 @@
       "SecondQuantization.Common.externalInsertionEventShuffle_sign"
     ],
     "dependencies": [
-      "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_self"
+      "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_self"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -5432,8 +5432,8 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
-      "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_blockDisagreementCount_mod_two"
+      "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_relativeBlockInversionCount_mod_two"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -5700,7 +5700,7 @@
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.binaryBlockShuffle_orderedBlockInversionCount",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_add_swap_mod_two"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_add_swap_mod_two"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -5713,7 +5713,7 @@
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components",
       "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.binaryBlockShuffle_orderedBlockInversionCount",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_add_swap_mod_two"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_add_swap_mod_two"
     ],
     "compiledConsumerCount": 8,
     "axioms": [
@@ -7543,8 +7543,7 @@
       "Combinatorics.permutationSum_eq_momentFromCumulant"
     ],
     "dependencies": [
-      "Combinatorics.ConnectedDecomposition.sum_objectWeight_eq_weightedMomentFromCumulant",
-      "Finpartition.weightedMomentFromCumulant_one"
+      "Combinatorics.ConnectedDecomposition.sum_objectWeight_eq_weightedPartitionSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -10791,7 +10790,8 @@
     "dependents": [
       "Combinatorics.PairingOn.restrictAlongEquiv_eq",
       "Combinatorics.PairingOn.restrictAlongInjection_partner",
-      "Combinatorics.PairingOn.sigmaFiberPairing_partner"
+      "Combinatorics.PairingOn.sigmaFiberPairing_partner",
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.restrict_partner_val",
@@ -10802,9 +10802,10 @@
     "compiledConsumers": [
       "Combinatorics.PairingOn.restrictAlongEquiv_eq",
       "Combinatorics.PairingOn.restrictAlongInjection_partner",
-      "Combinatorics.PairingOn.sigmaFiberPairing_partner"
+      "Combinatorics.PairingOn.sigmaFiberPairing_partner",
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11444,7 +11445,6 @@
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_partner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
@@ -11471,7 +11471,6 @@
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_partner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
@@ -11482,7 +11481,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inr",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
     ],
-    "compiledConsumerCount": 22,
+    "compiledConsumerCount": 21,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13014,7 +13013,6 @@
     "dependents": [
       "Combinatorics.VertexDiagram.reassemble_componentPartition",
       "Combinatorics.VertexDiagram.restrictComponent_reassemble",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.restrictComponent_adj_iff"
     ],
@@ -13028,11 +13026,10 @@
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.reassemble_componentPartition",
       "Combinatorics.VertexDiagram.restrictComponent_reassemble",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.restrictComponent_adj_iff"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -14275,7 +14272,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_blockDisagreementCount_mod_two"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_relativeBlockInversionCount_mod_two"
     ],
     "dependencies": [
       "Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq"
@@ -14284,7 +14281,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_blockDisagreementCount_mod_two"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_relativeBlockInversionCount_mod_two"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -15136,7 +15133,51 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {F : ι → Type u_2} [inst_1 : (i : ι) → Fintype (F i)] {n : ℕ}\n  (e f : (i : ι) × F i ≃ Fin n),\n  Equiv.Perm.sign (e.symm.trans f) = (-1) ^ ∑ i, ∑ j, Combinatorics.familyBlockDisagreementCount e f i j",
+    "statement": "∀ {m n : ℕ} {F : Fin m → Type u_1} [inst : (i : Fin m) → Fintype (F i)] (e f : (i : Fin m) × F i ≃ Fin n),\n  (∀ (i j : Fin m), j < i → ∀ (p : F i) (q : F j), ¬e ⟨i, p⟩ < e ⟨j, q⟩) →\n    Equiv.Perm.sign (e.symm.trans f) =\n      ((-1) ^ ∑ i, Combinatorics.relativeBlockInversionCount e f i i) *\n        (-1) ^ ∑ i, ∑ j > i, Combinatorics.relativeBlockInversionCount e f i j",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.sign_relative_eq_pow_orderedFamilyInversions",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
+    "externalAxioms": [],
+    "docString": "If the source enumeration places blocks in increasing order, only diagonal\nand strictly upper-triangular block inversion counts contribute to the sign.\nNo order condition on the target enumeration or local slots is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
+    ],
+    "dependencies": [
+      "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {F : ι → Type u_2} [inst_1 : (i : ι) → Fintype (F i)] {n : ℕ}\n  (e f : (i : ι) × F i ≃ Fin n),\n  Equiv.Perm.sign (e.symm.trans f) = (-1) ^ ∑ i, ∑ j, Combinatorics.relativeBlockInversionCount e f i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15148,10 +15189,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount",
+    "name": "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount",
     "module": "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
     "externalAxioms": [],
-    "docString": "The relative permutation sign is the parity of all blockwise order disagreements.",
+    "docString": "The sign of the relative permutation is `(-1)` to its inversion number,\nexpressed as a sum over ordered block pairs.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -15171,50 +15212,6 @@
       "Combinatorics.sign_relative_eq_pow_orderedFamilyInversions"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} {F : Fin m → Type u_1} [inst : (i : Fin m) → Fintype (F i)] (e f : (i : Fin m) × F i ≃ Fin n),\n  (∀ (i j : Fin m), j < i → ∀ (p : F i) (q : F j), ¬e ⟨i, p⟩ < e ⟨j, q⟩) →\n    Equiv.Perm.sign (e.symm.trans f) =\n      ((-1) ^ ∑ i, Combinatorics.familyBlockDisagreementCount e f i i) *\n        (-1) ^ ∑ i, ∑ j > i, Combinatorics.familyBlockDisagreementCount e f i j",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.sign_relative_eq_pow_orderedFamilyInversions",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
-    "externalAxioms": [],
-    "docString": "If the source enumeration places blocks in increasing order, only diagonal\nand strictly upper-triangular block disagreements contribute to the sign.\nNo order condition on the target enumeration or local slots is required.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
-    ],
-    "dependencies": [
-      "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25336,9 +25333,8 @@
       "Finpartition.cumulantFromMoment_eq_zero_of_straddles"
     ],
     "dependencies": [
-      "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
+      "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
       "Finpartition.momentFromCumulant_cumulantFromMoment",
-      "Finpartition.weightedMomentFromCumulant_one",
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
     ],
     "crossModuleDirectWrapper": false,
@@ -25588,7 +25584,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    ∀ (κ κ' : Finset α → R) {S : Finset α},\n      (∀ T ⊆ S,\n          T ≠ ∅ → Finpartition.weightedMomentFromCumulant w κ T = Finpartition.weightedMomentFromCumulant w κ' T) →\n        S ≠ ∅ → κ S = κ' S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    ∀ (κ κ' : Finset α → R) {S : Finset α},\n      (∀ T ⊆ S, T ≠ ∅ → Finpartition.weightedPartitionSum w κ T = Finpartition.weightedPartitionSum w κ' T) →\n        S ≠ ∅ → κ S = κ' S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25600,10 +25596,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
+    "name": "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
     "externalAxioms": [],
-    "docString": "Unit-top weighted moments on nonempty subsets of `S` determine its connected weight.\nThe transform never reads an empty block.",
+    "docString": "Unit-top weighted partition sums on nonempty subsets of `S` determine the input on `S`.\nThe transform never reads an empty block.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -25613,7 +25609,7 @@
     ],
     "dependencies": [
       "Finpartition.part_ssubset_of_ne_top",
-      "Finpartition.weightedMomentFromCumulant_eq_sum_proper_add_top"
+      "Finpartition.weightedPartitionSum_eq_sum_proper_add_top"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -25708,7 +25704,7 @@
     ],
     "dependencies": [
       "Finpartition.cumulantFromMoment_momentFromCumulant",
-      "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq"
+      "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -25754,8 +25750,7 @@
       "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
     "dependencies": [
-      "Finpartition.weightedMomentFromCumulant_empty",
-      "Finpartition.weightedMomentFromCumulant_one"
+      "Finpartition.weightedPartitionSum_empty"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -25823,6 +25818,54 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R] (κ : Finset α → R) (S : Finset α),\n  Finpartition.momentFromCumulant κ S = ∑ π, Finpartition.partitionProduct κ π",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Finpartition.momentFromCumulant_eq_sum",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+    "externalAxioms": [],
+    "docString": "The ordinary moment is the sum of cumulant products over all partitions.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.momentFromCumulant_eq_sum_blockContaining",
+      "Finpartition.sum_Iic_partitionProduct_eq",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.momentFromCumulant_eq_sum_blockContaining",
+      "Finpartition.sum_Iic_partitionProduct_eq",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R] (κ : Finset α → R) {s : Finset α}\n  {a : α}, a ∈ s → Finpartition.momentFromCumulant κ s = ∑ B, κ ↑B * Finpartition.momentFromCumulant κ (s \\ ↑B)",
     "standardAxioms": [
       "Classical.choice",
@@ -25845,6 +25888,7 @@
       "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
     "dependencies": [
+      "Finpartition.momentFromCumulant_eq_sum",
       "Finpartition.partitionProduct_distinguishedBlockEquiv_symm"
     ],
     "crossModuleDirectWrapper": false,
@@ -26197,15 +26241,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
-      "Finpartition.weightedMomentFromCumulant_eq_of_proper_zero"
+      "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
+      "Finpartition.weightedPartitionSum_eq_of_proper_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
-      "Finpartition.weightedMomentFromCumulant_eq_of_proper_zero"
+      "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
+      "Finpartition.weightedPartitionSum_eq_of_proper_zero"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -26412,14 +26456,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.cumulantFromMoment_momentFromCumulant",
-      "Finpartition.weightedMomentFromCumulant_eq_sum_proper_add_top"
+      "Finpartition.weightedPartitionSum_eq_sum_proper_add_top"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.cumulantFromMoment_momentFromCumulant",
-      "Finpartition.weightedMomentFromCumulant_eq_sum_proper_add_top"
+      "Finpartition.weightedPartitionSum_eq_sum_proper_add_top"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -26497,13 +26541,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.weightedMomentFromCumulant_mul_elementWeights"
+      "Finpartition.weightedPartitionSum_mul_elementWeights"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.weightedMomentFromCumulant_mul_elementWeights"
+      "Finpartition.weightedPartitionSum_mul_elementWeights"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -27157,6 +27201,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
     ],
     "dependencies": [
+      "Finpartition.momentFromCumulant_eq_sum",
       "Finpartition.partitionProduct_bind",
       "Finpartition.sum_Iic_eq_prod_sum_of_bind"
     ],
@@ -27452,7 +27497,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M κ : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    κ ∅ = 0 →\n      (∀ (S : Finset α), S ≠ ∅ → M S = Finpartition.weightedMomentFromCumulant w κ S) →\n        Finpartition.weightedCumulantFromMoment w M = κ",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M κ : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    κ ∅ = 0 →\n      (∀ (S : Finset α), S ≠ ∅ → M S = Finpartition.weightedPartitionSum w κ S) →\n        Finpartition.weightedCumulantFromMoment w M = κ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27477,9 +27522,9 @@
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
     "dependencies": [
-      "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
+      "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
       "Finpartition.weightedCumulantFromMoment_empty",
-      "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment"
+      "Finpartition.weightedPartitionSum_weightedCumulantFromMoment"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -27523,13 +27568,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment"
+      "Finpartition.weightedPartitionSum_weightedCumulantFromMoment"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment"
+      "Finpartition.weightedPartitionSum_weightedCumulantFromMoment"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -27570,8 +27615,8 @@
     "dependencies": [
       "Finpartition.weightedCumulantFromMoment_empty",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
-      "Finpartition.weightedMomentFromCumulant_mul_elementWeights",
-      "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment"
+      "Finpartition.weightedPartitionSum_mul_elementWeights",
+      "Finpartition.weightedPartitionSum_weightedCumulantFromMoment"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -27615,8 +27660,7 @@
     "dependencies": [
       "Finpartition.cumulantFromMoment_empty",
       "Finpartition.momentFromCumulant_cumulantFromMoment",
-      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
-      "Finpartition.weightedMomentFromCumulant_one"
+      "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -27636,7 +27680,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (partitionWeight : (S : Finset α) → Finpartition S → R) (κ : Finset α → R),\n  Finpartition.weightedMomentFromCumulant partitionWeight κ ∅ = partitionWeight ∅ ⊤",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (partitionWeight : (S : Finset α) → Finpartition S → R) (κ : Finset α → R),\n  Finpartition.weightedPartitionSum partitionWeight κ ∅ = partitionWeight ∅ ⊤",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27648,15 +27692,15 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Finpartition.weightedMomentFromCumulant_empty",
+    "name": "Finpartition.weightedPartitionSum_empty",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
     "externalAxioms": [],
-    "docString": "A weighted moment of an empty source set is exactly its weight\non the unique (top) empty partition. The empty block product contributes one,\nirrespective of the cumulant's value at the empty set.\n\nIn particular, a signed moment transform is normalized as soon as its\nempty-partition sign is one.",
+    "docString": "The weighted partition sum on the empty support is its coefficient on the unique\n(top) empty partition. The empty block product is one, irrespective of the input's empty value.\n\nIn particular, a signed moment transform is normalized as soon as its\nempty-partition sign is one.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.momentFromCumulant_empty",
-      "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
+      "Finpartition.weightedPartitionSum_weightedCumulantFromMoment",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
     ],
     "dependencies": [],
@@ -27664,7 +27708,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.momentFromCumulant_empty",
-      "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
+      "Finpartition.weightedPartitionSum_weightedCumulantFromMoment",
       "SecondQuantization.Fermionic.externalSubsetSignedConnectedMomentSeries_empty"
     ],
     "compiledConsumerCount": 3,
@@ -27682,7 +27726,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (w : (S : Finset α) → Finpartition S → R) (κ : Finset α → R) (S : Finset α),\n  S ≠ ∅ → w S ⊤ = 1 → (∀ B ⊂ S, κ B = 0) → Finpartition.weightedMomentFromCumulant w κ S = κ S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (w : (S : Finset α) → Finpartition S → R) (κ : Finset α → R) (S : Finset α),\n  S ≠ ∅ → w S ⊤ = 1 → (∀ B ⊂ S, κ B = 0) → Finpartition.weightedPartitionSum w κ S = κ S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27694,10 +27738,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Finpartition.weightedMomentFromCumulant_eq_of_proper_zero",
+    "name": "Finpartition.weightedPartitionSum_eq_of_proper_zero",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
     "externalAxioms": [],
-    "docString": "Vanishing on all proper subsets reduces a weighted moment to its top term.",
+    "docString": "Vanishing on all proper subsets reduces the weighted partition sum to its top term.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -27705,7 +27749,7 @@
     ],
     "dependencies": [
       "Finpartition.part_ssubset_of_ne_top",
-      "Finpartition.weightedMomentFromCumulant_eq_sum_proper_add_top"
+      "Finpartition.weightedPartitionSum_eq_sum_proper_add_top"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -27727,7 +27771,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (w : (S : Finset α) → Finpartition S → R) (κ : Finset α → R) (S : Finset α),\n  S ≠ ∅ →\n    w S ⊤ = 1 → Finpartition.weightedMomentFromCumulant w κ S = ∑ π, w S ↑π * Finpartition.partitionProduct κ ↑π + κ S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (w : (S : Finset α) → Finpartition S → R) (κ : Finset α → R) (S : Finset α),\n  S ≠ ∅ → w S ⊤ = 1 → Finpartition.weightedPartitionSum w κ S = ∑ π, w S ↑π * Finpartition.partitionProduct κ ↑π + κ S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27739,16 +27783,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Finpartition.weightedMomentFromCumulant_eq_sum_proper_add_top",
+    "name": "Finpartition.weightedPartitionSum_eq_sum_proper_add_top",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
     "externalAxioms": [],
-    "docString": "The top partition contributes precisely the connected weight;\nall other partitions involve proper subsets.",
+    "docString": "With unit top coefficient, the single-block term contributes the input on the full\nnonempty support; all remaining terms involve proper subsets.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
-      "Finpartition.weightedMomentFromCumulant_eq_of_proper_zero",
-      "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment"
+      "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
+      "Finpartition.weightedPartitionSum_eq_of_proper_zero",
+      "Finpartition.weightedPartitionSum_weightedCumulantFromMoment"
     ],
     "dependencies": [
       "Finpartition.partitionProduct_top"
@@ -27756,9 +27800,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.eq_on_nonempty_of_weightedMomentFromCumulant_eq",
-      "Finpartition.weightedMomentFromCumulant_eq_of_proper_zero",
-      "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment"
+      "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
+      "Finpartition.weightedPartitionSum_eq_of_proper_zero",
+      "Finpartition.weightedPartitionSum_weightedCumulantFromMoment"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -27775,7 +27819,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (w : (S : Finset α) → Finpartition S → R) (a : α → R) (κ : Finset α → R) (S : Finset α),\n  Finpartition.weightedMomentFromCumulant w (fun B => (∏ x ∈ B, a x) * κ B) S =\n    (∏ x ∈ S, a x) * Finpartition.weightedMomentFromCumulant w κ S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R]\n  (w : (S : Finset α) → Finpartition S → R) (a : α → R) (κ : Finset α → R) (S : Finset α),\n  Finpartition.weightedPartitionSum w (fun B => (∏ x ∈ B, a x) * κ B) S =\n    (∏ x ∈ S, a x) * Finpartition.weightedPartitionSum w κ S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27787,10 +27831,10 @@
     "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Finpartition.weightedMomentFromCumulant_mul_elementWeights",
+    "name": "Finpartition.weightedPartitionSum_mul_elementWeights",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
     "externalAxioms": [],
-    "docString": "Multiplying each connected block by the product of its element weights\nmultiplies the entire weighted moment by the product over its support.\nThe partition weight is arbitrary; no restriction on the element weights\n(such as nonvanishing) is needed.",
+    "docString": "Multiplying each block value by the product of its element weights\nmultiplies the weighted partition sum by the product over its support.\nThe partition weight is arbitrary; no restriction on the element weights\n(such as nonvanishing) is needed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -27821,55 +27865,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommSemiring R] (κ : Finset α → R) (S : Finset α),\n  Finpartition.weightedMomentFromCumulant (fun x x_1 => 1) κ S = Finpartition.momentFromCumulant κ S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Finpartition.weightedMomentFromCumulant_one",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
-    "externalAxioms": [],
-    "docString": "Unit partition weights recover the ordinary moment transform.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
-      "Finpartition.momentFromCumulant_empty",
-      "Finpartition.weightedCumulantFromMoment_one"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.MultiplicativeWeight.objectMoment_eq_momentFromCumulant",
-      "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le",
-      "Finpartition.momentFromCumulant_empty",
-      "Finpartition.weightedCumulantFromMoment_one"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    ∀ (S : Finset α),\n      Finpartition.weightedMomentFromCumulant w (Finpartition.weightedCumulantFromMoment w M) S =\n        if S = ∅ then 1 else M S",
+    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : CommRing R] (w : (S : Finset α) → Finpartition S → R)\n  (M : Finset α → R),\n  (∀ (S : Finset α), w S ⊤ = 1) →\n    ∀ (S : Finset α),\n      Finpartition.weightedPartitionSum w (Finpartition.weightedCumulantFromMoment w M) S = if S = ∅ then 1 else M S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27881,7 +27877,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Finpartition.weightedMomentFromCumulant_weightedCumulantFromMoment",
+    "name": "Finpartition.weightedPartitionSum_weightedCumulantFromMoment",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
     "externalAxioms": [],
     "docString": "Reconstruction recovers every nonempty input moment. The empty moment is one,\nregardless of the input's empty value.",
@@ -27893,8 +27889,8 @@
     ],
     "dependencies": [
       "Finpartition.weightedCumulantFromMoment_eq_sub_properPartitions",
-      "Finpartition.weightedMomentFromCumulant_empty",
-      "Finpartition.weightedMomentFromCumulant_eq_sum_proper_add_top"
+      "Finpartition.weightedPartitionSum_empty",
+      "Finpartition.weightedPartitionSum_eq_sum_proper_add_top"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -32423,44 +32419,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {Species : Type u_2} [inst : MetricSpace E] (X : Crystal.AtomicConfiguration E Species)\n  (g : ↥X.symmetryGroup) (b : X.Bond), ↑(g • b) = Sym2.map (fun x => g • x) ↑b",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.coe_smul_bond",
-    "module": "LeanCondensedMatter.Crystal.Symmetry",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {E : Type u_1} {Species : Type u_2} [inst : MetricSpace E] (X : Crystal.AtomicConfiguration E Species)\n  (g : ↥X.symmetryGroup) (x : ↑X.Site), ↑(g • x) = ↑g ↑x",
     "standardAxioms": [
       "Classical.choice",
@@ -32665,86 +32623,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {Species : Type u_2} [inst : MetricSpace E] (X : Crystal.AtomicConfiguration E Species) (b c : X.Bond),\n  c ∈ MulAction.orbit (↥X.symmetryGroup) b ↔ ∃ g, Sym2.map (fun x => g • x) ↑b = ↑c",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.mem_bond_orbit_iff",
-    "module": "LeanCondensedMatter.Crystal.Symmetry",
-    "externalAxioms": [],
-    "docString": "Membership in a bond orbit is exactly reachability of the underlying unordered pair.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E : Type u_1} {Species : Type u_2} [inst : MetricSpace E] (X : Crystal.AtomicConfiguration E Species)\n  (x y : ↑X.Site), y ∈ MulAction.orbit (↥X.symmetryGroup) x ↔ ∃ g, ↑g ↑x = ↑y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.mem_site_orbit_iff",
-    "module": "LeanCondensedMatter.Crystal.Symmetry",
-    "externalAxioms": [],
-    "docString": "Membership in a site orbit is exactly reachability by an ambient configuration symmetry.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.translation_site_orbit_subset_site_orbit"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.translation_site_orbit_subset_site_orbit"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {E : Type u_1} {Species : Type u_2} {X : Crystal.AtomicConfiguration E Species} {s : Species} {x : E},\n  x ∈ X.sitesOfSpecies s ↔ ∃ (hx : x ∈ X.occupied), X.species ⟨x, hx⟩ = s",
     "standardAxioms": [],
     "soleCompiledConsumerPrivate": false,
@@ -32837,60 +32715,16 @@
     "directWrapperOf": null,
     "dependents": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.symmetryLinearPart_mem_translationSubgroup",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.translation_site_orbit_subset_site_orbit"
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.symmetryLinearPart_mem_translationSubgroup",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.translation_site_orbit_subset_site_orbit"
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : AddGroup V] [inst_1 : MetricSpace E]\n  [inst_2 : AddAction V E] [inst_3 : IsIsometricVAdd V E] (X : Crystal.AtomicConfiguration E Species) (x y : ↑X.Site),\n  y ∈ AddAction.orbit (↥X.translationSubgroup) x ↔ ∃ v, ↑v +ᵥ ↑x = ↑y",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.mem_translation_site_orbit_iff",
-    "module": "LeanCondensedMatter.Crystal.Translation",
-    "externalAxioms": [],
-    "docString": "Membership in a translation orbit is exactly reachability by a translation symmetry.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.translation_site_orbit_subset_site_orbit"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.translation_site_orbit_subset_site_orbit"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33411,82 +33245,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E : Type u_1} {Species : Type u_2} [inst : MetricSpace E] (X : Crystal.AtomicConfiguration E Species)\n  (g : ↥X.symmetryGroup) (b : X.Bond), g • b = b ↔ Sym2.map (fun x => g • x) ↑b = ↑b",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.smul_bond_eq_self_iff",
-    "module": "LeanCondensedMatter.Crystal.Symmetry",
-    "externalAxioms": [],
-    "docString": "Fixing a bond under the canonical action is exactly fixing its underlying unordered pair.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {E : Type u_1} {Species : Type u_2} [inst : MetricSpace E] (X : Crystal.AtomicConfiguration E Species)\n  (g : ↥X.symmetryGroup) (x : ↑X.Site), g • x = x ↔ ↑g ↑x = ↑x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.smul_site_eq_self_iff",
-    "module": "LeanCondensedMatter.Crystal.Symmetry",
-    "externalAxioms": [],
-    "docString": "Fixing a site under the canonical action is exactly fixing its underlying ambient point.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {E : Type u_1} {Species : Type u_2} [inst : MetricSpace E] (X : Crystal.AtomicConfiguration E Species)\n  {x y : ↑X.Site}, y ∈ MulAction.orbit (↥X.symmetryGroup) x → X.species y = X.species x",
     "standardAxioms": [
       "Classical.choice",
@@ -33494,7 +33252,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -33505,18 +33263,14 @@
     "docString": "Sites in the same symmetry orbit have the same species label.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_vadd"
-    ],
+    "dependents": [],
     "dependencies": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.species_smul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_vadd"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33538,7 +33292,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -33550,15 +33304,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_eq_of_mem_site_orbit"
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_eq_of_mem_site_orbit",
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_vadd"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_eq_of_mem_site_orbit"
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_eq_of_mem_site_orbit",
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_vadd"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33593,8 +33349,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_eq_of_mem_site_orbit",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.translation_site_orbit_subset_site_orbit"
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_smul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -33853,52 +33608,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : AddGroup V] [inst_1 : MetricSpace E]\n  [inst_2 : AddAction V E] [inst_3 : IsIsometricVAdd V E] (X : Crystal.AtomicConfiguration E Species) (x : ↑X.Site),\n  AddAction.orbit (↥X.translationSubgroup) x ⊆ MulAction.orbit (↥X.symmetryGroup) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.translation_site_orbit_subset_site_orbit",
-    "module": "LeanCondensedMatter.Crystal.Translation",
-    "externalAxioms": [],
-    "docString": "Every translation orbit is contained in the corresponding full symmetry orbit.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_vadd"
-    ],
-    "dependencies": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.mem_site_orbit_iff",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.mem_translationSubgroup",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.mem_translation_site_orbit_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.species_vadd"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122556,8 +122265,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.heq_of_fields",
       "SimpleGraph.componentBlock_mem_componentPartition",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.componentDiagramLeg_injective"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -124415,10 +124123,8 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.transport_partner",
-      "Combinatorics.VertexDiagram.restrictComponent_partner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_pairing",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_component_mem"
+      "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val",
+      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_partner_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -125587,7 +125293,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -125599,6 +125305,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalSector_card_even"
     ],
     "dependencies": [
@@ -125607,9 +125314,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalSector_card_even"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127000,15 +126708,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S),\n  (↑(SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagramEquiv d)).vertexGraph.componentPartitionOn =\n    d.vertexGraph.componentPartition",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -127019,9 +126727,7 @@
     "docString": "Both graph descriptions have the same connected-component partition on\nthe original finite vertex set.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_component_mem"
-    ],
+    "dependents": [],
     "dependencies": [
       "Finpartition.eq_of_part_eq_on",
       "SimpleGraph.mem_componentBlock",
@@ -127029,10 +126735,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_component_mem"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -127046,7 +126750,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S),\n  (↑(SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagramEquiv d)).pairing =\n    Combinatorics.PairingOn.transport d.pairing d.vertexDiagramLegEquiv.symm",
     "standardAxioms": [
       "Classical.choice",
@@ -127054,7 +126758,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -127065,18 +126769,14 @@
     "docString": "The pairing of the vertex diagram is exactly the transported quartic pairing.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.PairingOn.transport_trans"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -157518,7 +157218,7 @@
       "SecondQuantization.Fermionic.externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two"
     ],
     "dependencies": [
-      "Finpartition.weightedMomentFromCumulant_eq_of_proper_zero",
+      "Finpartition.weightedPartitionSum_eq_of_proper_zero",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_top",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even",
       "SecondQuantization.Fermionic.externalSubsetSeries_eq_zero_of_odd",
@@ -157660,7 +157360,7 @@
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected_of_nonempty_even"
     ],
     "dependencies": [
-      "Finpartition.weightedMomentFromCumulant_empty",
+      "Finpartition.weightedPartitionSum_empty",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_top"
     ],
     "crossModuleDirectWrapper": false,
@@ -158953,7 +158653,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =\n        Finpartition.weightedMomentFromCumulant\n          (fun x π => PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π))\n          (SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times) S",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E : ℕ} (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * E) → ℝ)\n      (S : Finset (Fin (2 * E))),\n      SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =\n        Finpartition.weightedPartitionSum\n          (fun x π => PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π))\n          (SecondQuantization.Fermionic.grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times) S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158973,7 +158673,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Finpartition.weightedMomentFromCumulant_mul_elementWeights",
+      "Finpartition.weightedPartitionSum_mul_elementWeights",
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected"
     ],
     "crossModuleDirectWrapper": false,
@@ -167122,6 +166822,7 @@
       "Finpartition.cumulantFromMoment_eq_splitCumulant_of_le"
     ],
     "dependencies": [
+      "Finpartition.momentFromCumulant_eq_sum",
       "Finpartition.sum_Iic_partitionProduct_eq",
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_of_le"
     ],
@@ -167167,7 +166868,8 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence.0.Finpartition.momentFromCumulant_splitCumulant_eq"
     ],
     "dependencies": [
-      "Finpartition.momentFromCumulant_cumulantFromMoment"
+      "Finpartition.momentFromCumulant_cumulantFromMoment",
+      "Finpartition.momentFromCumulant_eq_sum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -167381,13 +167083,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount"
+      "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount"
+      "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -167423,13 +167125,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount"
+      "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.sign_relative_eq_pow_familyBlockDisagreementCount"
+      "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -172078,7 +171780,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} (σ τ : Combinatorics.FamilySlotShuffleTo size total) (i j : ι),\n  i ≠ j →\n    Combinatorics.familyBlockDisagreementCount σ.slotEquiv τ.slotEquiv i j +\n        Combinatorics.familyBlockDisagreementCount σ.slotEquiv τ.slotEquiv j i ≡\n      σ.blockInversionCount i j + τ.blockInversionCount i j [MOD 2]",
+    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} (σ τ : Combinatorics.FamilySlotShuffleTo size total) (i j : ι),\n  i ≠ j →\n    Combinatorics.relativeBlockInversionCount σ.slotEquiv τ.slotEquiv i j +\n        Combinatorics.relativeBlockInversionCount σ.slotEquiv τ.slotEquiv j i ≡\n      σ.blockInversionCount i j + τ.blockInversionCount i j [MOD 2]",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172090,14 +171792,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_add_swap_mod_two",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_add_swap_mod_two",
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_blockDisagreementCount_mod_two"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_relativeBlockInversionCount_mod_two"
     ],
     "dependencies": [
       "Combinatorics.FamilySlotShuffleTo.blockInversionCount_of_ne"
@@ -172105,7 +171807,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_blockDisagreementCount_mod_two"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_relativeBlockInversionCount_mod_two"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -172122,7 +171824,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} (σ τ : Combinatorics.FamilySlotShuffleTo size total) (i : ι),\n  Combinatorics.familyBlockDisagreementCount σ.slotEquiv τ.slotEquiv i i = 0",
+    "statement": "∀ {ι : Type u_1} {size : ι → ℕ} {total : ℕ} (σ τ : Combinatorics.FamilySlotShuffleTo size total) (i : ι),\n  Combinatorics.relativeBlockInversionCount σ.slotEquiv τ.slotEquiv i i = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172134,7 +171836,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_self",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_self",
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
     "externalAxioms": [],
     "docString": null,
@@ -172142,14 +171844,14 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_blockDisagreementCount_mod_two"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_relativeBlockInversionCount_mod_two"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.ambientRelabel_sign_eq_oddBlockInversions",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_blockDisagreementCount_mod_two"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_relativeBlockInversionCount_mod_two"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -172166,7 +171868,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {size : ι → ℕ} {total : ℕ} (σ τ : Combinatorics.FamilySlotShuffleTo size total)\n  (blockOrder : ι ≃ Fin (Fintype.card ι)),\n  ∑ i, ∑ j, Combinatorics.familyBlockDisagreementCount σ.slotEquiv τ.slotEquiv i j ≡\n    σ.orderedBlockInversionCount blockOrder + τ.orderedBlockInversionCount blockOrder [MOD 2]",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] {size : ι → ℕ} {total : ℕ} (σ τ : Combinatorics.FamilySlotShuffleTo size total)\n  (blockOrder : ι ≃ Fin (Fintype.card ι)),\n  ∑ i, ∑ j, Combinatorics.relativeBlockInversionCount σ.slotEquiv τ.slotEquiv i j ≡\n    σ.orderedBlockInversionCount blockOrder + τ.orderedBlockInversionCount blockOrder [MOD 2]",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172178,7 +171880,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_blockDisagreementCount_mod_two",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.sum_relativeBlockInversionCount_mod_two",
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
     "externalAxioms": [],
     "docString": null,
@@ -172189,8 +171891,8 @@
     ],
     "dependencies": [
       "Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq_of_order",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_add_swap_mod_two",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.familyBlockDisagreementCount_self"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_add_swap_mod_two",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign.0.Combinatorics.relativeBlockInversionCount_self"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -185414,48 +185116,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (C : ↥d.vertexGraph.componentPartition.parts), Function.Injective (d.componentDiagramLeg C)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.componentDiagramLeg_injective",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} {S T : Finset α} (f : ↥S → β) (g : ↥T → β) (hST : S = T),\n  (∀ (v : ↥S), f v = g ⟨↑v, ⋯⟩) → f ≍ g",
     "standardAxioms": [
       "Classical.choice",
@@ -185484,52 +185144,6 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_vertexLabel_heq"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts),\n  ↑B ∈\n    (↑(SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagramEquiv d)).vertexGraph.componentPartitionOn.parts",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_component_mem",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction",
-    "externalAxioms": [],
-    "docString": "A component in the flattened description is the same vertex subset in\nthe intrinsic description.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_componentPartition"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictComponent",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction.0.SecondQuantization.Common.ExternalInsertionDiagram.componentVertexLegEquiv"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
