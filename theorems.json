@@ -34911,7 +34911,7 @@
     "name": "LeanCondensedMatter.Crystal.latticePointGroup.not_exists_bounded_strict_norm_sq_descent",
     "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
     "externalAxioms": [],
-    "docString": "An infinite sequence of lattice vectors cannot remain bounded while its\nsquared norms strictly decrease at every step. Applied to the first vectors\nof successive primitive bases, this rules out infinitely many swap-and-shear\ndescent steps from a fixed initial metric.\n\nThe separate task of assembling a Gauss-reduced basis still has to track\nthe basis transformations between steps.",
+    "docString": "An infinite sequence of lattice vectors cannot remain bounded while its\nsquared norms strictly decrease at every step. Applied to the first vectors\nof successive primitive bases, this rules out infinitely many swap-and-shear\ndescent steps from a fixed initial metric.\n\nThis rules out infinite descent; it does not implement the iteration or\ntrack the basis transformations between steps.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],

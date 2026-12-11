@@ -42,7 +42,7 @@
       "name": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
       "sourceFile": "LeanCondensedMatter/Crystal/LatticePointGroup/PlanarReduction.lean",
       "imports": [],
-      "externalImportCount": 11
+      "externalImportCount": 12
     },
     {
       "name": "LeanCondensedMatter.Crystal.OrbitalBloch",
