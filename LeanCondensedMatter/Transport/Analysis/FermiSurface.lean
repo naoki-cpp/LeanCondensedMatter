@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.Tactic.Positivity
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -154,6 +155,48 @@ theorem circleCollision_firstHarmonic (W : ℝ → ℝ) (hW : Continuous W)
   simp_rw [hpoint]
   rw [intervalIntegral.integral_add h1 h2, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul, hsin]
+  ring
+
+/-- The driven stationary linearized Boltzmann equation on the first
+angular harmonic of an isotropic Fermi circle. The physical collision
+normalization is `prefactor`; the positive lifetime is identified by the
+inverse collision eigenvalue, not inserted as a relaxation-time ansatz.
+
+Here the response is the coefficient of the perturbation after extracting
+the zero-temperature energy-shell occupation derivative. -/
+theorem circleCollision_stationary_electricField
+    (W : ℝ → ℝ) (hW : Continuous W)
+    (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ)
+    (prefactor charge field speed : ℝ) (τ : PositiveTransportLifetime)
+    (hτ : prefactor * circleTransportRate W * τ.lifetime = 1) (φ : ℝ) :
+    prefactor * circleCollision W
+        (fun θ => (charge * field * speed * τ.lifetime) * Real.cos θ) φ =
+      -(charge * field * speed * Real.cos φ) := by
+  have h := circleCollision_firstHarmonic W hW hsym
+    (charge * field * speed * τ.lifetime) 0 φ
+  simp only [zero_mul, add_zero] at h
+  rw [h]
+  calc
+    _ = -(prefactor * circleTransportRate W * τ.lifetime) *
+        (charge * field * speed * Real.cos φ) := by ring
+    _ = _ := by rw [hτ]; ring
+
+/-- The longitudinal current of the stationary first-harmonic response is
+the applied electric field times the existing Fermi-surface conductivity.
+The normalized angular mean supplies the factor `speed² / 2`. This is
+a shell kinetic calculation, not a microscopic Kubo limit. -/
+theorem circle_electricField_current_eq
+    (charge field densityOfStates speed : ℝ) (τ : PositiveTransportLifetime) :
+    charge * densityOfStates * AngularHarmonics.circleMean
+      (fun θ => (speed * Real.cos θ) *
+        ((charge * field * speed * τ.lifetime) * Real.cos θ)) =
+      field * fermiSurfaceRelaxationTimeConductivity charge densityOfStates
+        (speed ^ 2 / 2) τ := by
+  have h := AngularHarmonics.circleMean_mul_affineCosine
+    0 speed 0 (charge * field * speed * τ.lifetime)
+  simp only [zero_add, zero_mul] at h
+  rw [h]
+  unfold fermiSurfaceRelaxationTimeConductivity
   ring
 
 end
