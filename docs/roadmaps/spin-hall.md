@@ -402,6 +402,13 @@ proves equality with the oriented link sum on finite sites before bounded
 second quantization. This does not cover arbitrary link fluxes or a periodic
 vector potential with nontrivial holonomy.
 
+The generator is now derived directly by differentiating finite matrix entries
+(`Finsupp.hasAlgebraicDerivAt_of_matrixEntries`). The source-dependent measured
+current is the position commutator of the conjugated hopping; its mixed contact
+follows from `HasAlgebraicDerivAt.lie_const` and linear transport. The theorem
+`boundedMixedDirectionalPeierlsCurrent_eq_bondSum` retains the previous link-current
+expression at every source, not only at zero.
+
 The shared `GeometricCurrent.boundedDirectionalPeierlsHamiltonian_zero`
 identifies the zero-source family with the original bounded hopping
 Hamiltonian (including onsite terms).
