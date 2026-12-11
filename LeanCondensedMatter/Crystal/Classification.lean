@@ -167,7 +167,7 @@ space. In this basis every diagonal coefficient of the point-group linear part i
 Trace integrality holds in every finite rank; its planar specialization is the arithmetic input
 to the crystallographic restriction. -/
 theorem exists_int_trace_pointGroup [FiniteDimensional ℝ V]
-    {ι : Type*} [Fintype ι]
+    {ι : Type*} [Finite ι]
     (X : AtomicConfiguration E Species)
     (hX : X.Periodic (V := V)) (g : X.pointGroup (V := V))
     (b : Module.Basis ι ℤ
@@ -175,6 +175,7 @@ theorem exists_int_trace_pointGroup [FiniteDimensional ℝ V]
     ∃ z : ℤ, LinearMap.trace ℝ V
       (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = (z : ℝ) := by
   classical
+  letI : Fintype ι := Fintype.ofFinite ι
   let L : Submodule ℤ V :=
     AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))
   letI : DiscreteTopology L := hX.discreteTranslations
@@ -456,7 +457,7 @@ theorem pointGroup_crystallographic_restriction
 /-- The Gram matrix of a basis of a full periodic translation lattice is positive
 definite. This is the metric input for classifying Bravais lattice shapes. -/
 theorem translation_lattice_gram_posDef
-    [FiniteDimensional ℝ V] {ι : Type*} [Fintype ι]
+    [FiniteDimensional ℝ V] {ι : Type*}
     (X : AtomicConfiguration E Species) (hX : X.Periodic (V := V))
     (b : Module.Basis ι ℤ
       (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))) :
