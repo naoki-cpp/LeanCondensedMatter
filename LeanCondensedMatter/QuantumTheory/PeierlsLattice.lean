@@ -46,6 +46,52 @@ theorem peierlsBondHamiltonian_zero (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →
         K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x := by
   simp [peierlsBondHamiltonian]
 
+/-- An exact-difference Peierls source is diagonal conjugation of the
+one-particle hopping operator. The diagonal phases are mutually inverse.
+The arbitrary test f need not be a geometric coordinate or real-valued. -/
+noncomputable def peierlsDiagonalHamiltonian
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ) :
+    (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
+  Finsupp.diagonalOperator (fun x => peierlsPhase (-peierlsCoupling ℏ q) (f x * A)) *
+    (K * Finsupp.diagonalOperator (fun x => peierlsPhase (peierlsCoupling ℏ q) (f x * A)))
+
+/-- On finite sites the exact-difference conjugation reproduces the oriented
+Peierls link sum, including diagonal entries. Independent link sources are
+not assumed to admit such a scalar potential. -/
+theorem peierlsDiagonalHamiltonian_eq_bondSum [Fintype Site]
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ) :
+    K.peierlsDiagonalHamiltonian f ℏ q A =
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        K.peierlsBondHamiltonian ℏ q x y ((f y - f x) * A) := by
+  let H := K.peierlsDiagonalHamiltonian f ℏ q A
+  have hentry (x y : Site) : H (Finsupp.single y 1) x =
+      peierlsPhase (peierlsCoupling ℏ q) ((f y - f x) * A) * K.amplitude x y := by
+    dsimp only [H, peierlsDiagonalHamiltonian]
+    rw [Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply]
+    unfold peierlsPhase
+    rw [← Complex.exp_add]
+    congr 2
+    ring
+  have hs (x y : Site) : peierlsPhase (peierlsCoupling ℏ q) ((f x - f y) * A) =
+      peierlsPhase (-peierlsCoupling ℏ q) ((f y - f x) * A) := by
+    unfold peierlsPhase
+    congr 1
+    ring
+  change H = _
+  calc
+    H = (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        (H (Finsupp.single y 1) x • Finsupp.matrixUnit x y +
+          H (Finsupp.single x 1) y • Finsupp.matrixUnit y x) :=
+      Finsupp.eq_half_sum_matrixUnit_add_swap H
+    _ = _ := by
+      refine congrArg (fun T : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) => (2 : ℂ)⁻¹ • T) ?_
+      apply Finset.sum_congr rfl
+      intro x _
+      apply Finset.sum_congr rfl
+      intro y _
+      simp only [hentry x y, hentry y x, hs x y, peierlsBondHamiltonian, smul_smul]
+
+
 /-- The one-particle continuity-derived current on an oriented bond. -/
 noncomputable def oneParticleBondCurrent (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) :
