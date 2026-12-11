@@ -1,7 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.ScatteringRate
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate
-import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
+import LeanCondensedMatter.Transport.Analysis.FermiSurface
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -67,15 +67,14 @@ theorem isotropicUpperBandSingleParticleAngularWeight_eq
 /-- Upper-band transport mean, weighted by `1 - cos θ`. -/
 def isotropicUpperBandTransportAngularWeight
     (v m fermiEnergy : ℝ) : ℝ :=
-  AngularHarmonics.circleMean (fun θ =>
-    upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy θ * (1 - Real.cos θ))
+  circleTransportRate (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
 
 /-- The scalar-disorder transport angular weight is `(1 + 3 m²/ε_F²)/4`. -/
 theorem isotropicUpperBandTransportAngularWeight_eq
     (v m fermiEnergy : ℝ) :
     isotropicUpperBandTransportAngularWeight v m fermiEnergy =
       (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4 := by
-  unfold isotropicUpperBandTransportAngularWeight
+  unfold isotropicUpperBandTransportAngularWeight circleTransportRate
   rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine]
   have h (θ : ℝ) : 1 - Real.cos θ = 1 + (-1) * Real.cos θ := by ring
   simp_rw [h]
