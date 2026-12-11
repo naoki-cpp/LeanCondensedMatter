@@ -2347,10 +2347,12 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Vertex/Born/WeakDisorder.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung",
-        "LeanCondensedMatter.QuantumTheory.ScatteringRate"
+        "LeanCondensedMatter.QuantumTheory.ScatteringRate",
+        "LeanCondensedMatter.Transport.Analysis.FermiSurface"
       ],
       "externalImportCount": 7
     },
@@ -6625,7 +6627,7 @@
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.PolarFourier",

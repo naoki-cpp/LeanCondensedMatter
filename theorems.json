@@ -35770,8 +35770,8 @@
     ],
     "dependencies": [
       "HasAlgebraicDerivAt.add",
-      "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsForwardPhase_zero",
-      "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsReversePhase_zero",
+      "LinearMap.peierlsBondHamiltonian_zero",
+      "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsPhase_zero",
       "hasAlgebraicDerivAt_smul_const"
     ],
     "crossModuleDirectWrapper": false,
@@ -35817,8 +35817,7 @@
     ],
     "dependencies": [
       "HasAlgebraicDerivAt.add",
-      "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsForwardPhase_zero",
-      "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsReversePhase_zero",
+      "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsPhase_zero",
       "hasAlgebraicDerivAt_smul_const"
     ],
     "crossModuleDirectWrapper": false,
@@ -36276,52 +36275,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ℏ q : ℂ) (x y : Site),\n  K.oneParticleBondContact ℏ q x y =\n    -QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q ^ 2 • K.peierlsBondHamiltonian ℏ q x y 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearMap.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero",
-    "module": "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
-    "externalAxioms": [],
-    "docString": "The bond contact is the zero-source Peierls bond Hamiltonian multiplied by\n`-(i q / ℏ)²`. This is the bond-level diamagnetic identity behind the contact term.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearMap.oneParticleMixedTestContact_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero"
-    ],
-    "dependencies": [
-      "LinearMap.peierlsBondHamiltonian_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearMap.oneParticleMixedTestContact_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Site : Type u_1} [inst : Fintype Site] (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (measured source : Site → ℂ) (ℏ q : ℂ),\n  -QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q ^ 2 •\n      ⁅⁅K, Finsupp.diagonalOperator source⁆, Finsupp.diagonalOperator measured⁆ =\n    2⁻¹ • ∑ x, ∑ y, ((measured y - measured x) * (source y - source x)) • K.oneParticleBondContact ℏ q x y",
     "standardAxioms": [
       "Classical.choice",
@@ -36346,7 +36299,6 @@
     "dependencies": [
       "Finsupp.eq_half_sum_matrixUnit_add_swap",
       "Finsupp.lie_diagonalOperator_single_apply",
-      "LinearMap.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero",
       "LinearMap.peierlsBondHamiltonian_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -36391,8 +36343,7 @@
       "SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent_zero"
     ],
     "dependencies": [
-      "QuantumTheory.PeierlsPhase.peierlsForwardPhase_zero",
-      "QuantumTheory.PeierlsPhase.peierlsReversePhase_zero"
+      "QuantumTheory.PeierlsPhase.peierlsPhase_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -36433,24 +36384,29 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearMap.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero",
+      "LinearMap.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero",
       "LinearMap.oneParticleMixedTestContact_eq_bondSum",
+      "SecondQuantization.Fermionic.Lattice.boundedBondContact_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian"
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerBondContact_zero_charge",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_zero_hopping"
     ],
     "dependencies": [
-      "QuantumTheory.PeierlsPhase.peierlsForwardPhase_zero",
-      "QuantumTheory.PeierlsPhase.peierlsReversePhase_zero"
+      "QuantumTheory.PeierlsPhase.peierlsPhase_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearMap.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero",
+      "LinearMap.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero",
       "LinearMap.oneParticleMixedTestContact_eq_bondSum",
+      "SecondQuantization.Fermionic.Lattice.boundedBondContact_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
-      "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian"
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerBondContact_zero_charge",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian",
+      "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_zero_hopping"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42646,7 +42602,9 @@
     "dependents": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.0.Matrix.pow_eq_one_of_charpoly_dvd_X_pow_sub_one"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -42689,7 +42647,7 @@
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
     ],
     "dependencies": [
-      "Matrix.pow_three_eq_one_of_trace_neg_one_det_one"
+      "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.0.Matrix.pow_eq_one_of_charpoly_dvd_X_pow_sub_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42718,7 +42676,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -42730,17 +42688,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one",
-      "Matrix.pow_six_eq_one_of_trace_one_det_one"
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.0.Matrix.pow_eq_one_of_charpoly_dvd_X_pow_sub_one"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one",
-      "Matrix.pow_six_eq_one_of_trace_one_det_one"
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59230,7 +59188,6 @@
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.continuous_trace_comp_right_of_diagonal",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_apply",
       "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
       "QuantumTheory.LinearResponse.norm_lie_heisenbergEvolution_le"
     ],
@@ -60004,7 +59961,6 @@
     ],
     "dependencies": [
       "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_apply",
       "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian"
     ],
     "crossModuleDirectWrapper": false,
@@ -61295,7 +61251,6 @@
     "dependencies": [
       "ContinuousLinearMap.hasDerivAt_adjointConjugate",
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentInteractionPropagator_zero_of_bound",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_apply",
       "QuantumTheory.LinearResponse.timeDependentInteractionPropagator_zero_coupling"
     ],
     "crossModuleDirectWrapper": false,
@@ -61591,66 +61546,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (t : ℝ) (A : H →L[ℂ] H),\n  (QuantumTheory.LinearResponse.heisenbergEvolution U t) A =\n    star ↑(U (Multiplicative.ofAdd t)) * A * ↑(U (Multiplicative.ofAdd t))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.heisenbergEvolution_apply",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density",
-      "QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedObservable_zero_of_bound",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_symmetry",
-      "QuantumTheory.LinearResponse.isStationary_toNormalizedFunctional_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
-      "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density",
-      "QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedObservable_zero_of_bound",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_eq_self_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_symmetry",
-      "QuantumTheory.LinearResponse.isStationary_toNormalizedFunctional_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.norm_heisenbergEvolution",
-      "SecondQuantization.Common.isStationary_grandCanonicalGibbsDensityOperator"
-    ],
-    "compiledConsumerCount": 9,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [
-      "Unitary.conjStarAlgAut_star_apply"
-    ],
-    "mathlibReplacementCandidateCount": 1
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : H →L[ℂ] H),\n  Commute (↑system.hamiltonian) A →\n    ∀ (t : ℝ),\n      (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system) t) A =\n        A",
     "standardAxioms": [
       "Classical.choice",
@@ -61676,8 +61571,7 @@
       "QuantumTheory.LinearResponse.heisenbergObservable_eq_self_of_commute_hamiltonian"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_apply"
+      "QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -61735,7 +61629,6 @@
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.continuous_heisenberg_source"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.heisenbergEvolution_apply",
       "QuantumTheory.LinearResponse.star_freePropagator"
     ],
     "crossModuleDirectWrapper": false,
@@ -61843,9 +61736,7 @@
       "QuantumTheory.LinearResponse.commutatorSusceptibility_symmetry",
       "QuantumTheory.LinearResponse.expectation_heisenbergEvolution_symmetry"
     ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.heisenbergEvolution_apply"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -62775,8 +62666,7 @@
     "dependencies": [
       "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
       "QuantumTheory.DensityOperator.toNormalizedFunctional_apply",
-      "QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_apply"
+      "QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -63144,9 +63034,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
       "_private.LeanCondensedMatter.Transport.Disorder.Dynamics.0.QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configuration_trajectory_eq_of_common_initial"
     ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.heisenbergEvolution_apply"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -69447,6 +69335,48 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient_y_massless"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (v m probeEnergy : ℝ),\n  probeEnergy ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m\n        probeEnergy =\n      (AngularHarmonics.circleMean fun θ =>\n          QuantumTheory.Models.MassiveDirac.upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy θ * Real.cos θ) /\n        AngularHarmonics.circleMean\n          (QuantumTheory.Models.MassiveDirac.upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder",
+    "externalAxioms": [],
+    "docString": "The microscopic weak-disorder RA rung is the first cosine moment of\nthe shell gain kernel divided by its total loss weight. This identifies\nthe scalar longitudinal rung with the normalized Boltzmann gain on the\nfirst angular harmonic, not merely the final lifetime ratio.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq",
+      "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -79968,7 +79898,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -79980,6 +79910,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight"
     ],
     "dependencies": [
@@ -79989,9 +79920,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -80013,7 +79945,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -80025,6 +79957,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq"
     ],
     "dependencies": [
@@ -80034,9 +79967,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93741,7 +93675,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ℏ q : ℂ),\n  HasDerivAt (QuantumTheory.PeierlsPhase.peierlsForwardPhase ℏ q) (-QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) 0",
+    "statement": "∀ (c : ℂ), HasDerivAt (QuantumTheory.PeierlsPhase.peierlsPhase c) (-c) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93753,10 +93687,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsForwardPhase_zero",
+    "name": "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsPhase_zero",
     "module": "LeanCondensedMatter.QuantumTheory.PeierlsPhase",
     "externalAxioms": [],
-    "docString": "The forward Peierls phase has derivative `-i q / ℏ` at zero.",
+    "docString": "The same scalar derivative applies to either signed orientation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -93785,51 +93719,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ℏ q : ℂ),\n  HasDerivAt (QuantumTheory.PeierlsPhase.peierlsReversePhase ℏ q) (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.PeierlsPhase.hasDerivAt_peierlsReversePhase_zero",
-    "module": "LeanCondensedMatter.QuantumTheory.PeierlsPhase",
-    "externalAxioms": [],
-    "docString": "The reverse Peierls phase has derivative `i q / ℏ` at zero.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearMap.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero",
-      "LinearMap.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearMap.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero",
-      "LinearMap.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (ℏ q : ℂ), QuantumTheory.PeierlsPhase.peierlsForwardPhase ℏ q 0 = 1",
+    "statement": "∀ (c : ℂ), QuantumTheory.PeierlsPhase.peierlsPhase c 0 = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93841,51 +93731,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.PeierlsPhase.peierlsForwardPhase_zero",
-    "module": "LeanCondensedMatter.QuantumTheory.PeierlsPhase",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearMap.peierlsBondCurrentOperator_zero",
-      "LinearMap.peierlsBondHamiltonian_zero"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearMap.peierlsBondCurrentOperator_zero",
-      "LinearMap.peierlsBondHamiltonian_zero"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (ℏ q : ℂ), QuantumTheory.PeierlsPhase.peierlsReversePhase ℏ q 0 = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.PeierlsPhase.peierlsReversePhase_zero",
+    "name": "QuantumTheory.PeierlsPhase.peierlsPhase_zero",
     "module": "LeanCondensedMatter.QuantumTheory.PeierlsPhase",
     "externalAxioms": [],
     "docString": null,
@@ -100491,6 +100337,90 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (W f : ℝ → ℝ),\n  Continuous W →\n    Continuous f →\n      ∀ (φ : ℝ),\n        QuantumTheory.Transport.circleCollision W f φ =\n          QuantumTheory.Transport.circleGain W f φ - AngularHarmonics.circleMean W * f φ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.circleCollision_eq_gain_sub",
+    "module": "LeanCondensedMatter.Transport.Analysis.FermiSurface",
+    "externalAxioms": [],
+    "docString": "The gain and loss terms have the same angular measure and kernel.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Transport.circleCollision_eq_neg_source_iff_gain_fixedPoint",
+      "QuantumTheory.Transport.circleGain_firstHarmonic"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.circleCollision_eq_neg_source_iff_gain_fixedPoint",
+      "QuantumTheory.Transport.circleGain_firstHarmonic"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (W f source : ℝ → ℝ),\n  Continuous W →\n    Continuous f →\n      AngularHarmonics.circleMean W ≠ 0 →\n        ∀ (φ : ℝ),\n          QuantumTheory.Transport.circleCollision W f φ = -source φ ↔\n            f φ = (source φ + QuantumTheory.Transport.circleGain W f φ) / AngularHarmonics.circleMean W",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.circleCollision_eq_neg_source_iff_gain_fixedPoint",
+    "module": "LeanCondensedMatter.Transport.Analysis.FermiSurface",
+    "externalAxioms": [],
+    "docString": "At nonzero total scattering rate, the stationary shell collision equation\nis equivalent to a fixed-point equation for the normalized angular gain.\nThis is the on-shell ladder algebra; identifying the gain with a microscopic\nretarded-advanced rung requires a separate shell-limit theorem. The source\nand response are arbitrary continuous angular profiles, not just first harmonics.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.circleCollision_eq_gain_sub"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    (∀ (θ : ℝ), W (2 * Real.pi - θ) = W θ) →\n      ∀ (a b φ : ℝ),\n        QuantumTheory.Transport.circleCollision W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =\n          -QuantumTheory.Transport.circleTransportRate W * (a * Real.cos φ + b * Real.sin φ)",
     "standardAxioms": [
       "Classical.choice",
@@ -100511,7 +100441,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandCollision_firstHarmonic",
-      "QuantumTheory.Transport.circleCollision_stationary_electricField"
+      "QuantumTheory.Transport.circleCollision_stationary_electricField",
+      "QuantumTheory.Transport.circleGain_firstHarmonic"
     ],
     "dependencies": [
       "AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg"
@@ -100520,9 +100451,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandCollision_firstHarmonic",
-      "QuantumTheory.Transport.circleCollision_stationary_electricField"
+      "QuantumTheory.Transport.circleCollision_stationary_electricField",
+      "QuantumTheory.Transport.circleGain_firstHarmonic"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100567,6 +100499,92 @@
       "QuantumTheory.Models.MassiveDirac.stationaryBornFermiCircle_current_eq"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    (∀ (θ : ℝ), W (2 * Real.pi - θ) = W θ) →\n      ∀ (a b φ : ℝ),\n        QuantumTheory.Transport.circleGain W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =\n          (AngularHarmonics.circleMean fun θ => W θ * Real.cos θ) * (a * Real.cos φ + b * Real.sin φ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.circleGain_firstHarmonic",
+    "module": "LeanCondensedMatter.Transport.Analysis.FermiSurface",
+    "externalAxioms": [],
+    "docString": "The unnormalized gain action on the first harmonic has eigenvalue\nequal to the first cosine moment. Dividing by the total scattering weight\ngives the normalized ladder eigenvalue.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.circleCollision_eq_gain_sub",
+      "QuantumTheory.Transport.circleCollision_firstHarmonic",
+      "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (W : ℝ → ℝ),\n  Continuous W →\n    QuantumTheory.Transport.circleTransportRate W =\n      AngularHarmonics.circleMean W - AngularHarmonics.circleMean fun θ => W θ * Real.cos θ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos",
+    "module": "LeanCondensedMatter.Transport.Analysis.FermiSurface",
+    "externalAxioms": [],
+    "docString": "The transport rate is the total angular loss rate minus the first\ncosine gain moment.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+      "QuantumTheory.Transport.circleGain_firstHarmonic"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+      "QuantumTheory.Transport.circleGain_firstHarmonic"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -138555,7 +138573,6 @@
     "dependencies": [
       "LinearPMap.inner_stoneEvolution_eigenvector",
       "QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal",
-      "QuantumTheory.LinearResponse.heisenbergEvolution_apply",
       "SecondQuantization.Common.completedBasisState_mem_completedDiagonalDomain",
       "SecondQuantization.Common.completedDiagonalOperator_basisState",
       "SecondQuantization.Common.completedDiagonalOperator_isSelfAdjoint_of_star",
@@ -146834,9 +146851,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian"
     ],
-    "dependencies": [
-      "LinearMap.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -146878,7 +146893,9 @@
     "dependents": [
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "LinearMap.peierlsBondHamiltonian_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -148816,7 +148833,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "LinearMap.peierlsBondHamiltonian_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -149033,7 +149052,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LinearMap.ofFiniteAmplitudes_apply"
+      "LinearMap.ofFiniteAmplitudes_apply",
+      "LinearMap.peierlsBondHamiltonian_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -172785,6 +172805,52 @@
       "SphericalMoments.sphericalAverage_evenQuarticPolynomial"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : CommRing R] {n : Type u_2} [inst_1 : Fintype n] [inst_2 : DecidableEq n] (M : Matrix n n R)\n  (k : ℕ), M.charpoly ∣ Polynomial.X ^ k - 1 → M ^ k = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly.0.Matrix.pow_eq_one_of_charpoly_dvd_X_pow_sub_one",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
+    "externalAxioms": [],
+    "docString": "A characteristic polynomial dividing `X ^ k - 1` gives a power identity by\nCayley–Hamilton. The exponent is not necessarily the exact order.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Matrix.pow_four_eq_one_of_trace_zero_det_one",
+      "Matrix.pow_six_eq_one_of_trace_one_det_one",
+      "Matrix.pow_three_eq_one_of_trace_neg_one_det_one"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Matrix.pow_four_eq_one_of_trace_zero_det_one",
+      "Matrix.pow_six_eq_one_of_trace_one_det_one",
+      "Matrix.pow_three_eq_one_of_trace_neg_one_det_one"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
