@@ -296,7 +296,7 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
   have h := (K.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero f ℏ q).map D
   change HasAlgebraicDerivAt (fun A => D (K.peierlsDiagonalHamiltonian f ℏ q A))
     (-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • D ⁅K, Finsupp.diagonalOperator f⁆)) 0
-  simpa only [map_smul, neg_smul] using h
+  simpa only [map_smul, neg_smul, map_neg] using h
 
 /-- Differentiating a measured current along an independent Peierls source gives the mixed contact. -/
 theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
