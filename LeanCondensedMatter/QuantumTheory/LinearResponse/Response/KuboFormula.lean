@@ -196,6 +196,13 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
   rw [hasDerivAt_iff_tendsto] at h
   simpa [timeDependentPerturbedExpectationFunctional_apply, Function.comp_def] using h
 
+-- Normalize the first variation without expanding the dynamics or expectation.
+private theorem firstVariation_eq_commutator_add
+    (B K C : H →L[ℂ] H) (hK : star K = -K) :
+    star K * B + C + B * K = ⁅B, K⁆ + C := by
+  rw [hK, neg_mul, LieRing.of_associative_ring_bracket, sub_eq_add_neg,
+    add_comm (-(K * B) + C) (B * K), ← add_assoc]
+
 /-- Hermiticity of the perturbation gives the commutator response plus the explicit derivative
 of the measured observable. -/
 theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint
@@ -219,8 +226,12 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
       U hbar expectation hA hM hV ht
   have hK := star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint
     U hbar V hVself t
-  simpa [LieRing.of_associative_ring_bracket, hK, sub_eq_add_neg, map_add, map_neg,
-    add_comm, add_left_comm, add_assoc] using h
+  have harg := firstVariation_eq_commutator_add
+    (heisenbergEvolution U t (A 0))
+    (timeDependentPropagatorFirstVariation U hbar V t)
+    (heisenbergEvolution U t A') hK
+  rw [harg, map_add] at h
+  exact h
 
 /-- The continuous linear functional `X ↦ ω(A X - X A)`. -/
 private noncomputable def commutatorExpectation
