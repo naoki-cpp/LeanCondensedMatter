@@ -183,7 +183,11 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
       0 := by
   have h := (expectation.toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
     (hasDerivAt_timeDependentPerturbedObservable_zero_of_bound U hbar hA hM hV ht)
-  simpa only [timeDependentPerturbedExpectationFunctional_apply, Function.comp_def] using h
+  -- The restricted scalar action and the ambient real module instance need not
+  -- be definitionally equal in HasDerivAt; compare their difference quotients.
+  rw [hasDerivAt_iff_tendsto]
+  rw [hasDerivAt_iff_tendsto] at h
+  simpa [timeDependentPerturbedExpectationFunctional_apply, Function.comp_def] using h
 
 -- Normalize the first variation without expanding the dynamics or expectation.
 private theorem firstVariation_eq_commutator_add
