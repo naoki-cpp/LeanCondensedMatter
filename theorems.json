@@ -15157,7 +15157,8 @@
     "dependencies": [
       "Finpartition.replicaPolynomial_eq_sum_descPochhammer_stirling",
       "Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq",
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
+      "Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence",
+      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -27522,8 +27523,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.card_partitions_with_card_parts_eq_stirlingSecond",
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
+      "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial",
+      "Finpartition.card_partitions_with_card_parts_eq_stirlingSecond"
     ],
     "dependencies": [
       "Finpartition.sum_blockContaining_card_mul",
@@ -27532,8 +27533,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.card_partitions_with_card_parts_eq_stirlingSecond",
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
+      "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial",
+      "Finpartition.card_partitions_with_card_parts_eq_stirlingSecond"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -175963,7 +175964,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -175976,57 +175977,12 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
+      "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial"
     ],
     "dependencies": [
       "PowerSeries.egfCoeff_C_mul",
       "PowerSeries.egfCoeff_derivative",
       "PowerSeries.egfCoeff_mul"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {R : Type u_2} [inst : DecidableEq α] [inst_1 : Field R] [CharZero R] {Z : PowerSeries R},\n  PowerSeries.constantCoeff Z = 1 →\n    ∀ (s : Finset α) (k : ℕ),\n      ↑s.card.factorial / ↑k.factorial * (PowerSeries.coeff s.card) ((Z - 1) ^ k) =\n        ∑ π, Finpartition.partitionProduct (fun T => ↑T.card.factorial * (PowerSeries.coeff T.card) Z) ↑π",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum",
-    "module": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica",
-    "externalAxioms": [],
-    "docString": "The falling-factorial coefficient in the power-series replica polynomial is the sum of\nproducts of factorial-normalized moments over set partitions with the corresponding number of\nblocks.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial"
-    ],
-    "dependencies": [
-      "Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence",
-      "_private.LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica.0.Combinatorics.egfBlockCoeff_succ_succ"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
