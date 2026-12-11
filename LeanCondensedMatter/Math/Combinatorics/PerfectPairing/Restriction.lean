@@ -11,7 +11,8 @@ set_option linter.style.header false
 # Pairing restriction and binary decomposition
 
 A `PairingOn α` can be restricted to any partner-invariant predicate on `α`. The canonical
-restriction is itself a `PairingOn` on the invariant subtype; an arbitrary equivalence may then
+restriction is the native `Equiv.Perm.subtypePerm` on the invariant subtype; its cycles are
+exactly the selected two-element orbits. An arbitrary equivalence may then
 transport that pairing to any target type.
 
 The ordered finite `Pairing n` inherits this construction directly. Diagrammatic users remain
@@ -36,16 +37,8 @@ noncomputable def PairingOn.restrict {α : Type*} (pairing : PairingOn α)
     (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.partner i)) :
     PairingOn {i : α // p i} where
   partner := pairing.partner.subtypePerm fun i => (hpartner i).symm
-  partner_involutive := by
-    intro i
-    apply Subtype.ext
-    simp only [Equiv.Perm.subtypePerm_apply]
-    exact pairing.partner_involutive i
-  partner_ne := by
-    intro i hi
-    apply pairing.partner_ne i
-    have hv := congrArg Subtype.val hi
-    simpa only [Equiv.Perm.subtypePerm_apply] using hv
+  partner_involutive := fun i => Subtype.ext (pairing.partner_involutive i)
+  partner_ne := fun i hi => pairing.partner_ne i (congrArg Subtype.val hi)
 
 /-- The restricted pairing has the ambient partner as its underlying value. -/
 @[simp]
@@ -54,8 +47,7 @@ theorem PairingOn.restrict_partner_val {α : Type*} (pairing : PairingOn α)
     (i : {i : α // p i}) :
     (((pairing.restrict p hpartner).partner i : {i : α // p i}) : α) =
       pairing.partner i :=
-  congrArg Subtype.val
-    (Equiv.Perm.subtypePerm_apply pairing.partner (fun x => (hpartner x).symm) i)
+  rfl
 
 /-- Restrict a pairing to a partner-invariant subtype and transport the result along an arbitrary
 equivalence to the target type. -/
@@ -138,11 +130,8 @@ theorem PairingOn.restrictAlongEquiv_change_coordinates
     (P.restrictAlongEquiv p hp e).transport (e.symm.trans f).symm =
       P.restrictAlongEquiv p hp f := by
   unfold PairingOn.restrictAlongEquiv
-  rw [PairingOn.transport_trans]
-  congr 1
-  apply Equiv.ext
-  intro x
-  simp
+  rw [PairingOn.transport_trans, Equiv.symm_trans, Equiv.symm_symm,
+    Equiv.trans_assoc, Equiv.self_trans_symm, Equiv.trans_refl]
 
 /-- Restrict a perfect pairing on a dependent disjoint union to one
 fiber when partners preserve the fiber index. -/
@@ -195,15 +184,7 @@ theorem PairingOn.facingLeg_mem_and_partner_not_mem {α : Type*} (P : PairingOn 
     (h : (p cut ∧ ¬ p (P.partner cut)) ∨ (p (P.partner cut) ∧ ¬ p cut)) :
     p (P.facingLeg p cut) ∧ ¬ p (P.partner (P.facingLeg p cut)) := by
   classical
-  unfold PairingOn.facingLeg
-  split_ifs with hc
-  · rcases h with ⟨_, hout⟩ | ⟨_, hout⟩
-    · exact ⟨hc, hout⟩
-    · exact False.elim (hout hc)
-  · rcases h with ⟨hin, _⟩ | ⟨hin, hout⟩
-    · exact False.elim (hc hin)
-    · rw [P.partner_involutive cut]
-      exact ⟨hin, hout⟩
+  by_cases hc : p cut <;> simpa [PairingOn.facingLeg, hc] using h
 
 /-- A member of a pair crossing a predicate boundary is its facing endpoint. -/
 theorem PairingOn.eq_facingLeg_of_mem {α : Type*} (P : PairingOn α)
@@ -214,10 +195,7 @@ theorem PairingOn.eq_facingLeg_of_mem {α : Type*} (P : PairingOn α)
   classical
   rcases hpair with rfl | rfl
   · simp [PairingOn.facingLeg, hmem]
-  · have hn : ¬ p cut := by
-      rcases h with ⟨_, hout⟩ | ⟨_, hout⟩
-      · exact False.elim (hout hmem)
-      · exact hout
+  · have hn : ¬ p cut := by simpa [hmem] using h
     simp [PairingOn.facingLeg, hn]
 
 /-- A pair contained in a selected domain is distinct from a pair crossing its boundary. -/
@@ -358,12 +336,9 @@ noncomputable def PairingOn.splitEquiv (e : α ⊕ β ≃ γ) :
   right_inv PQ := by
     obtain ⟨P, Q⟩ := PQ
     apply Prod.ext
-    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq
-        (fun i => e (Sum.inl i)) (fun _ _ he => Sum.inl.inj (e.injective he))
-        (PairingOn.isSplit_ofSplit e P Q) P (PairingOn.ofSplit_partner_inl e P Q)
-    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq
-        (fun i => e (Sum.inr i)) (fun _ _ he => Sum.inr.inj (e.injective he))
-        (PairingOn.isSplit_inr e (PairingOn.isSplit_ofSplit e P Q)) Q
+    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq _ _ _ P
+        (PairingOn.ofSplit_partner_inl e P Q)
+    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq _ _ _ Q
         (PairingOn.ofSplit_partner_inr e P Q)
 
 end Inverse
