@@ -159,8 +159,8 @@ theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
       table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
     let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
     have hden : HasDerivAt (fun x : ℂ => d + x) 1 z := by
-      simpa only [id, zero_add] using
-        (hasDerivAt_const z d).add (hasDerivAt_id z)
+      apply (hasDerivAt_const_add_iff d).2
+      exact hasDerivAt_id z
     change HasDerivAt (fun x : ℂ => N / (d + x)) (-N / (d + z) ^ 2) z
     simpa only [zero_mul, mul_one, zero_sub] using
       (hasDerivAt_const z N).fun_div hden hd
