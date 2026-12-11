@@ -111,6 +111,27 @@ def continuumBornUpperBandTransportScatteringRate
       v fermiEnergy disorderStrength hbar *
     isotropicUpperBandTransportAngularWeight v m fermiEnergy
 
+/-- The microscopic Fermi-circle collision acts on every first angular
+harmonic with the negative transport scattering rate. The prefactor is the
+same one checked against single-particle Born damping above. -/
+theorem continuumBornUpperBandCollision_firstHarmonic
+    (v m fermiEnergy disorderStrength hbar a b φ : ℝ) :
+    continuumBornUpperBandFermiCircleRatePrefactor v fermiEnergy disorderStrength hbar *
+      circleCollision (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
+        (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
+      -continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar *
+        (a * Real.cos φ + b * Real.sin φ) := by
+  have hW : Continuous (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy) := by
+    rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine]
+    exact continuous_const.add (continuous_const.mul Real.continuous_cos)
+  have hsym : ∀ θ, upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy (2 * Real.pi - θ) =
+      upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy θ := by
+    intro θ
+    simp only [upperBandFermiSurfaceScalarOverlapWeight, Real.cos_two_pi_sub]
+  rw [circleCollision_firstHarmonic _ hW hsym]
+  unfold continuumBornUpperBandTransportScatteringRate isotropicUpperBandTransportAngularWeight
+  ring
+
 /-- Closed physical-momentum expression for the upper-band Born transport scattering rate. -/
 theorem continuumBornUpperBandTransportScatteringRate_eq
     (v m fermiEnergy disorderStrength hbar : ℝ)
