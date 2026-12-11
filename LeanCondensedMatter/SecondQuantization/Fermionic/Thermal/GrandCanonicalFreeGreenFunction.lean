@@ -182,13 +182,20 @@ private theorem connected_four_fields_eq_green_product
       Complex.one_add_exp_ofReal_ne_zero (Common.FieldLabel.energyShift ξ a.label * β))
   have hcc : w (op a * op c) = 0 := by
     change grandCanonicalTimedFieldPairContraction ε β μ a c = 0
-    rw [grandCanonicalTimedFieldPairContraction_eq, ← hE,
-      grandCanonicalFiniteGibbsExpectation_pair]
+    rw [grandCanonicalTimedFieldPairContraction_eq]
+    have hz := grandCanonicalFiniteGibbsExpectation_pair ε β μ a.label c.label
+    rw [hE] at hz
+    change w ((bareExternalFieldOperator a.label).comp
+      (bareExternalFieldOperator c.label)) = _ at hz
+    change _ * _ * w ((bareExternalFieldOperator a.label).comp
+      (bareExternalFieldOperator c.label)) = 0
+    rw [hz]
     simp [a, c, Common.FieldLabel.exchangeValue]
   have hg1 : grandCanonicalFreeGreenFunction ε β μ j k τ τ' =
       -w (op b * op c) := by
     rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
       Common.timeOrderedProduct_of_gt _ _ _ h, hE]
+    rfl
   have hg2 : grandCanonicalFreeGreenFunction ε β μ l i τ' τ =
       w (op a * op d) := by
     rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
