@@ -938,11 +938,14 @@ theorem inner_regularizedBornCollisionIntegral_diag
         ((η : ℂ) + Complex.I * (x : ℂ))⁻¹) =
       ((2 * Lorentzian.spectralKernel x η : ℝ) : ℂ) *
         ((occupation m : ℂ) - (occupation n : ℂ)) := by
-    rw [hx, Complex.ofReal_neg, mul_neg, ← sub_eq_add_neg,
-      ← Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
-    ring
+    rw [hx, Complex.ofReal_neg, mul_neg, ← sub_eq_add_neg]
+    calc
+      _ = (((η : ℂ) + Complex.I * (x : ℂ))⁻¹ +
+          ((η : ℂ) - Complex.I * (x : ℂ))⁻¹) *
+          ((occupation m : ℂ) - (occupation n : ℂ)) := by ring
+      _ = _ := by rw [Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
   rw [hcoeff]
-  rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+  simp only [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro ω _
   let V := (ensemble.impurityPotential ω).1
