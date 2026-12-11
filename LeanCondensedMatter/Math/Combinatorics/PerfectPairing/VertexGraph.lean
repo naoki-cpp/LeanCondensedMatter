@@ -284,8 +284,9 @@ theorem PairingOn.vertexGraphWithoutPair_partner
     exact ⟨hne, leg, (h leg).mpr hp, fun he => hl (pairing.partner.injective he), hv, hw⟩
 
 /-- The original vertex graph is recovered by adjoining the edge underlying the removed
-pair. This equality retains any parallel pairs in the cut graph and lets
-standard `SimpleGraph` edge-deletion and bridge theory be used downstream. -/
+pair. This equality retains any parallel pairs in the cut graph and permits
+reachability arguments via adjoining one simple edge. Deleting the projected
+simple edge itself is not in general equivalent to deleting one partner orbit. -/
 theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
     {Leg Vertex : Type*} (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
     (cut : Leg) :
@@ -324,6 +325,25 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
       · refine ⟨hne, pairing.partner cut, hv.symm, ?_⟩
         rw [pairing.partner_involutive cut]
         exact hw.symm
+
+/-- In a preconnected half-edge graph, deleting one edge preserves preconnectedness
+if and only if its endpoints remain reachable. This is the usual non-bridge
+criterion (Diestel, *Graph Theory*, §1.4), applied to individual partner orbits,
+not to edges of the projected simple graph. Loops and parallel edges are allowed. -/
+theorem PairingOn.preconnected_withoutPair_iff_reachable_endpoints
+    {Leg Vertex : Type*} (P : PairingOn Leg) (vertex : Leg → Vertex)
+    (hconnected : (P.vertexGraph vertex).Preconnected) (cut : Leg) :
+    (P.vertexGraphWithoutPair vertex cut).Preconnected ↔
+      (P.vertexGraphWithoutPair vertex cut).Reachable
+        (vertex cut) (vertex (P.partner cut)) := by
+  constructor
+  · exact fun h => h _ _
+  · intro hab u v
+    apply SimpleGraph.reachable_sup_edge_of_reachable
+      (P.vertexGraphWithoutPair vertex cut) (vertex cut) (vertex (P.partner cut)) hab
+    have huv := hconnected u v
+    rw [P.vertexGraph_eq_withoutPair_sup_edge vertex cut] at huv
+    exact huv
 
 /-- The endpoints of any surviving pair remain connected after cutting another line. -/
 theorem PairingOn.reachable_partner_withoutPair
@@ -381,9 +401,12 @@ noncomputable def PairingOn.vertexGraphInduceHom
     · rw [hpartner ⟨i, hi'⟩ hj']
       exact (hvertex ⟨P.partner i, hj'⟩).trans (congrArg f (Subtype.ext hj))
 
-/-- A preconnected half-edge graph is bridge-free on a vertex domain when deleting
-any edge with both endpoints in that domain preserves preconnectedness.
-Edges are individual partner orbits, so parallel edges are not collapsed. -/
+/-- The full half-edge graph is preconnected and no edge whose two endpoints
+satisfy `internal` is a bridge of the full graph. This is a restriction on the
+edges eligible for deletion, not bridge-freeness of the induced subgraph on
+internal vertices. Edges are individual partner orbits, so parallel edges are
+not collapsed. For all vertices eligible, this is the preconnected analogue of
+connected bridge-free (2-edge-connected) multigraphs, without nonemptiness. -/
 def PairingOn.IsBridgeFreeOn {Leg Vertex : Type*} (P : PairingOn Leg)
     (vertex : Leg → Vertex) (internal : Vertex → Prop) : Prop :=
   (P.vertexGraph vertex).Preconnected ∧
@@ -498,14 +521,8 @@ theorem PairingOn.preconnected_withoutPair_iff_marked_connected
     let G := P.vertexGraphWithoutPair vertex cut
     let a := vertex cut
     let b := vertex (P.partner cut)
-    have hsep : ¬ G.Reachable a b := by
-      intro hab
-      apply hn
-      intro u v
-      apply SimpleGraph.reachable_sup_edge_of_reachable G a b hab
-      have huv := hconnected u v
-      rw [P.vertexGraph_eq_withoutPair_sup_edge vertex cut] at huv
-      exact huv
+    have hsep : ¬ G.Reachable a b :=
+      fun hab => hn ((P.preconnected_withoutPair_iff_reachable_endpoints vertex hconnected cut).2 hab)
     obtain ⟨u, hu, hmu⟩ := P.exists_marked_vertex_of_cut vertex marked heven cut a
       (Or.inl ⟨G.self_mem_componentBlock a,
         fun hm => hsep ((G.mem_componentBlock a b).1 hm).symm⟩)
