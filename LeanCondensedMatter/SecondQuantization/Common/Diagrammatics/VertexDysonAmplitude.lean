@@ -18,15 +18,26 @@ namespace Common
 
 open Combinatorics
 
+/-- Evaluate a vertex diagram in any linearly ordered leg coordinates.
+The kernel is supplied in these coordinates, so fixed external times, integrated
+vertex times, and the choice of mixed time order are independent of the pairing. -/
+noncomputable def vertexPairingEvaluation
+    {α Label Position : Type*} {Leg : Label → Type*}
+    [Fintype Position] [LinearOrder Position]
+    (s : Statistics) {S : Finset α} (d : VertexDiagram Leg S)
+    (order : Position ≃ (Σ v : ↥S, Leg (d.vertexLabel v)))
+    (kernel : Position → Position → ℂ) : ℂ :=
+  let p := d.pairing.transport order
+  p.evaluation (p.weight s) kernel
+
 /-- Evaluate an ordered vertex diagram using fields attached to each local leg and vertex time. -/
 noncomputable def orderedVertexPairingEvaluation {α Label Field : Type*} {Leg : Label → Type*}
     [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
     (s : Statistics) (field : ∀ q, Leg q → ℝ → Field) (kernel : Field → Field → ℂ)
     {S : Finset α} (d : VertexDiagram Leg S) {k : ℕ} (order : Fin k ≃ ↥S)
     (τ : Fin k → ℝ) : ℂ :=
-  let p := ((VertexDiagram.orderedDataEquiv order) d).2
-  p.evaluation (p.weight s) (fun a b =>
-    kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
+  vertexPairingEvaluation s d (VertexDiagram.orderedLegEquiv d.vertexLabel order)
+    (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
 
 /-- Fixed-time ordered vertex integrands factor after cancellation of the residual crossing-parity
 weight. Vertex times may be fixed external parameters or integration variables. -/

@@ -309,7 +309,7 @@ theorem externalInsertionSupport_dysonFactor_eq_standardizedAmplitude
   have hvalue :
       ExternalInsertionWickDiagram.mixedPairingValue (ext.slotCongr e) ε β externalTime (σ ∘ fT) =
         localValue := by
-    simp only [ExternalInsertionWickDiagram.mixedPairingValue, hpair, hkernel, localValue]
+    simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq, hpair, hkernel, localValue]
   have hweight : (ext.slotCongr e).vertexWeight g = ext.vertexWeight g :=
     ext.slotCongr_vertexWeight e g
   have hsign :
@@ -374,6 +374,7 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
     let kernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
       d.externalLabel externalTime d.vertexLabelSequence σ
     let leftKernel := localKernel
+    rw [ExternalInsertionWickDiagram.mixedPairingValue_eq]
     change
       (((Equiv.Perm.sign
           (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ) : ℤ) : ℂ)) *
