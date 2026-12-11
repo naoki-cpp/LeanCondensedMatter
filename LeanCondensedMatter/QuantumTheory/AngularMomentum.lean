@@ -262,13 +262,30 @@ theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
       (1 / 2 : ℂ) • (cartesianAngularMomentum 1 i * cartesianAngularMomentum 1 j +
         cartesianAngularMomentum 1 j * cartesianAngularMomentum 1 i) -
       (if i = j then (2 / 3 : ℂ) else 0) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+  have hI : Complex.I * Complex.I = -1 := by
+    simpa only [pow_two] using Complex.I_sq
+  -- Evaluate the product by the vector triple product before specializing indices.
+  have hprod (u v a b : Fin 3) :
+      (cartesianAngularMomentum 1 u * cartesianAngularMomentum 1 v) a b =
+        -((Pi.single u (1 : ℂ) : Fin 3 → ℂ) b *
+            (Pi.single v (1 : ℂ) : Fin 3 → ℂ) a -
+          (Pi.single v (1 : ℂ) : Fin 3 → ℂ) u *
+            (Pi.single b (1 : ℂ) : Fin 3 → ℂ) a) := by
+    simp only [cartesianAngularMomentum, Complex.ofReal_one, mul_one,
+      Matrix.smul_mul, Matrix.mul_smul, smul_smul, hI, neg_smul, one_smul,
+      Matrix.neg_apply, cartesianRotationGenerator]
+    rw [← LinearMap.toMatrix'_mul, LinearMap.toMatrix'_apply]
+    change -(crossProduct (Pi.single u (1 : ℂ))
+      (crossProduct (Pi.single v 1) (Pi.single b 1)) a) = _
+    simp only [cross_cross_eq_smul_sub_smul', dotProduct_single_one,
+      Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   ext a b
+  simp only [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
+    Complex.ofReal_one, mul_one, Matrix.smul_apply, smul_eq_mul,
+    Matrix.sub_apply, Matrix.add_apply, hprod, Matrix.one_apply,
+    ← mul_assoc, hI, neg_one_mul]
   fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-    simp [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
-      cartesianAngularMomentum, cartesianRotationGenerator,
-      LinearMap.toMatrix'_apply, cross_apply, Matrix.mul_apply,
-      Fin.sum_univ_three, smul_eq_mul] <;>
-    ring_nf <;> simp [Complex.I_sq] <;> ring
+    norm_num [Pi.single_apply]
 
 /-- Entrywise real/imaginary decomposition of a traceless skew-Hermitian
 Cartesian generator into the rotation and quadrupole sectors. This
