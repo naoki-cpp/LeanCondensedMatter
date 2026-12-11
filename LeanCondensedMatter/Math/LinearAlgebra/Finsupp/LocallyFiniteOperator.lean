@@ -76,7 +76,7 @@ theorem lie_matrixUnit_self (K : (Site →₀ R) →ₗ[R] (Site →₀ R))
     rw [← map_smul]
     congr 1
     ext z
-    simp [Finsupp.single_apply, mul_ite]
+    simp [Finsupp.single_apply]
   simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
     bondOperator, amplitude, Finset.sum_sub_distrib, neg_sub]
   apply Finsupp.basisSingleOne.ext
