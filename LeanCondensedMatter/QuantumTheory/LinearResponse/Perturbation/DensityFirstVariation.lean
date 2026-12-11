@@ -115,31 +115,17 @@ theorem trace_densityOperatorFirstVariation_comp_right
         (A * timeDependentPropagatorFirstVariation U hbar V t +
           star (timeDependentPropagatorFirstVariation U hbar V t) * A) := by
   let K := timeDependentPropagatorFirstVariation U hbar V t
-  let X : ContinuousLinearMap.traceClassSubmodule (H := H) :=
-    ⟨K * (ρ.op * A), (ρ.isTraceClass.comp_right A).comp_left K⟩
-  let Y : ContinuousLinearMap.traceClassSubmodule (H := H) :=
-    ⟨ρ.op * (star K * A), ρ.isTraceClass.comp_right (star K * A)⟩
-  have hXY :
-      (⟨densityOperatorFirstVariation U hbar ρ V t * A,
-        (isTraceClass_densityOperatorFirstVariation U hbar ρ V t).comp_right A⟩ :
-        ContinuousLinearMap.traceClassSubmodule (H := H)) = X + Y := by
-    apply Subtype.ext
-    change densityOperatorFirstVariation U hbar ρ V t * A =
-      K * (ρ.op * A) + ρ.op * (star K * A)
-    simp only [densityOperatorFirstVariation, add_mul, mul_assoc, K]
-  have hrotate : ((ρ.isTraceClass.comp_right A).comp_left K).trace =
-      (ρ.isTraceClass.comp_right (A * K)).trace := by
-    simpa only [mul_assoc] using ((ρ.isTraceClass.comp_right A).trace_comp_comm K).symm
-  change ContinuousLinearMap.traceClassTrace
-    (⟨densityOperatorFirstVariation U hbar ρ V t * A,
-      (isTraceClass_densityOperatorFirstVariation U hbar ρ V t).comp_right A⟩ :
-      ContinuousLinearMap.traceClassSubmodule (H := H)) =
-    ρ.expectation (A * K + star K * A)
-  rw [hXY, map_add]
-  change ((ρ.isTraceClass.comp_right A).comp_left K).trace +
-    (ρ.isTraceClass.comp_right (star K * A)).trace =
-    ρ.expectation (A * K + star K * A)
-  rw [hrotate, map_add, DensityOperator.expectation_apply, DensityOperator.expectation_apply]
+  let hX := (ρ.isTraceClass.comp_left K).comp_right A
+  let hY := ρ.isTraceClass.comp_right (star K * A)
+  calc
+    _ = ((ContinuousLinearMap.traceClassSubmodule (H := H)).add_mem hX hY :
+        ContinuousLinearMap.IsTraceClass ((K * ρ.op) * A + ρ.op * (star K * A))).trace := by
+      apply ContinuousLinearMap.IsTraceClass.trace_congr
+      simp only [densityOperatorFirstVariation, add_mul, mul_assoc, K]
+    _ = hX.trace + hY.trace := hX.trace_add hY
+    _ = _ := by
+      rw [map_add, DensityOperator.expectation_apply, DensityOperator.expectation_apply]
+      exact congrArg (fun z : ℂ => z + hY.trace) (ρ.isTraceClass.trace_comp_left_right K A)
 
 /-- For a Hermitian perturbation, the trace of the density variation paired with an observable
 equals the expectation of the observable commutator with the first propagator variation. -/
