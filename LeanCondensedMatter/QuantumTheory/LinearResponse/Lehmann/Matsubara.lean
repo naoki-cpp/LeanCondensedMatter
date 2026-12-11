@@ -40,7 +40,18 @@ def finiteLehmannTableConnectedEuclidean
     (∑ m, (table.probability m : ℂ) * table.matrixA m m) *
       (∑ n, (table.probability n : ℂ) * table.matrixB n n)
 
-private theorem integral_matsubara_mode (β ν d : ℝ) (hν : ν ≠ 0)
+/-- The positive bosonic Matsubara phase returns to one at inverse temperature `β`. -/
+theorem exp_bosonicMatsubaraEnergy_mul_beta (β : ℝ) (hβ : β ≠ 0) (n : ℕ) :
+    Complex.exp (Complex.I * ((2 * Real.pi * (n : ℝ) / β : ℝ) : ℂ) * (β : ℂ)) = 1 := by
+  rw [show Complex.I * ((2 * Real.pi * (n : ℝ) / β : ℝ) : ℂ) * (β : ℂ) =
+    (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by
+      push_cast
+      field_simp [hβ]]
+  exact Complex.exp_nat_mul_two_pi_mul_I n
+
+/-- Integrate an exponential spectral mode at a nonzero bosonic Matsubara energy,
+specified by its periodic phase. -/
+theorem integral_matsubara_mode (β ν d : ℝ) (hν : ν ≠ 0)
     (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1) :
     (∫ τ in (0 : ℝ)..β,
       Complex.exp (((d : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))) =
@@ -72,13 +83,8 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse
   let ν := 2 * Real.pi * (n : ℝ) / β
   have hν : 0 < ν := div_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)
     (by exact_mod_cast hn)) hβ
-  have hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1 := by
-    rw [show Complex.I * (ν : ℂ) * (β : ℂ) =
-      (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by
-        dsimp [ν]
-        push_cast
-        field_simp [ne_of_gt hβ]]
-    exact Complex.exp_nat_mul_two_pi_mul_I n
+  have hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1 :=
+    exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' n
   let d (mn : ι × ι) := table.energy mn.1 - table.energy mn.2
   let w (mn : ι × ι) := (table.probability mn.1 : ℂ) *
     table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
