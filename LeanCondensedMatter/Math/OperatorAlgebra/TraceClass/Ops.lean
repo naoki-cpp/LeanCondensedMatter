@@ -117,8 +117,11 @@ namespace IsTraceClass
 /-- Additivity of the trace on its trace-class domain. -/
 theorem trace_add {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
     ((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).trace =
-      hT.trace + hR.trace :=
-  map_add (traceClassTrace (H := H)) ⟨T, hT⟩ ⟨R, hR⟩
+      hT.trace + hR.trace := by
+  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+  let hTR : IsTraceClass (T + R) := (traceClassSubmodule (H := H)).add_mem hT hR
+  apply (hTR.hasSum_trace d).unique
+  simpa only [add_apply, inner_add_right] using (hT.hasSum_trace d).add (hR.hasSum_trace d)
 
 /-- If `T` is trace class and `W` is bounded, then `Tr(TW) = Tr(WT)`. -/
 theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[ℂ] H) :
