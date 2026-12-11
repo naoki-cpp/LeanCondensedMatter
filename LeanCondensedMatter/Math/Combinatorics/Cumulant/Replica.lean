@@ -27,7 +27,9 @@ variable {α R : Type*} [DecidableEq α] [CommSemiring R]
 
 /-- The replica-count polynomial associated with finite-set block weights.
 
-Each partition contributes its block-product weight in degree equal to its number of blocks. -/
+Each partition contributes its block-product weight in degree equal to its number of blocks.
+For weights depending only on block cardinality, its coefficients are the partial exponential
+Bell polynomials (see Comtet, *Advanced Combinatorics*, §3.3). -/
 noncomputable def replicaPolynomial (κ : Finset α → R) (S : Finset α) : Polynomial R :=
   ∑ π : Finpartition S,
     Polynomial.C (partitionProduct κ π) * Polynomial.X ^ π.parts.card
@@ -133,27 +135,6 @@ section Ring
 
 variable {F : Type*} [CommRing F]
 
-/-- The replica polynomial in the descending-factorial basis.  The Stirling number of the second
-kind converts the monomial replica factor for a partition into the falling-factorial basis used by
-the fixed-order power-series replica polynomial. -/
-private theorem replicaPolynomial_eq_sum_stirlingSecond_descPochhammer
-    {α : Type*} [DecidableEq α] (κ : Finset α → F) (S : Finset α) :
-    replicaPolynomial κ S =
-      ∑ π : Finpartition S, ∑ k ∈ Finset.range (π.parts.card + 1),
-        Polynomial.C
-            ((Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
-          descPochhammer F k := by
-  classical
-  rw [replicaPolynomial]
-  apply Finset.sum_congr rfl
-  intro π hπ
-  rw [Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  simp [mul_assoc, mul_comm]
-
-
 /-- The replica polynomial in the descending-factorial basis, grouped by the number of outer
 blocks.  The coefficient of the `k`-th descending factorial is the Stirling-weighted sum over all
 fine partitions. -/
@@ -166,32 +147,27 @@ theorem replicaPolynomial_eq_sum_descPochhammer_stirling
               (Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
           descPochhammer F k := by
   classical
-  rw [replicaPolynomial_eq_sum_stirlingSecond_descPochhammer]
-  have hext : ∀ π : Finpartition S,
-      (∑ k ∈ Finset.range (π.parts.card + 1),
-          Polynomial.C
-              ((Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
-            descPochhammer F k) =
-        ∑ k ∈ Finset.range (S.card + 1),
-          Polynomial.C
-              ((Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
+  rw [replicaPolynomial]
+  trans ∑ π : Finpartition S, ∑ k ∈ Finset.range (S.card + 1),
+    Polynomial.C ((Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
+      descPochhammer F k
+  · apply Finset.sum_congr rfl
+    intro π _
+    rw [Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer, Finset.mul_sum]
+    calc
+      _ = ∑ k ∈ Finset.range (π.parts.card + 1),
+          Polynomial.C ((Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
             descPochhammer F k := by
-    intro π
-    apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ π.card_parts_le_card))
-    intro k hkS hkπ
-    have hlt : π.parts.card < k := by
-      simp only [Finset.mem_range] at hkS hkπ
-      exact Nat.lt_of_not_ge fun hk =>
-        hkπ (Nat.lt_succ_of_le hk)
-    rw [Nat.stirlingSecond_eq_zero_of_lt hlt]
-    simp
-  simp_rw [hext]
-  change
-    (∑ π ∈ (Finset.univ : Finset (Finpartition S)),
-      ∑ k ∈ Finset.range (S.card + 1),
-        Polynomial.C
-            ((Nat.stirlingSecond π.parts.card k : F) * partitionProduct κ π) *
-          descPochhammer F k) = _
+        apply Finset.sum_congr rfl
+        intro k _
+        simp [mul_assoc, mul_comm]
+      _ = _ := by
+        apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ π.card_parts_le_card))
+        intro k _ hk
+        have hlt : π.parts.card < k := by
+          simpa only [Finset.mem_range, Nat.lt_succ_iff, not_le] using hk
+        rw [Nat.stirlingSecond_eq_zero_of_lt hlt]
+        simp
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro k hk

@@ -26,8 +26,10 @@ namespace PowerSeries
 
 variable {R : Type*} [Field R]
 
-/-- Factorial-normalized coefficient of a power in the divided-power expansion. -/
-private noncomputable def egfBlockCoeff (Z : PowerSeries R) (n k : ℕ) : R :=
+/-- Evaluated partial exponential Bell polynomial: when `Z` has constant coefficient one,
+its arguments are the positive-degree EGF coefficients of `Z` (Comtet, *Advanced Combinatorics*,
+§3.3). This is the coefficient of the divided power of `Z - 1`, not a multivariate polynomial. -/
+private noncomputable def partialBellCoeff (Z : PowerSeries R) (n k : ℕ) : R :=
   egfCoeff ((Z - 1) ^ k) n / (k.factorial : R)
 
 /-- At fixed perturbation order `m`, the polynomial dependence of the factorial-normalized
@@ -36,7 +38,7 @@ coefficient of `Z^n` on the replica number `n`.
 The falling-factorial basis records the binomial expansion of `Z^n = (1 + (Z - 1))^n`. -/
 noncomputable def replicaCoeffPolynomial (Z : PowerSeries R) (m : ℕ) : Polynomial R :=
   ∑ k ∈ Finset.range (m + 1),
-    Polynomial.C (egfBlockCoeff Z m k) * descPochhammer R k
+    Polynomial.C (partialBellCoeff Z m k) * descPochhammer R k
 
 private theorem coeff_sub_one_pow_eq_zero_of_lt
     {Z : PowerSeries R} (hZ : constantCoeff Z = 1) {m k : ℕ} (h : m < k) :
@@ -65,7 +67,7 @@ theorem replicaCoeffPolynomial_eval_nat [CharZero R]
       Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
     have hkfac : (k.factorial : R) ≠ 0 :=
       Nat.cast_ne_zero.mpr k.factorial_ne_zero
-    simp only [egfBlockCoeff, egfCoeff, U]
+    simp only [partialBellCoeff, egfCoeff, U]
     field_simp [hkfac]
   have hPow :
       coeff m (Z ^ n) =
@@ -152,7 +154,7 @@ theorem replicaCoeffPolynomial_coeff_one [CharZero R]
   rw [← inv_factorial_mul_coeff_one_descPochhammer (R := R) k]
   have hkfac : (k.factorial : R) ≠ 0 :=
     Nat.cast_ne_zero.mpr k.factorial_ne_zero
-  simp only [egfBlockCoeff, egfCoeff, U]
+  simp only [partialBellCoeff, egfCoeff, U]
   field_simp [hkfac]
 
 end PowerSeries
@@ -174,13 +176,13 @@ open PowerSeries
 
 variable {α R : Type*} [DecidableEq α] [Field R] [CharZero R]
 
-private theorem egfBlockCoeff_succ_succ
+private theorem partialBellCoeff_succ_succ
     (Z : PowerSeries R) (n k : ℕ) :
-    egfBlockCoeff Z (n + 1) (k + 1) =
+    partialBellCoeff Z (n + 1) (k + 1) =
       ∑ j ∈ Finset.range (n + 1),
         (n.choose j : R) *
           (((j + 1).factorial : R) * coeff (j + 1) Z) *
-          egfBlockCoeff Z (n - j) k := by
+          partialBellCoeff Z (n - j) k := by
   let U : PowerSeries R := Z - 1
   have hderiv := congrArg (fun f : PowerSeries R => egfCoeff f n)
     (PowerSeries.derivative_pow U (k + 1))
@@ -205,7 +207,7 @@ private theorem egfBlockCoeff_succ_succ
   rw [hderiv, hcancel, div_eq_mul_inv, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j hj
-  simp only [egfBlockCoeff, egfCoeff, U, div_eq_mul_inv]
+  simp only [partialBellCoeff, egfCoeff, U, div_eq_mul_inv]
   ring
 
 /-- Under the forward finite-set moment relation, the fixed-order power-series replica polynomial
@@ -229,20 +231,20 @@ theorem replicaCoeffPolynomial_eq_replicaPolynomial
         Finpartition.momentFromCumulant κ :=
     funext hMoment
   have hcoeff :
-      egfBlockCoeff Z s.card k =
+      partialBellCoeff Z s.card k =
         ∑ ρ : Finpartition s,
           (Nat.stirlingSecond ρ.parts.card k : R) *
             Finpartition.partitionProduct κ ρ := by
     rw [← Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq κ s k,
       ← hmfun]
     apply Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence
-      (fun n => (n.factorial : R) * coeff n Z) (egfBlockCoeff Z)
-    · simp [egfBlockCoeff, egfCoeff]
+      (fun n => (n.factorial : R) * coeff n Z) (partialBellCoeff Z)
+    · simp [partialBellCoeff, egfCoeff]
     · intro j
-      simp [egfBlockCoeff, egfCoeff, coeff_zero_eq_constantCoeff, hZ]
+      simp [partialBellCoeff, egfCoeff, coeff_zero_eq_constantCoeff, hZ]
     · intro n
-      simp [egfBlockCoeff, egfCoeff]
-    · exact egfBlockCoeff_succ_succ Z
+      simp [partialBellCoeff, egfCoeff]
+    · exact partialBellCoeff_succ_succ Z
   rw [hcoeff]
 
 

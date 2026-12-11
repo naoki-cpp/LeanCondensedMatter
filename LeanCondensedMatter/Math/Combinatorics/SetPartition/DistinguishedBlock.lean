@@ -214,8 +214,9 @@ private theorem partitionProduct_partsCardSuccEquiv_symm
         m B.1 * partitionProduct m Q.1
   exact partitionProduct_distinguishedBlockEquiv_symm m ha ⟨B, Q.1⟩
 
-/-- A cardinality-indexed family satisfying the fixed-block recurrence equals the
-sum of products of block weights over partitions of the prescribed block count. -/
+/-- Characterization of evaluated partial exponential Bell polynomials by their standard
+recurrence (Comtet, *Advanced Combinatorics*, §3.3). A cardinality-indexed family satisfying
+the recurrence equals the sum of block weights over partitions with the prescribed block count. -/
 theorem sum_partitionProduct_partsCard_eq_of_recurrence
     (f : ℕ → R) (g : ℕ → ℕ → R)
     (h00 : g 0 0 = 1) (h0s : ∀ k, g 0 (k + 1) = 0)
