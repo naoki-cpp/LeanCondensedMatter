@@ -540,7 +540,12 @@ theorem ExternalInsertionDiagram.externalBlockLayout_interactionBlock
         exact d.vertexGraph.componentBlock_eq_iff_mem (equiv.symm P).2 (Sum.inr V)
   unfold ExternalInsertionBlockLayout.interactionBlock
   symm
-  exact interactionSector_eq_filter _ _ (fun v => (howner v).symm)
+  have hf := interactionSector_eq_filter _
+    (fun a => (d.externalBlockLayout hVac anchor).interactionOwner a = P)
+    (fun v => (howner v).symm)
+  rw [hf]
+  ext v
+  simp only [Finset.mem_filter]
 
 /-- The external block owner of every physical vertex is precisely the
 external support of its actual graph component. This includes occupied
@@ -585,7 +590,9 @@ theorem ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block
     apply Subtype.ext
     exact (d.externalBlockLayout_vertexPart hVac anchor x).trans
       (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac (C x)).symm
-  rw [howner v, howner w, e.injective.eq_iff, Subtype.ext_iff,
+  rw [howner v, howner w]
+  change d.vertexGraph.Reachable v w ↔ e (C v) = e (C w)
+  rw [e.injective.eq_iff, Subtype.ext_iff,
     d.vertexGraph.componentBlock_eq_iff_reachable]
 
 /-- The physical component layout does not split a paired propagator
