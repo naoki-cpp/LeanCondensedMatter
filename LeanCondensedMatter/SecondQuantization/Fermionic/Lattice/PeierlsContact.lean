@@ -60,9 +60,7 @@ theorem boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero
     boundedBondContact K ℏ q x y =
       (-((peierlsCoupling ℏ q) ^ 2)) •
         boundedPeierlsBondHamiltonian K ℏ q x y 0 := by
-  rw [boundedBondContact,
-    K.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero]
-  unfold boundedPeierlsBondHamiltonian
+  unfold boundedBondContact LinearMap.oneParticleBondContact boundedPeierlsBondHamiltonian
   exact map_smul (boundedOneBodyOperator (Site := Site))
     (-((peierlsCoupling ℏ q) ^ 2)) (K.peierlsBondHamiltonian ℏ q x y 0)
 
@@ -109,7 +107,7 @@ theorem boundedBondContact_siteCovariance
     (x y : Site) :
     Φ (boundedBondContact K ℏ q x y) = boundedBondContact K ℏ q (e x) (e y) := by
   simp only [boundedBondContact, LinearMap.oneParticleBondContact,
-    map_add, map_smul, hUnit, hK]
+    LinearMap.peierlsBondHamiltonian_zero, map_add, map_smul, hUnit, hK]
 
 /-- Expand the bounded bond current directly by linearity of second quantization. -/
 theorem boundedBondCurrent_eq_matrixUnit
