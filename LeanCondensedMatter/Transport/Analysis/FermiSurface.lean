@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
+import Mathlib.Tactic.Positivity
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.NormNum
@@ -90,6 +92,69 @@ theorem hasDerivAt_radialStateCount2D_of_inverseSlope
       (radialDensityOfStates2D hbar (radius μ) slope) μ :=
   hasDerivAt_radialStateCount_of_inverseSlope 2 (momentumMeasurePrefactor hbar * Real.pi)
     μ slope radius hslope hradius
+
+/-! ## Isotropic Fermi-circle collision -/
+
+open MeasureTheory
+open scoped Interval
+
+/-- Gain-minus-loss action of a scattering kernel on the Fermi circle,
+written using the relative outgoing angle. Physical observables and kernels
+are periodic; the formula itself is defined on real-angle representatives. -/
+def circleCollision (W f : ℝ → ℝ) (φ : ℝ) : ℝ :=
+  AngularHarmonics.circleMean (fun θ => W θ * (f (φ + θ) - f φ))
+
+/-- First-harmonic transport loss rate of a differential scattering kernel
+with respect to the normalized full-circle measure. -/
+def circleTransportRate (W : ℝ → ℝ) : ℝ :=
+  AngularHarmonics.circleMean (fun θ => W θ * (1 - Real.cos θ))
+
+/-- Nonnegative differential scattering weights give a nonnegative rate. -/
+theorem circleTransportRate_nonneg (W : ℝ → ℝ)
+    (hW : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ W θ) :
+    0 ≤ circleTransportRate W := by
+  unfold circleTransportRate AngularHarmonics.circleMean
+  exact div_nonneg
+    (intervalIntegral.integral_nonneg (by positivity) (fun θ hθ =>
+      mul_nonneg (hW θ hθ) (sub_nonneg.mpr (Real.cos_le_one θ))))
+    (by positivity)
+
+/-- For a reflection-symmetric differential scattering kernel, every first
+angular harmonic is an eigenmode of the collision operator with eigenvalue
+minus the transport rate. This derives the current-relaxing factor
+`1 - cos θ` rather than assuming a relaxation-time collision term. -/
+theorem circleCollision_firstHarmonic (W : ℝ → ℝ) (hW : Continuous W)
+    (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ) (a b φ : ℝ) :
+    circleCollision W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
+      -circleTransportRate W * (a * Real.cos φ + b * Real.sin φ) := by
+  have hsin : (∫ θ in (0 : ℝ)..(2 * Real.pi), W θ * Real.sin θ) = 0 := by
+    apply AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg
+    intro θ
+    change W (2 * Real.pi - θ) * Real.sin (2 * Real.pi - θ) =
+      -(W θ * Real.sin θ)
+    rw [hsym θ, Real.sin_two_pi_sub, mul_neg]
+  let F : ℝ := a * Real.cos φ + b * Real.sin φ
+  let G : ℝ := b * Real.cos φ - a * Real.sin φ
+  have hpoint (θ : ℝ) :
+      W θ * ((a * Real.cos (φ + θ) + b * Real.sin (φ + θ)) - F) =
+        (-F) * (W θ * (1 - Real.cos θ)) + G * (W θ * Real.sin θ) := by
+    dsimp only [F, G]
+    rw [Real.cos_add, Real.sin_add]
+    ring
+  have h1 : IntervalIntegrable (fun θ => (-F) * (W θ * (1 - Real.cos θ)))
+      volume 0 (2 * Real.pi) :=
+    (continuous_const.mul (hW.mul (continuous_const.sub Real.continuous_cos))).intervalIntegrable _ _
+  have h2 : IntervalIntegrable (fun θ => G * (W θ * Real.sin θ))
+      volume 0 (2 * Real.pi) :=
+    (continuous_const.mul (hW.mul Real.continuous_sin)).intervalIntegrable _ _
+  change AngularHarmonics.circleMean
+      (fun θ => W θ * ((a * Real.cos (φ + θ) + b * Real.sin (φ + θ)) - F)) =
+    -circleTransportRate W * F
+  unfold circleTransportRate AngularHarmonics.circleMean
+  simp_rw [hpoint]
+  rw [intervalIntegral.integral_add h1 h2, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, hsin]
+  ring
 
 end
 

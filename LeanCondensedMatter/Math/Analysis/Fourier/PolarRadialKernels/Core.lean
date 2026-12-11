@@ -355,23 +355,6 @@ noncomputable section
 open MeasureTheory
 open scoped Interval ComplexConjugate
 
-/-- Reflection across π makes the full-period integral of an antisymmetric
-complex-valued integrand vanish. -/
-private theorem integral_fullPeriod_eq_zero_of_reflection_neg
-    (f : ℝ → ℂ) (hneg : ∀ θ, f (2 * Real.pi - θ) = -f θ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ) = 0 := by
-  have hsub :
-      (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (2 * Real.pi - θ)) =
-        ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ := by
-    simpa using
-      (intervalIntegral.integral_comp_sub_left
-        (f := f) (a := (0 : ℝ)) (b := 2 * Real.pi) (2 * Real.pi))
-  have hflip :
-      (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (2 * Real.pi - θ)) =
-        -(∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ) := by
-    simp_rw [hneg, intervalIntegral.integral_neg]
-  exact CharZero.neg_eq_self_iff.mp (hflip.symm.trans hsub)
-
 /-- The sine first harmonic vanishes against the radial Fourier phase over one full angle. -/
 theorem integral_polarFourierRadialPhase_mul_sin_zero (z : ℝ) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
