@@ -62,7 +62,8 @@ def symmetryGroup (X : AtomicConfiguration E Species) : Subgroup (E ≃ᵢ E) :=
 @[simp]
 theorem mem_symmetryGroup {X : AtomicConfiguration E Species} {g : E ≃ᵢ E} :
     g ∈ X.symmetryGroup ↔ ∀ s, g '' X.sitesOfSpecies s = X.sitesOfSpecies s := by
-  simp only [symmetryGroup, Subgroup.mem_iInf, MulAction.mem_stabilizer_iff] <;> rfl
+  simp only [symmetryGroup, Subgroup.mem_iInf, MulAction.mem_stabilizer_iff]
+  rfl
 
 /-- Every species-preserving symmetry preserves the total occupied set. -/
 theorem image_occupied_eq {X : AtomicConfiguration E Species} {g : E ≃ᵢ E}
