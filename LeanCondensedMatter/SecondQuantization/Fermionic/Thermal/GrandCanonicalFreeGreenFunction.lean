@@ -201,7 +201,8 @@ private theorem connected_four_fields_eq_green_product
     rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
       Common.timeOrderedProduct_of_lt _ _ _ h, hE]
     simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
-      neg_one_smul, Common.finiteGibbsExpectation, map_neg, neg_neg] <;> rfl
+      neg_one_smul, Common.finiteGibbsExpectation, map_neg, neg_neg]
+    rfl
   change w ((op a * op b) * (op c * op d)) -
     w (op a * op b) * w (op c * op d) = _
   rw [mul_assoc (op a) (op b) (op c * op d)]
