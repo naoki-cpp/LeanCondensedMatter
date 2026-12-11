@@ -75,7 +75,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
   simpa using
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-      hZ W hMoment)
+      hZ W hMoment (s := (Finset.univ : Finset (Fin n))))
 
 end
 end Bosonic
