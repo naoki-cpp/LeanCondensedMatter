@@ -40,7 +40,7 @@ Peierls contact agree, not just the retarded kernel. The identity uses the
 actual finite lattice position, not a momentum-diagonal position ansatz. -/
 theorem boundedChargeResponseData_eq_properCurrent
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (hbar q : ℝ) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) :
     ({ measured := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured
        source := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source
        observableVariation := boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source } : ResponseChannel (FiniteLatticeHilbertFock Site)) =
@@ -62,14 +62,14 @@ theorem boundedChargeResponseData_eq_properCurrent
   have hJ : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
       z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆ := by
     have hcurrent : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
-        c • F ⁅K.operator, X⁆ := rfl
-    have hL : F ⁅K.operator, X⁆ = ⁅boundedHoppingHamiltonian K, F X⁆ :=
-      F.map_lie K.operator X
+        c • F ⁅K, X⁆ := rfl
+    have hL : F ⁅K, X⁆ = ⁅boundedHoppingHamiltonian K, F X⁆ :=
+      F.map_lie K X
     rw [hcurrent, hL, hq, lie_smul, smul_smul, hz]
   have hC : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
       z • ⁅-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source,
         F ((q : ℂ) • X)⁆ := by
-    let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K.operator, Y⁆
+    let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K, Y⁆
     have hcontact : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
         (-(c ^ 2)) • F ⁅P, X⁆ := rfl
     have hsource : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source =
@@ -93,7 +93,7 @@ theorem finiteTimeGeometricConductivity_linearMixing
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
     (geometry : Site → E) (direction : I → E →ₗ[ℝ] ℝ)
-    (K : LocallyFiniteOperator ℂ Site) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
     (p : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E)
     (hposition : ∀ x, geometry (p x) = L (geometry x) + a)
@@ -169,7 +169,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
     (g : X.pointGroup (V := V)) (b : OrthonormalBasis I ℝ V)
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (FiniteLatticeHilbertFock X.Site))
-    (K : LocallyFiniteOperator ℂ X.Site) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
     (hLift : ∃ s : X.symmetryGroup,
       X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
