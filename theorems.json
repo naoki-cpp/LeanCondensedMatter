@@ -17653,7 +17653,9 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_star",
-      "QuantumTheory.DensityOperator.expectation_unitaryConjugate"
+      "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
+      "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.adjoint",
@@ -17669,9 +17671,11 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_star",
-      "QuantumTheory.DensityOperator.expectation_unitaryConjugate"
+      "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
+      "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17724,7 +17728,10 @@
       "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
-      "QuantumTheory.DensityOperator.norm_expectation_le"
+      "QuantumTheory.DensityOperator.norm_expectation_le",
+      "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
     ],
     "dependencies": [
       "ContinuousLinearMap.isHilbertSchmidt_comp_right",
@@ -17753,9 +17760,12 @@
       "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
-      "QuantumTheory.DensityOperator.norm_expectation_le"
+      "QuantumTheory.DensityOperator.norm_expectation_le",
+      "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
     ],
-    "compiledConsumerCount": 21,
+    "compiledConsumerCount": 24,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19244,7 +19254,8 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_star",
-      "QuantumTheory.DensityOperator.expectation_unitaryConjugate"
+      "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.comp_left",
@@ -19261,9 +19272,10 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_star",
-      "QuantumTheory.DensityOperator.expectation_unitaryConjugate"
+      "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28576,19 +28588,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
       "Finsupp.diagonalOperator_single",
       "Finsupp.lie_diagonalOperator_single_apply",
-      "SecondQuantization.Common.matrixCoeff_diagonalEvolution_comp",
-      "SecondQuantization.Common.matrixCoeff_heisenbergEvolve"
+      "SecondQuantization.Common.matrixCoeff_diagonalEvolution_comp"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
       "Finsupp.diagonalOperator_single",
       "Finsupp.lie_diagonalOperator_single_apply",
-      "SecondQuantization.Common.matrixCoeff_diagonalEvolution_comp",
-      "SecondQuantization.Common.matrixCoeff_heisenbergEvolve"
+      "SecondQuantization.Common.matrixCoeff_diagonalEvolution_comp"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -28683,6 +28695,53 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {R : Type u_1} {Config : Type u_2} [inst : CommSemiring R] (a b : Config → R) (K : (Config →₀ R) →ₗ[R] Config →₀ R)\n  (x y : Config),\n  ((Finsupp.diagonalOperator a * (K * Finsupp.diagonalOperator b)) (Finsupp.single y 1)) x =\n    a x * b y * (K (Finsupp.single y 1)) x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+    "externalAxioms": [],
+    "docString": "Left and right diagonal multiplication rescale the target and source\ncoordinates, respectively. No finite-index or invertibility assumption is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum",
+      "SecondQuantization.Common.matrixCoeff_heisenbergEvolve"
+    ],
+    "dependencies": [
+      "Finsupp.diagonalOperator_apply",
+      "Finsupp.diagonalOperator_single"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum",
+      "SecondQuantization.Common.matrixCoeff_heisenbergEvolve"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} {Config : Type u_2} [inst : CommSemiring R] (a : Config → R) (c : Config),\n  (Finsupp.diagonalOperator a) (Finsupp.single c 1) = a c • Finsupp.single c 1",
     "standardAxioms": [
       "Classical.choice",
@@ -28703,6 +28762,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Finsupp.diagonalOperator_injective",
+      "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
       "Finsupp.lie_diagonalOperator_single_apply",
       "Models.HolsteinPrimakoff.deviationFactor_basisState",
       "SecondQuantization.Bosonic.freeHamiltonian_basisState",
@@ -28728,6 +28788,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finsupp.diagonalOperator_injective",
+      "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
       "Finsupp.lie_diagonalOperator_single_apply",
       "Models.HolsteinPrimakoff.deviationFactor_basisState",
       "SecondQuantization.Bosonic.freeHamiltonian_basisState",
@@ -28746,7 +28807,7 @@
       "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.MultiSite.0.Models.HolsteinPrimakoff.spinZ_comm_spinZ",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential.0.SecondQuantization.Common.continuousDiagonalHamiltonian_basis_apply"
     ],
-    "compiledConsumerCount": 18,
+    "compiledConsumerCount": 19,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28782,7 +28843,7 @@
     "dependents": [
       "Finsupp.lie_diagonalOperator_eq_bondSum",
       "LinearMap.oneParticleMixedTestContact_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero"
+      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum"
     ],
     "dependencies": [
       "Finsupp.eq_sum_matrixUnit"
@@ -28792,7 +28853,7 @@
     "compiledConsumers": [
       "Finsupp.lie_diagonalOperator_eq_bondSum",
       "LinearMap.oneParticleMixedTestContact_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero"
+      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -30742,7 +30803,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {α : Type u_2} {β : Type u_3} [inst : CommRing R] [inst_1 : PartialOrder α] [inst_2 : PartialOrder β]\n  [inst_3 : LocallyFiniteOrder α] [inst_4 : LocallyFiniteOrder β] [inst_5 : DecidableEq α] [inst_6 : DecidableEq β]\n  (e : α ≃o β) (x y : α), (IncidenceAlgebra.mu R) (e x) (e y) = (IncidenceAlgebra.mu R) x y",
+    "statement": "∀ {R : Type u_1} {α : Type u_2} {β : Type u_3} [inst : Ring R] [inst_1 : PartialOrder α] [inst_2 : PartialOrder β]\n  [inst_3 : LocallyFiniteOrder α] [inst_4 : LocallyFiniteOrder β] [inst_5 : DecidableEq α] [inst_6 : DecidableEq β]\n  (e : α ≃o β) (x y : α), (IncidenceAlgebra.mu R) (e x) (e y) = (IncidenceAlgebra.mu R) x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30832,7 +30893,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : CommRing R] [inst_1 : Fintype α] [inst_2 : PartialOrder α]\n  [inst_3 : LocallyFiniteOrder α] [inst_4 : DecidableEq α] {z : α} (x y : { t // z ≤ t }),\n  (IncidenceAlgebra.mu R) x y = (IncidenceAlgebra.mu R) ↑x ↑y",
+    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : Ring R] [inst_1 : PartialOrder α] [inst_2 : LocallyFiniteOrder α]\n  [inst_3 : DecidableLE α] [inst_4 : DecidableEq α] {z : α} (x y : { t // z ≤ t }),\n  (IncidenceAlgebra.mu R) x y = (IncidenceAlgebra.mu R) ↑x ↑y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30847,7 +30908,7 @@
     "name": "IncidenceAlgebra.mu_subtype_ge_apply",
     "module": "LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius",
     "externalAxioms": [],
-    "docString": "The Möbius function computed in a finite principal upper interval agrees with the ambient\nMöbius function.",
+    "docString": "The Möbius function computed in a principal upper interval agrees with the ambient\nMöbius function.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -30876,7 +30937,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : CommRing R] [inst_1 : Fintype α] [inst_2 : PartialOrder α]\n  [inst_3 : LocallyFiniteOrder α] [inst_4 : DecidableEq α] {z : α} (x y : { t // t ≤ z }),\n  (IncidenceAlgebra.mu R) x y = (IncidenceAlgebra.mu R) ↑x ↑y",
+    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : Ring R] [inst_1 : PartialOrder α] [inst_2 : LocallyFiniteOrder α]\n  [inst_3 : DecidableLE α] [inst_4 : DecidableEq α] {z : α} (x y : { t // t ≤ z }),\n  (IncidenceAlgebra.mu R) x y = (IncidenceAlgebra.mu R) ↑x ↑y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30891,7 +30952,7 @@
     "name": "IncidenceAlgebra.mu_subtype_le_apply",
     "module": "LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius",
     "externalAxioms": [],
-    "docString": "The Möbius function computed in a finite principal lower interval agrees with the ambient\nMöbius function.",
+    "docString": "The Möbius function computed in a principal lower interval agrees with the ambient\nMöbius function.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -36473,7 +36534,6 @@
       "LinearMap.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero",
       "LinearMap.oneParticleMixedTestContact_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.boundedBondContact_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerBondContact_zero_charge",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_zero_hopping"
@@ -36487,12 +36547,56 @@
       "LinearMap.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero",
       "LinearMap.oneParticleMixedTestContact_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.boundedBondContact_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerBondContact_zero_charge",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_one_eq_hamiltonian",
       "SecondQuantization.Fermionic.Validation.twoSiteDimerContact_zero_hopping"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} [inst : Fintype Site] (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (f : Site → ℂ) (ℏ q A : ℂ),\n  K.peierlsDiagonalHamiltonian f ℏ q A = 2⁻¹ • ∑ x, ∑ y, K.peierlsBondHamiltonian ℏ q x y ((f y - f x) * A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum",
+    "module": "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
+    "externalAxioms": [],
+    "docString": "On finite sites the exact-difference conjugation reproduces the oriented\nPeierls link sum, including diagonal entries. Independent link sources are\nnot assumed to admit such a scalar potential.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_eq_bondSum"
+    ],
+    "dependencies": [
+      "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
+      "Finsupp.eq_half_sum_matrixUnit_add_swap"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_eq_bondSum"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55709,7 +55813,8 @@
       "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
-      "QuantumTheory.DensityOperator.norm_expectation_le"
+      "QuantumTheory.DensityOperator.norm_expectation_le",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -55724,9 +55829,10 @@
       "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
       "QuantumTheory.DensityOperator.hasSum_expectation_diagonal",
       "QuantumTheory.DensityOperator.hasSum_expectation_term",
-      "QuantumTheory.DensityOperator.norm_expectation_le"
+      "QuantumTheory.DensityOperator.norm_expectation_le",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59448,7 +59554,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (ρ : QuantumTheory.DensityOperator H) (V : ℝ → H →L[ℂ] H),\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ (t : ℝ),\n      QuantumTheory.LinearResponse.densityOperatorFirstVariation U hbar ρ V t =\n        ⁅QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t, ρ.op⁆",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (ρ : QuantumTheory.DensityOperator H) (V : ℝ → H →L[ℂ] H)\n  (t : ℝ),\n  star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) =\n      -QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t →\n    QuantumTheory.LinearResponse.densityOperatorFirstVariation U hbar ρ V t =\n      ⁅QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t, ρ.op⁆",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59460,63 +59566,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.densityOperatorFirstVariation_eq_lie_of_isSelfAdjoint",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.DensityFirstVariation",
-    "externalAxioms": [],
-    "docString": "Under the sufficient physical condition `V(t)† = V(t)`, the first density variation is the\nLiouville commutator `[K_V(t), ρ₀]`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.densityOperatorFirstVariation_eq_lie_of_star_eq_neg",
-      "QuantumTheory.LinearResponse.star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (ρ : QuantumTheory.DensityOperator H) (V : ℝ → H →L[ℂ] H)\n  (t : ℝ),\n  star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) =\n      -QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t →\n    QuantumTheory.LinearResponse.densityOperatorFirstVariation U hbar ρ V t =\n      ⁅QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t, ρ.op⁆",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
     "name": "QuantumTheory.LinearResponse.densityOperatorFirstVariation_eq_lie_of_star_eq_neg",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.DensityFirstVariation",
     "externalAxioms": [],
     "docString": "If the first propagator variation is skew-adjoint, the density variation is its commutator with\n`ρ₀`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.densityOperatorFirstVariation_eq_lie_of_isSelfAdjoint"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.densityOperatorFirstVariation_eq_lie_of_isSelfAdjoint"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62768,6 +62829,53 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (ρ : QuantumTheory.DensityOperator H) (V : ℝ → H →L[ℂ] H)\n  (t : ℝ), (QuantumTheory.LinearResponse.densityOperatorFirstVariation U hbar ρ V t).IsTraceClass",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.DensityFirstVariation",
+    "externalAxioms": [],
+    "docString": "The density variation is trace class, without any Hermiticity assumption.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.comp_left",
+      "ContinuousLinearMap.IsTraceClass.comp_right"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (hbar omega eta energyGap : ℝ), eta ≠ 0 → QuantumTheory.LinearResponse.lehmannDenominator hbar omega eta energyGap ≠ 0",
     "standardAxioms": [
       "Classical.choice",
@@ -64542,8 +64650,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.densityOperatorFirstVariation_eq_lie_of_isSelfAdjoint",
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint"
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.isSelfAdjoint_integral_timeDependentInteractionPerturbation_of_isSelfAdjoint"
@@ -64551,8 +64659,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.densityOperatorFirstVariation_eq_lie_of_isSelfAdjoint",
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint"
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -65356,6 +65464,97 @@
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (ρ : QuantumTheory.DensityOperator H) (V : ℝ → H →L[ℂ] H)\n  (t : ℝ) (A : H →L[ℂ] H),\n  ⋯.trace =\n    ρ.expectation\n      (A * QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t +\n        star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) * A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.DensityFirstVariation",
+    "externalAxioms": [],
+    "docString": "Trace duality between the density first variation and the observable first variation.\nThis is an identity of trace pairings, not a trace-norm differentiability claim.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.comp_left",
+      "ContinuousLinearMap.IsTraceClass.comp_right",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
+      "QuantumTheory.DensityOperator.expectation_apply",
+      "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (ρ : QuantumTheory.DensityOperator H) (V : ℝ → H →L[ℂ] H)\n  (t : ℝ) (A : H →L[ℂ] H),\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ⋯.trace = ρ.expectation ⁅A, QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t⁆",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.DensityFirstVariation",
+    "externalAxioms": [],
+    "docString": "For a Hermitian perturbation, the trace of the density variation paired with an observable\nequals the expectation of the observable commutator with the first propagator variation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.comp_right",
+      "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
+      "QuantumTheory.LinearResponse.star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93772,16 +93971,18 @@
     "directWrapperOf": null,
     "dependents": [
       "LinearMap.peierlsBondCurrentOperator_zero",
-      "LinearMap.peierlsBondHamiltonian_zero"
+      "LinearMap.peierlsBondHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LinearMap.peierlsBondCurrentOperator_zero",
-      "LinearMap.peierlsBondHamiltonian_zero"
+      "LinearMap.peierlsBondHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132006,8 +132207,7 @@
     "dependents": [
       "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_basisState",
       "SecondQuantization.Common.continuousDiagonalEvolution_basis_apply",
-      "SecondQuantization.Common.diagonalEvolution_zero",
-      "SecondQuantization.Common.matrixCoeff_heisenbergEvolve"
+      "SecondQuantization.Common.diagonalEvolution_zero"
     ],
     "dependencies": [
       "Finsupp.diagonalOperator_single"
@@ -132017,10 +132217,9 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_basisState",
       "SecondQuantization.Common.continuousDiagonalEvolution_basis_apply",
-      "SecondQuantization.Common.diagonalEvolution_zero",
-      "SecondQuantization.Common.matrixCoeff_heisenbergEvolve"
+      "SecondQuantization.Common.diagonalEvolution_zero"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139192,8 +139391,7 @@
       "SecondQuantization.Common.support_interactionPicture_basisState_subset"
     ],
     "dependencies": [
-      "Finsupp.diagonalOperator_apply",
-      "SecondQuantization.Common.diagonalEvolution_basisState",
+      "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
       "SecondQuantization.Common.heisenbergEvolve_eq_comp"
     ],
     "crossModuleDirectWrapper": false,
@@ -147296,8 +147494,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Finsupp.eq_half_sum_matrixUnit_add_swap",
-      "LinearMap.peierlsBondHamiltonian_zero"
+      "QuantumTheory.PeierlsPhase.peierlsPhase_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -147694,7 +147891,8 @@
       "HasAlgebraicDerivAt.const_smul",
       "HasAlgebraicDerivAt.sum",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero"
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_eq_bondSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -167287,7 +167485,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : CommRing R] [inst_1 : PartialOrder α] [inst_2 : LocallyFiniteOrder α]\n  [inst_3 : DecidableEq α] {p : α → Prop} [inst_4 : LocallyFiniteOrder { t // p t }],\n  (∀ {a b : { t // p t }} {t : α}, ↑a ≤ t → t ≤ ↑b → p t) →\n    ∀ (x y : { t // p t }), (IncidenceAlgebra.mu R) x y = (IncidenceAlgebra.mu R) ↑x ↑y",
+    "statement": "∀ {R : Type u_1} {α : Type u_2} [inst : Ring R] [inst_1 : PartialOrder α] [inst_2 : LocallyFiniteOrder α]\n  [inst_3 : DecidableEq α] {p : α → Prop} [inst_4 : LocallyFiniteOrder { t // p t }],\n  (∀ {a b : { t // p t }} {t : α}, ↑a ≤ t → t ≤ ↑b → p t) →\n    ∀ (x y : { t // p t }), (IncidenceAlgebra.mu R) x y = (IncidenceAlgebra.mu R) ↑x ↑y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189886,6 +190084,50 @@
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ)\n  (A : ℂ),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          SecondQuantization.Fermionic.Lattice.boundedPeierlsBondHamiltonian K ℏ q x y\n            (↑(SiteGeometry.bondCoordinate geometry direction x y) * A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_eq_bondSum",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero"
+    ],
+    "dependencies": [
+      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
