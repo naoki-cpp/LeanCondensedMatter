@@ -131,12 +131,14 @@ theorem continuous_grandCanonicalTimedFieldPairingEvaluation
     Continuous (fun x : X => pairing.evaluation weight
       (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
         ⟨time a x, label a⟩ ⟨time b x, label b⟩)) := by
+  have hphase (p : α) : Continuous (fun x : X =>
+      Complex.exp (((time p x * Common.FieldLabel.energyShift ε (label p) : ℝ) : ℂ))) :=
+    Complex.continuous_exp.comp
+      (Complex.continuous_ofReal.comp ((htime p).mul continuous_const))
   simp only [PairingOn.evaluation]
   exact continuous_const.mul (continuous_finsetProd _ fun pr _ => by
     simp only [grandCanonicalTimedFieldPairContraction_eq]
-    have ha := htime pr.1
-    have hb := htime pr.2
-    fun_prop)
+    exact ((hphase pr.1).mul (hphase pr.2)).mul continuous_const)
 
 /-- Grand-canonical free-fermion Wick expansion on an arbitrary finite ordered
 position type of even cardinality. The physical evolution uses `ε`, while
