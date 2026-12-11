@@ -395,6 +395,13 @@ limits remain separate tasks.
 
 ## Real-space spin-displacement Kubo channel and Peierls variation (partial R4)
 
+The uniform coordinate source is the exact-difference Peierls coupling
+`H(A) = exp(c A X) H exp(-c A X)`, with `c = i q / ℏ`, realized on the
+free module by diagonal phase multiplication. `LinearMap.peierlsDiagonalHamiltonian_eq_bondSum`
+proves equality with the oriented link sum on finite sites before bounded
+second quantization. This does not cover arbitrary link fluxes or a periodic
+vector potential with nontrivial holonomy.
+
 The shared `GeometricCurrent.boundedDirectionalPeierlsHamiltonian_zero`
 identifies the zero-source family with the original bounded hopping
 Hamiltonian (including onsite terms).
