@@ -20,7 +20,11 @@ dΓ(T) (f ∧ Ψ) = Tf ∧ Ψ + f ∧ dΓ(T) Ψ.
 The construction uses `CliffordAlgebra.foldr'` at the zero quadratic form, so it is independent of
 a basis and requires no finite-dimensionality, inner product, completion, or boundedness assumption.
 The construction is complex-linear, natural under one-particle intertwiners, and preserves the Lie
-bracket of endomorphisms.
+bracket of endomorphisms. The recursion uses the existing linear creation field, precomposed with
+standard product projections. It implements the additive second quantization acting as the sum of
+one-particle operators on each particle sector; compare *Effective Dynamics of Extended Fermi
+Gases in the High-Density Regime*, https://doi.org/10.1007/s00220-023-04677-x. This is not the
+multiplicative lift `ExteriorAlgebra.map`.
 -/
 
 namespace SecondQuantization
@@ -32,43 +36,11 @@ variable (𝓗₁ : Type*) [AddCommGroup 𝓗₁] [Module ℂ 𝓗₁]
 /-- The bilinear recursion step used to extend a one-particle operator to the exterior algebra. -/
 private noncomputable def secondQuantizationStep (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
     𝓗₁ →ₗ[ℂ]
-      (AlgebraicFock 𝓗₁ × AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) where
-  toFun f :=
-    { toFun := fun xdx =>
-        oneParticle 𝓗₁ (T f) * xdx.1 + oneParticle 𝓗₁ f * xdx.2
-      map_add' := by
-        intro x y
-        change
-          oneParticle 𝓗₁ (T f) * (x.1 + y.1) +
-              oneParticle 𝓗₁ f * (x.2 + y.2) =
-            (oneParticle 𝓗₁ (T f) * x.1 + oneParticle 𝓗₁ f * x.2) +
-              (oneParticle 𝓗₁ (T f) * y.1 + oneParticle 𝓗₁ f * y.2)
-        simp only [mul_add]
-        abel
-      map_smul' := by
-        intro c x
-        change
-          oneParticle 𝓗₁ (T f) * (c • x.1) + oneParticle 𝓗₁ f * (c • x.2) =
-            c • (oneParticle 𝓗₁ (T f) * x.1 + oneParticle 𝓗₁ f * x.2)
-        simp [smul_add] }
-  map_add' := by
-    intro f g
-    apply LinearMap.ext
-    intro xdx
-    change
-      oneParticle 𝓗₁ (T (f + g)) * xdx.1 + oneParticle 𝓗₁ (f + g) * xdx.2 =
-        (oneParticle 𝓗₁ (T f) * xdx.1 + oneParticle 𝓗₁ f * xdx.2) +
-          (oneParticle 𝓗₁ (T g) * xdx.1 + oneParticle 𝓗₁ g * xdx.2)
-    simp only [map_add, add_mul]
-    abel
-  map_smul' := by
-    intro c f
-    apply LinearMap.ext
-    intro xdx
-    change
-      oneParticle 𝓗₁ (T (c • f)) * xdx.1 + oneParticle 𝓗₁ (c • f) * xdx.2 =
-        c • (oneParticle 𝓗₁ (T f) * xdx.1 + oneParticle 𝓗₁ f * xdx.2)
-    simp [smul_add]
+      (AlgebraicFock 𝓗₁ × AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) :=
+  let F := AlgebraicFock 𝓗₁
+  let precomp := LinearMap.llcomp ℂ (F × F) F F
+  ((precomp.flip (LinearMap.fst ℂ F F)).comp ((create 𝓗₁).comp T)) +
+    (precomp.flip (LinearMap.snd ℂ F F)).comp (create 𝓗₁)
 
 @[simp]
 private theorem secondQuantizationStep_apply (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)
@@ -130,7 +102,7 @@ theorem dGamma_vacuum (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
 @[simp]
 theorem dGamma_oneParticle (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁) :
     dGamma 𝓗₁ T (oneParticle 𝓗₁ f) = oneParticle 𝓗₁ (T f) := by
-  simpa [dGamma, oneParticle, secondQuantizationStep] using
+  simpa [dGamma, oneParticle] using
     (CliffordAlgebra.foldr'_ι
       (Q := (0 : QuadraticForm ℂ 𝓗₁))
       (secondQuantizationStep 𝓗₁ T) (secondQuantizationStep_fold_condition 𝓗₁ T)
@@ -141,7 +113,7 @@ theorem dGamma_oneParticle_mul (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)
     (Ψ : AlgebraicFock 𝓗₁) :
     dGamma 𝓗₁ T (oneParticle 𝓗₁ f * Ψ) =
       oneParticle 𝓗₁ (T f) * Ψ + oneParticle 𝓗₁ f * dGamma 𝓗₁ T Ψ := by
-  simpa [dGamma, oneParticle, secondQuantizationStep] using
+  simpa [dGamma, oneParticle] using
     (CliffordAlgebra.foldr'_ι_mul
       (Q := (0 : QuadraticForm ℂ 𝓗₁))
       (secondQuantizationStep 𝓗₁ T) (secondQuantizationStep_fold_condition 𝓗₁ T)
