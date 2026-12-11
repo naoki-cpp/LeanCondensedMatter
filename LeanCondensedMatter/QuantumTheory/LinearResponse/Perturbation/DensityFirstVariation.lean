@@ -27,10 +27,13 @@ where
 
 When `K_V(t)` is skew-adjoint, this reduces to the Liouville commutator `[K_V(t), ρ₀]`.
 
-The result is deliberately stated in the bounded-operator space. Bundling `ρ_λ(t)` again as a
-`DensityOperator` requires unitarity of the propagator. General trace cyclicity is available for
-the standard commutator rearrangements, but converting the density variation to the usual trace
-formula still requires the density-expectation/general-trace bridge.
+The derivative is stated in the bounded-operator norm. Its value is trace class, and
+trace cyclicity identifies its pairing with a bounded observable with the corresponding
+variation of the expectation. For a Hermitian perturbation this is the commutator trace
+identity used in Kubo, J. Phys. Soc. Jpn. 12, 570–586 (1957), Eqs. (2.17) and
+(2.19)–(2.24), doi:10.1143/JPSJ.12.570. This pairing identity does not assert
+differentiability in the trace norm. Bundling the finite-coupling density as a
+`DensityOperator` requires additional normalization and positivity arguments.
 -/
 
 namespace QuantumTheory
@@ -105,6 +108,65 @@ theorem densityOperatorFirstVariation_eq_lie_of_isSelfAdjoint
       ⁅timeDependentPropagatorFirstVariation U hbar V t, ρ.op⁆ :=
   densityOperatorFirstVariation_eq_lie_of_star_eq_neg U hbar ρ V t
     (star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint U hbar V hV t)
+
+
+/-- The density variation is trace class, without any Hermiticity assumption. -/
+theorem isTraceClass_densityOperatorFirstVariation
+    (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ) :
+    ContinuousLinearMap.IsTraceClass (densityOperatorFirstVariation U hbar ρ V t) := by
+  exact (ContinuousLinearMap.traceClassSubmodule (H := H)).add_mem
+    (ρ.isTraceClass.comp_left _) (ρ.isTraceClass.comp_right _)
+
+/-- Trace duality between the density first variation and the observable first variation.
+This is an identity of trace pairings, not a trace-norm differentiability claim. -/
+theorem trace_densityOperatorFirstVariation_comp_right
+    (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ) (A : H →L[ℂ] H) :
+    ((isTraceClass_densityOperatorFirstVariation U hbar ρ V t).comp_right A).trace =
+      ρ.expectation
+        (A * timeDependentPropagatorFirstVariation U hbar V t +
+          star (timeDependentPropagatorFirstVariation U hbar V t) * A) := by
+  let K := timeDependentPropagatorFirstVariation U hbar V t
+  let X : ContinuousLinearMap.traceClassSubmodule (H := H) :=
+    ⟨K * (ρ.op * A), (ρ.isTraceClass.comp_right A).comp_left K⟩
+  let Y : ContinuousLinearMap.traceClassSubmodule (H := H) :=
+    ⟨ρ.op * (star K * A), ρ.isTraceClass.comp_right (star K * A)⟩
+  have hXY :
+      (⟨densityOperatorFirstVariation U hbar ρ V t * A,
+        (isTraceClass_densityOperatorFirstVariation U hbar ρ V t).comp_right A⟩ :
+        ContinuousLinearMap.traceClassSubmodule (H := H)) = X + Y := by
+    apply Subtype.ext
+    change densityOperatorFirstVariation U hbar ρ V t * A =
+      K * (ρ.op * A) + ρ.op * (star K * A)
+    simp only [densityOperatorFirstVariation, add_mul, mul_assoc, K]
+  have hrotate : ((ρ.isTraceClass.comp_right A).comp_left K).trace =
+      (ρ.isTraceClass.comp_right (A * K)).trace := by
+    calc
+      _ = ((ρ.isTraceClass.comp_right A).comp_right K).trace :=
+        ((ρ.isTraceClass.comp_right A).trace_comp_comm K).symm
+      _ = _ := by
+        apply ContinuousLinearMap.IsTraceClass.trace_congr
+        exact mul_assoc _ _ _
+  change ContinuousLinearMap.traceClassTrace
+    (⟨densityOperatorFirstVariation U hbar ρ V t * A,
+      (isTraceClass_densityOperatorFirstVariation U hbar ρ V t).comp_right A⟩ :
+      ContinuousLinearMap.traceClassSubmodule (H := H)) =
+    ρ.expectation (A * K + star K * A)
+  rw [hXY, map_add]
+  change ((ρ.isTraceClass.comp_right A).comp_left K).trace +
+    (ρ.isTraceClass.comp_right (star K * A)).trace =
+    ρ.expectation (A * K + star K * A)
+  rw [hrotate, map_add, DensityOperator.expectation_apply, DensityOperator.expectation_apply]
+
+/-- For a Hermitian perturbation, the trace of the density variation paired with an observable
+equals the expectation of the observable commutator with the first propagator variation. -/
+theorem trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint
+    (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ) (A : H →L[ℂ] H)
+    (hV : ∀ s, IsSelfAdjoint (V s)) :
+    ((isTraceClass_densityOperatorFirstVariation U hbar ρ V t).comp_right A).trace =
+      ρ.expectation ⁅A, timeDependentPropagatorFirstVariation U hbar V t⁆ := by
+  rw [trace_densityOperatorFirstVariation_comp_right,
+    star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint U hbar V hV t,
+    neg_mul, LieRing.of_associative_ring_bracket, sub_eq_add_neg]
 
 end
 end LinearResponse
