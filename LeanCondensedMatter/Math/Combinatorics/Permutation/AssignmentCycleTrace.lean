@@ -14,6 +14,9 @@ This file owns the finite bridge from fixed-label single-cycle combinatorics to 
 Abstract cycle labels are `Fin m`, while `x : Fin m → ι` assigns physical indices to those labels;
 repetitions are deliberately allowed. Assignment/counting intermediates remain file-private, and the
 public boundary is the direct assignment-summed connected-contribution / trace theorem.
+A full cycle on `m > 0` labels has `(m - 1)!` realizations, the unsigned Stirling number of
+the first kind `c(m, 1)` (NIST DLMF §26.8, https://dlmf.nist.gov/26.8). Mathlib's cycle type
+omits fixed points, so the singleton-label case is handled separately from `m ≥ 2`.
 -/
 
 namespace Combinatorics
@@ -32,8 +35,6 @@ private theorem cycleKernelWeight_conj [CommSemiring R] {m : ℕ}
         ∏ a : Fin m, K (x (e a)) (x ((e * σ * e⁻¹) (e a))) := by
       exact (Equiv.prod_comp e (fun a => K (x a) (x ((e * σ * e⁻¹) a)))).symm
     _ = ∏ a : Fin m, K ((x ∘ e) a) ((x ∘ e) (σ a)) := by
-      apply Finset.prod_congr rfl
-      intro a _
       simp [Equiv.Perm.mul_apply]
 
 private noncomputable def pathKernelWeight [CommSemiring R]
@@ -190,22 +191,10 @@ private theorem fullCycle_card_add_two (n : ℕ) :
       {σ : Equiv.Perm (Fin (n + 2)) // σ.IsCycleOn (Set.univ : Set (Fin (n + 2)))} =
       Nat.factorial (n + 1) := by
   classical
-  calc
-    Fintype.card
-        {σ : Equiv.Perm (Fin (n + 2)) // σ.IsCycleOn (Set.univ : Set (Fin (n + 2)))} =
-      Fintype.card
-        ↥({σ : Equiv.Perm (Fin (n + 2)) | σ.cycleType = {n + 2}} :
-          Finset (Equiv.Perm (Fin (n + 2)))) :=
-      Fintype.card_congr (fullCycleEquivCycleTypeAddTwo n)
-    _ = #({σ : Equiv.Perm (Fin (n + 2)) | σ.cycleType = {n + 2}} :
-        Finset (Equiv.Perm (Fin (n + 2)))) := by
-      apply Fintype.card_of_subtype
-      intro σ
-      simp
-    _ = Nat.factorial (n + 1) := by
-      simpa using
-        (Equiv.Perm.card_of_cycleType_singleton (α := Fin (n + 2)) (n := n + 2)
-          (by omega) (by simp))
+  rw [Fintype.card_congr (fullCycleEquivCycleTypeAddTwo n), Fintype.card_coe]
+  simpa using
+    (Equiv.Perm.card_of_cycleType_singleton (α := Fin (n + 2)) (n := n + 2)
+      (by omega) (by simp))
 
 private theorem cycleAssignmentKernelSum_fullCycle_one [CommSemiring R] [DecidableEq ι]
     (K : Matrix ι ι R)
@@ -219,11 +208,7 @@ private theorem fullCycle_card_one :
   classical
   let defaultCycle :
       {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))} :=
-    ⟨1, by
-      rw [Equiv.Perm.isCycleOn_one]
-      intro x _ y _
-      apply Fin.ext
-      omega⟩
+    ⟨1, Equiv.Perm.isCycleOn_one.mpr (fun x _ y _ => Subsingleton.elim x y)⟩
   letI : Unique {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))} :=
     { default := defaultCycle
       uniq := fun σ => Subsingleton.elim σ defaultCycle }
