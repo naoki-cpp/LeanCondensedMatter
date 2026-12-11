@@ -209,14 +209,17 @@ variable {R I V : Type*} [Field R] [AddCommGroup V] [Module R V]
 /-- Exact differential on ordered pairs of labels: the oriented incidence map
 `f ↦ (f y - f x)`, with both orientations retained. -/
 def pairDifference : (I → R) →ₗ[R] (I → I → R) :=
-  LinearMap.pi fun x => LinearMap.pi fun y => LinearMap.proj y - LinearMap.proj x
+  LinearMap.pi (R := R) (φ := fun _ : I => I → R) fun x =>
+    LinearMap.pi (R := R) (φ := fun _ : I => R) fun y =>
+      (LinearMap.proj y : (I → R) →ₗ[R] R) - LinearMap.proj x
 
 /-- A finite oriented-pair flux evaluated on arbitrary pair data.
 The half factor accounts for the two orientations of antisymmetric fluxes. -/
 noncomputable def pairFlux [Fintype I] (B : I → I → V) :
     (I → I → R) →ₗ[R] V :=
   (2 : R)⁻¹ • ∑ x : I, ∑ y : I,
-    ((LinearMap.proj y).comp (LinearMap.proj x)).smulRight (B x y)
+    ((LinearMap.proj y : (I → R) →ₗ[R] R).comp
+      (LinearMap.proj x : (I → I → R) →ₗ[R] (I → R))).smulRight (B x y)
 
 theorem pairFlux_apply [Fintype I] (B : I → I → V) (a : I → I → R) :
     pairFlux B a = (2 : R)⁻¹ • ∑ x : I, ∑ y : I, a x y • B x y := by
