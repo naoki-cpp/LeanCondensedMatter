@@ -2,7 +2,6 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihila
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
-import Mathlib.Tactic.Tauto
 
 set_option linter.style.header false
 
@@ -303,12 +302,18 @@ private theorem annihilateDual_exteriorBasis
           have hr : removeOccupation i (insert a s) = insert a (removeOccupation i s) := by
             ext x
             simp only [removeOccupation, Finset.mem_erase, Finset.mem_insert]
-            tauto
+            constructor
+            · rintro ⟨hxi, hxa | hx⟩
+              · exact Or.inl hxa
+              · exact Or.inr ⟨hxi, hx⟩
+            · rintro (rfl | ⟨hxi, hx⟩)
+              · exact ⟨Ne.symm hia, Or.inl rfl⟩
+              · exact ⟨hxi, Or.inr hx⟩
           have hnew := create_exteriorBasis_of_lt b a (removeOccupation i s)
             (fun x hx => hmin x (Finset.mem_of_mem_erase hx))
           rw [ite_eq_left hi, map_smul, hnew]
-          simp [hia, Ne.symm hia, hi, hs, hr, Module.Basis.coord_apply, Module.Basis.repr_self]
-        · simp [hia, Ne.symm hia, hi, Module.Basis.coord_apply, Module.Basis.repr_self]
+          simp [hia, hi, hs, hr, Module.Basis.coord_apply, Module.Basis.repr_self]
+        · simp [hia, hi, Module.Basis.coord_apply, Module.Basis.repr_self]
 
 /-- Coordinate contraction by a basis covector conjugates to occupation annihilation.
 The proof uses the contraction recursion, independently of occupation CAR. -/
