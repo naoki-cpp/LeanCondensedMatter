@@ -170,8 +170,10 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleO
     simpa only [d, S] using h
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   have horbit :=
-    d.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components
-      ε β g externalTime blockOrder
+    d.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_mul_prod_orderedIntegrals
+      ε β g externalTime blockOrder d.canonicalComponentInteractionOrders
+  simp only [Equiv.symm_apply_apply] at horbit
+  simp_rw [ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude] at horbit
   rw [← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree d hVac blockOrder,
     hpart] at horbit
   exact horbit.trans
