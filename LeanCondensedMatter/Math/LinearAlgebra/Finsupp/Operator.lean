@@ -4,6 +4,7 @@ import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Algebra.Algebra.Tower
 import Mathlib.Data.Finsupp.Pointwise
 import Mathlib.Data.Matrix.Basic
+import Mathlib.Tactic.Module
 
 set_option linter.style.header false
 
@@ -51,6 +52,22 @@ theorem eq_sum_matrixUnit [Fintype ι] (A : (ι →₀ R) →ₗ[R] (ι →₀ R
   ext i
   simp [LinearMap.sum_apply, Finsupp.finsetSum_apply,
     Finsupp.single_apply]
+
+/-- The matrix-unit expansion with both orientations of every pair retained.
+This is an ordinary finite sum identity, including the diagonal terms. -/
+theorem eq_half_sum_matrixUnit_add_swap {S : Type*} [Field S] [NeZero (2 : S)]
+    [Fintype ι] (A : (ι →₀ S) →ₗ[S] (ι →₀ S)) :
+    A = (2 : S)⁻¹ • ∑ x : ι, ∑ y : ι,
+      (A (Finsupp.single y 1) x • matrixUnit x y +
+        A (Finsupp.single x 1) y • matrixUnit y x) := by
+  let B (x y : ι) : (ι →₀ S) →ₗ[S] (ι →₀ S) :=
+    A (Finsupp.single y 1) x • matrixUnit x y
+  change A = (2 : S)⁻¹ • ∑ x : ι, ∑ y : ι, (B x y + B y x)
+  simp only [Finset.sum_add_distrib]
+  rw [show (∑ x : ι, ∑ y : ι, B y x) = ∑ x : ι, ∑ y : ι, B x y
+    from Finset.sum_comm, ← two_smul S, smul_smul,
+    inv_mul_cancel₀ (NeZero.ne (2 : S)), one_smul]
+  exact eq_sum_matrixUnit A
 
 end Finsupp
 
@@ -139,6 +156,23 @@ theorem lie_diagonalOperator_single_apply
     diagonalOperator d (A (Finsupp.single j 1))) i = _
   rw [Finsupp.sub_apply, diagonalOperator_single, map_smul, Finsupp.smul_apply,
     diagonalOperator_apply, smul_eq_mul, sub_mul]
+
+/-- A diagonal test commutator is the weighted sum of oriented matrix-entry pairs.
+Only the finite coordinate index is required, not a chosen incident set. -/
+theorem lie_diagonalOperator_eq_bondSum {S : Type*} [Field S] [NeZero (2 : S)]
+    [Fintype ι] (A : (ι →₀ S) →ₗ[S] (ι →₀ S)) (f : ι → S) :
+    ⁅A, diagonalOperator f⁆ =
+      (2 : S)⁻¹ • ∑ x : ι, ∑ y : ι, (f y - f x) •
+        (A (Finsupp.single y 1) x • matrixUnit x y -
+          A (Finsupp.single x 1) y • matrixUnit y x) := by
+  rw [eq_half_sum_matrixUnit_add_swap ⁅A, diagonalOperator f⁆]
+  simp only [lie_diagonalOperator_single_apply]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro x _
+  apply Finset.sum_congr rfl
+  intro y _
+  module
 
 end CommRing
 

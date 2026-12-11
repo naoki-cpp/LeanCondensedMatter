@@ -303,7 +303,7 @@ The existing `Geometry.Lattice.Discrete` and
 commutator to the already-defined geometric Peierls current, rather than
 introducing another velocity/current implementation.
 
-`LocallyFiniteOperator.lie_diagonalOperator_eq_bondSum` identifies the commutator
+`Finsupp.lie_diagonalOperator_eq_bondSum` identifies the commutator
 for arbitrary diagonal tests with the pair flux. `oneParticleChargeFluxBalance`
 constructs the intrinsic source-free balance before choosing spatial positions.
 Evaluating its balance at a position test gives
