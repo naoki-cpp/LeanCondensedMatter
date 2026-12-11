@@ -108,21 +108,6 @@ theorem coe_smul_site (X : AtomicConfiguration E Species) (g : X.symmetryGroup) 
     ((g • x : X.Site) : E) = (g : E ≃ᵢ E) x :=
   rfl
 
-/-- Membership in a site orbit is exactly reachability by an ambient configuration symmetry. -/
-@[simp]
-theorem mem_site_orbit_iff (X : AtomicConfiguration E Species) (x y : X.Site) :
-    y ∈ MulAction.orbit X.symmetryGroup x ↔
-      ∃ g : X.symmetryGroup, (g : E ≃ᵢ E) x = (y : E) := by
-  rw [MulAction.mem_orbit_iff]
-  exact exists_congr fun g => Subtype.coe_injective.eq_iff.symm
-
-/-- Fixing a site under the canonical action is exactly fixing its underlying ambient point. -/
-@[simp]
-theorem smul_site_eq_self_iff (X : AtomicConfiguration E Species) (g : X.symmetryGroup)
-    (x : X.Site) :
-    g • x = x ↔ (g : E ≃ᵢ E) x = x := by
-  exact Subtype.coe_injective.eq_iff.symm
-
 /-- The canonical site action preserves the species label. -/
 @[simp]
 theorem species_smul (X : AtomicConfiguration E Species) (g : X.symmetryGroup) (x : X.Site) :

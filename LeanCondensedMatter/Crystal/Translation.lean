@@ -12,8 +12,8 @@ import Mathlib.Topology.MetricSpace.IsometricSMul
 # Translation symmetries of atomic configurations
 
 This file extracts the translation symmetries of an atomic configuration from its full geometric
-symmetry group. Translation vectors form an additive subgroup that determines the
-translation-periodicity and lattice conditions.
+symmetry group. Translation vectors form the inverse image of that group under the ambient
+translation homomorphism; the additive subgroup determines the periodicity and lattice conditions.
 -/
 
 namespace LeanCondensedMatter.Crystal
@@ -26,34 +26,18 @@ section Translation
 
 variable [AddGroup V] [MetricSpace E] [AddAction V E] [IsIsometricVAdd V E]
 
-/-- The additive subgroup of translation vectors whose induced isometries preserve the atomic
-configuration species by species. -/
-def translationSubgroup (X : AtomicConfiguration E Species) : AddSubgroup V where
-  carrier := {v | (IsometryEquiv.constVAdd v : E ≃ᵢ E) ∈ X.symmetryGroup}
-  zero_mem' := by
-    change (IsometryEquiv.constVAdd (0 : V) : E ≃ᵢ E) ∈ X.symmetryGroup
-    have h : (IsometryEquiv.constVAdd (0 : V) : E ≃ᵢ E) = 1 := by
-      ext x
-      simp
-    rw [h]
-    exact X.symmetryGroup.one_mem
-  add_mem' {v w} hv hw := by
-    change (IsometryEquiv.constVAdd (v + w) : E ≃ᵢ E) ∈ X.symmetryGroup
-    have h : (IsometryEquiv.constVAdd (v + w) : E ≃ᵢ E) =
-        (IsometryEquiv.constVAdd v : E ≃ᵢ E) * (IsometryEquiv.constVAdd w : E ≃ᵢ E) := by
-      ext x
-      simp [add_vadd]
-    rw [h]
-    exact X.symmetryGroup.mul_mem hv hw
-  neg_mem' {v} hv := by
-    change (IsometryEquiv.constVAdd (-v) : E ≃ᵢ E) ∈ X.symmetryGroup
-    have h : (IsometryEquiv.constVAdd (-v) : E ≃ᵢ E) =
-        (IsometryEquiv.constVAdd v : E ≃ᵢ E)⁻¹ := by
-      ext x
-      apply (IsometryEquiv.constVAdd v : E ≃ᵢ E).injective
-      simp
-    rw [h]
-    exact X.symmetryGroup.inv_mem hv
+private def translationIsometryHom : Multiplicative V →* (E ≃ᵢ E) where
+  toFun v := IsometryEquiv.constVAdd v.toAdd
+  map_one' := by
+    ext x
+    simp
+  map_mul' v w := by
+    ext x
+    simp [add_vadd]
+
+/-- Translation vectors preserving the configuration, as the inverse image of its symmetry group. -/
+def translationSubgroup (X : AtomicConfiguration E Species) : AddSubgroup V :=
+  (X.symmetryGroup.comap (translationIsometryHom (V := V) (E := E))).toAddSubgroup'
 
 @[simp]
 theorem mem_translationSubgroup {X : AtomicConfiguration E Species} {v : V} :
@@ -81,10 +65,7 @@ def translationSymmetrySubgroup (X : AtomicConfiguration E Species) : Subgroup X
 /-- Translation symmetries act canonically on occupied sites. -/
 instance translationSiteAddAction (X : AtomicConfiguration E Species) :
     AddAction (X.translationSubgroup (V := V)) X.Site where
-  vadd v x :=
-    let g : X.symmetryGroup :=
-      ⟨IsometryEquiv.constVAdd (v : V), mem_translationSubgroup.1 v.property⟩
-    g • x
+  vadd v x := X.translationSymmetryHom (V := V) (Multiplicative.ofAdd v) • x
   zero_vadd x := by
     apply Subtype.ext
     change (0 : V) +ᵥ (x : E) = (x : E)
@@ -101,30 +82,12 @@ theorem coe_vadd_site (X : AtomicConfiguration E Species)
     ((v +ᵥ x : X.Site) : E) = (v : V) +ᵥ (x : E) :=
   rfl
 
-/-- Membership in a translation orbit is exactly reachability by a translation symmetry. -/
-@[simp]
-theorem mem_translation_site_orbit_iff (X : AtomicConfiguration E Species) (x y : X.Site) :
-    y ∈ AddAction.orbit (X.translationSubgroup (V := V)) x ↔
-      ∃ v : X.translationSubgroup (V := V), (v : V) +ᵥ (x : E) = (y : E) := by
-  rw [AddAction.mem_orbit_iff]
-  exact exists_congr fun v => Subtype.coe_injective.eq_iff.symm
-
-/-- Every translation orbit is contained in the corresponding full symmetry orbit. -/
-theorem translation_site_orbit_subset_site_orbit (X : AtomicConfiguration E Species) (x : X.Site) :
-    AddAction.orbit (X.translationSubgroup (V := V)) x ⊆ MulAction.orbit X.symmetryGroup x := by
-  intro y hy
-  rcases (X.mem_translation_site_orbit_iff (V := V) x y).1 hy with ⟨v, hv⟩
-  refine (X.mem_site_orbit_iff x y).2 ⟨
-    ⟨IsometryEquiv.constVAdd (v : V), mem_translationSubgroup.1 v.property⟩, ?_⟩
-  simpa using hv
-
 /-- The canonical translation action preserves the species label. -/
 @[simp]
 theorem species_vadd (X : AtomicConfiguration E Species)
     (v : X.translationSubgroup (V := V)) (x : X.Site) :
     X.species (v +ᵥ x) = X.species x := by
-  apply X.species_eq_of_mem_site_orbit
-  exact X.translation_site_orbit_subset_site_orbit (V := V) x (AddAction.mem_orbit x v)
+  exact X.species_smul (X.translationSymmetryHom (V := V) (Multiplicative.ofAdd v)) x
 
 end Translation
 
