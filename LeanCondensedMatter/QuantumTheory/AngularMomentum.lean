@@ -267,8 +267,10 @@ theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
   -- Evaluate the product by the vector triple product before specializing indices.
   have hprod (u v a b : Fin 3) :
       (cartesianAngularMomentum 1 u * cartesianAngularMomentum 1 v) a b =
-        -((Pi.single u (1 : ℂ) b) * Pi.single v 1 a -
-          Pi.single v (1 : ℂ) u * Pi.single b 1 a) := by
+        -((Pi.single u (1 : ℂ) : Fin 3 → ℂ) b *
+            (Pi.single v (1 : ℂ) : Fin 3 → ℂ) a -
+          (Pi.single v (1 : ℂ) : Fin 3 → ℂ) u *
+            (Pi.single b (1 : ℂ) : Fin 3 → ℂ) a) := by
     simp only [cartesianAngularMomentum, Complex.ofReal_one, mul_one,
       Matrix.smul_mul, Matrix.mul_smul, smul_smul, hI, neg_smul, one_smul,
       Matrix.neg_apply, cartesianRotationGenerator]
