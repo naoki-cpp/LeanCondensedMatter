@@ -9320,7 +9320,9 @@
     "dependents": [
       "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Combinatorics.PairingOn.partner_partner"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -10284,6 +10286,7 @@
     "dependents": [
       "Combinatorics.Pairing.crossingsWithFirstPair_mod_two",
       "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
+      "Combinatorics.PairingOn.facingLeg_mem_and_partner_not_mem",
       "Combinatorics.PairingOn.isSplit_inr",
       "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
       "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair",
@@ -10298,6 +10301,7 @@
     "compiledConsumers": [
       "Combinatorics.Pairing.crossingsWithFirstPair_mod_two",
       "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
+      "Combinatorics.PairingOn.facingLeg_mem_and_partner_not_mem",
       "Combinatorics.PairingOn.isSplit_inr",
       "Combinatorics.PairingOn.ne_pair_of_mem_of_boundary",
       "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair",
@@ -10306,7 +10310,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.isSplit_firstPair",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.exists_mem_pairs_inl_inl_of_not_isBipartite"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Quot.sound"
     ],
@@ -10839,7 +10843,6 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.restrict_partner_val",
       "Combinatorics.PairingOn.transport_partner"
     ],
     "crossModuleDirectWrapper": false,
@@ -10954,14 +10957,14 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} (pairing : Combinatorics.PairingOn α) (p : α → Prop)\n  (hpartner : ∀ (i : α), p i ↔ p (pairing.partner i)) (i : { i // p i }),\n  ↑((pairing.restrict p hpartner).partner i) = pairing.partner ↑i",
     "standardAxioms": [
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -10972,16 +10975,12 @@
     "docString": "The restricted pairing has the ambient partner as its underlying value.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.restrictAlongEquiv_partner_symm_val"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -25536,7 +25535,7 @@
       "Finpartition.mu_bot_top_eq_factorial"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.flatten_blockFiber_eq"
+      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.sup_blockFiber_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -31143,6 +31142,7 @@
       "InternalSpace.trace_four_antisymmetric_eq_xz_plane_transverse_minors",
       "InternalSpace.trace_oppositePauliProjectors",
       "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors",
+      "InternalSpace.trace_pauliAffine_transverse",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
@@ -31162,6 +31162,7 @@
       "InternalSpace.trace_four_antisymmetric_eq_xz_plane_transverse_minors",
       "InternalSpace.trace_oppositePauliProjectors",
       "InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors",
+      "InternalSpace.trace_pauliAffine_transverse",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
@@ -31169,7 +31170,7 @@
       "QuantumTheory.Models.RashbaExchange.rashbaPauliCoefficients_dot_self",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface.0.QuantumTheory.Models.MassiveDirac.upperBandProjectorOverlap_eq"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32322,7 +32323,8 @@
     "directWrapperOf": null,
     "dependents": [
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
-      "InternalSpace.trace_oppositePauliProjectors"
+      "InternalSpace.trace_oppositePauliProjectors",
+      "InternalSpace.trace_pauliAffine_transverse"
     ],
     "dependencies": [
       "InternalSpace.pauliAffine_mul_pauliAffine",
@@ -32332,9 +32334,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
-      "InternalSpace.trace_oppositePauliProjectors"
+      "InternalSpace.trace_oppositePauliProjectors",
+      "InternalSpace.trace_pauliAffine_transverse"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -32526,6 +32529,47 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface.0.QuantumTheory.Models.MassiveDirac.upperBandProjectorOverlap_eq"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (u m v : InternalSpace.PauliAxis → ℂ) (r0 r1 a0 a1 : ℂ),\n  m ⬝ᵥ m = 1 →\n    m ⬝ᵥ v = 0 →\n      (InternalSpace.pauliCombination u * (r0 • 1 + InternalSpace.pauliCombination (r1 • m)) *\n              InternalSpace.pauliCombination v *\n            (a0 • 1 + InternalSpace.pauliCombination (a1 • m))).trace =\n        2 * ((r0 * a0 - r1 * a1) * u ⬝ᵥ v + Complex.I * (r1 * a0 - r0 * a1) * u ⬝ᵥ InternalSpace.pauliCross m v)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "InternalSpace.trace_pauliAffine_transverse",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+    "externalAxioms": [],
+    "docString": "Transverse four-Pauli trace for two propagators diagonal along a common\nunit axis `m`, a source vector `v` transverse to that axis, and an arbitrary\nmeasured vector `u`. The result separates the direct transverse projection\nfrom the oriented cross product, as in the SOC-free spin-pumping trace of\nChen and Zhang, Phys. Rev. Lett. 114, 126602 (2015), supplement (S10)–(S11).\nThe four scalar coefficients are independent; no Green-function approximation,\nreality condition, or transport normalization is built into this identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "InternalSpace.dotProduct_pauliAxis",
+      "InternalSpace.trace_four_pauliAffine"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35078,7 +35122,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [inst_2 : FiniteDimensional ℝ V]\n  {ι : Type u_2} [inst_3 : Fintype ι] (L : Submodule ℤ V) [inst_4 : DiscreteTopology ↥L] [inst_5 : IsZLattice ℝ L]\n  (b : Module.Basis ι ℤ ↥L) (g : ↥(Crystal.latticePointGroup L)),\n  Crystal.latticePointGroup.ofIntegralLinearEquivGramPreserving L b (Crystal.latticePointGroup.restrict L g) ⋯ = g",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [inst_2 : FiniteDimensional ℝ V]\n  {ι : Type u_2} (L : Submodule ℤ V) [inst_3 : DiscreteTopology ↥L] [inst_4 : IsZLattice ℝ L] (b : Module.Basis ι ℤ ↥L)\n  (g : ↥(Crystal.latticePointGroup L)),\n  Crystal.latticePointGroup.ofIntegralLinearEquivGramPreserving L b (Crystal.latticePointGroup.restrict L g) ⋯ = g",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35163,7 +35207,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [inst_2 : FiniteDimensional ℝ V]\n  {ι : Type u_2} [inst_3 : Fintype ι] (L : Submodule ℤ V) [inst_4 : DiscreteTopology ↥L] [inst_5 : IsZLattice ℝ L]\n  (b : Module.Basis ι ℤ ↥L) (e : ↥L ≃ₗ[ℤ] ↥L)\n  (hGram : (Matrix.gram ℝ fun i => ↑(e (b i))) = Matrix.gram ℝ fun i => ↑(b i)),\n  Crystal.latticePointGroup.restrict L (Crystal.latticePointGroup.ofIntegralLinearEquivGramPreserving L b e hGram) = e",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [inst_2 : FiniteDimensional ℝ V]\n  {ι : Type u_2} (L : Submodule ℤ V) [inst_3 : DiscreteTopology ↥L] [inst_4 : IsZLattice ℝ L] (b : Module.Basis ι ℤ ↥L)\n  (e : ↥L ≃ₗ[ℤ] ↥L) (hGram : (Matrix.gram ℝ fun i => ↑(e (b i))) = Matrix.gram ℝ fun i => ↑(b i)),\n  Crystal.latticePointGroup.restrict L (Crystal.latticePointGroup.ofIntegralLinearEquivGramPreserving L b e hGram) = e",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59737,6 +59781,46 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι),\n  (∀ (m n : ι), table.energy m = table.energy n → table.probability m = table.probability n) →\n    deriv (QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse table) 0 =\n      ∑ mn,\n        -(↑(table.probability mn.2 - table.probability mn.1) * table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) /\n          ↑(table.energy mn.1 - table.energy mn.2) ^ 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.deriv_finiteLehmannTableComplexEnergyResponse_zero",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+    "externalAxioms": [],
+    "docString": "Static derivative in a finite diagonal ensemble with equal occupations\nat degenerate energies. With time dependence `exp ((η - iω)t)`, the\nadiabatic coefficient of the source velocity is `iℏ` times this derivative.\nNo continuum, infinite-system dissipation, or Fermi-surface approximation\nis used.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.hasDerivAt_finiteLehmannTableComplexEnergyResponse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) (i : ι),\n  (QuantumTheory.LinearResponse.eigenbasisDensityOperator system data).op (data.basis i) =\n    ↑(data.probability i) • data.basis i",
     "standardAxioms": [
@@ -61312,6 +61396,48 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_of_displacement"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι) (z : ℂ),\n  (∀ (m n : ι), table.probability m = table.probability n ∨ ↑(table.energy m - table.energy n) + z ≠ 0) →\n    HasDerivAt (QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse table)\n      (∑ mn,\n        -(↑(table.probability mn.2 - table.probability mn.1) * table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) /\n          (↑(table.energy mn.1 - table.energy mn.2) + z) ^ 2)\n      z",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.hasDerivAt_finiteLehmannTableComplexEnergyResponse",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+    "externalAxioms": [],
+    "docString": "Complex derivative of the finite Lehmann response at a regular point.\nA transition with equal occupations is the constant zero function, even\nwhen its denominator vanishes. The hypothesis is the same as for analyticity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.deriv_finiteLehmannTableComplexEnergyResponse_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.deriv_finiteLehmannTableComplexEnergyResponse_zero"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -171798,7 +171924,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} (π : Finpartition a) {C : Finset (Finset α)},\n  C ⊆ π.parts → Finpartition.blockFiber✝ π (Finpartition.flattenBlock✝ C) = C",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} (π : Finpartition a) {C : Finset (Finset α)},\n  C ⊆ π.parts → Finpartition.blockFiber✝ π (C.sup id) = C",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171810,7 +171936,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.blockFiber_flatten_eq",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.blockFiber_sup_eq",
     "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening",
     "externalAxioms": [],
     "docString": "Taking the union of any subfamily of partition blocks and recovering the blocks\ncontained in that union are inverse operations.",
@@ -171826,50 +171952,6 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.quotient_liftBlockPartition_eq"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} {π σ : Finpartition a},\n  π ≤ σ → ∀ {B : Finset α}, B ∈ σ.parts → Finpartition.flattenBlock✝ (Finpartition.blockFiber✝ π B) = B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.flatten_blockFiber_eq",
-    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Finpartition.card_parts_coarseningsOrderIsoBlockPartitions",
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.lift_quotientByCoarsening_eq"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Finpartition.card_parts_coarseningsOrderIsoBlockPartitions",
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.lift_quotientByCoarsening_eq"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171985,7 +172067,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.flatten_blockFiber_eq"
+      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.sup_blockFiber_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -172063,7 +172145,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.blockFiber_flatten_eq",
+      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.blockFiber_sup_eq",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.le_liftBlockPartition"
     ],
     "crossModuleDirectWrapper": false,
@@ -172072,6 +172154,50 @@
       "Finpartition.coarseningsOrderIsoBlockPartitions"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} {π σ : Finpartition a},\n  π ≤ σ → ∀ {B : Finset α}, B ∈ σ.parts → (Finpartition.blockFiber✝ π B).sup id = B",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.sup_blockFiber_eq",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Finpartition.card_parts_coarseningsOrderIsoBlockPartitions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.lift_quotientByCoarsening_eq"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Finpartition.card_parts_coarseningsOrderIsoBlockPartitions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.lift_quotientByCoarsening_eq"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
