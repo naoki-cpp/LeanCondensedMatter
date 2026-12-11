@@ -74,7 +74,7 @@ for normed spaces; its adjoint law retains the inner-product-space assumption. C
 finite analytic Fock adapter owns the occupation-basis formula and algebraic-trace transport,
 while the analytic Dyson partition function uses this mathematical trace directly.
 
-Statistics-independent complex Peierls phase kernels and their scalar derivatives are owned by
+The statistics-independent signed complex Peierls phase and its scalar derivative are owned by
 `QuantumTheory.PeierlsPhase`. One-particle Peierls hopping, link current, and contact operators
 with their algebraic source derivatives are owned by `QuantumTheory.PeierlsLattice`;
 fermionic bounded/Fock transports remain downstream.
