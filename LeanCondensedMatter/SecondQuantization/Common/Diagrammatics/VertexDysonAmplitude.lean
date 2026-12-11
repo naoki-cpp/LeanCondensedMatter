@@ -87,7 +87,10 @@ theorem pow_mul_orderedVertexIntegrand_eq_prod_components
             (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
       obtain ⟨i, l⟩ := p
       exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
-    simpa only [PairingOn.weight, FamilySlotShuffleTo.timeAssignment] using
+    simpa only [PairingOn.weight, FamilySlotShuffleTo.timeAssignment,
+      VertexDiagram.orderedDataEquiv, VertexDiagram.equivSigma, Equiv.trans_apply,
+      Equiv.sigmaCongr_apply, PairingOn.transportEquiv, Equiv.arrowCongr_apply,
+      Equiv.refl_apply, Equiv.symm_symm] using
       PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
         (s.zetaInt : ℂ) (by rw [pow_two]; exact_mod_cast s.zeta_sq)
         (((VertexDiagram.orderedDataEquiv
