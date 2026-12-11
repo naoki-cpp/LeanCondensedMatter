@@ -46635,7 +46635,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
       "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
@@ -46648,7 +46647,6 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
       "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
@@ -46657,7 +46655,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
       "QuantumTheory.Models.MassiveDirac.massiveDiracRadialFourierRemainder_integrableOn_uv_center"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46742,7 +46740,6 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
@@ -46757,7 +46754,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.integral_polarFourierZerothAngularKernel_mul_weight_by_parts",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel",
@@ -46767,7 +46763,7 @@
       "QuantumTheory.Models.MassiveDirac.massiveDiracUnitResolvent_integral_sub",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_GreenGenerator_sub_eq_K0_integral"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46893,7 +46889,6 @@
       "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel"
     ],
     "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
       "PolarRadialKernels.continuous_polarFourierSecondCosineAngularKernel",
       "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_hasDerivAt",
@@ -46946,7 +46941,6 @@
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierFirstCosineAngularKernel",
-      "PolarRadialKernels.continuous_polarFourierZerothAngularKernel",
       "PolarRadialKernels.polarFourierFirstCosineAngularKernel_norm_le",
       "PolarRadialKernels.polarFourierZerothAngularKernel_hasDerivAt",
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative.0.PolarRadialKernels.hasDerivAt_integral_scaled_kernel"
@@ -165307,7 +165301,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (weight K K' : ℝ → ℂ),\n  Continuous weight →\n    Continuous K →\n      Continuous K' →\n        (∀ (z : ℝ), HasDerivAt K (K' z) z) →\n          ∀ (C : ℝ),\n            (∀ (z : ℝ), ‖K' z‖ ≤ C) →\n              ∀ (pMax scale radius : ℝ),\n                HasDerivAt (fun r => ∫ (p : ℝ) in 0..pMax, weight p * K (p * r / scale))\n                  (∫ (p : ℝ) in 0..pMax, weight p * (↑(p / scale) * K' (p * radius / scale))) radius",
+    "statement": "∀ (weight K K' : ℝ → ℂ),\n  Continuous weight →\n    Continuous K' →\n      (∀ (z : ℝ), HasDerivAt K (K' z) z) →\n        ∀ (C : ℝ),\n          (∀ (z : ℝ), ‖K' z‖ ≤ C) →\n            ∀ (pMax scale radius : ℝ),\n              HasDerivAt (fun r => ∫ (p : ℝ) in 0..pMax, weight p * K (p * r / scale))\n                (∫ (p : ℝ) in 0..pMax, weight p * (↑(p / scale) * K' (p * radius / scale))) radius",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -176057,7 +176051,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_2} [inst : Field R] [CharZero R] (Z : PowerSeries R) (n k : ℕ),\n  Combinatorics.egfBlockCoeff✝ Z (n + 1) (k + 1) =\n    ∑ j ∈ Finset.range (n + 1),\n      ↑(n.choose j) * (↑(j + 1).factorial * (PowerSeries.coeff (j + 1)) Z) * Combinatorics.egfBlockCoeff✝ Z (n - j) k",
+    "statement": "∀ {R : Type u_2} [inst : Field R] [CharZero R] (Z : PowerSeries R) (n k : ℕ),\n  PowerSeries.egfBlockCoeff✝ Z (n + 1) (k + 1) =\n    ∑ j ∈ Finset.range (n + 1),\n      ↑(n.choose j) * (↑(j + 1).factorial * (PowerSeries.coeff (j + 1)) Z) * PowerSeries.egfBlockCoeff✝ Z (n - j) k",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
