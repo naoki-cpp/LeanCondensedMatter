@@ -172,7 +172,7 @@ theorem tendsto_radial_integral_regularizedBornRate
     regularizedBornRate hbar η (gap p) (weight p) *
       (coefficient * ((d : ℝ) * p ^ (d - 1)))
   simp only [F, density, Function.comp_apply, hinverseLeft p hp', g, regularizedBornRate]
-  (field_simp [(hslopePos p hp').ne']; ring)
+  field_simp [(hslopePos p hp').ne']
 
 end QuantumTheory.Transport
 
