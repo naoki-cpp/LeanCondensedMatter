@@ -69,8 +69,10 @@ theorem lie_matrixUnit_self (K : (Site →₀ R) →ₗ[R] (Site →₀ R))
     ⁅K, (Finsupp.matrixUnit (R := R) x x)⁆ =
       -∑ y ∈ incident, K.bondOperator x y := by
   classical
+  let column (y : Site) := K (Finsupp.single y 1)
   have hsingle (y : Site) (c : R) :
-      K (Finsupp.single y c) = c • K (Finsupp.single y 1) := by
+      K (Finsupp.single y c) = c • column y := by
+    change K (Finsupp.single y c) = c • K (Finsupp.single y 1)
     rw [← map_smul]
     congr 1
     ext z
@@ -88,7 +90,7 @@ theorem lie_matrixUnit_self (K : (Site →₀ R) →ₗ[R] (Site →₀ R))
       by_cases hi : i ∈ incident
       · simp [hsingle, LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
           Finsupp.single_apply, hi]
-      · have hzero : K (Finsupp.single x 1) i = 0 := (hincident i hi).2
+      · have hzero : column x i = 0 := (hincident i hi).2
         simp [hsingle, LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
           Finsupp.single_apply, hi, hzero]
     · simp [hsingle, LinearMap.comp_apply, LinearMap.sum_apply, Ne.symm hz]
@@ -97,7 +99,7 @@ theorem lie_matrixUnit_self (K : (Site →₀ R) →ₗ[R] (Site →₀ R))
       by_cases hz : z ∈ incident
       · simp [hsingle, LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
           Finsupp.single_apply, mul_ite, hz]
-      · have hzero : K (Finsupp.single z 1) x = 0 := (hincident z hz).1
+      · have hzero : column z x = 0 := (hincident z hz).1
         simp [hsingle, LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
           Finsupp.single_apply, mul_ite, hz, hzero]
     · simp [hsingle, LinearMap.comp_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
