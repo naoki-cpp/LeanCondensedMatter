@@ -28,7 +28,19 @@ theorem gram_sixthTurn_either_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
       (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 1];
         A.transpose * G * A = G)) ↔
       G 0 0 = G 1 1 ∧ 2 * |G 0 1| = G 0 0 := by
-  rw [gram_sixthTurn_iff G hSymm, gram_sixthTurn_opposite_iff G hSymm]
+  have hNeg : (!![0, 1; -1, 1] : Matrix (Fin 2) (Fin 2) ℝ) =
+      -!![0, -1; 1, -1] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num
+  dsimp
+  rw [hNeg]
+  change ((!![0, -1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).transpose * G *
+      !![0, -1; 1, 1] = G ∨
+    (-(!![0, -1; 1, -1] : Matrix (Fin 2) (Fin 2) ℝ).transpose) * G *
+      (-!![0, -1; 1, -1]) = G) ↔ _
+  simp only [Matrix.neg_mul, Matrix.mul_neg, neg_neg]
+  rw [gram_companion_iff G hSymm 1, gram_companion_iff G hSymm (-1)]
+  simp only [one_mul, neg_one_mul]
   by_cases h : 0 ≤ G 0 1
   · rw [abs_of_nonneg h]
     constructor
