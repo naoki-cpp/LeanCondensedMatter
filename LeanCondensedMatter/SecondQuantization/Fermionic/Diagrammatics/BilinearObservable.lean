@@ -63,7 +63,7 @@ private theorem pairedObservableTimedEventOperator_eq_blockProduct {n : ℕ}
       fin_cases e <;>
         simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
           pairedObservableExternalLabels, Common.pairedExternalTimes,
-          externalInsertionTimedEventOperator, Module.End.one_eq_id]
+          externalInsertionTimedEventOperator, ← Module.End.one_eq_id]
   | inr v =>
       simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
         externalInsertionTimedEventOperator]
@@ -127,8 +127,10 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
     | .inl e => if e = 0 then X else Y
     | .inr v => Common.interactionPicture (fermionEnergy ε)
         (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
-  let x (p : Mode × Mode) := (externalFieldOperator ε τ (.creation p.1) * externalFieldOperator ε τ (.annihilation p.2))
-  let y (p : Mode × Mode) := (externalFieldOperator ε τ' (.creation p.1) * externalFieldOperator ε τ' (.annihilation p.2))
+  let x (p : Mode × Mode) :=
+    externalFieldOperator ε τ (.creation p.1) * externalFieldOperator ε τ (.annihilation p.2)
+  let y (p : Mode × Mode) :=
+    externalFieldOperator ε τ' (.creation p.1) * externalFieldOperator ε τ' (.annihilation p.2)
   let wx (p : Mode × Mode) := leftKernel p.1 p.2
   let wy (p : Mode × Mode) := rightKernel p.1 p.2
   let X := bilinearObservableInsertion ε τ leftKernel
