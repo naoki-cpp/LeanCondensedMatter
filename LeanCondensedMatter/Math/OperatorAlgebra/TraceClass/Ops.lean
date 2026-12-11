@@ -114,6 +114,12 @@ noncomputable def traceClassTrace : traceClassSubmodule (H := H) →ₗ[ℂ] ℂ
 
 namespace IsTraceClass
 
+/-- Additivity of the trace on its trace-class domain. -/
+theorem trace_add {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
+    ((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).trace =
+      hT.trace + hR.trace :=
+  map_add (traceClassTrace (H := H)) ⟨T, hT⟩ ⟨R, hR⟩
+
 /-- If `T` is trace class and `W` is bounded, then `Tr(TW) = Tr(WT)`. -/
 theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[ℂ] H) :
     (hT.comp_right W).trace = (hT.comp_left W).trace := by
@@ -141,6 +147,11 @@ theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[�
         rw [← ((hT.comp_left W).hasSum_trace d).tsum_eq]
         simp only [innerHS, ← hfactorLeft, mul_apply_eq_comp,
           ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+
+/-- Cyclic trace pairing with a trace-class middle factor and two bounded factors. -/
+theorem trace_comp_left_right {T : H →L[ℂ] H} (hT : IsTraceClass T) (L R : H →L[ℂ] H) :
+    ((hT.comp_left L).comp_right R).trace = (hT.comp_right (R * L)).trace := by
+  simpa only [mul_assoc] using ((hT.comp_right R).trace_comp_comm L).symm
 
 /-! ## Adjoint-conjugation closure and trace invariance -/
 
@@ -170,15 +181,8 @@ theorem trace_comp_right_nonneg {T A : H →L[ℂ] H} (hT : IsTraceClass T)
     change (S ∘SL T ∘SL ContinuousLinearMap.adjoint S).IsPositive
     exact hTpos.conj_adjoint S
   have htrace : (hT.comp_right A).trace = (hT.adjointConjugate S).trace := by
-    calc
-      _ = ((hT.comp_right (star S)).comp_right S).trace := by
-        apply IsTraceClass.trace_congr
-        rw [mul_assoc, hSS]
-      _ = ((hT.comp_right (star S)).comp_left S).trace :=
-        (hT.comp_right (star S)).trace_comp_comm S
-      _ = _ := by
-        apply IsTraceClass.trace_congr
-        simp only [ContinuousLinearMap.adjointConjugate, mul_assoc]
+    simpa only [ContinuousLinearMap.adjointConjugate, hSS] using
+      (hT.trace_comp_left_right S (star S)).symm
   rw [htrace, ← (hT.adjointConjugate S).coe_realTrace hpos.isSelfAdjoint,
     ← (hT.adjointConjugate S).traceNorm_eq_realTrace hpos]
   exact Complex.nonneg_iff.mpr ⟨by simpa using (hT.adjointConjugate S).traceNorm_nonneg, by simp⟩
