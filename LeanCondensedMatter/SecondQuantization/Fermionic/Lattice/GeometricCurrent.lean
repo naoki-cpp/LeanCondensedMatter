@@ -252,21 +252,14 @@ theorem boundedDirectionalPeierlsHamiltonian_zero
     boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =
       boundedHoppingHamiltonian K := by
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
-  let A := fun x y : Site => D (K.amplitude x y • Finsupp.matrixUnit x y)
-  have hswap : (∑ x : Site, ∑ y : Site, A y x) =
-      ∑ x : Site, ∑ y : Site, A x y := Finset.sum_comm
-  have hH : boundedHoppingHamiltonian K = ∑ x : Site, ∑ y : Site, A x y := by
-    rw [boundedHoppingHamiltonian_eq_sum_matrixUnit]
-    simp only [A, map_smul]
-    rfl
+  have h := congrArg (fun A => D A) (Finsupp.eq_half_sum_matrixUnit_add_swap K)
+  simp only [map_smul, map_sum] at h
   unfold boundedDirectionalPeierlsHamiltonian
-  simp only [mul_zero, boundedPeierlsBondHamiltonian, LinearMap.peierlsBondHamiltonian_zero,
-    map_add]
-  change (2 : ℂ)⁻¹ • (∑ x : Site, ∑ y : Site, (A x y + A y x)) = _
-  rw [hH]
-  simp only [Finset.sum_add_distrib, hswap]
-  rw [← two_smul ℂ, smul_smul]
-  norm_num
+  simp only [mul_zero, boundedPeierlsBondHamiltonian, LinearMap.peierlsBondHamiltonian_zero]
+  change (2 : ℂ)⁻¹ • (∑ x : Site, ∑ y : Site,
+    D (K.amplitude x y • Finsupp.matrixUnit x y +
+      K.amplitude y x • Finsupp.matrixUnit y x)) = D K
+  exact h.symm
 
 /-- Source-dependent current measured in one direction while the uniform Peierls
 source couples along another direction. -/
