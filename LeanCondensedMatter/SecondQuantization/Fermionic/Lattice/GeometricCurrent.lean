@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
 import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
+import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
 
 set_option linter.style.header false
 
@@ -143,17 +144,6 @@ theorem boundedMixedDirectionalContact_swap
   rw [mul_comm]
 
 
-/-- Transport a scaled double sum by a permutation of both indices. -/
-private theorem map_smul_sum_sum_eq_of_perm {ι A : Type*} [Fintype ι]
-    [AddCommMonoid A] [Module ℂ A] (Φ : A →ₗ[ℂ] A) (c : ℂ)
-    (e : Equiv.Perm ι) (f g : ι → ι → A)
-    (h : ∀ x y, Φ (f x y) = g (e x) (e y)) :
-    Φ (c • ∑ x, ∑ y, f x y) = c • ∑ x, ∑ y, g x y := by
-  simp only [map_smul, map_sum, h]
-  apply congrArg (fun z : A => c • z)
-  refine Fintype.sum_equiv e _ _ fun x => ?_
-  exact Fintype.sum_equiv e _ _ fun _ => rfl
-
 /-- A hopping-preserving affine permutation transports the physical directional
 current by the pullback of the measurement direction. The only operator-level
 assumption is the implementation of site relabeling on bounded matrix units. -/
@@ -170,11 +160,13 @@ theorem boundedDirectionalCurrent_siteCovariance
     Φ (boundedDirectionalCurrent geometry ℏ q K (direction.comp L)) =
       boundedDirectionalCurrent geometry ℏ q K direction := by
   simp only [boundedDirectionalCurrent_eq_bondSum]
-  apply map_smul_sum_sum_eq_of_perm
-    (A := FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) Φ _ e
-  intro x y
-  rw [map_smul, boundedBondCurrent_siteCovariance K ℏ q e Φ hK hUnit,
-    bondCoordinate_comp_sitePermutation geometry e L a hposition direction x y]
+  exact ConservationLaw.map_pairFlux_of_equiv e Φ
+    (boundedBondCurrent ℏ q K) (boundedBondCurrent ℏ q K)
+    (fun x y => (SiteGeometry.bondCoordinate geometry (direction.comp L) x y : ℂ))
+    (fun x y => (SiteGeometry.bondCoordinate geometry direction x y : ℂ))
+    (boundedBondCurrent_siteCovariance K ℏ q e Φ hK hUnit)
+    (fun x y => congrArg (fun r : ℝ => (r : ℂ))
+      (bondCoordinate_comp_sitePermutation geometry e L a hposition direction x y))
 
 /-- The mixed Peierls contact transforms by the pullback in both directions.
 Both geometric weights are transported by the same site permutation, while
@@ -192,12 +184,15 @@ theorem boundedMixedDirectionalContact_siteCovariance
     Φ (boundedMixedDirectionalContact geometry ℏ q K (measured.comp L) (source.comp L)) =
       boundedMixedDirectionalContact geometry ℏ q K measured source := by
   simp only [boundedMixedDirectionalContact_eq_bondSum]
-  apply map_smul_sum_sum_eq_of_perm
-    (A := FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) Φ _ e
-  intro x y
-  rw [map_smul, boundedBondContact_siteCovariance K ℏ q e Φ hK hUnit,
-    bondCoordinate_comp_sitePermutation geometry e L a hposition measured x y,
-    bondCoordinate_comp_sitePermutation geometry e L a hposition source x y]
+  exact ConservationLaw.map_pairFlux_of_equiv e Φ
+    (boundedBondContact K ℏ q) (boundedBondContact K ℏ q)
+    (fun x y => (SiteGeometry.bondCoordinate geometry (measured.comp L) x y : ℂ) *
+      (SiteGeometry.bondCoordinate geometry (source.comp L) x y : ℂ))
+    (fun x y => (SiteGeometry.bondCoordinate geometry measured x y : ℂ) *
+      (SiteGeometry.bondCoordinate geometry source x y : ℂ))
+    (boundedBondContact_siteCovariance K ℏ q e Φ hK hUnit)
+    (fun x y => by rw [bondCoordinate_comp_sitePermutation geometry e L a hposition measured x y,
+      bondCoordinate_comp_sitePermutation geometry e L a hposition source x y])
 
 /-- Hermitian hopping and real physical parameters make every geometric current component
 self-adjoint. -/
@@ -309,26 +304,6 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
   unfold boundedDirectionalPeierlsHamiltonian
   rw [boundedDirectionalCurrent_eq_bondSum]
   simpa [smul_neg, Finset.sum_neg_distrib] using hscaled
-
-/-- The Heisenberg derivative of a source-independent bounded observable has
-an explicit Peierls-source variation given by the same commutator with the
-negative charge-current source. This holds for spin displacement and any
-other fixed observable. -/
-theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
-    (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (c : ℂ)
-    (D : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :
-    HasAlgebraicDerivAt
-      (fun A => c • ⁅boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)
-      (c • ⁅-boundedDirectionalCurrent geometry ℏ q K direction, D⁆) 0 := by
-  let L : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
-    c • ((LinearMap.mul ℂ _).flip D - LinearMap.mul ℂ _ D)
-  change HasAlgebraicDerivAt
-    (fun A => L (boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A))
-    (L (-boundedDirectionalCurrent geometry ℏ q K direction)) 0
-  exact (hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
-    geometry direction ℏ q K).map L
 
 /-- Differentiating a measured current along an independent Peierls source gives the mixed contact. -/
 theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
