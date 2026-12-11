@@ -48,25 +48,25 @@ section FiniteLattice
 variable [Fintype Site]
 
 /-- Bounded many-particle hopping Hamiltonian on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedHoppingHamiltonian (K : LocallyFiniteOperator ℂ Site) :
+noncomputable def boundedHoppingHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  boundedOneBodyOperator K.operator
+  boundedOneBodyOperator K
 
 /-- Bounded oriented bond-current observable on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
+noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (x y : Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y)
 
 /-- Bounded Peierls-coupled link Hamiltonian on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedPeierlsBondHamiltonian (K : LocallyFiniteOperator ℂ Site)
+noncomputable def boundedPeierlsBondHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedOneBodyOperator (K.peierlsBondHamiltonian ℏ q x y A)
 
 /-- The Peierls derivative/current equivalence survives the finite-dimensional bounded transport. -/
 theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
-    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (x y : Site) :
     HasAlgebraicDerivAt (boundedPeierlsBondHamiltonian K ℏ q x y)
       (-boundedBondCurrent ℏ q K x y) 0 := by
   change HasAlgebraicDerivAt
@@ -77,7 +77,7 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
       (boundedOneBodyOperator (Site := Site)).toLinearMap
 
 /-- Reversing a bond negates its bounded current observable. -/
-theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
+theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (x y : Site) :
     boundedBondCurrent ℏ q K y x = -boundedBondCurrent ℏ q K x y := by
   change boundedOneBodyOperator (peierlsCoupling ℏ q • K.bondOperator y x) =
@@ -87,30 +87,28 @@ theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Sit
 /-- The existing finite-lattice hopping Hamiltonian is self-adjoint whenever
 its one-particle hopping amplitudes are Hermitian. -/
 theorem isSelfAdjoint_boundedHoppingHamiltonian
-    (K : LocallyFiniteOperator ℂ Site) (hK : K.HasHermitianAmplitudes) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.HasHermitianAmplitudes) :
     IsSelfAdjoint (boundedHoppingHamiltonian K) := by
   rw [isSelfAdjoint_iff]
   apply AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix
   intro i j
-  change star (K.operator (Finsupp.single j 1) i) =
-    K.operator (Finsupp.single i 1) j
-  simp only [LocallyFiniteOperator.operator_single, one_smul]
+  change star (K (Finsupp.single j 1) i) =
+    K (Finsupp.single i 1) j
   exact hK i j
 
 /-- The finite hopping Hamiltonian is the amplitude-weighted sum of bounded
 second-quantized matrix units. -/
-theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : LocallyFiniteOperator ℂ Site) :
+theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     boundedHoppingHamiltonian K =
       ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
-  change boundedOneBodyOperator K.operator = _
-  rw [Finsupp.eq_sum_matrixUnit K.operator]
-  simp only [LocallyFiniteOperator.operator_single, one_smul,
-    LocallyFiniteOperator.amplitude, map_sum, map_smul]
+  change boundedOneBodyOperator K = _
+  rw [Finsupp.eq_sum_matrixUnit K]
+  simp only [LinearMap.amplitude, map_sum, map_smul]
 
 /-- A site relabeling that preserves the hopping amplitudes fixes the full
 finite fermionic hopping Hamiltonian, not only its one-particle matrix. -/
 theorem boundedHoppingHamiltonian_siteCovariance
-    (K : LocallyFiniteOperator ℂ Site) (p : Equiv.Perm Site)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (p : Equiv.Perm Site)
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
