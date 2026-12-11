@@ -26,7 +26,7 @@ namespace Finpartition
 /-- Cumulant transform obtained by Möbius inversion on nonempty partition supports,
 with zero empty-set value (the constant coefficient of a normalized formal logarithm). -/
 noncomputable def cumulantFromMoment (m : Finset α → R) (S : Finset α) : R :=
-  if S = ∅ then 0 else ∑ π : Finpartition S, mu R π ⊤ * partitionProduct m π
+  if S = ∅ then 0 else weightedMomentFromCumulant (fun _ π => mu R π ⊤) m S
 
 /-- The empty cumulant vanishes independently of the input moment function. -/
 @[simp]
@@ -47,7 +47,8 @@ theorem cumulantFromMoment_momentFromCumulant (κ : Finset α → R)
     (fun _ => rfl) (⊤ : Finpartition S)
   rw [hIic] at hmain
   rw [partitionProduct_top hS κ] at hmain
-  rw [hmain, cumulantFromMoment, ite_eq_right (show S ≠ ∅ from hS)]
+  rw [hmain, cumulantFromMoment, ite_eq_right (show S ≠ ∅ from hS),
+    weightedMomentFromCumulant]
   exact Finset.sum_congr rfl fun π _ => by rw [sum_Iic_partitionProduct_eq κ π]
 
 /-- Möbius-weighted refinement sums factor into blockwise cumulants. -/
@@ -70,7 +71,8 @@ theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
     _ = ∏ B : π.parts, cumulantFromMoment m (B : Finset α) := by
       apply Finset.prod_congr rfl
       intro B _
-      rw [cumulantFromMoment, ite_eq_right (show (B : Finset α) ≠ ∅ from π.ne_bot B.2)]
+      rw [cumulantFromMoment, ite_eq_right (show (B : Finset α) ≠ ∅ from π.ne_bot B.2),
+        weightedMomentFromCumulant]
     _ = _ := Finset.prod_coe_sort π.parts (cumulantFromMoment m)
 
 /-- Reverse pointwise inversion, by triangular uniqueness of the unit-top Möbius-weighted
@@ -82,8 +84,7 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     (fun _ π => mu R π ⊤) (fun _ => by rw [mu_self])
     (momentFromCumulant (cumulantFromMoment m)) m ?_ hS
   intro T _ hT
-  simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT),
-    weightedMomentFromCumulant] using
+  simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT)] using
     (cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT)
 
 /-- The ordinary Möbius formula is the unit-weight specialization of the recursive inverse,
@@ -93,7 +94,7 @@ theorem weightedCumulantFromMoment_one (m : Finset α → R) :
   apply weightedCumulantFromMoment_eq_of_moment_eq (fun _ _ => 1) m
     (cumulantFromMoment m) (fun _ => rfl) (cumulantFromMoment_empty m)
   intro S hS
-  rw [weightedMomentFromCumulant_one, momentFromCumulant_cumulantFromMoment m hS]
+  exact (momentFromCumulant_cumulantFromMoment m hS).symm
 
 /-- Zero-empty cumulant coordinates and unit-empty moment coordinates are equivalent. -/
 noncomputable def momentCumulantEquiv :

@@ -24,10 +24,6 @@ variable {α R : Type*} [DecidableEq α] [CommSemiring R]
 
 namespace Finpartition
 
-/-- Moment transform of a finite-set cumulant function. -/
-noncomputable def momentFromCumulant (κ : Finset α → R) (S : Finset α) : R :=
-  ∑ π : Finpartition S, partitionProduct κ π
-
 /-- A moment formed from connected-block weights with one additional
 partition-dependent (e.g. fermionic shuffle) factor. -/
 noncomputable def weightedMomentFromCumulant
@@ -35,13 +31,14 @@ noncomputable def weightedMomentFromCumulant
     (κ : Finset α → R) (S : Finset α) : R :=
   ∑ π : Finpartition S, partitionWeight S π * partitionProduct κ π
 
-/-- Unit partition weights recover the ordinary moment transform. -/
-theorem weightedMomentFromCumulant_one
-    (κ : Finset α → R) (S : Finset α) :
-    weightedMomentFromCumulant (fun _ _ => 1) κ S =
-      momentFromCumulant κ S := by
-  classical
-  simp [weightedMomentFromCumulant, momentFromCumulant]
+/-- The ordinary moment transform is the unit-weight specialization. -/
+noncomputable def momentFromCumulant (κ : Finset α → R) (S : Finset α) : R :=
+  weightedMomentFromCumulant (fun _ _ => 1) κ S
+
+/-- The ordinary moment is the sum of cumulant products over all partitions. -/
+theorem momentFromCumulant_eq_sum (κ : Finset α → R) (S : Finset α) :
+    momentFromCumulant κ S = ∑ π : Finpartition S, partitionProduct κ π := by
+  simp [momentFromCumulant, weightedMomentFromCumulant]
 
 
 /-- A weighted moment of an empty source set is exactly its weight
@@ -71,7 +68,7 @@ cumulant value at the empty set. -/
 @[simp]
 theorem momentFromCumulant_empty (κ : Finset α → R) :
     momentFromCumulant κ ∅ = 1 := by
-  rw [← weightedMomentFromCumulant_one κ ∅, weightedMomentFromCumulant_empty]
+  exact weightedMomentFromCumulant_empty (fun _ _ => 1) κ
 
 
 /-- The top partition contributes precisely the connected weight;
@@ -140,13 +137,12 @@ theorem momentFromCumulant_eq_sum_blockContaining (κ : Finset α → R)
       ∑ B : BlockContaining s a,
         κ B.1 * momentFromCumulant κ (s \ B.1) := by
   classical
-  rw [momentFromCumulant, ← Equiv.sum_comp (distinguishedBlockEquiv s a ha).symm,
+  rw [momentFromCumulant_eq_sum, ← Equiv.sum_comp (distinguishedBlockEquiv s a ha).symm,
     Fintype.sum_sigma]
   apply Fintype.sum_congr
   intro B
   simp_rw [partitionProduct_distinguishedBlockEquiv_symm κ ha]
-  rw [← Finset.mul_sum]
-  rfl
+  rw [← Finset.mul_sum, momentFromCumulant_eq_sum]
 
 
 /-- Sum of block products over refinements factors into blockwise moments. -/
@@ -155,6 +151,7 @@ theorem sum_Iic_partitionProduct_eq (κ : Finset α → R) {S : Finset α} (π :
   classical
   calc
     _ = ∏ B : π.parts, momentFromCumulant κ (B : Finset α) := by
+      simp_rw [momentFromCumulant_eq_sum]
       apply sum_Iic_eq_prod_sum_of_bind π (partitionProduct κ)
         (fun _ q => partitionProduct κ q)
       intro Q

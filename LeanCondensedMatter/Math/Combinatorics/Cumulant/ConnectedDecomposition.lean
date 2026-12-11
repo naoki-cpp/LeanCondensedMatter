@@ -123,10 +123,9 @@ theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
   change (∑ d : D.Object S, W.objectWeight d) =
     Finpartition.momentFromCumulant
       (fun T => ∑ d : D.ConnectedObject T, W.connectedWeight d) S
-  simpa only [Finpartition.weightedMomentFromCumulant_one] using
-    (D.sum_objectWeight_eq_weightedMomentFromCumulant S (fun _ _ => (1 : R))
-      W.objectWeight W.connectedWeight
-      (fun d => by simpa only [one_mul] using W.weight_decompose d))
+  exact D.sum_objectWeight_eq_weightedMomentFromCumulant S (fun _ _ => (1 : R))
+    W.objectWeight W.connectedWeight
+    (fun d => by simpa only [one_mul] using W.weight_decompose d)
 
 end MultiplicativeWeight
 end Combinatorics

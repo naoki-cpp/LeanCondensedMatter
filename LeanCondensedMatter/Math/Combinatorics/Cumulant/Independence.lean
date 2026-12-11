@@ -49,8 +49,9 @@ private theorem momentFromCumulant_splitCumulant_of_le {m : Finset α → R}
       have hCregion : C ≤ A ∨ C ≤ B :=
         hTA.imp (fun h => (π.le hC).trans h) (fun h => (π.le hC).trans h)
       simp [splitCumulant, hCregion]
-  rw [momentFromCumulant]
+  rw [momentFromCumulant_eq_sum]
   simp_rw [heq]
+  rw [← momentFromCumulant_eq_sum]
   exact momentFromCumulant_cumulantFromMoment m hT
 
 private theorem momentFromCumulant_splitCumulant_eq {m : Finset α → R} {A B : Finset α}
@@ -88,7 +89,7 @@ private theorem momentFromCumulant_splitCumulant_eq {m : Finset α → R} {A B :
   have hsum : momentFromCumulant (splitCumulant m A B) T =
       ∑ π ∈ Finset.Iic σ₀, partitionProduct (splitCumulant m A B) π := by
     symm
-    unfold momentFromCumulant
+    rw [momentFromCumulant_eq_sum]
     apply Finset.sum_subset (Finset.subset_univ _)
     intro π _ hπ
     exact hzero π (fun h => hπ (Finset.mem_Iic.mpr h))
@@ -111,8 +112,8 @@ theorem cumulantFromMoment_eq_splitCumulant_of_le {m : Finset α → R} {A B : F
   refine eq_on_nonempty_of_weightedMomentFromCumulant_eq (fun _ _ => 1)
     (fun _ => rfl) (cumulantFromMoment m) (splitCumulant m A B) ?_ hT0
   intro S hST hS
-  rw [weightedMomentFromCumulant_one, weightedMomentFromCumulant_one,
-    momentFromCumulant_cumulantFromMoment m hS,
+  change momentFromCumulant (cumulantFromMoment m) S = momentFromCumulant (splitCumulant m A B) S
+  rw [momentFromCumulant_cumulantFromMoment m hS,
     momentFromCumulant_splitCumulant_eq hind S (hST.trans hT) hS]
 
 /-- Any set straddling both independent regions has vanishing cumulant. -/
