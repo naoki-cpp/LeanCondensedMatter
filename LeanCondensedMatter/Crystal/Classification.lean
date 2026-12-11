@@ -170,7 +170,7 @@ theorem exists_int_trace_pointGroup [FiniteDimensional ℝ V]
     {ι : Type*} [Fintype ι]
     (X : AtomicConfiguration E Species)
     (hX : X.Periodic (V := V)) (g : X.pointGroup (V := V))
-    (b : Module.Basis (ι) ℤ
+    (b : Module.Basis ι ℤ
       (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))) :
     ∃ z : ℤ, LinearMap.trace ℝ V
       (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = (z : ℝ) := by
@@ -179,7 +179,7 @@ theorem exists_int_trace_pointGroup [FiniteDimensional ℝ V]
     AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))
   letI : DiscreteTopology L := hX.discreteTranslations
   letI : IsZLattice ℝ L := hX.isZLattice
-  let rb : Module.Basis (ι) ℝ V := b.ofZLatticeBasis ℝ L
+  let rb : Module.Basis ι ℝ V := b.ofZLatticeBasis ℝ L
   let T : V →ₗ[ℝ] V := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
   let z : ℤ := ∑ i : ι, (b.repr (X.pointGroupLatticeRepresentation (V := V) g (b i))) i
   refine ⟨z, ?_⟩
