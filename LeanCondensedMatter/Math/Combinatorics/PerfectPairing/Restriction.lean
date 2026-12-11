@@ -450,12 +450,9 @@ noncomputable def Pairing.sideMatching (e : SideSplitting m) {P : Pairing m}
   let f : Fin m → Fin m := fun i => Classical.choose (h i)
   have hf : Function.Injective f := by
     intro i j hij
-    have hi : P.partner (e (Sum.inl i)) = e (Sum.inr (f i)) :=
-      Classical.choose_spec (h i)
-    have hj : P.partner (e (Sum.inl j)) = e (Sum.inr (f j)) :=
-      Classical.choose_spec (h j)
-    rw [hij, ← hj] at hi
-    exact Sum.inl.inj (e.injective (P.partner.injective hi))
+    have hs (k : Fin m) : P.partner (e (Sum.inl k)) = e (Sum.inr (f k)) :=
+      Classical.choose_spec (h k)
+    exact Sum.inl.inj (e.injective (P.partner.injective (by rw [hs i, hs j, hij])))
   exact Equiv.ofBijective f hf.bijective_of_finite
 
 /-- Applying the extracted side matching gives exactly the right-side position paired to a left-side
