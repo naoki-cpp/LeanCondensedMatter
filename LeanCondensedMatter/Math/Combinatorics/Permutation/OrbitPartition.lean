@@ -13,6 +13,10 @@ A permutation of a finite type partitions it into orbits via Mathlib's
 The generating family of all transpositions uses `Group.Generators.ofSet`,
 and its Mathlib word length is identified with both the cycle-type excess
 and the sum of orbit-block excesses. Fixed points contribute zero.
+Mathlib's `Perm.partition` records the integer partition including fixed points, whereas
+`orbitFinpartition` records the actual subsets of the underlying label set. The latter is needed
+for blockwise connected contributions. The reflection-length lower bound uses the standard fact
+that a transposition changes the number of cycles by at most one (only the merging bound is needed).
 
 The decidability of `SameCycle` is taken as an instance argument by the structural partition API.
 The cycle-factor comparison uses Mathlib's canonical decidability instance supplied by the finite
@@ -39,9 +43,8 @@ theorem isCycleOn_univ_iff_cycleType_eq_singleton_card [Nontrivial α] (σ : Per
       exact Equiv.Perm.mem_support.mpr (hσ.apply_ne huniv (by simp))
     rw [hcycle.cycleType, hsupp, Finset.card_univ]
   · intro htype
-    have hcycle : σ.IsCycle := by
-      apply (Equiv.Perm.card_cycleType_eq_one).1
-      simp [htype]
+    have hcycle : σ.IsCycle :=
+      Equiv.Perm.card_cycleType_eq_one.mp (by simp [htype])
     have hcard : σ.support.card = Fintype.card α := by
       rw [← σ.sum_cycleType, htype]
       simp
@@ -73,20 +76,11 @@ private theorem cycleType_card_le_sum (σ : Perm α) :
 
 private theorem cycleType_sub_eq_sum_cycleFactorsFinset (σ : Perm α) :
     σ.cycleType.sum - σ.cycleType.card = ∑ c ∈ σ.cycleFactorsFinset, (c.support.card - 1) := by
-  have hsum : (∑ c ∈ σ.cycleFactorsFinset, c.support.card) = σ.support.card := by
-    rw [← Equiv.Perm.sum_cycleType σ, Equiv.Perm.cycleType_def]
-    simp
-  have hcard : σ.cycleType.card = σ.cycleFactorsFinset.card := by
-    simp [Equiv.Perm.cycleType_def]
-  have hpred :
-      (∑ c ∈ σ.cycleFactorsFinset, (c.support.card - 1)) =
-        (∑ c ∈ σ.cycleFactorsFinset, c.support.card) - σ.cycleFactorsFinset.card := by
-    simpa using
-      (Finset.sum_tsub_distrib σ.cycleFactorsFinset
-        (f := fun c : Perm α => c.support.card) (g := fun _ => 1)
-        (fun c hc =>
-          (Equiv.Perm.mem_cycleFactorsFinset_iff.1 hc).1.two_le_card_support.trans' (by omega)))
-  rw [Equiv.Perm.sum_cycleType, hcard, ← hsum, ← hpred]
+  rw [Finset.sum_tsub_distrib σ.cycleFactorsFinset
+    (f := fun c : Perm α => c.support.card) (g := fun _ => 1)
+    (fun c hc =>
+      (Equiv.Perm.mem_cycleFactorsFinset_iff.1 hc).1.two_le_card_support.trans' (by omega))]
+  simp [Equiv.Perm.cycleType_def]
 
 /-- Two points lie in the same block exactly when they are in the same permutation orbit. -/
 theorem mem_part_orbitFinpartition_iff (σ : Perm α) [DecidableRel σ.SameCycle] (a b : α) :
@@ -141,9 +135,8 @@ private theorem cycleType_sub_eq_sum_orbitFinpartition (σ : Perm α) :
     _ = ∑ B ∈ P.parts, (B.card - 1) := by
       apply Finset.sum_subset (Finset.filter_subset _ _)
       intro B hB hn
-      have hle : B.card ≤ 1 := by
-        by_contra! h
-        exact hn (Finset.mem_filter.mpr ⟨hB, h⟩)
+      have hle : B.card ≤ 1 :=
+        Nat.le_of_not_gt (fun h => hn (Finset.mem_filter.mpr ⟨hB, h⟩))
       omega
 
 private theorem cycleType_sub_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
@@ -228,8 +221,7 @@ private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
   have hpart (x : α) : P.part (σ x) = P.part x := by
     apply P.part_eq_of_mem (P.part_mem.mpr (by simp))
     exact (mem_part_orbitFinpartition_iff σ x (σ x)).mpr ⟨1, by simp⟩
-  have hmerge : label a = label b := by
-    by_cases h : P.part a = P.part b <;> simp [label, h]
+  have hmerge : label a = label b := by simp [label]
   have hstep (x : α) : label (τ x) = label x := by
     change label (Equiv.swap a b (σ x)) = label x
     rw [Equiv.apply_swap_eq_self hmerge]
