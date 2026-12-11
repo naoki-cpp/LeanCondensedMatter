@@ -27,14 +27,6 @@ def interbandEnergyGap
   bandEnergy params band px py -
     bandEnergy params (oppositeBand band) px py
 
-/-- The scalar kinetic shift cancels from the interband gap. -/
-theorem interbandEnergyGap_eq
-    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
-    interbandEnergyGap params band px py =
-      2 * bandSign band * spinOrbitEnergy params px py := by
-  exact TwoBand.shiftedEnergy_sub_oppositeBand band
-    (kineticEnergy params px py) (spinOrbitEnergy params px py)
-
 @[simp] theorem interbandEnergyGap_oppositeBand
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     interbandEnergyGap params (oppositeBand band) px py =
@@ -111,7 +103,10 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature
       berryCurvature params band px py := by
   rw [forceMatrixBerryCurvature,
     forceMatrixTraceNumerator_xy_eq params band px py hE,
-    interbandEnergyGap_eq]
+    show interbandEnergyGap params band px py =
+      2 * bandSign band * spinOrbitEnergy params px py from
+        TwoBand.shiftedEnergy_sub_oppositeBand band
+          (kineticEnergy params px py) (spinOrbitEnergy params px py)]
   simpa only [berryCurvature, Complex.ofReal_neg, mul_assoc] using
     (BerryGeometry.signedInterbandBerryWeight_eq
       (-(params.rashbaVelocity ^ 4 * (px * py) / spinOrbitEnergy params px py ^ 2))

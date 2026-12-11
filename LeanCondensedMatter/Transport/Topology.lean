@@ -164,12 +164,6 @@ noncomputable def berryCurvatureComplex {Lstar : Submodule ℤ K}
   BerryGeometry.projectorCurvatureComplex (data.projector k)
     (data.directionalDerivative k u) (data.directionalDerivative k v)
 
-/-- Projector curvature is antisymmetric in its two momentum directions. -/
-theorem berryCurvatureComplex_swap {Lstar : Submodule ℤ K}
-    (data : PeriodicBlochProjector (H := H) Lstar) (k u v : K) :
-    data.berryCurvatureComplex k v u = -data.berryCurvatureComplex k u v :=
-  BerryGeometry.projectorCurvatureComplex_swap _ _ _
-
 /-- The complex projector-curvature expression is reciprocal-lattice periodic in momentum. -/
 theorem berryCurvatureComplex_periodic {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar)
@@ -212,8 +206,8 @@ theorem berryCurvature_swap {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar) (k u v : K) :
     data.berryCurvature k v u = -data.berryCurvature k u v := by
   apply Complex.ofReal_injective
-  rw [Complex.ofReal_neg, coe_berryCurvature, coe_berryCurvature,
-    data.berryCurvatureComplex_swap]
+  rw [Complex.ofReal_neg, coe_berryCurvature, coe_berryCurvature]
+  exact BerryGeometry.projectorCurvatureComplex_swap _ _ _
 
 /-- Real projector Berry curvature is reciprocal-lattice periodic in momentum. -/
 theorem berryCurvature_periodic {Lstar : Submodule ℤ K}
