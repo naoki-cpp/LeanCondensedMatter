@@ -33,8 +33,6 @@ example
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
         wickDiagramAmplitude legs ε β g d.1 := by
-  have huniv : (Finset.univ : Finset (Fin n)) ≠ ∅ :=
-    (Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩).ne_empty
   let W := wickDiagramMultiplicativeWeight (N := n) heven legs ε β g
   let Z :=
     PowerSeries.normalizeByConstantCoeff
@@ -54,7 +52,7 @@ example
         W.connectedContribution (Finset.univ : Finset (Fin n)) := by
       simpa [Z] using
         (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-          hZ W hMoment huniv)
+          hZ W hMoment)
     _ = ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
           wickDiagramAmplitude legs ε β g d.1 := rfl
