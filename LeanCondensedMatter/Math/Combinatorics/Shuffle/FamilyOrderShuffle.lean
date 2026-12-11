@@ -293,15 +293,10 @@ theorem FamilySlotShuffleTo.eq_of_same_owner
       ∃ q : Fin (size i), σ.slotEquiv ⟨i, q⟩ = τ.slotEquiv ⟨i, k⟩ := by
     have hi : (σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩)).1 = i := by
       simpa using howner (τ.slotEquiv ⟨i, k⟩)
-    rcases heq : σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩) with ⟨i', q⟩
-    have hii : i' = i := by simpa [heq] using hi
-    subst i'
-    refine ⟨q, ?_⟩
-    calc
-      σ.slotEquiv ⟨i, q⟩ =
-          σ.slotEquiv (σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩)) :=
-        congrArg σ.slotEquiv heq.symm
-      _ = _ := σ.slotEquiv.apply_symm_apply _
+    let v : {v : Fin total // (σ.slotEquiv.symm v).1 = i} :=
+      ⟨τ.slotEquiv ⟨i, k⟩, hi⟩
+    obtain ⟨q, hq⟩ := (σ.ownerFiberEquiv i).symm.surjective v
+    exact ⟨q, congrArg Subtype.val hq⟩
   exact congrFun ((σ.strictMono i).eq_of_fin_range_subset (τ.strictMono i) hsubset) j
 
 open Classical in
@@ -312,9 +307,7 @@ theorem FamilySlotShuffleTo.card_ownerFiber
     (σ : FamilySlotShuffleTo size total) (i : ι) :
     Fintype.card {v : Fin total // (σ.slotEquiv.symm v).1 = i} = size i := by
   classical
-  let e : {v : Fin total // (σ.slotEquiv.symm v).1 = i} ≃ Fin (size i) :=
-    (σ.slotEquiv.symm.subtypeEquiv (fun _ => Iff.rfl)).trans (Equiv.sigmaSubtype i)
-  simpa using Fintype.card_congr e
+  simpa using Fintype.card_congr (σ.ownerFiberEquiv i)
 
 open Classical in
 /-- Construct the unique order-preserving shuffle of a fixed prescribed
