@@ -87,10 +87,6 @@ private theorem sidePairing_partner_inl (e : SideSplitting m) (σ : Equiv.Perm (
     (i : Fin m) : (sidePairing e σ).partner (e (Sum.inl i)) = e (Sum.inr (σ i)) := by
   simp [sidePairing, PairingOn.transport_partner, PairingOn.sumSwap, PairingOn.ofPartner]
 
-private theorem sidePairing_partner_inr (e : SideSplitting m) (σ : Equiv.Perm (Fin m))
-    (j : Fin m) : (sidePairing e σ).partner (e (Sum.inr j)) = e (Sum.inl (σ.symm j)) := by
-  simp [sidePairing, PairingOn.transport_partner, PairingOn.sumSwap, PairingOn.ofPartner]
-
 /-- Bipartite pairings are exactly the permutations matching their two sides. -/
 private noncomputable def sidePairingEquiv (e : SideSplitting m) :
     Equiv.Perm (Fin m) ≃ {P : Pairing m // P.IsBipartite e} where
@@ -113,10 +109,12 @@ private noncomputable def sidePairingEquiv (e : SideSplitting m) :
     cases y with
     | inl i => rw [sidePairing_partner_inl, ← Pairing.partner_sideMatching e P.2 i]
     | inr j =>
-        rw [sidePairing_partner_inr]
-        have hi := Pairing.partner_sideMatching e P.2 ((P.1.sideMatching e P.2).symm j)
-        rw [Equiv.apply_symm_apply] at hi
-        rw [← hi, P.1.partner_partner]
+        obtain ⟨i, rfl⟩ := (P.1.sideMatching e P.2).surjective j
+        calc
+          _ = e (Sum.inl i) := by
+            rw [← sidePairing_partner_inl e (P.1.sideMatching e P.2) i,
+              PairingOn.partner_partner]
+          _ = _ := by rw [← Pairing.partner_sideMatching e P.2 i, P.1.partner_partner]
 
 private def blockSideEquiv (m : ℕ) : Fin m × Fin 2 ≃ Fin m ⊕ Fin m :=
   ((Equiv.prodComm (Fin m) (Fin 2)).trans
