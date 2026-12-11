@@ -46,72 +46,31 @@ theorem gram_shearReflection_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm] <;> nlinarith [hk]
 
-/-- For a symmetric planar metric, the quarter-turn acts isometrically exactly
-when the two primitive vectors are orthogonal and have equal squared lengths. -/
-theorem gram_quarterTurn_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0) :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, 0];
+/-- The companion matrix of `X² - k X + 1` preserves a symmetric planar
+form exactly when the diagonal entries agree and twice the cross term is
+`k` times their common value. The quarter-turn and sixth-turn cases are
+obtained by setting `k` to zero and one. -/
+theorem gram_companion_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
+    (hSymm : G 0 1 = G 1 0) (k : ℝ) :
+    (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, k];
       A.transpose * G * A = G) ↔
-      G 0 0 = G 1 1 ∧ G 0 1 = 0 := by
+      G 0 0 = G 1 1 ∧ 2 * G 0 1 = k * G 0 0 := by
   constructor
   · intro hInv
     dsimp at hInv
-    have h00 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
-    have h01 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
+    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
+    have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
     simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01
-    constructor <;> linarith
+    refine ⟨h00.symm, ?_⟩
+    rw [h00, ← hSymm] at h01
+    linarith
   · rintro ⟨hDiag, hOff⟩
+    have hk := congrArg (fun z : ℝ => k * z) hOff
     dsimp
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
-
-/-- For a symmetric planar metric, the order-six integral rotation acts
-isometrically exactly when the primitive basis has the hexagonal Gram form. -/
-theorem gram_sixthTurn_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0) :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, 1];
-      A.transpose * G * A = G) ↔
-      G 0 0 = G 1 1 ∧ 2 * G 0 1 = G 0 0 := by
-  constructor
-  · intro hInv
-    dsimp at hInv
-    have h00 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
-    have h01 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01
-    constructor <;> linarith
-  · rintro ⟨hDiag, hOff⟩
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
-
-/-- The opposite orientation of the sixth-turn integral coordinate
-matrix preserves a symmetric planar Gram metric exactly when the primitive
-basis has equal squared lengths and a negative equilateral cross term. -/
-theorem gram_sixthTurn_opposite_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0) :
-    (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 1];
-      A.transpose * G * A = G) ↔
-      G 0 0 = G 1 1 ∧ 2 * G 0 1 = -G 0 0 := by
-  constructor
-  · intro hInv
-    dsimp at hInv
-    have h00 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
-    have h01 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01
-    constructor <;> linarith
-  · rintro ⟨hDiag, hOff⟩
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
+      simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm, ← hDiag] <;>
+      nlinarith [hk]
 
 /-- Swapping two primitive basis vectors preserves a symmetric Gram matrix
 exactly when they have equal squared lengths. This is the rhombic primitive-basis
