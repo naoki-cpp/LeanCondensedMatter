@@ -94,36 +94,15 @@ theorem restrict_bind_eq (σ : Finpartition a) (Q : ∀ B ∈ σ.parts, Finparti
     exact ⟨(Q B hB).ne_bot hd, d, mem_bind.2 ⟨B, hB, hd⟩,
       inf_eq_left.2 ((Q B hB).le hd)⟩
 
-/-- Refinements of `σ` are independent choices of a partition on every block of `σ`. -/
-def refinementsEquivFiberPartitions (σ : Finpartition a) :
-    {π : Finpartition a // π ≤ σ} ≃ (∀ B : σ.parts, Finpartition (B : Finset α)) where
-  toFun π B := π.1.restrict (σ.le B.2)
-  invFun Q := ⟨σ.bind (fun B hB => Q ⟨B, hB⟩), bind_le σ _⟩
-  left_inv π := Subtype.ext (bind_restrict_eq_of_le π.2)
-  right_inv Q := funext fun B => restrict_bind_eq σ (fun C hC => Q ⟨C, hC⟩) B.2
-
-/-- A sum over refinements factors into independent blockwise sums whenever the summand
-factors under blockwise binding. The weights need only take values in a commutative semiring. -/
-theorem sum_Iic_eq_prod_sum_of_bind {R : Type*} [CommSemiring R]
-    (π : Finpartition a) (g : Finpartition a → R)
-    (f : ∀ B : π.parts, Finpartition (B : Finset α) → R)
-    (h : ∀ Q : ∀ B : π.parts, Finpartition (B : Finset α),
-      g (π.bind fun B hB => Q ⟨B, hB⟩) = ∏ B : π.parts, f B (Q B)) :
-    (∑ ρ ∈ Finset.Iic π, g ρ) = ∏ B : π.parts, ∑ q : Finpartition (B : Finset α), f B q := by
-  classical
-  rw [Finset.sum_subtype (Finset.Iic π)
-    (fun ρ => (Finset.mem_Iic : ρ ∈ Finset.Iic π ↔ ρ ≤ π)) g,
-    ← Equiv.sum_comp (refinementsEquivFiberPartitions π).symm
-      (fun ρ : {ρ : Finpartition a // ρ ≤ π} => g ρ.1)]
-  calc
-    _ = ∑ Q : ∀ B : π.parts, Finpartition (B : Finset α), ∏ B : π.parts, f B (Q B) :=
-      Finset.sum_congr rfl fun Q _ => h Q
-    _ = _ := (Fintype.prod_sum f).symm
-
-/-- Order-isomorphism form of `refinementsEquivFiberPartitions`. -/
+/-- Refinements of `σ` are order-isomorphic to independent choices of a partition on every block of `σ`. -/
 def refinementsOrderIsoFiberPartitions (σ : Finpartition a) :
     {π : Finpartition a // π ≤ σ} ≃o (∀ B : σ.parts, Finpartition (B : Finset α)) where
-  toEquiv := refinementsEquivFiberPartitions σ
+  toEquiv := {
+    toFun π B := π.1.restrict (σ.le B.2)
+    invFun Q := ⟨σ.bind (fun B hB => Q ⟨B, hB⟩), bind_le σ _⟩
+    left_inv π := Subtype.ext (bind_restrict_eq_of_le π.2)
+    right_inv Q := funext fun B => restrict_bind_eq σ (fun C hC => Q ⟨C, hC⟩) B.2
+  }
   map_rel_iff' := by
     intro π π'
     refine ⟨fun h A hA => ?_, fun h B => restrict_mono (σ.le B.2) h⟩
@@ -136,6 +115,24 @@ def refinementsOrderIsoFiberPartitions (σ : Finpartition a) :
     rw [mem_restrict_iff] at hD'
     obtain ⟨-, C, hC, rfl⟩ := hD'
     exact ⟨C, hC, hAD.trans inf_le_left⟩
+
+/-- A sum over refinements factors into independent blockwise sums whenever the summand
+factors under blockwise binding. The weights need only take values in a commutative semiring. -/
+theorem sum_Iic_eq_prod_sum_of_bind {R : Type*} [CommSemiring R]
+    (π : Finpartition a) (g : Finpartition a → R)
+    (f : ∀ B : π.parts, Finpartition (B : Finset α) → R)
+    (h : ∀ Q : ∀ B : π.parts, Finpartition (B : Finset α),
+      g (π.bind fun B hB => Q ⟨B, hB⟩) = ∏ B : π.parts, f B (Q B)) :
+    (∑ ρ ∈ Finset.Iic π, g ρ) = ∏ B : π.parts, ∑ q : Finpartition (B : Finset α), f B q := by
+  classical
+  rw [Finset.sum_subtype (Finset.Iic π)
+    (fun ρ => (Finset.mem_Iic : ρ ∈ Finset.Iic π ↔ ρ ≤ π)) g,
+    ← Equiv.sum_comp (refinementsOrderIsoFiberPartitions π).toEquiv.symm
+      (fun ρ : {ρ : Finpartition a // ρ ≤ π} => g ρ.1)]
+  calc
+    _ = ∑ Q : ∀ B : π.parts, Finpartition (B : Finset α), ∏ B : π.parts, f B (Q B) :=
+      Finset.sum_congr rfl fun Q _ => h Q
+    _ = _ := (Fintype.prod_sum f).symm
 
 /-- A partition restricted to one of its own blocks is the indiscrete partition of that block. -/
 theorem restrict_self_part_eq_top (σ : Finpartition a) {B : Finset α} (hB : B ∈ σ.parts) :

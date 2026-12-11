@@ -157,35 +157,15 @@ private theorem quotient_liftBlockPartition_eq (π : Finpartition a) (Q : Finpar
   exact (Finset.image_congr (g := id) (fun C hC => blockFiber_flatten_eq π (Q.le hC))).trans
     Finset.image_id
 
-/-- Coarsenings of `π` are equivalent to partitions of the block set of `π`. -/
-def coarseningsEquivBlockPartitions (π : Finpartition a) :
-    {σ : Finpartition a // π ≤ σ} ≃ Finpartition π.parts where
-  toFun σ := quotientByCoarsening π σ.1 σ.2
-  invFun Q := ⟨liftBlockPartition π Q, le_liftBlockPartition π Q⟩
-  left_inv σ := Subtype.ext (lift_quotientByCoarsening_eq σ.2)
-  right_inv Q := quotient_liftBlockPartition_eq π Q
-
-/-- Coarsenings of a finite partition form a finite type. -/
-noncomputable instance coarseningsFintype (π : Finpartition a) :
-    Fintype {σ : Finpartition a // π ≤ σ} :=
-  Fintype.ofEquiv (Finpartition π.parts) (coarseningsEquivBlockPartitions π).symm
-
-/-- Passing from a coarsening of `π` to the induced partition of the block set preserves the
-number of blocks. -/
-theorem card_parts_coarseningsEquivBlockPartitions (π : Finpartition a)
-    (σ : {σ : Finpartition a // π ≤ σ}) :
-    (coarseningsEquivBlockPartitions π σ).parts.card = σ.1.parts.card := by
-  classical
-  change (σ.1.parts.image (blockFiber π)).card = σ.1.parts.card
-  rw [Finset.card_image_iff]
-  intro B hB C hC hBC
-  have hflat := congrArg flattenBlock hBC
-  simpa [flatten_blockFiber_eq σ.2 hB, flatten_blockFiber_eq σ.2 hC] using hflat
-
-/-- Order-isomorphism form of `coarseningsEquivBlockPartitions`. -/
+/-- Coarsenings of `π` are order-isomorphic to partitions of the block set of `π`. -/
 def coarseningsOrderIsoBlockPartitions (π : Finpartition a) :
     {σ : Finpartition a // π ≤ σ} ≃o Finpartition π.parts where
-  toEquiv := coarseningsEquivBlockPartitions π
+  toEquiv := {
+    toFun σ := quotientByCoarsening π σ.1 σ.2
+    invFun Q := ⟨liftBlockPartition π Q, le_liftBlockPartition π Q⟩
+    left_inv σ := Subtype.ext (lift_quotientByCoarsening_eq σ.2)
+    right_inv Q := quotient_liftBlockPartition_eq π Q
+  }
   map_rel_iff' := by
     intro σ τ
     constructor
@@ -196,6 +176,24 @@ def coarseningsOrderIsoBlockPartitions (π : Finpartition a) :
       rw [lift_quotientByCoarsening_eq σ.2, lift_quotientByCoarsening_eq τ.2] at hlift
       exact hlift
     · exact quotientByCoarsening_mono σ.2 τ.2
+
+/-- Coarsenings of a finite partition form a finite type. -/
+noncomputable instance coarseningsFintype (π : Finpartition a) :
+    Fintype {σ : Finpartition a // π ≤ σ} :=
+  Fintype.ofEquiv (Finpartition π.parts) (coarseningsOrderIsoBlockPartitions π).toEquiv.symm
+
+/-- Passing from a coarsening of `π` to the induced partition of the block set preserves the
+number of blocks. -/
+theorem card_parts_coarseningsOrderIsoBlockPartitions (π : Finpartition a)
+    (σ : {σ : Finpartition a // π ≤ σ}) :
+    (coarseningsOrderIsoBlockPartitions π σ).parts.card = σ.1.parts.card := by
+  classical
+  change (σ.1.parts.image (blockFiber π)).card = σ.1.parts.card
+  rw [Finset.card_image_iff]
+  intro B hB C hC hBC
+  have hflat := congrArg flattenBlock hBC
+  simpa [flatten_blockFiber_eq σ.2 hB, flatten_blockFiber_eq σ.2 hC] using hflat
+
 
 
 end Finpartition

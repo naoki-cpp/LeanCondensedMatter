@@ -105,7 +105,7 @@ theorem card_coarsenings_with_card_parts_eq_stirlingSecond {s : Finset α}
         {σ : {σ : Finpartition s // π ≤ σ} // σ.1.parts.card = k} =
       Nat.stirlingSecond π.parts.card k := by
   classical
-  let e := coarseningsEquivBlockPartitions π
+  let e := (coarseningsOrderIsoBlockPartitions π).toEquiv
   calc
     Fintype.card
         {σ : {σ : Finpartition s // π ≤ σ} // σ.1.parts.card = k} =
@@ -113,7 +113,7 @@ theorem card_coarsenings_with_card_parts_eq_stirlingSecond {s : Finset α}
           apply Fintype.card_congr
           refine Equiv.subtypeEquiv e ?_
           intro σ
-          rw [card_parts_coarseningsEquivBlockPartitions]
+          rw [card_parts_coarseningsOrderIsoBlockPartitions]
     _ = Nat.stirlingSecond π.parts.card k :=
       card_partitions_with_card_parts_eq_stirlingSecond π.parts k
 
