@@ -34,6 +34,33 @@ explicit block order, and modular transport. `Shuffle.FamilySlotShuffleSign` der
 signs from those counts, including the binary splitting specialization. Pairing component crossings and external-sector parity use the counts
 directly without importing the permutation-sign theorem.
 
+### Literature conventions
+
+The order-preserving slot maps are the usual shuffles: after numbering the blocks, concatenate
+their local ordered slots to obtain the source order, and identify the ambient slots with
+the target order. The resulting permutation is increasing on each consecutive source block.
+Some word-shuffle conventions use its inverse to read the output word. This does not alter the
+permutation sign. See the [definition of a (p,q)-shuffle](https://planetmath.org/pqshuffle)
+and Chen, [Iterated Integrals and Exponential Homomorphisms](https://doi.org/10.1112/plms/s3-4.1.502)
+(1954), for the iterated-integral setting.
+
+For a relative permutation from enumeration e to enumeration f, the usual inversion number
+counts pairs x,y with e(x) < e(y) and f(y) < f(x). The sign is (-1) to this number
+(see Stanley, [Some remarks on sign-balanced and maj-balanced posets](https://arxiv.org/abs/math/0211113)).
+`Combinatorics.relativeBlockInversionCount` (in `Order/PermutationSign.lean`) splits this inversion number by the
+ordered pair of source blocks. In particular, the two opposite block orientations must not
+each be interpreted as the entire number of disagreements. Diagonal terms are retained for
+arbitrary enumerations and vanish for order-preserving shuffles.
+
+For a single shuffle, `orderedBlockInversionCount` counts precisely the inversions relative
+to the concatenated source order. For a pair of shuffles of the same blocks, the relative
+sign is the product of their ordinary signs, hence the sum of their inversion exponents
+modulo two. Changing the order of the reference blocks changes both exponents consistently.
+Exchanging two contiguous blocks of sizes p and q contributes (-1)^(pq), the usual
+block-permutation sign. This agrees with the graded Koszul rule for blocks of parity p and q,
+but the implemented sign is the ordinary permutation sign on individual slots, not a general
+graded Koszul sign with arbitrary degrees.
+
 ## Binary ambient slots and recursive presentations
 
 `Combinatorics.Shuffle.SlotShuffle` owns order-preserving interleavings of two slot families, their left
