@@ -355,8 +355,8 @@ the Hamiltonian construction or current APIs. Matching continuum
 dispersion requires geometry-specific coefficients and a separate
 limit theorem; it is not asserted for arbitrary bond tables.
 
-The shared `LocallyFiniteOperator.ofFiniteAmplitudes` uses actual nonzero
-amplitude support. Position and charge current consume the same model
+The shared `LinearMap.ofFiniteAmplitudes` constructs the ordinary free-module
+endomorphism directly from the finite amplitude table. Position and charge current consume the same model
 via `spinfulGeometry`, `SiteGeometry.directionalPosition` and
 `boundedDirectionalCurrent_eq_bondSum`. No periodic-boundary
 position operator, Fourier equivalence or physical spin contact response
