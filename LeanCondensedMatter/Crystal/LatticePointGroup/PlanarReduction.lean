@@ -73,8 +73,11 @@ theorem exists_gram_integerShear_reduced
   have heq : G 0 1 - (n : ℝ) * G 0 0 =
       (G 0 1 / G 0 0 - (n : ℝ)) * G 0 0 := by
     rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt hPos)]
-  rw [heq, abs_mul, abs_of_pos hPos, div_eq_mul_inv, mul_comm (G 0 0)]
-  exact mul_le_mul_of_nonneg_right (abs_sub_round (G 0 1 / G 0 0)) hPos.le
+  rw [heq, abs_mul, abs_of_pos hPos]
+  calc
+    _ ≤ (1 / 2 : ℝ) * G 0 0 :=
+      mul_le_mul_of_nonneg_right (abs_sub_round (G 0 1 / G 0 0)) hPos.le
+    _ = _ := by ring
 
 
 /-- Swapping the planar basis vectors and then applying an integer shear
