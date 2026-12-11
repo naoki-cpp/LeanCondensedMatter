@@ -84,15 +84,6 @@ theorem radialDensityOfStates2D_pos (hbar radius slope : ℝ)
   radialDensityOfStates_pos 2 _ radius slope (by norm_num)
     (mul_pos (momentumMeasurePrefactor_pos hbar hhbar) Real.pi_pos) hradius hslope
 
-/-- The disk state-count derivative is the dimension-two specialization. -/
-theorem hasDerivAt_radialStateCount2D_of_inverseSlope
-    (hbar μ slope : ℝ) (radius : ℝ → ℝ) (hslope : 0 < slope)
-    (hradius : HasDerivAt radius slope⁻¹ μ) :
-    HasDerivAt (fun E => radialStateCount2D hbar (radius E))
-      (radialDensityOfStates2D hbar (radius μ) slope) μ :=
-  hasDerivAt_radialStateCount_of_inverseSlope 2 (momentumMeasurePrefactor hbar * Real.pi)
-    μ slope radius hslope hradius
-
 /-! ## Isotropic Fermi-circle collision -/
 
 open MeasureTheory
