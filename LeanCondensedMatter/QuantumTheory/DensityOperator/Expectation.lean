@@ -136,8 +136,7 @@ theorem DensityOperator.expectation_unitaryConjugate (ρ : DensityOperator H)
   rw [DensityOperator.expectation_apply, DensityOperator.expectation_apply]
   simpa only [DensityOperator.unitaryConjugate, ContinuousLinearMap.adjointConjugate,
     mul_assoc] using
-    (((ρ.isTraceClass.comp_right (star (U : H →L[ℂ] H))).comp_right A).trace_comp_comm
-      (U : H →L[ℂ] H)).symm
+    ρ.isTraceClass.trace_comp_left_right (U : H →L[ℂ] H) (star (U : H →L[ℂ] H) * A)
 
 /-- A density operator fixed by a unitary conjugation has invariant expectations. -/
 theorem DensityOperator.expectation_conjStarAlgEquiv_of_fixed
