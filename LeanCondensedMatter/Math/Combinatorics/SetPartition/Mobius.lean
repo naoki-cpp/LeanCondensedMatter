@@ -48,21 +48,11 @@ theorem mu_eq_prod_restrict {R : Type*} [CommRing R]
 theorem mu_to_top_eq_mu_bot_top_parts {R : Type*} [CommRing R] (π : Finpartition a) :
     mu R π ⊤ = mu R (⊥ : Finpartition π.parts) ⊤ := by
   classical
-  let e := coarseningsOrderIsoBlockPartitions π
+  let e : Set.Ici π ≃o Finpartition π.parts := coarseningsOrderIsoBlockPartitions π
   let x : {σ : Finpartition a // π ≤ σ} := ⟨π, le_rfl⟩
   let y : {σ : Finpartition a // π ≤ σ} := ⟨⊤, le_top⟩
-  have hex : e x = (⊥ : Finpartition π.parts) := by
-    apply le_antisymm
-    · have hxy : x ≤ e.symm (⊥ : Finpartition π.parts) := (e.symm ⊥).2
-      simpa using e.monotone hxy
-    · exact bot_le
-  have hey : e y = (⊤ : Finpartition π.parts) := by
-    apply le_antisymm
-    · exact le_top
-    · have hxy : e.symm (⊤ : Finpartition π.parts) ≤ y := by
-        change (e.symm (⊤ : Finpartition π.parts)).1 ≤ (⊤ : Finpartition a)
-        exact le_top
-      simpa using e.monotone hxy
+  have hex : e x = (⊥ : Finpartition π.parts) := e.map_bot
+  have hey : e y = (⊤ : Finpartition π.parts) := e.map_top
   have hiso := IncidenceAlgebra.mu_orderIso_apply (R := R) e x y
   have hambient := IncidenceAlgebra.mu_subtype_ge_apply (R := R) x y
   rw [hex, hey] at hiso
