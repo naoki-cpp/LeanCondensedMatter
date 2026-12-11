@@ -156,56 +156,16 @@ theorem angularIntegratedCurrentProduct_eq_integral
 Green operators. This is the direct model-to-common-response seam before angular/radial reduction. -/
 noncomputable def stredaSurfacePointKernel
     (params : Parameters) (measured source : Fin 2) (px py : ℝ) : ℂ :=
-  suppliedGreenStredaSurfacePrimitiveTraceKernel
-    (currentOperator params measured px py)
-    (greenOperator .retarded params px py)
-    (currentOperator params source px py)
-    (greenOperator .advanced params px py)
-
-/-- The model point kernel is exactly the generic clean regularized Středa surface primitive. -/
-theorem stredaSurfacePointKernel_eq_regularized
-    (params : Parameters) (measured source : Fin 2) (px py : ℝ) :
-    stredaSurfacePointKernel params measured source px py =
-      regularizedStredaSurfacePrimitiveTrace
-        (hamiltonianOperator params px py)
-        (currentOperator params measured px py)
-        (currentOperator params source px py)
-        params.chemicalPotential params.broadening := by
-  symm
-  simpa [stredaSurfacePointKernel, greenOperator, retardedResolvent, advancedResolvent] using
-    (regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
-      (hamiltonianOperator params px py)
-      (currentOperator params measured px py)
-      (currentOperator params source px py)
-      params.chemicalPotential params.broadening)
+  regularizedStredaSurfacePrimitiveTrace
+    (hamiltonianOperator params px py) (currentOperator params measured px py)
+    (currentOperator params source px py) params.chemicalPotential params.broadening
 
 /-- Radial Green-sector weight of the clean Středa surface primitive. Current factors are replaced
 by identities here because their complete angular dependence is owned separately by
 `currentProductAngularCoefficients`. -/
 noncomputable def stredaSurfaceGreenWeight (params : Parameters) (p : ℝ) : ℂ :=
-  suppliedGreenStredaSurfacePrimitiveTraceKernel
-    (1 : BandHilbert →L[ℂ] BandHilbert)
-    (greenOperator .retarded params p 0)
-    (1 : BandHilbert →L[ℂ] BandHilbert)
-    (greenOperator .advanced params p 0)
-
-/-- The radial Green-sector weight is itself a specialization of the generic regularized Středa
-surface primitive, rather than an RA-only approximation. -/
-theorem stredaSurfaceGreenWeight_eq_regularized
-    (params : Parameters) (p : ℝ) :
-    stredaSurfaceGreenWeight params p =
-      regularizedStredaSurfacePrimitiveTrace
-        (hamiltonianOperator params p 0)
-        (1 : BandHilbert →L[ℂ] BandHilbert)
-        (1 : BandHilbert →L[ℂ] BandHilbert)
-        params.chemicalPotential params.broadening := by
-  symm
-  simpa [stredaSurfaceGreenWeight, greenOperator, retardedResolvent, advancedResolvent] using
-    (regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
-      (hamiltonianOperator params p 0)
-      (1 : BandHilbert →L[ℂ] BandHilbert)
-      (1 : BandHilbert →L[ℂ] BandHilbert)
-      params.chemicalPotential params.broadening)
+  regularizedStredaSurfacePrimitiveTrace (hamiltonianOperator params p 0)
+    (1 : BandHilbert →L[ℂ] BandHilbert) 1 params.chemicalPotential params.broadening
 
 /-- Radial finite-broadening Středa surface kernel after full-angle reduction. The leading `p`
 is the polar Jacobian; current and Green normalizations are each attached at one named boundary. -/

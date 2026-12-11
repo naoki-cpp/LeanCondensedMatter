@@ -26,15 +26,13 @@ example
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ)
-    (n : ℕ) (hn : n ≠ 0) :
+    (n : ℕ) :
     (n.factorial : ℂ) *
         PowerSeries.coeff n
           (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))) =
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
         wickDiagramAmplitude legs ε β g d.1 := by
-  have huniv : (Finset.univ : Finset (Fin n)) ≠ ∅ :=
-    (Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩).ne_empty
   let W := wickDiagramMultiplicativeWeight (N := n) heven legs ε β g
   let Z :=
     PowerSeries.normalizeByConstantCoeff
@@ -44,11 +42,9 @@ example
     exact PowerSeries.constantCoeff_normalizeByConstantCoeff
       (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))
   have hMoment :
-      Combinatorics.powerSeriesMomentSetFunction (α := Fin n) Z hZ =
-        W.normalizedObjectMoment := by
-    simpa only [Z, W] using
-      (dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
-        (N := n) heven legs ε β g hZ)
+      ∀ S : Finset (Fin n), PowerSeries.egfCoeff Z S.card = W.objectMoment S := by
+    intro S
+    exact dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment heven legs ε β g S
   calc
     (n.factorial : ℂ) *
         PowerSeries.coeff n
@@ -56,7 +52,7 @@ example
         W.connectedContribution (Finset.univ : Finset (Fin n)) := by
       simpa [Z] using
         (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-          hZ W hMoment huniv)
+          hZ W hMoment (s := (Finset.univ : Finset (Fin n))))
     _ = ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
           wickDiagramAmplitude legs ε β g d.1 := rfl

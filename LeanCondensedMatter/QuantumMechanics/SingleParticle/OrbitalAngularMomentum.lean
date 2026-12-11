@@ -171,8 +171,6 @@ private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : 
   have hd := h.1.prodMk h.2
   simpa [smul_eq_mul] using hd
 
-set_option maxHeartbeats 800000 in
--- Explicit composition arguments avoid searching through the product norm instances.
 /-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
 The angular speed can depend on position; this theorem concerns a fixed position. -/
 theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
@@ -183,10 +181,11 @@ theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
       (speed • D (x.2, -x.1)) 0 := by
   have hbase : inversePlanarRotation (0 * speed) x = x := by
     simp [inversePlanarRotation]
-  rw [← map_smul]
-  exact HasFDerivAt.comp_hasDerivAt_of_eq (x := (0 : ℝ))
-    (f := fun t : ℝ => inversePlanarRotation (t * speed) x)
-    hψ (hasDerivAt_inversePlanarRotation_zero x speed) hbase.symm
+  have hpath := hasDerivAt_inversePlanarRotation_zero x speed
+  rw [← D.map_smul]
+  exact HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := ℝ × ℝ) (E := W)
+    (l := ψ) (l' := D) (f := fun t : ℝ => inversePlanarRotation (t * speed) x)
+    (f' := speed • (x.2, -x.1)) 0 hψ hpath hbase.symm
 
 /-- The physical angular momentum obtained from the pullback derivative is the Cartesian
 position-momentum expression. The representation assumptions concern only the individual
@@ -201,8 +200,7 @@ theorem orbitalAngularMomentum_eq_rotationDerivative
     (hPu : evaluate (P u ψ) x = -Complex.I * (ℏ : ℂ) * D (1, 0))
     (hPv : evaluate (P v ψ) x = -Complex.I * (ℏ : ℂ) * D (0, 1)) :
     evaluate (orbitalAngularMomentum X P ![u, v] ψ) x =
-      QuantumTheory.physicalGenerator ℏ (fun t : ℝ => evaluate ψ (inversePlanarRotation t x)) := by
-  unfold QuantumTheory.physicalGenerator
+      (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => evaluate ψ (inversePlanarRotation t x)) 0 := by
   have hd : HasDerivAt (fun t : ℝ => evaluate ψ (inversePlanarRotation t x))
       (D (x.2, -x.1)) 0 := by
     simpa using hasDerivAt_planarRotationPullback_zero (evaluate ψ) x D hψ 1
@@ -238,8 +236,12 @@ theorem localPlanarRotationJacobian_eq
       HasDerivAt (fun r : ℝ => t * f (x + r • v)) (t * Df v) 0 := by
     have hx : HasDerivAt (fun r : ℝ => x + r • v) v 0 := by
       simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x
-    have h : HasFDerivAt f Df (x + (0 : ℝ) • v) := by simpa using hf
-    exact (h.comp_hasDerivAt 0 hx).const_mul t
+    have hbase : x + (0 : ℝ) • v = x := by rw [zero_smul, add_zero]
+    have hcomp : HasDerivAt (fun r : ℝ => f (x + r • v)) (Df v) 0 :=
+      HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := ℝ × ℝ) (E := ℝ)
+        (l := f) (l' := Df) (f := fun r : ℝ => x + r • v) (f' := v)
+        0 hf hx hbase.symm
+    exact hcomp.const_mul t
   have h1 := inversePlanarRotation_affine_componentDerivatives x (1, 0) (hangle (1, 0))
   have h2 := inversePlanarRotation_affine_componentDerivatives x (0, 1) (hangle (0, 1))
   dsimp only at h1 h2
@@ -316,10 +318,9 @@ theorem orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative
       evaluate (P v χ) x = -Complex.I * (ℏ : ℂ) * D (0, 1)) :
     evaluate (LinearMap.symmetrizedProduct (K := ℂ) M
       (orbitalAngularMomentum X P ![u, v]) ψ) x =
-      QuantumTheory.physicalGenerator ℏ (fun t : ℝ =>
+      (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ =>
         (Real.sqrt (localPlanarRotationJacobian f x t) : ℂ) *
-          evaluate ψ (inversePlanarRotation (t * f x) x)) := by
-  unfold QuantumTheory.physicalGenerator
+          evaluate ψ (inversePlanarRotation (t * f x) x)) 0 := by
   have hmul : evaluate (M ψ) = f • evaluate ψ := by
     funext y
     change evaluate (M ψ) y = f y • evaluate ψ y
@@ -332,7 +333,7 @@ theorem orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative
     X P u v evaluate ψ x Dψ ℏ hψ hXu hXv hp.1 hp.2
   have hLM := orbitalAngularMomentum_eq_rotationDerivative
     X P u v evaluate (M ψ) x _ ℏ hMψ hXu hXv hmp.1 hmp.2
-  simp only [QuantumTheory.physicalGenerator, smul_eq_mul] at hL hLM
+  simp only [smul_eq_mul] at hL hLM
   simp_rw [hM ψ] at hLM
   rw [halfDensityPlanarRotationDerivative_eq_symmetrized (evaluate ψ) f x Dψ Df hψ hf]
   simp only [smul_eq_mul, LinearMap.symmetrizedProduct_apply, map_smul, map_add, Pi.smul_apply,

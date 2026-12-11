@@ -18,7 +18,7 @@ Mathlib API before starting implementation.
 
 | Candidate | Existing canonical infrastructure | Possible new generalization | Priority |
 | --- | --- | --- | --- |
-| Z₂-graded operator algebra | `Statistics.zetaInt`, `ExchangeAlgebra`, `ScalarExchange.zetaCommutator` | Homogeneous parity and a graded commutator for mixed even/odd operators | First experiment |
+| Z₂-graded operator algebra | `Statistics.zetaInt`, `ExchangeAlgebra`, `ScalarExchange.qCommutator` | Homogeneous parity and a graded commutator for mixed even/odd operators | First experiment |
 | Multisource generating functional | Finite-set normalized moments/cumulants, formal-log bridge, connected decompositions | Genuine multi-insertion source variables and connected correlation functions | High, consumer-driven |
 | Parameter-dependent Green operators | `IsSelfEnergy`, resolvents, `SpectralSide`, SCBA | Analytic operator-valued Green families with a shared domain | Conditional |
 | Shuffle algebra of iterated integrals | `FamilySlotShuffleTo`, ordered-simplex integrands | Product-to-shuffle identities at a justified scalar-integral boundary | High, after audit |
@@ -128,7 +128,7 @@ This can put paramagnetic and explicit-observable-variation terms under a
 single derivative-based origin, without hard-coding a particular coordinate
 representation or assuming every current is uniquely determined by a source.
 
-Current anchor: [observable variation and contact terms](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/ObservableVariation.lean).
+Current anchor: [observable variation and contact terms](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/SourceCoupling.lean).
 
 Implementation gate: prove a reusable result that specializes to both a
 source-derived current and its first contact term, and connect it to an existing

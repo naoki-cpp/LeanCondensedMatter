@@ -128,18 +128,9 @@ theorem ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram
   have howner (e f : Fin (2 * E)) :
       (layout.sourceEquiv e).1 = (layout.sourceEquiv f).1 ↔
         f ∈ layout.partition.part e := by
-    constructor
-    · intro h
-      have heq : layout.partition.part f = layout.partition.part e := by
-        simpa only [layout.sourceEquiv_fst] using
-          (congrArg Subtype.val h).symm
-      exact (layout.partition.mem_part_iff_part_eq_part
-        (Finset.mem_univ f) (Finset.mem_univ e)).2 heq
-    · intro h
-      have heq := (layout.partition.mem_part_iff_part_eq_part
-        (Finset.mem_univ f) (Finset.mem_univ e)).1 h
-      apply Subtype.ext
-      simpa only [layout.sourceEquiv_fst] using heq.symm
+    rw [Subtype.ext_iff, layout.sourceEquiv_fst, layout.sourceEquiv_fst, eq_comm]
+    exact (layout.partition.mem_part_iff_part_eq_part
+      (Finset.mem_univ f) (Finset.mem_univ e)).symm
   have hpart (e : Fin (2 * E)) :
       (externalComponentPartition (layout.assembleDiagram S F).vertexGraph).part e =
         layout.partition.part e := by
@@ -185,18 +176,12 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_
         (Sum.inl e)) =
       layout.interactionBlock S (layout.sourceEquiv e).1 := by
   classical
-  let d := layout.assembleDiagram S F
-  ext v
-  rw [mem_interactionSector, ExternalInsertionBlockLayout.interactionBlock, Finset.mem_filter]
-  constructor
-  · rintro ⟨hv, hmem⟩
-    exact ⟨hv, (layout.assembleDiagram_reachable_iff_same_block S F hconnected
-      (Sum.inr ⟨v, hv⟩) (Sum.inl e)).mp
-        ((d.vertexGraph.mem_componentBlock (Sum.inl e) (Sum.inr ⟨v, hv⟩)).mp hmem)⟩
-  · rintro ⟨hv, howner⟩
-    exact ⟨hv, (d.vertexGraph.mem_componentBlock (Sum.inl e) (Sum.inr ⟨v, hv⟩)).mpr
-      ((layout.assembleDiagram_reachable_iff_same_block S F hconnected
-        (Sum.inr ⟨v, hv⟩) (Sum.inl e)).mpr howner)⟩
+  unfold ExternalInsertionBlockLayout.interactionBlock
+  apply interactionSector_eq_filter
+  intro v
+  rw [(layout.assembleDiagram S F).vertexGraph.mem_componentBlock,
+    layout.assembleDiagram_reachable_iff_same_block S F hconnected]
+  rfl
 
 /-- The legs of the *actual physical* connected component containing
 an external insertion are exactly the legs assigned to its independent
@@ -457,25 +442,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictBlock
     rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
     exact (PairingOn.transportEquiv (layout.legEquiv S)).apply_symm_apply d.pairing
 
-/-- Restriction is also a left inverse of independent assembly, without
-a connectedness hypothesis: the assembled pairing respects every assigned
-block, and injectivity of assembly recovers all local diagram data. -/
-theorem ExternalInsertionBlockLayout.restrictBlock_assembleDiagram
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B)) :
-    (fun B => layout.restrictBlock S (layout.assembleDiagram S F)
-      (PairingOn.sigmaCongrRight_transport_partner_fst (fun B => (F B).pairing)
-        (layout.legEquiv S)) B) = F := by
-  apply layout.assembleDiagram_injective S
-  exact layout.assembleDiagram_restrictBlock S
-    (layout.assembleDiagram S F)
-    (PairingOn.sigmaCongrRight_transport_partner_fst (fun B => (F B).pairing)
-      (layout.legEquiv S))
-
-
 /-- The assembled diagram has prescribed external field labels exactly
 when every local block carries the induced increasing-order restriction
 of those labels. No relative ordering of the numerical times is used. -/
@@ -572,22 +538,14 @@ theorem ExternalInsertionDiagram.externalBlockLayout_interactionBlock
       _ ↔ (Sum.inr V : ExternalInsertionVertex E S) ∈ (equiv.symm P).1 := by
         rw [Subtype.ext_iff]
         exact d.vertexGraph.componentBlock_eq_iff_mem (equiv.symm P).2 (Sum.inr V)
+  unfold ExternalInsertionBlockLayout.interactionBlock
+  symm
+  have hf := interactionSector_eq_filter _
+    (fun a => (d.externalBlockLayout hVac anchor).interactionOwner a = P)
+    (fun v => (howner v).symm)
+  rw [hf]
   ext v
-  constructor
-  · intro hv
-    have hfilter : v ∈ S ∧
-        (d.externalBlockLayout hVac anchor).interactionOwner v = P := by
-      simpa only [ExternalInsertionBlockLayout.interactionBlock,
-        Finset.mem_filter] using hv
-    exact (mem_interactionSector _ v).2
-      ⟨hfilter.1, (howner ⟨v, hfilter.1⟩).1 hfilter.2⟩
-  · intro hv
-    obtain ⟨hvS, hmem⟩ := (mem_interactionSector _ v).1 hv
-    simpa only [ExternalInsertionBlockLayout.interactionBlock,
-      Finset.mem_filter] using (show v ∈ S ∧
-      (d.externalBlockLayout hVac anchor).interactionOwner v = P from
-        ⟨hvS, (howner ⟨v, hvS⟩).2 hmem⟩)
-
+  simp only [Finset.mem_filter]
 
 /-- The external block owner of every physical vertex is precisely the
 external support of its actual graph component. This includes occupied
@@ -633,12 +591,9 @@ theorem ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block
     exact (d.externalBlockLayout_vertexPart hVac anchor x).trans
       (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac (C x)).symm
   rw [howner v, howner w]
-  constructor
-  · intro h
-    exact congrArg e (Subtype.ext (d.vertexGraph.componentBlock_eq_of_reachable h))
-  · intro h
-    exact (d.vertexGraph.componentBlock_eq_iff_reachable v w).mp
-      (congrArg Subtype.val (e.injective h))
+  change d.vertexGraph.Reachable v w ↔ e (C v) = e (C w)
+  rw [e.injective.eq_iff, Subtype.ext_iff,
+    d.vertexGraph.componentBlock_eq_iff_reachable]
 
 /-- The physical component layout does not split a paired propagator
 between external blocks: both endpoints of every pair lie in the
@@ -763,14 +718,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_componentExternalFamily_heq
     (layout.assembleDiagram_componentExternalSector_external S F hconnected e)).trans
     (heq_of_eq (funext fun i => congrArg f (layout.sourceEquiv_symm_apply B i).symm))
 
-private theorem componentDiagramLeg_injective
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (C : d.vertexGraph.componentPartition.parts) :
-    Function.Injective (d.componentDiagramLeg C) := by
-  intro p q h
-  exact (d.componentBlockLegEquiv C).symm.injective (Subtype.ext h)
-
 /-- Restricting an assembled diagram to a connected component recovers its original
 local diagram, including the labels and pairing, up to the dependent indices. -/
 theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
@@ -807,18 +754,18 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
     let k : Fin (2 * (2 * T.card + d.externalPairCount C)) ≃
         Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2)) :=
       finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-    have aux {α β : Type} (P : PairingOn α) (Q : PairingOn β) (e : α ≃ β)
-        (h : ∀ i, P.partner (e.symm i) = e.symm (Q.partner i)) :
-        P.transport e.symm = Q := by
-      apply PairingOn.ext
-      apply Equiv.ext
-      intro i
-      rw [PairingOn.transport_partner, Equiv.symm_symm, h, Equiv.apply_symm_apply]
-    refine aux (d.restrictComponent C).pairing (F B).pairing k ?_
+    change (d.pairing.restrictAlongEquiv (d.legInComponent C.1)
+      (d.legInComponent_partner_iff C.1) (d.componentBlockLegEquiv C)).transport k.symm =
+        (F B).pairing
+    rw [PairingOn.restrictAlongEquiv, PairingOn.transport_trans]
+    change d.pairing.restrictAlongEquiv (d.legInComponent C.1)
+      (d.legInComponent_partner_iff C.1) ((d.componentBlockLegEquiv C).trans k) =
+        (F B).pairing
+    refine d.pairing.restrictAlongEquiv_eq _ _ _ _ ?_
     intro i
-    apply componentDiagramLeg_injective d C
-    rw [d.componentDiagramLeg_restrictComponent_pairing_partner,
-      layout.componentDiagramLeg_eq_blockLeg S F hconnected e
+    change d.pairing.partner (d.componentDiagramLeg C (k.symm i)) =
+      d.componentDiagramLeg C (k.symm ((F B).pairing.partner i))
+    rw [layout.componentDiagramLeg_eq_blockLeg S F hconnected e
         (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm i),
       layout.componentDiagramLeg_eq_blockLeg S F hconnected e
         (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm ((F B).pairing.partner i))]

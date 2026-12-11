@@ -229,6 +229,28 @@ theorem hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel
   dsimp [w]
   ring
 
+-- Keep the polynomial normalization independent of the analytic kernels.
+private theorem tracelessHessian_scalar (s r p q w k0 k1 k2 : ℂ)
+    (hrat : s * q = p)
+    (hrec : 2 * k1 = Complex.I * (r * q) * (k0 - k2)) :
+    s ^ 2 * (r * ((w * (Complex.I * q)) *
+      (q * ((Complex.I / 2) * (k0 + k2)))) - w * (Complex.I * q * k1)) =
+      -r * p ^ 2 * k2 * w := by
+  have hk1val : k1 = (Complex.I * r * q * (k0 - k2)) / 2 := by
+    linear_combination (1 / 2 : ℂ) * hrec
+  have hrat2 : s ^ 2 * q ^ 2 = p ^ 2 := by
+    calc
+      _ = (s * q) ^ 2 := by ring
+      _ = _ := by rw [hrat]
+  rw [hk1val]
+  calc
+    _ = s ^ 2 * (-r * q ^ 2 * k2 * w) := by
+      ring_nf
+      simp only [Complex.I_sq]
+      ring
+    _ = -r * (s ^ 2 * q ^ 2) * k2 * w := by ring
+    _ = _ := by rw [hrat2]
+
 /-- The signed-radius traceless Hessian of a finite radial Fourier integral is its second
 cosine harmonic, for any continuous complex weight. No nonzero-radius assumption is needed. -/
 theorem prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
@@ -294,22 +316,8 @@ theorem prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
       (p * radius / scale)
     rw [hz] at hrec
     change 2 * k1 p = Complex.I * ((radius : ℂ) * ratio p) * (k0 p - k2 p) at hrec
-    have hk1val : k1 p =
-        (Complex.I * (radius : ℂ) * ratio p * (k0 p - k2 p)) / 2 := by
-      linear_combination (1 / 2 : ℂ) * hrec
-    have hrat2 : (scale : ℂ) ^ 2 * ratio p ^ 2 = (p : ℂ) ^ 2 := by
-      calc
-        _ = ((scale : ℂ) * ratio p) ^ 2 := by ring
-        _ = (p : ℂ) ^ 2 := by rw [hrat]
-    dsimp only [first, second]
-    rw [hk1val]
-    calc
-      _ = (scale : ℂ) ^ 2 * (-(radius : ℂ) * ratio p ^ 2 * k2 p * weight p) := by
-        ring_nf
-        simp only [Complex.I_sq]
-        ring
-      _ = -(radius : ℂ) * ((scale : ℂ) ^ 2 * ratio p ^ 2) * k2 p * weight p := by ring
-      _ = _ := by rw [hrat2]
+    exact tracelessHessian_scalar (scale : ℂ) (radius : ℂ) (p : ℂ)
+      (ratio p) (weight p) (k0 p) (k1 p) (k2 p) hrat hrec
   rw [h1, h2]
   calc
     _ = prefactor * ((scale : ℂ) ^ 2 *

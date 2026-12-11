@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation.Density
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
@@ -40,7 +40,7 @@ theorem commute_freePropagator_of_commute_hamiltonian
 theorem heisenbergEvolution_eq_self_of_commute_hamiltonian
     (A : H →L[ℂ] H) (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     heisenbergEvolution (freePropagatorGroup system) t A = A := by
-  rw [heisenbergEvolution_apply]
+  rw [Unitary.conjStarAlgAut_star_apply]
   exact (commute_unitary_iff_star_left_conjugate
     ((freePropagatorGroup system) (Multiplicative.ofAdd t)).property).mp
       (commute_freePropagator_of_commute_hamiltonian system A hA t)
@@ -58,7 +58,8 @@ theorem expectation_evolveDensityOperator_eq_of_commute_hamiltonian
     (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     (evolveDensityOperator system ρ t).expectation A = ρ.expectation A := by
   rw [evolveDensityOperator, DensityOperator.expectation_unitaryConjugate,
-    ← heisenbergEvolution_apply (freePropagatorGroup system) t A,
+    ← Unitary.conjStarAlgAut_star_apply (S := ℂ)
+      (freePropagatorGroup system (Multiplicative.ofAdd t)) A,
     heisenbergEvolution_eq_self_of_commute_hamiltonian system A hA t]
 
 /-- The Hamiltonian expectation is conserved in every density state. -/
@@ -87,13 +88,13 @@ theorem evolveDensityOperator_eq_self_of_commute_hamiltonian
 
 /-- A density operator commuting with the Hamiltonian defines a stationary normalized expectation
 for the existing linear-response API. -/
-theorem isStationary_toNormalizedExpectation_of_commute_hamiltonian
+theorem isStationary_toNormalizedFunctional_of_commute_hamiltonian
     (ρ : DensityOperator H) (hρ : Commute system.hamiltonian.1 ρ.op) :
-    IsStationary (freePropagatorGroup system) ρ.toNormalizedExpectation := by
+    IsStationary (freePropagatorGroup system) ρ.toNormalizedFunctional := by
   intro t A
-  rw [DensityOperator.toNormalizedExpectation_apply,
-    DensityOperator.toNormalizedExpectation_apply]
-  rw [heisenbergEvolution_apply,
+  rw [DensityOperator.toNormalizedFunctional_apply,
+    DensityOperator.toNormalizedFunctional_apply]
+  rw [Unitary.conjStarAlgAut_star_apply,
     ← ρ.expectation_unitaryConjugate (freePropagatorGroup system (Multiplicative.ofAdd t)) A]
   exact congrArg (fun σ : DensityOperator H => σ.expectation A)
     (evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ t)
@@ -103,9 +104,9 @@ rank-one density expectation, including on non-self-adjoint operators. -/
 theorem isStationary_pure_of_eigenvector
     (ψ : ↥(Metric.sphere (0 : H) 1)) (energy : ℝ)
     (hψ : system.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
-    IsStationary (freePropagatorGroup system) (pure ψ).toNormalizedExpectation := by
+    IsStationary (freePropagatorGroup system) (pure ψ).toNormalizedFunctional := by
   intro t A
-  simp only [DensityOperator.toNormalizedExpectation_apply, DensityOperator.expectation_pure]
+  simp only [DensityOperator.toNormalizedFunctional_apply, DensityOperator.expectation_pure]
   rw [inner_heisenbergEvolution_of_eigenvectors system ψ.1 ψ.1 energy energy hψ hψ A t]
   simp
 

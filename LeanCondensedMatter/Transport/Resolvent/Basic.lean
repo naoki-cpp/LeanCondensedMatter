@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
+import LeanCondensedMatter.Math.OperatorTheory.Exponential
+import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
 import Mathlib.Tactic.Linarith
 
 set_option linter.style.header false
@@ -12,7 +14,8 @@ For a bounded self-adjoint Hamiltonian `H`, write the complex spectral parameter
 z(E, γ) = E + iγ.
 ```
 
-A positive signed regulator is retarded and a negative one is advanced. The `SpectralSide` API
+A positive signed regulator selects the retarded half-plane and a negative one the advanced
+half-plane. The `SpectralSide` API
 packages these two physical branches through `side.regulator η`, while the underlying algebraic
 results are stated for any nonzero signed regulator.
 
@@ -30,7 +33,9 @@ namespace Transport
 
 noncomputable section
 
-/-- Retarded/advanced choice for a complex spectral parameter. -/
+/-- Choice of sign in a side-indexed spectral parameter. For positive broadening, `retarded`
+selects the upper half-plane and `advanced` the lower half-plane. The constructors do not
+assert that a boundary limit exists. -/
 inductive SpectralSide
   | retarded
   | advanced
@@ -151,14 +156,6 @@ theorem star_spectralParameter (side : SpectralSide) (energy broadening : ℝ) :
       spectralParameter side.opposite energy broadening := by
   simp [spectralParameter]
 
-/-- The retarded spectral parameter `E + iη`. -/
-def retardedSpectralParameter (energy broadening : ℝ) : ℂ :=
-  spectralParameter .retarded energy broadening
-
-/-- The advanced spectral parameter `E - iη`. -/
-def advancedSpectralParameter (energy broadening : ℝ) : ℂ :=
-  spectralParameter .advanced energy broadening
-
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- For an arbitrary nonzero signed regulator, the spectral shift multiplied by its resolvent is
@@ -189,24 +186,6 @@ theorem resolvent_spectralParameterOfRegulator_mul_spectralShift
       (by rw [spectralParameterOfRegulator_im]; exact hregulator))
   rw [spectrum.resolvent_eq hres]
   exact hres.val_inv_mul
-
-/-- The resolvent quadratic form has the signed-regulator Herglotz identity in the orientation
-`⟪Gv,v⟫`. -/
-theorem im_inner_resolvent_spectralParameterOfRegulator_apply_self
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (v : H) :
-    (inner ℂ
-      (resolvent hamiltonian (spectralParameterOfRegulator energy regulator) v) v).im =
-      regulator *
-        ‖resolvent hamiltonian (spectralParameterOfRegulator energy regulator) v‖ ^ 2 := by
-  have him := QuantumTheory.im_inner_rightInverse_apply_self hamiltonian 0
-    (resolvent hamiltonian (spectralParameterOfRegulator energy regulator)) hself
-    (spectralParameterOfRegulator energy regulator)
-    (by
-      rw [sub_zero]
-      exact spectralShift_mul_resolvent_spectralParameterOfRegulator
-        hamiltonian hself energy regulator hregulator) v
-  simpa using him
 
 /-- Uniform resolvent norm bound for a bounded self-adjoint Hamiltonian at any nonzero
 signed regulator: no spectral gap or finite-dimensionality is needed. -/
@@ -268,10 +247,36 @@ noncomputable def retardedResolvent
     (hamiltonian : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
   spectralResolvent .retarded hamiltonian energy broadening
 
+/-- The retarded resolvent is the upper-half-plane Laplace integral of the bounded
+evolution (time in units of reduced Planck's constant), specialized to the retarded parameter. -/
+theorem retardedResolvent_eq_integral_boundedEvolution
+    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (energy broadening : ℝ) (hη : 0 < broadening) :
+    retardedResolvent hamiltonian energy broadening =
+      (-Complex.I) • ∫ t : ℝ in Set.Ioi 0,
+        Complex.exp (Complex.I * spectralParameter .retarded energy broadening * (t : ℂ)) •
+          LinearPMap.boundedEvolution hamiltonian t := by
+  exact LinearPMap.resolvent_eq_integral_boundedEvolution hamiltonian hself
+    (spectralParameter .retarded energy broadening) (by
+      simpa [spectralParameter_im] using hη)
+
 /-- Advanced Green operator `((E - iη) I - H)⁻¹`. -/
 noncomputable def advancedResolvent
     (hamiltonian : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
   spectralResolvent .advanced hamiltonian energy broadening
+
+/-- The advanced resolvent is the lower-half-plane Laplace integral of the reversed
+bounded evolution (time in units of reduced Planck's constant). -/
+theorem advancedResolvent_eq_integral_boundedEvolution
+    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+    (energy broadening : ℝ) (hη : 0 < broadening) :
+    advancedResolvent hamiltonian energy broadening =
+      Complex.I • ∫ t : ℝ in Set.Ioi 0,
+        Complex.exp (Complex.I * (-spectralParameter .advanced energy broadening) * (t : ℂ)) •
+          LinearPMap.boundedEvolution hamiltonian (-t) := by
+  exact LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time hamiltonian hself
+    (spectralParameter .advanced energy broadening) (by
+      simpa [spectralParameter_im, SpectralSide.regulator, SpectralSide.sign] using neg_lt_zero.mpr hη)
 
 /-- The side-indexed shifted operator multiplied by the canonical spectral resolvent is the
 identity. -/

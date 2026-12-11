@@ -9,6 +9,7 @@ import LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction
 import LeanCondensedMatter.Math.Geometry.Lattice.PlanarGram
 import LeanCondensedMatter.Crystal.Classification
 import LeanCondensedMatter.Crystal.Brillouin
+import LeanCondensedMatter.Crystal.OrbitalBloch
 
 set_option linter.style.header false
 

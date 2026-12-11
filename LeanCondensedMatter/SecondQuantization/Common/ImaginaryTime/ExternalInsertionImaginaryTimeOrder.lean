@@ -1,9 +1,10 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.Math.Combinatorics.Order.Stable
+import Mathlib.Order.Prod.Lex.Basic
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.Combinatorics.Order.ListFlatMap
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import Mathlib.Tactic.FinCases
@@ -44,15 +45,53 @@ def externalInsertionTimedEventTime {E n : ℕ}
   | .inl e => externalTime e
   | .inr v => σ v
 
-private def externalInsertionTimedEventRank {E n : ℕ}
+/-- Canonical external-first rank used to resolve equal-time ties. -/
+def externalInsertionTimedEventRank {E n : ℕ}
     (event : ExternalInsertionTimedEvent E n) : ℕ :=
   ((finSumFinEquiv : ExternalInsertionTimedEvent E n ≃ Fin (2 * E + n)) event).val
 
-private def externalInsertionTimedEventBeforeOrEqual {E n : ℕ}
+private def externalInsertionTimedEventKey {E n : ℕ}
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (a : ExternalInsertionTimedEvent E n) : OrderDual ℝ ×ₗ ℕ :=
+  toLex (OrderDual.toDual (externalInsertionTimedEventTime externalTime σ a),
+    externalInsertionTimedEventRank a)
+
+/-- Imaginary-time precedence is the pullback of Mathlib's lexicographic order,
+with descending time and ascending canonical rank. -/
+def externalInsertionTimedEventBeforeOrEqual {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (a b : ExternalInsertionTimedEvent E n) : Prop :=
-  Combinatorics.stableTimedEventBeforeOrEqual
-    (externalInsertionTimedEventTime externalTime σ) externalInsertionTimedEventRank a b
+  externalInsertionTimedEventKey externalTime σ a ≤ externalInsertionTimedEventKey externalTime σ b
+
+private theorem externalInsertionTimedEventBeforeOrEqual_iff {E n : ℕ}
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (a b : ExternalInsertionTimedEvent E n) :
+    externalInsertionTimedEventBeforeOrEqual externalTime σ a b ↔
+      externalInsertionTimedEventTime externalTime σ b <
+        externalInsertionTimedEventTime externalTime σ a ∨
+      (externalInsertionTimedEventTime externalTime σ a =
+        externalInsertionTimedEventTime externalTime σ b ∧
+        externalInsertionTimedEventRank a ≤ externalInsertionTimedEventRank b) := by
+  simp [externalInsertionTimedEventBeforeOrEqual, externalInsertionTimedEventKey,
+    Prod.Lex.toLex_le_toLex]
+
+instance {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    Std.Total (externalInsertionTimedEventBeforeOrEqual externalTime σ) :=
+  ⟨fun a b => le_total (externalInsertionTimedEventKey externalTime σ a)
+    (externalInsertionTimedEventKey externalTime σ b)⟩
+
+instance {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    IsTrans (ExternalInsertionTimedEvent E n) (externalInsertionTimedEventBeforeOrEqual externalTime σ) :=
+  ⟨fun _ _ _ hab hbc => le_trans hab hbc⟩
+
+instance {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    Std.Antisymm (externalInsertionTimedEventBeforeOrEqual externalTime σ) :=
+  ⟨fun a b hab hba => by
+    have hkey : externalInsertionTimedEventKey externalTime σ a =
+        externalInsertionTimedEventKey externalTime σ b := le_antisymm hab hba
+    apply finSumFinEquiv.injective
+    apply Fin.ext
+    exact congrArg (fun x : OrderDual ℝ ×ₗ ℕ => (ofLex x).2) hkey⟩
 
 private def canonicalExternalInsertionTimedEvents (E n : ℕ) :
     List (ExternalInsertionTimedEvent E n) :=
@@ -92,8 +131,7 @@ theorem orderedExternalInsertionTimedEvents_two_zero (τ τ' : ℝ) (σ : Fin 0 
       externalInsertionTimedEventRank (E := 1) (n := 0) (Sum.inl 1) := by decide
   have hrel : externalInsertionTimedEventBeforeOrEqual (E := 1) (twoPointExternalTimes τ τ')
       σ (Sum.inl 0) (Sum.inl 1) ↔ ¬ τ < τ' := by
-    rw [externalInsertionTimedEventBeforeOrEqual,
-      Combinatorics.stableTimedEventBeforeOrEqual_iff]
+    rw [externalInsertionTimedEventBeforeOrEqual_iff]
     change τ' < τ ∨ (τ = τ' ∧ _) ↔ ¬ τ < τ'
     constructor
     · rintro (h | ⟨h, _⟩)
@@ -164,18 +202,8 @@ theorem orderedExternalInsertionTimedEvents_all_mem {E n : ℕ}
 theorem orderedExternalInsertionTimedEvents_pairwise {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     (orderedExternalInsertionTimedEvents externalTime σ).Pairwise
-      (Combinatorics.stableTimedEventBeforeOrEqual (externalInsertionTimedEventTime externalTime σ)
-        (fun e => (finSumFinEquiv e : Fin (2 * E + n)).val)) := by
+      (externalInsertionTimedEventBeforeOrEqual externalTime σ) := by
   classical
-  change
-    (List.insertionSort
-      (Combinatorics.stableTimedEventBeforeOrEqual
-        (externalInsertionTimedEventTime externalTime σ)
-        externalInsertionTimedEventRank)
-      (canonicalExternalInsertionTimedEvents E n)).Pairwise
-        (Combinatorics.stableTimedEventBeforeOrEqual
-          (externalInsertionTimedEventTime externalTime σ)
-          externalInsertionTimedEventRank)
   exact List.pairwise_insertionSort _ _
 
 /-- With no external events and strictly decreasing interaction times, the stable
@@ -208,8 +236,7 @@ private theorem orderedExternalInsertionTimedEvents_zero_eq_canonical_of_strictA
         rw [hb, finSumFinEquiv_apply_right] at h
         simpa using h
       have hij : i < j := Fin.lt_def.mpr (by omega)
-      simp only [externalInsertionTimedEventBeforeOrEqual,
-        Combinatorics.stableTimedEventBeforeOrEqual_iff]
+      simp only [externalInsertionTimedEventBeforeOrEqual_iff]
       left
       simpa only [ha, hb, externalInsertionTimedEventTime] using hσ hij
 
@@ -236,7 +263,7 @@ private theorem externalInsertionTimedEventBeforeOrEqual_map_iff
         (Sum.map fExternal fInteraction b) ↔
       externalInsertionTimedEventBeforeOrEqual
         (externalTime ∘ fExternal) (σ ∘ fInteraction) a b := by
-  simp only [externalInsertionTimedEventBeforeOrEqual, Combinatorics.stableTimedEventBeforeOrEqual_iff,
+  simp only [externalInsertionTimedEventBeforeOrEqual_iff,
     externalInsertionTimedEventTime_map, externalInsertionTimedEventRank]
   rw [Combinatorics.finSumFinEquiv_map_val_le_iff hExternal hInteraction a b]
 
@@ -288,16 +315,6 @@ private theorem orderedExternalInsertionTimedEvents_map_sublist
       (orderedExternalInsertionTimedEvents externalTime σ) :=
     hMappedNodup.subperm fun event _ =>
       orderedExternalInsertionTimedEvents_all_mem externalTime σ event
-  letI : Std.Antisymm ambientRel :=
-    ⟨fun _ _ hab hba =>
-      Combinatorics.stableTimedEventBeforeOrEqual_antisymm
-        (externalInsertionTimedEventTime externalTime σ) externalInsertionTimedEventRank
-        (by
-          intro a b h
-          apply (finSumFinEquiv : ExternalInsertionTimedEvent E₂ n ≃ Fin (2 * E₂ + n)).injective
-          apply Fin.ext
-          exact h)
-        hab hba⟩
   have hAmbientPairwise :
       (orderedExternalInsertionTimedEvents externalTime σ).Pairwise ambientRel :=
     orderedExternalInsertionTimedEvents_pairwise externalTime σ
@@ -936,11 +953,6 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
   by_cases hab : a.val < b.val
   · have hne : (Sum.inl b : ExternalInsertionTimedEvent E n) ≠ Sum.inl a :=
       fun h => (ne_of_lt hab) (congrArg Fin.val (Sum.inl.inj h).symm)
-    letI : Std.Antisymm
-        (Combinatorics.stableTimedEventBeforeOrEqual (externalInsertionTimedEventTime externalTime σ)
-          (fun e => (finSumFinEquiv e : Fin (2 * E + n)).val)) :=
-      ⟨fun _ _ h₁ h₂ => Combinatorics.stableTimedEventBeforeOrEqual_antisymm _ _
-        (fun _ _ h => finSumFinEquiv.injective (Fin.ext h)) h₁ h₂⟩
     have hidx := (orderedExternalInsertionTimedEvents_pairwise externalTime σ).idxOf_lt_iff_of_ne
       (orderedExternalInsertionTimedEvents_all_mem externalTime σ (.inl b))
       (orderedExternalInsertionTimedEvents_all_mem externalTime σ (.inl a)) hne
@@ -949,8 +961,8 @@ theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign
         (orderedExternalInsertionTimedEvents externalTime σ).idxOf (.inl b) <
           (orderedExternalInsertionTimedEvents externalTime σ).idxOf (.inl a) ↔
           externalTime a < externalTime b := by
-      rw [hidx, Combinatorics.stableTimedEventBeforeOrEqual_iff]
-      simp [externalInsertionTimedEventTime, hnot]
+      rw [hidx, externalInsertionTimedEventBeforeOrEqual_iff]
+      simp [externalInsertionTimedEventTime, externalInsertionTimedEventRank, hnot]
     simp [externalInsertionTimedEventRank, hab, htime]
   · simp [externalInsertionTimedEventRank, hab]
 
@@ -1009,10 +1021,9 @@ theorem externalInsertionMixedTimeOrderedAtomicLegEquiv_eq_of_comparisons
         externalInsertionTimedEventBeforeOrEqual externalTime υ := by
     funext a b
     apply propext
-    exact Combinatorics.stableTimedEventBeforeOrEqual_congr
-      (externalInsertionTimedEventTime externalTime σ)
-      (externalInsertionTimedEventTime externalTime υ)
-      externalInsertionTimedEventRank h a b
+    have heq := eq_iff_eq_of_lt_iff_lt_of_gt_iff_gt (h a b) (h b a)
+    simp only [externalInsertionTimedEventBeforeOrEqual_iff]
+    rw [h b a, heq]
   have hordered :
       orderedExternalInsertionTimedEvents externalTime σ =
         orderedExternalInsertionTimedEvents externalTime υ := by
@@ -1078,8 +1089,7 @@ theorem externalInsertionTimedEventBeforeOrEqual_perm_iff
             have hij : i = j := hσ (by simpa [externalInsertionTimedEventTime] using ht)
             subst j
             simp
-  simp only [externalInsertionTimedEventBeforeOrEqual,
-    Combinatorics.stableTimedEventBeforeOrEqual_iff, htime]
+  simp only [externalInsertionTimedEventBeforeOrEqual_iff, htime]
   constructor
   · rintro (h | ⟨ht, hr⟩)
     · exact Or.inl h
@@ -1119,18 +1129,6 @@ theorem orderedExternalInsertionTimedEvents_perm_slots
   have hSubperm : List.Subperm (source.map f) target :=
     hNodup.subperm (fun event _ =>
       orderedExternalInsertionTimedEvents_all_mem externalTime (σ ∘ p.symm) event)
-  letI : Std.Antisymm rel :=
-    ⟨fun _ _ hab hba =>
-      Combinatorics.stableTimedEventBeforeOrEqual_antisymm
-        (externalInsertionTimedEventTime externalTime (σ ∘ p.symm))
-        externalInsertionTimedEventRank
-        (by
-          intro a b h
-          apply (finSumFinEquiv :
-            ExternalInsertionTimedEvent E n ≃ Fin (2 * E + n)).injective
-          apply Fin.ext
-          exact h)
-        hab hba⟩
   have hTargetPairwise : target.Pairwise rel :=
     orderedExternalInsertionTimedEvents_pairwise externalTime (σ ∘ p.symm)
   have hSub : (source.map f).Sublist target :=
@@ -1206,8 +1204,74 @@ def pairedExternalEventBlock {n : ℕ} :
   | .inl e => if e = 0 then [.inl 0, .inl 1] else [.inl 2, .inl 3]
   | .inr v => [.inr v]
 
-/-- Sorting two even composite insertions and then expanding their internal
-legs gives exactly the canonical four-field stable event order. -/
+/-- Expanding time-local contiguous blocks commutes with stable imaginary-time
+ordering. The source event type and block lengths are arbitrary: the owner
+map must preserve the canonical rank order, and each block retains its own
+canonical order. No parity or interaction-arity assumption is used. -/
+theorem orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone
+    {ι : Type*} {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (time : ι → ℝ) (rank : ι → ℕ) (hrank : Function.Injective rank)
+    (events : List ι) (hn : events.Nodup) (hall : ∀ a, a ∈ events)
+    (hs : events.Pairwise (fun a b =>
+      time b < time a ∨ (time a = time b ∧ rank a ≤ rank b)))
+    (owner : ExternalInsertionTimedEvent E n → ι)
+    (block : ι → List (ExternalInsertionTimedEvent E n))
+    (hmem : ∀ a x, x ∈ block a ↔ owner x = a)
+    (htime : ∀ x, externalInsertionTimedEventTime externalTime σ x = time (owner x))
+    (hmono : ∀ x y, externalInsertionTimedEventRank x ≤ externalInsertionTimedEventRank y →
+      rank (owner x) ≤ rank (owner y))
+    (hwithin : ∀ a, (block a).Pairwise (fun x y =>
+      externalInsertionTimedEventRank x < externalInsertionTimedEventRank y)) :
+    orderedExternalInsertionTimedEvents externalTime σ = events.flatMap block := by
+  classical
+  have hblock (a : ι) : (block a).Nodup :=
+    (hwithin a).imp (fun h hxy => (ne_of_lt h) (congrArg externalInsertionTimedEventRank hxy))
+  have hdisjoint (a b : ι) (hne : a ≠ b) : List.Disjoint (block a) (block b) := by
+    intro x hx hy
+    exact hne (((hmem a x).1 hx).symm.trans ((hmem b x).1 hy))
+  have hlocal (a : ι) :
+      (block a).Pairwise (externalInsertionTimedEventBeforeOrEqual externalTime σ) := by
+    rw [List.pairwise_iff_get]
+    intro i j hij
+    have hi := (hmem a _).1 (List.get_mem (block a) i)
+    have hj := (hmem a _).1 (List.get_mem (block a) j)
+    rw [externalInsertionTimedEventBeforeOrEqual_iff, htime, htime, hi, hj]
+    exact Or.inr ⟨rfl, ((hwithin a).rel_get_of_lt hij).le⟩
+  have hcross (a b : ι) (hne : a ≠ b)
+      (hab : time b < time a ∨ (time a = time b ∧ rank a ≤ rank b))
+      (x y : ExternalInsertionTimedEvent E n) (hx : x ∈ block a) (hy : y ∈ block b) :
+      externalInsertionTimedEventBeforeOrEqual externalTime σ x y := by
+    have hax := (hmem a x).1 hx
+    have hby := (hmem b y).1 hy
+    rw [externalInsertionTimedEventBeforeOrEqual_iff, htime x, htime y, hax, hby]
+    rcases hab with hlt | ⟨heq, hle⟩
+    · exact Or.inl hlt
+    · refine Or.inr ⟨heq, ?_⟩
+      by_contra hnot
+      have h := hmono y x (le_of_lt (lt_of_not_ge hnot))
+      rw [hby, hax] at h
+      exact hne (hrank (le_antisymm hle h))
+  have hsorted : (events.flatMap block).Pairwise
+      (externalInsertionTimedEventBeforeOrEqual externalTime σ) :=
+    List.pairwise_flatMap.mpr
+      ⟨fun a _ => hlocal a,
+        List.Pairwise.imp₂ (fun a b hab hne x hx y hy => hcross a b hne hab x y hx hy) hs hn⟩
+  have hflatN : (events.flatMap block).Nodup := by
+    rw [List.nodup_flatMap]
+    exact ⟨fun a _ => hblock a,
+      hn.pairwise_of_forall_ne (fun _ _ _ _ hne => hdisjoint _ _ hne)⟩
+  have hsub : List.Subperm (orderedExternalInsertionTimedEvents externalTime σ)
+      (events.flatMap block) :=
+    (orderedExternalInsertionTimedEvents_nodup externalTime σ).subperm (fun x _ =>
+      List.mem_flatMap.mpr ⟨owner x, hall _, (hmem _ _).2 rfl⟩)
+  have hrev : List.Subperm (events.flatMap block)
+      (orderedExternalInsertionTimedEvents externalTime σ) :=
+    hflatN.subperm (fun x _ => orderedExternalInsertionTimedEvents_all_mem externalTime σ x)
+  exact List.Perm.eq_of_pairwise' (orderedExternalInsertionTimedEvents_pairwise externalTime σ)
+    hsorted (hsub.antisymm hrev)
+
+/-- Two bilinear insertions are the two-leg specialization of stable ordering
+of contiguous time-local blocks. -/
 theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
     (τ τ' : ℝ) (σ : Fin n → ℝ) :
     orderedExternalInsertionTimedEvents (E := 2) (pairedExternalTimes τ τ') σ =
@@ -1215,160 +1279,116 @@ theorem orderedExternalInsertionTimedEvents_paired {n : ℕ}
         (fun e => if e = 0 then τ else τ') σ).flatMap pairedExternalEventBlock := by
   classical
   let times : Fin 2 → ℝ := fun e => if e = 0 then τ else τ'
-  let source := orderedExternalInsertionTimedEvents (E := 1) times σ
-  let target := orderedExternalInsertionTimedEvents (E := 2) (pairedExternalTimes τ τ') σ
-  let r₁ := externalInsertionTimedEventBeforeOrEqual (E := 1) times σ
-  let r₂ := externalInsertionTimedEventBeforeOrEqual (E := 2) (pairedExternalTimes τ τ') σ
-  let block := @pairedExternalEventBlock n
-  have hs : source.Pairwise r₁ := orderedExternalInsertionTimedEvents_pairwise (E := 1) times σ
-  have hn : source.Nodup := orderedExternalInsertionTimedEvents_nodup (E := 1) times σ
-  have ht : target.Pairwise r₂ :=
-    orderedExternalInsertionTimedEvents_pairwise (E := 2) (pairedExternalTimes τ τ') σ
-  have hblock (a : ExternalInsertionTimedEvent 1 n) : (block a).Nodup := by
+  let owner : ExternalInsertionTimedEvent 2 n → ExternalInsertionTimedEvent 1 n
+    | .inl e => .inl (if e.val < 2 then 0 else 1)
+    | .inr v => .inr v
+  refine orderedExternalInsertionTimedEvents_eq_flatMap_of_monotone
+    (ι := ExternalInsertionTimedEvent 1 n) (E := 2)
+    (pairedExternalTimes τ τ') σ (externalInsertionTimedEventTime (E := 1) times σ)
+    (externalInsertionTimedEventRank (E := 1) (n := n))
+    (fun _ _ h =>
+      (finSumFinEquiv : ExternalInsertionTimedEvent 1 n ≃ Fin (2 + n)).injective (Fin.ext h))
+    (orderedExternalInsertionTimedEvents (E := 1) times σ)
+    (orderedExternalInsertionTimedEvents_nodup (E := 1) times σ)
+    (orderedExternalInsertionTimedEvents_all_mem (E := 1) times σ)
+    (by
+      apply (orderedExternalInsertionTimedEvents_pairwise (E := 1) times σ).imp
+      intro a b h
+      exact (externalInsertionTimedEventBeforeOrEqual_iff (E := 1) times σ a b).1 h)
+    owner pairedExternalEventBlock ?_ ?_ ?_ ?_
+  · intro a x
     cases a with
-    | inl e => fin_cases e <;> simp [block, pairedExternalEventBlock]
-    | inr v => simp [block, pairedExternalEventBlock]
-  let lower (k : ℕ) := k + min k 2
-  have hlower : Monotone lower := fun _ _ h =>
-    Nat.add_le_add h (min_le_min_right 2 h)
-  have hrank_injective : Function.Injective (externalInsertionTimedEventRank (E := 1) (n := n)) :=
-    fun _ _ h => (finSumFinEquiv : ExternalInsertionTimedEvent 1 n ≃ Fin (2 + n)).injective
-      (Fin.ext h)
-  have hinterval (a : ExternalInsertionTimedEvent 1 n)
-      (x : ExternalInsertionTimedEvent 2 n) (hx : x ∈ block a) :
-      lower (externalInsertionTimedEventRank a) ≤ externalInsertionTimedEventRank x ∧
-        externalInsertionTimedEventRank x < lower (externalInsertionTimedEventRank a + 1) := by
-    cases a with
-    | inl e =>
-        fin_cases e
-        · change x ∈ [Sum.inl 0, Sum.inl 1] at hx
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-          rcases hx with rfl | rfl
-          · change 0 ≤ 0 ∧ 0 < 2
-            decide
-          · change 0 ≤ 1 ∧ 1 < 2
-            decide
-        · change x ∈ [Sum.inl 2, Sum.inl 3] at hx
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-          rcases hx with rfl | rfl
-          · change 2 ≤ 2 ∧ 2 < 4
-            decide
-          · change 2 ≤ 3 ∧ 3 < 4
-            decide
-    | inr v =>
-        have hx' : x = Sum.inr v := by simpa [block, pairedExternalEventBlock] using hx
-        subst x
-        change lower (2 + v.val) ≤ 4 + v.val ∧ 4 + v.val < lower (2 + v.val + 1)
-        dsimp only [lower]
-        omega
-  have hsep (a b : ExternalInsertionTimedEvent 1 n)
-      (hab : externalInsertionTimedEventRank a < externalInsertionTimedEventRank b)
-      (x y : ExternalInsertionTimedEvent 2 n) (hx : x ∈ block a) (hy : y ∈ block b) :
-      externalInsertionTimedEventRank x < externalInsertionTimedEventRank y :=
-    (hinterval a x hx).2.trans_le
-      ((hlower (Nat.succ_le_of_lt hab)).trans (hinterval b y hy).1)
-  have hdisjoint (a b : ExternalInsertionTimedEvent 1 n) (hne : a ≠ b) :
-      List.Disjoint (block a) (block b) := by
-    intro x hx hy
-    rcases lt_or_gt_of_ne (fun h => hne (hrank_injective h)) with hab | hba
-    · exact (lt_irrefl _ (hsep a b hab x x hx hy))
-    · exact (lt_irrefl _ (hsep b a hba x x hy hx))
-  have hwithin (a : ExternalInsertionTimedEvent 1 n) :
-      (block a).Pairwise r₂ := by
-    cases a with
-    | inl e =>
-        fin_cases e <;>
-          simp [block, pairedExternalEventBlock, r₂,
-            externalInsertionTimedEventBeforeOrEqual, Combinatorics.stableTimedEventBeforeOrEqual_iff,
-            externalInsertionTimedEventTime, externalInsertionTimedEventRank, pairedExternalTimes]
-    | inr v => simp [block, pairedExternalEventBlock]
-  have hcross (a b : ExternalInsertionTimedEvent 1 n) (hne : a ≠ b)
-      (hab : r₁ a b) (x y : ExternalInsertionTimedEvent 2 n)
-      (hx : x ∈ block a) (hy : y ∈ block b) : r₂ x y := by
-    have htime (c : ExternalInsertionTimedEvent 1 n)
-        (z : ExternalInsertionTimedEvent 2 n) (hz : z ∈ block c) :
-        externalInsertionTimedEventTime (E := 2) (pairedExternalTimes τ τ') σ z =
-          externalInsertionTimedEventTime (E := 1) times σ c := by
-      cases c with
-      | inl e =>
-          fin_cases e
-          · change z ∈ [Sum.inl 0, Sum.inl 1] at hz
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
-            rcases hz with rfl | rfl <;>
-              simp [externalInsertionTimedEventTime, pairedExternalTimes, times]
-          · change z ∈ [Sum.inl 2, Sum.inl 3] at hz
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
-            rcases hz with rfl | rfl <;>
-              simp [externalInsertionTimedEventTime, pairedExternalTimes, times]
-      | inr v =>
-          have hz' : z = Sum.inr v := by
-            simpa [block, pairedExternalEventBlock] using hz
-          subst z
-          rfl
-    change Combinatorics.stableTimedEventBeforeOrEqual
-      (externalInsertionTimedEventTime (E := 1) times σ)
-      externalInsertionTimedEventRank a b at hab
-    change Combinatorics.stableTimedEventBeforeOrEqual
-      (externalInsertionTimedEventTime (E := 2) (pairedExternalTimes τ τ') σ)
-      externalInsertionTimedEventRank x y
-    rw [Combinatorics.stableTimedEventBeforeOrEqual_iff] at hab ⊢
-    rw [htime a x hx, htime b y hy]
-    rcases hab with hlt | ⟨heq, hrank⟩
-    · exact Or.inl hlt
-    · exact Or.inr ⟨heq,
-        (hsep a b (lt_of_le_of_ne hrank (fun h => hne (hrank_injective h))) x y hx hy).le⟩
-  have hsorted : (source.flatMap block).Pairwise r₂ :=
-    List.pairwise_flatMap.mpr
-      ⟨fun a _ => hwithin a,
-        List.Pairwise.imp₂ (fun a b hab hne x hx y hy => hcross a b hne hab x y hx hy) hs hn⟩
-  have hflatN : (source.flatMap block).Nodup := by
-    rw [List.nodup_flatMap]
-    exact ⟨fun a _ => hblock a,
-      hn.pairwise_of_forall_ne (fun _ _ _ _ hne => hdisjoint _ _ hne)⟩
-  have hall (x : ExternalInsertionTimedEvent 2 n) : x ∈ source.flatMap block := by
-    rw [List.mem_flatMap]
+    | inl a =>
+      cases x with
+      | inl x => fin_cases a <;> fin_cases x <;> simp [pairedExternalEventBlock, owner]
+      | inr x => fin_cases a <;> simp [pairedExternalEventBlock, owner]
+    | inr a =>
+      cases x <;> simp [pairedExternalEventBlock, owner]
+  · intro x
     cases x with
-    | inl e =>
-        fin_cases e
-        · exact ⟨.inl 0, orderedExternalInsertionTimedEvents_all_mem (E := 1) times σ _, by simp [block, pairedExternalEventBlock]⟩
-        · exact ⟨.inl 0, orderedExternalInsertionTimedEvents_all_mem (E := 1) times σ _, by simp [block, pairedExternalEventBlock]⟩
-        · exact ⟨.inl 1, orderedExternalInsertionTimedEvents_all_mem (E := 1) times σ _, by simp [block, pairedExternalEventBlock]⟩
-        · exact ⟨.inl 1, orderedExternalInsertionTimedEvents_all_mem (E := 1) times σ _, by simp [block, pairedExternalEventBlock]⟩
-    | inr v =>
-        exact ⟨.inr v, orderedExternalInsertionTimedEvents_all_mem (E := 1) times σ _, by simp [block, pairedExternalEventBlock]⟩
-  letI : Std.Antisymm r₂ :=
-    ⟨fun _ _ hab hba =>
-      Combinatorics.stableTimedEventBeforeOrEqual_antisymm
-        (externalInsertionTimedEventTime (E := 2) (pairedExternalTimes τ τ') σ)
-        externalInsertionTimedEventRank
-        (by
-          intro a b h
-          apply (finSumFinEquiv : ExternalInsertionTimedEvent 2 n ≃ Fin (4 + n)).injective
-          exact Fin.ext h)
-        hab hba⟩
-  have hsub : List.Subperm target (source.flatMap block) :=
-    (orderedExternalInsertionTimedEvents_nodup (E := 2) (pairedExternalTimes τ τ') σ).subperm
-      (fun x _ => hall x)
-  have hrev : List.Subperm (source.flatMap block) target :=
-    hflatN.subperm (fun x _ =>
-      orderedExternalInsertionTimedEvents_all_mem (E := 2) (pairedExternalTimes τ τ') σ x)
-  exact List.Perm.eq_of_pairwise' ht hsorted (hsub.antisymm hrev)
+    | inl e => fin_cases e <;> rfl
+    | inr v => rfl
+  · intro x y h
+    cases x with
+    | inl x =>
+      cases y with
+      | inl y =>
+        fin_cases x <;> fin_cases y <;>
+          simp [externalInsertionTimedEventRank, owner] at h ⊢
+      | inr y => fin_cases x <;> simp [externalInsertionTimedEventRank, owner] <;> omega
+    | inr x =>
+      cases y with
+      | inl y =>
+        fin_cases y <;> simp [externalInsertionTimedEventRank] at h <;> omega
+      | inr y =>
+        simp [externalInsertionTimedEventRank, owner] at h ⊢
+        omega
+  · intro a
+    cases a with
+    | inl a =>
+      fin_cases a
+      · have h : Fin.castAdd n (0 : Fin 4) < Fin.castAdd n (1 : Fin 4) := by
+          change (0 : ℕ) < 1
+          decide
+        simpa [pairedExternalEventBlock, externalInsertionTimedEventRank] using h
+      · have h : Fin.castAdd n (2 : Fin 4) < Fin.castAdd n (3 : Fin 4) := by
+          change (2 : ℕ) < 3
+          decide
+        simpa [pairedExternalEventBlock, externalInsertionTimedEventRank] using h
+    | inr v => simp [pairedExternalEventBlock]
 
-/-- Exchanging two bilinear blocks has four odd-leg inversions and therefore
-no fermionic exchange sign, including at equal times. -/
+/-- Time-local composite sources of even fermionic parity have no overall
+exchange sign. A monotone owner map describes consecutive external blocks;
+the times are constant on each block. Interactions already have even arity.
+This includes empty blocks and arbitrary equal-time ties. -/
+theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign_of_even_blocks
+    {ι : Type*} [LinearOrder ι] [Finite ι] {E n : ℕ}
+    (owner : Fin (2 * E) → ι) (hmono : Monotone owner)
+    (hcard : ∀ v, 2 ∣ Fintype.card {a // owner a = v})
+    (time : ι → ℝ) (σ : Fin n → ℝ) :
+    Equiv.Perm.sign (externalInsertionStandardToMixedAtomicPositionEquiv
+      (E := E) (time ∘ owner) σ) = 1 := by
+  classical
+  have hcmp (a b : Fin (2 * E)) :
+      (a.val < b.val ∧ time (owner a) < time (owner b)) ↔
+        (owner a < owner b ∧ time (owner a) < time (owner b)) := by
+    constructor
+    · rintro ⟨hab, ht⟩
+      exact ⟨lt_of_le_of_ne (hmono (show a ≤ b from le_of_lt (show a < b from hab)))
+        (fun h => (ne_of_lt ht) (congrArg time h)), ht⟩
+    · rintro ⟨hab, ht⟩
+      exact ⟨show a < b from lt_of_not_ge (fun h => (not_lt_of_ge (hmono h)) hab), ht⟩
+  have hdiv : 2 ∣ ∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
+      if a.val < b.val ∧ time (owner a) < time (owner b) then 1 else 0 := by
+    simp_rw [hcmp]
+    refine Finset.dvd_sum fun a _ => ?_
+    refine Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.sigmaFiberEquiv owner).symm
+      (fun b => if owner a < owner b ∧ time (owner a) < time (owner b) then 1 else 0)
+      ?_ hcard
+    intro b c h
+    change owner b = owner c at h
+    rw [h]
+  rw [externalInsertionStandardToMixedAtomicPositionEquiv_sign]
+  change (-1 : ℤˣ) ^ (∑ a : Fin (2 * E), ∑ b : Fin (2 * E),
+    if a.val < b.val ∧ time (owner a) < time (owner b) then 1 else 0) = _
+  rw [Int.units_pow_eq_pow_mod_two (-1 : ℤˣ) _, Nat.mod_eq_zero_of_dvd hdiv, pow_zero]
+
+/-- Bilinear insertions are the two-block specialization of even-source parity. -/
 theorem externalInsertionStandardToMixedAtomicPositionEquiv_sign_paired
     {n : ℕ} (τ τ' : ℝ) (σ : Fin n → ℝ) :
     Equiv.Perm.sign (externalInsertionStandardToMixedAtomicPositionEquiv
       (E := 2) (pairedExternalTimes τ τ') σ) = 1 := by
-  classical
-  rw [externalInsertionStandardToMixedAtomicPositionEquiv_sign]
-  change (-1 : ℤˣ) ^ (∑ a : Fin 4, ∑ b : Fin 4,
-    if a.val < b.val ∧ pairedExternalTimes τ τ' a < pairedExternalTimes τ τ' b
-    then 1 else 0) = _
-  simp only [Fin.sum_univ_four]
-  by_cases h : τ < τ'
-  · simpa [pairedExternalTimes, h] using (show (-1 : ℤˣ) ^ 4 = 1 by decide)
-  · simp [pairedExternalTimes, h]
+  have ht : pairedExternalTimes τ τ' =
+      (fun e : Fin 2 => if e = 0 then τ else τ') ∘
+        (fun e : Fin 4 => if e.val < 2 then (0 : Fin 2) else 1) := by
+    funext e
+    fin_cases e <;> rfl
+  rw [ht]
+  exact externalInsertionStandardToMixedAtomicPositionEquiv_sign_of_even_blocks
+    (E := 2) (fun e => if e.val < 2 then (0 : Fin 2) else 1)
+    (by intro a b h; fin_cases a <;> fin_cases b <;> simp_all)
+    (by intro v; fin_cases v <;> decide)
+    (fun e => if e = 0 then τ else τ') σ
 
 /-- At two external insertions, the full atomic permutation reverses sign
 exactly when the two external fields are exchanged. Interaction times,

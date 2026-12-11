@@ -102,9 +102,9 @@ theorem regularizedBastinTraceIntegrand_eq_projectorSum
     (probeEnergy broadening : ℝ) (hbroadening : broadening ≠ 0) :
     regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =
       let r := ∑ i, scalarResolventCoefficient
-        (retardedSpectralParameter probeEnergy broadening) (eigenvalue i) • P i
+        (spectralParameter .retarded probeEnergy broadening) (eigenvalue i) • P i
       let a := ∑ i, scalarResolventCoefficient
-        (advancedSpectralParameter probeEnergy broadening) (eigenvalue i) • P i
+        (spectralParameter .advanced probeEnergy broadening) (eigenvalue i) • P i
       finiteDimensionalOperatorTrace (H := H)
         ((J * r ^ 2 * K - K * a ^ 2 * J) * (r - a)) := by
   have hside (side : SpectralSide) :
@@ -117,7 +117,6 @@ theorem regularizedBastinTraceIntegrand_eq_projectorSum
         probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening))
   unfold regularizedBastinTraceIntegrand regularizedBastinOperatorIntegrand
     retardedAdvancedResolventDifference retardedResolvent advancedResolvent
-    retardedSpectralParameter advancedSpectralParameter
   rw [hside .retarded, hside .advanced]
   congr 1
   noncomm_ring

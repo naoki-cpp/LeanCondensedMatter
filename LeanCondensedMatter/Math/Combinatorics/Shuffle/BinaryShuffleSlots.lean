@@ -91,26 +91,20 @@ theorem leftSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictMo
         change 0 < (leftSlot σ j).val + 1
         lia
       · intro i j hij
-        have h := leftSlot_strictMono σ hij
         simp only [Fin.tail, leftSlot_consLeft_succ]
-        change (leftSlot σ i).val + 1 < (leftSlot σ j).val + 1
-        lia
+        exact Fin.cast_strictMono _ (Fin.strictMono_succ (leftSlot_strictMono σ hij))
   | m, n + 1, .consRight σ => by
       intro i j hij
-      have h := leftSlot_strictMono σ hij
       simp only [leftSlot_consRight]
-      change (leftSlot σ i).val + 1 < (leftSlot σ j).val + 1
-      lia
+      exact Fin.cast_strictMono _ (Fin.strictMono_succ (leftSlot_strictMono σ hij))
 
 /-- Right local slots retain their internal order in ambient coordinates. -/
 theorem rightSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictMono (rightSlot σ)
   | 0, 0, .nil => fun i => Fin.elim0 i
   | m + 1, n, .consLeft σ => by
       intro i j hij
-      have h := rightSlot_strictMono σ hij
       simp only [rightSlot_consLeft]
-      change (rightSlot σ i).val + 1 < (rightSlot σ j).val + 1
-      lia
+      exact Fin.cast_strictMono _ (Fin.strictMono_succ (rightSlot_strictMono σ hij))
   | m, n + 1, .consRight σ => by
       rw [← Fin.cons_self_tail (rightSlot (.consRight σ)), Fin.strictMono_cons]
       constructor
@@ -119,10 +113,8 @@ theorem rightSlot_strictMono : ∀ {m n : ℕ} (σ : BinaryShuffle m n), StrictM
         change 0 < (rightSlot σ j).val + 1
         lia
       · intro i j hij
-        have h := rightSlot_strictMono σ hij
         simp only [Fin.tail, rightSlot_consRight_succ]
-        change (rightSlot σ i).val + 1 < (rightSlot σ j).val + 1
-        lia
+        exact Fin.cast_strictMono _ (Fin.strictMono_succ (rightSlot_strictMono σ hij))
 
 /-- Forget the recursive presentation and retain only the ambient slot equivalence. -/
 def toSlotShuffle {m n : ℕ} (σ : BinaryShuffle m n) : SlotShuffle m n where

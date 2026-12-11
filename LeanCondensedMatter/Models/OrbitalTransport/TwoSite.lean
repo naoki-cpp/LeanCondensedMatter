@@ -94,14 +94,14 @@ noncomputable def localOrbitalRotation (site : Fin 2) (θ : ℝ) : OrbitalMatrix
 The derivative of the inactive block vanishes, and the active block is
 identified by the shared Cartesian rotation theorem. -/
 theorem localOrbitalRotation_generator (site : Fin 2) :
-    (fun i j => QuantumTheory.physicalGenerator 1 (fun θ => localOrbitalRotation site θ i j))
+    (fun i j => (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun θ => localOrbitalRotation site θ i j) 0)
       = localOrbitalMoment site := by
   ext i j
   rw [localOrbitalMoment_apply]
   by_cases h : (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site
   · simp only [localOrbitalRotation, ite_eq_left h]
     exact (QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator _ _).symm
-  · simp [localOrbitalRotation, h, QuantumTheory.physicalGenerator]
+  · simp [localOrbitalRotation, h]
 
 /-- Charge within the left two-orbital site, with q=1. -/
 def chargeProjectorZero : OrbitalMatrix :=
@@ -251,7 +251,7 @@ theorem orbitalDipoleDerivative_eq :
       localTorque Δ (localOrbitalMoment 0) - bondFluxZeroToOne t := by
   intro Δ t
   rw [QuantumTheory.ConservationLaw.dipoleDerivative, orbitalDisplacement_eq]
-  simp only [QuantumTheory.ConservationLaw.heisenbergEvolution_apply,
+  simp only [QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
     QuantumTheory.ConservationLaw.heisenbergScale, Complex.ofReal_one, div_one,
     LieRing.of_associative_ring_bracket]
   exact eq_sub_of_add_eq (continuity_zero Δ t)
@@ -451,7 +451,7 @@ theorem orbitalChargeForceResponse_eq_neg_reverse
     let R := fun i j =>
       (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
         (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) sys.hbar (data.density ()).toNormalizedExpectation ω η /
+        (freePropagatorGroup sys) sys.hbar (data.density ()).toNormalizedFunctional ω η /
           (volume.volume : ℂ)
     R 1 0 = -R 0 1 := by
   intro data sys R

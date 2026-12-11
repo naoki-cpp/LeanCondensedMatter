@@ -127,17 +127,26 @@
     {
       "id": "linearResponsePackageBoundary",
       "sourceRoots": [
+        "LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean",
+        "LeanCondensedMatter/QuantumTheory/DensityOperator/Expectation.lean",
         "LeanCondensedMatter/QuantumTheory/LinearResponse"
       ],
       "coveragePrefixes": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation",
+        "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics"
       ],
       "layers": [
         {
-          "id": "expectation",
+          "id": "normalizedFunctional",
           "modulePrefixes": [
-            "LeanCondensedMatter.QuantumTheory.LinearResponse.Expectation"
+            "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional"
+          ]
+        },
+        {
+          "id": "densityExpectation",
+          "modulePrefixes": [
+            "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation"
           ]
         },
         {
@@ -149,7 +158,11 @@
       ],
       "edges": [
         {
-          "upstream": "expectation",
+          "upstream": "normalizedFunctional",
+          "downstream": "densityExpectation"
+        },
+        {
+          "upstream": "densityExpectation",
           "downstream": "dynamics"
         }
       ]
@@ -159,6 +172,7 @@
     {
       "id": "combinatoricsLowLevelClosure",
       "roots": [
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
@@ -166,7 +180,6 @@
       ],
       "forbiddenPrefixes": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius",
         "Mathlib.Data.Complex",
         "Mathlib.LinearAlgebra.Matrix.Determinant",
@@ -181,7 +194,6 @@
       ],
       "forbiddenPrefixes": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Normalized",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant"
       ]
     },

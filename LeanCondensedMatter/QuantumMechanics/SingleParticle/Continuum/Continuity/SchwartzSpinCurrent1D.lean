@@ -57,8 +57,7 @@ noncomputable def schwartzSpinCurrentDensityLinear1D
     (ℏ κ : ℝ) :
     QuantumTheory.SpinHalf.SpinSpace →ₗ[ℝ]
       (SchwartzSpinorOneParticle1D →ₗ[ℂ] SchwartzSpinorOneParticle1D) :=
-  ((_root_.LinearMap.symmetrizedProductBilinear (K := ℂ)
-      (SchwartzSpinorOneParticle1D →ₗ[ℂ] SchwartzSpinorOneParticle1D)
+  ((_root_.LinearMap.symmetrizedProduct (K := ℂ)
       (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)).restrictScalars ℝ).comp
     (schwartzSpinOperatorLinear ℏ)
 
@@ -76,14 +75,14 @@ localization transport. -/
 theorem schwartzSpinorVelocityLocalizationFlux_eq_comp1D
     (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial)
     (internalH : InternalSpace.PauliMatrix) :
-    ((heisenbergEvolution ℏ (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)).comp
+    ((heisenbergDerivation ℏ (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)).comp
         SchwartzComponents1D.multiplicationLinear) =
       (_root_.ConservationLaw.localizedQuantityFunctional
         SchwartzComponents1D.multiplicationLinear
         (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)).comp SchwartzKinetic1D.derivative := by
   apply LinearMap.ext
   intro f
-  simp only [LinearMap.comp_apply, heisenbergEvolution_apply,
+  simp only [LinearMap.comp_apply, heisenbergDerivation_apply,
     _root_.ConservationLaw.localizedQuantityFunctional_apply]
   apply LinearMap.ext
   intro ψ
@@ -109,7 +108,7 @@ noncomputable def schwartzSpinCurrentRepresentation1D
       (_root_.ConservationLaw.localizedQuantityFunctional
         SchwartzComponents1D.multiplicationLinear) :=
   _root_.ConservationLaw.symmetrizedVelocityCurrentRepresentation
-    ((heisenbergEvolution ℏ (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)).comp SchwartzComponents1D.multiplicationLinear)
+    ((heisenbergDerivation ℏ (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)).comp SchwartzComponents1D.multiplicationLinear)
     (schwartzSpinOperatorLinear ℏ spinComponent)
     (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
     SchwartzKinetic1D.derivative

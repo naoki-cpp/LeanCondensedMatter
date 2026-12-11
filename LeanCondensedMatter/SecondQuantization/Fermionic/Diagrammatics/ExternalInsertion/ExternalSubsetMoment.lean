@@ -231,7 +231,7 @@ noncomputable def externalSubsetSignedConnectedMomentSeries
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) : PowerSeries ℂ :=
-  Finpartition.weightedMomentFromCumulant
+  Finpartition.weightedPartitionSum
     (fun _ π => PowerSeries.C (externalPartitionSourceSign π))
     (externalSubsetConnectedDiagramSeries ε β g labels times) S
 
@@ -250,7 +250,7 @@ theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
   classical
   rw [externalSubsetMomentSeries_eq_signedConnectedSum_localIndices
     ε β hβ g labels times S hS heven]
-  unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedMomentFromCumulant
+  unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedPartitionSum
   rw [← Equiv.sum_comp (externalSubsetPartitionEquiv S heven)]
   apply Finset.sum_congr rfl
   intro π _
@@ -319,7 +319,7 @@ theorem externalSubsetSignedConnectedMomentSeries_empty
     (times : Fin (2 * E) → ℝ) :
     externalSubsetSignedConnectedMomentSeries ε β g labels times ∅ = 1 := by
   unfold externalSubsetSignedConnectedMomentSeries
-  rw [Finpartition.weightedMomentFromCumulant_empty]
+  rw [Finpartition.weightedPartitionSum_empty]
   simp [externalPartitionSourceSign_top]
 
 /-- Odd external subsets carry neither a normalized moment nor a connected
@@ -345,7 +345,7 @@ theorem externalSubsetSignedConnectedMomentSeries_eq_zero_of_odd
     (S : Finset (Fin (2 * E))) (hodd : ¬ Even S.card) :
     externalSubsetSignedConnectedMomentSeries ε β g labels times S = 0 := by
   classical
-  unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedMomentFromCumulant
+  unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedPartitionSum
   apply Finset.sum_eq_zero
   intro π _
   obtain ⟨B, hB, hBodd⟩ : ∃ B ∈ π.parts, ¬ Even B.card := by
@@ -440,7 +440,7 @@ theorem externalSubsetMomentSeries_eq_signedConnected_two
         exact vacuumFreeExternalInsertionDysonSeries_eq_connected_two ε β g
       exact htwo _ _
     _ = _ :=
-      (Finpartition.weightedMomentFromCumulant_eq_of_proper_zero
+      (Finpartition.weightedPartitionSum_eq_of_proper_zero
         (fun _ π => PowerSeries.C (externalPartitionSourceSign (E := 1) π))
         (externalSubsetConnectedDiagramSeries (E := 1) ε β g labels times)
         S hEmpty (by rw [externalPartitionSourceSign_top (E := 1) S, map_one]) hproper).symm
@@ -463,8 +463,8 @@ theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
   unfold externalSubsetSourceCumulantSeries
   exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
     (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) _ _
-    (fun S => by simp [externalPartitionSourceSign_top]) (by simp)
-    (externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times)
+    (fun S _ => by simp [externalPartitionSourceSign_top]) (by simp)
+    (fun S _ => externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times S)
 
 
 /-- For two external insertions, the source cumulant equals the
@@ -479,9 +479,9 @@ theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two
   unfold externalSubsetSourceCumulantSeries
   exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
     (fun _ π => PowerSeries.C (externalPartitionSourceSign (E := 1) π)) _ _
-    (fun S => by rw [externalPartitionSourceSign_top (E := 1) S, map_one])
+    (fun S _ => by rw [externalPartitionSourceSign_top (E := 1) S, map_one])
     (externalSubsetConnectedDiagramSeries_empty (E := 1) ε β g labels times)
-    (externalSubsetMomentSeries_eq_signedConnected_two ε β g labels times)
+    (fun S _ => externalSubsetMomentSeries_eq_signedConnected_two ε β g labels times S)
 
 
 /-- Vacuum-normalized source moment at physical dispersion ε and chemical potential μ.
@@ -582,11 +582,11 @@ theorem grandCanonicalExternalSubsetMomentSeries_eq_signedConnected
     (times : Fin (2 * E) → ℝ)
     (S : Finset (Fin (2 * E))) :
     grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S =
-      Finpartition.weightedMomentFromCumulant
+      Finpartition.weightedPartitionSum
         (fun _ π => PowerSeries.C (externalPartitionSourceSign π))
         (grandCanonicalExternalSubsetConnectedDiagramSeries ε β μ g labels times) S := by
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
-  rw [Finpartition.weightedMomentFromCumulant_mul_elementWeights,
+  rw [Finpartition.weightedPartitionSum_mul_elementWeights,
     externalSubsetMomentSeries_eq_signedConnected (fun k => ε k - μ) β hβ g labels times S]
   rfl
 
@@ -603,7 +603,7 @@ private theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
   unfold externalSubsetSourceCumulantSeries at hshift ⊢
   rw [Finpartition.weightedCumulantFromMoment_mul_elementWeights _ _ _
-    (fun S => by simp [externalPartitionSourceSign_top]) (by simp), hshift]
+    (fun S _ => by simp [externalPartitionSourceSign_top]), hshift]
 
 /-- Finite-mode fermionic arbitrary-external linked-cluster theorem at explicit μ:
 the physical-H vacuum-normalized source cumulant equals the fully connected

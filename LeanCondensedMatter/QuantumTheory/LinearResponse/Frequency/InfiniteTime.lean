@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.ODE
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -67,42 +68,10 @@ open Set MeasureTheory Filter Topology
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
-/-- The switched response observed only over the finite causal window `(0,T]`. -/
-noncomputable def finiteTimeAdiabaticFrequencyDomainSusceptibility
-    (expectation : NormalizedExpectation H)
-    (A B : H →L[ℂ] H) (omega eta T : ℝ) : ℂ :=
-  ∫ τ : ℝ in Ioc 0 T,
-    adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ
-
-/-- Integrability of the switched integrand makes growing observation windows converge to its
-causal whole-line transform. No sign condition on the rate is needed beyond integrability. -/
-theorem tendsto_finiteTimeAdiabaticFrequencyDomainSusceptibility_atTop
-    (expectation : NormalizedExpectation H)
-    (A B : H →L[ℂ] H) (omega eta : ℝ)
-    (hInt : Integrable
-      (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)) :
-    Tendsto
-      (fun T : ℝ =>
-        finiteTimeAdiabaticFrequencyDomainSusceptibility U hbar
-          expectation A B omega eta T)
-      atTop
-      (𝓝 (adiabaticFrequencyDomainSusceptibility U hbar
-        expectation A B omega eta)) := by
-  rw [adiabaticFrequencyDomainSusceptibility,
-    integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
-      U hbar expectation A B omega eta]
-  have ht := intervalIntegral_tendsto_integral_Ioi
-    (μ := volume)
-    (f := adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta)
-    (b := fun T : ℝ => T) (0 : ℝ) hInt.integrableOn tendsto_id
-  apply ht.congr'
-  filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
-  exact intervalIntegral.integral_of_le hT
-
 /-- On the causal half-line the commutator lag transform equals the whole-line retarded
 susceptibility. This is an identity of totalized integrals, not a regulator-removal limit. -/
 theorem infiniteTimeAdiabaticTransform_commutator_eq_susceptibility
-    (expectation : NormalizedExpectation H) (A B : H →L[ℂ] H) (ω η : ℝ) :
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) (ω η : ℝ) :
     infiniteTimeAdiabaticTransform
         (fun τ => commutatorSusceptibility U hbar
           expectation A B τ 0) ω η =
@@ -122,24 +91,18 @@ theorem tendsto_adiabaticFrequencyPhase_mul_of_bounded
     (K : ℝ → ℂ) (ω η : ℝ) (hη : 0 < η) (C : ℝ)
     (hK : ∀ t, ‖K t‖ ≤ C) :
     Tendsto (fun T : ℝ => adiabaticFrequencyPhase ω η T * K T) atTop (𝓝 0) := by
-  have hneg : Tendsto (fun T : ℝ => -η * T) atTop atBot :=
-    (tendsto_const_mul_atBot_of_neg (neg_lt_zero.mpr hη)).2 tendsto_id
-  have hexp : Tendsto (fun T : ℝ => Real.exp (-η * T)) atTop (𝓝 0) :=
-    Real.tendsto_exp_atBot.comp hneg
-  have hupper : Tendsto (fun T : ℝ => Real.exp (-η * T) * C) atTop (𝓝 0) := by
-    simpa only [zero_mul] using hexp.mul_const C
-  apply (tendsto_zero_iff_norm_tendsto_zero).2
-  refine squeeze_zero (fun T => norm_nonneg _) (fun T => ?_) hupper
+  apply NormedSpace.tendsto_zero_of_norm_le_exp_mul _ C (-η) (neg_lt_zero.mpr hη)
+  intro T _
   have hphase : ‖adiabaticFrequencyPhase ω η T‖ = Real.exp (-η * T) := by
     rw [adiabaticFrequencyPhase, Complex.norm_exp]
     simp [Complex.mul_re, Complex.sub_re, Complex.sub_im]
-  rw [norm_mul, hphase]
+  rw [norm_mul, hphase, mul_comm C]
   exact mul_le_mul_of_nonneg_left (hK T) (Real.exp_nonneg _)
 
 /-- For bounded free dynamics, every commutator lag kernel is automatically
 integrable at positive switching rate. -/
 theorem adiabaticLagIntegrable_commutator_of_pos
-    (system : BoundedFreeSystem H) (expectation : NormalizedExpectation H)
+    (system : BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     AdiabaticLagIntegrable
       (fun τ => commutatorSusceptibility (freePropagatorGroup system)
@@ -165,7 +128,7 @@ namespace ResponseChannel
 contact expectation. Its interpretation as an observation-time limit requires stationarity. -/
 noncomputable def infiniteTimeAdiabaticResponse
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
-    (expectation : NormalizedExpectation H) (ω η : ℝ) : ℂ :=
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (ω η : ℝ) : ℂ :=
   infiniteTimeAdiabaticTransform
       (fun τ => commutatorSusceptibility U hbar expectation
         channel.measured channel.source τ 0) ω η +
@@ -175,7 +138,7 @@ noncomputable def infiniteTimeAdiabaticResponse
 complex-linear functional of the measured observable and contact variation.
 Bounded free dynamics supply the integrability required for additivity. -/
 noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
-    (system : BoundedFreeSystem H) (expectation : NormalizedExpectation H)
+    (system : BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     ((H →L[ℂ] H) × (H →L[ℂ] H)) →ₗ[ℂ] ℂ where
   toFun p := infiniteTimeAdiabaticResponse
@@ -205,7 +168,7 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
       rw [← integral_add hf hg]
       apply setIntegral_congr_fun measurableSet_Ioi
       intro τ hτ
-      have h := (retardedSusceptibilityMeasuredLinearMap U system.hbar expectation B τ 0).map_add A C
+      have h := ((retardedSusceptibilityBilinearMap U system.hbar expectation τ 0).flip B).map_add A C
       change retardedSusceptibility U system.hbar expectation (A + C) B τ 0 =
         retardedSusceptibility U system.hbar expectation A B τ 0 +
           retardedSusceptibility U system.hbar expectation C B τ 0 at h
@@ -239,7 +202,7 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
       rw [← integral_smul]
       apply setIntegral_congr_fun measurableSet_Ioi
       intro τ hτ
-      have h := (retardedSusceptibilityMeasuredLinearMap U system.hbar expectation B τ 0).map_smul c A
+      have h := ((retardedSusceptibilityBilinearMap U system.hbar expectation τ 0).flip B).map_smul c A
       change retardedSusceptibility U system.hbar expectation (c • A) B τ 0 =
         c • retardedSusceptibility U system.hbar expectation A B τ 0 at h
       simp only [retardedSusceptibility_eq_commutatorSusceptibility_of_le
@@ -263,7 +226,7 @@ noncomputable def infiniteTimeAdiabaticResponseMeasuredLinearMap
 limit. No sign restriction on the switching rate is imposed beyond that integrability hypothesis. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary U expectation) (ω η : ℝ)
     (hInt : AdiabaticLagIntegrable
       (fun τ => commutatorSusceptibility U hbar expectation
@@ -286,7 +249,7 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
 observation-time limit in a stationary state. Rate removal and volume limits remain separate. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary U expectation) (ω η : ℝ) (hη : 0 < η)
     (hMeas : Measurable
       (retardedTimeDifferenceKernel U hbar expectation channel.measured channel.source)) :
@@ -312,7 +275,7 @@ stationarity and positive switching rate alone give the observation-time limit
 for any response channel. A fixed scalar normalization preserves this limit. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos
     (channel : ResponseChannel H) (system : BoundedFreeSystem H)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (ω η : ℝ) (hη : 0 < η) :
     HasInfiniteObservationTimeLimit
@@ -335,7 +298,7 @@ the finite-time identity, so model-level realizations do not have to repeat
 their measured-operator and contact proofs. -/
 theorem infiniteTimeAdiabaticResponse_eq_of_displacement_boundary
     (channel : ResponseChannel H) (system : BoundedFreeSystem H)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η)
     (hfinite : ∀ T : ℝ, 0 ≤ T →
@@ -392,7 +355,7 @@ displacement susceptibility at positive switching rate. This is the
 infinite-observation-time limit, not the zero-rate or DC limit. -/
 theorem infiniteTimeAdiabaticResponse_of_displacement
     (channel : ResponseChannel H) (system : BoundedFreeSystem H)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D : H →L[ℂ] H)
     (hJ : channel.measured =

@@ -39,14 +39,14 @@ theorem twoLevel_scalarCurrent_spectralTraceSum
         twoLevelSystem twoLevelData
         twoLevelScalarCurrent twoLevelScalarCurrent energy broadening =
       2 *
-        ((retardedSpectralParameter energy broadening)⁻¹ -
-          (advancedSpectralParameter energy broadening)⁻¹) *
-        (((retardedSpectralParameter energy broadening)⁻¹) ^ 2 -
-          ((advancedSpectralParameter energy broadening)⁻¹) ^ 2) := by
+        ((spectralParameter .retarded energy broadening)⁻¹ -
+          (spectralParameter .advanced energy broadening)⁻¹) *
+        (((spectralParameter .retarded energy broadening)⁻¹) ^ 2 -
+          ((spectralParameter .advanced energy broadening)⁻¹) ^ 2) := by
   classical
   have henergy (i : Fin 2) : twoLevelData.energy i = 0 := rfl
   simp [regularizedBastinSpectralTraceSum, stredaSpectralFactor,
-    retardedSpectralParameter, advancedSpectralParameter, twoLevelScalarCurrent,
+    twoLevelScalarCurrent,
     henergy]
   ring
 
@@ -57,9 +57,9 @@ theorem twoLevel_scalarCurrent_spectralTraceSum_one_one :
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
   rw [twoLevel_scalarCurrent_spectralTraceSum]
   apply Complex.ext
-  · norm_num [retardedSpectralParameter, advancedSpectralParameter,
+  · norm_num [
       Complex.normSq, pow_two]
-  · norm_num [retardedSpectralParameter, advancedSpectralParameter,
+  · norm_num [
       Complex.normSq, pow_two]
 
 /-- The canonical ordinary-trace Bastin integrand has the same explicit nonzero value. -/
@@ -77,10 +77,10 @@ theorem twoLevel_scalarCurrent_streda_sum_one_one :
     regularizedStredaSurfacePrimitiveTraceDerivative
         twoLevelSystem.hamiltonian.1
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 +
-      regularizedStredaResidualSeaTraceKernel
+      regularizedStredaIITraceKernel
         twoLevelSystem.hamiltonian.1
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
-  rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_residualSea]
+  rw [← regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
   exact twoLevel_scalarCurrent_bastinTrace_one_one
 
 end

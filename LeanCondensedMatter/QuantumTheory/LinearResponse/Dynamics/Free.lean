@@ -3,6 +3,7 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
 import LeanCondensedMatter.QuantumTheory.Postulates
 import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.Hom
 
@@ -33,6 +34,9 @@ continuity and generator differentiation remain specific to the bounded realizat
 namespace QuantumTheory
 namespace LinearResponse
 
+open MeasureTheory
+open scoped Interval
+
 noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -57,14 +61,14 @@ noncomputable def schrodingerGenerator : H →L[ℂ] H :=
 
 /-- The free Schrödinger propagator `U₀(t) = exp (-(i t / ℏ) H₀)`. -/
 noncomputable def freePropagator (t : ℝ) : H →L[ℂ] H :=
-  LinearPMap.boundedUnitaryEvolution
+  LinearPMap.boundedEvolution
     (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) t
 
 /-- The explicit Schrödinger exponential form of the free propagator. -/
 theorem freePropagator_eq_exp (t : ℝ) :
     freePropagator system t =
       NormedSpace.exp ((t : ℂ) • schrodingerGenerator system) := by
-  rw [freePropagator, LinearPMap.boundedUnitaryEvolution]
+  rw [freePropagator, LinearPMap.boundedEvolution]
   congr 1
   simp only [schrodingerGenerator, smul_smul, div_eq_mul_inv]
   congr 1
@@ -72,19 +76,19 @@ theorem freePropagator_eq_exp (t : ℝ) :
 
 /-- The Hamiltonian is the physical infinitesimal generator of time translations
 on every vector, with the same definition as other continuous transformations. -/
-theorem hamiltonian_eq_physicalGenerator (x : H) :
+theorem hamiltonian_eq_smul_deriv (x : H) :
     system.hamiltonian.1 x =
-      physicalGenerator system.hbar (fun t : ℝ => freePropagator system t x) := by
+      (Complex.I * (system.hbar : ℂ)) • deriv (fun t : ℝ => freePropagator system t x) 0 := by
   symm
-  apply physicalGenerator_eq_of_schrodingerDerivative system.hbar system.hbar_pos.ne'
-  have hd := LinearPMap.boundedUnitaryEvolution_apply_hasDerivAt
+  apply smul_deriv_eq_of_schrodingerDerivative system.hbar system.hbar_pos.ne'
+  have hd := LinearPMap.boundedEvolution_apply_hasDerivAt
     (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) 0 x
   simpa [freePropagator, smul_smul, div_eq_mul_inv, neg_mul] using hd
 
 @[simp]
 theorem freePropagator_zero : freePropagator system 0 = 1 := by
   simp only [freePropagator,
-    LinearPMap.boundedUnitaryEvolution_zero]
+    LinearPMap.boundedEvolution_zero]
 
 private theorem scaledHamiltonian_isSelfAdjoint :
     IsSelfAdjoint (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) := by
@@ -96,7 +100,7 @@ private theorem scaledHamiltonian_isSelfAdjoint :
 /-- The adjoint of the free propagator is the negative-time propagator. -/
 theorem star_freePropagator (t : ℝ) :
     star (freePropagator system t) = freePropagator system (-t) :=
-  LinearPMap.boundedUnitaryEvolution_star _ (scaledHamiltonian_isSelfAdjoint system) t
+  LinearPMap.boundedEvolution_star _ (scaledHamiltonian_isSelfAdjoint system) t
 
 /-- The bounded Schrödinger propagators as a one-parameter unitary group. -/
 noncomputable def freePropagatorGroup : Multiplicative ℝ →* unitary (H →L[ℂ] H) :=
@@ -136,13 +140,13 @@ theorem freePropagatorGroup_fixed_of_hamiltonian_fixed
 theorem heisenbergEvolution_freePropagatorGroup_apply (t : ℝ) (A : H →L[ℂ] H) :
     heisenbergEvolution (freePropagatorGroup system) t A =
       freePropagator system (-t) * A * freePropagator system t := by
-  simp only [heisenbergEvolution_apply, freePropagatorGroup_apply, star_freePropagator]
+  simp only [Unitary.conjStarAlgAut_star_apply, freePropagatorGroup_apply, star_freePropagator]
 
 /-- The free propagator depends continuously on real time in operator norm. -/
 theorem continuous_freePropagator : Continuous (freePropagator system) := by
   change Continuous (fun t : ℝ => freePropagator system t)
   simpa only [freePropagator] using
-    (LinearPMap.boundedUnitaryEvolution_continuous
+    (LinearPMap.boundedEvolution_continuous
       (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1))
 
 /-- Free Heisenberg evolution of a fixed bounded observable is norm-continuous in time. -/
@@ -152,6 +156,34 @@ theorem continuous_heisenbergEvolution (A : H →L[ℂ] H) :
     (continuous_freePropagator system).comp continuous_neg
   simp_rw [heisenbergEvolution_freePropagatorGroup_apply]
   exact (hneg.mul continuous_const).mul (continuous_freePropagator system)
+
+/-- Laplace transform of backward free Heisenberg evolution. The rate
+`η` is in inverse time units; positive rates give norm integrability. -/
+noncomputable def backwardHeisenbergLaplaceTransform
+    (η : ℝ) (A : H →L[ℂ] H) : H →L[ℂ] H :=
+  ∫ τ in Set.Ioi (0 : ℝ), Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+    heisenbergEvolution (freePropagatorGroup system) (-τ) A
+
+/-- Unitary conjugation is uniformly bounded, so exponential damping at
+positive rate makes the backward orbit Bochner integrable. -/
+theorem integrableOn_backwardHeisenbergLaplaceIntegrand
+    (η : ℝ) (hη : 0 < η) (A : H →L[ℂ] H) :
+    MeasureTheory.IntegrableOn
+      (fun τ : ℝ => Complex.exp (-(η : ℂ) * (τ : ℂ)) •
+        heisenbergEvolution (freePropagatorGroup system) (-τ) A)
+      (Set.Ioi 0) MeasureTheory.volume := by
+  let p : ℝ → ℂ := fun τ => Complex.exp (-(η : ℂ) * (τ : ℂ))
+  have hp : MeasureTheory.IntegrableOn p (Set.Ioi 0) MeasureTheory.volume :=
+    integrableOn_exp_mul_complex_Ioi (a := -(η : ℂ))
+      (by simpa using neg_lt_zero.mpr hη) 0
+  have hmajor : MeasureTheory.IntegrableOn (fun τ => ‖A‖ * ‖p τ‖)
+      (Set.Ioi 0) MeasureTheory.volume := hp.norm.const_mul ‖A‖
+  have hc : Continuous (fun τ => p τ • heisenbergEvolution (freePropagatorGroup system) (-τ) A) :=
+    (show Continuous p by dsimp only [p]; fun_prop).smul
+      ((continuous_heisenbergEvolution system A).comp continuous_neg)
+  apply hmajor.mono' hc.aestronglyMeasurable
+  exact Filter.Eventually.of_forall fun τ => by
+    rw [norm_smul, norm_heisenbergEvolution, mul_comm]
 
 /-- Heisenberg evolution of an observable, bundled with the preserved self-adjointness proof. -/
 noncomputable def heisenbergObservable (A : Observable H) (t : ℝ) : Observable H :=

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling
 import Mathlib.Algebra.Polynomial.Coeff
@@ -40,13 +41,9 @@ theorem replicaPolynomial_coeff_one (κ : Finset α → R) {S : Finset α} (hS :
   rw [Fintype.sum_eq_single (Finpartition.indiscrete hS) (fun π hπ => by
     have hcard : 1 ≠ π.parts.card := by
       intro h
-      obtain ⟨B, hparts⟩ := Finset.card_eq_one.mp h.symm
-      have hBS : B = S := by
-        simpa [hparts] using π.sup_parts
-      subst B
       apply hπ
       apply Finpartition.ext
-      simpa using hparts
+      simpa using (π.parts_card_eq_one_iff_parts_eq_singleton.mp h.symm)
     simp [hcard])]
   simp [partitionProduct]
 
@@ -129,7 +126,7 @@ theorem sum_partitionProduct_momentFromCumulant_partsCard_eq
         (Nat.stirlingSecond ρ.parts.card k : R) * partitionProduct κ ρ := by
           apply Fintype.sum_congr
           intro ρ
-          simp [card_coarsenings_parts_eq_stirlingSecond, nsmul_eq_mul]
+          simp [card_coarsenings_with_card_parts_eq_stirlingSecond, nsmul_eq_mul]
 
 
 section Ring

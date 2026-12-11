@@ -102,17 +102,13 @@ theorem eq_heisenbergEvolution_neg_of_vonNeumann
       E s Y = NormedSpace.exp (s • (-a)) * Y * NormedSpace.exp (s • a) := by
     simp only [E, heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
       a, Complex.coe_smul, neg_smul, smul_neg]
-  have hd (s : ℝ) : HasDerivAt (fun u => E u (X u)) 0 s := by
-    have hx : HasDerivAt X (a * X s - X s * a + 0) s := by
-      convert hX s using 1
-      simp only [add_zero, a, schrodingerGenerator, LieRing.of_associative_ring_bracket,
-        smul_mul_assoc, mul_smul_comm, smul_sub]
-    have h := hasDerivAt_exp_conjugate_of_forced_commutator a X 0 s hx
-    simp only [mul_zero, zero_mul] at h
-    simpa only [hevol] using h
-  have hconst := is_const_of_deriv_eq_zero
-    (fun s => (hd s).differentiableAt) (fun s => (hd s).deriv) t 0
-  change E t (X t) = E 0 (X 0) at hconst
+  have hx (s : ℝ) : HasDerivAt X (a * X s - X s * a + 0) s := by
+    convert hX s using 1
+    simp only [add_zero, a, schrodingerGenerator, LieRing.of_associative_ring_bracket,
+      smul_mul_assoc, mul_smul_comm, smul_sub]
+  have hconst := exp_conjugate_eq_initial_add_integral_of_forced_commutator
+    a X (fun _ => 0) 0 t hx (by simp)
+  simp only [mul_zero, zero_mul, intervalIntegral.integral_zero, add_zero, ← hevol] at hconst
   have he := congrArg (E (-t)) hconst
   simpa only [E, heisenbergEvolution_heisenbergEvolution, add_neg_cancel,
     zero_add, heisenbergEvolution_zero] using he

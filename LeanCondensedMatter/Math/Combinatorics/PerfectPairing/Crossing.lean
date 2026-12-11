@@ -5,112 +5,128 @@ set_option linter.style.header false
 /-!
 # Crossings and crossing counts
 
-Two normalized pairs `(a, b)` and `(c, d)` cross when `a < c < b < d`. The canonical public
-crossing representation uses `PairingOn.NormalizedPair`, but the crossing relation itself only
-requires an order on the endpoint type.
+Two normalized pairs cross when their endpoints alternate. `OrientedCrosses` selects the
+orientation with the left endpoint of the first pair preceding that of the second; `Crosses`
+is the symmetric geometric relation. Counting the oriented relation over ordered pairs counts
+each geometric crossing once.
 -/
 
 namespace Combinatorics
 
-/-- The normalized pair `(a, b)` crosses `(c, d)` when `a < c < b < d`. -/
-def Crosses {α : Type*} [LT α] (left right : α × α) : Prop :=
+/-- The oriented crossing test `a < c < b < d` for normalized arcs. -/
+def OrientedCrosses {α : Type*} [LT α] (left right : α × α) : Prop :=
   left.1 < right.1 ∧ right.1 < left.2 ∧ left.2 < right.2
 
-instance decidableCrosses {α : Type*} [LT α] [DecidableLT α]
-    (left right : α × α) : Decidable (Crosses left right) :=
+instance decidableOrientedCrosses {α : Type*} [LT α] [DecidableLT α]
+    (left right : α × α) : Decidable (OrientedCrosses left right) :=
   inferInstanceAs (Decidable (
     left.1 < right.1 ∧ right.1 < left.2 ∧ left.2 < right.2))
 
+/-- Geometric crossing of two normalized arcs: their endpoints alternate.
+See Chen, Deng, Du, Stanley and Yan, *Crossings and Nestings of Matchings
+and Partitions* (2007), https://arxiv.org/abs/math/0501230. -/
+def Crosses {α : Type*} [LT α] (left right : α × α) : Prop :=
+  OrientedCrosses left right ∨ OrientedCrosses right left
+
+instance decidableCrosses {α : Type*} [LT α] [DecidableLT α]
+    (left right : α × α) : Decidable (Crosses left right) :=
+  inferInstanceAs (Decidable (OrientedCrosses left right ∨ OrientedCrosses right left))
+
+theorem crosses_comm {α : Type*} [LT α] (left right : α × α) :
+    Crosses left right ↔ Crosses right left := or_comm
+
 /-- The two oriented crossing indicators are disjoint, so their sum counts geometric crossings
 without double counting. -/
-theorem crossesIndicator_add {α : Type*} [Preorder α] [DecidableLT α]
+theorem orientedCrossesIndicator_add {α : Type*} [Preorder α] [DecidableLT α]
     (left right : α × α) :
-    (if Crosses left right then (1 : ℕ) else 0) +
-      (if Crosses right left then 1 else 0) =
-        (if Crosses left right ∨ Crosses right left then 1 else 0) := by
-  by_cases hleft : Crosses left right
-  · have hright : ¬ Crosses right left := fun h => lt_asymm hleft.1 h.1
-    simp [hleft, hright]
-  · simp [hleft]
+    (if OrientedCrosses left right then (1 : ℕ) else 0) +
+      (if OrientedCrosses right left then 1 else 0) =
+        (if Crosses left right then 1 else 0) := by
+  by_cases hleft : OrientedCrosses left right
+  · have hright : ¬ OrientedCrosses right left := fun h => lt_asymm hleft.1 h.1
+    simp [Crosses, hleft, hright]
+  · simp [Crosses, hleft]
 
 /-- A strictly monotone embedding preserves and reflects the crossing relation. -/
-theorem crosses_map_iff {α β : Type*} [LinearOrder α] [Preorder β]
+theorem orientedCrosses_map_iff {α β : Type*} [LinearOrder α] [Preorder β]
     (f : α → β) (hf : StrictMono f) (a b c e : α) :
-    Crosses (f a, f b) (f c, f e) ↔ Crosses (a, b) (c, e) := by
-  simp only [Crosses, hf.lt_iff_lt]
+    OrientedCrosses (f a, f b) (f c, f e) ↔ OrientedCrosses (a, b) (c, e) := by
+  simp only [OrientedCrosses, hf.lt_iff_lt]
 
-/-- The number of geometric crossings. -/
+/-- The number of unordered crossing pairs of arcs (`cross(M)` in Eisenkölbl, Ishikawa
+and Zeng, https://arxiv.org/abs/1311.6691). This is not the maximum size of a
+mutually crossing family (`cr(M)` in Chen et al., https://arxiv.org/abs/math/0501230). -/
 def PairingOn.crossingCount {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α) : ℕ :=
   ((pairing.pairs.product pairing.pairs).filter fun pairPair =>
-    Crosses pairPair.1 pairPair.2).card
+    OrientedCrosses pairPair.1 pairPair.2).card
 
 /-- `crossingCount` as a `0`-or-`1` sum over all ordered normalized-pair pairs. -/
-theorem PairingOn.crossingCount_eq_sum_crosses {α : Type*} [Fintype α] [LinearOrder α]
+theorem PairingOn.crossingCount_eq_sum_orientedCrosses {α : Type*} [Fintype α] [LinearOrder α]
     (pairing : PairingOn α) :
     pairing.crossingCount =
       ∑ x : pairing.NormalizedPair × pairing.NormalizedPair,
-        if Crosses x.1.1 x.2.1 then 1 else 0 := by
+        if OrientedCrosses x.1.1 x.2.1 then 1 else 0 := by
   classical
   calc
     pairing.crossingCount =
         ∑ x ∈ pairing.pairs.product pairing.pairs,
-          if Crosses x.1 x.2 then 1 else 0 := by
+          if OrientedCrosses x.1 x.2 then 1 else 0 := by
       simpa [PairingOn.crossingCount] using
         (Finset.sum_boole (R := ℕ)
           (fun x : (α × α) × (α × α) =>
-            Crosses x.1 x.2) (pairing.pairs.product pairing.pairs)).symm
+            OrientedCrosses x.1 x.2) (pairing.pairs.product pairing.pairs)).symm
     _ = ∑ p ∈ pairing.pairs, ∑ q ∈ pairing.pairs,
-          if Crosses p q then 1 else 0 := by
+          if OrientedCrosses p q then 1 else 0 := by
       exact Finset.sum_product' pairing.pairs pairing.pairs
-        (fun p q => if Crosses p q then (1 : ℕ) else 0)
+        (fun p q => if OrientedCrosses p q then (1 : ℕ) else 0)
     _ = ∑ p : pairing.NormalizedPair, ∑ q ∈ pairing.pairs,
-          if Crosses p.1 q then 1 else 0 :=
+          if OrientedCrosses p.1 q then 1 else 0 :=
       Finset.sum_subtype pairing.pairs (fun _ => Iff.rfl)
-        (fun p => ∑ q ∈ pairing.pairs, if Crosses p q then (1 : ℕ) else 0)
+        (fun p => ∑ q ∈ pairing.pairs, if OrientedCrosses p q then (1 : ℕ) else 0)
     _ = _ := by
       rw [Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun p _ => ?_
       exact Finset.sum_subtype pairing.pairs (fun _ => Iff.rfl)
-        (fun q => if Crosses p.1 q then (1 : ℕ) else 0)
+        (fun q => if OrientedCrosses p.1 q then (1 : ℕ) else 0)
 
 /-- Any equivalence presenting the normalized pairs reindexes the crossing count. -/
-theorem PairingOn.crossingCount_eq_sum_sum_crosses_of_equiv
+theorem PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv
     {α A : Type*} [Fintype α] [LinearOrder α] [Fintype A]
     (pairing : PairingOn α) (e : A ≃ pairing.NormalizedPair) :
     pairing.crossingCount =
-      ∑ p : A, ∑ q : A, if Crosses (e p).1 (e q).1 then 1 else 0 := by
-  rw [pairing.crossingCount_eq_sum_crosses, Fintype.sum_prod_type, ← Equiv.sum_comp e]
+      ∑ p : A, ∑ q : A, if OrientedCrosses (e p).1 (e q).1 then 1 else 0 := by
+  rw [pairing.crossingCount_eq_sum_orientedCrosses, Fintype.sum_prod_type, ← Equiv.sum_comp e]
   exact Finset.sum_congr rfl fun p _ => (Equiv.sum_comp e _).symm
 
 /-- Reindex the double crossing sum through a finite presentation of a pairing's normalized
 pairs whose endpoints are mapped by a strictly increasing position map. -/
-theorem PairingOn.sum_sum_crosses_map_eq_crossingCount
+theorem PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount
     {α β A : Type*} [Fintype α] [LinearOrder α] [LinearOrder β] [Fintype A]
     (pairing : PairingOn α) (f : α → β) (hmono : StrictMono f)
     (pairImage : A → β × β) (e : A ≃ pairing.NormalizedPair)
     (himage : ∀ p, pairImage p = (f (e p).1.1, f (e p).1.2)) :
-    (∑ p : A, ∑ q : A, if Crosses (pairImage p) (pairImage q) then 1 else 0) =
+    (∑ p : A, ∑ q : A, if OrientedCrosses (pairImage p) (pairImage q) then 1 else 0) =
       pairing.crossingCount := by
-  rw [pairing.crossingCount_eq_sum_sum_crosses_of_equiv e]
-  simp_rw [himage, crosses_map_iff f hmono]
+  rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv e]
+  simp_rw [himage, orientedCrosses_map_iff f hmono]
 
-/-- Summing both crossing orientations over two finite families counts each geometric crossing
-once, without any disjointness or normalization assumption on the families. -/
-theorem sum_sum_crosses_oriented_add {α A B : Type*}
+/-- Summing both crossing orientations counts one crossing indicator for each indexed
+pair in the product of the two families. No disjointness or normalization is required;
+if the families overlap, a geometric crossing of two arcs may occur more than once. -/
+theorem sum_sum_orientedCrosses_add {α A B : Type*}
     [Preorder α] [DecidableLT α] [Fintype A] [Fintype B]
     (left : A → α × α) (right : B → α × α) :
-    (∑ p : A, ∑ q : B, if Crosses (left p) (right q) then 1 else 0) +
-      (∑ q : B, ∑ p : A, if Crosses (right q) (left p) then 1 else 0) =
-      ∑ x : A × B, if Crosses (left x.1) (right x.2) ∨
-        Crosses (right x.2) (left x.1) then 1 else 0 := by
+    (∑ p : A, ∑ q : B, if OrientedCrosses (left p) (right q) then 1 else 0) +
+      (∑ q : B, ∑ p : A, if OrientedCrosses (right q) (left p) then 1 else 0) =
+      ∑ x : A × B, if Crosses (left x.1) (right x.2) then 1 else 0 := by
   classical
   rw [Fintype.sum_prod_type,
     Finset.sum_comm (f := fun q : B => fun p : A =>
-      if Crosses (right q) (left p) then (1 : ℕ) else 0),
+      if OrientedCrosses (right q) (left p) then (1 : ℕ) else 0),
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun q _ => crossesIndicator_add _ _
+  exact Finset.sum_congr rfl fun q _ => orientedCrossesIndicator_add _ _
 
 /-- Merely changing the natural-number index of a finite perfect
 pairing by equality leaves its geometric crossing count unchanged.  In
@@ -138,8 +154,8 @@ theorem PairingOn.crossingCount_eq_of_partnerEquiv_strictMono
       (pairEquiv pr).1 = (e pr.1.1, e pr.1.2) :=
     source.normalizedPairEquivOfPartnerEquiv_apply_of_strictMono
       target e hpartner hmono pr
-  rw [target.crossingCount_eq_sum_sum_crosses_of_equiv pairEquiv]
-  exact (source.sum_sum_crosses_map_eq_crossingCount e hmono
+  rw [target.crossingCount_eq_sum_sum_orientedCrosses_of_equiv pairEquiv]
+  exact (source.sum_sum_orientedCrosses_map_eq_crossingCount e hmono
     (fun p => (pairEquiv p).1) (Equiv.refl _) hpair).symm
 
 /-- An order-preserving equivalence intertwining partners preserves a crossing-weighted
@@ -165,9 +181,9 @@ theorem PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
 
 /-- The number of pairs crossing `firstPair`. -/
 def Pairing.crossingsWithFirstPair {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :=
-  (pairing.pairs.filter fun p => Crosses pairing.firstPair p).card
+  (pairing.pairs.filter fun p => OrientedCrosses pairing.firstPair p).card
 
-theorem not_crosses_self {α : Type*} [Preorder α] (p : α × α) : ¬ Crosses p p := by
+theorem not_orientedCrosses_self {α : Type*} [Preorder α] (p : α × α) : ¬ OrientedCrosses p p := by
   rintro ⟨h, -, -⟩
   exact absurd h (lt_irrefl _)
 

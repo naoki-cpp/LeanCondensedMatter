@@ -1,8 +1,12 @@
 import LeanCondensedMatter.Math.Analysis.ODE
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
 import Mathlib.Analysis.Normed.Operator.Completeness
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Tactic.Module
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -25,7 +29,8 @@ set_option linter.style.header false
 # Strongly continuous Stone evolution
 
 This module constructs the unitary evolution of a self-adjoint LinearPMap and proves its group,
-continuity, domain-preservation, and generator laws. Resolvent approximation and strong-limit
+continuity, domain-preservation, exact generator-domain laws, and uniqueness of the
+self-adjoint generator. The infinitesimal generator in the group convention is `-i A`. Resolvent approximation and strong-limit
 arguments are implementation details kept private here.
 -/
 
@@ -42,13 +47,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-- The unitary group obtained by exponentiating the bounded resolvent approximation `Aᵣ`. -/
 noncomputable def resolventApproximationEvolution
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) (t : ℝ) : H →L[ℂ] H :=
-  boundedUnitaryEvolution (boundedSelfAdjointApproximation A hA r hr) t
+  boundedEvolution (boundedSelfAdjointApproximation A hA r hr) t
 
 @[simp]
 theorem resolventApproximationEvolution_zero
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) :
     resolventApproximationEvolution A hA r hr 0 = 1 := by
-  exact boundedUnitaryEvolution_zero _
+  exact boundedEvolution_zero _
 
 /-- The resolvent-approximating evolution satisfies its bounded-generator equation vectorwise. -/
 theorem resolventApproximationEvolution_apply_hasDerivAt
@@ -56,7 +61,7 @@ theorem resolventApproximationEvolution_apply_hasDerivAt
     HasDerivAt (fun τ : ℝ => resolventApproximationEvolution A hA r hr τ x)
       ((resolventApproximationEvolution A hA r hr t *
         ((-I : ℂ) • boundedSelfAdjointApproximation A hA r hr)) x) t := by
-  exact boundedUnitaryEvolution_apply_hasDerivAt _ t x
+  exact boundedEvolution_apply_hasDerivAt _ t x
 
 /-- Difference estimate for the bounded resolvent-approximation evolutions. -/
 private theorem norm_resolventApproximationEvolution_sub_le
@@ -81,18 +86,18 @@ private theorem norm_resolventApproximationEvolution_sub_le
   have hadd : As + D = Ar := by
     simp [D]
   have hfactor :
-      boundedUnitaryEvolution Ar t =
-        boundedUnitaryEvolution As t * boundedUnitaryEvolution D t := by
+      boundedEvolution Ar t =
+        boundedEvolution As t * boundedEvolution D t := by
     rw [← hadd]
-    exact boundedUnitaryEvolution_add_generator_of_commute As D hAsD t
-  change ‖boundedUnitaryEvolution Ar t x - boundedUnitaryEvolution As t x‖ ≤ ‖D x‖ * |t|
+    exact boundedEvolution_add_generator_of_commute As D hAsD t
+  change ‖boundedEvolution Ar t x - boundedEvolution As t x‖ ≤ ‖D x‖ * |t|
   rw [hfactor]
   change
-    ‖boundedUnitaryEvolution As t (boundedUnitaryEvolution D t x) -
-        boundedUnitaryEvolution As t x‖ ≤ ‖D x‖ * |t|
-  rw [← (boundedUnitaryEvolution As t).map_sub]
-  rw [boundedUnitaryEvolution_apply_norm As hAs t]
-  exact norm_boundedUnitaryEvolution_apply_sub_le D hD t x
+    ‖boundedEvolution As t (boundedEvolution D t x) -
+        boundedEvolution As t x‖ ≤ ‖D x‖ * |t|
+  rw [← (boundedEvolution As t).map_sub]
+  rw [boundedEvolution_apply_norm As hAs t]
+  exact norm_boundedEvolution_apply_sub_le D hD t x
 
 /-- A total real-indexed version of the bounded resolvent approximation. -/
 private def boundedSelfAdjointApproximationAtScale
@@ -103,7 +108,7 @@ private def boundedSelfAdjointApproximationAtScale
 /-- Bounded evolution of the totalized self-adjoint resolvent approximation. -/
 private def resolventApproximationEvolutionAtScale
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r t : ℝ) : H →L[ℂ] H :=
-  boundedUnitaryEvolution (boundedSelfAdjointApproximationAtScale A hA r) t
+  boundedEvolution (boundedSelfAdjointApproximationAtScale A hA r) t
 
 /-- The totalized bounded generators converge on the original generator domain. -/
 private theorem tendsto_boundedSelfAdjointApproximationAtScale_apply
@@ -197,8 +202,8 @@ private theorem tendsto_resolventApproximationEvolutionAtScale_apply
       intro y z
       unfold resolventApproximationEvolutionAtScale boundedSelfAdjointApproximationAtScale
       rw [dist_eq_norm, dist_eq_norm, ←
-        (boundedUnitaryEvolution (boundedSelfAdjointApproximation A hA _ _) t).map_sub]
-      apply boundedUnitaryEvolution_apply_norm
+        (boundedEvolution (boundedSelfAdjointApproximation A hA _ _) t).map_sub]
+      apply boundedEvolution_apply_norm
       exact boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _
     · intro y hy
       exact resolventApproximationEvolutionAtScale_apply_domain_cauchySeq
@@ -223,7 +228,7 @@ private theorem resolventApproximationEvolutionAtScale_apply_norm
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r t : ℝ) (x : H) :
     ‖resolventApproximationEvolutionAtScale A hA r t x‖ = ‖x‖ := by
   unfold resolventApproximationEvolutionAtScale boundedSelfAdjointApproximationAtScale
-  apply boundedUnitaryEvolution_apply_norm
+  apply boundedEvolution_apply_norm
   exact boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _
 
 /-- The strong-limit Stone evolution preserves vector norms. -/
@@ -356,7 +361,7 @@ private theorem resolventEvolutionStrongLimit_add_time_apply
             resolventApproximationEvolutionAtScale A hA r t *
               resolventApproximationEvolutionAtScale A hA r s := by
         unfold resolventApproximationEvolutionAtScale
-        exact boundedUnitaryEvolution_add _ t s
+        exact boundedEvolution_add _ t s
       simpa using
         (congrArg (fun T : H →L[ℂ] H => T x) hgroup).symm)
 
@@ -425,9 +430,9 @@ private theorem norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain
       ‖A x‖ * |t| := by
   unfold resolventApproximationEvolutionAtScale boundedSelfAdjointApproximationAtScale
   calc
-    ‖boundedUnitaryEvolution (boundedSelfAdjointApproximation A hA _ _) t (x : H) - (x : H)‖
+    ‖boundedEvolution (boundedSelfAdjointApproximation A hA _ _) t (x : H) - (x : H)‖
         ≤ ‖boundedSelfAdjointApproximation A hA _ _ (x : H)‖ * |t| :=
-          norm_boundedUnitaryEvolution_apply_sub_le
+          norm_boundedEvolution_apply_sub_le
             (boundedSelfAdjointApproximation A hA _ _)
             (boundedSelfAdjointApproximation_isSelfAdjoint A hA _ _) t (x : H)
     _ = ‖resolventRegularizer A hA _ _ (A x)‖ * |t| := by
@@ -516,135 +521,6 @@ theorem stoneEvolution_apply_continuous
         fun t : ℝ => stoneEvolution A hA t x := rfl
   rw [horbit] at hcomp
   exact hcomp
-
-end
-
-end LinearPMap
-
-namespace LinearPMap
-
-noncomputable section
-
-open Complex Filter
-open scoped InnerProductSpace Topology
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-/-- Nonreal resolvent commutation passes through the vectorwise strong limit. -/
-private theorem stoneEvolution_nonrealResolvent_apply
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A)
-    (t : ℝ) (z : ℂ) (hz : z.im ≠ 0) (y : H) :
-    stoneEvolution A hA t (nonrealResolvent A hA z hz y) =
-      nonrealResolvent A hA z hz (stoneEvolution A hA t y) := by
-  have hleft :=
-    tendsto_resolventApproximationEvolutionAtScale_apply A hA t
-      (nonrealResolvent A hA z hz y)
-  have hright :
-      Tendsto
-        (fun r : ℝ =>
-          nonrealResolvent A hA z hz
-            (resolventApproximationEvolutionAtScale A hA r t y))
-        atTop
-        (𝓝 (nonrealResolvent A hA z hz
-          (stoneEvolution A hA t y))) := by
-    exact ((nonrealResolvent A hA z hz).continuous.tendsto _).comp
-      (tendsto_resolventApproximationEvolutionAtScale_apply A hA t y)
-  exact tendsto_nhds_unique
-    (hleft.congr' (Eventually.of_forall fun r => by
-      have hcomm :
-          Commute (resolventApproximationEvolutionAtScale A hA r t)
-            (nonrealResolvent A hA z hz) := by
-        have hr : 0 < max 1 r := zero_lt_one.trans_le (le_max_left 1 r)
-        unfold resolventApproximationEvolutionAtScale
-          boundedSelfAdjointApproximationAtScale boundedUnitaryEvolution
-          boundedSelfAdjointApproximation
-        apply Commute.exp_left
-        apply Commute.smul_left
-        apply Commute.smul_left
-        apply Commute.add_left
-        · exact nonrealResolvent_commute A hA (((max 1 r : ℝ) : ℂ) * I) z
-            (by simpa using ne_of_gt hr) hz
-        · exact nonrealResolvent_commute A hA (star (((max 1 r : ℝ) : ℂ) * I)) z
-            (by simpa using neg_ne_zero.mpr (ne_of_gt hr)) hz
-      have happ := congrArg (fun T : H →L[ℂ] H => T y) hcomm.eq
-      simpa using happ))
-    hright
-
-/-- The limiting Stone evolution preserves the original self-adjoint operator domain. -/
-theorem stoneEvolution_mem_domain
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
-    stoneEvolution A hA t (x : H) ∈ A.domain := by
-  let z : ℂ := I
-  have hz : z.im ≠ 0 := by
-    norm_num [z]
-  let y : H := A x - z • (x : H)
-  have hxrepr : nonrealResolvent A hA z hz y = (x : H) := by
-    dsimp [y]
-    rw [(nonrealResolvent A hA z hz).map_sub,
-      (nonrealResolvent A hA z hz).map_smul,
-      nonrealResolvent_apply_operator A hA z hz x]
-    module
-  have hcomm :=
-    stoneEvolution_nonrealResolvent_apply A hA t z hz y
-  have hrepr :
-      stoneEvolution A hA t (x : H) =
-        nonrealResolvent A hA z hz
-          (stoneEvolution A hA t y) := by
-    calc
-      stoneEvolution A hA t (x : H) =
-          stoneEvolution A hA t
-            (nonrealResolvent A hA z hz y) := by rw [hxrepr]
-      _ = nonrealResolvent A hA z hz
-            (stoneEvolution A hA t y) := hcomm
-  rw [hrepr]
-  exact nonrealResolvent_mem_domain A hA z hz _
-
-/-- On its original domain, the unbounded self-adjoint generator intertwines with the limiting
-Stone evolution. -/
-theorem stoneEvolution_apply_domain
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
-    A ⟨stoneEvolution A hA t (x : H),
-        stoneEvolution_mem_domain A hA t x⟩ =
-      stoneEvolution A hA t (A x) := by
-  let U : H →L[ℂ] H := stoneEvolution A hA t
-  let z : ℂ := I
-  have hz : z.im ≠ 0 := by
-    simpa [z] using I_im_ne_zero
-  let R : H →L[ℂ] H := nonrealResolvent A hA z hz
-  let y : H := A x - z • (x : H)
-  have hxrepr : R y = (x : H) := by
-    dsimp [R, y]
-    rw [(nonrealResolvent A hA z hz).map_sub,
-      (nonrealResolvent A hA z hz).map_smul,
-      nonrealResolvent_apply_operator A hA z hz x]
-    module
-  have hcomm : U (R y) = R (U y) := by
-    exact stoneEvolution_nonrealResolvent_apply A hA t z hz y
-  have hUrepr : U (x : H) = R (U y) := by
-    calc
-      U (x : H) = U (R y) := by rw [hxrepr]
-      _ = R (U y) := hcomm
-  let ux : A.domain :=
-    ⟨U (x : H), stoneEvolution_mem_domain A hA t x⟩
-  let rx : A.domain :=
-    ⟨R (U y), nonrealResolvent_mem_domain A hA z hz (U y)⟩
-  have huxrx : ux = rx := by
-    apply Subtype.ext
-    exact hUrepr
-  change A ux = U (A x)
-  rw [huxrx]
-  have hshift : A rx - z • R (U y) = U y := by
-    simpa [rx, R] using apply_nonrealResolvent_sub_smul A hA z hz (U y)
-  have hAeq : A rx = U y + z • R (U y) :=
-    (sub_eq_iff_eq_add).mp hshift
-  have hUy : U y = U (A x) - z • U (x : H) := by
-    dsimp [y]
-    rw [U.map_sub, U.map_smul]
-  calc
-    A rx = U y + z • R (U y) := hAeq
-    _ = (U (A x) - z • U (x : H)) + z • U (x : H) := by
-      rw [← hUrepr, hUy]
-    _ = U (A x) := by module
 
 end
 
@@ -752,27 +628,95 @@ theorem stoneEvolution_apply_hasDerivAt_zero
     ((-I : ℂ) • A x)
   exact lt_of_le_of_lt htri (by linarith)
 
-/-- The limiting evolution satisfies its strong generator equation at arbitrary time, with the
-right-hand side written as the evolved generator. -/
+/-- The exact derivative generator extends the original self-adjoint operator.
+Its symmetry and maximality of the adjoint then imply equality, without a
+second resolvent calculation or a spectral-measure construction. -/
+theorem unitaryGroupGenerator_stoneEvolutionUnitaryGroup
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) :
+    unitaryGroupGenerator (stoneEvolutionUnitaryGroup A hA) = A := by
+  let U := stoneEvolutionUnitaryGroup A hA
+  let B := unitaryGroupGenerator U
+  have hAB : A ≤ B :=
+    le_unitaryGroupGenerator_of_hasDerivAt_zero U A
+      (fun x => stoneEvolution_apply_hasDerivAt_zero A hA x)
+  have hformal : A.IsFormalAdjoint B := by
+    intro x y
+    rw [LinearPMap.apply_comp_inclusion hAB x]
+    exact unitaryGroupGenerator_isFormalAdjoint U (Submodule.inclusion hAB.1 x) y
+  have hBA := hformal.le_adjoint hA.dense_domain
+  rw [LinearPMap.isSelfAdjoint_def.mp hA] at hBA
+  exact le_antisymm hBA hAB
+
+/-- The domain is precisely the strongly differentiable vectors at zero. -/
+theorem mem_domain_iff_stoneEvolution_differentiableAt_zero
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : H) :
+    x ∈ A.domain ↔ DifferentiableAt ℝ (fun t : ℝ => stoneEvolution A hA t x) 0 := by
+  have h := mem_unitaryGroupGenerator_domain_iff (stoneEvolutionUnitaryGroup A hA) x
+  rw [unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA] at h
+  exact h
+
+/-- A differentiable Stone orbit at zero belongs to the generator domain. -/
+theorem mem_domain_of_stoneEvolution_hasDerivAt_zero
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x v : H)
+    (hv : HasDerivAt (fun t : ℝ => stoneEvolution A hA t x) v 0) :
+    x ∈ A.domain :=
+  (mem_domain_iff_stoneEvolution_differentiableAt_zero A hA x).mpr hv.differentiableAt
+
+/-- The Stone group preserves its original generator domain. -/
+theorem stoneEvolution_mem_domain
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
+    stoneEvolution A hA t (x : H) ∈ A.domain := by
+  let U := stoneEvolutionUnitaryGroup A hA
+  have h := unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA
+  have hAB : A ≤ unitaryGroupGenerator U := le_of_eq h.symm
+  have hBA : unitaryGroupGenerator U ≤ A := le_of_eq h
+  exact hBA.1 (unitaryGroupGenerator_mem_domain U ⟨x, hAB.1 x.property⟩ t)
+
+/-- The Stone group intertwines the generator on its invariant domain. -/
+theorem stoneEvolution_apply_domain
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
+    A ⟨stoneEvolution A hA t (x : H), stoneEvolution_mem_domain A hA t x⟩ =
+      stoneEvolution A hA t (A x) := by
+  let U := stoneEvolutionUnitaryGroup A hA
+  let B := unitaryGroupGenerator U
+  have h := unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA
+  have hAB : A ≤ B := le_of_eq h.symm
+  let y : B.domain := ⟨x, hAB.1 x.property⟩
+  let v : B.domain := ⟨stoneEvolution A hA t (x : H), unitaryGroupGenerator_mem_domain U y t⟩
+  calc
+    _ = B v := hAB.2 rfl
+    _ = stoneEvolution A hA t (B y) := unitaryGroupGenerator_apply_domain U y t
+    _ = _ := congrArg (stoneEvolution A hA t) (hAB.2 (x := x) (y := y) rfl).symm
+
+/-- A self-adjoint operator is uniquely determined by its Stone evolution, since
+the exact strong derivative generator recovers it. -/
+theorem eq_of_stoneEvolution_eq
+    (A B : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B)
+    (h : stoneEvolution A hA = stoneEvolution B hB) : A = B := by
+  have hg : stoneEvolutionUnitaryGroup A hA = stoneEvolutionUnitaryGroup B hB := by
+    apply MonoidHom.ext
+    intro t
+    apply Subtype.ext
+    exact congrFun h t.toAdd
+  calc
+    A = unitaryGroupGenerator (stoneEvolutionUnitaryGroup A hA) :=
+      (unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA).symm
+    _ = unitaryGroupGenerator (stoneEvolutionUnitaryGroup B hB) := congrArg unitaryGroupGenerator hg
+    _ = B := unitaryGroupGenerator_stoneEvolutionUnitaryGroup B hB
+
+/-- The arbitrary-time derivative follows from the general group generator. -/
 private theorem stoneEvolution_apply_hasDerivAt_intertwined
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) (s : ℝ) :
     HasDerivAt (fun t : ℝ => stoneEvolution A hA t (x : H))
       ((-I : ℂ) • stoneEvolution A hA s (A x)) s := by
-  have hzero := stoneEvolution_apply_hasDerivAt_zero A hA x
-  have hmapped :=
-    ((stoneEvolution A hA s).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0 hzero
-  have htranslated :
-      HasDerivAt
-        (fun h : ℝ => stoneEvolution A hA (s + h) (x : H))
-        ((-I : ℂ) • stoneEvolution A hA s (A x)) 0 := by
-    convert hmapped using 1
-    · funext h
-      rw [stoneEvolution_add]
-      rfl
-    · exact ((stoneEvolution A hA s).map_smul _ _).symm
-  have hshift :=
-    htranslated.scomp_of_eq s ((hasDerivAt_id s).sub_const s) (by simp)
-  simpa [Function.comp_def] using hshift
+  let U := stoneEvolutionUnitaryGroup A hA
+  have hAB : A ≤ unitaryGroupGenerator U :=
+    le_of_eq (unitaryGroupGenerator_stoneEvolutionUnitaryGroup A hA).symm
+  let y : (unitaryGroupGenerator U).domain := ⟨x, hAB.1 x.property⟩
+  have h := unitaryGroupGenerator_hasDerivAt U y s
+  have heq : unitaryGroupGenerator U y = A x := (hAB.2 (x := x) (y := y) rfl).symm
+  rw [heq] at h
+  exact h
 
 /-- Strong Stone derivative on the preserved generator domain. -/
 theorem stoneEvolution_apply_hasDerivAt
@@ -784,6 +728,150 @@ theorem stoneEvolution_apply_hasDerivAt
   have h := stoneEvolution_apply_hasDerivAt_intertwined A hA x t
   rw [stoneEvolution_apply_domain A hA t x]
   exact h
+
+/-- Reparametrizing Stone evolution by physical time gives the normalized
+Schrödinger derivative on the same operator domain. The parameter scale is
+explicit; no second self-adjoint generator or Stone construction is needed. -/
+theorem stoneEvolution_apply_hasDerivAt_div
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) (hbar t : ℝ) :
+    HasDerivAt (fun s : ℝ => stoneEvolution A hA (s / hbar) (x : H))
+      ((-(Complex.I / (hbar : ℂ))) •
+        A ⟨stoneEvolution A hA (t / hbar) (x : H),
+          stoneEvolution_mem_domain A hA (t / hbar) x⟩) t := by
+  have hU := stoneEvolution_apply_hasDerivAt A hA x (t / hbar)
+  have hscale : HasDerivAt (fun s : ℝ => s / hbar) (1 / hbar) t := by
+    simpa [div_eq_mul_inv] using (hasDerivAt_id t).mul_const hbar⁻¹
+  have hcoeff : (hbar⁻¹ : ℝ) • (-Complex.I : ℂ) =
+      -(Complex.I / (hbar : ℂ)) := by
+    change ((hbar⁻¹ : ℝ) : ℂ) * (-Complex.I) = _
+    rw [show ((hbar⁻¹ : ℝ) : ℂ) = (hbar : ℂ)⁻¹ from RCLike.ofReal_inv hbar]
+    ring
+  simpa only [one_div, ← smul_assoc, hcoeff, Function.comp_def] using hU.scomp t hscale
+
+
+/-- A Stone orbit preserves vector norms under either direction of time. -/
+private theorem norm_stoneEvolution_orbit
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : H) :
+    ‖stoneEvolution A hA t x‖ = ‖x‖ :=
+  ContinuousLinearMap.norm_map_of_mem_unitary
+    (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd t)).property x
+
+open MeasureTheory Set in
+private theorem integrableOn_exp_smul_stoneEvolution_mul_Ioi
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im)
+    (s : ℝ) (x : H) :
+    IntegrableOn (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA (s * t) x)
+      (Ioi 0) := by
+  have hcont : Continuous
+      (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA (s * t) x) :=
+    (Complex.continuous_exp.comp (continuous_id.smul continuous_const)).smul
+      ((stoneEvolution_apply_continuous A hA x).comp (continuous_const.mul continuous_id))
+  have hre : (I * z).re + 0 < 0 := by simpa using neg_lt_zero.mpr hz
+  apply NormedSpace.integrableOn_of_norm_le_exp_mul _ ‖x‖ ((I * z).re + 0) hre
+    hcont.aestronglyMeasurable
+  intro t _
+  apply NormedSpace.norm_exp_smul_le_of_norm_le_exp_mul
+  rw [norm_stoneEvolution_orbit, zero_mul, Real.exp_zero, mul_one]
+
+open MeasureTheory Set in
+/-- The positive-time Stone orbit is Bochner integrable after exponential damping
+in the upper half-plane. -/
+theorem integrableOn_exp_smul_stoneEvolution_Ioi
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im) (x : H) :
+    IntegrableOn (fun t : ℝ => Complex.exp (t • (I * z)) • stoneEvolution A hA t x)
+      (Ioi 0) := by
+  simpa only [one_mul] using integrableOn_exp_smul_stoneEvolution_mul_Ioi A hA z hz 1 x
+
+open MeasureTheory Set in
+/-- A single reparameterized orbit proof supplies both halves of the resolvent.
+For time scaling `s`, the damped phase has spectral parameter `s z`. -/
+private theorem nonrealResolvent_apply_eq_laplace_integral_mul
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
+    (s : ℝ) (hs : 0 < ((s : ℂ) * z).im) (x : H) :
+    nonrealResolvent A hA z hz x =
+      (-((s : ℂ) * I)) • ∫ t in Ioi (0 : ℝ),
+        Complex.exp (t • (I * ((s : ℂ) * z))) • stoneEvolution A hA (s * t) x := by
+  let y : A.domain := ⟨nonrealResolvent A hA z hz x, nonrealResolvent_mem_domain A hA z hz x⟩
+  let w : ℂ := I * ((s : ℂ) * z)
+  let k : ℂ := -((s : ℂ) * I)
+  let f (t : ℝ) := stoneEvolution A hA (s * t) (y : H)
+  let g (t : ℝ) := k • stoneEvolution A hA (s * t) x
+  have hAy : A y = z • (y : H) - x := by
+    have hshift : z • (y : H) - A y = x := smul_sub_apply_nonrealResolvent A hA z hz x
+    calc
+      A y = z • (y : H) - (z • (y : H) - A y) := by abel
+      _ = _ := by rw [hshift]
+  have hd (t : ℝ) : HasDerivAt f (-(w • f t) - g t) t := by
+    have ht : HasDerivAt (fun τ : ℝ => s * τ) s t := by
+      simpa using (hasDerivAt_id t).const_mul s
+    have h := (stoneEvolution_apply_hasDerivAt_intertwined A hA y (s * t)).scomp t ht
+    have hu : HasDerivAt f
+        (((s : ℂ) * (-I : ℂ)) • stoneEvolution A hA (s * t) (A y)) t := by
+      simpa only [f, Function.comp_def, ← Complex.coe_smul, smul_smul] using h
+    apply hu.congr_deriv
+    rw [hAy, (stoneEvolution A hA (s * t)).map_sub, (stoneEvolution A hA (s * t)).map_smul]
+    dsimp only [w, k, f, g]
+    module
+  have hc : w.re + 0 < 0 := by simpa [w] using neg_lt_zero.mpr hs
+  have hg : Continuous g := continuous_const.smul
+    ((stoneEvolution_apply_continuous A hA x).comp (continuous_const.mul continuous_id))
+  have h := NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt w f g
+    ‖(y : H)‖ (‖k‖ * ‖x‖) 0 hc hd hg
+    (fun t _ => by simp only [f, norm_stoneEvolution_orbit, zero_mul, Real.exp_zero, mul_one, le_refl])
+    (fun t _ => by simp only [g, norm_smul, norm_stoneEvolution_orbit, zero_mul, Real.exp_zero, mul_one, le_refl])
+  have heq : (fun t : ℝ => Complex.exp (t • w) • g t) =
+      fun t : ℝ => k • (Complex.exp (t • w) • stoneEvolution A hA (s * t) x) := by
+    funext t
+    dsimp only [g]
+    rw [smul_smul, smul_smul, mul_comm]
+  rw [heq, integral_smul] at h
+  simpa only [f, w, k, mul_zero, stoneEvolution_zero, one_apply_eq_self] using h.symm
+
+open MeasureTheory Set in
+/-- Upper-half-plane resolvent as the positive-time vectorwise Laplace integral,
+with convention `R(z) = (z - A)⁻¹` (Engel–Nagel, II.1.10). -/
+theorem nonrealResolvent_apply_eq_laplace_integral
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : 0 < z.im) (x : H) :
+    nonrealResolvent A hA z (ne_of_gt hz) x =
+      (-I : ℂ) • ∫ t in Ioi (0 : ℝ), Complex.exp (t • (I * z)) • stoneEvolution A hA t x := by
+  simpa using nonrealResolvent_apply_eq_laplace_integral_mul A hA z (ne_of_gt hz)
+    1 (by simpa using hz) x
+
+open MeasureTheory Set in
+/-- The negative-time Stone orbit is Bochner integrable after exponential damping
+in the lower half-plane (written with a positive integration variable). -/
+theorem integrableOn_exp_smul_stoneEvolution_neg_Ioi
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im < 0) (x : H) :
+    IntegrableOn (fun t : ℝ => Complex.exp (t • (I * (-z))) • stoneEvolution A hA (-t) x)
+      (Ioi 0) := by
+  simpa using integrableOn_exp_smul_stoneEvolution_mul_Ioi A hA (-z)
+    (by simpa using neg_pos.mpr hz) (-1) x
+
+open MeasureTheory Set in
+/-- Lower-half-plane resolvent as the negative-time vectorwise Laplace integral,
+with a positive integration variable and convention `R(z) = (z - A)⁻¹`. -/
+theorem nonrealResolvent_apply_eq_laplace_integral_neg_time
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im < 0) (x : H) :
+    nonrealResolvent A hA z (ne_of_lt hz) x =
+      I • ∫ t in Ioi (0 : ℝ), Complex.exp (t • (I * (-z))) • stoneEvolution A hA (-t) x := by
+  simpa using nonrealResolvent_apply_eq_laplace_integral_mul A hA z (ne_of_lt hz)
+    (-1) (by simpa using neg_pos.mpr hz) x
+
+open MeasureTheory Set in
+/-- On a bounded realization, the vectorwise Stone Laplace integral agrees with evaluation
+of the operator-norm Bochner integral. Both resolvents use the same spectral shift convention. -/
+theorem integral_stoneEvolution_eq_integral_boundedEvolution_apply
+    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (B : H →L[ℂ] H)
+    (hB : IsSelfAdjoint B) (hAB : ∀ x : A.domain, A x = B (x : H))
+    (z : ℂ) (hz : 0 < z.im) (hres : z ∈ resolventSet ℂ B) (x : H) :
+    (∫ t : ℝ in Ioi 0, Complex.exp (t • (I * z)) • stoneEvolution A hA t x) =
+      (∫ t : ℝ in Ioi 0, Complex.exp (I * z * (t : ℂ)) • boundedEvolution B t) x := by
+  have he := congrArg (fun T : H →L[ℂ] H => T x)
+    (nonrealResolvent_eq_resolvent_of_apply_eq A hA B hAB z (ne_of_gt hz) hres)
+  change nonrealResolvent A hA z (ne_of_gt hz) x = resolvent B z x at he
+  rw [nonrealResolvent_apply_eq_laplace_integral A hA z hz,
+    resolvent_eq_integral_boundedEvolution B hB z hz] at he
+  simpa [smul_smul] using congrArg (fun v : H => I • v) he
 
 /-- Stone evolution multiplies a real-energy eigenvector by its scalar Schrödinger phase. The
 generator may be unbounded; only the eigenvector is required to lie in its domain. -/
@@ -817,6 +905,59 @@ theorem inner_stoneEvolution_eigenvector
     simp [Complex.mul_re]
   rw [Complex.conj_mul', hnorm]
   norm_num
+
+/-- Integrating the exact generator of a strongly continuous one-parameter unitary
+group recovers the original group. Together with generator recovery and self-adjointness
+this is Stone's correspondence, with `U(t) = exp(-i t A)`. -/
+theorem stoneEvolutionUnitaryGroup_unitaryGroupGenerator
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H))
+    (hU : ∀ x : H, Continuous (fun t : ℝ => (U (Multiplicative.ofAdd t) : H →L[ℂ] H) x)) :
+    stoneEvolutionUnitaryGroup (unitaryGroupGenerator U)
+      (unitaryGroupGenerator_isSelfAdjoint U hU) = U := by
+  let A := unitaryGroupGenerator U
+  let hA : IsSelfAdjoint A := unitaryGroupGenerator_isSelfAdjoint U hU
+  let V (t : ℝ) : H →L[ℂ] H := U (Multiplicative.ofAdd t)
+  have hVzero : V 0 = 1 := congrArg Subtype.val U.map_one
+  have hdense : Dense (A.domain : Set H) := unitaryGroupGenerator_denseDomain U hU
+  apply MonoidHom.ext
+  intro t
+  apply Subtype.ext
+  change stoneEvolution A hA t.toAdd = V t.toAdd
+  apply DFunLike.ext'
+  apply (stoneEvolution A hA t.toAdd).continuous.ext_on hdense (V t.toAdd).continuous
+  intro x hx
+  let xd : A.domain := ⟨x, hx⟩
+  have hinner (s : ℝ) : HasDerivAt (fun r : ℝ =>
+      inner ℂ (stoneEvolution A hA r x) (V r x)) 0 s := by
+    let u : A.domain := ⟨stoneEvolution A hA s x, stoneEvolution_mem_domain A hA s xd⟩
+    let v : A.domain := ⟨V s x, unitaryGroupGenerator_mem_domain U xd s⟩
+    have hu : HasDerivAt (fun r : ℝ => stoneEvolution A hA r x)
+        ((-I : ℂ) • A u) s := stoneEvolution_apply_hasDerivAt A hA xd s
+    have hv : HasDerivAt (fun r : ℝ => V r x) ((-I : ℂ) • A v) s := by
+      have h := unitaryGroupGenerator_hasDerivAt U xd s
+      have heq : A v = V s (A xd) := unitaryGroupGenerator_apply_domain U xd s
+      rw [heq]
+      exact h
+    have hsymm := unitaryGroupGenerator_isFormalAdjoint U u v
+    change inner ℂ (A u) (V s x) = inner ℂ (stoneEvolution A hA s x) (A v) at hsymm
+    simpa [inner_smul_left, inner_smul_right, hsymm] using hu.inner ℂ hv
+  have hmix (s : ℝ) :
+      inner ℂ (stoneEvolution A hA s x) (V s x) = inner ℂ x x := by
+    have hc := is_const_of_deriv_eq_zero
+      (fun r => (hinner r).differentiableAt) (fun r => (hinner r).deriv) s 0
+    simpa [stoneEvolution_zero, hVzero] using hc
+  let u := stoneEvolution A hA t.toAdd x
+  let v := V t.toAdd x
+  have huu : inner ℂ u u = inner ℂ x x :=
+    Unitary.inner_map_map (stoneEvolutionUnitaryGroup A hA t) x x
+  have hvv : inner ℂ v v = inner ℂ x x := Unitary.inner_map_map (U t) x x
+  have huv : inner ℂ u v = inner ℂ x x := hmix t.toAdd
+  have hvu : inner ℂ v u = inner ℂ x x := by
+    rw [← inner_conj_symm, huv]
+    simp
+  have hz : inner ℂ (u - v) (u - v) = 0 := by
+    simp only [inner_sub_left, inner_sub_right, huu, hvv, huv, hvu, sub_self]
+  exact sub_eq_zero.mp (inner_self_eq_zero.mp hz)
 
 end
 

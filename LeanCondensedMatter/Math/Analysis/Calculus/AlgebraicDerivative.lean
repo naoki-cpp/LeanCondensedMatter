@@ -55,8 +55,12 @@ theorem map {F : 𝕜 → V} {F' : V} {A : 𝕜}
 theorem lie_const {L : Type*} [LieRing L] [LieAlgebra 𝕜 L]
     {F : 𝕜 → L} {F' : L} {A : 𝕜}
     (hF : HasAlgebraicDerivAt F F' A) (D : L) :
-    HasAlgebraicDerivAt (fun z => ⁅F z, D⁆) ⁅F', D⁆ A :=
-  hF.map ((LieAlgebra.ad 𝕜 L).toLinearMap.flip D)
+    HasAlgebraicDerivAt (fun z => ⁅F z, D⁆) ⁅F', D⁆ A := by
+  let T : L →ₗ[𝕜] L :=
+    { toFun := fun x => ⁅x, D⁆
+      map_add' := fun x y => add_lie x y D
+      map_smul' := fun c x => smul_lie c x D }
+  exact hF.map T
 
 /-- Multiplying an algebraic-vector-valued family by a constant scalar multiplies its derivative. -/
 theorem const_smul {F : 𝕜 → V} {F' : V} {A : 𝕜}

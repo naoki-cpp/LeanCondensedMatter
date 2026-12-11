@@ -33,7 +33,7 @@ noncomputable def finiteConductivityTableOfEigenbasis
     (data : EnergyEigenbasisLehmannData system ι)
     (channel : ResponseChannel H) : FiniteConductivityTable ι where
   lehmann := finiteLehmannTableOfEigenbasis system data channel.measured channel.source
-  contact := eigenbasisNormalizedExpectation system data channel.observableVariation
+  contact := eigenbasisNormalizedFunctional system data channel.observableVariation
 
 /-- Generic table evaluation preserves the aggregate eigenbasis response, contact, and the
 explicit volume/electric-field normalization. -/
@@ -46,7 +46,7 @@ theorem finiteConductivityTableValue_ofEigenbasis
     finiteConductivityTableValue volume system.hbar omega eta
         (finiteConductivityTableOfEigenbasis system data channel) =
       (eigenbasisLehmannSeries system data channel.measured channel.source omega eta +
-        eigenbasisNormalizedExpectation system data channel.observableVariation) *
+        eigenbasisNormalizedFunctional system data channel.observableVariation) *
         finiteVolumeConductivityNormalization volume omega eta := by
   unfold finiteConductivityTableValue finiteConductivityTableOfEigenbasis
   rw [finiteLehmannTableResponse_ofEigenbasis]
@@ -63,7 +63,7 @@ theorem infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable
     (channel : ResponseChannel H) (ω η : ℝ) (hη : 0 < η) :
     finiteVolumeConductivityFromVectorPotential volume ω η
       (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
-        system.hbar (eigenbasisNormalizedExpectation system data) ω η) =
+        system.hbar (eigenbasisNormalizedFunctional system data) ω η) =
       finiteConductivityTableValue volume system.hbar ω η
         (finiteConductivityTableOfEigenbasis system data channel) := by
   rw [finiteVolumeConductivityFromVectorPotential, finiteConductivityTableValue_ofEigenbasis,
@@ -77,7 +77,7 @@ is minus its displacement/source susceptibility per physical volume. The
 unit-source contact cancels the lower integration boundary. -/
 theorem displacementConductivity_eq
     (volume : PositiveVolume) (system : BoundedFreeSystem H)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
     finiteVolumeConductivityFromVectorPotential volume ω η
@@ -112,13 +112,13 @@ No local torque cancellation, thermodynamic or DC limit is asserted. -/
 theorem properCurrentConductivity_eq_add
     {A : Type*} [Ring A] [Algebra ℂ A]
     (volume : PositiveVolume) (system : BoundedFreeSystem H)
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (F : A →ₗ⁅ℂ⁆ (H →L[ℂ] H)) (h X m B : A)
     (hH : system.hamiltonian.1 = F h) (ω η : ℝ) (hη : 0 < η) :
     let J := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)
-      (ConservationLaw.heisenbergEvolution system.hbar k X) m)
+      (ConservationLaw.heisenbergDerivation system.hbar k X) m)
     let P := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)
-      X (ConservationLaw.heisenbergEvolution system.hbar k m))
+      X (ConservationLaw.heisenbergDerivation system.hbar k m))
     let σ := fun channel : ResponseChannel H =>
       finiteVolumeConductivityFromVectorPotential volume ω η
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
@@ -129,13 +129,13 @@ theorem properCurrentConductivity_eq_add
       σ { measured := P h, source := F B, observableVariation := P (-B) } := by
   intro J P σ
   have hsplit (k : A) :
-      ConservationLaw.heisenbergEvolution system.hbar (F k)
+      ConservationLaw.heisenbergDerivation system.hbar (F k)
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J k + P k := by
-    rw [← ConservationLaw.map_heisenbergEvolution F]
-    exact ConservationLaw.map_heisenbergEvolution_symmetrizedProduct
+    rw [← ConservationLaw.map_heisenbergDerivation F]
+    exact ConservationLaw.map_heisenbergDerivation_symmetrizedProduct
       F.toLinearMap system.hbar k X m
   have hcontact :
-      ConservationLaw.heisenbergEvolution system.hbar (-(F B))
+      ConservationLaw.heisenbergDerivation system.hbar (-(F B))
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J (-B) + P (-B) := by
     simpa only [map_neg] using hsplit (-B)
   have hchannel :
@@ -143,9 +143,9 @@ theorem properCurrentConductivity_eq_add
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1 =
       { measured := J h + P h, source := F B, observableVariation := J (-B) + P (-B) } := by
     change ResponseChannel.mk
-      (ConservationLaw.heisenbergEvolution system.hbar system.hamiltonian.1
+      (ConservationLaw.heisenbergDerivation system.hbar system.hamiltonian.1
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) (F B)
-      (((1 : ℝ) : ℂ) • ConservationLaw.heisenbergEvolution system.hbar (-(F B))
+      (((1 : ℝ) : ℂ) • ConservationLaw.heisenbergDerivation system.hbar (-(F B))
         (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) = _
     rw [hH, Complex.ofReal_one, one_smul, hsplit h, hcontact]
   rw [hchannel]
@@ -168,13 +168,48 @@ theorem displacementConductivity_eq_finiteLehmannTable
       (ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
           (freePropagatorGroup system)
-          system.hbar (eigenbasisNormalizedExpectation system data) ω η) =
+          system.hbar (eigenbasisNormalizedFunctional system data) ω η) =
       -finiteLehmannTableResponse system.hbar ω η
         (finiteLehmannTableOfEigenbasis system data D B) / (volume.volume : ℂ) := by
   rw [displacementConductivity_eq volume system _
-    (isStationary_eigenbasisNormalizedExpectation system data) D B ω η hη,
+    (isStationary_eigenbasisNormalizedFunctional system data) D B ω η hη,
     finiteLehmannTableResponse_ofEigenbasis,
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hη]
+
+/-- The physical finite-eigenbasis channel conductivity admits the exact static-subtracted
+Lehmann representation. The leftover static response, including the actual contact, is
+kept explicit. Equal probabilities on degenerate energy levels suffice; no trace-level
+Bastin identity or Ward identity is assumed. -/
+theorem infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann
+    [Fintype ι] (volume : PositiveVolume) (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι)
+    (channel : ResponseChannel H) (ω η : ℝ) (hη : 0 < η)
+    (hdeg : ∀ m n, data.energy m = data.energy n →
+      data.probability m = data.probability n) :
+    finiteVolumeConductivityFromVectorPotential volume ω η
+      (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
+        system.hbar (eigenbasisNormalizedFunctional system data) ω η) =
+      (∑ mn : ι × ι,
+        Complex.I * (system.hbar : ℂ) *
+          ((data.probability mn.2 - data.probability mn.1 : ℝ) : ℂ) *
+          inner ℂ (data.basis mn.1) (channel.measured (data.basis mn.2)) *
+          inner ℂ (data.basis mn.2) (channel.source (data.basis mn.1)) /
+          ((((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ)) *
+            (((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
+              (system.hbar : ℂ) * (ω : ℂ) +
+                Complex.I * ((system.hbar : ℂ) * (η : ℂ))))) / (volume.volume : ℂ) +
+      (eigenbasisLehmannSeries system data channel.measured channel.source 0 0 +
+        eigenbasisNormalizedFunctional system data channel.observableVariation) *
+        finiteVolumeConductivityNormalization volume ω η := by
+  rw [infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable volume system data channel ω η hη]
+  rw [finiteConductivityTableValue_eq_subtractedLehmann volume system.hbar ω η
+    (finiteConductivityTableOfEigenbasis system data channel) system.hbar_pos hη hdeg]
+  change _ + (finiteLehmannTableResponse system.hbar 0 0
+      (finiteLehmannTableOfEigenbasis system data channel.measured channel.source) +
+        eigenbasisNormalizedFunctional system data channel.observableVariation) *
+      finiteVolumeConductivityNormalization volume ω η = _
+  rw [finiteLehmannTableResponse_ofEigenbasis]
+  simp only [finiteConductivityTableOfEigenbasis, finiteLehmannTableOfEigenbasis]
 
 end
 end QuantumTheory.Transport

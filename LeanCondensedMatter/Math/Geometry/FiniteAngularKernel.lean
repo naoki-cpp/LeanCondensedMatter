@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.Basic
@@ -26,35 +27,6 @@ namespace FiniteAngularKernel
 open scoped BigOperators
 
 variable {Ω : Type*} [Fintype Ω]
-
-/-- Gain-minus-loss action of a finite angular scattering kernel. -/
-def angularCollision (kernel : Ω → Ω → ℝ) (f : Ω → ℝ) (p : Ω) : ℝ :=
-  ∑ q, kernel p q * (f q - f p)
-
-theorem angularCollision_eq (kernel : Ω → Ω → ℝ) (f : Ω → ℝ) (p : Ω) :
-    angularCollision kernel f p =
-      (∑ q, kernel p q * f q) - (∑ q, kernel p q) * f p := by
-  simp [angularCollision, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
-
-/-- Multiplying an angular mode by a constant commutes with finite scattering. -/
-theorem angularCollision_const_mul
-    (kernel : Ω → Ω → ℝ) (c : ℝ) (f : Ω → ℝ) (p : Ω) :
-    angularCollision kernel (fun q => c * f q) p =
-      c * angularCollision kernel f p := by
-  simp only [angularCollision, ← mul_sub, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro q _
-  ring
-
-/-- If a finite kernel has constant row sum and the gain operator acts by a scalar,
-the gain-minus-loss operator acts by the difference of the two coefficients. -/
-theorem angularCollision_of_gain (kernel : Ω → Ω → ℝ) (f : Ω → ℝ)
-    (total gain : ℝ) (p : Ω)
-    (htotal : ∑ q, kernel p q = total)
-    (hgain : ∑ q, kernel p q * f q = gain * f p) :
-    angularCollision kernel f p = (gain - total) * f p := by
-  rw [angularCollision_eq, htotal, hgain]
-  ring
 
 /-- Traceless coordinate-quadratic mode, the finite analogue of degree two. -/
 noncomputable def quadrupoleMode
@@ -99,9 +71,9 @@ def degreeTwoRate : ℝ := data.totalRate - data.secondCoefficient
 
 /-- The coordinate mode is an eigenfunction of the collision action. -/
 theorem collision_coordinate (p : Ω) (i : Fin 3) :
-    angularCollision data.kernel (fun q => data.direction q i) p =
+    finiteCollision data.kernel (fun q => data.direction q i) p =
       -data.momentumRate * data.direction p i := by
-  have h := angularCollision_of_gain data.kernel (fun q => data.direction q i)
+  have h := finiteCollision_of_gain data.kernel (fun q => data.direction q i)
     data.totalRate data.firstCoefficient p (data.total_moment p)
     (data.first_moment p i)
   rw [h]
@@ -117,9 +89,9 @@ private theorem quadrupole_gain (p : Ω) (i j : Fin 3) :
 
 /-- The traceless quadratic mode is an eigenfunction of the collision action. -/
 theorem collision_quadrupole (p : Ω) (i j : Fin 3) :
-    angularCollision data.kernel (quadrupoleMode data.direction i j) p =
+    finiteCollision data.kernel (quadrupoleMode data.direction i j) p =
       -data.degreeTwoRate * quadrupoleMode data.direction i j p := by
-  rw [angularCollision_of_gain data.kernel _ data.totalRate data.secondCoefficient p
+  rw [finiteCollision_of_gain data.kernel _ data.totalRate data.secondCoefficient p
     (data.total_moment p) (data.quadrupole_gain p i j)]
   unfold degreeTwoRate
   ring

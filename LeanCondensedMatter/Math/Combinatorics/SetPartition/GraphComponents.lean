@@ -25,77 +25,16 @@ theorem reachable_sup_edge_of_reachable
     (hab : G.Reachable a b) {u v : V}
     (h : (G ⊔ SimpleGraph.edge a b).Reachable u v) :
     G.Reachable u v := by
-  refine h.elim ?_
-  intro p
-  induction p with
-  | nil =>
-      exact SimpleGraph.Reachable.refl _
-  | @cons x y z hxy p ih =>
-      have hxy' : G.Reachable x y := by
-        rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) x y).1 hxy with hG | hEdge
-        · exact SimpleGraph.Adj.reachable hG
-        · rcases ((SimpleGraph.edge_adj a b x y).1 hEdge).1 with
-            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact hab
-          · exact hab.symm
-      exact hxy'.trans (ih p.reachable)
-
-/-- If a walk from `x` to `a` uses edges of a graph together with the one
-edge `a-b`, then `x` was already connected to `a` or `b` in the original graph. -/
-theorem reachable_one_endpoint_of_reachable_sup_edge
-    (G : SimpleGraph V) (a b x : V)
-    (h : (G ⊔ SimpleGraph.edge a b).Reachable x a) :
-    G.Reachable x a ∨ G.Reachable x b := by
-  have transport {u v : V}
-      (p : (G ⊔ SimpleGraph.edge a b).Walk u v)
-      (hv : G.Reachable v a ∨ G.Reachable v b) :
-      G.Reachable u a ∨ G.Reachable u b := by
-    induction p with
-    | nil =>
-        exact hv
-    | @cons u v w huv p ih =>
-        have htail : G.Reachable v a ∨ G.Reachable v b := ih hv
-        rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) u v).1 huv with hG | hedge
-        · rcases htail with ha | hb
-          · exact Or.inl ((SimpleGraph.Adj.reachable hG).trans ha)
-          · exact Or.inr ((SimpleGraph.Adj.reachable hG).trans hb)
-        · rcases ((SimpleGraph.edge_adj a b u v).1 hedge).1 with
-            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact Or.inl (SimpleGraph.Reachable.refl _)
-          · exact Or.inr (SimpleGraph.Reachable.refl _)
-  exact h.elim fun p => transport p (Or.inl (SimpleGraph.Reachable.refl a))
-
-/-- When adding one edge makes a graph preconnected, two vertices still disconnected in
-the original graph belong to opposite endpoint components. -/
-theorem endpoints_opposite_sides_of_sup_edge_preconnected
-    (G : SimpleGraph V) (a b s t : V)
-    (hpre : (G ⊔ SimpleGraph.edge a b).Preconnected)
-    (hsep : ¬ G.Reachable s t) :
-    (G.Reachable s a ∧ G.Reachable t b) ∨
-      (G.Reachable s b ∧ G.Reachable t a) := by
-  rcases G.reachable_one_endpoint_of_reachable_sup_edge a b s (hpre s a) with hsa | hsb
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b t (hpre t a) with hta | htb
-    · exact False.elim (hsep (hsa.trans hta.symm))
-    · exact Or.inl ⟨hsa, htb⟩
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b t (hpre t a) with hta | htb
-    · exact Or.inr ⟨hsb, hta⟩
-    · exact False.elim (hsep (hsb.trans htb.symm))
-
-/-- If adjoining one edge gives a preconnected graph but two vertices remain
-disconnected without it, every vertex lies in one of their two components. -/
-theorem reachable_side_of_sup_edge_preconnected
-    (G : SimpleGraph V) (a b s t : V)
-    (hpre : (G ⊔ SimpleGraph.edge a b).Preconnected)
-    (hsep : ¬ G.Reachable s t) (v : V) :
-    G.Reachable s v ∨ G.Reachable t v := by
-  rcases G.endpoints_opposite_sides_of_sup_edge_preconnected a b s t hpre hsep with
-    ⟨hsa, htb⟩ | ⟨hsb, hta⟩
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b v (hpre v a) with hva | hvb
-    · exact Or.inl (hsa.trans hva.symm)
-    · exact Or.inr (htb.trans hvb.symm)
-  · rcases G.reachable_one_endpoint_of_reachable_sup_edge a b v (hpre v a) with hva | hvb
-    · exact Or.inr (hta.trans hva.symm)
-    · exact Or.inl (hsb.trans hvb.symm)
+  have hle : (G ⊔ SimpleGraph.edge a b).Adj ≤ Relation.ReflTransGen G.Adj := by
+    intro x y hxy
+    rw [← G.reachable_eq_reflTransGen]
+    rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) x y).1 hxy with hG | hEdge
+    · exact hG.reachable
+    · rcases ((SimpleGraph.edge_adj a b x y).1 hEdge).1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hab
+      · exact hab.symm
+  rw [reachable_iff_reflTransGen] at h ⊢
+  exact Relation.reflTransGen_closed hle u v h
 
 /-- A path in a subgraph can avoid an edge when both endpoints of the path
 are disconnected from one endpoint of that edge after its deletion in the
@@ -309,30 +248,10 @@ section AmbientFinset
 
 variable {α : Type*} [DecidableEq α] {s : Finset α}
 
-/-- Classify an ambient vertex by the connected component of its subtype vertex when it lies in
-`s`. Vertices outside `s` are kept distinct and do not occur in `componentPartitionOn`. -/
-private noncomputable def componentClassOn (G : SimpleGraph ↥s) (x : α) :
-    α ⊕ G.ConnectedComponent :=
-  if hx : x ∈ s then
-    Sum.inr (G.connectedComponentMk ⟨x, hx⟩)
-  else
-    Sum.inl x
-
-/-- Ambient equivalence relation induced by graph connectedness inside `s`. -/
-private noncomputable def componentSetoidOn (G : SimpleGraph ↥s) : Setoid α :=
-  Setoid.ker G.componentClassOn
-
-private theorem componentSetoidOn_rel_iff_reachable (G : SimpleGraph ↥s) (v w : ↥s) :
-    G.componentSetoidOn (v : α) (w : α) ↔ G.Reachable v w := by
-  rw [componentSetoidOn, Setoid.ker_def]
-  simp only [componentClassOn, dite_eq_left v.2, dite_eq_left w.2, Sum.inr.injEq]
-  exact ConnectedComponent.eq
-
-open Classical in
-/-- The connected-component partition of a graph on `↥s`, viewed as a partition of the ambient
-finset `s`. -/
+/-- The connected-component partition of a graph on `↥s`, transported to the ambient
+finset `s` by the canonical subtype embedding. -/
 noncomputable def componentPartitionOn (G : SimpleGraph ↥s) : Finpartition s :=
-  Finpartition.ofSetSetoid G.componentSetoidOn s
+  Finpartition.reindexUnivEquiv s (Equiv.refl ↥s) G.componentPartition
 
 open Classical in
 /-- The connected-component block containing `v`, viewed as a finite subset of the ambient type. -/
@@ -343,13 +262,20 @@ noncomputable def componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) : Finset α
 theorem mem_componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) {x : α} :
     x ∈ G.componentBlockOn v ↔ ∃ hx : x ∈ s, G.Reachable ⟨x, hx⟩ v := by
   classical
-  rw [componentBlockOn, componentPartitionOn, Finpartition.mem_part_ofSetSetoid_iff_rel]
+  let emb : ↥s ↪ α := ⟨Subtype.val, Subtype.val_injective⟩
+  let B := G.componentBlock v
+  have hB : B.map emb ∈ G.componentPartitionOn.parts := by
+    change B.map emb ∈ G.componentPartition.parts.map (Finset.mapEmbedding emb).toEmbedding
+    exact Finset.mem_map.mpr ⟨B, G.componentBlock_mem_componentPartition v, rfl⟩
+  have hv : (v : α) ∈ B.map emb :=
+    Finset.mem_map.mpr ⟨v, G.self_mem_componentBlock v, rfl⟩
+  rw [componentBlockOn, G.componentPartitionOn.part_eq_of_mem hB hv]
   constructor
-  · rintro ⟨_, hx, hrel⟩
-    refine ⟨hx, ?_⟩
-    exact ((G.componentSetoidOn_rel_iff_reachable v ⟨x, hx⟩).1 hrel).symm
-  · rintro ⟨hx, hreach⟩
-    exact ⟨v.2, hx, (G.componentSetoidOn_rel_iff_reachable v ⟨x, hx⟩).2 hreach.symm⟩
+  · intro hx
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_map.mp hx
+    exact ⟨w.2, (G.mem_componentBlock v w).1 hw⟩
+  · rintro ⟨hx, hr⟩
+    exact Finset.mem_map.mpr ⟨⟨x, hx⟩, (G.mem_componentBlock v _).2 hr, rfl⟩
 
 /-- Reachable subtype vertices determine the same ambient component block. -/
 theorem componentBlockOn_eq_of_reachable (G : SimpleGraph ↥s) {v w : ↥s}

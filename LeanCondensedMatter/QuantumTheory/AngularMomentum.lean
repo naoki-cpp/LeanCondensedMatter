@@ -4,6 +4,9 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import LeanCondensedMatter.Math.Analysis.ODE
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 
@@ -18,8 +21,8 @@ to wavefunction evaluations, matrix entries, and differentiable vector
 orbits. Differentiability is an explicit hypothesis; the totalized derivative
 does not itself establish the existence of a physical generator.
 
-The representation-independent construction and commutator law are imported
-from `InfinitesimalGenerator`.
+The scaled derivative identities are imported from `InfinitesimalGenerator`;
+the commutator follows directly from bilinearity of the Lie bracket.
 -/
 
 namespace QuantumTheory
@@ -92,9 +95,7 @@ noncomputable def cartesianRotation (axis : Fin 3) (t : ℝ) :
 /-- Dimensionful angular momentum on the Cartesian vector representation. -/
 noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     Matrix (Fin 3) (Fin 3) ℂ :=
-  generatorMap ℏ
-    (LieHom.id : Matrix (Fin 3) (Fin 3) ℂ →ₗ⁅ℂ⁆ Matrix (Fin 3) (Fin 3) ℂ)
-    (cartesianRotationGenerator axis)
+  (Complex.I * (ℏ : ℂ)) • cartesianRotationGenerator axis
 
 open scoped Matrix.Norms.L2Operator in
 /-- Rodrigues' formula is the exponential of the vector representation. -/
@@ -110,15 +111,15 @@ open scoped Matrix.Norms.L2Operator in
 /-- The physical generator of the Cartesian exponential action. -/
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
-      physicalGenerator ℏ (fun t => cartesianRotation axis t i j) := by
+      (Complex.I * (ℏ : ℂ)) • deriv (fun t => cartesianRotation axis t i j) 0 := by
   let G : Matrix (Fin 3) (Fin 3) ℂ := cartesianRotationGenerator axis
   simp only [cartesianRotation_eq_exponential]
   change (Complex.I * (ℏ : ℂ)) * G i j =
-    physicalGenerator ℏ (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) i j)
+    (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) i j) 0
   rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) i j) =
     (fun t : ℝ => (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap
       (NormedSpace.exp ((t : ℂ) • G))) from rfl,
-    physicalGenerator_exp, smul_eq_mul]; rfl
+    smul_deriv_exp, smul_eq_mul]; rfl
 
 open scoped Matrix.Norms.L2Operator in
 /-- Fixed-axis composition is Mathlib's exponential law. -/
@@ -169,11 +170,10 @@ theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
   let G := cartesianRotationGenerator (R := ℂ)
   have h : ⁅G axis, G (axis + 1)⁆ = G (axis + 2) :=
     cartesianRotationGenerator_commutator axis
-  have hj := generatorMap_lie ℏ
-    (LieHom.id : Matrix (Fin 3) (Fin 3) ℂ →ₗ⁅ℂ⁆ Matrix (Fin 3) (Fin 3) ℂ)
-    (G axis) (G (axis + 1))
-  rw [h] at hj
-  exact hj
+  change ⁅(Complex.I * (ℏ : ℂ)) • G axis,
+    (Complex.I * (ℏ : ℂ)) • G (axis + 1)⁆ =
+      (Complex.I * (ℏ : ℂ)) • ((Complex.I * (ℏ : ℂ)) • G (axis + 2))
+  rw [smul_lie, lie_smul, h]
 
 /-- The dimensionless orbital observable on the real p_x,p_y plane is
 the restriction of the full-angle vector rotation, not the spinor generator
@@ -191,11 +191,126 @@ theorem planarOrbitalMatrix_eq_pauliY :
 
 theorem planarOrbitalMatrix_eq_rotationGenerator (i j : Fin 2) :
     planarOrbitalMatrix i j =
-      physicalGenerator 1 (fun t => cartesianRotation 2 t i.castSucc j.castSucc) := by
+      (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun t => cartesianRotation 2 t i.castSucc j.castSucc) 0 := by
   rw [← cartesianAngularMomentum_eq_rotationGenerator]
   change Complex.I * cartesianRotationGenerator (R := ℂ) 2 i.castSucc j.castSucc =
     (Complex.I * ((1 : ℝ) : ℂ)) * cartesianRotationGenerator (R := ℂ) 2 i.castSucc j.castSucc
   simp
+
+/-! ## Quadrupolar directions of the Cartesian three-orbital representation
+
+The compact real Lie algebra of traceless skew-Hermitian matrices splits
+into real skew matrices and imaginary symmetric traceless matrices.
+The latter directions generate orbital quadrupoles (the traceless part
+of orbital angular position), not spatial rotations. The normalization
+here is dimensionless, with the generator convention at ℏ = 1.
+
+See Han et al., Phys. Rev. Lett. 134, 036305 (2025), and the spin-1
+dipole/quadrupole SU(3) representation in Nat. Commun. 14, 3626 (2023),
+doi:10.1038/s41467-023-39232-8.
+-/
+
+/-- Symmetric trace-free Cartesian tensor direction, multiplied by i
+to give a candidate infinitesimal special-unitary action. -/
+noncomputable def cartesianQuadrupoleDirection (i j : Fin 3) :
+    Matrix (Fin 3) (Fin 3) ℂ :=
+  fun a b => Complex.I * ((1 / 2 : ℂ) *
+    ((if a = i ∧ b = j then 1 else 0) + (if a = j ∧ b = i then 1 else 0)) -
+      (if i = j ∧ a = b then 1 / 3 else 0))
+
+/-- The quadrupolar direction is skew-Hermitian. -/
+theorem cartesianQuadrupoleDirection_conjTranspose (i j : Fin 3) :
+    (cartesianQuadrupoleDirection i j).conjTranspose =
+      -cartesianQuadrupoleDirection i j := by
+  ext a b
+  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
+    norm_num [cartesianQuadrupoleDirection, Matrix.conjTranspose_apply,
+      Complex.star_def, Matrix.neg_apply]
+
+/-- The scalar phase direction has been removed. -/
+theorem cartesianQuadrupoleDirection_trace (i j : Fin 3) :
+    Matrix.trace (cartesianQuadrupoleDirection i j) = 0 := by
+  fin_cases i <;> fin_cases j <;>
+    norm_num [cartesianQuadrupoleDirection, Matrix.trace, Fin.sum_univ_three] <;> ring
+
+/-- Dimensionless orbital quadrupole, defined from the internal Lie direction
+rather than from products of angular momentum. -/
+noncomputable def cartesianOrbitalQuadrupole (i j : Fin 3) :
+    Matrix (Fin 3) (Fin 3) ℂ :=
+  (Complex.I * ((1 : ℝ) : ℂ)) • cartesianQuadrupoleDirection i j
+
+open scoped Matrix.Norms.L2Operator in
+/-- The quadrupole is the physical infinitesimal generator of the
+exponential of its internal direction. -/
+theorem cartesianOrbitalQuadrupole_eq_generator (i j a b : Fin 3) :
+    cartesianOrbitalQuadrupole i j a b =
+      (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun t : ℝ =>
+        (NormedSpace.exp ((t : ℂ) • cartesianQuadrupoleDirection i j)) a b) 0 := by
+  let G := cartesianQuadrupoleDirection i j
+  change (Complex.I * ((1 : ℝ) : ℂ)) * G a b =
+    (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) a b) 0
+  rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) a b) =
+    (fun t : ℝ => (Matrix.entryLinearMap ℂ ℂ a b).toContinuousLinearMap
+      (NormedSpace.exp ((t : ℂ) • G))) from rfl,
+    smul_deriv_exp, smul_eq_mul]; rfl
+
+/-- The conventional traceless anticommutator is a realization of the
+internal generator, not its defining equation. The angular momenta
+are dimensionless; the Cartesian Casimir is 2. -/
+theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
+    cartesianOrbitalQuadrupole i j =
+      (1 / 2 : ℂ) • (cartesianAngularMomentum 1 i * cartesianAngularMomentum 1 j +
+        cartesianAngularMomentum 1 j * cartesianAngularMomentum 1 i) -
+      (if i = j then (2 / 3 : ℂ) else 0) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+  have hI : Complex.I * Complex.I = -1 := by
+    simpa only [pow_two] using Complex.I_sq
+  -- Evaluate the product by the vector triple product before specializing indices.
+  have hprod (u v a b : Fin 3) :
+      (cartesianAngularMomentum 1 u * cartesianAngularMomentum 1 v) a b =
+        -((Pi.single u (1 : ℂ) : Fin 3 → ℂ) b *
+            (Pi.single v (1 : ℂ) : Fin 3 → ℂ) a -
+          (Pi.single v (1 : ℂ) : Fin 3 → ℂ) u *
+            (Pi.single b (1 : ℂ) : Fin 3 → ℂ) a) := by
+    simp only [cartesianAngularMomentum, Complex.ofReal_one, mul_one,
+      Matrix.smul_mul, Matrix.mul_smul, smul_smul, hI, neg_smul, one_smul,
+      Matrix.neg_apply, cartesianRotationGenerator]
+    rw [← LinearMap.toMatrix'_mul, LinearMap.toMatrix'_apply]
+    change -(crossProduct (Pi.single u (1 : ℂ))
+      (crossProduct (Pi.single v 1) (Pi.single b 1)) a) = _
+    simp only [cross_cross_eq_smul_sub_smul', dotProduct_single_one,
+      Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  ext a b
+  simp only [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
+    Complex.ofReal_one, mul_one, Matrix.smul_apply, smul_eq_mul,
+    Matrix.sub_apply, Matrix.add_apply, hprod, Matrix.one_apply,
+    ← mul_assoc, hI, neg_one_mul]
+  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
+    norm_num [Pi.single_apply]
+
+/-- Entrywise real/imaginary decomposition of a traceless skew-Hermitian
+Cartesian generator into the rotation and quadrupole sectors. This
+statement does not yet identify the two sectors as irreducible modules. -/
+theorem cartesianSpecialUnitaryDirection_decomposition
+    (G : Matrix (Fin 3) (Fin 3) ℂ)
+    (hG : G.conjTranspose = -G) (ht : Matrix.trace G = 0) :
+    ∃ A B : Matrix (Fin 3) (Fin 3) ℝ,
+      A.transpose = -A ∧ B.transpose = B ∧ Matrix.trace B = 0 ∧
+        ∀ i j, G i j = (A i j : ℂ) + Complex.I * (B i j : ℂ) := by
+  have h (i j : Fin 3) : star (G j i) = -G i j := by
+    simpa [Matrix.conjTranspose_apply] using
+      congrArg (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j) hG
+  refine ⟨fun i j => (G i j).re, fun i j => (G i j).im, ?_, ?_, ?_, ?_⟩
+  · ext i j
+    change (G j i).re = -(G i j).re
+    simpa [Complex.star_def] using congrArg Complex.re (h i j)
+  · ext i j
+    have hi := congrArg Complex.im (h i j)
+    simp only [Complex.star_def, Complex.conj_im, Complex.neg_im] at hi
+    exact neg_injective hi
+  · change (∑ i : Fin 3, (G i i).im) = 0
+    simpa [Matrix.trace, Fin.sum_univ_three] using congrArg Complex.im ht
+  · intro i j
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im]
 
 end Cartesian
 

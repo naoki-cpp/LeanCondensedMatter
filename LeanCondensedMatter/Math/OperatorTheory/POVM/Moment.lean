@@ -76,7 +76,9 @@ def firstMoment (P : POVM H M) (f : M → ℝ) : { T : H →L[ℂ] H // IsSelfAd
     rw [isSelfAdjoint_iff, star_sum]
     apply Finset.sum_congr rfl
     intro m _
-    rw [star_smul, (P.E_pos m).isSelfAdjoint.star_eq]
+    have hm : IsSelfAdjoint (P.E m) :=
+      (P.pos {m} (measurableSet_singleton m)).isSelfAdjoint
+    rw [star_smul, hm.star_eq]
     simp⟩
 
 /-- The finite weighted effect sum represents the general scalar integral. -/

@@ -1,5 +1,4 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.NormalizedCore
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.BigOperators
 
@@ -10,13 +9,18 @@ set_option linter.style.header false
 
 A combinatorial object family may decompose uniquely into a partition of its vertex set and one
 connected object on every block. Weight data are layered separately, so the same decomposition can
-be reused with different coefficient rings and physical amplitudes.
+be reused with different coefficient rings and physical amplitudes. Only the connected-object family
+requires a finite enumeration; finiteness of all objects follows from the decomposition equivalence.
+Connected objects have nonempty support, as in the labelled SET construction of Flajolet and
+Sedgewick, *Analytic Combinatorics*, Chapter II (https://ac.cs.princeton.edu/home/).
+This is a fixed-label decomposition, not a full combinatorial species: no relabeling naturality
+is assumed. A cardinality-indexed exponential generating function requires additional hypotheses.
 
 The finite-sum factorization retains an arbitrary partition-dependent coefficient. Multiplicative
 weights specialize that coefficient to one, giving the ordinary moment identity.
 
 This module stops at the moment transform and therefore only requires a commutative semiring.
-Möbius-inversion consequences live in `Normalized.lean`.
+Möbius-inversion consequences live in `Inversion.lean`.
 -/
 
 namespace Combinatorics
@@ -29,10 +33,10 @@ structure ConnectedDecomposition (α : Type u) [DecidableEq α] where
   Object : Finset α → Type v
   /-- Connected objects supported on a finite vertex set. -/
   ConnectedObject : Finset α → Type v
-  /-- Finiteness of the object family on each finite vertex set. -/
-  fintypeObject : ∀ S, Fintype (Object S)
   /-- Finiteness of the connected-object family on each finite vertex set. -/
   fintypeConnectedObject : ∀ S, Fintype (ConnectedObject S)
+  /-- The empty support admits no connected object. -/
+  connectedObject_empty : IsEmpty (ConnectedObject ∅)
   /-- Equivalence between an object and its partition-indexed connected components. -/
   decompose : ∀ S : Finset α,
     Object S ≃ Σ π : Finpartition S, ∀ B : π.parts, ConnectedObject (B : Finset α)
@@ -50,15 +54,25 @@ structure MultiplicativeWeight {α : Type*} [DecidableEq α]
 
 namespace ConnectedDecomposition
 
+attribute [local instance] ConnectedDecomposition.fintypeConnectedObject
+
+variable {α : Type*} [DecidableEq α]
+
+/-- The finite object family is enumerated by its partition-indexed connected components. -/
+@[instance_reducible]
+noncomputable def fintypeObject (D : ConnectedDecomposition α) (S : Finset α) :
+    Fintype (D.Object S) := by
+  classical
+  exact Fintype.ofEquiv _ (D.decompose S).symm
+
 attribute [local instance] ConnectedDecomposition.fintypeObject
-  ConnectedDecomposition.fintypeConnectedObject
 
-variable {α R : Type*} [DecidableEq α] [CommSemiring R]
+variable {R : Type*} [CommSemiring R]
 
-/-- A connected decomposition transports object weights on a fixed support to a partition-weighted
-moment. The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed.
+/-- A connected decomposition transports object weights on a fixed support to a weighted
+partition sum. The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed.
 Weight factorization is required only for objects on the support being summed. -/
-theorem sum_objectWeight_eq_weightedMomentFromCumulant
+theorem sum_objectWeight_eq_weightedPartitionSum
     (D : ConnectedDecomposition α) (S : Finset α)
     (partitionWeight : ∀ T : Finset α, Finpartition T → R)
     (objectWeight : D.Object S → R)
@@ -68,7 +82,7 @@ theorem sum_objectWeight_eq_weightedMomentFromCumulant
         partitionWeight S (D.decompose S d).1 *
           ∏ B : (D.decompose S d).1.parts, connectedWeight ((D.decompose S d).2 B)) :
     (∑ d : D.Object S, objectWeight d) =
-      Finpartition.weightedMomentFromCumulant partitionWeight
+      Finpartition.weightedPartitionSum partitionWeight
         (fun T => ∑ d : D.ConnectedObject T, connectedWeight d) S := by
   classical
   calc
@@ -76,7 +90,7 @@ theorem sum_objectWeight_eq_weightedMomentFromCumulant
         partitionWeight S x.1 * ∏ B : x.1.parts, connectedWeight (x.2 B) :=
       Fintype.sum_equiv (D.decompose S) _ _ hweight
     _ = _ := by
-      rw [Fintype.sum_sigma, Finpartition.weightedMomentFromCumulant]
+      rw [Fintype.sum_sigma, Finpartition.weightedPartitionSum]
       apply Finset.sum_congr rfl
       intro π _
       change (∑ y : ∀ B : π.parts, D.ConnectedObject (B : Finset α),
@@ -108,6 +122,12 @@ noncomputable def objectMoment (S : Finset α) : R :=
 noncomputable def connectedContribution (S : Finset α) : R :=
   ∑ d : D.ConnectedObject S, W.connectedWeight d
 
+/-- The connected contribution has zero constant term, as required by the SET construction. -/
+@[simp]
+theorem connectedContribution_empty : W.connectedContribution ∅ = 0 := by
+  letI := D.connectedObject_empty
+  simp [connectedContribution]
+
 /-- Object weights form the moment transform of connected-object weights. -/
 theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
     W.objectMoment S = Finpartition.momentFromCumulant W.connectedContribution S := by
@@ -115,23 +135,9 @@ theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
   change (∑ d : D.Object S, W.objectWeight d) =
     Finpartition.momentFromCumulant
       (fun T => ∑ d : D.ConnectedObject T, W.connectedWeight d) S
-  simpa only [Finpartition.weightedMomentFromCumulant_one] using
-    (D.sum_objectWeight_eq_weightedMomentFromCumulant S (fun _ _ => (1 : R))
-      W.objectWeight W.connectedWeight
-      (fun d => by simpa only [one_mul] using W.weight_decompose d))
-
-/-- The total object moment, bundled with its canonical empty-set normalization.
-This construction uses only the forward connected-decomposition moment theorem. -/
-noncomputable def normalizedObjectMoment : NormalizedSetFunction α R where
-  toFun := W.objectMoment
-  map_empty := by
-    rw [W.objectMoment_eq_momentFromCumulant]
-    exact Finpartition.momentFromCumulant_empty W.connectedContribution
-
-@[simp]
-theorem normalizedObjectMoment_apply (S : Finset α) :
-    W.normalizedObjectMoment S = W.objectMoment S :=
-  rfl
+  exact D.sum_objectWeight_eq_weightedPartitionSum S (fun _ _ => (1 : R))
+    W.objectWeight W.connectedWeight
+    (fun d => by simpa only [one_mul] using W.weight_decompose d)
 
 end MultiplicativeWeight
 end Combinatorics

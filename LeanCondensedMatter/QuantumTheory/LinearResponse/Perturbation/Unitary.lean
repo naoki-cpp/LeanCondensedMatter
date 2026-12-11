@@ -27,7 +27,7 @@ ordinary differential equation
 Both defects vanish initially. The existing vector-valued Grönwall theorem therefore proves the
 two unitary identities on every compact nonnegative interval where the continuity and boundedness
 hypotheses hold. The left identity also proves that the finite-coupling observable map is unital, so
-the ordinary expectation can be pulled back through the canonical `NormalizedExpectation` API.
+the ordinary expectation can be pulled back through the canonical `NormalizedFunctional` API.
 -/
 
 namespace QuantumTheory
@@ -107,31 +107,31 @@ theorem timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
 
 /-- The finite-coupling perturbed expectation is the pullback of the ordinary expectation along the
 unital perturbed-observable map. -/
-noncomputable def timeDependentPerturbedNormalizedExpectation
-    (expectation : NormalizedExpectation H)
+noncomputable def timeDependentPerturbedNormalizedFunctional
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
     (lam : ℝ) {β M t : ℝ} (hβ : 0 ≤ β) (hM : 0 ≤ M)
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Icc (0 : ℝ) β) : NormalizedExpectation H :=
+    (ht : t ∈ Icc (0 : ℝ) β) : NormalizedFunctional (H →L[ℂ] H) :=
   expectation.pullback (timeDependentPerturbedObservableMap U hbar V lam t)
     (timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
       U hbar hVself lam hβ hM hVcont hVbound ht)
 
 @[simp]
-theorem timeDependentPerturbedNormalizedExpectation_apply
-    (expectation : NormalizedExpectation H)
+theorem timeDependentPerturbedNormalizedFunctional_apply
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
     (lam : ℝ) {β M t : ℝ} (hβ : 0 ≤ β) (hM : 0 ≤ M)
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) (A : H →L[ℂ] H) :
-    timeDependentPerturbedNormalizedExpectation U hbar expectation hVself lam
+    timeDependentPerturbedNormalizedFunctional U hbar expectation hVself lam
         hβ hM hVcont hVbound ht A =
       expectation (timeDependentPerturbedObservable U hbar V A lam t) := by
-  simp [timeDependentPerturbedNormalizedExpectation,
+  simp [timeDependentPerturbedNormalizedFunctional,
     timeDependentPerturbedObservableMap_apply]
 
 end

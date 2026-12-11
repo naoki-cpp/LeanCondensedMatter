@@ -277,13 +277,20 @@ private theorem FamilySlotShuffle.sum_integral_eq_prod
 
 /-- Finite-family ordered-simplex shuffle product identity directly over an ambient total that is
 propositionally equal to the sum of local block sizes. -/
-theorem FamilySlotShuffleTo.sum_integral_eq_prod
+theorem FamilySlotShuffleTo.sum_integral_eq_mul_prod
     (size : ι → ℕ) (total : ℕ) (hTotal : (∑ i, size i) = total) (β : ℝ)
     (localIntegrand : ∀ i, (Fin (size i) → ℝ) → ℂ)
+    (globalIntegrand : FamilySlotShuffleTo size total → (Fin total → ℝ) → ℂ)
+    (c : ℂ)
+    (hfactor : ∀ shuffle, globalIntegrand shuffle =
+      fun τ => c * shuffle.ambientIntegrand localIntegrand τ)
     (hlocal : ∀ i, MeasurableLocallyBounded (localIntegrand i)) :
     (∑ shuffle : FamilySlotShuffleTo size total,
-      orderedSimplexIntegral total β (shuffle.ambientIntegrand localIntegrand)) =
-      ∏ i, orderedSimplexIntegral (size i) β (localIntegrand i) := by
+      orderedSimplexIntegral total β (globalIntegrand shuffle)) =
+      c * ∏ i, orderedSimplexIntegral (size i) β (localIntegrand i) := by
+  simp_rw [hfactor, orderedSimplexIntegral_smul]
+  rw [← Finset.mul_sum]
+  congr 1
   calc
     (∑ shuffle : FamilySlotShuffleTo size total,
         orderedSimplexIntegral total β (shuffle.ambientIntegrand localIntegrand)) =
@@ -345,60 +352,41 @@ theorem FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod
         (fun shuffle =>
           orderedSimplexIntegral total β
             (shuffle.ambientIntegrand localIntegrand))).symm
-    _ = _ := FamilySlotShuffleTo.sum_integral_eq_prod
-      size total hTotal β localIntegrand hlocal
+    _ = _ := by
+      simpa only [one_mul] using
+        (FamilySlotShuffleTo.sum_integral_eq_mul_prod size total hTotal β localIntegrand
+          (fun shuffle => shuffle.ambientIntegrand localIntegrand) 1
+          (fun _ => by simp only [one_mul]) hlocal)
 
 end
 
+/-- Sum integrated weights over every order of a selected finite support.
+The fibers are arbitrary finite types, including empty ones. Fixed external
+times can be parameters of the global and local integrands; only the slots
+of these fibers are integrated. -/
+theorem sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders
+    {α : Type*} [Fintype α] [DecidableEq α]
+    (F : ι → Type*) [∀ i, Fintype (F i)] [∀ i, DecidableEq (F i)]
+    (size : ι → ℕ) (hcard : ∀ i, Fintype.card (F i) = size i)
+    {total : ℕ} (hTotal : (∑ i, size i) = total) (e : α ≃ Σ i, F i)
+    (β : ℝ)
+    (globalIntegrand : (Fin total ≃ α) → (Fin total → ℝ) → ℂ)
+    (localIntegrand : ∀ i, (Fin (size i) ≃ F i) → (Fin (size i) → ℝ) → ℂ)
+    (c : ℂ)
+    (hshuffle : ∀ (orders : FamilyOrdersOf F size) (shuffle : FamilySlotShuffleTo size total),
+      globalIntegrand (assembleFamilyOrderOfSize F size e orders shuffle) =
+        fun τ => c * shuffle.ambientIntegrand (fun i => localIntegrand i (orders i)) τ)
+    (hlocal : ∀ i order, intervalIntegral.MeasurableLocallyBounded (localIntegrand i order)) :
+    (∑ order : Fin total ≃ α,
+      intervalIntegral.orderedSimplexIntegral total β (globalIntegrand order)) =
+      c * ∏ i, ∑ order : Fin (size i) ≃ F i,
+        intervalIntegral.orderedSimplexIntegral (size i) β (localIntegrand i order) := by
+  exact sum_order_eq_mul_prod_sum_familyOrders F size hcard e
+    (fun order => intervalIntegral.orderedSimplexIntegral total β (globalIntegrand order))
+    (fun i order => intervalIntegral.orderedSimplexIntegral (size i) β (localIntegrand i order))
+    c (fun orders => FamilySlotShuffleTo.sum_integral_eq_mul_prod size total hTotal β
+      (fun i => localIntegrand i (orders i))
+      (fun shuffle => globalIntegrand (assembleFamilyOrderOfSize F size e orders shuffle))
+      c (hshuffle orders) (fun i => hlocal i (orders i)))
+
 end Combinatorics
-
-/-!
-## Ordered-simplex integral sums over finite-partition orders
-
-A global order decomposes into part-local orders and an order-preserving shuffle.
-When the global integrand agrees with the shuffled product of the local integrands,
-summing its ordered-simplex integral over all global orders gives the product of
-the corresponding local order sums. Regularity is required only of local integrands.
--/
-
-namespace Finpartition
-
-variable {α : Type*} [DecidableEq α] {s : Finset α}
-
-/-- Sum the ordered-simplex integrals over every order of a finite set by factoring
-through a finite partition and its part-local order sums. -/
-theorem sum_order_orderedSimplexIntegral_eq_prod_sum_partOrders
-    (π : Finpartition s) (β : ℝ)
-    (globalIntegrand : (Fin s.card ≃ ↥s) → (Fin s.card → ℝ) → ℂ)
-    (localIntegrand : ∀ B : π.parts,
-      (Fin (B : Finset α).card ≃ ↥(B : Finset α)) →
-        (Fin (B : Finset α).card → ℝ) → ℂ)
-    (hshuffle : ∀ (orders : π.PartOrders) (shuffle : π.PartShuffle),
-      globalIntegrand (π.assembleOrder orders shuffle) =
-        shuffle.ambientIntegrand (fun B => localIntegrand B (orders B)))
-    (hlocal : ∀ B order, intervalIntegral.MeasurableLocallyBounded
-      (localIntegrand B order)) :
-    (∑ order : Fin s.card ≃ ↥s,
-      intervalIntegral.orderedSimplexIntegral s.card β (globalIntegrand order)) =
-      ∏ B : π.parts,
-        ∑ order : Fin (B : Finset α).card ≃ ↥(B : Finset α),
-          intervalIntegral.orderedSimplexIntegral (B : Finset α).card β
-            (localIntegrand B order) := by
-  classical
-  have hcard : (∑ B : π.parts, (B : Finset α).card) = s.card := by
-    rw [Finset.sum_coe_sort]
-    exact π.sum_card_parts
-  simpa only [one_mul] using
-    (π.sum_order_eq_mul_prod_sum_partOrders
-      (fun order => intervalIntegral.orderedSimplexIntegral s.card β (globalIntegrand order))
-      (fun B order => intervalIntegral.orderedSimplexIntegral (B : Finset α).card β
-        (localIntegrand B order))
-      (1 : ℂ) (fun orders => by
-        simp_rw [hshuffle orders]
-        simpa only [one_mul] using
-          Combinatorics.FamilySlotShuffleTo.sum_integral_eq_prod
-            (fun B : π.parts => (B : Finset α).card) s.card hcard β
-            (fun B => localIntegrand B (orders B))
-            (fun B => hlocal B (orders B))))
-
-end Finpartition

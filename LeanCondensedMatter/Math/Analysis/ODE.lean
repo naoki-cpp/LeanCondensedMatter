@@ -4,6 +4,8 @@ import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -13,13 +15,19 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Tactic.Module
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 set_option linter.style.header false
 
 /-!
 # Ordinary differential equations
 
-Explicit solutions of scalar linear equations on normed vector spaces and a Lyapunov energy estimate
+Explicit solutions of scalar linear equations on normed vector spaces, variation of constants
+for bounded generators on Banach spaces, and a Lyapunov energy estimate
 for the two-component radial first-order system.
 -/
 
@@ -54,6 +62,89 @@ theorem eq_exp_smul_initial_of_hasDerivAt {𝕜 E : Type*} [RCLike 𝕜]
     rw [← NormedSpace.exp_add, add_neg_cancel, NormedSpace.exp_zero]
   rw [← heq, smul_smul, hunit, one_smul]
 
+/-- The integrated interaction-picture equation for a bounded linear generator.
+Only the transformed source must be integrable on the selected interval. -/
+theorem exp_neg_apply_eq_initial_add_integral_of_hasDerivAt {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (A : E →L[ℝ] E) (X F : ℝ → E) (t₀ t : ℝ)
+    (hX : ∀ s, HasDerivAt X (A (X s) + F s) s)
+    (hF : IntervalIntegrable (fun s : ℝ => exp ((-s) • A) (F s))
+      MeasureTheory.volume t₀ t) :
+    exp ((-t) • A) (X t) = exp ((-t₀) • A) (X t₀) +
+      ∫ s in t₀..t, exp ((-s) • A) (F s) := by
+  have hd (s : ℝ) : HasDerivAt (fun u : ℝ => exp ((-u) • A) (X u))
+      (exp ((-s) • A) (F s)) s := by
+    have h : HasDerivAt (fun u : ℝ => exp ((-u) • A) (X u))
+        ((exp ((-s) • A) * (-A)) (X s) +
+          exp ((-s) • A) (A (X s) + F s)) s := by
+      simpa only [smul_neg, neg_smul] using
+        (hasDerivAt_exp_smul_const (-A) s).clm_apply (hX s)
+    apply h.congr_deriv
+    change exp ((-s) • A) ((-A) (X s)) +
+      exp ((-s) • A) (A (X s) + F s) = exp ((-s) • A) (F s)
+    simp only [neg_apply, map_neg, map_add]
+    abel
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hd s) hF
+  rw [h]
+  abel
+
+/-- Variation of constants is equivalent to the forced initial-value problem for a bounded
+linear generator on a real Banach space, including the underlying real space of a complex
+Banach space. The exponential kernel reproduces every continuous forcing; uniqueness is
+part of the equivalence. -/
+theorem hasDerivAt_apply_add_iff_exp_add_integral {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (A : E →L[ℝ] E) (x₀ : E) (X F : ℝ → E) (t₀ : ℝ) (hF : Continuous F) :
+    (X t₀ = x₀ ∧ ∀ t : ℝ, HasDerivAt X (A (X t) + F t) t) ↔
+      ∀ t : ℝ, X t = exp ((t - t₀) • A) x₀ +
+        ∫ s in t₀..t, exp ((t - s) • A) (F s) := by
+  let +nondep : NormedAlgebra ℚ (E →L[ℝ] E) := .restrictScalars ℚ ℝ _
+  have hgroup (t s : ℝ) (x : E) :
+      exp (t • A) (exp (s • A) x) = exp ((t + s) • A) x := by
+    change (exp (t • A) * exp (s • A)) x = _
+    rw [add_smul, exp_add_of_commute (((Commute.refl A).smul_left t).smul_right s)]
+  have hunit (t : ℝ) (x : E) : exp (t • A) (exp ((-t) • A) x) = x := by
+    rw [hgroup, add_neg_cancel, zero_smul, exp_zero]
+    rfl
+  have hcont : Continuous (fun s : ℝ => exp ((-s) • A) (F s)) :=
+    (exp_continuous.comp (continuous_neg.smul continuous_const)).clm_apply hF
+  let J (t : ℝ) := ∫ s in t₀..t, exp ((-s) • A) (F s)
+  let Y (t : ℝ) := exp (t • A) (exp ((-t₀) • A) x₀ + J t)
+  have hformula (t : ℝ) : Y t = exp ((t - t₀) • A) x₀ +
+      ∫ s in t₀..t, exp ((t - s) • A) (F s) := by
+    dsimp only [Y, J]
+    rw [map_add, hgroup, show t + -t₀ = t - t₀ by rw [sub_eq_add_neg],
+      ← (exp (t • A)).intervalIntegral_comp_comm (hcont.intervalIntegrable t₀ t)]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro s _
+    change exp (t • A) (exp ((-s) • A) (F s)) = exp ((t - s) • A) (F s)
+    rw [hgroup, sub_eq_add_neg]
+  constructor
+  · rintro ⟨hzero, hX⟩ t
+    have h := exp_neg_apply_eq_initial_add_integral_of_hasDerivAt A X F t₀ t hX
+      (hcont.intervalIntegrable t₀ t)
+    rw [hzero] at h
+    have heq := congrArg (fun x : E => exp (t • A) x) h
+    change exp (t • A) (exp ((-t) • A) (X t)) = Y t at heq
+    rw [hunit] at heq
+    exact heq.trans (hformula t)
+  · intro h
+    have heq : X = Y := funext fun t => (h t).trans (hformula t).symm
+    rw [heq]
+    refine ⟨?_, ?_⟩
+    · simp only [Y, J, intervalIntegral.integral_same, add_zero, hunit]
+    · intro t
+      have hJ : HasDerivAt J (exp ((-t) • A) (F t)) t :=
+        (hcont.integral_hasStrictDerivAt t₀ t).hasDerivAt
+      have hd := (hasDerivAt_exp_smul_const' A t).clm_apply
+        (hJ.const_add (exp ((-t₀) • A) x₀))
+      apply hd.congr_deriv
+      change A (exp (t • A) (exp ((-t₀) • A) x₀ + J t)) +
+        exp (t • A) (exp ((-t) • A) (F t)) =
+        A (exp (t • A) (exp ((-t₀) • A) x₀ + J t)) + F t
+      rw [hunit]
+
 /-- A cubic generator with `G³ = -G` has a Rodrigues exponential in any
 complex Banach algebra. The parameter is real; both the exponential and
 polynomial are differentiated with the same complex scalar action. -/
@@ -77,25 +168,104 @@ theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
       G * ((1 + (Real.sin s : ℂ) • G) + (1 - (Real.cos s : ℂ)) • (G * G))
     rw [mul_add, mul_add, mul_one, mul_smul_comm, mul_smul_comm, hG, smul_neg]
     module
-  have hExp (s : ℝ) : HasDerivAt (fun r : ℝ => NormedSpace.exp ((r : ℂ) • G))
-      (G * NormedSpace.exp ((s : ℂ) • G)) s := by
-    have h := (hasDerivAt_exp_smul_const' G (s : ℂ)).scomp s
-      Complex.ofRealCLM.hasDerivAt
-    simpa only [Function.comp_def, Complex.ofRealCLM_apply, Complex.ofReal_one, one_smul] using h
-  have hlip : LipschitzWith ‖G‖₊ (fun x : A => G * x) := by
-    apply LipschitzWith.of_dist_le_mul
-    intro x y
-    rw [dist_eq_norm, dist_eq_norm, ← mul_sub]
-    exact norm_mul_le G (x - y)
-  have h := ODE_solution_unique_univ
-    (v := fun (_ : ℝ) (x : A) => G * x)
-    (s := fun _ => Set.univ) (t₀ := 0)
-    (f := fun r : ℝ => NormedSpace.exp ((r : ℂ) • G)) (g := U)
-    (fun _ => hlip.lipschitzOnWith)
-    (fun r => ⟨hExp r, Set.mem_univ _⟩)
-    (fun r => ⟨hU r, Set.mem_univ _⟩)
-    (by simp [U])
-  exact congrFun h t
+  let L := ContinuousLinearMap.mul ℝ A G
+  have hU' (s : ℝ) : HasDerivAt U (L (U s) + 0) s := by
+    simpa only [L, ContinuousLinearMap.mul_apply', add_zero] using hU s
+  have h := (hasDerivAt_apply_add_iff_exp_add_integral L (1 : A) U
+    (fun _ => 0) 0 continuous_const).mp ⟨by simp [U], hU'⟩ t
+  have hExp (s : ℝ) : HasDerivAt (fun r : ℝ => exp (r • G))
+      (L (exp (s • G)) + 0) s := by
+    simpa only [L, ContinuousLinearMap.mul_apply', add_zero] using
+      (hasDerivAt_exp_smul_const' G s)
+  have he := (hasDerivAt_apply_add_iff_exp_add_integral L (1 : A)
+    (fun s : ℝ => exp (s • G)) (fun _ => 0) 0 continuous_const).mp
+    ⟨by simp, hExp⟩ t
+  simpa [U, Complex.coe_smul] using he.trans h.symm
+
+
+section Laplace
+
+open MeasureTheory Set Filter
+open scoped Topology
+
+variable {E : Type*} [NormedAddCommGroup E]
+
+/-- An exponentially decaying norm majorant ensures half-line Bochner integrability. -/
+theorem integrableOn_of_norm_le_exp_mul (f : ℝ → E) (C a : ℝ) (ha : a < 0)
+    (hf : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
+    (hb : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ C * Real.exp (a * t)) :
+    IntegrableOn f (Ioi 0) := by
+  apply ((integrableOn_exp_mul_Ioi ha 0).const_mul C).mono' hf
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  exact hb t (le_of_lt ht)
+
+/-- An exponentially decaying norm majorant forces the orbit to vanish at infinity. -/
+theorem tendsto_zero_of_norm_le_exp_mul (f : ℝ → E) (C a : ℝ) (ha : a < 0)
+    (hb : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ C * Real.exp (a * t)) :
+    Tendsto f atTop (𝓝 0) := by
+  have hneg : Tendsto (fun t : ℝ => a * t) atTop atBot :=
+    (tendsto_const_mul_atBot_of_neg ha).2 tendsto_id
+  have hupper : Tendsto (fun t : ℝ => C * Real.exp (a * t)) atTop (𝓝 0) := by
+    simpa only [Function.comp_apply, mul_zero] using (Real.tendsto_exp_atBot.comp hneg).const_mul C
+  apply (tendsto_zero_iff_norm_tendsto_zero).2
+  refine squeeze_zero' (Eventually.of_forall fun t => norm_nonneg (f t)) ?_ hupper
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  exact hb t ht
+
+variable [NormedSpace ℂ E]
+
+/-- Multiplying an orbit of exponential growth by a complex exponential shifts the growth bound
+by the real part of the exponent. -/
+theorem norm_exp_smul_le_of_norm_le_exp_mul (c : ℂ) (v : E) (C ω t : ℝ)
+    (hb : ‖v‖ ≤ C * Real.exp (ω * t)) :
+    ‖Complex.exp (t • c) • v‖ ≤ C * Real.exp ((c.re + ω) * t) := by
+  rw [norm_smul, Complex.norm_exp]
+  have hre : (t • c).re = c.re * t := by
+    change RCLike.re (t • c) = c.re * t
+    rw [RCLike.smul_re]
+    exact mul_comm _ _
+  rw [hre]
+  calc
+    _ ≤ Real.exp (c.re * t) * (C * Real.exp (ω * t)) :=
+      mul_le_mul_of_nonneg_left hb (Real.exp_nonneg _)
+    _ = _ := by
+      rw [← show c.re * t + ω * t = (c.re + ω) * t by ring, Real.exp_add]
+      ring
+
+/-- The orbit identity behind the semigroup resolvent Laplace formula (Engel–Nagel,
+*One-Parameter Semigroups for Linear Evolution Equations*, II.1.10).
+For `f' = -c f - g`, exponential growth bounds and `Re c + ω < 0` imply
+`∫₀∞ exp(tc) g(t) dt = f(0)`. In the semigroup application take
+`f(t) = T(t)y`, `g(t) = T(t)(λ-G)y`, and `c = -λ`.
+No semigroup structure, self-adjointness, or bounded generator is required by this
+analytic identity; existence of the inverse of the generator shift is a separate question. -/
+theorem integral_exp_smul_eq_initial_of_hasDerivAt [CompleteSpace E]
+    (c : ℂ) (f g : ℝ → E) (Cf Cg ω : ℝ) (hc : c.re + ω < 0)
+    (hf : ∀ t : ℝ, HasDerivAt f (-(c • f t) - g t) t)
+    (hg : Continuous g)
+    (hfb : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ Cf * Real.exp (ω * t))
+    (hgb : ∀ t : ℝ, 0 ≤ t → ‖g t‖ ≤ Cg * Real.exp (ω * t)) :
+    (∫ t : ℝ in Ioi 0, Complex.exp (t • c) • g t) = f 0 := by
+  have hp (t : ℝ) : HasDerivAt (fun u : ℝ => Complex.exp (u • c))
+      (c * Complex.exp (t • c)) t := by
+    simpa only [← Complex.exp_eq_exp_ℂ] using hasDerivAt_exp_smul_const' c t
+  have hd (t : ℝ) : HasDerivAt (fun u : ℝ => Complex.exp (u • c) • f u)
+      (-(Complex.exp (t • c) • g t)) t := by
+    apply ((hp t).fun_smul (hf t)).congr_deriv
+    module
+  have hcont : Continuous (fun t : ℝ => Complex.exp (t • c) • g t) :=
+    (Complex.continuous_exp.comp (continuous_id.smul continuous_const)).smul hg
+  have hint := integrableOn_of_norm_le_exp_mul _ Cg (c.re + ω) hc
+    hcont.aestronglyMeasurable (fun t ht => norm_exp_smul_le_of_norm_le_exp_mul
+      c (g t) Cg ω t (hgb t ht))
+  have hlim := tendsto_zero_of_norm_le_exp_mul _ Cf (c.re + ω) hc
+    (fun t ht => norm_exp_smul_le_of_norm_le_exp_mul c (f t) Cf ω t (hfb t ht))
+  have hi := integral_Ioi_of_hasDerivAt_of_tendsto
+    ((hd 0).continuousAt.continuousWithinAt (s := Ici 0)) (fun t _ => hd t) hint.neg hlim
+  rw [integral_neg, zero_sub] at hi
+  simpa using neg_injective hi
+
+end Laplace
 
 end NormedSpace
 

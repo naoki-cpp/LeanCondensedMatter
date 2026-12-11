@@ -643,8 +643,8 @@ noncomputable def connectedDecomposition (Leg : Label → Type*)
     [Fintype Label] [∀ a, Fintype (Leg a)] : ConnectedDecomposition α where
   Object S := VertexDiagram Leg S
   ConnectedObject S := {d : VertexDiagram Leg S // d.IsConnected}
-  fintypeObject _ := inferInstance
   fintypeConnectedObject _ := Fintype.ofFinite _
+  connectedObject_empty := ⟨fun d => by simpa using d.2.2⟩
   decompose _ := componentDecompositionEquiv
 
 /-- A vertex-diagram weight that factors over connected components is multiplicative. -/

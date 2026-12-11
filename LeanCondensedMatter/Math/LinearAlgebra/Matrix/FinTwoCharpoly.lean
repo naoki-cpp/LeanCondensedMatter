@@ -5,71 +5,70 @@ Authors: Naoki Yano
 -/
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.LinearCombination
+import Mathlib.LinearAlgebra.Matrix.Adjugate
+import Mathlib.Tactic.Ring
 
 /-!
 # Two-dimensional Cayley–Hamilton identities
 
 The characteristic polynomial of a two-by-two matrix gives a quadratic identity.
-This specializes to useful finite-order relations for determinant-one matrices.
+If the characteristic polynomial divides `X ^ k - 1`, Cayley–Hamilton gives
+the corresponding power identity. The degree-two cases specialize this criterion.
 -/
 
 namespace Matrix
 
 variable {R : Type*} [CommRing R] [Nontrivial R]
 
+open Polynomial
+
+omit [Nontrivial R] in
+/-- A characteristic polynomial dividing `X ^ k - 1` gives a power identity by
+Cayley–Hamilton. The exponent is not necessarily the exact order. -/
+private theorem pow_eq_one_of_charpoly_dvd_X_pow_sub_one
+    {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n R) (k : ℕ)
+    (h : M.charpoly ∣ X ^ k - 1) : M ^ k = 1 := by
+  obtain ⟨p, hp⟩ := h
+  apply sub_eq_zero.mp
+  simpa only [map_sub, map_pow, aeval_X, map_one, map_mul, M.aeval_self_charpoly, zero_mul]
+    using congrArg (aeval M) hp
+
 /-- A `2 × 2` matrix over a nontrivial commutative ring with determinant one and trace zero has fourth power one. -/
 theorem pow_four_eq_one_of_trace_zero_det_one (M : Matrix (Fin 2) (Fin 2) R)
     (htrace : M.trace = 0) (hdet : M.det = 1) : M ^ 4 = 1 := by
-  have hquad : M ^ 2 + 1 = 0 := by
-    simpa [Matrix.charpoly_fin_two, htrace, hdet] using M.aeval_self_charpoly
-  have hsq := congrArg (fun A : Matrix (Fin 2) (Fin 2) R => A - 1) hquad
-  simp only [add_sub_cancel_right, zero_sub] at hsq
-  rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, hsq]
-  simp
-
+  refine M.pow_eq_one_of_charpoly_dvd_X_pow_sub_one 4 ⟨X ^ 2 - 1, ?_⟩
+  rw [charpoly_fin_two, htrace, hdet, map_zero, map_one, zero_mul, sub_zero]
+  ring
 
 /-- A determinant-one `2 × 2` matrix over a commutative ring with trace `-1` has cube one. -/
 theorem pow_three_eq_one_of_trace_neg_one_det_one (M : Matrix (Fin 2) (Fin 2) R)
     (htrace : M.trace = -1) (hdet : M.det = 1) : M ^ 3 = 1 := by
-  have hquad : M ^ 2 + M + 1 = 0 := by
-    simpa [Matrix.charpoly_fin_two, htrace, hdet] using M.aeval_self_charpoly
-  calc
-    M ^ 3 = (M ^ 2 + M + 1) * (M - 1) + 1 := by noncomm_ring
-    _ = 1 := by rw [hquad]; simp
+  refine M.pow_eq_one_of_charpoly_dvd_X_pow_sub_one 3 ⟨X - 1, ?_⟩
+  rw [charpoly_fin_two, htrace, hdet, map_neg, map_one]
+  ring
 
 /-- A determinant-one `2 × 2` matrix over a commutative ring with trace `1` has sixth power one. -/
 theorem pow_six_eq_one_of_trace_one_det_one (M : Matrix (Fin 2) (Fin 2) R)
     (htrace : M.trace = 1) (hdet : M.det = 1) : M ^ 6 = 1 := by
-  have hcube : (-M) ^ 3 = 1 :=
-    (-M).pow_three_eq_one_of_trace_neg_one_det_one
-      (by simp [Matrix.trace_neg, htrace]) (by simp [Matrix.det_neg, hdet])
-  calc
-    M ^ 6 = ((-M) ^ 3) ^ 2 := by noncomm_ring
-    _ = 1 := by rw [hcube]; simp
-
+  refine M.pow_eq_one_of_charpoly_dvd_X_pow_sub_one 6 ⟨(X + 1) * (X ^ 3 - 1), ?_⟩
+  rw [charpoly_fin_two, htrace, hdet, map_one]
+  ring
 
 omit [Nontrivial R] in
 /-- A `2 × 2` matrix satisfying `M * Mᵀ = 1` and `det M = -1` has trace zero. -/
 theorem trace_eq_zero_of_mul_transpose_eq_one_det_neg_one
     (M : Matrix (Fin 2) (Fin 2) R)
     (horth : M * Mᵀ = 1) (hdet : M.det = -1) : M.trace = 0 := by
-  let a := M 0 0
-  let b := M 0 1
-  let c := M 1 0
-  let d := M 1 1
-  have h00 : a * a + b * b = 1 := by
-    have h := congrArg (fun N : Matrix (Fin 2) (Fin 2) R => N 0 0) horth
-    simpa [a, b, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have h01 : a * c + b * d = 0 := by
-    have h := congrArg (fun N : Matrix (Fin 2) (Fin 2) R => N 0 1) horth
-    simpa [a, b, c, d, Matrix.mul_apply, Fin.sum_univ_two] using h
-  have hd : a * d - b * c = -1 := by
-    simpa [a, b, c, d, Matrix.det_fin_two] using hdet
-  rw [Matrix.trace_fin_two]
-  change a + d = 0
-  linear_combination -d * h00 + b * h01 + a * hd
+  have hAdj : M.adjugate = -Mᵀ := by
+    calc
+      M.adjugate = M.adjugate * (M * Mᵀ) := by rw [horth, mul_one]
+      _ = -Mᵀ := by
+        rw [← Matrix.mul_assoc, Matrix.adjugate_mul, hdet]
+        simp
+  have hd : M 1 1 = -M 0 0 := by
+    simpa [Matrix.adjugate_fin_two] using
+      congrArg (fun N : Matrix (Fin 2) (Fin 2) R => N 0 0) hAdj
+  rw [Matrix.trace_fin_two, hd, add_neg_cancel]
 
 /-- A two-by-two matrix with zero trace and determinant minus one is an involution. -/
 theorem sq_eq_one_of_trace_zero_det_neg_one (M : Matrix (Fin 2) (Fin 2) R)

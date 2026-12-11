@@ -94,11 +94,10 @@ Thus the analogous higher-point quotient is not generally a connected correlatio
 
 ## Statistics-independent moment boundary
 
-Both generic endpoints consume the same normalized finite-set boundary:
-`Combinatorics.powerSeriesMomentSetFunction` is compared with
-`MultiplicativeWeight.normalizedObjectMoment`. The inversion route extracts connected data by
-finite-set cumulant inversion, while the replica route converts that bundled equality internally to
-the forward coefficient identity needed by the replica polynomial proof. Both routes identify the
+Both generic endpoints consume the same pointwise moment identity:
+`PowerSeries.egfCoeff Z S.card = W.objectMoment S` for every finite set `S`, with `Z` of
+constant coefficient one. The inversion route extracts connected data by finite-set cumulant
+inversion, while the replica route uses the forward coefficient identity directly. Both routes identify the
 same formal-log coefficient with the connected-object contribution.
 
 `Finpartition.IsIndependentAcross` and the associated cumulant-vanishing results apply to
@@ -156,8 +155,7 @@ is proved through this replica endpoint while retaining its existing public API.
 
 The import boundaries are enforced in both directions by source-topology rules.
 `replicaLinkedClusterIndependence` prevents the generic replica bridge and canonical fermionic
-specialization from reaching `Combinatorics.Cumulant.Inversion`,
-`Combinatorics.Cumulant.Normalized`, or `RingTheory.PowerSeries.Cumulant`.
+specialization from reaching `Combinatorics.Cumulant.Inversion` or `RingTheory.PowerSeries.Cumulant`.
 `inversionLinkedClusterIndependence` prevents the concrete inversion specialization from reaching
 the power-series or finite-set replica modules. Thus neither concrete proof route can silently
 depend on the other.

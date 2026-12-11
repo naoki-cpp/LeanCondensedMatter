@@ -41,17 +41,29 @@ momentFromCumulant κ S
   = ∑ π : Finpartition S, ∏ B ∈ π.parts, κ B.
 ```
 
+`Math/Combinatorics/SetPartition/WeightedSum.lean` defines the common
+`Finpartition.weightedPartitionSum` and its triangular inverse. It sums block products with arbitrary
+partition coefficients. The ordinary forward transform uses unit coefficients; the Möbius formula for
+nonempty cumulants uses Möbius coefficients. The empty cumulant remains zero.
+
 `Math/Combinatorics/Cumulant/Inversion.lean` defines the Möbius-inverse cumulant transform over a
 commutative ring:
 
 ```text
 cumulantFromMoment m S
-  = ∑ π : Finpartition S, μ(π, ⊤) ∏ B ∈ π.parts, m B.
+  = ∑ π : Finpartition S, μ(π, ⊤) ∏ B ∈ π.parts, m B.  (S ≠ ∅)
+cumulantFromMoment m ∅ = 0.
 ```
 
-The two constructions are mutual inverses on nonempty sets. The nonempty hypothesis is genuine:
-`momentFromCumulant κ ∅ = 1` independently of `κ ∅`. The normalized bundled API that removes this
-pointwise side condition lives in `Math/Combinatorics/Cumulant/Normalized.lean`.
+The two constructions are mutual inverses on nonempty sets. The empty moment is always one,
+and the empty cumulant is zero. The bundled equivalence between these two domains in
+`Math/Combinatorics/Cumulant/Inversion.lean` removes the pointwise nonemptiness condition;
+the zero convention agrees with normalized formal logarithms and the weighted cumulant inverse.
+The triangular uniqueness theorem requires only additive cancellation in a commutative semiring.
+The recursive inverse over a commutative ring requires unit top coefficients on nonempty supports
+only; reconstruction at empty support returns its partition coefficient. With all partition
+weights equal to one, `weightedCumulantFromMoment_one`
+identifies it with the ordinary Möbius formula on every finite support.
 
 The proof uses the refinement-product decomposition to factor partition products and applies Möbius
 inversion on the partition lattice.
@@ -71,7 +83,7 @@ Physics-specific notions of state or operator independence belong downstream.
 Status: `proved`.
 
 `Math/Combinatorics/Cumulant/ConnectedDecomposition.lean` and
-`Math/Combinatorics/Cumulant/Normalized.lean` package multiplicative
+`Math/Combinatorics/Cumulant/Inversion.lean` package multiplicative
 connected-component decompositions and identify their connected contributions with finite-set
 cumulants. These are the combinatorial APIs consumed by linked-cluster developments.
 
@@ -99,9 +111,10 @@ uses the public coordinate/order facts.
 Mathlib's `Nat.stirlingSecond` and `Nat.stirlingSecond_succ_succ` supply the
 number and its recurrence, but do not directly count the subtype of `Finpartition s`
 with exactly `k` blocks. `SetPartition/Stirling.lean` proves
-`Finpartition.card_parts_eq_stirlingSecond` using distinguished-block decomposition.
+`Finpartition.card_partitions_with_card_parts_eq_stirlingSecond` using distinguished-block decomposition.
 The binomial-convolution and reflected-index identities remain private proof lemmas.
-`Finpartition.card_coarsenings_parts_eq_stirlingSecond` is a separate transport of
+The counting interpretation agrees with [NIST DLMF §26.8(i)](https://dlmf.nist.gov/26.8.i).
+`Finpartition.card_coarsenings_with_card_parts_eq_stirlingSecond` is a separate transport of
 this count through `coarseningsEquivBlockPartitions`; neither public counting theorem
 is only a wrapper around Mathlib's recurrence.
 
@@ -118,8 +131,8 @@ is only a wrapper around Mathlib's recurrence.
   shuffle, pairing, and diagrammatic consumers;
 - `Math/Combinatorics/Order/Finite.lean` owns increasing enumeration and canonical finite-slot
   standardization and finite-sum rank transport independently of shuffles;
-- `Math/Combinatorics/Order/Stable.lean` owns lexicographic precedence with ranked ties;
-  it is independent of the finite-index representation of those ranks;
+- imaginary-time event precedence uses Mathlib's `OrderDual` and `Prod.Lex` in the
+  external-insertion imaginary-time module; no separate combinatorics wrapper is needed;
 - `Math/Combinatorics/Shuffle/` owns order-preserving binary and finite-family shuffles, their signs,
   inversion counts, recursive decompositions, and finite-partition order adapters;
 - Mathlib provides `SimpleGraph.reachableSetoid`, connected components, and

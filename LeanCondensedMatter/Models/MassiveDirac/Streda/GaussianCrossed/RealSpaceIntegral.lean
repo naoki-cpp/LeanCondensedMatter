@@ -130,8 +130,34 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
         v m probeEnergy broadening disorderStrength hbar pMax ρ)
     radius
 
-set_option maxHeartbeats 800000 in
--- Specializing the finite-regulator trace kernel needs extra elaboration budget.
+/-- Reduce source-pair reindexing before specializing the radial matrix fields. -/
+private theorem gaussianCrossedTraceKernel_sourcePair_sub
+    (diagram : GaussianCrossedDiagram) (greenR greenA : ℝ → Matrix2)
+    (current : Fin 2 → ℝ → Matrix2) (radius : ℝ) :
+    gaussianCrossedTraceKernel diagram greenR greenA
+        (fun axis ρ => current (if axis = 0 then 0 else 1) ρ) radius -
+      gaussianCrossedTraceKernel diagram greenR greenA
+        (fun axis ρ => current (if axis = 0 then 1 else 0) ρ) radius =
+      match diagram with
+      | .x =>
+          Matrix.trace
+            ((current 0 radius * greenR (-radius) * current 1 radius -
+                current 1 radius * greenR (-radius) * current 0 radius) *
+              greenA (-radius))
+      | .psi =>
+          let amplitude := Matrix.trace
+            (current 0 radius * greenR (-radius) * greenR radius * current 1 (-radius) -
+              current 1 radius * greenR (-radius) * greenR radius * current 0 (-radius))
+          amplitude + (starRingEnd ℂ) amplitude := by
+  have hxy : (fun axis : Fin 2 => fun ρ : ℝ =>
+      current (if axis = 0 then 0 else 1) ρ) = current := by
+    funext axis ρ
+    fin_cases axis <;> rfl
+  rw [hxy]
+  cases diagram with
+  | x => exact gaussianCrossedTraceKernel_x_sub_swapped greenR greenA current radius
+  | psi => exact gaussianCrossedTraceKernel_psi_sub_swapped greenR greenA current radius
+
 /-- The physically relevant antisymmetric radial source tensor reduces,
 without regulator assumptions, to one X trace of a difference or one Psi
 trace-difference amplitude plus its Hermitian-conjugate partner. This is the
@@ -173,33 +199,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymme
   let current : Fin 2 → ℝ → Matrix2 := fun source ρ =>
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
       source v m probeEnergy broadening disorderStrength hbar pMax ρ
-  have hxy :
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-          diagram v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 =
-        gaussianCrossedTraceKernel diagram greenR greenA current radius := by
-    change gaussianCrossedTraceKernel diagram greenR greenA
-      (fun axis ρ => current (if axis = 0 then 0 else 1) ρ) radius = _
-    apply congrArg (fun J : Fin 2 → ℝ → Matrix2 =>
-      gaussianCrossedTraceKernel diagram greenR greenA J radius)
-    funext axis ρ
-    fin_cases axis <;> rfl
-  have hyx :
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-          diagram v m probeEnergy broadening disorderStrength hbar pMax radius 1 0 =
-        gaussianCrossedTraceKernel diagram greenR greenA
-          (fun axis ρ => if axis = 0 then current 1 ρ else current 0 ρ) radius := by
-    change gaussianCrossedTraceKernel diagram greenR greenA
-      (fun axis ρ => current (if axis = 0 then 1 else 0) ρ) radius = _
-    apply congrArg (fun J : Fin 2 → ℝ → Matrix2 =>
-      gaussianCrossedTraceKernel diagram greenR greenA J radius)
-    funext axis ρ
-    fin_cases axis <;> rfl
-  rw [hxy, hyx]
-  cases diagram with
-  | x =>
-      exact gaussianCrossedTraceKernel_x_sub_swapped greenR greenA current radius
-  | psi =>
-      exact gaussianCrossedTraceKernel_psi_sub_swapped greenR greenA current radius
+  exact gaussianCrossedTraceKernel_sourcePair_sub diagram greenR greenA current radius
 
 /-- Using the integrated transverse current relation, the antisymmetric
 X radial trace factors into three independent products of Pauli minors.
@@ -265,8 +265,31 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
   exact InternalSpace.trace_four_antisymmetric_eq_xz_plane_transverse_minors
     _ _ _ _ hret_y hadv_y htrans
 
-set_option maxHeartbeats 800000 in
--- Elaborating the finite-regulator trace and parity identities needs extra budget.
+/-- Substitute radial parity at the matrix level, then use the transverse-minor identity. -/
+private theorem psi_trace_difference_eq_minors_of_parity
+    (Jx GR Jy JxNeg GRNeg JyNeg : Matrix2)
+    (hR : GRNeg = sigmaZ * GR * sigmaZ)
+    (hx : JxNeg = -(sigmaZ * Jx * sigmaZ))
+    (hy : JyNeg = -(sigmaZ * Jy * sigmaZ))
+    (hsym : GR 0 1 = GR 1 0)
+    (htrans : InternalSpace.pauliVectorCoefficient Jy .x =
+      -InternalSpace.pauliVectorCoefficient Jx .y) :
+    let amplitude := 8 * Complex.I * InternalSpace.pauliVectorCoefficient GR .z *
+      (InternalSpace.pauliVectorCoefficient GR .x *
+        (InternalSpace.pauliScalarCoefficient Jx * InternalSpace.pauliVectorCoefficient Jy .y -
+          InternalSpace.pauliScalarCoefficient Jy * InternalSpace.pauliVectorCoefficient Jx .y) -
+        InternalSpace.pauliScalarCoefficient GR *
+          ((InternalSpace.pauliVectorCoefficient Jx .y) ^ 2 +
+            InternalSpace.pauliVectorCoefficient Jx .x *
+              InternalSpace.pauliVectorCoefficient Jy .y))
+    let traceDiff := Matrix.trace (Jx * GRNeg * GR * JyNeg - Jy * GRNeg * GR * JxNeg)
+    traceDiff + (starRingEnd ℂ) traceDiff = amplitude + (starRingEnd ℂ) amplitude := by
+  dsimp only
+  rw [hR, hx, hy]
+  exact congrArg (fun z : ℂ => z + (starRingEnd ℂ) z)
+    ((Matrix.trace_sub _ _).trans
+      (InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors Jx GR Jy hsym htrans))
+
 /-- The finite-regulator Psi antisymmetric amplitude has only independent
 transverse crossed-current channels. The exact source symmetry eliminates the
 source-y Pauli-x coefficient. Its conjugate partner remains explicit; no Psi
@@ -319,13 +342,22 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
     apply intervalIntegral.integral_congr
     intro p _
     simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel]
-  have hamp := InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors Jx GR Jy hsym htrans
-  rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq
-    .psi v m probeEnergy broadening disorderStrength hbar pMax radius]
-  dsimp only
-  simp_rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius,
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius]
-  simpa only [Matrix.trace_sub] using congrArg (fun z : ℂ => z + (starRingEnd ℂ) z) hamp
+  let JxNeg := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+    0 v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+  let JyNeg := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+    1 v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+  let GRNeg := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
+    .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+  exact (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq
+    .psi v m probeEnergy broadening disorderStrength hbar pMax radius).trans
+    (psi_trace_difference_eq_minors_of_parity Jx GR Jy JxNeg GRNeg JyNeg
+      (finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius
+        .retarded v m probeEnergy broadening disorderStrength hbar pMax radius)
+      (finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius
+        0 v m probeEnergy broadening disorderStrength hbar pMax radius)
+      (finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius
+        1 v m probeEnergy broadening disorderStrength hbar pMax radius)
+      hsym htrans)
 
 /-- A common in-plane spinor conjugation of the Green and current blocks
 cancels inside either Gaussian crossed trace topology, including the

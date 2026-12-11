@@ -28,7 +28,7 @@ private def createFieldCore : (Mode →₀ ℂ) →ₗ[ℂ]
   Finsupp.linearCombination ℂ completedCreate
 
 private theorem createFieldCore_anticomm (v w : Mode →₀ ℂ) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (star (createFieldCore v)) (createFieldCore w) =
+    ScalarExchange.qCommutator (-1 : ℂ) (star (createFieldCore v)) (createFieldCore w) =
       inner ℂ (Common.algebraicToCompleted v) (Common.algebraicToCompleted w) •
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
   classical
@@ -44,7 +44,7 @@ private theorem createFieldCore_anticomm (v w : Mode →₀ ℂ) :
         intro i hi
         simp only [Finsupp.notMem_support_iff.mp hi, map_zero, mul_zero]
       _ = _ := Finset.sum_congr rfl fun i _ => mul_comm _ _
-  have h : ScalarExchange.zetaCommutator (-1 : ℂ)
+  have h : ScalarExchange.qCommutator (-1 : ℂ)
       (∑ i ∈ v.support, star (v i) • completedAnnihilate i)
       (∑ j ∈ w.support, w j • completedCreate j) =
       ∑ i ∈ v.support, ∑ j ∈ w.support, (star (v i) * w j) •
@@ -74,7 +74,7 @@ private theorem norm_createFieldCore_le (v : Mode →₀ ℂ) :
   let u := Common.algebraicToCompleted v
   have hcar : star C * C + C * star C = inner ℂ u u •
       ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
-    simpa only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add] using
+    simpa only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add] using
       createFieldCore_anticomm v v
   apply C.opNorm_le_bound (norm_nonneg u)
   intro x
@@ -125,12 +125,12 @@ theorem completedCreateField_basisState (i : Mode) :
 
 /-- Creation fields anticommute for arbitrary square-summable one-particle coefficients. -/
 theorem completedAnticomm_createField_createField (v w : Common.CompletedFock Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (completedCreateField v)
+    ScalarExchange.qCommutator (-1 : ℂ) (completedCreateField v)
       (completedCreateField w) = 0 := by
   classical
   refine Common.algebraicToCompleted_denseRange.induction_on₂ ?_ ?_ v w
   · apply isClosed_eq
-    · simp only [ScalarExchange.zetaCommutator_eq]
+    · simp only [ScalarExchange.qCommutator_eq]
       fun_prop
     · fun_prop
   · intro a b
@@ -141,12 +141,12 @@ theorem completedAnticomm_createField_createField (v w : Common.CompletedFock Mo
 /-- The mixed CAR for square-summable coefficients: `{c(v)†, c(w)} = ⟨v,w⟩ I`, where
 `c` denotes the creation field and the inner product is conjugate-linear in its first argument. -/
 theorem completedAnticomm_adjoint_createField (v w : Common.CompletedFock Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (star (completedCreateField v))
+    ScalarExchange.qCommutator (-1 : ℂ) (star (completedCreateField v))
       (completedCreateField w) =
         inner ℂ v w • ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
   refine Common.algebraicToCompleted_denseRange.induction_on₂ ?_ ?_ v w
   · apply isClosed_eq
-    · simp only [ScalarExchange.zetaCommutator_eq]
+    · simp only [ScalarExchange.qCommutator_eq]
       fun_prop
     · fun_prop
   · intro a b
@@ -172,7 +172,7 @@ theorem inner_completedCreateField_vacuum (v w : Common.CompletedFock Mode) :
   have h := congrArg (fun T : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode =>
     T (completedBasisState (vacuum : Occupation Mode)))
       (completedAnticomm_adjoint_createField v w)
-  simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
+  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, add_apply,
     mul_apply_eq_comp, smul_apply, ContinuousLinearMap.id_apply,
     adjoint_completedCreateField_vacuum, map_zero, add_zero] at h
   rw [← ContinuousLinearMap.adjoint_inner_right (completedCreateField v),

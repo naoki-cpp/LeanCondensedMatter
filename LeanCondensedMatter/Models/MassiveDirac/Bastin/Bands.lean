@@ -69,11 +69,11 @@ theorem projectorBastinTraceIntegrand_eq_band_sum
       (bandProjectorOperator_completeOrthogonalIdempotents v m px py hE).toOrthogonalIdempotents
       (fun band : TwoBand =>
         scalarResolventCoefficient
-          (retardedSpectralParameter probeEnergy broadening)
+          (spectralParameter .retarded probeEnergy broadening)
           (bandEnergy band v m px py))
       (fun band : TwoBand =>
         scalarResolventCoefficient
-          (advancedSpectralParameter probeEnergy broadening)
+          (spectralParameter .advanced probeEnergy broadening)
           (bandEnergy band v m px py))
       (currentOperator 0 e v) (currentOperator 1 e v))
 

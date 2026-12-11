@@ -34,14 +34,13 @@ abbrev Site := RectangularSite 2 3
 abbrev OneParticleSpace := EuclideanSpace ℂ (SpinfulSite Site)
 
 /-- Center the open rectangle at (1/2, 1). -/
-def geometry : LatticeGeometry Site (ℝ × ℝ) where
-  position x := (((ofLex x).1.val : ℝ) - 1 / 2, ((ofLex x).2.val : ℝ) - 1)
+def geometry : Site → (ℝ × ℝ) := fun x => (((ofLex x).1.val : ℝ) - 1 / 2, ((ofLex x).2.val : ℝ) - 1)
 
 /-- With unit spacing and hbar these give hopping t = 1 and SOC c = 1/2. -/
 def params : HamiltonianParameters := ⟨1 / 2, 1, 1 / 2⟩
 
 /-- The actual finite Hermitian hopping used in both Hilbert-space realizations. -/
-def hopping : LocallyFiniteOperator ℂ (SpinfulSite Site) :=
+def hopping : (SpinfulSite Site →₀ ℂ) →ₗ[ℂ] (SpinfulSite Site →₀ ℂ) :=
   realSpaceRashbaHopping geometry (rectangularRashbaBonds params 1 1)
     (fun _ => 4) (fun _ => 1 / 2)
 
@@ -80,23 +79,23 @@ def conductivityYX : ℂ :=
   let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
   let channel := ResponseChannel.ofDisplacement 1 many.hamiltonian.1
     (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
-      ((spinfulGeometry geometry).directionalPosition (LinearMap.snd ℝ ℝ ℝ))
+      (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ))
       (spinOneBodyLinear 1 (SpinHalf.cartesianBasisVector .z))))
     (boundedDirectionalCurrent (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ)) 1
   QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
     ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
       (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
-      (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
+      (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional (7 / 10) (1 / 5))
 
 /-- The same physical benchmark splits into the one-body conventional spin
 current and torque dipole, each with its own source-induced contact.
 The symmetric product is formed before the Fock lift. -/
 theorem conductivityYX_eq_conventional_add_torque :
-    let X := (spinfulGeometry geometry).directionalPosition (LinearMap.snd ℝ ℝ ℝ)
+    let X := SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ)
     let m := spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z)
     let B := QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •
-      ⁅hopping.operator, (spinfulGeometry geometry).directionalPosition (LinearMap.fst ℝ ℝ ℝ)⁆
+      ⁅hopping, SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ)⁆
     let F := boundedOneBodyOperator (Site := SpinfulSite Site)
     let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
     let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
@@ -104,18 +103,18 @@ theorem conductivityYX_eq_conventional_add_torque :
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
     let J := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
-      (ConservationLaw.heisenbergEvolution 1 k X) m)
+      (ConservationLaw.heisenbergDerivation 1 k X) m)
     let P := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
-      X (ConservationLaw.heisenbergEvolution 1 k m))
+      X (ConservationLaw.heisenbergDerivation 1 k m))
     let σ := fun channel : ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Site)) =>
       QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
         ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
           (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
-            (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedExpectation (7 / 10) (1 / 5))
+            (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional (7 / 10) (1 / 5))
     conductivityYX =
-      σ { measured := J hopping.operator, source := F B, observableVariation := J (-B) } +
-      σ { measured := P hopping.operator, source := F B, observableVariation := P (-B) } := by
+      σ { measured := J hopping, source := F B, observableVariation := J (-B) } +
+      σ { measured := P hopping, source := F B, observableVariation := P (-B) } := by
   intro X m B F many data ψ J P σ
   have hB : F B = boundedDirectionalCurrent
       (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ) :=
@@ -123,12 +122,12 @@ theorem conductivityYX_eq_conventional_add_torque :
   have h := QuantumTheory.Transport.properCurrentConductivity_eq_add
     ⟨6, by norm_num⟩ many
     (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
-        (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedExpectation
-    F hopping.operator X m B rfl (7 / 10) (1 / 5) (by norm_num)
+        (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional
+    F hopping X m B rfl (7 / 10) (1 / 5) (by norm_num)
   change σ (ResponseChannel.ofDisplacement 1 many.hamiltonian.1
       (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1) =
-    σ { measured := J hopping.operator, source := F B, observableVariation := J (-B) } +
-    σ { measured := P hopping.operator, source := F B, observableVariation := P (-B) } at h
+    σ { measured := J hopping, source := F B, observableVariation := J (-B) } +
+    σ { measured := P hopping, source := F B, observableVariation := P (-B) } at h
   rw [hB] at h ⊢
   exact h
 
@@ -138,11 +137,11 @@ theorem conductivityYX_eq_finiteLehmannTable :
     let K := hopping
     let D := SecondQuantization.Common.finiteHilbertOperatorAlgEquiv
       (LinearMap.symmetrizedProduct (K := ℂ)
-        ((spinfulGeometry geometry).directionalPosition (LinearMap.snd ℝ ℝ ℝ))
+        (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ))
         (spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z)))
     let B := SecondQuantization.Common.finiteHilbertOperatorAlgEquiv
       (QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •
-        ⁅K.operator, (spinfulGeometry geometry).directionalPosition (LinearMap.fst ℝ ℝ ℝ)⁆)
+        ⁅K, SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ)⁆)
     conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5)
       (finiteLehmannTableOfEigenbasis system
         (EnergyEigenbasisLehmannData.ofSingleOccupied system occupied) D B) / 6 := by
@@ -150,10 +149,10 @@ theorem conductivityYX_eq_finiteLehmannTable :
   let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
   let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
   have hH : many.hamiltonian.1 = finiteSecondQuantization system.hamiltonian.1 :=
-    (finiteSecondQuantization_ofAlgebraic hopping.operator).symm
+    (finiteSecondQuantization_ofAlgebraic hopping).symm
   have hD : finiteSecondQuantization D = boundedOneBodyOperator
       (LinearMap.symmetrizedProduct (K := ℂ)
-        ((spinfulGeometry geometry).directionalPosition (LinearMap.snd ℝ ℝ ℝ))
+        (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ))
         (spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z))) :=
     finiteSecondQuantization_ofAlgebraic _
   have hB : finiteSecondQuantization B = boundedDirectionalCurrent

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Algebra.ScalarExchange
+import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.ExchangeAlgebra
@@ -16,7 +16,7 @@ annihilation operators defined in `CreationAnnihilation.lean`:
 * `{aᵢ, aⱼ†} = δᵢⱼ` (`anticomm_annihilate_create`)
 
 The endpoint theorems state these relations directly through the canonical `ζ = -1`
-`ScalarExchange.zetaCommutator`; this module does not define a second raw anticommutator operator.
+`ScalarExchange.qCommutator`; this module does not define a second raw anticommutator operator.
 -/
 
 namespace SecondQuantization
@@ -75,8 +75,8 @@ private theorem annihilate_basisState_toggle (i : Mode) (n : Occupation Mode) :
 /-! ## `{aᵢ†, aⱼ†} = 0` -/
 
 private theorem anticomm_create_create_basisState (i j : Mode) (n : Occupation Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (create i) (create j) (basisState n) = 0 := by
-  rw [ScalarExchange.zetaCommutator_apply, neg_one_smul, sub_neg_eq_add,
+    ScalarExchange.qCommutator (-1 : ℂ) (create i) (create j) (basisState n) = 0 := by
+  rw [ScalarExchange.qCommutator_apply, neg_one_smul, sub_neg_eq_add,
     create_basisState_toggle, map_smul, create_basisState_toggle,
     create_basisState_toggle, map_smul, create_basisState_toggle,
     toggleOccupation_comm i j n]
@@ -96,25 +96,25 @@ private theorem anticomm_create_create_basisState (i j : Mode) (n : Occupation M
         simpa [createCoeff, hi, hj, insertOccupation, hij, Ne.symm hij] using hsign
 
 theorem anticomm_create_create (i j : Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (create i) (create j) = 0 := by
+    ScalarExchange.qCommutator (-1 : ℂ) (create i) (create j) = 0 := by
   apply Common.linearMap_ext_basisState
   intro n
-  change ScalarExchange.zetaCommutator (-1 : ℂ) (create i) (create j) (basisState n) =
+  change ScalarExchange.qCommutator (-1 : ℂ) (create i) (create j) (basisState n) =
     (0 : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) (basisState n)
   rw [anticomm_create_create_basisState, LinearMap.zero_apply]
 
 /-- **`cᵢ† cᵢ† = 0`**: the same-mode consequence of `{cᵢ†, cᵢ†} = 0`. -/
 theorem create_comp_self (i : Mode) : create i * create i = 0 := by
   have h := anticomm_create_create (Mode := Mode) i i
-  simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, ← two_smul ℂ] at h
+  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, ← two_smul ℂ] at h
   norm_num at h
   exact h
 
 /-! ## `{aᵢ, aⱼ} = 0` -/
 
 private theorem anticomm_annihilate_annihilate_basisState (i j : Mode) (n : Occupation Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (annihilate i) (annihilate j) (basisState n) = 0 := by
-  rw [ScalarExchange.zetaCommutator_apply, neg_one_smul, sub_neg_eq_add,
+    ScalarExchange.qCommutator (-1 : ℂ) (annihilate i) (annihilate j) (basisState n) = 0 := by
+  rw [ScalarExchange.qCommutator_apply, neg_one_smul, sub_neg_eq_add,
     annihilate_basisState_toggle, map_smul, annihilate_basisState_toggle,
     annihilate_basisState_toggle, map_smul, annihilate_basisState_toggle,
     toggleOccupation_comm i j n]
@@ -133,26 +133,26 @@ private theorem anticomm_annihilate_annihilate_basisState (i j : Mode) (n : Occu
         simp [annihilateCoeff, hi, hj, removeOccupation]
 
 theorem anticomm_annihilate_annihilate (i j : Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (annihilate i) (annihilate j) = 0 := by
+    ScalarExchange.qCommutator (-1 : ℂ) (annihilate i) (annihilate j) = 0 := by
   apply Common.linearMap_ext_basisState
   intro n
-  change ScalarExchange.zetaCommutator (-1 : ℂ) (annihilate i) (annihilate j) (basisState n) =
+  change ScalarExchange.qCommutator (-1 : ℂ) (annihilate i) (annihilate j) (basisState n) =
     (0 : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) (basisState n)
   rw [anticomm_annihilate_annihilate_basisState, LinearMap.zero_apply]
 
 /-- **`cᵢ cᵢ = 0`**: the same-mode consequence of `{cᵢ, cᵢ} = 0`. -/
 theorem annihilate_comp_self (i : Mode) : annihilate i * annihilate i = 0 := by
   have h := anticomm_annihilate_annihilate (Mode := Mode) i i
-  simp only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add, ← two_smul ℂ] at h
+  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add, ← two_smul ℂ] at h
   norm_num at h
   exact h
 
 /-! ## `{aᵢ, aⱼ†} = δᵢⱼ` -/
 
 theorem anticomm_annihilate_create_basisState (i j : Mode) (n : Occupation Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (annihilate i) (create j) (basisState n) =
+    ScalarExchange.qCommutator (-1 : ℂ) (annihilate i) (create j) (basisState n) =
       if i = j then basisState n else 0 := by
-  rw [ScalarExchange.zetaCommutator_apply, neg_one_smul, sub_neg_eq_add,
+  rw [ScalarExchange.qCommutator_apply, neg_one_smul, sub_neg_eq_add,
     create_basisState_toggle, map_smul, annihilate_basisState_toggle,
     annihilate_basisState_toggle, map_smul, create_basisState_toggle]
   rcases eq_or_ne i j with rfl | hij
@@ -185,25 +185,25 @@ theorem anticomm_annihilate_create_basisState (i j : Mode) (n : Occupation Mode)
           hij, Ne.symm hij]
 
 theorem anticomm_annihilate_create (i j : Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (annihilate i) (create j) =
+    ScalarExchange.qCommutator (-1 : ℂ) (annihilate i) (create j) =
       if i = j then LinearMap.id else 0 := by
   rcases eq_or_ne i j with rfl | hij
   · rw [ite_eq_left rfl]
     exact Common.linearMap_ext_basisState fun n => by
-      change ScalarExchange.zetaCommutator (-1 : ℂ) (annihilate i) (create i) (basisState n) =
+      change ScalarExchange.qCommutator (-1 : ℂ) (annihilate i) (create i) (basisState n) =
         (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) (basisState n)
       rw [anticomm_annihilate_create_basisState, ite_eq_left rfl, LinearMap.id_apply]
   · rw [ite_eq_right hij]
     exact Common.linearMap_ext_basisState fun n => by
-      change ScalarExchange.zetaCommutator (-1 : ℂ) (annihilate i) (create j) (basisState n) =
+      change ScalarExchange.qCommutator (-1 : ℂ) (annihilate i) (create j) (basisState n) =
         (0 : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) (basisState n)
       rw [anticomm_annihilate_create_basisState, ite_eq_right hij, LinearMap.zero_apply]
 
 /-- **`{cᵢ†, cⱼ} = δᵢⱼ`**: the creation-first mirror of `anticomm_annihilate_create`. -/
 theorem anticomm_create_annihilate (i j : Mode) :
-    ScalarExchange.zetaCommutator (-1 : ℂ) (create i) (annihilate j) =
+    ScalarExchange.qCommutator (-1 : ℂ) (create i) (annihilate j) =
       if i = j then LinearMap.id else 0 := by
-  simpa only [ScalarExchange.zetaCommutator_eq, neg_one_smul, sub_neg_eq_add,
+  simpa only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add,
     add_comm, eq_comm] using anticomm_annihilate_create j i
 
 /-! ## Exchange-algebra instance and occupation projector -/

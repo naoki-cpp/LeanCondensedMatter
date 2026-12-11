@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -92,15 +93,15 @@ private theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMome
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient,
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm]
     simp only [inPlaneLadderAction_apply_x, finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
-      Matrix.transpose_apply, inPlaneRotationMatrix_apply_x_x, inPlaneRotationMatrix_apply_y_x]
+      Matrix.transpose_apply, inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x]
     dsimp [q, solved, radialRung, same]
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
       finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
     simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      inPlaneRotationMatrix_apply_x_x, inPlaneRotationMatrix_apply_y_x,
-      inPlaneCoefficientVector]
+      inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_y_x,
+      pauliSandwichInPlaneCoefficients]
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, mul_inv_rev]
     dsimp only [pref] at hpref ⊢
     set dRinv : ℂ :=

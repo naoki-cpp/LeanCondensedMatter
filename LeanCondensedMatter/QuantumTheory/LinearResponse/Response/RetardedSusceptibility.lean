@@ -2,6 +2,7 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
 import Mathlib.Tactic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.LinearAlgebra.BilinearMap
 
 set_option linter.style.header false
 
@@ -47,7 +48,7 @@ variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
 /-- The two-time commutator susceptibility before imposing causal support. -/
 noncomputable def commutatorSusceptibility
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (t s : ℝ) : ℂ :=
   (Complex.I / (hbar : ℂ)) *
     expectation
@@ -57,7 +58,7 @@ noncomputable def commutatorSusceptibility
 /-- A norm-continuous orbit of the measured observable gives a continuous scalar commutator
 kernel. No boundedness assumption on the generator is needed. -/
 theorem continuous_commutatorSusceptibility_timeDifference
-    (expectation : NormalizedExpectation H) (A B : H →L[ℂ] H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H)
     (hA : Continuous (fun τ : ℝ => heisenbergEvolution U τ A)) :
     Continuous (fun τ : ℝ => commutatorSusceptibility U hbar expectation A B τ 0) := by
   have hcomm : Continuous (fun τ : ℝ =>
@@ -88,7 +89,7 @@ theorem norm_lie_heisenbergEvolution_le (A B : H →L[ℂ] H) (t s : ℝ) :
 
 /-- A unitary group gives uniform scalar commutator bounds without any continuity assumption. -/
 theorem norm_commutatorSusceptibility_le
-    (expectation : NormalizedExpectation H) (A B : H →L[ℂ] H) (t s : ℝ) :
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) (t s : ℝ) :
     ‖commutatorSusceptibility U hbar expectation A B t s‖ ≤
       ‖Complex.I / (hbar : ℂ)‖ * ‖expectation.toContinuousLinearMap‖ *
         (2 * ‖A‖ * ‖B‖) := by
@@ -109,13 +110,13 @@ theorem norm_commutatorSusceptibility_le
 /-- The retarded susceptibility is the commutator susceptibility in the causal region and zero
 when the source time lies after the observation time. -/
 noncomputable def retardedSusceptibility
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (t s : ℝ) : ℂ :=
   if s ≤ t then commutatorSusceptibility U hbar expectation A B t s else 0
 
 @[simp]
 theorem retardedSusceptibility_eq_commutatorSusceptibility_of_le
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) {t s : ℝ} (h : s ≤ t) :
     retardedSusceptibility U hbar expectation A B t s =
       commutatorSusceptibility U hbar expectation A B t s := by
@@ -125,7 +126,7 @@ theorem retardedSusceptibility_eq_commutatorSusceptibility_of_le
 commutator variation of a fixed observable, with an arbitrary source factor.
 The sign corresponds to a Hamiltonian perturbation `-f B`. -/
 theorem retardedSusceptibility_sameTime_eq_commutatorVariation
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (D B : H →L[ℂ] H) (factor : ℂ) (t : ℝ) :
     expectation (heisenbergEvolution U t
       (factor • ((Complex.I / (hbar : ℂ)) • ⁅-B, D⁆))) =
@@ -146,7 +147,7 @@ theorem retardedSusceptibility_sameTime_eq_commutatorVariation
 /-- The retarded susceptibility has causal support: it vanishes when `t < s`. -/
 @[simp]
 theorem retardedSusceptibility_eq_zero_of_lt
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) {t s : ℝ} (h : t < s) :
     retardedSusceptibility U hbar expectation A B t s = 0 := by
   simp [retardedSusceptibility, not_le.mpr h]
@@ -154,7 +155,7 @@ theorem retardedSusceptibility_eq_zero_of_lt
 /-- A stationary expectation reduces the two-time commutator susceptibility to a function of the
 time difference. -/
 theorem commutatorSusceptibility_eq_timeDifference_of_stationary
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary U expectation)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     commutatorSusceptibility U hbar expectation A B t s =
@@ -177,7 +178,7 @@ theorem commutatorSusceptibility_eq_timeDifference_of_stationary
 /-- Under stationarity, the retarded kernel is the causal extension of a one-time-difference
 susceptibility. -/
 theorem retardedSusceptibility_eq_timeDifference_of_stationary
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary U expectation)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     retardedSusceptibility U hbar expectation A B t s =
@@ -192,71 +193,35 @@ theorem retardedSusceptibility_eq_timeDifference_of_stationary
   · have hdiff : ¬ 0 ≤ t - s := fun hnonneg => h (sub_nonneg.mp hnonneg)
     simp [retardedSusceptibility, h, hdiff]
 
-/-- The scalar-source response integral is the causal convolution with the retarded
-susceptibility. -/
-theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
-    (expectation : NormalizedExpectation H)
-    (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ} (ht : 0 ≤ t) :
-    ((Complex.I / (hbar : ℂ)) •
-      ∫ s in (0 : ℝ)..t,
-        (f s : ℂ) *
-          expectation
-            ⁅heisenbergEvolution U t A,
-              heisenbergEvolution U s B⁆) =
-      ∫ s in (0 : ℝ)..t,
-        (f s : ℂ) * retardedSusceptibility U hbar expectation A B t s := by
-  rw [← intervalIntegral.integral_smul]
-  apply intervalIntegral.integral_congr
-  intro s hs
-  have hs' : s ∈ Icc (0 : ℝ) t := by
-    simpa [uIcc_of_le ht] using hs
-  simp [retardedSusceptibility, hs'.2, commutatorSusceptibility, smul_eq_mul]
-  ring
-
-/-- With source and times fixed, retarded susceptibility is a complex-linear functional of the
-measured observable. -/
-noncomputable def retardedSusceptibilityMeasuredLinearMap
-    (expectation : NormalizedExpectation H)
-    (source : H →L[ℂ] H) (t s : ℝ) :
-    (H →L[ℂ] H) →ₗ[ℂ] ℂ where
-  toFun := fun measured =>
-    retardedSusceptibility U hbar expectation measured source t s
-  map_add' := fun A₁ A₂ => by
-    by_cases h : s ≤ t
-    · simp [retardedSusceptibility, commutatorSusceptibility,
-        LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
-      ring
-    · simp [retardedSusceptibility, h]
-  map_smul' := fun c A => by
-    by_cases h : s ≤ t
-    · simp [retardedSusceptibility, commutatorSusceptibility,
-        LieRing.of_associative_ring_bracket, h, smul_eq_mul]
-      ring
-    · simp [retardedSusceptibility, h]
-
-
-/-- With the measured observable and times fixed, the retarded kernel is also
-complex-linear in the source-coupling operator. Together with
-`retardedSusceptibilityMeasuredLinearMap`, this supplies the two independent
-linear slots needed for spatial symmetries mixing current components. -/
-noncomputable def retardedSusceptibilitySourceLinearMap
-    (expectation : NormalizedExpectation H)
-    (measured : H →L[ℂ] H) (t s : ℝ) :
-    (H →L[ℂ] H) →ₗ[ℂ] ℂ where
-  toFun := fun source =>
-    retardedSusceptibility U hbar expectation measured source t s
-  map_add' := fun B₁ B₂ => by
-    by_cases h : s ≤ t
-    · simp [retardedSusceptibility, commutatorSusceptibility,
-        LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
-      ring
-    · simp [retardedSusceptibility, h]
-  map_smul' := fun c B => by
-    by_cases h : s ≤ t
-    · simp [retardedSusceptibility, commutatorSusceptibility,
-        LieRing.of_associative_ring_bracket, h, smul_eq_mul]
-      ring
-    · simp [retardedSusceptibility, h]
+/-- The retarded response kernel is complex-bilinear in the measured and source operators. -/
+noncomputable def retardedSusceptibilityBilinearMap
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (t s : ℝ) :
+    (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) →ₗ[ℂ] ℂ :=
+  LinearMap.mk₂ ℂ (fun A B => retardedSusceptibility U hbar expectation A B t s)
+    (fun A₁ A₂ B => by
+      by_cases h : s ≤ t
+      · simp [retardedSusceptibility, commutatorSusceptibility,
+          LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
+        ring
+      · simp [retardedSusceptibility, h])
+    (fun c A B => by
+      by_cases h : s ≤ t
+      · simp [retardedSusceptibility, commutatorSusceptibility,
+          LieRing.of_associative_ring_bracket, h, smul_eq_mul]
+        ring
+      · simp [retardedSusceptibility, h])
+    (fun A B₁ B₂ => by
+      by_cases h : s ≤ t
+      · simp [retardedSusceptibility, commutatorSusceptibility,
+          LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
+        ring
+      · simp [retardedSusceptibility, h])
+    (fun c A B => by
+      by_cases h : s ≤ t
+      · simp [retardedSusceptibility, commutatorSusceptibility,
+          LieRing.of_associative_ring_bracket, h, smul_eq_mul]
+        ring
+      · simp [retardedSusceptibility, h])
 
 end
 end LinearResponse

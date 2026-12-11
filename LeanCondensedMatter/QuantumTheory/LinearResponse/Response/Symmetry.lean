@@ -38,14 +38,14 @@ theorem heisenbergEvolution_symmetry
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (t : ℝ) (A : H →L[ℂ] H) :
     heisenbergEvolution U t (Φ A) = Φ (heisenbergEvolution U t A) := by
-  simp only [heisenbergEvolution_apply, map_mul, map_star, hU t]
+  simp only [Unitary.conjStarAlgAut_star_apply, map_mul, map_star, hU t]
 
 /-- A symmetry-invariant equilibrium expectation has invariant commutator
 susceptibility when *both* measured and source operators are transformed. -/
 theorem commutatorSusceptibility_symmetry
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     commutatorSusceptibility U hbar expectation (Φ A) (Φ B) t s =
@@ -62,7 +62,7 @@ The causal support condition is untouched by a unitary spatial symmetry. -/
 theorem retardedSusceptibility_symmetry
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     retardedSusceptibility U hbar expectation (Φ A) (Φ B) t s =
@@ -77,7 +77,7 @@ microscopic symmetry as the retarded kernel. -/
 theorem expectation_heisenbergEvolution_symmetry
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (C : H →L[ℂ] H) (t : ℝ) :
     expectation (heisenbergEvolution U t (Φ C)) =
@@ -92,7 +92,7 @@ theorem ResponseChannel.causalResponse_symmetry
     (channel : ResponseChannel H)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (f : ℝ → ℝ) (t : ℝ) :
     ({ measured := Φ channel.measured,
@@ -130,7 +130,7 @@ theorem retardedSusceptibility_indexEquiv
     (p : I ≃ I) (q : J ≃ J)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = measured (p i))
     (hSource : ∀ j, Φ (source j) = source (q j))
@@ -155,7 +155,7 @@ theorem ResponseChannel.causalResponse_indexEquiv
     (p : I ≃ I) (q : J ≃ J)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = measured (p i))
     (hSource : ∀ j, Φ (source j) = source (q j))
@@ -198,7 +198,7 @@ theorem retardedSusceptibility_linearMixing
     (R : I → I → ℂ) (S : J → J → ℂ)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = ∑ k, R i k • measured k)
     (hSource : ∀ j, Φ (source j) = ∑ l, S j l • source l)
@@ -214,10 +214,10 @@ theorem retardedSusceptibility_linearMixing
         ∑ l, S j l *
           retardedSusceptibility U hbar expectation (measured k) (source l) t s := by
     change
-      (retardedSusceptibilitySourceLinearMap U hbar expectation (measured k) t s)
+      (retardedSusceptibilityBilinearMap U hbar expectation t s (measured k))
           (∑ l, S j l • source l) =
         ∑ l, S j l *
-          (retardedSusceptibilitySourceLinearMap U hbar expectation (measured k) t s)
+          (retardedSusceptibilityBilinearMap U hbar expectation t s (measured k))
             (source l)
     simp only [map_sum, map_smul, smul_eq_mul]
   have hMeasuredLinear :
@@ -228,12 +228,12 @@ theorem retardedSusceptibility_linearMixing
           retardedSusceptibility U hbar expectation (measured k)
             (∑ l, S j l • source l) t s := by
     change
-      (retardedSusceptibilityMeasuredLinearMap U hbar expectation
-        (∑ l, S j l • source l) t s)
+      ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip
+        (∑ l, S j l • source l))
           (∑ k, R i k • measured k) =
         ∑ k, R i k *
-          (retardedSusceptibilityMeasuredLinearMap U hbar expectation
-            (∑ l, S j l • source l) t s) (measured k)
+          ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip
+        (∑ l, S j l • source l)) (measured k)
     simp only [map_sum, map_smul, smul_eq_mul]
   have hsym := retardedSusceptibility_symmetry U Φ hU hbar expectation hω
     (measured i) (source j) t s
@@ -264,7 +264,7 @@ theorem expectation_heisenbergEvolution_linearMixing
     (R : I → I → ℂ) (S : J → J → ℂ)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hVariation : ∀ i j,
       Φ (variation i j) =
@@ -292,7 +292,7 @@ theorem ResponseChannel.causalResponse_linearMixing
     (R : I → I → ℂ) (S : J → J → ℂ)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = ∑ k, R i k • measured k)
     (hSource : ∀ j, Φ (source j) = ∑ l, S j l • source l)

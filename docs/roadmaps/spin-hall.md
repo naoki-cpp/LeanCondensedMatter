@@ -183,7 +183,7 @@ explicit input rather than implicitly set to zero. The finite-grid retarded Kubo
 kernel is evaluated directly with the existing `ResponseChannel.retardedKernel`
 and `freePropagatorGroup` APIs. Spin-polarization linearity follows from the
 linearity of `spinOneBodyLinear`, the symmetric product, the bounded one-body lift, and
-`retardedSusceptibilityMeasuredLinearMap`; redundant model-local wrappers were
+the measured slot of `retardedSusceptibilityBilinearMap`; redundant model-local wrappers were
 deleted instead of introducing duplicate theorems.
 
 This is a momentum-grid (not real-space) realization, so the electric source is
@@ -209,7 +209,7 @@ Rashba Hamiltonian and physical spin operator `S(n)`, the exact Heisenberg ident
 
 If a position representation also satisfies the *explicit* assumption
 `δ_H(X_i) = v_i`, the first term is the existing conventional spin current;
-the second term is the torque dipole. `map_heisenbergEvolution_symmetrizedProduct` lifts this identity to the full finite
+the second term is the torque dipole. `map_heisenbergDerivation_symmetrizedProduct` lifts this identity to the full finite
 fermionic Fock space, with the bounded lift of the symmetric velocity/spin product as the conventional term.
 
 **Important limitation:** a finite set of sampled momenta alone does not
@@ -277,7 +277,7 @@ conductivity.
 
 Rather than introduce a second lattice geometry or assume a momentum-block
 position, the existing `Geometry.Lattice.Discrete` module provides
-`LatticeGeometry.directionalPosition`. It uses the physical site coordinates
+`SiteGeometry.directionalPosition`. It uses the physical site coordinates
 and the existing site projectors,
 
 ```text
@@ -286,7 +286,7 @@ X_i = Σ_x r_i(x) |x><x|.
 ```
 
 The latter identity is proved by
-`LatticeGeometry.lie_directionalPosition_latticeKet` for arbitrary one-particle
+`Finsupp.lie_diagonalOperator_single_apply` for arbitrary one-particle
 endomorphisms and directions, including locally finite hopping operators. This fixes the algebraic
 real-space velocity as `(i/ℏ)[H,X_i]` with the same oriented displacement
 used by geometric bond currents. It does not assert equality with the
@@ -303,7 +303,7 @@ The existing `Geometry.Lattice.Discrete` and
 commutator to the already-defined geometric Peierls current, rather than
 introducing another velocity/current implementation.
 
-`LocallyFiniteOperator.lie_diagonalOperator_eq_bondSum` identifies the commutator
+`Finsupp.lie_diagonalOperator_eq_bondSum` identifies the commutator
 for arbitrary diagonal tests with the pair flux. `oneParticleChargeFluxBalance`
 constructs the intrinsic source-free balance before choosing spatial positions.
 Evaluating its balance at a position test gives
@@ -326,7 +326,7 @@ separate milestones. Contact terms retain the existing Peierls convention.
 ## Real-space Rashba hopping on arbitrary finite planar lattices (partial R4)
 
 `Models.RashbaExchange.RealSpaceHopping` takes an arbitrary finite spatial
-site type, its `LatticeGeometry` in the plane, a directed bond table
+site type, its coordinate map into the plane, a directed bond table
 `Site → Site → Option (ℝ × ℝ)`, and real onsite energies and exchange
 splittings. The existing `SpinfulLattice.spinfulGeometry` assigns both spin
 modes the same position. For target minus source displacement d, the
@@ -355,9 +355,9 @@ the Hamiltonian construction or current APIs. Matching continuum
 dispersion requires geometry-specific coefficients and a separate
 limit theorem; it is not asserted for arbitrary bond tables.
 
-The shared `LocallyFiniteOperator.ofFiniteAmplitudes` uses actual nonzero
-amplitude support. Position and charge current consume the same model
-via `spinfulGeometry`, `LatticeGeometry.directionalPosition` and
+The shared `LinearMap.ofFiniteAmplitudes` constructs the ordinary free-module
+endomorphism directly from the finite amplitude table. Position and charge current consume the same model
+via `spinfulGeometry`, `SiteGeometry.directionalPosition` and
 `boundedDirectionalCurrent_eq_bondSum`. No periodic-boundary
 position operator, Fourier equivalence or physical spin contact response
 is asserted. Physical square-lattice parameters take positive mass,
@@ -370,15 +370,15 @@ derivative of a symmetrized position–observable dipole, with its decomposition
 obtained from the existing symmetric-product commutator rule. A source-free flux
 requires the source to factor through differential tests; only a representation
 of the full evolution gives the corresponding coordinate current.
-`QuantumTheory.ConservationLaw.map_heisenbergEvolution_symmetrizedProduct` lifts it through
+`QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct` lifts it through
 any linear observable realization (including the bounded one-body lift), forming the
 symmetric products **before** second quantization. The earlier momentum
 spin-displacement proofs consume these shared results rather than repeat
-their algebra. The separate `map_heisenbergEvolution` theorem uses a Lie homomorphism
+their algebra. The separate `map_heisenbergDerivation` theorem uses a Lie homomorphism
 when the generator itself is transported.
 
 Specializing the same generic theorem to the actual `realSpaceRashbaHopping`
-Hamiltonian and `(spinfulGeometry geometry).directionalPosition direction` on
+Hamiltonian and `SiteGeometry.directionalPosition (spinfulGeometry geometry) direction` on
 an arbitrary finite planar lattice, with `v_i = δ_H X_i` and `τ_a = δ_H S_a`, gives
 
 ```text
@@ -440,8 +440,8 @@ construction, not yet a stationary-state benchmark, a norm
 derivative/perturbed-expectation theorem for the full Peierls
 family, a local torque-divergence law, or a bulk/DC conductivity
 limit. For affine source perturbations, reuse
-`ResponseChannel.hasDerivAt_affineSourceCoupledExpectation_zero_of_bound_retarded`
-under its stated self-adjointness and analytic hypotheses.
+`ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded`
+with the actual observable path, its value and derivative at zero, and the stated self-adjointness and analytic hypotheses.
 
 **Finite-volume DC caution.** The global displacement is bounded on
 each finite lattice. In a stationary state of the same finite closed
@@ -623,7 +623,7 @@ evaluation is the specialization
 `adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable`.
 It only requires probability one at the occupied orbital; nonnegative
 normalized probabilities force all other weights to vanish, as shown by
-`eigenbasisNormalizedExpectation_eq_pure_of_single`. The one-body and
+`eigenbasisNormalizedFunctional_eq_pure_of_single`. The one-body and
 many-body Hamiltonians must be related by finite second quantization and
 use the same hbar; these are explicit hypotheses.
 
