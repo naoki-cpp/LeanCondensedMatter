@@ -139,8 +139,9 @@ theorem ExternalInsertionWickDiagram.mixedPairingValue_eq {E n : ℕ}
   have h : (((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).trans
       d.vertexDiagramLegEquiv).trans d.vertexDiagramLegEquiv.symm) =
         externalInsertionMixedTimeAmbientPositionEquiv externalTime σ := by
-    ext i
-    simp
+    apply Equiv.ext
+    intro i
+    exact d.vertexDiagramLegEquiv.symm_apply_apply _
   rw [h]
   rfl
 
