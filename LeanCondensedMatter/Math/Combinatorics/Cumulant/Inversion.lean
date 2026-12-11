@@ -26,7 +26,7 @@ namespace Finpartition
 /-- Cumulant transform obtained by Möbius inversion on nonempty partition supports,
 with zero empty-set value (the constant coefficient of a normalized formal logarithm). -/
 noncomputable def cumulantFromMoment (m : Finset α → R) (S : Finset α) : R :=
-  if S = ∅ then 0 else weightedMomentFromCumulant (fun _ π => mu R π ⊤) m S
+  if S = ∅ then 0 else weightedPartitionSum (fun _ π => mu R π ⊤) m S
 
 /-- The empty cumulant vanishes independently of the input moment function. -/
 @[simp]
@@ -48,7 +48,7 @@ theorem cumulantFromMoment_momentFromCumulant (κ : Finset α → R)
   rw [hIic] at hmain
   rw [partitionProduct_top hS κ] at hmain
   rw [hmain, cumulantFromMoment, ite_eq_right (show S ≠ ∅ from hS),
-    weightedMomentFromCumulant]
+    weightedPartitionSum]
   exact Finset.sum_congr rfl fun π _ => by rw [sum_Iic_partitionProduct_eq κ π]
 
 /-- Möbius-weighted refinement sums factor into blockwise cumulants. -/
@@ -72,7 +72,7 @@ theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
       apply Finset.prod_congr rfl
       intro B _
       rw [cumulantFromMoment, ite_eq_right (show (B : Finset α) ≠ ∅ from π.ne_bot B.2),
-        weightedMomentFromCumulant]
+        weightedPartitionSum]
     _ = _ := Finset.prod_coe_sort π.parts (cumulantFromMoment m)
 
 /-- Reverse pointwise inversion, by triangular uniqueness of the unit-top Möbius-weighted
@@ -80,7 +80,7 @@ transform. The empty-set value of the input moment is immaterial. -/
 theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     {S : Finset α} (hS : S ≠ ⊥) :
     momentFromCumulant (cumulantFromMoment m) S = m S := by
-  refine eq_on_nonempty_of_weightedMomentFromCumulant_eq
+  refine eq_on_nonempty_of_weightedPartitionSum_eq
     (fun _ π => mu R π ⊤) (fun _ => by rw [mu_self])
     (momentFromCumulant (cumulantFromMoment m)) m ?_ hS
   intro T _ hT
