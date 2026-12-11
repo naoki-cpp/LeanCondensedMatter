@@ -10,7 +10,9 @@ set_option linter.style.header false
 
 A permutation of `Fin (2 * n)` presents a perfect pairing when its two-element blocks list
 every normalized pair, possibly with reversed endpoints. Its sign is the product of the
-within-block reversal parity and the pairing crossing parity.
+within-block reversal parity and the pairing crossing parity. With all endpoints in increasing
+order, this is the usual Pfaffian matching sign `(-1)^cross(M)` (Eisenkölbl, Ishikawa and
+Zeng, https://arxiv.org/abs/1311.6691); reversing an endpoint pair contributes an extra minus sign.
 
 The geometric parity calculation works on any finite linear order. The permutation-sign statement
 uses the explicit consecutive two-slot block coordinates of `Fin (2 * n)` and does not choose a
