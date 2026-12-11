@@ -40,7 +40,7 @@ theorem commute_freePropagator_of_commute_hamiltonian
 theorem heisenbergEvolution_eq_self_of_commute_hamiltonian
     (A : H →L[ℂ] H) (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     heisenbergEvolution (freePropagatorGroup system) t A = A := by
-  rw [heisenbergEvolution_apply]
+  rw [Unitary.conjStarAlgAut_star_apply]
   exact (commute_unitary_iff_star_left_conjugate
     ((freePropagatorGroup system) (Multiplicative.ofAdd t)).property).mp
       (commute_freePropagator_of_commute_hamiltonian system A hA t)
@@ -58,7 +58,8 @@ theorem expectation_evolveDensityOperator_eq_of_commute_hamiltonian
     (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     (evolveDensityOperator system ρ t).expectation A = ρ.expectation A := by
   rw [evolveDensityOperator, DensityOperator.expectation_unitaryConjugate,
-    ← heisenbergEvolution_apply (freePropagatorGroup system) t A,
+    ← Unitary.conjStarAlgAut_star_apply (S := ℂ)
+      (freePropagatorGroup system (Multiplicative.ofAdd t)) A,
     heisenbergEvolution_eq_self_of_commute_hamiltonian system A hA t]
 
 /-- The Hamiltonian expectation is conserved in every density state. -/
@@ -93,7 +94,7 @@ theorem isStationary_toNormalizedFunctional_of_commute_hamiltonian
   intro t A
   rw [DensityOperator.toNormalizedFunctional_apply,
     DensityOperator.toNormalizedFunctional_apply]
-  rw [heisenbergEvolution_apply,
+  rw [Unitary.conjStarAlgAut_star_apply,
     ← ρ.expectation_unitaryConjugate (freePropagatorGroup system (Multiplicative.ofAdd t)) A]
   exact congrArg (fun σ : DensityOperator H => σ.expectation A)
     (evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ t)

@@ -53,7 +53,7 @@ theorem isStationary_grandCanonicalGibbsDensityOperator
   apply tsum_congr
   intro n
   congr 1
-  simp only [heisenbergEvolution_apply, LinearPMap.stoneEvolutionUnitaryGroup_apply,
+  simp only [Unitary.conjStarAlgAut_star_apply, LinearPMap.stoneEvolutionUnitaryGroup_apply,
     mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_right, completedHilbertBasis_apply]
   exact LinearPMap.inner_stoneEvolution_eigenvector _ _

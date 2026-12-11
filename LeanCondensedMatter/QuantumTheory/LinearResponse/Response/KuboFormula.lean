@@ -166,7 +166,7 @@ theorem hasDerivAt_timeDependentPerturbedObservable_zero_of_bound
     hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hM hV ht
   have hAi : HasDerivAt (fun lam => heisenbergEvolution U t (A lam))
       (heisenbergEvolution U t A') 0 := by
-    simpa only [heisenbergEvolution_apply] using
+    simpa only [Unitary.conjStarAlgAut_star_apply] using
       (hA.const_mul (star (U (Multiplicative.ofAdd t) : H →L[ℂ] H))).mul_const
         (U (Multiplicative.ofAdd t) : H →L[ℂ] H)
   simpa [timeDependentPerturbedObservable, ContinuousLinearMap.adjointConjugate] using
