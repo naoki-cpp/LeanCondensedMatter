@@ -56,58 +56,6 @@ noncomputable def finiteConductivityTableValue
   (finiteLehmannTableResponse hbar omega eta table.lehmann + table.contact) *
     finiteVolumeConductivityNormalization volume omega eta
 
-/-- The exact scalar subtraction at nonzero switching rate. The zero-rate value here is
-the algebraic static Lehmann term, not a zero-rate Bochner integral. Equal occupation on
-degenerate energies makes the zero-gap transition vanish. -/
-private theorem ordered_frequencyTerm_sub_static
-    (hbar ω η Em En pm pn : ℝ) (a b : ℂ)
-    (hhbar : 0 < hbar) (hη : 0 < η) (hdeg : Em = En → pm = pn) :
-    (orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm ω η -
-      (orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm 0 0 =
-      adiabaticElectricFieldFactor ω η *
-        (Complex.I * (hbar : ℂ) * ((pn - pm : ℝ) : ℂ) * a * b /
-          (((Em - En : ℝ) : ℂ) * (((Em - En : ℝ) : ℂ) +
-            (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) := by
-  rw [orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _
-    hhbar.ne', orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _
-    hhbar.ne']
-  simp only [Complex.ofReal_zero, mul_zero, add_zero]
-  by_cases h : Em = En
-  · simp [hdeg h]
-  · have hgap : (((Em - En : ℝ) : ℂ)) ≠ 0 := by
-      exact_mod_cast sub_ne_zero.mpr h
-    have hz : (((Em - En : ℝ) : ℂ) + (hbar : ℂ) * (ω : ℂ) +
-        Complex.I * ((hbar : ℂ) * (η : ℂ))) ≠ 0 := by
-      intro hz
-      have him : hbar * η = 0 := by
-        simpa using congrArg Complex.im hz
-      exact (mul_ne_zero hhbar.ne' hη.ne') him
-    let d : ℂ := ((Em - En : ℝ) : ℂ)
-    let z : ℂ := d + (hbar : ℂ) * (ω : ℂ) +
-      Complex.I * ((hbar : ℂ) * (η : ℂ))
-    let N : ℂ := ((pn - pm : ℝ) : ℂ) * a * b
-    have hd : d ≠ 0 := hgap
-    have hz' : z ≠ 0 := hz
-    have hfactor : d - z =
-        adiabaticElectricFieldFactor ω η * (Complex.I * (hbar : ℂ)) := by
-      dsimp only [z, adiabaticElectricFieldFactor]
-      calc
-        _ = -(hbar : ℂ) * (ω : ℂ) -
-            Complex.I * ((hbar : ℂ) * (η : ℂ)) := by ring
-        _ = _ := by
-          rw [show (-(η : ℂ) + Complex.I * (ω : ℂ)) *
-              (Complex.I * (hbar : ℂ)) =
-              -(η : ℂ) * Complex.I * (hbar : ℂ) +
-                Complex.I ^ 2 * (ω : ℂ) * (hbar : ℂ) by ring,
-            Complex.I_sq]
-          ring
-    change N / z - N / d = adiabaticElectricFieldFactor ω η *
-      (Complex.I * (hbar : ℂ) * ((pn - pm : ℝ) : ℂ) * a * b / (d * z))
-    rw [div_sub_div N N hz' hd, mul_comm z d]
-    rw [show N * d - z * N = N * (d - z) by ring, hfactor]
-    dsimp only [N]
-    ring
-
 /-- Exact finite Kubo–Greenwood subtraction formula, with the possible uncancelled
 static response displayed separately. The first sum has one unshifted energy
 difference and one causal shifted difference, not two independently broadened
@@ -144,12 +92,8 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
           (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))
   have hsub : finiteLehmannTableResponse hbar ω η table.lehmann -
       finiteLehmannTableResponse hbar 0 0 table.lehmann = q * ∑ mn, K mn := by
-    unfold finiteLehmannTableResponse
-    rw [← Finset.sum_sub_distrib, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro mn _
-    exact ordered_frequencyTerm_sub_static hbar ω η _ _ _ _ _ _ hhbar hη
-      (hdeg mn.1 mn.2)
+    simpa only [q, K, adiabaticElectricFieldFactor] using
+      finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη hdeg
   have hV : (volume.volume : ℂ) ≠ 0 := by exact_mod_cast volume.volume_pos.ne'
   have hq : q ≠ 0 := by
     intro hz
