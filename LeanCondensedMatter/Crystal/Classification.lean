@@ -109,21 +109,16 @@ theorem pointGroupLatticeRepresentation_injective (X : AtomicConfiguration E Spe
     (hX : X.Periodic (V := V)) :
     Function.Injective (X.pointGroupLatticeRepresentation (V := V)) := by
   intro g h hgh
+  have heq : (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap =
+      (h : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap := by
+    apply LinearMap.ext_on hX.isZLattice.span_top
+    intro x hx
+    exact congrArg Subtype.val (DFunLike.congr_fun hgh
+      (⟨x, hx⟩ : AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))))
   apply Subtype.ext
   apply LinearIsometryEquiv.ext
   intro x
-  have hxspan : x ∈ Submodule.span ℝ
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)) : Set V) := by
-    rw [hX.isZLattice.span_top]
-    exact Submodule.mem_top
-  induction hxspan using Submodule.span_induction with
-  | mem x hx =>
-      have heq := DFunLike.congr_fun hgh
-        (⟨x, hx⟩ : AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))
-      exact congrArg Subtype.val heq
-  | zero => simp
-  | add x y _ _ hx hy => simpa using congrArg₂ (· + ·) hx hy
-  | smul a x _ hx => simpa using congrArg (a • ·) hx
+  exact LinearMap.congr_fun heq x
 
 
 /-- After choosing an integral basis of the translation lattice, the point group acts by
