@@ -58,7 +58,7 @@ theorem expectation_evolveDensityOperator_eq_of_commute_hamiltonian
     (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     (evolveDensityOperator system ρ t).expectation A = ρ.expectation A := by
   rw [evolveDensityOperator, DensityOperator.expectation_unitaryConjugate,
-    ← Unitary.conjStarAlgAut_star_apply
+    ← Unitary.conjStarAlgAut_star_apply (S := ℂ)
       (freePropagatorGroup system (Multiplicative.ofAdd t)) A,
     heisenbergEvolution_eq_self_of_commute_hamiltonian system A hA t]
 
