@@ -233,11 +233,28 @@ theorem besselJ_nat_hasDerivAt (k : ℕ) (w : ℂ) :
       (fun t : ℂ => Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)} (-(t / 2) ^ 2))
       (Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} (-(w / 2) ^ 2) * (-(w / 2))) w :=
     (regularizedHGFun_zero_singleton_nat_hasDerivAt k (-(w / 2) ^ 2)).comp w harg
-  convert hp.mul hh using 1
-  · funext t
-    exact besselJ_nat_eq k t
-  · rw [besselJ_nat_eq (k + 1) w, pow_succ]
+  let H : ℂ → ℂ := fun t =>
+    Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)} (-(t / 2) ^ 2)
+  let Hnext : ℂ := Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} (-(w / 2) ^ 2)
+  let P : ℂ → ℂ := fun t => (t / 2) ^ k
+  let D : ℂ := (k : ℂ) * (w / 2) ^ (k - 1) * (1 / 2 : ℂ)
+  have hfun : Complex.besselJ (k : ℂ) = fun t => P t * H t :=
+    funext (besselJ_nat_eq k)
+  have hnext : Complex.besselJ ((k + 1 : ℕ) : ℂ) w = P w * (w / 2) * Hnext := by
+    rw [besselJ_nat_eq (k + 1) w, pow_succ]
+  have hvalue : D * H w + P w * (Hnext * (-(w / 2))) =
+      D * H w - Complex.besselJ ((k + 1 : ℕ) : ℂ) w := by
+    rw [hnext]
+    generalize H w = a
+    generalize Hnext = b
+    generalize P w = c
     ring
+  have hprod : HasDerivAt (fun t => P t * H t)
+      (D * H w + P w * (Hnext * (-(w / 2)))) w := by
+    exact HasDerivAt.mul (c := P) (d := H) hp hh
+  rw [hvalue] at hprod
+  rw [hfun]
+  exact hprod
 
 
 /-- Natural-order Bessel functions take real values on the real axis. -/
