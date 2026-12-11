@@ -230,11 +230,12 @@ private theorem fullCycle_card_one :
   exact Fintype.card_unique
 
 private theorem assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum [CommSemiring R]
-    (K : Matrix ι ι R) (m : ℕ) :
+    (K : Matrix ι ι R) (m : ℕ) (hm : 0 < m) :
     assignmentSingleCycleContributionOne K m =
       ∑ σ : {σ : Equiv.Perm (Fin m) // σ.IsCycleOn (Set.univ : Set (Fin m))},
         cycleAssignmentKernelSum K σ.1 := by
   classical
+  letI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
   rw [assignmentSingleCycleContributionOne]
   simp_rw [singleCycleContribution_univ_eq_sum_isCycleOn, one_pow, one_mul]
   rw [Finset.sum_comm]
@@ -249,11 +250,11 @@ private theorem assignmentSingleCycleContributionOne_eq_factorial_mul_trace [Com
   | succ m =>
       cases m with
       | zero =>
-          rw [assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum]
+          rw [assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum K _ (by omega)]
           simp_rw [cycleAssignmentKernelSum_fullCycle_one]
           simp [fullCycle_card_one]
       | succ n =>
-          rw [assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum]
+          rw [assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum K _ (by omega)]
           simp_rw [cycleAssignmentKernelSum_fullCycle_add_two]
           simp [fullCycle_card_add_two]
 
