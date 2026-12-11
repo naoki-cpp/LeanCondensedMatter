@@ -232,7 +232,7 @@ spin-1 orbital module proves matrix and conditional-rate identities, but does
 not supply a Keldysh lesser Green function, a model-specific Born self-energy,
 or the multipolar kinetic closure.
 `Crystal.AtomicConfiguration` supplies site/species geometry;
-`Crystal.Brillouin` supplies the Bloch phase and Brillouin quotient.
+`Crystal.Brillouin` supplies the Bloch phase; use Mathlib's additive quotient for the Brillouin quotient.
 `Crystal.OrbitalBloch` proves reciprocal periodicity, Hermiticity under
 reverse adjoint pairing and `cellFourier_orbitalHopping` on finite-support
 states. The local `t₂g` basis and physical `l = 2` compression remain open.
