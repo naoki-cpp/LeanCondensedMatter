@@ -12,6 +12,17 @@ transport are also recorded here independently of graphs.
 
 namespace Finpartition
 
+/-- A finite set partition has one block exactly when its block family is the singleton support. -/
+theorem parts_card_eq_one_iff_parts_eq_singleton {α : Type*} [DecidableEq α]
+    {s : Finset α} (π : Finpartition s) : π.parts.card = 1 ↔ π.parts = {s} := by
+  constructor
+  · intro h
+    obtain ⟨B, hB⟩ := Finset.card_eq_one.mp h
+    have hBs : B = s := by simpa [hB] using π.sup_parts
+    simpa [hBs] using hB
+  · intro h
+    simp [h]
+
 /-- A finite partition is determined by the part containing each element of its support. -/
 theorem eq_of_part_eq_on {α : Type*} [DecidableEq α] {s : Finset α}
     (π σ : Finpartition s) (h : ∀ x ∈ s, π.part x = σ.part x) : π = σ := by
