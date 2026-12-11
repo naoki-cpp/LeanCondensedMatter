@@ -457,25 +457,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictBlock
     rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
     exact (PairingOn.transportEquiv (layout.legEquiv S)).apply_symm_apply d.pairing
 
-/-- Restriction is also a left inverse of independent assembly, without
-a connectedness hypothesis: the assembled pairing respects every assigned
-block, and injectivity of assembly recovers all local diagram data. -/
-theorem ExternalInsertionBlockLayout.restrictBlock_assembleDiagram
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B)) :
-    (fun B => layout.restrictBlock S (layout.assembleDiagram S F)
-      (PairingOn.sigmaCongrRight_transport_partner_fst (fun B => (F B).pairing)
-        (layout.legEquiv S)) B) = F := by
-  apply layout.assembleDiagram_injective S
-  exact layout.assembleDiagram_restrictBlock S
-    (layout.assembleDiagram S F)
-    (PairingOn.sigmaCongrRight_transport_partner_fst (fun B => (F B).pairing)
-      (layout.legEquiv S))
-
-
 /-- The assembled diagram has prescribed external field labels exactly
 when every local block carries the induced increasing-order restriction
 of those labels. No relative ordering of the numerical times is used. -/
@@ -799,19 +780,18 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
     let k : Fin (2 * (2 * T.card + d.externalPairCount C)) ≃
         Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2)) :=
       finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-    have aux {α β : Type} (P : PairingOn α) (Q : PairingOn β) (e : α ≃ β)
-        (h : ∀ i, P.partner (e.symm i) = e.symm (Q.partner i)) :
-        P.transport e.symm = Q := by
-      apply PairingOn.ext
-      apply Equiv.ext
-      intro i
-      rw [PairingOn.transport_partner, Equiv.symm_symm, h, Equiv.apply_symm_apply]
-    refine aux (d.restrictComponent C).pairing (F B).pairing k ?_
+    change (d.pairing.restrictAlongEquiv (d.legInComponent C.1)
+      (d.legInComponent_partner_iff C.1) (d.componentBlockLegEquiv C)).transport k.symm =
+        (F B).pairing
+    rw [PairingOn.restrictAlongEquiv, PairingOn.transport_trans]
+    change d.pairing.restrictAlongEquiv (d.legInComponent C.1)
+      (d.legInComponent_partner_iff C.1) ((d.componentBlockLegEquiv C).trans k) =
+        (F B).pairing
+    refine d.pairing.restrictAlongEquiv_eq _ _ _ _ ?_
     intro i
-    apply (show StrictMono (d.componentDiagramLeg C) from
-      d.componentLegShuffle.strictMono C).injective
-    rw [d.componentDiagramLeg_restrictComponent_pairing_partner,
-      layout.componentDiagramLeg_eq_blockLeg S F hconnected e
+    change d.pairing.partner (d.componentDiagramLeg C (k.symm i)) =
+      d.componentDiagramLeg C (k.symm ((F B).pairing.partner i))
+    rw [layout.componentDiagramLeg_eq_blockLeg S F hconnected e
         (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm i),
       layout.componentDiagramLeg_eq_blockLeg S F hconnected e
         (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm ((F B).pairing.partner i))]
