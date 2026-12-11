@@ -11585,7 +11585,6 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inr",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
     ],
     "dependencies": [],
@@ -11610,10 +11609,9 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inr",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
     ],
-    "compiledConsumerCount": 20,
+    "compiledConsumerCount": 19,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16322,7 +16320,8 @@
       "SecondQuantization.Fermionic.CompletedThermalLadder.one_add_gibbsFactor_ne_zero",
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
-      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
+      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -16331,9 +16330,10 @@
       "SecondQuantization.Fermionic.CompletedThermalLadder.one_add_gibbsFactor_ne_zero",
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
-      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
+      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17650,6 +17650,7 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
       "ContinuousLinearMap.IsTraceClass.trace_adjointConjugate",
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_star",
@@ -17668,6 +17669,7 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
       "ContinuousLinearMap.IsTraceClass.trace_adjointConjugate",
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_star",
@@ -17675,7 +17677,7 @@
       "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation",
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -17718,6 +17720,7 @@
       "ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le",
       "ContinuousLinearMap.IsTraceClass.trace_adjointConjugate",
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_conjStarAlgEquiv_of_fixed",
@@ -17750,6 +17753,7 @@
       "ContinuousLinearMap.IsTraceClass.tracePairing",
       "ContinuousLinearMap.IsTraceClass.trace_adjointConjugate",
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
       "QuantumTheory.DensityOperator.expectation_conjStarAlgEquiv_of_fixed",
@@ -17765,7 +17769,7 @@
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right",
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint"
     ],
-    "compiledConsumerCount": 24,
+    "compiledConsumerCount": 25,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -18332,6 +18336,7 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
       "ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm",
+      "ContinuousLinearMap.IsTraceClass.trace_add",
       "ContinuousLinearMap.IsTraceClass.trace_adjoint",
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
       "ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace",
@@ -18350,12 +18355,13 @@
       "ContinuousLinearMap.IsTraceClass.hasSum_realTrace",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
       "ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm",
+      "ContinuousLinearMap.IsTraceClass.trace_add",
       "ContinuousLinearMap.IsTraceClass.trace_adjoint",
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
       "ContinuousLinearMap.IsTraceClass.trace_eq_linearMap_trace",
       "ContinuousLinearMap.IsTraceClass.trace_rankOne"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19136,6 +19142,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T R : H →L[ℂ] H} (hT : T.IsTraceClass) (hR : R.IsTraceClass),\n  ContinuousLinearMap.IsTraceClass.trace ⋯ = hT.trace + hR.trace",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ContinuousLinearMap.IsTraceClass.trace_add",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
+    "externalAxioms": [],
+    "docString": "Additivity of the trace on its trace-class domain.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.hasSum_trace"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : T.IsTraceClass), ⋯.trace = star hT.trace",
     "standardAxioms": [
       "Classical.choice",
@@ -19251,11 +19301,9 @@
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
       "ContinuousLinearMap.IsTraceClass.trace_adjointConjugate",
-      "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
-      "QuantumTheory.DensityOperator.expectation_star",
-      "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
-      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
+      "QuantumTheory.DensityOperator.expectation_star"
     ],
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.comp_left",
@@ -19269,13 +19317,61 @@
     "compiledConsumers": [
       "ContinuousLinearMap.IsTraceClass.hasSum_trace_comp_right_diagonal",
       "ContinuousLinearMap.IsTraceClass.trace_adjointConjugate",
-      "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine",
-      "QuantumTheory.DensityOperator.expectation_star",
+      "QuantumTheory.DensityOperator.expectation_star"
+    ],
+    "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {T : H →L[ℂ] H} (hT : T.IsTraceClass) (L R : H →L[ℂ] H), ⋯.trace = ⋯.trace",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops",
+    "externalAxioms": [],
+    "docString": "Cyclic trace pairing with a trace-class middle factor and two bounded factors.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
       "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
-    "compiledConsumerCount": 7,
+    "dependencies": [
+      "ContinuousLinearMap.IsTraceClass.comp_left",
+      "ContinuousLinearMap.IsTraceClass.comp_right",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_comm"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
+      "QuantumTheory.DensityOperator.expectation_unitaryConjugate",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19318,8 +19414,7 @@
       "ContinuousLinearMap.IsTraceClass.comp_right",
       "ContinuousLinearMap.IsTraceClass.traceNorm_eq_realTrace",
       "ContinuousLinearMap.IsTraceClass.traceNorm_nonneg",
-      "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
-      "ContinuousLinearMap.IsTraceClass.trace_congr"
+      "ContinuousLinearMap.IsTraceClass.trace_comp_left_right"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -19360,23 +19455,23 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "ContinuousLinearMap.IsTraceClass.trace_im_eq_zero_of_isSelfAdjoint",
       "QuantumTheory.DensityOperator.expectation_conjStarAlgEquiv_of_fixed",
       "QuantumTheory.DensityOperator.expectation_id",
       "QuantumTheory.DensityOperator.expectation_pure",
-      "QuantumTheory.DensityOperator.expectation_star"
+      "QuantumTheory.DensityOperator.expectation_star",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "ContinuousLinearMap.IsTraceClass.trace_comp_right_nonneg",
       "ContinuousLinearMap.IsTraceClass.trace_im_eq_zero_of_isSelfAdjoint",
       "QuantumTheory.DensityOperator.expectation_conjStarAlgEquiv_of_fixed",
       "QuantumTheory.DensityOperator.expectation_id",
       "QuantumTheory.DensityOperator.expectation_pure",
-      "QuantumTheory.DensityOperator.expectation_star"
+      "QuantumTheory.DensityOperator.expectation_star",
+      "QuantumTheory.LinearResponse.trace_densityOperatorFirstVariation_comp_right"
     ],
     "compiledConsumerCount": 6,
     "axioms": [
@@ -25349,7 +25444,7 @@
     ],
     "dependencies": [
       "Finpartition.card_partitions_with_card_parts_eq_stirlingSecond",
-      "Finpartition.card_parts_coarseningsEquivBlockPartitions"
+      "Finpartition.card_parts_coarseningsOrderIsoBlockPartitions"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -25418,7 +25513,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} (π : Finpartition a) (σ : { σ // π ≤ σ }),\n  (π.coarseningsEquivBlockPartitions σ).parts.card = (↑σ).parts.card",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} (π : Finpartition a) (σ : { σ // π ≤ σ }),\n  (π.coarseningsOrderIsoBlockPartitions σ).parts.card = (↑σ).parts.card",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25430,7 +25525,7 @@
     "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Finpartition.card_parts_coarseningsEquivBlockPartitions",
+    "name": "Finpartition.card_parts_coarseningsOrderIsoBlockPartitions",
     "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening",
     "externalAxioms": [],
     "docString": "Passing from a coarsening of `π` to the induced partition of the block set preserves the\nnumber of blocks.",
@@ -26085,7 +26180,7 @@
     "dependencies": [
       "Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer",
       "Combinatorics.descPochhammer_coeff_one_succ",
-      "Finpartition.card_parts_coarseningsEquivBlockPartitions",
+      "Finpartition.card_parts_coarseningsOrderIsoBlockPartitions",
       "Finpartition.parts_card_eq_one_iff_parts_eq_singleton",
       "Finpartition.sum_partsCard_eq_stirlingSecond"
     ],
@@ -34612,7 +34707,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [FiniteDimensional ℝ V] {ι : Type u_2}\n  [inst_3 : Fintype ι] (L : Submodule ℤ V) [inst_4 : DiscreteTopology ↥L] [IsZLattice ℝ L]\n  (g : ↥(Crystal.latticePointGroup L)) (b : Module.Basis ι ℤ ↥L),\n  have A := Matrix.of fun i j => (b.repr ((Crystal.latticePointGroup.restrict L g) (b j))) i;\n  have G := Matrix.gram ℝ fun i => ↑(b i);\n  (A.map Int.cast).transpose * G * A.map Int.cast = G",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] {ι : Type u_2} [inst_2 : Fintype ι]\n  (L : Submodule ℤ V) (g : ↥(Crystal.latticePointGroup L)) (b : Module.Basis ι ℤ ↥L),\n  have A := Matrix.of fun i j => (b.repr ((Crystal.latticePointGroup.restrict L g) (b j))) i;\n  have G := Matrix.gram ℝ fun i => ↑(b i);\n  (A.map Int.cast).transpose * G * A.map Int.cast = G",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34627,13 +34722,14 @@
     "name": "LeanCondensedMatter.Crystal.latticePointGroup.gram_congruence",
     "module": "LeanCondensedMatter.Crystal.LatticePointGroup.Gram",
     "externalAxioms": [],
-    "docString": "A full-rank integral lattice's intrinsic point group preserves the Gram metric\nin every integral lattice basis. Each column of the integral matrix contains\nthe basis coordinates of an image basis vector. The result is rank-generic and\nindependent of any atomic motif.",
+    "docString": "The integral-coordinate action of a lattice isometry preserves its basis Gram\nmatrix. No ambient spanning, discreteness or finite-dimensionality hypothesis is needed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "LeanCondensedMatter.Crystal.latticePointGroup.exists_basis_coordinates_iff_gram_congruence"
     ],
     "dependencies": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.gram_restrict",
       "_private.LeanCondensedMatter.Crystal.LatticePointGroup.Gram.0.LeanCondensedMatter.Crystal.latticePointGroup.gram_matrix_congruence"
     ],
     "crossModuleDirectWrapper": false,
@@ -34785,7 +34881,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -34797,15 +34893,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.gram_congruence",
       "LeanCondensedMatter.Crystal.latticePointGroup.ofIntegralLinearEquivGramPreserving_restrict"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.gram_congruence",
       "LeanCondensedMatter.Crystal.latticePointGroup.ofIntegralLinearEquivGramPreserving_restrict"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -56299,7 +56397,7 @@
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.comp_left",
       "ContinuousLinearMap.IsTraceClass.comp_right",
-      "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
       "QuantumTheory.DensityOperator.expectation_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -58915,6 +59013,88 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι) (z : ℂ),\n  (∀ (m n : ι), table.probability m = table.probability n ∨ ↑(table.energy m - table.energy n) + z ≠ 0) →\n    AnalyticAt ℂ (QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse table) z",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.analyticAt_finiteLehmannTableComplexEnergyResponse",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+    "externalAxioms": [],
+    "docString": "The finite response is analytic wherever each transition either has\nequal occupations (hence vanishes identically) or a nonzero denominator.\nIn particular, the static point can be included if all degenerate energies\nhave equal occupations.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.analyticOnNhd_finiteLehmannTableComplexEnergyResponse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.analyticOnNhd_finiteLehmannTableComplexEnergyResponse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι),\n  AnalyticOnNhd ℂ (QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse table) {z | 0 < z.im}",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.analyticOnNhd_finiteLehmannTableComplexEnergyResponse",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+    "externalAxioms": [],
+    "docString": "All finite Lehmann response tables are holomorphic on the open upper\nhalf-plane; no Gibbs or nondegeneracy hypothesis is required.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.analyticAt_finiteLehmannTableComplexEnergyResponse"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (A : QuantumTheory.Observable H) (t : ℝ),\n  ↑(QuantumTheory.LinearResponse.heisenbergObservable system A t) =\n    (QuantumTheory.LinearResponse.heisenbergEvolution (QuantumTheory.LinearResponse.freePropagatorGroup system) t) ↑A",
     "standardAxioms": [
@@ -60157,6 +60337,50 @@
       "QuantumTheory.LinearResponse.expectation_heisenbergEvolution_linearMixing"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (hbar ω η : ℝ) (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι),\n  hbar ≠ 0 →\n    QuantumTheory.LinearResponse.finiteLehmannTableResponse hbar ω η table =\n      QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse table (↑hbar * ↑ω + Complex.I * (↑hbar * ↑η))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+    "externalAxioms": [],
+    "docString": "The existing fixed-rate evaluation is the complex-energy response at\n`z = ℏω + iℏη`. No positive-rate assumption is needed for this algebraic identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.orderedLehmannTransitionData_frequencyTerm_eq_energy"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62340,7 +62564,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι) (β hbar : ℝ),\n  0 < β →\n    0 < hbar →\n      ∀ (n : ℕ),\n        0 < n →\n          (∀ (m : ι), table.probability m = QuantumTheory.eigenbasisGibbsProbability table.energy β m) →\n            have ν := 2 * Real.pi * ↑n / β;\n            ∫ (τ : ℝ) in 0..β,\n                Complex.exp (Complex.I * ↑ν * ↑τ) *\n                  QuantumTheory.LinearResponse.finiteLehmannTableConnectedEuclidean table τ =\n              QuantumTheory.LinearResponse.finiteLehmannTableResponse hbar 0 (ν / hbar) table",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (table : QuantumTheory.LinearResponse.FiniteLehmannTable ι) (β : ℝ),\n  0 < β →\n    ∀ (n : ℕ),\n      0 < n →\n        (∀ (m : ι), table.probability m = QuantumTheory.eigenbasisGibbsProbability table.energy β m) →\n          have ν := 2 * Real.pi * ↑n / β;\n          ∫ (τ : ℝ) in 0..β,\n              Complex.exp (Complex.I * ↑ν * ↑τ) *\n                QuantumTheory.LinearResponse.finiteLehmannTableConnectedEuclidean table τ =\n            QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse table (Complex.I * ↑ν)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62352,17 +62576,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
+    "name": "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
     "externalAxioms": [],
-    "docString": "At every positive bosonic Matsubara energy the Fourier coefficient of\nthe connected finite Gibbs spectral correlation agrees with the canonical\nfixed-rate Lehmann response. In particular, the constant disconnected term\nand all degenerate-energy transitions vanish at these frequencies.",
+    "docString": "At every positive bosonic Matsubara energy the Fourier coefficient of\nthe connected finite Gibbs spectral correlation agrees with the canonical\ncomplex-energy Lehmann response on the positive imaginary axis. In particular, the constant disconnected term\nand all degenerate-energy transitions vanish at these frequencies.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.orderedLehmannTransitionData_frequencyTerm_eq_energy",
       "QuantumTheory.eigenbasisGibbsProbability_eq_exp_gap_mul",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara.0.QuantumTheory.LinearResponse.integral_matsubara_mode"
     ],
@@ -62410,8 +62633,9 @@
       "QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries",
       "QuantumTheory.LinearResponse.connectedCorrelation_imaginaryTime_eq_finiteLehmannTable",
       "QuantumTheory.LinearResponse.eigenbasisDensityOperator_apply_basis",
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
       "QuantumTheory.LinearResponse.finiteLehmannTableResponse_ofEigenbasis",
-      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse",
       "QuantumTheory.eigenbasisGibbsDensityOperator_apply_basis",
       "QuantumTheory.eigenbasisGibbsSummable_of_finite"
     ],
@@ -63696,7 +63920,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable.0.QuantumTheory.LinearResponse.ordered_frequencyTerm_sub_static"
     ],
@@ -63704,7 +63928,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
+      "QuantumTheory.LinearResponse.finiteLehmannTableResponse_eq_complexEnergyResponse",
       "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable.0.QuantumTheory.LinearResponse.ordered_frequencyTerm_sub_static"
     ],
@@ -65465,7 +65689,9 @@
     "dependencies": [
       "ContinuousLinearMap.IsTraceClass.comp_left",
       "ContinuousLinearMap.IsTraceClass.comp_right",
-      "ContinuousLinearMap.IsTraceClass.trace_comp_comm",
+      "ContinuousLinearMap.IsTraceClass.trace_add",
+      "ContinuousLinearMap.IsTraceClass.trace_comp_left_right",
+      "ContinuousLinearMap.IsTraceClass.trace_congr",
       "QuantumTheory.DensityOperator.expectation_apply",
       "QuantumTheory.LinearResponse.isTraceClass_densityOperatorFirstVariation"
     ],
@@ -109317,14 +109543,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse",
       "QuantumTheory.eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response",
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse",
       "QuantumTheory.eigenbasisGibbsDensityOperator_comp_eq_smul_comp_of_basis_shift"
     ],
     "compiledConsumerCount": 2,
@@ -135968,15 +136194,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ) (β q1 : ℝ)\n  (ζ c12 c13 c14 : ℂ)\n  (C1 C2 C3 C4 : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config),\n  (SecondQuantization.Common.heisenbergEvolve energy (-β)) C1 = Complex.exp ↑(q1 * -β) • C1 →\n    C1 * C2 - ζ • (C2 * C1) = c12 • 1 →\n      C1 * C3 - ζ • (C3 * C1) = c13 • 1 →\n        C1 * C4 - ζ • (C4 * C1) = c14 • 1 →\n          ζ ^ 2 = 1 →\n            1 - ζ * Complex.exp ↑(q1 * β) ≠ 0 →\n              SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * (C2 * (C3 * C4))) =\n                SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * C2) *\n                      SecondQuantization.Common.finiteGibbsExpectation energy β (C3 * C4) +\n                    ζ * SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * C3) *\n                      SecondQuantization.Common.finiteGibbsExpectation energy β (C2 * C4) +\n                  SecondQuantization.Common.finiteGibbsExpectation energy β (C1 * C4) *\n                    SecondQuantization.Common.finiteGibbsExpectation energy β (C2 * C3)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -135987,15 +136213,19 @@
     "docString": "The genuine normalized 4-point Bloch–de Dominicis expansion.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
+    ],
     "dependencies": [
       "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
       "SecondQuantization.Common.finiteGibbsExpectation_peel_indexed"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136532,7 +136762,8 @@
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_annihilate",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_create",
-      "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac"
+      "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [
       "SecondQuantization.Common.occupationEnergy_sub_const"
@@ -136548,9 +136779,10 @@
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_annihilate",
       "SecondQuantization.Fermionic.grandCanonicalGibbsDensityOperator_comp_create",
-      "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac"
+      "SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141759,7 +141991,8 @@
       "SecondQuantization.Common.timeOrderedProduct_swap",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_of_gt",
-      "SecondQuantization.Fermionic.timeOrderedBilinearObservables_eq_four_fields_of_gt"
+      "SecondQuantization.Fermionic.timeOrderedBilinearObservables_eq_four_fields_of_gt",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -141768,9 +142001,10 @@
       "SecondQuantization.Common.timeOrderedProduct_swap",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_of_gt",
-      "SecondQuantization.Fermionic.timeOrderedBilinearObservables_eq_four_fields_of_gt"
+      "SecondQuantization.Fermionic.timeOrderedBilinearObservables_eq_four_fields_of_gt",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141807,7 +142041,8 @@
       "SecondQuantization.Common.timeOrderedProduct_swap",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_of_lt",
-      "SecondQuantization.Fermionic.timeOrderedBilinearObservables_eq_four_fields_of_lt"
+      "SecondQuantization.Fermionic.timeOrderedBilinearObservables_eq_four_fields_of_lt",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -141816,9 +142051,10 @@
       "SecondQuantization.Common.timeOrderedProduct_swap",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
       "SecondQuantization.Fermionic.mixedTimeOrderedVertexComp_zero_of_lt",
-      "SecondQuantization.Fermionic.timeOrderedBilinearObservables_eq_four_fields_of_lt"
+      "SecondQuantization.Fermionic.timeOrderedBilinearObservables_eq_four_fields_of_lt",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -154936,8 +155172,53 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (τ τ' : ℝ)\n  (expectation :\n    (SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode) →ₗ[ℂ] ℂ)\n  (leftKernel rightKernel : Mode → Mode → ℂ),\n  connectedCorrelation (⇑expectation) (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel) =\n    ∑ i,\n      ∑ j,\n        ∑ k,\n          ∑ l,\n            leftKernel i j * rightKernel k l *\n              (expectation\n                  (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.creation i) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.annihilation j) *\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.creation k) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.annihilation l))) -\n                expectation\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.creation i) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.annihilation j)) *\n                  expectation\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.creation k) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.annihilation l)))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
+    "externalAxioms": [],
+    "docString": "The connected two-observable subtraction is a four-field sum with only the\n**disconnected observable-vertex product** removed. Wick contractions joining the\ncomposite observable vertices survive even if four elementary field legs are not\none cumulant component. No Wick assumption is used.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.bilinearObservablePair_expectation_eq_four_fields",
+      "SecondQuantization.Fermionic.bilinearObservable_expectation_eq_two_fields"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) {τ τ' : ℝ},\n  τ' < τ →\n    connectedCorrelation\n        (⇑(SecondQuantization.Common.finiteGibbsExpectationLinearMap\n            (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β))\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel) =\n      ∑ i,\n        ∑ j,\n          ∑ k,\n            ∑ l,\n              leftKernel i j * rightKernel k l *\n                -(SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ j k τ τ' *\n                    SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ l i τ' τ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -154949,16 +155230,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
+    "name": "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
     "externalAxioms": [],
-    "docString": "The connected two-observable subtraction is a four-field sum with only the\n**disconnected observable-vertex product** removed. Wick contractions joining the\ncomposite observable vertices survive even if four elementary field legs are not\none cumulant component. No Wick assumption is used.",
+    "docString": "Finite free-fermion connected Euclidean bubble for two arbitrary number-conserving\none-body observables at strictly ordered imaginary times. With the canonical\nconvention `G = -⟨T c c†⟩`, the connected expectation is the negative of\nthe ordered two-Green contraction (the entrywise trace expansion).\nThis is the finite-mode version of Chen and Zhang, Phys. Rev. Lett. 114,\n126602 (2015), Supplemental Material, Eqs. (S5)–(S6), with their Green-function\nnormalization translated to the convention used here.\nNo interacting Wick factorization, equal-time identity, or frequency summation\nis asserted.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Fermionic.bilinearObservablePair_expectation_eq_four_fields",
-      "SecondQuantization.Fermionic.bilinearObservable_expectation_eq_two_fields"
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -159423,7 +159704,8 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate"
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [
       "Complex.one_add_exp_ofReal_ne_zero",
@@ -159436,9 +159718,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_annihilate_comp_create",
-      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate"
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160103,7 +160386,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -160115,7 +160398,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation"
+      "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.timedFieldOperator_eq_smul"
@@ -160123,9 +160407,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation"
+      "SecondQuantization.Fermionic.continuous_grandCanonicalTimedFieldPairingEvaluation",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160191,7 +160476,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -160203,7 +160488,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
+      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.externalFieldOperator_eq_smul_bare",
@@ -160212,9 +160498,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
+      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161545,7 +161832,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -161557,7 +161844,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
+      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.qCommutator_bareExternalFieldOperator",
@@ -161566,9 +161854,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn"
+      "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171329,46 +171618,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {m : ℕ} (e : Combinatorics.SideSplitting m) (σ : Equiv.Perm (Fin m)) (j : Fin m),\n  (Combinatorics.sidePairing✝ e σ).partner (e (Sum.inr j)) = e (Sum.inl ((Equiv.symm σ) j))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inr",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.transport_partner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {m : ℕ} (e : Combinatorics.SideSplitting m) (σ : Equiv.Perm (Fin m)) (i : Fin m),\n  (Combinatorics.sidePairing✝ e σ).partner (e ((Combinatorics.sideEndpointEquiv✝ σ) (i, 0))) =\n    e ((Combinatorics.sideEndpointEquiv✝ σ) (i, 1))",
     "standardAxioms": [
@@ -171563,14 +171812,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.card_parts_coarseningsEquivBlockPartitions",
+      "Finpartition.card_parts_coarseningsOrderIsoBlockPartitions",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.lift_quotientByCoarsening_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.card_parts_coarseningsEquivBlockPartitions",
+      "Finpartition.card_parts_coarseningsOrderIsoBlockPartitions",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.lift_quotientByCoarsening_eq"
     ],
     "compiledConsumerCount": 2,
@@ -171613,7 +171862,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.coarseningsEquivBlockPartitions",
+      "Finpartition.coarseningsOrderIsoBlockPartitions",
       "_private.LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening.0.Finpartition.quotient_liftBlockPartition_eq"
     ],
     "compiledConsumerCount": 2,
@@ -171773,7 +172022,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.coarseningsEquivBlockPartitions"
+      "Finpartition.coarseningsOrderIsoBlockPartitions"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -183296,13 +183545,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response"
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_response"
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -190800,6 +191049,58 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy.0.SecondQuantization.Fermionic.binaryEntropy_fermiDiracOccupation"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ) (i j k l : Mode)\n  {τ τ' : ℝ},\n  τ' < τ →\n    SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β\n          (SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.creation i) *\n              SecondQuantization.Fermionic.externalFieldOperator ε τ\n                (SecondQuantization.Common.FieldLabel.annihilation j) *\n            (SecondQuantization.Fermionic.externalFieldOperator ε τ' (SecondQuantization.Common.FieldLabel.creation k) *\n              SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                (SecondQuantization.Common.FieldLabel.annihilation l))) -\n        SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β\n            (SecondQuantization.Fermionic.externalFieldOperator ε τ (SecondQuantization.Common.FieldLabel.creation i) *\n              SecondQuantization.Fermionic.externalFieldOperator ε τ\n                (SecondQuantization.Common.FieldLabel.annihilation j)) *\n          SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ)\n            β\n            (SecondQuantization.Fermionic.externalFieldOperator ε τ' (SecondQuantization.Common.FieldLabel.creation k) *\n              SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                (SecondQuantization.Common.FieldLabel.annihilation l)) =\n      -(SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ j k τ τ' *\n          SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ l i τ' τ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "externalAxioms": [],
+    "docString": "For strictly ordered times, the disconnected product of two creation-annihilation\nvertices cancels the adjacent Wick pairing. The crossing pairing vanishes by number\nconservation, leaving the two mixed contractions with the Green-function sign.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt"
+    ],
+    "dependencies": [
+      "Complex.one_add_exp_ofReal_ne_zero",
+      "SecondQuantization.Common.finiteGibbsExpectation_four_point",
+      "SecondQuantization.Common.grandCanonicalEnergy_eq_shifted",
+      "SecondQuantization.Common.timeOrderedProduct_of_gt",
+      "SecondQuantization.Common.timeOrderedProduct_of_lt",
+      "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
+      "SecondQuantization.Fermionic.grandCanonicalTimedFieldPairContraction_eq",
+      "SecondQuantization.Fermionic.heisenbergEvolve_timedFieldOperator",
+      "SecondQuantization.Fermionic.qCommutator_timedFieldOperator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
