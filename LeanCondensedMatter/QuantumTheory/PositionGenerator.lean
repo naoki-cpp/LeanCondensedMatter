@@ -15,7 +15,7 @@ representation. Canonical commutation requires the additional physical
 assumption of spatial translation covariance.
 -/
 
-namespace LatticeGeometry
+namespace SiteGeometry
 
 variable {Site E : Type*} [AddCommGroup E] [Module ℝ E]
 
@@ -23,15 +23,15 @@ variable {Site E : Type*} [AddCommGroup E] [Module ℝ E]
 of its position-dependent phase. This does not assume that the lattice
 admits a momentum representation. -/
 theorem directionalPosition_eq_smul_deriv
-    (geometry : LatticeGeometry Site E) (d : E →ₗ[ℝ] ℝ)
+    (geometry : Site → E) (d : E →ₗ[ℝ] ℝ)
     (ℏ : ℝ) (hℏ : ℏ ≠ 0) (ψ : Site →₀ ℂ) (x : Site) :
-    geometry.directionalPosition d ψ x =
+    SiteGeometry.directionalPosition geometry d ψ x =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ =>
         Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) *
-          (d (geometry.position x) : ℂ))) * ψ x) 0 :=
-  (QuantumTheory.smul_deriv_phase ℏ hℏ (d (geometry.position x)) (ψ x)).symm
+          (d (geometry x) : ℂ))) * ψ x) 0 :=
+  (QuantumTheory.smul_deriv_phase ℏ hℏ (d (geometry x)) (ψ x)).symm
 
-end LatticeGeometry
+end SiteGeometry
 
 namespace QuantumTheory
 
