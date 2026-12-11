@@ -592,7 +592,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `FiniteAngularKernel.signedAxis_total_moment` — Dimension-independent total angular gain moment for a signed-axis kernel; the octahedral model is only its three-dimensional specialization.
 - `Finset.orderEmbOfFin_comp_image` — Coherence of increasing finite-set enumerations under restriction to a subset of indices, independently of its diagrammatic consumer.
 - `SecondQuantization.Fermionic.completedFreeModeTruncatedGibbsDensityOperator_apply_basis` — Spectral action of the finite-mode truncated Gibbs density operator in the occupation basis, with the normalized truncated probability as eigenvalue.
-- `Finpartition.weightedMomentFromCumulant_mul_elementWeights` — Covariance of the weighted moment transform under multiplicative element weights, with arbitrary partition weights and no nonvanishing assumption.
+- `Finpartition.weightedPartitionSum_mul_elementWeights` — Covariance of the weighted partition sum under multiplicative element weights, with arbitrary partition weights and no nonvanishing assumption.
 - `Finsupp.tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift` — Grading selection rule: a nonzero homogeneous shift has zero diagonal trace after any diagonal weighting.
 - `SecondQuantization.Bosonic.hasSum_particleNumber_boltzmannWeight` — Exact particle-number-weighted Boltzmann series and its product value under positive thermal energies; a free-boson thermal observable boundary.
 - `SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair` — Statistics-independent reindexing of the exchange recurrence to the first-pair sum under the explicit scalar exchange-to-pair hypothesis.

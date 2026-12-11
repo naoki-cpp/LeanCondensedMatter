@@ -41,9 +41,9 @@ momentFromCumulant κ S
   = ∑ π : Finpartition S, ∏ B ∈ π.parts, κ B.
 ```
 
-The ordinary forward transform is defined by unit partition weights in
-`weightedMomentFromCumulant`; the Möbius formula for nonempty cumulants uses the same
-weighted partition sum with Möbius coefficients. The empty cumulant remains zero.
+The common `Finpartition.weightedPartitionSum` sums block products with arbitrary partition
+coefficients. The ordinary forward transform uses unit coefficients; the Möbius formula for
+nonempty cumulants uses Möbius coefficients. The empty cumulant remains zero.
 
 `Math/Combinatorics/Cumulant/Inversion.lean` defines the Möbius-inverse cumulant transform over a
 commutative ring:

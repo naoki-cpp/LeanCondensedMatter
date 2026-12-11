@@ -15,48 +15,47 @@ The moment transform only uses finite sums and products, so it is defined over a
 semiring. Möbius inversion, which needs additive inverses, lives separately in
 `Combinatorics/Cumulant/Inversion.lean`.
 
-`weightedMomentFromCumulant` additionally retains an arbitrary partition-dependent coefficient.
-Unit coefficients recover the ordinary moment; arbitrary coefficients do not imply normalization
-or the ordinary Möbius-inversion identities.
+`weightedPartitionSum` is the common weighted sum of block products over all partitions.
+Unit coefficients recover the ordinary moment; Möbius coefficients give the nonempty cumulant
+formula. Arbitrary coefficients need not define a normalized moment or an invertible transform.
 -/
 
 variable {α R : Type*} [DecidableEq α] [CommSemiring R]
 
 namespace Finpartition
 
-/-- A moment formed from connected-block weights with one additional
-partition-dependent (e.g. fermionic shuffle) factor. -/
-noncomputable def weightedMomentFromCumulant
+/-- Sum over all partitions of a finite support, with a partition-dependent coefficient
+multiplying the product of an arbitrary finite-set function over the blocks. -/
+noncomputable def weightedPartitionSum
     (partitionWeight : ∀ S : Finset α, Finpartition S → R)
-    (κ : Finset α → R) (S : Finset α) : R :=
-  ∑ π : Finpartition S, partitionWeight S π * partitionProduct κ π
+    (f : Finset α → R) (S : Finset α) : R :=
+  ∑ π : Finpartition S, partitionWeight S π * partitionProduct f π
 
 /-- The ordinary moment transform is the unit-weight specialization. -/
 noncomputable def momentFromCumulant (κ : Finset α → R) (S : Finset α) : R :=
-  weightedMomentFromCumulant (fun _ _ => 1) κ S
+  weightedPartitionSum (fun _ _ => 1) κ S
 
 /-- The ordinary moment is the sum of cumulant products over all partitions. -/
 theorem momentFromCumulant_eq_sum (κ : Finset α → R) (S : Finset α) :
     momentFromCumulant κ S = ∑ π : Finpartition S, partitionProduct κ π := by
-  simp [momentFromCumulant, weightedMomentFromCumulant]
+  simp [momentFromCumulant, weightedPartitionSum]
 
 
-/-- A weighted moment of an empty source set is exactly its weight
-on the unique (top) empty partition. The empty block product contributes one,
-irrespective of the cumulant's value at the empty set.
+/-- The weighted partition sum on the empty support is its coefficient on the unique
+(top) empty partition. The empty block product is one, irrespective of the input's empty value.
 
 In particular, a signed moment transform is normalized as soon as its
 empty-partition sign is one. -/
 @[simp]
-theorem weightedMomentFromCumulant_empty
+theorem weightedPartitionSum_empty
     (partitionWeight : ∀ S : Finset α, Finpartition S → R)
     (κ : Finset α → R) :
-    weightedMomentFromCumulant partitionWeight κ ∅ =
+    weightedPartitionSum partitionWeight κ ∅ =
       partitionWeight ∅ ⊤ := by
   classical
   letI : Unique (Finpartition (∅ : Finset α)) :=
     inferInstanceAs (Unique (Finpartition (⊥ : Finset α)))
-  rw [weightedMomentFromCumulant, Fintype.sum_unique]
+  rw [weightedPartitionSum, Fintype.sum_unique]
   have htop : (default : Finpartition (∅ : Finset α)) = ⊤ :=
     Subsingleton.elim _ _
   have hparts : (⊤ : Finpartition (∅ : Finset α)).parts = ∅ := by simp
@@ -68,17 +67,17 @@ cumulant value at the empty set. -/
 @[simp]
 theorem momentFromCumulant_empty (κ : Finset α → R) :
     momentFromCumulant κ ∅ = 1 := by
-  exact weightedMomentFromCumulant_empty (fun _ _ => 1) κ
+  exact weightedPartitionSum_empty (fun _ _ => 1) κ
 
 
-/-- The top partition contributes precisely the connected weight;
-all other partitions involve proper subsets. -/
-theorem weightedMomentFromCumulant_eq_sum_proper_add_top
+/-- With unit top coefficient, the single-block term contributes the input on the full
+nonempty support; all remaining terms involve proper subsets. -/
+theorem weightedPartitionSum_eq_sum_proper_add_top
     (w : ∀ S : Finset α, Finpartition S → R)
     (κ : Finset α → R)
     (S : Finset α) (hS : S ≠ ∅)
     (hTop : w S ⊤ = 1) :
-    weightedMomentFromCumulant w κ S =
+    weightedPartitionSum w κ S =
       (∑ π : {π : Finpartition S // π ≠ ⊤},
         w S π.1 * partitionProduct κ π.1) + κ S := by
   classical
@@ -89,16 +88,16 @@ theorem weightedMomentFromCumulant_eq_sum_proper_add_top
     rw [hTop, partitionProduct_top hS, one_mul]
   rw [Fintype.sum_eq_add_sum_subtype_ne f ⊤, htop, add_comm]
 
-/-- Vanishing on all proper subsets reduces a weighted moment to its top term. -/
-theorem weightedMomentFromCumulant_eq_of_proper_zero
+/-- Vanishing on all proper subsets reduces the weighted partition sum to its top term. -/
+theorem weightedPartitionSum_eq_of_proper_zero
     (w : ∀ S : Finset α, Finpartition S → R)
     (κ : Finset α → R)
     (S : Finset α) (hS : S ≠ ∅)
     (hTop : w S ⊤ = 1)
     (hzero : ∀ B : Finset α, B ⊂ S → κ B = 0) :
-    weightedMomentFromCumulant w κ S = κ S := by
+    weightedPartitionSum w κ S = κ S := by
   classical
-  rw [weightedMomentFromCumulant_eq_sum_proper_add_top w κ S hS hTop]
+  rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS hTop]
   have hrest :
       (∑ π : {π : Finpartition S // π ≠ ⊤},
         w S π.1 * partitionProduct κ π.1) = 0 := by
@@ -112,18 +111,18 @@ theorem weightedMomentFromCumulant_eq_of_proper_zero
     rw [hprod, mul_zero]
   rw [hrest, zero_add]
 
-/-- Multiplying each connected block by the product of its element weights
-multiplies the entire weighted moment by the product over its support.
+/-- Multiplying each block value by the product of its element weights
+multiplies the weighted partition sum by the product over its support.
 The partition weight is arbitrary; no restriction on the element weights
 (such as nonvanishing) is needed. -/
-theorem weightedMomentFromCumulant_mul_elementWeights
+theorem weightedPartitionSum_mul_elementWeights
     (w : ∀ S : Finset α, Finpartition S → R)
     (a : α → R) (κ : Finset α → R) (S : Finset α) :
-    weightedMomentFromCumulant w
+    weightedPartitionSum w
         (fun B => (∏ x ∈ B, a x) * κ B) S =
-      (∏ x ∈ S, a x) * weightedMomentFromCumulant w κ S := by
+      (∏ x ∈ S, a x) * weightedPartitionSum w κ S := by
   classical
-  unfold weightedMomentFromCumulant
+  unfold weightedPartitionSum
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro π _

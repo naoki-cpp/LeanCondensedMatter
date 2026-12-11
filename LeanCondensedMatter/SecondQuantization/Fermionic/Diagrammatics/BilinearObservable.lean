@@ -420,7 +420,7 @@ theorem vacuumFreePairedObservableSeries_sub_singleObservableProduct_eq_sum
     (fun _ => Finset.mem_univ _)).1
   simp only [Function.comp_id] at hm
   rw [← hm, externalSubsetMomentSeries_eq_signedConnected ε β hβ g,
-    externalSubsetSignedConnectedMomentSeries, Finpartition.weightedMomentFromCumulant]
+    externalSubsetSignedConnectedMomentSeries, Finpartition.weightedPartitionSum]
   change (∑ π, F π) - _ = ∑ π ∈ Finset.univ.erase observablePairPartition, F π
   have hsplit : F observablePairPartition =
       singleObservableDiagramSeries ε β g τ i j * singleObservableDiagramSeries ε β g τ' k l := by

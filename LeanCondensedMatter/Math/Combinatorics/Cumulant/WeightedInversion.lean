@@ -4,7 +4,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 set_option linter.style.header false
 
 /-!
-# Inversion of a partition-weighted finite-set moment transform
+# Triangular inversion of a weighted partition sum
 
 The partition weight is arbitrary except that the single-block partition
 has weight one. Thus the transform is triangular in strict subsets, with
@@ -21,14 +21,14 @@ namespace Finpartition
 
 variable {α R : Type*} [DecidableEq α] [CommRing R]
 
-/-- Unit-top weighted moments on nonempty subsets of `S` determine its connected weight.
+/-- Unit-top weighted partition sums on nonempty subsets of `S` determine the input on `S`.
 The transform never reads an empty block. -/
-theorem eq_on_nonempty_of_weightedMomentFromCumulant_eq
+theorem eq_on_nonempty_of_weightedPartitionSum_eq
     (w : ∀ S : Finset α, Finpartition S → R)
     (hTop : ∀ S : Finset α, w S ⊤ = 1)
     (κ κ' : Finset α → R) {S : Finset α}
     (hMoments : ∀ T ≤ S, T ≠ ∅ →
-      weightedMomentFromCumulant w κ T = weightedMomentFromCumulant w κ' T)
+      weightedPartitionSum w κ T = weightedPartitionSum w κ' T)
     (hS : S ≠ ∅) : κ S = κ' S := by
   classical
   revert hMoments hS
@@ -50,8 +50,8 @@ theorem eq_on_nonempty_of_weightedMomentFromCumulant_eq
     intro π _
     rw [hprod π.1 π.2]
   have hsource := hMoments S le_rfl hS
-  rw [weightedMomentFromCumulant_eq_sum_proper_add_top w κ S hS (hTop S),
-    weightedMomentFromCumulant_eq_sum_proper_add_top w κ' S hS (hTop S),
+  rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS (hTop S),
+    weightedPartitionSum_eq_sum_proper_add_top w κ' S hS (hTop S),
     hrest] at hsource
   exact add_left_cancel hsource
 
@@ -106,12 +106,12 @@ theorem weightedCumulantFromMoment_eq_sub_properPartitions
 
 /-- Reconstruction recovers every nonempty input moment. The empty moment is one,
 regardless of the input's empty value. -/
-theorem weightedMomentFromCumulant_weightedCumulantFromMoment
+theorem weightedPartitionSum_weightedCumulantFromMoment
     (w : ∀ S : Finset α, Finpartition S → R)
     (M : Finset α → R)
     (hTop : ∀ S : Finset α, w S ⊤ = 1)
     (S : Finset α) :
-    weightedMomentFromCumulant w (weightedCumulantFromMoment w M) S =
+    weightedPartitionSum w (weightedCumulantFromMoment w M) S =
       if S = ∅ then 1 else M S := by
   classical
   let κ := weightedCumulantFromMoment w M
@@ -123,7 +123,7 @@ theorem weightedMomentFromCumulant_weightedCumulantFromMoment
     change κ S = M S -
       ∑ π : {π : Finpartition S // π ≠ ⊤},
         w S π.1 * partitionProduct κ π.1 at hrec
-    rw [weightedMomentFromCumulant_eq_sum_proper_add_top w κ S hS (hTop S)]
+    rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS (hTop S)]
     rw [hrec, add_comm, sub_add_cancel]
 
 /-- Nonempty moment identities uniquely determine the zero-empty recursive inverse. -/
@@ -132,14 +132,14 @@ theorem weightedCumulantFromMoment_eq_of_moment_eq
     (M κ : Finset α → R)
     (hTop : ∀ S : Finset α, w S ⊤ = 1)
     (hκ : κ ∅ = 0)
-    (hMoments : ∀ S : Finset α, S ≠ ∅ → M S = weightedMomentFromCumulant w κ S) :
+    (hMoments : ∀ S : Finset α, S ≠ ∅ → M S = weightedPartitionSum w κ S) :
     weightedCumulantFromMoment w M = κ := by
   funext S
   by_cases hS : S = ∅
   · rw [hS, weightedCumulantFromMoment_empty, hκ]
-  · exact eq_on_nonempty_of_weightedMomentFromCumulant_eq w hTop _ _
+  · exact eq_on_nonempty_of_weightedPartitionSum_eq w hTop _ _
       (fun T _ hT => by
-        rw [weightedMomentFromCumulant_weightedCumulantFromMoment w M hTop T,
+        rw [weightedPartitionSum_weightedCumulantFromMoment w M hTop T,
           ite_eq_right hT, hMoments T hT]) hS
 
 /-- The inverse weighted moment transform commutes with multiplication by element weights. -/
@@ -151,7 +151,7 @@ theorem weightedCumulantFromMoment_mul_elementWeights
   apply weightedCumulantFromMoment_eq_of_moment_eq w _ _ hTop
   · simp
   · intro S hS
-    rw [weightedMomentFromCumulant_mul_elementWeights,
-      weightedMomentFromCumulant_weightedCumulantFromMoment w M hTop S, ite_eq_right hS]
+    rw [weightedPartitionSum_mul_elementWeights,
+      weightedPartitionSum_weightedCumulantFromMoment w M hTop S, ite_eq_right hS]
 
 end Finpartition

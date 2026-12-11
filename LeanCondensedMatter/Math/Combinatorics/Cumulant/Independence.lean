@@ -109,7 +109,7 @@ private theorem momentFromCumulant_splitCumulant_eq {m : Finset α → R} {A B :
 theorem cumulantFromMoment_eq_splitCumulant_of_le {m : Finset α → R} {A B : Finset α}
     (hind : IsIndependentAcross m A B) {T : Finset α} (hT : T ≤ A ⊔ B) (hT0 : T ≠ ⊥) :
     cumulantFromMoment m T = splitCumulant m A B T := by
-  refine eq_on_nonempty_of_weightedMomentFromCumulant_eq (fun _ _ => 1)
+  refine eq_on_nonempty_of_weightedPartitionSum_eq (fun _ _ => 1)
     (fun _ => rfl) (cumulantFromMoment m) (splitCumulant m A B) ?_ hT0
   intro S hST hS
   change momentFromCumulant (cumulantFromMoment m) S = momentFromCumulant (splitCumulant m A B) S

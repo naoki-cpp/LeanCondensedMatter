@@ -63,10 +63,10 @@ attribute [local instance] ConnectedDecomposition.fintypeObject
 
 variable {R : Type*} [CommSemiring R]
 
-/-- A connected decomposition transports object weights on a fixed support to a partition-weighted
-moment. The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed.
+/-- A connected decomposition transports object weights on a fixed support to a weighted
+partition sum. The partition coefficient is arbitrary; no normalization or Möbius inversion is assumed.
 Weight factorization is required only for objects on the support being summed. -/
-theorem sum_objectWeight_eq_weightedMomentFromCumulant
+theorem sum_objectWeight_eq_weightedPartitionSum
     (D : ConnectedDecomposition α) (S : Finset α)
     (partitionWeight : ∀ T : Finset α, Finpartition T → R)
     (objectWeight : D.Object S → R)
@@ -76,7 +76,7 @@ theorem sum_objectWeight_eq_weightedMomentFromCumulant
         partitionWeight S (D.decompose S d).1 *
           ∏ B : (D.decompose S d).1.parts, connectedWeight ((D.decompose S d).2 B)) :
     (∑ d : D.Object S, objectWeight d) =
-      Finpartition.weightedMomentFromCumulant partitionWeight
+      Finpartition.weightedPartitionSum partitionWeight
         (fun T => ∑ d : D.ConnectedObject T, connectedWeight d) S := by
   classical
   calc
@@ -84,7 +84,7 @@ theorem sum_objectWeight_eq_weightedMomentFromCumulant
         partitionWeight S x.1 * ∏ B : x.1.parts, connectedWeight (x.2 B) :=
       Fintype.sum_equiv (D.decompose S) _ _ hweight
     _ = _ := by
-      rw [Fintype.sum_sigma, Finpartition.weightedMomentFromCumulant]
+      rw [Fintype.sum_sigma, Finpartition.weightedPartitionSum]
       apply Finset.sum_congr rfl
       intro π _
       change (∑ y : ∀ B : π.parts, D.ConnectedObject (B : Finset α),
@@ -123,7 +123,7 @@ theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
   change (∑ d : D.Object S, W.objectWeight d) =
     Finpartition.momentFromCumulant
       (fun T => ∑ d : D.ConnectedObject T, W.connectedWeight d) S
-  exact D.sum_objectWeight_eq_weightedMomentFromCumulant S (fun _ _ => (1 : R))
+  exact D.sum_objectWeight_eq_weightedPartitionSum S (fun _ _ => (1 : R))
     W.objectWeight W.connectedWeight
     (fun d => by simpa only [one_mul] using W.weight_decompose d)
 
