@@ -170,11 +170,23 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleO
     simpa only [d, S] using h
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   have horbit :=
-    d.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components
-      ε β g externalTime blockOrder
+    d.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_mul_prod_orderedIntegrals
+      ε β g externalTime blockOrder d.canonicalComponentInteractionOrders
+  simp only [Equiv.symm_apply_apply] at horbit
+  have horbit' : _ =
+      componentExternalOrderSign d blockOrder *
+        ∏ B : d.vertexGraph.componentPartition.parts,
+          ExternalInsertionWickDiagram.dysonAmplitude (d.componentOrderedDiagram B) ε β g
+            (d.componentExternalTime externalTime B) :=
+    horbit.trans (by
+      apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
+      apply Finset.prod_congr rfl
+      intro B _
+      exact ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude
+        (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B))
   rw [← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree d hVac blockOrder,
-    hpart] at horbit
-  exact horbit.trans
+    hpart] at horbit'
+  exact horbit'.trans
     (congrArg (fun z : ℂ => externalPartitionSourceSign layout.partition * z)
       ((Equiv.prod_comp reindex.symm
         (fun C : d.vertexGraph.componentPartition.parts =>
