@@ -1,4 +1,5 @@
 import Mathlib.Order.Partition.Finpartition
+import Mathlib.Order.LatticeIntervals
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra
 
@@ -139,10 +140,8 @@ def refinementsOrderIsoFiberPartitions (σ : Finpartition a) :
 /-- A partition restricted to one of its own blocks is the indiscrete partition of that block. -/
 theorem restrict_self_part_eq_top (σ : Finpartition a) {B : Finset α} (hB : B ∈ σ.parts) :
     σ.restrict (σ.le hB) = (⊤ : Finpartition B) := by
-  apply le_antisymm le_top
-  intro D hD
-  have hDB : D = B := Finset.mem_singleton.mp (Finpartition.parts_top_subset B hD)
-  subst D
-  exact ⟨B, mem_restrict_iff.2 ⟨σ.ne_bot hB, B, hB, inf_idem B⟩, le_rfl⟩
+  let e : Set.Iic σ ≃o (∀ C : σ.parts, Finpartition (C : Finset α)) :=
+    refinementsOrderIsoFiberPartitions σ
+  exact congrFun e.map_top ⟨B, hB⟩
 
 end Finpartition
