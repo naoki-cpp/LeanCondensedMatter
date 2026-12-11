@@ -90,10 +90,11 @@ noncomputable def oneParticleChargeFluxBalance [Fintype Site]
         (f y - f x) • K.oneParticleBondCurrent ℏ q x y
     rw [lie_smul, smul_smul, show (Complex.I / ℏ) * q = peierlsCoupling ℏ q by
       unfold peierlsCoupling
-      ring, K.lie_diagonalOperator_eq_bondSum]
+      ring, Finsupp.lie_diagonalOperator_eq_bondSum]
+    simp only [operator_single, one_smul]
     rw [smul_comm (peierlsCoupling ℏ q) ((2 : ℂ)⁻¹)]
     congr 1
-    simp only [oneParticleBondCurrent, Finset.smul_sum]
+    simp only [oneParticleBondCurrent, bondOperator, Finset.smul_sum]
     apply Finset.sum_congr rfl
     intro x _
     apply Finset.sum_congr rfl
@@ -185,48 +186,17 @@ theorem oneParticleMixedTestContact_eq_bondSum [Fintype Site]
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         ((measured y - measured x) * (source y - source x)) •
           K.oneParticleBondContact ℏ q x y := by
-  let X := Finsupp.diagonalOperator measured
-  let Y := Finsupp.diagonalOperator source
-  let w (x y : Site) := measured y - measured x
-  let u (x y : Site) := source y - source x
-  let c := peierlsCoupling ℏ q
-  let A (x y : Site) : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-    (w x y * u x y) • (K.amplitude x y • Finsupp.matrixUnit x y)
-  have hentry (x y : Site) :
-      ⁅⁅K.operator, Y⁆, X⁆ (Finsupp.single y 1) x =
-        w x y * (u x y * K.amplitude x y) := by
-    change ⁅⁅K.operator, Finsupp.diagonalOperator source⁆,
-      Finsupp.diagonalOperator measured⁆ (Finsupp.single y 1) x = _
-    rw [Finsupp.lie_diagonalOperator_single_apply,
-      Finsupp.lie_diagonalOperator_single_apply]
-    simp only [w, u, operator_single, one_smul]
-  have hcomm : ⁅⁅K.operator, Y⁆, X⁆ = ∑ x : Site, ∑ y : Site, A x y := by
-    rw [Finsupp.eq_sum_matrixUnit (⁅⁅K.operator, Y⁆, X⁆)]
-    simp only [hentry, A, smul_smul, mul_assoc]
-  have hpair (x y : Site) :
-      (w x y * u x y) • K.oneParticleBondContact ℏ q x y =
-        (-c ^ 2) • (A x y + A y x) := by
-    have hw : w y x = -w x y := by
-      simp [w, neg_sub]
-    have hu : u y x = -u x y := by
-      simp [u, neg_sub]
-    rw [K.oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero,
-      K.peierlsBondHamiltonian_zero]
-    simp only [A, hw, hu, neg_mul_neg]
-    change (w x y * u x y) • ((-c ^ 2) •
-      (K.amplitude x y • Finsupp.matrixUnit x y +
-        K.amplitude y x • Finsupp.matrixUnit y x)) =
-      (-c ^ 2) • ((w x y * u x y) •
-        (K.amplitude x y • Finsupp.matrixUnit x y) +
-        (w x y * u x y) • (K.amplitude y x • Finsupp.matrixUnit y x))
-    module
-  change (-c ^ 2) • ⁅⁅K.operator, Y⁆, X⁆ =
-    (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-      (w x y * u x y) • K.oneParticleBondContact ℏ q x y
-  rw [hcomm]
-  simp only [hpair, ← Finset.smul_sum, Finset.sum_add_distrib]
-  rw [show (∑ x : Site, ∑ y : Site, A y x) =
-    ∑ x : Site, ∑ y : Site, A x y from Finset.sum_comm]
+  rw [Finsupp.eq_half_sum_matrixUnit_add_swap
+    ⁅⁅K.operator, Finsupp.diagonalOperator source⁆, Finsupp.diagonalOperator measured⁆]
+  simp only [Finsupp.lie_diagonalOperator_single_apply, operator_single, one_smul,
+    oneParticleBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero, peierlsBondHamiltonian_zero]
+  rw [smul_comm (-(peierlsCoupling ℏ q) ^ 2) ((2 : ℂ)⁻¹)]
+  congr 1
+  simp only [Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro x _
+  apply Finset.sum_congr rfl
+  intro y _
   module
 
 end LocallyFiniteOperator
