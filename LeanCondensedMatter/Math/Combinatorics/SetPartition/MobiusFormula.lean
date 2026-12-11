@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling
 import LeanCondensedMatter.Math.Combinatorics.StirlingPolynomial
@@ -51,13 +52,10 @@ theorem mu_bot_top_eq_factorial {S : Finset α} (hS : S ≠ ∅) :
       simp [htop, Finpartition.indiscrete]
     · have hn : π.parts.card ≠ 1 := by
         intro hn
-        obtain ⟨B, hparts⟩ := Finset.card_eq_one.mp hn
-        have hBS : B = S := by simpa [hparts] using π.sup_parts
-        subst B
         apply h
         rw [htop]
         apply Finpartition.ext
-        simpa using hparts
+        simpa using (π.parts_card_eq_one_iff_parts_eq_singleton.mp hn)
       simp [h, Ne.symm hn]
   have hmain : f (⊥ : Finpartition S) = mu ℤ (⊥ : Finpartition S) ⊤ := by
     simpa [mul_ite] using
