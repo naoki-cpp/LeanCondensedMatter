@@ -285,7 +285,7 @@ theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
     Matrix.sub_apply, Matrix.add_apply, hprod, Matrix.one_apply,
     ← mul_assoc, hI, neg_one_mul]
   fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-    norm_num [Pi.single_apply] <;> ring
+    norm_num [Pi.single_apply]
 
 /-- Entrywise real/imaginary decomposition of a traceless skew-Hermitian
 Cartesian generator into the rotation and quadrupole sectors. This
