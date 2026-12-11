@@ -5,6 +5,8 @@ Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.Translation
 import LeanCondensedMatter.Math.LinearAlgebra.AffineSpace.Translation
+import Mathlib.Algebra.Module.Submodule.Equiv
+import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.Analysis.Normed.Affine.MazurUlam
 import Mathlib.GroupTheory.QuotientGroup.Basic
 
@@ -22,23 +24,29 @@ semidirect-product decomposition is assumed.
 
 namespace LeanCondensedMatter.Crystal
 
-/-- The full linear-isometry symmetry group of an integral translation lattice.
-Unlike the point group of a labeled atomic configuration, this only depends on
-the lattice and is therefore unaffected by symmetry breaking in the motif. -/
-def latticePointGroup {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (L : Submodule ℤ V) : Subgroup (V ≃ₗᵢ[ℝ] V) where
-  carrier := {g | ∀ v : V, g v ∈ L ↔ v ∈ L}
-  one_mem' := by
-    intro v
-    rfl
-  mul_mem' := by
-    intro g h hg hh v
-    change g (h v) ∈ L ↔ v ∈ L
-    exact (hg (h v)).trans (hh v)
-  inv_mem' := by
-    intro g hg v
-    simpa using (hg (g⁻¹ v)).symm
+section LatticeStabilizer
 
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+open scoped Pointwise
+
+/-- Ambient linear isometries act on vectors by evaluation. -/
+local instance linearIsometryMulAction : MulAction (V ≃ₗᵢ[ℝ] V) V where
+  smul g x := g x
+  one_smul _ := rfl
+  mul_smul _ _ _ := rfl
+
+/-- The setwise stabilizer of an integral submodule under ambient linear isometries.
+For a full Euclidean lattice this is its Bravais group, independent of the atomic motif. -/
+def latticePointGroup (L : Submodule ℤ V) : Subgroup (V ≃ₗᵢ[ℝ] V) :=
+  MulAction.stabilizer (V ≃ₗᵢ[ℝ] V) (L : Set V)
+
+@[simp]
+theorem mem_latticePointGroup {L : Submodule ℤ V} {g : V ≃ₗᵢ[ℝ] V} :
+    g ∈ latticePointGroup L ↔ ∀ v : V, g v ∈ L ↔ v ∈ L :=
+  MulAction.mem_stabilizer_set
+
+end LatticeStabilizer
 
 namespace latticePointGroup
 
@@ -46,22 +54,12 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- Restrict a linear isometry preserving an integral lattice to an integral-linear
 automorphism of the lattice itself. No lattice basis is required. -/
-def restrict (L : Submodule ℤ V) (g : latticePointGroup L) : L ≃ₗ[ℤ] L where
-  toFun v := ⟨(g : V ≃ₗᵢ[ℝ] V) v, (g.property v).2 v.property⟩
-  invFun v := ⟨((g⁻¹ : latticePointGroup L) : V ≃ₗᵢ[ℝ] V) v,
-    ((g⁻¹ : latticePointGroup L).property v).2 v.property⟩
-  left_inv v := by
-    apply Subtype.ext
-    simp
-  right_inv v := by
-    apply Subtype.ext
-    simp
-  map_add' x y := by
-    apply Subtype.ext
-    simp
-  map_smul' n x := by
-    apply Subtype.ext
-    simp
+def restrict (L : Submodule ℤ V) (g : latticePointGroup L) : L ≃ₗ[ℤ] L := by
+  let f := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.restrictScalars ℤ
+  refine f.ofSubmodules L L ?_
+  ext x
+  rw [Submodule.mem_map_equiv]
+  exact mem_latticePointGroup.mp (g⁻¹ : latticePointGroup L).property x
 
 /-- The canonical integral-linear representation of the intrinsic lattice point group. -/
 def representation (L : Submodule ℤ V) : latticePointGroup L →* (L ≃ₗ[ℤ] L) where

@@ -90,8 +90,7 @@ theorem pointGroup_le_latticePointGroup (X : AtomicConfiguration E Species) :
       latticePointGroup (V := V)
         (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) := by
   intro g hg
-  change ∀ v : V, g v ∈ X.translationSubgroup (V := V) ↔
-    v ∈ X.translationSubgroup (V := V)
+  apply mem_latticePointGroup.mpr
   intro v
   exact X.pointGroup_mem_translationSubgroup_iff (V := V) ⟨g, hg⟩ v
 
@@ -109,14 +108,10 @@ def pointGroupLatticeEquiv (X : AtomicConfiguration E Species)
 def pointGroupLatticeRepresentation (X : AtomicConfiguration E Species) :
     X.pointGroup (V := V) →*
       (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)) ≃ₗ[ℤ]
-        AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) where
-  toFun := X.pointGroupLatticeEquiv (V := V)
-  map_one' := by
-    ext v
-    rfl
-  map_mul' g h := by
-    ext v
-    rfl
+        AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) :=
+  (latticePointGroup.representation
+    (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))).comp
+      (Subgroup.inclusion (X.pointGroup_le_latticePointGroup (V := V)))
 
 /-- For a full periodic configuration, the point-group action on the translation lattice is
 faithful. -/

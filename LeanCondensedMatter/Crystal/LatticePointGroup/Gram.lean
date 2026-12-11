@@ -134,7 +134,7 @@ def ofBasisGramPreservingLinearEquiv
           simp only [sum_inner, inner_sum, inner_smul_left, inner_smul_right]
           simp only [hBasis]
       _ = inner ℝ x y := by rw [hx, hy]
-  refine ⟨f.isometryOfInner hInner, ?_⟩
+  refine ⟨f.isometryOfInner hInner, mem_latticePointGroup.mpr ?_⟩
   intro x
   simpa only [LinearEquiv.coe_isometryOfInner] using hL x
 
