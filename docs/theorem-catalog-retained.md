@@ -384,14 +384,12 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude` — The local external-support factor is the standalone Dyson amplitude on the consecutive support slots.
 - `SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum` — The full Dyson-signed amplitude factors into the standalone external-support amplitude and the ordered complementary vacuum factor on strictly antitone vacuum chambers.
 - `SecondQuantization.Fermionic.externalInsertionVacuumDysonFactor_eq_shuffleOrderedData` — The complementary vacuum factor agrees with the ordered vacuum data of the support shuffle.
-- `LocallyFiniteOperator.operator_single` — canonical `[simp]` evaluation of a locally finite
-  operator on a scaled coordinate basis vector.
-- `LocallyFiniteOperator.bondOperator_swap` — canonical
+- `LinearMap.bondOperator_swap` — canonical
   orientation-reversal law for the one-particle bond-current operator.
-- `LocallyFiniteOperator.lie_matrixUnit_self` —
+- `LinearMap.lie_matrixUnit_self` —
   one-particle local continuity identity expressing the hopping/projector commutator as the finite
   outgoing bond-operator sum.
-- `LocallyFiniteOperator.map_chargeContinuity` — local continuity in any complex-linear Lie realization, including algebraic and bounded second quantization, without a finite site type.
+- `LinearMap.map_chargeContinuity` — local continuity in any complex-linear Lie realization, including algebraic and bounded second quantization, without a finite site type.
 - `SecondQuantization.Fermionic.eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac` — canonical
   finite free-fermion mean-energy identity `⟨E⟩ = ∑ᵢ εᵢ fᵢ`; its current single consumer is the
   entropy endpoint, but the thermodynamic statement is independently meaningful.
@@ -487,7 +485,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_retardedKernel` — Finite single-momentum z-spin/charge Kubo selection rule: the retarded kernel at the momentum origin vanishes for arbitrary normalized expectations under the model regularity assumptions; not a bulk spin Hall cancellation.
 - `QuantumTheory.Models.RashbaExchange.no_pointwise_rashba_position_of_nonzero_parabolic_velocity` — Trace obstruction to a pointwise two-by-two position matrix realizing the Rashba velocity by a Hamiltonian commutator whenever the parabolic velocity is nonzero; does not exclude momentum-mixing or spatial position operators.
 - `QuantumTheory.LinearResponse.retardedSusceptibility_properCurrent_eq_add` — Dipole-derivative retarded response splits into transport and source-moment response (torque dipole for angular momentum) under any complex-linear observable realization; substituting a separate velocity requires an explicit equality. Contact variation is not included.
-- `SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum` — The bounded lift of `LocallyFiniteOperator.oneParticleMixedTestContact_eq_bondSum`; the canonical double-commutator contact equals the geometric mixed Peierls bond sum.
+- `SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum` — The bounded lift of `LinearMap.oneParticleMixedTestContact_eq_bondSum`; the canonical double-commutator contact equals the geometric mixed Peierls bond sum.
 - `SecondQuantization.Fermionic.Transport.boundedChargeResponseData_eq_properCurrent` — The scalar one-body charge specialization of the common proper-current channel agrees with all three original geometric bond-sum response data fields, including the unit-source contact.
 - `QuantumTheory.Models.RashbaExchange.trace_bandProjector` — canonical `[simp]` trace-one rule for each Pauli-form band projector, independently useful even when no compiled consumer remains.
 - `QuantumTheory.Models.RashbaExchange.bandEnergy_injective` — nondegeneracy of the two Rashba-exchange bands when the spin-orbit energy is nonzero; this physical spectral endpoint is meaningful without an in-repository consumer.
