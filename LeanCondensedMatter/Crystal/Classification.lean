@@ -94,16 +94,6 @@ theorem pointGroup_le_latticePointGroup (X : AtomicConfiguration E Species) :
   intro v
   exact X.pointGroup_mem_translationSubgroup_iff (V := V) ⟨g, hg⟩ v
 
-/-- The configuration point-group action is the restriction of the intrinsic lattice
-point-group action. -/
-def pointGroupLatticeEquiv (X : AtomicConfiguration E Species)
-    (g : X.pointGroup (V := V)) :
-    AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)) ≃ₗ[ℤ]
-      AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)) :=
-  latticePointGroup.restrict
-    (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))
-    ⟨(g : V ≃ₗᵢ[ℝ] V), X.pointGroup_le_latticePointGroup (V := V) g.property⟩
-
 /-- The integral representation of the point group on the translation lattice. -/
 def pointGroupLatticeRepresentation (X : AtomicConfiguration E Species) :
     X.pointGroup (V := V) →*
@@ -174,38 +164,41 @@ theorem pointGroupMatrixRepresentation_injective (X : AtomicConfiguration E Spec
 
 A basis of the discrete translation lattice extends to a real basis of the ambient vector
 space. In this basis every diagonal coefficient of the point-group linear part is an integer.
-This basis-free trace integrality is the arithmetic input to the crystallographic restriction. -/
+Trace integrality holds in every finite rank; its planar specialization is the arithmetic input
+to the crystallographic restriction. -/
 theorem exists_int_trace_pointGroup [FiniteDimensional ℝ V]
+    {ι : Type*} [Fintype ι]
     (X : AtomicConfiguration E Species)
     (hX : X.Periodic (V := V)) (g : X.pointGroup (V := V))
-    (b : Module.Basis (Fin 2) ℤ
+    (b : Module.Basis (ι) ℤ
       (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))) :
     ∃ z : ℤ, LinearMap.trace ℝ V
       (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = (z : ℝ) := by
+  classical
   let L : Submodule ℤ V :=
     AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))
   letI : DiscreteTopology L := hX.discreteTranslations
   letI : IsZLattice ℝ L := hX.isZLattice
-  let rb : Module.Basis (Fin 2) ℝ V := b.ofZLatticeBasis ℝ L
+  let rb : Module.Basis (ι) ℝ V := b.ofZLatticeBasis ℝ L
   let T : V →ₗ[ℝ] V := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
-  let z : ℤ := ∑ i : Fin 2, (b.repr (X.pointGroupLatticeEquiv (V := V) g (b i))) i
+  let z : ℤ := ∑ i : ι, (b.repr (X.pointGroupLatticeRepresentation (V := V) g (b i))) i
   refine ⟨z, ?_⟩
   change LinearMap.trace ℝ V T = (z : ℝ)
   rw [LinearMap.trace_eq_matrix_trace ℝ rb T]
   simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply]
   rw [show (z : ℝ) =
-    ∑ i : Fin 2, ((b.repr (X.pointGroupLatticeEquiv (V := V) g (b i))) i : ℝ) by
+    ∑ i : ι, ((b.repr (X.pointGroupLatticeRepresentation (V := V) g (b i))) i : ℝ) by
       simp [z]]
   apply Finset.sum_congr rfl
   intro i _
   have hi : T (rb i) =
-      ((X.pointGroupLatticeEquiv (V := V) g (b i) : L) : V) := by
+      ((X.pointGroupLatticeRepresentation (V := V) g (b i) : L) : V) := by
     change T (rb i) = (g : V ≃ₗᵢ[ℝ] V) (b i)
     simp only [T, rb, Module.Basis.ofZLatticeBasis_apply,
       LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv]
   rw [hi]
   exact b.ofZLatticeBasis_repr_apply ℝ L
-    (X.pointGroupLatticeEquiv (V := V) g (b i)) i
+    (X.pointGroupLatticeRepresentation (V := V) g (b i)) i
 
 
 end
@@ -355,36 +348,28 @@ theorem pointGroup_sq_eq_one_of_trace_eq_neg_two
 
 
 /-- A power identity for the matrix of a point-group linear part transfers to the
-point-group element itself. This is independent of crystallographic periodicity. -/
+point-group element itself in any finite basis. This is independent of crystallographic periodicity. -/
 theorem pointGroup_pow_eq_one_of_toMatrix_pow_eq_one
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
     (X : AtomicConfiguration E Species) (g : X.pointGroup (V := V))
-    (b : Module.Basis (Fin 2) ℝ V) (n : ℕ)
+    (b : Module.Basis ι ℝ V) (n : ℕ)
     (h : (LinearMap.toMatrix b b
       (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap) ^ n = 1) :
     g ^ n = 1 := by
-  let f : V ≃ₗᵢ[ℝ] V := g
-  let T : V →ₗ[ℝ] V := f.toLinearEquiv.toLinearMap
-  have hT : T ^ n = 1 := by
+  let φ : X.pointGroup (V := V) →* (V →ₗ[ℝ] V) :=
+    { toFun := fun k => (k : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
+      map_one' := rfl
+      map_mul' := fun _ _ => rfl }
+  have hT : φ g ^ n = 1 := by
     apply (LinearMap.toMatrix b b).injective
     rw [← LinearMap.toMatrix_pow, LinearMap.toMatrix_one]
     exact h
-  have hpow_map (k : ℕ) : ∀ x : V, (T ^ k) x = (f ^ k) x := by
-    induction k with
-    | zero =>
-        intro x
-        simp
-    | succ k ih =>
-        intro x
-        rw [pow_succ, pow_succ, mul_apply_eq_comp]
-        change (T ^ k) (T x) = (f ^ k) (f x)
-        exact ih (f x)
+  have heq : φ (g ^ n) = φ 1 := by
+    rw [map_pow, map_one, hT]
   apply Subtype.ext
   apply LinearIsometryEquiv.ext
   intro x
-  change (f ^ n) x = x
-  rw [← hpow_map n x]
-  exact LinearMap.congr_fun hT x
-
+  exact LinearMap.congr_fun heq x
 
 /-- For a rank-two periodic crystal, every orientation-preserving point-group element
 has an allowed crystallographic rotation power: one, two, three, four, or six.
@@ -468,12 +453,12 @@ theorem pointGroup_crystallographic_restriction
       (M.sq_eq_one_of_mul_transpose_eq_one_det_neg_one horth hminus)
 
 
-/-- The Gram matrix of a basis of a rank-two periodic translation lattice is positive
+/-- The Gram matrix of a basis of a full periodic translation lattice is positive
 definite. This is the metric input for classifying Bravais lattice shapes. -/
 theorem translation_lattice_gram_posDef
-    [FiniteDimensional ℝ V]
+    [FiniteDimensional ℝ V] {ι : Type*} [Fintype ι]
     (X : AtomicConfiguration E Species) (hX : X.Periodic (V := V))
-    (b : Module.Basis (Fin 2) ℤ
+    (b : Module.Basis ι ℤ
       (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))) :
     (Matrix.gram ℝ (fun i => ((b i :
       AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) : V))).PosDef := by
@@ -481,31 +466,13 @@ theorem translation_lattice_gram_posDef
     AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))
   letI : DiscreteTopology L := hX.discreteTranslations
   letI : IsZLattice ℝ L := hX.isZLattice
-  let rb : Module.Basis (Fin 2) ℝ V := b.ofZLatticeBasis ℝ L
-  have hfun : (fun i : Fin 2 => ((b i : L) : V)) =
+  let rb : Module.Basis ι ℝ V := b.ofZLatticeBasis ℝ L
+  have hfun : (fun i : ι => ((b i : L) : V)) =
       fun i => (b.ofZLatticeBasis ℝ L) i := by
     funext i
     exact (b.ofZLatticeBasis_apply ℝ L i).symm
   rw [hfun]
   exact Matrix.posDef_gram_of_linearIndependent rb.linearIndependent
-
-/-- Every crystallographic point-group action preserves the Gram matrix of an integral
-translation-lattice basis. This relates lattice symmetries directly to metric data, without
-choosing an orthonormal coordinate system or introducing another lattice structure. -/
-theorem pointGroup_lattice_gram_invariant
-    (X : AtomicConfiguration E Species)
-    (g : X.pointGroup (V := V))
-    (b : Module.Basis (Fin 2) ℤ
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))) :
-    Matrix.gram ℝ (fun i => ((X.pointGroupLatticeEquiv (V := V) g (b i) :
-      AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) : V)) =
-      Matrix.gram ℝ (fun i => ((b i :
-        AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) : V)) := by
-  ext i j
-  change inner ℝ ((g : V ≃ₗᵢ[ℝ] V) (b i : V))
-    ((g : V ≃ₗᵢ[ℝ] V) (b j : V)) = inner ℝ (b i : V) (b j : V)
-  exact LinearIsometryEquiv.inner_map_map (g : V ≃ₗᵢ[ℝ] V) (b i : V) (b j : V)
-
 
 end
 
