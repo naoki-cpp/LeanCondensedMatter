@@ -66,7 +66,7 @@ theorem replicaCoeffPolynomial_eval_nat [CharZero R]
     have hkfac : (k.factorial : R) ≠ 0 :=
       Nat.cast_ne_zero.mpr k.factorial_ne_zero
     simp only [egfBlockCoeff, egfCoeff, U]
-    field_simp [hkfac] <;> ring
+    field_simp [hkfac]
   have hPow :
       coeff m (Z ^ n) =
         ∑ k ∈ Finset.range (n + 1),
@@ -153,7 +153,7 @@ theorem replicaCoeffPolynomial_coeff_one [CharZero R]
   have hkfac : (k.factorial : R) ≠ 0 :=
     Nat.cast_ne_zero.mpr k.factorial_ne_zero
   simp only [egfBlockCoeff, egfCoeff, U]
-  field_simp [hkfac] <;> ring
+  field_simp [hkfac]
 
 end PowerSeries
 
