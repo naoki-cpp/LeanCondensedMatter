@@ -163,7 +163,8 @@ end PowerSeries
 
 This file identifies the fixed-order power-series replica polynomial with the finite-set replica
 polynomial under the forward moment relation.  The proof uses only distinguished-block recursion,
-moment expansion, and Stirling multiplicities; it does not use cumulant inversion.
+moment expansion, and Stirling multiplicities (NIST DLMF §26.8, https://dlmf.nist.gov/26.8);
+it does not use cumulant inversion.
 -/
 
 open scoped BigOperators
@@ -215,27 +216,6 @@ private theorem egfBlockCoeff_succ_succ
   simp only [egfCoeff, div_eq_mul_inv]
   ring
 
-/-- The falling-factorial coefficient in the power-series replica polynomial is the sum of
-products of factorial-normalized moments over set partitions with the corresponding number of
-blocks. -/
-private theorem replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum
-    {Z : PowerSeries R} (hZ : constantCoeff Z = 1)
-    (s : Finset α) (k : ℕ) :
-    (((s.card.factorial : R) / (k.factorial : R)) *
-        coeff s.card ((Z - 1) ^ k)) =
-      ∑ π : {π : Finpartition s // π.parts.card = k},
-        Finpartition.partitionProduct
-          (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) π.1 := by
-  apply Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence
-    (fun n => (n.factorial : R) * coeff n Z) (egfBlockCoeff Z)
-  · simp [egfBlockCoeff]
-  · intro j
-    simp [egfBlockCoeff, coeff_zero_eq_constantCoeff, hZ]
-  · intro n
-    simp [egfBlockCoeff]
-  · exact egfBlockCoeff_succ_succ Z
-
-
 /-- Under the forward finite-set moment relation, the fixed-order power-series replica polynomial
 is exactly the finite-set replica polynomial.  This is the algebraic bridge between the two replica
 constructions and uses no moment-cumulant inversion. -/
@@ -254,29 +234,24 @@ theorem replicaCoeffPolynomial_eq_replicaPolynomial
   intro k hk
   have hmfun :
       (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) =
-        Finpartition.momentFromCumulant κ := by
-    funext T
-    exact hMoment T
+        Finpartition.momentFromCumulant κ :=
+    funext hMoment
   have hcoeff :
       (((s.card.factorial : R) / (k.factorial : R)) *
           coeff s.card ((Z - 1) ^ k)) =
         ∑ ρ : Finpartition s,
           (Nat.stirlingSecond ρ.parts.card k : R) *
             Finpartition.partitionProduct κ ρ := by
-    calc
-      (((s.card.factorial : R) / (k.factorial : R)) *
-          coeff s.card ((Z - 1) ^ k)) =
-          ∑ π : {π : Finpartition s // π.parts.card = k},
-            Finpartition.partitionProduct
-              (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) π.1 :=
-        replicaCoeffPolynomial_descPochhammerCoeff_eq_fixedBlockMomentSum hZ s k
-      _ = ∑ π : {π : Finpartition s // π.parts.card = k},
-            Finpartition.partitionProduct (Finpartition.momentFromCumulant κ) π.1 := by
-              rw [hmfun]
-      _ = ∑ ρ : Finpartition s,
-            (Nat.stirlingSecond ρ.parts.card k : R) *
-              Finpartition.partitionProduct κ ρ :=
-        Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq κ s k
+    rw [← Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq κ s k,
+      ← hmfun]
+    apply Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence
+      (fun n => (n.factorial : R) * coeff n Z) (egfBlockCoeff Z)
+    · simp [egfBlockCoeff]
+    · intro j
+      simp [egfBlockCoeff, coeff_zero_eq_constantCoeff, hZ]
+    · intro n
+      simp [egfBlockCoeff]
+    · exact egfBlockCoeff_succ_succ Z
   rw [hcoeff]
 
 
