@@ -8374,97 +8374,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] {P : ι → Type u_4} [inst_3 : (B : ι) → Fintype (P B)]\n  (pairing : Combinatorics.PairingOn α) (e : (B : ι) × F B ≃ pairing.NormalizedPair)\n  (endpointEquiv : (B : ι) → F B × Fin 2 ≃ P B) (position : (B : ι) → P B → α),\n  (∀ (B : ι) (p : F B),\n      ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 0)), position B ((endpointEquiv B) (p, 1))) ∨\n        ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 1)), position B ((endpointEquiv B) (p, 0)))) →\n    ∀ (B C : ι),\n      B ≠ C →\n        pairing.componentGeometricCrossingCount e B C % 2 = (∑ p, ∑ q, if position C q < position B p then 1 else 0) % 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
-    "externalAxioms": [],
-    "docString": "For distinct components, geometric crossing parity is the parity of endpoint-order inversions.\n\nThe endpoint equivalences may identify each component's pair endpoints with any finite component\nposition fiber. Transported endpoints need only agree with the ambient normalized pair up to\nexchange; their orientation does not affect the inversion count.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber",
-      "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber",
-      "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] {P : ι → Type u_4} [∀ (B : ι), Finite (P B)] (pairing : Combinatorics.PairingOn α)\n  (e : (B : ι) × F B ≃ pairing.NormalizedPair) (endpointEquiv : (B : ι) → F B × Fin 2 ≃ P B)\n  (position : (B : ι) → P B → α),\n  (∀ (B : ι) (p : F B),\n      ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 0)), position B ((endpointEquiv B) (p, 1))) ∨\n        ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 1)), position B ((endpointEquiv B) (p, 0)))) →\n    ∀ (B C : ι),\n      B ≠ C →\n        ∀ {β : Type u_5} {γ : β → Type u_6} [Finite β] [inst_5 : (v : β) → Fintype (γ v)] (fiber : P C ≃ (v : β) × γ v),\n          (∀ (p : P B) (q r : P C),\n              (fiber q).fst = (fiber r).fst → (position C q < position B p ↔ position C r < position B p)) →\n            (∀ (v : β), 2 ∣ Fintype.card (γ v)) → pairing.componentGeometricCrossingCount e B C % 2 = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
-    "externalAxioms": [],
-    "docString": "A geometric crossing count between distinct components is even when one component's\npositions form even-sized dependent fibers and their order relative to the other component is constant\nwithin each fiber. Empty fibers are allowed. The result is independent of how the local pairing is represented.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
-      "Fintype.dvd_sum_equiv_sigma_of_dvd_card"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype β]\n  [inst_3 : LinearOrder β] (source : Combinatorics.PairingOn α) (target : Combinatorics.PairingOn β) (e : α ≃ β),\n  (∀ (p : α), target.partner (e p) = e (source.partner p)) → StrictMono ⇑e → source.crossingCount = target.crossingCount",
     "standardAxioms": [
       "Classical.choice",
@@ -8511,50 +8420,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] [inst_3 : Fintype ι] (pairing : Combinatorics.PairingOn α)\n  (e : (B : ι) × F B ≃ pairing.NormalizedPair), pairing.crossingCount = ∑ B, ∑ C, pairing.componentCrossingCount e B C",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
-    "externalAxioms": [],
-    "docString": "The crossing count is the double sum of the oriented component crossing counts.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype ι] {δ : ι → Type u_4}\n  [inst_3 : (B : ι) → Fintype (δ B)] [inst_4 : (B : ι) → LinearOrder (δ B)] (pairing : Combinatorics.PairingOn α)\n  (localPairing : (B : ι) → Combinatorics.PairingOn (δ B))\n  (e : (B : ι) × (localPairing B).NormalizedPair ≃ pairing.NormalizedPair) (position : (B : ι) → δ B → α),\n  (∀ (B : ι), StrictMono (position B)) →\n    (∀ (B : ι) (pr : (localPairing B).NormalizedPair), ↑(e ⟨B, pr⟩) = (position B (↑pr).1, position B (↑pr).2)) →\n      pairing.crossingCount = ∑ B, (localPairing B).crossingCount + pairing.interComponentCrossingCount e",
     "standardAxioms": [
       "Classical.choice",
@@ -8578,7 +8443,7 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
+      "Combinatorics.PairingOn.crossingCount_eq_sum_orientedComponentCrossingCount",
       "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
       "Combinatorics.finset_sum_sum_eq_sum_diag_add_sum_offDiag"
     ],
@@ -8589,6 +8454,50 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] [inst_3 : Fintype ι] (pairing : Combinatorics.PairingOn α)\n  (e : (B : ι) × F B ≃ pairing.NormalizedPair),\n  pairing.crossingCount = ∑ B, ∑ C, pairing.orientedComponentCrossingCount e B C",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.crossingCount_eq_sum_orientedComponentCrossingCount",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
+    "externalAxioms": [],
+    "docString": "The crossing count is the double sum of the oriented component crossing counts.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8665,7 +8574,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
-      "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
+      "Combinatorics.PairingOn.crossingCount_eq_sum_orientedComponentCrossingCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
@@ -8677,7 +8586,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.crossingCount_eq_of_partnerEquiv_strictMono",
-      "Combinatorics.PairingOn.crossingCount_eq_sum_componentCrossingCount",
+      "Combinatorics.PairingOn.crossingCount_eq_sum_orientedComponentCrossingCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
@@ -8767,8 +8676,8 @@
       "Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber",
       "Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter",
+      "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_zero_of_even_fiber",
       "Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq",
       "Combinatorics.pairEndpointAt_one",
       "Combinatorics.pairEndpointAt_zero"
@@ -9227,7 +9136,6 @@
       "Combinatorics.PairingOn.transport_trans",
       "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_injective",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.boolPairing_unique",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner"
@@ -9246,12 +9154,11 @@
       "Combinatorics.PairingOn.transport_trans",
       "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_injective",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.boolPairing_unique",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Quot.sound"
     ],
@@ -9364,7 +9271,7 @@
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components"
     ],
     "dependencies": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
+      "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_endpointInversionCount",
       "Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq_of_order"
     ],
     "crossModuleDirectWrapper": false,
@@ -10731,7 +10638,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -10743,7 +10650,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.restrictAlongInjection_eq"
+      "Combinatorics.PairingOn.restrictAlongInjection_eq",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.ext",
@@ -10752,9 +10660,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.restrictAlongInjection_eq"
+      "Combinatorics.PairingOn.restrictAlongInjection_eq",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11099,7 +11008,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -11111,8 +11020,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram"
+      "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.sigmaCongrRight_partner",
@@ -11121,10 +11029,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram"
+      "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11333,8 +11240,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
-      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
+      "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_endpointInversionCount"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
@@ -11347,8 +11254,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_endpointInversionCount",
-      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions"
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
+      "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_endpointInversionCount"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -11414,6 +11321,97 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] {P : ι → Type u_4} [inst_3 : (B : ι) → Fintype (P B)]\n  (pairing : Combinatorics.PairingOn α) (e : (B : ι) × F B ≃ pairing.NormalizedPair)\n  (endpointEquiv : (B : ι) → F B × Fin 2 ≃ P B) (position : (B : ι) → P B → α),\n  (∀ (B : ι) (p : F B),\n      ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 0)), position B ((endpointEquiv B) (p, 1))) ∨\n        ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 1)), position B ((endpointEquiv B) (p, 0)))) →\n    ∀ (B C : ι),\n      B ≠ C →\n        pairing.symmetrizedComponentCrossingCount e B C % 2 =\n          (∑ p, ∑ q, if position C q < position B p then 1 else 0) % 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_endpointInversionCount",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
+    "externalAxioms": [],
+    "docString": "For distinct components, geometric crossing parity is the parity of endpoint-order inversions.\n\nThe endpoint equivalences may identify each component's pair endpoints with any finite component\nposition fiber. Transported endpoints need only agree with the ambient normalized pair up to\nexchange; their orientation does not affect the inversion count.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions",
+      "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_zero_of_even_fiber"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions",
+      "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_zero_of_even_fiber"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] {F : ι → Type u_3}\n  [inst_2 : (B : ι) → Fintype (F B)] {P : ι → Type u_4} [∀ (B : ι), Finite (P B)] (pairing : Combinatorics.PairingOn α)\n  (e : (B : ι) × F B ≃ pairing.NormalizedPair) (endpointEquiv : (B : ι) → F B × Fin 2 ≃ P B)\n  (position : (B : ι) → P B → α),\n  (∀ (B : ι) (p : F B),\n      ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 0)), position B ((endpointEquiv B) (p, 1))) ∨\n        ↑(e ⟨B, p⟩) = (position B ((endpointEquiv B) (p, 1)), position B ((endpointEquiv B) (p, 0)))) →\n    ∀ (B C : ι),\n      B ≠ C →\n        ∀ {β : Type u_5} {γ : β → Type u_6} [Finite β] [inst_5 : (v : β) → Fintype (γ v)] (fiber : P C ≃ (v : β) × γ v),\n          (∀ (p : P B) (q r : P C),\n              (fiber q).fst = (fiber r).fst → (position C q < position B p ↔ position C r < position B p)) →\n            (∀ (v : β), 2 ∣ Fintype.card (γ v)) → pairing.symmetrizedComponentCrossingCount e B C % 2 = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_zero_of_even_fiber",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
+    "externalAxioms": [],
+    "docString": "A geometric crossing count between distinct components is even when one component's\npositions form even-sized dependent fibers and their order relative to the other component is constant\nwithin each fiber. Empty fibers are allowed. The result is independent of how the local pairing is represented.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber"
+    ],
+    "dependencies": [
+      "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_endpointInversionCount",
+      "Fintype.dvd_sum_equiv_sigma_of_dvd_card"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {α : Type u_1} {β : Type u_2} (P : Combinatorics.PairingOn β) (e : α ≃ β) (i : α),\n  (P.transport e).partner i = e.symm (P.partner (e i))",
     "standardAxioms": [
       "Classical.choice",
@@ -11444,7 +11442,6 @@
       "Combinatorics.PairingOn.transport_trans",
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_partner",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
@@ -11470,7 +11467,6 @@
       "Combinatorics.PairingOn.transport_trans",
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_partner",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
@@ -11481,7 +11477,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inr",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
     ],
-    "compiledConsumerCount": 21,
+    "compiledConsumerCount": 20,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11560,6 +11556,7 @@
     "dependents": [
       "Combinatorics.PairingOn.restrictAlongEquiv_change_coordinates",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_ownerSlotCongr",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_transport",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_trans",
       "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
@@ -11575,13 +11572,14 @@
     "compiledConsumers": [
       "Combinatorics.PairingOn.restrictAlongEquiv_change_coordinates",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_ownerSlotCongr",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_transport",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_trans",
       "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
       "SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_pairing",
       "SecondQuantization.Common.externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -15852,7 +15850,7 @@
     "name": "Combinatorics.sum_sum_orientedCrosses_add",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing",
     "externalAxioms": [],
-    "docString": "Summing both crossing orientations over two finite families counts each geometric crossing\nonce, without any disjointness or normalization assumption on the families.",
+    "docString": "Summing both crossing orientations counts one crossing indicator for each indexed\npair in the product of the two families. No disjointness or normalization is required;\nif the families overlap, a geometric crossing of two arcs may occur more than once.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -25597,7 +25595,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": "Unit-top weighted partition sums on nonempty subsets of `S` determine the input on `S`.\nThe transform never reads an empty block.",
     "directWrapperTargetModule": null,
@@ -27464,7 +27462,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.weightedCumulantFromMoment_empty",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -27510,7 +27508,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": "Nonempty moment identities uniquely determine the zero-empty recursive inverse.",
     "directWrapperTargetModule": null,
@@ -27562,7 +27560,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.weightedCumulantFromMoment_eq_sub_properPartitions",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": "The recursive inverse is the moment minus its proper-partition terms.",
     "directWrapperTargetModule": null,
@@ -27604,7 +27602,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.weightedCumulantFromMoment_mul_elementWeights",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": "The inverse weighted moment transform commutes with multiplication by element weights.",
     "directWrapperTargetModule": null,
@@ -27693,7 +27691,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.weightedPartitionSum_empty",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": "The weighted partition sum on the empty support is its coefficient on the unique\n(top) empty partition. The empty block product is one, irrespective of the input's empty value.\n\nIn particular, a signed moment transform is normalized as soon as its\nempty-partition sign is one.",
     "directWrapperTargetModule": null,
@@ -27739,7 +27737,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.weightedPartitionSum_eq_of_proper_zero",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": "Vanishing on all proper subsets reduces the weighted partition sum to its top term.",
     "directWrapperTargetModule": null,
@@ -27784,7 +27782,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.weightedPartitionSum_eq_sum_proper_add_top",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": "With unit top coefficient, the single-block term contributes the input on the full\nnonempty support; all remaining terms involve proper subsets.",
     "directWrapperTargetModule": null,
@@ -27832,7 +27830,7 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "Finpartition.weightedPartitionSum_mul_elementWeights",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": "Multiplying each block value by the product of its element weights\nmultiplies the weighted partition sum by the product over its support.\nThe partition weight is arbitrary; no restriction on the element weights\n(such as nonvanishing) is needed.",
     "directWrapperTargetModule": null,
@@ -27878,7 +27876,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "Finpartition.weightedPartitionSum_weightedCumulantFromMoment",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion",
+    "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum",
     "externalAxioms": [],
     "docString": "Reconstruction recovers every nonempty input moment. The empty moment is one,\nregardless of the input's empty value.",
     "directWrapperTargetModule": null,
@@ -28777,7 +28775,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LatticeGeometry.lie_directionalPosition_latticeKet",
       "LocallyFiniteOperator.lie_diagonalOperator_eq_bondSum",
       "LocallyFiniteOperator.oneParticleMixedTestContact_eq_bondSum"
     ],
@@ -28788,11 +28785,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LatticeGeometry.lie_directionalPosition_latticeKet",
       "LocallyFiniteOperator.lie_diagonalOperator_eq_bondSum",
       "LocallyFiniteOperator.oneParticleMixedTestContact_eq_bondSum"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29269,7 +29265,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers",
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber",
+      "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_zero_of_even_fiber",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign_of_even_blocks"
     ],
@@ -29278,7 +29274,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers",
-      "Combinatorics.PairingOn.componentGeometricCrossingCount_mod_two_eq_zero_of_even_fiber",
+      "Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_zero_of_even_fiber",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
       "SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign_of_even_blocks"
     ],
@@ -32325,86 +32321,6 @@
       "QuantumMechanics.SingleParticle.Continuum.realL2MultiplicationOperator1D_symmetric"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E]\n  (geometry : LatticeGeometry Site E) (d : E →ₗ[ℝ] ℝ) (ℏ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ : Site →₀ ℂ) (x : Site),\n      ((geometry.directionalPosition d) ψ) x =\n        (Complex.I * ↑ℏ) • deriv (fun t => Complex.exp (↑t * (-(Complex.I / ↑ℏ) * ↑(d (geometry.position x)))) * ψ x) 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LatticeGeometry.directionalPosition_eq_smul_deriv",
-    "module": "LeanCondensedMatter.QuantumTheory.PositionGenerator",
-    "externalAxioms": [],
-    "docString": "The existing coordinate multiplication operator is also the generator\nof its position-dependent phase. This does not assume that the lattice\nadmits a momentum representation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.smul_deriv_phase"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {Site : Type u_2} {E : Type u_3} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E]\n  (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (A : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (x y : Site),\n  (⁅A, geometry.directionalPosition direction⁆ (latticeKet y)) x =\n    ↑(geometry.bondCoordinate direction x y) * (A (latticeKet y)) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "LatticeGeometry.lie_directionalPosition_latticeKet",
-    "module": "LeanCondensedMatter.Math.Geometry.Lattice.Discrete",
-    "externalAxioms": [],
-    "docString": "A position commutator multiplies each matrix entry of any endomorphism by its\noriented bond coordinate. No locality, finite lattice, or particle statistics is needed.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Finsupp.lie_diagonalOperator_single_apply"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -40658,6 +40574,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Lorentzian.intervalIntegrable_spectralKernel",
+      "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.continuousOn_regularFactorErrorIntegrand",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_K2_radialLorentzian_eq_energyShell"
@@ -40667,11 +40584,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "Lorentzian.intervalIntegrable_spectralKernel",
+      "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.continuousOn_regularFactorErrorIntegrand",
       "_private.LeanCondensedMatter.Math.Analysis.Lorentzian.Pole.0.Lorentzian.integral_spectralKernel_mul_eq_error_add_mass_smul_pole",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_K2_radialLorentzian_eq_energyShell"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90411,7 +90329,7 @@
   },
   {
     "terminal": true,
-    "statement": "have X :=\n  (QuantumTheory.SpinfulLattice.spinfulGeometry\n        QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n    (LinearMap.snd ℝ ℝ ℝ);\nhave m :=\n  (QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n    (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z);\nhave B :=\n  QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n    ⁅QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator,\n      (QuantumTheory.SpinfulLattice.spinfulGeometry\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n        (LinearMap.fst ℝ ℝ ℝ)⁆;\nhave F := SecondQuantization.Fermionic.boundedOneBodyOperator;\nhave many :=\n  SecondQuantization.Fermionic.Transport.finiteHoppingFreeSystem\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping_isSelfAdjoint 1 ⋯;\nhave data :=\n  QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied;\nhave ψ := ⟨data.basis QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied, ⋯⟩;\nhave J := fun k => F ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation 1 k) X)) m);\nhave P := fun k => F ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergDerivation 1 k) m));\nhave σ := fun channel =>\n  QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential { volume := 6, volume_pos := ⋯ } (7 / 10) (1 / 5)\n    (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup many) 1\n      (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional\n      (7 / 10) (1 / 5));\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  σ\n      { measured := J QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := J (-B) } +\n    σ\n      { measured := P QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := P (-B) }",
+    "statement": "have X :=\n  (SiteGeometry.directionalPosition\n      (QuantumTheory.SpinfulLattice.spinfulGeometry QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry))\n    (LinearMap.snd ℝ ℝ ℝ);\nhave m :=\n  (QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n    (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z);\nhave B :=\n  QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n    ⁅QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator,\n      (SiteGeometry.directionalPosition\n          (QuantumTheory.SpinfulLattice.spinfulGeometry\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry))\n        (LinearMap.fst ℝ ℝ ℝ)⁆;\nhave F := SecondQuantization.Fermionic.boundedOneBodyOperator;\nhave many :=\n  SecondQuantization.Fermionic.Transport.finiteHoppingFreeSystem\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping_isSelfAdjoint 1 ⋯;\nhave data :=\n  QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n    QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied;\nhave ψ := ⟨data.basis QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied, ⋯⟩;\nhave J := fun k => F ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation 1 k) X)) m);\nhave P := fun k => F ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergDerivation 1 k) m));\nhave σ := fun channel =>\n  QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential { volume := 6, volume_pos := ⋯ } (7 / 10) (1 / 5)\n    (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup many) 1\n      (QuantumTheory.pure (SecondQuantization.Fermionic.Transport.oneParticleFockState ψ)).toNormalizedFunctional\n      (7 / 10) (1 / 5));\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  σ\n      { measured := J QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := J (-B) } +\n    σ\n      { measured := P QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping.operator, source := F B,\n        observableVariation := P (-B) }",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90452,7 +90370,7 @@
   },
   {
     "terminal": true,
-    "statement": "have K := QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping;\nhave D :=\n  SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n    ((LinearMap.symmetrizedProduct\n        ((QuantumTheory.SpinfulLattice.spinfulGeometry\n              QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n          (LinearMap.snd ℝ ℝ ℝ)))\n      ((QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n        (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z)));\nhave B :=\n  SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n    (QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n      ⁅K.operator,\n        (QuantumTheory.SpinfulLattice.spinfulGeometry\n              QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry).directionalPosition\n          (LinearMap.fst ℝ ℝ ℝ)⁆);\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  -QuantumTheory.LinearResponse.finiteLehmannTableResponse 1 (7 / 10) (1 / 5)\n        (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis\n          QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n          (QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied)\n          D B) /\n    6",
+    "statement": "have K := QuantumTheory.Models.RashbaExchange.RectangleBenchmark.hopping;\nhave D :=\n  SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n    ((LinearMap.symmetrizedProduct\n        ((SiteGeometry.directionalPosition\n            (QuantumTheory.SpinfulLattice.spinfulGeometry\n              QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry))\n          (LinearMap.snd ℝ ℝ ℝ)))\n      ((QuantumTheory.SpinfulLattice.spinOneBodyLinear 1)\n        (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z)));\nhave B :=\n  SecondQuantization.Common.finiteHilbertOperatorAlgEquiv\n    (QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •\n      ⁅K.operator,\n        (SiteGeometry.directionalPosition\n            (QuantumTheory.SpinfulLattice.spinfulGeometry\n              QuantumTheory.Models.RashbaExchange.RectangleBenchmark.geometry))\n          (LinearMap.fst ℝ ℝ ℝ)⁆);\nQuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX =\n  -QuantumTheory.LinearResponse.finiteLehmannTableResponse 1 (7 / 10) (1 / 5)\n        (QuantumTheory.LinearResponse.finiteLehmannTableOfEigenbasis\n          QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n          (QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.system\n            QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied)\n          D B) /\n    6",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92777,7 +92695,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : Fintype Site] [inst_1 : LinearOrder Site] (geometry : LatticeGeometry Site (ℝ × ℝ))\n  (bond : Site → Site → Option (ℝ × ℝ)) (onsite exchange : Site → ℝ),\n  IsSelfAdjoint\n    (SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian\n      (QuantumTheory.Models.RashbaExchange.realSpaceRashbaHopping geometry bond onsite exchange))",
+    "statement": "∀ {Site : Type u_1} [inst : Fintype Site] [inst_1 : LinearOrder Site] (geometry : Site → ℝ × ℝ)\n  (bond : Site → Site → Option (ℝ × ℝ)) (onsite exchange : Site → ℝ),\n  IsSelfAdjoint\n    (SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian\n      (QuantumTheory.Models.RashbaExchange.realSpaceRashbaHopping geometry bond onsite exchange))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92822,7 +92740,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : Fintype Site] [inst_1 : DecidableEq Site] (geometry : LatticeGeometry Site (ℝ × ℝ))\n  (bond : Site → Site → Option (ℝ × ℝ)) (onsite exchange : Site → ℝ),\n  (QuantumTheory.Models.RashbaExchange.realSpaceRashbaHopping geometry bond onsite exchange).HasHermitianAmplitudes",
+    "statement": "∀ {Site : Type u_1} [inst : Fintype Site] [inst_1 : DecidableEq Site] (geometry : Site → ℝ × ℝ)\n  (bond : Site → Site → Option (ℝ × ℝ)) (onsite exchange : Site → ℝ),\n  (QuantumTheory.Models.RashbaExchange.realSpaceRashbaHopping geometry bond onsite exchange).HasHermitianAmplitudes",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93138,7 +93056,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : DecidableEq Site] (geometry : LatticeGeometry Site (ℝ × ℝ))\n  (bond : Site → Site → Option (ℝ × ℝ)) (onsite exchange : Site → ℝ)\n  (x y : QuantumTheory.SpinfulLattice.SpinfulSite Site),\n  star (QuantumTheory.Models.RashbaExchange.realSpaceRashbaAmplitude geometry bond onsite exchange x y) =\n    QuantumTheory.Models.RashbaExchange.realSpaceRashbaAmplitude geometry bond onsite exchange y x",
+    "statement": "∀ {Site : Type u_1} [inst : DecidableEq Site] (geometry : Site → ℝ × ℝ) (bond : Site → Site → Option (ℝ × ℝ))\n  (onsite exchange : Site → ℝ) (x y : QuantumTheory.SpinfulLattice.SpinfulSite Site),\n  star (QuantumTheory.Models.RashbaExchange.realSpaceRashbaAmplitude geometry bond onsite exchange x y) =\n    QuantumTheory.Models.RashbaExchange.realSpaceRashbaAmplitude geometry bond onsite exchange y x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -105972,7 +105890,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (hbar radius : ℝ),\n  0 < hbar →\n    0 < radius →\n      ∀ (weight : ℝ → ℝ),\n        ContinuousOn weight (Set.Icc (-radius) radius) →\n          Filter.Tendsto\n            (fun η =>\n              ∫ (gap : ℝ) in -radius..radius, QuantumTheory.Transport.regularizedBornRate hbar η gap (weight gap))\n            (nhdsWithin 0 (Set.Ioi 0)) (nhds (2 * Real.pi / hbar * weight 0))",
     "standardAxioms": [
       "Classical.choice",
@@ -105980,7 +105898,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -105991,15 +105909,19 @@
     "docString": "The energy-integrated positive-rate Born kernel converges to the\non-shell weight times the golden-rule prefactor. The weight is supplied\nas a continuous energy density on a fixed window around the shell.\nThis is a distributional test against an energy density, not a\nthermodynamic limit of finite ensembles or a kinetic approximation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate"
+    ],
     "dependencies": [
       "Lorentzian.tendsto_integral_spectralKernel_mul",
       "QuantumTheory.Transport.regularizedBornRate_eq_energyWidth"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -106180,6 +106102,47 @@
       "QuantumTheory.Transport.tendsto_interbandBastinPoleIntegral"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (d : ℕ) (coefficient hbar a b radius : ℝ),\n  0 < hbar →\n    a ≤ b →\n      0 < radius →\n        ∀ (gap slope inverse weight : ℝ → ℝ),\n          (∀ p ∈ Set.Icc a b, HasDerivAt gap (slope p) p) →\n            ContinuousOn slope (Set.Icc a b) →\n              (∀ p ∈ Set.Icc a b, 0 < slope p) →\n                gap a = -radius →\n                  gap b = radius →\n                    Set.MapsTo gap (Set.Icc a b) (Set.Icc (-radius) radius) →\n                      ContinuousOn inverse (Set.Icc (-radius) radius) →\n                        Set.MapsTo inverse (Set.Icc (-radius) radius) (Set.Icc a b) →\n                          (∀ p ∈ Set.Icc a b, inverse (gap p) = p) →\n                            ContinuousOn weight (Set.Icc a b) →\n                              Filter.Tendsto\n                                (fun η =>\n                                  ∫ (p : ℝ) in a..b,\n                                    QuantumTheory.Transport.regularizedBornRate hbar η (gap p) (weight p) *\n                                      (coefficient * (↑d * p ^ (d - 1))))\n                                (nhdsWithin 0 (Set.Ioi 0))\n                                (nhds\n                                  (2 * Real.pi / hbar *\n                                    (QuantumTheory.Transport.radialDensityOfStates d coefficient (inverse 0)\n                                        (slope (inverse 0)) *\n                                      weight (inverse 0))))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate",
+    "module": "LeanCondensedMatter.Transport.Disorder.Dynamics",
+    "externalAxioms": [],
+    "docString": "On a regular increasing radial dispersion branch, the golden-rule\nlimit of the angle-reduced momentum integral is the on-shell angular weight\ntimes the radial density of states. The coefficient is the normalized\nunit-ball volume, and the radial measure is its derivative. The supplied\ncontinuous inverse branch identifies the shell at zero detuning.\n\nThe endpoints are chosen at symmetric energy offsets. No coarea theorem,\nangular integration, or continuum limit of a finite ensemble is asserted.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Lorentzian.continuous_spectralKernel_fixed_broadening",
+      "QuantumTheory.Transport.tendsto_integral_regularizedBornRate"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -112247,7 +112210,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LatticeGeometry.directionalPosition_eq_smul_deriv"
+      "SiteGeometry.directionalPosition_eq_smul_deriv"
     ],
     "dependencies": [
       "QuantumTheory.smul_deriv_eq_of_schrodingerDerivative"
@@ -112255,7 +112218,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LatticeGeometry.directionalPosition_eq_smul_deriv"
+      "SiteGeometry.directionalPosition_eq_smul_deriv"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -121941,7 +121904,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -121953,8 +121916,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleConnectedBlockFamily_injective",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleConnectedBlockFamily_injective"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.ext",
@@ -121966,10 +121928,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleConnectedBlockFamily_injective",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleConnectedBlockFamily_injective"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122201,7 +122162,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleConnectedBlockFamily_surjective",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
     ],
     "dependencies": [
@@ -122213,10 +122173,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleConnectedBlockFamily_surjective",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122254,16 +122213,16 @@
     ],
     "dependencies": [
       "Combinatorics.Pairing.heq_of_finCongr_transport",
-      "Combinatorics.PairingOn.ext",
-      "Combinatorics.PairingOn.transport_partner",
+      "Combinatorics.PairingOn.restrictAlongEquiv_eq",
+      "Combinatorics.PairingOn.transport_trans",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalFamily_heq",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalPairCount_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_externalLabel",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_partner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_vertexLabel_heq",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.heq_of_fields",
+      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_partner_iff",
       "SimpleGraph.componentBlock_mem_componentPartition",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg"
     ],
@@ -123352,48 +123311,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (S : Finset (Fin N))\n  (F :\n    (B : ↥layout.partition.parts) →\n      SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel ((↑B).card / 2) N\n        (layout.interactionBlock S B)),\n  (fun B => layout.restrictBlock S (layout.assembleDiagram S F) ⋯ B) = F",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock_assembleDiagram",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "Restriction is also a left inverse of independent assembly, without\na connectedness hypothesis: the assembled pairing respects every assigned\nblock, and injectivity of assembly recovers all local diagram data.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.PairingOn.sigmaCongrRight_transport_partner_fst",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_injective",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {E N : ℕ} (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (e : Fin (2 * E)),\n  ↑(layout.sourceEquiv e).fst = layout.partition.part e",
     "standardAxioms": [
@@ -124107,9 +124024,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "retainedNeedsReview": false,
+    "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
@@ -124119,7 +124036,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition"
     ],
     "dependencies": [
@@ -124129,10 +124045,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125305,6 +125220,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalSector_card_even"
     ],
@@ -125314,10 +125230,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalSector_card_even"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146823,7 +146740,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          ↑(geometry.bondCoordinate direction x y) • SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site),\n  (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          ↑(SiteGeometry.bondCoordinate geometry direction x y) •\n            SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146871,7 +146788,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry.position (e x) = L (geometry.position x) + a) →\n    ∀\n      (Φ :\n        (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site) →ₗ[ℂ]\n          SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n      (∀ (x y : Site), K.amplitude (e x) (e y) = K.amplitude x y) →\n        (∀ (x y : Site),\n            Φ (SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n              SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) →\n          Φ ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) (direction ∘ₗ L)) =\n            (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)\n  (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry (e x) = L (geometry x) + a) →\n    ∀\n      (Φ :\n        (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site) →ₗ[ℂ]\n          SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n      (∀ (x y : Site), K.amplitude (e x) (e y) = K.amplitude x y) →\n        (∀ (x y : Site),\n            Φ (SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n              SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) →\n          Φ ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) (direction ∘ₗ L)) =\n            (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -146918,7 +146835,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =\n    SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =\n    SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147050,7 +146967,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          (↑(geometry.bondCoordinate measured x y) * ↑(geometry.bondCoordinate source x y)) •\n            SecondQuantization.Fermionic.Lattice.boundedBondContact K ℏ q x y",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          (↑(SiteGeometry.bondCoordinate geometry measured x y) * ↑(SiteGeometry.bondCoordinate geometry source x y)) •\n            SecondQuantization.Fermionic.Lattice.boundedBondContact K ℏ q x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147098,7 +147015,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry.position (e x) = L (geometry.position x) + a) →\n    ∀\n      (Φ :\n        (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site) →ₗ[ℂ]\n          SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n      (∀ (x y : Site), K.amplitude (e x) (e y) = K.amplitude x y) →\n        (∀ (x y : Site),\n            Φ (SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n              SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) →\n          Φ\n              (((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) (measured ∘ₗ L))\n                (source ∘ₗ L)) =\n            ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry (e x) = L (geometry x) + a) →\n    ∀\n      (Φ :\n        (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site) →ₗ[ℂ]\n          SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n            SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n      (∀ (x y : Site), K.amplitude (e x) (e y) = K.amplitude x y) →\n        (∀ (x y : Site),\n            Φ (SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit x y)) =\n              SecondQuantization.Fermionic.boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) →\n          Φ\n              (((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) (measured ∘ₗ L))\n                (source ∘ₗ L)) =\n            ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147145,7 +147062,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source =\n    ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) source) measured",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source =\n    ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) source) measured",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147185,7 +147102,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) measured",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) measured",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147315,7 +147232,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site) (c : ℂ)\n  (D :\n    SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n      SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n  HasAlgebraicDerivAt\n    (fun A =>\n      c • ⁅SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)\n    (c • ⁅-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction, D⁆) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)\n  (c : ℂ)\n  (D :\n    SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site →L[ℂ]\n      SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site),\n  HasAlgebraicDerivAt\n    (fun A =>\n      c • ⁅SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)\n    (c • ⁅-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction, D⁆) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147356,7 +147273,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)\n    (-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)\n    (-(SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147404,7 +147321,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)\n    (((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source) 0",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : LocallyFiniteOperator ℂ Site),\n  HasAlgebraicDerivAt\n    (SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)\n    (((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source) 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147585,7 +147502,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : LatticeGeometry Site E) (direction : E →ₗ[ℝ] ℝ)\n  (K : LocallyFiniteOperator ℂ Site),\n  K.HasHermitianAmplitudes →\n    ∀ (ℏ q : ℝ),\n      IsSelfAdjoint ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑ℏ) (↑q) K) direction)",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (K : LocallyFiniteOperator ℂ Site),\n  K.HasHermitianAmplitudes →\n    ∀ (ℏ q : ℝ),\n      IsSelfAdjoint ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑ℏ) (↑q) K) direction)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147766,7 +147683,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : LatticeGeometry Site E) (measured source : E →ₗ[ℝ] ℝ)\n  (K : LocallyFiniteOperator ℂ Site) (hbar q : ℝ),\n  { measured := (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) measured,\n      source := (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) source,\n      observableVariation :=\n        ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑hbar) (↑q) K) measured)\n          source } =\n    QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement hbar\n      (SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K)\n      (SecondQuantization.Fermionic.boundedOneBodyOperator (↑q • geometry.directionalPosition measured))\n      ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) source) 1",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (K : LocallyFiniteOperator ℂ Site)\n  (hbar q : ℝ),\n  { measured := (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) measured,\n      source := (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) source,\n      observableVariation :=\n        ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑hbar) (↑q) K) measured)\n          source } =\n    QuantumTheory.LinearResponse.ResponseChannel.ofDisplacement hbar\n      (SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K)\n      (SecondQuantization.Fermionic.boundedOneBodyOperator (↑q • (SiteGeometry.directionalPosition geometry) measured))\n      ((SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑hbar) (↑q) K) source) 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147896,7 +147813,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {V : Type u_3} {Species : Type u_4} {I : Type u_5} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : Fintype I] (X : Crystal.AtomicConfiguration V Species) [inst_3 : LinearOrder ↑X.Site]\n  [inst_4 : Fintype ↑X.Site] (g : ↥X.pointGroup) (b : OrthonormalBasis I ℝ V)\n  (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock ↑X.Site))\n  (K : LocallyFiniteOperator ℂ ↑X.Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      (∃ s, X.symmetryLinearPartHom s = ↑g ∧ ∀ (x y : ↑X.Site), K.amplitude (s • x) (s • y) = K.amplitude x y) →\n        have geometry := { position := Subtype.val };\n        have direction := b.toBasis.coord;\n        have R := fun i k => (direction i) (↑g (b k));\n        have σ :=\n          QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n            (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            (fun i =>\n              (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                (direction i))\n            (fun j =>\n              (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                (direction j))\n            (fun i j =>\n              ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑system.hbar) (↑q) K)\n                  (direction i))\n                (direction j))\n            volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional;\n        ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
+    "statement": "∀ {V : Type u_3} {Species : Type u_4} {I : Type u_5} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : Fintype I] (X : Crystal.AtomicConfiguration V Species) [inst_3 : LinearOrder ↑X.Site]\n  [inst_4 : Fintype ↑X.Site] (g : ↥X.pointGroup) (b : OrthonormalBasis I ℝ V)\n  (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem\n      (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock ↑X.Site))\n  (K : LocallyFiniteOperator ℂ ↑X.Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      (∃ s, X.symmetryLinearPartHom s = ↑g ∧ ∀ (x y : ↑X.Site), K.amplitude (s • x) (s • y) = K.amplitude x y) →\n        have geometry := Subtype.val;\n        have direction := b.toBasis.coord;\n        have R := fun i k => (direction i) (↑g (b k));\n        have σ :=\n          QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n            (QuantumTheory.LinearResponse.freePropagatorGroup system)\n            (fun i =>\n              (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                (direction i))\n            (fun j =>\n              (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                (direction j))\n            (fun i j =>\n              ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑system.hbar) (↑q) K)\n                  (direction i))\n                (direction j))\n            volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional;\n        ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147936,7 +147853,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] {I : Type u_3} [inst_4 : Fintype I] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site))\n  (geometry : LatticeGeometry Site E) (direction : I → E →ₗ[ℝ] ℝ) (K : LocallyFiniteOperator ℂ Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      ∀ (p : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n        (∀ (x : Site), geometry.position (p x) = L (geometry.position x) + a) →\n          (∀ (x y : Site), K.amplitude (p x) (p y) = K.amplitude x y) →\n            ∀ (R : I → I → ℝ),\n              (∀ (i : I), direction i ∘ₗ L = ∑ k, R i k • direction k) →\n                have σ :=\n                  QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n                    (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                    (fun i =>\n                      (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                        (direction i))\n                    (fun j =>\n                      (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                        (direction j))\n                    (fun i j =>\n                      ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑system.hbar) (↑q)\n                            K)\n                          (direction i))\n                        (direction j))\n                    volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional;\n                ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : LinearOrder Site] [inst_1 : Fintype Site] [inst_2 : AddCommGroup E]\n  [inst_3 : _root_.Module ℝ E] {I : Type u_3} [inst_4 : Fintype I] (volume : QuantumTheory.Transport.PositiveVolume)\n  (system :\n    QuantumTheory.LinearResponse.BoundedFreeSystem (SecondQuantization.Fermionic.Lattice.FiniteLatticeHilbertFock Site))\n  (geometry : Site → E) (direction : I → E →ₗ[ℝ] ℝ) (K : LocallyFiniteOperator ℂ Site) (q β ω η T : ℝ),\n  0 ≤ T →\n    ↑system.hamiltonian = SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian K →\n      ∀ (p : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n        (∀ (x : Site), geometry (p x) = L (geometry x) + a) →\n          (∀ (x y : Site), K.amplitude (p x) (p y) = K.amplitude x y) →\n            ∀ (R : I → I → ℝ),\n              (∀ (i : I), direction i ∘ₗ L = ∑ k, R i k • direction k) →\n                have σ :=\n                  QuantumTheory.Transport.finiteTimeVectorPotentialConductivityTensor\n                    (QuantumTheory.LinearResponse.freePropagatorGroup system)\n                    (fun i =>\n                      (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                        (direction i))\n                    (fun j =>\n                      (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry (↑system.hbar) (↑q) K)\n                        (direction j))\n                    (fun i j =>\n                      ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry (↑system.hbar) (↑q)\n                            K)\n                          (direction i))\n                        (direction j))\n                    volume system.hbar ω η T (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional;\n                ∀ (i j : I), ∑ k, ∑ l, ↑(R i k) * ↑(R j l) * σ.component k l = σ.component i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163771,6 +163688,46 @@
       "SimpleGraph.reachable_finTwo_of_even_left_components"
     ],
     "compiledConsumerCount": 8,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] (geometry : Site → E)\n  (d : E →ₗ[ℝ] ℝ) (ℏ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ : Site →₀ ℂ) (x : Site),\n      (((SiteGeometry.directionalPosition geometry) d) ψ) x =\n        (Complex.I * ↑ℏ) • deriv (fun t => Complex.exp (↑t * (-(Complex.I / ↑ℏ) * ↑(d (geometry x)))) * ψ x) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SiteGeometry.directionalPosition_eq_smul_deriv",
+    "module": "LeanCondensedMatter.QuantumTheory.PositionGenerator",
+    "externalAxioms": [],
+    "docString": "The existing coordinate multiplication operator is also the generator\nof its position-dependent phase. This does not assume that the lattice\nadmits a momentum representation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.smul_deriv_phase"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -189583,7 +189540,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E]\n  (geometry : LatticeGeometry Site E) (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry.position (e x) = L (geometry.position x) + a) →\n    ∀ (direction : E →ₗ[ℝ] ℝ) (x y : Site),\n      geometry.bondCoordinate (direction ∘ₗ L) x y = geometry.bondCoordinate direction (e x) (e y)",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] (geometry : Site → E)\n  (e : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E),\n  (∀ (x : Site), geometry (e x) = L (geometry x) + a) →\n    ∀ (direction : E →ₗ[ℝ] ℝ) (x y : Site),\n      SiteGeometry.bondCoordinate geometry (direction ∘ₗ L) x y =\n        SiteGeometry.bondCoordinate geometry direction (e x) (e y)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
