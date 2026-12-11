@@ -140,7 +140,7 @@ theorem freePropagatorGroup_fixed_of_hamiltonian_fixed
 theorem heisenbergEvolution_freePropagatorGroup_apply (t : ℝ) (A : H →L[ℂ] H) :
     heisenbergEvolution (freePropagatorGroup system) t A =
       freePropagator system (-t) * A * freePropagator system t := by
-  simp only [heisenbergEvolution_apply, freePropagatorGroup_apply, star_freePropagator]
+  simp only [Unitary.conjStarAlgAut_star_apply, freePropagatorGroup_apply, star_freePropagator]
 
 /-- The free propagator depends continuously on real time in operator norm. -/
 theorem continuous_freePropagator : Continuous (freePropagator system) := by
