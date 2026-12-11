@@ -257,21 +257,11 @@ theorem boundedDirectionalPeierlsHamiltonian_zero
     boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =
       boundedHoppingHamiltonian K := by
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
-  let A := fun x y : Site => D (K.amplitude x y • Finsupp.matrixUnit x y)
-  have hswap : (∑ x : Site, ∑ y : Site, A y x) =
-      ∑ x : Site, ∑ y : Site, A x y := Finset.sum_comm
-  have hH : boundedHoppingHamiltonian K = ∑ x : Site, ∑ y : Site, A x y := by
-    rw [boundedHoppingHamiltonian_eq_sum_matrixUnit]
-    simp only [A, map_smul]
-    rfl
-  unfold boundedDirectionalPeierlsHamiltonian
-  simp only [mul_zero, boundedPeierlsBondHamiltonian, LinearMap.peierlsBondHamiltonian_zero,
-    map_add]
-  change (2 : ℂ)⁻¹ • (∑ x : Site, ∑ y : Site, (A x y + A y x)) = _
-  rw [hH]
-  simp only [Finset.sum_add_distrib, hswap]
-  rw [← two_smul ℂ, smul_smul]
-  norm_num
+  have h := congrArg (fun A => D A) (Finsupp.eq_half_sum_matrixUnit_add_swap K)
+  simp only [map_smul, map_sum, map_add] at h
+  simpa only [D, LieHom.coe_toLinearMap, boundedDirectionalPeierlsHamiltonian,
+    mul_zero, boundedPeierlsBondHamiltonian, LinearMap.peierlsBondHamiltonian_zero,
+    map_add, boundedHoppingHamiltonian, LinearMap.amplitude] using h.symm
 
 /-- Source-dependent current measured in one direction while the uniform Peierls
 source couples along another direction. -/
@@ -309,26 +299,6 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
   unfold boundedDirectionalPeierlsHamiltonian
   rw [boundedDirectionalCurrent_eq_bondSum]
   simpa [smul_neg, Finset.sum_neg_distrib] using hscaled
-
-/-- The Heisenberg derivative of a source-independent bounded observable has
-an explicit Peierls-source variation given by the same commutator with the
-negative charge-current source. This holds for spin displacement and any
-other fixed observable. -/
-theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero
-    (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (c : ℂ)
-    (D : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :
-    HasAlgebraicDerivAt
-      (fun A => c • ⁅boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A, D⁆)
-      (c • ⁅-boundedDirectionalCurrent geometry ℏ q K direction, D⁆) 0 := by
-  let L : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
-    c • ((LinearMap.mul ℂ _).flip D - LinearMap.mul ℂ _ D)
-  change HasAlgebraicDerivAt
-    (fun A => L (boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A))
-    (L (-boundedDirectionalCurrent geometry ℏ q K direction)) 0
-  exact (hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
-    geometry direction ℏ q K).map L
 
 /-- Differentiating a measured current along an independent Peierls source gives the mixed contact. -/
 theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
