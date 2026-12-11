@@ -22,6 +22,7 @@ variable {R : Type*} [CommRing R] [Nontrivial R]
 
 open Polynomial
 
+omit [Nontrivial R] in
 /-- A characteristic polynomial dividing `X ^ k - 1` gives a power identity by
 Cayley–Hamilton. The exponent is not necessarily the exact order. -/
 private theorem pow_eq_one_of_charpoly_dvd_X_pow_sub_one
