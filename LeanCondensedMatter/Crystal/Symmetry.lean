@@ -4,9 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.AtomicConfiguration
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Algebra.Group.Subgroup.Defs
-import Mathlib.GroupTheory.GroupAction.Defs
+import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.Topology.MetricSpace.Isometry
 
 /-!
@@ -49,37 +47,22 @@ section Symmetry
 
 variable [MetricSpace E]
 
-/-- The full species-preserving geometric symmetry group of an atomic configuration.
+open scoped Pointwise
 
-An ambient isometry is a symmetry exactly when it preserves the set of occupied sites of each
-species. Using Mathlib's isometry group keeps composition and inversion in the ambient geometry
-rather than reimplementing group structure locally. -/
-def symmetryGroup (X : AtomicConfiguration E Species) : Subgroup (E ≃ᵢ E) where
-  carrier := {g | ∀ s, g '' X.sitesOfSpecies s = X.sitesOfSpecies s}
-  one_mem' := by
-    intro s
-    simp
-  mul_mem' {g h} hg hh := by
-    intro s
-    calc
-      (g * h : E ≃ᵢ E) '' X.sitesOfSpecies s = g '' (h '' X.sitesOfSpecies s) := by
-        rw [Set.image_image]
-        rfl
-      _ = g '' X.sitesOfSpecies s := by rw [hh s]
-      _ = X.sitesOfSpecies s := hg s
-  inv_mem' {g} hg := by
-    intro s
-    calc
-      (g⁻¹ : E ≃ᵢ E) '' X.sitesOfSpecies s =
-          (g⁻¹ : E ≃ᵢ E) '' (g '' X.sitesOfSpecies s) := by rw [hg s]
-      _ = X.sitesOfSpecies s := by
-        change g.symm '' (g '' X.sitesOfSpecies s) = X.sitesOfSpecies s
-        exact g.toEquiv.symm_image_image _
+local instance : MulAction (E ≃ᵢ E) E where
+  smul g x := g x
+  one_smul _ := rfl
+  mul_smul _ _ _ := rfl
+
+/-- The full species-preserving geometric symmetry group of an atomic configuration,
+the intersection of the setwise stabilizers of its species-resolved occupied sets. -/
+def symmetryGroup (X : AtomicConfiguration E Species) : Subgroup (E ≃ᵢ E) :=
+  ⨅ s : Species, MulAction.stabilizer (E ≃ᵢ E) (X.sitesOfSpecies s)
 
 @[simp]
 theorem mem_symmetryGroup {X : AtomicConfiguration E Species} {g : E ≃ᵢ E} :
-    g ∈ X.symmetryGroup ↔ ∀ s, g '' X.sitesOfSpecies s = X.sitesOfSpecies s :=
-  Iff.rfl
+    g ∈ X.symmetryGroup ↔ ∀ s, g '' X.sitesOfSpecies s = X.sitesOfSpecies s := by
+  simp only [symmetryGroup, Subgroup.mem_iInf, MulAction.mem_stabilizer_iff] <;> rfl
 
 /-- Every species-preserving symmetry preserves the total occupied set. -/
 theorem image_occupied_eq {X : AtomicConfiguration E Species} {g : E ≃ᵢ E}
@@ -114,7 +97,7 @@ theorem species_smul (X : AtomicConfiguration E Species) (g : X.symmetryGroup) (
     X.species (g • x) = X.species x := by
   have hx : (x : E) ∈ X.sitesOfSpecies (X.species x) := ⟨x.property, rfl⟩
   have hgx : (g : E ≃ᵢ E) x ∈ X.sitesOfSpecies (X.species x) := by
-    rw [← g.property (X.species x)]
+    rw [← (mem_symmetryGroup.mp g.property) (X.species x)]
     exact ⟨x, hx, rfl⟩
   obtain ⟨_, hs⟩ := hgx
   exact hs
