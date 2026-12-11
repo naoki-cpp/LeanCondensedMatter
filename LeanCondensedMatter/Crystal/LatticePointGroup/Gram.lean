@@ -134,8 +134,7 @@ noncomputable def extendIntegralLinearEquiv [FiniteDimensional ℝ V]
     {ι : Type*}
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (b : Module.Basis ι ℤ L) (e : L ≃ₗ[ℤ] L) : V ≃ₗ[ℝ] V :=
-  (b.ofZLatticeBasis ℝ L).repr.trans
-    (((b.map e).ofZLatticeBasis ℝ L).repr.symm)
+  (b.ofZLatticeBasis ℝ L).equiv ((b.map e).ofZLatticeBasis ℝ L) (Equiv.refl ι)
 
 /-- The ambient extension agrees with the integral-linear automorphism on
 every integer basis vector. -/
@@ -145,15 +144,12 @@ theorem extendIntegralLinearEquiv_apply_basis [FiniteDimensional ℝ V]
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (b : Module.Basis ι ℤ L) (e : L ≃ₗ[ℤ] L) (i : ι) :
     extendIntegralLinearEquiv L b e ((b i : L) : V) = ((e (b i) : L) : V) := by
-  let rb : Module.Basis ι ℝ V := b.ofZLatticeBasis ℝ L
-  let rb' : Module.Basis ι ℝ V := (b.map e).ofZLatticeBasis ℝ L
-  have hSource : rb i = ((b i : L) : V) :=
-    b.ofZLatticeBasis_apply ℝ L i
-  have hTarget : rb' i = ((e (b i) : L) : V) := by
-    simp only [rb', Module.Basis.ofZLatticeBasis_apply, Module.Basis.map_apply]
-  rw [← hSource, ← hTarget]
-  change (rb.repr.trans rb'.repr.symm) (rb i) = rb' i
-  simp
+  calc
+    _ = extendIntegralLinearEquiv L b e (b.ofZLatticeBasis ℝ L i) :=
+      congrArg (extendIntegralLinearEquiv L b e) (b.ofZLatticeBasis_apply ℝ L i).symm
+    _ = _ := by
+      simp only [extendIntegralLinearEquiv, Module.Basis.equiv_apply, Equiv.refl_apply,
+        Module.Basis.ofZLatticeBasis_apply, Module.Basis.map_apply]
 
 /-- An integral-linear lattice automorphism extends to an ambient real-linear
 automorphism that preserves lattice membership in both directions. -/
@@ -162,48 +158,26 @@ theorem extendIntegralLinearEquiv_mem_iff [FiniteDimensional ℝ V]
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (b : Module.Basis ι ℤ L) (e : L ≃ₗ[ℤ] L) (x : V) :
     extendIntegralLinearEquiv L b e x ∈ L ↔ x ∈ L := by
-  classical
   let rb : Module.Basis ι ℝ V := b.ofZLatticeBasis ℝ L
   let rb' : Module.Basis ι ℝ V := (b.map e).ofZLatticeBasis ℝ L
-  let f : V ≃ₗ[ℝ] V := extendIntegralLinearEquiv L b e
-  have hb : Submodule.span ℤ (Set.range rb) = L :=
-    b.ofZLatticeBasis_span ℝ
-  have hb' : Submodule.span ℤ (Set.range rb') = L :=
-    (b.map e).ofZLatticeBasis_span ℝ
-  have hf (i : ι) : f (rb i) = rb' i := by
-    simpa only [f, rb, rb', Module.Basis.ofZLatticeBasis_apply,
-      Module.Basis.map_apply] using (extendIntegralLinearEquiv_apply_basis L b e i)
-  have hmap : Submodule.map (f.toLinearMap.restrictScalars ℤ) L = L := by
+  let f : V ≃ₗ[ℤ] V := (extendIntegralLinearEquiv L b e).restrictScalars ℤ
+  have hFun : (fun i : ι => (f : V →ₗ[ℤ] V) (rb i)) = (rb' : ι → V) := by
+    funext i
+    change extendIntegralLinearEquiv L b e (rb i) = rb' i
+    simpa only [rb, rb', Module.Basis.ofZLatticeBasis_apply, Module.Basis.map_apply] using
+      extendIntegralLinearEquiv_apply_basis L b e i
+  have hmap : L.map (f : V →ₗ[ℤ] V) = L := by
     calc
-      Submodule.map (f.toLinearMap.restrictScalars ℤ) L =
-          Submodule.span ℤ
-            ((f.toLinearMap.restrictScalars ℤ) '' Set.range rb) := by
-        rw [← hb, Submodule.map_span]
-      _ = Submodule.span ℤ (Set.range (fun i => f (rb i))) := by
-        congr 1
-        ext v
-        constructor
-        · rintro ⟨w, ⟨i, rfl⟩, rfl⟩
-          exact ⟨i, rfl⟩
-        · rintro ⟨i, rfl⟩
-          exact ⟨rb i, ⟨i, rfl⟩, rfl⟩
+      _ = (Submodule.span ℤ (Set.range rb)).map (f : V →ₗ[ℤ] V) :=
+        congrArg (fun p : Submodule ℤ V => p.map (f : V →ₗ[ℤ] V))
+          (b.ofZLatticeBasis_span ℝ).symm
       _ = Submodule.span ℤ (Set.range rb') := by
-        have hFun : (fun i : ι => f (rb i)) = rb' := by
-          funext i
-          exact hf i
-        rw [hFun]
-      _ = L := hb'
+        rw [Submodule.map_span, ← Set.range_comp', hFun]
+      _ = L := (b.map e).ofZLatticeBasis_span ℝ
   change f x ∈ L ↔ x ∈ L
   calc
-    f x ∈ L ↔ f x ∈ Submodule.map (f.toLinearMap.restrictScalars ℤ) L := by
-      rw [hmap]
-    _ ↔ x ∈ L := by
-      rw [Submodule.mem_map]
-      constructor
-      · rintro ⟨y, hy, hxy⟩
-        simpa [f.injective hxy] using hy
-      · intro hx
-        exact ⟨x, hx, rfl⟩
+    _ ↔ f x ∈ L.map (f : V →ₗ[ℤ] V) := by rw [hmap]
+    _ ↔ _ := by rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
 
 /-- Every integral-linear automorphism of a full lattice preserving the
 Gram matrix of its integral basis determines an intrinsic lattice-point-group
