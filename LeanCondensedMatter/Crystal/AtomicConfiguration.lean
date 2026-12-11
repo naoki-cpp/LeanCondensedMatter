@@ -35,7 +35,6 @@ variable {E Species : Type*}
 /-- The subtype of sites occupied by a configuration. -/
 abbrev Site (X : AtomicConfiguration E Species) := X.occupied
 
-
 end AtomicConfiguration
 
 end LeanCondensedMatter.Crystal
