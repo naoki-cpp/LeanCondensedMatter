@@ -52,7 +52,7 @@ example
         W.connectedContribution (Finset.univ : Finset (Fin n)) := by
       simpa [Z] using
         (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-          hZ W hMoment)
+          hZ W hMoment (s := (Finset.univ : Finset (Fin n))))
     _ = ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
           wickDiagramAmplitude legs ε β g d.1 := rfl
