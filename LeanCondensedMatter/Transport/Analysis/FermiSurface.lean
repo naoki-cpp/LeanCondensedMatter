@@ -145,8 +145,11 @@ theorem circleTransportRate_eq_mean_sub_cos (W : ℝ → ℝ) (hW : Continuous W
       AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ) := by
   unfold circleTransportRate AngularHarmonics.circleMean
   simp_rw [mul_sub, mul_one]
-  rw [intervalIntegral.integral_sub (hW.intervalIntegrable _ _)
-    ((hW.mul Real.continuous_cos).intervalIntegrable _ _)]
+  have h₁ : IntervalIntegrable W volume 0 (2 * Real.pi) :=
+    hW.intervalIntegrable _ _
+  have h₂ : IntervalIntegrable (fun θ => W θ * Real.cos θ) volume 0 (2 * Real.pi) :=
+    (hW.mul Real.continuous_cos).intervalIntegrable _ _
+  rw [intervalIntegral.integral_sub h₁ h₂]
   ring
 
 /-- Nonnegative differential scattering weights give a nonnegative rate. -/
