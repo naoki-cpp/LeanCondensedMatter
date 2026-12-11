@@ -248,6 +248,7 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
     (connected_four_fields_eq_green_product ε β μ i j k l h)
 
 
+omit [LinearOrder Mode] [Fintype Mode] in
 private theorem ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
     (β μ : ℝ) (i : Mode) :
     (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) =
@@ -255,6 +256,7 @@ private theorem ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
   simp only [fermiDiracOccupation, Complex.ofReal_inv, Complex.ofReal_add,
     Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
 
+omit [LinearOrder Mode] [Fintype Mode] in
 private theorem one_sub_ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
     (β μ : ℝ) (i : Mode) :
     1 - (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) =
@@ -326,6 +328,7 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
     simp
   · simp
 
+omit [LinearOrder Mode] [Fintype Mode] in
 private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ : ℝ)
     (i j : Mode) :
     ((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
@@ -359,6 +362,72 @@ private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ :
       congr 1
       ring
 
+omit [LinearOrder Mode] in
+/-- Scalar Fourier evaluation of the free transition sum, kept separate from
+Fock operators so elaboration need not unfold the Gibbs functional. -/
+private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
+    (ε : Mode → ℝ) (β μ ν : ℝ) (hν : ν ≠ 0)
+    (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1)
+    (leftKernel rightKernel : Mode → Mode → ℂ) :
+    (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
+      (leftKernel i j * rightKernel j i) *
+        (((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
+          (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
+          Complex.exp ((((ε i - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) =
+      QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse
+        { energy := ε
+          probability := fermiDiracOccupation (fun k => ε k - μ) β
+          matrixA := leftKernel
+          matrixB := rightKernel } (Complex.I * (ν : ℂ)) := by
+  classical
+  let f (i : Mode) : ℂ := (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ)
+  let w (i j : Mode) := (leftKernel i j * rightKernel j i) * (f i * (1 - f j))
+  let d (i j : Mode) := ε i - ε j
+  let g (i j : Mode) (τ : ℝ) :=
+    w i j * Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))
+  have hg (i j : Mode) : Continuous (g i j) := by unfold g; fun_prop
+  have hfun (τ : ℝ) : (∑ i : Mode, ∑ j : Mode,
+      (leftKernel i j * rightKernel j i) *
+        ((f i * (1 - f j)) *
+          Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) =
+      ∑ i : Mode, ∑ j : Mode, g i j τ := by
+    simp only [g, w, mul_assoc]
+  have heq : (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
+      (leftKernel i j * rightKernel j i) *
+        ((f i * (1 - f j)) *
+          Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) =
+      ∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode, g i j τ :=
+    intervalIntegral.integral_congr (fun τ _ => hfun τ)
+  change (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
+      (leftKernel i j * rightKernel j i) *
+        ((f i * (1 - f j)) *
+          Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) = _
+  rw [heq, intervalIntegral.integral_finsetSum (fun i _ =>
+    (continuous_finsetSum _ fun j _ => hg i j).intervalIntegrable _ _),
+    QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse,
+    Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [intervalIntegral.integral_finsetSum (fun j _ => (hg i j).intervalIntegrable _ _)]
+  apply Finset.sum_congr rfl
+  intro j _
+  unfold g
+  rw [intervalIntegral.integral_const_mul,
+    QuantumTheory.LinearResponse.integral_matsubara_mode β ν (d i j) hν hphase]
+  change w i j * ((Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) /
+      ((d i j : ℂ) + Complex.I * (ν : ℂ))) =
+      ((fermiDiracOccupation (fun k => ε k - μ) β j -
+        fermiDiracOccupation (fun k => ε k - μ) β i : ℝ) : ℂ) *
+          leftKernel i j * rightKernel j i / ((d i j : ℂ) + Complex.I * (ν : ℂ))
+  rw [Complex.ofReal_sub]
+  change w i j * _ = (f j - f i) * leftKernel i j * rightKernel j i / _
+  have hbal : f i * (1 - f j) *
+      (Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) = f j - f i :=
+    fermiDirac_pair_matsubara_numerator ε β μ i j
+  unfold w
+  rw [← hbal]
+  ring
+
 /-- Positive bosonic Matsubara coefficient of the actual connected free-fermion
 bilinear response, evaluated directly by integrating the imaginary-time bubble.
 The resulting one-particle Lehmann table uses Fermi occupations (not normalized
@@ -380,64 +449,25 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEner
           probability := fermiDiracOccupation (fun k => ε k - μ) β
           matrixA := leftKernel
           matrixB := rightKernel } (Complex.I * (ν : ℂ)) := by
-  classical
   dsimp only
   let ν := 2 * Real.pi * (n : ℝ) / β
-  let f (i : Mode) : ℂ := (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ)
-  let w (i j : Mode) := (leftKernel i j * rightKernel j i) * (f i * (1 - f j))
-  let g (i j : Mode) (τ : ℝ) :=
-    w i j * Complex.exp ((((ε i - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))
-  have hg (i j : Mode) : Continuous (g i j) := by unfold g; fun_prop
   have hν : 0 < ν := div_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)
     (by exact_mod_cast hn)) hβ
   have hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1 :=
     QuantumTheory.LinearResponse.exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' n
-  have heq :
-      (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
-        connectedCorrelation
-          (Common.finiteGibbsExpectationLinearMap (fermionEnergy (fun x => ε x - μ)) β)
-          (bilinearObservableInsertion ε τ leftKernel)
-          (bilinearObservableInsertion ε 0 rightKernel)) =
-        ∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode, g i j τ := by
-    apply intervalIntegral.integral_congr_Ioo_of_le hβ.le
-    intro τ hτ
-    rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
-      ε β μ leftKernel rightKernel hτ.1]
-    simp only [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    unfold g w f
-    rw [add_mul, Complex.exp_add]
-    ring
-  change (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
-      connectedCorrelation
-        (Common.finiteGibbsExpectationLinearMap (fermionEnergy (fun x => ε x - μ)) β)
-        (bilinearObservableInsertion ε τ leftKernel)
-        (bilinearObservableInsertion ε 0 rightKernel)) = _
-  rw [heq, intervalIntegral.integral_finsetSum (fun i _ =>
-    (continuous_finsetSum _ fun j _ => hg i j).intervalIntegrable _ _),
-    QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse,
-    Fintype.sum_prod_type]
+  refine Eq.trans ?_ (integral_fermiDirac_sum_eq_complexEnergyResponse
+    ε β μ ν hν.ne' hphase leftKernel rightKernel)
+  apply intervalIntegral.integral_congr_Ioo_of_le hβ.le
+  intro τ hτ
+  dsimp only
+  rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
+    ε β μ leftKernel rightKernel hτ.1]
+  simp only [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i _
-  rw [intervalIntegral.integral_finsetSum (fun j _ => (hg i j).intervalIntegrable _ _)]
   apply Finset.sum_congr rfl
   intro j _
-  unfold g
-  rw [intervalIntegral.integral_const_mul,
-    QuantumTheory.LinearResponse.integral_matsubara_mode β ν (ε i - ε j) hν.ne' hphase]
-  simp only [Complex.ofReal_sub]
-  change w i j * ((Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) /
-      (((ε i - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ))) =
-      (f j - f i) * leftKernel i j * rightKernel j i /
-        (((ε i - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ))
-  have hbal : f i * (1 - f j) *
-      (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) = f j - f i :=
-    fermiDirac_pair_matsubara_numerator ε β μ i j
-  unfold w
-  rw [← hbal]
+  rw [add_mul, Complex.exp_add]
   ring
 
 end Fermionic
