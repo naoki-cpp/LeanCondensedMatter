@@ -2,6 +2,7 @@ import LeanCondensedMatter.QuantumTheory.ScatteringRate
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate
 import LeanCondensedMatter.Transport.Analysis.FermiSurface
+import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
