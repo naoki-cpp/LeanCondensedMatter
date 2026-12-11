@@ -34,12 +34,15 @@ theorem mu_bot_top_eq_factorial {S : Finset α} (hS : S ≠ ∅) :
     exact ⟨S, by simp [Finpartition.indiscrete], (⊤ : Finpartition S).le hB⟩
   have hsum (π : Finpartition S) :
       (if π = ⊤ then 1 else 0 : ℤ) = ∑ σ ∈ Finset.Ici π, f σ := by
-    let e := coarseningsEquivBlockPartitions π
+    let e := (coarseningsOrderIsoBlockPartitions π).toEquiv
     rw [Finset.sum_subtype (Finset.Ici π)
       (fun σ => (Finset.mem_Ici : σ ∈ Finset.Ici π ↔ π ≤ σ)) f,
       ← Equiv.sum_comp e.symm (fun σ : {σ : Finpartition S // π ≤ σ} => f σ.1)]
     have he (Q : Finpartition π.parts) : (e.symm Q).1.parts.card = Q.parts.card := by
-      simpa [e] using (card_parts_coarseningsEquivBlockPartitions π (e.symm Q)).symm
+      have hc := card_parts_coarseningsOrderIsoBlockPartitions π (e.symm Q)
+      change (e (e.symm Q)).parts.card = (e.symm Q).1.parts.card at hc
+      rw [e.apply_symm_apply] at hc
+      exact hc.symm
     change _ = ∑ Q : Finpartition π.parts, (descPochhammer ℤ (e.symm Q).1.parts.card).coeff 1
     simp_rw [he]
     rw [sum_partsCard_eq_stirlingSecond π.parts (fun k => (descPochhammer ℤ k).coeff 1)]
