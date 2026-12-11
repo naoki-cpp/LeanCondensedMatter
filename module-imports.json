@@ -1219,7 +1219,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
       ],
-      "externalImportCount": 10
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",

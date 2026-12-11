@@ -28777,7 +28777,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Finsupp.lie_diagonalOperator_eq_bondSum",
-      "LinearMap.oneParticleMixedTestContact_eq_bondSum"
+      "LinearMap.oneParticleMixedTestContact_eq_bondSum",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero"
     ],
     "dependencies": [
       "Finsupp.eq_sum_matrixUnit"
@@ -28786,9 +28787,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finsupp.lie_diagonalOperator_eq_bondSum",
-      "LinearMap.oneParticleMixedTestContact_eq_bondSum"
+      "LinearMap.oneParticleMixedTestContact_eq_bondSum",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42510,7 +42512,7 @@
     "name": "Matrix.integer_fixedFirst_reflection_parity_normalform",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
     "externalAxioms": [],
-    "docString": "Every integer reflection fixing the first vector is shear-conjugate\nto one with coefficient zero or one. Thus the integer conjugacy class\ndepends only on the shear coefficient modulo two.",
+    "docString": "Every integer reflection fixing the first vector is shear-conjugate\nto one with coefficient zero or one. This gives representatives for the\nupper triangular case; it does not by itself classify all integral involutions.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -42550,7 +42552,7 @@
     "name": "Matrix.integer_fixedFirst_reflection_shear_conjugation",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
     "externalAxioms": [],
-    "docString": "Conjugating a shear-reflection by an integral shear changes its shear\ncoefficient by an even integer. This arithmetic identity exposes the\nparity invariant distinguishing the two integral reflection classes.",
+    "docString": "Conjugating a shear-reflection by an integral shear changes its shear\ncoefficient by an even integer. This arithmetic identity exposes the\nparity of the upper triangular representative under integral shear conjugation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -42592,7 +42594,7 @@
     "name": "Matrix.integer_trace_zero_det_neg_one_fixed_vector",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
     "externalAxioms": [],
-    "docString": "A trace-zero determinant-minus-one integral matrix has a nonzero\ninteger vector fixed by its action. The eigenvector is constructed\nfrom a nonzero column of `A + 1`, using the involution identity.",
+    "docString": "A trace-zero determinant-minus-one integral matrix has a nonzero\ninteger vector fixed by its action. The eigenvector is constructed\nfrom a nonzero vector in the image of `A + 1`, using the involution identity.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -147237,8 +147239,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LinearMap.peierlsBondHamiltonian_zero",
-      "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit"
+      "Finsupp.eq_half_sum_matrixUnit_add_swap",
+      "LinearMap.peierlsBondHamiltonian_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -147265,7 +147267,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -147277,7 +147279,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_siteCovariance"
     ],
     "dependencies": [
@@ -147286,10 +147287,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_siteCovariance"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
