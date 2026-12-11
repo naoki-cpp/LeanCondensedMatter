@@ -757,21 +757,24 @@ theorem regularizedBornCollisionIntegral_eq_laplaceTransform
       bornCollisionKernel, backwardHeisenbergLaplaceTransform, system, V] using heq
   simp only [regularizedBornCollisionIntegral, h, c]
 
-/-- For a diagonal observable in a finite orthonormal energy basis, the
-configuration-wise double commutator with the Laplace-transformed impurity
-has the gain-loss form. Opposite detunings combine into the real Lorentzian. -/
-private theorem inner_bornLaplaceDoubleCommutator_diag
+/-- The configuration-wise double commutator on a diagonal input, with
+arbitrary output indices in the energy basis. Both complex Laplace denominators
+are retained, including the dispersive part for unequal output indices. -/
+private theorem inner_bornLaplaceDoubleCommutator
     {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
     (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
     (A : Observable H) (occupation : ι → ℝ)
     (hdiag : ∀ i, A.1 (b i) = (occupation i : ℂ) • b i)
-    (ω : Ω) (m : ι) :
+    (ω : Ω) (m l : ι) :
     let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
     let V := (ensemble.impurityPotential ω).1
-    inner ℂ (b m) ((⁅V, (⁅backwardHeisenbergLaplaceTransform system η V, A.1⁆)⁆ : Op) (b m)) =
-      ∑ n : ι, ((2 * Lorentzian.spectralKernel ((energy m - energy n) / hbar) η *
-        ‖inner ℂ (b m) (V (b n))‖ ^ 2 * (occupation m - occupation n) : ℝ) : ℂ) := by
+    inner ℂ (b m) ((⁅V, (⁅backwardHeisenbergLaplaceTransform system η V, A.1⁆)⁆ : Op) (b l)) =
+      ∑ n : ι, (inner ℂ (b m) (V (b n)) * inner ℂ (b n) (V (b l))) *
+        ((((occupation l : ℂ) - (occupation n : ℂ)) *
+          ((η : ℂ) + Complex.I * (((energy n - energy l) / hbar : ℝ) : ℂ))⁻¹) -
+          (((occupation n : ℂ) - (occupation m : ℂ)) *
+          ((η : ℂ) + Complex.I * (((energy m - energy n) / hbar : ℝ) : ℂ))⁻¹)) := by
   intro system V
   let W := backwardHeisenbergLaplaceTransform system η V
   let C : Op := ⁅W, A.1⁆
@@ -792,35 +795,12 @@ private theorem inner_bornLaplaceDoubleCommutator_diag
         inner ℂ (b i) (V (b j)) :=
     inner_backwardHeisenbergLaplaceTransform_of_eigenvectors system (b j) (b i)
       (energy j) (energy i) (heigen j) (heigen i) V η hη
-  have hV (n : ι) :
-      inner ℂ (b m) (V (b n)) * inner ℂ (b n) (V (b m)) =
-        ((‖inner ℂ (b m) (V (b n))‖ ^ 2 : ℝ) : ℂ) := by
-    have hc : starRingEnd ℂ (inner ℂ (b m) (V (b n))) =
-        inner ℂ (b n) (V (b m)) := by
-      rw [inner_conj_symm]
-      exact (ensemble.impurityPotential ω).2.isSymmetric.apply_clm _ _
-    rw [← hc, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  change inner ℂ (b m) ((V * C - C * V) (b m)) = _
+  change inner ℂ (b m) ((V * C - C * V) (b l)) = _
   rw [sub_apply, inner_sub_right, hprod, hprod, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro n _
-  rw [hC n m, hC m n, hW n m, hW m n]
-  let x : ℝ := (energy m - energy n) / hbar
-  have hx : (energy n - energy m) / hbar = -x := by dsimp only [x]; ring
-  rw [hx, Complex.ofReal_neg, mul_neg, ← sub_eq_add_neg]
-  change _ = ((2 * Lorentzian.spectralKernel x η *
-    ‖inner ℂ (b m) (V (b n))‖ ^ 2 * (occupation m - occupation n) : ℝ) : ℂ)
-  calc
-    _ = (((η : ℂ) + Complex.I * (x : ℂ))⁻¹ +
-        ((η : ℂ) - Complex.I * (x : ℂ))⁻¹) *
-          (inner ℂ (b m) (V (b n)) * inner ℂ (b n) (V (b m))) *
-          ((occupation m : ℂ) - (occupation n : ℂ)) := by
-            dsimp only [x]
-            ring
-    _ = _ := by
-      rw [Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel, hV n]
-      push_cast
-      ring
+  rw [hC n l, hC m n, hW n l, hW m n]
+  ring
 
 /-- Positive-rate Born transition kernel in a finite energy basis. The
 disorder average of the squared impurity matrix element is real. -/
@@ -865,6 +845,69 @@ theorem regularizedBornTransitionRate_symm
     rw [hnorm ω]
   simp only [regularizedBornTransitionRate, regularizedBornRate, hgap, Lorentzian.spectralKernel, neg_sq, hs]
 
+/-- The regularized Born collision integral on a diagonal density matrix,
+evaluated at arbitrary output indices. This is the finite-energy-basis form
+of the collision-induced coherence source in Culcer, Sekine and MacDonald
+(2017), Sec. IV B, Eqs. (24), (27), (28), before removing the regulator.
+No momentum-diagonal disorder law or continuum principal-value limit is
+assumed. In particular, a diagonal input need not have diagonal output. -/
+theorem inner_regularizedBornCollisionIntegral_of_diagonal
+    {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
+    (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
+    (A : Observable H) (occupation : ι → ℝ)
+    (hdiag : ∀ i, A.1 (b i) = (occupation i : ℂ) • b i) (m l : ι) :
+    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 (b l)) =
+      ∑ n : ι, ((1 / hbar ^ 2 : ℝ) : ℂ) *
+        ensemble.average (fun ω =>
+          inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n)) *
+            inner ℂ (b n) ((ensemble.impurityPotential ω).1 (b l))) *
+        ((((occupation l : ℂ) - (occupation n : ℂ)) *
+          ((η : ℂ) + Complex.I * (((energy n - energy l) / hbar : ℝ) : ℂ))⁻¹) -
+          (((occupation n : ℂ) - (occupation m : ℂ)) *
+          ((η : ℂ) + Complex.I * (((energy m - energy n) / hbar : ℝ) : ℂ))⁻¹)) := by
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  let c : ℂ := -(Complex.I / (hbar : ℂ))
+  let F : Ω → Op := fun ω =>
+    ⁅(ensemble.impurityPotential ω).1,
+      (⁅backwardHeisenbergLaplaceTransform system η (ensemble.impurityPotential ω).1, A.1⁆)⁆
+  let L : Op →L[ℂ] ℂ := (innerSL ℂ (b m)).comp (ContinuousLinearMap.apply ℂ H (b l))
+  have h := ensemble.regularizedBornCollisionIntegral_eq_laplaceTransform hbar hbar_pos η hη A.1
+  change ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 =
+    -(c • (c • ensemble.average F)) at h
+  change L (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1) = _
+  rw [h, map_neg, map_smul, map_smul]
+  have hmean : L (ensemble.average F) = ensemble.average (fun ω => L (F ω)) := by
+    exact LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ)) L.toLinearMap F
+  rw [hmean]
+  have hpoint (ω : Ω) : L (F ω) =
+      ∑ n : ι, (inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n)) *
+        inner ℂ (b n) ((ensemble.impurityPotential ω).1 (b l))) *
+        ((((occupation l : ℂ) - (occupation n : ℂ)) *
+          ((η : ℂ) + Complex.I * (((energy n - energy l) / hbar : ℝ) : ℂ))⁻¹) -
+          (((occupation n : ℂ) - (occupation m : ℂ)) *
+          ((η : ℂ) + Complex.I * (((energy m - energy n) / hbar : ℝ) : ℂ))⁻¹)) :=
+    ensemble.inner_bornLaplaceDoubleCommutator hbar hbar_pos η hη b energy heigen
+      A occupation hdiag ω m l
+  simp_rw [hpoint]
+  have hc : -(c * c) = ((1 / hbar ^ 2 : ℝ) : ℂ) := by
+    have hh : (hbar : ℂ) ≠ 0 := by exact_mod_cast hbar_pos.ne'
+    dsimp only [c]
+    push_cast
+    field_simp [hh]
+    simp
+  simp only [smul_eq_mul]
+  rw [← mul_assoc, ← neg_mul, hc]
+  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
+    smul_eq_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro n _
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro ω _
+  ring
+
 /-- The positive-rate Born collision integral on a diagonal operator is
 the finite energy-basis gain-loss sum. The Lorentzian is expressed in
 frequency units, with switching rate `η` (inverse time). This is the
@@ -879,58 +922,43 @@ theorem inner_regularizedBornCollisionIntegral_diag
     inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 (b m)) =
       -((finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy)
         occupation m : ℝ) : ℂ) := by
-  have hraw :
-      inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 (b m)) =
-        ∑ n : ι, (((2 / hbar ^ 2) *
-          Lorentzian.spectralKernel ((energy m - energy n) / hbar) η : ℝ) : ℂ) *
-          ensemble.average (fun ω => ((‖inner ℂ (b m)
-            ((ensemble.impurityPotential ω).1 (b n))‖ ^ 2 : ℝ) : ℂ)) *
-          ((occupation m - occupation n : ℝ) : ℂ) := by
-    let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
-    let c : ℂ := -(Complex.I / (hbar : ℂ))
-    let F : Ω → Op := fun ω =>
-      ⁅(ensemble.impurityPotential ω).1,
-        (⁅backwardHeisenbergLaplaceTransform system η (ensemble.impurityPotential ω).1, A.1⁆)⁆
-    let L : Op →L[ℂ] ℂ := (innerSL ℂ (b m)).comp (ContinuousLinearMap.apply ℂ H (b m))
-    have h := ensemble.regularizedBornCollisionIntegral_eq_laplaceTransform hbar hbar_pos η hη A.1
-    change ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1 =
-      -(c • (c • ensemble.average F)) at h
-    change L (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A.1) = _
-    rw [h, map_neg, map_smul, map_smul]
-    have hmean : L (ensemble.average F) = ensemble.average (fun ω => L (F ω)) := by
-      exact LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ)) L.toLinearMap F
-    rw [hmean]
-    have hpoint (ω : Ω) : L (F ω) =
-        ∑ n : ι, ((2 * Lorentzian.spectralKernel ((energy m - energy n) / hbar) η *
-          ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))‖ ^ 2 *
-          (occupation m - occupation n) : ℝ) : ℂ) :=
-      ensemble.inner_bornLaplaceDoubleCommutator_diag hbar hbar_pos η hη b energy heigen
-        A occupation hdiag ω m
-    simp_rw [hpoint]
-    have hc : -(c * c) = ((1 / hbar ^ 2 : ℝ) : ℂ) := by
-      have hh : (hbar : ℂ) ≠ 0 := by exact_mod_cast hbar_pos.ne'
-      dsimp only [c]
-      push_cast
-      field_simp [hh]
-      simp
-    simp only [smul_eq_mul]
-    rw [← mul_assoc, ← neg_mul, hc]
-    simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
-      smul_eq_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro n _
-    rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro ω _
-    push_cast
-    ring
-  rw [hraw]
+  rw [ensemble.inner_regularizedBornCollisionIntegral_of_diagonal hbar hbar_pos η hη
+    b energy heigen A occupation hdiag m m]
   simp only [finiteCollision, regularizedBornTransitionRate, regularizedBornRate, average,
     LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
     Complex.ofReal_sum, Complex.ofReal_mul, smul_eq_mul, ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro n _
+  let x : ℝ := (energy m - energy n) / hbar
+  have hx : (energy n - energy m) / hbar = -x := by dsimp only [x]; ring
+  have hcoeff :
+      (((occupation m : ℂ) - (occupation n : ℂ)) *
+        ((η : ℂ) + Complex.I * (((energy n - energy m) / hbar : ℝ) : ℂ))⁻¹) -
+      (((occupation n : ℂ) - (occupation m : ℂ)) *
+        ((η : ℂ) + Complex.I * (x : ℂ))⁻¹) =
+      ((2 * Lorentzian.spectralKernel x η : ℝ) : ℂ) *
+        ((occupation m : ℂ) - (occupation n : ℂ)) := by
+    rw [hx, Complex.ofReal_neg, mul_neg, ← sub_eq_add_neg,
+      ← Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
+    ring
+  rw [hcoeff]
+  rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro ω _
+  let V := (ensemble.impurityPotential ω).1
+  have hc : starRingEnd ℂ (inner ℂ (b m) (V (b n))) =
+      inner ℂ (b n) (V (b m)) := by
+    rw [inner_conj_symm]
+    exact (ensemble.impurityPotential ω).2.isSymmetric.apply_clm _ _
+  have hV : inner ℂ (b m) (V (b n)) * inner ℂ (b n) (V (b m)) =
+      ((‖inner ℂ (b m) (V (b n))‖ ^ 2 : ℝ) : ℂ) := by
+    rw [← hc, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  change ((1 / hbar ^ 2 : ℝ) : ℂ) *
+      ((ensemble.probability ω : ℂ) * (inner ℂ (b m) (V (b n)) *
+        inner ℂ (b n) (V (b m)))) *
+      (((2 * Lorentzian.spectralKernel x η : ℝ) : ℂ) *
+        ((occupation m : ℂ) - (occupation n : ℂ))) = _
+  rw [hV]
   push_cast
   ring
 
