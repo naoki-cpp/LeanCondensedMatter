@@ -322,15 +322,7 @@ theorem allExternalVerticesConnected_iff_externalComponentPartition_parts_card_e
     AllExternalVerticesConnected G ↔
       (externalComponentPartition G).parts.card = 1 := by
   rw [allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton]
-  constructor
-  · intro h
-    rw [h]
-    simp
-  · intro h
-    obtain ⟨B, hB⟩ := Finset.card_eq_one.mp h
-    have hBS : B = (Finset.univ : Finset External) := by
-      simpa [hB] using (externalComponentPartition G).sup_parts
-    simpa [hBS] using hB
+  exact (externalComponentPartition G).parts_card_eq_one_iff_parts_eq_singleton.symm
 
 /-- For a nonempty external sector, mutual external connectivity is equivalent
 to the indiscrete external-component partition, independently of vacuum components. -/
