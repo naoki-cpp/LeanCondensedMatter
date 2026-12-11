@@ -11,6 +11,10 @@ A combinatorial object family may decompose uniquely into a partition of its ver
 connected object on every block. Weight data are layered separately, so the same decomposition can
 be reused with different coefficient rings and physical amplitudes. Only the connected-object family
 requires a finite enumeration; finiteness of all objects follows from the decomposition equivalence.
+Connected objects have nonempty support, as in the labelled SET construction of Flajolet and
+Sedgewick, *Analytic Combinatorics*, Chapter II (https://ac.cs.princeton.edu/home/).
+This is a fixed-label decomposition, not a full combinatorial species: no relabeling naturality
+is assumed. A cardinality-indexed exponential generating function requires additional hypotheses.
 
 The finite-sum factorization retains an arbitrary partition-dependent coefficient. Multiplicative
 weights specialize that coefficient to one, giving the ordinary moment identity.
@@ -31,6 +35,8 @@ structure ConnectedDecomposition (α : Type u) [DecidableEq α] where
   ConnectedObject : Finset α → Type v
   /-- Finiteness of the connected-object family on each finite vertex set. -/
   fintypeConnectedObject : ∀ S, Fintype (ConnectedObject S)
+  /-- The empty support admits no connected object. -/
+  connectedObject_empty : IsEmpty (ConnectedObject ∅)
   /-- Equivalence between an object and its partition-indexed connected components. -/
   decompose : ∀ S : Finset α,
     Object S ≃ Σ π : Finpartition S, ∀ B : π.parts, ConnectedObject (B : Finset α)
@@ -115,6 +121,12 @@ noncomputable def objectMoment (S : Finset α) : R :=
 /-- Total weight of all connected objects on a finite vertex set. -/
 noncomputable def connectedContribution (S : Finset α) : R :=
   ∑ d : D.ConnectedObject S, W.connectedWeight d
+
+/-- The connected contribution has zero constant term, as required by the SET construction. -/
+@[simp]
+theorem connectedContribution_empty : W.connectedContribution ∅ = 0 := by
+  letI := D.connectedObject_empty
+  simp [connectedContribution]
 
 /-- Object weights form the moment transform of connected-object weights. -/
 theorem objectMoment_eq_momentFromCumulant (S : Finset α) :
