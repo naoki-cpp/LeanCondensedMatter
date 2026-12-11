@@ -53,7 +53,9 @@ theorem orientedCrosses_map_iff {α β : Type*} [LinearOrder α] [Preorder β]
     OrientedCrosses (f a, f b) (f c, f e) ↔ OrientedCrosses (a, b) (c, e) := by
   simp only [OrientedCrosses, hf.lt_iff_lt]
 
-/-- The number of geometric crossings. -/
+/-- The number of unordered crossing pairs of arcs (`cross(M)` in Eisenkölbl, Ishikawa
+and Zeng, https://arxiv.org/abs/1311.6691). This is not the maximum size of a
+mutually crossing family (`cr(M)` in Chen et al., https://arxiv.org/abs/math/0501230). -/
 def PairingOn.crossingCount {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α) : ℕ :=
   ((pairing.pairs.product pairing.pairs).filter fun pairPair =>
     OrientedCrosses pairPair.1 pairPair.2).card
@@ -108,8 +110,9 @@ theorem PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount
   rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv e]
   simp_rw [himage, orientedCrosses_map_iff f hmono]
 
-/-- Summing both crossing orientations over two finite families counts each geometric crossing
-once, without any disjointness or normalization assumption on the families. -/
+/-- Summing both crossing orientations counts one crossing indicator for each indexed
+pair in the product of the two families. No disjointness or normalization is required;
+if the families overlap, a geometric crossing of two arcs may occur more than once. -/
 theorem sum_sum_orientedCrosses_add {α A B : Type*}
     [Preorder α] [DecidableLT α] [Fintype A] [Fintype B]
     (left : A → α × α) (right : B → α × α) :
