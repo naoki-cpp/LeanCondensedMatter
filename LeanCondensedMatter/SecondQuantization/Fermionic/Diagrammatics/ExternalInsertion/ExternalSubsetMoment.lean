@@ -463,7 +463,7 @@ theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
   unfold externalSubsetSourceCumulantSeries
   exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
     (fun _ π => PowerSeries.C (externalPartitionSourceSign π)) _ _
-    (fun S => by simp [externalPartitionSourceSign_top]) (by simp)
+    (fun S _ => by simp [externalPartitionSourceSign_top]) (by simp)
     (fun S _ => externalSubsetMomentSeries_eq_signedConnected ε β hβ g labels times S)
 
 
@@ -479,7 +479,7 @@ theorem externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries_two
   unfold externalSubsetSourceCumulantSeries
   exact Finpartition.weightedCumulantFromMoment_eq_of_moment_eq
     (fun _ π => PowerSeries.C (externalPartitionSourceSign (E := 1) π)) _ _
-    (fun S => by rw [externalPartitionSourceSign_top (E := 1) S, map_one])
+    (fun S _ => by rw [externalPartitionSourceSign_top (E := 1) S, map_one])
     (externalSubsetConnectedDiagramSeries_empty (E := 1) ε β g labels times)
     (fun S _ => externalSubsetMomentSeries_eq_signedConnected_two ε β g labels times S)
 
@@ -603,7 +603,7 @@ private theorem grandCanonicalExternalSubsetSourceCumulantSeries_eq_connected_of
   unfold grandCanonicalExternalSubsetMomentSeries grandCanonicalExternalSubsetConnectedDiagramSeries
   unfold externalSubsetSourceCumulantSeries at hshift ⊢
   rw [Finpartition.weightedCumulantFromMoment_mul_elementWeights _ _ _
-    (fun S => by simp [externalPartitionSourceSign_top]), hshift]
+    (fun S _ => by simp [externalPartitionSourceSign_top]), hshift]
 
 /-- Finite-mode fermionic arbitrary-external linked-cluster theorem at explicit μ:
 the physical-H vacuum-normalized source cumulant equals the fully connected

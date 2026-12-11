@@ -11,9 +11,10 @@ set_option linter.style.header false
 # Weighted partition sums and triangular inversion
 
 The weighted sum of products over the blocks of finite partitions is defined over a
-commutative semiring. With unit coefficient on the top partition, it is triangular
-on nonempty finite supports. Over a commutative ring its inverse is obtained by
-recursion on strict subsets, with the empty value of the recovered function fixed to zero.
+commutative semiring. With unit top coefficients on nonempty supports, it is triangular
+and injective there if addition is cancellative. Over a commutative ring its inverse
+is obtained by recursion on strict subsets, fixing the recovered empty value to zero.
+The empty-partition coefficient is independent of the inverse.
 
 This construction requires neither the ordinary moment transform nor the
 partition-lattice Möbius formula.
@@ -114,17 +115,11 @@ theorem weightedPartitionSum_mul_elementWeights
   simp only [partitionProduct, Finset.prod_mul_distrib, prod_prod_parts]
   ac_rfl
 
-end Semiring
-
-section Ring
-
-variable {α R : Type*} [DecidableEq α] [CommRing R]
-
-/-- Unit-top weighted partition sums on nonempty subsets of `S` determine the input on `S`.
-The transform never reads an empty block. -/
-theorem eq_on_nonempty_of_weightedPartitionSum_eq
+/-- Unit-top weighted partition sums on nonempty subsets of `S` determine the input on `S`
+by additive cancellation. The transform never reads an empty block. -/
+theorem eq_on_nonempty_of_weightedPartitionSum_eq [IsLeftCancelAdd R]
     (w : ∀ S : Finset α, Finpartition S → R)
-    (hTop : ∀ S : Finset α, w S ⊤ = 1)
+    (hTop : ∀ S : Finset α, S ≠ ∅ → w S ⊤ = 1)
     (κ κ' : Finset α → R) {S : Finset α}
     (hMoments : ∀ T ≤ S, T ≠ ∅ →
       weightedPartitionSum w κ T = weightedPartitionSum w κ' T)
@@ -135,11 +130,9 @@ theorem eq_on_nonempty_of_weightedPartitionSum_eq
   intro S ih hMoments hS
   have hprod (π : Finpartition S) (hne : π ≠ ⊤) :
       partitionProduct κ π = partitionProduct κ' π := by
-    unfold partitionProduct
-    apply Finset.prod_congr rfl
-    intro B hB
-    exact ih B (part_ssubset_of_ne_top π hne hB)
-      (fun T hT => hMoments T (hT.trans (π.le hB))) (π.ne_bot hB)
+    exact Finset.prod_congr rfl fun B hB =>
+      ih B (part_ssubset_of_ne_top π hne hB)
+        (fun T hT => hMoments T (hT.trans (π.le hB))) (π.ne_bot hB)
   have hrest :
       (∑ π : {π : Finpartition S // π ≠ ⊤},
         w S π.1 * partitionProduct κ π.1) =
@@ -149,10 +142,16 @@ theorem eq_on_nonempty_of_weightedPartitionSum_eq
     intro π _
     rw [hprod π.1 π.2]
   have hsource := hMoments S le_rfl hS
-  rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS (hTop S),
-    weightedPartitionSum_eq_sum_proper_add_top w κ' S hS (hTop S),
+  rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS (hTop S hS),
+    weightedPartitionSum_eq_sum_proper_add_top w κ' S hS (hTop S hS),
     hrest] at hsource
   exact add_left_cancel hsource
+
+end Semiring
+
+section Ring
+
+variable {α R : Type*} [DecidableEq α] [CommRing R]
 
 /-- Recursive inverse of a unit-top partition-weighted moment transform.
 The empty-set connected contribution is set to zero; the corresponding
@@ -203,33 +202,33 @@ theorem weightedCumulantFromMoment_eq_sub_properPartitions
     partitionProduct (weightedCumulantFromMoment w M) π.1
   exact Finset.prod_coe_sort π.1.parts (weightedCumulantFromMoment w M)
 
-/-- Reconstruction recovers every nonempty input moment. The empty moment is one,
-regardless of the input's empty value. -/
+/-- Reconstruction recovers every nonempty input value. At empty support it gives the
+empty-partition coefficient, regardless of the input's empty value. -/
 theorem weightedPartitionSum_weightedCumulantFromMoment
     (w : ∀ S : Finset α, Finpartition S → R)
     (M : Finset α → R)
-    (hTop : ∀ S : Finset α, w S ⊤ = 1)
+    (hTop : ∀ S : Finset α, S ≠ ∅ → w S ⊤ = 1)
     (S : Finset α) :
     weightedPartitionSum w (weightedCumulantFromMoment w M) S =
-      if S = ∅ then 1 else M S := by
+      if S = ∅ then w S ⊤ else M S := by
   classical
   let κ := weightedCumulantFromMoment w M
   by_cases hS : S = ∅
   · subst S
-    simp [hTop]
+    simp
   · rw [ite_eq_right hS]
     have hrec := weightedCumulantFromMoment_eq_sub_properPartitions w M S hS
     change κ S = M S -
       ∑ π : {π : Finpartition S // π ≠ ⊤},
         w S π.1 * partitionProduct κ π.1 at hrec
-    rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS (hTop S)]
+    rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS (hTop S hS)]
     rw [hrec, add_comm, sub_add_cancel]
 
 /-- Nonempty moment identities uniquely determine the zero-empty recursive inverse. -/
 theorem weightedCumulantFromMoment_eq_of_moment_eq
     (w : ∀ S : Finset α, Finpartition S → R)
     (M κ : Finset α → R)
-    (hTop : ∀ S : Finset α, w S ⊤ = 1)
+    (hTop : ∀ S : Finset α, S ≠ ∅ → w S ⊤ = 1)
     (hκ : κ ∅ = 0)
     (hMoments : ∀ S : Finset α, S ≠ ∅ → M S = weightedPartitionSum w κ S) :
     weightedCumulantFromMoment w M = κ := by
@@ -244,7 +243,7 @@ theorem weightedCumulantFromMoment_eq_of_moment_eq
 /-- The inverse weighted moment transform commutes with multiplication by element weights. -/
 theorem weightedCumulantFromMoment_mul_elementWeights
     (w : ∀ S : Finset α, Finpartition S → R) (a : α → R) (M : Finset α → R)
-    (hTop : ∀ S : Finset α, w S ⊤ = 1) :
+    (hTop : ∀ S : Finset α, S ≠ ∅ → w S ⊤ = 1) :
     weightedCumulantFromMoment w (fun S => (∏ x ∈ S, a x) * M S) =
       fun S => (∏ x ∈ S, a x) * weightedCumulantFromMoment w M S := by
   apply weightedCumulantFromMoment_eq_of_moment_eq w _ _ hTop
