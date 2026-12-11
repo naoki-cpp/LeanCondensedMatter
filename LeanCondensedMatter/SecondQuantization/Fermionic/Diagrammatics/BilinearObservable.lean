@@ -63,7 +63,7 @@ private theorem pairedObservableTimedEventOperator_eq_blockProduct {n : ℕ}
       fin_cases e <;>
         simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
           pairedObservableExternalLabels, Common.pairedExternalTimes,
-          externalInsertionTimedEventOperator, ← Module.End.one_eq_id]
+          externalInsertionTimedEventOperator, -Module.End.one_eq_id]
   | inr v =>
       simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
         externalInsertionTimedEventOperator]
