@@ -102,8 +102,13 @@ theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : (Site →₀ ℂ) →�
     boundedHoppingHamiltonian K =
       ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
   change boundedOneBodyOperator K = _
-  rw [Finsupp.eq_sum_matrixUnit K]
-  simp only [LinearMap.amplitude, map_sum, map_smul]
+  calc
+    boundedOneBodyOperator K =
+        boundedOneBodyOperator (∑ x : Site, ∑ y : Site,
+          K (Finsupp.single y 1) x • Finsupp.matrixUnit x y) :=
+      congrArg (fun A => boundedOneBodyOperator (Site := Site) A) (Finsupp.eq_sum_matrixUnit K)
+    _ = _ := by
+      simp only [LinearMap.amplitude, map_sum, map_smul]
 
 /-- A site relabeling that preserves the hopping amplitudes fixes the full
 finite fermionic hopping Hamiltonian, not only its one-particle matrix. -/
