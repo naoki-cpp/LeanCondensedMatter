@@ -72,12 +72,6 @@ theorem anticomm_annihilate_create (i j : Mode) :
     simpa [Module.Basis.coord_apply, Module.Basis.repr_self, Module.End.one_eq_id] using h
   · simpa [hij, Ne.symm hij, Module.Basis.coord_apply, Module.Basis.repr_self] using h
 
-theorem anticomm_annihilate_create_basisState (i j : Mode) (n : Occupation Mode) :
-    ScalarExchange.qCommutator (-1 : ℂ) (annihilate i) (create j) (basisState n) =
-      if i = j then basisState n else 0 := by
-  rw [anticomm_annihilate_create]
-  split <;> simp
-
 /-- **`{cᵢ†, cⱼ} = δᵢⱼ`**: the creation-first mirror of `anticomm_annihilate_create`. -/
 theorem anticomm_create_annihilate (i j : Mode) :
     ScalarExchange.qCommutator (-1 : ℂ) (create i) (annihilate j) =
