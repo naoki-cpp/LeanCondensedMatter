@@ -121,7 +121,7 @@ theorem twoSiteDimerCurrent_zero_hopping :
 theorem twoSiteDimerContact_zero_hopping :
     twoSiteDimerContact 0 = 0 := by
   unfold twoSiteDimerContact boundedBondContact
-  simp [LinearMap.oneParticleBondContact, twoSiteDimerHopping,
+  simp [LinearMap.oneParticleBondContact, LinearMap.peierlsBondHamiltonian_zero, twoSiteDimerHopping,
     LinearMap.ofFiniteAmplitudes_apply, peierlsCoupling]
 
 /-- At zero charge, the dimer bond carries no Peierls current. -/
