@@ -264,7 +264,8 @@ private theorem one_sub_ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
   have hn : Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1 ≠ 0 := by
     simpa [Complex.ofReal_mul, add_comm] using
       Complex.one_add_exp_ofReal_ne_zero (β * (ε i - μ))
-  field_simp [hn]
+  apply (eq_div_iff hn).2
+  rw [sub_mul, one_mul, inv_mul_cancel₀ hn, add_sub_cancel_right]
 
 private theorem neg_diagonal_green_product (ε : Mode → ℝ) (β μ : ℝ)
     (i j : Mode) {τ : ℝ} (hτ : 0 < τ) :
@@ -342,9 +343,8 @@ private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ :
     congr 1
     push_cast
     ring
-  rw [one_sub_ofReal_fermiDiracOccupation_shifted,
-    ofReal_fermiDiracOccupation_shifted, ofReal_fermiDiracOccupation_shifted,
-    ofReal_fermiDiracOccupation_shifted]
+  rw [one_sub_ofReal_fermiDiracOccupation_shifted]
+  simp only [ofReal_fermiDiracOccupation_shifted]
   change (q i + 1)⁻¹ * (q j / (q j + 1)) *
       (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) =
       (q j + 1)⁻¹ - (q i + 1)⁻¹
@@ -354,8 +354,9 @@ private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ :
       simp only [div_eq_mul_inv, mul_inv_rev]
       ring
     _ = _ := by
-      rw [he]
-      field_simp [hq i, hq j]
+      rw [he, ← one_div (q j + 1), ← one_div (q i + 1),
+        div_sub_div 1 1 (hq j) (hq i), mul_comm (q j + 1) (q i + 1)]
+      congr 1
       ring
 
 /-- Positive bosonic Matsubara coefficient of the actual connected free-fermion
