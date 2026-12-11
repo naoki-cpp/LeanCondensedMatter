@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihila
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
+import Mathlib.Tactic.Tauto
 
 set_option linter.style.header false
 
@@ -285,10 +286,12 @@ private theorem annihilateDual_exteriorBasis
       by_cases hia : i = a
       · subst i
         have hf : s.filter (· < a) = ∅ := by
-          apply Finset.eq_empty_iff_forall_notMem.mpr
-          intro x hx
-          exact (lt_asymm (Finset.mem_filter.mp hx).2
-            (hmin x (Finset.mem_filter.mp hx).1))
+          ext x
+          simp only [Finset.mem_filter]
+          constructor
+          · intro hx
+            exact (lt_asymm hx.2 (hmin x hx.1)).elim
+          · simp
         have hs : fermionSign a (insert a s) = 1 := by
           rw [show insert a s = insertOccupation a s from rfl,
             fermionSign_insertOccupation_of_not_lt (lt_irrefl a)]
