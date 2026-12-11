@@ -46,6 +46,47 @@ theorem peierlsBondHamiltonian_zero (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →
         K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x := by
   simp [peierlsBondHamiltonian]
 
+/-- An exact-difference Peierls source is diagonal conjugation of the
+one-particle hopping operator. The diagonal phases are mutually inverse.
+The arbitrary test f need not be a geometric coordinate or real-valued. -/
+noncomputable def peierlsDiagonalHamiltonian
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ) :
+    (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
+  Finsupp.diagonalOperator (fun x => peierlsPhase (-peierlsCoupling ℏ q) (f x * A)) *
+    (K * Finsupp.diagonalOperator (fun x => peierlsPhase (peierlsCoupling ℏ q) (f x * A)))
+
+/-- On finite sites the exact-difference conjugation reproduces the oriented
+Peierls link sum, including diagonal entries. Independent link sources are
+not assumed to admit such a scalar potential. -/
+theorem peierlsDiagonalHamiltonian_eq_bondSum [Fintype Site]
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ) :
+    K.peierlsDiagonalHamiltonian f ℏ q A =
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        K.peierlsBondHamiltonian ℏ q x y ((f y - f x) * A) := by
+  let H := K.peierlsDiagonalHamiltonian f ℏ q A
+  have hentry (x y : Site) : H (Finsupp.single y 1) x =
+      peierlsPhase (peierlsCoupling ℏ q) ((f y - f x) * A) * K.amplitude x y := by
+    dsimp only [H, peierlsDiagonalHamiltonian]
+    rw [Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply]
+    unfold peierlsPhase
+    rw [← Complex.exp_add]
+    congr 2
+    ring
+  change H = _
+  rw [Finsupp.eq_half_sum_matrixUnit_add_swap H]
+  simp only [hentry, peierlsBondHamiltonian, smul_smul]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro x _
+  apply Finset.sum_congr rfl
+  intro y _
+  have hs : peierlsPhase (peierlsCoupling ℏ q) ((f x - f y) * A) =
+      peierlsPhase (-peierlsCoupling ℏ q) ((f y - f x) * A) := by
+    unfold peierlsPhase
+    congr 1
+    ring
+  rw [hs]
+
 /-- The one-particle continuity-derived current on an oriented bond. -/
 noncomputable def oneParticleBondCurrent (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) :
