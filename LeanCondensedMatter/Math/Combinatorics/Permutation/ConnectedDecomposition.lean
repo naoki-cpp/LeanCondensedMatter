@@ -114,7 +114,7 @@ private abbrev SupportedPerm (S : Finset α) :=
   {σ : Equiv.Perm α // σ.support ⊆ S}
 
 private abbrev SingleOrbitPerm (S : Finset α) :=
-  {σ : Equiv.Perm α // σ.support ⊆ S ∧ σ.IsCycleOn (S : Set α)}
+  {σ : Equiv.Perm α // σ.support ⊆ S ∧ σ.IsCycleOn (S : Set α) ∧ S.Nonempty}
 
 /-- The canonical orbit partition, restricted from the owner `orbitFinpartition`. -/
 private noncomputable def orbitFinpartitionOn (S : Finset α) (σ : Equiv.Perm α) : Finpartition S := by
@@ -203,7 +203,8 @@ private noncomputable def restrictOrbitBlockConnected {S : Finset α} (σ : Supp
   ⟨extendBlockPerm B.1 (restrictOrbitBlockSubtype σ B),
     extendBlockPerm_support_subset B.1 (restrictOrbitBlockSubtype σ B),
     extendBlockPerm_isCycleOn B.1 (restrictOrbitBlockSubtype σ B)
-      (restrictOrbitBlockSubtype_isCycleOn σ B)⟩
+      (restrictOrbitBlockSubtype_isCycleOn σ B),
+    Finset.nonempty_iff_ne_empty.mpr ((orbitFinpartitionOn S σ.1).ne_bot B.2)⟩
 
 private theorem restrictOrbitBlockConnected_apply {S : Finset α} (σ : SupportedPerm S)
     (B : (orbitFinpartitionOn S σ.1).parts) (x : B.1) :
@@ -219,7 +220,7 @@ private noncomputable def decomposePermutation (S : Finset α) (σ : SupportedPe
 private theorem connected_apply_mem {B : Finset α} (τ : SingleOrbitPerm B)
     {_x : α} (hx : _x ∈ B) : τ.1 _x ∈ B := by
   have hxSet : _x ∈ (B : Set α) := by simpa using hx
-  have h := τ.2.2.1.mapsTo hxSet
+  have h := τ.2.2.1.1.mapsTo hxSet
   simpa using h
 
 private noncomputable def connectedSubtypePerm {B : Finset α} (τ : SingleOrbitPerm B) :
@@ -233,7 +234,7 @@ private theorem connectedSubtypePerm_isCycleOn {B : Finset α} (τ : SingleOrbit
   · intro x _ y _
     have hx : (x : α) ∈ (B : Set α) := by simpa using x.2
     have hy : (y : α) ∈ (B : Set α) := by simpa using y.2
-    have hsame : τ.1.SameCycle (x : α) (y : α) := τ.2.2.2 hx hy
+    have hsame : τ.1.SameCycle (x : α) (y : α) := τ.2.2.1.2 hx hy
     simpa [connectedSubtypePerm, Equiv.Perm.subtypePermOfFintype] using hsame
 
 private noncomputable def assembleSubtypePermutation {S : Finset α} (π : Finpartition S)
@@ -349,6 +350,7 @@ private noncomputable def permutationConnectedDecomposition
   Object := SupportedPerm
   ConnectedObject := SingleOrbitPerm
   fintypeConnectedObject := fun _ => Fintype.ofFinite _
+  connectedObject_empty := ⟨fun σ => by simpa using σ.2.2.2⟩
   decompose := fun S =>
     { toFun := decomposePermutation S
       invFun := fun x => assemblePermutation x.1 x.2
@@ -449,7 +451,8 @@ noncomputable def permutationSum {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
   (permutationMultiplicativeWeight (α := α) ζ K).objectMoment S
 
-/-- Total weight of the single-orbit permutations on a finite support set. -/
+/-- Total weight of the single-orbit permutations on a finite support set.
+There is no cycle on empty support. -/
 noncomputable def singleCycleContribution {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
   (permutationMultiplicativeWeight (α := α) ζ K).connectedContribution S
@@ -477,7 +480,7 @@ noncomputable local instance fullCycleFintype :
 
 /-- On the full finite index type, the connected contribution is the direct sum over permutations
 that are a single cycle on the whole type, with the universal connected-cycle weight. -/
-theorem singleCycleContribution_univ_eq_sum_isCycleOn
+theorem singleCycleContribution_univ_eq_sum_isCycleOn [Nonempty α]
     {R : Type*} [CommSemiring R] (ζ : R) (K : α → α → R) :
     singleCycleContribution ζ K univ =
       ∑ σ : {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)},

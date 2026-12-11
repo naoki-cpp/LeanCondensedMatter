@@ -127,11 +127,14 @@ namespace MultiplicativeWeight
 
 variable {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
 
-/-- On a nonempty set, the cumulant of the object moment is the connected-object
-contribution. -/
+/-- The cumulant of the object moment is the connected-object contribution,
+including zero on the empty set. -/
 theorem cumulantFromMoment_objectMoment_eq_connectedContribution
-    {S : Finset α} (hS : S ≠ ∅) :
+    {S : Finset α} :
     Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S := by
+  by_cases hS : S = ∅
+  · subst S
+    simp
   rw [show W.objectMoment = Finpartition.momentFromCumulant W.connectedContribution from
     funext fun T => W.objectMoment_eq_momentFromCumulant T]
   exact Finpartition.cumulantFromMoment_momentFromCumulant W.connectedContribution
