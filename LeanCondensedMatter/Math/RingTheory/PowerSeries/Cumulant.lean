@@ -55,7 +55,7 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution
     {α : Type*} [DecidableEq α]
     {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
     (hMoment : ∀ T : Finset α, egfCoeff Z T.card = W.objectMoment T)
-    {s : Finset α} (hs : s ≠ ∅) :
+    {s : Finset α} :
     (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
       W.connectedContribution s := by
   rw [factorial_mul_coeff_logOf_eq_cumulantFromMoment hZ s]
