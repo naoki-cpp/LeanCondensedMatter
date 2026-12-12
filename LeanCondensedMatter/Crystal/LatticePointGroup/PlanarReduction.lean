@@ -20,9 +20,9 @@ import Mathlib.Topology.Algebra.OpenSubgroup
 /-!
 # Gauss reduction of planar lattice bases
 
-Integer shears and swaps act on planar Gram matrices. Discreteness gives finitely many
-bounded lattice vectors and a shortest primitive basis vector, from which a Gauss-reduced
-basis is constructed by an integral transvection. This is an existence proof, not a verified
+Discreteness gives finitely many bounded lattice vectors and a shortest primitive basis
+vector. Nearest-integer size reduction via an integral transvection then constructs a
+Gauss-reduced basis, without auxiliary matrix-coordinate calculations. This is an existence proof, not a verified
 implementation of the iterative Gauss algorithm or a proof of successive-minimum optimality.
 -/
 
@@ -33,108 +33,6 @@ namespace latticePointGroup
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 noncomputable section
-
-/-- An integer shear of a planar primitive basis is unimodular. -/
-theorem integerShear_det (n : ℤ) :
-    (Matrix.det (!![(1 : ℤ), -n; 0, 1] : Matrix (Fin 2) (Fin 2) ℤ)) = 1 := by
-  simp [Matrix.det_fin_two]
-
-/-- The elementary integral shear `e₂ ↦ e₂ - n e₁` changes the Gram
-coefficients by the standard binary-quadratic-form substitution. Together
-with `integerShear_det`, this is a primitive lattice-basis operation. -/
-theorem gram_integerShear
-    (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0) (n : ℤ) :
-    (let T : Matrix (Fin 2) (Fin 2) ℝ := !![1, -(n : ℝ); 0, 1];
-     T.transpose * G * T =
-       !![G 0 0, G 0 1 - (n : ℝ) * G 0 0;
-          G 0 1 - (n : ℝ) * G 0 0,
-          G 1 1 - 2 * (n : ℝ) * G 0 1 + (n : ℝ) ^ 2 * G 0 0]) := by
-  dsimp
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm] <;> ring
-
-/-- Every positive planar first Gram coefficient admits an integer shear
-that reduces the off-diagonal entry to at most half of that coefficient in
-absolute value. This is the size-reduction step of Gauss lattice reduction;
-it does not yet assert the ordering of the two diagonal coefficients. -/
-theorem exists_gram_integerShear_reduced
-    (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0) :
-    ∃ n : ℤ,
-      |G 0 1 - (n : ℝ) * G 0 0| ≤ G 0 0 / 2 ∧
-      (let T : Matrix (Fin 2) (Fin 2) ℝ := !![1, -(n : ℝ); 0, 1];
-       T.transpose * G * T =
-         !![G 0 0, G 0 1 - (n : ℝ) * G 0 0;
-            G 0 1 - (n : ℝ) * G 0 0,
-            G 1 1 - 2 * (n : ℝ) * G 0 1 + (n : ℝ) ^ 2 * G 0 0]) := by
-  let n : ℤ := round (G 0 1 / G 0 0)
-  refine ⟨n, ?_, gram_integerShear G hSymm n⟩
-  have heq : G 0 1 - (n : ℝ) * G 0 0 =
-      (G 0 1 / G 0 0 - (n : ℝ)) * G 0 0 := by
-    rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt hPos)]
-  rw [heq, abs_mul, abs_of_pos hPos]
-  calc
-    _ ≤ (1 / 2 : ℝ) * G 0 0 :=
-      mul_le_mul_of_nonneg_right (abs_sub_round (G 0 1 / G 0 0)) hPos.le
-    _ = _ := by ring
-
-
-/-- Swapping the planar basis vectors and then applying an integer shear
-is an integral primitive basis change of determinant minus one. -/
-theorem integerSwapShear_det (n : ℤ) :
-    (Matrix.det (!![(0 : ℤ), 1; 1, -n] : Matrix (Fin 2) (Fin 2) ℤ)) = -1 := by
-  simp [Matrix.det_fin_two]
-
-/-- Under the swap-and-shear primitive basis change
-`e₁' = e₂`, `e₂' = e₁ - n e₂`, the Gram coefficients transform
-by the binary quadratic form substitution with the shorter vector first. -/
-theorem gram_integerSwapShear
-    (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0) (n : ℤ) :
-    (let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, -(n : ℝ)];
-     U.transpose * G * U =
-       !![G 1 1, G 0 1 - (n : ℝ) * G 1 1;
-          G 0 1 - (n : ℝ) * G 1 1,
-          G 0 0 - 2 * (n : ℝ) * G 0 1 + (n : ℝ) ^ 2 * G 1 1]) := by
-  dsimp
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm] <;> ring
-
-/-- If the second primitive vector is shorter than the first, swapping the
-vectors and size-reducing by an integer shear gives a new primitive basis
-whose first squared length strictly decreases and whose off-diagonal Gram
-coefficient is at most half that first squared length.
-
-This is the descent step of the Gauss algorithm. Termination requires an
-additional discreteness argument for the squared lengths of lattice vectors. -/
-theorem exists_gram_swapShear_descends
-    (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0)
-    (hPos : 0 < G 1 1) (hLess : G 1 1 < G 0 0) :
-    ∃ n : ℤ,
-      |G 0 1 - (n : ℝ) * G 1 1| ≤ G 1 1 / 2 ∧
-      (let U : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, -(n : ℝ)];
-       (U.transpose * G * U) 0 0 < G 0 0 ∧
-       U.transpose * G * U =
-         !![G 1 1, G 0 1 - (n : ℝ) * G 1 1;
-            G 0 1 - (n : ℝ) * G 1 1,
-            G 0 0 - 2 * (n : ℝ) * G 0 1 + (n : ℝ) ^ 2 * G 1 1]) := by
-  let H : Matrix (Fin 2) (Fin 2) ℝ :=
-    !![G 1 1, G 0 1; G 0 1, G 0 0]
-  have hHSymm : H 0 1 = H 1 0 := by simp [H]
-  have hHPos : 0 < H 0 0 := by simpa [H] using hPos
-  obtain ⟨n, hn, _⟩ := exists_gram_integerShear_reduced H hHSymm hHPos
-  refine ⟨n, ?_, ?_⟩
-  · simpa [H] using hn
-  · have hGram := gram_integerSwapShear G hSymm n
-    dsimp at hGram ⊢
-    constructor
-    · rw [hGram]
-      simpa using hLess
-    · exact hGram
 
 /-- Among all integral bases of a discrete planar lattice, there is a basis
 whose first vector has globally minimal norm. Its first vector is no longer
@@ -172,7 +70,6 @@ theorem exists_basis_shortest_first_vector [FiniteDimensional ℝ V]
   refine ⟨c, hLeast, ?_⟩
   have hSwap := hLeast (c.reindex (Equiv.swap (0 : Fin 2) 1))
   simpa [Module.Basis.reindex_apply] using hSwap
-
 
 /-- The elementary integral basis shear is the transvection with coordinate
 functional `c.coord 1` and vector `-(n • c 0)`. -/
@@ -214,16 +111,22 @@ theorem exists_gauss_reduced_basis [FiniteDimensional ℝ V]
   obtain ⟨c, hMinimal, _⟩ := exists_basis_shortest_first_vector L b
   let G : Matrix (Fin 2) (Fin 2) ℝ :=
     Matrix.gram ℝ (fun i => ((c i : L) : V))
-  have hSymm : G 0 1 = G 1 0 := by
-    simp only [G, Matrix.gram_apply]
-    exact real_inner_comm _ _
   have hPos : 0 < G 0 0 := by
     change 0 < inner ℝ ((c 0 : L) : V) ((c 0 : L) : V)
     rw [real_inner_self_eq_norm_sq]
     have hNonzero : (((c 0 : L) : V)) ≠ 0 := by
       exact Subtype.coe_ne_coe.mpr (c.ne_zero 0)
     exact sq_pos_of_pos (norm_pos_iff.mpr hNonzero)
-  obtain ⟨n, hn, _⟩ := exists_gram_integerShear_reduced G hSymm hPos
+  let n : ℤ := round (G 0 1 / G 0 0)
+  have hn : |G 0 1 - (n : ℝ) * G 0 0| ≤ G 0 0 / 2 := by
+    have heq : G 0 1 - (n : ℝ) * G 0 0 =
+        (G 0 1 / G 0 0 - (n : ℝ)) * G 0 0 := by
+      rw [sub_mul, div_mul_cancel₀ _ (ne_of_gt hPos)]
+    rw [heq, abs_mul, abs_of_pos hPos]
+    calc
+      _ ≤ (1 / 2 : ℝ) * G 0 0 :=
+        mul_le_mul_of_nonneg_right (abs_sub_round (G 0 1 / G 0 0)) hPos.le
+      _ = _ := by ring
   let d := integerShearBasis c n
   have hd0 : d 0 = c 0 := integerShearBasis_apply_zero c n
   have hd1 : d 1 = c 1 - n • c 0 := integerShearBasis_apply_one c n
@@ -256,31 +159,6 @@ theorem exists_gauss_reduced_basis [FiniteDimensional ℝ V]
       linarith [hn]
     rw [hd0]
     simpa [real_inner_self_eq_norm_sq, hGdiag] using hh
-
-/-- An infinite sequence of lattice vectors cannot remain bounded while its
-squared norms strictly decrease at every step. Applied to the first vectors
-of successive primitive bases, this rules out infinitely many swap-and-shear
-descent steps from a fixed initial metric.
-
-This rules out infinite descent; it does not implement the iteration or
-track the basis transformations between steps. -/
-theorem not_exists_bounded_strict_norm_sq_descent [FiniteDimensional ℝ V]
-    (L : Submodule ℤ V) [DiscreteTopology L] (R : ℝ) :
-    ¬ ∃ v : ℕ → L,
-      (∀ n, ‖v n‖ ≤ R) ∧
-        (∀ n, ‖v (n + 1)‖ ^ 2 < ‖v n‖ ^ 2) := by
-  rintro ⟨v, hv, hdesc⟩
-  have hFinite : (Set.range v).Finite :=
-    (finite_lattice_vectors_norm_le L R).subset (by
-      rintro x ⟨n, rfl⟩
-      exact hv n)
-  have hStrict : StrictAnti (fun n : ℕ => ‖v n‖ ^ 2) :=
-    strictAnti_nat_of_succ_lt hdesc
-  have hInj : Function.Injective v := by
-    intro m n hmn
-    apply hStrict.injective
-    exact congrArg (fun x : L => ‖x‖ ^ 2) hmn
-  exact (Set.infinite_range_of_injective hInj) hFinite
 
 end
 
