@@ -30,10 +30,9 @@ def blockEquiv {total n k : ℕ} (h : total = n * k) : Fin total ≃ Fin n × Fi
 /-- The row-major coordinate `i * k + j` lies in the `n * k` flattened block range. -/
 theorem blockCoordinate_lt {n k : ℕ} (i : Fin n) (j : Fin k) :
     (i : ℕ) * k + (j : ℕ) < n * k := by
-  calc
-    (i : ℕ) * k + (j : ℕ) < (i : ℕ) * k + k := Nat.add_lt_add_left j.isLt _
-    _ = ((i : ℕ) + 1) * k := by rw [Nat.succ_mul]
-    _ ≤ n * k := Nat.mul_le_mul_right k i.isLt
+  have h := (finProdFinEquiv (m := n) (n := k) (i, j)).isLt
+  change (j : ℕ) + k * (i : ℕ) < n * k at h
+  simpa only [Nat.add_comm, Nat.mul_comm] using h
 
 /-- The block equivalence sends the flat coordinate `i * k + j` to `(i, j)`. -/
 theorem blockEquiv_cast_mul_add {total n k : ℕ} (h : total = n * k)
@@ -57,15 +56,10 @@ theorem ofFn_blockEquiv {α : Type*} {total n k : ℕ} (h : total = n * k)
 /-- Increasing enumeration of a dependent block family with the specified total size. -/
 noncomputable def dependentBlockOrderIso {n total : ℕ} (size : Fin n → ℕ)
     (h : (∑ i, size i) = total) : Fin total ≃o Lex (Σ i : Fin n, Fin (size i)) :=
-  let I := Lex (Σ i : Fin n, Fin (size i))
-  let S : Finset I := Finset.univ
-  (S.orderIsoOfFin (by
-    change (Finset.univ : Finset I).card = total
-    rw [Finset.card_univ,
-      Fintype.card_congr (ofLex : I ≃ (Σ i : Fin n, Fin (size i))), Fintype.card_sigma]
-    simpa only [Fintype.card_fin] using h)).trans
-    { toEquiv := Equiv.subtypeUnivEquiv (fun x : I => Finset.mem_univ x)
-      map_rel_iff' := Iff.rfl }
+  Fintype.orderIsoFinOfCardEq (Lex (Σ i : Fin n, Fin (size i))) (by
+    rw [Fintype.card_congr (ofLex : Lex (Σ i : Fin n, Fin (size i)) ≃
+      (Σ i : Fin n, Fin (size i))), Fintype.card_sigma]
+    simpa only [Fintype.card_fin] using h)
 
 /-- Enumerating a dependent block family in lexicographic order concatenates its local
 lists. The result is independent of the increasing enumeration used, including empty blocks. -/
@@ -110,22 +104,8 @@ theorem ofFn_dependentBlockOrderIso {α : Type*} {n total : ℕ} {size : Fin n �
   have he : lhs = rhs :=
     List.Perm.eq_of_pairwise (fun _ _ _ _ hab hba => (lt_asymm hab hba).elim) hl hr hp
   let g : I → α := fun x => f (ofLex x).1 (ofLex x).2
-  calc
-    _ = lhs.map g := by
-      dsimp only [lhs]
-      rw [List.map_ofFn]
-      rfl
-    _ = rhs.map g := congrArg (List.map g) he
-    _ = _ := by
-      dsimp only [rhs]
-      rw [List.map_flatten, List.map_ofFn]
-      apply congrArg List.flatten
-      apply congrArg List.ofFn
-      funext i
-      change (block i).map g = List.ofFn (f i)
-      dsimp only [block]
-      rw [List.map_ofFn]
-      rfl
+  simpa only [lhs, rhs, List.map_flatten, List.map_ofFn, block, g] using
+    congrArg (List.map g) he
 
 /-- The ordered product of a dependent block family equals the product of its block
 products, without commutativity of the factors. -/
@@ -142,9 +122,8 @@ theorem eq_cast_mul_add_blockEquiv {total n k : ℕ} (h : total = n * k) (p : Fi
     p = Fin.cast h.symm
       ⟨(blockEquiv h p).1 * k + (blockEquiv h p).2,
         blockCoordinate_lt (blockEquiv h p).1 (blockEquiv h p).2⟩ := by
-  have heq := blockEquiv_cast_mul_add h (blockEquiv h p).1 (blockEquiv h p).2
-  rw [Prod.mk.eta] at heq
-  exact ((blockEquiv h).injective heq).symm
+  apply (blockEquiv h).injective
+  rw [blockEquiv_cast_mul_add, Prod.mk.eta]
 
 private theorem blockEquiv_reconstruct_val {total n k : ℕ} (h : total = n * k)
     (p : Fin total) :
@@ -213,16 +192,14 @@ theorem blockMap_strictMono {total₁ total₂ n₁ n₂ k : ℕ}
 theorem blockEquiv_symm_lt_symm_iff_fst_lt_of_ne {total n k : ℕ}
     (h : total = n * k) (i j : Fin n) (a b : Fin k) (hij : i ≠ j) :
     (blockEquiv h).symm (i, a) < (blockEquiv h).symm (j, b) ↔ i < j := by
-  have hlex := blockEquiv_lt_iff h
+  simpa [hij] using blockEquiv_lt_iff h
     ((blockEquiv h).symm (i, a)) ((blockEquiv h).symm (j, b))
-  simpa [hij] using hlex
 
 /-- Flat coordinates in the same block are ordered exactly by their local indices. -/
 theorem blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq {total n k : ℕ}
     (hcard : total = n * k) (p q : Fin n × Fin k) (h : p.1 = q.1) :
     (blockEquiv hcard).symm p < (blockEquiv hcard).symm q ↔ p.2 < q.2 := by
-  have hlex := blockEquiv_lt_iff hcard ((blockEquiv hcard).symm p) ((blockEquiv hcard).symm q)
-  simpa [h] using hlex
+  simpa [h] using blockEquiv_lt_iff hcard ((blockEquiv hcard).symm p) ((blockEquiv hcard).symm q)
 
 /-- Row-major coordinates for blocks of any even width, in pair-count notation. -/
 def evenBlockEquiv (r n : ℕ) : Fin (2 * (r * n)) ≃ Fin n × Fin (2 * r) :=
