@@ -3169,9 +3169,9 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.FiniteMomentumSpinResponse",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/FiniteMomentumSpinResponse.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
+        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
         "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
@@ -3243,6 +3243,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
         "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
+        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse"
       ],
@@ -3267,6 +3268,7 @@
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/SpinCurrent.lean",
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.Current",
+        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
         "LeanCondensedMatter.QuantumTheory.SpinHalf"
