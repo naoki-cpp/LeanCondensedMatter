@@ -106,9 +106,10 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
       pairing.partner k ≠ j := by
     intro h
     exact (Finset.mem_Ioo.mp hk).1.ne.symm (pairing.partner.injective h)
-  have hboundary :
-      Fintype.card {k : Fin (2 * (n + 1)) // k ∈ I ∧ pairing.partner k ∉ I} = C.card := by
-    apply Fintype.card_of_subtype
+  have hboundary
+      (inst : Fintype {k : Fin (2 * (n + 1)) // k ∈ I ∧ pairing.partner k ∉ I}) :
+      @Fintype.card _ inst = C.card := by
+    refine @Fintype.card_of_subtype _ _ C ?_ inst
     intro k
     rw [hC, Finset.mem_filter]
     constructor
@@ -149,10 +150,8 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
     rw [hI, Fin.card_Ioo, Pairing.interveningPositionCount, hj]
     simp
   have hparity := pairing.card_mod_two_eq_card_boundary (fun k => k ∈ I)
-  rw [Fintype.card_coe, hIcard] at hparity
-  rw [← hCcard, ← hboundary]
-  refine Eq.trans ?_ hparity.symm
-  exact congrArg (fun t : ℕ => t % 2) (Fintype.card_congr (Equiv.refl _))
+  rw [Fintype.card_coe, hboundary, hCcard, hIcard] at hparity
+  exact hparity.symm
 
 /-- A scalar squaring to one weights the first-pair deletion by the number of intervening
 positions. The identity needs only a multiplicative monoid. -/
