@@ -419,8 +419,9 @@ private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
       ((fermiDiracOccupation (fun k => ε k - μ) β j -
         fermiDiracOccupation (fun k => ε k - μ) β i : ℝ) : ℂ) *
           leftKernel i j * rightKernel j i / ((d i j : ℂ) + Complex.I * (ν : ℂ))
-  rw [Complex.ofReal_sub]
-  change w i j * _ = (f j - f i) * leftKernel i j * rightKernel j i / _
+  rw [show ((fermiDiracOccupation (fun k => ε k - μ) β j -
+      fermiDiracOccupation (fun k => ε k - μ) β i : ℝ) : ℂ) = f j - f i by
+    simp only [f, Complex.ofReal_sub]]
   have hbal : f i * (1 - f j) *
       (Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) = f j - f i :=
     fermiDirac_pair_matsubara_numerator ε β μ i j
