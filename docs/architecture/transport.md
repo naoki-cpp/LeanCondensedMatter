@@ -213,6 +213,13 @@ Peierls contact. The geometric current and mixed contact are defined by the sing
 and volume limits remain distinct; the finite stationary lag identity requires nonnegative
 observation time.
 
+The abstract balance is the weak test-space version of `∂ₜρ + div j = s`;
+with no boundary contribution the transport pairs the flux with the differential
+of the test function. The lattice `pairDifference` is the oriented graph
+coboundary on all ordered pairs (compare [*Information geometry of dynamics on graphs and hypergraphs*, §3.3](https://doi.org/10.1007/s41884-023-00125-w)).
+The half-weighted pair flux is a double-counting convention for antisymmetric
+pair data over fields of characteristic other than two, not a locality theorem.
+
 The primary source-free flux is the total localized evolution on differential tests
 when the source factors through them (`FluxBalanceLaw.absorbSource`).
 `QuantumTheory.ConservationLaw.dipoleDerivative_eq_current` identifies the dipole
