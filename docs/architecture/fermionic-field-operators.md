@@ -43,6 +43,15 @@ with `dGamma`: one-particle intertwiners lift to Fock-space intertwiners, and li
 give covariance under conjugation. This algebraic transport does not by itself establish a Hilbert
 isometry or a transformation law for Gibbs density operators.
 
+The diagonal specialization `occupationConjugate_dGamma_eq_diagonalOperator` uses only the
+finite occupied set, not a finite total mode space. In particular,
+`occupationConjugate_totalNumberOperator` identifies the exterior number operator `dGamma id`
+with the occupation number operator (eigenvalue equal to the cardinality of the occupied set).
+This follows the number-operator convention of Dereziński,
+[*Introduction to Representations of the Canonical Commutation and Anticommutation Relations*](https://arxiv.org/abs/math-ph/0511030),
+Sect. 5.2. It is an algebraic identity; equality of unbounded completed operators also requires
+control of their domains.
+
 `AlgebraicFock.Annihilation` also owns transport of dual contraction: pulling a covector back along
 a one-particle linear map makes annihilation commute with the exterior lift. For a one-particle
 linear isometry, the inner-product dual pulls back to the original smearing vector, giving the
