@@ -187,7 +187,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.retardedAdvancedLadderCLM_apply` — canonical
   evaluation rule identifying the bundled retarded-advanced ladder action with the physical
   covariance insertion `C₂(Gᴿ Γ Gᴬ)`; it is the stable simplification boundary for the ladder API.
-- `ConservationLaw.localCurrentDensity_unique_of_separates` — Local current-density uniqueness when the paired differential-test map is injective; this is a physical identifiability criterion, not an unconditional locality or uniqueness claim.
 - `ConservationLaw.exists_current_eq_symmetrized_add_correction_add_invisible` —
   physics-facing representation theorem `J = J_sym + J_corr + K` with `K` invisible on exact
   differentials; it is the explicit extension-ambiguity endpoint of the corrected-current API,
@@ -447,7 +446,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `HasAlgebraicDerivAt.lie_const` — Algebraic differentiation commutes with taking a Lie bracket with a fixed right argument; the Peierls contact variation follows by composing this rule with constant scalar multiplication.
 - `SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero` — The algebraic derivative of a measured geometric Peierls current along an independently chosen source direction is the mixed contact at zero source; no restriction to equal directions is required.
 - `ConservationLaw.FluxBalanceLaw.evolution_eq_zero_of_differential_eq_zero_of_source_eq_zero` — physical conservation criterion: a test configuration annihilated by the differential and source has zero localized evolution. The compact proof uses intrinsic transport factorization without choosing an extension current.
-- `ConservationLaw.FluxBalanceLaw.sourceFreeFlux_unique` — equality of the full test-space transport maps for source-free balance laws with fixed evolution and localized quantity, even for different differential maps and target spaces; no additive cancellation hypothesis is required.
 - `Fredholm.diagonalDet_reindex` — canonical invariance of the diagonal Fredholm determinant under an arbitrary equivalence of coefficient indices, expressing independence of enumeration in the infinite-product definition.
 - `Fredholm.diagonalDet_eq_finsetProd` — finite-support reduction of the diagonal Fredholm determinant even when the ambient index type is infinite; this is distinct from the finite-index-type formula.
 - `Fredholm.diagonalDet_eq_det_one_add_diagonalOp` — canonical finite-dimensional consistency theorem identifying the diagonal Fredholm determinant with the ordinary determinant of `1 + diagonalOp`.
