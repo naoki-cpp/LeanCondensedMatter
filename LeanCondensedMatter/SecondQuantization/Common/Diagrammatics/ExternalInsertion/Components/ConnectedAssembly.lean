@@ -46,8 +46,11 @@ noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
       layout.externalBlockLayout_assembleDiagram_eq (fun B => (F B).1) (fun B => (F B).2) anchor⟩) ?_
   constructor
   · intro F G h
-    have hf := layout.assembleDiagram_injective S
-      (congrArg (fun d => d.1.1) h)
+    have hd :
+        layout.assembleDiagram S (fun B => (F B).1) =
+          layout.assembleDiagram S (fun B => (G B).1) :=
+      congrArg (fun d => d.1.1) h
+    have hf := layout.assembleDiagram_injective S hd
     funext B
     exact Subtype.ext (congrFun hf B)
   · rintro ⟨⟨d, hVac⟩, hlayout⟩
@@ -141,8 +144,11 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffle
     have hxy : x = y := e.symm.injective (Subtype.ext
       ((hLayout ⟨x, F⟩).symm.trans (hp.trans (hLayout ⟨y, G⟩))))
     subst y
-    have hf' := (L x).assembleDiagram_injective S
-      (congrArg (fun d : P => d.1.1) h)
+    have hd :
+        (L x).assembleDiagram S (fun B => (F B).1) =
+          (L x).assembleDiagram S (fun B => (G B).1) :=
+      congrArg (fun d : P => d.1.1) h
+    have hf' := (L x).assembleDiagram_injective S hd
     have hf : F = G := by
       funext B
       exact Subtype.ext (congrFun hf' B)
