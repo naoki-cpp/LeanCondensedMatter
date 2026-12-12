@@ -26,20 +26,8 @@ namespace Combinatorics
 /-- Number of endpoints of `right` that occur before endpoints of `left`. -/
 def pairEndpointInversionCount {α : Type*} [LT α] [DecidableLT α]
     (left right : α × α) : ℕ :=
-  (if right.1 < left.1 then 1 else 0) +
-    (if right.2 < left.1 then 1 else 0) +
-    (if right.1 < left.2 then 1 else 0) +
-    (if right.2 < left.2 then 1 else 0)
-
-/-- The four endpoint comparisons as a finite double sum. -/
-theorem pairEndpointInversionCount_eq_sum {α : Type*} [LT α] [DecidableLT α]
-    (left right : α × α) :
-    pairEndpointInversionCount left right =
-      ∑ i : Fin 2, ∑ j : Fin 2,
-        if pairEndpointAt right j < pairEndpointAt left i then 1 else 0 := by
-  simp only [pairEndpointInversionCount, Fin.sum_univ_two, pairEndpointAt_zero,
-    pairEndpointAt_one]
-  ac_rfl
+  ∑ i : Fin 2, ∑ j : Fin 2,
+    if pairEndpointAt right j < pairEndpointAt left i then 1 else 0
 
 /-- Endpoint inversion counts are unchanged when either pair is independently reversed. -/
 theorem pairEndpointInversionCount_eq_of_eq_or_swap {α : Type*} [LT α] [DecidableLT α]
@@ -48,7 +36,8 @@ theorem pairEndpointInversionCount_eq_of_eq_or_swap {α : Type*} [LT α] [Decida
     (hr : right = right' ∨ right = right'.swap) :
     pairEndpointInversionCount left right = pairEndpointInversionCount left' right' := by
   rcases hl with hl | hl <;> rcases hr with hr | hr <;>
-    simp only [hl, hr, pairEndpointInversionCount, Prod.swap] <;> ac_rfl
+    simp only [hl, hr, pairEndpointInversionCount, Prod.swap, Fin.sum_univ_two,
+      pairEndpointAt_zero, pairEndpointAt_one] <;> ac_rfl
 
 /-- Indicator-valued form of crossing parity. -/
 theorem pairEndpointInversionCount_mod_two_eq_crossesIndicator {α : Type*} [LinearOrder α]
@@ -61,7 +50,8 @@ theorem pairEndpointInversionCount_mod_two_eq_crossesIndicator {α : Type*} [Lin
   rcases left with ⟨a, b⟩
   rcases right with ⟨c, d⟩
   simp only at hleft hright h11 h12 h21 h22 ⊢
-  simp only [pairEndpointInversionCount, Crosses, OrientedCrosses]
+  simp only [pairEndpointInversionCount, Fin.sum_univ_two, pairEndpointAt_zero,
+    pairEndpointAt_one, Crosses, OrientedCrosses]
   rcases lt_or_gt_of_ne h11 with hac | hca
   · have hca' := lt_asymm hac
     have hda' := lt_asymm (lt_trans hac hright)
@@ -132,7 +122,7 @@ theorem PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions
     (leftPos (leftEquiv (p, 0)), leftPos (leftEquiv (p, 1)))
     (rightPos (rightEquiv (q, 0)), rightPos (rightEquiv (q, 1)))
     (hleft p) (hright q)]
-  simp only [pairEndpointInversionCount_eq_sum, Fin.sum_univ_two,
+  simp only [pairEndpointInversionCount, Fin.sum_univ_two,
     pairEndpointAt_zero, pairEndpointAt_one]
 
 /-- For two families of local normalized pairs presenting an ambient pairing, strictly increasing
