@@ -249,7 +249,8 @@ theorem ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordere
         rw [hl]
       · intro hl
         apply ExternalInsertionBlockLayout.ext_of_partition_owner
-        · exact congrArg ExternalInsertionBlockLayout.partition hl
+        · have hp := congrArg (fun L : ExternalInsertionBlockLayout E n => L.partition) hl
+          exact hp
         · intro v
           have hv := congrArg
             (fun L : ExternalInsertionBlockLayout E n =>
