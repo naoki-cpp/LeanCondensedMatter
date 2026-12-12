@@ -620,7 +620,6 @@ theorem ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interac
       (layout.interactionOwner v.1 : Finset (Fin (2 * E))) := by
   let d := layout.assembleDiagram S F
   let hVac := layout.hasNoVacuumComponent_assembleDiagram S F hconnected
-  let physical := d.externalBlockLayout hVac anchor
   obtain ⟨e, hReach⟩ := hVac v
   have hsource : (layout.sourceEquiv e).1 = layout.interactionOwner v.1 := by
     have heq : (layout.sourceEquiv e).1 = (layout.interactionEquiv S v).1 := by
@@ -628,21 +627,15 @@ theorem ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interac
         (layout.assembleDiagram_reachable_iff_same_block S F hconnected
           (Sum.inl e) (Sum.inr v)).mp hReach
     exact heq.trans (by rfl)
-  have hphysical : (physical.sourceEquiv e).1 = physical.interactionOwner v.1 := by
-    have heq : (physical.vertexEquiv S (Sum.inl e)).1 =
-        (physical.vertexEquiv S (Sum.inr v)).1 :=
-      (d.reachable_iff_externalBlockLayout_same_block hVac anchor
-        (Sum.inl e) (Sum.inr v)).mp hReach
-    rw [physical.vertexEquiv_external, physical.vertexEquiv_interaction] at heq
-    exact heq.trans (by rfl)
-  calc
-    _ = physical.partition.part e :=
-      (congrArg Subtype.val hphysical).symm.trans (physical.sourceEquiv_fst e)
-    _ = layout.partition.part e := by
-      change (externalComponentPartition d.vertexGraph).part e = _
-      rw [layout.externalComponentPartition_assembleDiagram S F hconnected]
-    _ = _ := (layout.sourceEquiv_fst e).symm.trans (congrArg Subtype.val hsource)
-
+  have hcomponent : d.vertexGraph.componentBlock (Sum.inr v) =
+      d.vertexGraph.componentBlock (Sum.inl e) :=
+    (d.vertexGraph.componentBlock_eq_iff_reachable (Sum.inr v) (Sum.inl e)).2 hReach.symm
+  change ((d.externalBlockLayout hVac anchor).interactionOwner v.1 : Finset (Fin (2 * E))) = _
+  rw [d.externalBlockLayout_interactionOwner hVac anchor v,
+    vacuumFreeComponentsEquivExternalBlocks_apply, hcomponent,
+    ← externalComponentPartition_part_eq_toLeft_componentBlock,
+    layout.externalComponentPartition_assembleDiagram S F hconnected,
+    ← layout.sourceEquiv_fst e, hsource]
 
 /-- Restriction of any external-slot family to a component of an assembly agrees
 with the independently assigned block enumeration. -/
