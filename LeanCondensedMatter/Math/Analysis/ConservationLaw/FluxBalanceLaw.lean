@@ -19,7 +19,15 @@ A differential current is a chosen linear map `J` satisfying `Φ = J.comp d`.
 A local current-density representation additionally chooses a density `j` with
 `Φ = (pairing j).comp d`, where the bilinear pairing is supplied by the model.
 Both representations are subtype fibers, not alternative balance-law structures.
-Factorization alone makes no claim of locality or uniqueness.
+Factorization alone makes no claim of locality or uniqueness. The balance is
+an algebraic version of the weak form of `∂ₜρ + div j = s`, with the sign of
+`transport` corresponding to pairing the flux with the differential of a test
+function (when the boundary term vanishes).
+
+For zero source the transport is just `δ.comp Q` by `balance` and `add_zero`.
+For a chosen density representation, uniqueness follows from injectivity of
+`fun j => (pairing j).comp d` applied to the two subtype properties; neither
+observation needs a separate balance-specific theorem.
 
 Currents agreeing on exact differential data may differ by an invisible extension
 `K.comp d = 0`, in the kernel of `(LinearMap.llcomp 𝕜 Test OneForm Obs).flip d`.
@@ -95,21 +103,6 @@ def absorbSource
     exact fun f g hfg => congrArg₂ (· + ·) (B.transport_depends hfg) (hsource hfg)
   source := 0
   balance := by rw [add_zero]
-
-/-- Source-free transport is unique as a linear map for fixed evolution and localized quantity,
-even when the differential test spaces and maps differ. -/
-theorem sourceFreeFlux_unique
-    {OtherForm : Type*} [AddCommMonoid OtherForm] [Module 𝕜 OtherForm]
-    {δ : Obs →ₗ[𝕜] Obs} {Q : Test →ₗ[𝕜] Obs}
-    {d₁ : Test →ₗ[𝕜] OneForm} {d₂ : Test →ₗ[𝕜] OtherForm}
-    (B₁ : FluxBalanceLaw δ Q d₁) (B₂ : FluxBalanceLaw δ Q d₂)
-    (hsource₁ : B₁.source = 0) (hsource₂ : B₂.source = 0) :
-    B₁.transport = B₂.transport := by
-  have h₁ : δ.comp Q = B₁.transport := by
-    simpa only [hsource₁, add_zero] using B₁.balance
-  have h₂ : δ.comp Q = B₂.transport := by
-    simpa only [hsource₂, add_zero] using B₂.balance
-  exact h₁.symm.trans h₂
 
 section TransportSourceAmbiguity
 
@@ -189,32 +182,27 @@ abbrev LocalCurrentDensityRepresentation
     (pairing : CurrentDensity →ₗ[𝕜] OneForm →ₗ[𝕜] Obs) :=
   {j : CurrentDensity // Φ = (pairing j).comp d}
 
-/-- A local current density is unique if the paired exact-differential tests separate densities. -/
-theorem localCurrentDensity_unique_of_separates
-    {d : Test →ₗ[𝕜] OneForm}
-    {Φ : Test →ₗ[𝕜] Obs}
-    {pairing : CurrentDensity →ₗ[𝕜] OneForm →ₗ[𝕜] Obs}
-    (hsep : Function.Injective (fun j : CurrentDensity => (pairing j).comp d))
-    (R₁ R₂ : LocalCurrentDensityRepresentation d Φ pairing) :
-    R₁.val = R₂.val :=
-  hsep (R₁.property.symm.trans R₂.property)
-
 end CurrentRepresentation
 
 
 section FinitePairFlux
 
-variable {R I V : Type*} [Field R] [AddCommGroup V] [Module R V]
+variable {R I V : Type*}
 
 /-- Exact differential on ordered pairs of labels: the oriented incidence map
-`f ↦ (f y - f x)`, with both orientations retained. -/
-def pairDifference : (I → R) →ₗ[R] (I → I → R) :=
+`f ↦ (f y - f x)`, with both orientations retained. This is the graph
+coboundary on all ordered pairs, without a chosen edge subset or metric. -/
+def pairDifference [Ring R] : (I → R) →ₗ[R] (I → I → R) :=
   LinearMap.pi (R := R) (φ := fun _ : I => I → R) fun x =>
     LinearMap.pi (R := R) (φ := fun _ : I => R) fun y =>
       (LinearMap.proj y : (I → R) →ₗ[R] R) - LinearMap.proj x
 
+variable [Field R] [AddCommGroup V] [Module R V]
+
 /-- A finite oriented-pair flux evaluated on arbitrary pair data.
-The half factor accounts for the two orientations of antisymmetric fluxes. -/
+When two is invertible and both pair data and flux are antisymmetric, the half
+factor removes double counting of opposite orientations. For general pair data
+this is just a weighted sum, not an assertion of antisymmetry or locality. -/
 noncomputable def pairFlux [Fintype I] (B : I → I → V) :
     (I → I → R) →ₗ[R] V :=
   (2 : R)⁻¹ • ∑ x : I, ∑ y : I,
