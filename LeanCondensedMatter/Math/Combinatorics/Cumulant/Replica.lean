@@ -64,24 +64,6 @@ theorem replicaPolynomial_eval_nat_eq_sum_labelings
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
   simp [Fintype.card_fin, nsmul_eq_mul, mul_comm]
 
-
-
-
-private def fixedCardRefinementSigmaEquiv
-    {S : Finset α} (k : ℕ) :
-    (Σ σ : {σ : Finpartition S // σ.parts.card = k},
-      {ρ : Finpartition S // ρ ≤ σ.1}) ≃
-      Σ ρ : Finpartition S,
-        {σ : {σ : Finpartition S // ρ ≤ σ} // σ.1.parts.card = k} where
-  toFun x := ⟨x.2.1, ⟨⟨x.1.1, x.2.2⟩, x.1.2⟩⟩
-  invFun x := ⟨⟨x.2.1.1, x.2.2⟩, ⟨x.1, x.2.1.2⟩⟩
-  left_inv x := by
-    rcases x with ⟨⟨σ, hσ⟩, ⟨ρ, hρ⟩⟩
-    rfl
-  right_inv x := by
-    rcases x with ⟨ρ, ⟨⟨σ, hρ⟩, hσ⟩⟩
-    rfl
-
 /-- Summing products of moments over outer partitions with `k` blocks can be reindexed by the
 underlying fine partition.  The multiplicity of a fine partition is the Stirling number counting
 its `k`-block coarsenings. -/
@@ -92,43 +74,37 @@ theorem sum_partitionProduct_momentFromCumulant_partsCard_eq
       ∑ ρ : Finpartition S,
         (Nat.stirlingSecond ρ.parts.card k : R) * partitionProduct κ ρ := by
   classical
-  have houter : ∀ σ : {σ : Finpartition S // σ.parts.card = k},
-      partitionProduct (momentFromCumulant κ) σ.1 =
-        ∑ ρ : {ρ : Finpartition S // ρ ≤ σ.1}, partitionProduct κ ρ.1 := by
-    intro σ
-    rw [← sum_Iic_partitionProduct_eq κ σ.1,
-      Finset.sum_subtype (Finset.Iic σ.1)
-        (fun ρ => (Finset.mem_Iic : ρ ∈ Finset.Iic σ.1 ↔ ρ ≤ σ.1)) (partitionProduct κ)]
-  calc
-    (∑ σ : {σ : Finpartition S // σ.parts.card = k},
-        partitionProduct (momentFromCumulant κ) σ.1) =
-        ∑ σ : {σ : Finpartition S // σ.parts.card = k},
-          ∑ ρ : {ρ : Finpartition S // ρ ≤ σ.1}, partitionProduct κ ρ.1 := by
-            apply Fintype.sum_congr
-            intro σ
-            exact houter σ
-    _ = ∑ x :
-        (Σ σ : {σ : Finpartition S // σ.parts.card = k},
-          {ρ : Finpartition S // ρ ≤ σ.1}), partitionProduct κ x.2.1 := by
-          rw [Fintype.sum_sigma]
-    _ = ∑ x :
-        (Σ ρ : Finpartition S,
-          {σ : {σ : Finpartition S // ρ ≤ σ} // σ.1.parts.card = k}),
-          partitionProduct κ x.1 := by
-          refine Fintype.sum_equiv (fixedCardRefinementSigmaEquiv (S := S) k)
-            (fun x => partitionProduct κ x.2.1)
-            (fun x => partitionProduct κ x.1) ?_
-          intro x
-          rfl
-    _ = ∑ ρ : Finpartition S,
-        ∑ _ : {σ : {σ : Finpartition S // ρ ≤ σ} // σ.1.parts.card = k},
-          partitionProduct κ ρ := by
-          rw [Fintype.sum_sigma]
-    _ = ∑ ρ : Finpartition S,
-        (Nat.stirlingSecond ρ.parts.card k : R) * partitionProduct κ ρ := by
-          apply Fintype.sum_congr
-          intro ρ
-          simp [card_coarsenings_with_card_parts_eq_stirlingSecond, nsmul_eq_mul]
+  rw [← Finset.sum_subtype
+    (Finset.univ.filter (fun σ : Finpartition S => σ.parts.card = k))
+    (fun σ => by simp) (partitionProduct (momentFromCumulant κ))]
+  have hIic (σ : Finpartition S) :
+      (∑ ρ ∈ Finset.Iic σ, partitionProduct κ ρ) =
+        ∑ ρ : Finpartition S, if ρ ≤ σ then partitionProduct κ ρ else 0 := by
+    rw [← Finset.sum_filter]
+    apply Finset.sum_congr _ (fun _ _ => rfl)
+    ext ρ
+    simp
+  simp_rw [← sum_Iic_partitionProduct_eq κ, hIic]
+  rw [Finset.sum_comm]
+  apply Fintype.sum_congr
+  intro ρ
+  rw [← Finset.sum_filter]
+  have hf :
+      ((Finset.univ.filter (fun σ : Finpartition S => σ.parts.card = k)).filter
+        (fun σ => ρ ≤ σ)) = (Finset.Ici ρ).filter (fun σ => σ.parts.card = k) := by
+    ext σ
+    simp [and_comm]
+  rw [hf, Finset.sum_filter,
+    Finset.sum_subtype (Finset.Ici ρ)
+      (fun σ => (Finset.mem_Ici : σ ∈ Finset.Ici ρ ↔ ρ ≤ σ))
+      (fun σ => if σ.parts.card = k then partitionProduct κ ρ else 0),
+    ← Finset.sum_filter,
+    Finset.sum_subtype
+      (p := fun σ : {σ : Finpartition S // ρ ≤ σ} => σ.1.parts.card = k)
+      (F := inferInstance)
+      (Finset.univ.filter (fun σ : {σ : Finpartition S // ρ ≤ σ} => σ.1.parts.card = k))
+      (fun σ => by simp) (fun _ => partitionProduct κ ρ)]
+  simp [card_coarsenings_with_card_parts_eq_stirlingSecond, nsmul_eq_mul]
 
 
 section Ring
