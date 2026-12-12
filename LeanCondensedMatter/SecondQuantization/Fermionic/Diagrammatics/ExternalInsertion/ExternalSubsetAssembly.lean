@@ -357,29 +357,99 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
           ((assembled F).assembleInteractionOrder
             (assembled F).canonicalComponentInteractionOrders shuffle) := by
     let d : ExternalInsertionWickDiagram Mode E n := assembled F
-    let eOwner := ExternalInsertionBlockLayout.ofFamilyShuffleOwnerShuffleEquiv
-      π heven σ
-    let w : Combinatorics.FamilySlotShuffleTo
-        (fun B : π.parts => (layout.interactionBlock S B).card) S.card → ℂ :=
-      fun ρ => d.orderedDysonAmplitude ε β g times
-        ((layout.interactionAssignmentShuffle.ambientRelabel ρ).symm.trans
-          (S.orderIsoOfFin rfl).toEquiv)
-    calc
-      _ = ∑ ρ, w ρ :=
-        Fintype.sum_equiv eOwner _ _ (fun τ =>
-          congrArg (d.orderedDysonAmplitude ε β g times)
-            (ExternalInsertionBlockLayout.ofFamilyShuffle_ownerOrderedDysonOrder
-              π heven σ τ).symm)
-      _ = _ := by
-        let hVac : HasNoVacuumComponent d.vertexGraph :=
-          layout.hasNoVacuumComponent_assembleDiagram S F.1 F.2
-        have hLayout : d.externalBlockLayout hVac anchor = layout :=
-          layout.externalBlockLayout_assembleDiagram_eq F.1 F.2 anchor
-        have horbit :=
-          d.sum_physicalOwnerShuffle_orderedDysonAmplitude_eq_componentOrbit
-            hVac anchor ε β g times
-        rw [hLayout] at horbit
-        exact horbit
+    let hVac : HasNoVacuumComponent d.vertexGraph :=
+      layout.hasNoVacuumComponent_assembleDiagram S F.1 F.2
+    have hpart : externalComponentPartition d.vertexGraph = π :=
+      layout.externalComponentPartition_assembleDiagram S F.1 F.2
+    let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
+      (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
+        (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
+    have hblock (C : d.vertexGraph.componentPartition.parts) :
+        (reindex C : Finset (Fin (2 * E))) = C.1.toLeft :=
+      vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac C
+    let f : d.vertexGraph.componentPartition.parts → ℕ :=
+      fun C => (interactionSector C.1).card
+    have hsector (B : π.parts) :
+        interactionSector (reindex.symm B).1 = layout.interactionBlock S B := by
+      obtain ⟨e, -, he⟩ := π.part_surjOn B.2
+      have hsource : (layout.sourceEquiv e).1 = B :=
+        Subtype.ext ((layout.sourceEquiv_fst e).trans he)
+      have hC : reindex.symm B =
+          ⟨d.vertexGraph.componentBlock (Sum.inl e),
+            d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩ := by
+        apply reindex.injective
+        apply Subtype.ext
+        rw [Equiv.apply_symm_apply, hblock]
+        exact (congrArg Subtype.val hsource.symm).trans
+          (layout.assembleDiagram_componentExternalSector_external S F.1 F.2 e).symm
+      rw [hC]
+      exact (layout.assembleDiagram_componentInteractionSector_external S F.1 F.2 e).trans
+        (congrArg (layout.interactionBlock S) hsource)
+    have hs : (fun B => f (reindex.symm B)) = size := by
+      funext B
+      exact (congrArg Finset.card (hsector B)).trans
+        (ExternalInsertionBlockLayout.ofFamilyShuffle_interactionBlock_card π heven σ B)
+    have ht : S.card = n := by simp [S]
+    let rename := Combinatorics.FamilySlotShuffleTo.reindexEquiv (total := S.card)
+      reindex.symm f
+    let castSize : Combinatorics.FamilySlotShuffleTo (fun B => f (reindex.symm B)) S.card ≃
+        Combinatorics.FamilySlotShuffleTo size S.card :=
+      Equiv.cast (congrArg (fun s => Combinatorics.FamilySlotShuffleTo s S.card) hs)
+    let castTotal := Combinatorics.FamilySlotShuffleTo.castTotalEquiv ht (size := size)
+    let ψ : d.ComponentInteractionOrderShuffle ≃ Combinatorics.FamilySlotShuffleTo size n :=
+      rename.trans (castSize.trans castTotal)
+    let canonical := d.canonicalComponentInteractionShuffle
+    have hcanon (v : Fin S.card) :
+        ((S.orderIsoOfFin rfl).toEquiv v).1 = Fin.cast ht v :=
+      Combinatorics.univ_orderIsoOfFin_apply ht v
+    have hreference : ψ canonical = σ := by
+      apply Combinatorics.FamilySlotShuffleTo.eq_of_same_owner
+      intro v
+      change ((castTotal (castSize (rename canonical))).slotEquiv.symm v).1 = _
+      rw [Combinatorics.FamilySlotShuffleTo.castTotalEquiv_owner,
+        Combinatorics.FamilySlotShuffleTo.castSize_owner,
+        Combinatorics.FamilySlotShuffleTo.reindexEquiv_owner]
+      change reindex (canonical.slotEquiv.symm (Fin.cast ht.symm v)).1 = _
+      rw [d.canonicalComponentInteractionShuffle_owner]
+      let w := (S.orderIsoOfFin rfl).toEquiv (Fin.cast ht.symm v)
+      have hw : w.1 = v := (hcanon _).trans (by simp)
+      have hC : (interactionSectorComponentEquiv d.vertexGraph w).1 =
+          ⟨d.vertexGraph.componentBlock (Sum.inr w),
+            d.vertexGraph.componentBlock_mem_componentPartition (Sum.inr w)⟩ :=
+        Subtype.ext (interactionSectorComponentEquiv_fst d.vertexGraph w)
+      change reindex (interactionSectorComponentEquiv d.vertexGraph w).1 = _
+      rw [hC]
+      apply Subtype.ext
+      change (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
+        ⟨d.vertexGraph.componentBlock (Sum.inr w),
+          d.vertexGraph.componentBlock_mem_componentPartition (Sum.inr w)⟩).1 = _
+      rw [← d.externalBlockLayout_interactionOwner hVac anchor w]
+      exact (layout.externalBlockLayout_assembleDiagram_interactionOwner S F.1 F.2 anchor w).trans
+        (congrArg (fun a => (layout.interactionOwner a : Finset (Fin (2 * E)))) hw)
+    have hperm (ρ : d.ComponentInteractionOrderShuffle) :
+        (ψ canonical).ambientRelabel (ψ ρ) =
+          ((Fin.castOrderIso ht).symm.toEquiv.trans
+            (canonical.ambientRelabel ρ)).trans (Fin.castOrderIso ht).toEquiv := by
+      change (castTotal (castSize (rename canonical))).ambientRelabel
+        (castTotal (castSize (rename ρ))) = _
+      rw [Combinatorics.FamilySlotShuffleTo.castTotalEquiv_ambientRelabel,
+        Combinatorics.FamilySlotShuffleTo.castSize_ambientRelabel,
+        Combinatorics.FamilySlotShuffleTo.reindexEquiv_ambientRelabel]
+    symm
+    refine Fintype.sum_equiv ψ _ _ (fun ρ => ?_)
+    change d.orderedDysonAmplitude ε β g times
+      (d.assembleInteractionOrder d.canonicalComponentInteractionOrders ρ) =
+      d.orderedDysonAmplitude ε β g times (order (ψ ρ))
+    apply congrArg (d.orderedDysonAmplitude ε β g times)
+    rw [d.assembleInteractionOrder_eq_canonicalRelabel]
+    apply Equiv.ext
+    intro v
+    apply Subtype.ext
+    change ((S.orderIsoOfFin rfl).toEquiv ((canonical.ambientRelabel ρ).symm v)).1 =
+      (σ.ambientRelabel (ψ ρ)).symm (((S.orderIsoOfFin rfl).toEquiv v).1)
+    rw [hcanon, hcanon, ← hreference, hperm]
+    apply Fin.ext
+    rfl
   have hPhysical :=
     ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_referenceOrdered
       anchor π heven σ labels ε β hβ g times
