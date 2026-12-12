@@ -7148,7 +7148,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean",
       "imports": [
         "LeanCondensedMatter.Transport.Streda.Integration",
-        "LeanCondensedMatter.Transport.Streda.TraceKernel"
+        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
       "externalImportCount": 0
     },
