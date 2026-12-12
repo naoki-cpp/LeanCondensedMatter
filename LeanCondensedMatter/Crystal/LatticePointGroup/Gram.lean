@@ -20,8 +20,13 @@ import Mathlib.Topology.Algebra.OpenSubgroup
 # Gram matrices and lattice point-group automorphisms
 
 Lattice point-group elements are characterized by Gram-preserving integral automorphisms.
-The constructions extend integral lattice maps to the ambient real space and relate basis changes
-to Gram congruence.
+For a full Euclidean lattice with primitive basis and metric tensor `G`, the
+arithmetic holohedry is the subgroup of `GL(n, ℤ)` satisfying `Aᵀ G A = G`.
+See the IUCr Subcommittee report on nomenclature of n-dimensional crystallography,
+Part II, Acta Cryst. A58 (2002),
+[DOI:10.1107/S010876730201379X](https://doi.org/10.1107/S010876730201379X).
+Use the intrinsic isometry subgroup, its integral representation and Mathlib's
+basis-dependent matrix API rather than a separate group of coordinate matrices.
 -/
 
 namespace LeanCondensedMatter.Crystal
@@ -63,23 +68,23 @@ theorem gram_restrict
 /-- The integral-coordinate action of a lattice isometry preserves its basis Gram
 matrix. No ambient spanning, discreteness or finite-dimensionality hypothesis is needed. -/
 theorem gram_congruence
-    {ι : Type*} [Fintype ι]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
     (L : Submodule ℤ V)
     (g : latticePointGroup L) (b : Module.Basis ι ℤ L) :
     let A : Matrix ι ι ℤ :=
-      Matrix.of fun i j => (b.repr (latticePointGroup.restrict L g (b j))) i
+      LinearMap.toMatrix b b (latticePointGroup.restrict L g).toLinearMap
     let G : Matrix ι ι ℝ := Matrix.gram ℝ (fun i => ((b i : L) : V))
     (A.map (Int.cast : ℤ → ℝ)).transpose * G * (A.map (Int.cast : ℤ → ℝ)) = G := by
   classical
   let A : Matrix ι ι ℤ :=
-    Matrix.of fun i j => (b.repr (restrict L g (b j))) i
+    LinearMap.toMatrix b b (restrict L g).toLinearMap
   let Ar : Matrix ι ι ℝ := A.map (Int.cast : ℤ → ℝ)
   let v : ι → V := fun i => ((b i : L) : V)
   have hcomb (j : ι) :
       ∑ i, Ar i j • v i = ((restrict L g (b j) : L) : V) := by
     have h := congrArg (fun x : L => (x : V)) (b.sum_repr (restrict L g (b j)))
-    simpa only [Ar, A, v, Matrix.map_apply, Matrix.of_apply, Submodule.coe_sum,
-      Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
+    simpa only [Ar, A, v, Matrix.map_apply, LinearMap.toMatrix_apply, LinearEquiv.coe_coe,
+      Submodule.coe_sum, Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
   change Ar.transpose * Matrix.gram ℝ v * Ar = Matrix.gram ℝ v
   calc
     _ = Matrix.gram ℝ (fun j => ∑ i, Ar i j • v i) :=
@@ -284,51 +289,6 @@ theorem mem_representation_range_toLin_iff_gram_congruence [FiniteDimensional �
   change Matrix.gram ℝ (fun j => ((e (b j) : L) : V)) = Matrix.gram ℝ v ↔
     Ar.transpose * Matrix.gram ℝ v * Ar = Matrix.gram ℝ v
   rw [hEq]
-
-/-- A Gram-metric stabilizer condition is invariant under an invertible
-change of coordinates. In a lattice basis change the matrices `P` and `Q`
-have integral entries and satisfy `Q = P⁻¹`; the statement only uses their
-real inverse relations. The symmetry matrix changes by conjugation, while
-the Gram matrix changes by congruence. -/
-theorem gram_congruence_change_basis_iff
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (G A P Q : Matrix ι ι ℝ)
-    (hPQ : P * Q = 1) (hQP : Q * P = 1) :
-    (A.transpose * G * A = G) ↔
-      (Q * A * P).transpose * (P.transpose * G * P) *
-        (Q * A * P) = P.transpose * G * P := by
-  have forward (G A P Q : Matrix ι ι ℝ)
-      (hPQ : P * Q = 1) (h : A.transpose * G * A = G) :
-      (Q * A * P).transpose * (P.transpose * G * P) *
-        (Q * A * P) = P.transpose * G * P := by
-    calc
-      (Q * A * P).transpose * (P.transpose * G * P) *
-          (Q * A * P) =
-        P.transpose * A.transpose * (P * Q).transpose *
-          G * (P * Q) * A * P := by
-            simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-      _ = P.transpose * (A.transpose * G * A) * P := by
-        rw [hPQ]
-        simp only [Matrix.transpose_one, Matrix.mul_one, Matrix.mul_assoc]
-      _ = P.transpose * G * P := by rw [h]
-  constructor
-  · exact forward G A P Q hPQ
-  · intro h
-    have hBack := forward (P.transpose * G * P) (Q * A * P) Q P hQP h
-    have hA : P * (Q * A * P) * Q = A := by
-      calc
-        P * (Q * A * P) * Q = (P * Q) * A * (P * Q) := by
-          simp only [Matrix.mul_assoc]
-        _ = A := by rw [hPQ]; simp
-    have hG :
-        Q.transpose * (P.transpose * G * P) * Q = G := by
-      calc
-        Q.transpose * (P.transpose * G * P) * Q =
-            (P * Q).transpose * G * (P * Q) := by
-              simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-        _ = G := by rw [hPQ]; simp
-    rw [hA, hG] at hBack
-    exact hBack
 
 end
 
