@@ -142,10 +142,14 @@ from local `spinMatrix (2 * Jex)` blocks. The bounded Fock lift is real-linear
 and self-adjoint. The reference Hamiltonian uses the negative of this source;
 evaluating it on `m₀ + f(t) δm` gives exactly the existing
 `sourceCoupledPerturbation` independently of the measured observable.
-For spin pumping with a fixed velocity, use `ResponseChannel.fixed` directly
-with the existing bounded one-body lift of `LinearMap.symmetrizedProduct`
-of the velocity and `SpinfulLattice.spinOneBodyLinear` as the measured
-vertex. No additional current or response-channel definition is needed.
-The local continuum current density, velocity independence under exchange
-variation, and microscopic reduction to the metallic RA expression of
-(S8)–(S9) require separate results.
+`exchangeOneBodyLinear_lie_position_eq_zero` shows that the site-local
+exchange field commutes with spatial position, since both internal spin
+modes at each site share the same coordinate. The common upstream
+`QuantumTheory.ConservationLaw.conventionalCurrent` vertex is therefore
+independent of the exchange field (`conventionalCurrent_exchange_eq_kinetic`)
+when velocity is defined by the position commutator. For spin pumping use
+`ResponseChannel.fixed` with the bounded one-body lift of this current as the
+measured vertex and the exchange source as the perturbation. No additional
+current or response-channel definition is needed.
+The local continuum current density, interface-resolved flux and microscopic
+reduction to the metallic RA expression of (S8)–(S9) require separate results.
