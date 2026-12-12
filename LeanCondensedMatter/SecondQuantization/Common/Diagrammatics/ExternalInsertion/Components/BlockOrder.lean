@@ -4,10 +4,9 @@ import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInser
 set_option linter.style.header false
 
 /-!
-# Interaction-order decompositions for external blocks
+# Recovery of external component assignments
 
-Canonical shuffles of ambient quartic-vertex orders and recovery of the
-physical block assignment from fully assembled connected components.
+Recover the physical block assignment from fully assembled connected components.
 -/
 
 namespace SecondQuantization
@@ -50,8 +49,7 @@ theorem ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq
       ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N
         (layout.interactionBlock (Finset.univ : Finset (Fin N)) B))
-    (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
-    :
+    (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     (layout.assembleDiagram (Finset.univ : Finset (Fin N)) F).externalBlockLayout
         (layout.hasNoVacuumComponent_assembleDiagram
           (Finset.univ : Finset (Fin N)) F hconnected) = layout := by
