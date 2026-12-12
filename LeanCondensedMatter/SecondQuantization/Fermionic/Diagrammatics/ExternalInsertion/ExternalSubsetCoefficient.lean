@@ -227,6 +227,9 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
                 (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
               else 0 := by
   classical
+  apply mul_left_cancel₀ (show (n.factorial : ℂ) ≠ 0 from by exact_mod_cast Nat.factorial_ne_zero n)
+  rw [← sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
+    π ε β hβ g labels times, Finset.mul_sum]
   let X := ExternalInsertionWickDiagram Mode K n
   let V := {d : X // HasNoVacuumComponent d.vertexGraph}
   let Q : V → Prop := fun d => externalComponentPartition d.1.vertexGraph = π
@@ -236,7 +239,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
     (InternalLabel := QuarticVertexLabel Mode) anchor π heven
   let sizeOf : P → π.parts → ℕ := fun d => (e d).1.1
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
-  let amplitude : X → ℂ := fun d => d.dysonAmplitude ε β g times
+  let amplitude : X → ℂ := fun d => ∑ order, d.orderedDysonAmplitude ε β g times order
   let w : V → ℂ := fun d => if d.1.externalLabel = labels then amplitude d.1 else 0
   let weight : P → ℂ := fun d => w d.1
   have hmem (d : P) : sizeOf d ∈ sizes := by
@@ -262,7 +265,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       obtain ⟨σ⟩ :=
         Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mpr
           (Finset.mem_piAntidiag.mp hs).1
-      exact ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
+      exact ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct
         anchor π heven σ labels ε β hβ g times
 
 /-- Fully external-connected, vacuum-free Dyson coefficient using the actual
