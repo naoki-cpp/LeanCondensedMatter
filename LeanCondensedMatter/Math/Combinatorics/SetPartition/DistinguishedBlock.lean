@@ -21,20 +21,6 @@ namespace Finpartition
 
 variable {α : Type*} [DecidableEq α]
 
-/-- Blocks containing `a` correspond to subsets of `s.erase a`. -/
-def blockContainingEquivPowerset (s : Finset α) (a : α) (ha : a ∈ s) :
-    Set.Icc ({a} : Finset α) s ≃ {T : Finset α // T ∈ (s.erase a).powerset} where
-  toFun B := ⟨B.1.erase a,
-    Finset.mem_powerset.mpr (Finset.erase_subset_erase a B.2.2)⟩
-  invFun T := ⟨insert a T.1, by
-    constructor
-    · exact Finset.singleton_subset_iff.mpr (Finset.mem_insert_self _ _)
-    · rw [Finset.insert_subset_iff]
-      exact ⟨ha, (Finset.mem_powerset.mp T.2).trans (Finset.erase_subset _ _)⟩⟩
-  left_inv B := Subtype.ext (Finset.insert_erase (Finset.singleton_subset_iff.mp B.2.1))
-  right_inv T := Subtype.ext <| Finset.erase_insert <|
-    fun h => Finset.notMem_erase a s ((Finset.mem_powerset.mp T.2) h)
-
 private theorem insert_part_parts_avoid {s : Finset α} (P : Finpartition s) {a : α}
     (ha : a ∈ s) :
     insert (P.part a) (P.avoid (P.part a)).parts = P.parts := by
@@ -152,11 +138,16 @@ theorem sum_blockContaining_card (s : Finset α) (a : α) (ha : a ∈ s)
       ∑ k ∈ Finset.range s.card,
         (Nat.choose (s.card - 1) k : R) * f (k + 1) := by
   classical
-  rw [← Equiv.sum_comp (blockContainingEquivPowerset s a ha).symm]
-  change (∑ T : {T : Finset α // T ∈ (s.erase a).powerset},
-      f (insert a T.1).card) = _
-  rw [← Finset.sum_subtype (s.erase a).powerset (fun _ => Iff.rfl)
-    (fun T => f (insert a T).card)]
+  have hinj : Set.InjOn (insert a) (↑(s.erase a).powerset : Set (Finset α)) := by
+    intro T hT U hU h
+    have hnot (V : Finset α) (hV : V ∈ (s.erase a).powerset) : a ∉ V :=
+      fun haV => Finset.notMem_erase a s (Finset.mem_powerset.mp hV haV)
+    simpa only [Finset.erase_insert (hnot T hT), Finset.erase_insert (hnot U hU)] using
+      congrArg (fun V : Finset α => V.erase a) h
+  rw [← Finset.sum_subtype (p := fun B => B ∈ Set.Icc ({a} : Finset α) s)
+    (Finset.Icc {a} s) (fun _ => Finset.mem_Icc) (fun B => f B.card),
+    Finset.Icc_eq_image_powerset (Finset.singleton_subset_iff.mpr ha),
+    Finset.sdiff_singleton_eq_erase, Finset.sum_image hinj]
   calc
     (∑ T ∈ (s.erase a).powerset, f (insert a T).card) =
         ∑ T ∈ (s.erase a).powerset, f (T.card + 1) := by
