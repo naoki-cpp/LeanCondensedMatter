@@ -94,7 +94,7 @@ function. The proof uses uniqueness of the inverse of `zeta`, rather than repeat
 construction of `mu` inside the subtype. -/
 private theorem mu_subtype_apply_of_interval_closed {R α : Type*} [Ring R]
     [PartialOrder α] [LocallyFiniteOrder α] [DecidableEq α]
-    {p : α → Prop} [LocallyFiniteOrder {t : α // p t}]
+    {p : α → Prop} [DecidablePred p]
     (hclosed : ∀ {a b : {t : α // p t}} {t : α}, a.1 ≤ t → t ≤ b.1 → p t)
     (x y : {t : α // p t}) :
     mu R x y = mu R x.1 y.1 := by
@@ -112,23 +112,13 @@ private theorem mu_subtype_apply_of_interval_closed {R α : Type*} [Ring R]
     have hsum :
         (∑ w ∈ Finset.Icc a b, mu R a.1 w.1) =
           ∑ t ∈ Finset.Icc a.1 b.1, mu R a.1 t := by
-      have hIcc : ∀ w : {t : α // p t},
-          w ∈ Finset.Icc a b ↔ w.1 ∈ Finset.Icc a.1 b.1 := by
-        intro w
-        simp only [Finset.mem_Icc, Subtype.coe_le_coe]
-      refine Finset.sum_bij' (fun w _ => w.1)
-        (fun t ht => (⟨t, hclosed (Finset.mem_Icc.1 ht).1 (Finset.mem_Icc.1 ht).2⟩ :
-          {t : α // p t})) ?_ ?_ ?_ ?_ ?_
-      · intro w hw
-        exact (hIcc w).1 hw
-      · intro t ht
-        exact (hIcc _).2 (by simpa using ht)
-      · intro w _
-        rfl
-      · intro t _
-        rfl
-      · intro w _
-        rfl
+      calc
+        _ = ∑ t ∈ (Icc a b).map (Function.Embedding.subtype p), mu R a.1 t := by
+          rw [Finset.sum_map]
+        _ = _ := by
+          rw [Finset.map_subtype_embedding_Icc p a b
+            (fun ha hb hpa hpb =>
+              hclosed (a := ⟨_, hpa⟩) (b := ⟨_, hpb⟩) ha hb)]
     change (∑ w ∈ Icc a b, mu R a.1 w.1) = _
     rw [hsum, sum_Icc_mu_right]
     by_cases h : a = b
