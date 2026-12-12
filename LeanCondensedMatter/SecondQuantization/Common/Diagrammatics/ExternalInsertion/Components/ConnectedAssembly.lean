@@ -186,50 +186,6 @@ noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
     exact (d.externalBlockLayout hVac anchor).assembleDiagram_restrictBlock S d
       (d.externalBlockLayout_partner_block hVac anchor)
 
-/-- The connected physical diagram is uniquely determined by its actual
-external layout and a connected diagram on each of its fibers. -/
-noncomputable def ExternalInsertionBlockLayout.connectedAssemblyEquiv
-    {ExternalLabel InternalLabel : Type*} (anchor : Fin (2 * E)) :
-    (Σ layout : ExternalInsertionBlockLayout E N,
-      layout.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-        (InternalLabel := InternalLabel)) ≃
-    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-      (Finset.univ : Finset (Fin N)) //
-        HasNoVacuumComponent d.vertexGraph} :=
-  (Equiv.sigmaCongrRight (fun layout =>
-    layout.connectedBlockFamilyEquivFiber (ExternalLabel := ExternalLabel)
-      (InternalLabel := InternalLabel) anchor)).trans
-    (Equiv.sigmaFiberEquiv (fun d :
-      {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-        (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} =>
-      d.1.externalBlockLayout d.2 anchor))
-
-/-- Restricting the physical connected-assembly domain to a prescribed
-external-component partition is exactly a dependent family over the
-corresponding fixed-partition layouts.  This preserves the local connected
-diagram family *without* casting it to an unrelated vertex-owner fiber.
-It is the dependent index bridge needed before reindexing those layouts
-by their interaction orders and shuffles. -/
-def ExternalInsertionBlockLayout.fixedPartitionConnectedAssemblyEquiv
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
-    {p : Σ layout : ExternalInsertionBlockLayout E N,
-        layout.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-          (InternalLabel := InternalLabel) //
-      p.1.partition = π} ≃
-      Σ layout : {layout : ExternalInsertionBlockLayout E N //
-          layout.partition = π},
-        layout.1.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-          (InternalLabel := InternalLabel) where
-  toFun p := ⟨⟨p.1.1, p.2⟩, p.1.2⟩
-  invFun p := ⟨⟨p.1.1, p.2⟩, p.1.2⟩
-  left_inv p := by
-    rcases p with ⟨⟨layout, F⟩, hπ⟩
-    rfl
-  right_inv p := by
-    rcases p with ⟨⟨layout, hπ⟩, F⟩
-    rfl
-
 /-- A prescribed external partition determines every physical block
 layout uniquely once the owner of each ambient interaction vertex is
 fixed. The external parity witnesses are propositions, not additional
@@ -270,71 +226,6 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv
   exact (ExternalInsertionBlockLayout.fixedPartitionOwnerEquiv π heven).trans
     (ownerSizeShuffleEquiv (ι := π.parts) (total := N))
 
-/-- A connected physical assembly of a fixed external partition is
-equivalent to a unique family of local interaction sizes, one
-order-preserving shuffle of those sizes, and an independent connected
-diagram for every external block.
-
-The shuffle is *the one recovered from the vertex-owner assignment*;
-there are no additional independent permutations of internal vertices.
-The local diagrams remain indexed by their actual interaction fibers,
-including zero-size fibers. -/
-noncomputable def ExternalInsertionBlockLayout.fixedPartitionSizeShuffleConnectedAssemblyEquiv
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card) :
-    {p : Σ layout : ExternalInsertionBlockLayout E N,
-        layout.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-          (InternalLabel := InternalLabel) //
-      p.1.partition = π} ≃
-      Σ data : (Σ size : π.parts → ℕ, FamilySlotShuffleTo size N),
-        (((ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv (E := E) (N := N) π heven).symm data).1).ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-            (InternalLabel := InternalLabel) := by
-  classical
-  let e := ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv (E := E) (N := N) π heven
-  exact (ExternalInsertionBlockLayout.fixedPartitionConnectedAssemblyEquiv
-    (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) π).trans
-      ((Equiv.sigmaCongrLeft
-        (β := fun layout : {layout : ExternalInsertionBlockLayout E N //
-            layout.partition = π} =>
-          layout.1.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-            (InternalLabel := InternalLabel))
-        e.symm).symm)
-
-/-- The physical vacuum-free diagrams in one actual external-component
-partition fiber are equivalent to preconnected local diagrams together
-with their exact interaction-vertex owner assignment. The partition
-predicate is transported by the proved graph-component identity of
-the assembled diagram, rather than assumed. -/
-noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalAssemblyEquiv
-    {ExternalLabel InternalLabel : Type*}
-    (anchor : Fin (2 * E))
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
-    {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-          (Finset.univ : Finset (Fin N)) //
-          HasNoVacuumComponent d.vertexGraph} //
-      externalComponentPartition d.1.vertexGraph = π} ≃
-    {p : Σ layout : ExternalInsertionBlockLayout E N,
-        layout.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-          (InternalLabel := InternalLabel) //
-      p.1.partition = π} := by
-  classical
-  let e := ExternalInsertionBlockLayout.connectedAssemblyEquiv
-    (E := E) (N := N) (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) anchor
-  refine Equiv.subtypeEquiv e.symm ?_
-  intro d
-  let p := e.symm d
-  have he : (e p).1 = d.1 :=
-    congrArg Subtype.val (e.apply_symm_apply d)
-  have hpart : externalComponentPartition (e p).1.vertexGraph = p.1.partition :=
-    p.1.externalComponentPartition_assembleDiagram
-      (Finset.univ : Finset (Fin N)) p.2.1 p.2.2
-  have hp : externalComponentPartition d.1.vertexGraph = p.1.partition :=
-    (congrArg (fun x : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-      (Finset.univ : Finset (Fin N)) =>
-        externalComponentPartition x.vertexGraph) he.symm).trans hpart
-  exact ⟨fun h => hp.symm.trans h, fun h => hp.trans h⟩
-
 /-- Every actual vacuum-free physical Wick diagram with the specified
 external-component partition is uniquely represented by (i) the local
 interaction cardinality of each external block, (ii) an order-preserving
@@ -351,11 +242,44 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffle
       externalComponentPartition d.1.vertexGraph = π} ≃
       Σ data : (Σ size : π.parts → ℕ, FamilySlotShuffleTo size N),
         (((ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv (E := E) (N := N) π heven).symm data).1).ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-            (InternalLabel := InternalLabel) :=
-  (ExternalInsertionBlockLayout.fixedPartitionPhysicalAssemblyEquiv
-    (E := E) (N := N) (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) anchor π).trans
-    (ExternalInsertionBlockLayout.fixedPartitionSizeShuffleConnectedAssemblyEquiv
-      (E := E) (N := N) (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) π heven)
+            (InternalLabel := InternalLabel) := by
+  classical
+  let S : Finset (Fin N) := Finset.univ
+  let V := {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
+    HasNoVacuumComponent d.vertexGraph}
+  let P := {d : V // externalComponentPartition d.1.vertexGraph = π}
+  let e := ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv (N := N) π heven
+  let L (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N) := (e.symm z).1
+  let A := Σ z : (Σ size : π.parts → ℕ, FamilySlotShuffleTo size N),
+    (L z).ConnectedBlockFamily (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel)
+  let f (z : A) : P :=
+    ⟨⟨(L z.1).assembleDiagram S z.2.1,
+      (L z.1).hasNoVacuumComponent_assembleDiagram S z.2.1 z.2.2⟩,
+      ((L z.1).externalComponentPartition_assembleDiagram S z.2.1 z.2.2).trans
+        (e.symm z.1).2⟩
+  have hLayout (z : A) :
+      (f z).1.1.externalBlockLayout (f z).1.2 anchor = L z.1 :=
+    (L z.1).externalBlockLayout_assembleDiagram_eq z.2.1 z.2.2 anchor
+  refine (Equiv.ofBijective f ⟨?_, ?_⟩).symm
+  · rintro ⟨x, F⟩ ⟨y, G⟩ h
+    have hp := congrArg (fun d : P => d.1.1.externalBlockLayout d.1.2 anchor) h
+    have hxy : x = y := e.symm.injective (Subtype.ext
+      ((hLayout ⟨x, F⟩).symm.trans (hp.trans (hLayout ⟨y, G⟩))))
+    subst y
+    have hf : F = G := Subtype.ext ((L x).assembleDiagram_injective S
+      (congrArg (fun d : P => d.1.1) h))
+    subst G
+    rfl
+  · intro d
+    let l : {layout : ExternalInsertionBlockLayout E N // layout.partition = π} :=
+      ⟨d.1.1.externalBlockLayout d.1.2 anchor, d.2⟩
+    let z := e l
+    have hl : L z = l.1 := congrArg Subtype.val (e.symm_apply_apply l)
+    obtain ⟨F, hF⟩ :=
+      ((L z).connectedBlockFamilyEquivFiber
+        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) anchor).surjective
+          ⟨d.1, hl.symm⟩
+    exact ⟨⟨z, F⟩, Subtype.ext (congrArg Subtype.val hF)⟩
 
 end Common
 end SecondQuantization
