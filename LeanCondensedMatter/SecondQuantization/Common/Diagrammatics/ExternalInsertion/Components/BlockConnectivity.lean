@@ -591,7 +591,7 @@ theorem ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected
         change D.vertexGraph.Adj
             (d.vertexDiagramGraphIso ((layout.vertexEquiv S).symm ⟨B, u⟩))
             (d.vertexDiagramGraphIso ((layout.vertexEquiv S).symm ⟨B, v⟩)) ↔ _
-        rw [d.vertexDiagramGraphIso.map_rel_iff']
+        refine d.vertexDiagramGraphIso.map_rel_iff'.trans ?_
         simpa only [hRound] using (layout.blockGraphEmbedding S F B).map_adj_iff (a := u) (b := v) }
   exact φ.preconnected_iff.mpr (D.restrictComponent_isConnected hC).1
 
