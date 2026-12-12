@@ -201,16 +201,18 @@ theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add
       (hL : Continuous L) (hM : Continuous M) :
       Continuous (fun E => twoGreenVertexTraceKernel P (L E) Q (M E)) := by
     unfold twoGreenVertexTraceKernel
-    exact (finiteDimensionalOperatorTrace (H := H)).continuous.comp
+    exact (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)).continuous.comp
       (((continuous_const.mul hL).mul continuous_const).mul hM)
   have hss : Continuous (fun E => sameSideVertexTraceRemainder X Y (R E) (A E)) := by
     unfold sameSideVertexTraceRemainder
     exact continuous_const.mul ((htrace X Y hR hR).add (htrace Y X hA hA))
-  have hraInt : IntervalIntegrable ra volume a b :=
-    data.occupationDerivative_intervalIntegrable.continuousOn_mul
-      (htrace X Y hR hA).continuousOn
-  have hssInt : IntervalIntegrable ss volume a b :=
-    data.occupationDerivative_intervalIntegrable.continuousOn_mul hss.continuousOn
+  have hraInt : IntervalIntegrable ra volume a b := by
+    simpa only [ra, mul_comm] using
+      data.occupationDerivative_intervalIntegrable.continuousOn_mul
+        (htrace X Y hR hA).continuousOn
+  have hssInt : IntervalIntegrable ss volume a b := by
+    simpa only [ss, mul_comm] using
+      data.occupationDerivative_intervalIntegrable.continuousOn_mul hss.continuousOn
   have hsplit := regularizedBastinEnergyIntegral_eq_surface_add_sea
     data.toRegularizedStredaIntegralData
   rw [data.regularizedBastinEnergyIntegral_eq_traced] at hsplit
