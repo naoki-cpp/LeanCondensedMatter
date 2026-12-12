@@ -23,6 +23,12 @@ these canonical rank-one maps to lattice `Finsupp.matrixUnit` operators.
 
 A chosen ordered mode basis gives the occupation representation `Fermionic.OccupationFock Mode`, with
 an explicit linear equivalence to `AlgebraicFock` that intertwines the ladder operators.
+`AlgebraicFock.OccupationEquivalence` proves the intertwining directly on ordered exterior basis
+vectors, without assuming the occupation canonical anticommutation relations (CAR).
+The occupation CAR then follow by conjugating the exterior multiplication/contraction identities
+through `occupationConjugate`. The completed CAR and the completed single-mode number projector
+identity are transported from the algebraic occupation representation through the finite-support
+core. The completed extensions use boundedness and density; they do not require finitely many modes.
 
 For a finite mode basis, `AlgebraicFock.finiteHilbertOperatorAlgEquiv` transports exterior-Fock
 operators to the existing occupation-Hilbert realization. The lattice layer consumes this general
