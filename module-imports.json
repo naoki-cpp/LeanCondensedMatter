@@ -102,7 +102,7 @@
         "LeanCondensedMatter.Crystal.PointGroup",
         "LeanCondensedMatter.Crystal.Symmetry",
         "LeanCondensedMatter.Crystal.Translation",
-        "LeanCondensedMatter.Math.Geometry.Lattice.PlanarGram"
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram"
       ],
       "externalImportCount": 0
     },
@@ -1132,14 +1132,6 @@
       "externalImportCount": 4
     },
     {
-      "name": "LeanCondensedMatter.Math.Geometry.Lattice.PlanarGram",
-      "sourceFile": "LeanCondensedMatter/Math/Geometry/Lattice/PlanarGram.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/SphericalMoments.lean",
       "imports": [],
@@ -1151,7 +1143,6 @@
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
         "LeanCondensedMatter.Math.Geometry.Lattice.Discrete",
-        "LeanCondensedMatter.Math.Geometry.Lattice.PlanarGram",
         "LeanCondensedMatter.Math.Geometry.SphericalMoments"
       ],
       "externalImportCount": 0
@@ -1245,7 +1236,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection"
       ],
-      "externalImportCount": 9
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra",
@@ -6405,6 +6396,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/FermiDirac.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction"
+      ],
+      "externalImportCount": 7
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/FreeEntropy.lean",
       "imports": [
@@ -6456,6 +6455,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
@@ -6472,6 +6472,15 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/FermiSurface.lean",
+      "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac",
+        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
       "externalImportCount": 0
     },
@@ -6500,6 +6509,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse"
       ],
       "externalImportCount": 0
