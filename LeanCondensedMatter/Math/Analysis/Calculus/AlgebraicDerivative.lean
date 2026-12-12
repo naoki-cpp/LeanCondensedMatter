@@ -59,6 +59,7 @@ theorem map {F : 𝕜 → V} {F' : V} {A : 𝕜}
   intro ℓ
   simpa only [LinearMap.comp_apply] using hF (ℓ.comp T)
 
+attribute [local instance 100] LieRing.ofAssociativeRing in
 /-- Taking a Lie bracket with a fixed right argument commutes with algebraic differentiation. -/
 theorem lie_const {L : Type*} [LieRing L] [LieAlgebra 𝕜 L]
     {F : 𝕜 → L} {F' : L} {A : 𝕜}
