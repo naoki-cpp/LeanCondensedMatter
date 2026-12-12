@@ -684,7 +684,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Order/PermutationSign.lean",
       "imports": [],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",

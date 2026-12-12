@@ -7054,7 +7054,6 @@
       "Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq",
       "Combinatorics.FiniteIndex.blockMap_strictMono",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.pairSlotIndexEquiv_symm_lt_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
     "dependencies": [
@@ -7068,10 +7067,9 @@
       "Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq",
       "Combinatorics.FiniteIndex.blockMap_strictMono",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.pairSlotIndexEquiv_symm_lt_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7085,15 +7083,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {total n k : ℕ} (h : total = n * k) (i j : Fin n) (a b : Fin k),\n  i ≠ j →\n    ((Combinatorics.FiniteIndex.blockEquiv h).symm (i, a) < (Combinatorics.FiniteIndex.blockEquiv h).symm (j, b) ↔\n      i < j)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -7104,14 +7102,18 @@
     "docString": "Flat coordinates in distinct blocks are ordered exactly by their block indices.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
+    ],
     "dependencies": [
       "Combinatorics.FiniteIndex.blockEquiv_lt_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7125,15 +7127,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {total n k : ℕ} (hcard : total = n * k) (p q : Fin n × Fin k),\n  p.1 = q.1 →\n    ((Combinatorics.FiniteIndex.blockEquiv hcard).symm p < (Combinatorics.FiniteIndex.blockEquiv hcard).symm q ↔\n      p.2 < q.2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -7144,14 +7146,18 @@
     "docString": "Flat coordinates in the same block are ordered exactly by their local indices.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
+    ],
     "dependencies": [
       "Combinatorics.FiniteIndex.blockEquiv_lt_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13560,48 +13566,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n),\n  Combinatorics.blockPair τ k =\n    (τ ((Combinatorics.FiniteIndex.blockEquiv ⋯).symm (k, 0)), τ ((Combinatorics.FiniteIndex.blockEquiv ⋯).symm (k, 1)))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.blockPair_apply",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
-    "externalAxioms": [],
-    "docString": "The two positions of a block, written through the block-slot presentation. `blockPos` is an\nimplementation detail, so this is how a caller outside this module computes a `blockPair`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.blockPair_sideListingPerm"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.blockPair_sideListingPerm"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] (ζ : ℂ) (K : Matrix ι ι ℂ) (m : ℕ),\n  (PowerSeries.coeff m) (Combinatorics.formalTraceLogOneSubSeries ζ K) =\n    (-ζ) ^ m * (PowerSeries.coeff m) (PowerSeries.log ℂ) * (K ^ m).trace",
     "standardAxioms": [
       "Classical.choice",
@@ -15342,8 +15306,7 @@
       "Combinatorics.sign_relative_eq_pow_orderedFamilyInversions"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign.0.Combinatorics.ite_lt_eq_neg_one_pow",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign.0.Combinatorics.sum_Ioi_eq_sum_ite"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign.0.Combinatorics.ite_lt_eq_neg_one_pow"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -167509,48 +167472,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m : ℕ} (i : Fin m) (g : Fin m → ℕ), ∑ j > i, g j = ∑ j, if i < j then g j else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign.0.Combinatorics.sum_Ioi_eq_sum_ite",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.sign_relative_eq_pow_relativeBlockInversionCount"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : Fintype α] [inst_1 : LinearOrder α] (pairing : Combinatorics.PairingOn α) (x y : α),\n  pairing.partner x = y →\n    ↑(pairing.pairEndpointEquiv.symm x).1 = (x, y) ∨ ↑(pairing.pairEndpointEquiv.symm x).1 = (y, x)",
     "standardAxioms": [
       "Classical.choice",
@@ -167954,50 +167875,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (n : ℕ) (x y : Fin n × Fin 2),\n  (Combinatorics.pairSlotIndexEquiv✝ n).symm x < (Combinatorics.pairSlotIndexEquiv✝ n).symm y ↔\n    x.1 < y.1 ∨ x.1 = y.1 ∧ x.2 < y.2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.pairSlotIndexEquiv_symm_lt_iff",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
-    ],
-    "dependencies": [
-      "Combinatorics.FiniteIndex.blockEquiv_lt_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {n : ℕ} (τ : Equiv.Perm (Fin (2 * n))),\n  Equiv.Perm.sign τ =\n    ((-1) ^ ∑ k, if (Combinatorics.blockPair τ k).2 < (Combinatorics.blockPair τ k).1 then 1 else 0) *\n      (-1) ^\n        ∑ k,\n          ∑ l > k, Combinatorics.pairEndpointInversionCount (Combinatorics.blockPair τ k) (Combinatorics.blockPair τ l)",
     "standardAxioms": [
       "Classical.choice",
@@ -168020,10 +167897,11 @@
       "Combinatorics.Pairing.sign_eq_of_presentsPairs"
     ],
     "dependencies": [
+      "Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne",
+      "Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq",
       "Combinatorics.pairEndpointAt_one",
       "Combinatorics.pairEndpointAt_zero",
-      "Combinatorics.sign_relative_eq_pow_orderedFamilyInversions",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.pairSlotIndexEquiv_symm_lt_iff"
+      "Combinatorics.sign_relative_eq_pow_orderedFamilyInversions"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -170833,9 +170711,7 @@
     "dependents": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
     ],
-    "dependencies": [
-      "Combinatorics.blockPair_apply"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
