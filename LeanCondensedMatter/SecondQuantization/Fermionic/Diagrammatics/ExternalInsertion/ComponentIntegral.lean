@@ -104,7 +104,7 @@ theorem ExternalInsertionWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_compo
           ∑ order : Fin (Finset.univ : Finset
               (Fin (interactionSector B.1).card)).card ≃
                 ↥(Finset.univ : Finset (Fin (interactionSector B.1).card)),
-            (d.componentOrderedDiagram B).orderedDysonAmplitude ε β g
+            ExternalInsertionWickDiagram.orderedDysonAmplitude (d.componentOrderedDiagram B) ε β g
               (d.componentExternalTime externalTime B) order := by
   classical
   rw [sum_order_eq_mul_prod_sum_familyOrders
@@ -136,7 +136,7 @@ theorem ExternalInsertionWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_compo
   rw [intervalIntegral.orderedSimplexIntegral_cast h β _]
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro τ
-  apply congrArg ((d.componentOrderedDiagram B).dysonFixedTimeAmplitude
+  apply congrArg (ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
     ε β g (d.componentExternalTime externalTime B))
   funext j
   apply congrArg τ
