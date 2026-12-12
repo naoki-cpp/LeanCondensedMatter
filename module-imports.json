@@ -142,7 +142,9 @@
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/AlgebraicDerivative.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator"
+      ],
       "externalImportCount": 4
     },
     {

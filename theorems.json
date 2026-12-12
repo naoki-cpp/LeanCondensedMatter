@@ -28764,7 +28764,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum",
+      "LinearMap.peierlsDiagonalHamiltonian_entry",
       "SecondQuantization.Common.matrixCoeff_heisenbergEvolve"
     ],
     "dependencies": [
@@ -28774,7 +28774,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum",
+      "LinearMap.peierlsDiagonalHamiltonian_entry",
       "SecondQuantization.Common.matrixCoeff_heisenbergEvolve"
     ],
     "compiledConsumerCount": 2,
@@ -28940,6 +28940,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Finsupp.eq_half_sum_matrixUnit_add_swap",
+      "Finsupp.hasAlgebraicDerivAt_of_matrixEntries",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
@@ -28948,10 +28949,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finsupp.eq_half_sum_matrixUnit_add_swap",
+      "Finsupp.hasAlgebraicDerivAt_of_matrixEntries",
       "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
       "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -29038,6 +29040,52 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.dysonCoeff_succ_basisState_apply"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {ι : Type u_4} [Finite ι] {F : 𝕜 → (ι →₀ 𝕜) →ₗ[𝕜] ι →₀ 𝕜}\n  {F' : (ι →₀ 𝕜) →ₗ[𝕜] ι →₀ 𝕜} {a : 𝕜},\n  (∀ (i j : ι), HasDerivAt (fun z => ((F z) (Finsupp.single j 1)) i) ((F' (Finsupp.single j 1)) i) a) →\n    HasAlgebraicDerivAt F F' a",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.hasAlgebraicDerivAt_of_matrixEntries",
+    "module": "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
+    "externalAxioms": [],
+    "docString": "In finite coordinates, differentiating every matrix entry determines the\nalgebraic derivative of an endomorphism-valued family. The proof uses the\ncanonical matrix-unit expansion, not a choice of operator norm.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearMap.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero"
+    ],
+    "dependencies": [
+      "Finsupp.eq_sum_matrixUnit",
+      "HasAlgebraicDerivAt.sum",
+      "hasAlgebraicDerivAt_smul_const"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearMap.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -29164,6 +29212,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Finsupp.lie_diagonalOperator_eq_bondSum",
+      "LinearMap.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero",
       "LinearMap.oneParticleMixedTestContact_eq_bondSum"
     ],
     "dependencies": [
@@ -29174,9 +29223,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finsupp.lie_diagonalOperator_eq_bondSum",
+      "LinearMap.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero",
       "LinearMap.oneParticleMixedTestContact_eq_bondSum"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30135,7 +30185,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {𝕜 : Type u_1} {V : Type u_2} [inst : NontriviallyNormedField 𝕜] [inst_1 : AddCommGroup V]\n  [inst_2 : _root_.Module 𝕜 V] {F : 𝕜 → V} {F' : V},\n  HasAlgebraicDerivAt F F' 0 → ∀ (c : 𝕜), HasAlgebraicDerivAt (fun z => F (c * z)) (c • F') 0",
     "standardAxioms": [
       "Classical.choice",
@@ -30154,20 +30204,14 @@
     "docString": "Scaling the source of a family at zero multiplies its algebraic derivative.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
-    ],
+    "dependents": [],
     "dependencies": [
       "HasAlgebraicDerivAt.comp"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
-    ],
-    "compiledConsumerCount": 2,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30189,7 +30233,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -30201,17 +30245,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30225,7 +30267,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {L : Type u_4} [inst_1 : LieRing L] [inst_2 : LieAlgebra 𝕜 L]\n  {F : 𝕜 → L} {F' : L} {A : 𝕜},\n  HasAlgebraicDerivAt F F' A → ∀ (D : L), HasAlgebraicDerivAt (fun z => ⁅F z, D⁆) ⁅F', D⁆ A",
     "standardAxioms": [
       "Classical.choice",
@@ -30233,7 +30275,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -30244,14 +30286,18 @@
     "docString": "Taking a Lie bracket with a fixed right argument commutes with algebraic differentiation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
+    ],
     "dependencies": [
       "HasAlgebraicDerivAt.map"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30286,6 +30332,8 @@
     "directWrapperOf": null,
     "dependents": [
       "HasAlgebraicDerivAt.lie_const",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero"
     ],
@@ -30294,10 +30342,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "HasAlgebraicDerivAt.lie_const",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero",
       "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -30319,7 +30369,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -30331,17 +30381,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
+      "Finsupp.hasAlgebraicDerivAt_of_matrixEntries"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
+      "Finsupp.hasAlgebraicDerivAt_of_matrixEntries"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -36182,6 +36230,54 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Site : Type u_1} [Finite Site] (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (f : Site → ℂ) (ℏ q : ℂ),\n  HasAlgebraicDerivAt (K.peierlsDiagonalHamiltonian f ℏ q)\n    (-QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • ⁅K, Finsupp.diagonalOperator f⁆) 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearMap.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero",
+    "module": "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
+    "externalAxioms": [],
+    "docString": "The infinitesimal generator of exact-difference Peierls conjugation\nis the negative current commutator. Only finite coordinates are needed\nfor algebraic differentiation against every linear functional.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
+    ],
+    "dependencies": [
+      "Finsupp.hasAlgebraicDerivAt_of_matrixEntries",
+      "Finsupp.lie_diagonalOperator_single_apply",
+      "LinearMap.peierlsDiagonalHamiltonian_entry"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} {Site : Type u_2} [inst : CommRing R] (K : (Site →₀ R) →ₗ[R] Site →₀ R) (x : Site)\n  (incident : Finset Site),\n  (∀ y ∉ incident, K.amplitude x y = 0 ∧ K.amplitude y x = 0) →\n    ⁅K, Finsupp.matrixUnit x x⁆ = -∑ y ∈ incident, K.bondOperator x y",
     "standardAxioms": [
       "Classical.choice",
@@ -36761,14 +36857,107 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Site : Type u_1} (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (f : Site → ℂ) (ℏ q A : ℂ) (x y : Site),\n  (K.peierlsDiagonalHamiltonian f ℏ q A).oneParticleBondCurrent ℏ q x y =\n    K.peierlsBondCurrentOperator ℏ q x y ((f y - f x) * A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearMap.peierlsDiagonalHamiltonian_bondCurrent",
+    "module": "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
+    "externalAxioms": [],
+    "docString": "Computing the bond current of the conjugated hopping gives precisely\nthe original source-dependent link current on exact differences.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_eq_bondSum"
+    ],
+    "dependencies": [
+      "LinearMap.peierlsDiagonalHamiltonian_entry",
+      "_private.LeanCondensedMatter.QuantumTheory.PeierlsLattice.0.LinearMap.peierlsPhase_swap_difference"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_eq_bondSum"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (f : Site → ℂ) (ℏ q A : ℂ) (x y : Site),\n  ((K.peierlsDiagonalHamiltonian f ℏ q A) (Finsupp.single y 1)) x =\n    QuantumTheory.PeierlsPhase.peierlsPhase (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ((f y - f x) * A) *\n      (K (Finsupp.single y 1)) x",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearMap.peierlsDiagonalHamiltonian_entry",
+    "module": "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
+    "externalAxioms": [],
+    "docString": "The matrix entries of the exact-difference Peierls conjugation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearMap.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero",
+      "LinearMap.peierlsDiagonalHamiltonian_bondCurrent",
+      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum"
+    ],
+    "dependencies": [
+      "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearMap.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero",
+      "LinearMap.peierlsDiagonalHamiltonian_bondCurrent",
+      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {Site : Type u_1} [inst : Fintype Site] (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (f : Site → ℂ) (ℏ q A : ℂ),\n  K.peierlsDiagonalHamiltonian f ℏ q A = 2⁻¹ • ∑ x, ∑ y, K.peierlsBondHamiltonian ℏ q x y ((f y - f x) * A)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -36779,19 +36968,62 @@
     "docString": "On finite sites the exact-difference conjugation reproduces the oriented\nPeierls link sum, including diagonal entries. Independent link sources are\nnot assumed to admit such a scalar potential.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Finsupp.eq_half_sum_matrixUnit_add_swap",
+      "LinearMap.peierlsDiagonalHamiltonian_entry",
+      "_private.LeanCondensedMatter.QuantumTheory.PeierlsLattice.0.LinearMap.peierlsPhase_swap_difference"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Site : Type u_1} (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (f : Site → ℂ) (ℏ q : ℂ), K.peierlsDiagonalHamiltonian f ℏ q 0 = K",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearMap.peierlsDiagonalHamiltonian_zero",
+    "module": "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_eq_bondSum"
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero"
     ],
     "dependencies": [
-      "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
-      "Finsupp.eq_half_sum_matrixUnit_add_swap"
+      "QuantumTheory.PeierlsPhase.peierlsPhase_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_eq_bondSum"
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -94387,7 +94619,7 @@
     "dependents": [
       "LinearMap.peierlsBondCurrentOperator_zero",
       "LinearMap.peierlsBondHamiltonian_zero",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero"
+      "LinearMap.peierlsDiagonalHamiltonian_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -94395,7 +94627,7 @@
     "compiledConsumers": [
       "LinearMap.peierlsBondCurrentOperator_zero",
       "LinearMap.peierlsBondHamiltonian_zero",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_zero"
+      "LinearMap.peierlsDiagonalHamiltonian_zero"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -147923,8 +148155,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedDirectionalCurrent"
     ],
     "dependencies": [],
@@ -147932,11 +148163,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedDirectionalCurrent"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148018,7 +148248,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.PeierlsPhase.peierlsPhase_zero"
+      "LinearMap.peierlsDiagonalHamiltonian_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148146,8 +148376,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_swap",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_swap"
     ],
     "dependencies": [
       "LinearMap.oneParticleMixedTestContact_eq_bondSum"
@@ -148156,10 +148385,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_swap",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_swap"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148261,6 +148489,47 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (A : ℂ),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K A =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          ↑(SiteGeometry.bondCoordinate geometry measured x y) •\n            SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent K ℏ q x y\n              (↑(SiteGeometry.bondCoordinate geometry source x y) * A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_eq_bondSum",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
+    "externalAxioms": [],
+    "docString": "The commutator current of the conjugated hopping retains the original\ngeometrically weighted Peierls bond-current formula.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearMap.peierlsDiagonalHamiltonian_bondCurrent",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ)\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =\n    (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) measured",
     "standardAxioms": [
       "Classical.choice",
@@ -148281,8 +148550,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent_zero"
+      "LinearMap.peierlsDiagonalHamiltonian_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148301,7 +148569,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ℏ q : ℂ)\n  (x y : Site),\n  SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent K ℏ q x y 0 =\n    SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y",
     "standardAxioms": [
       "Classical.choice",
@@ -148309,7 +148577,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -148320,18 +148588,14 @@
     "docString": "At zero source, the bounded Peierls current is the bounded continuity-derived current.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero"
-    ],
+    "dependents": [],
     "dependencies": [
       "LinearMap.peierlsBondCurrentOperator_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_zero"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148411,12 +148675,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "HasAlgebraicDerivAt.comp_const_mul_zero",
-      "HasAlgebraicDerivAt.const_smul",
-      "HasAlgebraicDerivAt.sum",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_eq_bondSum"
+      "HasAlgebraicDerivAt.map",
+      "LinearMap.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148456,11 +148716,10 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "HasAlgebraicDerivAt.comp_const_mul_zero",
       "HasAlgebraicDerivAt.const_smul",
-      "HasAlgebraicDerivAt.sum",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero"
+      "HasAlgebraicDerivAt.lie_const",
+      "HasAlgebraicDerivAt.map",
+      "LinearMap.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -148479,7 +148738,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ℏ q : ℂ)\n  (x y : Site),\n  HasAlgebraicDerivAt (SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent K ℏ q x y)\n    (SecondQuantization.Fermionic.Lattice.boundedBondContact K ℏ q x y) 0",
     "standardAxioms": [
       "Classical.choice",
@@ -148487,7 +148746,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -148498,19 +148757,15 @@
     "docString": "The bounded transport preserves the weak algebraic derivative of the Peierls current family.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
-    ],
+    "dependents": [],
     "dependencies": [
       "HasAlgebraicDerivAt.map",
       "LinearMap.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148524,7 +148779,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Site : Type u_1} [inst : LinearOrder Site] [inst_1 : Fintype Site] (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (ℏ q : ℂ)\n  (x y : Site),\n  HasAlgebraicDerivAt (SecondQuantization.Fermionic.Lattice.boundedPeierlsBondHamiltonian K ℏ q x y)\n    (-SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y) 0",
     "standardAxioms": [
       "Classical.choice",
@@ -148532,7 +148787,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -148543,19 +148798,15 @@
     "docString": "The Peierls derivative/current equivalence survives the finite-dimensional bounded transport.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero"
-    ],
+    "dependents": [],
     "dependencies": [
       "HasAlgebraicDerivAt.map",
       "LinearMap.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183964,6 +184215,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (c a b A : ℂ),\n  QuantumTheory.PeierlsPhase.peierlsPhase c ((a - b) * A) = QuantumTheory.PeierlsPhase.peierlsPhase (-c) ((b - a) * A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumTheory.PeierlsLattice.0.LinearMap.peierlsPhase_swap_difference",
+    "module": "LeanCondensedMatter.QuantumTheory.PeierlsLattice",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LinearMap.peierlsDiagonalHamiltonian_bondCurrent",
+      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LinearMap.peierlsDiagonalHamiltonian_bondCurrent",
+      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} (i j : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (((ScalarExchange.qCommutator 1) (SecondQuantization.Bosonic.annihilate i)) (SecondQuantization.Bosonic.annihilate j))\n      (SecondQuantization.Common.basisState n) =\n    0",
     "standardAxioms": [
       "Classical.choice",
@@ -190326,50 +190621,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ)\n  (A : ℂ),\n  SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          SecondQuantization.Fermionic.Lattice.boundedPeierlsBondHamiltonian K ℏ q x y\n            (↑(SiteGeometry.bondCoordinate geometry direction x y) * A)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.boundedDirectionalPeierlsHamiltonian_eq_bondSum",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero"
-    ],
-    "dependencies": [
-      "LinearMap.peierlsDiagonalHamiltonian_eq_bondSum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β : ℝ),\n  QuantumTheory.EigenbasisGibbsSummable ε β → Summable fun n => ∏ i ∈ n, QuantumTheory.eigenbasisBoltzmannWeight ε β i",
     "standardAxioms": [
       "Classical.choice",
@@ -193308,6 +193559,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finsupp.hasAlgebraicDerivAt_of_matrixEntries",
       "LinearMap.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero",
       "LinearMap.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero"
     ],
@@ -193315,10 +193567,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finsupp.hasAlgebraicDerivAt_of_matrixEntries",
       "LinearMap.hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero",
       "LinearMap.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
