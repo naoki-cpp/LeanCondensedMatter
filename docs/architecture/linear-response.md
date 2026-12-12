@@ -126,7 +126,8 @@ using the existing occupation in `Thermal.TimedFieldContraction` with identity d
 The negative energy derivative of the Fermi–Dirac occupation is a scaled
 unit-mass logistic profile. Mathlib's peak-function theorem gives its weak
 limit against any integrable real- or complex-valued kernel continuous at the
-chemical potential. In particular, the full-line RA energy integral has the
-Fermi-energy value as its low-temperature limit whenever its fixed-broadening
-trace kernel satisfies these hypotheses. No simultaneous zero-broadening
+chemical potential. `SecondQuantization.Fermionic.Transport.FermiSurface` applies this result to the
+full-line RA energy integral using the statistics-independent Středa trace kernel.
+Its fixed-broadening continuity follows from the canonical resolvents; full-line
+integrability remains explicit. No simultaneous zero-broadening
 limit or uniform-in-broadening estimate follows from this statement.
