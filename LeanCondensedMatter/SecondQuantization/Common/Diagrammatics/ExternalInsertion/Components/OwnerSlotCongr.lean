@@ -194,37 +194,5 @@ theorem ExternalInsertionDiagram.externalBlockLayout_slotCongr
     simpa only [hu, ha] using
       (SimpleGraph.Iso.reachable_iff (φ := iso) (u := Sum.inl a) (v := Sum.inr w))
 
-/-- The independent families of a fixed layout enumerate precisely the
-physical vacuum-free diagrams with that actual layout. -/
-noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (anchor : Fin (2 * E)) :
-    layout.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-        (InternalLabel := InternalLabel) ≃
-      {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-          (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} //
-        d.1.externalBlockLayout d.2 anchor = layout} := by
-  classical
-  let S : Finset (Fin N) := Finset.univ
-  refine Equiv.ofBijective
-    (fun F => ⟨⟨layout.assembleDiagram S F.1,
-      layout.hasNoVacuumComponent_assembleDiagram S F.1 F.2⟩,
-      layout.externalBlockLayout_assembleDiagram_eq F.1 F.2 anchor⟩) ?_
-  constructor
-  · intro F G h
-    apply Subtype.ext
-    exact layout.assembleDiagram_injective S
-      (congrArg (fun d => d.1.1) h)
-  · rintro ⟨⟨d, hVac⟩, hlayout⟩
-    change d.externalBlockLayout hVac anchor = layout at hlayout
-    subst layout
-    refine ⟨⟨(d.externalBlockLayout hVac anchor).restrictBlock S d
-      (d.externalBlockLayout_partner_block hVac anchor),
-      d.restrictPhysicalBlocks_preconnected hVac anchor⟩, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    exact (d.externalBlockLayout hVac anchor).assembleDiagram_restrictBlock S d
-      (d.externalBlockLayout_partner_block hVac anchor)
-
 end Common
 end SecondQuantization
