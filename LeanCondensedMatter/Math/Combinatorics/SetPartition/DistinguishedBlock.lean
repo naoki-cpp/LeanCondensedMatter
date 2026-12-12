@@ -29,8 +29,7 @@ def blockContainingEquivPowerset (s : Finset α) (a : α) (ha : a ∈ s) :
   invFun T := ⟨insert a T.1, by
     constructor
     · exact Finset.singleton_subset_iff.mpr (Finset.mem_insert_self _ _)
-    · change insert a T.1 ⊆ s
-      rw [Finset.insert_subset_iff]
+    · rw [Finset.insert_subset_iff]
       exact ⟨ha, (Finset.mem_powerset.mp T.2).trans (Finset.erase_subset _ _)⟩⟩
   left_inv B := Subtype.ext (Finset.insert_erase (Finset.singleton_subset_iff.mp B.2.1))
   right_inv T := Subtype.ext <| Finset.erase_insert <|
