@@ -16322,7 +16322,9 @@
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.one_sub_ofReal_fermiDiracOccupation_shifted"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -16332,9 +16334,11 @@
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_pair",
       "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_self_time_self",
       "SecondQuantization.Fermionic.grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.one_sub_ofReal_fermiDiracOccupation_shifted"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33019,6 +33023,47 @@
   },
   {
     "terminal": true,
+    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] [FiniteDimensional ℝ V]\n  (X : Crystal.AtomicConfiguration E Species), X.Periodic → Finite ↥X.pointGroup",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.finite_pointGroup",
+    "module": "LeanCondensedMatter.Crystal.Classification",
+    "externalAxioms": [],
+    "docString": "A periodic configuration has a finite point group, as a subgroup of the\npoint group of its full discrete translation lattice.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_le_latticePointGroup",
+      "LeanCondensedMatter.Crystal.latticePointGroup.finite"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ {E : Type u_1} {Species : Type u_2} [inst : MetricSpace E] {X : Crystal.AtomicConfiguration E Species} {g : E ≃ᵢ E},\n  g ∈ X.symmetryGroup → ⇑g '' X.occupied = X.occupied",
     "standardAxioms": [
       "Classical.choice",
@@ -33408,6 +33453,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.finite_pointGroup",
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation_injective"
     ],
     "dependencies": [
@@ -33417,10 +33463,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.finite_pointGroup",
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation",
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation_injective"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34715,7 +34762,52 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [FiniteDimensional ℝ V]\n  (L : Submodule ℤ V) [DiscreteTopology ↥L] (R : ℝ), {x | ‖x‖ ≤ R}.Finite",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V] (L : Submodule ℤ V)\n  [inst_3 : DiscreteTopology ↥L] [IsZLattice ℝ L], Finite ↥(Crystal.latticePointGroup L)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.latticePointGroup.finite",
+    "module": "LeanCondensedMatter.Crystal.PointGroup",
+    "externalAxioms": [],
+    "docString": "The point group of a full discrete lattice is finite. An isometry is\ndetermined by the images of the finitely many basis vectors, each lying in\na finite bounded subset of the lattice. This argument is independent of rank.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.finite_pointGroup"
+    ],
+    "dependencies": [
+      "LeanCondensedMatter.Crystal.latticePointGroup.finite_lattice_vectors_norm_le",
+      "LeanCondensedMatter.Crystal.latticePointGroup.representation_injective"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.finite_pointGroup"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V] [FiniteDimensional ℝ V] (L : Submodule ℤ V)\n  [DiscreteTopology ↥L] (R : ℝ), {x | ‖x‖ ≤ R}.Finite",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34728,13 +34820,14 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "LeanCondensedMatter.Crystal.latticePointGroup.finite_lattice_vectors_norm_le",
-    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
+    "module": "LeanCondensedMatter.Crystal.PointGroup",
     "externalAxioms": [],
-    "docString": "A discrete integral submodule of a finite-dimensional real normed space\nhas only finitely many vectors of bounded norm. In particular, the first\nsquared length of any primitive lattice basis takes values in a finite set\nas long as it remains below a fixed bound.",
+    "docString": "A discrete integral submodule of a finite-dimensional real normed space\nhas only finitely many vectors of bounded norm.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "LeanCondensedMatter.Crystal.latticePointGroup.exists_basis_shortest_first_vector",
+      "LeanCondensedMatter.Crystal.latticePointGroup.finite",
       "LeanCondensedMatter.Crystal.latticePointGroup.not_exists_bounded_strict_norm_sq_descent"
     ],
     "dependencies": [],
@@ -34742,9 +34835,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "LeanCondensedMatter.Crystal.latticePointGroup.exists_basis_shortest_first_vector",
+      "LeanCondensedMatter.Crystal.latticePointGroup.finite",
       "LeanCondensedMatter.Crystal.latticePointGroup.not_exists_bounded_strict_norm_sq_descent"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35235,6 +35329,7 @@
     "directWrapperOf": null,
     "dependents": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation_injective",
+      "LeanCondensedMatter.Crystal.latticePointGroup.finite",
       "LeanCondensedMatter.Crystal.latticePointGroup.ofIntegralLinearEquivGramPreserving_restrict"
     ],
     "dependencies": [],
@@ -35242,10 +35337,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation_injective",
+      "LeanCondensedMatter.Crystal.latticePointGroup.finite",
       "LeanCondensedMatter.Crystal.latticePointGroup.ofIntegralLinearEquivGramPreserving_restrict",
       "LeanCondensedMatter.Crystal.latticePointGroup.representationEquivRange"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -38238,7 +38334,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {E : Type u_2} {F : Type u_3} {G : Type u_4} [inst : Ring R] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module R E] [inst_3 : AddCommGroup F] [inst_4 : _root_.Module R F] [inst_5 : AddCommGroup G]\n  [inst_6 : _root_.Module R G] (g : F →ₗ.[R] G) (f : E →ₗ.[R] F) {x : E} (hx : x ∈ (g.compOnDomain f).domain)\n  (hxf : x ∈ f.domain) (hgf : ↑f ⟨x, hxf⟩ ∈ g.domain), ↑(g.compOnDomain f) ⟨x, hx⟩ = ↑g ⟨↑f ⟨x, hxf⟩, hgf⟩",
+    "statement": "∀ {R : Type u_1} {E : Type u_2} {F : Type u_3} {G : Type u_4} [inst : Ring R] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module R E] [inst_3 : AddCommGroup F] [inst_4 : _root_.Module R F] [inst_5 : AddCommGroup G]\n  [inst_6 : _root_.Module R G] (g : F →ₗ.[R] G) (f : E →ₗ.[R] F) {x : E} (hx : x ∈ (g.compOnNaturalDomain f).domain)\n  (hxf : x ∈ f.domain) (hgf : ↑f ⟨x, hxf⟩ ∈ g.domain), ↑(g.compOnNaturalDomain f) ⟨x, hx⟩ = ↑g ⟨↑f ⟨x, hxf⟩, hgf⟩",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -38249,20 +38345,20 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "LinearPMap.compOnDomain_apply",
+    "name": "LinearPMap.compOnNaturalDomain_apply",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",
     "externalAxioms": [],
-    "docString": "Evaluation of a natural-domain composition on any witnesses of the two domain conditions.",
+    "docString": "Evaluation of the composition is ordinary function composition on its domain.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnDomain_algebraicCore"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnNaturalDomain_algebraicCore"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnDomain_algebraicCore"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnNaturalDomain_algebraicCore"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -38666,7 +38762,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} {E : Type u_2} {F : Type u_3} {G : Type u_4} [inst : Ring R] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module R E] [inst_3 : AddCommGroup F] [inst_4 : _root_.Module R F] [inst_5 : AddCommGroup G]\n  [inst_6 : _root_.Module R G] (g : F →ₗ.[R] G) (f : E →ₗ.[R] F) (x : E),\n  x ∈ (g.compOnDomain f).domain ↔ ∃ (hx : x ∈ f.domain), ↑f ⟨x, hx⟩ ∈ g.domain",
+    "statement": "∀ {R : Type u_1} {E : Type u_2} {F : Type u_3} {G : Type u_4} [inst : Ring R] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module R E] [inst_3 : AddCommGroup F] [inst_4 : _root_.Module R F] [inst_5 : AddCommGroup G]\n  [inst_6 : _root_.Module R G] (g : F →ₗ.[R] G) (f : E →ₗ.[R] F) (x : E),\n  x ∈ (g.compOnNaturalDomain f).domain ↔ ∃ (hx : x ∈ f.domain), ↑f ⟨x, hx⟩ ∈ g.domain",
     "standardAxioms": [
       "Quot.sound",
       "propext"
@@ -38677,22 +38773,20 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "LinearPMap.mem_compOnDomain_domain_iff",
+    "name": "LinearPMap.mem_compOnNaturalDomain_domain_iff",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",
     "externalAxioms": [],
-    "docString": "Membership in the domain of natural-domain composition is exactly the usual operator-product\ncondition.",
-    "directWrapperTargetModule": "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",
-    "directWrapperOf": "LinearPMap.mem_naturalCompDomain_iff",
+    "docString": "Membership in the natural domain of the operator product.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnDomain_algebraicCore"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnNaturalDomain_algebraicCore"
     ],
-    "dependencies": [
-      "LinearPMap.mem_naturalCompDomain_iff"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnDomain_algebraicCore"
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnNaturalDomain_algebraicCore"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -38781,46 +38875,6 @@
     "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} {E : Type u_2} {F : Type u_3} {G : Type u_4} [inst : Ring R] [inst_1 : AddCommGroup E]\n  [inst_2 : _root_.Module R E] [inst_3 : AddCommGroup F] [inst_4 : _root_.Module R F] [inst_5 : AddCommGroup G]\n  [inst_6 : _root_.Module R G] (g : F →ₗ.[R] G) (f : E →ₗ.[R] F) (x : E),\n  x ∈ g.naturalCompDomain f ↔ ∃ (hx : x ∈ f.domain), ↑f ⟨x, hx⟩ ∈ g.domain",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.mem_naturalCompDomain_iff",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",
-    "externalAxioms": [],
-    "docString": "Membership in the natural composition domain.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.mem_compOnDomain_domain_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.mem_compOnDomain_domain_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
       "Quot.sound",
       "propext"
     ],
@@ -60550,6 +60604,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (β : ℝ), β ≠ 0 → ∀ (n : ℕ), Complex.exp (Complex.I * ↑(2 * Real.pi * ↑n / β) * ↑β) = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.exp_bosonicMatsubaraEnergy_mul_beta",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
+    "externalAxioms": [],
+    "docString": "The positive bosonic Matsubara phase returns to one at inverse temperature `β`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse",
+      "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEnergyResponse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse",
+      "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEnergyResponse"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (V : ℝ → H →L[ℂ] H) (A : H →L[ℂ] H) (t : ℝ),\n  IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t →\n    expectation.toContinuousLinearMap\n        ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n          QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t⁆ =\n      -(Complex.I / ↑hbar) •\n        ∫ (s : ℝ) in 0..t,\n          expectation.toContinuousLinearMap\n            ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) A,\n              QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆",
     "standardAxioms": [
       "Classical.choice",
@@ -63044,8 +63142,9 @@
       "QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility"
     ],
     "dependencies": [
-      "QuantumTheory.eigenbasisGibbsProbability_eq_exp_gap_mul",
-      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara.0.QuantumTheory.LinearResponse.integral_matsubara_mode"
+      "QuantumTheory.LinearResponse.exp_bosonicMatsubaraEnergy_mul_beta",
+      "QuantumTheory.LinearResponse.integral_matsubara_mode",
+      "QuantumTheory.eigenbasisGibbsProbability_eq_exp_gap_mul"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -63145,6 +63244,50 @@
       "QuantumTheory.LinearResponse.LehmannTransitionData.integral_adiabaticTimeTerm_Ioi_zero"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (β ν d : ℝ),\n  ν ≠ 0 →\n    Complex.exp (Complex.I * ↑ν * ↑β) = 1 →\n      ∫ (τ : ℝ) in 0..β, Complex.exp ((↑d + Complex.I * ↑ν) * ↑τ) = (Complex.exp (↑d * ↑β) - 1) / (↑d + Complex.I * ↑ν)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.integral_matsubara_mode",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
+    "externalAxioms": [],
+    "docString": "Integrate an exponential spectral mode at a nonzero bosonic Matsubara energy,\nspecified by its periodic phase.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.integral_fermiDirac_sum_eq_complexEnergyResponse"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.integral_fermiDirac_sum_eq_complexEnergyResponse"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -155731,6 +155874,52 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) {τ : ℝ},\n  0 < τ →\n    connectedCorrelation\n        (⇑(SecondQuantization.Common.finiteGibbsExpectationLinearMap\n            (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β))\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel) =\n      ∑ i,\n        ∑ j,\n          leftKernel i j * rightKernel j i *\n            (↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β i) *\n                (1 - ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β j)) *\n              Complex.exp (↑(ε i - ε j) * ↑τ))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "externalAxioms": [],
+    "docString": "Diagonal free propagators collapse the connected four-index bubble to the\none-particle transition sum with occupied initial and unoccupied final modes.\nThis identity is for positive imaginary-time difference; equal-time ordering\nis not replaced by a one-sided limit.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEnergyResponse"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt",
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_ne",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEnergyResponse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (τ τ' : ℝ)\n  (expectation :\n    (SecondQuantization.Fermionic.OccupationFock Mode →ₗ[ℂ] SecondQuantization.Fermionic.OccupationFock Mode) →ₗ[ℂ] ℂ)\n  (leftKernel rightKernel : Mode → Mode → ℂ),\n  connectedCorrelation (⇑expectation) (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n      (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel) =\n    ∑ i,\n      ∑ j,\n        ∑ k,\n          ∑ l,\n            leftKernel i j * rightKernel k l *\n              (expectation\n                  (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.creation i) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.annihilation j) *\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.creation k) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.annihilation l))) -\n                expectation\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.creation i) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ\n                        (SecondQuantization.Common.FieldLabel.annihilation j)) *\n                  expectation\n                    (SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.creation k) *\n                      SecondQuantization.Fermionic.externalFieldOperator ε τ'\n                        (SecondQuantization.Common.FieldLabel.annihilation l)))",
     "standardAxioms": [
       "Classical.choice",
@@ -155775,7 +155964,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ)\n  (leftKernel rightKernel : Mode → Mode → ℂ) {τ τ' : ℝ},\n  τ' < τ →\n    connectedCorrelation\n        (⇑(SecondQuantization.Common.finiteGibbsExpectationLinearMap\n            (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β))\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n        (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ' rightKernel) =\n      ∑ i,\n        ∑ j,\n          ∑ k,\n            ∑ l,\n              leftKernel i j * rightKernel k l *\n                -(SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ j k τ τ' *\n                    SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ l i τ' τ)",
     "standardAxioms": [
       "Classical.choice",
@@ -155783,7 +155972,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -155794,15 +155983,19 @@
     "docString": "Finite free-fermion connected Euclidean bubble for two arbitrary number-conserving\none-body observables at strictly ordered imaginary times. With the canonical\nconvention `G = -⟨T c c†⟩`, the connected expectation is the negative of\nthe ordered two-Green contraction (the entrywise trace expansion).\nThis is the finite-mode version of Chen and Zhang, Phys. Rev. Lett. 114,\n126602 (2015), Supplemental Material, Eqs. (S5)–(S6), with their Green-function\nnormalization translated to the convention used here.\nNo interacting Wick factorization, equal-time identity, or frequency summation\nis asserted.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum"
+    ],
     "dependencies": [
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_four_fields",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.connected_four_fields_eq_green_product"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160280,15 +160473,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ) (i : Mode) {τ τ' : ℝ},\n  τ' < τ →\n    SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ i i τ τ' =\n      -(Complex.exp (-↑(τ - τ') * ↑(ε i)) * (Complex.exp (↑β * ↑(ε i - μ)) / (Complex.exp (↑β * ↑(ε i - μ)) + 1)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -160299,7 +160492,9 @@
     "docString": "`G₀,ᵢᵢ(τ, τ')` for `τ' < τ`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product"
+    ],
     "dependencies": [
       "SecondQuantization.Common.timeOrderedProduct_of_gt",
       "SecondQuantization.Fermionic.externalFieldOperator_annihilation",
@@ -160310,8 +160505,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160325,15 +160522,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ) (i : Mode) {τ τ' : ℝ},\n  τ < τ' →\n    SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ i i τ τ' =\n      Complex.exp (-↑(τ - τ') * ↑(ε i)) * (1 / (Complex.exp (↑β * ↑(ε i - μ)) + 1))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -160344,7 +160541,9 @@
     "docString": "`G₀,ᵢᵢ(τ, τ')` for `τ < τ'`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product"
+    ],
     "dependencies": [
       "SecondQuantization.Common.Statistics.zetaInt_fermion",
       "SecondQuantization.Common.timeOrderedProduct_of_lt",
@@ -160357,8 +160556,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160372,7 +160573,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ) {i j : Mode},\n  i ≠ j → ∀ (τ τ' : ℝ), SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ i j τ τ' = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -160380,7 +160581,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -160391,7 +160592,9 @@
     "docString": "`G₀,ᵢⱼ(τ, τ') = 0` for `i ≠ j`, at arbitrary imaginary times.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum"
+    ],
     "dependencies": [
       "SecondQuantization.Fermionic.externalFieldOperator_annihilation",
       "SecondQuantization.Fermionic.externalFieldOperator_creation",
@@ -160402,8 +160605,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161293,6 +161498,48 @@
       "SecondQuantization.Fermionic.adjoint_completedCreateField_vacuum",
       "SecondQuantization.Fermionic.completedAnticomm_adjoint_createField",
       "SecondQuantization.Fermionic.inner_completedBasisState_left"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  0 < β →\n    ∀ (n : ℕ),\n      0 < n →\n        ∀ (leftKernel rightKernel : Mode → Mode → ℂ),\n          have ν := 2 * Real.pi * ↑n / β;\n          ∫ (τ : ℝ) in 0..β,\n              Complex.exp (Complex.I * ↑ν * ↑τ) *\n                connectedCorrelation\n                  (⇑(SecondQuantization.Common.finiteGibbsExpectationLinearMap\n                      (SecondQuantization.Fermionic.fermionEnergy fun x => ε x - μ) β))\n                  (SecondQuantization.Fermionic.bilinearObservableInsertion ε τ leftKernel)\n                  (SecondQuantization.Fermionic.bilinearObservableInsertion ε 0 rightKernel) =\n            QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse\n              { energy := ε, probability := SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β,\n                matrixA := leftKernel, matrixB := rightKernel }\n              (Complex.I * ↑ν)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEnergyResponse",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "externalAxioms": [],
+    "docString": "Positive bosonic Matsubara coefficient of the actual connected free-fermion\nbilinear response, evaluated directly by integrating the imaginary-time bubble.\nThe resulting one-particle Lehmann table uses Fermi occupations (not normalized\none-particle Gibbs probabilities). The two oppositely oriented charged\npropagators have cancelling chemical-potential phases. Endpoint values do not\naffect the integral. No zero Matsubara mode, fermionic frequency-convolution\ntheorem, thermodynamic limit or metallic RA-only approximation is asserted.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.exp_bosonicMatsubaraEnergy_mul_beta",
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.integral_fermiDirac_sum_eq_complexEnergyResponse"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -184041,48 +184288,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (β ν d : ℝ),\n  ν ≠ 0 →\n    Complex.exp (Complex.I * ↑ν * ↑β) = 1 →\n      ∫ (τ : ℝ) in 0..β, Complex.exp ((↑d + Complex.I * ↑ν) * ↑τ) = (Complex.exp (↑d * ↑β) - 1) / (↑d + Complex.I * ↑ν)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara.0.QuantumTheory.LinearResponse.integral_matsubara_mode",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) {V : ℝ → H →L[ℂ] H} {β M : ℝ},\n  0 ≤ M →\n    (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n      Dyson.BoundedInteraction (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V) β M",
     "standardAxioms": [
       "Classical.choice",
@@ -185156,7 +185361,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1}\n  (T U :\n    ↥(SecondQuantization.Bosonic.CompletedFockSpace Mode) →ₗ.[ℂ] ↥(SecondQuantization.Bosonic.CompletedFockSpace Mode))\n  (a b : SecondQuantization.Bosonic.FockSpace Mode →ₗ[ℂ] SecondQuantization.Bosonic.FockSpace Mode),\n  (∀ (y : SecondQuantization.Bosonic.FockSpace Mode),\n      ∃ (h : SecondQuantization.Bosonic.algebraicToCompleted y ∈ T.domain),\n        ↑T ⟨SecondQuantization.Bosonic.algebraicToCompleted y, h⟩ =\n          SecondQuantization.Bosonic.algebraicToCompleted (a y)) →\n    (∀ (y : SecondQuantization.Bosonic.FockSpace Mode),\n        ∃ (h : SecondQuantization.Bosonic.algebraicToCompleted y ∈ U.domain),\n          ↑U ⟨SecondQuantization.Bosonic.algebraicToCompleted y, h⟩ =\n            SecondQuantization.Bosonic.algebraicToCompleted (b y)) →\n      ∀ (x : SecondQuantization.Bosonic.FockSpace Mode),\n        ∃ (h : SecondQuantization.Bosonic.algebraicToCompleted x ∈ (T.compOnDomain U).domain),\n          ↑(T.compOnDomain U) ⟨SecondQuantization.Bosonic.algebraicToCompleted x, h⟩ =\n            SecondQuantization.Bosonic.algebraicToCompleted ((a ∘ₗ b) x)",
+    "statement": "∀ {Mode : Type u_1}\n  (T U :\n    ↥(SecondQuantization.Bosonic.CompletedFockSpace Mode) →ₗ.[ℂ] ↥(SecondQuantization.Bosonic.CompletedFockSpace Mode))\n  (a b : SecondQuantization.Bosonic.FockSpace Mode →ₗ[ℂ] SecondQuantization.Bosonic.FockSpace Mode),\n  (∀ (y : SecondQuantization.Bosonic.FockSpace Mode),\n      ∃ (h : SecondQuantization.Bosonic.algebraicToCompleted y ∈ T.domain),\n        ↑T ⟨SecondQuantization.Bosonic.algebraicToCompleted y, h⟩ =\n          SecondQuantization.Bosonic.algebraicToCompleted (a y)) →\n    (∀ (y : SecondQuantization.Bosonic.FockSpace Mode),\n        ∃ (h : SecondQuantization.Bosonic.algebraicToCompleted y ∈ U.domain),\n          ↑U ⟨SecondQuantization.Bosonic.algebraicToCompleted y, h⟩ =\n            SecondQuantization.Bosonic.algebraicToCompleted (b y)) →\n      ∀ (x : SecondQuantization.Bosonic.FockSpace Mode),\n        ∃ (h : SecondQuantization.Bosonic.algebraicToCompleted x ∈ (T.compOnNaturalDomain U).domain),\n          ↑(T.compOnNaturalDomain U) ⟨SecondQuantization.Bosonic.algebraicToCompleted x, h⟩ =\n            SecondQuantization.Bosonic.algebraicToCompleted ((a ∘ₗ b) x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -185168,18 +185373,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnDomain_algebraicCore",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnNaturalDomain_algebraicCore",
     "module": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic",
     "externalAxioms": [],
-    "docString": "The algebraic-core intertwining property is stable under exact-domain composition.\nEach input core vector lies in the right operator's domain, and its image lies in the left\noperator's domain, so no unrestricted composition of unbounded operators is assumed.",
+    "docString": "The algebraic-core intertwining property is stable under natural-domain composition.\nEach input core vector lies in the right operator's domain, and its image lies in the left\noperator's domain, so no unrestricted composition of unbounded operators is assumed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.completedQuarticVertexOperator_algebraicCore_aux"
     ],
     "dependencies": [
-      "LinearPMap.compOnDomain_apply",
-      "LinearPMap.mem_compOnDomain_domain_iff"
+      "LinearPMap.compOnNaturalDomain_apply",
+      "LinearPMap.mem_compOnNaturalDomain_domain_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -185346,7 +185551,7 @@
     "name": "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.completedQuarticVertexOperator_algebraicCore_aux",
     "module": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic",
     "externalAxioms": [],
-    "docString": "Exact-domain quartic composition inherits the algebraic-core action by three applications\nof the generic composition lemma.",
+    "docString": "Natural-domain quartic composition inherits the algebraic-core action by three applications\nof the generic composition lemma.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -185356,7 +185561,7 @@
     "dependencies": [
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.algebraicToCompleted_mem_completedAnnihilateDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.algebraicToCompleted_mem_completedCreateDomain",
-      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnDomain_algebraicCore",
+      "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.compOnNaturalDomain_algebraicCore",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.completedAnnihilate_algebraicToCompleted",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Quartic.0.SecondQuantization.Bosonic.completedCreate_algebraicToCompleted"
     ],
@@ -191326,6 +191531,237 @@
       "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode),\n  ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β i) *\n        (1 - ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β j)) *\n      (Complex.exp (↑(ε i - ε j) * ↑β) - 1) =\n    ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β j) -\n      ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β i)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.integral_fermiDirac_sum_eq_complexEnergyResponse"
+    ],
+    "dependencies": [
+      "Complex.one_add_exp_ofReal_ne_zero",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.ofReal_fermiDiracOccupation_shifted",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.one_sub_ofReal_fermiDiracOccupation_shifted"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.integral_fermiDirac_sum_eq_complexEnergyResponse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (ε : Mode → ℝ) (β μ ν : ℝ),\n  ν ≠ 0 →\n    Complex.exp (Complex.I * ↑ν * ↑β) = 1 →\n      ∀ (leftKernel rightKernel : Mode → Mode → ℂ),\n        ∫ (τ : ℝ) in 0..β,\n            ∑ i,\n              ∑ j,\n                leftKernel i j * rightKernel j i *\n                  (↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β i) *\n                      (1 - ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β j)) *\n                    Complex.exp ((↑(ε i - ε j) + Complex.I * ↑ν) * ↑τ)) =\n          QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse\n            { energy := ε, probability := SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β,\n              matrixA := leftKernel, matrixB := rightKernel }\n            (Complex.I * ↑ν)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.integral_fermiDirac_sum_eq_complexEnergyResponse",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "externalAxioms": [],
+    "docString": "Scalar Fourier evaluation of the free transition sum, kept separate from\nFock operators so elaboration need not unfold the Gibbs functional.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEnergyResponse"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.integral_matsubara_mode",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEnergyResponse"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) {τ : ℝ},\n  0 < τ →\n    -(SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ j j τ 0 *\n          SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction ε β μ i i 0 τ) =\n      ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β i) *\n          (1 - ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β j)) *\n        Complex.exp (↑(ε i - ε j) * ↑τ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum"
+    ],
+    "dependencies": [
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_gt_self",
+      "SecondQuantization.Fermionic.grandCanonicalFreeGreenFunction_of_lt_self",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.ofReal_fermiDiracOccupation_shifted",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.one_sub_ofReal_fermiDiracOccupation_shifted"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ) (i : Mode),\n  ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β i) = (Complex.exp (↑β * ↑(ε i - μ)) + 1)⁻¹",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.ofReal_fermiDiracOccupation_shifted",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.one_sub_ofReal_fermiDiracOccupation_shifted"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.one_sub_ofReal_fermiDiracOccupation_shifted"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (β μ : ℝ) (i : Mode),\n  1 - ↑(SecondQuantization.Fermionic.fermiDiracOccupation (fun k => ε k - μ) β i) =\n    Complex.exp (↑β * ↑(ε i - μ)) / (Complex.exp (↑β * ↑(ε i - μ)) + 1)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.one_sub_ofReal_fermiDiracOccupation_shifted",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product"
+    ],
+    "dependencies": [
+      "Complex.one_add_exp_ofReal_ne_zero",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.ofReal_fermiDiracOccupation_shifted"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.fermiDirac_pair_matsubara_numerator",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction.0.SecondQuantization.Fermionic.neg_diagonal_green_product"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
