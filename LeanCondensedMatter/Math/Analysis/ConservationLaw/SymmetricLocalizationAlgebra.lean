@@ -77,7 +77,7 @@ theorem localizationCorrectionCurrentFlux_apply
   change
     LinearMap.symmetrizedProduct (K := K) (LinearMap.symmetrizedProduct (K := K) (N α) velocity) m -
       LinearMap.symmetrizedProduct (K := K) (N α) (LinearMap.symmetrizedProduct (K := K) velocity m) = _
-  rw [LinearMap.symmetrizedProduct_nested, add_comm, add_sub_cancel_right]
+  exact LinearMap.symmetrizedProduct_associator (N α) velocity m
 
 /-- The nested flux is exactly the symmetrized flux plus localization correction. -/
 theorem nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction
