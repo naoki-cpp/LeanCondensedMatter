@@ -124,6 +124,9 @@ theorem PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions
   refine Nat.ModEq.sum (n := 2) fun q _ => ?_
   refine (pairing.pairEndpointInversionCount_modEq_crossesIndicator
     (left p) (right q) (hdisjoint p q)).symm.trans ?_
+  change pairEndpointInversionCount (left p).1 (right q).1 % 2 =
+    (∑ i : Fin 2, ∑ j : Fin 2,
+      if rightPos (rightEquiv (q, j)) < leftPos (leftEquiv (p, i)) then 1 else 0) % 2
   apply congrArg (fun n : ℕ => n % 2)
   rw [pairEndpointInversionCount_eq_of_eq_or_swap _ _
     (leftPos (leftEquiv (p, 0)), leftPos (leftEquiv (p, 1)))
