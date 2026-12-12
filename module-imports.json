@@ -147,7 +147,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval",
@@ -191,7 +191,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/ConservationLaw/FluxBalanceLaw.lean",
       "imports": [],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",

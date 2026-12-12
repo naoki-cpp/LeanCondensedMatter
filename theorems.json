@@ -16532,46 +16532,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid Test]\n  [inst_2 : _root_.Module K Test] [inst_3 : AddCommMonoid OneForm] [inst_4 : _root_.Module K OneForm] {A : Type u_4}\n  [inst_5 : Ring A] [inst_6 : Algebra K A] (Φ : Test →ₗ[K] A) (m velocity : A) (d : Test →ₗ[K] OneForm)\n  (N : OneForm →ₗ[K] A),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d →\n    ∀ (R : ConservationLaw.DifferentialCurrentRepresentation d Φ),\n      ↑R ∘ₗ d = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "ConservationLaw.currentEquivalent_nestedSymmetrizedCurrentFlux",
-    "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
-    "externalAxioms": [],
-    "docString": "Any representative of a transport already represented by the nested flux agrees with that\nflux on exact differentials, regardless of how the original transport was obtained.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "ConservationLaw.exists_current_eq_symmetrized_add_correction_add_invisible"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "ConservationLaw.exists_current_eq_symmetrized_add_correction_add_invisible"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
     "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid Test]\n  [inst_2 : _root_.Module K Test] [inst_3 : AddCommMonoid OneForm] [inst_4 : _root_.Module K OneForm] {A : Type u_4}\n  [inst_5 : Ring A] [inst_6 : Algebra K A] (Φ : Test →ₗ[K] A) (m velocity : A) (d : Test →ₗ[K] OneForm)\n  (N : OneForm →ₗ[K] A),\n  Φ = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d →\n    ∀ (R : ConservationLaw.DifferentialCurrentRepresentation d Φ),\n      ∃ K_1,\n        K_1 ∘ₗ d = 0 ∧\n          ↑R =\n            ConservationLaw.symmetrizedCurrentFlux velocity m N +\n                ConservationLaw.localizationCorrectionCurrentFlux velocity m N +\n              K_1",
     "standardAxioms": [
@@ -16592,7 +16552,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "ConservationLaw.currentEquivalent_nestedSymmetrizedCurrentFlux",
       "ConservationLaw.nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction"
     ],
     "crossModuleDirectWrapper": false,
@@ -16888,7 +16847,9 @@
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "ConservationLaw.pairFlux_apply"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -16978,6 +16939,54 @@
     ],
     "compiledConsumerCount": 3,
     "axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_5} {I : Type u_6} {V : Type u_7} [inst : Field R] [inst_1 : AddCommGroup V] [inst_2 : _root_.Module R V]\n  [inst_3 : Fintype I] (B : I → I → V) (a : I → I → R), (ConservationLaw.pairFlux B) a = 2⁻¹ • ∑ x, ∑ y, a x y • B x y",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "ConservationLaw.pairFlux_apply",
+    "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ConservationLaw.map_pairFlux_of_equiv",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ConservationLaw.map_pairFlux_of_equiv",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -30109,88 +30118,6 @@
       "LinearMap.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {𝕜 : Type u_1} {V : Type u_2} [inst : NontriviallyNormedField 𝕜] [inst_1 : AddCommGroup V]\n  [inst_2 : _root_.Module 𝕜 V] {F : 𝕜 → V} {F' : V} {g : 𝕜 → 𝕜} {g' A : 𝕜},\n  HasAlgebraicDerivAt F F' (g A) → HasDerivAt g g' A → HasAlgebraicDerivAt (fun z => F (g z)) (g' • F') A",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "HasAlgebraicDerivAt.comp",
-    "module": "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
-    "externalAxioms": [],
-    "docString": "Reparametrizing an algebraic-vector-valued family by a scalar differentiable map obeys the\nchain rule.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "HasAlgebraicDerivAt.comp_const_mul_zero"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "HasAlgebraicDerivAt.comp_const_mul_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {𝕜 : Type u_1} {V : Type u_2} [inst : NontriviallyNormedField 𝕜] [inst_1 : AddCommGroup V]\n  [inst_2 : _root_.Module 𝕜 V] {F : 𝕜 → V} {F' : V},\n  HasAlgebraicDerivAt F F' 0 → ∀ (c : 𝕜), HasAlgebraicDerivAt (fun z => F (c * z)) (c • F') 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "HasAlgebraicDerivAt.comp_const_mul_zero",
-    "module": "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
-    "externalAxioms": [],
-    "docString": "Scaling the source of a family at zero multiplies its algebraic derivative.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "HasAlgebraicDerivAt.comp"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147455,7 +147382,9 @@
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent_eq_bondSum",
       "SecondQuantization.Fermionic.Lattice.isSelfAdjoint_boundedDirectionalCurrent"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "ConservationLaw.pairFlux_apply"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -147501,6 +147430,7 @@
     ],
     "dependencies": [
       "ConservationLaw.map_pairFlux_of_equiv",
+      "ConservationLaw.pairFlux_apply",
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation"
@@ -147722,6 +147652,7 @@
     ],
     "dependencies": [
       "ConservationLaw.map_pairFlux_of_equiv",
+      "ConservationLaw.pairFlux_apply",
       "SecondQuantization.Fermionic.Lattice.boundedBondContact_siteCovariance",
       "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent.0.SecondQuantization.Fermionic.Lattice.bondCoordinate_comp_sitePermutation"
