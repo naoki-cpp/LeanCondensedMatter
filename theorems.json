@@ -25332,7 +25332,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} (P : Finpartition a)\n  (Q : (i : Finset α) → i ∈ P.parts → Finpartition i), P.bind Q ≤ P",
     "standardAxioms": [
       "Classical.choice",
@@ -25340,7 +25340,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -25351,16 +25351,12 @@
     "docString": "A partition obtained by independently refining every block refines the original partition.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "Finpartition.sum_Iic_mu_partitionProduct_eq"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Finpartition.sum_Iic_mu_partitionProduct_eq"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25897,6 +25893,7 @@
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
+      "Finpartition.sum_Iic_mu_partitionProduct_eq",
       "Finpartition.weightedCumulantFromMoment_one"
     ],
     "dependencies": [
@@ -25907,9 +25904,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
+      "Finpartition.sum_Iic_mu_partitionProduct_eq",
       "Finpartition.weightedCumulantFromMoment_one"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26243,7 +26241,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -26255,8 +26253,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.mu_eq_prod_factorial",
-      "Finpartition.sum_Iic_mu_partitionProduct_eq"
+      "Finpartition.mu_eq_prod_factorial"
     ],
     "dependencies": [
       "Finpartition.restrict_self_part_eq_top",
@@ -26267,10 +26264,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.mu_eq_prod_factorial",
-      "Finpartition.sum_Iic_mu_partitionProduct_eq"
+      "Finpartition.mu_eq_prod_factorial"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26470,7 +26466,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -26482,17 +26478,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.sum_Iic_mu_partitionProduct_eq",
       "Finpartition.sum_Iic_partitionProduct_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.sum_Iic_mu_partitionProduct_eq",
       "Finpartition.sum_Iic_partitionProduct_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27069,7 +27063,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {a : Finset α} (σ : Finpartition a)\n  (Q : (B : Finset α) → B ∈ σ.parts → Finpartition B) {B : Finset α} (hB : B ∈ σ.parts), (σ.bind Q).restrict ⋯ = Q B hB",
     "standardAxioms": [
       "Classical.choice",
@@ -27077,7 +27071,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -27088,18 +27082,14 @@
     "docString": "Binding blockwise partitions and restricting to one original block recovers that partition.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "Finpartition.sum_Iic_mu_partitionProduct_eq"
-    ],
+    "dependents": [],
     "dependencies": [
       "Finpartition.eq_of_inf_ne_bot"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Finpartition.sum_Iic_mu_partitionProduct_eq"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27340,7 +27330,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -27352,17 +27342,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.sum_Iic_mu_partitionProduct_eq",
       "Finpartition.sum_Iic_partitionProduct_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.sum_Iic_mu_partitionProduct_eq",
       "Finpartition.sum_Iic_partitionProduct_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27397,11 +27385,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Finpartition.bind_le",
-      "Finpartition.mu_eq_prod_restrict",
-      "Finpartition.partitionProduct_bind",
-      "Finpartition.restrict_bind_eq",
-      "Finpartition.sum_Iic_eq_prod_sum_of_bind"
+      "Finpartition.momentFromCumulant_cumulantFromMoment",
+      "Finpartition.sum_Iic_partitionProduct_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -27442,6 +27427,7 @@
     "dependents": [
       "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
+      "Finpartition.sum_Iic_mu_partitionProduct_eq",
       "Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq"
     ],
     "dependencies": [
@@ -27454,9 +27440,10 @@
     "compiledConsumers": [
       "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
+      "Finpartition.sum_Iic_mu_partitionProduct_eq",
       "Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34516,96 +34503,8 @@
     "dependents": [],
     "dependencies": [
       "LeanCondensedMatter.Crystal.latticePointGroup.exists_basis_shortest_first_vector",
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_integerShear_reduced",
       "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction.0.LeanCondensedMatter.Crystal.latticePointGroup.integerShearBasis_apply_one",
       "_private.LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction.0.LeanCondensedMatter.Crystal.latticePointGroup.integerShearBasis_apply_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    0 < G 0 0 →\n      ∃ n,\n        |G 0 1 - ↑n * G 0 0| ≤ G 0 0 / 2 ∧\n          have T := !![1, -↑n; 0, 1];\n          T.transpose * G * T =\n            !![G 0 0, G 0 1 - ↑n * G 0 0; G 0 1 - ↑n * G 0 0, G 1 1 - 2 * ↑n * G 0 1 + ↑n ^ 2 * G 0 0]",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_integerShear_reduced",
-    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
-    "externalAxioms": [],
-    "docString": "Every positive planar first Gram coefficient admits an integer shear\nthat reduces the off-diagonal entry to at most half of that coefficient in\nabsolute value. This is the size-reduction step of Gauss lattice reduction;\nit does not yet assert the ordering of the two diagonal coefficients.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gauss_reduced_basis",
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_swapShear_descends"
-    ],
-    "dependencies": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.gram_integerShear"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gauss_reduced_basis",
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_swapShear_descends"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    0 < G 1 1 →\n      G 1 1 < G 0 0 →\n        ∃ n,\n          |G 0 1 - ↑n * G 1 1| ≤ G 1 1 / 2 ∧\n            have U := !![0, 1; 1, -↑n];\n            (U.transpose * G * U) 0 0 < G 0 0 ∧\n              U.transpose * G * U =\n                !![G 1 1, G 0 1 - ↑n * G 1 1; G 0 1 - ↑n * G 1 1, G 0 0 - 2 * ↑n * G 0 1 + ↑n ^ 2 * G 1 1]",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_swapShear_descends",
-    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
-    "externalAxioms": [],
-    "docString": "If the second primitive vector is shorter than the first, swapping the\nvectors and size-reducing by an integer shear gives a new primitive basis\nwhose first squared length strictly decreases and whose off-diagonal Gram\ncoefficient is at most half that first squared length.\n\nThis is the descent step of the Gauss algorithm. Termination requires an\nadditional discreteness argument for the squared lengths of lattice vectors.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_integerShear_reduced",
-      "LeanCondensedMatter.Crystal.latticePointGroup.gram_integerSwapShear"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -34776,18 +34675,16 @@
     "directWrapperOf": null,
     "dependents": [
       "LeanCondensedMatter.Crystal.latticePointGroup.exists_basis_shortest_first_vector",
-      "LeanCondensedMatter.Crystal.latticePointGroup.finite",
-      "LeanCondensedMatter.Crystal.latticePointGroup.not_exists_bounded_strict_norm_sq_descent"
+      "LeanCondensedMatter.Crystal.latticePointGroup.finite"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LeanCondensedMatter.Crystal.latticePointGroup.exists_basis_shortest_first_vector",
-      "LeanCondensedMatter.Crystal.latticePointGroup.finite",
-      "LeanCondensedMatter.Crystal.latticePointGroup.not_exists_bounded_strict_norm_sq_descent"
+      "LeanCondensedMatter.Crystal.latticePointGroup.finite"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34881,90 +34778,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    ∀ (n : ℤ),\n      have T := !![1, -↑n; 0, 1];\n      T.transpose * G * T = !![G 0 0, G 0 1 - ↑n * G 0 0; G 0 1 - ↑n * G 0 0, G 1 1 - 2 * ↑n * G 0 1 + ↑n ^ 2 * G 0 0]",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.latticePointGroup.gram_integerShear",
-    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
-    "externalAxioms": [],
-    "docString": "The elementary integral shear `e₂ ↦ e₂ - n e₁` changes the Gram\ncoefficients by the standard binary-quadratic-form substitution. Together\nwith `integerShear_det`, this is a primitive lattice-basis operation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_integerShear_reduced"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_integerShear_reduced"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (G : Matrix (Fin 2) (Fin 2) ℝ),\n  G 0 1 = G 1 0 →\n    ∀ (n : ℤ),\n      have U := !![0, 1; 1, -↑n];\n      U.transpose * G * U = !![G 1 1, G 0 1 - ↑n * G 1 1; G 0 1 - ↑n * G 1 1, G 0 0 - 2 * ↑n * G 0 1 + ↑n ^ 2 * G 1 1]",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.latticePointGroup.gram_integerSwapShear",
-    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
-    "externalAxioms": [],
-    "docString": "Under the swap-and-shear primitive basis change\n`e₁' = e₂`, `e₂' = e₁ - n e₂`, the Gram coefficients transform\nby the binary quadratic form substitution with the shorter vector first.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_swapShear_descends"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.exists_gram_swapShear_descends"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] {ι : Type u_2} (L : Submodule ℤ V)\n  (b : Module.Basis ι ℤ ↥L) (g : ↥(Crystal.latticePointGroup L)),\n  (Matrix.gram ℝ fun i => ↑((Crystal.latticePointGroup.restrict L g) (b i))) = Matrix.gram ℝ fun i => ↑(b i)",
     "standardAxioms": [
       "Classical.choice",
@@ -34997,82 +34810,6 @@
       "LeanCondensedMatter.Crystal.latticePointGroup.ofIntegralLinearEquivGramPreserving_restrict"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (n : ℤ), !![1, -n; 0, 1].det = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.latticePointGroup.integerShear_det",
-    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
-    "externalAxioms": [],
-    "docString": "An integer shear of a planar primitive basis is unimodular.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (n : ℤ), !![0, 1; 1, -n].det = -1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.latticePointGroup.integerSwapShear_det",
-    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
-    "externalAxioms": [],
-    "docString": "Swapping the planar basis vectors and then applying an integer shear\nis an integral primitive basis change of determinant minus one.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35154,46 +34891,6 @@
     "dependencies": [
       "LeanCondensedMatter.Crystal.latticePointGroup.mem_representation_range_iff_gram",
       "_private.LeanCondensedMatter.Crystal.LatticePointGroup.Gram.0.LeanCondensedMatter.Crystal.latticePointGroup.gram_matrix_congruence"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] [FiniteDimensional ℝ V]\n  (L : Submodule ℤ V) [DiscreteTopology ↥L] (R : ℝ),\n  ¬∃ v, (∀ (n : ℕ), ‖v n‖ ≤ R) ∧ ∀ (n : ℕ), ‖v (n + 1)‖ ^ 2 < ‖v n‖ ^ 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.latticePointGroup.not_exists_bounded_strict_norm_sq_descent",
-    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
-    "externalAxioms": [],
-    "docString": "An infinite sequence of lattice vectors cannot remain bounded while its\nsquared norms strictly decrease at every step. Applied to the first vectors\nof successive primitive bases, this rules out infinitely many swap-and-shear\ndescent steps from a fixed initial metric.\n\nThis rules out infinite descent; it does not implement the iteration or\ntrack the basis transformations between steps.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.finite_lattice_vectors_norm_le"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
