@@ -564,7 +564,8 @@ theorem ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected
     have hx : (layout.vertexEquiv S x).1 = e
         ⟨d.vertexGraph.componentBlock x, d.vertexGraph.componentBlock_mem_componentPartition x⟩ :=
       Subtype.ext ((d.externalBlockLayout_vertexPart hVac anchor x).trans
-        (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac _).symm)
+        (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac
+          ⟨d.vertexGraph.componentBlock x, d.vertexGraph.componentBlock_mem_componentPartition x⟩).symm)
     rw [hx]
     calc
       _ ↔ (⟨d.vertexGraph.componentBlock x,
@@ -582,16 +583,16 @@ theorem ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected
   have hC : C.1 ∈ D.vertexGraph.componentPartitionOn.parts := by
     rw [d.vertexDiagram_componentPartition]
     exact C.2
-  let φ : (F B).vertexGraph ≃g (D.restrictComponent hC).vertexGraph where
-    toEquiv := j.symm
-    map_rel_iff' := by
-      intro u v
-      rw [D.restrictComponent_adj_iff hC]
-      change D.vertexGraph.Adj
-          (d.vertexDiagramGraphIso ((layout.vertexEquiv S).symm ⟨B, u⟩))
-          (d.vertexDiagramGraphIso ((layout.vertexEquiv S).symm ⟨B, v⟩)) ↔ _
-      rw [d.vertexDiagramGraphIso.map_rel_iff', ← hRound]
-      exact (layout.blockGraphEmbedding S F B).map_adj_iff
+  let φ : (F B).vertexGraph ≃g (D.restrictComponent hC).vertexGraph :=
+    { toEquiv := j.symm
+      map_rel_iff' := by
+        intro u v
+        rw [D.restrictComponent_adj_iff hC]
+        change D.vertexGraph.Adj
+            (d.vertexDiagramGraphIso ((layout.vertexEquiv S).symm ⟨B, u⟩))
+            (d.vertexDiagramGraphIso ((layout.vertexEquiv S).symm ⟨B, v⟩)) ↔ _
+        rw [d.vertexDiagramGraphIso.map_rel_iff']
+        simpa only [hRound] using (layout.blockGraphEmbedding S F B).map_adj_iff (a := u) (b := v) }
   exact φ.preconnected_iff.mpr (D.restrictComponent_isConnected hC).1
 
 /-- For an assembly of connected local diagrams, extracting the physical
