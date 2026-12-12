@@ -3,6 +3,7 @@ Copyright (c) 2026 Naoki Yano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
+import LeanCondensedMatter.Crystal.PointGroup
 import Mathlib.Algebra.Module.ZLattice.Basic
 import Mathlib.Algebra.Module.Submodule.Map
 import Mathlib.Algebra.Order.Round
@@ -134,22 +135,6 @@ theorem exists_gram_swapShear_descends
     · rw [hGram]
       simpa using hLess
     · exact hGram
-
-/-- A discrete integral submodule of a finite-dimensional real normed space
-has only finitely many vectors of bounded norm. In particular, the first
-squared length of any primitive lattice basis takes values in a finite set
-as long as it remains below a fixed bound. -/
-theorem finite_lattice_vectors_norm_le [FiniteDimensional ℝ V]
-    (L : Submodule ℤ V) [DiscreteTopology L] (R : ℝ) :
-    {x : L | ‖x‖ ≤ R}.Finite := by
-  have hClosed : IsClosed (L : Set V) := by
-    change IsClosed ((L.toAddSubgroup : AddSubgroup V) : Set V)
-    infer_instance
-  letI : ProperSpace L := ProperSpace.of_isClosed hClosed
-  have hCompact : IsCompact (Metric.closedBall (0 : L) R) :=
-    isCompact_closedBall (0 : L) R
-  have hFinite := hCompact.finite_of_discrete
-  simpa only [Metric.closedBall, Set.mem_ofPred_eq, dist_zero_right] using hFinite
 
 /-- Among all integral bases of a discrete planar lattice, there is a basis
 whose first vector has globally minimal norm. Its first vector is no longer
