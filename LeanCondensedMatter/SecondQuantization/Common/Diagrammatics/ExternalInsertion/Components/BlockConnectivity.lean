@@ -77,34 +77,6 @@ theorem ExternalInsertionBlockLayout.sourceEquiv_fst
       layout.partition.part e := by
   rfl
 
-/-- Independent assembly of preconnected local diagrams has exactly the
-prescribed external connected-component partition. This is a statement
-about actual assembled pairings, not a postulated partition of diagrams. -/
-theorem ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
-    externalComponentPartition (layout.assembleDiagram S F).vertexGraph =
-      layout.partition := by
-  classical
-  have howner (e f : Fin (2 * E)) :
-      (layout.sourceEquiv e).1 = (layout.sourceEquiv f).1 ↔
-        f ∈ layout.partition.part e := by
-    rw [Subtype.ext_iff, layout.sourceEquiv_fst, layout.sourceEquiv_fst, eq_comm]
-    exact (layout.partition.mem_part_iff_part_eq_part
-      (Finset.mem_univ f) (Finset.mem_univ e)).symm
-  have hpart (e : Fin (2 * E)) :
-      (externalComponentPartition (layout.assembleDiagram S F).vertexGraph).part e =
-        layout.partition.part e := by
-    ext f
-    rw [mem_externalComponentPartition_part,
-      layout.assembleDiagram_reachable_iff_same_block S F hconnected]
-    simpa only [layout.vertexEquiv_external] using (howner e f)
-  exact Finpartition.eq_of_part_eq_on _ _ (fun e _ => hpart e)
-
 /-- The ordinary partition of all vertices prescribed by the external blocks
 and their interaction fibers. The partition is independent of the labels and pairings. -/
 noncomputable def ExternalInsertionBlockLayout.vertexPartition
@@ -197,6 +169,25 @@ theorem ExternalInsertionBlockLayout.vertexPartition_injective :
         exact Subtype.ext (howner v)
       cases hfunc
       rfl
+
+/-- Independent assembly of preconnected local diagrams has exactly the
+prescribed external connected-component partition. This is a statement
+about actual assembled pairings, not a postulated partition of diagrams. -/
+theorem ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram
+    {ExternalLabel InternalLabel : Type*}
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (F : ∀ B : layout.partition.parts,
+      ExternalInsertionDiagram ExternalLabel InternalLabel
+        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
+    (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
+    externalComponentPartition (layout.assembleDiagram S F).vertexGraph =
+      layout.partition := by
+  apply Finpartition.eq_of_part_eq_on
+  intro e _
+  rw [externalComponentPartition_part_eq_toLeft_componentBlock]
+  change ((layout.assembleDiagram S F).vertexGraph.componentPartition.part (Sum.inl e)).toLeft = _
+  rw [layout.componentPartition_assembleDiagram S F hconnected,
+    layout.vertexPartition_part_toLeft, layout.vertexEquiv_external, layout.sourceEquiv_fst]
 
 /-- The physical connected component's external sector is exactly
 the prescribed source-partition block. Together with the full-vertex
@@ -606,8 +597,8 @@ theorem ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected
     (B : (d.externalBlockLayout hVac).partition.parts) :
     ((d.externalBlockLayout hVac).restrictBlock (Finset.univ : Finset (Fin N)) d
       (d.externalBlockLayout_partner_block hVac) B).vertexGraph.Preconnected := by
-  let S : Finset (Fin N) := Finset.univ
   classical
+  let S : Finset (Fin N) := Finset.univ
   let layout := d.externalBlockLayout hVac
   let F := layout.restrictBlock S d (d.externalBlockLayout_partner_block hVac)
   have hRound : layout.assembleDiagram S F = d :=
