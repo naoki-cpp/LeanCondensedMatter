@@ -36,7 +36,6 @@ assigned interaction blocks. This is a restriction of the existing
 physical size/shuffle equivalence, not a second enumeration. -/
 noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalFixedSizeEquiv
     {ExternalLabel InternalLabel : Type*}
-    (anchor : Fin (2 * E))
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     (size : π.parts → ℕ) :
@@ -46,14 +45,14 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalFixedSizeEq
         externalComponentPartition d.1.vertexGraph = π} //
       ((ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
         (E := E) (N := N) (ExternalLabel := ExternalLabel)
-        (InternalLabel := InternalLabel) anchor π heven) d).1.1 = size} ≃
+        (InternalLabel := InternalLabel) π heven) d).1.1 = size} ≃
       Σ τ : Combinatorics.FamilySlotShuffleTo size N,
         (ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).ConnectedBlockFamily
           (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) := by
   classical
   let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
     (E := E) (N := N) (ExternalLabel := ExternalLabel)
-    (InternalLabel := InternalLabel) anchor π heven
+    (InternalLabel := InternalLabel) π heven
   let assoc := Equiv.sigmaAssoc
     (fun s : π.parts → ℕ => fun τ : Combinatorics.FamilySlotShuffleTo s N =>
       (((ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv
