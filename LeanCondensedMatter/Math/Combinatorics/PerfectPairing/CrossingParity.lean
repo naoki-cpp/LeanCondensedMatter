@@ -13,7 +13,8 @@ set_option linter.style.header false
 
 For two normalized pairs with disjoint endpoints, geometric crossing is equivalent to odd parity of
 the four cross-pair endpoint comparisons. The result depends only on the order of the endpoints,
-not on their representation as finite positions.
+not on their representation as finite positions. This is the local form of the usual
+Pfaffian matching sign (see *Determinants and Perfect Matchings*, https://arxiv.org/abs/1106.1465).
 
 A dependent family of normalized pairs splits the global crossing count into oriented component
 contributions. The same endpoint-inversion law controls residual inter-component crossing parity,
@@ -123,9 +124,6 @@ theorem PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions
   refine Nat.ModEq.sum (n := 2) fun q _ => ?_
   refine (pairing.pairEndpointInversionCount_modEq_crossesIndicator
     (left p) (right q) (hdisjoint p q)).symm.trans ?_
-  change pairEndpointInversionCount (left p).1 (right q).1 % 2 =
-    (∑ i : Fin 2, ∑ j : Fin 2,
-      if rightPos (rightEquiv (q, j)) < leftPos (leftEquiv (p, i)) then 1 else 0) % 2
   apply congrArg (fun n : ℕ => n % 2)
   rw [pairEndpointInversionCount_eq_of_eq_or_swap _ _
     (leftPos (leftEquiv (p, 0)), leftPos (leftEquiv (p, 1)))
@@ -175,30 +173,25 @@ section GeometricParity
 
 variable {α ι : Type*} [Fintype α] [LinearOrder α] [Fintype ι] [LinearOrder ι]
 
-private noncomputable def crossIndicator (pairing : PairingOn α) (e : ι ≃ pairing.NormalizedPair)
-    (k l : ι) : ℕ :=
-  if OrientedCrosses (e k).1 (e l).1 then 1 else 0
-
 variable [LocallyFiniteOrderTop ι] [LocallyFiniteOrderBot ι]
 
-private theorem crossingCount_eq_sum_Ioi_crossIndicator (pairing : PairingOn α)
+private theorem crossingCount_eq_sum_Ioi_crossesIndicator (pairing : PairingOn α)
     (e : ι ≃ pairing.NormalizedPair) :
     pairing.crossingCount =
-      ∑ k : ι, ∑ l ∈ Finset.Ioi k,
-        (crossIndicator pairing e k l + crossIndicator pairing e l k) := by
+      ∑ k : ι, ∑ l ∈ Finset.Ioi k, if Crosses (e k).1 (e l).1 then 1 else 0 := by
   classical
-  have hdiag : ∀ k : ι, crossIndicator pairing e k k = 0 :=
-    fun k => ite_eq_right (not_orientedCrosses_self _)
+  let f (k l : ι) : ℕ := if OrientedCrosses (e k).1 (e l).1 then 1 else 0
   rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv e]
+  change (∑ k : ι, ∑ l : ι, f k l) = _
   calc
-    (∑ k : ι, ∑ l : ι, crossIndicator pairing e k l) =
-        ∑ k : ι, ∑ l ∈ ({k} : Finset ι)ᶜ, crossIndicator pairing e k l :=
+    _ = ∑ k : ι, ∑ l ∈ ({k} : Finset ι)ᶜ, f k l :=
       Finset.sum_congr rfl fun k _ => by
-        rw [← Finset.sum_erase_add Finset.univ (crossIndicator pairing e k)
-          (Finset.mem_univ k), hdiag k, add_zero, ← Finset.compl_singleton]
-    _ = _ :=
-      (Finset.sum_sum_Ioi_add_eq_sum_sum_off_diag
-        (fun k l => crossIndicator pairing e l k)).symm
+        rw [← Finset.sum_erase_add Finset.univ (f k) (Finset.mem_univ k),
+          show f k k = 0 from ite_eq_right (not_orientedCrosses_self _),
+          add_zero, ← Finset.compl_singleton]
+    _ = ∑ k : ι, ∑ l ∈ Finset.Ioi k, (f k l + f l k) :=
+      (Finset.sum_sum_Ioi_add_eq_sum_sum_off_diag (fun k l => f l k)).symm
+    _ = _ := by simp only [f, orientedCrossesIndicator_add]
 
 /-- The inversion sum over unordered pairs in any ordered presentation has the parity of
 the pairing's crossing count, regardless of each pair's endpoint orientation. -/
@@ -208,13 +201,10 @@ theorem PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
     (∑ k : ι, ∑ l ∈ Finset.Ioi k, pairEndpointInversionCount (present k) (present l)) % 2 =
       pairing.crossingCount % 2 := by
   classical
-  rw [crossingCount_eq_sum_Ioi_crossIndicator pairing e]
+  rw [crossingCount_eq_sum_Ioi_crossesIndicator pairing e]
   refine Nat.ModEq.sum (n := 2) fun k _ => ?_
   refine Nat.ModEq.sum (n := 2) fun l hl => ?_
-  change pairEndpointInversionCount (present k) (present l) % 2 =
-    (crossIndicator pairing e k l + crossIndicator pairing e l k) % 2
-  rw [pairEndpointInversionCount_eq_of_eq_or_swap _ _ _ _ (hpres k) (hpres l),
-    crossIndicator, crossIndicator, orientedCrossesIndicator_add]
+  rw [pairEndpointInversionCount_eq_of_eq_or_swap _ _ _ _ (hpres k) (hpres l)]
   exact pairing.pairEndpointInversionCount_modEq_crossesIndicator (e k) (e l)
     (fun h => (ne_of_lt (Finset.mem_Ioi.1 hl)) (e.injective h))
 
