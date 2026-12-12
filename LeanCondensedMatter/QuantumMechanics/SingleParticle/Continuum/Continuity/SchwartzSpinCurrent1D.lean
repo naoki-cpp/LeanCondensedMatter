@@ -51,25 +51,6 @@ noncomputable def schwartzSpinOperatorLinear
   ((FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) (ι := Fin 2)).restrictScalars ℝ).comp
     (QuantumTheory.SpinHalf.spinMatrix ℏ)
 
-/-- With velocity fixed, the one-particle symmetrized spin-current density is real-linear in the
-spin-space component vector. -/
-noncomputable def schwartzSpinCurrentDensityLinear1D
-    (ℏ κ : ℝ) :
-    QuantumTheory.SpinHalf.SpinSpace →ₗ[ℝ]
-      (SchwartzSpinorOneParticle1D →ₗ[ℂ] SchwartzSpinorOneParticle1D) :=
-  ((_root_.LinearMap.symmetrizedProduct (K := ℂ)
-      (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)).restrictScalars ℝ).comp
-    (schwartzSpinOperatorLinear ℏ)
-
-@[simp]
-theorem schwartzSpinCurrentDensityLinear1D_apply
-    (ℏ κ : ℝ) (spinComponent : QuantumTheory.SpinHalf.SpinSpace) :
-    schwartzSpinCurrentDensityLinear1D ℏ κ spinComponent =
-      _root_.LinearMap.symmetrizedProduct (K := ℂ)
-        (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
-        (schwartzSpinOperatorLinear ℏ spinComponent) :=
-  rfl
-
 /-- The componentwise velocity-generated flux is a differential current for the spinor Schrödinger
 localization transport. -/
 theorem schwartzSpinorVelocityLocalizationFlux_eq_comp1D
@@ -129,7 +110,9 @@ theorem schwartzSpinCurrentRepresentation1D_currentDensity
     (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial)
     (internalH : InternalSpace.PauliMatrix) (spinComponent : QuantumTheory.SpinHalf.SpinSpace) :
     (schwartzSpinCurrentRepresentation1D ℏ κ potential internalH spinComponent).val =
-      schwartzSpinCurrentDensityLinear1D ℏ κ spinComponent :=
+      _root_.LinearMap.symmetrizedProduct (K := ℂ)
+        (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
+        (schwartzSpinOperatorLinear ℏ spinComponent) :=
   rfl
 
 /-- The symmetrized spin current simplifies from `1/2 {v,S(n)}` to `v S(n)`. -/
@@ -158,8 +141,7 @@ theorem schwartzSpinCurrentRepresentation1D_currentDensity_eq_velocity_comp_spin
     (schwartzSpinCurrentRepresentation1D ℏ κ potential internalH spinComponent).val =
       (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ).comp
         (schwartzSpinOperatorLinear ℏ spinComponent) := by
-  rw [schwartzSpinCurrentRepresentation1D_currentDensity,
-    schwartzSpinCurrentDensityLinear1D_apply]
+  rw [schwartzSpinCurrentRepresentation1D_currentDensity]
   exact symmetrizedSpinCurrent_eq_velocity_comp_spin ℏ κ spinComponent
 
 /-- The canonical localized spin source/torque is generated only by the internal Hamiltonian
