@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
 import LeanCondensedMatter.Models.RashbaExchange.Current
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
@@ -31,32 +32,22 @@ open QuantumTheory.LinearResponse
 
 noncomputable section
 
-/-- Conventional (not torque-dipole-completed) spin current at one Rashba momentum point.
-The supplied polarization is a real spin-space vector, not a Pauli-axis label. -/
-noncomputable def conventionalSpinCurrentMatrix
-    (params : HamiltonianParameters) (direction : Fin 2)
-    (px py spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace) :
-    InternalSpace.PauliMatrix :=
-  (1 / 2 : ℂ) •
-    (velocityOperator params direction px py *
-        QuantumTheory.SpinHalf.spinMatrix spinScale component +
-      QuantumTheory.SpinHalf.spinMatrix spinScale component *
-        velocityOperator params direction px py)
-
 /-- The Rashba spin-orbit term cancels from the conventional out-of-plane spin current:
 `{v_i, S_z}/2 = (ℏ_spin/2)(p_i/m_eff) σ_z`.
 This is an operator identity, not an assumption about the response. -/
 theorem conventionalSpinCurrentMatrix_z_eq
     (params : HamiltonianParameters) (direction : Fin 2)
     (px py spinScale : ℝ) :
-    conventionalSpinCurrentMatrix params direction px py spinScale
-        (QuantumTheory.SpinHalf.cartesianBasisVector .z) =
+    LinearMap.symmetrizedProduct (K := ℂ)
+        (velocityOperator params direction px py)
+        (QuantumTheory.SpinHalf.spinMatrix spinScale
+          (QuantumTheory.SpinHalf.cartesianBasisVector .z)) =
       (((spinScale / 2 : ℝ) : ℂ) *
         (((if direction = 0 then px else py) / params.effectiveMass : ℝ) : ℂ)) •
         InternalSpace.pauliZ := by
   fin_cases direction <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [conventionalSpinCurrentMatrix,
+    simp [LinearMap.symmetrizedProduct_eq,
       QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector,
       velocityOperator, InternalSpace.pauliBasis,
       InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ,
@@ -68,8 +59,10 @@ theorem conventionalSpinCurrentMatrix_z_eq
 for either in-plane flow direction and arbitrary Rashba/exchange parameters. -/
 theorem conventionalSpinCurrentMatrix_z_origin
     (params : HamiltonianParameters) (direction : Fin 2) (spinScale : ℝ) :
-    conventionalSpinCurrentMatrix params direction 0 0 spinScale
-      (QuantumTheory.SpinHalf.cartesianBasisVector .z) = 0 := by
+    LinearMap.symmetrizedProduct (K := ℂ)
+      (velocityOperator params direction 0 0)
+      (QuantumTheory.SpinHalf.spinMatrix spinScale
+        (QuantumTheory.SpinHalf.cartesianBasisVector .z)) = 0 := by
   rw [conventionalSpinCurrentMatrix_z_eq]
   simp
 
@@ -92,8 +85,9 @@ noncomputable def rashbaSpinChargePointChannel
     (measured source : Fin 2) (px py : ℝ) :
     ResponseChannel (EuclideanSpace ℂ (Fin 2)) :=
   ResponseChannel.fixed
-    (matrixOperator (conventionalSpinCurrentMatrix params
-      measured px py spinScale component))
+    (matrixOperator (LinearMap.symmetrizedProduct (K := ℂ)
+      (velocityOperator params measured px py)
+      (QuantumTheory.SpinHalf.spinMatrix spinScale component)))
     (currentBoundedOperator params source px py)
 
 /-- At the momentum origin the channel's measured z-spin current is zero,
@@ -104,8 +98,10 @@ theorem rashbaSpinChargePointChannel_z_origin_measured
       (QuantumTheory.SpinHalf.cartesianBasisVector .z)
       measured source 0 0).measured = 0 := by
   change matrixOperator
-    (conventionalSpinCurrentMatrix params measured 0 0 spinScale
-      (QuantumTheory.SpinHalf.cartesianBasisVector .z)) = 0
+    (LinearMap.symmetrizedProduct (K := ℂ)
+      (velocityOperator params measured 0 0)
+      (QuantumTheory.SpinHalf.spinMatrix spinScale
+        (QuantumTheory.SpinHalf.cartesianBasisVector .z))) = 0
   rw [conventionalSpinCurrentMatrix_z_origin]
   simp [matrixOperator]
 
