@@ -139,13 +139,7 @@ theorem eigenbasisNormalizedFunctional_eq_pure_of_single
     have hnonpos : data.probability i ≤ 0 := by
       simpa [hi, hoccupied] using hle
     exact le_antisymm hnonpos (data.probability_nonneg i)
-  have hext (p q : NormalizedFunctional (H →L[ℂ] H))
-      (h : p.toContinuousLinearMap = q.toContinuousLinearMap) : p = q := by
-    cases p
-    cases q
-    cases h
-    rfl
-  apply hext
+  apply NormalizedFunctional.ext
   apply ContinuousLinearMap.ext
   intro A
   let ψ : ↥(Metric.sphere (0 : H) 1) := ⟨data.basis occupied, by simpa using data.basis.orthonormal.1 occupied⟩
