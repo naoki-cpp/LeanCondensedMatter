@@ -279,7 +279,11 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffle
       ((L z).connectedBlockFamilyEquivFiber
         (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) anchor).surjective
           ⟨d.1, hl.symm⟩
-    exact ⟨⟨z, F⟩, Subtype.ext (congrArg Subtype.val hF)⟩
+    have hval := congrArg
+      (fun p : {v : V // v.1.externalBlockLayout v.2 anchor = L z} => p.1) hF
+    refine ⟨⟨z, F⟩, ?_⟩
+    apply Subtype.ext
+    exact hval
 
 end Common
 end SecondQuantization
