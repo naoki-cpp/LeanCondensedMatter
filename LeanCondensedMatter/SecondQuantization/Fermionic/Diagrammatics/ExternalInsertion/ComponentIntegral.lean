@@ -87,9 +87,9 @@ theorem ExternalInsertionWickDiagram.sum_componentInteractionOrderShuffle_ordere
     β localIntegrand _ (componentExternalOrderSign d blockOrder) hfactor hlocal
 
 /-- Integrate only the interaction vertices, summing over every order on that
-finite support. The full selected-time integral factors into independent
-selected-time integrals on the connected components, with the fixed external
-source regrouping sign. No factorial normalization is included here. -/
+finite support. The full selected-time integral factors into the ordinary
+ordered Dyson amplitudes of the actual standardized connected components,
+with the external source regrouping sign. No factorial normalization is included. -/
 theorem ExternalInsertionWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
     {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
@@ -101,13 +101,13 @@ theorem ExternalInsertionWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_compo
       d.orderedDysonAmplitude ε β g externalTime order) =
       componentExternalOrderSign d blockOrder *
         ∏ B : d.vertexGraph.componentPartition.parts,
-          ∑ order : Fin (interactionSector B.1).card ≃ ↥(interactionSector B.1),
-            intervalIntegral.orderedSimplexIntegral (interactionSector B.1).card β
-              (fun τ => ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-                (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B)
-                (fun j => τ (order.symm (d.canonicalComponentInteractionOrders B j)))) := by
+          ∑ order : Fin (Finset.univ : Finset
+              (Fin (interactionSector B.1).card)).card ≃
+                ↥(Finset.univ : Finset (Fin (interactionSector B.1).card)),
+            (d.componentOrderedDiagram B).orderedDysonAmplitude ε β g
+              (d.componentExternalTime externalTime B) order := by
   classical
-  exact sum_order_eq_mul_prod_sum_familyOrders
+  rw [sum_order_eq_mul_prod_sum_familyOrders
     (fun B : d.vertexGraph.componentPartition.parts => ↥(interactionSector B.1))
     (fun B => (interactionSector B.1).card)
     (fun B => Fintype.card_coe (interactionSector B.1))
@@ -119,7 +119,30 @@ theorem ExternalInsertionWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_compo
         (fun j => τ (order.symm (d.canonicalComponentInteractionOrders B j)))))
     (componentExternalOrderSign d blockOrder)
     (fun orders => d.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_mul_prod_orderedIntegrals
-      ε β g externalTime blockOrder orders)
+      ε β g externalTime blockOrder orders)]
+  apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
+  apply Finset.prod_congr rfl
+  intro B _
+  let T := interactionSector B.1
+  let m := T.card
+  let U : Finset (Fin m) := Finset.univ
+  let c : Fin m ≃ ↥T := d.canonicalComponentInteractionOrders B
+  let u : ↥U ≃ Fin m := Equiv.subtypeUnivEquiv (fun i : Fin m => Finset.mem_univ i)
+  let h : U.card = m := by simp [U]
+  let e : (Fin m ≃ ↥T) ≃ (Fin U.card ≃ ↥U) :=
+    Equiv.equivCongr (finCongr h.symm) (c.symm.trans u.symm)
+  refine Fintype.sum_equiv e _ _ (fun order => ?_)
+  unfold ExternalInsertionWickDiagram.orderedDysonAmplitude
+  rw [intervalIntegral.orderedSimplexIntegral_cast h β _]
+  apply intervalIntegral.orderedSimplexIntegral_congr
+  intro τ
+  apply congrArg ((d.componentOrderedDiagram B).dysonFixedTimeAmplitude
+    ε β g (d.componentExternalTime externalTime B))
+  funext j
+  apply congrArg τ
+  change order.symm (c j) =
+    Fin.cast h (Fin.cast h.symm (order.symm (c j)))
+  simp
 
 end Fermionic
 end SecondQuantization
