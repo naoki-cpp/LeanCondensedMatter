@@ -110,16 +110,16 @@ theorem completedCreate_comp_completedAnnihilate_eq_numberOperator (i : Mode) :
     completedCreate i * completedAnnihilate i = completedNumberOperator i := by
   apply Common.continuousLinearMap_ext_completedBasis
   intro n
-  have hb : algebraicToCompleted (basisState n) = completedBasisState n :=
+  have hb : Common.algebraicToCompleted (basisState n) = completedBasisState n :=
     Common.algebraicToCompleted_basisState n
   change completedCreate i (completedAnnihilate i (completedBasisState n)) =
     completedNumberOperator i (completedBasisState n)
   rw [← hb, completedAnnihilate_algebraicToCompleted,
     completedCreate_algebraicToCompleted]
-  change algebraicToCompleted ((create i * annihilate i) (basisState n)) = _
+  change Common.algebraicToCompleted ((create i * annihilate i) (basisState n)) = _
   rw [create_comp_annihilate_eq_numberOperator, numberOperator_basisState, hb,
     completedNumberOperator_basisState]
-  split <;> simp
+  split <;> simp [hb]
 
 end
 end Fermionic
