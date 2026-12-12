@@ -9,7 +9,12 @@ import Mathlib.Algebra.Order.Floor.Ring
 /-!
 # Reduced planar lattice metrics
 
-Gauss-reduction boundaries, integral reflection witnesses and conventional-cell metric identities.
+Sign-independent Gauss metric conditions, integral reflection witnesses and conventional-cell
+metric identities. See Bright, Cooper and Kurlin, *Geographic style maps for two-dimensional
+lattices*, Acta Cryst. A79 (2023), Definition 2.1 and §3.
+The signed Gauss region allows either sign of the cross term; orthogonality is a boundary
+condition only after the sign is identified or a non-acute/non-obtuse representative is chosen.
+These identities concern specified symmetry matrices, not an exhaustive Bravais classification.
 -/
 
 namespace Matrix
@@ -20,7 +25,8 @@ noncomputable section
 integer matrices preserves the metric if and only if its two diagonal entries
 agree and the absolute off-diagonal entry is half their common value.
 The disjunction makes the hexagonal condition independent of the sign of
-the primitive-basis angle. -/
+the primitive-basis angle. In the Gauss-reduced region this condition is
+also equivalent to `G 0 0 + G 1 1 - 2 * |G 0 1| = G 0 0`. -/
 theorem gram_sixthTurn_either_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0) :
     ((let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, 1];
@@ -46,31 +52,11 @@ theorem gram_sixthTurn_either_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
   rw [← and_or_left, ← abs_eq_abs, abs_of_pos hPos, abs_mul,
     abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))]
 
-/-- On the Gauss-reduced metric region, a sixth-turn integral symmetry exists
-in one of the two orientations exactly on the boundary where the shorter
-primitive vector is tied in squared length with one of the sum/difference
-vectors. Indeed their smaller squared length is
-`G₀₀ + G₁₁ - 2 * |G₀₁|`. -/
-theorem gram_reduced_sixthTurn_iff_boundary
-    (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0)
-    (hPos : 0 < G 0 0)
-    (hDiag : G 0 0 ≤ G 1 1)
-    (hOff : 2 * |G 0 1| ≤ G 0 0) :
-    ((let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, 1];
-        A.transpose * G * A = G) ∨
-      (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 1];
-        A.transpose * G * A = G)) ↔
-      G 0 0 + G 1 1 - 2 * |G 0 1| = G 0 0 := by
-  rw [gram_sixthTurn_either_iff G hSymm hPos]
-  constructor
-  · rintro ⟨hEq, hAbs⟩
-    linarith
-  · intro hBoundary
-    constructor <;> linarith
-
 /-- The two integral shear-reflections jointly characterize the
-sign-independent edge `2 |G₀₁| = G₀₀` for positive primitive metrics. -/
+sign-independent edge `2 |G₀₁| = G₀₀` for positive primitive metrics.
+Together with `gram_shearReflection_iff` at coefficient zero and
+`gram_basisSwap_iff`, this describes the three symmetry loci of these
+particular reflection witnesses. -/
 theorem gram_shearReflection_either_iff
     (G : Matrix (Fin 2) (Fin 2) ℝ)
     (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0) :
@@ -83,29 +69,6 @@ theorem gram_shearReflection_either_iff
   simp only [one_mul, neg_one_mul]
   rw [← abs_eq_abs, abs_of_pos hPos, abs_mul,
     abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))]
-
-/-- Three explicitly exhibited kinds of integral reflection witness pick out
-the three walls of the planar Gauss-reduced metric region: an orthogonal
-primitive basis, equal primitive lengths, or the size-reduction edge.
-
-The result classifies these *standard witnesses*, not all possible reflection
-matrices up to integral conjugacy. That completeness statement requires an
-additional arithmetic argument. -/
-theorem gram_standard_reflection_walls_iff
-    (G : Matrix (Fin 2) (Fin 2) ℝ)
-    (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0) :
-    ((let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, -1];
-        A.transpose * G * A = G) ∨
-      (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0];
-        A.transpose * G * A = G) ∨
-      ((let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, -1];
-          A.transpose * G * A = G) ∨
-        (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 0, -1];
-          A.transpose * G * A = G))) ↔
-      G 0 1 = 0 ∨ G 0 0 = G 1 1 ∨ 2 * |G 0 1| = G 0 0 := by
-  rw [gram_shearReflection_iff G hSymm 0, gram_basisSwap_iff G hSymm,
-    gram_shearReflection_either_iff G hSymm hPos]
-  simp [mul_eq_zero]
 
 /-- On the positive Gauss size-reduction edge, the index-two conventional
 cell with columns `e₁` and `2 e₂ - e₁` is orthogonal. Conversely,
@@ -130,13 +93,12 @@ theorem gram_shiftedConventionalCell_diagonal_iff
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
 
-/-- Every determinant-minus-one integral Gram symmetry fixing the first
-primitive vector of a Gauss-reduced basis is one of the three standard
-reflections: axis reflection or a positive/negative unit shear-reflection.
-
-This is an exhaustive statement within the *fixed-first-vector* class;
-an arbitrary reflection need not fix that particular primitive vector. -/
-theorem gram_reduced_fixedFirst_reflection_cases
+/-- A determinant-minus-one integral Gram symmetry fixing the first vector of
+a Gauss-reduced basis has shear coefficient between minus one and one.
+The metric relation determines the shear coefficient: the three possibilities
+are the axis reflection and the positive/negative unit shear-reflections.
+An arbitrary reflection need not fix that particular basis vector. -/
+theorem gram_reduced_fixedFirst_reflection_bound
     (G : Matrix (Fin 2) (Fin 2) ℝ)
     (A : Matrix (Fin 2) (Fin 2) ℤ)
     (hPos : 0 < G 0 0)
@@ -146,9 +108,8 @@ theorem gram_reduced_fixedFirst_reflection_cases
     (hInv :
       (A.map (Int.cast : ℤ → ℝ)).transpose * G *
         (A.map (Int.cast : ℤ → ℝ)) = G) :
-    (A 0 1 = -1 ∧ 2 * G 0 1 = -G 0 0) ∨
-      (A 0 1 = 0 ∧ G 0 1 = 0) ∨
-      (A 0 1 = 1 ∧ 2 * G 0 1 = G 0 0) := by
+    ((-1 : ℤ) ≤ A 0 1 ∧ A 0 1 ≤ 1) ∧
+      2 * G 0 1 = (A 0 1 : ℝ) * G 0 0 := by
   have hRelation :=
     gram_fixedFirst_reflection_relation G A hFirst hDet hInv
   have hAbs : |(A 0 1 : ℝ)| ≤ 1 := by
@@ -161,26 +122,7 @@ theorem gram_reduced_fixedFirst_reflection_cases
       _ ≤ 1 * G 0 0 := by simpa only [one_mul] using hOff
   have hZBound : (-1 : ℤ) ≤ A 0 1 ∧ A 0 1 ≤ 1 := by
     exact_mod_cast (abs_le.mp hAbs)
-  have hCases : A 0 1 = -1 ∨ A 0 1 = 0 ∨ A 0 1 = 1 := by
-    omega
-  rcases hCases with hNeg | hZero | hOne
-  · left
-    constructor
-    · exact hNeg
-    · simpa [hNeg] using hRelation
-  · right
-    left
-    constructor
-    · exact hZero
-    · have h := hRelation
-      rw [hZero] at h
-      norm_num at h ⊢
-      linarith
-  · right
-    right
-    constructor
-    · exact hOne
-    · simpa [hOne] using hRelation
+  exact ⟨hZBound, hRelation⟩
 
 /-- The sum and difference of two primitive lattice vectors form an orthogonal
 conventional cell exactly when the vectors have equal squared lengths.
