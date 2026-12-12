@@ -339,7 +339,6 @@ open Classical in
 assignments cancels the product of local factorials. -/
 theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct
     {n : ℕ}
-    (anchor : Fin (2 * E))
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ}
@@ -353,7 +352,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
           externalComponentPartition d.1.vertexGraph = π} //
         ((ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
           (E := E) (N := n) (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode) anchor π heven) d).1.1 = size},
+          (InternalLabel := QuarticVertexLabel Mode) π heven) d).1.1 = size},
        if d.1.1.1.externalLabel = labels then
          ∑ order, d.1.1.1.orderedDysonAmplitude ε β g times order
        else 0) =
@@ -371,7 +370,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
   classical
   let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalFixedSizeEquiv
     (E := E) (N := n) (ExternalLabel := Common.FieldLabel Mode)
-    (InternalLabel := QuarticVertexLabel Mode) anchor π heven size
+    (InternalLabel := QuarticVertexLabel Mode) π heven size
   let L (τ : Combinatorics.FamilySlotShuffleTo size n) :=
     ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ
   let S : Finset (Fin n) := Finset.univ

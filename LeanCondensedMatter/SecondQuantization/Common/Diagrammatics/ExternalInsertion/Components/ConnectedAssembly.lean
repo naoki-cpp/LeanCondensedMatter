@@ -1,4 +1,5 @@
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.InteractionOrder
 
 set_option linter.style.header false
 
@@ -29,21 +30,21 @@ abbrev ExternalInsertionBlockLayout.ConnectedBlockFamily
       d.vertexGraph.Preconnected}
 
 /-- The independent families of a fixed layout enumerate precisely the
-physical vacuum-free diagrams with that actual layout. -/
+physical vacuum-free diagrams with that full vertex partition. -/
 noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (anchor : Fin (2 * E)) :
+    (layout : ExternalInsertionBlockLayout E N) :
     layout.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
         (InternalLabel := InternalLabel) ≃
       {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
           (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} //
-        d.1.externalBlockLayout d.2 anchor = layout} := by
+        d.1.vertexGraph.componentPartition = layout.vertexPartition Finset.univ} := by
   classical
   let S : Finset (Fin N) := Finset.univ
   refine Equiv.ofBijective
     (fun F => ⟨⟨layout.assembleDiagram S (fun B => (F B).1),
       layout.hasNoVacuumComponent_assembleDiagram S (fun B => (F B).1) (fun B => (F B).2)⟩,
-      layout.externalBlockLayout_assembleDiagram_eq (fun B => (F B).1) (fun B => (F B).2) anchor⟩) ?_
+      layout.componentPartition_assembleDiagram S (fun B => (F B).1) (fun B => (F B).2)⟩) ?_
   constructor
   · intro F G h
     have hd :
@@ -54,15 +55,17 @@ noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
     funext B
     exact Subtype.ext (congrFun hf B)
   · rintro ⟨⟨d, hVac⟩, hlayout⟩
-    change d.externalBlockLayout hVac anchor = layout at hlayout
+    have heq : d.externalBlockLayout hVac = layout :=
+      ExternalInsertionBlockLayout.vertexPartition_injective
+        ((d.externalBlockLayout_vertexPartition hVac).trans hlayout)
     subst layout
-    refine ⟨fun B => ⟨(d.externalBlockLayout hVac anchor).restrictBlock S d
-      (d.externalBlockLayout_partner_block hVac anchor) B,
-      d.restrictPhysicalBlocks_preconnected hVac anchor B⟩, ?_⟩
+    refine ⟨fun B => ⟨(d.externalBlockLayout hVac).restrictBlock S d
+      (d.externalBlockLayout_partner_block hVac) B,
+      d.restrictPhysicalBlocks_preconnected hVac B⟩, ?_⟩
     apply Subtype.ext
     apply Subtype.ext
-    exact (d.externalBlockLayout hVac anchor).assembleDiagram_restrictBlock S d
-      (d.externalBlockLayout_partner_block hVac anchor)
+    exact (d.externalBlockLayout hVac).assembleDiagram_restrictBlock S d
+      (d.externalBlockLayout_partner_block hVac)
 
 /-- A prescribed external partition determines every physical block
 layout uniquely once the owner of each ambient interaction vertex is
@@ -111,7 +114,6 @@ shuffle of those local slots, and (iii) one preconnected local labelled
 diagram for each block. This includes empty interaction fibers. -/
 noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
     {ExternalLabel InternalLabel : Type*}
-    (anchor : Fin (2 * E))
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card) :
     {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
@@ -130,25 +132,32 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffle
   let L (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N) := (e.symm z).1
   let layoutOf (d : P) :
       {layout : ExternalInsertionBlockLayout E N // layout.partition = π} :=
-    ⟨d.1.1.externalBlockLayout d.1.2 anchor, d.2⟩
+    ⟨d.1.1.externalBlockLayout d.1.2, d.2⟩
   let zOf (d : P) := e (layoutOf d)
   let fiberEquiv (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N) :
       {d : P // zOf d = z} ≃
-        {v : V // v.1.externalBlockLayout v.2 anchor = L z} :=
+        {v : V // v.1.vertexGraph.componentPartition = (L z).vertexPartition S} :=
     { toFun := fun d => ⟨d.1.1, by
         have h := congrArg (fun y => (e.symm y).1) d.2
-        simpa only [zOf, e.symm_apply_apply, layoutOf, L] using h⟩
-      invFun := fun v => ⟨⟨v.1,
-        (congrArg ExternalInsertionBlockLayout.partition v.2).trans (e.symm z).2⟩, by
-          apply e.symm.injective
-          rw [show zOf _ = e (layoutOf _) from rfl, e.symm_apply_apply]
-          exact Subtype.ext v.2⟩
+        have hh : d.1.1.externalBlockLayout d.1.2 = L z := by
+          simpa only [zOf, e.symm_apply_apply, layoutOf, L] using h
+        exact (d.1.1.externalBlockLayout_vertexPartition d.1.2).symm.trans
+          (congrArg (fun layout : ExternalInsertionBlockLayout E N => layout.vertexPartition S) hh)⟩
+      invFun := fun v => by
+        have hh : v.1.1.externalBlockLayout v.1.2 = L z :=
+          ExternalInsertionBlockLayout.vertexPartition_injective
+            ((v.1.1.externalBlockLayout_vertexPartition v.1.2).trans v.2)
+        refine ⟨⟨v.1,
+          (congrArg ExternalInsertionBlockLayout.partition hh).trans (e.symm z).2⟩, ?_⟩
+        apply e.symm.injective
+        rw [show zOf _ = e (layoutOf _) from rfl, e.symm_apply_apply]
+        exact Subtype.ext hh
       left_inv := fun d => Subtype.ext (Subtype.ext rfl)
       right_inv := fun v => Subtype.ext rfl }
   exact (Equiv.sigmaFiberEquiv zOf).symm.trans
     (Equiv.sigmaCongrRight fun z => (fiberEquiv z).trans
       ((L z).connectedBlockFamilyEquivFiber
-        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) anchor).symm)
+        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel)).symm)
 
 end Common
 end SecondQuantization

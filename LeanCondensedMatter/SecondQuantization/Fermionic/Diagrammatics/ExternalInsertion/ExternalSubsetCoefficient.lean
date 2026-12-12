@@ -205,7 +205,7 @@ Koszul-signed sum over realizable interaction-size vectors of products
 of connected Dyson coefficients. The integrated interaction-shuffle
 weights are preserved without an additional multiplicity. -/
 theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
-    {K n : ℕ} (anchor : Fin (2 * K))
+    {K n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
@@ -236,7 +236,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
   let P := {d : V // Q d}
   let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
     (E := K) (N := n) (ExternalLabel := Common.FieldLabel Mode)
-    (InternalLabel := QuarticVertexLabel Mode) anchor π heven
+    (InternalLabel := QuarticVertexLabel Mode) π heven
   let sizeOf : P → π.parts → ℕ := fun d => (e d).1.1
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
   let amplitude : X → ℂ := fun d => ∑ order, d.orderedDysonAmplitude ε β g times order
@@ -266,7 +266,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
         Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mpr
           (Finset.mem_piAntidiag.mp hs).1
       exact ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct
-        anchor π heven σ labels ε β hβ g times
+        π heven σ labels ε β hβ g times
 
 /-- Fully external-connected, vacuum-free Dyson coefficient using the actual
 integrated signed Wick diagram amplitude, with all labels and times fixed. -/
@@ -386,7 +386,7 @@ open Classical in
 interaction order is the Koszul-signed Cauchy coefficient of the product
 of connected Dyson diagram series. -/
 theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
-    {K n : ℕ} (anchor : Fin (2 * K))
+    {K n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
@@ -449,7 +449,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
   calc
     _ = ∑ size ∈ sizes, externalPartitionSourceSign π * ∏ B : π.parts, blockCoeff B (size B) :=
       sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
-        anchor π heven ε β hβ g labels times
+        π heven ε β hβ g labels times
     _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, preSeries B) := by
       rw [← Finset.mul_sum, hfactor]
     _ = _ := by rw [hblock]
@@ -459,7 +459,7 @@ open Classical in
 over even external-component partitions of Koszul-signed coefficients
 of products of physically connected external-block Dyson series. -/
 theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionConnectedSeries
-    {K n : ℕ} (anchor : Fin (2 * K))
+    {K n : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
@@ -480,7 +480,7 @@ theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionConnecte
   intro π _
   split_ifs with heven
   · exact sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
-      anchor π heven ε β hβ g labels times
+      π heven ε β hβ g labels times
   · rfl
 
 /-- With exactly two external fermion insertions, every physical Wick pairing
@@ -521,7 +521,7 @@ external-partition sum of products of connected Dyson series in
 `PowerSeries ℂ`. The equality preserves canonical source order and
 the physical Dyson coefficients. -/
 theorem vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeries
-    {K : ℕ} (anchor : Fin (2 * K))
+    {K : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
@@ -540,7 +540,7 @@ theorem vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeri
   intro n
   simp only [vacuumFreeExternalInsertionDysonSeries, PowerSeries.coeff_mk]
   rw [vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionConnectedSeries
-    anchor ε β hβ g labels times]
+    ε β hβ g labels times]
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro π _
