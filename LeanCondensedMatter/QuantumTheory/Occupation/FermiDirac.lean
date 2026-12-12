@@ -64,20 +64,19 @@ theorem integral_fermiDiracDerivativeProfile :
       have hy' : 0 ≤ y := hy
       positivity
     have h := (((hasDerivAt_id y).add_const 1).inv hne).neg
-    simpa only [g, k, id, neg_div, neg_neg, one_div] using h
+    change HasDerivAt g (-(-1 / (y + 1) ^ 2)) y at h
+    simpa only [k, neg_div, neg_neg, one_div] using h
   have ht : Tendsto g atTop (𝓝 0) := by
     have h := (tendsto_inv_atTop_zero.comp
       (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_id)).neg
-    simpa only [Function.comp_apply, g, neg_zero] using h
+    simpa only [Function.comp_apply, id, g, neg_zero] using h
   have hi := integral_Ioi_of_hasDerivAt_of_nonneg' hd
     (fun y _ => by unfold k; positivity) ht
   have hmass : (∫ y in Set.Ioi (0 : ℝ), k y) = 1 := by
     simpa [g] using hi
   calc
     _ = ∫ x : ℝ, Real.exp x • k (Real.exp x) := by
-      congr 1
-      funext x
-      simp only [fermiDiracDerivativeProfile, k, smul_eq_mul, div_eq_mul_inv]
+      rfl
     _ = ∫ y in Set.Ioi (0 : ℝ), k y := integral_comp_exp k
     _ = 1 := hmass
 
@@ -88,7 +87,8 @@ private theorem fermiDiracDerivativeProfile_neg (x : ℝ) :
   have hx := Real.exp_pos x
   have hs : Real.exp x + 1 ≠ 0 := by positivity
   have hi : (Real.exp x)⁻¹ + 1 ≠ 0 := by positivity
-  field_simp [hx.ne', hs, hi] <;> ring
+  field_simp [hx.ne', hs, hi]
+  ring
 
 private theorem fermiDiracDerivativeProfile_le_exp_neg_norm (x : ℝ) :
     fermiDiracDerivativeProfile x ≤ Real.exp (-‖x‖) := by
@@ -112,7 +112,7 @@ private theorem fermiDiracDerivativeProfile_decay :
       (cobounded ℝ) (𝓝 0) := by
   have ht : Tendsto (fun x : ℝ => ‖x‖ * Real.exp (-‖x‖))
       (cobounded ℝ) (𝓝 0) := by
-    simpa only [pow_one, Function.comp_apply] using
+    simpa only [pow_one, Function.comp_def] using
       (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
         (tendsto_norm_cobounded_atTop (E := ℝ))
   exact squeeze_zero
