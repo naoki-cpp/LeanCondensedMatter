@@ -203,6 +203,7 @@ No local ordered-simplex integral is factorized in isolation. -/
 theorem ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordered_globalLabels
     {E n : ℕ}
     (layout : ExternalInsertionBlockLayout E n) (e : Fin n ≃ Fin n)
+    (anchor : Fin (2 * E))
     (labels : Fin (2 * E) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
@@ -228,19 +229,52 @@ theorem ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordere
             (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
               (fullInteractionSlotEquiv e).symm)
         else 0 := by
+  classical
+  let S : Finset (Fin n) := Finset.univ
+  let V := {d : ExternalInsertionWickDiagram Mode E n // HasNoVacuumComponent d.vertexGraph}
+  let eV : V ≃ V :=
+    ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv (fullInteractionSlotEquiv e)
+  let P (L : ExternalInsertionBlockLayout E n) :=
+    {d : V // d.1.externalBlockLayout d.2 anchor = L}
+  let eP : P layout ≃ P (layout.ownerSlotCongr e) :=
+    Equiv.subtypeEquiv eV (fun d => by
+      change d.1.externalBlockLayout d.2 anchor = layout ↔
+        (eV d).1.externalBlockLayout (eV d).2 anchor = layout.ownerSlotCongr e
+      have h := d.1.externalBlockLayout_slotCongr e d.2 (eV d).2 anchor
+      change (eV d).1.externalBlockLayout (eV d).2 anchor =
+        (d.1.externalBlockLayout d.2 anchor).ownerSlotCongr e at h
+      rw [h]
+      constructor
+      · intro hl
+        rw [hl]
+      · intro hl
+        apply ExternalInsertionBlockLayout.ext_of_partition_owner
+        · have hp := congrArg (fun L : ExternalInsertionBlockLayout E n => L.partition) hl
+          exact hp
+        · intro v
+          have hv := congrArg
+            (fun L : ExternalInsertionBlockLayout E n =>
+              (L.interactionOwner (e v) : Finset (Fin (2 * E)))) hl
+          simpa only [ExternalInsertionBlockLayout.ownerSlotCongr_interactionOwner] using hv)
+  let f := layout.connectedBlockFamilyEquivFiber
+    (ExternalLabel := Common.FieldLabel Mode) (InternalLabel := QuarticVertexLabel Mode) anchor
+  let f' := (layout.ownerSlotCongr e).connectedBlockFamilyEquivFiber
+    (ExternalLabel := Common.FieldLabel Mode) (InternalLabel := QuarticVertexLabel Mode) anchor
+  let φ := f.trans (eP.trans f'.symm)
   symm
-  refine Fintype.sum_equiv (layout.ownerSlotCongrConnectedBlockFamilyEquiv e) _ _ ?_
+  refine Fintype.sum_equiv φ _ _ ?_
   intro F
-  have hfamily :
-      (layout.ownerSlotCongrConnectedBlockFamilyEquiv e F).1 =
-        layout.ownerSlotCongrBlockFamily e F.1 := by
-    funext B
-    exact layout.ownerSlotCongrConnectedBlockFamilyEquiv_apply e F B
-  rw [hfamily, layout.assembleDiagram_ownerSlotCongr e F.1,
-    ExternalInsertionDiagram.slotCongr_externalLabel]
+  have hdiagram :
+      (layout.ownerSlotCongr e).assembleDiagram S (φ F).1 =
+        (layout.assembleDiagram S F.1).slotCongr (fullInteractionSlotEquiv e) := by
+    have hh : f' (φ F) = eP (f F) := by
+      change f' (f'.symm (eP (f F))) = _
+      exact f'.apply_symm_apply _
+    exact congrArg (fun d => d.1.1) hh
+  rw [hdiagram, ExternalInsertionDiagram.slotCongr_externalLabel]
   exact if_congr Iff.rfl
     (ExternalInsertionWickDiagram.slotCongr_dysonAmplitude_eq_orderedDysonAmplitude
-      (layout.assembleDiagram (Finset.univ : Finset (Fin n)) F.1)
+      (layout.assembleDiagram S F.1)
       (fullInteractionSlotEquiv e) ε β hβ g externalTime).symm rfl
 
 
@@ -249,7 +283,7 @@ open Classical in
 **actual global source-label-constrained Dyson sum** for one owner shuffle
 is the transported-order sum for a fixed reference owner shuffle. -/
 theorem ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_referenceOrdered
-    {E n : ℕ}
+    {E n : ℕ} (anchor : Fin (2 * E))
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ}
@@ -283,7 +317,7 @@ theorem ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_refer
   have h :=
     ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordered_globalLabels
       (ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ)
-      (σ.ambientRelabel τ) labels ε β hβ g externalTime
+      (σ.ambientRelabel τ) anchor labels ε β hβ g externalTime
   rw [ExternalInsertionBlockLayout.ofFamilyShuffle_ownerSlotCongr π heven σ τ] at h
   exact h
 
@@ -380,7 +414,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_referenceOrde
       apply Finset.sum_congr rfl
       intro τ _
       exact ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_referenceOrdered
-        π heven σ τ labels ε β hβ g externalTime
+        anchor π heven σ τ labels ε β hβ g externalTime
 
 end Fermionic
 end SecondQuantization

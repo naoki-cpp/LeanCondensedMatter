@@ -154,68 +154,40 @@ theorem ExternalInsertionBlockLayout.sum_connectedBlockFamilies_prod_if
     _ = _ := layout.sum_connectedBlockFamilies_prod
       (fun B d => if condition B d then weight B d else 0)
 
-/-- Assemble a dependent family of connected external blocks into its
-vacuum-free labelled physical diagram. -/
-noncomputable def ExternalInsertionBlockLayout.assembleConnectedBlockFamily
+/-- The independent families of a fixed layout enumerate precisely the
+physical vacuum-free diagrams with that actual layout. -/
+noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
     {ExternalLabel InternalLabel : Type*}
-    (p : Σ layout : ExternalInsertionBlockLayout E N,
-      layout.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
-        (InternalLabel := InternalLabel)) :
-    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-      (Finset.univ : Finset (Fin N)) //
-        HasNoVacuumComponent d.vertexGraph} :=
-  ⟨p.1.assembleDiagram (Finset.univ : Finset (Fin N)) p.2.1,
-    p.1.hasNoVacuumComponent_assembleDiagram
-      (Finset.univ : Finset (Fin N)) p.2.1 p.2.2⟩
+    (layout : ExternalInsertionBlockLayout E N) (anchor : Fin (2 * E)) :
+    layout.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
+        (InternalLabel := InternalLabel) ≃
+      {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
+          (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} //
+        d.1.externalBlockLayout d.2 anchor = layout} := by
+  classical
+  let S : Finset (Fin N) := Finset.univ
+  refine Equiv.ofBijective
+    (fun F => ⟨⟨layout.assembleDiagram S F.1,
+      layout.hasNoVacuumComponent_assembleDiagram S F.1 F.2⟩,
+      layout.externalBlockLayout_assembleDiagram_eq F.1 F.2 anchor⟩) ?_
+  constructor
+  · intro F G h
+    apply Subtype.ext
+    exact layout.assembleDiagram_injective S
+      (congrArg (fun d => d.1.1) h)
+  · rintro ⟨⟨d, hVac⟩, hlayout⟩
+    change d.externalBlockLayout hVac anchor = layout at hlayout
+    subst layout
+    refine ⟨⟨(d.externalBlockLayout hVac anchor).restrictBlock S d
+      (d.externalBlockLayout_partner_block hVac anchor),
+      d.restrictPhysicalBlocks_preconnected hVac anchor⟩, ?_⟩
+    apply Subtype.ext
+    apply Subtype.ext
+    exact (d.externalBlockLayout hVac anchor).assembleDiagram_restrictBlock S d
+      (d.externalBlockLayout_partner_block hVac anchor)
 
-/-- Connected block assembly is injective: the physical connected graph
-recovers the exact external layout, and the assembly map recovers all
-local pairing and label data. -/
-theorem ExternalInsertionBlockLayout.assembleConnectedBlockFamily_injective
-    {ExternalLabel InternalLabel : Type*} (anchor : Fin (2 * E)) :
-    Function.Injective (ExternalInsertionBlockLayout.assembleConnectedBlockFamily
-      (E := E) (N := N) (ExternalLabel := ExternalLabel)
-      (InternalLabel := InternalLabel)) := by
-  intro x y h
-  rcases x with ⟨layoutX, ⟨FX, hX⟩⟩
-  rcases y with ⟨layoutY, ⟨FY, hY⟩⟩
-  have hdiagram :
-      layoutX.assembleDiagram (Finset.univ : Finset (Fin N)) FX =
-        layoutY.assembleDiagram (Finset.univ : Finset (Fin N)) FY :=
-    congrArg Subtype.val h
-  have hphysical := congrArg
-    (fun d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-      (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} =>
-        d.1.externalBlockLayout d.2 anchor) h
-  have hlayout : layoutX = layoutY :=
-    (layoutX.externalBlockLayout_assembleDiagram_eq FX hX anchor).symm.trans
-      (hphysical.trans (layoutY.externalBlockLayout_assembleDiagram_eq FY hY anchor))
-  cases hlayout
-  have hfam : FX = FY :=
-    layoutX.assembleDiagram_injective (Finset.univ : Finset (Fin N)) hdiagram
-  cases hfam
-  rfl
-
-/-- Any vacuum-free physical diagram is assembled from its actual external
-component layout and the connected local diagrams obtained by restriction. -/
-theorem ExternalInsertionBlockLayout.assembleConnectedBlockFamily_surjective
-    {ExternalLabel InternalLabel : Type*} (anchor : Fin (2 * E)) :
-    Function.Surjective (ExternalInsertionBlockLayout.assembleConnectedBlockFamily
-      (E := E) (N := N) (ExternalLabel := ExternalLabel)
-      (InternalLabel := InternalLabel)) := by
-  intro d
-  rcases d with ⟨d, hVac⟩
-  let layout := d.externalBlockLayout hVac anchor
-  let F := layout.restrictBlock (Finset.univ : Finset (Fin N)) d
-    (d.externalBlockLayout_partner_block hVac anchor)
-  refine ⟨⟨layout, ⟨F, d.restrictPhysicalBlocks_preconnected hVac anchor⟩⟩, ?_⟩
-  apply Subtype.ext
-  exact layout.assembleDiagram_restrictBlock Finset.univ d
-    (d.externalBlockLayout_partner_block hVac anchor)
-
-/-- A vacuum-free physical diagram has a unique independent-block
-description with preconnected local diagrams, including exact interaction
-ownership, external labels, vertex labels and Wick pairing partners. -/
+/-- The connected physical diagram is uniquely determined by its actual
+external layout and a connected diagram on each of its fibers. -/
 noncomputable def ExternalInsertionBlockLayout.connectedAssemblyEquiv
     {ExternalLabel InternalLabel : Type*} (anchor : Fin (2 * E)) :
     (Σ layout : ExternalInsertionBlockLayout E N,
@@ -224,12 +196,13 @@ noncomputable def ExternalInsertionBlockLayout.connectedAssemblyEquiv
     {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
       (Finset.univ : Finset (Fin N)) //
         HasNoVacuumComponent d.vertexGraph} :=
-  Equiv.ofBijective
-    (ExternalInsertionBlockLayout.assembleConnectedBlockFamily
-      (E := E) (N := N) (ExternalLabel := ExternalLabel)
-      (InternalLabel := InternalLabel))
-    ⟨ExternalInsertionBlockLayout.assembleConnectedBlockFamily_injective anchor,
-      ExternalInsertionBlockLayout.assembleConnectedBlockFamily_surjective anchor⟩
+  (Equiv.sigmaCongrRight (fun layout =>
+    layout.connectedBlockFamilyEquivFiber (ExternalLabel := ExternalLabel)
+      (InternalLabel := InternalLabel) anchor)).trans
+    (Equiv.sigmaFiberEquiv (fun d :
+      {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
+        (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} =>
+      d.1.externalBlockLayout d.2 anchor))
 
 /-- Restricting the physical connected-assembly domain to a prescribed
 external-component partition is exactly a dependent family over the
