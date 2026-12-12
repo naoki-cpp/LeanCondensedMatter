@@ -39,7 +39,7 @@ theorem hasDerivAt_fermiDiracOccupation (β ξ : ℝ) :
     HasDerivAt (fermiDiracOccupation β)
       (-(β * fermiDiracDerivativeProfile (β * ξ))) ξ := by
   have hlin : HasDerivAt (fun x : ℝ => β * x) β ξ := by
-    simpa only [mul_one] using (hasDerivAt_id ξ).const_mul β
+    simpa only [id, mul_one] using (hasDerivAt_id ξ).const_mul β
   have hexp := (Real.hasDerivAt_exp (β * ξ)).comp ξ hlin
   have h := (hexp.add_const 1).inv (show Real.exp (β * ξ) + 1 ≠ 0 by positivity)
   change HasDerivAt (fermiDiracOccupation β)
@@ -88,8 +88,7 @@ private theorem fermiDiracDerivativeProfile_neg (x : ℝ) :
   have hx := Real.exp_pos x
   have hs : Real.exp x + 1 ≠ 0 := by positivity
   have hi : (Real.exp x)⁻¹ + 1 ≠ 0 := by positivity
-  field_simp [hx.ne', hs, hi]
-  <;> ring
+  field_simp [hx.ne', hs, hi] <;> ring
 
 private theorem fermiDiracDerivativeProfile_le_exp_neg_norm (x : ℝ) :
     fermiDiracDerivativeProfile x ≤ Real.exp (-‖x‖) := by
@@ -98,8 +97,8 @@ private theorem fermiDiracDerivativeProfile_le_exp_neg_norm (x : ℝ) :
     have hy := Real.exp_pos y
     calc
       _ ≤ Real.exp y / (Real.exp y) ^ 2 := by
-        gcongr
-        linarith
+        apply div_le_div_of_nonneg_left hy.le (by positivity)
+        exact pow_le_pow_left₀ hy.le (by linarith) 2
       _ = _ := by field_simp [hy.ne']
   rw [Real.norm_eq_abs]
   rcases le_total 0 x with hx | hx
