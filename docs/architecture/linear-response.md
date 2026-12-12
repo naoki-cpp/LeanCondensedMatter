@@ -117,13 +117,13 @@ remainders. Antisymmetrizing the ordered vertices cancels the same-side
 half-sum exactly, but does not cancel the conventional II term.
 These statements use the existing Středa integration-by-parts assumptions;
 they do not assume a spin-current normalization or an exchange vertex.
-The actual smallness of the discarded terms, localization of the thermal
-weight at the Fermi energy, and the derivation of the broadened integral
+The actual smallness of the discarded terms and the derivation of the broadened integral
 from a microscopic retarded response are distinct open obligations before
 identifying the result with (S8)–(S9).
 
-The thermal localization step is supplied by `QuantumTheory.Occupation.FermiDirac`:
-the negative energy derivative of the scalar Fermi–Dirac occupation is a scaled
+The thermal localization step is supplied by `SecondQuantization.Fermionic.Thermal.FermiDirac`,
+using the existing occupation in `Thermal.TimedFieldContraction` with identity dispersion.
+The negative energy derivative of the Fermi–Dirac occupation is a scaled
 unit-mass logistic profile. Mathlib's peak-function theorem gives its weak
 limit against any integrable real- or complex-valued kernel continuous at the
 chemical potential. In particular, the full-line RA energy integral has the
