@@ -4,7 +4,6 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
-import LeanCondensedMatter.QuantumTheory.Occupation.FermiDirac
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 
 set_option linter.style.header false
@@ -252,7 +251,7 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
 omit [LinearOrder Mode] [Fintype Mode] in
 private theorem ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
     (β μ : ℝ) (i : Mode) :
-    (fermiDiracOccupation β (ε i - μ) : ℂ) =
+    (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) =
       (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)⁻¹ := by
   simp only [fermiDiracOccupation, Complex.ofReal_inv, Complex.ofReal_add,
     Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
@@ -260,7 +259,7 @@ private theorem ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
 omit [LinearOrder Mode] [Fintype Mode] in
 private theorem one_sub_ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
     (β μ : ℝ) (i : Mode) :
-    1 - (fermiDiracOccupation β (ε i - μ) : ℂ) =
+    1 - (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) =
       Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) /
         (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1) := by
   rw [ofReal_fermiDiracOccupation_shifted]
@@ -274,8 +273,8 @@ private theorem neg_diagonal_green_product (ε : Mode → ℝ) (β μ : ℝ)
     (i j : Mode) {τ : ℝ} (hτ : 0 < τ) :
     -(grandCanonicalFreeGreenFunction ε β μ j j τ 0 *
       grandCanonicalFreeGreenFunction ε β μ i i 0 τ) =
-      ((fermiDiracOccupation β (ε i - μ) : ℂ) *
-        (1 - (fermiDiracOccupation β (ε j - μ) : ℂ))) *
+      ((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
+        (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
         Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ)) := by
   rw [grandCanonicalFreeGreenFunction_of_gt_self ε β μ j hτ,
     grandCanonicalFreeGreenFunction_of_lt_self ε β μ i hτ,
@@ -305,8 +304,8 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
         (bilinearObservableInsertion ε τ leftKernel)
         (bilinearObservableInsertion ε 0 rightKernel) =
       ∑ i : Mode, ∑ j : Mode, (leftKernel i j * rightKernel j i) *
-        (((fermiDiracOccupation β (ε i - μ) : ℂ) *
-          (1 - (fermiDiracOccupation β (ε j - μ) : ℂ))) *
+        (((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
+          (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
           Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ))) := by
   rw [connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
     ε β μ leftKernel rightKernel hτ]
@@ -332,11 +331,11 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
 omit [LinearOrder Mode] [Fintype Mode] in
 private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ : ℝ)
     (i j : Mode) :
-    ((fermiDiracOccupation β (ε i - μ) : ℂ) *
-      (1 - (fermiDiracOccupation β (ε j - μ) : ℂ))) *
+    ((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
+      (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
         (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) =
-      ((fermiDiracOccupation β (ε j - μ) : ℂ) -
-        (fermiDiracOccupation β (ε i - μ) : ℂ)) := by
+      ((fermiDiracOccupation (fun k => ε k - μ) β j : ℂ) -
+        (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ)) := by
   let q (k : Mode) := Complex.exp ((β : ℂ) * ((ε k - μ : ℝ) : ℂ))
   have hq (k : Mode) : q k + 1 ≠ 0 := by
     simpa [q, Complex.ofReal_mul, add_comm] using
@@ -372,16 +371,16 @@ private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
     (leftKernel rightKernel : Mode → Mode → ℂ) :
     (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
       (leftKernel i j * rightKernel j i) *
-        (((fermiDiracOccupation β (ε i - μ) : ℂ) *
-          (1 - (fermiDiracOccupation β (ε j - μ) : ℂ))) *
+        (((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
+          (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
           Complex.exp ((((ε i - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) =
       QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse
         { energy := ε
-          probability := fun k => fermiDiracOccupation β (ε k - μ)
+          probability := fermiDiracOccupation (fun k => ε k - μ) β
           matrixA := leftKernel
           matrixB := rightKernel } (Complex.I * (ν : ℂ)) := by
   classical
-  let f (i : Mode) : ℂ := (fermiDiracOccupation β (ε i - μ) : ℂ)
+  let f (i : Mode) : ℂ := (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ)
   let w (i j : Mode) := (leftKernel i j * rightKernel j i) * (f i * (1 - f j))
   let d (i j : Mode) := ε i - ε j
   let g (i j : Mode) (τ : ℝ) :=
@@ -417,11 +416,11 @@ private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
     QuantumTheory.LinearResponse.integral_matsubara_mode β ν (d i j) hν hphase]
   change w i j * ((Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) /
       ((d i j : ℂ) + Complex.I * (ν : ℂ))) =
-      ((fermiDiracOccupation β (ε j - μ) -
-        fermiDiracOccupation β (ε i - μ) : ℝ) : ℂ) *
+      ((fermiDiracOccupation (fun k => ε k - μ) β j -
+        fermiDiracOccupation (fun k => ε k - μ) β i : ℝ) : ℂ) *
           leftKernel i j * rightKernel j i / ((d i j : ℂ) + Complex.I * (ν : ℂ))
-  rw [show ((fermiDiracOccupation β (ε j - μ) -
-      fermiDiracOccupation β (ε i - μ) : ℝ) : ℂ) = f j - f i by
+  rw [show ((fermiDiracOccupation (fun k => ε k - μ) β j -
+      fermiDiracOccupation (fun k => ε k - μ) β i : ℝ) : ℂ) = f j - f i by
     simp only [f, Complex.ofReal_sub]]
   have hbal : f i * (1 - f j) *
       (Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) = f j - f i :=
@@ -448,7 +447,7 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEner
         (bilinearObservableInsertion ε 0 rightKernel)) =
       QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse
         { energy := ε
-          probability := fun k => fermiDiracOccupation β (ε k - μ)
+          probability := fermiDiracOccupation (fun k => ε k - μ) β
           matrixA := leftKernel
           matrixB := rightKernel } (Complex.I * (ν : ℂ)) := by
   dsimp only
