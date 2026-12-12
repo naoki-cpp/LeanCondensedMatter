@@ -149,8 +149,10 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
     rw [hI, Fin.card_Ioo, Pairing.interveningPositionCount, hj]
     simp
   have hparity := pairing.card_mod_two_eq_card_boundary (fun k => k ∈ I)
-  rw [Fintype.card_coe, hboundary, hCcard, hIcard] at hparity
-  exact hparity.symm
+  rw [Fintype.card_coe, hIcard] at hparity
+  rw [← hCcard, ← hboundary]
+  refine Eq.trans ?_ hparity.symm
+  exact congrArg (fun t : ℕ => t % 2) (Fintype.card_congr (Equiv.refl _))
 
 /-- A scalar squaring to one weights the first-pair deletion by the number of intervening
 positions. The identity needs only a multiplicative monoid. -/
