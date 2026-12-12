@@ -43,6 +43,7 @@ noncomputable def exchangeOneBodyLinear (Jex : ℝ) :
     (LinearMap.pi fun x : Site =>
       (QuantumTheory.SpinHalf.spinMatrix (2 * Jex)).comp (LinearMap.proj x))
 
+omit [LinearOrder Site] in
 private theorem exchangeOneBodyLinear_apply
     (Jex : ℝ) (m : Site → QuantumTheory.SpinHalf.SpinSpace) :
     exchangeOneBodyLinear Jex m =
