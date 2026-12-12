@@ -12,7 +12,7 @@ This file gives the ordered number-conserving quartic monomial
 `a†_{create₁} a†_{create₂} a_{annihilate₂} a_{annihilate₁}`
 
 a genuine meaning on completed bosonic Fock space.  The four unbounded ladder operators are composed
-with the exact `LinearPMap.compOnDomain` domain at every stage, so no operator product is formed outside the
+with the exact `LinearPMap.compOnNaturalDomain` domain at every stage, so no operator product is formed outside the
 domain on which the preceding result lies in the next operator's domain.
 
 Finite families of completed quartic vertices are combined on the intersection of their exact
@@ -32,9 +32,9 @@ variable {Mode : Type*}
 space.  Its domain is the exact iterated composition domain of the four ladder operators. -/
 noncomputable def completedQuarticVertexOperator (q : Common.QuarticVertexLabel Mode) :
     CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode :=
-  (completedCreate (q.creationModes 0)).compOnDomain
-    ((completedCreate (q.creationModes 1)).compOnDomain
-      ((completedAnnihilate (q.annihilationModes 1)).compOnDomain
+  (completedCreate (q.creationModes 0)).compOnNaturalDomain
+    ((completedCreate (q.creationModes 1)).compOnNaturalDomain
+      ((completedAnnihilate (q.annihilationModes 1)).compOnNaturalDomain
         (completedAnnihilate (q.annihilationModes 0))))
 
 
@@ -94,10 +94,10 @@ private theorem completedAnnihilate_algebraicToCompleted
   rw [hdomain] at hcore
   exact hcore
 
-/-- The algebraic-core intertwining property is stable under exact-domain composition.
+/-- The algebraic-core intertwining property is stable under natural-domain composition.
 Each input core vector lies in the right operator's domain, and its image lies in the left
 operator's domain, so no unrestricted composition of unbounded operators is assumed. -/
-private theorem compOnDomain_algebraicCore
+private theorem compOnNaturalDomain_algebraicCore
     (T U : CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode)
     (a b : FockSpace Mode →ₗ[ℂ] FockSpace Mode)
     (hT : ∀ y : FockSpace Mode,
@@ -107,55 +107,55 @@ private theorem compOnDomain_algebraicCore
       ∃ h : algebraicToCompleted y ∈ U.domain,
         U ⟨algebraicToCompleted y, h⟩ = algebraicToCompleted (b y))
     (x : FockSpace Mode) :
-    ∃ h : algebraicToCompleted x ∈ (T.compOnDomain U).domain,
-      (T.compOnDomain U) ⟨algebraicToCompleted x, h⟩ =
+    ∃ h : algebraicToCompleted x ∈ (T.compOnNaturalDomain U).domain,
+      (T.compOnNaturalDomain U) ⟨algebraicToCompleted x, h⟩ =
         algebraicToCompleted ((a.comp b) x) := by
   obtain ⟨hUmem, hUeq⟩ := hU x
   obtain ⟨hTmem, hTeq⟩ := hT (b x)
   have hTU : U ⟨algebraicToCompleted x, hUmem⟩ ∈ T.domain := by
     rw [hUeq]
     exact hTmem
-  have hcomp : algebraicToCompleted x ∈ (T.compOnDomain U).domain :=
-    (LinearPMap.mem_compOnDomain_domain_iff T U _).2 ⟨hUmem, hTU⟩
+  have hcomp : algebraicToCompleted x ∈ (T.compOnNaturalDomain U).domain :=
+    (LinearPMap.mem_compOnNaturalDomain_domain_iff T U _).2 ⟨hUmem, hTU⟩
   refine ⟨hcomp, ?_⟩
-  rw [LinearPMap.compOnDomain_apply T U hcomp hUmem hTU]
+  rw [LinearPMap.compOnNaturalDomain_apply T U hcomp hUmem hTU]
   have hinner :
       (⟨U ⟨algebraicToCompleted x, hUmem⟩, hTU⟩ : T.domain) =
         ⟨algebraicToCompleted (b x), hTmem⟩ := Subtype.ext hUeq
   rw [hinner, hTeq]
   rfl
 
-/-- Exact-domain quartic composition inherits the algebraic-core action by three applications
+/-- Natural-domain quartic composition inherits the algebraic-core action by three applications
 of the generic composition lemma. -/
 private theorem completedQuarticVertexOperator_algebraicCore_aux
     (q : Common.QuarticVertexLabel Mode) (x : FockSpace Mode) :
     ∃ h : algebraicToCompleted x ∈ (completedQuarticVertexOperator q).domain,
       completedQuarticVertexOperator q ⟨algebraicToCompleted x, h⟩ =
         algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q x) := by
-  let p1 := (completedAnnihilate (q.annihilationModes 1)).compOnDomain
+  let p1 := (completedAnnihilate (q.annihilationModes 1)).compOnNaturalDomain
     (completedAnnihilate (q.annihilationModes 0))
   let a1 := (annihilate (q.annihilationModes 1)).comp (annihilate (q.annihilationModes 0))
   have hp1 (y : FockSpace Mode) :
       ∃ h : algebraicToCompleted y ∈ p1.domain,
         p1 ⟨algebraicToCompleted y, h⟩ = algebraicToCompleted (a1 y) := by
-    exact compOnDomain_algebraicCore
+    exact compOnNaturalDomain_algebraicCore
       (completedAnnihilate (q.annihilationModes 1)) (completedAnnihilate (q.annihilationModes 0))
       (annihilate (q.annihilationModes 1)) (annihilate (q.annihilationModes 0))
       (fun z => ⟨algebraicToCompleted_mem_completedAnnihilateDomain (q.annihilationModes 1) z,
         completedAnnihilate_algebraicToCompleted (q.annihilationModes 1) z _⟩)
       (fun z => ⟨algebraicToCompleted_mem_completedAnnihilateDomain (q.annihilationModes 0) z,
         completedAnnihilate_algebraicToCompleted (q.annihilationModes 0) z _⟩) y
-  let p2 := (completedCreate (q.creationModes 1)).compOnDomain p1
+  let p2 := (completedCreate (q.creationModes 1)).compOnNaturalDomain p1
   let a2 := (create (q.creationModes 1)).comp a1
   have hp2 (y : FockSpace Mode) :
       ∃ h : algebraicToCompleted y ∈ p2.domain,
         p2 ⟨algebraicToCompleted y, h⟩ = algebraicToCompleted (a2 y) := by
-    exact compOnDomain_algebraicCore (completedCreate (q.creationModes 1)) p1
+    exact compOnNaturalDomain_algebraicCore (completedCreate (q.creationModes 1)) p1
       (create (q.creationModes 1)) a1
       (fun z => ⟨algebraicToCompleted_mem_completedCreateDomain (q.creationModes 1) z,
         completedCreate_algebraicToCompleted (q.creationModes 1) z _⟩)
       hp1 y
-  exact compOnDomain_algebraicCore (completedCreate (q.creationModes 0)) p2
+  exact compOnNaturalDomain_algebraicCore (completedCreate (q.creationModes 0)) p2
     (create (q.creationModes 0)) a2
     (fun z => ⟨algebraicToCompleted_mem_completedCreateDomain (q.creationModes 0) z,
       completedCreate_algebraicToCompleted (q.creationModes 0) z _⟩)
