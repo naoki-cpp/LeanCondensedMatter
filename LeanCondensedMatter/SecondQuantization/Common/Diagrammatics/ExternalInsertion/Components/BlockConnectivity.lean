@@ -597,8 +597,9 @@ theorem ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interac
     (d.vertexGraph.componentBlock_eq_iff_reachable (Sum.inr v) (Sum.inl e)).2 hReach.symm
   change ((d.externalBlockLayout hVac anchor).interactionOwner v.1 : Finset (Fin (2 * E))) = _
   rw [d.externalBlockLayout_interactionOwner hVac anchor v,
-    vacuumFreeComponentsEquivExternalBlocks_apply, hcomponent,
-    ← externalComponentPartition_part_eq_toLeft_componentBlock,
+    vacuumFreeComponentsEquivExternalBlocks_apply]
+  change (d.vertexGraph.componentBlock (Sum.inr v)).toLeft = _
+  rw [hcomponent, ← externalComponentPartition_part_eq_toLeft_componentBlock,
     layout.externalComponentPartition_assembleDiagram S F hconnected,
     ← layout.sourceEquiv_fst e, hsource]
 
