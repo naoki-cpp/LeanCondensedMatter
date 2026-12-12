@@ -15,8 +15,9 @@ Use the reciprocal pairing `(2π)⁻¹⟨G,R⟩` for the physical Bloch-phase co
 Lattice geometry and atomic-configuration classification have separate owners. The intrinsic lattice point group is the setwise stabilizer of the integral submodule under ambient linear isometries (the Bravais group for a full Euclidean lattice). Its integral representation uses `LinearEquiv.ofSubmodules` after restriction of scalars; the configuration point-group representation is the restriction along subgroup inclusion.
 [Gram matrices and lattice automorphisms](../../LeanCondensedMatter/Crystal/LatticePointGroup/Gram.lean),
 and [planar basis reduction](../../LeanCondensedMatter/Crystal/LatticePointGroup/PlanarReduction.lean)
-describe the lattice itself. The coordinate-only [planar Gram constraints](../../LeanCondensedMatter/Math/Geometry/Lattice/PlanarGram.lean)
-belong to Analysis: they concern symmetric matrices and integral changes of coordinates independently
+describe the lattice itself. The coordinate-only [planar Gram constraints](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/PlanarGram.lean)
+belong to the matrix layer: both the general congruence identities and their reduced-metric
+specializations concern symmetric matrices and integral changes of coordinates independently
 of an atomic configuration or lattice point-group realization. [Classification](../../LeanCondensedMatter/Crystal/Classification.lean)
 owns the configuration point group's integral representation and crystallographic restriction.
 Import the owner needed by a consumer; the `Crystal` umbrella groups these related APIs.
