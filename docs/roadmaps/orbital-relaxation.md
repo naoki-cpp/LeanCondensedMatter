@@ -233,9 +233,11 @@ not supply a Keldysh lesser Green function, a model-specific Born self-energy,
 or the multipolar kinetic closure.
 `Crystal.AtomicConfiguration` supplies site/species geometry;
 `Crystal.Brillouin` supplies the Bloch phase; use Mathlib's additive quotient for the Brillouin quotient.
-`Crystal.OrbitalBloch` proves reciprocal periodicity, Hermiticity under
-reverse adjoint pairing and `cellFourier_orbitalHopping` on finite-support
-states. The local `t₂g` basis and physical `l = 2` compression remain open.
+`Crystal.OrbitalBloch` defines `periodicBlochMatrix` in the cell convention,
+proves reciprocal periodicity and Hermiticity under reverse adjoint pairing,
+and gives the linear-map intertwining theorem `cellFourier_comp_orbitalHopping`
+on finite-support states. Intracell orbital embedding and the corresponding
+position-embedded Bloch matrix are not included. The local `t₂g` basis and physical `l = 2` compression remain open.
 
 The explicit six-direction cubic scattering benchmark in
 [`Models/OrbitalRelaxation/OctahedralScattering.lean`](../../LeanCondensedMatter/Models/OrbitalRelaxation/OctahedralScattering.lean)
