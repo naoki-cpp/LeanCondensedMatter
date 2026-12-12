@@ -100,6 +100,7 @@ theorem sum_partitionProduct_momentFromCumulant_partsCard_eq
       (fun σ => if σ.parts.card = k then partitionProduct κ ρ else 0),
     ← Finset.sum_filter,
     Finset.sum_subtype
+      (p := fun σ : {σ : Finpartition S // ρ ≤ σ} => σ.1.parts.card = k)
       (Finset.univ.filter (fun σ : {σ : Finpartition S // ρ ≤ σ} => σ.1.parts.card = k))
       (fun σ => by simp) (fun _ => partitionProduct κ ρ)]
   simp [card_coarsenings_with_card_parts_eq_stirlingSecond, nsmul_eq_mul]
