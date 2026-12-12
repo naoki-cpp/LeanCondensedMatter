@@ -234,7 +234,7 @@ theorem factorial_mul_sum_fixedExternalPartitionDysonFiber_eq_sum_componentInteg
     rw [d.1.1.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
       ε β g times blockOrder,
       ← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
-        d.1.1 d.1.2 blockOrder, hd]
+        d.1.1 d.2 blockOrder, hd]
   · rfl
 
 open Classical in
