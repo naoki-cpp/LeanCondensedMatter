@@ -131,3 +131,21 @@ full-line RA energy integral using the statistics-independent Středa trace kern
 Its fixed-broadening continuity follows from the canonical resolvents; full-line
 integrability remains explicit. No simultaneous zero-broadening
 limit or uniform-in-broadening estimate follows from this statement.
+
+### Exchange-driven spin-current channel
+
+`SecondQuantization.Fermionic.Transport.SpinPumping` realizes the exchange
+coupling of Chen–Zhang supplement (S1) and the spin/Pauli vertices of (S4)
+on a finite spinful lattice. The spatial exchange field is a function of
+site into the existing real spin space, and the one-body source is assembled
+from local `spinMatrix (2 * Jex)` blocks. The bounded Fock lift is real-linear
+and self-adjoint. The reference Hamiltonian uses the negative of this source;
+evaluating it on `m₀ + f(t) δm` gives exactly the existing
+`sourceCoupledPerturbation` of the fixed-observable Kubo channel.
+The measured vertex lifts the one-body symmetric velocity/spin product,
+with an explicit spin scale (2 for the Pauli current, ℏ for angular momentum).
+The velocity is supplied and held fixed under the exchange perturbation.
+This is a finite spatially integrated current, not a proof of the local
+continuum current density, an identification of the supplied kinetic velocity
+with the full Hamiltonian commutator, or the microscopic reduction to the
+metallic RA expression of (S8)–(S9).
