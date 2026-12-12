@@ -115,10 +115,11 @@ private theorem mu_subtype_apply_of_interval_closed {R α : Type*} [Ring R]
       calc
         _ = ∑ t ∈ (Icc a b).map (Function.Embedding.subtype p), mu R a.1 t := by
           rw [Finset.sum_map]
+          rfl
         _ = _ := by
-          rw [Finset.map_subtype_embedding_Icc p a b
-            (fun ha hb hpa hpb =>
-              hclosed (a := ⟨_, hpa⟩) (b := ⟨_, hpb⟩) ha hb)]
+          rw [Finset.map_subtype_embedding_Icc p a b (by
+            intro u v t hu hv hpu hpv
+            exact hclosed (a := ⟨u, hpu⟩) (b := ⟨v, hpv⟩) (t := t) hu hv)]
     change (∑ w ∈ Icc a b, mu R a.1 w.1) = _
     rw [hsum, sum_Icc_mu_right]
     by_cases h : a = b
