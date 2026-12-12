@@ -86,44 +86,41 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
 def Pairing.interveningPositionCount {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :=
   (pairing.partner 0).val - 1
 
-/-- `crossingsWithFirstPair` and `interveningPositionCount` agree modulo two. -/
+/-- Cut parity for the open interval between zero and its partner: every boundary pair
+crosses the first pair, and every internal pair contributes two endpoints. This is the
+usual first-pair sign in the Pfaffian expansion, independent of the other matching choices. -/
 theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n + 1)) :
     pairing.crossingsWithFirstPair % 2 = pairing.interveningPositionCount % 2 := by
   classical
   set j : Fin (2 * (n + 1)) := pairing.partner 0 with hj
   set I : Finset (Fin (2 * (n + 1))) := Finset.Ioo 0 j with hI
   set C : Finset (Fin (2 * (n + 1))) := I.filter (fun k => j < pairing.partner k) with hC
-  set D : Finset (Fin (2 * (n + 1))) := I.filter (fun k => pairing.partner k < j) with hD
-  have hpartner_ne0 : ∀ k ∈ I, pairing.partner k ≠ 0 := by
-    intro k hk h
+  have hpartner_ne0 (k : Fin (2 * (n + 1))) (hk : k ∈ I) :
+      pairing.partner k ≠ 0 := by
+    intro h
     have hkj : k = j := by
       have h' := congrArg pairing.partner h
       rwa [pairing.partner_partner, ← hj] at h'
-    have hklt : k < j := (Finset.mem_Ioo.mp hk).2
-    rw [hkj] at hklt
-    exact lt_irrefl _ hklt
-  have hpartner_nej : ∀ k ∈ I, pairing.partner k ≠ j := by
-    intro k hk h
-    have hk0 : (0 : Fin (2 * (n + 1))) < k := (Finset.mem_Ioo.mp hk).1
-    have hk0' : k = 0 := by
-      have heq : pairing.partner k = pairing.partner 0 := by rw [h, hj]
-      exact pairing.partner.injective heq
-    rw [hk0'] at hk0
-    exact lt_irrefl _ hk0
-  have hsplitI : I = D ∪ C := by
-    ext k
-    simp only [hD, hC, Finset.mem_union, Finset.mem_filter]
+    exact (Finset.mem_Ioo.mp hk).2.ne hkj
+  have hpartner_nej (k : Fin (2 * (n + 1))) (hk : k ∈ I) :
+      pairing.partner k ≠ j := by
+    intro h
+    exact (Finset.mem_Ioo.mp hk).1.ne.symm (pairing.partner.injective h)
+  have hboundary
+      (inst : Fintype {k : Fin (2 * (n + 1)) // k ∈ I ∧ pairing.partner k ∉ I}) :
+      @Fintype.card _ inst = C.card := by
+    refine @Fintype.card_of_subtype _ _ C ?_ inst
+    intro k
+    rw [hC, Finset.mem_filter]
     constructor
-    · intro hk
-      rcases lt_trichotomy (pairing.partner k) j with h | h | h
-      · exact Or.inl ⟨hk, h⟩
-      · exact absurd h (hpartner_nej k hk)
-      · exact Or.inr ⟨hk, h⟩
-    · rintro (⟨hk, -⟩ | ⟨hk, -⟩) <;> exact hk
-  have hdisjDC : Disjoint D C := by
-    rw [Finset.disjoint_left]
-    intro k hkD hkC
-    exact absurd (Finset.mem_filter.mp hkD).2 (not_lt.mpr (Finset.mem_filter.mp hkC).2.le)
+    · rintro ⟨hk, hgt⟩
+      exact ⟨hk, fun hp => (not_lt_of_ge hgt.le) (Finset.mem_Ioo.mp hp).2⟩
+    · rintro ⟨hk, hout⟩
+      refine ⟨hk, ?_⟩
+      by_contra! hle
+      exact hout (Finset.mem_Ioo.mpr
+        ⟨lt_of_le_of_ne (Fin.zero_le _) (hpartner_ne0 k hk).symm,
+          lt_of_le_of_ne hle (hpartner_nej k hk)⟩)
   have hCcard : C.card = pairing.crossingsWithFirstPair := by
     rw [Pairing.crossingsWithFirstPair]
     apply Finset.card_bij' (fun k _ => (k, pairing.partner k)) (fun pq _ => pq.1)
@@ -149,23 +146,12 @@ theorem Pairing.crossingsWithFirstPair_mod_two {n : ℕ} (pairing : Pairing (n +
       obtain ⟨hpqmem, -, -, -⟩ := hpq
       have hpartner : pairing.partner pq.1 = pq.2 := ((pairing.mem_pairs_iff pq.1 pq.2).1 hpqmem).2
       exact Prod.ext rfl hpartner
-  have hD_even : Even D.card := by
-    apply pairing.even_card_of_partner_mem
-    intro k hk
-    have hkI : k ∈ I := (Finset.mem_filter.mp hk).1
-    have hpos : (0 : Fin (2 * (n + 1))) < pairing.partner k :=
-      lt_of_le_of_ne (Fin.zero_le _) (Ne.symm (hpartner_ne0 k hkI))
-    simp only [hD, hI, Finset.mem_filter, Finset.mem_Ioo] at hk ⊢
-    obtain ⟨⟨_, hkj⟩, hpj⟩ := hk
-    exact ⟨⟨hpos, hpj⟩, by rw [pairing.partner_partner]; exact hkj⟩
-  have hIcard : I.card = D.card + C.card := by
-    rw [hsplitI, Finset.card_union_of_disjoint hdisjDC]
-  have hIcard' : I.card = pairing.interveningPositionCount := by
+  have hIcard : I.card = pairing.interveningPositionCount := by
     rw [hI, Fin.card_Ioo, Pairing.interveningPositionCount, hj]
     simp
-  obtain ⟨k, hk⟩ := hD_even
-  rw [← hIcard', hIcard, hCcard, hk]
-  omega
+  have hparity := pairing.card_mod_two_eq_card_boundary (fun k => k ∈ I)
+  rw [Fintype.card_coe, hboundary, hCcard, hIcard] at hparity
+  exact hparity.symm
 
 /-- A scalar squaring to one weights the first-pair deletion by the number of intervening
 positions. The identity needs only a multiplicative monoid. -/
