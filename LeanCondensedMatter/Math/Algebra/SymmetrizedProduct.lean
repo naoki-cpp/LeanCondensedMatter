@@ -13,8 +13,17 @@ The bilinear product `(1 / 2) • (a * b + b * a)` is defined on arbitrary
 associative ring algebras over a field. When two is invertible this is the Jordan
 product, also used for the multiplication on Mathlib's `SymAlg` type. Here we
 retain the original associative algebra and its bilinear map, without replacing
-its multiplication or requiring invertibility of two for every identity.
+its multiplication. In characteristic two the displayed field-scalar formula
+is zero, rather than the usual unital Jordan multiplication.
 Operator evaluation expresses its endomorphism representation.
+
+For the Jordan product, Leibniz and associator identities see Facchi, Ferro,
+Marmo and Pascazio, J. Phys. A **47**, 035301 (2014), §2, equations (6), (13), (14),
+[arXiv:1309.4635](https://arxiv.org/abs/1309.4635). Their Lie product is
+`(i / 2) * (ab - ba)` on self-adjoint observables; here the unscaled bracket
+accounts for the factor `1 / 4` and the order of the inner arguments.
+Mathlib's `Mathlib.Algebra.Symmetrized` instead bundles the multiplication on
+`SymAlg A` when two in the algebra is invertible.
 -/
 
 namespace LinearMap
@@ -46,11 +55,12 @@ theorem symmetrizedProduct_comm (a b : A) :
     symmetrizedProduct (K := K) a b = symmetrizedProduct (K := K) b a := by
   simp only [symmetrizedProduct_eq, add_comm]
 
-/-- Reassociating symmetric multiplication produces a double commutator. -/
-theorem symmetrizedProduct_nested (a v m : A) :
-    symmetrizedProduct (K := K) (symmetrizedProduct (K := K) a v) m =
-      symmetrizedProduct (K := K) a (symmetrizedProduct (K := K) v m) +
-        (1 / 4 : K) • ⁅v, ⁅a, m⁆⁆ := by
+/-- The associator of the symmetric product is a double commutator,
+with the ordinary associative-ring bracket `[a,b] = ab - ba`. -/
+theorem symmetrizedProduct_associator (a b c : A) :
+    symmetrizedProduct (K := K) (symmetrizedProduct (K := K) a b) c -
+      symmetrizedProduct (K := K) a (symmetrizedProduct (K := K) b c) =
+        (1 / 4 : K) • ⁅b, ⁅a, c⁆⁆ := by
   have hquarter : (1 / 4 : K) = (1 / 2 : K) * (1 / 2 : K) := by
     rw [show (4 : K) = (2 : K) ^ 2 by ring]
     simp only [one_div, pow_two, mul_inv_rev]
@@ -76,10 +86,8 @@ section Half
 
 variable [NeZero (2 : K)]
 
-/-- Symmetric localization of a generator is left multiplication plus the half-commutator
-correction (written with the localizer first in the bracket). For a first-order differential
-generator this is the half-density divergence correction; for commuting internal generators
-the correction vanishes. This is an algebraic identity, not an existence theorem for a flow. -/
+/-- The ordinary product is the sum of its symmetric and antisymmetric parts;
+equivalently the symmetric product is ordinary multiplication minus half the commutator. -/
 theorem symmetrizedProduct_eq_mul_sub_half_lie {A : Type*} [Ring A] [Algebra K A]
     (a b : A) :
     symmetrizedProduct (K := K) a b = a * b - (1 / 2 : K) • ⁅a, b⁆ := by
