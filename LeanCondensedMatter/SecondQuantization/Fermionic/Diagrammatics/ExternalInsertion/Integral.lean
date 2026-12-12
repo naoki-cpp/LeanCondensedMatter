@@ -279,49 +279,6 @@ theorem ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordere
 
 
 open Classical in
-/-- At fixed physical external partition and interaction sizes, the
-**actual global source-label-constrained Dyson sum** for one owner shuffle
-is the transported-order sum for a fixed reference owner shuffle. -/
-theorem ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_referenceOrdered
-    {E n : ℕ} (anchor : Fin (2 * E))
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ}
-    (σ τ : Combinatorics.FamilySlotShuffleTo size n)
-    (labels : Fin (2 * E) → Common.FieldLabel Mode)
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) :
-    (∑ G : (ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).ConnectedBlockFamily
-        (ExternalLabel := Common.FieldLabel Mode)
-        (InternalLabel := QuarticVertexLabel Mode),
-      if ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
-          (Finset.univ : Finset (Fin n)) (fun B => (G B).1)).externalLabel = labels then
-        ExternalInsertionWickDiagram.dysonAmplitude
-          ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
-            (Finset.univ : Finset (Fin n)) (fun B => (G B).1))
-          ε β g externalTime
-      else 0) =
-      ∑ F : (ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).ConnectedBlockFamily
-          (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode),
-        if ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram
-            (Finset.univ : Finset (Fin n)) (fun B => (F B).1)).externalLabel = labels then
-          ExternalInsertionWickDiagram.orderedDysonAmplitude
-            ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram
-              (Finset.univ : Finset (Fin n)) (fun B => (F B).1))
-            ε β g externalTime
-            (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
-              (fullInteractionSlotEquiv (σ.ambientRelabel τ)).symm)
-        else 0 := by
-  have h :=
-    ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordered_globalLabels
-      (ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ)
-      (σ.ambientRelabel τ) anchor labels ε β hβ g externalTime
-  rw [ExternalInsertionBlockLayout.ofFamilyShuffle_ownerSlotCongr π heven σ τ] at h
-  exact h
-
-open Classical in
 /-- The actual finite physical Dyson coefficient in a prescribed
 external-component partition and a prescribed interaction-size vector
 equals the complete owner-shuffle orbit on a single reference connected family.
@@ -413,8 +370,12 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_referenceOrde
     _ = _ := by
       apply Finset.sum_congr rfl
       intro τ _
-      exact ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_referenceOrdered
-        anchor π heven σ τ labels ε β hβ g externalTime
+      have h :=
+        ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordered_globalLabels
+          (ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ)
+          (σ.ambientRelabel τ) anchor labels ε β hβ g externalTime
+      rw [ExternalInsertionBlockLayout.ofFamilyShuffle_ownerSlotCongr π heven σ τ] at h
+      exact h
 
 end Fermionic
 end SecondQuantization

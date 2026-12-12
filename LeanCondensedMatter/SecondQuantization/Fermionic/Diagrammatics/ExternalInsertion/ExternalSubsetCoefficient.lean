@@ -339,6 +339,37 @@ theorem connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber
   intro d _
   simp only [← (allExternalVerticesConnected_iff_externalComponentPartition_eq_top d.1.1.vertexGraph anchor)]
 
+open Classical in
+/-- Summing every labelled interaction order in a nonempty connected external
+sector gives the interaction factorial times the canonical connected Dyson
+coefficient. This is the top-partition case of the general labelled-order
+normalization; it requires no block layout or owner shuffle. -/
+theorem sum_connected_orderedDysonAmplitude_eq_factorial_mul
+    {K n : ℕ} (hK : 0 < K)
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (times : Fin (2 * K) → ℝ) :
+    (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
+      if AllExternalVerticesConnected d.1.1.vertexGraph then
+        ∑ order : Fin (Finset.univ : Finset (Fin n)).card ≃
+            ↥(Finset.univ : Finset (Fin n)),
+          d.1.1.orderedDysonAmplitude ε β g times order
+      else 0) =
+      (n.factorial : ℂ) *
+        connectedExternalInsertionDysonCoefficient ε β g labels times n := by
+  classical
+  let anchor : Fin (2 * K) := ⟨0, by omega⟩
+  rw [connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber
+    ε β g labels times n anchor]
+  rw [← sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
+    (π := (⊤ : Finpartition (Finset.univ : Finset (Fin (2 * K)))))
+    ε β hβ g labels times]
+  apply Finset.sum_congr rfl
+  intro d _
+  simp only [allExternalVerticesConnected_iff_externalComponentPartition_eq_top
+    d.1.1.vertexGraph anchor]
+
 /-- The formal Dyson series of the fully externally connected diagram sector,
 defined from its physical connected-diagram coefficients. -/
 noncomputable def connectedExternalInsertionDysonSeries {K : ℕ}

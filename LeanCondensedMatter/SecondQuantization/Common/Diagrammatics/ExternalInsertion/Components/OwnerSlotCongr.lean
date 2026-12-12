@@ -76,35 +76,14 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalFixedSizeEq
   let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
     (E := E) (N := N) (ExternalLabel := ExternalLabel)
     (InternalLabel := InternalLabel) anchor π heven
-  let slice :
-      {p : (Σ data : (Σ s : π.parts → ℕ,
-          Combinatorics.FamilySlotShuffleTo s N),
-          (((ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv
-              (E := E) (N := N) π heven).symm data).1).ConnectedBlockFamily
-            (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel)) //
-        p.1.1 = size} ≃
-        Σ τ : Combinatorics.FamilySlotShuffleTo size N,
-          (ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).ConnectedBlockFamily
-            (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) := {
-    toFun := by
-      rintro ⟨⟨⟨s, τ⟩, F⟩, hs⟩
-      change s = size at hs
-      subst s
-      exact ⟨τ, F⟩
-    invFun := by
-      rintro ⟨τ, F⟩
-      exact ⟨⟨⟨size, τ⟩, F⟩, rfl⟩
-    left_inv := by
-      rintro ⟨⟨⟨s, τ⟩, F⟩, hs⟩
-      change s = size at hs
-      cases hs
-      rfl
-    right_inv := by
-      rintro ⟨τ, F⟩
-      rfl
-  }
-  exact (Equiv.subtypeEquiv e (q := fun p => p.1.1 = size)
-    (fun _ => Iff.rfl)).trans slice
+  let assoc := Equiv.sigmaAssoc
+    (fun s : π.parts → ℕ => fun τ : Combinatorics.FamilySlotShuffleTo s N =>
+      (((ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv
+          (E := E) (N := N) π heven).symm ⟨s, τ⟩).1).ConnectedBlockFamily
+        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel))
+  exact (Equiv.subtypeEquiv (e.trans assoc)
+    (q := fun p => p.1 = size) (fun _ => Iff.rfl)).trans
+      (Equiv.sigmaSubtype size)
 
 /-- Switching a fixed-size physical owner shuffle is exactly
 transporting the interaction owner function by the ambient permutation.
