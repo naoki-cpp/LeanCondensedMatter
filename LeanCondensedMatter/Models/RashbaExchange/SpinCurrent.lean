@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
+import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.Models.RashbaExchange.Current
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
@@ -38,7 +38,7 @@ This is an operator identity, not an assumption about the response. -/
 theorem conventionalSpinCurrentMatrix_z_eq
     (params : HamiltonianParameters) (direction : Fin 2)
     (px py spinScale : ℝ) :
-    LinearMap.symmetrizedProduct (K := ℂ)
+    ConservationLaw.conventionalCurrent
         (velocityOperator params direction px py)
         (QuantumTheory.SpinHalf.spinMatrix spinScale
           (QuantumTheory.SpinHalf.cartesianBasisVector .z)) =
@@ -47,7 +47,7 @@ theorem conventionalSpinCurrentMatrix_z_eq
         InternalSpace.pauliZ := by
   fin_cases direction <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [LinearMap.symmetrizedProduct_eq,
+    simp [ConservationLaw.conventionalCurrent, LinearMap.symmetrizedProduct_eq,
       QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector,
       velocityOperator, InternalSpace.pauliBasis,
       InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ,
@@ -59,7 +59,7 @@ theorem conventionalSpinCurrentMatrix_z_eq
 for either in-plane flow direction and arbitrary Rashba/exchange parameters. -/
 theorem conventionalSpinCurrentMatrix_z_origin
     (params : HamiltonianParameters) (direction : Fin 2) (spinScale : ℝ) :
-    LinearMap.symmetrizedProduct (K := ℂ)
+    ConservationLaw.conventionalCurrent
       (velocityOperator params direction 0 0)
       (QuantumTheory.SpinHalf.spinMatrix spinScale
         (QuantumTheory.SpinHalf.cartesianBasisVector .z)) = 0 := by
@@ -85,7 +85,7 @@ noncomputable def rashbaSpinChargePointChannel
     (measured source : Fin 2) (px py : ℝ) :
     ResponseChannel (EuclideanSpace ℂ (Fin 2)) :=
   ResponseChannel.fixed
-    (matrixOperator (LinearMap.symmetrizedProduct (K := ℂ)
+    (matrixOperator (ConservationLaw.conventionalCurrent
       (velocityOperator params measured px py)
       (QuantumTheory.SpinHalf.spinMatrix spinScale component)))
     (currentBoundedOperator params source px py)
@@ -98,7 +98,7 @@ theorem rashbaSpinChargePointChannel_z_origin_measured
       (QuantumTheory.SpinHalf.cartesianBasisVector .z)
       measured source 0 0).measured = 0 := by
   change matrixOperator
-    (LinearMap.symmetrizedProduct (K := ℂ)
+    (ConservationLaw.conventionalCurrent
       (velocityOperator params measured 0 0)
       (QuantumTheory.SpinHalf.spinMatrix spinScale
         (QuantumTheory.SpinHalf.cartesianBasisVector .z))) = 0
