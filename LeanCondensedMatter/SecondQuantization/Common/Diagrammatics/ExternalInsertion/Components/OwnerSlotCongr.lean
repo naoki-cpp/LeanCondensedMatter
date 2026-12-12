@@ -192,7 +192,7 @@ theorem ExternalInsertionDiagram.externalBlockLayout_slotCongr
       exact e.apply_symm_apply v
     have ha : iso (Sum.inl a) = Sum.inl a := rfl
     simpa only [hu, ha] using
-      (SimpleGraph.Iso.reachable_iff (φ := iso) (u := Sum.inr w) (v := Sum.inl a))
+      (SimpleGraph.Iso.reachable_iff (φ := iso) (u := Sum.inl a) (v := Sum.inr w))
 
 /-- The independent families of a fixed layout enumerate precisely the
 physical vacuum-free diagrams with that actual layout. -/
