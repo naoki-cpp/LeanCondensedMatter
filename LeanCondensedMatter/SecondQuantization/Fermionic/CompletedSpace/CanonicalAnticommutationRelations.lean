@@ -110,21 +110,16 @@ theorem completedCreate_comp_completedAnnihilate_eq_numberOperator (i : Mode) :
     completedCreate i * completedAnnihilate i = completedNumberOperator i := by
   apply Common.continuousLinearMap_ext_completedBasis
   intro n
+  have hb : Common.algebraicToCompleted (basisState n) = completedBasisState n :=
+    Common.algebraicToCompleted_basisState n
   change completedCreate i (completedAnnihilate i (completedBasisState n)) =
     completedNumberOperator i (completedBasisState n)
-  by_cases hi : i ∈ n
-  · have hnot : i ∉ removeOccupation i n := Finset.notMem_erase i n
-    have heq : insertOccupation i (removeOccupation i n) = n := by
-      rw [insertOccupation, removeOccupation, Finset.insert_erase hi]
-    have hphase : fermionPhase i (removeOccupation i n) = fermionPhase i n := by
-      change (fermionSign i (removeOccupation i n) : ℂ) = (fermionSign i n : ℂ)
-      rw [fermionSign_removeOccupation_of_not_lt (lt_irrefl i)]
-    rw [completedAnnihilate_basisState_of_mem hi, map_smul,
-      completedCreate_basisState_of_not_mem hnot,
-      completedNumberOperator_basisState, ite_eq_left hi, hphase, heq, smul_smul]
-    simp only [fermionPhase, fermionSign_sq_complex, one_smul]
-  · rw [completedAnnihilate_basisState_of_not_mem hi, map_zero,
-      completedNumberOperator_basisState, ite_eq_right hi]
+  rw [← hb, completedAnnihilate_algebraicToCompleted,
+    completedCreate_algebraicToCompleted]
+  change Common.algebraicToCompleted ((create i * annihilate i) (basisState n)) = _
+  rw [create_comp_annihilate_eq_numberOperator, numberOperator_basisState, hb,
+    completedNumberOperator_basisState]
+  split <;> simp [hb]
 
 end
 end Fermionic
