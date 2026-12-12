@@ -18,6 +18,10 @@ import Mathlib.Data.Set.Finite.Lemmas
 # Integral two-dimensional reflections
 
 Arithmetic normal forms and integral eigendirections, independent of Gram metrics.
+Baake and Roberts, *Reversing symmetry group of Gl(2, Z) and PGl(2, Z) matrices*,
+J. Phys. A 30 (1997), Lemma 4, gives the two full integral conjugacy classes of
+trace-zero determinant-minus-one matrices. The shear-conjugacy result below treats
+only the fixed-first-vector representatives; it does not prove the full classification.
 -/
 
 namespace Matrix
@@ -49,24 +53,31 @@ theorem integer_fixedFirst_reflection_shear_conjugation (k n : ℤ) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
 
-/-- Every integer reflection fixing the first vector is shear-conjugate
-to one with coefficient zero or one. This gives representatives for the
-upper triangular case; it does not by itself classify all integral involutions. -/
-theorem integer_fixedFirst_reflection_parity_normalform (k : ℤ) :
-    ∃ n : ℤ,
+/-- Two fixed-first-vector integral reflections are conjugate by an integral
+shear exactly when their shear coefficients have the same parity.
+Taking the second coefficient to be the first modulo two gives the
+representatives with coefficient zero or one. -/
+theorem integer_fixedFirst_reflection_shear_conjugate_iff (k l : ℤ) :
+    (∃ n : ℤ,
       (!![1, -n; 0, 1] : Matrix (Fin 2) (Fin 2) ℤ) *
-          !![1, k; 0, -1] * !![1, n; 0, 1] =
-        !![1, k % 2; 0, -1] ∧
-      (k % 2 = 0 ∨ k % 2 = 1) := by
-  refine ⟨-(k / 2), ?_, ?_⟩
-  · rw [integer_fixedFirst_reflection_shear_conjugation]
-    have hk : k + 2 * (-(k / 2)) = k % 2 := by omega
-    rw [hk]
-  · omega
+        !![1, k; 0, -1] * !![1, n; 0, 1] = !![1, l; 0, -1]) ↔
+      k % 2 = l % 2 := by
+  constructor
+  · rintro ⟨n, h⟩
+    rw [integer_fixedFirst_reflection_shear_conjugation] at h
+    have heq : k + 2 * n = l := by
+      simpa using congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ => M 0 1) h
+    omega
+  · intro h
+    refine ⟨l / 2 - k / 2, ?_⟩
+    rw [integer_fixedFirst_reflection_shear_conjugation]
+    have heq : k + 2 * (l / 2 - k / 2) = l := by omega
+    rw [heq]
 
 /-- A trace-zero determinant-minus-one integral matrix has a nonzero
 integer vector fixed by its action. The eigenvector is constructed
-from a nonzero vector in the image of `A + 1`, using the involution identity. -/
+from a nonzero vector in the image of `A + 1`, using the involution identity.
+The negative eigendirection follows by applying this result to `-A`. -/
 theorem integer_trace_zero_det_neg_one_fixed_vector
     (A : Matrix (Fin 2) (Fin 2) ℤ)
     (hTrace : A.trace = 0) (hDet : A.det = -1) :
@@ -84,20 +95,6 @@ theorem integer_trace_zero_det_neg_one_fixed_vector
   obtain ⟨v, hv⟩ := hex
   refine ⟨(A + 1).mulVec v, hv, ?_⟩
   rw [Matrix.mulVec_mulVec, mul_add, hsq, mul_one, add_comm (1 : Matrix (Fin 2) (Fin 2) ℤ)]
-
-/-- The same integral reflection also has a nonzero integer vector
-reversed by its action. The two eigendirections provide the arithmetic
-starting point for classifying arbitrary planar reflections. -/
-theorem integer_trace_zero_det_neg_one_reversed_vector
-    (A : Matrix (Fin 2) (Fin 2) ℤ)
-    (hTrace : A.trace = 0) (hDet : A.det = -1) :
-    ∃ v : Fin 2 → ℤ, v ≠ 0 ∧ A.mulVec v = -v := by
-  have ht : (-A).trace = 0 := by simp [Matrix.trace_neg, hTrace]
-  have hd : (-A).det = -1 := by simp [Matrix.det_neg, hDet]
-  obtain ⟨v, hv, hAv⟩ := integer_trace_zero_det_neg_one_fixed_vector (-A) ht hd
-  refine ⟨v, hv, ?_⟩
-  rw [Matrix.neg_mulVec] at hAv
-  simpa using congrArg Neg.neg hAv
 
 end
 
