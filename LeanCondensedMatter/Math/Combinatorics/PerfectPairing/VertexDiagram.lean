@@ -386,7 +386,7 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
 
 /-- Restriction to a component preserves and reflects adjacency under
 the inclusion of its vertices. -/
-private theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
+theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (u v : ↥B) :
     (d.restrictComponent hB).vertexGraph.Adj u v ↔
       d.vertexGraph.Adj
