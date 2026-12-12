@@ -20,6 +20,10 @@ namespace Fermionic
 open Combinatorics
 open Common
 
+/-- The real Fermi–Dirac occupation of a single mode. -/
+noncomputable def fermiDiracOccupation {Mode : Type*} (ε : Mode → ℝ) (β : ℝ) (i : Mode) : ℝ :=
+  (Real.exp (β * ε i) + 1)⁻¹
+
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- The finite Gibbs contraction of any two bare ladder fields follows directly from

@@ -467,10 +467,20 @@ four-point Bloch–de Dominicis theorem. The surviving mixed contractions give t
 form of `-Tr(A G(τ,τ') B G(τ',τ))`, with independent one-body vertices and the canonical
 negative time-ordered Green-function convention. This is the finite-mode counterpart of
 Chen and Zhang, [Phys. Rev. Lett. 114, 126602 (2015)](https://doi.org/10.1103/PhysRevLett.114.126602),
-Supplemental Eqs. (S5)–(S6). A frequency convolution requires a separate Fourier argument;
-charged fields use physical dispersion here, so the thermal antiperiodicity at nonzero μ
-requires accounting for the chemical-potential shift. No equal-time or interacting bubble
-identity is inferred.
+Supplemental Eqs. (S5)–(S6). For positive imaginary-time difference, the diagonal free
+propagators reduce the bubble to the one-particle transition sum with weight
+`fᵢ (1-fⱼ) exp((εᵢ-εⱼ)τ)`. Its actual positive bosonic Matsubara Fourier integral equals the
+existing complex-energy Lehmann sum with the Fermi occupations, by
+`fᵢ (1-fⱼ) (exp(β(εᵢ-εⱼ))-1) = fⱼ-fᵢ`.
+The canonical `fermiDiracOccupation` now belongs to `Thermal.TimedFieldContraction` and
+is reused by entropy. The Fourier calculation reuses the Matsubara phase and exponential
+integral in `LinearResponse.Lehmann.Matsubara`; it ignores equal-time endpoints only by
+interval-integral congruence. The one-particle occupations are not normalized Gibbs
+probabilities. This establishes the frequency response after evaluating the free bubble,
+rather than an unevaluated infinite fermionic-frequency convolution as in Eq. (S7).
+The charged-field phase shift cancels in the neutral bubble; the separate fermionic
+Fourier representation, metallic RA-only approximation, and interacting response are
+not established by this finite identity.
 `Fermionic.Diagrammatics.BilinearObservable` owns the associated normalized connected Dyson
 series and finite weighted configuration sum. `BilinearObservableThermal` identifies its constant
 coefficient with the stable time-ordered free Gibbs correlation; this does not establish interacting
