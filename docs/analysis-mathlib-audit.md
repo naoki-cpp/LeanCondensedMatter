@@ -256,9 +256,9 @@ The repository does not yet provide:
 
 These are future analysis targets rather than gaps to be hidden by compatibility wrappers.
 
-## Weak algebraic derivatives and operator restrictions
+## Scalarwise algebraic derivatives and operator restrictions
 
-- `HasAlgebraicDerivAt` and its rules require a nontrivially normed scalar field, not a complex-specific structure. The target remains purely algebraic: scalar testing uses all algebraic linear functionals, not only continuous ones. Ordinary Mathlib derivative rules supply the scalar calculus.
+- `HasAlgebraicDerivAt` and its rules require a nontrivially normed scalar field, not a complex-specific structure. The target remains purely algebraic: scalar testing uses all algebraic linear functionals, not only continuous ones. This is a pointwise derivative in the weak topology induced by the algebraic dual, not a distributional weak derivative. See [Kriegl, §1.5, Testing with functionals](https://www.mat.univie.ac.at/~kriegl/Skripten/2008SSa.pdf#page=22). Ordinary Mathlib derivative rules supply the scalar calculus, and `LieAlgebra.ad` with `LinearMap.flip` supplies the fixed-right-argument commutator. The finite matrix-entry criterion needs no chosen norm. A bridge to norm derivatives for finite-dimensional real or complex targets is not yet formalized.
 - `NormedSpace.exp_apply_of_eigenvector` retains the direct series bridge between the bounded operator and its scalar eigenvalue. The power step uses the standard opposite orientations of `pow_succ` and `pow_succ'`, without ring normalization. Mathlib's `map_exp` needs a continuous ring homomorphism; evaluation on a vector is not such a homomorphism.
 - Retain `Subalgebra.restrictEnd`: the pinned Mathlib `LinearMap.restrict` handles individual maps and its source explicitly notes the missing bundled algebra-homomorphism version. The Holstein–Primakoff consumer needs multiplicative and unital restriction.
 
