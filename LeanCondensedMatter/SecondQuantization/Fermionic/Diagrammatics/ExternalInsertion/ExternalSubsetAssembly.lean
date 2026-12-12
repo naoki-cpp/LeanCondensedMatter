@@ -323,9 +323,10 @@ private theorem sum_preconnected_orderedDyson_eq_factorial_mul
       apply Finset.sum_congr rfl
       intro d _
       by_cases hl : d.1.externalLabel = labels
-      · simp only [A, hl, if_true]
+      · simp only [A, hl, ite_true]
         apply Finset.sum_congr
-        · ext order; simp
+        · ext order
+          exact ⟨fun _ => Finset.mem_univ order, fun _ => Finset.mem_univ order⟩
         · intro order _; rfl
       · simp [A, hl]
     _ = _ := by
@@ -425,7 +426,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
   have hcard : Fintype.card (Combinatorics.FamilySlotShuffleTo size n) *
       ∏ B : π.parts, (size B).factorial = n.factorial := by
     have h := Fintype.card_congr
-      (Combinatorics.familyOrderDecompositionEquivOfSize
+      (Combinatorics.familyOrderDecompositionEquivOfSize (total := n)
         (fun B : π.parts => Fin (size B)) size (fun _ => Fintype.card_fin _)
         σ.slotEquiv.symm)
     simp only [Combinatorics.FamilyOrdersOf, Fintype.card_prod, Fintype.card_pi,
