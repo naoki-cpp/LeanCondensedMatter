@@ -200,44 +200,6 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
   rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
 
 open Classical in
-/-- The factorial-normalized fixed-partition coefficient factors pointwise
-over the actual graph components after summing every interaction order.
-Only the finite enumeration of the labelled vertex partitions remains;
-there is no independent block-layout assignment in this equality. -/
-theorem factorial_mul_sum_fixedExternalPartitionDysonFiber_eq_sum_componentIntegrals
-    {K n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
-    (times : Fin (2 * K) → ℝ) :
-    (n.factorial : ℂ) *
-      (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
-        if externalComponentPartition d.1.1.vertexGraph = π then
-          d.1.1.dysonAmplitude ε β g times else 0) =
-      ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
-        if externalComponentPartition d.1.1.vertexGraph = π then
-          externalPartitionSourceSign π *
-            ∏ B : d.1.1.vertexGraph.componentPartition.parts,
-              ∑ order : Fin (Finset.univ : Finset
-                  (Fin (interactionSector B.1).card)).card ≃
-                    ↥(Finset.univ : Finset (Fin (interactionSector B.1).card)),
-                ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.1.componentOrderedDiagram B) ε β g
-                  (d.1.1.componentExternalTime times B) order
-        else 0 := by
-  classical
-  rw [← sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
-    π ε β hβ g labels times]
-  apply Finset.sum_congr rfl
-  intro d _
-  split_ifs with hd
-  · let blockOrder := Fintype.equivFin d.1.1.vertexGraph.componentPartition.parts
-    rw [d.1.1.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
-      ε β g times blockOrder,
-      ← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
-        d.1.1 d.2 blockOrder, hd]
-  · rfl
-
-open Classical in
 /-- The fixed-partition physical order-`n` Dyson fiber is the
 Koszul-signed sum over realizable interaction-size vectors of products
 of connected Dyson coefficients. The integrated interaction-shuffle
@@ -265,6 +227,9 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
                 (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
               else 0 := by
   classical
+  apply mul_left_cancel₀ (show (n.factorial : ℂ) ≠ 0 from by exact_mod_cast Nat.factorial_ne_zero n)
+  rw [← sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
+    π ε β hβ g labels times, Finset.mul_sum]
   let X := ExternalInsertionWickDiagram Mode K n
   let V := {d : X // HasNoVacuumComponent d.vertexGraph}
   let Q : V → Prop := fun d => externalComponentPartition d.1.vertexGraph = π
@@ -274,7 +239,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
     (InternalLabel := QuarticVertexLabel Mode) anchor π heven
   let sizeOf : P → π.parts → ℕ := fun d => (e d).1.1
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
-  let amplitude : X → ℂ := fun d => d.dysonAmplitude ε β g times
+  let amplitude : X → ℂ := fun d => ∑ order, d.orderedDysonAmplitude ε β g times order
   let w : V → ℂ := fun d => if d.1.externalLabel = labels then amplitude d.1 else 0
   let weight : P → ℂ := fun d => w d.1
   have hmem (d : P) : sizeOf d ∈ sizes := by
@@ -300,7 +265,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       obtain ⟨σ⟩ :=
         Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mpr
           (Finset.mem_piAntidiag.mp hs).1
-      exact ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
+      exact ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct
         anchor π heven σ labels ε β hβ g times
 
 /-- Fully external-connected, vacuum-free Dyson coefficient using the actual
