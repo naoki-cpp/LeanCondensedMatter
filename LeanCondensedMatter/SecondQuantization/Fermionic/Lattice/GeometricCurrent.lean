@@ -241,21 +241,6 @@ noncomputable def boundedDirectionalPeierlsHamiltonian
   boundedOneBodyOperator
     (K.peierlsDiagonalHamiltonian (fun x => (direction (geometry x) : ℂ)) ℏ q A)
 
-private theorem boundedDirectionalPeierlsHamiltonian_eq_bondSum
-    (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
-    (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (A : ℂ) :
-    boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A =
-      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        boundedPeierlsBondHamiltonian K ℏ q x y
-          ((SiteGeometry.bondCoordinate geometry direction x y : ℂ) * A) := by
-  let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
-  let f : Site → ℂ := fun x => (direction (geometry x) : ℂ)
-  have h := congrArg D (K.peierlsDiagonalHamiltonian_eq_bondSum f ℏ q A)
-  simp only [map_smul, map_sum] at h
-  change D (K.peierlsDiagonalHamiltonian f ℏ q A) = _
-  simpa only [f, ← Complex.ofReal_sub, SiteGeometry.bondCoordinate, map_sub,
-    D, LieHom.coe_toLinearMap, boundedPeierlsBondHamiltonian] using h
-
 /-- The zero-source geometric Peierls family is exactly the original hopping
 Hamiltonian, including onsite contributions. -/
 @[simp]
@@ -264,12 +249,8 @@ theorem boundedDirectionalPeierlsHamiltonian_zero
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =
       boundedHoppingHamiltonian K := by
-  unfold boundedDirectionalPeierlsHamiltonian LinearMap.peierlsDiagonalHamiltonian
-  simp only [mul_zero, QuantumTheory.PeierlsPhase.peierlsPhase_zero]
-  change boundedOneBodyOperator
-    (Finsupp.diagonalOperator (1 : Site → ℂ) *
-      (K * Finsupp.diagonalOperator (1 : Site → ℂ))) = boundedHoppingHamiltonian K
-  simp only [map_one, one_mul, mul_one, boundedHoppingHamiltonian]
+  simp only [boundedDirectionalPeierlsHamiltonian, LinearMap.peierlsDiagonalHamiltonian_zero,
+    boundedHoppingHamiltonian]
 
 /-- Source-dependent current measured in one direction while the uniform Peierls
 source couples along another direction. -/
@@ -277,11 +258,22 @@ noncomputable def boundedMixedDirectionalPeierlsCurrent
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (A : ℂ) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  (2 : ℂ)⁻¹ •
-    ∑ x : Site, ∑ y : Site,
-      (SiteGeometry.bondCoordinate geometry measured x y : ℂ) •
-        boundedPeierlsBondCurrent K ℏ q x y
-          ((SiteGeometry.bondCoordinate geometry source x y : ℂ) * A)
+  boundedDirectionalCurrent geometry ℏ q
+    (K.peierlsDiagonalHamiltonian (fun x => (source (geometry x) : ℂ)) ℏ q A) measured
+
+/-- The commutator current of the conjugated hopping retains the original
+geometrically weighted Peierls bond-current formula. -/
+theorem boundedMixedDirectionalPeierlsCurrent_eq_bondSum
+    (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
+    (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (A : ℂ) :
+    boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K A =
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        (SiteGeometry.bondCoordinate geometry measured x y : ℂ) •
+          boundedPeierlsBondCurrent K ℏ q x y
+            ((SiteGeometry.bondCoordinate geometry source x y : ℂ) * A) := by
+  simp only [boundedMixedDirectionalPeierlsCurrent, boundedDirectionalCurrent_eq_bondSum,
+    boundedBondCurrent, LinearMap.peierlsDiagonalHamiltonian_bondCurrent,
+    boundedPeierlsBondCurrent, SiteGeometry.bondCoordinate, map_sub, Complex.ofReal_sub]
 
 /-- At zero source the measured current is independent of the source direction. -/
 @[simp]
@@ -290,7 +282,7 @@ theorem boundedMixedDirectionalPeierlsCurrent_zero
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K 0 =
       boundedDirectionalCurrent geometry ℏ q K measured := by
-  simp [boundedMixedDirectionalPeierlsCurrent, boundedDirectionalCurrent_eq_bondSum]
+  simp only [boundedMixedDirectionalPeierlsCurrent, LinearMap.peierlsDiagonalHamiltonian_zero]
 
 /-- The global geometric Peierls Hamiltonian differentiates to minus the directional current. -/
 theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
@@ -299,15 +291,12 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
     HasAlgebraicDerivAt
       (boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K)
       (-boundedDirectionalCurrent geometry ℏ q K direction) 0 := by
-  have hsum := HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
-    (fun x _ => HasAlgebraicDerivAt.sum (Finset.univ : Finset Site) (fun y _ =>
-      (hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero K ℏ q x y).comp_const_mul_zero
-        (SiteGeometry.bondCoordinate geometry direction x y : ℂ)))
-  have hscaled := hsum.const_smul ((2 : ℂ)⁻¹)
-  change HasAlgebraicDerivAt (fun A => boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K A) _ 0
-  simp_rw [boundedDirectionalPeierlsHamiltonian_eq_bondSum]
-  rw [boundedDirectionalCurrent_eq_bondSum]
-  simpa [smul_neg, Finset.sum_neg_distrib] using hscaled
+  let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
+  let f : Site → ℂ := fun x => (direction (geometry x) : ℂ)
+  have h := (K.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero f ℏ q).map D
+  change HasAlgebraicDerivAt (fun A => D (K.peierlsDiagonalHamiltonian f ℏ q A))
+    (-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • D ⁅K, Finsupp.diagonalOperator f⁆)) 0
+  simpa only [map_smul, neg_smul, map_neg] using h
 
 /-- Differentiating a measured current along an independent Peierls source gives the mixed contact. -/
 theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
@@ -316,15 +305,14 @@ theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
     HasAlgebraicDerivAt
       (boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K)
       (boundedMixedDirectionalContact geometry ℏ q K measured source) 0 := by
-  have hsum := HasAlgebraicDerivAt.sum (Finset.univ : Finset Site)
-    (fun x _ => HasAlgebraicDerivAt.sum (Finset.univ : Finset Site) (fun y _ =>
-      ((hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero K ℏ q x y).comp_const_mul_zero
-        (SiteGeometry.bondCoordinate geometry source x y : ℂ)).const_smul
-        (SiteGeometry.bondCoordinate geometry measured x y : ℂ)))
-  have hscaled := hsum.const_smul ((2 : ℂ)⁻¹)
-  unfold boundedMixedDirectionalPeierlsCurrent
-  rw [boundedMixedDirectionalContact_eq_bondSum]
-  simpa only [smul_smul] using hscaled
+  let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
+  let f : Site → ℂ := fun x => (source (geometry x) : ℂ)
+  let X := SiteGeometry.directionalPosition geometry measured
+  let c := QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q
+  have h := (((K.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero f ℏ q).lie_const X).map D).const_smul c
+  change HasAlgebraicDerivAt (fun A => c • D ⁅K.peierlsDiagonalHamiltonian f ℏ q A, X⁆)
+    ((-c ^ 2) • D ⁅⁅K, Finsupp.diagonalOperator f⁆, X⁆) 0
+  simpa only [smul_lie, map_smul, smul_smul, mul_neg, pow_two] using h
 
 end
 end Lattice

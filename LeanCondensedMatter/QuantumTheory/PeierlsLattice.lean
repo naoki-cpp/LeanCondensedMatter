@@ -55,6 +55,52 @@ noncomputable def peierlsDiagonalHamiltonian
   Finsupp.diagonalOperator (fun x => peierlsPhase (-peierlsCoupling ℏ q) (f x * A)) *
     (K * Finsupp.diagonalOperator (fun x => peierlsPhase (peierlsCoupling ℏ q) (f x * A)))
 
+/-- The matrix entries of the exact-difference Peierls conjugation. -/
+theorem peierlsDiagonalHamiltonian_entry
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ)
+    (x y : Site) :
+    K.peierlsDiagonalHamiltonian f ℏ q A (Finsupp.single y 1) x =
+      peierlsPhase (peierlsCoupling ℏ q) ((f y - f x) * A) * K (Finsupp.single y 1) x := by
+  unfold peierlsDiagonalHamiltonian
+  rw [Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply]
+  unfold peierlsPhase
+  rw [← Complex.exp_add]
+  congr 2
+  ring
+
+@[simp]
+theorem peierlsDiagonalHamiltonian_zero
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q : ℂ) :
+    K.peierlsDiagonalHamiltonian f ℏ q 0 = K := by
+  unfold peierlsDiagonalHamiltonian
+  simp only [mul_zero, peierlsPhase_zero]
+  change Finsupp.diagonalOperator (1 : Site → ℂ) *
+    (K * Finsupp.diagonalOperator (1 : Site → ℂ)) = K
+  simp only [map_one, one_mul, mul_one]
+
+/-- The infinitesimal generator of exact-difference Peierls conjugation
+is the negative current commutator. Only finite coordinates are needed
+for algebraic differentiation against every linear functional. -/
+theorem hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero [Finite Site]
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q : ℂ) :
+    HasAlgebraicDerivAt (K.peierlsDiagonalHamiltonian f ℏ q)
+      ((-peierlsCoupling ℏ q) • ⁅K, Finsupp.diagonalOperator f⁆) 0 := by
+  apply Finsupp.hasAlgebraicDerivAt_of_matrixEntries
+  intro x y
+  let c := -peierlsCoupling ℏ q * (f y - f x)
+  have h : HasDerivAt (fun z : ℂ => Complex.exp (c * z)) c 0 := by
+    simpa using (hasDerivAt_const_mul (x := (0 : ℂ)) c).cexp
+  simpa only [c, peierlsDiagonalHamiltonian_entry, peierlsPhase,
+    LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul,
+    Finsupp.lie_diagonalOperator_single_apply, mul_assoc] using
+    h.mul_const (K (Finsupp.single y 1) x)
+
+private theorem peierlsPhase_swap_difference (c a b A : ℂ) :
+    peierlsPhase c ((a - b) * A) = peierlsPhase (-c) ((b - a) * A) := by
+  unfold peierlsPhase
+  congr 1
+  ring
+
 /-- On finite sites the exact-difference conjugation reproduces the oriented
 Peierls link sum, including diagonal entries. Independent link sources are
 not assumed to admit such a scalar potential. -/
@@ -65,18 +111,11 @@ theorem peierlsDiagonalHamiltonian_eq_bondSum [Fintype Site]
         K.peierlsBondHamiltonian ℏ q x y ((f y - f x) * A) := by
   let H := K.peierlsDiagonalHamiltonian f ℏ q A
   have hentry (x y : Site) : H (Finsupp.single y 1) x =
-      peierlsPhase (peierlsCoupling ℏ q) ((f y - f x) * A) * K.amplitude x y := by
-    dsimp only [H, peierlsDiagonalHamiltonian]
-    rw [Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply]
-    unfold peierlsPhase
-    rw [← Complex.exp_add]
-    congr 2
-    ring
+      peierlsPhase (peierlsCoupling ℏ q) ((f y - f x) * A) * K.amplitude x y :=
+    K.peierlsDiagonalHamiltonian_entry f ℏ q A x y
   have hs (x y : Site) : peierlsPhase (peierlsCoupling ℏ q) ((f x - f y) * A) =
-      peierlsPhase (-peierlsCoupling ℏ q) ((f y - f x) * A) := by
-    unfold peierlsPhase
-    congr 1
-    ring
+      peierlsPhase (-peierlsCoupling ℏ q) ((f y - f x) * A) :=
+    peierlsPhase_swap_difference _ _ _ _
   change H = _
   calc
     H = (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
@@ -175,6 +214,18 @@ noncomputable def peierlsBondCurrentOperator (K : (Site →₀ ℂ) →ₗ[ℂ] 
       (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y) +
     ((-peierlsCoupling ℏ q) * peierlsPhase (-peierlsCoupling ℏ q) A) •
       (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
+
+/-- Computing the bond current of the conjugated hopping gives precisely
+the original source-dependent link current on exact differences. -/
+theorem peierlsDiagonalHamiltonian_bondCurrent
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q A : ℂ)
+    (x y : Site) :
+    (K.peierlsDiagonalHamiltonian f ℏ q A).oneParticleBondCurrent ℏ q x y =
+      K.peierlsBondCurrentOperator ℏ q x y ((f y - f x) * A) := by
+  unfold oneParticleBondCurrent bondOperator peierlsBondCurrentOperator amplitude
+  rw [peierlsDiagonalHamiltonian_entry, peierlsDiagonalHamiltonian_entry,
+    peierlsPhase_swap_difference (peierlsCoupling ℏ q) (f x) (f y) A]
+  module
 
 /-- The zero-source contact equals minus the square of the coupling times
 the zero-source link Hamiltonian: J'(0) = -H''(0). -/
