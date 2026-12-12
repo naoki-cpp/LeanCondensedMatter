@@ -171,8 +171,11 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
   have hcard : Fintype.card (Fin S.card ≃ ↥S) = n.factorial := by
     rw [Fintype.card_equiv canonical, Fintype.card_fin]
     simp [S]
-  rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels,
-    sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels]
+  rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels
+    (fun d : ExternalInsertionWickDiagram Mode K n =>
+      ∑ order : Fin S.card ≃ ↥S, d.orderedDysonAmplitude ε β g times order),
+    sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels
+      (fun d : ExternalInsertionWickDiagram Mode K n => d.dysonAmplitude ε β g times)]
   have hleft :
       (∑ d : {d : ExternalInsertionWickDiagram Mode K n //
           HasNoVacuumComponent d.vertexGraph},
