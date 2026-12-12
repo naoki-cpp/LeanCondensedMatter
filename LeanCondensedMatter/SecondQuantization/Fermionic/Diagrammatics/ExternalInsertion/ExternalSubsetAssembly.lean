@@ -322,7 +322,12 @@ private theorem sum_preconnected_orderedDyson_eq_factorial_mul
     _ = ∑ d : P, ∑ order : Fin S.card ≃ ↥S, A d order := by
       apply Finset.sum_congr rfl
       intro d _
-      by_cases hl : d.1.externalLabel = labels <;> simp [A, hl]
+      by_cases hl : d.1.externalLabel = labels
+      · simp only [A, hl, if_true]
+        apply Finset.sum_congr
+        · ext order; simp
+        · intro order _; rfl
+      · simp [A, hl]
     _ = _ := by
       rw [Finset.sum_comm]
       simp_rw [← horder]
@@ -407,7 +412,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
                   ∑ order, d.1.orderedDysonAmplitude ε β g
                     (Finset.restrictEvenOrder times B.1 (heven B)) order
                 else 0 :=
-        (L τ).sum_orderedSums_eq_prod_standardized ε β g labels times
+        ExternalInsertionBlockLayout.sum_orderedSums_eq_prod_standardized (L τ) ε β g labels times
       _ = _ := by
         apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
         apply Finset.prod_congr rfl
@@ -435,11 +440,21 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
               ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
                   ((L τ).assembleDiagram S (fun B => (F B).1)) ε β g times order
             else 0 := by
-          rw [← Fintype.sum_sigma]
-          refine Fintype.sum_equiv e _ _ (fun d => ?_)
-          have hd := congrArg (fun z => z.1.1.1) (e.symm_apply_apply d)
-          change (L (e d).1).assembleDiagram S (fun B => ((e d).2 B).1) = d.1.1.1 at hd
-          rw [hd]
+          let weight (z : Σ τ : Combinatorics.FamilySlotShuffleTo size n,
+              (L τ).ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+                (InternalLabel := QuarticVertexLabel Mode)) : ℂ :=
+            if ((L z.1).assembleDiagram S (fun B => (z.2 B).1)).externalLabel = labels then
+              ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+                ((L z.1).assembleDiagram S (fun B => (z.2 B).1)) ε β g times order
+            else 0
+          calc
+            _ = ∑ z, weight z := by
+              refine Fintype.sum_equiv e _ weight (fun d => ?_)
+              have hd := congrArg (fun z => z.1.1.1) (e.symm_apply_apply d)
+              change (L (e d).1).assembleDiagram S (fun B => ((e d).2 B).1) = d.1.1.1 at hd
+              dsimp only [weight]
+              rw [hd]
+            _ = _ := Fintype.sum_sigma weight
     _ = _ := by
       simp_rw [hlocal]
       rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.prod_mul_distrib]
