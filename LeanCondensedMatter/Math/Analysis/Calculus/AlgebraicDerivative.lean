@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -50,6 +52,17 @@ theorem map {F : 𝕜 → V} {F' : V} {A : 𝕜}
   intro ℓ
   simpa only [LinearMap.comp_apply] using hF (ℓ.comp T)
 
+/-- Taking a Lie bracket with a fixed right argument commutes with algebraic differentiation. -/
+theorem lie_const {L : Type*} [LieRing L] [LieAlgebra 𝕜 L]
+    {F : 𝕜 → L} {F' : L} {A : 𝕜}
+    (hF : HasAlgebraicDerivAt F F' A) (D : L) :
+    HasAlgebraicDerivAt (fun z => ⁅F z, D⁆) ⁅F', D⁆ A := by
+  let T : L →ₗ[𝕜] L :=
+    { toFun := fun x => ⁅x, D⁆
+      map_add' := fun x y => add_lie x y D
+      map_smul' := fun c x => smul_lie c x D }
+  exact hF.map T
+
 /-- Multiplying an algebraic-vector-valued family by a constant scalar multiplies its derivative. -/
 theorem const_smul {F : 𝕜 → V} {F' : V} {A : 𝕜}
     (hF : HasAlgebraicDerivAt F F' A) (c : 𝕜) :
@@ -82,3 +95,25 @@ theorem sum {ι : Type*} (s : Finset ι) {F : ι → 𝕜 → V} {F' : ι → V}
   simpa only [map_sum] using HasDerivAt.fun_sum (fun i hi => hF i hi ℓ)
 
 end HasAlgebraicDerivAt
+
+/-- In finite coordinates, differentiating every matrix entry determines the
+algebraic derivative of an endomorphism-valued family. The proof uses the
+canonical matrix-unit expansion, not a choice of operator norm. -/
+theorem Finsupp.hasAlgebraicDerivAt_of_matrixEntries {ι : Type*} [Finite ι]
+    {F : 𝕜 → ((ι →₀ 𝕜) →ₗ[𝕜] (ι →₀ 𝕜))}
+    {F' : (ι →₀ 𝕜) →ₗ[𝕜] (ι →₀ 𝕜)} {a : 𝕜}
+    (h : ∀ i j : ι, HasDerivAt (fun z => F z (Finsupp.single j 1) i)
+      (F' (Finsupp.single j 1) i) a) : HasAlgebraicDerivAt F F' a := by
+  classical
+  letI := Fintype.ofFinite ι
+  have hs := HasAlgebraicDerivAt.sum (Finset.univ : Finset ι)
+    (fun i _ => HasAlgebraicDerivAt.sum (Finset.univ : Finset ι)
+      (fun j _ => hasAlgebraicDerivAt_smul_const (h i j) (Finsupp.matrixUnit (R := 𝕜) i j)))
+  have hf : (fun z : 𝕜 => ∑ i : ι, ∑ j : ι,
+      F z (Finsupp.single j 1) i • Finsupp.matrixUnit (R := 𝕜) i j) = F :=
+    funext fun z => (Finsupp.eq_sum_matrixUnit (F z)).symm
+  have hf' : (∑ i : ι, ∑ j : ι,
+      F' (Finsupp.single j 1) i • Finsupp.matrixUnit (R := 𝕜) i j) = F' :=
+    (Finsupp.eq_sum_matrixUnit F').symm
+  rw [hf, hf'] at hs
+  exact hs

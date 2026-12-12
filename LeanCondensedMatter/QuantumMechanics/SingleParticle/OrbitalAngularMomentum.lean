@@ -236,8 +236,12 @@ theorem localPlanarRotationJacobian_eq
       HasDerivAt (fun r : ℝ => t * f (x + r • v)) (t * Df v) 0 := by
     have hx : HasDerivAt (fun r : ℝ => x + r • v) v 0 := by
       simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x
-    have h : HasFDerivAt f Df (x + (0 : ℝ) • v) := by simpa using hf
-    exact (h.comp_hasDerivAt 0 hx).const_mul t
+    have hbase : x + (0 : ℝ) • v = x := by rw [zero_smul, add_zero]
+    have hcomp : HasDerivAt (fun r : ℝ => f (x + r • v)) (Df v) 0 :=
+      HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := ℝ × ℝ) (E := ℝ)
+        (l := f) (l' := Df) (f := fun r : ℝ => x + r • v) (f' := v)
+        0 hf hx hbase.symm
+    exact hcomp.const_mul t
   have h1 := inversePlanarRotation_affine_componentDerivatives x (1, 0) (hangle (1, 0))
   have h2 := inversePlanarRotation_affine_componentDerivatives x (0, 1) (hangle (0, 1))
   dsimp only at h1 h2

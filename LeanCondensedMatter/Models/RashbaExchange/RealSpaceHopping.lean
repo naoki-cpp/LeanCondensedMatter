@@ -45,7 +45,7 @@ variable {Site : Type*}
 energy per length respectively. Half of the real onsite block is included
 so that adding the adjoint restores the full onsite energy. -/
 def realSpaceRashbaForwardAmplitude [DecidableEq Site]
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
+    (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
     (onsite exchange : Site → ℝ) (x y : SpinfulSite Site) : ℂ :=
   let u := (ofLex x).1
@@ -59,12 +59,12 @@ def realSpaceRashbaForwardAmplitude [DecidableEq Site]
     match bond u v with
     | none => 0
     | some (t, soc) =>
-      let d := geometry.position u - geometry.position v
+      let d := geometry u - geometry v
       rashbaBondBlock t soc d.1 d.2 a b
 
 /-- The full amplitude is the forward table plus its adjoint. -/
 def realSpaceRashbaAmplitude [DecidableEq Site]
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
+    (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
     (onsite exchange : Site → ℝ) (x y : SpinfulSite Site) : ℂ :=
   realSpaceRashbaForwardAmplitude geometry bond onsite exchange x y +
@@ -72,7 +72,7 @@ def realSpaceRashbaAmplitude [DecidableEq Site]
 
 /-- Hermiticity does not depend on the lattice geometry or bond selection. -/
 theorem star_realSpaceRashbaAmplitude [DecidableEq Site]
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
+    (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
     (onsite exchange : Site → ℝ) (x y : SpinfulSite Site) :
     star (realSpaceRashbaAmplitude geometry bond onsite exchange x y) =
@@ -82,25 +82,24 @@ theorem star_realSpaceRashbaAmplitude [DecidableEq Site]
 /-- The existing finite hopping abstraction, with support taken from the
 actual amplitude table. The corresponding geometry is `spinfulGeometry geometry`. -/
 noncomputable def realSpaceRashbaHopping [Fintype Site] [DecidableEq Site]
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
+    (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ) : LocallyFiniteOperator ℂ (SpinfulSite Site) :=
-  LocallyFiniteOperator.ofFiniteAmplitudes (realSpaceRashbaAmplitude geometry bond onsite exchange)
+    (onsite exchange : Site → ℝ) : (SpinfulSite Site →₀ ℂ) →ₗ[ℂ] (SpinfulSite Site →₀ ℂ) :=
+  LinearMap.ofFiniteAmplitudes (realSpaceRashbaAmplitude geometry bond onsite exchange)
 
 /-- Hermitian amplitudes for arbitrary finite planar geometry. -/
 theorem realSpaceRashbaHopping_hasHermitianAmplitudes [Fintype Site] [DecidableEq Site]
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
+    (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
     (onsite exchange : Site → ℝ) :
     (realSpaceRashbaHopping geometry bond onsite exchange).HasHermitianAmplitudes := by
   intro x y
-  simpa only [realSpaceRashbaHopping, LocallyFiniteOperator.amplitude,
-    LocallyFiniteOperator.ofFiniteAmplitudes_column_apply]
+  simpa only [realSpaceRashbaHopping, LinearMap.ofFiniteAmplitudes_apply]
     using star_realSpaceRashbaAmplitude geometry bond onsite exchange x y
 
 /-- The full finite Fock Hamiltonian is self-adjoint for any such planar lattice. -/
 theorem realSpaceRashbaHamiltonian_isSelfAdjoint [Fintype Site] [LinearOrder Site]
-    (geometry : LatticeGeometry Site (ℝ × ℝ))
+    (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
     (onsite exchange : Site → ℝ) :
     IsSelfAdjoint (boundedHoppingHamiltonian (realSpaceRashbaHopping geometry bond onsite exchange)) :=
@@ -114,8 +113,7 @@ abbrev RectangularSite (nx ny : ℕ) := Fin nx ×ₗ Fin ny
 
 /-- Cartesian geometry of the square lattice. -/
 def rectangularGeometry (nx ny : ℕ) (spacing : ℝ) :
-    LatticeGeometry (RectangularSite nx ny) (ℝ × ℝ) where
-  position x := (spacing * ((ofLex x).1.val : ℝ), spacing * ((ofLex x).2.val : ℝ))
+    RectangularSite nx ny → (ℝ × ℝ) := fun x => (spacing * ((ofLex x).1.val : ℝ), spacing * ((ofLex x).2.val : ℝ))
 
 /-- Positive-direction nearest-neighbor bonds only, with no wraparound.
 The generic hopping constructor supplies their reverse adjoints. -/
@@ -135,7 +133,7 @@ geometry-independent construction. Physical applications take positive
 mass, spacing and ℏ. -/
 noncomputable def rectangularRashbaHopping (nx ny : ℕ)
     (params : HamiltonianParameters) (hbar spacing : ℝ) :
-    LocallyFiniteOperator ℂ (SpinfulSite (RectangularSite nx ny)) :=
+    (SpinfulSite (RectangularSite nx ny) →₀ ℂ) →ₗ[ℂ] (SpinfulSite (RectangularSite nx ny) →₀ ℂ) :=
   realSpaceRashbaHopping (rectangularGeometry nx ny spacing)
     (rectangularRashbaBonds params hbar spacing)
     (fun _ => 2 * hbar ^ 2 / (params.effectiveMass * spacing ^ 2))

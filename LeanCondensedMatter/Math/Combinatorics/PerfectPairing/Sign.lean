@@ -10,7 +10,9 @@ set_option linter.style.header false
 
 A permutation of `Fin (2 * n)` presents a perfect pairing when its two-element blocks list
 every normalized pair, possibly with reversed endpoints. Its sign is the product of the
-within-block reversal parity and the pairing crossing parity.
+within-block reversal parity and the pairing crossing parity. With all endpoints in increasing
+order, this is the usual Pfaffian matching sign `(-1)^cross(M)` (Eisenkölbl, Ishikawa and
+Zeng, https://arxiv.org/abs/1311.6691); reversing an endpoint pair contributes an extra minus sign.
 
 The geometric parity calculation works on any finite linear order. The permutation-sign statement
 uses the explicit consecutive two-slot block coordinates of `Fin (2 * n)` and does not choose a
@@ -67,28 +69,28 @@ private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
     simp [f]
   have hsign := sign_relative_eq_pow_orderedFamilyInversions e f horder
   rw [hrel] at hsign
-  have hdiag (k : Fin n) : familyBlockDisagreementCount e f k k =
+  have hdiag (k : Fin n) : relativeBlockInversionCount e f k k =
       (if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) := by
     have hlt (s t : Fin 2) : (e ⟨k, s⟩ < e ⟨k, t⟩) ↔ s < t := by
       change (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (k, t) ↔ s < t
       simp [pairSlotIndexEquiv_symm_lt_iff]
-    simp only [familyBlockDisagreementCount, hlt, Fin.sum_univ_two,
+    simp only [relativeBlockInversionCount, hlt, Fin.sum_univ_two,
       show ¬ (0 : Fin 2) < 0 by decide, show (0 : Fin 2) < 1 by decide,
       show ¬ (1 : Fin 2) < 0 by decide, show ¬ (1 : Fin 2) < 1 by decide,
       ite_false, ite_true, zero_add, add_zero]
     rfl
   have hcross (k l : Fin n) (h : k < l) :
-      familyBlockDisagreementCount e f k l =
+      relativeBlockInversionCount e f k l =
         pairEndpointInversionCount (blockPair τ k) (blockPair τ l) := by
     have hpos (s t : Fin 2) : e ⟨k, s⟩ < e ⟨l, t⟩ :=
       (pairSlotIndexEquiv_symm_lt_iff n (k, s) (l, t)).2 (Or.inl h)
     have hf (i : Fin n) (s : Fin 2) : f ⟨i, s⟩ = blockPos τ (i, s) := rfl
-    simp only [familyBlockDisagreementCount, hpos, ite_true, hf,
+    simp only [relativeBlockInversionCount, hpos, ite_true, hf,
       pairEndpointInversionCount_eq_sum, Fin.sum_univ_two,
       pairEndpointAt_zero, pairEndpointAt_one, blockPair]
   rw [hsign]
   simp_rw [hdiag]
-  rw [show (∑ k : Fin n, ∑ l ∈ Finset.Ioi k, familyBlockDisagreementCount e f k l) =
+  rw [show (∑ k : Fin n, ∑ l ∈ Finset.Ioi k, relativeBlockInversionCount e f k l) =
       ∑ k : Fin n, ∑ l ∈ Finset.Ioi k,
         pairEndpointInversionCount (blockPair τ k) (blockPair τ l) from
     Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l hl =>

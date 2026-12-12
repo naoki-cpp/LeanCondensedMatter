@@ -171,12 +171,12 @@ theorem matrixCoeff_heisenbergEvolve (energy : Config → ℝ) (τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (m n : Config) :
     matrixCoeff (heisenbergEvolve energy τ A) m n =
       Complex.exp ((τ * (energy m - energy n) : ℝ) : ℂ) * matrixCoeff A m n := by
-  rw [heisenbergEvolve_eq_comp, matrixCoeff, Module.End.mul_eq_comp, LinearMap.comp_apply,
-    Module.End.mul_eq_comp,
-    LinearMap.comp_apply, diagonalEvolution_basisState, map_smul, diagonalEvolution,
-    Finsupp.diagonalOperator_apply]
-  simp only [Finsupp.smul_apply, smul_eq_mul]
-  rw [← mul_assoc, ← Complex.exp_add]
+  rw [heisenbergEvolve_eq_comp, matrixCoeff]
+  change ((Finsupp.diagonalOperator (fun c : Config => Complex.exp ((τ * energy c : ℝ) : ℂ)) *
+    (A * Finsupp.diagonalOperator (fun c : Config => Complex.exp (((-τ) * energy c : ℝ) : ℂ)))) :
+      (Config →₀ ℂ) →ₗ[ℂ] (Config →₀ ℂ)) (Finsupp.single n 1) m =
+    Complex.exp ((τ * (energy m - energy n) : ℝ) : ℂ) * A (Finsupp.single n 1) m
+  rw [Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply, ← Complex.exp_add]
   congr 2
   push_cast
   ring

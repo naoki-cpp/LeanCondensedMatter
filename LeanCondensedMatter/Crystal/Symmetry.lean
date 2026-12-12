@@ -4,9 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.AtomicConfiguration
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Algebra.Group.Subgroup.Defs
-import Mathlib.GroupTheory.GroupAction.Defs
+import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.Topology.MetricSpace.Isometry
 
 /-!
@@ -49,37 +47,24 @@ section Symmetry
 
 variable [MetricSpace E]
 
-/-- The full species-preserving geometric symmetry group of an atomic configuration.
+open scoped Pointwise
 
-An ambient isometry is a symmetry exactly when it preserves the set of occupied sites of each
-species. Using Mathlib's isometry group keeps composition and inversion in the ambient geometry
-rather than reimplementing group structure locally. -/
-def symmetryGroup (X : AtomicConfiguration E Species) : Subgroup (E ≃ᵢ E) where
-  carrier := {g | ∀ s, g '' X.sitesOfSpecies s = X.sitesOfSpecies s}
-  one_mem' := by
-    intro s
-    simp
-  mul_mem' {g h} hg hh := by
-    intro s
-    calc
-      (g * h : E ≃ᵢ E) '' X.sitesOfSpecies s = g '' (h '' X.sitesOfSpecies s) := by
-        rw [Set.image_image]
-        rfl
-      _ = g '' X.sitesOfSpecies s := by rw [hh s]
-      _ = X.sitesOfSpecies s := hg s
-  inv_mem' {g} hg := by
-    intro s
-    calc
-      (g⁻¹ : E ≃ᵢ E) '' X.sitesOfSpecies s =
-          (g⁻¹ : E ≃ᵢ E) '' (g '' X.sitesOfSpecies s) := by rw [hg s]
-      _ = X.sitesOfSpecies s := by
-        change g.symm '' (g '' X.sitesOfSpecies s) = X.sitesOfSpecies s
-        exact g.toEquiv.symm_image_image _
+/-- Ambient isometries act on points by evaluation. -/
+local instance : MulAction (E ≃ᵢ E) E where
+  smul g x := g x
+  one_smul _ := rfl
+  mul_smul _ _ _ := rfl
+
+/-- The full species-preserving geometric symmetry group of an atomic configuration,
+the intersection of the setwise stabilizers of its species-resolved occupied sets. -/
+def symmetryGroup (X : AtomicConfiguration E Species) : Subgroup (E ≃ᵢ E) :=
+  ⨅ s : Species, MulAction.stabilizer (E ≃ᵢ E) (X.sitesOfSpecies s)
 
 @[simp]
 theorem mem_symmetryGroup {X : AtomicConfiguration E Species} {g : E ≃ᵢ E} :
-    g ∈ X.symmetryGroup ↔ ∀ s, g '' X.sitesOfSpecies s = X.sitesOfSpecies s :=
-  Iff.rfl
+    g ∈ X.symmetryGroup ↔ ∀ s, g '' X.sitesOfSpecies s = X.sitesOfSpecies s := by
+  simp only [symmetryGroup, Subgroup.mem_iInf, MulAction.mem_stabilizer_iff]
+  rfl
 
 /-- Every species-preserving symmetry preserves the total occupied set. -/
 theorem image_occupied_eq {X : AtomicConfiguration E Species} {g : E ≃ᵢ E}
@@ -108,28 +93,13 @@ theorem coe_smul_site (X : AtomicConfiguration E Species) (g : X.symmetryGroup) 
     ((g • x : X.Site) : E) = (g : E ≃ᵢ E) x :=
   rfl
 
-/-- Membership in a site orbit is exactly reachability by an ambient configuration symmetry. -/
-@[simp]
-theorem mem_site_orbit_iff (X : AtomicConfiguration E Species) (x y : X.Site) :
-    y ∈ MulAction.orbit X.symmetryGroup x ↔
-      ∃ g : X.symmetryGroup, (g : E ≃ᵢ E) x = (y : E) := by
-  rw [MulAction.mem_orbit_iff]
-  exact exists_congr fun g => Subtype.coe_injective.eq_iff.symm
-
-/-- Fixing a site under the canonical action is exactly fixing its underlying ambient point. -/
-@[simp]
-theorem smul_site_eq_self_iff (X : AtomicConfiguration E Species) (g : X.symmetryGroup)
-    (x : X.Site) :
-    g • x = x ↔ (g : E ≃ᵢ E) x = x := by
-  exact Subtype.coe_injective.eq_iff.symm
-
 /-- The canonical site action preserves the species label. -/
 @[simp]
 theorem species_smul (X : AtomicConfiguration E Species) (g : X.symmetryGroup) (x : X.Site) :
     X.species (g • x) = X.species x := by
   have hx : (x : E) ∈ X.sitesOfSpecies (X.species x) := ⟨x.property, rfl⟩
   have hgx : (g : E ≃ᵢ E) x ∈ X.sitesOfSpecies (X.species x) := by
-    rw [← g.property (X.species x)]
+    rw [← (mem_symmetryGroup.mp g.property) (X.species x)]
     exact ⟨x, hx, rfl⟩
   obtain ⟨_, hs⟩ := hgx
   exact hs
@@ -139,53 +109,6 @@ theorem species_eq_of_mem_site_orbit (X : AtomicConfiguration E Species) {x y : 
     (hy : y ∈ MulAction.orbit X.symmetryGroup x) : X.species y = X.species x := by
   rcases MulAction.mem_orbit_iff.1 hy with ⟨g, rfl⟩
   exact X.species_smul g x
-
-/-- Configuration symmetries act canonically on unordered bonds. -/
-instance bondMulAction (X : AtomicConfiguration E Species) : MulAction X.symmetryGroup X.Bond where
-  smul g b :=
-    ⟨Sym2.map (fun x : X.Site => g • x) b.1, by
-      simpa only [Sym2.isDiag_map (MulAction.injective g)] using b.2⟩
-  one_smul b := by
-    apply Subtype.ext
-    change Sym2.map (fun x : X.Site => (1 : X.symmetryGroup) • x) (b : Sym2 X.Site) =
-      (b : Sym2 X.Site)
-    rw [show (fun x : X.Site => (1 : X.symmetryGroup) • x) = id from
-      funext (one_smul X.symmetryGroup)]
-    exact congrFun Sym2.map_id (b : Sym2 X.Site)
-  mul_smul g h b := by
-    apply Subtype.ext
-    change Sym2.map (fun x : X.Site => (g * h) • x) (b : Sym2 X.Site) =
-      Sym2.map (fun x : X.Site => g • x)
-        (Sym2.map (fun x : X.Site => h • x) (b : Sym2 X.Site))
-    rw [show (fun x : X.Site => (g * h) • x) =
-      (fun x : X.Site => g • x) ∘ (fun x : X.Site => h • x) from
-        funext (mul_smul g h)]
-    exact congrFun (Sym2.map_comp
-      (g := fun x : X.Site => g • x)
-      (f := fun x : X.Site => h • x)) (b : Sym2 X.Site)
-
-@[simp]
-theorem coe_smul_bond (X : AtomicConfiguration E Species) (g : X.symmetryGroup) (b : X.Bond) :
-    ((g • b : X.Bond) : Sym2 X.Site) =
-      Sym2.map (fun x : X.Site => g • x) (b : Sym2 X.Site) :=
-  rfl
-
-/-- Fixing a bond under the canonical action is exactly fixing its underlying unordered pair. -/
-@[simp]
-theorem smul_bond_eq_self_iff (X : AtomicConfiguration E Species) (g : X.symmetryGroup)
-    (b : X.Bond) :
-    g • b = b ↔
-      Sym2.map (fun x : X.Site => g • x) (b : Sym2 X.Site) = (b : Sym2 X.Site) := by
-  exact Subtype.coe_injective.eq_iff.symm
-
-/-- Membership in a bond orbit is exactly reachability of the underlying unordered pair. -/
-@[simp]
-theorem mem_bond_orbit_iff (X : AtomicConfiguration E Species) (b c : X.Bond) :
-    c ∈ MulAction.orbit X.symmetryGroup b ↔
-      ∃ g : X.symmetryGroup,
-        Sym2.map (fun x : X.Site => g • x) (b : Sym2 X.Site) = (c : Sym2 X.Site) := by
-  rw [MulAction.mem_orbit_iff]
-  exact exists_congr fun g => Subtype.coe_injective.eq_iff.symm
 
 end Symmetry
 

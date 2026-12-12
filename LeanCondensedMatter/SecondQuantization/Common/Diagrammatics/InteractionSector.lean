@@ -70,6 +70,17 @@ theorem interactionSector_subset {S : Finset Vertex}
   exact (mem_interactionSector B v).1 hv |>.choose
 
 
+/-- A component's interaction sector is the ambient vertex set filtered by any
+predicate equivalent to membership of its right-summand vertices. -/
+theorem interactionSector_eq_filter {S : Finset Vertex}
+    (B : Finset (External ⊕ ↥S)) (p : Vertex → Prop) [DecidablePred p]
+    (h : ∀ v : ↥S, (Sum.inr v : External ⊕ ↥S) ∈ B ↔ p v.1) :
+    interactionSector B = S.filter p := by
+  ext v
+  rw [mem_interactionSector, Finset.mem_filter]
+  exact ⟨fun ⟨hv, hm⟩ => ⟨hv, (h ⟨v, hv⟩).1 hm⟩,
+    fun ⟨hv, hp⟩ => ⟨hv, (h ⟨v, hv⟩).2 hp⟩⟩
+
 /-- The ambient interaction vertices are the dependent disjoint union of the interaction sectors of
 the connected components of an external-plus-interaction graph. -/
 noncomputable def interactionSectorComponentEquiv

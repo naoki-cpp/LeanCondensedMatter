@@ -41,5 +41,7 @@ _Avoid_: equality of full spin and bosonic Fock spaces
 Replacing the transverse Holstein-Primakoff square-root occupation factors by
 sqrt(2s), while keeping the longitudinal spin components unchanged. The resulting
 exchange operator still contains a longitudinal quartic term; dropping that term
-is a separate step toward the quadratic magnon model.
-_Avoid_: an exact spin identity or a bound on the approximation error
+is a separate step toward the quadratic magnon model. The longitudinal remainder
+is not the complete leading magnon interaction: expanding the transverse factors
+one order further also produces occupation-dependent hopping.
+_Avoid_: an exact spin identity, the full quartic interaction, or a bound on the approximation error

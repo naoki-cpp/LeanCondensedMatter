@@ -198,34 +198,14 @@ theorem ExternalInsertionDiagram.canonicalComponentInteractionShuffle_owner
       (interactionSectorComponentEquiv d.vertexGraph
         ((S.orderIsoOfFin rfl).toEquiv v)).1 := by
   classical
-  let σ := d.canonicalComponentInteractionShuffle
-  let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
-  have hglobal : d.assembleInteractionOrder
-      d.canonicalComponentInteractionOrders σ = order := by
-    simpa [σ, order, FamilySlotShuffleTo.ambientRelabel] using
-      d.assembleInteractionOrder_eq_canonicalRelabel σ
-  rcases hslot : σ.slotEquiv.symm v with ⟨C, j⟩
-  have hback : σ.slotEquiv ⟨C, j⟩ = v := by
-    calc
-      σ.slotEquiv ⟨C, j⟩ = σ.slotEquiv (σ.slotEquiv.symm v) :=
-        congrArg σ.slotEquiv hslot.symm
-      _ = v := σ.slotEquiv.apply_symm_apply v
-  have hlocal := d.assembleInteractionOrder_symm_apply
-    d.canonicalComponentInteractionOrders σ C j
-  rw [hglobal, hback] at hlocal
-  have hvertex :
-      order v = (interactionSectorComponentEquiv d.vertexGraph).symm
-        ⟨C, d.canonicalComponentInteractionOrders C j⟩ := by
-    apply Subtype.ext
-    have h := congrArg order hlocal
-    simpa only [Equiv.apply_symm_apply, interactionSectorComponentEquiv_symm_val]
-      using congrArg Subtype.val h.symm
-  have howner :
-      (interactionSectorComponentEquiv d.vertexGraph (order v)).1 = C := by
-    rw [hvertex]
-    simp
-  simpa only [hslot] using howner.symm
-
+  exact familyOrderDecompositionEquivOfSize_owner
+    (fun B : d.vertexGraph.componentPartition.parts =>
+      ↥(interactionSector (B : Finset (ExternalInsertionVertex E S))))
+    (fun B => (interactionSector (B : Finset (ExternalInsertionVertex E S))).card)
+    (fun B => Fintype.card_coe
+      (interactionSector (B : Finset (ExternalInsertionVertex E S))))
+    (interactionSectorComponentEquiv d.vertexGraph)
+    ((S.orderIsoOfFin rfl).toEquiv) v
 
 
 end Common

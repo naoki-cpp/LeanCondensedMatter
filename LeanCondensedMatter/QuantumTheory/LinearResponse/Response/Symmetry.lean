@@ -38,7 +38,7 @@ theorem heisenbergEvolution_symmetry
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (t : ℝ) (A : H →L[ℂ] H) :
     heisenbergEvolution U t (Φ A) = Φ (heisenbergEvolution U t A) := by
-  simp only [heisenbergEvolution_apply, map_mul, map_star, hU t]
+  simp only [Unitary.conjStarAlgAut_star_apply, map_mul, map_star, hU t]
 
 /-- A symmetry-invariant equilibrium expectation has invariant commutator
 susceptibility when *both* measured and source operators are transformed. -/

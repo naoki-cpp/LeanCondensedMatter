@@ -31,7 +31,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
-    (g : Label → ℂ) (n : ℕ) (hn : n ≠ 0) :
+    (g : Label → ℂ) (n : ℕ) :
     (n.factorial : ℂ) *
         PowerSeries.coeff n
           (PowerSeries.logOf (grandCanonicalGibbsDysonSeries ε β μ (Common.fieldInteractionOn Finset.univ create annihilate legs g))) =
@@ -72,12 +72,10 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
           (Equiv.refl (Combinatorics.VertexDiagram (fun q => Fin (width q)) S))
           (fun d => dysonThermalAmplitude legs ε β μ g d β)
           (fun d => dysonThermalAmplitude legs ε β μ g d β) (fun _ => rfl)
-  have huniv : (Finset.univ : Finset (Fin n)) ≠ ∅ :=
-    (Finset.univ_nonempty_iff.mpr ⟨⟨0, Nat.pos_of_ne_zero hn⟩⟩).ne_empty
   change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
   simpa using
     (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-      hZ W hMoment huniv)
+      hZ W hMoment (s := (Finset.univ : Finset (Fin n))))
 
 end
 end Bosonic

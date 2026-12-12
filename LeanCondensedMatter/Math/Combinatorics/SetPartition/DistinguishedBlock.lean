@@ -214,8 +214,9 @@ private theorem partitionProduct_partsCardSuccEquiv_symm
         m B.1 * partitionProduct m Q.1
   exact partitionProduct_distinguishedBlockEquiv_symm m ha ⟨B, Q.1⟩
 
-/-- A cardinality-indexed family satisfying the fixed-block recurrence equals the
-sum of products of block weights over partitions of the prescribed block count. -/
+/-- Characterization of evaluated partial exponential Bell polynomials by their standard
+recurrence (Comtet, *Advanced Combinatorics*, §3.3). A cardinality-indexed family satisfying
+the recurrence equals the sum of block weights over partitions with the prescribed block count. -/
 theorem sum_partitionProduct_partsCard_eq_of_recurrence
     (f : ℕ → R) (g : ℕ → ℕ → R)
     (h00 : g 0 0 = 1) (h0s : ∀ k, g 0 (k + 1) = 0)
@@ -228,62 +229,35 @@ theorem sum_partitionProduct_partsCard_eq_of_recurrence
       ∑ π : {π : Finpartition s // π.parts.card = k},
         partitionProduct (fun T : Finset α => f T.card) π.1 := by
   classical
-  revert k
-  refine Finset.strongInductionOn s ?_
-  intro s ih k
-  by_cases hs : s = ∅
-  · subst s
-    cases k with
-    | zero =>
+  induction k generalizing s with
+  | zero =>
+      by_cases hs : s = ∅
+      · subst s
         letI : Unique (Finpartition (∅ : Finset α)) :=
           inferInstanceAs (Unique (Finpartition (⊥ : Finset α)))
-        letI : Unique {π : Finpartition (∅ : Finset α) // π.parts.card = 0} := {
-          default := ⟨default, by simp⟩
-          uniq := by
-            intro π
-            apply Subtype.ext
-            exact Subsingleton.elim _ _
-        }
-        have hparts :
-            (default :
-              {π : Finpartition (∅ : Finset α) // π.parts.card = 0}).1.parts = ∅ := by
-          exact (parts_eq_empty_iff
-            (P := (default :
-              {π : Finpartition (∅ : Finset α) // π.parts.card = 0}).1)).2 rfl
-        simp [h00, partitionProduct, hparts]
-    | succ k =>
-        letI : IsEmpty {π : Finpartition (∅ : Finset α) // π.parts.card = k + 1} :=
-          ⟨fun π => by
-            have hparts : π.1.parts = ∅ :=
-              (parts_eq_empty_iff (P := π.1)).2 rfl
-            have hcard : π.1.parts.card = 0 := by simp [hparts]
-            exact Nat.ne_of_gt (Nat.zero_lt_succ k) (π.2.symm.trans hcard)⟩
-        simp [h0s]
-  · cases k with
-    | zero =>
-        letI : IsEmpty {π : Finpartition s // π.parts.card = 0} :=
-          ⟨fun π => by
-            have hne : π.1.parts.Nonempty := π.1.parts_nonempty hs
-            exact (Finset.card_ne_zero.mpr hne) π.2⟩
+        rw [Fintype.sum_eq_single
+          (⟨⊥, by simp⟩ : {π : Finpartition (∅ : Finset α) // π.parts.card = 0})
+          (fun π hπ => (hπ (Subtype.ext (Subsingleton.elim _ _))).elim)]
+        simp [h00, partitionProduct]
+      · letI : IsEmpty {π : Finpartition s // π.parts.card = 0} :=
+          ⟨fun π => hs (parts_eq_empty_iff.mp (Finset.card_eq_zero.mp π.2))⟩
         have hpos : 0 < s.card :=
           Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hs)
         cases hn : s.card with
         | zero => omega
         | succ n => simp [hs0]
-    | succ k =>
-        obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hs
-        rw [← Equiv.sum_comp (partsCardSuccEquiv ha k).symm]
-        rw [Fintype.sum_sigma]
+  | succ k ih =>
+      by_cases hs : s = ∅
+      · subst s
+        letI : IsEmpty {π : Finpartition (∅ : Finset α) // π.parts.card = k + 1} :=
+          ⟨fun π => by
+            have hp : π.1.parts = ∅ := (parts_eq_empty_iff (P := π.1)).2 rfl
+            simpa [hp] using π.2⟩
+        simp [h0s]
+      · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hs
+        rw [← Equiv.sum_comp (partsCardSuccEquiv ha k).symm, Fintype.sum_sigma]
         simp_rw [partitionProduct_partsCardSuccEquiv_symm
-          (fun T : Finset α => f T.card) ha k]
-        have hsmall : ∀ B : BlockContaining s a,
-            (∑ Q : {Q : Finpartition (s \ B.1) // Q.parts.card = k},
-                partitionProduct
-                  (fun T : Finset α => f T.card) Q.1) =
-              g (s \ B.1).card k := by
-          intro B
-          exact (ih (s \ B.1) (Finset.sdiff_ssubset B.2.1 ⟨a, B.2.2⟩) k).symm
-        simp_rw [← Finset.mul_sum, hsmall]
+          (fun T : Finset α => f T.card) ha k, ← Finset.mul_sum, ← ih]
         symm
         rw [sum_blockContaining_card_mul ha f (fun n => g n k)]
         have hpos : 0 < s.card := Finset.card_pos.mpr ⟨a, ha⟩

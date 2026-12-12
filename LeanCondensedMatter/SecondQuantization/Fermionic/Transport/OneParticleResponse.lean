@@ -31,7 +31,7 @@ variable {Site : Type*} [LinearOrder Site] [Fintype Site]
 
 /-- Free dynamics of a self-adjoint finite hopping Hamiltonian in Fock space. -/
 noncomputable def finiteHoppingFreeSystem
-    (K : LocallyFiniteOperator ℂ Site)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (hK : IsSelfAdjoint (boundedHoppingHamiltonian K))
     (hbar : ℝ) (hhbar : 0 < hbar) :
     BoundedFreeSystem (FiniteLatticeHilbertFock Site) where
@@ -42,16 +42,16 @@ noncomputable def finiteHoppingFreeSystem
 /-- The one-particle realization of the same finite hopping Hamiltonian.
 Self-adjointness follows by restricting the Fock Hamiltonian to degree one. -/
 noncomputable def finiteHoppingOneParticleFreeSystem
-    (K : LocallyFiniteOperator ℂ Site)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (hK : IsSelfAdjoint (boundedHoppingHamiltonian K))
     (hbar : ℝ) (hhbar : 0 < hbar) :
     BoundedFreeSystem (EuclideanSpace ℂ Site) where
-  hamiltonian := ⟨Common.finiteHilbertOperatorAlgEquiv K.operator, by
-    let A := Common.finiteHilbertOperatorAlgEquiv K.operator
+  hamiltonian := ⟨Common.finiteHilbertOperatorAlgEquiv K, by
+    let A := Common.finiteHilbertOperatorAlgEquiv K
     change IsSelfAdjoint A
     have hA : IsSelfAdjoint (finiteSecondQuantization A) := by
       rw [show finiteSecondQuantization A = boundedHoppingHamiltonian K from
-        finiteSecondQuantization_ofAlgebraic K.operator]
+        finiteSecondQuantization_ofAlgebraic K]
       exact hK
     apply ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
     intro x y

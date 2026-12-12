@@ -73,15 +73,9 @@ theorem ExternalInsertionDiagram.physicalBlockInteractionShuffleEquiv_ambientRel
   let cast : FamilySlotShuffleTo (fun P => f (e.symm P)) S.card ≃
       FamilySlotShuffleTo g S.card :=
     Equiv.cast (congrArg (fun s => FamilySlotShuffleTo s S.card) hfg)
-  have hcast :
-      ((cast (rename ρ)).ambientRelabel (cast (rename τ))) =
-        (rename ρ).ambientRelabel (rename τ) :=
-    FamilySlotShuffleTo.castSize_ambientRelabel hfg (rename ρ) (rename τ)
-  calc
-    _ = (rename ρ).ambientRelabel (rename τ) := by
-      change (cast (rename ρ)).ambientRelabel (cast (rename τ)) = _
-      exact hcast
-    _ = _ := FamilySlotShuffleTo.reindexEquiv_ambientRelabel e.symm f ρ τ
+  change (cast (rename ρ)).ambientRelabel (cast (rename τ)) = _
+  exact (FamilySlotShuffleTo.castSize_ambientRelabel hfg (rename ρ) (rename τ)).trans
+    (FamilySlotShuffleTo.reindexEquiv_ambientRelabel e.symm f ρ τ)
 
 /-- The actual physical owner of an ambient slot in a component shuffle
 is the external-partition block of the graph component owning that slot. -/
@@ -109,13 +103,9 @@ theorem ExternalInsertionDiagram.physicalBlockInteractionShuffleEquiv_owner
   let cast : FamilySlotShuffleTo (fun P => f (e.symm P)) S.card ≃
       FamilySlotShuffleTo g S.card :=
     Equiv.cast (congrArg (fun s => FamilySlotShuffleTo s S.card) hfg)
-  have hcast :
-      ((cast (rename ρ)).slotEquiv.symm v).1 =
-        ((rename ρ).slotEquiv.symm v).1 :=
-    FamilySlotShuffleTo.castSize_owner hfg (rename ρ) v
   change ((cast (rename ρ)).slotEquiv.symm v).1 = _
-  rw [hcast]
-  exact FamilySlotShuffleTo.reindexEquiv_owner e.symm f ρ v
+  exact (FamilySlotShuffleTo.castSize_owner hfg (rename ρ) v).trans
+    (FamilySlotShuffleTo.reindexEquiv_owner e.symm f ρ v)
 
 /-- The canonical graph-component shuffle of a vacuum-free physical
 diagram has exactly the interaction owner prescribed by its physical

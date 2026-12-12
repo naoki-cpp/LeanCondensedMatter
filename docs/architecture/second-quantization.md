@@ -74,13 +74,14 @@ for normed spaces; its adjoint law retains the inner-product-space assumption. C
 finite analytic Fock adapter owns the occupation-basis formula and algebraic-trace transport,
 while the analytic Dyson partition function uses this mathematical trace directly.
 
-Statistics-independent complex Peierls phase kernels and their scalar derivatives are owned by
+The statistics-independent signed complex Peierls phase and its scalar derivative are owned by
 `QuantumTheory.PeierlsPhase`. One-particle Peierls hopping, link current, and contact operators
 with their algebraic source derivatives are owned by `QuantumTheory.PeierlsLattice`;
 fermionic bounded/Fock transports remain downstream.
 
-The algebraic one-particle space, matrix units, locally finite hopping model, bond operators,
-and local continuity identity are owned by `Math.Geometry.Lattice.Discrete`. The paired site/internal
+The algebraic one-particle space, matrix units, bond operators and finite-incident
+continuity identity are ordinary free-module linear algebra in `Math.LinearAlgebra.Finsupp`.
+`Math.Geometry.Lattice.Discrete` supplies only the coordinate-dependent position operator. The paired site/internal
 index and finite one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulLattice`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
@@ -460,6 +461,16 @@ number. The disconnected subtraction uses `connectedCorrelation`
 directly rather than a one-use observable-specific definition. To interpret it as a physical
 second cumulant, the functional must be normalized on the identity. Thermal or other
 concrete state realizations remain separate.
+`Fermionic.Thermal.GrandCanonicalFreeGreenFunction` specializes the connected subtraction to
+free grand-canonical Gibbs states at strictly ordered imaginary times, using the existing
+four-point Bloch–de Dominicis theorem. The surviving mixed contractions give the entrywise
+form of `-Tr(A G(τ,τ') B G(τ',τ))`, with independent one-body vertices and the canonical
+negative time-ordered Green-function convention. This is the finite-mode counterpart of
+Chen and Zhang, [Phys. Rev. Lett. 114, 126602 (2015)](https://doi.org/10.1103/PhysRevLett.114.126602),
+Supplemental Eqs. (S5)–(S6). A frequency convolution requires a separate Fourier argument;
+charged fields use physical dispersion here, so the thermal antiperiodicity at nonzero μ
+requires accounting for the chemical-potential shift. No equal-time or interacting bubble
+identity is inferred.
 `Fermionic.Diagrammatics.BilinearObservable` owns the associated normalized connected Dyson
 series and finite weighted configuration sum. `BilinearObservableThermal` identifies its constant
 coefficient with the stable time-ordered free Gibbs correlation; this does not establish interacting

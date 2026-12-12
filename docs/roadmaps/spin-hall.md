@@ -277,7 +277,7 @@ conductivity.
 
 Rather than introduce a second lattice geometry or assume a momentum-block
 position, the existing `Geometry.Lattice.Discrete` module provides
-`LatticeGeometry.directionalPosition`. It uses the physical site coordinates
+`SiteGeometry.directionalPosition`. It uses the physical site coordinates
 and the existing site projectors,
 
 ```text
@@ -286,7 +286,7 @@ X_i = Σ_x r_i(x) |x><x|.
 ```
 
 The latter identity is proved by
-`LatticeGeometry.lie_directionalPosition_latticeKet` for arbitrary one-particle
+`Finsupp.lie_diagonalOperator_single_apply` for arbitrary one-particle
 endomorphisms and directions, including locally finite hopping operators. This fixes the algebraic
 real-space velocity as `(i/ℏ)[H,X_i]` with the same oriented displacement
 used by geometric bond currents. It does not assert equality with the
@@ -303,7 +303,7 @@ The existing `Geometry.Lattice.Discrete` and
 commutator to the already-defined geometric Peierls current, rather than
 introducing another velocity/current implementation.
 
-`LocallyFiniteOperator.lie_diagonalOperator_eq_bondSum` identifies the commutator
+`Finsupp.lie_diagonalOperator_eq_bondSum` identifies the commutator
 for arbitrary diagonal tests with the pair flux. `oneParticleChargeFluxBalance`
 constructs the intrinsic source-free balance before choosing spatial positions.
 Evaluating its balance at a position test gives
@@ -326,7 +326,7 @@ separate milestones. Contact terms retain the existing Peierls convention.
 ## Real-space Rashba hopping on arbitrary finite planar lattices (partial R4)
 
 `Models.RashbaExchange.RealSpaceHopping` takes an arbitrary finite spatial
-site type, its `LatticeGeometry` in the plane, a directed bond table
+site type, its coordinate map into the plane, a directed bond table
 `Site → Site → Option (ℝ × ℝ)`, and real onsite energies and exchange
 splittings. The existing `SpinfulLattice.spinfulGeometry` assigns both spin
 modes the same position. For target minus source displacement d, the
@@ -355,9 +355,9 @@ the Hamiltonian construction or current APIs. Matching continuum
 dispersion requires geometry-specific coefficients and a separate
 limit theorem; it is not asserted for arbitrary bond tables.
 
-The shared `LocallyFiniteOperator.ofFiniteAmplitudes` uses actual nonzero
-amplitude support. Position and charge current consume the same model
-via `spinfulGeometry`, `LatticeGeometry.directionalPosition` and
+The shared `LinearMap.ofFiniteAmplitudes` constructs the ordinary free-module
+endomorphism directly from the finite amplitude table. Position and charge current consume the same model
+via `spinfulGeometry`, `SiteGeometry.directionalPosition` and
 `boundedDirectionalCurrent_eq_bondSum`. No periodic-boundary
 position operator, Fourier equivalence or physical spin contact response
 is asserted. Physical square-lattice parameters take positive mass,
@@ -378,7 +378,7 @@ their algebra. The separate `map_heisenbergDerivation` theorem uses a Lie homomo
 when the generator itself is transported.
 
 Specializing the same generic theorem to the actual `realSpaceRashbaHopping`
-Hamiltonian and `(spinfulGeometry geometry).directionalPosition direction` on
+Hamiltonian and `SiteGeometry.directionalPosition (spinfulGeometry geometry) direction` on
 an arbitrary finite planar lattice, with `v_i = δ_H X_i` and `τ_a = δ_H S_a`, gives
 
 ```text
@@ -395,12 +395,25 @@ limits remain separate tasks.
 
 ## Real-space spin-displacement Kubo channel and Peierls variation (partial R4)
 
+The uniform coordinate source is the exact-difference Peierls coupling
+`H(A) = exp(c A X) H exp(-c A X)`, with `c = i q / ℏ`, realized on the
+free module by diagonal phase multiplication. `LinearMap.peierlsDiagonalHamiltonian_eq_bondSum`
+proves equality with the oriented link sum on finite sites before bounded
+second quantization. This does not cover arbitrary link fluxes or a periodic
+vector potential with nontrivial holonomy.
+
+The generator is now derived directly by differentiating finite matrix entries
+(`Finsupp.hasAlgebraicDerivAt_of_matrixEntries`). The source-dependent measured
+current is the position commutator of the conjugated hopping; its mixed contact
+follows from `HasAlgebraicDerivAt.lie_const` and linear transport. The theorem
+`boundedMixedDirectionalPeierlsCurrent_eq_bondSum` retains the previous link-current
+expression at every source, not only at zero.
+
 The shared `GeometricCurrent.boundedDirectionalPeierlsHamiltonian_zero`
 identifies the zero-source family with the original bounded hopping
 Hamiltonian (including onsite terms).
-`hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero`
-transports its existing algebraic derivative through the linear
-commutator with any fixed bounded observable.
+`HasAlgebraicDerivAt.lie_const` followed by `const_smul` transports its
+existing algebraic derivative through the scaled commutator with any fixed bounded observable.
 
 For a finite spinful lattice, the existing spinful geometry gives
 `D_i^a = dΓ({X_i,S_a}/2)`. With the geometric charge current B_j
@@ -415,9 +428,9 @@ J_i^a(0) = dΓ(δ_H({X_i,S_a}/2))
 
 The shared `ResponseChannel.ofDisplacement` accepts the lifted displacement and source
 directly, including the observation-time profile factor. The existing
-`boundedDirectionalPeierlsHamiltonian_zero` and
-`hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_commutator_zero` establish
-the zero-source value and the unit-source weak algebraic derivative for any fixed displacement;
+`boundedDirectionalPeierlsHamiltonian_zero` and the general derivative rules
+`HasAlgebraicDerivAt.lie_const` and `const_smul` establish the zero-source value
+and the unit-source weak algebraic derivative for any fixed displacement;
 the general `retardedSusceptibility_properCurrent_eq_add` decomposes the mixed retarded
 kernel into conventional spin and torque-dipole contributions with the same charge source.
 The general `retardedSusceptibility_sameTime_eq_commutatorVariation` identifies the

@@ -226,6 +226,22 @@ theorem pairFlux_apply [Fintype I] (B : I → I → V) (a : I → I → R) :
   simp only [pairFlux, LinearMap.smul_apply, LinearMap.sum_apply,
     LinearMap.smulRight_apply, LinearMap.comp_apply, LinearMap.proj_apply]
 
+/-- A relabeling of both pair arguments transports the weighted flux.
+The target module and linear realization need not carry operator or spatial structure. -/
+theorem map_pairFlux_of_equiv {W : Type*} [AddCommGroup W] [Module R W]
+    [Fintype I] (e : Equiv.Perm I) (T : V →ₗ[R] W)
+    (B : I → I → V) (C : I → I → W) (a b : I → I → R)
+    (hB : ∀ x y, T (B x y) = C (e x) (e y))
+    (ha : ∀ x y, a x y = b (e x) (e y)) :
+    T (pairFlux B a) = pairFlux C b := by
+  simp only [pairFlux_apply, map_smul, map_sum, hB, ha]
+  apply congrArg ((2 : R)⁻¹ • ·)
+  refine Fintype.sum_equiv e _ _ ?_
+  intro x
+  refine Fintype.sum_equiv e _ _ ?_
+  intro y
+  rfl
+
 end FinitePairFlux
 
 end ConservationLaw

@@ -9,7 +9,9 @@ set_option linter.style.header false
 /-!
 # Perfect pairings on arbitrary types and ordered finite positions
 
-`PairingOn α` bundles a fixed-point-free involution on an arbitrary type `α`.
+`PairingOn α` bundles a fixed-point-free involution on an arbitrary type `α`, the standard
+permutation presentation of a perfect matching (Stanley, *Increasing and decreasing
+subsequences and their variants*, https://math.mit.edu/~rstan/papers/ids.pdf).
 `Pairing n` is its ordered finite specialization to `Fin (2 * n)`, where the linear order supports
 crossings and recursive finite combinatorics. Normalized pairs are available on any finite
 linear order.
@@ -101,12 +103,8 @@ def PairingOn.sumCongr {α β : Type*} (left : PairingOn α) (right : PairingOn 
     PairingOn (α ⊕ β) :=
   PairingOn.ofPartner (Equiv.sumCongr left.partner right.partner) (by
     constructor
-    · rintro (x | x)
-      · exact congrArg Sum.inl (left.partner_involutive x)
-      · exact congrArg Sum.inr (right.partner_involutive x)
-    · rintro (x | x)
-      · exact fun h => left.partner_ne x (Sum.inl.inj h)
-      · exact fun h => right.partner_ne x (Sum.inr.inj h))
+    · rintro (x | x) <;> simp [left.partner_partner, right.partner_partner]
+    · rintro (x | x) <;> simp [left.partner_ne, right.partner_ne])
 
 @[simp]
 theorem PairingOn.sumCongr_partner_inl {α β : Type*}
@@ -154,8 +152,6 @@ def PairingOn.transport {α β : Type*} (P : PairingOn β) (e : α ≃ β) : Pai
 theorem PairingOn.transport_partner {α β : Type*} (P : PairingOn β)
     (e : α ≃ β) (i : α) :
     (P.transport e).partner i = e.symm (P.partner (e i)) := by
-  change (e.symm.permCongr P.partner) i = _
-  rw [Equiv.permCongr_apply]
   rfl
 
 /-- Casting a pair count is transport along the induced equality of flattened positions. -/
@@ -202,13 +198,8 @@ theorem PairingOn.sigmaCongrRight_transport
   apply PairingOn.ext
   apply Equiv.ext
   rintro ⟨i, x⟩
-  have hsymm :
-      (Equiv.sigmaCongrRight e).symm ⟨i, x⟩ =
-        ⟨i, (e i).symm x⟩ := by
-    apply (Equiv.sigmaCongrRight e).injective
-    simp only [Equiv.apply_symm_apply, Equiv.sigmaCongrRight_apply]
-  simp [PairingOn.transport_partner,
-    PairingOn.sigmaCongrRight_partner, hsymm]
+  simp only [PairingOn.transport_partner, PairingOn.sigmaCongrRight_partner,
+    Equiv.sigmaCongrRight_symm, Equiv.sigmaCongrRight_apply, Equiv.symm_symm]
 
 /-- Transporting independent fiber pairings to an ambient type preserves the fiber index
 of each partner. -/
@@ -304,8 +295,7 @@ theorem PairingOn.prod_normalizedPair_eq_prod_pairs {α R : Type*}
     (value : α → α → R) :
     (∏ pr : pairing.NormalizedPair, value pr.1.1 pr.1.2) =
       ∏ pr ∈ pairing.pairs, value pr.1 pr.2 :=
-  (Finset.prod_subtype pairing.pairs (fun _ => Iff.rfl)
-    (fun pr => value pr.1 pr.2)).symm
+  Finset.prod_coe_sort pairing.pairs (fun pr => value pr.1 pr.2)
 
 /-- Reindex the product over a pairing's normalized pairs through any finite presentation
 of those pairs, using the corresponding local values. -/
@@ -481,10 +471,8 @@ theorem PairingOn.pairEndpoint_ne_of_normalizedPair_ne {α : Type*} [Fintype α]
     (p q : pairing.NormalizedPair) (hpq : p ≠ q) (i j : Fin 2) :
     pairEndpointAt p.1 i ≠ pairEndpointAt q.1 j := by
   intro h
-  have hargs : (p, i) = (q, j) :=
-    pairing.pairEndpointEquiv.injective (by
-      simpa only [pairing.pairEndpointEquiv_apply] using h)
-  exact hpq (congrArg Prod.fst hargs)
+  exact hpq (congrArg Prod.fst (pairing.pairEndpointEquiv.injective
+    (show pairing.pairEndpointEquiv (p, i) = pairing.pairEndpointEquiv (q, j) from h)))
 
 /-- A partner-intertwining order embedding sends normalized pairs injectively to normalized pairs. -/
 noncomputable def PairingOn.normalizedPairEmbedding {α β : Type*}

@@ -25,6 +25,18 @@ open scoped BigOperators
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {E : ℕ}
 
+-- Transport the indexed arguments before evaluating the amplitude.
+private theorem dysonAmplitude_eq_of_heq {p q m k : ℕ}
+    (d₁ : ExternalInsertionWickDiagram Mode p m)
+    (d₂ : ExternalInsertionWickDiagram Mode q k)
+    (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ)
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (hp : p = q) (hm : m = k) (hd : HEq d₁ d₂) (ht : HEq t₁ t₂) :
+    d₁.dysonAmplitude ε β g t₁ = d₂.dysonAmplitude ε β g t₂ := by
+  subst q
+  subst k
+  rw [eq_of_heq hd, eq_of_heq ht]
+
 /-- The integrated Dyson amplitude of an *actual physical connected
 component*, with its original source times, is exactly the integrated
 Dyson amplitude of the independently supplied connected Wick block
@@ -81,8 +93,13 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_componentDysonAmpli
       (fun i : Fin (2 * (B.1.card / 2)) =>
         externalTime (layout.sourceEquiv.symm ⟨B, i⟩)) :=
     layout.assembleDiagram_componentExternalFamily_heq S F hconnected e externalTime
-  congr 1
-  exact congrArg Finset.card hsector
+  exact dysonAmplitude_eq_of_heq
+    (d.componentOrderedDiagram C)
+    ((F B).slotCongr (Combinatorics.standardSlotEquiv
+      (layout.interactionBlock S B)))
+    (d.componentExternalTime externalTime C)
+    (fun i => externalTime (layout.sourceEquiv.symm ⟨B, i⟩))
+    ε β g hcount (congrArg Finset.card hsector) hordered htimes
 
 /-- The complete physical component-shuffle orbit of assembled connected
 Wick blocks equals the source-partition Koszul sign times the product of
@@ -153,11 +170,23 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_signedDysonShuffleO
     simpa only [d, S] using h
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   have horbit :=
-    d.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_componentExternalOrderSign_mul_prod_components
-      ε β g externalTime blockOrder
+    d.sum_componentInteractionOrderShuffle_orderedDysonAmplitude_eq_mul_prod_orderedIntegrals
+      ε β g externalTime blockOrder d.canonicalComponentInteractionOrders
+  simp only [Equiv.symm_apply_apply] at horbit
+  have horbit' : _ =
+      componentExternalOrderSign d blockOrder *
+        ∏ B : d.vertexGraph.componentPartition.parts,
+          ExternalInsertionWickDiagram.dysonAmplitude (d.componentOrderedDiagram B) ε β g
+            (d.componentExternalTime externalTime B) :=
+    horbit.trans (by
+      apply congrArg (fun z : ℂ => componentExternalOrderSign d blockOrder * z)
+      apply Finset.prod_congr rfl
+      intro B _
+      exact ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude
+        (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B))
   rw [← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree d hVac blockOrder,
-    hpart] at horbit
-  exact horbit.trans
+    hpart] at horbit'
+  exact horbit'.trans
     (congrArg (fun z : ℂ => externalPartitionSourceSign layout.partition * z)
       ((Equiv.prod_comp reindex.symm
         (fun C : d.vertexGraph.componentPartition.parts =>

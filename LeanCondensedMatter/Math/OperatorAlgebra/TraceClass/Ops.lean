@@ -93,6 +93,15 @@ def traceClassSubmodule : Submodule ℂ (H →L[ℂ] H) where
     rw [IsTraceClassWrt] at hsum
     exact (hsum.mul_left ‖c‖).congr fun i => (diagonalExpectationValue_abs_smul c T (d i)).symm
 
+/-- Additivity of the trace on its trace-class domain. -/
+theorem IsTraceClass.trace_add {T R : H →L[ℂ] H} (hT : IsTraceClass T) (hR : IsTraceClass R) :
+    ((traceClassSubmodule (H := H)).add_mem hT hR : IsTraceClass (T + R)).trace =
+      hT.trace + hR.trace := by
+  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+  let hTR : IsTraceClass (T + R) := (traceClassSubmodule (H := H)).add_mem hT hR
+  apply (hTR.hasSum_trace d).unique
+  simpa only [add_apply, inner_add_right] using (hT.hasSum_trace d).add (hR.hasSum_trace d)
+
 /-- The canonical trace is a complex-linear functional on the trace-class submodule. -/
 noncomputable def traceClassTrace : traceClassSubmodule (H := H) →ₗ[ℂ] ℂ where
   toFun T := (show IsTraceClass (T : H →L[ℂ] H) from T.property).trace
@@ -101,9 +110,7 @@ noncomputable def traceClassTrace : traceClassSubmodule (H := H) →ₗ[ℂ] ℂ
     let hB : IsTraceClass (B : H →L[ℂ] H) := B.property
     let hAB : IsTraceClass ((A : H →L[ℂ] H) + (B : H →L[ℂ] H)) := (A + B).property
     change hAB.trace = hA.trace + hB.trace
-    obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-    apply (hAB.hasSum_trace d).unique
-    simpa only [add_apply, inner_add_right] using (hA.hasSum_trace d).add (hB.hasSum_trace d)
+    exact hA.trace_add hB
   map_smul' c A := by
     let hA : IsTraceClass (A : H →L[ℂ] H) := A.property
     let hCA : IsTraceClass (c • (A : H →L[ℂ] H)) := (c • A).property
@@ -142,6 +149,11 @@ theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[�
         simp only [innerHS, ← hfactorLeft, mul_apply_eq_comp,
           ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
 
+/-- Cyclic trace pairing with a trace-class middle factor and two bounded factors. -/
+theorem trace_comp_left_right {T : H →L[ℂ] H} (hT : IsTraceClass T) (L R : H →L[ℂ] H) :
+    ((hT.comp_left L).comp_right R).trace = (hT.comp_right (R * L)).trace := by
+  simpa only [mul_assoc] using ((hT.comp_right R).trace_comp_comm L).symm
+
 /-! ## Adjoint-conjugation closure and trace invariance -/
 
 /-- Bounded adjoint conjugation preserves trace-class membership. -/
@@ -170,15 +182,8 @@ theorem trace_comp_right_nonneg {T A : H →L[ℂ] H} (hT : IsTraceClass T)
     change (S ∘SL T ∘SL ContinuousLinearMap.adjoint S).IsPositive
     exact hTpos.conj_adjoint S
   have htrace : (hT.comp_right A).trace = (hT.adjointConjugate S).trace := by
-    calc
-      _ = ((hT.comp_right (star S)).comp_right S).trace := by
-        apply IsTraceClass.trace_congr
-        rw [mul_assoc, hSS]
-      _ = ((hT.comp_right (star S)).comp_left S).trace :=
-        (hT.comp_right (star S)).trace_comp_comm S
-      _ = _ := by
-        apply IsTraceClass.trace_congr
-        simp only [ContinuousLinearMap.adjointConjugate, mul_assoc]
+    simpa only [ContinuousLinearMap.adjointConjugate, hSS] using
+      (hT.trace_comp_left_right S (star S)).symm
   rw [htrace, ← (hT.adjointConjugate S).coe_realTrace hpos.isSelfAdjoint,
     ← (hT.adjointConjugate S).traceNorm_eq_realTrace hpos]
   exact Complex.nonneg_iff.mpr ⟨by simpa using (hT.adjointConjugate S).traceNorm_nonneg, by simp⟩

@@ -124,15 +124,6 @@ theorem timeDependentPerturbedObservable_zero_coupling
       heisenbergEvolution U t A := by
   simp [timeDependentPerturbedObservable, ContinuousLinearMap.adjointConjugate]
 
-/-- At zero coupling, the perturbed functional is the ordinary expectation composed with free
-Heisenberg evolution. -/
-theorem timeDependentPerturbedExpectationFunctional_zero_coupling_apply
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (V : ℝ → (H →L[ℂ] H)) (A : H →L[ℂ] H) (t : ℝ) :
-    timeDependentPerturbedExpectationFunctional U hbar expectation V 0 t A =
-      expectation (heisenbergEvolution U t A) := by
-  simp
-
 /-- For a stationary ordinary expectation, the zero-coupling pullback is exactly the original
 expectation. -/
 theorem timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary
@@ -166,7 +157,7 @@ theorem hasDerivAt_timeDependentPerturbedObservable_zero_of_bound
     hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hM hV ht
   have hAi : HasDerivAt (fun lam => heisenbergEvolution U t (A lam))
       (heisenbergEvolution U t A') 0 := by
-    simpa only [heisenbergEvolution_apply] using
+    simpa only [Unitary.conjStarAlgAut_star_apply] using
       (hA.const_mul (star (U (Multiplicative.ofAdd t) : H →L[ℂ] H))).mul_const
         (U (Multiplicative.ofAdd t) : H →L[ℂ] H)
   simpa [timeDependentPerturbedObservable, ContinuousLinearMap.adjointConjugate] using
@@ -192,9 +183,18 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
       0 := by
   have h := (expectation.toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
     (hasDerivAt_timeDependentPerturbedObservable_zero_of_bound U hbar hA hM hV ht)
+  -- The restricted scalar action and the ambient real module instance need not
+  -- be definitionally equal in HasDerivAt; compare their difference quotients.
   rw [hasDerivAt_iff_tendsto]
   rw [hasDerivAt_iff_tendsto] at h
   simpa [timeDependentPerturbedExpectationFunctional_apply, Function.comp_def] using h
+
+-- Normalize the first variation without expanding the dynamics or expectation.
+private theorem firstVariation_eq_commutator_add
+    (B K C : H →L[ℂ] H) (hK : star K = -K) :
+    star K * B + C + B * K = ⁅B, K⁆ + C := by
+  rw [hK, neg_mul, LieRing.of_associative_ring_bracket, sub_eq_add_neg,
+    add_comm (-(K * B) + C) (B * K), ← add_assoc]
 
 /-- Hermiticity of the perturbation gives the commutator response plus the explicit derivative
 of the measured observable. -/
@@ -219,23 +219,12 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
       U hbar expectation hA hM hV ht
   have hK := star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint
     U hbar V hVself t
-  simpa [LieRing.of_associative_ring_bracket, hK, sub_eq_add_neg, map_add, map_neg,
-    add_comm, add_left_comm, add_assoc] using h
-
-/-- The continuous linear functional `X ↦ ω(A X - X A)`. -/
-private noncomputable def commutatorExpectation
-    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A : H →L[ℂ] H) :
-    (H →L[ℂ] H) →L[ℂ] ℂ :=
-  expectation.toContinuousLinearMap.comp
-    (((ContinuousLinearMap.mul ℂ (H →L[ℂ] H)) A) -
-      ((ContinuousLinearMap.mul ℂ (H →L[ℂ] H)).flip A))
-
-private theorem commutatorExpectation_apply
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A X : H →L[ℂ] H) :
-    commutatorExpectation expectation A X =
-      expectation ⁅A, X⁆ := by
-  simp [commutatorExpectation, LieRing.of_associative_ring_bracket]
+  have harg := firstVariation_eq_commutator_add
+    (heisenbergEvolution U t (A 0))
+    (timeDependentPropagatorFirstVariation U hbar V t)
+    (heisenbergEvolution U t A') hK
+  rw [harg, map_add] at h
+  exact h
 
 /-- The commutator with the first propagator variation is the interval integral of the
 instantaneous commutator response. -/
@@ -252,14 +241,19 @@ theorem expectation_commutator_firstVariation_eq_integral
           expectation
             ⁅heisenbergEvolution U t A,
               timeDependentInteractionPerturbation U V s⁆ := by
-  let L := commutatorExpectation expectation (heisenbergEvolution U t A)
+  let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
+    expectation.toContinuousLinearMap.comp
+      ((ContinuousLinearMap.mul ℂ (H →L[ℂ] H) (heisenbergEvolution U t A)) -
+        (ContinuousLinearMap.mul ℂ (H →L[ℂ] H)).flip (heisenbergEvolution U t A))
+  have hL (X : H →L[ℂ] H) : L X = expectation ⁅heisenbergEvolution U t A, X⁆ := by
+    simp [L, LieRing.of_associative_ring_bracket]
   have h : L (timeDependentPropagatorFirstVariation U hbar V t) =
       (-(Complex.I / (hbar : ℂ))) •
         ∫ s in (0 : ℝ)..t, L (timeDependentInteractionPerturbation U V s) := by
     change L ((-(Complex.I / (hbar : ℂ))) •
       ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) = _
     rw [map_smul, ContinuousLinearMap.intervalIntegral_comp_comm L hInt]
-  simpa only [L, commutatorExpectation_apply] using h
+  simpa only [hL] using h
 
 /-- General bounded Kubo formula for a Hermitian interval-integrable perturbation and an
 arbitrary differentiable measured observable. The contact is its explicit first derivative,

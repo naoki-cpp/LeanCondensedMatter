@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Math.Combinatorics.Cumulant.WeightedInversion
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum
+import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius
 
@@ -26,7 +27,7 @@ namespace Finpartition
 /-- Cumulant transform obtained by Möbius inversion on nonempty partition supports,
 with zero empty-set value (the constant coefficient of a normalized formal logarithm). -/
 noncomputable def cumulantFromMoment (m : Finset α → R) (S : Finset α) : R :=
-  if S = ∅ then 0 else ∑ π : Finpartition S, mu R π ⊤ * partitionProduct m π
+  if S = ∅ then 0 else weightedPartitionSum (fun _ π => mu R π ⊤) m S
 
 /-- The empty cumulant vanishes independently of the input moment function. -/
 @[simp]
@@ -39,15 +40,13 @@ theorem cumulantFromMoment_momentFromCumulant (κ : Finset α → R)
     {S : Finset α} (hS : S ≠ ⊥) :
     cumulantFromMoment (momentFromCumulant κ) S = κ S := by
   classical
-  have hIic : Finset.Iic (⊤ : Finpartition S) = Finset.univ := by
-    ext π
-    simp
   have hmain := moebius_inversion_bot (α := Finpartition S)
     (fun π => partitionProduct κ π) (fun σ => ∑ π ∈ Finset.Iic σ, partitionProduct κ π)
     (fun _ => rfl) (⊤ : Finpartition S)
-  rw [hIic] at hmain
+  rw [Finset.Iic_top] at hmain
   rw [partitionProduct_top hS κ] at hmain
-  rw [hmain, cumulantFromMoment, ite_eq_right (show S ≠ ∅ from hS)]
+  rw [hmain, cumulantFromMoment, ite_eq_right (show S ≠ ∅ from hS),
+    weightedPartitionSum]
   exact Finset.sum_congr rfl fun π _ => by rw [sum_Iic_partitionProduct_eq κ π]
 
 /-- Möbius-weighted refinement sums factor into blockwise cumulants. -/
@@ -70,7 +69,8 @@ theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
     _ = ∏ B : π.parts, cumulantFromMoment m (B : Finset α) := by
       apply Finset.prod_congr rfl
       intro B _
-      rw [cumulantFromMoment, ite_eq_right (show (B : Finset α) ≠ ∅ from π.ne_bot B.2)]
+      rw [cumulantFromMoment, ite_eq_right (show (B : Finset α) ≠ ∅ from π.ne_bot B.2),
+        weightedPartitionSum]
     _ = _ := Finset.prod_coe_sort π.parts (cumulantFromMoment m)
 
 /-- Reverse pointwise inversion, by triangular uniqueness of the unit-top Möbius-weighted
@@ -78,12 +78,11 @@ transform. The empty-set value of the input moment is immaterial. -/
 theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     {S : Finset α} (hS : S ≠ ⊥) :
     momentFromCumulant (cumulantFromMoment m) S = m S := by
-  refine eq_on_nonempty_of_weightedMomentFromCumulant_eq
-    (fun _ π => mu R π ⊤) (fun _ => by rw [mu_self])
+  refine eq_on_nonempty_of_weightedPartitionSum_eq
+    (fun _ π => mu R π ⊤) (fun _ _ => by rw [mu_self])
     (momentFromCumulant (cumulantFromMoment m)) m ?_ hS
   intro T _ hT
-  simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT),
-    weightedMomentFromCumulant] using
+  simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT)] using
     (cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT)
 
 /-- The ordinary Möbius formula is the unit-weight specialization of the recursive inverse,
@@ -91,9 +90,9 @@ including its zero value on empty support. -/
 theorem weightedCumulantFromMoment_one (m : Finset α → R) :
     weightedCumulantFromMoment (fun _ _ => 1) m = cumulantFromMoment m := by
   apply weightedCumulantFromMoment_eq_of_moment_eq (fun _ _ => 1) m
-    (cumulantFromMoment m) (fun _ => rfl) (cumulantFromMoment_empty m)
+    (cumulantFromMoment m) (fun _ _ => rfl) (cumulantFromMoment_empty m)
   intro S hS
-  rw [weightedMomentFromCumulant_one, momentFromCumulant_cumulantFromMoment m hS]
+  exact (momentFromCumulant_cumulantFromMoment m hS).symm
 
 /-- Zero-empty cumulant coordinates and unit-empty moment coordinates are equivalent. -/
 noncomputable def momentCumulantEquiv :
@@ -125,11 +124,14 @@ namespace MultiplicativeWeight
 
 variable {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
 
-/-- On a nonempty set, the cumulant of the object moment is the connected-object
-contribution. -/
+/-- The cumulant of the object moment is the connected-object contribution,
+including zero on the empty set. -/
 theorem cumulantFromMoment_objectMoment_eq_connectedContribution
-    {S : Finset α} (hS : S ≠ ∅) :
+    {S : Finset α} :
     Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S := by
+  by_cases hS : S = ∅
+  · subst S
+    simp
   rw [show W.objectMoment = Finpartition.momentFromCumulant W.connectedContribution from
     funext fun T => W.objectMoment_eq_momentFromCumulant T]
   exact Finpartition.cumulantFromMoment_momentFromCumulant W.connectedContribution
