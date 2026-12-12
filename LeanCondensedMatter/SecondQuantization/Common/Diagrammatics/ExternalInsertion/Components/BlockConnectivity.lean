@@ -472,57 +472,27 @@ theorem ExternalInsertionDiagram.externalBlockLayout_interactionOwner
           d.vertexGraph.componentBlock_mem_componentPartition (Sum.inr v)⟩ := by
   simp [ExternalInsertionDiagram.externalBlockLayout, v.2]
 
-/-- The external block owner of every physical vertex is precisely the
-external support of its actual graph component. This includes occupied
-quartic interaction vertices, not just external source insertions. -/
-theorem ExternalInsertionDiagram.externalBlockLayout_vertexPart
+/-- The layout's vertex coordinate is the actual graph component, reindexed
+by its external support. -/
+private theorem ExternalInsertionDiagram.externalBlockLayout_vertexOwner
     {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (hVac : HasNoVacuumComponent d.vertexGraph)
     (anchor : Fin (2 * E)) (v : ExternalInsertionVertex E S) :
-    (((d.externalBlockLayout hVac anchor).vertexEquiv S v).1 :
-      Finset (Fin (2 * E))) = (d.vertexGraph.componentBlock v).toLeft := by
+    ((d.externalBlockLayout hVac anchor).vertexEquiv S v).1 =
+      vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
+        ⟨d.vertexGraph.componentBlock v,
+          d.vertexGraph.componentBlock_mem_componentPartition v⟩ := by
   cases v with
   | inl e =>
-      change (d.externalBlockLayout hVac anchor).partition.part e =
-        (d.vertexGraph.componentBlock (Sum.inl e)).toLeft
+      apply Subtype.ext
+      rw [vacuumFreeComponentsEquivExternalBlocks_apply]
       exact externalComponentPartition_part_eq_toLeft_componentBlock d.vertexGraph e
   | inr w =>
-      change ((d.externalBlockLayout hVac anchor).interactionOwner w.1).1 =
-        (d.vertexGraph.componentBlock (Sum.inr w)).toLeft
-      rw [d.externalBlockLayout_interactionOwner hVac anchor w]
-      exact vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac _
-
-/-- In a vacuum-free physical diagram, two vertices are reachable
-precisely when their canonical external-block owners agree. This uses the
-injectivity of the equivalence between actual graph components and external
-partition parts, rather than assuming equal external support determines
-connectivity for arbitrary graphs. -/
-theorem ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hVac : HasNoVacuumComponent d.vertexGraph)
-    (anchor : Fin (2 * E)) (v w : ExternalInsertionVertex E S) :
-    d.vertexGraph.Reachable v w ↔
-      ((d.externalBlockLayout hVac anchor).vertexEquiv S v).1 =
-        ((d.externalBlockLayout hVac anchor).vertexEquiv S w).1 := by
-  let e := vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
-  let C (x : ExternalInsertionVertex E S) : d.vertexGraph.componentPartition.parts :=
-    ⟨d.vertexGraph.componentBlock x,
-      d.vertexGraph.componentBlock_mem_componentPartition x⟩
-  have howner (x : ExternalInsertionVertex E S) :
-      ((d.externalBlockLayout hVac anchor).vertexEquiv S x).1 = e (C x) := by
-    apply Subtype.ext
-    exact (d.externalBlockLayout_vertexPart hVac anchor x).trans
-      (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac (C x)).symm
-  rw [howner v, howner w]
-  change d.vertexGraph.Reachable v w ↔ e (C v) = e (C w)
-  rw [e.injective.eq_iff, Subtype.ext_iff,
-    d.vertexGraph.componentBlock_eq_iff_reachable]
+      exact d.externalBlockLayout_interactionOwner hVac anchor w
 
 /-- The physical component layout does not split a paired propagator
-between external blocks: both endpoints of every pair lie in the
-same actual graph component, hence in its same external block. -/
+between external blocks. -/
 theorem ExternalInsertionDiagram.externalBlockLayout_partner_block
     {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
@@ -533,14 +503,14 @@ theorem ExternalInsertionDiagram.externalBlockLayout_partner_block
       (d.pairing.partner leg)).1 =
       ((d.externalBlockLayout hVac anchor).legEquiv S leg).1 := by
   let layout := d.externalBlockLayout hVac anchor
-  calc
-    (layout.legEquiv S (d.pairing.partner leg)).1 =
-        (layout.vertexEquiv S (externalInsertionVertexOfLeg (d.pairing.partner leg))).1 :=
-      (congrArg Sigma.fst (layout.vertexEquiv_vertexOfLeg S (d.pairing.partner leg))).symm
-    _ = (layout.vertexEquiv S (externalInsertionVertexOfLeg leg)).1 :=
-      (d.reachable_iff_externalBlockLayout_same_block hVac anchor _ _).mp
-        (d.pairing.vertexGraph_reachable_partner (externalInsertionVertexOfLeg (E := E)) leg)
-    _ = _ := congrArg Sigma.fst (layout.vertexEquiv_vertexOfLeg S leg)
+  rw [← congrArg Sigma.fst (layout.vertexEquiv_vertexOfLeg S (d.pairing.partner leg)),
+    ← congrArg Sigma.fst (layout.vertexEquiv_vertexOfLeg S leg),
+    d.externalBlockLayout_vertexOwner hVac anchor,
+    d.externalBlockLayout_vertexOwner hVac anchor]
+  apply congrArg (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac)
+  apply Subtype.ext
+  exact (d.vertexGraph.componentBlock_eq_iff_reachable _ _).2
+    (d.pairing.vertexGraph_reachable_partner (externalInsertionVertexOfLeg (E := E)) leg)
 
 /-- Every extracted physical block is connected by the intrinsic vertex-diagram
 component restriction. The local flattened coordinates merely identify its graph. -/
@@ -561,12 +531,7 @@ theorem ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected
   let C := e.symm B
   have howner (x : ExternalInsertionVertex E S) :
       (layout.vertexEquiv S x).1 = B ↔ x ∈ C.1 := by
-    have hx : (layout.vertexEquiv S x).1 = e
-        ⟨d.vertexGraph.componentBlock x, d.vertexGraph.componentBlock_mem_componentPartition x⟩ :=
-      Subtype.ext ((d.externalBlockLayout_vertexPart hVac anchor x).trans
-        (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac
-          ⟨d.vertexGraph.componentBlock x, d.vertexGraph.componentBlock_mem_componentPartition x⟩).symm)
-    rw [hx]
+    rw [d.externalBlockLayout_vertexOwner hVac anchor x]
     calc
       _ ↔ (⟨d.vertexGraph.componentBlock x,
           d.vertexGraph.componentBlock_mem_componentPartition x⟩ :
