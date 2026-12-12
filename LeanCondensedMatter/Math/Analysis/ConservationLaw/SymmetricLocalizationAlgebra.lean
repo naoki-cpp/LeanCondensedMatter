@@ -129,19 +129,6 @@ theorem nestedSymmetrizedCurrentFlux_eq_comp
   subst L
   rfl
 
-/-- Any representative of a transport already represented by the nested flux agrees with that
-flux on exact differentials, regardless of how the original transport was obtained. -/
-theorem currentEquivalent_nestedSymmetrizedCurrentFlux
-    (Φ : Test →ₗ[K] A)
-    (m velocity : A)
-    (d : Test →ₗ[K] OneForm)
-    (N : OneForm →ₗ[K] A)
-    (hΦ : Φ = (nestedSymmetrizedCurrentFlux velocity m N).comp d)
-    (R : DifferentialCurrentRepresentation d Φ) :
-    R.val.comp d =
-      (nestedSymmetrizedCurrentFlux velocity m N).comp d :=
-  R.property.symm.trans hΦ
-
 /-- Any representative of the same intrinsic transport has the form
 
 `J = J_sym + J_corr + K`
@@ -163,7 +150,7 @@ theorem exists_current_eq_symmetrized_add_correction_add_invisible
   refine ⟨R.val - nestedSymmetrizedCurrentFlux velocity m N,
     ?_, ?_⟩
   · rw [LinearMap.sub_comp,
-      currentEquivalent_nestedSymmetrizedCurrentFlux Φ m velocity d N hΦ R,
+      R.property.symm.trans hΦ,
       sub_self]
   · rw [← nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
       add_comm, sub_add_cancel]

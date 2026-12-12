@@ -171,6 +171,7 @@ noncomputable def oneParticleChargeFluxBalance [Fintype Site]
     rw [add_zero]
     apply LinearMap.ext
     intro f
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, ConservationLaw.pairFlux_apply]
     change (Complex.I / ℏ) • ⁅K, q • Finsupp.diagonalOperator f⁆ =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         (f y - f x) • K.oneParticleBondCurrent ℏ q x y

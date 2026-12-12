@@ -81,12 +81,20 @@ theorem boundedDirectionalCurrent_eq_bondSum
   let f : Site → ℂ := fun x => (direction (geometry x) : ℂ)
   let B := K.oneParticleChargeFluxBalance ℏ q
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
-  have h := congrArg (fun L : (Site → ℂ) →ₗ[ℂ] ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) =>
-    D (L f)) B.balance
-  change D ((Complex.I / ℏ) • ⁅K, q • Finsupp.diagonalOperator f⁆) =
-    D ((2 : ℂ)⁻¹ • (∑ x : Site, ∑ y : Site,
-      (f y - f x) • K.oneParticleBondCurrent ℏ q x y) + 0) at h
-  simp only [add_zero, lie_smul, smul_smul, map_smul, map_sum] at h
+  have hbal : (Complex.I / ℏ) • ⁅K, q • Finsupp.diagonalOperator f⁆ =
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        (f y - f x) • K.oneParticleBondCurrent ℏ q x y := by
+    calc
+      _ = B.transport f + B.source f :=
+        congrArg (fun L : (Site → ℂ) →ₗ[ℂ] ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) =>
+          L f) B.balance
+      _ = _ := by
+        change ConservationLaw.pairFlux (K.oneParticleBondCurrent ℏ q)
+          (ConservationLaw.pairDifference f) + 0 = _
+        simp only [add_zero, ConservationLaw.pairFlux_apply, ConservationLaw.pairDifference,
+          LinearMap.pi_apply, LinearMap.sub_apply, LinearMap.proj_apply]
+  have h := congrArg D hbal
+  simp only [lie_smul, smul_smul, map_smul, map_sum] at h
   have hc : (Complex.I / ℏ) * q = QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q := by
     unfold QuantumTheory.PeierlsPhase.peierlsCoupling
     ring
@@ -160,7 +168,8 @@ theorem boundedDirectionalCurrent_siteCovariance
     Φ (boundedDirectionalCurrent geometry ℏ q K (direction.comp L)) =
       boundedDirectionalCurrent geometry ℏ q K direction := by
   simp only [boundedDirectionalCurrent_eq_bondSum]
-  exact ConservationLaw.map_pairFlux_of_equiv e Φ
+  simpa only [ConservationLaw.pairFlux_apply] using
+    ConservationLaw.map_pairFlux_of_equiv e Φ
     (boundedBondCurrent ℏ q K) (boundedBondCurrent ℏ q K)
     (fun x y => (SiteGeometry.bondCoordinate geometry (direction.comp L) x y : ℂ))
     (fun x y => (SiteGeometry.bondCoordinate geometry direction x y : ℂ))
@@ -184,7 +193,8 @@ theorem boundedMixedDirectionalContact_siteCovariance
     Φ (boundedMixedDirectionalContact geometry ℏ q K (measured.comp L) (source.comp L)) =
       boundedMixedDirectionalContact geometry ℏ q K measured source := by
   simp only [boundedMixedDirectionalContact_eq_bondSum]
-  exact ConservationLaw.map_pairFlux_of_equiv e Φ
+  simpa only [ConservationLaw.pairFlux_apply] using
+    ConservationLaw.map_pairFlux_of_equiv e Φ
     (boundedBondContact K ℏ q) (boundedBondContact K ℏ q)
     (fun x y => (SiteGeometry.bondCoordinate geometry (measured.comp L) x y : ℂ) *
       (SiteGeometry.bondCoordinate geometry (source.comp L) x y : ℂ))
