@@ -220,6 +220,14 @@ coboundary on all ordered pairs (compare [*Information geometry of dynamics on g
 The half-weighted pair flux is a double-counting convention for antisymmetric
 pair data over fields of characteristic other than two, not a locality theorem.
 
+`QuantumTheory.ConservationLaw.conventionalCurrent` is the shared bilinear
+velocity-current vertex `J(v,m) = {v,m}/2` for arbitrary transported observables.
+It is definitionally the mathematical symmetric product; charge, spin, orbital,
+and exchange-driven spin-pumping responses use the same API. Form a one-body
+current before applying the fermionic one-body lift, which is not multiplicative.
+For interface transport the regional or bond flux must be identified separately;
+a supplied velocity vertex alone does not imply a local source-free balance.
+
 The primary source-free flux is the total localized evolution on differential tests
 when the source factors through them (`FluxBalanceLaw.absorbSource`).
 `QuantumTheory.ConservationLaw.dipoleDerivative_eq_current` identifies the dipole
