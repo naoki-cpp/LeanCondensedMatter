@@ -39,20 +39,6 @@ theorem ExternalInsertionBlockLayout.ownerSlotCongr_interactionOwner
       layout.interactionOwner v := by
   simp [ExternalInsertionBlockLayout.ownerSlotCongr]
 
-/-- Each actual interaction-owner fiber is transported bijectively by
-the same ambient permutation; no vertex is lost or counted twice. -/
-noncomputable def ExternalInsertionBlockLayout.interactionBlockOwnerSlotCongrEquiv
-    (layout : ExternalInsertionBlockLayout E N)
-    (e : Fin N ≃ Fin N) (B : layout.partition.parts) :
-    ↥(layout.interactionBlock (Finset.univ : Finset (Fin N)) B) ≃
-      ↥((layout.ownerSlotCongr e).interactionBlock
-        (Finset.univ : Finset (Fin N)) B) := by
-  classical
-  refine e.subtypeEquiv fun v => ?_
-  simp only [ExternalInsertionBlockLayout.interactionBlock, Finset.mem_filter,
-    Finset.mem_univ, true_and, ExternalInsertionBlockLayout.ownerSlotCongr_interactionOwner]
-  exact Iff.rfl
-
 /-- A physical layout whose owner of each ambient vertex is prescribed
 by the block of the corresponding shuffled local slot. -/
 noncomputable def ExternalInsertionBlockLayout.ofFamilyShuffle
@@ -169,264 +155,76 @@ def fullInteractionSlotEquiv (e : Fin N ≃ Fin N) :
     ↥(Finset.univ : Finset (Fin N)) :=
   e.subtypeEquiv (fun _ => by simp only [Finset.mem_univ])
 
-/-- The physical block and local vertex selected by the interaction
-equivalence commute with the global slot relabeling. All local labels
-retain their original block index, even with empty interaction fibers. -/
-theorem ExternalInsertionBlockLayout.ownerSlotCongr_interactionEquiv
-    (layout : ExternalInsertionBlockLayout E N)
-    (e : Fin N ≃ Fin N)
-    (v : ↥(Finset.univ : Finset (Fin N))) :
-    ((layout.ownerSlotCongr e).interactionEquiv
-        (Finset.univ : Finset (Fin N)) (fullInteractionSlotEquiv e v)) =
-      (Equiv.sigmaCongrRight
-        (fun B => layout.interactionBlockOwnerSlotCongrEquiv e B))
-        (layout.interactionEquiv (Finset.univ : Finset (Fin N)) v) := by
-  have hfst :
-      (((layout.ownerSlotCongr e).interactionEquiv
-        (Finset.univ : Finset (Fin N)) (fullInteractionSlotEquiv e v)).1) =
-      ((layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).1) := by
-    change layout.interactionOwner (e.symm (e v.1)) =
-      layout.interactionOwner v.1
-    simp
-  refine Sigma.ext hfst ?_
-  exact (Subtype.heq_iff_coe_eq (fun _ => by simp [hfst])).2 rfl
-
-
-/-- The independent local leg families are transported componentwise
-along the actual ambient owner-fiber permutation. -/
-noncomputable def ExternalInsertionBlockLayout.ownerSlotCongrLocalLegEquiv
-    (layout : ExternalInsertionBlockLayout E N) (e : Fin N ≃ Fin N) :
-    (Σ B : layout.partition.parts,
-      Fin (2 * (2 * (layout.interactionBlock
-        (Finset.univ : Finset (Fin N)) B).card +
-        (B : Finset (Fin (2 * E))).card / 2))) ≃
-    (Σ B : (layout.ownerSlotCongr e).partition.parts,
-      Fin (2 * (2 * ((layout.ownerSlotCongr e).interactionBlock
-        (Finset.univ : Finset (Fin N)) B).card +
-        (B : Finset (Fin (2 * E))).card / 2))) :=
-  Equiv.sigmaCongrRight
-    (fun B => externalInsertionLegCongr
-      (E := ((B : Finset (Fin (2 * E))).card / 2))
-      (layout.interactionBlockOwnerSlotCongrEquiv e B))
-
-/-- The entire flattened-leg decomposition commutes with moving the
-actual owners: first move the ambient interaction vertices or first
-assign each leg to its local block and move that block's vertices.
-External insertion indices and all four local quartic legs are retained. -/
-theorem ExternalInsertionBlockLayout.ownerSlotCongr_legEquiv
-    (layout : ExternalInsertionBlockLayout E N)
-    (e : Fin N ≃ Fin N)
-    (p : Fin (2 * (2 * (Finset.univ : Finset (Fin N)).card + E))) :
-    (layout.ownerSlotCongr e).legEquiv (Finset.univ : Finset (Fin N))
-        (externalInsertionLegCongr (E := E) (fullInteractionSlotEquiv e) p) =
-      (layout.ownerSlotCongrLocalLegEquiv e)
-        (layout.legEquiv (Finset.univ : Finset (Fin N)) p) := by
-  classical
-  obtain ⟨x, rfl⟩ :=
-    (externalInsertionLegEquiv E (Finset.univ : Finset (Fin N))).symm.surjective p
-  cases x with
-  | inl x =>
-    change
-      (layout.ownerSlotCongr e).legEquiv (Finset.univ : Finset (Fin N))
-          (externalInsertionLegCongr (E := E) (fullInteractionSlotEquiv e)
-            (externalInsertionExternalLeg E (Finset.univ : Finset (Fin N)) x)) =
-        (layout.ownerSlotCongrLocalLegEquiv e)
-          (layout.legEquiv (Finset.univ : Finset (Fin N))
-            (externalInsertionExternalLeg E (Finset.univ : Finset (Fin N)) x))
-    simp only [externalInsertionLegCongr_externalLeg,
-      ExternalInsertionBlockLayout.legEquiv_externalLeg]
-    change
-      (⟨(layout.sourceEquiv x).1,
-        externalInsertionExternalLeg
-          ((layout.sourceEquiv x).1.1.card / 2)
-          ((layout.ownerSlotCongr e).interactionBlock
-            (Finset.univ : Finset (Fin N)) (layout.sourceEquiv x).1)
-          (layout.sourceEquiv x).2⟩ :
-            Σ B : layout.partition.parts,
-              Fin (2 * (2 * ((layout.ownerSlotCongr e).interactionBlock
-                (Finset.univ : Finset (Fin N)) B).card +
-                (B : Finset (Fin (2 * E))).card / 2))) =
-        ⟨(layout.sourceEquiv x).1,
-          externalInsertionLegCongr
-            (layout.interactionBlockOwnerSlotCongrEquiv e (layout.sourceEquiv x).1)
-            (externalInsertionExternalLeg
-              ((layout.sourceEquiv x).1.1.card / 2)
-              (layout.interactionBlock (Finset.univ : Finset (Fin N))
-                (layout.sourceEquiv x).1)
-              (layout.sourceEquiv x).2)⟩
-    exact congrArg (Sigma.mk (layout.sourceEquiv x).1)
-      (externalInsertionLegCongr_externalLeg
-        (layout.interactionBlockOwnerSlotCongrEquiv e (layout.sourceEquiv x).1)
-        (layout.sourceEquiv x).2).symm
-  | inr x =>
-    obtain ⟨v, i⟩ := x
-    change
-      (layout.ownerSlotCongr e).legEquiv (Finset.univ : Finset (Fin N))
-          (externalInsertionLegCongr (E := E) (fullInteractionSlotEquiv e)
-            (externalInsertionInteractionLeg (E := E) v i)) =
-        (layout.ownerSlotCongrLocalLegEquiv e)
-          (layout.legEquiv (Finset.univ : Finset (Fin N))
-            (externalInsertionInteractionLeg (E := E) v i))
-    simp only [externalInsertionLegCongr_interactionLeg,
-      ExternalInsertionBlockLayout.legEquiv_interactionLeg]
-    rw [layout.ownerSlotCongr_interactionEquiv e v]
-    change
-      (⟨(layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).1,
-        externalInsertionInteractionLeg (E :=
-          (layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).1.1.card / 2)
-          (layout.interactionBlockOwnerSlotCongrEquiv e
-            (layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).1
-            (layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).2) i⟩ :
-            Σ B : layout.partition.parts,
-              Fin (2 * (2 * ((layout.ownerSlotCongr e).interactionBlock
-                (Finset.univ : Finset (Fin N)) B).card +
-                (B : Finset (Fin (2 * E))).card / 2))) =
-        ⟨(layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).1,
-          externalInsertionLegCongr
-            (layout.interactionBlockOwnerSlotCongrEquiv e
-              (layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).1)
-            (externalInsertionInteractionLeg
-              (E := (layout.interactionEquiv
-                (Finset.univ : Finset (Fin N)) v).1.1.card / 2)
-              (layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).2 i)⟩
-    exact congrArg (Sigma.mk (layout.interactionEquiv
-      (Finset.univ : Finset (Fin N)) v).1)
-      (externalInsertionLegCongr_interactionLeg
-        (layout.interactionBlockOwnerSlotCongrEquiv e
-          (layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).1)
-        (layout.interactionEquiv (Finset.univ : Finset (Fin N)) v).2 i).symm
-
-/-- Change the owner of every physical interaction vertex while
-transporting each local pairing and each local interaction label
-through exactly the induced local slot equivalence. -/
-noncomputable def ExternalInsertionBlockLayout.ownerSlotCongrBlockFamily
+/-- Relabeling a full physical diagram transports its actual interaction
+owners. The external block is unchanged by the graph isomorphism. -/
+theorem ExternalInsertionDiagram.externalBlockLayout_slotCongr
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N)
-    (e : Fin N ≃ Fin N)
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N
-        (layout.interactionBlock (Finset.univ : Finset (Fin N)) B)) :
-    ∀ B : (layout.ownerSlotCongr e).partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N
-        ((layout.ownerSlotCongr e).interactionBlock
-          (Finset.univ : Finset (Fin N)) B) :=
-  fun B => (F B).slotCongr (layout.interactionBlockOwnerSlotCongrEquiv e B)
-
-
-
-/-- The complete physically assembled labelled Wick diagram commutes
-with changing the actual ambient interaction owner assignment and
-transporting all local pairings. This is an *equality of diagrams*, not
-just equality of their connected partitions or unsigned weights. -/
-theorem ExternalInsertionBlockLayout.assembleDiagram_ownerSlotCongr
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N)
-    (e : Fin N ≃ Fin N)
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N
-        (layout.interactionBlock (Finset.univ : Finset (Fin N)) B)) :
-    (layout.ownerSlotCongr e).assembleDiagram
-        (Finset.univ : Finset (Fin N))
-        (layout.ownerSlotCongrBlockFamily e F) =
-      (layout.assembleDiagram (Finset.univ : Finset (Fin N)) F).slotCongr
-        (fullInteractionSlotEquiv e) := by
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
+      (Finset.univ : Finset (Fin N)))
+    (e : Fin N ≃ Fin N) (hVac : HasNoVacuumComponent d.vertexGraph)
+    (hVac' : HasNoVacuumComponent (d.slotCongr (fullInteractionSlotEquiv e)).vertexGraph)
+    (anchor : Fin (2 * E)) :
+    (d.slotCongr (fullInteractionSlotEquiv e)).externalBlockLayout hVac' anchor =
+      (d.externalBlockLayout hVac anchor).ownerSlotCongr e := by
   classical
   let S : Finset (Fin N) := Finset.univ
-  let g := externalInsertionLegCongr (E := E) (fullInteractionSlotEquiv e)
-  let h := layout.ownerSlotCongrLocalLegEquiv e
-  have hLeg :
-      ((layout.ownerSlotCongr e).legEquiv S).trans h.symm =
-        g.symm.trans (layout.legEquiv S) := by
-    apply Equiv.ext
-    intro p
-    obtain ⟨q, rfl⟩ := g.surjective p
-    simp only [Equiv.trans_apply, Equiv.symm_apply_apply]
-    exact (congrArg h.symm (layout.ownerSlotCongr_legEquiv e q)).trans
-      (h.symm_apply_apply _)
-  apply ExternalInsertionDiagram.ext
-  · rfl
-  · funext v
-    obtain ⟨w, rfl⟩ := (fullInteractionSlotEquiv e).surjective v
-    change
-      ((layout.ownerSlotCongr e).assembleDiagram S
-          (layout.ownerSlotCongrBlockFamily e F)).vertexLabel
-          (fullInteractionSlotEquiv e w) =
-        (layout.assembleDiagram S F).vertexLabel
-          ((fullInteractionSlotEquiv e).symm (fullInteractionSlotEquiv e w))
-    rw [Equiv.symm_apply_apply]
-    change
-      ((layout.ownerSlotCongrBlockFamily e F)
-        (((layout.ownerSlotCongr e).interactionEquiv S
-          (fullInteractionSlotEquiv e w)).1)).vertexLabel
-        (((layout.ownerSlotCongr e).interactionEquiv S
-          (fullInteractionSlotEquiv e w)).2) =
-      (F ((layout.interactionEquiv S w).1)).vertexLabel
-        ((layout.interactionEquiv S w).2)
-    rw [layout.ownerSlotCongr_interactionEquiv e w]
-    obtain ⟨B, u⟩ := layout.interactionEquiv S w
-    change (F B).vertexLabel
-        ((layout.interactionBlockOwnerSlotCongrEquiv e B).symm
-          (layout.interactionBlockOwnerSlotCongrEquiv e B u)) =
-      (F B).vertexLabel u
-    rw [Equiv.symm_apply_apply]
-  · let Q : Combinatorics.PairingOn
-        (Σ B : layout.partition.parts,
-          Fin (2 * (2 * (layout.interactionBlock S B).card +
-            (B : Finset (Fin (2 * E))).card / 2))) :=
-      Combinatorics.PairingOn.sigmaCongrRight (fun B => (F B).pairing)
-    have hLocal :
-        Combinatorics.PairingOn.sigmaCongrRight
-            (fun B => ((layout.ownerSlotCongrBlockFamily e F) B).pairing) =
-          Q.transport h.symm := by
-      change Combinatorics.PairingOn.sigmaCongrRight
-          (fun B => ((F B).slotCongr
-            (layout.interactionBlockOwnerSlotCongrEquiv e B)).pairing) =
-        Q.transport h.symm
-      exact Combinatorics.PairingOn.sigmaCongrRight_transport (fun B => (F B).pairing)
-        (fun B => externalInsertionLegCongr
-          (E := (B : Finset (Fin (2 * E))).card / 2)
-          (layout.interactionBlockOwnerSlotCongrEquiv e B))
-    change
-      (Combinatorics.PairingOn.sigmaCongrRight
-        (fun B => ((layout.ownerSlotCongrBlockFamily e F) B).pairing)).transport
-        ((layout.ownerSlotCongr e).legEquiv S) =
-      (Q.transport (layout.legEquiv S)).transport g.symm
-    rw [hLocal, Combinatorics.PairingOn.transport_trans,
-      Combinatorics.PairingOn.transport_trans, hLeg]
+  let D := d.slotCongr (fullInteractionSlotEquiv e)
+  let iso := d.slotCongrVertexGraphIso (fullInteractionSlotEquiv e)
+  apply ExternalInsertionBlockLayout.ext_of_partition_owner
+  · exact d.slotCongr_externalComponentPartition (fullInteractionSlotEquiv e)
+  · intro v
+    let w : ↥S := ⟨e.symm v, Finset.mem_univ _⟩
+    let u : ↥S := ⟨v, Finset.mem_univ _⟩
+    change ((D.externalBlockLayout hVac' anchor).interactionOwner u.1 :
+      Finset (Fin (2 * E))) =
+        ((d.externalBlockLayout hVac anchor).interactionOwner w.1 : Finset (Fin (2 * E)))
+    rw [D.externalBlockLayout_interactionOwner hVac' anchor u,
+      d.externalBlockLayout_interactionOwner hVac anchor w,
+      vacuumFreeComponentsEquivExternalBlocks_apply,
+      vacuumFreeComponentsEquivExternalBlocks_apply]
+    ext a
+    rw [Finset.mem_toLeft, Finset.mem_toLeft, D.vertexGraph.mem_componentBlock,
+      d.vertexGraph.mem_componentBlock]
+    have hu : iso (Sum.inr w) = Sum.inr u := by
+      change Sum.inr (fullInteractionSlotEquiv e w) = Sum.inr u
+      congr 1
+      apply Subtype.ext
+      exact e.apply_symm_apply v
+    have ha : iso (Sum.inl a) = Sum.inl a := rfl
+    simpa only [hu, ha] using
+      (SimpleGraph.Iso.reachable_iff (φ := iso) (u := Sum.inr w) (v := Sum.inl a))
 
-
-/-- The *whole family* of independent preconnected local Wick diagrams is
-bijectively transported with its actual physical owner slots. Unlike a
-single assembled-diagram identity, this equivalence also transports the
-finite family-summation domain, retaining empty local interaction fibers. -/
-noncomputable def ExternalInsertionBlockLayout.ownerSlotCongrConnectedBlockFamilyEquiv
+/-- The independent families of a fixed layout enumerate precisely the
+physical vacuum-free diagrams with that actual layout. -/
+noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (e : Fin N ≃ Fin N) :
-    layout.ConnectedBlockFamily
-        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) ≃
-      (layout.ownerSlotCongr e).ConnectedBlockFamily
-        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) :=
-  (layout.connectedBlockFamilyEquivPi).trans
-    ((Equiv.piCongrRight (fun B =>
-      ExternalInsertionDiagram.preconnectedSlotCongrEquiv
-        (layout.interactionBlockOwnerSlotCongrEquiv e B))).trans
-      ((layout.ownerSlotCongr e).connectedBlockFamilyEquivPi).symm)
-
-/-- Transporting a connected local family applies the actual interaction
-owner-fiber relabeling separately to each physical Wick diagram. -/
-@[simp]
-theorem ExternalInsertionBlockLayout.ownerSlotCongrConnectedBlockFamilyEquiv_apply
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (e : Fin N ≃ Fin N)
-    (F : layout.ConnectedBlockFamily
-        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel))
-    (B : layout.partition.parts) :
-    (layout.ownerSlotCongrConnectedBlockFamilyEquiv e F).1 B =
-      (layout.ownerSlotCongrBlockFamily e F.1) B := by
-  rfl
+    (layout : ExternalInsertionBlockLayout E N) (anchor : Fin (2 * E)) :
+    layout.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
+        (InternalLabel := InternalLabel) ≃
+      {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
+          (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} //
+        d.1.externalBlockLayout d.2 anchor = layout} := by
+  classical
+  let S : Finset (Fin N) := Finset.univ
+  refine Equiv.ofBijective
+    (fun F => ⟨⟨layout.assembleDiagram S F.1,
+      layout.hasNoVacuumComponent_assembleDiagram S F.1 F.2⟩,
+      layout.externalBlockLayout_assembleDiagram_eq F.1 F.2 anchor⟩) ?_
+  constructor
+  · intro F G h
+    apply Subtype.ext
+    exact layout.assembleDiagram_injective S
+      (congrArg (fun d => d.1.1) h)
+  · rintro ⟨⟨d, hVac⟩, hlayout⟩
+    change d.externalBlockLayout hVac anchor = layout at hlayout
+    subst layout
+    refine ⟨⟨(d.externalBlockLayout hVac anchor).restrictBlock S d
+      (d.externalBlockLayout_partner_block hVac anchor),
+      d.restrictPhysicalBlocks_preconnected hVac anchor⟩, ?_⟩
+    apply Subtype.ext
+    apply Subtype.ext
+    exact (d.externalBlockLayout hVac anchor).assembleDiagram_restrictBlock S d
+      (d.externalBlockLayout_partner_block hVac anchor)
 
 end Common
 end SecondQuantization
