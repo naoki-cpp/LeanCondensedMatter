@@ -77,43 +77,45 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
     occupationConjugate_dGamma_dualRankOne]
 
 
-/-- A diagonal one-particle operator lifts to the sum of its eigenvalues over the occupied modes. -/
-theorem occupationConjugate_dGamma_eq_diagonalOperator [Finite Mode]
+/-- A diagonal one-particle operator lifts to the sum of its eigenvalues over the occupied modes.
+Only the occupied set is finite; the one-particle basis can be infinite. -/
+theorem occupationConjugate_dGamma_eq_diagonalOperator
     (b : Module.Basis Mode ℂ 𝓗₁) (A : 𝓗₁ →ₗ[ℂ] 𝓗₁)
     (a : Mode → ℂ) (ha : ∀ i, A (b i) = a i • b i) :
     occupationConjugate b (dGamma 𝓗₁ A) =
       Finsupp.diagonalOperator (fun n : Occupation Mode => ∑ i ∈ n, a i) := by
-  classical
-  letI : Fintype Mode := Fintype.ofFinite Mode
-  rw [occupationConjugate_dGamma_eq_sum]
-  have hcoord (i j : Mode) :
-      b.repr (A (b j)) i = if j = i then a j else 0 := by
-    rw [ha, map_smul, Finsupp.smul_apply, b.repr_self_apply]
-    split <;> simp_all
-  calc
-    _ = ∑ i : Mode, a i • numberOperator i := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [Finset.sum_eq_single i]
-      · simp [hcoord, create_comp_annihilate_eq_numberOperator]
-      · intro j _ hji
-        simp [hcoord, hji]
-      · simp
-    _ = Finsupp.diagonalOperator (fun n : Occupation Mode => ∑ i ∈ n, a i) := by
-      apply Common.linearMap_ext_basisState
-      intro n
-      change (∑ i : Mode, a i • numberOperator i)
-          (Common.basisState n) =
-        Finsupp.diagonalOperator (fun n : Occupation Mode => ∑ i ∈ n, a i)
-          (Common.basisState n)
-      rw [Finsupp.diagonalOperator_single]
-      simp only [LinearMap.sum_apply, LinearMap.smul_apply, numberOperator_basisState,
-        smul_ite, smul_zero]
-      rw [← Finset.sum_filter]
-      have hs : (Finset.univ : Finset Mode).filter (fun i => i ∈ n) = n := by
-        ext i
-        simp
-      rw [hs, ← Finset.sum_smul]
+  apply Common.linearMap_ext_basisState
+  intro n
+  apply (occupationEquiv b).injective
+  rw [occupationEquiv_occupationConjugate_apply, Finsupp.diagonalOperator_single, map_smul,
+    occupationEquiv_basisState]
+  induction n using Finset.induction_on_min with
+  | empty =>
+      have hempty : b.ExteriorAlgebra (∅ : Occupation Mode) = (1 : AlgebraicFock 𝓗₁) := by
+        rw [ExteriorAlgebra.basis_apply_ofCard (n := 0) b rfl]
+        simp [ExteriorAlgebra.ιMulti_family, ExteriorAlgebra.ιMulti_apply]
+      rw [hempty]
+      simpa [vacuum] using dGamma_vacuum 𝓗₁ A
+  | insert i s hmin ih =>
+      have hi : i ∉ s := fun h => (lt_irrefl i) (hmin i h)
+      rw [Finset.sum_insert hi, ← create_exteriorBasis_of_lt b i s hmin]
+      simp only [create_apply]
+      rw [dGamma_oneParticle_mul, ha, map_smul, ih, smul_mul_assoc, mul_smul_comm, add_smul]
+
+/-- The exterior number operator is exactly the occupation particle-number operator,
+including for an infinite ordered mode basis. See Dereziński (2006), Sect. 5.2,
+where the number operator is defined as `dΓ(1)`. -/
+theorem occupationConjugate_totalNumberOperator
+    (b : Module.Basis Mode ℂ 𝓗₁) :
+    occupationConjugate b (totalNumberOperator 𝓗₁) =
+      SecondQuantization.Fermionic.totalNumberOperator (Mode := Mode) := by
+  rw [totalNumberOperator, occupationConjugate_dGamma_eq_diagonalOperator
+    b LinearMap.id (fun _ => 1) (fun _ => by simp)]
+  apply Common.linearMap_ext_basisState
+  intro n
+  rw [Finsupp.diagonalOperator_single, SecondQuantization.Fermionic.totalNumberOperator_basisState,
+    particleNumber_eq_card]
+  simp
 
 end
 end AlgebraicFock

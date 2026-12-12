@@ -126,7 +126,8 @@ theorem exteriorBasis_singleton (b : Module.Basis Mode ℂ 𝓗₁) (i : Mode) :
   rw [exteriorBasis_eq_sort_prod]
   simp
 
-private theorem create_exteriorBasis_of_lt
+/-- Exterior multiplication inserts a basis vector before all the occupied modes without a sign. -/
+theorem create_exteriorBasis_of_lt
     (b : Module.Basis Mode ℂ 𝓗₁) (i : Mode) (n : Finset Mode)
     (hi : ∀ x ∈ n, i < x) :
     create 𝓗₁ (b i) (b.ExteriorAlgebra n) =
