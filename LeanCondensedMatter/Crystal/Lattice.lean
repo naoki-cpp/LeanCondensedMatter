@@ -25,6 +25,10 @@ For a real inner-product space, the physical reciprocal lattice uses the Bloch w
 convention `exp (i k · R)`. The reciprocal condition is therefore
 `⟪G, R⟫ ∈ 2π ℤ`. We encode the `2π` exactly once by normalizing the inner-product bilinear form,
 then reuse Mathlib's `LinearMap.BilinForm.dualSubmodule` and dual-basis machinery.
+The crystallographic convention instead uses integer inner products without `2π`;
+see [International Tables for Crystallography A, §1.3.2.5](https://it.iucr.org/Ac/ch1o3v0001/sec1o3o2o5/).
+The physical reciprocal operation is involutive on full lattices because the same
+symmetric normalized pairing is used in both directions.
 -/
 
 namespace LeanCondensedMatter.Crystal
@@ -48,19 +52,13 @@ theorem reciprocalPairing_nondegenerate :
   have hinv : (2 * Real.pi : ℝ)⁻¹ ≠ 0 := inv_ne_zero hpi
   constructor
   · intro x hx
-    apply ext_inner_right ℝ
-    intro y
-    have hxy := hx y
-    rw [reciprocalPairing_apply] at hxy
-    have hinner : inner ℝ x y = 0 := (mul_eq_zero.mp hxy).resolve_left hinv
-    simpa using hinner
+    have h := hx x
+    rw [reciprocalPairing_apply] at h
+    exact (inner_self_eq_zero (𝕜 := ℝ)).mp ((mul_eq_zero.mp h).resolve_left hinv)
   · intro y hy
-    apply ext_inner_left ℝ
-    intro x
-    have hxy := hy x
-    rw [reciprocalPairing_apply] at hxy
-    have hinner : inner ℝ x y = 0 := (mul_eq_zero.mp hxy).resolve_left hinv
-    simpa using hinner
+    have h := hy y
+    rw [reciprocalPairing_apply] at h
+    exact (inner_self_eq_zero (𝕜 := ℝ)).mp ((mul_eq_zero.mp h).resolve_left hinv)
 
 /-- The normalized reciprocal pairing is symmetric. -/
 theorem reciprocalPairing_isSymm :
@@ -141,17 +139,6 @@ theorem reciprocalLattice_span_of_basis {ι : Type*} [Finite ι] [DecidableEq ι
       (R := ℤ)
       (reciprocalPairing_nondegenerate (V := V)) b)
 
-private theorem reciprocalLattice_reciprocalLattice_span_of_basis {ι : Type*} [Finite ι]
-    (b : Module.Basis ι ℝ V) :
-    reciprocalLattice (reciprocalLattice (Submodule.span ℤ (Set.range b))) =
-      Submodule.span ℤ (Set.range b) := by
-  simpa [reciprocalLattice] using
-    (LinearMap.BilinForm.dualSubmodule_dualSubmodule_of_basis
-      (B := reciprocalPairing (V := V))
-      (R := ℤ)
-      (reciprocalPairing_nondegenerate (V := V))
-      (reciprocalPairing_isSymm (V := V)) b)
-
 /-- The physical reciprocal of any full finite-dimensional real `ℤ`-lattice is discrete. -/
 noncomputable instance instDiscreteTopologyReciprocalLattice
     [FiniteDimensional ℝ V] (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] :
@@ -185,7 +172,10 @@ theorem reciprocalLattice_reciprocalLattice
   letI : Module.Free ℤ L := ZLattice.module_free ℝ L
   let b := Module.Free.chooseBasis ℤ L
   letI : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
-  simpa only [b.ofZLatticeBasis_span ℝ] using
-    reciprocalLattice_reciprocalLattice_span_of_basis (b.ofZLatticeBasis ℝ L)
+  rw [← b.ofZLatticeBasis_span ℝ]
+  exact LinearMap.BilinForm.dualSubmodule_dualSubmodule_of_basis
+    (B := reciprocalPairing (V := V)) (R := ℤ)
+    (reciprocalPairing_nondegenerate (V := V))
+    (reciprocalPairing_isSymm (V := V)) (b.ofZLatticeBasis ℝ L)
 
 end LeanCondensedMatter.Crystal

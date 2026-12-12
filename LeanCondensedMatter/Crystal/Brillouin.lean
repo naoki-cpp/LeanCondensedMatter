@@ -12,7 +12,11 @@ import Mathlib.Analysis.Complex.Trigonometric
 
 For a full reciprocal lattice in finite-dimensional real momentum space, the additive
 quotient is the Brillouin torus. An arbitrary integer submodule need not give a torus.
-Use Mathlib's additive quotient directly. Integrals over chosen fundamental domains use
+The first Brillouin zone, in contrast, is the Wigner–Seitz (Voronoi) cell of the
+reciprocal lattice about zero; boundary representatives may be identified in the
+quotient. An arbitrary fundamental domain is not necessarily that cell. See
+[Open Solid State Notes, reciprocal-space exercises](https://solidstate.quantumtinkerer.tudelft.nl/10_xray_solutions/).
+Use Mathlib's additive quotient directly; no Voronoi-cell construction is asserted here. Integrals over chosen fundamental domains use
 ordinary set integrals and `MeasureTheory.IsAddFundamentalDomain.setIntegral_eq` from
 `Mathlib.MeasureTheory.Group.FundamentalDomain`; no additional wrappers are needed.
 
