@@ -61,6 +61,18 @@ theorem totalNumberOperator_basisState (n : Occupation Mode) :
     totalNumberOperator (basisState n) = (particleNumber n : ℂ) • basisState n :=
   Finsupp.diagonalOperator_single _ n
 
+/-- The sharp particle-number subspace is exactly the eigenspace of the total number
+operator at that particle number. The range of the existing coordinate projection
+contains all linear combinations of the corresponding occupation configurations,
+not just the individual basis states. -/
+theorem eigenspace_totalNumberOperator (N : ℕ) :
+    Module.End.eigenspace (totalNumberOperator (Mode := Mode)) (N : ℂ) =
+      LinearMap.range (Finsupp.fiberProjection (R := ℂ)
+        (fun n : Occupation Mode => particleNumber n) N) := by
+  exact Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection
+    (fun n : Occupation Mode => particleNumber n) (fun k : ℕ => (k : ℂ))
+    (fun _ _ h => Nat.cast_injective h) N
+
 /-- **The free Hamiltonian's real occupation energy**, `E(n) := Σᵢ∈n ε(i)`.
 This is the canonical eigenvalue function shared by the algebraic Hamiltonian, imaginary-time
 evolution, Gibbs constructions, and completed-space realization. -/
