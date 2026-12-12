@@ -221,7 +221,7 @@ theorem factorial_mul_sum_fixedExternalPartitionDysonFiber_eq_sum_componentInteg
               ∑ order : Fin (Finset.univ : Finset
                   (Fin (interactionSector B.1).card)).card ≃
                     ↥(Finset.univ : Finset (Fin (interactionSector B.1).card)),
-                (d.1.1.componentOrderedDiagram B).orderedDysonAmplitude ε β g
+                ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.1.componentOrderedDiagram B) ε β g
                   (d.1.1.componentExternalTime times B) order
         else 0 := by
   classical
