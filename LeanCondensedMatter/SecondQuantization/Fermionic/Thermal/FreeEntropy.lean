@@ -154,7 +154,7 @@ theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
         Real.negMulLog (1 - fermiDiracOccupation β (ξ i))) := by
       apply Finset.sum_congr rfl
       intro i hi
-      exact (binaryEntropy_fermiDiracOccupation β (ξ i)).symm
+      exact (binaryEntropy_fermiDiracOccupation ξ β i).symm
 
 end
 end Fermionic
