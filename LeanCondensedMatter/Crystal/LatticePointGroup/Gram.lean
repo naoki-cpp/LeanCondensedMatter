@@ -83,8 +83,8 @@ theorem gram_congruence
   have hcomb (j : ι) :
       ∑ i, Ar i j • v i = ((restrict L g (b j) : L) : V) := by
     have h := congrArg (fun x : L => (x : V)) (b.sum_repr (restrict L g (b j)))
-    simpa only [Ar, A, v, Matrix.map_apply, LinearMap.toMatrix_apply, Submodule.coe_sum,
-      Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
+    simpa only [Ar, A, v, Matrix.map_apply, LinearMap.toMatrix_apply, LinearEquiv.coe_coe,
+      Submodule.coe_sum, Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
   change Ar.transpose * Matrix.gram ℝ v * Ar = Matrix.gram ℝ v
   calc
     _ = Matrix.gram ℝ (fun j => ∑ i, Ar i j • v i) :=
