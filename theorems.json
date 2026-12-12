@@ -34532,7 +34532,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] {ι : Type u_2} [inst_2 : Fintype ι]\n  (L : Submodule ℤ V) (g : ↥(Crystal.latticePointGroup L)) (b : Module.Basis ι ℤ ↥L),\n  have A := Matrix.of fun i j => (b.repr ((Crystal.latticePointGroup.restrict L g) (b j))) i;\n  have G := Matrix.gram ℝ fun i => ↑(b i);\n  (A.map Int.cast).transpose * G * A.map Int.cast = G",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] {ι : Type u_2} [inst_2 : Fintype ι]\n  [inst_3 : DecidableEq ι] (L : Submodule ℤ V) (g : ↥(Crystal.latticePointGroup L)) (b : Module.Basis ι ℤ ↥L),\n  have A := (LinearMap.toMatrix b b) ↑(Crystal.latticePointGroup.restrict L g);\n  have G := Matrix.gram ℝ fun i => ↑(b i);\n  (A.map Int.cast).transpose * G * A.map Int.cast = G",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34555,44 +34555,6 @@
       "LeanCondensedMatter.Crystal.latticePointGroup.gram_restrict",
       "_private.LeanCondensedMatter.Crystal.LatticePointGroup.Gram.0.LeanCondensedMatter.Crystal.latticePointGroup.gram_matrix_congruence"
     ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ι : Type u_2} [inst : Fintype ι] [inst_1 : DecidableEq ι] (G A P Q : Matrix ι ι ℝ),\n  P * Q = 1 →\n    Q * P = 1 →\n      (A.transpose * G * A = G ↔ (Q * A * P).transpose * (P.transpose * G * P) * (Q * A * P) = P.transpose * G * P)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.latticePointGroup.gram_congruence_change_basis_iff",
-    "module": "LeanCondensedMatter.Crystal.LatticePointGroup.Gram",
-    "externalAxioms": [],
-    "docString": "A Gram-metric stabilizer condition is invariant under an invertible\nchange of coordinates. In a lattice basis change the matrices `P` and `Q`\nhave integral entries and satisfy `Q = P⁻¹`; the statement only uses their\nreal inverse relations. The symmetry matrix changes by conjugation, while\nthe Gram matrix changes by congruence.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -42042,9 +42004,7 @@
     "dependents": [
       "Matrix.gram_reduced_fixedFirst_reflection_bound"
     ],
-    "dependencies": [
-      "Matrix.integer_fixedFirst_reflection_normalform"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -42303,170 +42263,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (A : Matrix (Fin 2) (Fin 2) ℤ), A 0 0 = 1 ∧ A 1 0 = 0 → A.det = -1 → A = !![1, A 0 1; 0, -1]",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.integer_fixedFirst_reflection_normalform",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
-    "externalAxioms": [],
-    "docString": "An integral matrix of determinant minus one fixing the first\nprimitive basis vector is necessarily a shear-reflection. No metric\nhypothesis is needed for this arithmetic normal form.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Matrix.gram_fixedFirst_reflection_relation"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Matrix.gram_fixedFirst_reflection_relation"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (k l : ℤ), (∃ n, !![1, -n; 0, 1] * !![1, k; 0, -1] * !![1, n; 0, 1] = !![1, l; 0, -1]) ↔ k % 2 = l % 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.integer_fixedFirst_reflection_shear_conjugate_iff",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
-    "externalAxioms": [],
-    "docString": "Two fixed-first-vector integral reflections are conjugate by an integral\nshear exactly when their shear coefficients have the same parity.\nTaking the second coefficient to be the first modulo two gives the\nrepresentatives with coefficient zero or one.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Matrix.integer_fixedFirst_reflection_shear_conjugation"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (k n : ℤ), !![1, -n; 0, 1] * !![1, k; 0, -1] * !![1, n; 0, 1] = !![1, k + 2 * n; 0, -1]",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.integer_fixedFirst_reflection_shear_conjugation",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
-    "externalAxioms": [],
-    "docString": "Conjugating a shear-reflection by an integral shear changes its shear\ncoefficient by an even integer. This arithmetic identity exposes the\nparity of the upper triangular representative under integral shear conjugation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Matrix.integer_fixedFirst_reflection_shear_conjugate_iff"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Matrix.integer_fixedFirst_reflection_shear_conjugate_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (A : Matrix (Fin 2) (Fin 2) ℤ), A.trace = 0 → A.det = -1 → ∃ v, v ≠ 0 ∧ A.mulVec v = v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.integer_trace_zero_det_neg_one_fixed_vector",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
-    "externalAxioms": [],
-    "docString": "A trace-zero determinant-minus-one integral matrix has a nonzero\ninteger vector fixed by its action. The eigenvector is constructed\nfrom a nonzero vector in the image of `A + 1`, using the involution identity.\nThe negative eigendirection follows by applying this result to `-A`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Matrix.sq_eq_one_of_trace_zero_det_neg_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : CommRing R] [Nontrivial R] (M : Matrix (Fin 2) (Fin 2) R), M.trace = 0 → M.det = 1 → M ^ 4 = 1",
     "standardAxioms": [
       "Classical.choice",
@@ -42651,7 +42447,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -42663,17 +42459,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Matrix.integer_trace_zero_det_neg_one_fixed_vector",
       "Matrix.sq_eq_one_of_mul_transpose_eq_one_det_neg_one"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Matrix.integer_trace_zero_det_neg_one_fixed_vector",
       "Matrix.sq_eq_one_of_mul_transpose_eq_one_det_neg_one"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -179043,6 +178837,50 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (v hbar : ℝ),\n  Continuous fun disorderStrength => QuantumTheory.Models.MassiveDirac.continuumBornDampingScale v disorderStrength hbar",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder.0.QuantumTheory.Models.MassiveDirac.continuous_disorderStrength_bornDampingScale",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder.0.QuantumTheory.Models.MassiveDirac.tendsto_continuumBornRADenominatorCenter_disorder_zero",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder.0.QuantumTheory.Models.MassiveDirac.tendsto_continuumBornRetardedAdvancedCurrentRungPrefactorFactor_disorder_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder.0.QuantumTheory.Models.MassiveDirac.tendsto_continuumBornRADenominatorCenter_disorder_zero",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder.0.QuantumTheory.Models.MassiveDirac.tendsto_continuumBornRetardedAdvancedCurrentRungPrefactorFactor_disorder_zero"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (v m p probeEnergy hbar : ℝ),\n  Filter.Tendsto\n    (fun disorderStrength =>\n      QuantumTheory.Models.MassiveDirac.continuumBornRADenominatorCenter v m p probeEnergy disorderStrength hbar)\n    (nhdsWithin 0 (Set.Ioi 0)) (nhds (probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2))",
     "standardAxioms": [
       "Classical.choice",
@@ -179064,7 +178902,9 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_disorder_zero"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder.0.QuantumTheory.Models.MassiveDirac.continuous_disorderStrength_bornDampingScale"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -179148,7 +178988,9 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_disorder_zero"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder.0.QuantumTheory.Models.MassiveDirac.continuous_disorderStrength_bornDampingScale"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [

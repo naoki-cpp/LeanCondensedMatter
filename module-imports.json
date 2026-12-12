@@ -1208,14 +1208,6 @@
       "externalImportCount": 4
     },
     {
-      "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
-      "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/IntegralReflection.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
-      ],
-      "externalImportCount": 9
-    },
-    {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/Pauli.lean",
       "imports": [],
@@ -1233,8 +1225,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/PlanarGram.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection"
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
       ],
       "externalImportCount": 10
     },
@@ -1252,7 +1243,6 @@
         "LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram"
