@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
-import LeanCondensedMatter.Math.Combinatorics.SetPartition.Mobius
+import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra
 
 set_option linter.style.header false
 
@@ -49,30 +49,6 @@ theorem cumulantFromMoment_momentFromCumulant (κ : Finset α → R)
     weightedPartitionSum]
   exact Finset.sum_congr rfl fun π _ => by rw [sum_Iic_partitionProduct_eq κ π]
 
-/-- Möbius-weighted refinement sums factor into blockwise cumulants. -/
-theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
-    {S : Finset α} (π : Finpartition S) :
-    (∑ ρ ∈ Finset.Iic π, mu R ρ π * partitionProduct m ρ) =
-      partitionProduct (cumulantFromMoment m) π := by
-  classical
-  calc
-    _ = ∏ B : π.parts, ∑ q : Finpartition (B : Finset α),
-        mu R q ⊤ * partitionProduct m q := by
-      apply sum_Iic_eq_prod_sum_of_bind π (fun ρ => mu R ρ π * partitionProduct m ρ)
-        (fun _ q => mu R q ⊤ * partitionProduct m q)
-      intro Q
-      rw [partitionProduct_bind m π (fun B hB => Q ⟨B, hB⟩), ← Finset.univ_eq_attach,
-        mu_eq_prod_restrict (R := R) (bind_le π (fun B hB => Q ⟨B, hB⟩)),
-        ← Finset.prod_mul_distrib]
-      exact Finset.prod_congr rfl fun B _ => by
-        rw [restrict_bind_eq π (fun B hB => Q ⟨B, hB⟩) B.2]
-    _ = ∏ B : π.parts, cumulantFromMoment m (B : Finset α) := by
-      apply Finset.prod_congr rfl
-      intro B _
-      rw [cumulantFromMoment, ite_eq_right (show (B : Finset α) ≠ ∅ from π.ne_bot B.2),
-        weightedPartitionSum]
-    _ = _ := Finset.prod_coe_sort π.parts (cumulantFromMoment m)
-
 /-- Reverse pointwise inversion, by triangular uniqueness of the unit-top Möbius-weighted
 transform. The empty-set value of the input moment is immaterial. -/
 theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
@@ -84,6 +60,19 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
   intro T _ hT
   simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT)] using
     (cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT)
+
+/-- Möbius-weighted refinement sums factor into blockwise cumulants. -/
+theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
+    {S : Finset α} (π : Finpartition S) :
+    (∑ ρ ∈ Finset.Iic π, mu R ρ π * partitionProduct m ρ) =
+      partitionProduct (cumulantFromMoment m) π := by
+  classical
+  refine (moebius_inversion_bot (α := Finpartition S)
+    (partitionProduct (cumulantFromMoment m)) (partitionProduct m) ?_ π).symm
+  intro σ
+  rw [sum_Iic_partitionProduct_eq]
+  exact Finset.prod_congr rfl fun B hB =>
+    (momentFromCumulant_cumulantFromMoment m (σ.ne_bot hB)).symm
 
 /-- The ordinary Möbius formula is the unit-weight specialization of the recursive inverse,
 including its zero value on empty support. -/
