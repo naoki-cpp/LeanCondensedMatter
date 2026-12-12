@@ -200,6 +200,44 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
   rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
 
 open Classical in
+/-- The factorial-normalized fixed-partition coefficient factors pointwise
+over the actual graph components after summing every interaction order.
+Only the finite enumeration of the labelled vertex partitions remains;
+there is no independent block-layout assignment in this equality. -/
+theorem factorial_mul_sum_fixedExternalPartitionDysonFiber_eq_sum_componentIntegrals
+    {K n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (times : Fin (2 * K) → ℝ) :
+    (n.factorial : ℂ) *
+      (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
+        if externalComponentPartition d.1.1.vertexGraph = π then
+          d.1.1.dysonAmplitude ε β g times else 0) =
+      ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
+        if externalComponentPartition d.1.1.vertexGraph = π then
+          externalPartitionSourceSign π *
+            ∏ B : d.1.1.vertexGraph.componentPartition.parts,
+              ∑ order : Fin (Finset.univ : Finset
+                  (Fin (interactionSector B.1).card)).card ≃
+                    ↥(Finset.univ : Finset (Fin (interactionSector B.1).card)),
+                (d.1.1.componentOrderedDiagram B).orderedDysonAmplitude ε β g
+                  (d.1.1.componentExternalTime times B) order
+        else 0 := by
+  classical
+  rw [← sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
+    π ε β hβ g labels times]
+  apply Finset.sum_congr rfl
+  intro d _
+  split_ifs with hd
+  · let blockOrder := Fintype.equivFin d.1.1.vertexGraph.componentPartition.parts
+    rw [d.1.1.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
+      ε β g times blockOrder,
+      ← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
+        d.1.1 d.1.2 blockOrder, hd]
+  · rfl
+
+open Classical in
 /-- The fixed-partition physical order-`n` Dyson fiber is the
 Koszul-signed sum over realizable interaction-size vectors of products
 of connected Dyson coefficients. The integrated interaction-shuffle
