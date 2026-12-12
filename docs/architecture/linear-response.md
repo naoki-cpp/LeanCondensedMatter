@@ -132,20 +132,20 @@ Its fixed-broadening continuity follows from the canonical resolvents; full-line
 integrability remains explicit. No simultaneous zero-broadening
 limit or uniform-in-broadening estimate follows from this statement.
 
-### Exchange-driven spin-current channel
+### Exchange-driven spin-current response
 
 `SecondQuantization.Fermionic.Transport.SpinPumping` realizes the exchange
-coupling of Chen–Zhang supplement (S1) and the spin/Pauli vertices of (S4)
+coupling of Chen–Zhang supplement (S1)
 on a finite spinful lattice. The spatial exchange field is a function of
 site into the existing real spin space, and the one-body source is assembled
 from local `spinMatrix (2 * Jex)` blocks. The bounded Fock lift is real-linear
 and self-adjoint. The reference Hamiltonian uses the negative of this source;
 evaluating it on `m₀ + f(t) δm` gives exactly the existing
-`sourceCoupledPerturbation` of the fixed-observable Kubo channel.
-The measured vertex lifts the one-body symmetric velocity/spin product,
-with an explicit spin scale (2 for the Pauli current, ℏ for angular momentum).
-The velocity is supplied and held fixed under the exchange perturbation.
-This is a finite spatially integrated current, not a proof of the local
-continuum current density, an identification of the supplied kinetic velocity
-with the full Hamiltonian commutator, or the microscopic reduction to the
-metallic RA expression of (S8)–(S9).
+`sourceCoupledPerturbation` independently of the measured observable.
+For spin pumping with a fixed velocity, use `ResponseChannel.fixed` directly
+with the existing bounded one-body lift of `LinearMap.symmetrizedProduct`
+of the velocity and `SpinfulLattice.spinOneBodyLinear` as the measured
+vertex. No additional current or response-channel definition is needed.
+The local continuum current density, velocity independence under exchange
+variation, and microscopic reduction to the metallic RA expression of
+(S8)–(S9) require separate results.
