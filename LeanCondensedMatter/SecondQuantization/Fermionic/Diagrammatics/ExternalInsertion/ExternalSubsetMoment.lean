@@ -122,12 +122,8 @@ theorem externalSubsetMomentSeries_eq_signedConnectedSum_localIndices
                   (B : Finset (Fin (2 * (S.card / 2)))) (hevenBlocks B))
         else 0 := by
   classical
-  have hpositive : 0 < 2 * (S.card / 2) := by
-    rw [Nat.two_mul_div_two_of_even heven]
-    exact Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
   simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
   exact vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeries
-    (anchor := (⟨0, hpositive⟩ : Fin (2 * (S.card / 2))))
     ε β hβ g (Finset.restrictEvenOrder labels S heven)
       (Finset.restrictEvenOrder times S heven)
 
