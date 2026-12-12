@@ -167,8 +167,7 @@ theorem integer_trace_zero_det_neg_one_triangularize
       nlinarith [hBez]
     · change (Q * (A * P)) 1 0 = 0
       rw [Matrix.mul_apply, Fin.sum_univ_two, hAP0, hAP1]
-      simp [Q]
-      ring
+      simp [Q] <;> ring
   have hBDet : B.det = -1 := by
     simp [B, Matrix.det_mul, hP, hQ, hDet]
   refine ⟨P, hP, B 0 1, ?_⟩
