@@ -51,16 +51,16 @@ theorem ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq
         ((B : Finset (Fin (2 * E))).card / 2) N
         (layout.interactionBlock (Finset.univ : Finset (Fin N)) B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
-    (anchor : Fin (2 * E)) :
+    :
     (layout.assembleDiagram (Finset.univ : Finset (Fin N)) F).externalBlockLayout
         (layout.hasNoVacuumComponent_assembleDiagram
-          (Finset.univ : Finset (Fin N)) F hconnected) anchor = layout := by
+          (Finset.univ : Finset (Fin N)) F hconnected) = layout := by
   apply ExternalInsertionBlockLayout.ext_of_partition_owner
   · exact layout.externalComponentPartition_assembleDiagram
       (Finset.univ : Finset (Fin N)) F hconnected
   · intro v
     exact layout.externalBlockLayout_assembleDiagram_interactionOwner
-      (Finset.univ : Finset (Fin N)) F hconnected anchor
+      F hconnected
       ⟨v, Finset.mem_univ v⟩
 
 
