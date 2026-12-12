@@ -37,6 +37,12 @@ open Filter
 open QuantumTheory.Transport
 open scoped Interval
 
+private theorem continuous_disorderStrength_bornDampingScale (v hbar : ℝ) :
+    Continuous (fun disorderStrength : ℝ =>
+      continuumBornDampingScale v disorderStrength hbar) := by
+  unfold continuumBornDampingScale
+  exact continuous_id.div_const _
+
 private theorem tendsto_continuumBornRADenominatorCenter_disorder_zero
     (v m p probeEnergy hbar : ℝ) :
     Tendsto
@@ -49,8 +55,10 @@ private theorem tendsto_continuumBornRADenominatorCenter_disorder_zero
       (fun disorderStrength : ℝ =>
         continuumBornRADenominatorCenter
           v m p probeEnergy disorderStrength hbar) 0 := by
-    unfold continuumBornRADenominatorCenter continuumBornDampingScale
-    fun_prop
+    unfold continuumBornRADenominatorCenter
+    exact (((continuous_const.sub
+      ((continuous_disorderStrength_bornDampingScale v hbar).pow 2)).mul
+        continuous_const).sub continuous_const).continuousAt
   simpa [nhdsWithin, continuumBornRADenominatorCenter, continuumBornDampingScale] using
     hcont.tendsto.mono_left inf_le_left
 
@@ -102,8 +110,9 @@ private theorem tendsto_continuumBornRetardedAdvancedCurrentRungPrefactorFactor_
         (1 + continuumBornDampingScale v disorderStrength hbar ^ 2) *
           (probeEnergy ^ 2 - m ^ 2) /
           (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))) 0 := by
-    unfold continuumBornDampingScale
-    fun_prop
+    exact ((((continuous_const.add
+      ((continuous_disorderStrength_bornDampingScale v hbar).pow 2)).mul
+        continuous_const).div_const _)).continuousAt
   simpa [nhdsWithin, continuumBornDampingScale] using
     hcont.tendsto.mono_left inf_le_left
 
