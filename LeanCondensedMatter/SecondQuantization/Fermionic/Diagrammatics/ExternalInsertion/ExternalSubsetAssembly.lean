@@ -274,7 +274,7 @@ theorem ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standa
               (layout.interactionBlock (Finset.univ : Finset (Fin n)) B) //
                 d.vertexGraph.Preconnected},
             if condition B d.1 then weight B d.1 else 0 := by
-      congr 1
+      apply congrArg (fun z : ℂ => externalPartitionSourceSign layout.partition * z)
       calc
         _ = ∑ F : layout.ConnectedBlockFamily
             (ExternalLabel := Common.FieldLabel Mode)
@@ -288,10 +288,16 @@ theorem ExternalInsertionBlockLayout.sum_signedDysonShuffleOrbits_eq_prod_standa
             simp only [h, ↓reduceIte]
             symm
             exact Finset.prod_eq_zero (Finset.mem_univ B) (by simp [hB])
-        _ = _ := (Fintype.prod_sum (fun B d =>
-          if condition B d.1 then weight B d.1 else 0)).symm
+        _ = _ :=
+          (Fintype.prod_sum (fun (B : layout.partition.parts)
+            (d : {d : ExternalInsertionDiagram
+              (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
+              ((B : Finset (Fin (2 * E))).card / 2) n
+              (layout.interactionBlock (Finset.univ : Finset (Fin n)) B) //
+                d.vertexGraph.Preconnected}) =>
+            if condition B d.1 then weight B d.1 else 0)).symm
     _ = _ := by
-      congr 1
+      apply congrArg (fun z : ℂ => externalPartitionSourceSign layout.partition * z)
       apply Finset.prod_congr rfl
       intro B _
       let φ := ExternalInsertionDiagram.preconnectedSlotCongrEquiv
