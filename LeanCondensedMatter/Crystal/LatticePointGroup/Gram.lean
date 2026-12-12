@@ -189,45 +189,6 @@ noncomputable def ofIntegralLinearEquivGramPreserving [FiniteDimensional ℝ V]
       simpa only [Module.Basis.ofZLatticeBasis_apply,
         extendIntegralLinearEquiv_apply_basis] using hGram)
 
-/-- An invertible integer matrix preserving the metric of a full lattice basis
-induces an intrinsic lattice isometry. The matrix is interpreted using Mathlib's
-general linear group, not a separate crystallographic matrix group. -/
-noncomputable def ofGLGramPreserving [FiniteDimensional ℝ V]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
-    (b : Module.Basis ι ℤ L) (A : Matrix.GeneralLinearGroup ι ℤ)
-    (hGram :
-      let G := Matrix.gram ℝ (fun i => ((b i : L) : V))
-      ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)).transpose * G *
-        ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)) = G) :
-    latticePointGroup L := by
-  classical
-  let e : L ≃ₗ[ℤ] L := (Matrix.GeneralLinearGroup.toLin' b A).toLinearEquiv
-  let Ar : Matrix ι ι ℝ := (A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)
-  let v : ι → V := fun i => ((b i : L) : V)
-  have hBasis (j : ι) :
-      e (b j) = ∑ i, (A : Matrix ι ι ℤ) i j • b i := by
-    change (Matrix.GeneralLinearGroup.toLin' b A).toLinearEquiv (b j) = _
-    rw [Matrix.GeneralLinearGroup.toLin'_apply]
-    simp only [Module.Basis.repr_self, Finsupp.single_eq_pi_single,
-      Matrix.mulVec_single_one, Matrix.col_apply, Fintype.linearCombination_apply]
-  have hImage (j : ι) :
-      ((e (b j) : L) : V) = ∑ i, Ar i j • v i := by
-    have h := congrArg (fun x : L => (x : V)) (hBasis j)
-    simpa only [v, Ar, Matrix.map_apply, Submodule.coe_sum,
-      Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
-  apply ofIntegralLinearEquivGramPreserving L b e
-  calc
-    Matrix.gram ℝ (fun i => ((e (b i) : L) : V)) =
-        Matrix.gram ℝ (fun j => ∑ i, Ar i j • v i) := by
-      congr 1
-      funext j
-      exact hImage j
-    _ = Ar.transpose * Matrix.gram ℝ v * Ar :=
-      gram_matrix_congruence v Ar
-    _ = Matrix.gram ℝ (fun i => ((b i : L) : V)) := by
-      exact hGram
-
 /-- The intrinsic lattice isometry constructed from an integral-linear
 automorphism restricts back to that automorphism. This makes the metric
 extension compatible with the original integral action. -/
@@ -249,43 +210,6 @@ theorem restrict_ofIntegralLinearEquivGramPreserving [FiniteDimensional ℝ V]
     change extendIntegralLinearEquiv L b e ((b i : L) : V) = ((e (b i) : L) : V)
     exact extendIntegralLinearEquiv_apply_basis L b e i
   exact LinearEquiv.ext (fun x => LinearMap.congr_fun hLin x)
-
-/-- Lifting a Gram-preserving unimodular integer matrix to an intrinsic lattice
-isometry and restricting to the lattice recovers Mathlib's original integral
-linear automorphism represented by that matrix. -/
-@[simp]
-theorem restrict_ofGLGramPreserving [FiniteDimensional ℝ V]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
-    (b : Module.Basis ι ℤ L) (A : Matrix.GeneralLinearGroup ι ℤ)
-    (hGram :
-      let G := Matrix.gram ℝ (fun i => ((b i : L) : V))
-      ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)).transpose * G *
-        ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)) = G) :
-    restrict L (ofGLGramPreserving L b A hGram) =
-      (Matrix.GeneralLinearGroup.toLin' b A).toLinearEquiv := by
-  unfold ofGLGramPreserving
-  apply restrict_ofIntegralLinearEquivGramPreserving
-
-/-- In the chosen integral basis, the intrinsic lattice isometry obtained from
-a Gram-preserving integer matrix has *exactly* that matrix as its coordinate
-representation. This connects concrete planar symmetry matrices to geometry. -/
-theorem ofGLGramPreserving_basis_coordinates [FiniteDimensional ℝ V]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
-    (b : Module.Basis ι ℤ L) (A : Matrix.GeneralLinearGroup ι ℤ)
-    (hGram :
-      let G := Matrix.gram ℝ (fun i => ((b i : L) : V))
-      ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)).transpose * G *
-        ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)) = G)
-    (i j : ι) :
-    (b.repr (restrict L (ofGLGramPreserving L b A hGram) (b j))) i =
-      (A : Matrix ι ι ℤ) i j := by
-  rw [restrict_ofGLGramPreserving]
-  rw [Matrix.GeneralLinearGroup.toLin'_apply]
-  simp only [Module.Basis.repr_self, Finsupp.single_eq_pi_single,
-    Matrix.mulVec_single_one, Matrix.col_apply, Fintype.linearCombination_apply]
-  rw [Module.Basis.repr_sum_self]
 
 /-- Extending the restriction of an intrinsic lattice isometry back to the
 ambient real vector space recovers the original isometry. Together with
@@ -321,36 +245,45 @@ theorem mem_representation_range_iff_gram [FiniteDimensional ℝ V]
     exact ⟨ofIntegralLinearEquivGramPreserving L b e hGram,
       restrict_ofIntegralLinearEquivGramPreserving L b e hGram⟩
 
-/-- A unimodular integer matrix is realized as the integral-coordinate action
-of an intrinsic lattice isometry if and only if it stabilizes the basis Gram
-matrix. This gives the rank-independent classification criterion used to
-identify symmetries of concrete Bravais metrics. -/
-theorem exists_basis_coordinates_iff_gram_congruence [FiniteDimensional ℝ V]
+/-- In a primitive integral basis, the arithmetic holohedry of a full lattice
+consists of the invertible integer matrices preserving its metric tensor.
+Use Mathlib's general linear group equivalence to test membership in the
+existing integral representation range, without a separate lifting API. -/
+theorem mem_representation_range_toLin_iff_gram_congruence [FiniteDimensional ℝ V]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (b : Module.Basis ι ℤ L) (A : Matrix.GeneralLinearGroup ι ℤ) :
-    (∃ g : latticePointGroup L, ∀ i j : ι,
-      (b.repr (restrict L g (b j))) i = (A : Matrix ι ι ℤ) i j) ↔
+    (Matrix.GeneralLinearGroup.toLin' b A).toLinearEquiv ∈ (representation L).range ↔
       (let G := Matrix.gram ℝ (fun i => ((b i : L) : V))
        ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)).transpose * G *
          ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)) = G) := by
-  constructor
-  · rintro ⟨g, hg⟩
-    let M : Matrix ι ι ℤ :=
-      Matrix.of fun i j => (b.repr (restrict L g (b j))) i
-    have hM : M = (A : Matrix ι ι ℤ) := by
-      ext i j
-      exact hg i j
-    have hInv := gram_congruence L g b
-    change (M.map (Int.cast : ℤ → ℝ)).transpose *
-      Matrix.gram ℝ (fun i => ((b i : L) : V)) *
-        (M.map (Int.cast : ℤ → ℝ)) =
-      Matrix.gram ℝ (fun i => ((b i : L) : V)) at hInv
-    rw [hM] at hInv
-    exact hInv
-  · intro hGram
-    exact ⟨ofGLGramPreserving L b A hGram,
-      ofGLGramPreserving_basis_coordinates L b A hGram⟩
+  classical
+  let e : L ≃ₗ[ℤ] L := (Matrix.GeneralLinearGroup.toLin' b A).toLinearEquiv
+  let Ar : Matrix ι ι ℝ := (A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)
+  let v : ι → V := fun i => ((b i : L) : V)
+  have hBasis (j : ι) :
+      e (b j) = ∑ i, (A : Matrix ι ι ℤ) i j • b i := by
+    change (Matrix.GeneralLinearGroup.toLin' b A).toLinearEquiv (b j) = _
+    rw [Matrix.GeneralLinearGroup.toLin'_apply]
+    simp only [Module.Basis.repr_self, Finsupp.single_eq_pi_single,
+      Matrix.mulVec_single_one, Matrix.col_apply, Fintype.linearCombination_apply]
+  have hImage (j : ι) :
+      ((e (b j) : L) : V) = ∑ i, Ar i j • v i := by
+    have h := congrArg (fun x : L => (x : V)) (hBasis j)
+    simpa only [v, Ar, Matrix.map_apply, Submodule.coe_sum,
+      Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
+  have hEq : Matrix.gram ℝ (fun j => ((e (b j) : L) : V)) =
+      Ar.transpose * Matrix.gram ℝ v * Ar := by
+    calc
+      _ = Matrix.gram ℝ (fun j => ∑ i, Ar i j • v i) := by
+        congr 1
+        funext j
+        exact hImage j
+      _ = _ := gram_matrix_congruence v Ar
+  rw [mem_representation_range_iff_gram L b]
+  change Matrix.gram ℝ (fun j => ((e (b j) : L) : V)) = Matrix.gram ℝ v ↔
+    Ar.transpose * Matrix.gram ℝ v * Ar = Matrix.gram ℝ v
+  rw [hEq]
 
 /-- A Gram-metric stabilizer condition is invariant under an invertible
 change of coordinates. In a lattice basis change the matrices `P` and `Q`
