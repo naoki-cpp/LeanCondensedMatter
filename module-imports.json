@@ -585,7 +585,7 @@
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.WeightedSum"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica",
@@ -872,7 +872,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.SetPartition.FinpartitionProduct",
