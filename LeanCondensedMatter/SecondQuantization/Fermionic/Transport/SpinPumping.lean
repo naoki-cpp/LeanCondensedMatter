@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 import LeanCondensedMatter.QuantumTheory.SpinfulLattice
+import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.SourceCoupling
 
 set_option linter.style.header false
@@ -14,10 +15,12 @@ Phys. Rev. Lett. 114, 126602 (2015), supplement (S1)–(S4).
 The source uses the existing site-matrix construction and canonical bounded
 one-body second quantization. The source perturbation is independent of the
 measured observable: a spin-current response uses the existing
-`ResponseChannel.fixed` and conventional one-body symmetric velocity/spin
-product directly. No new current or response channel is defined here.
-The continuum local current density, metallic RA reduction and interface
-mixing conductance remain separate targets.
+`ResponseChannel.fixed` and `QuantumTheory.ConservationLaw.conventionalCurrent`
+directly, before second quantization. Site-local exchange commutes with the
+spin-independent position, so the corresponding velocity and conventional
+spin-current vertex are independent of the exchange field. No new current
+or response channel is defined here. The continuum local current density,
+metallic RA reduction and interface mixing conductance remain separate targets.
 -/
 
 namespace SecondQuantization.Fermionic.Transport
@@ -50,6 +53,62 @@ private theorem exchangeOneBodyLinear_apply
       ∑ x : Site, ∑ a : Fin 2, ∑ b : Fin 2,
         QuantumTheory.SpinHalf.spinMatrix (2 * Jex) (m x) a b •
           Finsupp.matrixUnit (spinfulSite x a) (spinfulSite x b) := rfl
+
+/-- A site-local exchange field commutes with any spatial coordinate operator:
+both internal spin modes at a site have the same coordinate. -/
+omit [LinearOrder Site] in
+theorem exchangeOneBodyLinear_lie_position_eq_zero
+    {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
+    (Jex : ℝ) (m : Site → QuantumTheory.SpinHalf.SpinSpace) :
+    ⁅exchangeOneBodyLinear Jex m,
+      SiteGeometry.directionalPosition (spinfulGeometry geometry) direction⁆ = 0 := by
+  classical
+  let d : SpinfulSite Site → ℂ := fun i => (direction (geometry (ofLex i).1) : ℂ)
+  change ⁅exchangeOneBodyLinear Jex m, Finsupp.diagonalOperator d⁆ = 0
+  have hunit (x : Site) (a b : Fin 2) :
+      ⁅Finsupp.matrixUnit (spinfulSite x a) (spinfulSite x b),
+        Finsupp.diagonalOperator d⁆ = 0 := by
+    apply Finsupp.basisSingleOne.ext
+    intro j
+    simp only [Finsupp.coe_basisSingleOne]
+    ext i
+    rw [Finsupp.lie_diagonalOperator_single_apply]
+    change (d j - d i) *
+      ((Finsupp.matrixUnit (R := ℂ) (spinfulSite x a) (spinfulSite x b))
+        (Finsupp.single j 1) i) = 0
+    by_cases hi : i = spinfulSite x a
+    · by_cases hj : j = spinfulSite x b
+      · subst i
+        subst j
+        simp [d, spinfulSite]
+      · simp [Finsupp.matrixUnit, Finsupp.single_apply, hj, Ne.symm hj]
+    · simp [Finsupp.matrixUnit, Finsupp.single_apply, hi, Ne.symm hi]
+  rw [exchangeOneBodyLinear_apply]
+  simp only [sum_lie, smul_lie, hunit, smul_zero, Finset.sum_const_zero]
+
+/-- The conventional spin-current vertex derived from position and the full
+one-body exchange Hamiltonian is independent of the local exchange field.
+The result applies before the bounded one-body Fock lift; it does not identify
+a velocity vertex with the spin flux across a chosen interface. -/
+omit [LinearOrder Site] in
+theorem conventionalCurrent_exchange_eq_kinetic
+    {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
+    (kinetic : (SpinfulSite Site →₀ ℂ) →ₗ[ℂ] (SpinfulSite Site →₀ ℂ))
+    (hbar Jex spinScale : ℝ) (m : Site → QuantumTheory.SpinHalf.SpinSpace)
+    (component : QuantumTheory.SpinHalf.SpinSpace) :
+    QuantumTheory.ConservationLaw.conventionalCurrent
+      (QuantumTheory.ConservationLaw.heisenbergDerivation hbar
+        (kinetic - exchangeOneBodyLinear Jex m)
+        (SiteGeometry.directionalPosition (spinfulGeometry geometry) direction))
+      (spinOneBodyLinear spinScale component) =
+    QuantumTheory.ConservationLaw.conventionalCurrent
+      (QuantumTheory.ConservationLaw.heisenbergDerivation hbar kinetic
+        (SiteGeometry.directionalPosition (spinfulGeometry geometry) direction))
+      (spinOneBodyLinear spinScale component) := by
+  simp only [QuantumTheory.ConservationLaw.heisenbergDerivation_apply, sub_lie,
+    exchangeOneBodyLinear_lie_position_eq_zero, sub_zero]
 
 /-- The exchange source on the full finite Fock space, with no
 fixed-particle-number restriction. -/
