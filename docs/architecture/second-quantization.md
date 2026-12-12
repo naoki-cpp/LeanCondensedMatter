@@ -472,8 +472,8 @@ propagators reduce the bubble to the one-particle transition sum with weight
 `fᵢ (1-fⱼ) exp((εᵢ-εⱼ)τ)`. Its actual positive bosonic Matsubara Fourier integral equals the
 existing complex-energy Lehmann sum with the Fermi occupations, by
 `fᵢ (1-fⱼ) (exp(β(εᵢ-εⱼ))-1) = fⱼ-fᵢ`.
-The canonical `fermiDiracOccupation` now belongs to `Thermal.TimedFieldContraction` and
-is reused by entropy. The Fourier calculation reuses the Matsubara phase and exponential
+The canonical scalar `QuantumTheory.fermiDiracOccupation` belongs to
+`QuantumTheory.Occupation.FermiDirac` and is reused by entropy and the thermal bubble. The Fourier calculation reuses the Matsubara phase and exponential
 integral in `LinearResponse.Lehmann.Matsubara`; it ignores equal-time endpoints only by
 interval-integral congruence. The one-particle occupations are not normalized Gibbs
 probabilities. This establishes the frequency response after evaluating the free bubble,
