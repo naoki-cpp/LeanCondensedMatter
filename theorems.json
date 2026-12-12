@@ -11370,7 +11370,6 @@
       "Combinatorics.pairEndpointAt_one",
       "Combinatorics.pairEndpointAt_zero",
       "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap",
-      "Combinatorics.pairEndpointInversionCount_eq_sum",
       "Combinatorics.sum_sum_orientedCrosses_add"
     ],
     "crossModuleDirectWrapper": false,
@@ -14748,7 +14747,8 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
-      "Combinatorics.pairEndpointInversionCount_eq_sum",
+      "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap",
+      "Combinatorics.pairEndpointInversionCount_mod_two_eq_crossesIndicator",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
@@ -14760,11 +14760,12 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
-      "Combinatorics.pairEndpointInversionCount_eq_sum",
+      "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap",
+      "Combinatorics.pairEndpointInversionCount_mod_two_eq_crossesIndicator",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -14799,7 +14800,8 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
-      "Combinatorics.pairEndpointInversionCount_eq_sum",
+      "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap",
+      "Combinatorics.pairEndpointInversionCount_mod_two_eq_crossesIndicator",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
@@ -14811,11 +14813,12 @@
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber",
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
       "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
-      "Combinatorics.pairEndpointInversionCount_eq_sum",
+      "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap",
+      "Combinatorics.pairEndpointInversionCount_mod_two_eq_crossesIndicator",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.mem_pairs_firstEndpoint_mem_deletedPositions",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 8,
     "axioms": [
       "propext"
     ],
@@ -14830,6 +14833,8 @@
     "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : LT α] [inst_1 : DecidableLT α] (left right left' right' : α × α),\n  left = left' ∨ left = left'.swap →\n    right = right' ∨ right = right'.swap →\n      Combinatorics.pairEndpointInversionCount left right = Combinatorics.pairEndpointInversionCount left' right'",
     "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
@@ -14848,48 +14853,6 @@
       "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
       "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
     ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
-      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : LT α] [inst_1 : DecidableLT α] (left right : α × α),\n  Combinatorics.pairEndpointInversionCount left right =\n    ∑ i, ∑ j, if Combinatorics.pairEndpointAt right j < Combinatorics.pairEndpointAt left i then 1 else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.pairEndpointInversionCount_eq_sum",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
-    "externalAxioms": [],
-    "docString": "The four endpoint comparisons as a finite double sum.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
-    ],
     "dependencies": [
       "Combinatorics.pairEndpointAt_one",
       "Combinatorics.pairEndpointAt_zero"
@@ -14897,8 +14860,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
+      "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
+      "Combinatorics.PairingOn.sum_geometricCrossings_mod_two_eq_positionInversions"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -14917,6 +14880,8 @@
     "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : LinearOrder α] (left right : α × α),\n  left.1 < left.2 →\n    right.1 < right.2 →\n      left.1 ≠ right.1 →\n        left.1 ≠ right.2 →\n          left.2 ≠ right.1 →\n            left.2 ≠ right.2 →\n              Combinatorics.pairEndpointInversionCount left right % 2 =\n                if Combinatorics.Crosses left right then 1 else 0",
     "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
@@ -14934,7 +14899,10 @@
     "dependents": [
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Combinatorics.pairEndpointAt_one",
+      "Combinatorics.pairEndpointAt_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -14942,6 +14910,8 @@
     ],
     "compiledConsumerCount": 1,
     "axioms": [
+      "Classical.choice",
+      "Quot.sound",
       "propext"
     ],
     "definitionallyEquivalentTo": [],
@@ -167981,7 +167951,6 @@
     "dependencies": [
       "Combinatorics.pairEndpointAt_one",
       "Combinatorics.pairEndpointAt_zero",
-      "Combinatorics.pairEndpointInversionCount_eq_sum",
       "Combinatorics.sign_relative_eq_pow_orderedFamilyInversions",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.pairSlotIndexEquiv_symm_lt_iff"
     ],
