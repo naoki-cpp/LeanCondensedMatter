@@ -110,7 +110,7 @@ theorem schwartzSpinCurrentRepresentation1D_currentDensity
     (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial)
     (internalH : InternalSpace.PauliMatrix) (spinComponent : QuantumTheory.SpinHalf.SpinSpace) :
     (schwartzSpinCurrentRepresentation1D ℏ κ potential internalH spinComponent).val =
-      _root_.LinearMap.symmetrizedProduct (K := ℂ)
+      QuantumTheory.ConservationLaw.conventionalCurrent
         (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
         (schwartzSpinOperatorLinear ℏ spinComponent) :=
   rfl
@@ -118,7 +118,7 @@ theorem schwartzSpinCurrentRepresentation1D_currentDensity
 /-- The symmetrized spin current simplifies from `1/2 {v,S(n)}` to `v S(n)`. -/
 theorem symmetrizedSpinCurrent_eq_velocity_comp_spin
     (ℏ κ : ℝ) (spinComponent : QuantumTheory.SpinHalf.SpinSpace) :
-    _root_.LinearMap.symmetrizedProduct (K := ℂ)
+    QuantumTheory.ConservationLaw.conventionalCurrent
         (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
         (schwartzSpinOperatorLinear ℏ spinComponent) =
       (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ).comp
