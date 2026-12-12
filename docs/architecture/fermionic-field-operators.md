@@ -52,6 +52,14 @@ This follows the number-operator convention of Dereziński,
 Sect. 5.2. It is an algebraic identity; equality of unbounded completed operators also requires
 control of their domains.
 
+The sharp-`N` configuration type `Common.ParticleNumberSector` indexes basis states, not
+vectors in the entire particle-number subspace. The theorem `Fermionic.eigenspace_totalNumberOperator`
+identifies that subspace with the range of the existing `Finsupp.fiberProjection` for the
+particle-number grading. It specializes the general diagonal-operator eigenspace theorem
+`Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection` and does not require a finite
+mode space. See also Dereziński, Sect. 5.2, for the action of the number operator on fixed-particle
+sectors. No separate sector-subspace definition is needed.
+
 `AlgebraicFock.Annihilation` also owns transport of dual contraction: pulling a covector back along
 a one-particle linear map makes annihilation commute with the exterior lift. For a one-particle
 linear isometry, the inner-product dual pulls back to the original smearing vector, giving the

@@ -1,4 +1,5 @@
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Algebra.Algebra.Pi
 import Mathlib.Algebra.Algebra.Tower
@@ -152,6 +153,37 @@ theorem diagonalOperator_eq_sum_matrixUnit [Fintype Config] (a : Config → R) :
   intro i
   simp [diagonalOperator_apply, LinearMap.sum_apply, Finsupp.finsetSum_apply,
     Finsupp.single_apply, mul_ite]
+
+/-- For an injectively labelled diagonal operator, the eigenspace at a label is the range
+of the corresponding coordinate projection. No finite-index hypothesis is needed. -/
+theorem eigenspace_diagonalOperator_eq_range_fiberProjection
+    {K Grade : Type*} [Field K] [DecidableEq Grade]
+    (g : Config → Grade) (a : Grade → K) (ha : Function.Injective a) (n : Grade) :
+    Module.End.eigenspace (diagonalOperator (a ∘ g)) (a n) =
+      LinearMap.range (fiberProjection (R := K) g n) := by
+  classical
+  ext x
+  rw [Module.End.mem_eigenspace_iff, LinearMap.mem_range]
+  constructor
+  · intro hx
+    refine ⟨x, ?_⟩
+    ext i
+    change diagonalOperator (fun j => if g j = n then (1 : K) else 0) x i = x i
+    rw [diagonalOperator_apply]
+    by_cases hi : g i = n
+    · rw [if_pos hi, one_mul]
+    · have hc := congrArg (fun y : Config →₀ K => y i) hx
+      change a (g i) * x i = a n * x i at hc
+      have hz : (a (g i) - a n) * x i = 0 := by
+        rw [sub_mul, hc, sub_self]
+      have hxzero := (mul_eq_zero.mp hz).resolve_left
+        (sub_ne_zero.mpr (fun h => hi (ha h)))
+      rw [if_neg hi, zero_mul, hxzero]
+  · rintro ⟨y, rfl⟩
+    ext i
+    change a (g i) * ((if g i = n then (1 : K) else 0) * y i) =
+      a n * ((if g i = n then (1 : K) else 0) * y i)
+    by_cases hi : g i = n <;> simp [hi]
 
 section CommRing
 
