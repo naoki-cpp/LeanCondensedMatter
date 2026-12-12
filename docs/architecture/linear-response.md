@@ -121,3 +121,12 @@ The actual smallness of the discarded terms, localization of the thermal
 weight at the Fermi energy, and the derivation of the broadened integral
 from a microscopic retarded response are distinct open obligations before
 identifying the result with (S8)–(S9).
+
+The thermal localization step is supplied by `QuantumTheory.Occupation.FermiDirac`:
+the negative energy derivative of the scalar Fermi–Dirac occupation is a scaled
+unit-mass logistic profile. Mathlib's peak-function theorem gives its weak
+limit against any integrable real- or complex-valued kernel continuous at the
+chemical potential. In particular, the full-line RA energy integral has the
+Fermi-energy value as its low-temperature limit whenever its fixed-broadening
+trace kernel satisfies these hypotheses. No simultaneous zero-broadening
+limit or uniform-in-broadening estimate follows from this statement.
