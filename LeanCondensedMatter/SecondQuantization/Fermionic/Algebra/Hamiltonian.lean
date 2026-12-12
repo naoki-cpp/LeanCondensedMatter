@@ -71,7 +71,9 @@ theorem eigenspace_totalNumberOperator (N : ℕ) :
         (fun n : Occupation Mode => particleNumber n) N) := by
   exact Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection
     (fun n : Occupation Mode => particleNumber n) (fun k : ℕ => (k : ℂ))
-    (fun _ _ h => by exact_mod_cast h) N
+    (fun {m k} h => by
+      change (m : ℂ) = (k : ℂ) at h
+      exact_mod_cast h) N
 
 /-- **The free Hamiltonian's real occupation energy**, `E(n) := Σᵢ∈n ε(i)`.
 This is the canonical eigenvalue function shared by the algebraic Hamiltonian, imaginary-time
