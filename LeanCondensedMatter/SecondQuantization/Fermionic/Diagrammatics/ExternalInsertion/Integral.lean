@@ -212,19 +212,19 @@ theorem ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordere
         (ExternalLabel := Common.FieldLabel Mode)
         (InternalLabel := QuarticVertexLabel Mode),
       if ((layout.ownerSlotCongr e).assembleDiagram
-          (Finset.univ : Finset (Fin n)) G.1).externalLabel = labels then
+          (Finset.univ : Finset (Fin n)) (fun B => (G B).1)).externalLabel = labels then
         ExternalInsertionWickDiagram.dysonAmplitude
           ((layout.ownerSlotCongr e).assembleDiagram
-            (Finset.univ : Finset (Fin n)) G.1)
+            (Finset.univ : Finset (Fin n)) (fun B => (G B).1))
           ε β g externalTime
       else 0) =
       ∑ F : layout.ConnectedBlockFamily
           (ExternalLabel := Common.FieldLabel Mode)
           (InternalLabel := QuarticVertexLabel Mode),
         if (layout.assembleDiagram
-            (Finset.univ : Finset (Fin n)) F.1).externalLabel = labels then
+            (Finset.univ : Finset (Fin n)) (fun B => (F B).1)).externalLabel = labels then
           ExternalInsertionWickDiagram.orderedDysonAmplitude
-            (layout.assembleDiagram (Finset.univ : Finset (Fin n)) F.1)
+            (layout.assembleDiagram (Finset.univ : Finset (Fin n)) (fun B => (F B).1))
             ε β g externalTime
             (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
               (fullInteractionSlotEquiv e).symm)
@@ -265,8 +265,8 @@ theorem ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordere
   refine Fintype.sum_equiv φ _ _ ?_
   intro F
   have hdiagram :
-      (layout.ownerSlotCongr e).assembleDiagram S (φ F).1 =
-        (layout.assembleDiagram S F.1).slotCongr (fullInteractionSlotEquiv e) := by
+      (layout.ownerSlotCongr e).assembleDiagram S (fun B => (φ F B).1) =
+        (layout.assembleDiagram S (fun B => (F B).1)).slotCongr (fullInteractionSlotEquiv e) := by
     have hh : f' (φ F) = eP (f F) := by
       change f' (f'.symm (eP (f F))) = _
       exact f'.apply_symm_apply _
@@ -274,7 +274,7 @@ theorem ExternalInsertionBlockLayout.sum_ownerSlotCongr_connectedDyson_eq_ordere
   rw [hdiagram, ExternalInsertionDiagram.slotCongr_externalLabel]
   exact if_congr Iff.rfl
     (ExternalInsertionWickDiagram.slotCongr_dysonAmplitude_eq_orderedDysonAmplitude
-      (layout.assembleDiagram S F.1)
+      (layout.assembleDiagram S (fun B => (F B).1))
       (fullInteractionSlotEquiv e) ε β hβ g externalTime).symm rfl
 
 
@@ -296,20 +296,20 @@ theorem ExternalInsertionBlockLayout.sum_ofFamilyShuffle_connectedDyson_eq_refer
         (ExternalLabel := Common.FieldLabel Mode)
         (InternalLabel := QuarticVertexLabel Mode),
       if ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
-          (Finset.univ : Finset (Fin n)) G.1).externalLabel = labels then
+          (Finset.univ : Finset (Fin n)) (fun B => (G B).1)).externalLabel = labels then
         ExternalInsertionWickDiagram.dysonAmplitude
           ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
-            (Finset.univ : Finset (Fin n)) G.1)
+            (Finset.univ : Finset (Fin n)) (fun B => (G B).1))
           ε β g externalTime
       else 0) =
       ∑ F : (ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).ConnectedBlockFamily
           (ExternalLabel := Common.FieldLabel Mode)
           (InternalLabel := QuarticVertexLabel Mode),
         if ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram
-            (Finset.univ : Finset (Fin n)) F.1).externalLabel = labels then
+            (Finset.univ : Finset (Fin n)) (fun B => (F B).1)).externalLabel = labels then
           ExternalInsertionWickDiagram.orderedDysonAmplitude
             ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram
-              (Finset.univ : Finset (Fin n)) F.1)
+              (Finset.univ : Finset (Fin n)) (fun B => (F B).1))
             ε β g externalTime
             (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
               (fullInteractionSlotEquiv (σ.ambientRelabel τ)).symm)
@@ -357,10 +357,10 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_referenceOrde
             (ExternalLabel := Common.FieldLabel Mode)
             (InternalLabel := QuarticVertexLabel Mode),
           if ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram
-              (Finset.univ : Finset (Fin n)) F.1).externalLabel = labels then
+              (Finset.univ : Finset (Fin n)) (fun B => (F B).1)).externalLabel = labels then
             ExternalInsertionWickDiagram.orderedDysonAmplitude
               ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).assembleDiagram
-                (Finset.univ : Finset (Fin n)) F.1)
+                (Finset.univ : Finset (Fin n)) (fun B => (F B).1))
               ε β g externalTime
               (((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv.trans
                 (fullInteractionSlotEquiv (σ.ambientRelabel τ)).symm)
@@ -383,7 +383,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_referenceOrde
         (InternalLabel := QuarticVertexLabel Mode)) :
       (e.symm ⟨τ, F⟩).1.1.1 =
         (ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
-          (Finset.univ : Finset (Fin n)) F.1 := by
+          (Finset.univ : Finset (Fin n)) (fun B => (F B).1) := by
     rfl
   calc
     _ = ∑ z : Σ τ : Combinatorics.FamilySlotShuffleTo size n,
@@ -397,10 +397,10 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_referenceOrde
               (ExternalLabel := Common.FieldLabel Mode)
               (InternalLabel := QuarticVertexLabel Mode),
             if ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
-                (Finset.univ : Finset (Fin n)) F.1).externalLabel = labels then
+                (Finset.univ : Finset (Fin n)) (fun B => (F B).1)).externalLabel = labels then
               ExternalInsertionWickDiagram.dysonAmplitude
                 ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
-                  (Finset.univ : Finset (Fin n)) F.1)
+                  (Finset.univ : Finset (Fin n)) (fun B => (F B).1))
                 ε β g externalTime
             else 0 := by
         rw [Fintype.sum_sigma]
