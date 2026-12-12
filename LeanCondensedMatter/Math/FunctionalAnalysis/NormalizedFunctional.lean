@@ -7,13 +7,17 @@ set_option linter.style.header false
 # Normalized continuous linear functionals
 
 A continuous complex-linear functional taking a distinguished unit to one.
-The interface does not require multiplication, completeness, or positivity.
-On a unital C*-algebra, a state additionally requires positivity (Bratteli and
-Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*, §2.3).
+The normalization is `f 1 = 1`, not `‖f‖ = 1`. The interface does not require
+multiplication, completeness, or positivity. On a unital C*-algebra, a state is
+a positive normalized functional (Bratteli and Robinson, *Operator Algebras and
+Quantum Statistical Mechanics 1*, §2.3). For continuous functionals on such an
+algebra, Mathlib's `ContinuousLinearMap.monotone_iff_opNorm_eq_map_one`
+(`Mathlib.Analysis.CStarAlgebra.PositiveLinearFunctional`) characterizes positivity
+using the complex order and operator norm. Its stronger hypotheses are not needed here.
 -/
 
 /-- A continuous complex-linear functional normalized at a distinguished unit. -/
-structure NormalizedFunctional (V : Type*) [NormedAddCommGroup V]
+@[ext] structure NormalizedFunctional (V : Type*) [NormedAddCommGroup V]
     [NormedSpace ℂ V] [One V] where
   /-- The underlying continuous linear functional. -/
   toContinuousLinearMap : V →L[ℂ] ℂ

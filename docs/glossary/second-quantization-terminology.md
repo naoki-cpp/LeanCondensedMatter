@@ -43,8 +43,15 @@ and mention an identifier only when the implementation matters.
 ## Naming rules
 
 - `NormalizedFunctional` requires only continuity, complex linearity and `f(1) = 1`; it need not be positive. See Bratteli and Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*, §2.3, for the additional positivity condition on states.
-- Reserve “state” and “expectation” for normalized positive functionals or density operators with the
-  required proofs.
+- Reserve “state” and physical expectation values for positive normalized functionals or density
+  operators with the required proofs. A response formula may use a variable called `expectation`
+  of type `NormalizedFunctional` when only linearity, continuity and unit normalization are needed;
+  this does not assert positivity or norm-one normalization. Mathlib's
+  `ContinuousLinearMap.monotone_iff_opNorm_eq_map_one` supplies the C*-algebra positivity
+  characterization under its stronger hypotheses (see
+  [Mathlib v4.36.0](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Analysis/CStarAlgebra/PositiveLinearFunctional.lean)).
+  For the standard state definition see also
+  [Ciaglia et al., *Differential Geometric Aspects of Parametric Estimation Theory for States on Finite-Dimensional C*-Algebras*, §2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7712486/).
 - Reserve “Gibbs” and “thermal” for positive Boltzmann specializations, not arbitrary complex
   weights.
 - Keep operator reordering, time ordering, pairings, and contractions distinct.
