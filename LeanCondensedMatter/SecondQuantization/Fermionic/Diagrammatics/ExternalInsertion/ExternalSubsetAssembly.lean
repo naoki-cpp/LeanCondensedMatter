@@ -407,7 +407,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
       intro v
       change ((castTotal (castSize (rename canonical))).slotEquiv.symm v).1 = _
       rw [Combinatorics.FamilySlotShuffleTo.castTotalEquiv_owner,
-        Combinatorics.FamilySlotShuffleTo.castSize_owner,
+        Combinatorics.FamilySlotShuffleTo.castSize_owner hs,
         Combinatorics.FamilySlotShuffleTo.reindexEquiv_owner]
       change reindex (canonical.slotEquiv.symm (Fin.cast ht.symm v)).1 = _
       rw [d.canonicalComponentInteractionShuffle_owner]
@@ -433,7 +433,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
       change (castTotal (castSize (rename canonical))).ambientRelabel
         (castTotal (castSize (rename ρ))) = _
       rw [Combinatorics.FamilySlotShuffleTo.castTotalEquiv_ambientRelabel,
-        Combinatorics.FamilySlotShuffleTo.castSize_ambientRelabel,
+        Combinatorics.FamilySlotShuffleTo.castSize_ambientRelabel hs,
         Combinatorics.FamilySlotShuffleTo.reindexEquiv_ambientRelabel]
     symm
     refine Fintype.sum_equiv ψ _ _ (fun ρ => ?_)
