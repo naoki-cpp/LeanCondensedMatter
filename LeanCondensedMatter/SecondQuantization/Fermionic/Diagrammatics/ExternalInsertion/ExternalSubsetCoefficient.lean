@@ -159,11 +159,15 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
     change (if d.1.1.externalLabel = labels then
         d.1.1.dysonAmplitude ε β g times else 0) =
       (if (d.1.1.slotCongr e).externalLabel = labels then
-        (d.1.1.slotCongr e).orderedDysonAmplitude ε β g times order else 0)
+        ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.1.slotCongr e)
+          ε β g times order else 0)
     rw [ExternalInsertionDiagram.slotCongr_externalLabel]
-    exact if_congr Iff.rfl
-      (by rw [← he]; exact d.1.1.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude
-        e ε β hβ g times) rfl
+    have hamplitude := d.1.1.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude
+      e ε β hβ g times
+    change _ = ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.1.slotCongr e)
+      ε β g times (canonical.trans e) at hamplitude
+    rw [he] at hamplitude
+    exact if_congr Iff.rfl hamplitude rfl
   have hcard : Fintype.card (Fin S.card ≃ ↥S) = n.factorial := by
     rw [Fintype.card_equiv canonical, Fintype.card_fin]
     simp [S]
