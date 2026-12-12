@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Transport.Streda.TraceKernel
-import LeanCondensedMatter.QuantumTheory.Occupation.FermiDirac
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -142,7 +142,7 @@ theorem tendsto_integral_neg_deriv_fermiDiracOccupation_RA
       twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening)
         Y (advancedResolvent hamiltonian E broadening))) :
     Filter.Tendsto (fun β : ℝ => ∫ E : ℝ,
-      ((-deriv (fermiDiracOccupation β) (E - μ) : ℝ) : ℂ) *
+      ((-deriv (SecondQuantization.Fermionic.fermiDiracOccupation (fun x : ℝ => x) β) (E - μ) : ℝ) : ℂ) *
         twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening)
           Y (advancedResolvent hamiltonian E broadening))
       Filter.atTop (𝓝 (twoGreenVertexTraceKernel X
@@ -164,7 +164,8 @@ theorem tendsto_integral_neg_deriv_fermiDiracOccupation_RA
     exact (finiteDimensionalOperatorTrace (H := H)).continuous.comp
       (((continuous_const.mul hR).mul continuous_const).mul hA)
   simpa only [Complex.real_smul] using
-    (tendsto_integral_neg_deriv_fermiDiracOccupation_smul μ K hk hK.continuousAt)
+    (SecondQuantization.Fermionic.tendsto_integral_neg_deriv_fermiDiracOccupation_smul
+      μ K hk hK.continuousAt)
 
 end
 end Transport
