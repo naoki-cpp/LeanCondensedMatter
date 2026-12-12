@@ -283,8 +283,6 @@ using a zero-consumer signal as grounds for changing its retention.
   canonical completed-space CAR statement for the unified thermal ladder operator, expressing its
   anticommutator as the scalar CAR coefficient times the identity.
 - `Combinatorics.Pairing.presentsPairs_of_partner_blockPair` — Criterion for presenting a pairing.
-- `Combinatorics.blockPair_apply` — The two positions of a block, written through the block-slot
-  presentation.
 - `Combinatorics.transposition_wordLength_eq_sum_orbitFinpartition` — Reflection length is the sum of `|B| - 1`
   over the canonical orbit blocks.
 - `Combinatorics.transposition_wordLength_mod_two` — The parity of reflection length agrees with the parity of
