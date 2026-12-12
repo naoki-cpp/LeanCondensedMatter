@@ -6,6 +6,9 @@ Authors: Naoki Yano
 import LeanCondensedMatter.Crystal.Translation
 import LeanCondensedMatter.Math.LinearAlgebra.AffineSpace.Translation
 import Mathlib.Algebra.Module.Submodule.Equiv
+import Mathlib.Algebra.Module.ZLattice.Basic
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.Analysis.Normed.Affine.MazurUlam
 import Mathlib.GroupTheory.QuotientGroup.Basic
@@ -93,6 +96,45 @@ noncomputable def representationEquivRange (L : Submodule ℤ V)
     (hspan : Submodule.span ℝ (L : Set V) = ⊤) :
     latticePointGroup L ≃* (representation L).range :=
   MonoidHom.ofInjective (representation_injective L hspan)
+
+/-- A discrete integral submodule of a finite-dimensional real normed space
+has only finitely many vectors of bounded norm. -/
+theorem finite_lattice_vectors_norm_le [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] (R : ℝ) :
+    {x : L | ‖x‖ ≤ R}.Finite := by
+  have hClosed : IsClosed (L : Set V) := by
+    change IsClosed ((L.toAddSubgroup : AddSubgroup V) : Set V)
+    infer_instance
+  letI : ProperSpace L := ProperSpace.of_isClosed hClosed
+  have hCompact : IsCompact (Metric.closedBall (0 : L) R) :=
+    isCompact_closedBall (0 : L) R
+  have hFinite := hCompact.finite_of_discrete
+  simpa only [Metric.closedBall, Set.mem_ofPred_eq, dist_zero_right] using hFinite
+
+/-- The point group of a full discrete lattice is finite. An isometry is
+determined by the images of the finitely many basis vectors, each lying in
+a finite bounded subset of the lattice. This argument is independent of rank. -/
+theorem finite [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] :
+    Finite (latticePointGroup L) := by
+  classical
+  letI : Module.Finite ℤ L := ZLattice.module_finite ℝ L
+  letI : Module.Free ℤ L := ZLattice.module_free ℝ L
+  let b := Module.Free.chooseBasis ℤ L
+  letI : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
+  letI (i : Module.Free.ChooseBasisIndex ℤ L) : Finite {x : L // ‖x‖ ≤ ‖b i‖} :=
+    Set.finite_coe_iff.mpr (finite_lattice_vectors_norm_le L ‖b i‖)
+  let f : latticePointGroup L → (i : Module.Free.ChooseBasisIndex ℤ L) →
+      {x : L // ‖x‖ ≤ ‖b i‖} :=
+    fun g i => ⟨restrict L g (b i), by
+      change ‖(g : V ≃ₗᵢ[ℝ] V) (↑(b i) : V)‖ ≤ ‖(↑(b i) : V)‖
+      rw [(g : V ≃ₗᵢ[ℝ] V).norm_map]⟩
+  apply Finite.of_injective f
+  intro g h hgh
+  apply representation_injective L (IsZLattice.span_top (K := ℝ) (L := L))
+  apply b.ext'
+  intro i
+  exact congrArg Subtype.val (congrFun hgh i)
 
 end latticePointGroup
 
