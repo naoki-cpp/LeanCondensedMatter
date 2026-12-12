@@ -131,3 +131,25 @@ full-line RA energy integral using the statistics-independent Středa trace kern
 Its fixed-broadening continuity follows from the canonical resolvents; full-line
 integrability remains explicit. No simultaneous zero-broadening
 limit or uniform-in-broadening estimate follows from this statement.
+
+### Exchange-driven spin-current response
+
+`SecondQuantization.Fermionic.Transport.SpinPumping` realizes the exchange
+coupling of Chen–Zhang supplement (S1)
+on a finite spinful lattice. The spatial exchange field is a function of
+site into the existing real spin space, and the one-body source is assembled
+from local `spinMatrix (2 * Jex)` blocks. The bounded Fock lift is real-linear
+and self-adjoint. The reference Hamiltonian uses the negative of this source;
+evaluating it on `m₀ + f(t) δm` gives exactly the existing
+`sourceCoupledPerturbation` independently of the measured observable.
+`exchangeOneBodyLinear_lie_position_eq_zero` shows that the site-local
+exchange field commutes with spatial position, since both internal spin
+modes at each site share the same coordinate. The common upstream
+`QuantumTheory.ConservationLaw.conventionalCurrent` vertex is therefore
+independent of the exchange field (`conventionalCurrent_exchange_eq_kinetic`)
+when velocity is defined by the position commutator. For spin pumping use
+`ResponseChannel.fixed` with the bounded one-body lift of this current as the
+measured vertex and the exchange source as the perturbation. No additional
+current or response-channel definition is needed.
+The local continuum current density, interface-resolved flux and microscopic
+reduction to the metallic RA expression of (S8)–(S9) require separate results.
