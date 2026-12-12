@@ -95,3 +95,29 @@ for two propagators diagonal along a common axis, reducing the spin dependence i
 to a direct projection and a cross product. Identifying the physical current and exchange vertices,
 the spatial derivative, and the retarded/advanced Fermi-surface approximation remains a separate
 spin-pumping target. The two results do not assume the standard mixing-conductance formula.
+
+### Spin-pumping Fermi-surface reduction
+
+Chen and Zhang's supplemental Eqs. (S7)–(S8) go from a thermal bubble to a
+Fermi-energy retarded/advanced product without displaying the intermediate
+frequency and energy limits. The finite free-fermion Matsubara identity in
+`Fermionic.Thermal.GrandCanonicalFreeGreenFunction` supplies a complex-energy
+Lehmann response, but its static derivative is not a metallic broadened
+Bastin integral. The identification needs an independently justified
+spectral/continuum response representation.
+
+At fixed positive single-particle broadening, `Transport.Streda.RetardedAdvanced`
+and `Transport.Streda.TraceRepresentation` supply a separate exact statement
+for arbitrary measured/source vertices. The regularized traced Bastin
+energy integral equals the occupation-derivative-weighted RA trace plus
+the weighted RR/AA half-sum and the occupied conventional II integral
+(with signs as in the code). The norm of the difference from the RA-only
+integral is bounded by the sum of the integral norms of those two
+remainders. Antisymmetrizing the ordered vertices cancels the same-side
+half-sum exactly, but does not cancel the conventional II term.
+These statements use the existing Středa integration-by-parts assumptions;
+they do not assume a spin-current normalization or an exchange vertex.
+The actual smallness of the discarded terms, localization of the thermal
+weight at the Fermi energy, and the derivation of the broadened integral
+from a microscopic retarded response are distinct open obligations before
+identifying the result with (S8)–(S9).

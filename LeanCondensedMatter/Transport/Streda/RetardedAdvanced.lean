@@ -93,6 +93,39 @@ theorem regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
   rw [hcyclic]
   ring
 
+/-- Equal-side Green traces are invariant under exchange of the measured
+and source vertices by cyclicity, without requiring self-adjoint vertices. -/
+theorem twoGreenVertexTraceKernel_sameSide_swap
+    (X Y G : H →L[ℂ] H) :
+    twoGreenVertexTraceKernel X G Y G =
+      twoGreenVertexTraceKernel Y G X G := by
+  unfold twoGreenVertexTraceKernel
+  simpa only [mul_assoc] using
+    (finiteDimensionalOperatorTrace_mul_comm (H := H) (X * G) (Y * G))
+
+/-- The RR/AA remainder is symmetric in the ordered vertices. -/
+theorem sameSideVertexTraceRemainder_swap
+    (X Y R A : H →L[ℂ] H) :
+    sameSideVertexTraceRemainder X Y R A =
+      sameSideVertexTraceRemainder Y X R A := by
+  unfold sameSideVertexTraceRemainder
+  rw [twoGreenVertexTraceKernel_sameSide_swap X Y R,
+    twoGreenVertexTraceKernel_sameSide_swap Y X A]
+
+/-- Antisymmetrizing the conventional I primitive cancels RR and AA exactly,
+leaving the antisymmetric RA trace. This is the overlap part of the Středa
+split, not the full antisymmetric response: the conventional II contribution
+must still be included. -/
+theorem suppliedGreenStredaSurfacePrimitiveTraceKernel_antisymm
+    (X Y R A : H →L[ℂ] H) :
+    (suppliedGreenStredaSurfacePrimitiveTraceKernel X R Y A -
+      suppliedGreenStredaSurfacePrimitiveTraceKernel Y R X A) / 2 =
+      (twoGreenVertexTraceKernel X R Y A -
+        twoGreenVertexTraceKernel Y R X A) / 2 := by
+  unfold suppliedGreenStredaSurfacePrimitiveTraceKernel
+  rw [sameSideVertexTraceRemainder_swap X Y R A]
+  ring
+
 end
 end Transport
 end QuantumTheory
