@@ -112,6 +112,17 @@ theorem pointGroupLatticeRepresentation_injective (X : AtomicConfiguration E Spe
     hX.isZLattice.span_top).comp
       (Subgroup.inclusion_injective (X.pointGroup_le_latticePointGroup (V := V)))
 
+/-- A periodic configuration has a finite point group, as a subgroup of the
+point group of its full discrete translation lattice. -/
+theorem finite_pointGroup [FiniteDimensional ℝ V] (X : AtomicConfiguration E Species)
+    (hX : X.Periodic (V := V)) : Finite (X.pointGroup (V := V)) := by
+  let L := AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))
+  letI : DiscreteTopology L := hX.discreteTranslations
+  letI : IsZLattice ℝ L := hX.isZLattice
+  letI : Finite (latticePointGroup L) := latticePointGroup.finite L
+  exact Finite.of_injective _ (Subgroup.inclusion_injective
+    (X.pointGroup_le_latticePointGroup (V := V)))
+
 /-- After choosing an integral basis of the translation lattice, the point group acts by
 invertible integer matrices. Coordinates are selected here, not stored in the configuration.
 
