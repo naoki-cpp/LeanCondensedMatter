@@ -128,46 +128,27 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffle
   let P := {d : V // externalComponentPartition d.1.vertexGraph = π}
   let e := ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv (N := N) π heven
   let L (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N) := (e.symm z).1
-  let A := Σ z : (Σ size : π.parts → ℕ, FamilySlotShuffleTo size N),
-    (L z).ConnectedBlockFamily (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel)
-  let f (z : A) : P :=
-    ⟨⟨(L z.1).assembleDiagram S (fun B => (z.2 B).1),
-      (L z.1).hasNoVacuumComponent_assembleDiagram S (fun B => (z.2 B).1) (fun B => (z.2 B).2)⟩,
-      ((L z.1).externalComponentPartition_assembleDiagram S (fun B => (z.2 B).1) (fun B => (z.2 B).2)).trans
-        (e.symm z.1).2⟩
-  have hLayout (z : A) :
-      (f z).1.1.externalBlockLayout (f z).1.2 anchor = L z.1 :=
-    (L z.1).externalBlockLayout_assembleDiagram_eq (fun B => (z.2 B).1) (fun B => (z.2 B).2) anchor
-  refine (Equiv.ofBijective f ⟨?_, ?_⟩).symm
-  · rintro ⟨x, F⟩ ⟨y, G⟩ h
-    have hp := congrArg (fun d : P => d.1.1.externalBlockLayout d.1.2 anchor) h
-    have hxy : x = y := e.symm.injective (Subtype.ext
-      ((hLayout ⟨x, F⟩).symm.trans (hp.trans (hLayout ⟨y, G⟩))))
-    subst y
-    have hd :
-        (L x).assembleDiagram S (fun B => (F B).1) =
-          (L x).assembleDiagram S (fun B => (G B).1) :=
-      congrArg (fun d : P => d.1.1) h
-    have hf' := (L x).assembleDiagram_injective S hd
-    have hf : F = G := by
-      funext B
-      exact Subtype.ext (congrFun hf' B)
-    subst G
-    rfl
-  · intro d
-    let l : {layout : ExternalInsertionBlockLayout E N // layout.partition = π} :=
-      ⟨d.1.1.externalBlockLayout d.1.2 anchor, d.2⟩
-    let z := e l
-    have hl : L z = l.1 := congrArg Subtype.val (e.symm_apply_apply l)
-    obtain ⟨F, hF⟩ :=
+  let layoutOf (d : P) :
+      {layout : ExternalInsertionBlockLayout E N // layout.partition = π} :=
+    ⟨d.1.1.externalBlockLayout d.1.2 anchor, d.2⟩
+  let zOf (d : P) := e (layoutOf d)
+  let fiberEquiv (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N) :
+      {d : P // zOf d = z} ≃
+        {v : V // v.1.externalBlockLayout v.2 anchor = L z} :=
+    { toFun := fun d => ⟨d.1.1, by
+        have h := congrArg (fun y => (e.symm y).1) d.2
+        simpa only [zOf, e.symm_apply_apply, layoutOf, L] using h⟩
+      invFun := fun v => ⟨⟨v.1,
+        (congrArg ExternalInsertionBlockLayout.partition v.2).trans (e.symm z).2⟩, by
+          apply e.symm.injective
+          rw [show zOf _ = e (layoutOf _) from rfl, e.symm_apply_apply]
+          exact Subtype.ext v.2⟩
+      left_inv := fun d => Subtype.ext (Subtype.ext rfl)
+      right_inv := fun v => Subtype.ext rfl }
+  exact (Equiv.sigmaFiberEquiv zOf).symm.trans
+    (Equiv.sigmaCongrRight fun z => (fiberEquiv z).trans
       ((L z).connectedBlockFamilyEquivFiber
-        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) anchor).surjective
-          ⟨d.1, hl.symm⟩
-    have hval := congrArg
-      (fun p : {v : V // v.1.externalBlockLayout v.2 anchor = L z} => p.1) hF
-    refine ⟨⟨z, F⟩, ?_⟩
-    apply Subtype.ext
-    exact hval
+        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) anchor).symm)
 
 end Common
 end SecondQuantization
