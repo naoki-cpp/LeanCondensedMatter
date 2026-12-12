@@ -3,7 +3,6 @@ Copyright (c) 2026 Naoki Yano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
-import LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import Mathlib.Algebra.Module.Submodule.Map
 import Mathlib.Algebra.Order.Floor.Ring
@@ -117,9 +116,7 @@ theorem gram_fixedFirst_reflection_relation
         (A.map (Int.cast : ℤ → ℝ)) = G) :
     2 * G 0 1 = (A 0 1 : ℝ) * G 0 0 := by
   have h11 : A 1 1 = -1 := by
-    have hNormal := integer_fixedFirst_reflection_normalform A hFirst hDet
-    have h := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ => M 1 1) hNormal
-    simpa using h
+    simpa [Matrix.det_fin_two, hFirst.1, hFirst.2] using hDet
   have h01 := congrArg
     (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
   simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply,

@@ -10,7 +10,6 @@ import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
-import LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram
 
 set_option linter.style.header false
