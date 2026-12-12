@@ -8665,7 +8665,7 @@
       "Combinatorics.PairingOn.crossingCount_eq_sum_orientedComponentCrossingCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossesIndicator"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.crossingCount_eq_sum_orientedCrosses"
@@ -8677,7 +8677,7 @@
       "Combinatorics.PairingOn.crossingCount_eq_sum_orientedComponentCrossingCount",
       "Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions",
       "Combinatorics.PairingOn.sum_sum_orientedCrosses_map_eq_crossingCount",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossesIndicator"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -11320,9 +11320,8 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
-      "Combinatorics.orientedCrossesIndicator_add",
       "Combinatorics.pairEndpointInversionCount_eq_of_eq_or_swap",
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossesIndicator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -14628,13 +14627,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossesIndicator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator"
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossesIndicator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [],
@@ -14664,15 +14663,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
-      "Combinatorics.sum_sum_orientedCrosses_add"
+      "Combinatorics.sum_sum_orientedCrosses_add",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossesIndicator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
-      "Combinatorics.sum_sum_orientedCrosses_add"
+      "Combinatorics.sum_sum_orientedCrosses_add",
+      "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossesIndicator"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -16463,42 +16462,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {𝕜 : Type u_1} {Test : Type u_2} {OneForm : Type u_3} {Obs : Type u_4} [inst : CommSemiring 𝕜]\n  [inst_1 : AddCommMonoid Test] [inst_2 : _root_.Module 𝕜 Test] [inst_3 : AddCommMonoid OneForm]\n  [inst_4 : _root_.Module 𝕜 OneForm] [inst_5 : AddCommMonoid Obs] [inst_6 : _root_.Module 𝕜 Obs] {OtherForm : Type u_5}\n  [inst_7 : AddCommMonoid OtherForm] [inst_8 : _root_.Module 𝕜 OtherForm] {δ : Obs →ₗ[𝕜] Obs} {Q : Test →ₗ[𝕜] Obs}\n  {d₁ : Test →ₗ[𝕜] OneForm} {d₂ : Test →ₗ[𝕜] OtherForm} (B₁ : ConservationLaw.FluxBalanceLaw δ Q d₁)\n  (B₂ : ConservationLaw.FluxBalanceLaw δ Q d₂), B₁.source = 0 → B₂.source = 0 → B₁.transport = B₂.transport",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "ConservationLaw.FluxBalanceLaw.sourceFreeFlux_unique",
-    "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
-    "externalAxioms": [],
-    "docString": "Source-free transport is unique as a linear map for fixed evolution and localized quantity,\neven when the differential test spaces and maps differ.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {R : Type u_5} {T : Type u_6} {F : Type u_7} {O : Type u_8} [inst : CommSemiring R] [inst_1 : AddCommMonoid T]\n  [inst_2 : _root_.Module R T] [inst_3 : AddCommMonoid F] [inst_4 : _root_.Module R F] [inst_5 : AddCommGroup O]\n  [inst_6 : _root_.Module R O] {δ : O →ₗ[R] O} {Q : T →ₗ[R] O} {d : T →ₗ[R] F}\n  (B : ConservationLaw.FluxBalanceLaw δ Q d),\n  Function.FactorsThrough ⇑B.source ⇑d ↔ Function.FactorsThrough ⇑(δ ∘ₗ Q) ⇑d",
     "standardAxioms": [
       "Quot.sound",
@@ -16649,42 +16612,6 @@
     "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {𝕜 : Type u_1} {Test : Type u_2} {OneForm : Type u_3} {Obs : Type u_4} [inst : CommSemiring 𝕜]\n  [inst_1 : AddCommMonoid Test] [inst_2 : _root_.Module 𝕜 Test] [inst_3 : AddCommMonoid OneForm]\n  [inst_4 : _root_.Module 𝕜 OneForm] [inst_5 : AddCommMonoid Obs] [inst_6 : _root_.Module 𝕜 Obs]\n  {CurrentDensity : Type u_5} [inst_7 : AddCommMonoid CurrentDensity] [inst_8 : _root_.Module 𝕜 CurrentDensity]\n  {d : Test →ₗ[𝕜] OneForm} {Φ : Test →ₗ[𝕜] Obs} {pairing : CurrentDensity →ₗ[𝕜] OneForm →ₗ[𝕜] Obs},\n  (Function.Injective fun j => pairing j ∘ₗ d) →\n    ∀ (R₁ R₂ : ConservationLaw.LocalCurrentDensityRepresentation d Φ pairing), ↑R₁ = ↑R₂",
-    "standardAxioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "ConservationLaw.localCurrentDensity_unique_of_separates",
-    "module": "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
-    "externalAxioms": [],
-    "docString": "A local current density is unique if the paired exact-differential tests separate densities.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
       "Quot.sound",
       "propext"
     ],
@@ -42483,7 +42410,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (k : ℤ), ∃ n, !![1, -n; 0, 1] * !![1, k; 0, -1] * !![1, n; 0, 1] = !![1, k % 2; 0, -1] ∧ (k % 2 = 0 ∨ k % 2 = 1)",
+    "statement": "∀ (k l : ℤ), (∃ n, !![1, -n; 0, 1] * !![1, k; 0, -1] * !![1, n; 0, 1] = !![1, l; 0, -1]) ↔ k % 2 = l % 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42495,10 +42422,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Matrix.integer_fixedFirst_reflection_parity_normalform",
+    "name": "Matrix.integer_fixedFirst_reflection_shear_conjugate_iff",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
     "externalAxioms": [],
-    "docString": "Every integer reflection fixing the first vector is shear-conjugate\nto one with coefficient zero or one. This gives representatives for the\nupper triangular case; it does not by itself classify all integral involutions.",
+    "docString": "Two fixed-first-vector integral reflections are conjugate by an integral\nshear exactly when their shear coefficients have the same parity.\nTaking the second coefficient to be the first modulo two gives the\nrepresentatives with coefficient zero or one.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -42542,57 +42469,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Matrix.integer_fixedFirst_reflection_parity_normalform"
+      "Matrix.integer_fixedFirst_reflection_shear_conjugate_iff"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Matrix.integer_fixedFirst_reflection_parity_normalform"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (A : Matrix (Fin 2) (Fin 2) ℤ), A.trace = 0 → A.det = -1 → ∃ v, v ≠ 0 ∧ A.mulVec v = v",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Matrix.integer_trace_zero_det_neg_one_fixed_vector",
-    "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
-    "externalAxioms": [],
-    "docString": "A trace-zero determinant-minus-one integral matrix has a nonzero\ninteger vector fixed by its action. The eigenvector is constructed\nfrom a nonzero vector in the image of `A + 1`, using the involution identity.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Matrix.integer_trace_zero_det_neg_one_reversed_vector"
-    ],
-    "dependencies": [
-      "Matrix.sq_eq_one_of_trace_zero_det_neg_one"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Matrix.integer_trace_zero_det_neg_one_reversed_vector"
+      "Matrix.integer_fixedFirst_reflection_shear_conjugate_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -42609,7 +42492,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (A : Matrix (Fin 2) (Fin 2) ℤ), A.trace = 0 → A.det = -1 → ∃ v, v ≠ 0 ∧ A.mulVec v = -v",
+    "statement": "∀ (A : Matrix (Fin 2) (Fin 2) ℤ), A.trace = 0 → A.det = -1 → ∃ v, v ≠ 0 ∧ A.mulVec v = v",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42621,15 +42504,15 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Matrix.integer_trace_zero_det_neg_one_reversed_vector",
+    "name": "Matrix.integer_trace_zero_det_neg_one_fixed_vector",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.IntegralReflection",
     "externalAxioms": [],
-    "docString": "The same integral reflection also has a nonzero integer vector\nreversed by its action. The two eigendirections provide the arithmetic\nstarting point for classifying arbitrary planar reflections.",
+    "docString": "A trace-zero determinant-minus-one integral matrix has a nonzero\ninteger vector fixed by its action. The eigenvector is constructed\nfrom a nonzero vector in the image of `A + 1`, using the involution identity.\nThe negative eigendirection follows by applying this result to `-A`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Matrix.integer_trace_zero_det_neg_one_fixed_vector"
+      "Matrix.sq_eq_one_of_trace_zero_det_neg_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -167669,7 +167552,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype ι]\n  [inst_3 : LinearOrder ι] [inst_4 : LocallyFiniteOrderTop ι] [LocallyFiniteOrderBot ι]\n  (pairing : Combinatorics.PairingOn α) (e : ι ≃ pairing.NormalizedPair),\n  pairing.crossingCount =\n    ∑ k, ∑ l > k, (Combinatorics.crossIndicator✝ pairing e k l + Combinatorics.crossIndicator✝ pairing e l k)",
+    "statement": "∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype α] [inst_1 : LinearOrder α] [inst_2 : Fintype ι]\n  [inst_3 : LinearOrder ι] [inst_4 : LocallyFiniteOrderTop ι] [LocallyFiniteOrderBot ι]\n  (pairing : Combinatorics.PairingOn α) (e : ι ≃ pairing.NormalizedPair),\n  pairing.crossingCount = ∑ k, ∑ l > k, if Combinatorics.Crosses ↑(e k) ↑(e l) then 1 else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167681,7 +167564,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossIndicator",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity.0.Combinatorics.crossingCount_eq_sum_Ioi_crossesIndicator",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity",
     "externalAxioms": [],
     "docString": null,
@@ -167692,7 +167575,8 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv",
-      "Combinatorics.not_orientedCrosses_self"
+      "Combinatorics.not_orientedCrosses_self",
+      "Combinatorics.orientedCrossesIndicator_add"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
