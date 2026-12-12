@@ -12,6 +12,5 @@ Charge and proper-current response, one-particle reduction, finite-volume
 normalization and geometric conductivity symmetry for fermionic lattice operators.
 Spectral response representations are supplied by the statistics-independent Transport layer.
 The low-temperature Fermi-surface result combines its RA trace with free-fermion thermal localization.
-The spin-pumping channel uses site-resolved exchange fields and a conventional spin-current
-vertex on the full finite Fock space.
+The spin-pumping application supplies site-resolved exchange coupling on the full finite Fock space.
 -/
