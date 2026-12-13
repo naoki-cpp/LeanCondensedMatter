@@ -85,10 +85,28 @@ theorem lie_schrodinger_localization_eq_kinetic
     ring
   rw [hz, add_zero]
 
+/-- A first-order product rule for a local multiplier determines its Heisenberg derivative. -/
+private theorem heisenberg_localization_of_product_rule
+    (ℏ κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
+    (M N : Space →ₗ[ℂ] Space) (f : ℝ → ℂ)
+    (hM : ∀ ψ x, M ψ x = f x * ψ x)
+    (hD : ∀ ψ, derivative (M ψ) = N ψ + M (derivative ψ)) :
+    (Complex.I / (ℏ : ℂ)) • ⁅schrodingerOperator κ potential hpotential, M⁆ =
+      (1 / 2 : ℂ) • (N.comp (velocityOperator ℏ κ) + (velocityOperator ℏ κ).comp N) := by
+  rw [lie_schrodinger_localization_eq_kinetic κ potential hpotential M f hM]
+  apply LinearMap.ext
+  intro ψ
+  simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
+    LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
+    LinearMap.add_apply, kineticOperator, velocityOperator]
+  rw [hD, map_add, hD]
+  simp only [map_smul]
+  module
+
 private theorem derivative_position_apply (ψ : Space) :
     derivative (positionOperator ψ) = ψ + positionOperator (derivative ψ) := by
   ext x
-  have hpos : (fun y : ℝ => positionOperator ψ y) = fun y => (y : ℂ) * ψ y :=
+  have hpos : (fun y : ℝ => positionOperator ψ y) = fun y : ℝ => (y : ℂ) * ψ y :=
     funext (positionOperator_apply ψ)
   have hc : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 x := by
     simpa using (hasDerivAt_id x).ofReal_comp
@@ -104,15 +122,12 @@ theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (potential : ℝ → ℂ)
     (hpotential : potential.HasTemperateGrowth) :
     (Complex.I / (ℏ : ℂ)) • ⁅schrodingerOperator κ potential hpotential,
       positionOperator⁆ = velocityOperator ℏ κ := by
-  rw [lie_schrodinger_localization_eq_kinetic κ potential hpotential positionOperator
-    (fun x => (x : ℂ)) positionOperator_apply]
+  rw [heisenberg_localization_of_product_rule ℏ κ potential hpotential positionOperator
+    LinearMap.id (fun x : ℝ => (x : ℂ)) positionOperator_apply derivative_position_apply]
   apply LinearMap.ext
   intro ψ
-  simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
-    LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
-    kineticOperator, velocityOperator]
-  rw [derivative_position_apply, map_add, derivative_position_apply]
-  simp only [map_smul]
+  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
+    LinearMap.id_apply]
   module
 
 /-- Schrödinger localization has the standard first-order Heisenberg current form
@@ -124,18 +139,10 @@ theorem heisenberg_localization_eq_symmetrized_velocity
         ⁅schrodingerOperator κ potential hpotential, multiplicationLinear f⁆ =
       (1 / 2 : ℂ) •
         ((multiplicationLinear (derivative f)).comp (velocityOperator ℏ κ) +
-          (velocityOperator ℏ κ).comp (multiplicationLinear (derivative f))) := by
-  rw [lie_schrodinger_localization_eq_kinetic κ potential hpotential
-    (multiplicationLinear f) f (fun _ _ => rfl)]
-  apply LinearMap.ext
-  intro ψ
-  simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
-    LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
-    LinearMap.add_apply, kineticOperator, velocityOperator]
-  rw [secondDerivative_multiplication_apply]
-  rw [derivative_multiplication_apply]
-  simp only [map_smul]
-  module
+          (velocityOperator ℏ κ).comp (multiplicationLinear (derivative f))) :=
+  heisenberg_localization_of_product_rule ℏ κ potential hpotential
+    (multiplicationLinear f) (multiplicationLinear (derivative f)) f
+    (fun _ _ => rfl) (derivative_multiplication_apply f)
 end
 end SchwartzSchrodinger1D
 end Continuum
