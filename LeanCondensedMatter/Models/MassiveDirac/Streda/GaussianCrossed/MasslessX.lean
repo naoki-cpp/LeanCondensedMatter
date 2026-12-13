@@ -63,12 +63,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
       .z 0 v 0 probeEnergy broadening disorderStrength hbar pMax radius = 0 := by
   constructor
-  · rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
-      .y 0 v 0 probeEnergy broadening disorderStrength hbar pMax radius
-      hbroadening hdisorder hpMax]
-    simp
-  · rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
-      .z 0 v 0 probeEnergy broadening disorderStrength hbar pMax radius
+  all_goals
+    rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
+      _ 0 v 0 probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax]
     simp
 
@@ -85,14 +82,10 @@ even when the physical Gaussian disorder correlator is positive. -/
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass
       v probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  unfold finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
-    gaussianCrossedXAmplitudeWithAdvancedGenerator
   dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient] at hy hz
-  dsimp only
-  simp only [finiteCutoffContinuumBornEffectiveMass_zero_mass,
-    zero_mul, mul_zero, sub_self, add_zero]
-  rw [hy, hz]
-  ring
+  simp only [finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude,
+    gaussianCrossedXAmplitudeWithAdvancedGenerator, finiteCutoffContinuumBornEffectiveMass_zero_mass,
+    hy, hz, zero_mul, mul_zero, sub_self, add_zero]
 
 end
 
