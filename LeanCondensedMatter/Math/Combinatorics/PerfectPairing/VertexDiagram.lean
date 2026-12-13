@@ -566,8 +566,9 @@ private noncomputable def reassemblyLocalLegEquiv (π : Finpartition S)
     (Σ v : ↥(B : Finset α), Leg (q (π.equivSigmaParts.symm ⟨B, v⟩))) ≃ L B :=
   (Equiv.sigmaSubtype B).symm.trans
     (((reassemblyCoordinateEquiv π q).trans e).subtypeEquiv
-      (fun x => by change x.1 = B ↔ (e (reassemblyCoordinateEquiv π q x)).1 = B
-                   rw [reassemblyCoordinate_fst π q e h])).trans
+      (fun x => by
+        change x.1 = B ↔ (e (reassemblyCoordinateEquiv π q x)).1 = B
+        rw [reassemblyCoordinate_fst π q e h])).trans
     (Equiv.sigmaSubtype B)
 
 private theorem reassemblyLocalLegEquiv_apply (π : Finpartition S)
