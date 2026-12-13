@@ -48,15 +48,12 @@ The explicit growth hypothesis ensures multiplication preserves Schwartz space. 
 
 /-- Position on the common invariant Schwartz domain: multiplication by the coordinate. -/
 @[expose] noncomputable def positionOperator : Space →ₗ[ℂ] Space :=
-  (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ))).toLinearMap
+  (SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℂ ℂ).flip
+    (g := fun x : ℝ => (x : ℂ)) (by fun_prop)).toLinearMap
 
 /-- The position operator acts pointwise by coordinate multiplication. -/
 theorem positionOperator_apply (ψ : Space) (x : ℝ) :
-    positionOperator ψ x = (x : ℂ) * ψ x := by
-  change SchwartzMap.smulLeftCLM ℂ (fun y : ℝ => (y : ℂ)) ψ x = _
-  simpa only [smul_eq_mul] using
-    (SchwartzMap.smulLeftCLM_apply_apply
-      (F := ℂ) (g := fun y : ℝ => (y : ℂ)) (by fun_prop) ψ x)
+    positionOperator ψ x = (x : ℂ) * ψ x := rfl
 
 /-- Velocity associated with `H = -κ D² + V`, namely `v = -2 i κ D / ℏ`. -/
 @[expose] noncomputable def velocityOperator (ℏ κ : ℝ) : Space →ₗ[ℂ] Space :=
@@ -106,16 +103,11 @@ private theorem heisenberg_localization_of_product_rule
 private theorem derivative_position_apply (ψ : Space) :
     derivative (positionOperator ψ) = ψ + positionOperator (derivative ψ) := by
   ext x
-  have hpos : (fun y : ℝ => positionOperator ψ y) = fun y : ℝ => (y : ℂ) * ψ y :=
-    funext (positionOperator_apply ψ)
   have hc : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 x := by
     simpa using (hasDerivAt_id x).ofReal_comp
-  have hd := (hc.mul (SchwartzMap.hasDerivAt ψ x)).deriv
-  change deriv (fun y => positionOperator ψ y) x =
-    ψ x + positionOperator (derivative ψ) x
-  rw [hpos, hd, positionOperator_apply]
-  change (1 : ℂ) * ψ x + (x : ℂ) * deriv ψ x = ψ x + (x : ℂ) * deriv ψ x
-  simp
+  change deriv (fun y : ℝ => (y : ℂ) * ψ y) x =
+    ψ x + (x : ℂ) * deriv ψ x
+  simpa only [one_mul] using (hc.mul (SchwartzMap.hasDerivAt ψ x)).deriv
 
 /-- Velocity is the Heisenberg derivative of position on the common invariant domain. -/
 theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (potential : ℝ → ℂ)
