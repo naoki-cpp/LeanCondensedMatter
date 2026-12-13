@@ -275,71 +275,10 @@ theorem ExternalInsertionBlockLayout.sum_orderedSums_eq_prod_standardized
 
 
 open Classical in
-/-- Averaging over all orders of a labelled preconnected family multiplies
-the physical canonical-order diagram sum by the factorial. -/
-private theorem sum_preconnected_orderedDyson_eq_factorial_mul
-    {K m : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * K) → Common.FieldLabel Mode)
-    (times : Fin (2 * K) → ℝ) :
-    (∑ d : {d : ExternalInsertionWickDiagram Mode K m // d.vertexGraph.Preconnected},
-      if d.1.externalLabel = labels then
-        ∑ order, d.1.orderedDysonAmplitude ε β g times order
-      else 0) =
-      (m.factorial : ℂ) *
-        ∑ d : {d : ExternalInsertionWickDiagram Mode K m // d.vertexGraph.Preconnected},
-          if d.1.externalLabel = labels then d.1.dysonAmplitude ε β g times else 0 := by
-  classical
-  let S : Finset (Fin m) := Finset.univ
-  let canonical : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
-  let P := {d : ExternalInsertionWickDiagram Mode K m // d.vertexGraph.Preconnected}
-  let A (d : P) (order : Fin S.card ≃ ↥S) : ℂ :=
-    if d.1.externalLabel = labels then d.1.orderedDysonAmplitude ε β g times order else 0
-  let C (d : P) : ℂ :=
-    if d.1.externalLabel = labels then d.1.dysonAmplitude ε β g times else 0
-  have horder (order : Fin S.card ≃ ↥S) :
-      (∑ d : P, C d) = ∑ d : P, A d order := by
-    let e := canonical.symm.trans order
-    let φ : P ≃ P := ExternalInsertionDiagram.preconnectedSlotCongrEquiv e
-    have he : canonical.trans e = order := by ext i; simp [e]
-    refine Fintype.sum_equiv φ C (fun d => A d order) ?_
-    intro d
-    change (if d.1.externalLabel = labels then d.1.dysonAmplitude ε β g times else 0) =
-      (if (d.1.slotCongr e).externalLabel = labels then
-        ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.slotCongr e)
-          ε β g times order else 0)
-    rw [ExternalInsertionDiagram.slotCongr_externalLabel]
-    have hamplitude := d.1.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude
-      e ε β hβ g times
-    change _ = ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.slotCongr e)
-      ε β g times (canonical.trans e) at hamplitude
-    rw [he] at hamplitude
-    exact if_congr Iff.rfl hamplitude rfl
-  have hcard : Fintype.card (Fin S.card ≃ ↥S) = m.factorial := by
-    rw [Fintype.card_equiv canonical, Fintype.card_fin]
-    simp [S]
-  calc
-    _ = ∑ d : P, ∑ order : Fin S.card ≃ ↥S, A d order := by
-      apply Finset.sum_congr rfl
-      intro d _
-      by_cases hl : d.1.externalLabel = labels
-      · simp only [A, hl, ite_true]
-        apply Finset.sum_congr
-        · ext order
-          exact ⟨fun _ => Finset.mem_univ order, fun _ => Finset.mem_univ order⟩
-        · intro order _; rfl
-      · simp [A, hl]
-    _ = _ := by
-      rw [Finset.sum_comm]
-      simp_rw [← horder]
-      rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
-
-open Classical in
 /-- Full-order sums over the actual fixed-size fiber. The count of owner
 assignments cancels the product of local factorials. -/
 theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct
     {n : ℕ}
-    (anchor : Fin (2 * E))
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ}
@@ -353,7 +292,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
           externalComponentPartition d.1.vertexGraph = π} //
         ((ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
           (E := E) (N := n) (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode) anchor π heven) d).1.1 = size},
+          (InternalLabel := QuarticVertexLabel Mode) π heven) d).1.1 = size},
        if d.1.1.1.externalLabel = labels then
          ∑ order, d.1.1.1.orderedDysonAmplitude ε β g times order
        else 0) =
@@ -371,7 +310,7 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
   classical
   let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalFixedSizeEquiv
     (E := E) (N := n) (ExternalLabel := Common.FieldLabel Mode)
-    (InternalLabel := QuarticVertexLabel Mode) anchor π heven size
+    (InternalLabel := QuarticVertexLabel Mode) π heven size
   let L (τ : Combinatorics.FamilySlotShuffleTo size n) :=
     ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ
   let S : Finset (Fin n) := Finset.univ
@@ -420,7 +359,11 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
         intro B _
         rw [show ((L τ).interactionBlock S B).card = size B from
           ExternalInsertionBlockLayout.ofFamilyShuffle_interactionBlock_card π heven τ B]
-        exact sum_preconnected_orderedDyson_eq_factorial_mul ε β hβ g
+        exact sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
+          (fun d : {d : ExternalInsertionWickDiagram Mode (B.1.card / 2) (size B) //
+            d.vertexGraph.Preconnected} => d.1)
+          (fun e => ExternalInsertionDiagram.preconnectedSlotCongrEquiv e)
+          (fun _ _ => rfl) ε β hβ g
           (Finset.restrictEvenOrder labels B.1 (heven B))
           (Finset.restrictEvenOrder times B.1 (heven B))
   have hcard : Fintype.card (Combinatorics.FamilySlotShuffleTo size n) *
