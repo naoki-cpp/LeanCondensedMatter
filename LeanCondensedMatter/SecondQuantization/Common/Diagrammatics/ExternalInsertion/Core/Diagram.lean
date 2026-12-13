@@ -343,12 +343,6 @@ noncomputable instance ExternalInsertionDiagram.instFintype [Fintype ExternalLab
     Fintype (ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :=
   Fintype.ofEquiv _ ExternalInsertionDiagram.equivData.symm
 
-/-- The intrinsic pairing agrees with the inverse transport of its ordered view. -/
-theorem ExternalInsertionDiagram.vertexDiagram_pairing {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    d.1.pairing = d.pairing.transport d.vertexDiagramLegEquiv.symm :=
-  (d.1.pairing.transport_symm_transport d.vertexDiagramLegEquiv).symm
-
 /-- Product of a commutative local weight over the quartic interaction vertices. External
 insertions carry labels but no scalar interaction weight at this statistics-independent layer. -/
 noncomputable def ExternalInsertionDiagram.vertexWeight {M : Type*} [CommMonoid M]
