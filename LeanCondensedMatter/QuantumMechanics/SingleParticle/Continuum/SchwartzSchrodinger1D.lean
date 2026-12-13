@@ -54,8 +54,9 @@ The explicit growth hypothesis ensures multiplication preserves Schwartz space. 
 theorem positionOperator_apply (ψ : Space) (x : ℝ) :
     positionOperator ψ x = (x : ℂ) * ψ x := by
   change SchwartzMap.smulLeftCLM ℂ (fun y : ℝ => (y : ℂ)) ψ x = _
-  rw [SchwartzMap.smulLeftCLM_apply_apply (by fun_prop)]
-  rfl
+  simpa only [smul_eq_mul] using
+    (SchwartzMap.smulLeftCLM_apply_apply
+      (F := ℂ) (g := fun y : ℝ => (y : ℂ)) (by fun_prop) ψ x)
 
 /-- Velocity associated with `H = -κ D² + V`, namely `v = -2 i κ D / ℏ`. -/
 @[expose] noncomputable def velocityOperator (ℏ κ : ℝ) : Space →ₗ[ℂ] Space :=
@@ -89,7 +90,9 @@ private theorem derivative_position_apply (ψ : Space) :
   ext x
   have hpos : (fun y : ℝ => positionOperator ψ y) = fun y => (y : ℂ) * ψ y :=
     funext (positionOperator_apply ψ)
-  have hd := ((hasDerivAt_id x).ofReal_comp.mul (SchwartzMap.hasDerivAt ψ x)).deriv
+  have hc : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 x := by
+    simpa using (hasDerivAt_id x).ofReal_comp
+  have hd := (hc.mul (SchwartzMap.hasDerivAt ψ x)).deriv
   change deriv (fun y => positionOperator ψ y) x =
     ψ x + positionOperator (derivative ψ) x
   rw [hpos, hd, positionOperator_apply]
@@ -108,7 +111,8 @@ theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (potential : ℝ → ℂ)
   simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
     LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
     kineticOperator, velocityOperator]
-  rw [derivative_position_apply, map_add, derivative_position_apply, map_smul]
+  rw [derivative_position_apply, map_add, derivative_position_apply]
+  simp only [map_smul]
   module
 
 /-- Schrödinger localization has the standard first-order Heisenberg current form
