@@ -437,68 +437,14 @@ private theorem diagonal_innerProduct_im_eq_zero (μ ν : κ) (n : ι) :
     exact (inner_re_symm (𝕜 := ℂ) (data.eigenvectorDerivative μ n) (data.eigenbasis n)).trans (hre μ)
   simp [Complex.mul_im, hμ, hre ν]
 
-/-- The left derivative-state matrix element is the Hermitian-conjugate eigenvector perturbation term. -/
-private theorem innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div
-    (μ : κ) (hself : IsSelfAdjoint (data.hamiltonianDerivative μ))
-    {m n : ι} (hmn : m ≠ n) (henergy : data.energy m ≠ data.energy n) :
-    inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis m) =
-      data.hamiltonianDerivativeMatrixElement μ n m /
-        (((data.energy n - data.energy m : ℝ) : ℂ)) := by
-  have hbf := data.inner_eigenvectorDerivative_eq_div μ hmn henergy
-  calc
-    inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis m) =
-        (starRingEnd ℂ)
-          (inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative μ n)) := by
-      simp [inner_conj_symm]
-    _ = (starRingEnd ℂ)
-          (data.hamiltonianDerivativeMatrixElement μ m n /
-            (((data.energy n - data.energy m : ℝ) : ℂ))) := by
-      rw [hbf]
-    _ = data.hamiltonianDerivativeMatrixElement μ n m /
-        (((data.energy n - data.energy m : ℝ) : ℂ)) := by
-      simp [data.star_hamiltonianDerivativeMatrixElement μ hself]
-
-/-- An off-diagonal completeness term equals the conventional force-matrix Berry-curvature term.
-The two level-spacing factors are kept separate in this local eigenvector perturbation calculation;
-the public curvature formula combines them into a squared real denominator. -/
-private theorem curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements
-    (μ ν : κ)
-    (hselfμ : IsSelfAdjoint (data.hamiltonianDerivative μ))
-    (hselfν : IsSelfAdjoint (data.hamiltonianDerivative ν))
-    {m n : ι} (hmn : m ≠ n) (henergy : data.energy m ≠ data.energy n) :
-    -2 * (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis m) *
-      inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative ν n)).im =
-      2 * ((data.hamiltonianDerivativeMatrixElement μ m n /
-        (((data.energy n - data.energy m : ℝ) : ℂ))) *
-        (data.hamiltonianDerivativeMatrixElement ν n m /
-          (((data.energy n - data.energy m : ℝ) : ℂ)))).im := by
-  have hbfν := data.inner_eigenvectorDerivative_eq_div ν hmn henergy
-  rw [data.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div μ hselfμ hmn henergy]
-  rw [hbfν]
-  let z : ℂ :=
-    (data.hamiltonianDerivativeMatrixElement μ n m /
-      (((data.energy n - data.energy m : ℝ) : ℂ))) *
-    (data.hamiltonianDerivativeMatrixElement ν m n /
-      (((data.energy n - data.energy m : ℝ) : ℂ)))
-  have hstar :
-      (starRingEnd ℂ) z =
-        (data.hamiltonianDerivativeMatrixElement μ m n /
-          (((data.energy n - data.energy m : ℝ) : ℂ))) *
-        (data.hamiltonianDerivativeMatrixElement ν n m /
-          (((data.energy n - data.energy m : ℝ) : ℂ))) := by
-    dsimp [z]
-    simp [data.star_hamiltonianDerivativeMatrixElement μ hselfμ,
-      data.star_hamiltonianDerivativeMatrixElement ν hselfν]
-  have him := congrArg Complex.im hstar
-  simp only [Complex.conj_im] at him
-  change -2 * z.im = _
-  linarith
-
 /-- Force/Hamiltonian-derivative matrix-element representation of Berry curvature for a
 nondegenerate band.
 
 This is the finite-dimensional pointwise formula needed by the clean anomalous-Hall consumer.
-Self-adjointness of all directional Hamiltonian derivatives is an explicit hypothesis. -/
+Self-adjointness of all directional Hamiltonian derivatives is an explicit hypothesis.
+In Berry (1984), doi:10.1098/rspa.1984.0023, Eqs. (8)–(10), the phase is the negative flux
+of the field in Eq. (10). Reversing the band indices conjugates the numerator, so the
+oriented curvature component here has a positive prefactor. -/
 theorem berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements [DecidableEq ι]
     (μ ν : κ) (n : ι)
     (hself : ∀ ρ, IsSelfAdjoint (data.hamiltonianDerivative ρ))
@@ -520,8 +466,10 @@ theorem berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements [DecidableEq �
     rw [data.diagonal_innerProduct_im_eq_zero]
     ring
   · rw [ite_eq_right hmn]
-    rw [data.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements
-      μ ν (hself μ) (hself ν) hmn (hnondegenerate m hmn),
+    rw [neg_mul, ← mul_neg, ← Complex.conj_im, map_mul, inner_conj_symm,
+      data.inner_eigenvectorDerivative_eq_div μ hmn (hnondegenerate m hmn),
+      data.inner_eigenvectorDerivative_eq_div ν hmn (hnondegenerate m hmn),
+      map_div₀, Complex.conj_ofReal, data.star_hamiltonianDerivativeMatrixElement ν (hself ν),
       div_mul_div_comm, ← Complex.ofReal_mul, Complex.div_ofReal_im, ← pow_two,
       ← mul_div_assoc]
 
