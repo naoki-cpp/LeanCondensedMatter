@@ -388,16 +388,12 @@ theorem norm_besselY0HarmonicTerm_le_expTerm (z : ℂ) (n : ℕ) :
     ‖besselY0HarmonicTerm z n‖ ≤
       (‖z / 2‖ ^ 2) ^ n / (n.factorial : ℝ) := by
   have hH := harmonic_real_nonneg_le n
-  have hHfac : (harmonic n : ℝ) ≤ (n.factorial : ℝ) :=
-    hH.2.trans (by exact_mod_cast Nat.self_le_factorial n)
   have hb : (harmonic n : ℝ) ≤ 1 * (n.factorial : ℝ) := by
     rw [one_mul]
-    exact hHfac
-  have h := norm_factorial_normalized_term_le (harmonic n : ℝ) 1 (-(z / 2) ^ 2) n n hH.1 hb
-  rw [norm_neg, norm_pow, one_mul] at h
-  unfold besselY0HarmonicTerm
-  rw [pow_two (n.factorial : ℂ)]
-  exact h
+    exact hH.2.trans (by exact_mod_cast Nat.self_le_factorial n)
+  rw [← norm_pow (z / 2) 2, ← norm_neg ((z / 2) ^ 2),
+    besselY0HarmonicTerm, pow_two (n.factorial : ℂ)]
+  simpa only [one_mul] using norm_factorial_normalized_term_le _ 1 (-(z / 2) ^ 2) n n hH.1 hb
 
 /-- The DLMF harmonic-number correction is absolutely summable for
 **every** complex argument, including the origin. No informal
@@ -418,12 +414,9 @@ noncomputable def besselY0HarmonicCorrection (z : ℂ) : ℂ :=
 part of the physical Y₀ comes solely from its logarithm. -/
 @[simp] theorem besselY0HarmonicCorrection_zero :
     besselY0HarmonicCorrection 0 = 0 := by
-  unfold besselY0HarmonicCorrection
   have hterm (n : ℕ) : besselY0HarmonicTerm 0 n = 0 := by
-    cases n with
-    | zero => simp [besselY0HarmonicTerm]
-    | succ n => simp [besselY0HarmonicTerm]
-  simp only [hterm, tsum_zero]
+    cases n <;> simp [besselY0HarmonicTerm]
+  simp only [besselY0HarmonicCorrection, hterm, tsum_zero]
 
 /-- DLMF 10.8.2, with Mathlib's canonical Euler–Mascheroni constant.
 The function is interpreted on nonzero complex arguments in the
@@ -490,11 +483,9 @@ theorem norm_besselY1HarmonicTerm_le_two_expTerm (z : ℂ) (n : ℕ) :
     ‖besselY1HarmonicTerm z n‖ ≤
       2 * ((‖z / 2‖ ^ 2) ^ n / (n.factorial : ℝ)) := by
   have hH := besselY1Harmonic_nonneg_le_factorial n
-  have h := norm_factorial_normalized_term_le
-    ((harmonic n : ℝ) + (harmonic (n + 1) : ℝ)) 2 (-(z / 2) ^ 2) n (n + 1)
-    hH.1 hH.2
-  rw [norm_neg, norm_pow] at h
-  simpa only [besselY1HarmonicTerm, Complex.ofReal_add] using h
+  rw [← norm_pow (z / 2) 2, ← norm_neg ((z / 2) ^ 2)]
+  simpa only [besselY1HarmonicTerm, Complex.ofReal_add] using
+    norm_factorial_normalized_term_le _ 2 (-(z / 2) ^ 2) n (n + 1) hH.1 hH.2
 
 /-- The order-one second-kind Bessel harmonic correction converges
 absolutely everywhere in the complex plane. -/
