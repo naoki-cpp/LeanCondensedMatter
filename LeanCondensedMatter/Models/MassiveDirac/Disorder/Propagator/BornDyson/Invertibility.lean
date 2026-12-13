@@ -90,7 +90,7 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
   let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := Matrix.toEuclideanCLM
   have hmatrixUnit : IsUnit M := by
     apply (isUnit_map_iff φ M).mp
-    change IsUnit (matrixOperator M)
+    change IsUnit (Matrix.toEuclideanCLM M)
     rw [← finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
     unfold finiteCutoffContinuumBornDysonShiftOperator
