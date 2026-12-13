@@ -25,8 +25,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
-
 open Filter MeasureTheory QuantumTheory.Transport
 open scoped Interval
 
@@ -175,15 +173,6 @@ theorem tendsto_finiteBroadeningSameSideRadialEndpoint_broadening_zero
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary, mul_assoc] using
     (hconst.mul hA).mul ((hDMax.inv₀ hdenMax).sub (hD0.inv₀ hden0))
 
-/-- Continuity of the same-side endpoint is a scalar continuity statement away from its poles. -/
-private theorem continuousAt_sameSideEndpoint {A : ℝ → ℂ} {x : ℝ}
-    (c d₀ d₁ : ℂ) (hA : ContinuousAt A x)
-    (h₀ : A x - d₀ ≠ 0) (h₁ : A x - d₁ ≠ 0) :
-    ContinuousAt (fun t => c * A t * ((A t - d₁)⁻¹ - (A t - d₀)⁻¹)) x := by
-  have hD (d : ℂ) : ContinuousAt (fun t => A t - d) x :=
-    hA.sub continuousAt_const
-  exact (continuousAt_const.mul hA).mul (((hD d₁).inv₀ h₁).sub ((hD d₀).inv₀ h₀))
-
 private theorem continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero
     (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ)
     (hmetal : |m| < probeEnergy)
@@ -207,28 +196,15 @@ private theorem continuousAt_zeroBroadeningSameSideRadialEndpoint_disorder_zero
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary] using
       (show (((probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0 by
         exact_mod_cast hp)
-  have hc (z : ℂ) : Continuous (fun _ : ℝ => z) := continuous_const
-  have hscale : Continuous (fun W : ℝ =>
-      ((W * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.comp (continuous_id.mul continuous_const)
-  let B := finiteCutoffContinuumBornDenominatorIntegralBoundaryValue side v m probeEnergy pMax
-  have hE : Continuous (fun W : ℝ =>
-      finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-        side v m probeEnergy W hbar pMax) := by
-    change Continuous (fun W : ℝ => (probeEnergy : ℂ) -
-      ((W * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) * ((probeEnergy : ℂ) * B))
-    exact (hc (probeEnergy : ℂ)).sub (hscale.mul (hc ((probeEnergy : ℂ) * B)))
-  have hM : Continuous (fun W : ℝ =>
+  have hA : ContinuousAt A 0 := by
+    unfold A finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-        side v m probeEnergy W hbar pMax) := by
-    change Continuous (fun W : ℝ => (m : ℂ) +
-      ((W * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) * ((m : ℂ) * B))
-    exact (hc (m : ℂ)).add (hscale.mul (hc ((m : ℂ) * B)))
-  have hA : ContinuousAt A 0 := ((hE.pow 2).sub (hM.pow 2)).continuousAt
-  exact continuousAt_sameSideEndpoint (((2 * v ^ 2 : ℝ) : ℂ)⁻¹)
-    ((v ^ 2 * (0 : ℝ) ^ 2 : ℝ) : ℂ) ((v ^ 2 * pMax ^ 2 : ℝ) : ℂ) hA
-    (hden 0 (by simpa using ne_of_gt hgap))
-    (hden pMax (ne_of_lt (sub_neg.mpr hcutoff)))
+    fun_prop
+  have hD (p : ℝ) (hp : probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2 ≠ 0) :
+      ContinuousAt (fun W => (A W - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) 0 :=
+    (hA.sub continuousAt_const).inv₀ (hden p hp)
+  exact (continuousAt_const.mul hA).mul
+    ((hD pMax (ne_of_lt (sub_neg.mpr hcutoff))).sub (hD 0 (by simpa using ne_of_gt hgap)))
 
 /-- The zero-broadening same-side endpoint stays finite as disorder vanishes, so multiplying it by
 the disorder strength sends it to zero. -/
