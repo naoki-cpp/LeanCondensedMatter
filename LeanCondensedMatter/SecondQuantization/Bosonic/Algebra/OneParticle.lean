@@ -68,10 +68,10 @@ theorem oneParticleEmbedding_mem_supported (v : EuclideanSpace ℂ Mode) :
   exact Finsupp.single_mem_supported ℂ 1 (particleNumber_singleOccupation i)
 
 /-- Second quantization restricts to the original operator on embedded one-boson states. -/
-theorem secondQuantization_comp_oneParticleEmbedding
+theorem dGamma_comp_oneParticleEmbedding
     (T : Module.End ℂ (EuclideanSpace ℂ Mode)) :
-    (secondQuantization T).comp oneParticleEmbedding = oneParticleEmbedding.comp T := by
-  rw [secondQuantization_eq_sum_of_basis (EuclideanSpace.basisFun Mode ℂ)]
+    (dGamma T).comp oneParticleEmbedding = oneParticleEmbedding.comp T := by
+  rw [dGamma_eq_sum_of_basis (EuclideanSpace.basisFun Mode ℂ)]
   apply LinearMap.ext
   intro v
   simp only [Module.End.mul_eq_comp, LinearMap.comp_apply, LinearMap.sum_apply,
