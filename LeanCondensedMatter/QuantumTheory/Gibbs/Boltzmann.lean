@@ -155,13 +155,6 @@ def EigenbasisGibbsEnergyIntegrable (E : ι → ℝ) (β : ℝ) : Prop :=
 noncomputable def eigenbasisGibbsEnergyExpectation (E : ι → ℝ) (β : ℝ) : ℝ :=
   ∑' i, eigenbasisGibbsProbability E β i * E i
 
-/-- Energy integrability gives the expected absolutely convergent spectral series. -/
-theorem hasSum_eigenbasisGibbsEnergyExpectation
-    (E : ι → ℝ) (β : ℝ) (hint : EigenbasisGibbsEnergyIntegrable E β) :
-    HasSum (fun i => eigenbasisGibbsProbability E β i * E i)
-      (eigenbasisGibbsEnergyExpectation E β) := by
-  exact (Summable.of_norm hint).hasSum
-
 /-- The pointwise Shannon-entropy identity for normalized pure-point Gibbs weights. -/
 private theorem negMulLog_eigenbasisGibbsProbability [Nonempty ι]
     (E : ι → ℝ) (β : ℝ) (hsum : EigenbasisGibbsSummable E β) (i : ι) :
@@ -187,8 +180,8 @@ theorem hasSum_negMulLog_eigenbasisGibbsProbability [Nonempty ι]
     HasSum (fun i => Real.negMulLog (eigenbasisGibbsProbability E β i))
       (β * eigenbasisGibbsEnergyExpectation E β +
         Real.log (eigenbasisPartitionFunction E β)) := by
-  simpa only [mul_one] using HasSum.congr_fun
-    (((hasSum_eigenbasisGibbsEnergyExpectation E β hint).mul_left β).add
+  simpa only [mul_one, eigenbasisGibbsEnergyExpectation] using HasSum.congr_fun
+    (((Summable.of_norm hint).hasSum.mul_left β).add
       ((hasSum_eigenbasisGibbsProbability E β hsum).mul_left
         (Real.log (eigenbasisPartitionFunction E β))))
     (fun i => negMulLog_eigenbasisGibbsProbability E β hsum i)
