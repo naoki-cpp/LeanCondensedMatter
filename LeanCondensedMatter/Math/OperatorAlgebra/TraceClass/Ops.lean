@@ -21,17 +21,19 @@ noncomputable section
 
 namespace ContinuousLinearMap
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-/-- Right composition by a bounded operator preserves trace-class membership. -/
-theorem IsTraceClass.comp_right {T : H →L[ℂ] H} (hT : IsTraceClass T)
-    (W : H →L[ℂ] H) : IsTraceClass (T * W) :=
-  (TraceClass.mulRight W (TraceClass.ofOperator T hT)).isTraceClass
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- Left composition by a bounded operator preserves trace-class membership. -/
 theorem IsTraceClass.comp_left (W : H →L[ℂ] H) {T : H →L[ℂ] H}
     (hT : IsTraceClass T) : IsTraceClass (W * T) :=
   (traceClassIdeal H).smul_mem W hT
+
+variable [CompleteSpace H]
+
+/-- Right composition by a bounded operator preserves trace-class membership. -/
+theorem IsTraceClass.comp_right {T : H →L[ℂ] H} (hT : IsTraceClass T)
+    (W : H →L[ℂ] H) : IsTraceClass (T * W) :=
+  (TraceClass.mulRight W (TraceClass.ofOperator T hT)).isTraceClass
 
 /-- If `W` is a contraction, the absolute diagonal pairing with a trace-class operator is bounded
 by the trace norm. -/
@@ -82,8 +84,8 @@ open scoped ComplexOrder in
 /-- The trace of the product of two positive operators is nonnegative when one is trace class. -/
 theorem trace_comp_right_nonneg {T A : H →L[ℂ] H} (hT : IsTraceClass T)
     (hTpos : T.IsPositive) (hA : A.IsPositive) : 0 ≤ (hT.comp_right A).trace := by
-  (hT.trace_comp_comm A).symm ▸
-    TraceClass.trace_smul_nonneg (nonneg_iff_isPositive.mpr hA)
+  rw [hT.trace_comp_comm A]
+  exact TraceClass.trace_smul_nonneg (nonneg_iff_isPositive.mpr hA)
       (T := TraceClass.ofOperator T hT) (nonneg_iff_isPositive.mpr hTpos)
 
 end IsTraceClass
