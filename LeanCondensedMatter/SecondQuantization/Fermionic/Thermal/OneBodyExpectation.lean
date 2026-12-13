@@ -44,7 +44,7 @@ theorem grandCanonicalGibbsExpectation_sum_create_comp_annihilate
     Common.gibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum
         (∑ i ∈ s, ∑ j ∈ s, a i j • (completedCreate i * completedAnnihilate j)) =
-      ∑ i ∈ s, a i i * (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)) := by
+      ∑ i ∈ s, a i i * (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
   classical
   change (Common.grandCanonicalGibbsDensityOperator
       (Config := Occupation Mode) ε β μ hsum).expectation _ = _
