@@ -321,8 +321,10 @@ theorem ExternalInsertion.componentPartition_assembleDiagram
   let v := ExternalInsertion.vertexEquiv π heven σ S
   have h := ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ S
   have hreach (a b : ExternalInsertionVertex E S) :
-      d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 :=
-    SimpleGraph.reachable_iff_same_fiber _ v
+      d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 := by
+    simp only [d, ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram,
+      ExternalInsertionDiagram.ofData_pairing]
+    exact SimpleGraph.reachable_iff_same_fiber _ v
       (fun _ _ ha => PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
         (fun B => (F B).pairing) e v externalInsertionVertexOfLeg
         (fun _ => externalInsertionVertexOfLeg) h ha)
