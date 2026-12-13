@@ -460,38 +460,23 @@ theorem norm_stoneEvolution_apply_sub_le_domain
     Filter.Eventually.of_forall fun r =>
       norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain A hA r t x
 
-/-- For a vector in the generator domain, the limiting evolution is continuous at time zero. -/
-private theorem stoneEvolution_apply_continuousAt_zero_domain
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) :
-    ContinuousAt (fun t : ℝ => stoneEvolution A hA t (x : H)) 0 := by
-  apply continuousAt_of_locally_lipschitz zero_lt_one ‖A x‖
-  intro t _
-  simpa [stoneEvolution_zero, dist_eq_norm, Real.dist_eq] using
-    norm_stoneEvolution_apply_sub_le_domain A hA t x
-
 /-- On the generator domain, the limiting Stone evolution is continuous at every time. -/
 private theorem stoneEvolution_apply_continuous_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) :
     Continuous (fun t : ℝ => stoneEvolution A hA t (x : H)) := by
   rw [continuous_iff_continuousAt]
   intro s
-  have hshift :
-      ContinuousAt (fun t : ℝ => stoneEvolution A hA (t - s) (x : H)) s := by
-    simpa [Function.comp_def] using
-      (stoneEvolution_apply_continuousAt_zero_domain A hA x).comp_of_eq
-        (by fun_prop) (by simp)
-  have hmapped :
-      ContinuousAt
-        (fun t : ℝ =>
-          stoneEvolution A hA s
-            (stoneEvolution A hA (t - s) (x : H))) s := by
-    simpa [Function.comp_def] using
-      (stoneEvolution A hA s).continuous.continuousAt.comp hshift
-  convert hmapped using 1
-  funext t
-  change resolventEvolutionStrongLimit A hA t (x : H) = _
-  simpa only [show s + (t - s) = t by ring] using
-    resolventEvolutionStrongLimit_add_time_apply A hA s (t - s) (x : H)
+  apply continuousAt_of_locally_lipschitz zero_lt_one ‖A x‖
+  intro t _
+  have htime : stoneEvolution A hA t =
+      stoneEvolution A hA s * stoneEvolution A hA (t - s) := by
+    rw [← stoneEvolution_add, add_sub_cancel]
+  rw [Real.dist_eq, dist_eq_norm, htime]
+  change ‖stoneEvolution A hA s (stoneEvolution A hA (t - s) (x : H)) -
+    stoneEvolution A hA s (x : H)‖ ≤ _
+  rw [← (stoneEvolution A hA s).map_sub]
+  exact (resolventEvolutionStrongLimit_apply_norm A hA s _).le.trans
+    (norm_stoneEvolution_apply_sub_le_domain A hA (t - s) x)
 
 /-- The limiting Stone evolution is jointly continuous in the vector and time variables.
 Continuity on the dense generator domain extends to the whole Hilbert space because every time
