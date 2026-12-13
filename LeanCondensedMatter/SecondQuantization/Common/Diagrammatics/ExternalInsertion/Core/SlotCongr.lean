@@ -156,14 +156,18 @@ theorem ExternalInsertionDiagram.slotCongr_trans
 /-- Interaction-slot relabeling induces an isomorphism of vertex graphs. -/
 noncomputable def ExternalInsertionDiagram.slotCongrVertexGraphIso (e : ↥T ≃ ↥U)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T) :
-    d.vertexGraph ≃g (d.slotCongr (M := M) e).vertexGraph := by
-  unfold ExternalInsertionDiagram.vertexGraph
-  simp only [ExternalInsertionDiagram.slotCongr, ExternalInsertionDiagram.ofData_pairing]
-  exact d.pairing.vertexGraphTransportIso (externalInsertionLegCongr (E := E) e)
-    (externalInsertionVertexOfLeg (E := E) (S := T))
-    (externalInsertionVertexOfLeg (E := E) (S := U))
-    (externalInsertionVertexCongr (E := E) e)
-    (externalInsertionVertexOfLeg_externalInsertionLegCongr e)
+    d.vertexGraph ≃g (d.slotCongr (M := M) e).vertexGraph where
+  toEquiv := externalInsertionVertexCongr (E := E) e
+  map_rel_iff' := by
+    intro u v
+    change ((d.slotCongr e).pairing.vertexGraph externalInsertionVertexOfLeg).Adj _ _ ↔
+      (d.pairing.vertexGraph externalInsertionVertexOfLeg).Adj u v
+    simp only [ExternalInsertionDiagram.slotCongr, ExternalInsertionDiagram.ofData_pairing]
+    exact (d.pairing.vertexGraphTransportIso (externalInsertionLegCongr (E := E) e)
+      (externalInsertionVertexOfLeg (E := E) (S := T))
+      (externalInsertionVertexOfLeg (E := E) (S := U))
+      (externalInsertionVertexCongr (E := E) e)
+      (externalInsertionVertexOfLeg_externalInsertionLegCongr e)).map_rel_iff'
 
 /-- The actual external-source connected-component partition is
 invariant when arbitrary quartic interaction vertices are relabeled.
