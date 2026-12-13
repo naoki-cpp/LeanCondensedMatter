@@ -106,9 +106,8 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
           Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
         rw [show -(β : ℂ) * (ε i : ℂ) = -((β : ℂ) * (ε i : ℂ)) by ring,
           Complex.exp_neg]
-        change q⁻¹ / (q⁻¹ - (s.zetaInt : ℂ)) *
-          (match s with | .boson => (-1 : ℂ) | .fermion => 1) =
-            (q - (s.zetaInt : ℂ))⁻¹
+        change q⁻¹ / (q⁻¹ - (s.zetaInt : ℂ)) * _ =
+          (q - (s.zetaInt : ℂ))⁻¹
         rw [he, div_div_eq_mul_div, inv_mul_cancel₀ hq, one_div]
         cases s <;> simp [mul_inv_rev]
       · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
