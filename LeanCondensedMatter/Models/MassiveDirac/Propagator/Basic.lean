@@ -88,11 +88,11 @@ noncomputable def pauliGreenOperatorOfRegulator
     (v m px py probeEnergy regulator : ℝ) : DiracHilbert →L[ℂ] DiracHilbert :=
   pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator • 1 +
     pauliGreenPauliCoefficientOfRegulator .x v m px py probeEnergy regulator •
-      matrixOperator sigmaX +
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX +
     pauliGreenPauliCoefficientOfRegulator .y v m px py probeEnergy regulator •
-      matrixOperator sigmaY +
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY +
     pauliGreenPauliCoefficientOfRegulator .z v m px py probeEnergy regulator •
-      matrixOperator sigmaZ
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ
 
 /-- Physical-side specialization of the Pauli-basis Green operator. -/
 noncomputable def pauliGreenOperator
@@ -105,10 +105,10 @@ noncomputable def pauliGreenOperator
 representative. -/
 theorem hamiltonianOperator_eq_pauli (v m px py : ℝ) :
     hamiltonianOperator v m px py =
-      (((v * px : ℝ) : ℂ)) • matrixOperator sigmaX +
-        (((v * py : ℝ) : ℂ)) • matrixOperator sigmaY +
-          (((m : ℝ) : ℂ)) • matrixOperator sigmaZ := by
-  unfold hamiltonianOperator matrixOperator hamiltonian
+      (((v * px : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX +
+        (((v * py : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY +
+          (((m : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+  unfold hamiltonianOperator hamiltonian
   rw [map_add, map_add, map_smul, map_smul, map_smul]
 
 /-- Transporting `H₀² = E² I` to `DiracHilbert` gives the bounded-operator square identity used by
@@ -117,7 +117,7 @@ theorem hamiltonianOperator_mul_self (v m px py : ℝ) :
     hamiltonianOperator v m px py * hamiltonianOperator v m px py =
       (((energySq v m px py : ℝ) : ℂ)) •
         (1 : DiracHilbert →L[ℂ] DiracHilbert) := by
-  unfold hamiltonianOperator matrixOperator
+  unfold hamiltonianOperator
   rw [← map_mul, hamiltonian_mul_self, map_smul, map_one]
 
 /-- A nonzero signed regulator keeps the quadratic two-band denominator away from zero. -/
@@ -190,13 +190,13 @@ private theorem spectralShift_mul_pauliGreenOperatorOfRegulator
     rw [hdenEq]
     exact pauliGreenDenominatorOfRegulator_ne_zero
       v m px py probeEnergy regulator hregulator
-  have hmatrix := congrArg matrixOperator
+  have hmatrix := congrArg (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
     (InternalSpace.pauliShiftMatrix_mul_closedInverse
       (spectralParameterOfRegulator probeEnergy regulator)
       (((v * px : ℝ) : ℂ)) (((v * py : ℝ) : ℂ)) (((m : ℝ) : ℂ)) hden)
   rw [pauliGreenOperatorOfRegulator_eq_closedForm, ← hdenEq, hamiltonianOperator_eq_pauli,
     Algebra.algebraMap_eq_smul_one]
-  simpa only [matrixOperator, map_mul, map_add, map_sub, map_smul, map_one] using hmatrix
+  simpa only [map_mul, map_add, map_sub, map_smul, map_one] using hmatrix
 
 /-- The resolvent at an arbitrary nonzero signed regulator equals the explicit Pauli Green operator. -/
 theorem resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator

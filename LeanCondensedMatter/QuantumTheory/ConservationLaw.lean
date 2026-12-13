@@ -84,6 +84,17 @@ theorem heisenbergDerivation_symmetrizedProduct
   congr 1
   abel
 
+/-- Conventional current of an arbitrary observable `m` for a supplied velocity `v`,
+`J(v,m) = {v,m}/2`. This is the shared velocity-current vertex for charge
+(`m = q • 1`), spin and orbital transport, independently of the Hamiltonian,
+representation and particle statistics. It is a bilinear specialization of the
+symmetric product, not a new algebraic operation or a claim of a source-free
+local continuity equation. For a one-body observable, form this product before
+second quantization. A spin-pumping interface flux may instead require
+`finiteBondTransport` or a regional balance law. -/
+noncomputable abbrev conventionalCurrent : 𝒜 →ₗ[ℂ] 𝒜 →ₗ[ℂ] 𝒜 :=
+  LinearMap.symmetrizedProduct (K := ℂ)
+
 /-- The Heisenberg derivative of the symmetric
 position--observable dipole. Taking `m` to be a spin or orbital-angular-momentum
 component recovers the dipole-derivative observable used for the proper current of Shi et al. (2006)
@@ -104,7 +115,7 @@ assert origin independence or a local source-free balance. -/
 theorem dipoleDerivative_eq_transport_add_sourceMoment
     (ℏ : ℝ) (h X m : 𝒜) :
     dipoleDerivative ℏ h X m =
-      LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h X) m +
+      conventionalCurrent (heisenbergDerivation ℏ h X) m +
         LinearMap.symmetrizedProduct (K := ℂ) X (heisenbergDerivation ℏ h m) :=
   heisenbergDerivation_symmetrizedProduct ℏ h X m
 

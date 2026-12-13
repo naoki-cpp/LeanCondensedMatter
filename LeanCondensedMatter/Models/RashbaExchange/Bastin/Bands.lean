@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Transport.Resolvent.Spectral
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
@@ -31,8 +33,12 @@ noncomputable def bastinBandPairContribution
     (px py probeEnergy broadening : ℝ) : ℂ :=
   scalarBastinBandPairContribution (bandEnergy params source px py)
     (bandEnergy params target px py) probeEnergy broadening
-    (currentBandBlockTrace params μ ν source target px py)
-    (currentBandBlockTrace params ν μ source target px py)
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+      (bandProjectorOperator params target px py) (currentBoundedOperator params μ px py)
+      (bandProjectorOperator params source px py) (currentBoundedOperator params ν px py))
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+      (bandProjectorOperator params target px py) (currentBoundedOperator params ν px py)
+      (bandProjectorOperator params source px py) (currentBoundedOperator params μ px py))
 
 /-- Both diagonal band pairs of the finite-broadening Hall trace. -/
 noncomputable def diagonalBastinTraceContribution
@@ -56,8 +62,12 @@ noncomputable def projectorBastinTraceIntegrandFor
     (bastinOperatorKernelFromPropagators
       (currentBoundedOperator params μ px py)
       (currentBoundedOperator params ν px py)
-      (projectorResolvent (spectralParameter .retarded probeEnergy broadening) params px py)
-      (projectorResolvent (spectralParameter .advanced probeEnergy broadening) params px py))
+      (spectralProjectorResolvent (spectralParameter .retarded probeEnergy broadening)
+        (fun band => bandProjectorOperator params band px py)
+        (fun band => bandEnergy params band px py))
+      (spectralProjectorResolvent (spectralParameter .advanced probeEnergy broadening)
+        (fun band => bandProjectorOperator params band px py)
+        (fun band => bandEnergy params band px py)))
 
 /-- Exact ordered source/target band-pair expansion for arbitrary current directions. -/
 theorem projectorBastinTraceIntegrandFor_eq_band_sum
@@ -68,8 +78,8 @@ theorem projectorBastinTraceIntegrandFor_eq_band_sum
         bastinBandPairContribution params μ ν source target
           px py probeEnergy broadening := by
   unfold projectorBastinTraceIntegrandFor bastinOperatorKernelFromPropagators
-    projectorResolvent
-  simpa only [bastinBandPairContribution, scalarBastinBandPairContribution, currentBandBlockTrace,
+    spectralProjectorResolvent
+  simpa only [bastinBandPairContribution, scalarBastinBandPairContribution, Algebra.projectorBlockTrace,
     scalarSpectralDifferenceCoefficient] using
     (finiteProjectorBastinTrace_eq_band_sum
       (P := fun band : TwoBand => bandProjectorOperator params band px py)
@@ -120,7 +130,7 @@ theorem regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrandFor
         probeEnergy broadening =
       projectorBastinTraceIntegrandFor params μ ν px py probeEnergy broadening := by
   simpa only [projectorBastinTraceIntegrandFor, bastinOperatorKernelFromPropagators,
-    projectorResolvent] using
+    spectralProjectorResolvent] using
     (QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum
       (hamiltonianOperator params px py) (hamiltonianOperator_isSelfAdjoint params px py)
       (fun band : TwoBand => bandProjectorOperator params band px py)
@@ -160,7 +170,11 @@ theorem bastinBandPairContribution_diagonal_swap
         px py probeEnergy broadening := by
   unfold bastinBandPairContribution scalarBastinBandPairContribution
   dsimp
-  rw [currentBandBlockTrace_swap params μ ν band band px py]
+  rw [Algebra.projectorBlockTrace_swap
+      (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+      ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm
+      (bandProjectorOperator params band px py) (currentBoundedOperator params ν px py)
+      (bandProjectorOperator params band px py) (currentBoundedOperator params μ px py)]
 
 /-- Diagonal Bastin band pairs cancel identically in the current-antisymmetric
 Hall kernel, even at finite broadening. No energy-integrability assumption is used. -/

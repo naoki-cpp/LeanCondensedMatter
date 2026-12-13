@@ -27,27 +27,10 @@ variable {n : ℕ}
 private def pairSlotIndexEquiv (n : ℕ) : Fin (2 * n) ≃ Fin n × Fin 2 :=
   FiniteIndex.blockEquiv (by ring)
 
-private theorem pairSlotIndexEquiv_symm_lt_iff (n : ℕ) (x y : Fin n × Fin 2) :
-    (pairSlotIndexEquiv n).symm x < (pairSlotIndexEquiv n).symm y ↔
-      x.1 < y.1 ∨ (x.1 = y.1 ∧ x.2 < y.2) := by
-  simpa [pairSlotIndexEquiv] using
-    (FiniteIndex.blockEquiv_lt_iff (by ring : 2 * n = n * 2)
-      ((pairSlotIndexEquiv n).symm x) ((pairSlotIndexEquiv n).symm y))
-
-private def blockPos (τ : Equiv.Perm (Fin (2 * n))) (x : Fin n × Fin 2) : Fin (2 * n) :=
-  τ ((pairSlotIndexEquiv n).symm x)
-
 /-- The two ambient positions carried by the `k`-th two-element block, in slot order. -/
 def blockPair (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n) : Fin (2 * n) × Fin (2 * n) :=
-  (blockPos τ (k, 0), blockPos τ (k, 1))
-
-/-- The two positions of a block, written through the block-slot presentation. `blockPos` is an
-implementation detail, so this is how a caller outside this module computes a `blockPair`. -/
-theorem blockPair_apply (τ : Equiv.Perm (Fin (2 * n))) (k : Fin n) :
-    blockPair τ k =
-      (τ ((FiniteIndex.blockEquiv (by ring : 2 * n = n * 2)).symm (k, 0)),
-        τ ((FiniteIndex.blockEquiv (by ring : 2 * n = n * 2)).symm (k, 1))) :=
-  rfl
+  (τ ((FiniteIndex.blockEquiv (by ring : 2 * n = n * 2)).symm (k, 0)),
+    τ ((FiniteIndex.blockEquiv (by ring : 2 * n = n * 2)).symm (k, 1)))
 
 private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
     Equiv.Perm.sign τ =
@@ -60,20 +43,20 @@ private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
   have horder (k l : Fin n) (h : l < k) (s t : Fin 2) :
       ¬ e ⟨k, s⟩ < e ⟨l, t⟩ := by
     change ¬ (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (l, t)
-    rw [pairSlotIndexEquiv_symm_lt_iff]
-    rintro (hlt | ⟨heq, -⟩)
-    · exact absurd hlt (asymm h)
-    · exact absurd heq (Ne.symm (ne_of_lt h))
+    exact fun hlt => (lt_asymm h)
+      ((FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne
+        (by ring : 2 * n = n * 2) k l s t (ne_of_gt h)).1 hlt)
   have hrel : e.symm.trans f = τ := by
-    ext x
-    simp [f]
+    rw [show f = e.trans τ from rfl, ← Equiv.trans_assoc, Equiv.symm_trans_self,
+      Equiv.refl_trans]
   have hsign := sign_relative_eq_pow_orderedFamilyInversions e f horder
   rw [hrel] at hsign
   have hdiag (k : Fin n) : relativeBlockInversionCount e f k k =
       (if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) := by
     have hlt (s t : Fin 2) : (e ⟨k, s⟩ < e ⟨k, t⟩) ↔ s < t := by
       change (pairSlotIndexEquiv n).symm (k, s) < (pairSlotIndexEquiv n).symm (k, t) ↔ s < t
-      simp [pairSlotIndexEquiv_symm_lt_iff]
+      exact FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq
+        (by ring : 2 * n = n * 2) (k, s) (k, t) rfl
     simp only [relativeBlockInversionCount, hlt, Fin.sum_univ_two,
       show ¬ (0 : Fin 2) < 0 by decide, show (0 : Fin 2) < 1 by decide,
       show ¬ (1 : Fin 2) < 0 by decide, show ¬ (1 : Fin 2) < 1 by decide,
@@ -83,11 +66,12 @@ private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
       relativeBlockInversionCount e f k l =
         pairEndpointInversionCount (blockPair τ k) (blockPair τ l) := by
     have hpos (s t : Fin 2) : e ⟨k, s⟩ < e ⟨l, t⟩ :=
-      (pairSlotIndexEquiv_symm_lt_iff n (k, s) (l, t)).2 (Or.inl h)
-    have hf (i : Fin n) (s : Fin 2) : f ⟨i, s⟩ = blockPos τ (i, s) := rfl
-    simp only [relativeBlockInversionCount, hpos, ite_true, hf,
+      (FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne
+        (by ring : 2 * n = n * 2) k l s t h.ne).2 h
+    simp only [relativeBlockInversionCount, hpos, ite_true,
       pairEndpointInversionCount, Fin.sum_univ_two,
       pairEndpointAt_zero, pairEndpointAt_one, blockPair]
+    rfl
   rw [hsign]
   simp_rw [hdiag]
   rw [show (∑ k : Fin n, ∑ l ∈ Finset.Ioi k, relativeBlockInversionCount e f k l) =

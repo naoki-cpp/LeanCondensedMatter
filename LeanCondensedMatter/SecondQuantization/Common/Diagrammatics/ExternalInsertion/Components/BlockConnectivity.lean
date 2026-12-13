@@ -77,6 +77,63 @@ theorem ExternalInsertionBlockLayout.sourceEquiv_fst
       layout.partition.part e := by
   rfl
 
+open Classical in
+/-- The ordinary partition of all vertices prescribed by the external blocks
+and their interaction fibers. The partition is independent of the labels and pairings. -/
+noncomputable def ExternalInsertionBlockLayout.vertexPartition
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
+    Finpartition (Finset.univ : Finset (ExternalInsertionVertex E S)) :=
+  Finpartition.ofSetoid {
+    r := fun v w => (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1
+    iseqv := ⟨fun _ => rfl, fun h => h.symm, fun h k => h.trans k⟩
+  }
+
+/-- The prescribed partition is the fiber partition of the vertex coordinates. -/
+theorem ExternalInsertionBlockLayout.mem_vertexPartition_part
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (v w : ExternalInsertionVertex E S) :
+    w ∈ (layout.vertexPartition S).part v ↔
+      (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
+  classical
+  unfold ExternalInsertionBlockLayout.vertexPartition
+  rw [Finpartition.mem_part_ofSetoid_iff_rel]
+  rfl
+
+/-- The full vertex partition of a connected assembly is its prescribed
+finite partition, rather than a separate recovered layout. -/
+theorem ExternalInsertionBlockLayout.componentPartition_assembleDiagram
+    {ExternalLabel InternalLabel : Type*}
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (F : ∀ B : layout.partition.parts,
+      ExternalInsertionDiagram ExternalLabel InternalLabel
+        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
+    (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
+    (layout.assembleDiagram S F).vertexGraph.componentPartition =
+      layout.vertexPartition S := by
+  apply Finpartition.eq_of_part_eq_on
+  intro v _
+  ext w
+  change w ∈ (layout.assembleDiagram S F).vertexGraph.componentBlock v ↔ _
+  rw [(layout.assembleDiagram S F).vertexGraph.mem_componentBlock,
+    (layout.assembleDiagram S F).vertexGraph.reachable_comm,
+    layout.assembleDiagram_reachable_iff_same_block S F hconnected,
+    layout.mem_vertexPartition_part]
+
+/-- The external projection of a prescribed full vertex block is exactly
+the external partition block containing the same vertex. -/
+theorem ExternalInsertionBlockLayout.vertexPartition_part_toLeft
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (v : ExternalInsertionVertex E S) :
+    ((layout.vertexPartition S).part v).toLeft =
+      ((layout.vertexEquiv S v).1 : Finset (Fin (2 * E))) := by
+  classical
+  ext e
+  rw [Finset.mem_toLeft, layout.mem_vertexPartition_part,
+    layout.vertexEquiv_external]
+  change (layout.vertexEquiv S v).1 = (layout.sourceEquiv e).1 ↔ _
+  rw [eq_comm, Subtype.ext_iff, layout.sourceEquiv_fst]
+  exact layout.partition.part_eq_iff_mem (layout.vertexEquiv S v).1.2
+
 /-- Independent assembly of preconnected local diagrams has exactly the
 prescribed external connected-component partition. This is a statement
 about actual assembled pairings, not a postulated partition of diagrams. -/
@@ -89,21 +146,12 @@ theorem ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
     externalComponentPartition (layout.assembleDiagram S F).vertexGraph =
       layout.partition := by
-  classical
-  have howner (e f : Fin (2 * E)) :
-      (layout.sourceEquiv e).1 = (layout.sourceEquiv f).1 ↔
-        f ∈ layout.partition.part e := by
-    rw [Subtype.ext_iff, layout.sourceEquiv_fst, layout.sourceEquiv_fst, eq_comm]
-    exact (layout.partition.mem_part_iff_part_eq_part
-      (Finset.mem_univ f) (Finset.mem_univ e)).symm
-  have hpart (e : Fin (2 * E)) :
-      (externalComponentPartition (layout.assembleDiagram S F).vertexGraph).part e =
-        layout.partition.part e := by
-    ext f
-    rw [mem_externalComponentPartition_part,
-      layout.assembleDiagram_reachable_iff_same_block S F hconnected]
-    simpa only [layout.vertexEquiv_external] using (howner e f)
-  exact Finpartition.eq_of_part_eq_on _ _ (fun e _ => hpart e)
+  apply Finpartition.eq_of_part_eq_on
+  intro e _
+  rw [externalComponentPartition_part_eq_toLeft_componentBlock]
+  change ((layout.assembleDiagram S F).vertexGraph.componentPartition.part (Sum.inl e)).toLeft = _
+  rw [layout.componentPartition_assembleDiagram S F hconnected,
+    layout.vertexPartition_part_toLeft, layout.vertexEquiv_external, layout.sourceEquiv_fst]
 
 /-- The physical connected component's external sector is exactly
 the prescribed source-partition block. Together with the full-vertex
@@ -349,64 +397,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_injective
     simp only [layout.assembleDiagram_partner] at hp
     exact eq_of_heq (Sigma.mk.inj_iff.mp ((layout.legEquiv S).symm.injective hp)).2
 
-/-- A pairing whose partners stay in their prescribed external blocks
-also preserves the dependent sigma index after transport by the concrete
-flattened-leg equivalence. -/
-private theorem ExternalInsertionBlockLayout.pairingTransport_preserves_block
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hblock : ∀ leg,
-      (layout.legEquiv S (d.pairing.partner leg)).1 =
-        (layout.legEquiv S leg).1) :
-    ∀ x, ((d.pairing.transport (layout.legEquiv S).symm).partner x).1 = x.1 := by
-  intro x
-  have hx := hblock ((layout.legEquiv S).symm x)
-  simpa only [PairingOn.transport_partner, Equiv.symm_symm,
-    Equiv.apply_symm_apply] using hx
-
-/-- Extract a labelled local diagram from a physical pairing respecting a
-prescribed independent-block layout. Local external slots and interaction
-vertices retain their original ambient identities and order; the local
-pairing is obtained by restricting the transported ambient involution. -/
-noncomputable def ExternalInsertionBlockLayout.restrictBlock
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hblock : ∀ leg,
-      (layout.legEquiv S (d.pairing.partner leg)).1 =
-        (layout.legEquiv S leg).1)
-    (B : layout.partition.parts) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel
-      ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B) where
-  externalLabel e := d.externalLabel (layout.sourceEquiv.symm ⟨B, e⟩)
-  vertexLabel v := d.vertexLabel ((layout.interactionEquiv S).symm ⟨B, v⟩)
-  pairing := (d.pairing.transport (layout.legEquiv S).symm).sigmaFiberPairing
-    (layout.pairingTransport_preserves_block S d hblock) B
-
-/-- Reassembly of all restricted labelled blocks recovers exactly the
-original physical diagram, including every label and pairing partner. -/
-theorem ExternalInsertionBlockLayout.assembleDiagram_restrictBlock
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hblock : ∀ leg,
-      (layout.legEquiv S (d.pairing.partner leg)).1 =
-        (layout.legEquiv S leg).1) :
-    layout.assembleDiagram S (layout.restrictBlock S d hblock) = d := by
-  apply ExternalInsertionDiagram.ext
-  · funext e
-    exact congrArg d.externalLabel (layout.sourceEquiv.symm_apply_apply e)
-  · funext v
-    exact congrArg d.vertexLabel ((layout.interactionEquiv S).symm_apply_apply v)
-  · change
-      (PairingOn.sigmaCongrRight (fun B =>
-        (d.pairing.transport (layout.legEquiv S).symm).sigmaFiberPairing
-          (layout.pairingTransport_preserves_block S d hblock) B)).transport
-        (layout.legEquiv S) = d.pairing
-    rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
-    exact (PairingOn.transportEquiv (layout.legEquiv S)).apply_symm_apply d.pairing
-
 /-- The assembled diagram has prescribed external field labels exactly
 when every local block carries the induced increasing-order restriction
 of those labels. No relative ordering of the numerical times is used. -/
@@ -434,215 +424,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_externalLabel_eq_iff
     obtain ⟨⟨B, i⟩, rfl⟩ := layout.sourceEquiv.symm.surjective e
     rw [layout.assembleDiagram_externalLabel]
     exact congrFun (h B) i
-
-/-- A vacuum-free *physical* external-insertion diagram canonically determines
-an independent external-block layout. For occupied interaction vertices the
-owner is their actual graph component, transported to the external partition.
-The anchor supplies an arbitrary default owner only for vertices outside
-the active interaction set; none of these vertices enters the diagram. -/
-noncomputable def ExternalInsertionDiagram.externalBlockLayout
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hVac : HasNoVacuumComponent d.vertexGraph)
-    (anchor : Fin (2 * E)) : ExternalInsertionBlockLayout E N where
-  partition := externalComponentPartition d.vertexGraph
-  evenBlocks := fun B =>
-    d.externalComponentPartition_block_card_even B.1 B.2
-  interactionOwner := fun v =>
-    if hv : v ∈ S then
-      vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
-        ⟨d.vertexGraph.componentBlock (Sum.inr (⟨v, hv⟩ : ↥S)),
-          d.vertexGraph.componentBlock_mem_componentPartition
-            (Sum.inr (⟨v, hv⟩ : ↥S))⟩
-    else
-      ⟨(externalComponentPartition d.vertexGraph).part anchor,
-        (externalComponentPartition d.vertexGraph).part_mem.2
-          (Finset.mem_univ anchor)⟩
-
-/-- On active interaction vertices the layout assignment is the unique
-actual connected component, identified with its external block. -/
-theorem ExternalInsertionDiagram.externalBlockLayout_interactionOwner
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hVac : HasNoVacuumComponent d.vertexGraph)
-    (anchor : Fin (2 * E)) (v : ↥S) :
-    (d.externalBlockLayout hVac anchor).interactionOwner v.1 =
-      vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
-        ⟨d.vertexGraph.componentBlock (Sum.inr v),
-          d.vertexGraph.componentBlock_mem_componentPartition (Sum.inr v)⟩ := by
-  simp [ExternalInsertionDiagram.externalBlockLayout, v.2]
-
-/-- The external block owner of every physical vertex is precisely the
-external support of its actual graph component. This includes occupied
-quartic interaction vertices, not just external source insertions. -/
-theorem ExternalInsertionDiagram.externalBlockLayout_vertexPart
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hVac : HasNoVacuumComponent d.vertexGraph)
-    (anchor : Fin (2 * E)) (v : ExternalInsertionVertex E S) :
-    (((d.externalBlockLayout hVac anchor).vertexEquiv S v).1 :
-      Finset (Fin (2 * E))) = (d.vertexGraph.componentBlock v).toLeft := by
-  cases v with
-  | inl e =>
-      change (d.externalBlockLayout hVac anchor).partition.part e =
-        (d.vertexGraph.componentBlock (Sum.inl e)).toLeft
-      exact externalComponentPartition_part_eq_toLeft_componentBlock d.vertexGraph e
-  | inr w =>
-      change ((d.externalBlockLayout hVac anchor).interactionOwner w.1).1 =
-        (d.vertexGraph.componentBlock (Sum.inr w)).toLeft
-      rw [d.externalBlockLayout_interactionOwner hVac anchor w]
-      exact vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac _
-
-/-- In a vacuum-free physical diagram, two vertices are reachable
-precisely when their canonical external-block owners agree. This uses the
-injectivity of the equivalence between actual graph components and external
-partition parts, rather than assuming equal external support determines
-connectivity for arbitrary graphs. -/
-theorem ExternalInsertionDiagram.reachable_iff_externalBlockLayout_same_block
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hVac : HasNoVacuumComponent d.vertexGraph)
-    (anchor : Fin (2 * E)) (v w : ExternalInsertionVertex E S) :
-    d.vertexGraph.Reachable v w ↔
-      ((d.externalBlockLayout hVac anchor).vertexEquiv S v).1 =
-        ((d.externalBlockLayout hVac anchor).vertexEquiv S w).1 := by
-  let e := vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
-  let C (x : ExternalInsertionVertex E S) : d.vertexGraph.componentPartition.parts :=
-    ⟨d.vertexGraph.componentBlock x,
-      d.vertexGraph.componentBlock_mem_componentPartition x⟩
-  have howner (x : ExternalInsertionVertex E S) :
-      ((d.externalBlockLayout hVac anchor).vertexEquiv S x).1 = e (C x) := by
-    apply Subtype.ext
-    exact (d.externalBlockLayout_vertexPart hVac anchor x).trans
-      (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac (C x)).symm
-  rw [howner v, howner w]
-  change d.vertexGraph.Reachable v w ↔ e (C v) = e (C w)
-  rw [e.injective.eq_iff, Subtype.ext_iff,
-    d.vertexGraph.componentBlock_eq_iff_reachable]
-
-/-- The physical component layout does not split a paired propagator
-between external blocks: both endpoints of every pair lie in the
-same actual graph component, hence in its same external block. -/
-theorem ExternalInsertionDiagram.externalBlockLayout_partner_block
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hVac : HasNoVacuumComponent d.vertexGraph)
-    (anchor : Fin (2 * E))
-    (leg : Fin (2 * (2 * S.card + E))) :
-    ((d.externalBlockLayout hVac anchor).legEquiv S
-      (d.pairing.partner leg)).1 =
-      ((d.externalBlockLayout hVac anchor).legEquiv S leg).1 := by
-  let layout := d.externalBlockLayout hVac anchor
-  calc
-    (layout.legEquiv S (d.pairing.partner leg)).1 =
-        (layout.vertexEquiv S (externalInsertionVertexOfLeg (d.pairing.partner leg))).1 :=
-      (congrArg Sigma.fst (layout.vertexEquiv_vertexOfLeg S (d.pairing.partner leg))).symm
-    _ = (layout.vertexEquiv S (externalInsertionVertexOfLeg leg)).1 :=
-      (d.reachable_iff_externalBlockLayout_same_block hVac anchor _ _).mp
-        (d.pairing.vertexGraph_reachable_partner (externalInsertionVertexOfLeg (E := E)) leg)
-    _ = _ := congrArg Sigma.fst (layout.vertexEquiv_vertexOfLeg S leg)
-
-/-- Every extracted physical block is connected by the intrinsic vertex-diagram
-component restriction. The local flattened coordinates merely identify its graph. -/
-theorem ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected
-    {ExternalLabel InternalLabel : Type*} {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hVac : HasNoVacuumComponent d.vertexGraph)
-    (anchor : Fin (2 * E))
-    (B : (d.externalBlockLayout hVac anchor).partition.parts) :
-    ((d.externalBlockLayout hVac anchor).restrictBlock S d
-      (d.externalBlockLayout_partner_block hVac anchor) B).vertexGraph.Preconnected := by
-  classical
-  let layout := d.externalBlockLayout hVac anchor
-  let F := layout.restrictBlock S d (d.externalBlockLayout_partner_block hVac anchor)
-  have hRound : layout.assembleDiagram S F = d :=
-    layout.assembleDiagram_restrictBlock S d (d.externalBlockLayout_partner_block hVac anchor)
-  let e := vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
-  let C := e.symm B
-  have howner (x : ExternalInsertionVertex E S) :
-      (layout.vertexEquiv S x).1 = B ↔ x ∈ C.1 := by
-    have hx : (layout.vertexEquiv S x).1 = e
-        ⟨d.vertexGraph.componentBlock x, d.vertexGraph.componentBlock_mem_componentPartition x⟩ :=
-      Subtype.ext ((d.externalBlockLayout_vertexPart hVac anchor x).trans
-        (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac
-          ⟨d.vertexGraph.componentBlock x, d.vertexGraph.componentBlock_mem_componentPartition x⟩).symm)
-    rw [hx]
-    calc
-      _ ↔ (⟨d.vertexGraph.componentBlock x,
-          d.vertexGraph.componentBlock_mem_componentPartition x⟩ :
-            d.vertexGraph.componentPartition.parts) = C :=
-        ⟨fun h => e.injective (h.trans (e.apply_symm_apply B).symm),
-          fun h => (congrArg e h).trans (e.apply_symm_apply B)⟩
-      _ ↔ _ := by
-        rw [Subtype.ext_iff]
-        exact d.vertexGraph.componentBlock_eq_iff_mem C.2 x
-  let j : ↥C.1 ≃ ExternalInsertionVertex (B.1.card / 2) (layout.interactionBlock S B) :=
-    ((layout.vertexEquiv S).subtypeEquiv (fun x => (howner x).symm)).trans
-      (Equiv.sigmaSubtype B)
-  let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
-  have hC : C.1 ∈ D.vertexGraph.componentPartitionOn.parts := by
-    rw [d.vertexDiagram_componentPartition]
-    exact C.2
-  let φ : (F B).vertexGraph ≃g (D.restrictComponent hC).vertexGraph :=
-    { toEquiv := j.symm
-      map_rel_iff' := by
-        intro u v
-        rw [D.restrictComponent_adj_iff hC]
-        change D.vertexGraph.Adj
-            (d.vertexDiagramGraphIso ((layout.vertexEquiv S).symm ⟨B, u⟩))
-            (d.vertexDiagramGraphIso ((layout.vertexEquiv S).symm ⟨B, v⟩)) ↔ _
-        refine d.vertexDiagramGraphIso.map_rel_iff'.trans ?_
-        have hadj :
-            (layout.assembleDiagram S F).vertexGraph.Adj
-              ((layout.vertexEquiv S).symm ⟨B, u⟩)
-              ((layout.vertexEquiv S).symm ⟨B, v⟩) ↔
-            (F B).vertexGraph.Adj u v :=
-          (layout.blockGraphEmbedding S F B).map_adj_iff
-        rw [hRound] at hadj
-        exact hadj }
-  exact φ.preconnected_iff.mpr (D.restrictComponent_isConnected hC).1
-
-/-- For an assembly of connected local diagrams, extracting the physical
-external-component layout recovers the originally assigned block of every
-*active* interaction vertex. An assignment on inactive ambient vertices is
-irrelevant; at full interaction order there are no inactive vertices. -/
-theorem ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
-    (anchor : Fin (2 * E)) (v : ↥S) :
-    (((layout.assembleDiagram S F).externalBlockLayout
-        (layout.hasNoVacuumComponent_assembleDiagram S F hconnected) anchor).interactionOwner v.1 :
-          Finset (Fin (2 * E))) =
-      (layout.interactionOwner v.1 : Finset (Fin (2 * E))) := by
-  let d := layout.assembleDiagram S F
-  let hVac := layout.hasNoVacuumComponent_assembleDiagram S F hconnected
-  let physical := d.externalBlockLayout hVac anchor
-  obtain ⟨e, hReach⟩ := hVac v
-  have hsource : (layout.sourceEquiv e).1 = layout.interactionOwner v.1 := by
-    have heq : (layout.sourceEquiv e).1 = (layout.interactionEquiv S v).1 := by
-      simpa only [layout.vertexEquiv_external, layout.vertexEquiv_interaction] using
-        (layout.assembleDiagram_reachable_iff_same_block S F hconnected
-          (Sum.inl e) (Sum.inr v)).mp hReach
-    exact heq.trans (by rfl)
-  have hphysical : (physical.sourceEquiv e).1 = physical.interactionOwner v.1 := by
-    have heq : (physical.vertexEquiv S (Sum.inl e)).1 =
-        (physical.vertexEquiv S (Sum.inr v)).1 :=
-      (d.reachable_iff_externalBlockLayout_same_block hVac anchor
-        (Sum.inl e) (Sum.inr v)).mp hReach
-    rw [physical.vertexEquiv_external, physical.vertexEquiv_interaction] at heq
-    exact heq.trans (by rfl)
-  calc
-    _ = physical.partition.part e :=
-      (congrArg Subtype.val hphysical).symm.trans (physical.sourceEquiv_fst e)
-    _ = layout.partition.part e := by
-      change (externalComponentPartition d.vertexGraph).part e = _
-      rw [layout.externalComponentPartition_assembleDiagram S F hconnected]
-    _ = _ := (layout.sourceEquiv_fst e).symm.trans (congrArg Subtype.val hsource)
-
 
 /-- Restriction of any external-slot family to a component of an assembly agrees
 with the independently assigned block enumeration. -/

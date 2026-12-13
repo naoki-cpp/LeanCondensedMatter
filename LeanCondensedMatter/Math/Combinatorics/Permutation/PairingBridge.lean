@@ -170,8 +170,7 @@ private noncomputable def sideListingPerm (e : SideSplitting m) (σ : Equiv.Perm
 private theorem blockPair_sideListingPerm (e : SideSplitting m) (σ : Equiv.Perm (Fin m))
     (k : Fin m) :
     blockPair (sideListingPerm e σ) k = (e (Sum.inl k), e (Sum.inr (σ k))) := by
-  rw [blockPair_apply]
-  simp [sideListingPerm, sideListingEquiv, blockSideEquiv, finTwoEquiv]
+  simp [blockPair, sideListingPerm, sideListingEquiv, blockSideEquiv, finTwoEquiv]
 
 private noncomputable def baseListingPerm (e : SideSplitting m) : Equiv.Perm (Fin (2 * m)) :=
   (sideListingEquiv m).trans e

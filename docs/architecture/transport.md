@@ -220,6 +220,14 @@ coboundary on all ordered pairs (compare [*Information geometry of dynamics on g
 The half-weighted pair flux is a double-counting convention for antisymmetric
 pair data over fields of characteristic other than two, not a locality theorem.
 
+`QuantumTheory.ConservationLaw.conventionalCurrent` is the shared bilinear
+velocity-current vertex `J(v,m) = {v,m}/2` for arbitrary transported observables.
+It is definitionally the mathematical symmetric product; charge, spin, orbital,
+and exchange-driven spin-pumping responses use the same API. Form a one-body
+current before applying the fermionic one-body lift, which is not multiplicative.
+For interface transport the regional or bond flux must be identified separately;
+a supplied velocity vertex alone does not imply a local source-free balance.
+
 The primary source-free flux is the total localized evolution on differential tests
 when the source factors through them (`FluxBalanceLaw.absorbSource`).
 `QuantumTheory.ConservationLaw.dipoleDerivative_eq_current` identifies the dipole
@@ -486,10 +494,12 @@ Pauli integration identities with explicit entrywise integrability.
 
 Concrete models may consume generic Transport and Analysis results, but reusable mathematics or
 transport infrastructure should be moved upstream rather than duplicated in a concrete model.
-Massive-Dirac Bastin band, pole, and Berry calculations consume the ordered
-`Model.OperatorSpectral.currentBandBlockTrace` directly. The finite band-sum expansion
-normalizes its current-first trace order locally using finite trace cyclicity; it does
-not expose a second trace representation to downstream consumers.
+Bastin band, pole, and Berry calculations in both two-band models consume
+`Algebra.projectorBlockTrace` with the appropriate matrix or bounded-operator trace.
+Its cyclicity is independent of the model, spectral assumptions, and the choice of
+measured and perturbing observables. The finite band-sum expansion uses the same
+ordered block. Both models use `spectralProjectorResolvent` for finite spectral sums;
+the eigenbasis Středa trace uses `scalarResolventCoefficient` directly.
 The canonical top-level owner of all three concrete benchmark families is `Models`;
 `Transport` contains only reusable model-independent theory.
 

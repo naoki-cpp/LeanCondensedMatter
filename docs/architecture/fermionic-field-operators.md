@@ -39,8 +39,8 @@ operator realization.
 
 Mathlib's `ExteriorAlgebra.map` is the canonical lift of a one-particle linear map; no parallel
 Fock-map definition is needed. `AlgebraicFock.SecondQuantization` supplies its compatibility
-with `dGamma`: one-particle intertwiners lift to Fock-space intertwiners, and linear equivalences
-give covariance under conjugation. This algebraic transport does not by itself establish a Hilbert
+with `dGamma`: `map_dGamma` lifts one-particle intertwiners, including invertible coordinate
+changes, to Fock-space intertwiners. This algebraic transport does not by itself establish a Hilbert
 isometry or a transformation law for Gibbs density operators.
 
 The diagonal specialization `occupationConjugate_dGamma_eq_diagonalOperator` uses only the
@@ -51,6 +51,14 @@ This follows the number-operator convention of Dereziński,
 [*Introduction to Representations of the Canonical Commutation and Anticommutation Relations*](https://arxiv.org/abs/math-ph/0511030),
 Sect. 5.2. It is an algebraic identity; equality of unbounded completed operators also requires
 control of their domains.
+
+The sharp-`N` configuration type `Common.ParticleNumberSector` indexes basis states, not
+vectors in the entire particle-number subspace. The theorem `Fermionic.eigenspace_totalNumberOperator`
+identifies that subspace with the range of the existing `Finsupp.fiberProjection` for the
+particle-number grading. It specializes the general diagonal-operator eigenspace theorem
+`Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection` and does not require a finite
+mode space. See also Dereziński, Sect. 5.2, for the action of the number operator on fixed-particle
+sectors. No separate sector-subspace definition is needed.
 
 `AlgebraicFock.Annihilation` also owns transport of dual contraction: pulling a covector back along
 a one-particle linear map makes annihilation commute with the exterior lift. For a one-particle

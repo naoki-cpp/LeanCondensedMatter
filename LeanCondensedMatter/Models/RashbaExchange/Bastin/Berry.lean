@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Transport.Resolvent.Spectral
 import LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.RashbaExchange.Current
@@ -27,11 +29,14 @@ open QuantumTheory.Transport QuantumTheory.TwoBand
 force-matrix numerator. -/
 theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
     (params : Parameters) (μ ν : Fin 2) (band : TwoBand) (px py : ℝ) :
-    currentBandBlockTrace params μ ν band (oppositeBand band) px py =
+    Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+      (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params μ px py)
+      (bandProjectorOperator params band px py) (currentBoundedOperator params ν px py) =
       (((params.signedCharge ^ 2 : ℝ) : ℂ)) *
-        forceMatrixTraceNumerator params μ ν band px py := by
-  unfold currentBandBlockTrace bandProjectorOperator currentBoundedOperator currentOperator
-    matrixOperator forceMatrixTraceNumerator
+        Algebra.projectorBlockTrace Matrix.trace
+          (bandProjector params (oppositeBand band) px py) (velocityOperator params μ px py)
+          (bandProjector params band px py) (velocityOperator params ν px py) := by
+  unfold Algebra.projectorBlockTrace bandProjectorOperator currentBoundedOperator currentOperator
   rw [← map_mul, ← map_mul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM]
   simp only [mul_smul_comm, smul_mul_assoc, smul_smul, Matrix.trace_smul, smul_eq_mul,
     pow_two, Complex.ofReal_mul]
@@ -41,7 +46,9 @@ closed Rashba-exchange Berry curvature. -/
 theorem two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature
     (params : Parameters) (band : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
-    2 * (currentBandBlockTrace params 0 1 band (oppositeBand band) px py).im /
+    2 * (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+      (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py)
+      (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)).im /
         interbandEnergyGap params band px py ^ 2 =
       params.signedCharge ^ 2 * berryCurvature params band px py := by
   rw [currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
@@ -56,8 +63,12 @@ by its squared interband gap, is minus signed-charge-squared Berry curvature. -/
 theorem interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
     (params : Parameters) (band : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
-    (currentBandBlockTrace params 0 1 (oppositeBand band) band px py -
-      currentBandBlockTrace params 1 0 (oppositeBand band) band px py).im /
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+      (bandProjectorOperator params band px py) (currentBoundedOperator params 0 px py)
+      (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 1 px py) -
+      Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+        (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
+        (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py)).im /
         interbandEnergyGap params band px py ^ 2 =
       -(params.signedCharge ^ 2 * berryCurvature params band px py) := by
   have hband :=
@@ -68,7 +79,11 @@ theorem interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
       params (oppositeBand band) px py hE
   simp only [oppositeBand_oppositeBand, interbandEnergyGap_oppositeBand,
     berryCurvature_oppositeBand, neg_sq] at hopp
-  rw [currentBandBlockTrace_swap params 0 1 (oppositeBand band) band, Complex.sub_im, sub_div]
+  rw [Algebra.projectorBlockTrace_swap
+      (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+      ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm
+      (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
+      (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py), Complex.sub_im, sub_div]
   rw [mul_div_assoc] at hband hopp
   linarith only [hband, hopp]
 
@@ -80,8 +95,12 @@ noncomputable def projectorBastinOperatorIntegrand
   bastinOperatorKernelFromPropagators
     (currentBoundedOperator params 0 px py)
     (currentBoundedOperator params 1 px py)
-    (projectorResolvent (spectralParameter .retarded probeEnergy broadening) params px py)
-    (projectorResolvent (spectralParameter .advanced probeEnergy broadening) params px py)
+    (spectralProjectorResolvent (spectralParameter .retarded probeEnergy broadening)
+        (fun band => bandProjectorOperator params band px py)
+        (fun band => bandEnergy params band px py))
+    (spectralProjectorResolvent (spectralParameter .advanced probeEnergy broadening)
+        (fun band => bandProjectorOperator params band px py)
+        (fun band => bandEnergy params band px py))
 
 /-- Ordinary trace of the projector-expanded Bastin kernel. -/
 noncomputable def projectorBastinTraceIntegrand
@@ -103,7 +122,7 @@ theorem regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
       projectorBastinTraceIntegrand params px py probeEnergy broadening := by
   simpa only [projectorBastinTraceIntegrand,
     projectorBastinOperatorIntegrand, bastinOperatorKernelFromPropagators,
-    projectorResolvent] using
+    spectralProjectorResolvent] using
     (QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum
       (hamiltonianOperator params px py) (hamiltonianOperator_isSelfAdjoint params px py)
       (fun band : TwoBand => bandProjectorOperator params band px py)

@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.DistinguishedBlock
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Ring.Defs
+import Mathlib.Data.Finset.Interval
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Order.Partition.Finpartition
 
@@ -43,7 +44,7 @@ theorem momentFromCumulant_empty (κ : Finset α → R) :
 theorem momentFromCumulant_eq_sum_blockContaining (κ : Finset α → R)
     {s : Finset α} {a : α} (ha : a ∈ s) :
     momentFromCumulant κ s =
-      ∑ B : BlockContaining s a,
+      ∑ B : Set.Icc ({a} : Finset α) s,
         κ B.1 * momentFromCumulant κ (s \ B.1) := by
   classical
   rw [momentFromCumulant_eq_sum, ← Equiv.sum_comp (distinguishedBlockEquiv s a ha).symm,
@@ -82,10 +83,10 @@ theorem momentFromCumulant_eq_of_card_recurrence
     simp [hzero]
   · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hs
     rw [momentFromCumulant_eq_sum_blockContaining _ ha]
-    have hsmall (B : BlockContaining s a) :
+    have hsmall (B : Set.Icc ({a} : Finset α) s) :
         momentFromCumulant (fun T : Finset α => f T.card) (s \ B.1) =
           g (s \ B.1).card :=
-      ih _ (Finset.sdiff_ssubset B.2.1 ⟨a, B.2.2⟩)
+      ih _ (Finset.sdiff_ssubset B.2.2 ⟨a, Finset.singleton_subset_iff.mp B.2.1⟩)
     simp_rw [hsmall]
     rw [sum_blockContaining_card_mul ha f g]
     let n := s.card - 1

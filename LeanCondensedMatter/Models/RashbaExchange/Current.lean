@@ -47,14 +47,14 @@ def currentOperator (params : Parameters) (direction : Fin 2) (px py : ℝ) : In
 noncomputable def currentBoundedOperator
     (params : Parameters) (direction : Fin 2) (px py : ℝ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-  matrixOperator (currentOperator params direction px py)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (currentOperator params direction px py)
 
 @[simp] theorem currentBoundedOperator_eq_charge_smul_velocity
     (params : Parameters) (direction : Fin 2) (px py : ℝ) :
     currentBoundedOperator params direction px py =
       (((params.signedCharge : ℝ) : ℂ)) •
         velocityBoundedOperator params direction px py := by
-  unfold currentBoundedOperator velocityBoundedOperator currentOperator matrixOperator
+  unfold currentBoundedOperator velocityBoundedOperator currentOperator
   rw [map_smul]
 
 /-- When the Rashba coupling vanishes, each in-plane charge-current vertex is a scalar multiple of
@@ -67,32 +67,9 @@ theorem currentBoundedOperator_rashba_zero
         (if direction = 0 then px / params.effectiveMass else py / params.effectiveMass) : ℝ) : ℂ)) •
         (1 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) := by
   fin_cases direction <;>
-    simp [currentBoundedOperator, currentOperator, velocityOperator, matrixOperator, hAlpha,
+    simp [currentBoundedOperator, currentOperator, velocityOperator, hAlpha,
       smul_smul]
 
-/-- Ordered current band block `Tr(P_target j_μ P_source j_ν)`. -/
-noncomputable def currentBandBlockTrace
-    (params : Parameters) (μ ν : Fin 2) (source target : TwoBand) (px py : ℝ) : ℂ :=
-  finiteDimensionalOperatorTrace
-    (bandProjectorOperator params target px py *
-      currentBoundedOperator params μ px py *
-      bandProjectorOperator params source px py *
-      currentBoundedOperator params ν px py)
-
-/-- Cyclicity of finite-dimensional trace exchanges the current directions
-and swaps the ordered band projectors, without complex conjugation. -/
-theorem currentBandBlockTrace_swap
-    (params : Parameters) (μ ν : Fin 2) (source target : TwoBand)
-    (px py : ℝ) :
-    currentBandBlockTrace params ν μ source target px py =
-      currentBandBlockTrace params μ ν target source px py := by
-  unfold currentBandBlockTrace
-  simpa only [mul_assoc] using
-    (finiteDimensionalOperatorTrace_mul_comm
-      (bandProjectorOperator params target px py *
-        currentBoundedOperator params ν px py)
-      (bandProjectorOperator params source px py *
-        currentBoundedOperator params μ px py))
 
 end
 end QuantumTheory.Models.RashbaExchange

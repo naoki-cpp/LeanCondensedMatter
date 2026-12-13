@@ -135,42 +135,9 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
             d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
   let S : Finset (Fin n) := Finset.univ
-  let canonical : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
   let P := {d : {d : ExternalInsertionWickDiagram Mode K n //
     HasNoVacuumComponent d.vertexGraph} //
     externalComponentPartition d.1.vertexGraph = π}
-  let A (d : P) (order : Fin S.card ≃ ↥S) : ℂ :=
-    if d.1.1.externalLabel = labels then
-      d.1.1.orderedDysonAmplitude ε β g times order else 0
-  let C (d : P) : ℂ :=
-    if d.1.1.externalLabel = labels then d.1.1.dysonAmplitude ε β g times else 0
-  have horder (order : Fin S.card ≃ ↥S) :
-      (∑ d : P, C d) = ∑ d : P, A d order := by
-    let e := canonical.symm.trans order
-    let φ : P ≃ P :=
-      ExternalInsertionDiagram.fixedPartitionVacuumFreeSlotCongrEquiv
-        (ExternalLabel := Common.FieldLabel Mode)
-        (InternalLabel := QuarticVertexLabel Mode) e π
-    have he : canonical.trans e = order := by
-      ext i
-      simp [e]
-    refine Fintype.sum_equiv φ C (fun d => A d order) ?_
-    intro d
-    change (if d.1.1.externalLabel = labels then
-        d.1.1.dysonAmplitude ε β g times else 0) =
-      (if (d.1.1.slotCongr e).externalLabel = labels then
-        ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.1.slotCongr e)
-          ε β g times order else 0)
-    rw [ExternalInsertionDiagram.slotCongr_externalLabel]
-    have hamplitude := d.1.1.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude
-      e ε β hβ g times
-    change _ = ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.1.slotCongr e)
-      ε β g times (canonical.trans e) at hamplitude
-    rw [he] at hamplitude
-    exact if_congr Iff.rfl hamplitude rfl
-  have hcard : Fintype.card (Fin S.card ≃ ↥S) = n.factorial := by
-    rw [Fintype.card_equiv canonical, Fintype.card_fin]
-    simp [S]
   rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels
     (fun d : ExternalInsertionWickDiagram Mode K n =>
       ∑ order : Fin S.card ≃ ↥S, d.orderedDysonAmplitude ε β g times order),
@@ -183,21 +150,24 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
           if d.1.externalLabel = labels then
             ∑ order : Fin S.card ≃ ↥S,
               d.1.orderedDysonAmplitude ε β g times order else 0
-        else 0) = ∑ d : P, ∑ order : Fin S.card ≃ ↥S, A d order := by
+        else 0) = ∑ d : P,
+          if d.1.1.externalLabel = labels then
+            ∑ order : Fin S.card ≃ ↥S, d.1.1.orderedDysonAmplitude ε β g times order
+          else 0 := by
     rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
-    apply Finset.sum_congr rfl
-    intro d _
-    by_cases hl : d.1.1.externalLabel = labels <;> simp [A, hl]
   have hright :
       (∑ d : {d : ExternalInsertionWickDiagram Mode K n //
           HasNoVacuumComponent d.vertexGraph},
         if externalComponentPartition d.1.vertexGraph = π then
           if d.1.externalLabel = labels then d.1.dysonAmplitude ε β g times else 0
-        else 0) = ∑ d : P, C d := by
+        else 0) = ∑ d : P, if d.1.1.externalLabel = labels then
+          d.1.1.dysonAmplitude ε β g times else 0 := by
     rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
-  rw [hleft, hright, Finset.sum_comm]
-  simp_rw [← horder]
-  rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
+  rw [hleft, hright]
+  exact sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
+    (fun d : P => d.1.1)
+    (fun e => ExternalInsertionDiagram.fixedPartitionVacuumFreeSlotCongrEquiv e π)
+    (fun _ _ => rfl) ε β hβ g labels times
 
 open Classical in
 /-- The fixed-partition physical order-`n` Dyson fiber is the
@@ -205,7 +175,7 @@ Koszul-signed sum over realizable interaction-size vectors of products
 of connected Dyson coefficients. The integrated interaction-shuffle
 weights are preserved without an additional multiplicity. -/
 theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
-    {K n : ℕ} (anchor : Fin (2 * K))
+    {K n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
@@ -227,16 +197,19 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
                 (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
               else 0 := by
   classical
+  apply mul_left_cancel₀ (show (n.factorial : ℂ) ≠ 0 from by exact_mod_cast Nat.factorial_ne_zero n)
+  rw [← sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
+    π ε β hβ g labels times, Finset.mul_sum]
   let X := ExternalInsertionWickDiagram Mode K n
   let V := {d : X // HasNoVacuumComponent d.vertexGraph}
   let Q : V → Prop := fun d => externalComponentPartition d.1.vertexGraph = π
   let P := {d : V // Q d}
   let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
     (E := K) (N := n) (ExternalLabel := Common.FieldLabel Mode)
-    (InternalLabel := QuarticVertexLabel Mode) anchor π heven
+    (InternalLabel := QuarticVertexLabel Mode) π heven
   let sizeOf : P → π.parts → ℕ := fun d => (e d).1.1
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
-  let amplitude : X → ℂ := fun d => d.dysonAmplitude ε β g times
+  let amplitude : X → ℂ := fun d => ∑ order, d.orderedDysonAmplitude ε β g times order
   let w : V → ℂ := fun d => if d.1.externalLabel = labels then amplitude d.1 else 0
   let weight : P → ℂ := fun d => w d.1
   have hmem (d : P) : sizeOf d ∈ sizes := by
@@ -262,8 +235,8 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       obtain ⟨σ⟩ :=
         Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mpr
           (Finset.mem_piAntidiag.mp hs).1
-      exact ExternalInsertionBlockLayout.sum_physicalFixedSizeDyson_eq_signedProduct
-        anchor π heven σ labels ε β hβ g times
+      exact ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct
+        π heven σ labels ε β hβ g times
 
 /-- Fully external-connected, vacuum-free Dyson coefficient using the actual
 integrated signed Wick diagram amplitude, with all labels and times fixed. -/
@@ -352,7 +325,7 @@ open Classical in
 interaction order is the Koszul-signed Cauchy coefficient of the product
 of connected Dyson diagram series. -/
 theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
-    {K n : ℕ} (anchor : Fin (2 * K))
+    {K n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
@@ -415,7 +388,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
   calc
     _ = ∑ size ∈ sizes, externalPartitionSourceSign π * ∏ B : π.parts, blockCoeff B (size B) :=
       sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
-        anchor π heven ε β hβ g labels times
+        π heven ε β hβ g labels times
     _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, preSeries B) := by
       rw [← Finset.mul_sum, hfactor]
     _ = _ := by rw [hblock]
@@ -425,7 +398,7 @@ open Classical in
 over even external-component partitions of Koszul-signed coefficients
 of products of physically connected external-block Dyson series. -/
 theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionConnectedSeries
-    {K n : ℕ} (anchor : Fin (2 * K))
+    {K n : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
@@ -446,7 +419,7 @@ theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionConnecte
   intro π _
   split_ifs with heven
   · exact sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
-      anchor π heven ε β hβ g labels times
+      π heven ε β hβ g labels times
   · rfl
 
 /-- With exactly two external fermion insertions, every physical Wick pairing
@@ -487,7 +460,7 @@ external-partition sum of products of connected Dyson series in
 `PowerSeries ℂ`. The equality preserves canonical source order and
 the physical Dyson coefficients. -/
 theorem vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeries
-    {K : ℕ} (anchor : Fin (2 * K))
+    {K : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
     (labels : Fin (2 * K) → Common.FieldLabel Mode)
@@ -506,7 +479,7 @@ theorem vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeri
   intro n
   simp only [vacuumFreeExternalInsertionDysonSeries, PowerSeries.coeff_mk]
   rw [vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionConnectedSeries
-    anchor ε β hβ g labels times]
+    ε β hβ g labels times]
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro π _

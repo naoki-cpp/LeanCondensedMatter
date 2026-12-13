@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
 import LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
@@ -102,7 +103,7 @@ theorem conductivityYX_eq_conventional_add_torque :
     let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
-    let J := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
+    let J := fun k => F (ConservationLaw.conventionalCurrent
       (ConservationLaw.heisenbergDerivation 1 k X) m)
     let P := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
       X (ConservationLaw.heisenbergDerivation 1 k m))
