@@ -255,17 +255,17 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       change (L τ).assembleDiagram S (fun B => (F B).1) = d.1.1 at hd
       rw [← hd]
       dsimp only [amplitude, localWeight]
-      rw [(L τ).assembleDiagram_externalLabel_eq_iff S (fun B => (F B).1) labels]
-      rw [ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes
-        (L τ) (fun B => (F B).1) (fun B => (F B).2) ε β g times]
+      have hlabels := (L τ).assembleDiagram_externalLabel_eq_iff S (fun B => (F B).1) labels
       by_cases h : ∀ B : π.parts,
           (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B)
-      · rw [if_pos h]
+      · rw [if_pos (hlabels.mpr h),
+          ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes
+            (L τ) (fun B => (F B).1) (fun B => (F B).2) ε β g times]
         apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
         apply Finset.prod_congr rfl
         intro B _
         rw [if_pos (h B)]
-      · rw [if_neg h]
+      · rw [if_neg (fun hl => h (hlabels.mp hl))]
         obtain ⟨B, hB⟩ := not_forall.mp h
         rw [Finset.prod_eq_zero (Finset.mem_univ B) (if_neg hB), mul_zero]
     _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
@@ -276,12 +276,12 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       exact Fintype.sum_sigma (fun z : Σ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
         family τ => localWeight z.1 z.2)
     _ = _ := by
-      rw [Finset.sum_coe_sort]
+      conv_rhs => rw [← Finset.sum_coe_sort]
       apply Finset.sum_congr rfl
-      intro s hs
+      intro s _
       obtain ⟨σ⟩ :=
         Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mpr
-          (Finset.mem_piAntidiag.mp hs).1
+          (Finset.mem_piAntidiag.mp s.2).1
       simpa only [localWeight, Finset.mul_sum] using
         (ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
           π heven σ labels ε β hβ g times)
