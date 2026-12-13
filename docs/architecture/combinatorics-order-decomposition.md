@@ -82,8 +82,9 @@ standardization laws used by the shuffle and diagrammatic layers. No dependent r
 the slot coordinates, monotonicity, injectivity, the equivalence of presentations, and finite-sum
 transport. The finite instance for recursive binary shuffles is obtained by injection into the ambient slot
 equivalences, without a separate recursive enumeration. The equivalence uses the independent ambient cardinality result. `Shuffle.FamilySlotShuffleDecomposition` consumes the ambient
-module directly. The ordered-simplex product proof still uses recursive binary shuffles internally,
-while its integrand is attached to the ambient `SlotShuffle`.
+module directly. The ordered-simplex product proof uses recursive binary shuffles internally only
+to split the ordinary ordered-simplex integral by its outermost slot. The integrand is attached to the
+ambient `SlotShuffle`; there is no separate recursive shuffle integral.
 
 ## Component crossing parity and family shuffles
 
