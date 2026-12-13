@@ -127,25 +127,9 @@ theorem directionalDerivative_isSelfAdjoint {Lstar : Submodule ℤ K}
 theorem fderiv_projector_periodic {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar) (G : Lstar) (k : K) :
     fderiv ℝ data.projector (G +ᵥ k) = fderiv ℝ data.projector k := by
-  let shift : K → K := fun q => G +ᵥ q
-  have hshift_eq : shift = fun q : K => (G : K) + q := by
-    funext q
-    simp [shift, Submodule.vadd_def, vadd_eq_add]
-  have hdiff : Differentiable ℝ data.projector :=
-    data.smooth.differentiable (by simp)
-  have hshift : DifferentiableAt ℝ shift k := by
-    rw [hshift_eq]
-    fun_prop
-  have hcomp := fderiv_comp (𝕜 := ℝ) (x := k)
-    (f := shift) (g := data.projector) (hdiff (shift k)) hshift
-  have hperiodic : data.projector ∘ shift = data.projector := by
-    funext q
-    exact data.periodic G q
-  have hshiftDeriv : fderiv ℝ shift k = .id ℝ K := by
-    rw [hshift_eq]
-    exact ((hasFDerivAt_id (𝕜 := ℝ) k).const_add (G : K)).fderiv
-  rw [hperiodic, hshiftDeriv] at hcomp
-  simpa [shift] using hcomp.symm
+  change fderiv ℝ data.projector ((G : K) + k) = _
+  rw [← fderiv_comp_add_left]
+  exact congrArg (fun f : K → H →L[ℂ] H => fderiv ℝ f k) (funext (data.periodic G))
 
 /-- Directional projector derivatives inherit reciprocal-lattice periodicity. -/
 theorem directionalDerivative_periodic {Lstar : Submodule ℤ K}
@@ -175,20 +159,14 @@ theorem berryCurvatureComplex_periodic {Lstar : Submodule ℤ K}
     data.directionalDerivative_periodic G k u,
     data.directionalDerivative_periodic G k v]
 
-/-- The complex projector-curvature expression is real by the pointwise trace identity. -/
-theorem berryCurvatureComplex_isSelfAdjoint {Lstar : Submodule ℤ K}
-    (data : PeriodicBlochProjector (H := H) Lstar) (k u v : K) :
-    IsSelfAdjoint (data.berryCurvatureComplex k u v) :=
-  BerryGeometry.projectorCurvatureComplex_isSelfAdjoint _ _ _
-    (data.isStarProjection k).isSelfAdjoint
-    (data.directionalDerivative_isSelfAdjoint k u)
-    (data.directionalDerivative_isSelfAdjoint k v)
-
-/-- Projector Berry curvature, transported losslessly from its self-adjoint complex expression to
-a real scalar. -/
+/-- Bundle the complex curvature with its reality proof from the pointwise trace identity. -/
 private noncomputable def berryCurvatureSelfAdjoint {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar) (k u v : K) : selfAdjoint ℂ :=
-  ⟨data.berryCurvatureComplex k u v, data.berryCurvatureComplex_isSelfAdjoint k u v⟩
+  ⟨data.berryCurvatureComplex k u v,
+    BerryGeometry.projectorCurvatureComplex_isSelfAdjoint _ _ _
+      (data.isStarProjection k).isSelfAdjoint
+      (data.directionalDerivative_isSelfAdjoint k u)
+      (data.directionalDerivative_isSelfAdjoint k v)⟩
 
 /-- Real-valued gauge-invariant projector Berry curvature. -/
 noncomputable def berryCurvature {Lstar : Submodule ℤ K}
