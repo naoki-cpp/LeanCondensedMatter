@@ -258,16 +258,16 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       have hlabels := (L τ).assembleDiagram_externalLabel_eq_iff S (fun B => (F B).1) labels
       by_cases h : ∀ B : π.parts,
           (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B)
-      · rw [if_pos (hlabels.mpr h),
+      · rw [ite_eq_left (hlabels.mpr h),
           ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes
             (L τ) (fun B => (F B).1) (fun B => (F B).2) ε β g times]
         apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
         apply Finset.prod_congr rfl
         intro B _
-        rw [if_pos (h B)]
-      · rw [if_neg (fun hl => h (hlabels.mp hl))]
+        rw [ite_eq_left (h B)]
+      · rw [ite_eq_right (fun hl => h (hlabels.mp hl))]
         obtain ⟨B, hB⟩ := not_forall.mp h
-        rw [Finset.prod_eq_zero (Finset.mem_univ B) (if_neg hB), mul_zero]
+        rw [Finset.prod_eq_zero (Finset.mem_univ B) (ite_eq_right hB), mul_zero]
     _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
           ∑ F : family τ, localWeight τ F := by
       rw [Fintype.sum_sigma]
