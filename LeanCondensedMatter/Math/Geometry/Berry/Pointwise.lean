@@ -30,7 +30,10 @@ F_mn^μ = ⟪φ_m, (∂_μ H) φ_n⟫.
 ```
 
 The full band-index Berry-connection matrix is Hermitian for each direction; only its diagonal
-entries are asserted to be real. The projector trace formula and its rank-one identification are also pointwise identities.
+entries are asserted to be real. The off-diagonal derivative formula follows from first-order
+nondegenerate perturbation theory, not an adiabatic evolution theorem. The zero diagonal
+choice in `ofSimpleSpectrum` is only a pointwise gauge convention, not a simultaneous
+parallel-transport gauge on a neighborhood with nonzero curvature. The projector trace formula and its rank-one identification are also pointwise identities.
 This module does not define Berry phase along paths, global topology, transport response, or disorder.
 -/
 
@@ -83,7 +86,7 @@ namespace PointwiseEigenbasisData
 
 /-- Parallel-transport-gauge eigenvector derivative determined by a simple spectrum and a
 Hamiltonian derivative. The diagonal basis component is fixed to zero; every off-diagonal
-component is the Born--Fock quotient. -/
+component is the first-order nondegenerate perturbation quotient. -/
 private noncomputable def simpleSpectrumEigenvectorDerivative [DecidableEq ι]
     (eigenbasis : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
     (hamiltonianDerivative : κ → H →L[ℂ] H) (μ : κ) (n : ι) : H :=
@@ -284,11 +287,11 @@ theorem hellmannFeynman (μ : κ) (n : ι) :
   unfold hamiltonianDerivativeMatrixElement
   linear_combination -h
 
-/-- Born--Fock off-diagonal eigenvector-derivative formula in parameter direction `μ`.
+/-- First-order nondegenerate perturbation formula for the off-diagonal eigenvector derivative in parameter direction `μ`.
 
 The nondegeneracy needed for division by the level spacing is an explicit theorem hypothesis rather
 than a global restriction on `PointwiseEigenbasisData`. -/
-theorem bornFock_inner (μ : κ) {m n : ι} (hmn : m ≠ n)
+theorem inner_eigenvectorDerivative_eq_div (μ : κ) {m n : ι} (hmn : m ≠ n)
     (henergy : data.energy m ≠ data.energy n) :
     inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative μ n) =
       data.hamiltonianDerivativeMatrixElement μ m n /
@@ -305,13 +308,13 @@ theorem bornFock_inner (μ : κ) {m n : ι} (hmn : m ≠ n)
   push_cast
   linear_combination -h
 
-/-- Born--Fock formula in Berry-connection form. -/
-theorem bornFock_berryConnection (μ : κ) {m n : ι} (hmn : m ≠ n)
+/-- Off-diagonal Berry connection from the differentiated eigenpair equation. -/
+theorem berryConnection_offDiagonal_eq (μ : κ) {m n : ι} (hmn : m ≠ n)
     (henergy : data.energy m ≠ data.energy n) :
     data.berryConnection μ m n =
       Complex.I * data.hamiltonianDerivativeMatrixElement μ m n /
         (((data.energy n - data.energy m : ℝ) : ℂ)) := by
-  rw [berryConnection, data.bornFock_inner μ hmn henergy]
+  rw [berryConnection, data.inner_eigenvectorDerivative_eq_div μ hmn henergy]
   ring
 
 end PointwiseEigenbasisData
@@ -359,7 +362,7 @@ end BerryGeometry
 ## Pointwise Berry curvature and force-matrix representation
 
 This module uses the direction-indexed pointwise spectral data defined above. Berry
-connection, Hellmann--Feynman, and Born--Fock identities are already stated directionwise on the
+connection, Hellmann--Feynman, and first-order eigenvector perturbation identities are already stated directionwise on the
 same `PointwiseEigenbasisData`, so curvature proofs specialize them directly without constructing a
 second one-direction record.
 
@@ -375,7 +378,7 @@ The pointwise Berry curvature convention is
 ```
 
 For self-adjoint Hamiltonian derivatives and a nondegenerate band `n`, completeness plus the
-Born--Fock formula give the finite-band force-matrix representation. Self-adjointness of the
+first-order eigenvector perturbation formula give the finite-band force-matrix representation. Self-adjointness of the
 Hamiltonian derivatives is kept as an explicit curvature-side hypothesis rather than strengthening
 the shared pointwise spectral-data owner. No global gauge choice, parameter-space topology,
 transport response, or disorder is introduced here.
@@ -428,25 +431,20 @@ private theorem diagonal_innerProduct_im_eq_zero (μ ν : κ) (n : ι) :
       inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ν n)).im = 0 := by
   have hre (ρ : κ) :
       (inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ρ n)).re = 0 := by
-    have h := congrArg Complex.re (data.differentiatedOrthonormality ρ n n)
-    simp only [Complex.add_re, Complex.zero_re] at h
-    have hsym := inner_re_symm (𝕜 := ℂ) (data.eigenvectorDerivative ρ n) (data.eigenbasis n)
-    change (inner ℂ (data.eigenvectorDerivative ρ n) (data.eigenbasis n)).re =
-      (inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ρ n)).re at hsym
-    rw [hsym] at h
-    linarith
+    simpa [berryConnection, Complex.mul_im] using
+      data.berryConnection_diagonal_im_eq_zero ρ n
   have hμ : (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis n)).re = 0 := by
     exact (inner_re_symm (𝕜 := ℂ) (data.eigenvectorDerivative μ n) (data.eigenbasis n)).trans (hre μ)
   simp [Complex.mul_im, hμ, hre ν]
 
-/-- The left derivative-state matrix element is the Hermitian-conjugate Born--Fock term. -/
+/-- The left derivative-state matrix element is the Hermitian-conjugate eigenvector perturbation term. -/
 private theorem innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div
     (μ : κ) (hself : IsSelfAdjoint (data.hamiltonianDerivative μ))
     {m n : ι} (hmn : m ≠ n) (henergy : data.energy m ≠ data.energy n) :
     inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis m) =
       data.hamiltonianDerivativeMatrixElement μ n m /
         (((data.energy n - data.energy m : ℝ) : ℂ)) := by
-  have hbf := data.bornFock_inner μ hmn henergy
+  have hbf := data.inner_eigenvectorDerivative_eq_div μ hmn henergy
   calc
     inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis m) =
         (starRingEnd ℂ)
@@ -461,7 +459,7 @@ private theorem innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div
       simp [data.star_hamiltonianDerivativeMatrixElement μ hself]
 
 /-- An off-diagonal completeness term equals the conventional force-matrix Berry-curvature term.
-The two level-spacing factors are kept separate in this local Born–Fock calculation;
+The two level-spacing factors are kept separate in this local eigenvector perturbation calculation;
 the public curvature formula combines them into a squared real denominator. -/
 private theorem curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements
     (μ ν : κ)
@@ -474,7 +472,7 @@ private theorem curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements
         (((data.energy n - data.energy m : ℝ) : ℂ))) *
         (data.hamiltonianDerivativeMatrixElement ν n m /
           (((data.energy n - data.energy m : ℝ) : ℂ)))).im := by
-  have hbfν := data.bornFock_inner ν hmn henergy
+  have hbfν := data.inner_eigenvectorDerivative_eq_div ν hmn henergy
   rw [data.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div μ hselfμ hmn henergy]
   rw [hbfν]
   let z : ℂ :=
