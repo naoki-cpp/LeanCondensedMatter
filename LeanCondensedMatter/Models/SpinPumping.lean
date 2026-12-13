@@ -50,7 +50,7 @@ noncomputable def exchangeCoupling (Jex : ℝ) :
 private theorem exchangeCoupling_apply (Jex : ℝ)
     (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial) :
     exchangeCoupling Jex m = ∑ a : InternalSpace.PauliAxis,
-      SchwartzComponents1D.multiplicationOperator (ι := Fin 2) (m a) *
+      SchwartzComponents1D.multiplicationLinear (ι := Fin 2) (m a) *
         FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial)
         (SpinHalf.spinMatrix (2 * Jex) (SpinHalf.cartesianBasisVector a)) :=
   rfl
@@ -70,11 +70,11 @@ it does not require constant magnetization or a finite number of modes. -/
 theorem exchangeCoupling_lie_localization_eq_zero
     (Jex : ℝ) (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial)
     (f : SchwartzComponents1D.Spatial) :
-    ⁅exchangeCoupling Jex m, SchwartzComponents1D.multiplicationOperator (ι := Fin 2) f⁆ =
+    ⁅exchangeCoupling Jex m, SchwartzComponents1D.multiplicationLinear (ι := Fin 2) f⁆ =
       0 := by
   let M (g : SchwartzComponents1D.Spatial) :
       SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2) :=
-    SchwartzComponents1D.multiplicationOperator g
+    SchwartzComponents1D.multiplicationLinear g
   let S (a : InternalSpace.PauliAxis) :=
     FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial)
         (SpinHalf.spinMatrix (2 * Jex) (SpinHalf.cartesianBasisVector a))
@@ -87,7 +87,7 @@ theorem exchangeCoupling_lie_localization_eq_zero
     ring
   have hs (a : InternalSpace.PauliAxis) : S a * M f = M f * S a := by
     have h := FiniteComponents.lie_compLeft_internalOperator_eq_zero
-      (SchwartzKinetic1D.multiplicationOperator f)
+      (SchwartzKinetic1D.multiplicationLinear f)
       (SpinHalf.spinMatrix (2 * Jex) (SpinHalf.cartesianBasisVector a))
     change ⁅M f, S a⁆ = 0 at h
     rw [LieRing.of_associative_ring_bracket, sub_eq_zero] at h
@@ -117,49 +117,48 @@ theorem dGamma_exchangeHamiltonian_add_smul
   simp only [map_add, map_sub, map_smul]
   abel
 
-/-- The intrinsic localized transport, not the entire spin evolution,
-is unchanged by the local exchange field. The exchange torque may remain.
-The result applies to arbitrary kinetic operators on the common domain. -/
-theorem exchange_heisenbergTransportFunctional_eq
-    (kinetic : SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2))
-    (ℏ Jex : ℝ) (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial)
-    (component : SpinHalf.SpinSpace) :
-    heisenbergTransportFunctional ℏ (kinetic - exchangeCoupling Jex m)
-        (SchwartzComponents1D.multiplicationLinear (ι := Fin 2))
-        (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component)) =
-      heisenbergTransportFunctional ℏ kinetic
-        (SchwartzComponents1D.multiplicationLinear (ι := Fin 2))
-        (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component)) := by
-  apply LinearMap.ext
-  intro f
-  have hloc : ⁅exchangeCoupling Jex m,
-      SchwartzComponents1D.multiplicationLinear (ι := Fin 2) f⁆ = 0 :=
-    exchangeCoupling_lie_localization_eq_zero Jex m f
-  simp only [heisenbergTransportFunctional_apply, heisenbergDerivation_apply,
-    sub_lie, hloc, sub_zero]
-
 /-- The direct continuum spin-transport identity also holds for the
 exchange Hamiltonian. Its smeared current on exact
 differentials is lifted to the full algebraic Fock space by the existing
 linear second quantization. No new spin-current density is introduced. -/
 theorem dGamma_exchangeTransport_eq_spinCurrent
-    (ℏ κ Jex : ℝ) (potential : SchwartzComponents1D.Spatial)
+    (ℏ κ Jex : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
     (internalH : InternalSpace.PauliMatrix)
     (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial)
     (component : SpinHalf.SpinSpace) (f : SchwartzComponents1D.Spatial) :
     dGamma (SchwartzComponents1D.State (Fin 2))
       (heisenbergTransportFunctional ℏ
-        (SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH -
-          exchangeCoupling Jex m)
+        ((SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential).compLeft (Fin 2) +
+          (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) internalH -
+            exchangeCoupling Jex m))
         (SchwartzComponents1D.multiplicationLinear (ι := Fin 2))
         (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component)) f) =
     dGamma (SchwartzComponents1D.State (Fin 2))
       (_root_.ConservationLaw.localizedQuantityFunctional
         (SchwartzComponents1D.multiplicationLinear (ι := Fin 2))
-        (conventionalCurrent (SchwartzComponentSchrodinger1D.velocityOperator (ι := Fin 2) ℏ κ)
-          (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component))) (SchwartzKinetic1D.derivative f)) := by
-  simp only [exchange_heisenbergTransportFunctional_eq, schwartzComponentTransport_eq_current,
+        (conventionalCurrent ((SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft (Fin 2))
+          (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) (SpinHalf.spinMatrix ℏ component))) (SchwartzMap.derivCLM ℂ ℂ f)) := by
+  have hW (g : SchwartzComponents1D.Spatial) :
+      ⁅FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) internalH -
+        exchangeCoupling Jex m, SchwartzComponents1D.multiplicationLinear (ι := Fin 2) g⁆ = 0 := by
+    rw [sub_lie, exchangeCoupling_lie_localization_eq_zero, sub_zero]
+    have h := FiniteComponents.lie_compLeft_internalOperator_eq_zero
+      (SchwartzKinetic1D.multiplicationLinear g) internalH
+    change ⁅SchwartzComponents1D.multiplicationLinear (ι := Fin 2) g,
+      FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) internalH⁆ = 0 at h
+    simp only [LieRing.of_associative_ring_bracket, sub_eq_zero] at h ⊢
+    exact h.symm
+  have hQ (g : SchwartzComponents1D.Spatial) :
+      ⁅SchwartzComponents1D.multiplicationLinear (ι := Fin 2) g,
+        FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial)
+          (SpinHalf.spinMatrix ℏ component)⁆ = 0 :=
+    FiniteComponents.lie_compLeft_internalOperator_eq_zero
+      (SchwartzKinetic1D.multiplicationLinear g) (SpinHalf.spinMatrix ℏ component)
+  unfold heisenbergTransportFunctional
+  rw [_root_.ConservationLaw.localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp
+    _ _ _ _ _ (schwartzComponentVelocityLocalizationFlux_eq_comp1D ℏ κ potential hpotential _ hW) hQ,
     LinearMap.comp_apply]
+  rfl
 
 end
 end QuantumTheory.Models.SpinPumping

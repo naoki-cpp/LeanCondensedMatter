@@ -153,7 +153,9 @@ The signed time-dependent exchange perturbation follows by linearity of
 spatial localization even when its magnetization varies with position.
 The intrinsic localized spin transport therefore agrees with that of the
 reference Hamiltonian, while the exchange torque need not vanish.
-The general finite-component theorem `schwartzComponentTransport_eq_current`
+The componentwise localization identity
+`schwartzComponentVelocityLocalizationFlux_eq_comp1D` holds for any commuting local perturbation.
+The general algebraic theorem `localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp`
 identifies that transport with `ConservationLaw.conventionalCurrent` paired
 with the differentiated test function, using `SpinHalf.spinMatrix` as the
 internal observable. The equality is lifted by `dGamma` directly. No
