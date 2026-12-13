@@ -60,9 +60,8 @@ theorem boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero
     boundedBondContact K ℏ q x y =
       (-((peierlsCoupling ℏ q) ^ 2)) •
         boundedPeierlsBondHamiltonian K ℏ q x y 0 := by
-  unfold boundedBondContact LinearMap.oneParticleBondContact boundedPeierlsBondHamiltonian
-  exact map_smul (boundedOneBodyOperator (Site := Site))
-    (-((peierlsCoupling ℏ q) ^ 2)) (K.peierlsBondHamiltonian ℏ q x y 0)
+  simp only [boundedBondContact, LinearMap.oneParticleBondContact,
+    boundedPeierlsBondHamiltonian, map_smul]
 
 /-- At zero source, the bounded Peierls current is the bounded continuity-derived current. -/
 @[simp]
@@ -116,14 +115,8 @@ theorem boundedBondCurrent_eq_matrixUnit
       peierlsCoupling ℏ q •
         (K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) -
           K.amplitude y x • boundedOneBodyOperator (Finsupp.matrixUnit y x)) := by
-  change boundedOneBodyOperator
-    (peierlsCoupling ℏ q •
-      (K.amplitude x y • Finsupp.matrixUnit x y -
-        K.amplitude y x • Finsupp.matrixUnit y x)) =
-      peierlsCoupling ℏ q •
-        (K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) -
-          K.amplitude y x • boundedOneBodyOperator (Finsupp.matrixUnit y x))
-  rw [map_smul, map_sub, map_smul, map_smul]
+  simp only [boundedBondCurrent, LinearMap.oneParticleBondCurrent, LinearMap.bondOperator,
+    map_smul, map_sub]
 
 /-- Physical real parameters automatically give a self-adjoint bounded bond current. -/
 theorem isSelfAdjoint_boundedBondCurrent_ofReal
