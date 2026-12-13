@@ -96,7 +96,10 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
       (d.componentExternalTime externalTime C)
       (fun i => externalTime ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩))
       ε β g hcount hsector
-      (ExternalInsertion.assembleDiagram_restrictComponent_heq_local π heven σ S F hconnected C B hB)
+      (ExternalInsertion.restrictComponent_heq_of_coordinates π heven σ S d hfull C B hB
+        (F B) (ExternalInsertion.assembleDiagram_externalLabel π heven σ S F B)
+        (ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B)
+        (ExternalInsertion.assembleDiagram_partner π heven σ S F B))
       (ExternalInsertion.componentExternalFamily_heq π heven S d C B hB externalTime)
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   change (∑ order, d.orderedDysonAmplitude ε β g externalTime order) = _
