@@ -74,32 +74,34 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
       ExternalInsertion.componentInteractionSector_eq π heven σ S d hlayout (C B) B (hC B)
     have hcount (B : π.parts) : d.externalPairCount (C B) = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) (hC B)
-    have hcards (B : π.parts) :
-        2 * (2 * (interactionSector (C B).1).card + d.externalPairCount (C B)) =
-          2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2) := by
-      rw [hsector B, hcount B]
-    let k (B : π.parts) := finCongr (hcards B)
+    let e := ExternalInsertion.legEquiv π heven σ S
+    let P := d.pairing.transport e.symm
+    have howner (p : Fin (2 * (2 * S.card + E))) :
+        (e (d.pairing.partner p)).1 = (e p).1 := by
+      have hm : externalInsertionVertexOfLeg (d.pairing.partner p) ∈
+          d.vertexGraph.componentPartition.part (externalInsertionVertexOfLeg p) :=
+        (d.vertexGraph.mem_componentBlock _ _).2 (d.pairing.vertexGraph_reachable_partner _ p)
+      rw [hlayout, ExternalInsertion.mem_vertexPartition_part π heven σ,
+        ExternalInsertion.vertexEquiv_vertexOfLeg, ExternalInsertion.vertexEquiv_vertexOfLeg] at hm
+      exact hm.symm
+    have hP (p : _) : (P.partner p).1 = p.1 := by
+      change (e (d.pairing.partner (e.symm p))).1 = p.1
+      rw [howner, Equiv.apply_symm_apply]
     let F (B : π.parts) :
         ExternalInsertionDiagram ExternalLabel InternalLabel (B.1.card / 2) N
           (ExternalInsertion.interactionBlock σ S B) :=
       ExternalInsertionDiagram.ofData
         (fun i => d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩))
         (fun v => d.vertexLabel ((ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩))
-        ((d.restrictComponent (C B)).pairing.transport (k B).symm)
+        (P.sigmaFiberPairing hP B)
     have hpartner (B : π.parts)
         (p : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
-        d.pairing.partner ((ExternalInsertion.legEquiv π heven σ S).symm ⟨B, p⟩) =
-          (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, (F B).pairing.partner p⟩ := by
-      rw [← ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hlayout
-          (C B) B (hC B) (hcards B) p,
-        ← ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hlayout
-          (C B) B (hC B) (hcards B) ((F B).pairing.partner p)]
+        d.pairing.partner (e.symm ⟨B, p⟩) =
+          e.symm ⟨B, (F B).pairing.partner p⟩ := by
       simp only [F, ExternalInsertionDiagram.ofData_pairing]
-      change d.pairing.partner (d.componentDiagramLeg (C B) ((k B).symm p)) =
-        d.componentDiagramLeg (C B) ((k B).symm
-          (((d.restrictComponent (C B)).pairing.transport (k B).symm).partner p))
-      rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
-      exact (d.componentDiagramLeg_restrictComponent_pairing_partner (C B) ((k B).symm p)).symm
+      apply e.injective
+      rw [Equiv.apply_symm_apply]
+      exact P.sigmaFiberPairing_partner hP B p
     have hF (B : π.parts) : HEq (d.restrictComponent (C B)) (F B) :=
       ExternalInsertion.restrictComponent_heq_of_coordinates π heven σ S d hlayout
         (C B) B (hC B) (F B) (fun _ => rfl) (fun _ => rfl) (hpartner B)
@@ -109,12 +111,9 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
         exact congrArg d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm_apply_apply i)
       · funext v
         exact congrArg d.vertexLabel (((ExternalInsertion.interactionEquiv σ) S).symm_apply_apply v)
-      · apply PairingOn.ext
-        apply Equiv.ext
-        intro p
-        obtain ⟨⟨B, i⟩, rfl⟩ := ((ExternalInsertion.legEquiv π heven σ) S).symm.surjective p
-        rw [ExternalInsertion.assembleDiagram_partner π heven σ]
-        exact (hpartner B i).symm
+      · simp only [ExternalInsertion.assembleDiagram, ExternalInsertionDiagram.ofData_pairing, F]
+        rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
+        exact d.pairing.transport_symm_transport e.symm
     refine ⟨fun B => ⟨F B, ?_⟩, ?_⟩
     · exact ExternalInsertionDiagram.preconnected_of_heq
         (hcount B) (hsector B) (d.restrictComponent (C B)) (F B) (hF B)

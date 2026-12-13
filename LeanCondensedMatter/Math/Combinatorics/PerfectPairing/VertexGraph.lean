@@ -157,6 +157,23 @@ noncomputable def PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
         subst c
         exact ⟨p, rfl⟩) u v).symm
 
+/-- If all local pairing graphs are preconnected, their disjoint assembly has
+reachability exactly within the prescribed vertex fibers. -/
+theorem PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
+    {ι A U : Type*} {L V : ι → Type*}
+    (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
+    (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
+    (h : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩)
+    (hc : ∀ b, ((P b).vertexGraph (localVertex b)).Preconnected) (u v : U) :
+    (((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex).Reachable u v ↔
+      (f u).1 = (f v).1 :=
+  SimpleGraph.reachable_iff_same_fiber _ f
+    (fun _ _ ha => PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+      P e f vertex localVertex h ha)
+    (fun b x y => (hc b x y).map
+      (PairingOn.vertexGraphSigmaCongrRightTransportEmbedding P e f vertex localVertex h b).toHom)
+    u v
+
 /-- The two incident vertices of a paired leg lie in the same connected component of the pairing
 vertex graph. -/
 theorem PairingOn.vertexGraph_reachable_partner {Leg Vertex : Type*}
