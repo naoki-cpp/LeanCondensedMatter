@@ -199,11 +199,9 @@ noncomputable def PairingOn.vertexGraphWithoutPair
         vertexOfLeg (pairing.partner leg) = w
   symm := ⟨by
     rintro v w ⟨hne, leg, hleg, hpartner, hv, hw⟩
-    refine ⟨hne.symm, pairing.partner leg, hpartner, ?_, hw, ?_⟩
-    · rw [pairing.partner_involutive leg]
-      exact hleg
-    · rw [pairing.partner_involutive leg]
-      exact hv⟩
+    exact ⟨hne.symm, pairing.partner leg, hpartner,
+      by simpa only [pairing.partner_partner] using hleg, hw,
+      by simpa only [pairing.partner_partner] using hv⟩
   loopless := ⟨by
     rintro v ⟨hvv, -⟩
     exact hvv rfl⟩
@@ -224,20 +222,14 @@ theorem PairingOn.vertexGraphWithoutPair_partner
     (cut : Leg) :
     pairing.vertexGraphWithoutPair vertexOfLeg (pairing.partner cut) =
       pairing.vertexGraphWithoutPair vertexOfLeg cut := by
-  apply SimpleGraph.ext
-  funext v w
-  apply propext
   have h (leg : Leg) : leg ≠ pairing.partner cut ↔ pairing.partner leg ≠ cut := by
     constructor
     · intro hn he
       exact hn (pairing.partner.injective (he.trans (pairing.partner_partner cut).symm))
     · intro hn he
       exact hn (by rw [he, pairing.partner_partner])
-  constructor
-  · rintro ⟨hne, leg, hl, hp, hv, hw⟩
-    exact ⟨hne, leg, fun he => hp (congrArg pairing.partner he), (h leg).mp hl, hv, hw⟩
-  · rintro ⟨hne, leg, hl, hp, hv, hw⟩
-    exact ⟨hne, leg, (h leg).mpr hp, fun he => hl (pairing.partner.injective he), hv, hw⟩
+  ext v w
+  simp only [PairingOn.vertexGraphWithoutPair, h, pairing.partner_partner, and_left_comm]
 
 /-- The original vertex graph is recovered by adjoining the edge underlying the removed
 pair. This equality retains any parallel pairs in the cut graph and permits
@@ -250,9 +242,7 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
       pairing.vertexGraphWithoutPair vertexOfLeg cut ⊔
         SimpleGraph.edge (vertexOfLeg cut)
           (vertexOfLeg (pairing.partner cut)) := by
-  apply SimpleGraph.ext
-  funext v w
-  apply propext
+  ext v w
   simp only [SimpleGraph.sup_adj]
   constructor
   · rintro ⟨hne, leg, hv, hw⟩
@@ -263,11 +253,8 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
         ⟨Or.inl ⟨hv.symm, hw.symm⟩, hne⟩
     · by_cases hpartner : pairing.partner leg = cut
       · right
-        have hlegEq : leg = pairing.partner cut := by
-          calc
-            leg = pairing.partner (pairing.partner leg) :=
-              (pairing.partner_involutive leg).symm
-            _ = pairing.partner cut := congrArg pairing.partner hpartner
+        have hlegEq : leg = pairing.partner cut :=
+          pairing.partner.injective (hpartner.trans (pairing.partner_partner cut).symm)
         exact (SimpleGraph.edge_adj _ _ _ _).2
           ⟨Or.inr ⟨hv.symm.trans (congrArg vertexOfLeg hlegEq),
             hw.symm.trans (congrArg vertexOfLeg hpartner)⟩, hne⟩
@@ -295,11 +282,10 @@ theorem PairingOn.preconnected_withoutPair_iff_reachable_endpoints
   constructor
   · exact fun h => h _ _
   · intro hab u v
-    apply SimpleGraph.reachable_sup_edge_of_reachable
+    rw [P.vertexGraph_eq_withoutPair_sup_edge vertex cut] at hconnected
+    exact SimpleGraph.reachable_sup_edge_of_reachable
       (P.vertexGraphWithoutPair vertex cut) (vertex cut) (vertex (P.partner cut)) hab
-    have huv := hconnected u v
-    rw [P.vertexGraph_eq_withoutPair_sup_edge vertex cut] at huv
-    exact huv
+      (hconnected u v)
 
 /-- The endpoints of any surviving pair remain connected after cutting another line. -/
 theorem PairingOn.reachable_partner_withoutPair
