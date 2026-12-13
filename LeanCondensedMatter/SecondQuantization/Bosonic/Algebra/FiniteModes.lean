@@ -59,7 +59,7 @@ theorem comm_annihilateVector_annihilateVector (v w : EuclideanSpace ℂ Mode) :
 /-- Finite-mode, number-conserving second quantization of a one-particle endomorphism. -/
 def secondQuantization : Module.End ℂ (EuclideanSpace ℂ Mode) →ₗ[ℂ]
     Module.End ℂ (FockSpace Mode) where
-  toFun T := ∑ i, ∑ j, (T (EuclideanSpace.single j 1) i) • (create i).comp (annihilate j)
+  toFun T := ∑ i, ∑ j, (T (EuclideanSpace.single j 1) i) • (create i * annihilate j)
   map_add' T S := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' c T := by simp [Finset.smul_sum, smul_smul]
 
@@ -79,7 +79,7 @@ theorem annihilateVector_single [DecidableEq Mode] (i : Mode) :
 @[simp]
 theorem secondQuantization_rankOne (v w : EuclideanSpace ℂ Mode) :
     secondQuantization (InnerProductSpace.rankOne ℂ v w).toLinearMap =
-      (createVector v).comp (annihilateVector w) := by
+      createVector v * annihilateVector w := by
   have hc (i j : Mode) :
       (InnerProductSpace.rankOne ℂ v w).toLinearMap (EuclideanSpace.single j 1) i =
         v i * star (w j) := by
@@ -111,7 +111,7 @@ theorem secondQuantization_eq_sum_of_basis {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode))
     (T : Module.End ℂ (EuclideanSpace ℂ Mode)) :
     secondQuantization T =
-      ∑ q, (createVector (T (b q))).comp (annihilateVector (b q)) := by
+      ∑ q, createVector (T (b q)) * annihilateVector (b q) := by
   have hT : T = ∑ q, (InnerProductSpace.rankOne ℂ (T (b q)) (b q)).toLinearMap := by
     apply LinearMap.ext
     intro v
@@ -125,9 +125,9 @@ theorem secondQuantization_eq_sum_of_eigenbasis {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode))
     (T : Module.End ℂ (EuclideanSpace ℂ Mode)) (ε : ι → ℂ)
     (hT : ∀ q, T (b q) = ε q • b q) :
-    secondQuantization T = ∑ q, ε q • (createVector (b q)).comp (annihilateVector (b q)) := by
+    secondQuantization T = ∑ q, ε q • (createVector (b q) * annihilateVector (b q)) := by
   rw [secondQuantization_eq_sum_of_basis b]
-  simp_rw [hT, map_smul, LinearMap.smul_comp]
+  simp_rw [hT, map_smul, smul_mul_assoc]
 
 end
 end SecondQuantization.Bosonic

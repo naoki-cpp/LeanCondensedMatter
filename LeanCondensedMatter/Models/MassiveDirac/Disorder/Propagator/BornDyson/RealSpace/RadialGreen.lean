@@ -122,11 +122,18 @@ theorem continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel
     continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
       .z side v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax
+  have harg : Continuous (fun p : ℝ => p * radius / hbar) :=
+    (continuous_id.mul continuous_const).div_const _
+  have hk0 := continuous_polarFourierZerothAngularKernel.comp harg
+  have hk1 := continuous_polarFourierFirstCosineAngularKernel.comp harg
   fin_cases i <;> fin_cases j <;>
     unfold finiteCutoffContinuumBornDysonRadialGreenEntryKernel <;>
     dsimp <;>
-    simp only [finiteCutoffContinuumBornDysonRadialPauliData] <;>
-    fun_prop
+    simp only [finiteCutoffContinuumBornDysonRadialPauliData]
+  · exact Complex.continuous_ofReal.mul (hk0.mul (ha.add hd))
+  · exact Complex.continuous_ofReal.mul (hk1.mul hb)
+  · exact Complex.continuous_ofReal.mul (hk1.mul hb)
+  · exact Complex.continuous_ofReal.mul (hk0.mul (ha.sub hd))
 
 /-- In the finite-broadening finite-cutoff regime, every radial Green entry kernel is interval
 integrable on the regulated radial momentum interval. -/

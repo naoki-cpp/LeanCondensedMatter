@@ -74,7 +74,8 @@ theorem secondQuantization_comp_oneParticleEmbedding
   rw [secondQuantization_eq_sum_of_basis (EuclideanSpace.basisFun Mode ℂ)]
   apply LinearMap.ext
   intro v
-  simp only [LinearMap.comp_apply, LinearMap.sum_apply, EuclideanSpace.basisFun_apply,
+  simp only [Module.End.mul_eq_comp, LinearMap.comp_apply, LinearMap.sum_apply,
+    EuclideanSpace.basisFun_apply,
     annihilateVector_single, annihilate_oneParticleEmbedding, map_smul,
     createVector_fockVacuum]
   have h := congrArg (fun x => oneParticleEmbedding (T x))

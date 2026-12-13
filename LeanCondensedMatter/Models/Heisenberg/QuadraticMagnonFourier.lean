@@ -54,7 +54,7 @@ theorem excitationHamiltonian_eq_secondQuantization (J : ℝ) (twiceSpin : ℕ) 
   rw [secondQuantization_eq_sum_of_basis (EuclideanSpace.basisFun (ZMod N) ℂ)]
   simp_rw [EuclideanSpace.basisFun_apply, ZMod.cyclicLaplacian_single,
     map_smul, map_add, map_sub, createVector_single, annihilateVector_single,
-    LinearMap.smul_comp, LinearMap.add_comp, LinearMap.sub_comp]
+    Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.add_comp, LinearMap.sub_comp]
   push_cast
   have hnumber (i : ZMod N) :
       (create i).comp (annihilate i) = numberOperator i := rfl

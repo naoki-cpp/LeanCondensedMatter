@@ -84,10 +84,11 @@ noncomputable def Pairing.eraseZeroPairEmbedding {n : ℕ} (pairing : Pairing (n
   e.prodMap e
 
 /-- The ambient pairs other than the first pair are exactly the embedded smaller pairing's pairs. -/
-theorem Pairing.pairs_erase_firstPair_eq_image {n : ℕ} (pairing : Pairing (n + 1)) :
+theorem Pairing.pairs_erase_firstPair_eq_map {n : ℕ} (pairing : Pairing (n + 1)) :
     pairing.pairs.erase pairing.firstPair =
-      pairing.eraseZeroPair.pairs.image pairing.eraseZeroPairEmbedding := by
+      pairing.eraseZeroPair.pairs.map pairing.eraseZeroPairEmbedding := by
   classical
+  rw [Finset.map_eq_image]
   ext p
   simp only [Finset.mem_erase, Finset.mem_image]
   constructor
@@ -183,8 +184,8 @@ theorem Pairing.prod_pairs_eq_firstPair_mul {n : ℕ} {M : Type*} [CommMonoid M]
             (pairing.eraseZeroOrderIso pr.2 : Fin (2 * (n + 1)))) := by
   classical
   rw [← Finset.insert_erase pairing.firstPair_mem_pairs,
-    Finset.prod_insert (Finset.notMem_erase _ _), pairing.pairs_erase_firstPair_eq_image,
-    ← Finset.map_eq_image, Finset.prod_map]
+    Finset.prod_insert (Finset.notMem_erase _ _), pairing.pairs_erase_firstPair_eq_map,
+    Finset.prod_map]
   rfl
 
 /-- A sum over `Pairing (n + 1)`, reindexed as a double sum over a peeled position and the smaller
