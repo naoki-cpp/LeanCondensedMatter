@@ -38,7 +38,7 @@ private theorem sum_orderedDysonAmplitude_eq_of_heq {p q m k : ℕ}
   rw [eq_of_heq hd, eq_of_heq ht]
 
 /-- The full global order sum factors into local full-order sums and the external Koszul sign. -/
-theorem Common.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
+theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
     {n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)
@@ -121,7 +121,7 @@ theorem Common.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTim
 open Classical in
 /-- Sum over the connected families of a given size. The count of owner
 assignments cancels the product of local factorials. -/
-theorem Common.ExternalInsertion.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
+theorem ExternalInsertion.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
     {n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
