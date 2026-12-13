@@ -61,18 +61,18 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
   simp only [neg_one_mul, sub_neg_eq_add, Module.End.mul_eq_comp] at hp
   rw [hp]
   have hk := Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion ξ β
-    (fun i => by
-      simpa [Complex.ofReal_mul, add_comm] using
-        Complex.one_add_exp_ofReal_ne_zero (β * ξ i)) C D
+    (by simp) C D
   rw [← hk]
   let q := Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ))
   have hq : q ≠ 0 := Complex.exp_ne_zero _
   have hden : 1 + q ≠ 0 := by
     exact Complex.one_add_exp_ofReal_ne_zero _
   have hki : C.kmsFactor ξ β = q⁻¹ := by
+    change C.kmsFactor ξ β = (Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)))⁻¹
     rw [← Complex.exp_neg]
-    congr 1
-    cases C <;> simp [Common.FieldLabel.kmsFactor, Common.FieldLabel.energyShift] <;> ring
+    cases C <;>
+      simp only [Common.FieldLabel.kmsFactor, Common.FieldLabel.energyShift,
+        Complex.ofReal_mul, Complex.ofReal_neg] <;> congr 1 <;> ring
   rw [hki]
   simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, sub_neg_eq_add]
   change Common.FieldLabel.exchangeValue .fermion C D / (1 + q) =
