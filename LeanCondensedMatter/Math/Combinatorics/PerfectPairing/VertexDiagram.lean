@@ -554,15 +554,14 @@ noncomputable def componentCoordinateEquiv (π : Finpartition S)
     (e : (Σ v : ↥S, Leg (q v)) ≃ Σ B : π.parts, L B)
     (h : ∀ p, (e p).1 = (π.equivSigmaParts p.1).1) (B : π.parts) :
     (Σ v : ↥(B : Finset α), Leg (q (π.equivSigmaParts.symm ⟨B, v⟩))) ≃ L B :=
-  (Equiv.sigmaSubtype B).symm.trans
-    (((componentCoordinates π q).trans e).subtypeEquiv
-      (fun x => by
+  ((Equiv.sigmaSubtype B).symm.trans
+    (((componentCoordinates (Leg := Leg) π q).trans e).subtypeEquiv
+      (p := fun x => x.1 = B) (q := fun x => x.1 = B) (fun x => by
         change x.1 = B ↔ (e (componentCoordinates π q x)).1 = B
         rw [h]
         change x.1 = B ↔
           (π.equivSigmaParts (π.equivSigmaParts.symm ⟨x.1, x.2.1⟩)).1 = B
-        rw [Equiv.apply_symm_apply])).trans
-    (Equiv.sigmaSubtype B)
+        rw [Equiv.apply_symm_apply]))).trans (Equiv.sigmaSubtype B)
 
 private theorem componentCoordinateEquiv_apply (π : Finpartition S)
     (q : ↥S → Label) {L : π.parts → Type*}
@@ -604,7 +603,7 @@ theorem reassemble_coordinateComponentFamily (π : Finpartition S)
     funext v
     change q (π.equivSigmaParts.symm (π.equivSigmaParts v)) = q v
     rw [Equiv.symm_apply_apply]
-  let k := componentCoordinates π q
+  let k := componentCoordinates (Leg := Leg) π q
   have hk (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
       labelLegEquiv hl ((assemblyLegEquiv π F).symm ⟨B, p⟩) = k ⟨B, p⟩ := by
     apply Sigma.ext
@@ -640,11 +639,11 @@ theorem coordinateComponentFamily_isConnected (π : Finpartition S)
   let F := coordinateComponentFamily π q P e h B
   let k := componentCoordinateEquiv π q e h B
   let r : ↥(B : Finset α) ≃ V B :=
-    (Equiv.sigmaSubtype B).symm.trans
-      ((π.equivSigmaParts.symm.trans v).subtypeEquiv (fun x => by
-        change x.1 = B ↔ (v (π.equivSigmaParts.symm x)).1 = B
-        rw [hv, Equiv.apply_symm_apply])).trans
-      (Equiv.sigmaSubtype B)
+    ((Equiv.sigmaSubtype B).symm.trans
+      ((π.equivSigmaParts.symm.trans v).subtypeEquiv
+        (p := fun x => x.1 = B) (q := fun x => x.1 = B) (fun x => by
+          change x.1 = B ↔ (v (π.equivSigmaParts.symm x)).1 = B
+          rw [hv, Equiv.apply_symm_apply]))).trans (Equiv.sigmaSubtype B)
   have hr (x : ↥(B : Finset α)) : v (π.equivSigmaParts.symm ⟨B, x⟩) = ⟨B, r x⟩ := by
     let y : {x : Σ C : π.parts, V C // x.1 = B} :=
       ⟨v (π.equivSigmaParts.symm ⟨B, x⟩), by rw [hv, Equiv.apply_symm_apply]⟩
