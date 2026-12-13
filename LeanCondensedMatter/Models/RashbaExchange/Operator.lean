@@ -18,22 +18,16 @@ namespace QuantumTheory.Models.RashbaExchange
 
 noncomputable section
 
-/-- Canonical bounded-operator realization of a two-by-two Pauli matrix. -/
-noncomputable def matrixOperator (M : InternalSpace.PauliMatrix) :
-    EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-  (Matrix.toEuclideanCLM :
-    InternalSpace.PauliMatrix ≃⋆ₐ[ℂ] (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))) M
-
 /-- Bounded-operator realization of the model Hamiltonian. -/
 noncomputable def hamiltonianOperator (params : HamiltonianParameters) (px py : ℝ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-  matrixOperator (hamiltonian params px py)
+  Matrix.toEuclideanCLM (hamiltonian params px py)
 
 /-- Bounded-operator realization of the matrix velocity operator. -/
 noncomputable def velocityBoundedOperator
     (params : HamiltonianParameters) (direction : Fin 2) (px py : ℝ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-  matrixOperator (velocityOperator params direction px py)
+  Matrix.toEuclideanCLM (velocityOperator params direction px py)
 
 /-- The explicit Rashba-exchange Hamiltonian matrix is Hermitian for real model parameters. -/
 theorem hamiltonian_isHermitian (params : HamiltonianParameters) (px py : ℝ) :
@@ -60,7 +54,7 @@ theorem hamiltonian_isHermitian (params : HamiltonianParameters) (px py : ℝ) :
 required by the generic finite-broadening Středa/Bastin layer. -/
 theorem hamiltonianOperator_isSelfAdjoint (params : HamiltonianParameters) (px py : ℝ) :
     IsSelfAdjoint (hamiltonianOperator params px py) := by
-  simpa [hamiltonianOperator, matrixOperator] using
+  simpa [hamiltonianOperator, Matrix.toEuclideanCLM] using
     (hamiltonian_isHermitian params px py).isSelfAdjoint.map
       (Matrix.toEuclideanCLM :
         InternalSpace.PauliMatrix ≃⋆ₐ[ℂ]
