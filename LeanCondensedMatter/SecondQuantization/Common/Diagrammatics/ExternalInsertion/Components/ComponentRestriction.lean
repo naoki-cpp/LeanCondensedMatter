@@ -434,8 +434,10 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
         change d.vertexGraph.Adj u.1 v.1
         exact d.vertexDiagramGraphIso.map_rel_iff'.mp ((D.restrictComponent_adj_iff C.2 u v).1 h)) }
   intro u v
-  simpa only [nativeHom, Equiv.symm_apply_apply] using
-    ((parts.2 C).2.1 (vEquiv u) (vEquiv v)).map nativeHom
+  have h := ((parts.2 C).2.1 (vEquiv u) (vEquiv v)).map nativeHom
+  change (d.restrictComponent B).vertexGraph.Reachable
+    (vEquiv.symm (vEquiv u)) (vEquiv.symm (vEquiv v)) at h
+  simpa only [Equiv.symm_apply_apply] using h
 
 /-- The component-local leg embeddings, taken over every connected component, form the canonical
 order-preserving family shuffle onto the full ambient flattened-leg enumeration. -/
