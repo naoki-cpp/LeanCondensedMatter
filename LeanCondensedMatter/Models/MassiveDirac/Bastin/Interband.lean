@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
@@ -34,8 +35,12 @@ open QuantumTheory.Transport QuantumTheory.TwoBand
 /-- Antisymmetric direction exchange of the interband Bastin block at a selected target band. -/
 noncomputable def bastinInterbandBlockDifference
     (μ ν : Fin 2) (band : TwoBand) (e v m px py : ℝ) : ℂ :=
-  currentBandBlockTrace μ ν (oppositeBand band) band e v m px py -
-    currentBandBlockTrace ν μ (oppositeBand band) band e v m px py
+  Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (bandProjectorOperator band v m px py) (currentOperator μ e v)
+    (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator ν e v) -
+    Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator band v m px py) (currentOperator ν e v)
+      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator μ e v)
 
 /-- The normalized Hall antisymmetric Bastin block is the negative of `e²` times the clean Berry
 curvature. -/
@@ -54,7 +59,11 @@ theorem bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvat
   rw [pointwiseBerryCurvature_xy_eq_berryCurvature (oppositeBand band) v m px py hE] at hopp
   simp only [oppositeBand_oppositeBand, interbandEnergyGap_oppositeBand,
     berryCurvature_oppositeBand, neg_sq] at hopp
-  rw [bastinInterbandBlockDifference, currentBandBlockTrace_swap 0 1 (oppositeBand band) band,
+  rw [bastinInterbandBlockDifference, Algebra.projectorBlockTrace_swap
+      (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
+      ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm
+      (bandProjectorOperator band v m px py) (currentOperator 1 e v)
+      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v),
     Complex.sub_im, sub_div]
   rw [mul_div_assoc] at hband hopp
   linarith only [hband, hopp]
@@ -66,8 +75,12 @@ noncomputable def targetCenteredInterbandSpectatorCurrentFactor
     (band : TwoBand) (e v m px py : ℝ) (offsetBroadening : ℝ × ℝ) : ℂ :=
   interbandPoleRegularFactor
     (interbandEnergyGap band v m px py)
-    (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
-    (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator band v m px py) (currentOperator 0 e v)
+      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator band v m px py) (currentOperator 1 e v)
+      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
     offsetBroadening
 
 /-! ## Fixed-window interband pole extraction -/
@@ -91,15 +104,23 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
         band e v m px py radius broadening =
       interbandBastinPoleIntegral
         (interbandEnergyGap band v m px py)
-        (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
-        (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+        (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+          (bandProjectorOperator band v m px py) (currentOperator 0 e v)
+          (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
+        (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+          (bandProjectorOperator band v m px py) (currentOperator 1 e v)
+          (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
         radius broadening := by
   simpa only [targetCenteredInterbandBastinPairIntegral, interbandBastinPoleIntegral,
     interbandPoleRegularFactorIntegral, bastinBandPairContribution, interbandEnergyGap, one_mul] using
     (integral_weighted_scalarBastinBandPairContribution_targetCentered
       (bandEnergy (oppositeBand band) v m px py) (bandEnergy band v m px py)
-      radius broadening (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
-      (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+      radius broadening (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (bandProjectorOperator band v m px py) (currentOperator 0 e v)
+        (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
+      (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (bandProjectorOperator band v m px py) (currentOperator 1 e v)
+        (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
       (fun _ => 1) hbroadening)
 
 /-! ## Berry-curvature form of the extracted pole -/
@@ -120,8 +141,12 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
       (nhds (-2 * Real.pi * (e ^ 2 * berryCurvature band v m px py))) := by
   apply tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos
     (interbandEnergyGap band v m px py)
-    (currentBandBlockTrace 0 1 (oppositeBand band) band e v m px py)
-    (currentBandBlockTrace 1 0 (oppositeBand band) band e v m px py)
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator band v m px py) (currentOperator 0 e v)
+      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator band v m px py) (currentOperator 1 e v)
+      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
     radius (e ^ 2 * berryCurvature band v m px py)
     (fun broadening => targetCenteredInterbandBastinPairIntegral
       band e v m px py radius broadening) hradiusPos hradius
