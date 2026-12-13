@@ -91,11 +91,11 @@ noncomputable def schwartzProbabilityCurrent1D
 theorem schwartzProbabilityCurrent1D_apply
     (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
     schwartzProbabilityCurrent1D ℏ κ ψ x =
-      probabilityCurrentValue1D ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) := by
+      probabilityCurrentValue1D ℏ κ (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x) := by
   rw [schwartzProbabilityCurrent1D, schwartzRealInnerProductDensity1D_apply]
   simp only [SchwartzSchrodinger1D.velocityOperator, LinearMap.smul_apply]
   exact (probabilityCurrentValue1D_eq_velocityExpectation ℏ κ
-    (ψ x) (schwartzSpatialDerivative1D ψ x)).symm
+    (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x)).symm
 
 /-- Charge current obtained by scaling the bundled Schwartz probability current by `q`. -/
 noncomputable def schwartzChargeCurrent1D
@@ -106,23 +106,9 @@ noncomputable def schwartzChargeCurrent1D
 theorem schwartzChargeCurrent1D_apply
     (q ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
     schwartzChargeCurrent1D q ℏ κ ψ x =
-      chargeCurrentValue1D q ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) := by
+      chargeCurrentValue1D q ℏ κ (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x) := by
   change q * schwartzProbabilityCurrent1D ℏ κ ψ x = _
   exact congrArg (fun j : ℝ => q * j) (schwartzProbabilityCurrent1D_apply ℏ κ ψ x)
-
-/-- Zeroth-order local pairing `j, α ↦ ∫ α(x) j(x) dx` for real Schwartz current densities. -/
-noncomputable def schwartzLocalCurrentPairing1D :
-    SchwartzMap ℝ ℝ →ₗ[ℝ] SchwartzMap ℝ ℝ →ₗ[ℝ] ℝ :=
-  (ContinuousLinearMap.coeLM ℝ).comp
-    (((ContinuousLinearMap.llcomp ℝ (SchwartzMap ℝ ℝ) (SchwartzMap ℝ ℝ) ℝ).flip
-      (SchwartzMap.integralCLM ℝ volume)).comp
-      (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ).flip))
-
-@[simp]
-theorem schwartzLocalCurrentPairing1D_apply
-    (current α : SchwartzMap ℝ ℝ) :
-    schwartzLocalCurrentPairing1D current α = ∫ x, α x * current x :=
-  rfl
 
 /-- Spatial differentiation of the bundled Schwartz probability current gives the standard
 probability-current divergence. -/
@@ -130,12 +116,12 @@ theorem deriv_schwartzProbabilityCurrent1D
     (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
     deriv (schwartzProbabilityCurrent1D ℏ κ ψ) x =
       probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
-        (schwartzSpatialSecondDerivative1D ψ x) := by
+        (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) := by
   change deriv (fun y => schwartzProbabilityCurrent1D ℏ κ ψ y) x = _
   simp_rw [schwartzProbabilityCurrent1D_apply]
   exact (hasDerivAt_probabilityCurrentValue1D ℏ κ
-    (hasDerivAt_schwartzSpatialDerivative1D ψ x)
-    (hasDerivAt_schwartzSpatialSecondDerivative1D ψ x)).deriv
+    (SchwartzMap.hasDerivAt ψ x)
+    (SchwartzMap.hasDerivAt (SchwartzMap.derivCLM ℂ ℂ ψ) x)).deriv
 
 /-- Whole-space weak Schrödinger continuity for an arbitrary real Schwartz test function.
 
@@ -148,7 +134,7 @@ theorem schrodinger_weak_continuity_wholeSpace_of_schwartz
     {ψt : ℝ → ℂ} {potential : ℝ → ℝ}
     (hschrodinger : ∀ x,
       Complex.I * (ℏ : ℂ) * ψt x =
-        -(κ : ℂ) * schwartzSpatialSecondDerivative1D ψ x +
+        -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x +
           (potential x : ℂ) * ψ x) :
     (∫ x, test x * probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
       ∫ x, deriv test x * schwartzProbabilityCurrent1D ℏ κ ψ x := by
@@ -158,10 +144,10 @@ theorem schrodinger_weak_continuity_wholeSpace_of_schwartz
     intro x
     have hbalance := probability_continuity_balance_of_schrodinger
       ℏ κ (potential x) (ψ x) (ψt x)
-        (schwartzSpatialSecondDerivative1D ψ x) hℏ (hschrodinger x)
+        (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) hℏ (hschrodinger x)
     have hcurrent : deriv current x =
         probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
-          (schwartzSpatialSecondDerivative1D ψ x) := by
+          (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) := by
       simpa [current] using deriv_schwartzProbabilityCurrent1D ℏ κ ψ x
     rw [← hcurrent] at hbalance
     linarith
@@ -183,7 +169,7 @@ the bundled current and its derivative are both integrable on the real line. -/
 theorem integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero
     (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) :
     (∫ x, probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
-      (schwartzSpatialSecondDerivative1D ψ x)) = 0 := by
+      (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x)) = 0 := by
   simp_rw [← deriv_schwartzProbabilityCurrent1D]
   exact MeasureTheory.integral_eq_zero_of_hasDerivAt_of_integrable
     (fun x => (schwartzProbabilityCurrent1D ℏ κ ψ).hasDerivAt x)
@@ -197,27 +183,27 @@ theorem integral_probabilityDensityTimeDerivativeValue_of_schrodinger_schwartz_e
     (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ}
     (hschrodinger : ∀ x,
       Complex.I * (ℏ : ℂ) * ψt x =
-        -(κ : ℂ) * schwartzSpatialSecondDerivative1D ψ x +
+        -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x +
           (potential x : ℂ) * ψ x) :
     (∫ x, probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) = 0 := by
   have hpointwise : ∀ x,
       probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =
         -probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
-          (schwartzSpatialSecondDerivative1D ψ x) := by
+          (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) := by
     intro x
     have hbalance := probability_continuity_balance_of_schrodinger
       ℏ κ (potential x) (ψ x) (ψt x)
-        (schwartzSpatialSecondDerivative1D ψ x) hℏ (hschrodinger x)
+        (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) hℏ (hschrodinger x)
     linarith
   calc
     (∫ x, probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
         ∫ x, -probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
-          (schwartzSpatialSecondDerivative1D ψ x) := by
+          (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) := by
       apply integral_congr_ae
       filter_upwards with x
       exact hpointwise x
     _ = -(∫ x, probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
-          (schwartzSpatialSecondDerivative1D ψ x)) := by rw [integral_neg]
+          (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x)) := by rw [integral_neg]
     _ = 0 := by
       rw [integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero]
       simp
