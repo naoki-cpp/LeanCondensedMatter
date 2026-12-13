@@ -55,27 +55,13 @@ theorem ExternalInsertionDiagram.componentMixedPairEquiv_apply
     (d.componentMixedPairEquiv externalTime σ ⟨B, pr⟩).1 =
       (d.componentMixedPosition externalTime σ B pr.1.1,
         d.componentMixedPosition externalTime σ B pr.1.2) := by
-  let componentPairing := fun C : d.vertexGraph.componentPartition.parts =>
-    (d.componentOrderedDiagram C).pairingInMixedOrder
-      (d.componentExternalTime externalTime C)
-      (d.componentInteractionTime σ C)
-  let hpartner : ∀ C p,
-      (d.pairingInMixedOrder externalTime σ).partner
-          (d.componentMixedPositionEquiv externalTime σ ⟨C, p⟩) =
-        d.componentMixedPositionEquiv externalTime σ
-          ⟨C, (componentPairing C).partner p⟩ := by
-    intro C p
-    simpa only [ExternalInsertionDiagram.componentMixedPositionEquiv_apply] using
-      d.pairingInMixedOrder_partner_componentMixedPosition externalTime σ C p
   rw [← d.componentMixedPositionEquiv_apply externalTime σ B pr.1.1,
     ← d.componentMixedPositionEquiv_apply externalTime σ B pr.1.2]
-  exact Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
-    (d.pairingInMixedOrder externalTime σ) componentPairing
-    (d.componentMixedPositionEquiv externalTime σ) hpartner
-    (fun C => by
-      simpa only [ExternalInsertionDiagram.componentMixedPositionEquiv_apply] using
-        d.componentMixedPosition_strictMono externalTime σ C)
-    B pr
+  unfold ExternalInsertionDiagram.componentMixedPairEquiv
+  apply Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
+  intro C
+  simpa only [ExternalInsertionDiagram.componentMixedPositionEquiv_apply] using
+    d.componentMixedPosition_strictMono externalTime σ C
 
 end Common
 end SecondQuantization
