@@ -2,7 +2,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Occupation
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.PointwiseHall
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
 
 set_option linter.style.header false
 
@@ -62,9 +61,7 @@ theorem tendsto_zeroTemperaturePointwiseFockHallResponse_re
     (Finset.univ.filter (fun band => bandEnergy band v m px py < fermiEnergy))
     e v m px py hbar hhbar hE
   have hscaled := (tendsto_const_nhds (x := 2 * Real.pi / hbar)).mul h
-  have hcancel : (2 * Real.pi / hbar) * hbar = 2 * Real.pi := by
-    field_simp [hhbar.ne']
-  simp only [← mul_assoc, hcancel] at hscaled
+  simp only [← mul_assoc, div_mul_cancel₀ _ hhbar.ne'] at hscaled
   simpa [Finset.sum_filter, Finset.mul_sum, zeroTemperatureOccupation,
     cleanInterbandBastinPairLimitDensity, mul_assoc] using hscaled
 
@@ -82,9 +79,7 @@ theorem tendsto_grandCanonicalPointwiseFockHallResponse_re
           cleanInterbandBastinPairLimitDensity band e v m px py)) := by
   have h := tendsto_pointwiseGrandCanonicalFockHallResponse_re beta mu e v m px py hbar hhbar hE
   have hscaled := (tendsto_const_nhds (x := 2 * Real.pi / hbar)).mul h
-  have hcancel : (2 * Real.pi / hbar) * hbar = 2 * Real.pi := by
-    field_simp [hhbar.ne']
-  simp only [← mul_assoc, hcancel] at hscaled
+  simp only [← mul_assoc, div_mul_cancel₀ _ hhbar.ne'] at hscaled
   simpa [Finset.mul_sum, cleanInterbandBastinPairLimitDensity, mul_assoc, mul_left_comm] using hscaled
 
 /-- Radial positive-energy-coordinate density obtained from the clean local Bastin-pair profile.
@@ -125,10 +120,7 @@ theorem zeroTemperatureOccupiedCleanInterbandBastinPairRadialEnergyDensity_eq
         band e m fermiEnergy energy =
       (-2 * Real.pi * e ^ 2) *
         zeroTemperatureOccupiedRadialBerryEnergyDensity band m fermiEnergy energy := by
-  unfold zeroTemperatureOccupiedCleanInterbandBastinPairRadialEnergyDensity
-    cleanInterbandBastinPairRadialEnergyDensity
-    zeroTemperatureOccupiedRadialBerryEnergyDensity
-  ring
+  exact mul_left_comm _ _ _
 
 /-- Occupied clean Bastin-pair weight of one band inside the common positive-energy cutoff interval
 `[|m|, Λ]`. -/
@@ -147,11 +139,8 @@ theorem zeroTemperatureOccupiedCleanInterbandBastinPairBandCutoff_eq
         zeroTemperatureOccupiedBandBerryWeightCutoff band m fermiEnergy Λ := by
   unfold zeroTemperatureOccupiedCleanInterbandBastinPairBandCutoff
     zeroTemperatureOccupiedBandBerryWeightCutoff
-  rw [← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro energy _
-  exact zeroTemperatureOccupiedCleanInterbandBastinPairRadialEnergyDensity_eq
-    band e m fermiEnergy energy
+  simp_rw [zeroTemperatureOccupiedCleanInterbandBastinPairRadialEnergyDensity_eq,
+    intervalIntegral.integral_const_mul]
 
 /-- Canonical zero-temperature occupied clean Bastin-pair radial weight at finite cutoff. Both
 bands use the same cutoff interval and occupation selects their contributing states. -/
@@ -169,10 +158,7 @@ theorem zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq
         zeroTemperatureOccupiedBerryWeightCutoff m fermiEnergy Λ := by
   unfold zeroTemperatureOccupiedCleanInterbandBastinPairCutoff
     zeroTemperatureOccupiedBerryWeightCutoff
-  rw [sum_band, sum_band,
-    zeroTemperatureOccupiedCleanInterbandBastinPairBandCutoff_eq,
-    zeroTemperatureOccupiedCleanInterbandBastinPairBandCutoff_eq]
-  ring
+  simp_rw [zeroTemperatureOccupiedCleanInterbandBastinPairBandCutoff_eq, Finset.mul_sum]
 
 end
 
