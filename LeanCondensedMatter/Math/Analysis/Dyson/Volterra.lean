@@ -52,22 +52,6 @@ noncomputable def integrand (V : ℝ → A) (lam : ℂ) (n : ℕ) (σ : ℝ) : A
 noncomputable def integrandMajorant (M β : ℝ) (lam : ℂ) (n : ℕ) : ℝ :=
   (‖lam‖ * M) * majorant (‖lam‖ * M) β n
 
-/-- Every generic Volterra-integrand term is continuous for a continuous interaction family. -/
-theorem continuous_integrand {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ) :
-    Continuous (integrand V lam n) := by
-  change Continuous (fun σ => lam • (V σ * term V lam σ n))
-  exact continuous_const.smul (hV.mul (continuous_term hV lam n))
-
-/-- Left multiplication by the interaction and scalar multiplication carry the Dyson sum to the
-pointwise Volterra integrand. -/
-theorem hasSum_integrand_of_bound {V : ℝ → A} {β M σ : ℝ}
-    (h : BoundedInteraction V β M)
-    (hσ : σ ∈ Icc (0 : ℝ) β) (lam : ℂ) :
-    HasSum (fun n => integrand V lam n σ)
-      (lam • (V σ * evolution V lam σ)) := by
-  have hmul := (hasSum_evolution_of_bound h lam hσ).mul_left (V σ)
-  simpa only [integrand] using hmul.const_smul lam
-
 omit [CompleteSpace A] in
 /-- Uniform pointwise norm control of every generic Volterra-integrand term on `[0, β]`. -/
 theorem norm_integrand_le_of_bound {V : ℝ → A} {β M σ : ℝ}
@@ -102,7 +86,8 @@ theorem hasSum_intervalIntegral_integrand_of_bound {V : ℝ → A} {β M τ : �
   apply intervalIntegral.hasSum_integral_of_dominated_convergence
     (bound := fun n _ => integrandMajorant M β lam n)
   · intro n
-    exact (continuous_integrand h.interaction_continuous lam n).aestronglyMeasurable
+    have hV := h.interaction_continuous
+    exact (continuous_const.smul (hV.mul (continuous_term hV lam n))).aestronglyMeasurable
   · intro n
     exact Filter.Eventually.of_forall fun σ hσ => by
       have hσ' : σ ∈ Icc (0 : ℝ) τ := by
@@ -115,8 +100,9 @@ theorem hasSum_intervalIntegral_integrand_of_bound {V : ℝ → A} {β M τ : �
   · exact Filter.Eventually.of_forall fun σ hσ => by
       have hσ' : σ ∈ Icc (0 : ℝ) τ := by
         simpa [uIcc_of_le hτ.1] using (uIoc_subset_uIcc hσ)
-      exact hasSum_integrand_of_bound h.toBoundedInteraction
-        ⟨hσ'.1, hσ'.2.trans hτ.2⟩ lam
+      have hsum := hasSum_evolution_of_bound h.toBoundedInteraction lam
+        (show σ ∈ Icc (0 : ℝ) β from ⟨hσ'.1, hσ'.2.trans hτ.2⟩)
+      exact (hsum.mul_left (V σ)).const_smul lam
 
 omit [CompleteSpace A] in
 /-- Integrating the `n`th generic Volterra term gives the negative `(n+1)`st Dyson term. -/
