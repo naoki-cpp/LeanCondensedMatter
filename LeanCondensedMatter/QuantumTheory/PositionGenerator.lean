@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
-import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
+import LeanCondensedMatter.Math.Geometry.SiteCoordinates
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring

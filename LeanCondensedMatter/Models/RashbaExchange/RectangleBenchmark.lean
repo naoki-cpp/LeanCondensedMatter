@@ -2,7 +2,7 @@ import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
 import LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
+import LeanCondensedMatter.Math.Geometry.SiteCoordinates
 
 set_option linter.style.header false
 
@@ -82,7 +82,8 @@ def conductivityYX : ℂ :=
     (boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
       (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ))
       (spinOneBodyLinear 1 (SpinHalf.cartesianBasisVector .z))))
-    (boundedDirectionalCurrent (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ)) 1
+    (boundedOneBodyOperator (ConservationLaw.heisenbergDerivation 1 hopping
+      (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ)))) 1
   QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
     ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
@@ -95,8 +96,8 @@ The symmetric product is formed before the Fock lift. -/
 theorem conductivityYX_eq_conventional_add_torque :
     let X := SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ)
     let m := spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z)
-    let B := QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •
-      ⁅hopping, SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ)⁆
+    let B := ConservationLaw.heisenbergDerivation 1 hopping
+      (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ))
     let F := boundedOneBodyOperator (Site := SpinfulMode Site)
     let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
     let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
@@ -117,9 +118,6 @@ theorem conductivityYX_eq_conventional_add_torque :
       σ { measured := J hopping, source := F B, observableVariation := J (-B) } +
       σ { measured := P hopping, source := F B, observableVariation := P (-B) } := by
   intro X m B F many data ψ J P σ
-  have hB : F B = boundedDirectionalCurrent
-      (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ) :=
-    F.map_smul _ _
   have h := QuantumTheory.Transport.properCurrentConductivity_eq_add
     ⟨6, by norm_num⟩ many
     (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation (SpinfulMode Site)))
@@ -128,9 +126,7 @@ theorem conductivityYX_eq_conventional_add_torque :
   have hhbar : many.hbar = 1 := rfl
   change σ (ResponseChannel.ofDisplacement 1 many.hamiltonian.1
       (F (LinearMap.symmetrizedProduct (K := ℂ) X m))
-      (boundedDirectionalCurrent (spinfulGeometry geometry) 1 1 hopping
-        (LinearMap.fst ℝ ℝ ℝ)) 1) = _
-  rw [← hB]
+      (F B) 1) = _
   simpa only [hhbar] using h
 
 /-- The actual benchmark conductivity is the one-particle Lehmann response
@@ -142,8 +138,8 @@ theorem conductivityYX_eq_finiteLehmannTable :
         (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ))
         (spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z)))
     let B := SecondQuantization.Common.finiteHilbertOperatorAlgEquiv
-      (QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •
-        ⁅K, SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ)⁆)
+      (ConservationLaw.heisenbergDerivation 1 K
+        (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ)))
     conductivityYX = -finiteLehmannTableResponse 1 (7 / 10) (1 / 5)
       (finiteLehmannTableOfEigenbasis system
         (EnergyEigenbasisLehmannData.ofSingleOccupied system occupied) D B) / 6 := by
@@ -157,10 +153,9 @@ theorem conductivityYX_eq_finiteLehmannTable :
         (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ))
         (spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z))) :=
     finiteSecondQuantization_ofAlgebraic _
-  have hB : finiteSecondQuantization B = boundedDirectionalCurrent
-      (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ) := by
-    exact (finiteSecondQuantization_ofAlgebraic _).trans
-      (map_smul (boundedOneBodyOperator (Site := SpinfulMode Site)) _ _)
+  have hB : finiteSecondQuantization B = boundedOneBodyOperator (ConservationLaw.heisenbergDerivation 1 hopping
+      (SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ))) :=
+    finiteSecondQuantization_ofAlgebraic _
   have hoccupied : data.probability occupied = 1 := by
     simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied]
   have h := displacementConductivity_oneParticleFock_eq_finiteLehmannTable

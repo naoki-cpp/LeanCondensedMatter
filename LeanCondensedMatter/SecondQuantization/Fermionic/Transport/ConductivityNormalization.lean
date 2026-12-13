@@ -61,23 +61,18 @@ theorem boundedChargeResponseData_eq_properCurrent
   have hq : F ((q : ℂ) • X) = (q : ℂ) • F X := F.map_smul _ _
   have hJ : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
       z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆ := by
-    have hcurrent : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
-        c • F ⁅K, X⁆ := rfl
-    have hL : F ⁅K, X⁆ = ⁅boundedHoppingHamiltonian K, F X⁆ :=
-      F.map_lie K X
-    rw [hcurrent, hL, hq, lie_smul, smul_smul, hz]
+    change c • F ⁅K, X⁆ = z • ⁅F K, F ((q : ℂ) • X)⁆
+    rw [F.map_lie K X, hq, lie_smul, smul_smul, hz]
   have hC : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
       z • ⁅-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source,
         F ((q : ℂ) • X)⁆ := by
     let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K, Y⁆
-    have hcontact : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
-        (-(c ^ 2)) • F ⁅P, X⁆ := rfl
-    have hsource : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source =
-        c • F P := rfl
-    rw [hcontact, hsource, hq, F.map_lie P X]
+    change (-(c ^ 2)) • F ⁅P, X⁆ = z • ⁅-(c • F P), F ((q : ℂ) • X)⁆
+    rw [hq, F.map_lie P X]
     simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hc]
   unfold ResponseChannel.ofDisplacement
-  simp only [Complex.ofReal_one, one_smul]
+  simp only [QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
+    QuantumTheory.ConservationLaw.heisenbergScale, Complex.ofReal_one, one_smul]
   exact congrArg₂ (fun J C : Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) =>
     ResponseChannel.mk J (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) C) hJ hC
 

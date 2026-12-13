@@ -279,7 +279,7 @@ conductivity.
 ## Finite real-space position and hopping commutator (partial R4)
 
 Rather than introduce a second lattice geometry or assume a momentum-block
-position, the existing `Geometry.Lattice.Discrete` module provides
+position, the existing `Geometry.SiteCoordinates` module provides
 `SiteGeometry.directionalPosition`. It uses the physical site coordinates
 and the existing site projectors,
 
@@ -301,7 +301,7 @@ framework or new source convention is introduced.
 
 ## Geometric bond current equals the position-derived current (partial R4)
 
-The existing `Geometry.Lattice.Discrete` and
+The existing `Geometry.SiteCoordinates` and
 `Fermionic.Lattice.GeometricCurrent` now connect the finite position
 commutator to the already-defined geometric Peierls current, rather than
 introducing another velocity/current implementation.
