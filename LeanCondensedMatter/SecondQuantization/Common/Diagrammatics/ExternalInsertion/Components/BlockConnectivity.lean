@@ -68,37 +68,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block
     (fun B u v => ((hconnected B) u v).map (layout.blockGraphEmbedding S F B).toHom)
     v w
 
-/-- The block selected by the increasing source-slot equivalence is
-precisely the part of the prescribed partition containing that source. -/
-@[simp]
-theorem ExternalInsertionBlockLayout.sourceEquiv_fst
-    (layout : ExternalInsertionBlockLayout E N) (e : Fin (2 * E)) :
-    ((layout.sourceEquiv e).1 : Finset (Fin (2 * E))) =
-      layout.partition.part e := by
-  rfl
-
-open Classical in
-/-- The ordinary partition of all vertices prescribed by the external blocks
-and their interaction fibers. The partition is independent of the labels and pairings. -/
-noncomputable def ExternalInsertionBlockLayout.vertexPartition
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
-    Finpartition (Finset.univ : Finset (ExternalInsertionVertex E S)) :=
-  Finpartition.ofSetoid {
-    r := fun v w => (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1
-    iseqv := ⟨fun _ => rfl, fun h => h.symm, fun h k => h.trans k⟩
-  }
-
-/-- The prescribed partition is the fiber partition of the vertex coordinates. -/
-theorem ExternalInsertionBlockLayout.mem_vertexPartition_part
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (v w : ExternalInsertionVertex E S) :
-    w ∈ (layout.vertexPartition S).part v ↔
-      (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
-  classical
-  unfold ExternalInsertionBlockLayout.vertexPartition
-  rw [Finpartition.mem_part_ofSetoid_iff_rel]
-  rfl
-
 /-- The full vertex partition of a connected assembly is its prescribed
 finite partition, rather than a separate recovered layout. -/
 theorem ExternalInsertionBlockLayout.componentPartition_assembleDiagram
@@ -118,21 +87,6 @@ theorem ExternalInsertionBlockLayout.componentPartition_assembleDiagram
     (layout.assembleDiagram S F).vertexGraph.reachable_comm,
     layout.assembleDiagram_reachable_iff_same_block S F hconnected,
     layout.mem_vertexPartition_part]
-
-/-- The external projection of a prescribed full vertex block is exactly
-the external partition block containing the same vertex. -/
-theorem ExternalInsertionBlockLayout.vertexPartition_part_toLeft
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (v : ExternalInsertionVertex E S) :
-    ((layout.vertexPartition S).part v).toLeft =
-      ((layout.vertexEquiv S v).1 : Finset (Fin (2 * E))) := by
-  classical
-  ext e
-  rw [Finset.mem_toLeft, layout.mem_vertexPartition_part,
-    layout.vertexEquiv_external]
-  change (layout.vertexEquiv S v).1 = (layout.sourceEquiv e).1 ↔ _
-  rw [eq_comm, Subtype.ext_iff, layout.sourceEquiv_fst]
-  exact layout.partition.part_eq_iff_mem (layout.vertexEquiv S v).1.2
 
 /-- Independent assembly of preconnected local diagrams has exactly the
 prescribed external connected-component partition. This is a statement
