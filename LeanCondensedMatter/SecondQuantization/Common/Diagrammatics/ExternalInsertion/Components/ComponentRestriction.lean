@@ -114,6 +114,8 @@ private theorem ExternalInsertionDiagram.nativeComponent_mem {S : Finset (Fin N)
   obtain ⟨v, _, hv⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
   have h : d.1.vertexGraph.componentBlockOn ⟨v, Finset.mem_univ v⟩ = B.1 := by
     rw [← hv]
+    change d.1.vertexGraph.componentBlockOn ⟨v, Finset.mem_univ v⟩ =
+      d.vertexGraph.componentBlock v
     ext x
     rw [SimpleGraph.mem_componentBlockOn, SimpleGraph.mem_componentBlock]
     constructor
@@ -397,8 +399,7 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_interaction
     ExternalInsertionDiagram.componentBlockLegDataEquiv,
     componentLegDataEquiv, externalInsertionInteractionLeg]; rfl
 
-/-- The actual restriction is connected by the induced component graph and
-the general pairing-incidence homomorphism. -/
+/-- The intrinsic component is connected, and ordered leg transport preserves its graph. -/
 theorem ExternalInsertionDiagram.restrictComponent_preconnected
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
