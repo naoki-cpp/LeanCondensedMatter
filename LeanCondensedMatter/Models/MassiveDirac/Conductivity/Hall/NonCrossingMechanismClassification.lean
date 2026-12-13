@@ -197,23 +197,6 @@ theorem orderedXYRungSolvedProvenanceConductivityLimit_eq_intrinsic_sideJumpType
   · simpa [inPlaneCoefficientVector] using congrArg Complex.ofReal hx
   · simpa [inPlaneCoefficientVector] using congrArg Complex.ofReal hy
 
-/-- The theorem-level intrinsic, side-jump-type, and non-crossing-skew-type pieces sum to the completed
-non-crossing Hall conductivity. -/
-theorem intrinsic_sideJumpType_nonCrossingSkewType_sum_eq_nonCrossingHallConductivity
-    (e hbar m probeEnergy : ℝ) (hhbar : hbar ≠ 0) (hprobe : probeEnergy ≠ 0) :
-    let sideJumpType : ℝ :=
-      -(e ^ 2 / planckConstantFromReduced hbar) *
-        (2 * m * (probeEnergy ^ 2 - m ^ 2) /
-          (probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2)))
-    let nonCrossingSkewType : ℝ :=
-      -(e ^ 2 / planckConstantFromReduced hbar) *
-        (3 * m * (probeEnergy ^ 2 - m ^ 2) ^ 2 /
-          (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))
-    intrinsicHallConductivity e hbar m probeEnergy + sideJumpType + nonCrossingSkewType =
-      nonCrossingHallConductivity e hbar m probeEnergy := by
-  dsimp
-  rw [nonCrossingHallConductivity_eq_ado_eq12_sum e hbar m probeEnergy hhbar hprobe]
-
 end
 
 end QuantumTheory.Models.MassiveDirac
