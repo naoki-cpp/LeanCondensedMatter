@@ -333,31 +333,34 @@ noncomputable def ExternalInsertion.vertexPartitionEquiv
     {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
     ((ExternalInsertion.vertexPartition π heven σ) S).parts ≃ π.parts := by
   classical
-  let π := (ExternalInsertion.vertexPartition π heven σ) S
-  have hm (C : π.parts) : C.1.toLeft ∈ π.parts := by
-    obtain ⟨v, _, hv⟩ := π.part_surjOn C.2
-    rw [← hv, (ExternalInsertion.vertexPartition_part_toLeft π heven σ)]
-    exact ((ExternalInsertion.vertexEquiv π heven σ) S v).1.2
-  refine Equiv.ofBijective (fun C : π.parts => ⟨C.1.toLeft, hm C⟩) ⟨?_, ?_⟩
+  let ρ := ExternalInsertion.vertexPartition π heven σ S
+  have hm (C : ρ.parts) : C.1.toLeft ∈ π.parts := by
+    obtain ⟨v, _, hv⟩ := ρ.part_surjOn C.2
+    rw [← hv, ExternalInsertion.vertexPartition_part_toLeft π heven σ]
+    exact (ExternalInsertion.vertexEquiv π heven σ S v).1.2
+  refine Equiv.ofBijective (fun C : ρ.parts => ⟨C.1.toLeft, hm C⟩) ⟨?_, ?_⟩
   · intro C D h
-    obtain ⟨v, _, hC⟩ := π.part_surjOn C.2
-    obtain ⟨w, _, hD⟩ := π.part_surjOn D.2
-    have he : ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = ((ExternalInsertion.vertexEquiv π heven σ) S w).1 := by
+    obtain ⟨v, _, hC⟩ := ρ.part_surjOn C.2
+    obtain ⟨w, _, hD⟩ := ρ.part_surjOn D.2
+    have he : (ExternalInsertion.vertexEquiv π heven σ S v).1 =
+        (ExternalInsertion.vertexEquiv π heven σ S w).1 := by
       apply Subtype.ext
-      rw [← (ExternalInsertion.vertexPartition_part_toLeft π heven σ) S v,
-        ← (ExternalInsertion.vertexPartition_part_toLeft π heven σ) S w, hC, hD]
+      rw [← ExternalInsertion.vertexPartition_part_toLeft π heven σ S v,
+        ← ExternalInsertion.vertexPartition_part_toLeft π heven σ S w, hC, hD]
       exact congrArg Subtype.val h
     apply Subtype.ext
     rw [← hC]
-    apply (π.part_eq_iff_mem D.2).2
-    rw [← hD, (ExternalInsertion.mem_vertexPartition_part π heven σ)]
+    apply (ρ.part_eq_iff_mem D.2).2
+    rw [← hD, ExternalInsertion.mem_vertexPartition_part π heven σ]
     exact he.symm
   · intro B
     obtain ⟨e, _, he⟩ := π.part_surjOn B.2
-    refine ⟨⟨π.part (Sum.inl e), π.part_mem.2 (Finset.mem_univ _)⟩, Subtype.ext ?_⟩
-    change (π.part (Sum.inl e)).toLeft = B.1
-    rw [(ExternalInsertion.vertexPartition_part_toLeft π heven σ), (ExternalInsertion.vertexEquiv_external π heven σ),
-      (ExternalInsertion.sourceEquiv_fst π heven), he]
+    have hm' : ρ.part (Sum.inl e) ∈ ρ.parts := ρ.part_mem.2 (Finset.mem_univ _)
+    refine ⟨⟨ρ.part (Sum.inl e), hm'⟩, Subtype.ext ?_⟩
+    change (ρ.part (Sum.inl e)).toLeft = B.1
+    rw [ExternalInsertion.vertexPartition_part_toLeft π heven σ,
+      ExternalInsertion.vertexEquiv_external π heven σ,
+      ExternalInsertion.sourceEquiv_fst π heven, he]
 
 @[simp]
 theorem ExternalInsertion.vertexPartitionEquiv_apply
@@ -395,11 +398,11 @@ private noncomputable def ExternalInsertion.assembleNative
   let j := ((externalInsertionLegEquiv E S).trans
     (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (Equiv.sigmaEquivProd ↥S (Fin 4)).symm)).trans
     (externalInsertionCombinedLegEquiv (fun _ => Fin 4) a q)
-  let π := (ExternalInsertion.vertexPartition π heven σ) S
+  let ρ := (ExternalInsertion.vertexPartition π heven σ) S
   let r := (ExternalInsertion.vertexPartitionEquiv π heven σ) S
   let L (B : π.parts) :=
     Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2))
-  let k : (Σ C : π.parts, L (r C)) ≃ Σ B : π.parts, L B :=
+  let k : (Σ C : ρ.parts, L (r C)) ≃ Σ B : π.parts, L B :=
     Equiv.sigmaCongrLeft (β := L) r
   let e := (j.symm.trans ((ExternalInsertion.legEquiv π heven σ) S)).trans k.symm
   let d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
@@ -408,7 +411,7 @@ private noncomputable def ExternalInsertion.assembleNative
   have h (p : Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
       Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
         (labels v)) :
-      (e p).1 = (π.equivSigmaParts p.1).1 := by
+      (e p).1 = (ρ.equivSigmaParts p.1).1 := by
     apply r.injective
     have hr : r (e p).1 = ((ExternalInsertion.legEquiv π heven σ) S (j.symm p)).1 :=
       congrArg Sigma.fst (k.apply_symm_apply ((ExternalInsertion.legEquiv π heven σ) S (j.symm p)))
@@ -416,15 +419,15 @@ private noncomputable def ExternalInsertion.assembleNative
     apply Subtype.ext
     rw [(ExternalInsertion.vertexPartitionEquiv_apply π heven σ)]
     change (((ExternalInsertion.legEquiv π heven σ) S (j.symm p)).1 : Finset (Fin (2 * E))) =
-      (π.part p.1.1).toLeft
+      (ρ.part p.1.1).toLeft
     rw [(ExternalInsertion.vertexPartition_part_toLeft π heven σ)]
     have hv := d.vertexDiagramLegEquiv_vertex (j.symm p)
     change (j (j.symm p)).1.1 = externalInsertionVertexOfLeg (j.symm p) at hv
     rw [Equiv.apply_symm_apply] at hv
     rw [hv, (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
-  let G := VertexDiagram.coordinateComponentFamily π labels
+  let G := VertexDiagram.coordinateComponentFamily ρ labels
     (fun C => (F (r C)).pairing) e h
-  have hP : PairingOn.sigmaCongrRight (fun C : π.parts => (F (r C)).pairing) =
+  have hP : PairingOn.sigmaCongrRight (fun C : ρ.parts => (F (r C)).pairing) =
       (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport k := by
     apply PairingOn.ext
     apply Equiv.ext
@@ -435,30 +438,30 @@ private noncomputable def ExternalInsertion.assembleNative
   have he : e.trans k = j.symm.trans ((ExternalInsertion.legEquiv π heven σ) S) := by
     ext p
     exact k.apply_symm_apply _
-  have hpair : (PairingOn.sigmaCongrRight (fun C : π.parts => (F (r C)).pairing)).transport e =
+  have hpair : (PairingOn.sigmaCongrRight (fun C : ρ.parts => (F (r C)).pairing)).transport e =
       (ExternalInsertionDiagram.vertexDiagramEquiv d).1.pairing := by
     rw [hP, PairingOn.transport_trans, he, d.vertexDiagram_pairing, PairingOn.transport_trans]
     rfl
-  have hD : VertexDiagram.reassemble π G =
+  have hD : VertexDiagram.reassemble ρ G =
       (ExternalInsertionDiagram.vertexDiagramEquiv d).1 := by
-    change VertexDiagram.reassemble π
-      (VertexDiagram.coordinateComponentFamily π labels
+    change VertexDiagram.reassemble ρ
+      (VertexDiagram.coordinateComponentFamily ρ labels
         (fun C => (F (r C)).pairing) e h) = _
     rw [VertexDiagram.reassemble_coordinateComponentFamily, hpair]
-  refine ⟨⟨VertexDiagram.reassemble π G, ?_⟩, ?_⟩
+  refine ⟨⟨VertexDiagram.reassemble ρ G, ?_⟩, ?_⟩
   · rw [hD]
     exact (ExternalInsertionDiagram.vertexDiagramEquiv d).2
   · refine ⟨Subtype.ext hD, ?_⟩
     intro hconnected
     let V (B : π.parts) :=
       ExternalInsertionVertex (B.1.card / 2) ((ExternalInsertion.interactionBlock σ) S B)
-    let kv : (Σ C : π.parts, V (r C)) ≃ Σ B : π.parts, V B :=
+    let kv : (Σ C : ρ.parts, V (r C)) ≃ Σ B : π.parts, V B :=
       Equiv.sigmaCongrLeft (β := V) r
     let v := ((Equiv.subtypeUnivEquiv
       (fun x : ExternalInsertionVertex E S => Finset.mem_univ x)).trans
         ((ExternalInsertion.vertexEquiv π heven σ) S)).trans kv.symm
     have hv (x : ↥(Finset.univ : Finset (ExternalInsertionVertex E S))) :
-        (v x).1 = (π.equivSigmaParts x).1 := by
+        (v x).1 = (ρ.equivSigmaParts x).1 := by
       apply r.injective
       have hr : r (v x).1 = ((ExternalInsertion.vertexEquiv π heven σ) S x.1).1 :=
         congrArg Sigma.fst (kv.apply_symm_apply ((ExternalInsertion.vertexEquiv π heven σ) S x.1))
@@ -482,8 +485,8 @@ private noncomputable def ExternalInsertion.assembleNative
         ⟨r (e p).1, externalInsertionVertexOfLeg (e p).2⟩
       rw [hp, (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
       exact hh.symm
-    exact VertexDiagram.componentPartition_reassemble π G
-      (VertexDiagram.coordinateComponentFamily_isConnected π labels
+    exact VertexDiagram.componentPartition_reassemble ρ G
+      (VertexDiagram.coordinateComponentFamily_isConnected ρ labels
         (fun C => (F (r C)).pairing) e h v hv
         (fun _ => externalInsertionVertexOfLeg) hi (fun C => hconnected (r C)))
 
