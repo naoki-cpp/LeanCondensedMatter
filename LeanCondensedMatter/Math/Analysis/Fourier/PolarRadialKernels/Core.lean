@@ -340,29 +340,14 @@ noncomputable section
 open MeasureTheory
 open scoped Interval ComplexConjugate
 
-/-- The sine first harmonic vanishes against the radial Fourier phase over one full angle. -/
-theorem integral_polarFourierRadialPhase_mul_sin_zero (z : ℝ) :
+/-- The first-sine and mixed channels both have a reflection-even cosine weight. -/
+private theorem integral_polarFourierRadialPhase_cosWeight_mul_sin_zero
+    (z : ℝ) (w : ℝ → ℂ) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      polarFourierRadialPhase z θ * ((Real.sin θ : ℝ) : ℂ)) = 0 := by
+      polarFourierRadialPhase z θ * (w (Real.cos θ) * (Real.sin θ : ℂ))) = 0 := by
   apply integral_fullPeriod_eq_zero_of_reflection_neg
   intro θ
-  unfold polarFourierRadialPhase
-  rw [Real.cos_two_pi_sub, Real.sin_two_pi_sub]
-  push_cast
-  ring
-
-/-- The mixed quadratic harmonic `cos θ sin θ` vanishes against the radial Fourier phase over one
-full angle. -/
-theorem integral_polarFourierRadialPhase_mul_cos_mul_sin_zero (z : ℝ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      polarFourierRadialPhase z θ *
-        (((Real.cos θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ))) = 0 := by
-  apply integral_fullPeriod_eq_zero_of_reflection_neg
-  intro θ
-  unfold polarFourierRadialPhase
-  rw [Real.cos_two_pi_sub, Real.sin_two_pi_sub]
-  push_cast
-  ring
+  simp [polarFourierRadialPhase, Real.cos_two_pi_sub, Real.sin_two_pi_sub]
 
 /-- Phase-weighted full-angle integration of the canonical constant/first/second harmonic
 decomposition. The first-sine and mixed-second channels vanish on the radial axis. -/
@@ -421,8 +406,9 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
         intervalIntegral.integral_add i0 i1]
       simp only [intervalIntegral.integral_mul_const]
       simp_rw [mul_assoc]
-      simp only [integral_polarFourierRadialPhase_mul_sin_zero,
-        integral_polarFourierRadialPhase_mul_cos_mul_sin_zero]
+      have hsin := integral_polarFourierRadialPhase_cosWeight_mul_sin_zero z (fun _ => 1)
+      simp only [one_mul] at hsin
+      rw [hsin, integral_polarFourierRadialPhase_cosWeight_mul_sin_zero z Complex.ofReal]
       simp [polarFourierZerothAngularKernel, polarFourierFirstCosineAngularKernel,
         polarFourierSecondCosineAngularKernel]
 
