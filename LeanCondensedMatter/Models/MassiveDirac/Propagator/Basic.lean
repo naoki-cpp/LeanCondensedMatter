@@ -88,11 +88,11 @@ noncomputable def pauliGreenOperatorOfRegulator
     (v m px py probeEnergy regulator : ℝ) : DiracHilbert →L[ℂ] DiracHilbert :=
   pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator • 1 +
     pauliGreenPauliCoefficientOfRegulator .x v m px py probeEnergy regulator •
-      Matrix.toEuclideanCLM sigmaX +
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX +
     pauliGreenPauliCoefficientOfRegulator .y v m px py probeEnergy regulator •
-      Matrix.toEuclideanCLM sigmaY +
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY +
     pauliGreenPauliCoefficientOfRegulator .z v m px py probeEnergy regulator •
-      Matrix.toEuclideanCLM sigmaZ
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ
 
 /-- Physical-side specialization of the Pauli-basis Green operator. -/
 noncomputable def pauliGreenOperator
@@ -105,9 +105,9 @@ noncomputable def pauliGreenOperator
 representative. -/
 theorem hamiltonianOperator_eq_pauli (v m px py : ℝ) :
     hamiltonianOperator v m px py =
-      (((v * px : ℝ) : ℂ)) • Matrix.toEuclideanCLM sigmaX +
-        (((v * py : ℝ) : ℂ)) • Matrix.toEuclideanCLM sigmaY +
-          (((m : ℝ) : ℂ)) • Matrix.toEuclideanCLM sigmaZ := by
+      (((v * px : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX +
+        (((v * py : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY +
+          (((m : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
   unfold hamiltonianOperator hamiltonian
   rw [map_add, map_add, map_smul, map_smul, map_smul]
 
