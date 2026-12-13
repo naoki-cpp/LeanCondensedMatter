@@ -160,6 +160,47 @@ theorem slotEquiv_injective :
         Fin.val_cast, Fin.val_succ] at hxv
       lia
 
+/-- Binary shuffles form a finite type by their injective ambient slot presentation. -/
+noncomputable instance instFintype (m n : ℕ) : Fintype (BinaryShuffle m n) :=
+  Fintype.ofInjective (fun σ : BinaryShuffle m n => slotEquiv σ)
+    (fun σ τ h => slotEquiv_injective σ τ h)
+
+@[simp]
+theorem card_zero_left (n : ℕ) : Fintype.card (BinaryShuffle 0 n) = 1 := by
+  rw [Fintype.card_congr (zeroLeftEquiv n)]
+  simp
+
+@[simp]
+theorem card_zero_right (m : ℕ) : Fintype.card (BinaryShuffle m 0) = 1 := by
+  rw [Fintype.card_congr (zeroRightEquiv m)]
+  simp
+
+/-- Pascal recursion for the number of binary shuffles. -/
+theorem card_succ_succ (m n : ℕ) :
+    Fintype.card (BinaryShuffle (m + 1) (n + 1)) =
+      Fintype.card (BinaryShuffle m (n + 1)) +
+        Fintype.card (BinaryShuffle (m + 1) n) := by
+  rw [Fintype.card_congr (outerEquiv m n)]
+  simp
+
+/-- A finite sum over shuffles with no left slots has one term. -/
+theorem sum_zero_left [AddCommMonoid M] (n : ℕ) (F : BinaryShuffle 0 n → M) :
+    ∑ σ : BinaryShuffle 0 n, F σ = F (allRight n) := by
+  simpa [zeroLeftEquiv, one_nsmul] using (Equiv.sum_comp (zeroLeftEquiv n).symm F).symm
+
+/-- A finite sum over shuffles with no right slots has one term. -/
+theorem sum_zero_right [AddCommMonoid M] (m : ℕ) (F : BinaryShuffle m 0 → M) :
+    ∑ σ : BinaryShuffle m 0, F σ = F (allLeft m) := by
+  simpa [zeroRightEquiv, one_nsmul] using (Equiv.sum_comp (zeroRightEquiv m).symm F).symm
+
+/-- Split a finite shuffle sum by the side that supplies the outermost slot. -/
+theorem sum_succ_succ [AddCommMonoid M] (m n : ℕ)
+    (F : BinaryShuffle (m + 1) (n + 1) → M) :
+    ∑ σ : BinaryShuffle (m + 1) (n + 1), F σ =
+      (∑ σ : BinaryShuffle m (n + 1), F (.consLeft σ)) +
+        ∑ σ : BinaryShuffle (m + 1) n, F (.consRight σ) := by
+  simpa [outerEquiv] using (Equiv.sum_comp (outerEquiv m n).symm F).symm
+
 /-- Recursive binary shuffles are counted by the same binomial coefficient. -/
 theorem card_eq_choose : ∀ (m n : ℕ),
     Fintype.card (BinaryShuffle m n) = Nat.choose (m + n) m
