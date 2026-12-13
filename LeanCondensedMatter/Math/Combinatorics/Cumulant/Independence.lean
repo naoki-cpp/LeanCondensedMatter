@@ -59,8 +59,7 @@ theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Fin
     have hne : U ⊓ A ≠ U ⊓ B := by
       intro h
       have hz : U ⊓ A = ⊥ := hd.eq_bot_of_le h.le
-      apply hU0
-      simpa only [← h, sup_idem, hz] using hunion.symm
+      exact hU0 (show U = ⊥ from by simpa only [← h, sup_idem, hz] using hunion.symm)
     let σ : Finpartition U :=
       Finpartition.ofErase {U ⊓ A, U ⊓ B} ((Finset.supIndep_pair hne).2 hd)
         (by simp only [Finset.sup_insert, Finset.sup_singleton, id, hunion])
@@ -70,9 +69,15 @@ theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Fin
       · intro h C hC
         rcases h C hC with hCA | hCB
         · have hle : C ≤ U ⊓ A := le_inf (π.le hC) hCA
-          exact ⟨U ⊓ A, by simp [hparts, ne_bot_of_le_ne_bot (π.ne_bot hC) hle], hle⟩
+          refine ⟨U ⊓ A, ?_, hle⟩
+          rw [hparts]
+          exact Finset.mem_erase.mpr ⟨ne_bot_of_le_ne_bot (π.ne_bot hC) hle,
+            Finset.mem_insert_self _ _⟩
         · have hle : C ≤ U ⊓ B := le_inf (π.le hC) hCB
-          exact ⟨U ⊓ B, by simp [hparts, ne_bot_of_le_ne_bot (π.ne_bot hC) hle], hle⟩
+          refine ⟨U ⊓ B, ?_, hle⟩
+          rw [hparts]
+          exact Finset.mem_erase.mpr ⟨ne_bot_of_le_ne_bot (π.ne_bot hC) hle,
+            Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩
       · intro h C hC
         obtain ⟨D, hD, hCD⟩ := h hC
         rw [hparts] at hD
@@ -92,8 +97,9 @@ theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Fin
       simp
     have hnot : U ⊓ A ∉ ({U ⊓ B} : Finset (Finset α)) := by
       simpa only [Finset.mem_singleton] using hne
+    have hbot : momentFromCumulant κ (⊥ : Finset α) = 1 := momentFromCumulant_empty κ
     rw [hf, sum_Iic_partitionProduct_eq, partitionProduct, hparts,
-      Finset.prod_erase _ (momentFromCumulant_empty κ), Finset.prod_insert hnot,
+      Finset.prod_erase _ hbot, Finset.prod_insert hnot,
       Finset.prod_singleton, hmoment, hmoment]
     exact (hfact U hU).symm
   have heq : κ T = κ' T := by
