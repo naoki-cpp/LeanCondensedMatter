@@ -67,17 +67,15 @@ theorem ExternalInsertionDiagram.componentMixedPairEquiv_apply
     intro C p
     simpa only [ExternalInsertionDiagram.componentMixedPositionEquiv_apply] using
       d.pairingInMixedOrder_partner_componentMixedPosition externalTime σ C p
-  simpa only [ExternalInsertionDiagram.componentMixedPairEquiv,
-    ExternalInsertionDiagram.componentMixedPositionEquiv_apply] using
-    (Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
-      (d.pairingInMixedOrder externalTime σ)
-      componentPairing
-      (d.componentMixedPositionEquiv externalTime σ)
-      hpartner
-      (fun C => by
-        simpa only [ExternalInsertionDiagram.componentMixedPositionEquiv_apply] using
-          d.componentMixedPosition_strictMono externalTime σ C)
-      B pr)
+  rw [← d.componentMixedPositionEquiv_apply externalTime σ B pr.1.1,
+    ← d.componentMixedPositionEquiv_apply externalTime σ B pr.1.2]
+  exact Combinatorics.PairingOn.normalizedPairSigmaEquiv_apply_of_strictMono
+    (d.pairingInMixedOrder externalTime σ) componentPairing
+    (d.componentMixedPositionEquiv externalTime σ) hpartner
+    (fun C => by
+      simpa only [ExternalInsertionDiagram.componentMixedPositionEquiv_apply] using
+        d.componentMixedPosition_strictMono externalTime σ C)
+    B pr
 
 end Common
 end SecondQuantization
