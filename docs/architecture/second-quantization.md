@@ -472,11 +472,17 @@ propagators reduce the bubble to the one-particle transition sum with weight
 `fᵢ (1-fⱼ) exp((εᵢ-εⱼ)τ)`. Its actual positive bosonic Matsubara Fourier integral equals the
 existing complex-energy Lehmann sum with the Fermi occupations, by
 `fᵢ (1-fⱼ) (exp(β(εᵢ-εⱼ))-1) = fⱼ-fᵢ`.
-`Thermal.TimedFieldContraction` identifies the closed scalar `fermiDiracOccupation`
-with the grand-canonical mean of the mode number operator through
+`SecondQuantization.Common.Thermal.Occupation` owns `thermalOccupation` and the
+statistics-indexed `freeThermalPairValue`, with weights `f = 1/(exp(βξ)-ζ)` and
+`1+ζf`. The fermionic `Thermal.TimedFieldContraction` identifies the `.fermion`
+specialization with the grand-canonical mean of the mode number operator through
 `grandCanonicalFiniteGibbsExpectation_create_comp_annihilate`. The reverse mean
 follows from the CAR as one minus this occupation. The time-ordered Green function,
-finite second-quantized observable expectation, and entropy use the same occupation. The Fourier calculation reuses the Matsubara phase and exponential
+finite second-quantized observable expectation, and entropy use the same occupation.
+The bosonic Bloch–de Dominicis recursion uses the `.boson` specialization under its
+existing positive-exponent and summability hypotheses. Differentiation away from the
+zero denominator is also shared; the normalized Fermi derivative peak limit remains
+fermionic. The Fourier calculation reuses the Matsubara phase and exponential
 integral in `LinearResponse.Lehmann.Matsubara`; it ignores equal-time endpoints only by
 interval-integral congruence. The one-particle occupations are not normalized Gibbs
 probabilities. This establishes the frequency response after evaluating the free bubble,
