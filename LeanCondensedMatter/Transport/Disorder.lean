@@ -26,6 +26,6 @@ set_option linter.style.header false
 
 Exact finite-ensemble von Neumann dynamics, Green functions, moments, connected two-Green correlations and trace
 identities; Born and ladder approximations with fixed-regulator error bounds; isotropic
-in-plane ladder algebra, supplied self-consistent Born solutions, and the charge-vertex Ward identity.
-No nonlinear SCBA existence theorem or continuum disorder limit is asserted.
+in-plane ladder algebra, a unique dissipative self-consistent Born solution in the contractive
+regime, and conditional charge-vertex Ward consistency. No continuum disorder limit is asserted.
 -/

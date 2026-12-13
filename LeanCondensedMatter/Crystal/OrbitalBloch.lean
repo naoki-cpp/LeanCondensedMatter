@@ -29,26 +29,27 @@ variable {V D A : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 /-- The periodic Bloch matrix in the cell Fourier convention, for finite hopping data. -/
 def periodicBlochMatrix (R : D → L) (T : D → Matrix A A ℂ) (k : V) : Matrix A A ℂ :=
-  fun a b => ∑ d, blochPhase k (R d) * T d a b
+  ∑ d, blochPhase k (R d) • T d
 
 theorem periodicBlochMatrix_periodic (R : D → L) (T : D → Matrix A A ℂ)
     (k : V) {G : V} (hG : G ∈ reciprocalLattice L) :
     periodicBlochMatrix R T (k + G) = periodicBlochMatrix R T k := by
-  ext a b
-  exact Finset.sum_congr rfl fun d _ => congrArg (· * T d a b)
+  exact Finset.sum_congr rfl fun d _ => congrArg (fun z : ℂ => z • T d)
     (blochPhase_add_eq_of_mem_reciprocalLattice k hG (R d).property)
 
 theorem periodicBlochMatrix_isHermitian (R : D → L) (T : D → Matrix A A ℂ)
     (rev : Equiv.Perm D) (hR : ∀ d, R (rev d) = -R d)
-    (hT : ∀ d a b, T (rev d) a b = star (T d b a)) (k : V) :
+    (hT : ∀ d, T (rev d) = (T d).conjTranspose) (k : V) :
     (periodicBlochMatrix R T k).IsHermitian := by
-  change (periodicBlochMatrix R T k).conjTranspose = periodicBlochMatrix R T k
-  ext a b
-  rw [Matrix.conjTranspose_apply, periodicBlochMatrix, star_sum]
-  refine Eq.trans ?_ (Equiv.sum_comp rev (fun d => blochPhase k (R d) * T d a b))
+  change (∑ d, blochPhase k (R d) • T d).conjTranspose =
+    ∑ d, blochPhase k (R d) • T d
+  rw [Matrix.conjTranspose_sum]
+  refine Eq.trans ?_ (Equiv.sum_comp rev (fun d => blochPhase k (R d) • T d))
   apply Finset.sum_congr rfl
   intro d _
-  simp [hR, hT, blochPhase_apply, ← Complex.exp_conj, mul_comm]
+  rw [Matrix.conjTranspose_smul, hT, hR]
+  congr 1
+  simp [blochPhase_apply, ← Complex.exp_conj, mul_comm]
 
 variable [Fintype A]
 
@@ -76,7 +77,8 @@ theorem cellFourier_comp_orbitalHopping [DecidableEq A] (R : D → L)
       ∑ d, blochPhase k (R d) * T d a b * (c * blochPhase k (-(x : V))) by
     simpa [LinearMap.comp_apply, orbitalHopping, cellFourier, Finsupp.lift_apply,
     map_sum, Finset.sum_apply, Matrix.mulVecLin, Matrix.mulVec, dotProduct,
-      periodicBlochMatrix, mul_ite, Finset.mul_sum, Finset.sum_mul, mul_assoc,
+      periodicBlochMatrix, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+      mul_ite, Finset.mul_sum, Finset.sum_mul, mul_assoc,
       mul_left_comm, mul_comm] using hsum
   apply Finset.sum_congr rfl
   intro d _

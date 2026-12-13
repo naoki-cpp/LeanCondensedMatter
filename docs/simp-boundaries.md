@@ -180,7 +180,7 @@ Finite-mode field and rank-one lifting computations have canonical normal forms:
 
 - `SecondQuantization.Bosonic.createVector_single`
 - `SecondQuantization.Bosonic.annihilateVector_single`
-- `SecondQuantization.Bosonic.secondQuantization_rankOne`
+- `SecondQuantization.Bosonic.dGamma_rankOne`
 
 ## Green: Transport
 

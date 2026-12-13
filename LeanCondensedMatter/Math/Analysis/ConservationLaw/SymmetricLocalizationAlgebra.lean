@@ -155,29 +155,20 @@ theorem exists_current_eq_symmetrized_add_correction_add_invisible
   · rw [← nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
       add_comm, sub_add_cancel]
 
-/-- The symmetrized velocity current supplies a local current-density representation whenever the
-supplied localizer evolution factors through `d` and the localized one-form operators
-commute with the transported quantity. -/
-noncomputable def symmetrizedVelocityCurrentRepresentation
+/-- If the localizer evolution is represented by velocity and the one-form localizers
+commute with the transported observable, the conventional current represents the flux. -/
+theorem localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp
     (L : Test →ₗ[K] A)
     (m velocity : A)
     (d : Test →ₗ[K] OneForm)
     (N : OneForm →ₗ[K] A)
-    (hvelocity : L =
-      (localizedQuantityFunctional N velocity).comp d)
+    (hvelocity : L = (localizedQuantityFunctional N velocity).comp d)
     (hcomm : ∀ α, ⁅N α, m⁆ = 0) :
-    LocalCurrentDensityRepresentation
-      d
-      (localizedQuantityFunctional L m)
-      (localizedQuantityFunctional N) where
-  val := LinearMap.symmetrizedProduct (K := K) velocity m
-  property := by
-    change localizedQuantityFunctional L m =
-      (symmetrizedCurrentFlux velocity m N).comp d
-    rw [nestedSymmetrizedCurrentFlux_eq_comp L m velocity d N hvelocity,
-      nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
-      localizationCorrectionCurrentFlux_eq_zero_of_commutes
-        velocity m N hcomm, add_zero]
+    localizedQuantityFunctional L m =
+      (symmetrizedCurrentFlux velocity m N).comp d := by
+  rw [nestedSymmetrizedCurrentFlux_eq_comp L m velocity d N hvelocity,
+    nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
+    localizationCorrectionCurrentFlux_eq_zero_of_commutes velocity m N hcomm, add_zero]
 
 /-- The canonical corrected flux for a scalar quantity `q • 1` is the local pairing
 with charge-current density `q • velocity`. -/

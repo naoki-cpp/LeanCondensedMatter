@@ -431,9 +431,8 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
   let p : Leg → Prop := fun leg => vertex leg ∈ B
   have hm (leg : Leg) (hl : leg ≠ cut) (hp : P.partner leg ≠ cut) :
       p leg ↔ p (P.partner leg) := by
-    have hr := P.reachable_partner_withoutPair vertex cut leg hl hp
-    simp only [p, B, G.mem_componentBlock]
-    exact ⟨fun h => hr.symm.trans h, fun h => hr.trans h⟩
+    exact G.mem_componentBlock_iff_of_reachable root
+      (P.reachable_partner_withoutPair vertex cut leg hl hp)
   let x : {leg // p leg ∧ ¬ p (P.partner leg)} :=
     ⟨P.facingLeg p cut, P.facingLeg_mem_and_partner_not_mem p cut hends⟩
   have hx (i : {leg // p leg ∧ ¬ p (P.partner leg)}) : i = x := by
@@ -461,7 +460,7 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
 open Classical in
 /-- If every unmarked vertex has an even number of incident legs, a component
 incident to one end of a removed pair must contain a marked vertex. -/
-theorem PairingOn.exists_marked_vertex_of_cut
+theorem PairingOn.exists_marked_mem_componentBlock_withoutPair
     {Leg Vertex : Type*} [Fintype Leg] [Fintype Vertex]
     (P : PairingOn Leg) (vertex : Leg → Vertex) (marked : Vertex → Prop)
     (heven : ∀ v, ¬ marked v → Even (Fintype.card {leg : Leg // vertex leg = v}))
@@ -476,28 +475,13 @@ theorem PairingOn.exists_marked_vertex_of_cut
   have hodd := P.odd_card_legs_componentBlock_withoutPair vertex cut root hends
   change Odd (Fintype.card {leg : Leg // vertex leg ∈ B}) at hodd
   by_contra h
-  have hnot (v : ↥B) : ¬ marked v.1 := fun hv => h ⟨v.1, v.2, hv⟩
-  let S : Finset Leg := Finset.univ.filter (fun leg => vertex leg ∈ B)
-  have hcard := Finset.card_eq_sum_card_fiberwise (f := vertex) (s := S) (t := B)
-    (by intro leg hleg; exact (Finset.mem_filter.mp hleg).2)
-  have hdvd : 2 ∣ S.card := by
-    rw [hcard]
+  have hdvd : 2 ∣ Fintype.card {leg : Leg // vertex leg ∈ B} := by
+    rw [Fintype.card_subtype, ← Finset.sum_card_fiberwise_eq_card_filter Finset.univ B vertex]
     apply Finset.dvd_sum
     intro v hv
-    have hfiber : S.filter (fun leg => vertex leg = v) =
-        Finset.univ.filter (fun leg => vertex leg = v) := by
-      ext leg
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor
-      · exact And.right
-      · intro h
-        exact ⟨h.symm ▸ hv, h⟩
-    rw [hfiber, ← Fintype.card_subtype]
-    exact even_iff_two_dvd.mp (heven v (hnot ⟨v, hv⟩))
-  have hs : Fintype.card {leg : Leg // vertex leg ∈ B} = S.card :=
-    Fintype.card_subtype _
-  rw [← hs, ← even_iff_two_dvd] at hdvd
-  exact (Nat.not_even_iff_odd.mpr hodd) hdvd
+    rw [← Fintype.card_subtype]
+    exact even_iff_two_dvd.mp (heven v (fun hmv => h ⟨v, hv, hmv⟩))
+  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd)
 
 open Classical in
 /-- In a preconnected pairing graph whose unmarked vertices have even leg
@@ -517,16 +501,15 @@ theorem PairingOn.preconnected_withoutPair_iff_marked_connected
   · intro h u v _ _
     exact h u v
   · intro h
-    by_contra hn
+    apply (P.preconnected_withoutPair_iff_reachable_endpoints vertex hconnected cut).2
+    by_contra hsep
     let G := P.vertexGraphWithoutPair vertex cut
     let a := vertex cut
     let b := vertex (P.partner cut)
-    have hsep : ¬ G.Reachable a b :=
-      fun hab => hn ((P.preconnected_withoutPair_iff_reachable_endpoints vertex hconnected cut).2 hab)
-    obtain ⟨u, hu, hmu⟩ := P.exists_marked_vertex_of_cut vertex marked heven cut a
+    obtain ⟨u, hu, hmu⟩ := P.exists_marked_mem_componentBlock_withoutPair vertex marked heven cut a
       (Or.inl ⟨G.self_mem_componentBlock a,
         fun hm => hsep ((G.mem_componentBlock a b).1 hm).symm⟩)
-    obtain ⟨v, hv, hmv⟩ := P.exists_marked_vertex_of_cut vertex marked heven cut b
+    obtain ⟨v, hv, hmv⟩ := P.exists_marked_mem_componentBlock_withoutPair vertex marked heven cut b
       (Or.inr ⟨G.self_mem_componentBlock b,
         fun hm => hsep ((G.mem_componentBlock b a).1 hm)⟩)
     exact hsep (((G.mem_componentBlock a u).1 hu).symm.trans

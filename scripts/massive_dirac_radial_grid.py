@@ -23,7 +23,6 @@ or the crossed X/Psi Hall conductivity. No third-party packages required.
 from __future__ import annotations
 
 import argparse
-import cmath
 from dataclasses import dataclass
 import math
 
@@ -53,12 +52,17 @@ def midpoint_grid(cutoff: float, count: int) -> tuple[float, list[float]]:
     return step, [step * (index + 0.5) for index in range(count)]
 
 
-def angular_kernel_k0(argument: float, angular_count: int) -> complex:
+def angular_kernel_k0(argument: float, angular_count: int) -> float:
+    """Approximate the real full-angle kernel 2π J₀(argument).
+
+    Average the phases at θ and θ + π before quadrature. Their mean is
+    cos(argument * cos θ), even when an odd grid lacks antipodal nodes.
+    """
     if angular_count < 4:
         raise ValueError("angular grid needs at least four points")
     step = 2 * math.pi / angular_count
-    return step * sum(
-        cmath.exp(1j * argument * math.cos(step * index))
+    return step * math.fsum(
+        math.cos(argument * math.cos(step * index))
         for index in range(angular_count)
     )
 
@@ -102,21 +106,24 @@ def self_check() -> None:
     _, points = midpoint_grid(params.cutoff, 64)
     assert all(0 < p < params.cutoff for p in points)
 
-    for x in (0.0, 0.3, 1.4):
-        assert abs(angular_kernel_k0(x, 64) - angular_kernel_k0(-x, 64)) < 1e-12
-    assert abs(angular_kernel_k0(0, 64) - 2 * math.pi) < 1e-12
-
-    retarded = regulated_radial_scalar_grid(params, 128, side=1)
-    advanced = regulated_radial_scalar_grid(params, 128, side=-1)
-    assert all(abs(a.conjugate() - b) < 1e-12 for a, b in zip(retarded, advanced))
+    # At the four cardinal directions the phases sum to 2 + 2 cos(x).
+    for x in (0.0, 0.3, 1.4, 4.2):
+        assert abs(angular_kernel_k0(x, 4) - math.pi * (1 + math.cos(x))) < 1e-12
+        # Completing a five-point grid with its antipodes gives ten points.
+        assert abs(angular_kernel_k0(x, 5) - angular_kernel_k0(x, 10)) < 1e-12
+    for angles in (5, 64):
+        assert abs(angular_kernel_k0(0, angles) - 2 * math.pi) < 1e-12
+        for x in (0.3, 1.4, 4.2):
+            assert abs(angular_kernel_k0(x, angles) - angular_kernel_k0(-x, angles)) < 1e-12
+        retarded = regulated_radial_scalar_grid(params, 128, angles, side=1)
+        advanced = regulated_radial_scalar_grid(params, 128, angles, side=-1)
+        assert all(abs(a.conjugate() - b) < 1e-12 for a, b in zip(retarded, advanced))
 
     clean = Parameters(disorder_strength=0)
     _, scalar_zero, mass_zero = regulated_radial_scalar_grid(clean, 128)
     assert scalar_zero == 0 and mass_zero == 0
 
-    g64 = regulated_radial_scalar_grid(params, 64)[0]
-    g128 = retarded[0]
-    g256 = regulated_radial_scalar_grid(params, 256)[0]
+    g64, g128, g256 = (regulated_radial_scalar_grid(params, n)[0] for n in (64, 128, 256))
     assert abs(g256 - g128) < abs(g128 - g64)
     assert abs(g256 - g128) < 2e-5
 

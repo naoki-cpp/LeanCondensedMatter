@@ -229,7 +229,7 @@ correction and must not be identified with `{X_i,τ}/2` without proof.
 For a supplied position, replace the measured observable of the existing
 finite-grid Rashba spin/charge `ResponseChannel` by the bounded one-body lift of
 `dipoleDerivative`, keeping the charge source and independently supplied contact.
-The generic `retardedSusceptibility_properCurrent_eq_add`, specialized to the bounded
+The generic `retardedSusceptibility_dipoleDerivative_eq_transport_add_sourceMoment`, specialized to the bounded
 one-body lift and rewritten using `δ_H(X_i) = v_i`, gives the exact finite-Fock
 *retarded* identity
 
@@ -431,7 +431,7 @@ directly, including the observation-time profile factor. The existing
 `boundedDirectionalPeierlsHamiltonian_zero` and the general derivative rules
 `HasAlgebraicDerivAt.lie_const` and `const_smul` establish the zero-source value
 and the unit-source weak algebraic derivative for any fixed displacement;
-the general `retardedSusceptibility_properCurrent_eq_add` decomposes the mixed retarded
+the general `retardedSusceptibility_dipoleDerivative_eq_transport_add_sourceMoment` decomposes the mixed retarded
 kernel into conventional spin and torque-dipole contributions with the same charge source.
 The general `retardedSusceptibility_sameTime_eq_commutatorVariation` identifies the
 contact expectation exactly with the equal-time displacement susceptibility,

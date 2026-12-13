@@ -131,3 +131,32 @@ full-line RA energy integral using the statistics-independent Středa trace kern
 Its fixed-broadening continuity follows from the canonical resolvents; full-line
 integrability remains explicit. No simultaneous zero-broadening
 limit or uniform-in-broadening estimate follows from this statement.
+
+### Continuum exchange-driven spin-current response
+
+`Models.SpinPumping` combines the existing one-dimensional Schwartz spinor
+domain with the basis-independent fermionic algebraic Fock lift. In the
+continuous coordinate normal to the layers, the exchange vertex of
+Chen–Zhang supplement (S1) is the sum of scalar multiplication by the
+magnetization components times the corresponding `spinMatrix (2 * Jex)`
+realization. Its negative enters the Hamiltonian. Complex Schwartz
+profiles are used for linearity; physical magnetization is real.
+The finite sum runs over three internal spin components, not spatial sites.
+
+The signed time-dependent exchange perturbation follows by linearity of
+`AlgebraicFock.dGammaLinear`. The exchange multiplier commutes with scalar
+spatial localization even when its magnetization varies with position.
+The intrinsic localized spin transport therefore agrees with that of the
+reference Hamiltonian, while the exchange torque need not vanish.
+The componentwise localization identity
+`schwartzComponentVelocityLocalizationFlux_eq_comp1D` holds for any commuting local perturbation.
+The general algebraic theorem `localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp`
+identifies that transport with `ConservationLaw.conventionalCurrent` paired
+with the differentiated test function, using `SpinHalf.spinMatrix` as the internal observable. The equality is lifted by `dGamma` directly. No
+spin-specific current or representation wrapper is needed.
+
+The model works on a common invariant algebraic domain without a finite
+mode cutoff. It does not establish self-adjoint closures on the completed
+Hilbert Fock space, the discontinuous step exchange potential of the
+paper, the transverse continuum momentum integral, or the infinite-volume
+thermal response and metallic RA reduction (S8)–(S9).
