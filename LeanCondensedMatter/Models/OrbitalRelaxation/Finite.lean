@@ -4,7 +4,6 @@ import Mathlib.Tactic.Module
 import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -154,12 +153,11 @@ noncomputable def degreeTwoTime (I₂ : ℝ) : ℝ := momentumTime I₂
 noncomputable def scatteringRatio (I₁ I₂ : ℝ) : ℝ :=
   momentumTime I₁ / degreeTwoTime I₂
 
-theorem scatteringRatio_eq (I₁ I₂ : ℝ) (hI₁ : I₁ ≠ 0)
-    (hI₂ : I₂ ≠ 0) :
-    scatteringRatio I₁ I₂ = I₂ / I₁ := by
-  simp [scatteringRatio, momentumTime, degreeTwoTime]
-  field_simp
-
+/-- Algebraic orientation of the time ratio. The identity uses total division;
+interpreting the times as finite physical lifetimes requires positive rates. -/
+theorem scatteringRatio_eq (I₁ I₂ : ℝ) :
+    scatteringRatio I₁ I₂ = I₂ / I₁ :=
+  inv_div_inv I₁ I₂
 
 /-! ## Assumed spherical t₂g realization -/
 

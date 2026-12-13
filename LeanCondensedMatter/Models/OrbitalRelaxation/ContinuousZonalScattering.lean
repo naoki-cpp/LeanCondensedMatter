@@ -1,7 +1,9 @@
 import LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments
 import LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 
@@ -109,8 +111,19 @@ theorem continuousDegreeTwoRate_eq_sphericalAverage (W : ℝ → ℝ)
     (fun μ : ℝ => W μ * (1 - legendreP2 μ))
     (hW.mul (continuous_const.sub hP))
 
-/-- A nonconstant, nonnegative-on-the-sphere zonal scattering kernel for
-`a,c ≥ 0`, including the nontrivial forward/backward anisotropy `c μ²`. -/
+/-- For the angular-rate interpretation of the factor in Sohn, Lee & Lee,
+PRL 132, 246301 (2024), Eq. (4), the ratio is independent of scattering
+strength at fixed profile. Physical kernels use positive scaling and rates;
+the algebraic identity only needs a nonzero scale. -/
+theorem scatteringRatio_zonal_scale (W : ℝ → ℝ) {s : ℝ} (hs : s ≠ 0) :
+    scatteringRatio (continuousMomentumRate (fun μ => s * W μ))
+      (continuousDegreeTwoRate (fun μ => s * W μ)) =
+    scatteringRatio (continuousMomentumRate W) (continuousDegreeTwoRate W) := by
+  simp only [scatteringRatio_eq, continuousMomentumRate, continuousDegreeTwoRate,
+    polarCosineAverage, mul_assoc, intervalIntegral.integral_const_mul, mul_div_assoc s _ 2]
+  exact mul_div_mul_left _ _ hs
+
+/-- Inversion-even zonal profile, nonconstant for `c ≠ 0`. -/
 def quadraticZonalKernel (a c μ : ℝ) : ℝ := a + c * μ ^ 2
 
 theorem quadraticZonalKernel_nonneg (a c μ : ℝ)
@@ -119,7 +132,23 @@ theorem quadraticZonalKernel_nonneg (a c μ : ℝ)
   unfold quadraticZonalKernel
   positivity
 
-/-- Exact Legendre `l=2` rate for a nonconstant continuous scattering
+/-- The degree-one transport rate samples a different angular moment
+than the degree-two rate, even for an inversion-symmetric profile. -/
+theorem quadraticZonal_momentumRate (a c : ℝ) :
+    continuousMomentumRate (quadraticZonalKernel a c) = a + c / 3 := by
+  have hp (μ : ℝ) : quadraticZonalKernel a c μ * (1 - μ) =
+      (a + c * μ ^ 2) - (a * μ + c * μ ^ 3) := by
+    unfold quadraticZonalKernel
+    ring
+  unfold continuousMomentumRate polarCosineAverage
+  simp_rw [hp]
+  simp (disch := exact Continuous.intervalIntegrable (by fun_prop) _ _) only
+    [intervalIntegral.integral_sub, intervalIntegral.integral_add,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const, integral_pow,
+    intervalIntegral.integral_const_mul a (fun x : ℝ => x), integral_id]
+  ring
+
+/-- Exact Legendre `l=2` rate for the continuous scattering
 cross-section `W(μ)=a+cμ²`. -/
 theorem quadraticZonal_degreeTwoRate (a c : ℝ) :
     continuousDegreeTwoRate (quadraticZonalKernel a c) = a + c / 5 := by
@@ -131,14 +160,9 @@ theorem quadraticZonal_degreeTwoRate (a c : ℝ) :
     ring
   unfold continuousDegreeTwoRate polarCosineAverage
   simp_rw [hp]
-  rw [intervalIntegral.integral_sub
-    (Continuous.intervalIntegrable (by fun_prop) _ _)
-    (Continuous.intervalIntegrable (by fun_prop) _ _)]
-  rw [intervalIntegral.integral_add
-    (Continuous.intervalIntegrable (by fun_prop) _ _)
-    (Continuous.intervalIntegrable (by fun_prop) _ _)]
-  simp only [intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const, integral_pow]
+  simp (disch := exact Continuous.intervalIntegrable (by fun_prop) _ _) only
+    [intervalIntegral.integral_sub, intervalIntegral.integral_add,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const, integral_pow]
   ring
 
 theorem quadraticZonal_degreeTwoRate_pos (a c : ℝ)
@@ -146,5 +170,16 @@ theorem quadraticZonal_degreeTwoRate_pos (a c : ℝ)
     0 < continuousDegreeTwoRate (quadraticZonalKernel a c) := by
   rw [quadraticZonal_degreeTwoRate]
   positivity
+
+/-- For nonnegative coefficients, the pure quadratic and constant profiles
+give the lower and upper bounds, respectively, on `τₘ / τ₂`. -/
+theorem quadraticZonal_scatteringRatio_mem_Icc (a c : ℝ)
+    (ha : 0 ≤ a) (hc : 0 ≤ c) (h : 0 < a + c) :
+    scatteringRatio (continuousMomentumRate (quadraticZonalKernel a c))
+      (continuousDegreeTwoRate (quadraticZonalKernel a c)) ∈ Set.Icc (3 / 5 : ℝ) 1 := by
+  have h₁ : 0 < a + c / 3 := by linarith
+  rw [scatteringRatio_eq, quadraticZonal_momentumRate, quadraticZonal_degreeTwoRate,
+    Set.mem_Icc, le_div_iff₀ h₁, div_le_iff₀ h₁]
+  constructor <;> linarith
 
 end QuantumTheory.Models.OrbitalRelaxation
