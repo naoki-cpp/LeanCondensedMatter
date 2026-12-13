@@ -152,51 +152,19 @@ private theorem dysonSequenceCoeff_cons {n : ℕ}
       -∫ σ in (0 : ℝ)..t,
         (g q0 * f q0 σ) *
           dysonSequenceCoeff f g q σ := by
-  have hsimplex :
-      intervalIntegral.orderedSimplexIntegral (n + 1) t
-          (sequenceTimeFactor f (Fin.cons q0 q)) =
-        ∫ σ in (0 : ℝ)..t,
-          f q0 σ *
-            intervalIntegral.orderedSimplexIntegral n σ
-              (sequenceTimeFactor f q) := by
-    rw [intervalIntegral.orderedSimplexIntegral_succ]
-    apply intervalIntegral.integral_congr
-    intro σ _
-    calc
-      intervalIntegral.orderedSimplexIntegral n σ
-          (fun rest => sequenceTimeFactor f (Fin.cons q0 q)
-            (Fin.cons σ rest)) =
-        intervalIntegral.orderedSimplexIntegral n σ
-          (fun rest =>
-            f q0 σ * sequenceTimeFactor f q rest) := by
-              apply intervalIntegral.orderedSimplexIntegral_congr
-              intro rest
-              simp [sequenceTimeFactor, Fin.prod_univ_succ]
-      _ = f q0 σ *
-          intervalIntegral.orderedSimplexIntegral n σ
-            (sequenceTimeFactor f q) :=
-        intervalIntegral.orderedSimplexIntegral_smul n σ
-          (f q0 σ) (sequenceTimeFactor f q)
-  simp only [dysonSequenceCoeff]
-  rw [Fin.prod_univ_succ]
-  simp only [Fin.cons_zero, Fin.cons_succ]
-  rw [hsimplex]
-  have hrewrite :
-      (fun σ : ℝ =>
-        (g q0 * f q0 σ) *
-          (((-1 : ℂ) ^ n * ∏ i, g (q i)) *
-            intervalIntegral.orderedSimplexIntegral n σ
-              (sequenceTimeFactor f q))) =
-      (fun σ : ℝ =>
-        (g q0 * ((-1 : ℂ) ^ n * ∏ i, g (q i))) *
-          (f q0 σ *
-            intervalIntegral.orderedSimplexIntegral n σ
-              (sequenceTimeFactor f q))) := by
-    funext σ
-    ring
-  rw [hrewrite, intervalIntegral.integral_const_mul]
+  simp only [dysonSequenceCoeff, intervalIntegral.orderedSimplexIntegral_succ,
+    Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_neg]
+  apply intervalIntegral.integral_congr
+  intro σ _
+  have hfactor : (fun rest : Fin n → ℝ =>
+      sequenceTimeFactor f (Fin.cons q0 q) (Fin.cons σ rest)) =
+      fun rest => f q0 σ * sequenceTimeFactor f q rest := by
+    funext rest
+    simp [sequenceTimeFactor, Fin.prod_univ_succ]
+  dsimp only
+  rw [hfactor, intervalIntegral.orderedSimplexIntegral_smul]
   ring
-
 
 /-- If the interaction-picture operator is a finite sum of fixed operators with
 continuous scalar coefficients, every finite Dyson coefficient expands into ordered
