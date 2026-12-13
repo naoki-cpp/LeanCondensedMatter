@@ -84,18 +84,11 @@ theorem weightedPartitionSum_eq_of_proper_zero
     weightedPartitionSum w κ S = κ S := by
   classical
   rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS hTop]
-  have hrest :
-      (∑ π : {π : Finpartition S // π ≠ ⊤},
-        w S π.1 * partitionProduct κ π.1) = 0 := by
-    apply Finset.sum_eq_zero
-    intro π _
-    obtain ⟨B, hB⟩ := (Finpartition.parts_nonempty_iff (P := π.1)).2 hS
-    have hproper : B ⊂ S := part_ssubset_of_ne_top π.1 π.2 hB
-    have hprod : partitionProduct κ π.1 = 0 := by
-      unfold partitionProduct
-      exact Finset.prod_eq_zero hB (hzero B hproper)
-    rw [hprod, mul_zero]
-  rw [hrest, zero_add]
+  rw [Finset.sum_eq_zero, zero_add]
+  intro π _
+  obtain ⟨B, hB⟩ := (Finpartition.parts_nonempty_iff (P := π.1)).2 hS
+  rw [partitionProduct, Finset.prod_eq_zero hB (hzero B (part_ssubset_of_ne_top π.1 π.2 hB)),
+    mul_zero]
 
 /-- Multiplying each block value by the product of its element weights
 multiplies the weighted partition sum by the product over its support.
