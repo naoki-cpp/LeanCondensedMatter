@@ -139,9 +139,9 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffle
         {v : V // v.1.vertexGraph.componentPartition = (L z).vertexPartition S} :=
     { toFun := fun d => ⟨d.1.1, by
         have h := congrArg (fun y => (e.symm y).1) d.2
-        have hh : d.1.1.externalBlockLayout d.1.2 = L z := by
+        have hh : d.1.1.1.externalBlockLayout d.1.1.2 = L z := by
           simpa only [zOf, e.symm_apply_apply, layoutOf, L] using h
-        exact (d.1.1.externalBlockLayout_vertexPartition d.1.2).symm.trans
+        exact (d.1.1.1.externalBlockLayout_vertexPartition d.1.1.2).symm.trans
           (congrArg (fun layout : ExternalInsertionBlockLayout E N => layout.vertexPartition S) hh)⟩
       invFun := fun v => by
         have hh : v.1.1.externalBlockLayout v.1.2 = L z :=
