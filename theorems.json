@@ -9150,7 +9150,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.PairingOn.exists_marked_vertex_of_cut",
+    "name": "Combinatorics.PairingOn.exists_marked_mem_componentBlock_withoutPair",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
     "externalAxioms": [],
     "docString": "If every unmarked vertex has an even number of incident legs, a component\nincident to one end of a removed pair must contain a marked vertex.",
@@ -9805,7 +9805,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.exists_marked_vertex_of_cut"
+      "Combinatorics.PairingOn.exists_marked_mem_componentBlock_withoutPair"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.card_mod_two_eq_card_boundary",
@@ -9813,12 +9813,12 @@
       "Combinatorics.PairingOn.facingLeg_mem_and_partner_not_mem",
       "Combinatorics.PairingOn.partner_partner",
       "Combinatorics.PairingOn.reachable_partner_withoutPair",
-      "SimpleGraph.mem_componentBlock"
+      "SimpleGraph.mem_componentBlock_iff_of_reachable"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.exists_marked_vertex_of_cut"
+      "Combinatorics.PairingOn.exists_marked_mem_componentBlock_withoutPair"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -10504,7 +10504,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Combinatorics.PairingOn.exists_marked_vertex_of_cut",
+      "Combinatorics.PairingOn.exists_marked_mem_componentBlock_withoutPair",
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_reachable_endpoints",
       "SimpleGraph.mem_componentBlock",
       "SimpleGraph.self_mem_componentBlock"
@@ -163015,7 +163015,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair",
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
@@ -163042,7 +163041,6 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair",
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
@@ -163065,7 +163063,7 @@
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock"
     ],
-    "compiledConsumerCount": 22,
+    "compiledConsumerCount": 21,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163133,7 +163131,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (root : V) {u v : V},\n  G.Reachable u v → (u ∈ G.componentBlock root ↔ v ∈ G.componentBlock root)",
     "standardAxioms": [
       "Classical.choice",
@@ -163141,7 +163139,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -163152,14 +163150,18 @@
     "docString": "Reachable vertices have identical membership in every connected-component block.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+    ],
     "dependencies": [
       "SimpleGraph.mem_componentBlock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
