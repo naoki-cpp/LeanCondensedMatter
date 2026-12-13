@@ -38,7 +38,9 @@ theorem bastinXYBandBlockTrace_opposite_source_radial
     currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
       0 1 (oppositeBand band) e v m p 0
   simp only [oppositeBand_oppositeBand] at hblock
-  rw [hblock, forceMatrixTraceNumerator_xy_eq (oppositeBand band) v m p 0 hE]
+  have hforce := forceMatrixTraceNumerator_xy_eq (oppositeBand band) v m p 0 hE
+  simp only [oppositeBand_oppositeBand] at hforce
+  rw [hblock, hforce]
   simp [bandSign_oppositeBand]
   ring
 
