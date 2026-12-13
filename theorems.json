@@ -25676,7 +25676,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_componentPartition",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
@@ -25686,13 +25689,16 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_componentPartition",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122544,8 +122550,7 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram"
     ],
     "dependencies": [
@@ -122557,11 +122562,10 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122816,7 +122820,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {left right : SecondQuantization.Common.ExternalInsertionBlockLayout E N},\n  left.partition = right.partition →\n    (∀ (v : Fin N), ↑(left.interactionOwner v) = ↑(right.interactionOwner v)) → left = right",
+    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (S : Finset (Fin N))\n  (F :\n    (B : ↥layout.partition.parts) →\n      SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel ((↑B).card / 2) N\n        (layout.interactionBlock S B)),\n  (∀ (B : ↥layout.partition.parts), (F B).vertexGraph.Preconnected) →\n    (layout.assembleDiagram S F).vertexGraph.componentPartition = layout.vertexPartition S",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122828,117 +122832,25 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.ext_of_partition_owner",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockOrder",
-    "externalAxioms": [],
-    "docString": "Two external block layouts are equal if their source partitions and\nunderlying interaction-owner blocks coincide. The evenness witnesses are\npropositions, so they carry no additional data.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N)\n  (F :\n    (B : ↥layout.partition.parts) →\n      SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel ((↑B).card / 2) N\n        (layout.interactionBlock Finset.univ B))\n  (hconnected : ∀ (B : ↥layout.partition.parts), (F B).vertexGraph.Preconnected) (anchor : Fin (2 * E)),\n  (layout.assembleDiagram Finset.univ F).externalBlockLayout ⋯ anchor = layout",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockOrder",
-    "externalAxioms": [],
-    "docString": "At full interaction order, reconstructing the physical connected\ncomponents of an independently assembled family of preconnected local\ndiagrams recovers its *entire original layout*, not just the external\npartition or individual active interaction owners.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.ext_of_partition_owner",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (S : Finset (Fin N))\n  (F :\n    (B : ↥layout.partition.parts) →\n      SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel ((↑B).card / 2) N\n        (layout.interactionBlock S B))\n  (hconnected : ∀ (B : ↥layout.partition.parts), (F B).vertexGraph.Preconnected) (anchor : Fin (2 * E)) (v : ↥S),\n  ↑(((layout.assembleDiagram S F).externalBlockLayout ⋯ anchor).interactionOwner ↑v) = ↑(layout.interactionOwner ↑v)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
+    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
     "externalAxioms": [],
-    "docString": "For an assembly of connected local diagrams, extracting the physical\nexternal-component layout recovers the originally assigned block of every\n*active* interaction vertex. An assignment on inactive ambient vertices is\nirrelevant; at full interaction order there are no inactive vertices.",
+    "docString": "The full vertex partition of a connected assembly is its prescribed\nfinite partition, rather than a separate recovered layout.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram"
     ],
     "dependencies": [
+      "Finpartition.eq_of_part_eq_on",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.sourceEquiv_fst",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_external",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_interaction",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_interactionOwner",
-      "SecondQuantization.Common.externalComponentPartition_part_eq_toLeft_componentBlock",
-      "SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks_apply",
-      "SimpleGraph.componentBlock_eq_iff_reachable",
-      "SimpleGraph.componentBlock_mem_componentPartition"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.mem_vertexPartition_part",
+      "SimpleGraph.mem_componentBlock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -122975,26 +122887,23 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
       "Finpartition.eq_of_part_eq_on",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.sourceEquiv_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_external",
-      "SecondQuantization.Common.mem_externalComponentPartition_part"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
+      "SecondQuantization.Common.externalComponentPartition_part_eq_toLeft_componentBlock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123016,7 +122925,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -123028,8 +122937,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
@@ -123041,11 +122948,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_eq",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123236,6 +123141,52 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E N : ℕ} (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (S : Finset (Fin N))\n  (v w : SecondQuantization.Common.ExternalInsertionVertex E S),\n  w ∈ (layout.vertexPartition S).part v ↔ ((layout.vertexEquiv S) v).fst = ((layout.vertexEquiv S) w).fst",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.mem_vertexPartition_part",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
+    "externalAxioms": [],
+    "docString": "The prescribed partition is the fiber partition of the vertex coordinates.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (B : ↥π.parts),\n  ((SecondQuantization.Common.ExternalInsertionBlockLayout.ofFamilyShuffle π heven σ).interactionBlock Finset.univ\n        B).card =\n    size B",
     "standardAxioms": [
       "Classical.choice",
@@ -123300,9 +123251,10 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [],
@@ -123310,12 +123262,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123394,22 +123347,24 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123443,17 +123398,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -123510,6 +123465,98 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {E N : ℕ}, Function.Injective fun layout => layout.vertexPartition Finset.univ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
+    "externalAxioms": [],
+    "docString": "At full interaction support, the ordinary vertex partition retains\nthe entire prescribed external partition and interaction assignment.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Finpartition.eq_of_part_eq_on",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.sourceEquiv_fst",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_external",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_interaction",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E N : ℕ} (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (S : Finset (Fin N))\n  (v : SecondQuantization.Common.ExternalInsertionVertex E S),\n  ((layout.vertexPartition S).part v).toLeft = ↑((layout.vertexEquiv S) v).fst",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
+    "externalAxioms": [],
+    "docString": "The external projection of a prescribed full vertex block is exactly\nthe external partition block containing the same vertex.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.mem_vertexPartition_part",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.sourceEquiv_fst",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_external"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124467,14 +124514,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph) (anchor : Fin (2 * E)) (v : ↥S),\n  (d.externalBlockLayout hVac anchor).interactionOwner ↑v =\n    (SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac)\n      ⟨d.vertexGraph.componentBlock (Sum.inr v), ⋯⟩",
+    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph) (v : ↥Finset.univ),\n  (d.externalBlockLayout hVac).interactionOwner ↑v =\n    (SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac)\n      ⟨d.vertexGraph.componentBlock (Sum.inr v), ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -124482,23 +124529,19 @@
     "name": "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_interactionOwner",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
     "externalAxioms": [],
-    "docString": "On active interaction vertices the layout assignment is the unique\nactual connected component, identified with its external block.",
+    "docString": "The assigned block is the actual graph component of the interaction vertex.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
     ],
-    "dependencies": [
-      "SimpleGraph.componentBlock_mem_componentPartition"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124513,7 +124556,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph) (anchor : Fin (2 * E))\n  (leg : Fin (2 * (2 * S.card + E))),\n  (((d.externalBlockLayout hVac anchor).legEquiv S) (d.pairing.partner leg)).fst =\n    (((d.externalBlockLayout hVac anchor).legEquiv S) leg).fst",
+    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph) (leg : Fin (2 * (2 * Finset.univ.card + E))),\n  (((d.externalBlockLayout hVac).legEquiv Finset.univ) (d.pairing.partner leg)).fst =\n    (((d.externalBlockLayout hVac).legEquiv Finset.univ) leg).fst",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124547,6 +124590,51 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph),\n  (d.externalBlockLayout hVac).vertexPartition Finset.univ = d.vertexGraph.componentPartition",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
+    "externalAxioms": [],
+    "docString": "Extracting the actual component assignment does not change the ordinary\npartition of all vertices.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Finpartition.eq_of_part_eq_on",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.mem_vertexPartition_part",
+      "SimpleGraph.componentBlock_eq_iff_reachable",
+      "SimpleGraph.componentBlock_mem_componentPartition",
+      "SimpleGraph.mem_componentBlock",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125464,7 +125552,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph) (anchor : Fin (2 * E))\n  (B : ↥(d.externalBlockLayout hVac anchor).partition.parts),\n  ((d.externalBlockLayout hVac anchor).restrictBlock S d ⋯ B).vertexGraph.Preconnected",
+    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph)\n  (B : ↥(d.externalBlockLayout hVac).partition.parts),\n  ((d.externalBlockLayout hVac).restrictBlock Finset.univ d ⋯ B).vertexGraph.Preconnected",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125558,7 +125646,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -125570,17 +125658,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_preconnected_orderedDyson_eq_factorial_mul"
+      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_preconnected_orderedDyson_eq_factorial_mul"
+      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131863,7 +131949,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.0.SecondQuantization.Common.toLeft_mem_externalComponentPartition_parts",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
@@ -131876,7 +131962,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.0.SecondQuantization.Common.toLeft_mem_externalComponentPartition_parts",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
@@ -138647,7 +138733,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SecondQuantization.Common.externalComponentPartition_part_eq_toLeft_componentBlock"
@@ -138656,12 +138741,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SecondQuantization.Common.externalComponentPartition_part_eq_toLeft_componentBlock"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141458,7 +141542,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
@@ -141467,12 +141550,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145421,7 +145503,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (anchor : Fin (2 * E))\n  (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size n) (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode)\n  (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ d, if (↑↑↑d).externalLabel = labels then ∑ order, (↑↑↑d).orderedDysonAmplitude ε β g times order else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if (↑d).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)\n  (labels : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (times : Fin (2 * E) → ℝ),\n      (∑ d, if (↑↑↑d).externalLabel = labels then ∑ order, (↑↑↑d).orderedDysonAmplitude ε β g times order else 0) =\n        ↑n.factorial *\n          (SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if (↑d).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145446,7 +145528,7 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_externalLabel_eq_iff",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.ofFamilyShuffle_interactionBlock_card",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_orderedSums_eq_prod_standardized",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_preconnected_orderedDyson_eq_factorial_mul"
+      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -145475,7 +145557,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -145487,8 +145569,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_preconnected_orderedDyson_eq_factorial_mul"
+      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude_canonicalOrder",
@@ -145497,10 +145578,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_preconnected_orderedDyson_eq_factorial_mul"
+      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161026,7 +161106,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (anchor : Fin (2 * K))\n  (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if\n              SecondQuantization.Common.externalComponentPartition\n                  (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) =\n                π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          (PowerSeries.coeff n)\n            (∏ B,\n              SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g\n                (Finset.restrictEvenOrder labels ↑B ⋯) (Finset.restrictEvenOrder times ↑B ⋯))",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if\n              SecondQuantization.Common.externalComponentPartition\n                  (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) =\n                π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        SecondQuantization.Fermionic.externalPartitionSourceSign π *\n          (PowerSeries.coeff n)\n            (∏ B,\n              SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g\n                (Finset.restrictEvenOrder labels ↑B ⋯) (Finset.restrictEvenOrder times ↑B ⋯))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161071,7 +161151,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (anchor : Fin (2 * K))\n  (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if\n              SecondQuantization.Common.externalComponentPartition\n                  (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) =\n                π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        ∑ size ∈ Finset.univ.piAntidiag n,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if (↑d).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (π : Finpartition Finset.univ)\n  (heven : ∀ (B : ↥π.parts), Even (↑B).card) (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d,\n          if\n              SecondQuantization.Common.externalComponentPartition\n                  (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) =\n                π then\n            (↑↑d).dysonAmplitude ε β g times\n          else 0) =\n        ∑ size ∈ Finset.univ.piAntidiag n,\n          SecondQuantization.Fermionic.externalPartitionSourceSign π *\n            ∏ B,\n              ∑ d,\n                if (↑d).externalLabel = Finset.restrictEvenOrder labels ↑B ⋯ then\n                  (↑d).dysonAmplitude ε β g (Finset.restrictEvenOrder times ↑B ⋯)\n                else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161141,8 +161221,7 @@
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_externalLabel",
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude",
+      "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient.0.SecondQuantization.Fermionic.sum_vacuumFreeFixedExternalInsertionWickDiagram_partition"
     ],
     "crossModuleDirectWrapper": false,
@@ -161150,6 +161229,53 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.sum_connected_orderedDysonAmplitude_eq_factorial_mul",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} {D : Type u_2} [inst_2 : Fintype D]\n  (diagram : D → SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode K n)\n  (relabel : ↥Finset.univ ≃ ↥Finset.univ → D ≃ D),\n  (∀ (e : ↥Finset.univ ≃ ↥Finset.univ) (d : D),\n      diagram ((relabel e) d) = SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e (diagram d)) →\n    ∀ (ε : Mode → ℝ) (β : ℝ),\n      0 ≤ β →\n        ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n          (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n          (∑ d,\n              if (diagram d).externalLabel = labels then ∑ order, (diagram d).orderedDysonAmplitude ε β g times order\n              else 0) =\n            ↑n.factorial * ∑ d, if (diagram d).externalLabel = labels then (diagram d).dysonAmplitude ε β g times else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral",
+    "externalAxioms": [],
+    "docString": "Averaging all labelled interaction orders in a finite family closed\nunder interaction-slot relabeling multiplies the canonical diagram sum\nby the interaction factorial. The external labels remain fixed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct",
+      "SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_externalLabel",
+      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct",
+      "SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -162259,7 +162385,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (anchor : Fin (2 * K)) (ε : Mode → ℝ)\n  (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonCoefficient ε β g labels times n =\n        ∑ π,\n          if heven : ∀ (B : ↥π.parts), Even (↑B).card then\n            SecondQuantization.Fermionic.externalPartitionSourceSign π *\n              (PowerSeries.coeff n)\n                (∏ B,\n                  SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g\n                    (Finset.restrictEvenOrder labels ↑B ⋯) (Finset.restrictEvenOrder times ↑B ⋯))\n          else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonCoefficient ε β g labels times n =\n        ∑ π,\n          if heven : ∀ (B : ↥π.parts), Even (↑B).card then\n            SecondQuantization.Fermionic.externalPartitionSourceSign π *\n              (PowerSeries.coeff n)\n                (∏ B,\n                  SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g\n                    (Finset.restrictEvenOrder labels ↑B ⋯) (Finset.restrictEvenOrder times ↑B ⋯))\n          else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162440,7 +162566,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K : ℕ} (anchor : Fin (2 * K)) (ε : Mode → ℝ)\n  (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonSeries ε β g labels times =\n        ∑ π,\n          if heven : ∀ (B : ↥π.parts), Even (↑B).card then\n            PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n              ∏ B,\n                SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g\n                  (Finset.restrictEvenOrder labels ↑B ⋯) (Finset.restrictEvenOrder times ↑B ⋯)\n          else 0",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      SecondQuantization.Fermionic.vacuumFreeExternalInsertionDysonSeries ε β g labels times =\n        ∑ π,\n          if heven : ∀ (B : ↥π.parts), Even (↑B).card then\n            PowerSeries.C (SecondQuantization.Fermionic.externalPartitionSourceSign π) *\n              ∏ B,\n                SecondQuantization.Fermionic.connectedExternalInsertionDysonSeries ε β g\n                  (Finset.restrictEvenOrder labels ↑B ⋯) (Finset.restrictEvenOrder times ↑B ⋯)\n          else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162693,8 +162819,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
     ],
     "dependencies": [
       "SimpleGraph.componentBlock_eq_of_reachable",
@@ -162704,8 +162830,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -162792,9 +162918,8 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_vertexLabel_heq",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_interactionOwner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
       "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
@@ -162819,9 +162944,8 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_vertexLabel_heq",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalBlockLayout_assembleDiagram_interactionOwner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_interactionOwner",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
       "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
@@ -162837,7 +162961,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
     ],
-    "compiledConsumerCount": 22,
+    "compiledConsumerCount": 21,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162960,6 +163084,8 @@
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vacuumLeg_mem_right",
@@ -162986,6 +163112,8 @@
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vacuumLeg_mem_right",
@@ -163004,7 +163132,7 @@
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock"
     ],
-    "compiledConsumerCount": 21,
+    "compiledConsumerCount": 23,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184704,7 +184832,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph) (anchor : Fin (2 * E))\n  (v : SecondQuantization.Common.ExternalInsertionVertex E S),\n  (((d.externalBlockLayout hVac anchor).vertexEquiv S) v).fst =\n    (SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac)\n      ⟨d.vertexGraph.componentBlock v, ⋯⟩",
+    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph)\n  (v : SecondQuantization.Common.ExternalInsertionVertex E Finset.univ),\n  (((d.externalBlockLayout hVac).vertexEquiv Finset.univ) v).fst =\n    (SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac)\n      ⟨d.vertexGraph.componentBlock v, ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184724,6 +184852,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
     ],
     "dependencies": [
@@ -184736,9 +184865,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -188415,51 +188545,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_componentOrderedSum_eq_local"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K m : ℕ} (ε : Mode → ℝ) (β : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n      (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n      (∑ d, if (↑d).externalLabel = labels then ∑ order, (↑d).orderedDysonAmplitude ε β g times order else 0) =\n        ↑m.factorial * ∑ d, if (↑d).externalLabel = labels then (↑d).dysonAmplitude ε β g times else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_preconnected_orderedDyson_eq_factorial_mul",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly",
-    "externalAxioms": [],
-    "docString": "Averaging over all orders of a labelled preconnected family multiplies\nthe physical canonical-order diagram sum by the factorial.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_externalLabel",
-      "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
