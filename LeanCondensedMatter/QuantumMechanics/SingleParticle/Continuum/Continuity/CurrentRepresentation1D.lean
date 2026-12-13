@@ -1,4 +1,7 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D
+import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D
 import Mathlib.Tactic.FieldSimp
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -26,6 +29,24 @@ namespace Continuum
 noncomputable section
 
 open MeasureTheory
+open scoped ENNReal MeasureTheory InnerProductSpace
+
+/-- The standard probability current is integrable for any two square-integrable representatives
+of a wavefunction and its first derivative, by the Hilbert-space Hölder estimate. -/
+theorem integrable_probabilityCurrentValue1D_of_l2
+    (ℏ κ : ℝ) (ψ χ : ContinuumL2Wavefunction1D) :
+    Integrable (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (χ x)) volume := by
+  have h := Complex.imCLM.integrable_comp (MeasureTheory.L2.integrable_inner (𝕜 := ℂ) ψ χ)
+  simpa only [probabilityCurrentValue1D, probabilityCurrentPairingValue, RCLike.inner_apply,
+    Complex.imCLM_apply, Complex.star_def] using h.const_mul (2 * κ / ℏ)
+
+/-- A Sobolev wavefunction of order one has an integrable probability current, with its unique
+weak derivative as the second argument of the existing pointwise current. -/
+theorem integrable_probabilityCurrentValue1D_of_H1
+    (ℏ κ : ℝ) (ψ : continuumSobolevDomain1D 1) :
+    Integrable (fun x => probabilityCurrentValue1D ℏ κ
+      (ψ.val x) (continuumH1Derivative1D ψ x)) volume :=
+  integrable_probabilityCurrentValue1D_of_l2 ℏ κ ψ.val (continuumH1Derivative1D ψ)
 
 /-- Real local expectation density `Re (star ψ * χ)` of two complex Schwartz functions. -/
 noncomputable def schwartzRealInnerProductDensity1D
