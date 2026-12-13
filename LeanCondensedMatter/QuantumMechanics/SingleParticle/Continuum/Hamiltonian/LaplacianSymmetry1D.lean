@@ -78,6 +78,9 @@ theorem fourier_continuumH1Derivative1D_ae
     funext x
     simp [RCLike.inner_apply]
   rw [hinner]
+  change (((2 * (Real.pi : ℂ) * Complex.I) •
+    TemperedDistribution.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)))
+    (𝓕 (l2ToTemperedDistribution1D ψ.val))) = _
   rw [← TemperedDistribution.smulLeftCLM_smul (F := ℂ)
     (g := fun x : ℝ => (x : ℂ)) (by fun_prop) (2 * (Real.pi : ℂ) * Complex.I)]
   rfl
@@ -112,7 +115,6 @@ theorem continuumH2Laplacian1D_inner_eq_neg_inner_derivative
     inner ℂ (u : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D v) =
       -inner ℂ (continuumH1Derivative1D u)
         (continuumH1Derivative1D ⟨v.val, continuumH2Domain1D_le_H1 v.property⟩) := by
-  rw [continuumH2Laplacian1D_eq_iterated_derivative]
   exact continuumH1Derivative1D_inner_eq_neg_inner u
     ⟨_, continuumH1Derivative1D_mem_H1_of_H2 v⟩
 
@@ -133,7 +135,8 @@ theorem continuumH2Laplacian1D_symmetric
     _ = star (inner ℂ (φ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D ψ)) :=
       (inner_conj_symm _ _).symm
     _ = -inner ℂ (continuumH1Derivative1D ψ₁) (continuumH1Derivative1D φ₁) := by
-      rw [hψ, map_neg, inner_conj_symm]
+      rw [hψ, star_neg]
+      exact congrArg Neg.neg (inner_conj_symm _ _)
     _ = _ := hφ.symm
 
 /-- The explicit `H²` Laplacian is a formal adjoint of itself. -/

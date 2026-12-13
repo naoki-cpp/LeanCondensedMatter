@@ -3,6 +3,7 @@ import Mathlib.Analysis.Distribution.Sobolev
 import Mathlib.LinearAlgebra.LinearPMap
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FunProp
 
 set_option linter.style.header false
 
@@ -206,46 +207,52 @@ theorem continuumH1Derivative1D_mem_H1_of_H2
   rw [show (2 : ℝ) - 1 = 1 by norm_num] at h
   exact h
 
-private theorem continuumH2Laplacian_memSobolev_zero (ψ : continuumH2Domain1D) :
-    TemperedDistribution.MemSobolev 0 2
-      (Δ (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D))) := by
-  simpa using TemperedDistribution.MemSobolev.laplacian
-    ((mem_continuumH2Domain1D_iff (ψ : ContinuumL2Wavefunction1D)).mp ψ.property)
+/-- In one real dimension the distributional Laplacian is the iterated unit-direction
+derivative. Both sides have the same Fourier multiplier. -/
+theorem distribution_laplacian_eq_lineDeriv_one_twice
+    (T : 𝓢'(ℝ, ℂ)) :
+    Δ T = ∂_{(1 : ℝ)} (∂_{(1 : ℝ)} T) := by
+  rw [TemperedDistribution.laplacian_eq_fourierMultiplierCLM,
+    TemperedDistribution.lineDeriv_eq_fourierMultiplierCLM,
+    TemperedDistribution.lineDeriv_eq_fourierMultiplierCLM,
+    map_smul, smul_smul,
+    TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply (by fun_prop) (by fun_prop)]
+  have hsymbol : (fun x : ℝ => (inner ℝ x (1 : ℝ) : ℂ)) *
+      (fun x : ℝ => (inner ℝ x (1 : ℝ) : ℂ)) =
+      fun x : ℝ => Complex.ofReal (‖x‖ ^ 2) := by
+    funext x
+    simp [RCLike.inner_apply, Real.norm_eq_abs, pow_two]
+  rw [hsymbol]
+  have hc : (2 * (Real.pi : ℂ) * Complex.I) *
+      (2 * (Real.pi : ℂ) * Complex.I) = ((-((2 * Real.pi) ^ 2) : ℝ) : ℂ) := by
+    push_cast
+    calc
+      _ = (2 * (Real.pi : ℂ)) ^ 2 * (Complex.I * Complex.I) := by ring
+      _ = _ := by rw [Complex.I_mul_I]; ring
+  rw [← Complex.coe_smul (-((2 * Real.pi) ^ 2)), hc]
 
-/-- The distributional Laplacian on the explicit `H²` domain, returned as an `L²`
-wavefunction. Its values lie in the range of the injective `L²` embedding. -/
+/-- In one dimension the Sobolev Laplacian is the composition of the first weak
+derivative with itself, using the order-one regularity of the first derivative. -/
 noncomputable def continuumH2Laplacian1D :
     continuumH2Domain1D →ₗ[ℂ] ContinuumL2Wavefunction1D :=
-  (LinearEquiv.ofInjective l2ToTemperedDistribution1D.toLinearMap
-    l2ToTemperedDistribution1D_injective).symm.toLinearMap.comp
-      (((LineDeriv.laplacianCLM ℂ ℝ 𝓢'(ℝ, ℂ)).toLinearMap.comp
-        (l2ToTemperedDistribution1D.toLinearMap.comp continuumH2Domain1D.subtype)).codRestrict
-          l2ToTemperedDistribution1D.toLinearMap.range (by
-            intro ψ
-            obtain ⟨φ, hφ⟩ := TemperedDistribution.memSobolev_zero_iff.mp
-              (continuumH2Laplacian_memSobolev_zero ψ)
-            apply LinearMap.mem_range.mpr
-            refine ⟨φ, ?_⟩
-            change l2ToTemperedDistribution1D φ =
-              (LineDeriv.laplacianCLM ℂ ℝ 𝓢'(ℝ, ℂ))
-                (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D))
-            rw [TemperedDistribution.laplacianCLM_apply]
-            simpa [l2ToTemperedDistribution1D] using hφ.symm))
+  continuumH1Derivative1D.comp
+    ((continuumH1Derivative1D.comp (Submodule.inclusion continuumH2Domain1D_le_H1)).codRestrict
+      (continuumSobolevDomain1D 1) continuumH1Derivative1D_mem_H1_of_H2)
 
-/-- The `L²` value produced by `continuumH2Laplacian1D` represents exactly the distributional
-Laplacian of the original `L²` wavefunction. -/
+/-- The iterated weak derivative represents the distributional Laplacian. -/
 theorem l2ToTemperedDistribution1D_continuumH2Laplacian1D
     (ψ : continuumH2Domain1D) :
     l2ToTemperedDistribution1D (continuumH2Laplacian1D ψ) =
       Δ (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) := by
-  change l2ToTemperedDistribution1D.toLinearMap
-    ((LinearEquiv.ofInjective l2ToTemperedDistribution1D.toLinearMap
-      l2ToTemperedDistribution1D_injective).symm
-      ((((LineDeriv.laplacianCLM ℂ ℝ 𝓢'(ℝ, ℂ)).toLinearMap.comp
-        (l2ToTemperedDistribution1D.toLinearMap.comp continuumH2Domain1D.subtype)).codRestrict
-          l2ToTemperedDistribution1D.toLinearMap.range _) ψ)) = _
-  rw [LinearEquiv.ofInjective_symm_apply]
-  exact TemperedDistribution.laplacianCLM_apply _
+  change l2ToTemperedDistribution1D
+    (continuumH1Derivative1D
+      ⟨continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩,
+        continuumH1Derivative1D_mem_H1_of_H2 ψ⟩) = _
+  rw [l2ToTemperedDistribution1D_continuumH1Derivative1D]
+  change ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D
+    (continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩)) = _
+  rw [l2ToTemperedDistribution1D_continuumH1Derivative1D,
+    distribution_laplacian_eq_lineDeriv_one_twice]
 
 /-- Schrödinger action on the explicit `H²` domain for kinetic coefficient `κ` and an essentially
 bounded complex potential. -/

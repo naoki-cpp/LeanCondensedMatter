@@ -106,8 +106,13 @@ private theorem realMultiplier_inner_im
   let G := realLInfMultiplier1D g hg
   change (inner ℂ (F • u : ContinuumL2Wavefunction1D)
     (G • u : ContinuumL2Wavefunction1D)).im = 0
-  rw [MeasureTheory.L2.inner_def, ← integral_im (MeasureTheory.L2.integrable_inner
-    (𝕜 := ℂ) (F • u : ContinuumL2Wavefunction1D) (G • u : ContinuumL2Wavefunction1D))]
+  have him := Complex.imCLM.integral_comp_comm (MeasureTheory.L2.integrable_inner
+    (𝕜 := ℂ) (F • u : ContinuumL2Wavefunction1D) (G • u : ContinuumL2Wavefunction1D))
+  change (∫ x, (inner ℂ ((F • u : ContinuumL2Wavefunction1D) x)
+    ((G • u : ContinuumL2Wavefunction1D) x)).im) =
+    (∫ x, inner ℂ ((F • u : ContinuumL2Wavefunction1D) x)
+      ((G • u : ContinuumL2Wavefunction1D) x)).im at him
+  rw [MeasureTheory.L2.inner_def, ← him]
   calc
     _ = ∫ x : ℝ, (0 : ℝ) := by
       apply integral_congr_ae
@@ -131,9 +136,11 @@ private theorem realMultiplier_inner_current
         ∫ x, f x * probabilityCurrentValue1D ℏ κ (u x) (w x) := by
   let F := realLInfMultiplier1D f hf
   change (2 * κ / ℏ) * (inner ℂ (F • u : ContinuumL2Wavefunction1D) w).im = _
-  rw [MeasureTheory.L2.inner_def,
-    ← integral_im (MeasureTheory.L2.integrable_inner (𝕜 := ℂ)
-      (F • u : ContinuumL2Wavefunction1D) w), ← integral_const_mul]
+  have him := Complex.imCLM.integral_comp_comm (MeasureTheory.L2.integrable_inner
+    (𝕜 := ℂ) (F • u : ContinuumL2Wavefunction1D) w)
+  change (∫ x, (inner ℂ ((F • u : ContinuumL2Wavefunction1D) x) (w x)).im) =
+    (∫ x, inner ℂ ((F • u : ContinuumL2Wavefunction1D) x) (w x)).im at him
+  rw [MeasureTheory.L2.inner_def, ← him, ← integral_const_mul]
   apply integral_congr_ae
   filter_upwards [Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) F u,
     realLInfMultiplier1D_coeFn f hf] with x hF hf'

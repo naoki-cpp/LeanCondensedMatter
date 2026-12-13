@@ -81,13 +81,16 @@ theorem integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero
     (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ) u
       (SchwartzMap.derivCLM ℝ ℂ w)).integrable
   change (∫ x, (2 * κ / ℏ) * (u x * deriv w x).im) = 0
-  rw [integral_const_mul, integral_im hint,
-    SchwartzMap.integral_mul_deriv_eq_neg_deriv_mul u w]
+  have him := Complex.imCLM.integral_comp_comm hint
+  change (∫ x, (u x * deriv w x).im) = (∫ x, u x * deriv w x).im at him
+  rw [integral_const_mul, him, SchwartzMap.integral_mul_deriv_eq_neg_deriv_mul u w]
   simp_rw [hu]
-  rw [Complex.neg_im, ← integral_im
-    (show Integrable (fun x => star (w x) * w x) volume from
-      (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ)
-        (w.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ)) w).integrable)]
+  have hint' : Integrable (fun x => star (w x) * w x) volume :=
+    (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ)
+      (w.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ)) w).integrable
+  have him' := Complex.imCLM.integral_comp_comm hint'
+  change (∫ x, (star (w x) * w x).im) = (∫ x, star (w x) * w x).im at him'
+  rw [Complex.neg_im, ← him']
   have hzero (x : ℝ) : (star (w x) * w x).im = 0 := by
     rw [mul_comm, Complex.star_def, Complex.mul_conj, Complex.ofReal_im]
   simp [hzero]

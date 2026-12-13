@@ -50,46 +50,6 @@ private theorem besselPotential_two_eq_sub_laplacian (f : 𝓢'(ℝ, ℂ)) :
     (g₂ := fun x : ℝ => Complex.ofReal (‖x‖ ^ 2)) (by fun_prop) (by fun_prop)]
   simp
 
-/-- In one real dimension the distributional Laplacian is the iterated unit-direction
-derivative. Both sides have the same Fourier multiplier. -/
-theorem distribution_laplacian_eq_lineDeriv_one_twice
-    (T : 𝓢'(ℝ, ℂ)) :
-    Δ T = ∂_{(1 : ℝ)} (∂_{(1 : ℝ)} T) := by
-  rw [TemperedDistribution.laplacian_eq_fourierMultiplierCLM,
-    TemperedDistribution.lineDeriv_eq_fourierMultiplierCLM,
-    TemperedDistribution.lineDeriv_eq_fourierMultiplierCLM,
-    map_smul, smul_smul,
-    TemperedDistribution.fourierMultiplierCLM_fourierMultiplierCLM_apply (by fun_prop) (by fun_prop)]
-  have hsymbol : (fun x : ℝ => (inner ℝ x (1 : ℝ) : ℂ)) *
-      (fun x : ℝ => (inner ℝ x (1 : ℝ) : ℂ)) =
-      fun x : ℝ => Complex.ofReal (‖x‖ ^ 2) := by
-    funext x
-    simp [RCLike.inner_apply, Real.norm_eq_abs, pow_two]
-  rw [hsymbol]
-  have hc : (2 * (Real.pi : ℂ) * Complex.I) *
-      (2 * (Real.pi : ℂ) * Complex.I) = ((-((2 * Real.pi) ^ 2) : ℝ) : ℂ) := by
-    push_cast
-    calc
-      _ = (2 * (Real.pi : ℂ)) ^ 2 * (Complex.I * Complex.I) := by ring
-      _ = _ := by rw [Complex.I_mul_I]; ring
-  rw [← Complex.coe_smul (-((2 * Real.pi) ^ 2)), hc]
-
-/-- On the second Sobolev domain the Laplacian is two successive canonical weak derivatives. -/
-theorem continuumH2Laplacian1D_eq_iterated_derivative
-    (v : continuumH2Domain1D) :
-    continuumH2Laplacian1D v =
-      continuumH1Derivative1D
-        ⟨continuumH1Derivative1D ⟨v.val, continuumH2Domain1D_le_H1 v.property⟩,
-          continuumH1Derivative1D_mem_H1_of_H2 v⟩ := by
-  apply l2ToTemperedDistribution1D_injective
-  rw [l2ToTemperedDistribution1D_continuumH2Laplacian1D,
-    l2ToTemperedDistribution1D_continuumH1Derivative1D]
-  change Δ (l2ToTemperedDistribution1D v.val) =
-    ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D
-      (continuumH1Derivative1D ⟨v.val, continuumH2Domain1D_le_H1 v.property⟩))
-  rw [l2ToTemperedDistribution1D_continuumH1Derivative1D,
-    distribution_laplacian_eq_lineDeriv_one_twice]
-
 /-- Maximal first-derivative regularity: an `L²` distribution with an `L²` first
 derivative has Sobolev order one. Apply the Bessel operator of order two at order minus
 one, using the already established derivative regularity and the Laplacian identity. -/
