@@ -135,22 +135,6 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
   exact ScalarExchange.eq_ratio_mul_of_exchange_rotation
     (by simpa only [one_mul] using hpeel) hkms hden
 
-/-- The KMS solution factor times the bare CCR exchange coefficient is exactly the grand-canonical
-normalized two-field free thermal kernel. -/
-theorem grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
-    (C D : FreeThermalField Mode) :
-    (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) * FieldLabel.exchangeValue .boson C D =
-      Common.freeThermalPairValue .boson (fun i => ε i - μ) β C D := by
-  apply Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .boson
-    (fun i => ε i - μ) β _ C D
-  intro i
-  simp only [Statistics.zetaInt_boson, Int.cast_one]
-  apply sub_ne_zero.mpr
-  intro heq
-  have hre := Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm)
-  exact (ne_of_gt (hpos i)) (by simpa using hre)
-
 end FreeThermalField
 
 end
