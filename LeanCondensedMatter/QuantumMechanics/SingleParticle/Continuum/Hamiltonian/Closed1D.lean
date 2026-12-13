@@ -1,7 +1,5 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Regularity1D
 import Mathlib.Topology.Algebra.Module.LinearPMap
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 
 set_option linter.style.header false
@@ -52,8 +50,6 @@ theorem continuumH2LaplacianPMap1D_eq_continuumMaximalLaplacian1D :
     continuumH2LaplacianPMap1D = continuumMaximalLaplacian1D := by
   apply LinearPMap.ext continuumH2Domain1D_eq_continuumMaximalLaplacianDomain1D
   intro x hx hmax
-  change continuumH2Laplacian1D ⟨x, hx⟩ =
-    continuumMaximalLaplacian1D ⟨x, hmax⟩
   exact (continuumMaximalLaplacian1D_agrees_on_H2 ⟨x, hx⟩).symm
 
 /-- The distributional Laplacian on the explicit `H²` domain is closed. -/
@@ -85,19 +81,15 @@ theorem mem_continuumSchrodingerHamiltonian1D_graph_iff
     rw [LinearPMap.mem_graph_iff] at hz
     obtain ⟨ψ, hx, hy⟩ := hz
     have hH := l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D κ potential ψ
-    rw [← hx, ← hy, map_sub, hH]
-    abel
+    rw [← hx, ← hy, map_sub, hH, add_sub_cancel_right]
   · intro hz
     have hκc : (κ : ℂ) ≠ 0 := by exact_mod_cast hκ
     let φ : ContinuumL2Wavefunction1D :=
-      -((κ : ℂ)⁻¹) • (z.2 - l2MultiplicationOperator1D potential z.1)
+      (-(κ : ℂ))⁻¹ • (z.2 - l2MultiplicationOperator1D potential z.1)
     have hφ :
         l2ToTemperedDistribution1D φ = Δ (l2ToTemperedDistribution1D z.1) := by
       dsimp [φ]
-      rw [map_smul, hz, smul_smul]
-      have hcoef : -((κ : ℂ)⁻¹) * -(κ : ℂ) = 1 := by
-        field_simp [hκc]
-      rw [hcoef, one_smul]
+      rw [map_smul, hz, inv_smul_smul₀ (neg_ne_zero.mpr hκc)]
     have hmax : z.1 ∈ continuumMaximalLaplacianDomain1D :=
       (mem_continuumMaximalLaplacianDomain1D_iff z.1).mpr ⟨φ, hφ⟩
     have hH2 : z.1 ∈ continuumH2Domain1D :=
