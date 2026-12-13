@@ -107,30 +107,14 @@ theorem externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFib
             else 0 := by
   classical
   rw [externalInsertionDysonCoefficient_eq_sum_externalSupportFiber]
-  let F : Finset (Fin n) → ℂ := fun T =>
-    ∑ p : {ext : ExternalInsertionDiagram
-          (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T //
-          HasNoVacuumComponent ext.vertexGraph} ×
-          Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
-            ((Finset.univ : Finset (Fin n)) \ T),
-      if p.1.1.externalLabel = externalLabel then
-        ExternalInsertionWickDiagram.dysonAmplitude
-          (((ExternalInsertionDiagram.externalSupportFiberEquiv
-              (Finset.subset_univ T)).symm p).1 :
-              ExternalInsertionWickDiagram Mode E n)
-          ε β g externalTime
-      else 0
-  change
-    (∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ}, F T.1) =
-      ∑ m ∈ Finset.range (n + 1),
-        ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)), F T
-  rw [← Finset.sum_subtype
-    (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
-    ((Finset.univ : Finset (Fin n)).powerset)
-    (fun T => by simp)
-    F]
-  rw [Finset.sum_powerset]
-  simp only [Finset.card_univ, Fintype.card_fin]
+  have regroup (F : Finset (Fin n) → ℂ) :
+      (∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ}, F T.1) =
+        ∑ m ∈ Finset.range (n + 1),
+          ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)), F T := by
+    rw [← Finset.sum_subtype (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
+      ((Finset.univ : Finset (Fin n)).powerset) (fun T => by simp) F,
+      Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
+  rw [← regroup]
 
 open Classical in
 /-- Fixing external order `m` and vacuum order `k`, the integrated Dyson-amplitude
