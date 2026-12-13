@@ -80,7 +80,8 @@ standardization laws used by the shuffle and diagrammatic layers. No dependent r
 
 `Shuffle.BinaryShuffleSlots` owns the adapter from recursive binary shuffles to ambient slot shuffles:
 the slot coordinates, monotonicity, injectivity, the equivalence of presentations, and finite-sum
-transport. The equivalence uses the independent ambient cardinality result. `Shuffle.FamilySlotShuffleDecomposition` consumes the ambient
+transport. The finite instance for recursive binary shuffles is obtained by injection into the ambient slot
+equivalences, without a separate recursive enumeration. The equivalence uses the independent ambient cardinality result. `Shuffle.FamilySlotShuffleDecomposition` consumes the ambient
 module directly. The ordered-simplex product proof still uses recursive binary shuffles internally,
 while its integrand is attached to the ambient `SlotShuffle`.
 
