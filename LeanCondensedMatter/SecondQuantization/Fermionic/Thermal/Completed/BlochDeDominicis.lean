@@ -354,24 +354,6 @@ theorem grandCanonicalGibbsExpectation_tsum_canonical_eq_sum_pairing
 
 end CompletedThermalLadder
 
-/-- The completed CAR/KMS two-point formula expressed directly for the composed bounded
-operators. This is the only operator-level adapter to the existing list-valued pair theorem;
-it works for arbitrary (possibly infinite) modes and explicit chemical potential. -/
-theorem grandCanonicalGibbsDensityOperator_expectation_pair
-    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (C D : Common.FieldLabel Mode) :
-    (Common.grandCanonicalGibbsDensityOperator
-      (Config := Occupation Mode) ε β μ hsum).expectation
-        (CompletedThermalLadder.operator C * CompletedThermalLadder.operator D) =
-      (C.kmsFactor (fun i => ε i - μ) β /
-        (1 + C.kmsFactor (fun i => ε i - μ) β)) * Common.FieldLabel.exchangeValue .fermion C D := by
-  simpa only [CompletedThermalLadder.grandCanonicalGibbsExpectation,
-    CompletedThermalLadder.operatorProduct_cons,
-    CompletedThermalLadder.operatorProduct_nil,
-    mul_one] using
-      (CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq ε β μ hsum C D)
-
 /-- A bounded creation-annihilation bilinear has the diagonal Fermi--Dirac mean in the completed
 normal Gibbs state. The mode type may be infinite and the chemical potential is explicit. -/
 theorem grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate
@@ -382,14 +364,16 @@ theorem grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate
       (Config := Occupation Mode) ε β μ hsum).expectation
         (completedCreate j * completedAnnihilate i) =
       if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
-  rw [show completedCreate j * completedAnnihilate i =
-      CompletedThermalLadder.operator (.creation j) *
-        CompletedThermalLadder.operator (.annihilation i) by rfl,
-    grandCanonicalGibbsDensityOperator_expectation_pair]
-  have h := Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion
-    (fun k => ε k - μ) β (by simp)
+  have h := CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq ε β μ hsum
     (.creation j) (.annihilation i)
-  simpa [Common.freeThermalPairValue, eq_comm] using h
+  have hk := Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion
+    (fun k => ε k - μ) β (by simp) (.creation j) (.annihilation i)
+  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+    sub_neg_eq_add] at hk
+  rw [add_comm ((1 : ℂ)) ((Common.FieldLabel.creation j).kmsFactor (fun k => ε k - μ) β), hk] at h
+  simpa [CompletedThermalLadder.grandCanonicalGibbsExpectation,
+    CompletedThermalLadder.operatorProduct_cons, CompletedThermalLadder.operatorProduct_nil,
+    Common.freeThermalPairValue, eq_comm] using h
 
 /-- Fermi--Dirac occupation of one mode in the completed grand-canonical free
 Gibbs state, for an arbitrary (possibly infinite) ordered mode type.
