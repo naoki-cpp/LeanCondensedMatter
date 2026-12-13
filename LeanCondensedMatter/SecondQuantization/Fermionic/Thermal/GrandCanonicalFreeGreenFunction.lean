@@ -40,7 +40,7 @@ theorem grandCanonicalFreeGreenFunction_of_gt_self (ε : Mode → ℝ) (β μ : 
     (h : τ' < τ) :
     grandCanonicalFreeGreenFunction ε β μ i i τ τ' =
       - (Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) *
-        (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1))) := by
+        (1 - (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ))) := by
   rw [grandCanonicalFreeGreenFunction]
   change -(Common.finiteGibbsExpectationLinearMap
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
@@ -62,13 +62,11 @@ theorem grandCanonicalFreeGreenFunction_of_lt_self (ε : Mode → ℝ) (β μ : 
     (h : τ < τ') :
     grandCanonicalFreeGreenFunction ε β μ i i τ τ' =
       Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) *
-        (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)) := by
+        (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) := by
   rw [grandCanonicalFreeGreenFunction]
   change -(Common.finiteGibbsExpectationLinearMap
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
     (timeOrderedExternalFields ε (.annihilation i) (.creation i) τ τ') = _
-  have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i i
-  simp only [Common.finiteGibbsExpectation] at hAC
   have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i i
   simp only [Common.finiteGibbsExpectation] at hCA
   rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
@@ -86,7 +84,7 @@ theorem grandCanonicalFreeGreenFunction_of_lt_self (ε : Mode → ℝ) (β μ : 
 /-- `G₀,ᵢᵢ(τ, τ)` with the symmetric equal-time convention `θ(0) = 1/2`. -/
 theorem grandCanonicalFreeGreenFunction_self_time_self (ε : Mode → ℝ) (β μ : ℝ) (i : Mode) (τ : ℝ) :
     grandCanonicalFreeGreenFunction ε β μ i i τ τ =
-      1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1) - (2 : ℂ)⁻¹ := by
+      (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) - (2 : ℂ)⁻¹ := by
   rw [grandCanonicalFreeGreenFunction]
   change -(Common.finiteGibbsExpectationLinearMap
     (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
@@ -105,11 +103,7 @@ theorem grandCanonicalFreeGreenFunction_self_time_self (ε : Mode → ℝ) (β �
   simp only [map_smul, map_add]
   rw [hAC, hCA]
   simp only [smul_eq_mul, one_mul, neg_mul]
-  have hE : Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1 ≠ 0 := by
-    simpa [Complex.ofReal_mul, add_comm] using
-      (Complex.one_add_exp_ofReal_ne_zero (β * (ε i - μ)))
   simp only [ite_true]
-  field_simp
   ring
 
 /-- `G₀,ᵢⱼ(τ, τ') = 0` for `i ≠ j`, at arbitrary imaginary times. -/
@@ -277,9 +271,7 @@ private theorem neg_diagonal_green_product (ε : Mode → ℝ) (β μ : ℝ)
         (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
         Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ)) := by
   rw [grandCanonicalFreeGreenFunction_of_gt_self ε β μ j hτ,
-    grandCanonicalFreeGreenFunction_of_lt_self ε β μ i hτ,
-    ofReal_fermiDiracOccupation_shifted ε β μ i,
-    one_sub_ofReal_fermiDiracOccupation_shifted ε β μ j]
+    grandCanonicalFreeGreenFunction_of_lt_self ε β μ i hτ]
   simp only [sub_zero, zero_sub, neg_neg, Complex.ofReal_neg]
   have hphase : Complex.exp (-(τ : ℂ) * (ε j : ℂ)) *
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) =
@@ -289,7 +281,6 @@ private theorem neg_diagonal_green_product (ε : Mode → ℝ) (β μ : ℝ)
     push_cast
     ring
   rw [← hphase]
-  simp only [one_div]
   ring
 
 /-- Diagonal free propagators collapse the connected four-index bubble to the
