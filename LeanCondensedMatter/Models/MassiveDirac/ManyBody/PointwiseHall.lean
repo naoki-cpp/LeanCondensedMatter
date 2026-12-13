@@ -216,7 +216,7 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
   · simp [cleanBandFockHallDensity, berryCurvature, not_ne_iff.mp hE]
   let data := pointwiseEigenbasisData v m px py hE
   have hblock (mu nu : Fin 2) (source target : TwoBand) :
-      Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
         (bandProjectorOperator target v m px py) (currentOperator mu e v)
         (bandProjectorOperator source v m px py) (currentOperator nu e v) =
         inner ℂ (data.eigenbasis target) (currentOperator mu e v (data.eigenbasis source)) *
@@ -232,7 +232,7 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
   have hmat (mu nu : Fin 2) (i j : Fin 2) :
       pointwiseFockCurrentMatrix mu e v m px py hE i j *
         pointwiseFockCurrentMatrix nu e v m px py hE j i =
-      Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
         (bandProjectorOperator (modeBand i) v m px py) (currentOperator mu e v)
         (bandProjectorOperator (modeBand j) v m px py) (currentOperator nu e v) := by
     simpa only [pointwiseFockCurrentMatrix, data] using
