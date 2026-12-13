@@ -48,10 +48,10 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
     targetCenteredInterbandBastinPairIntegral params band px py radius broadening =
       interbandBastinPoleIntegral
         (interbandEnergyGap params band px py)
-        (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
           (bandProjectorOperator params band px py) (currentBoundedOperator params 0 px py)
           (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 1 px py))
-        (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
           (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
           (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py))
         radius broadening := by
@@ -60,10 +60,10 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
     one_mul] using
     (integral_weighted_scalarBastinBandPairContribution_targetCentered
       (bandEnergy params (oppositeBand band) px py) (bandEnergy params band px py)
-      radius broadening (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      radius broadening (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
         (bandProjectorOperator params band px py) (currentBoundedOperator params 0 px py)
         (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 1 px py))
-      (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
         (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
         (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py))
       (fun _ => 1) hbroadening)
@@ -87,10 +87,10 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
           (params.signedCharge ^ 2 * berryCurvature params band px py))) := by
   apply tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos
     (interbandEnergyGap params band px py)
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
       (bandProjectorOperator params band px py) (currentBoundedOperator params 0 px py)
       (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 1 px py))
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
       (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
       (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py))
     radius (params.signedCharge ^ 2 * berryCurvature params band px py)
