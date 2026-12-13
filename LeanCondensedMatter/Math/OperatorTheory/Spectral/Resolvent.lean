@@ -77,28 +77,16 @@ theorem resolvent_apply_eigenvector
     (hz : z ∉ spectrum ℂ operator) (hshift : z - eigenvalue ≠ 0)
     (hv : operator v = eigenvalue • v) :
     resolvent operator z v = (z - eigenvalue)⁻¹ • v := by
-  let S : H →L[ℂ] H := algebraMap ℂ (H →L[ℂ] H) z - operator
-  let G : H →L[ℂ] H := resolvent operator z
-  have hGS : G * S = 1 := by
-    have hres : z ∈ resolventSet ℂ operator := spectrum.notMem_iff.mp hz
-    dsimp [G, S]
+  have hres := spectrum.notMem_iff.mp hz
+  have hGS : resolvent operator z * (algebraMap ℂ (H →L[ℂ] H) z - operator) = 1 := by
     rw [spectrum.resolvent_eq hres]
     exact hres.val_inv_mul
-  have hS_v : S v = (z - eigenvalue) • v := by
-    change z • v - operator v = _
-    rw [hv]
-    exact (sub_smul z eigenvalue v).symm
-  have hscalar : (z - eigenvalue) • G v = v := by
-    calc
-      (z - eigenvalue) • G v = G ((z - eigenvalue) • v) :=
-        (map_smul G (z - eigenvalue) v).symm
-      _ = G (S v) := congrArg G hS_v.symm
-      _ = (G * S) v := rfl
-      _ = v := by rw [hGS]; simp
-  calc
-    G v = (z - eigenvalue)⁻¹ • ((z - eigenvalue) • G v) := by
-      rw [smul_smul, inv_mul_cancel₀ hshift, one_smul]
-    _ = (z - eigenvalue)⁻¹ • v := by rw [hscalar]
+  apply (eq_inv_smul_iff₀ hshift).mpr
+  rw [← map_smul, sub_smul, ← hv]
+  change (resolvent operator z * (algebraMap ℂ (H →L[ℂ] H) z - operator)) v = v
+  rw [hGS]
+  rfl
+
 variable [CompleteSpace H]
 
 /-- A bounded operator that is bounded below and whose adjoint is injective is a unit. -/
