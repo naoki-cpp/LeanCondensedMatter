@@ -30,8 +30,9 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_adj_same_block
         ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
     {v w : ExternalInsertionVertex E S}
     (h : (layout.assembleDiagram S F).vertexGraph.Adj v w) :
-    (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 :=
-  PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+    (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
+  rw [layout.assembleDiagram_eq] at h
+  exact PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
     (fun B => (F B).pairing) (layout.legEquiv S) (layout.vertexEquiv S)
     externalInsertionVertexOfLeg (fun _ => externalInsertionVertexOfLeg)
     (layout.vertexEquiv_vertexOfLeg S) h
@@ -44,8 +45,9 @@ noncomputable def ExternalInsertionBlockLayout.blockGraphEmbedding
       ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
     (B : layout.partition.parts) :
-    (F B).vertexGraph ↪g (layout.assembleDiagram S F).vertexGraph :=
-  PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
+    (F B).vertexGraph ↪g (layout.assembleDiagram S F).vertexGraph := by
+  rw [layout.assembleDiagram_eq]
+  exact PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
     (fun B => (F B).pairing) (layout.legEquiv S) (layout.vertexEquiv S)
     externalInsertionVertexOfLeg (fun _ => externalInsertionVertexOfLeg)
     (layout.vertexEquiv_vertexOfLeg S) B
