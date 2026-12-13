@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 
 set_option linter.style.header false
@@ -68,7 +69,7 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)).expectation
         (finiteSecondQuantization A) =
       ∑ i, ((Common.finiteHilbertOperatorAlgEquiv.symm A) (Finsupp.single i 1)) i *
-        (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) := by
+        (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
   classical
   let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   let hsum := QuantumTheory.eigenbasisGibbsSummable_of_finite E β
@@ -77,7 +78,7 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
   let B := (Common.finiteHilbertOperatorAlgEquiv (Config := Mode)).symm A
   change ρ.expectation (finiteSecondQuantization (Mode := Mode) A) =
     ∑ i, (B (Finsupp.single i 1)) i *
-      (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ)
+      (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ)
   let D := (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Mode)
     (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))).toLinearMap.comp
       (AlgebraicFock.dGammaLinear (Mode →₀ ℂ))
@@ -91,7 +92,7 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
     Finsupp.eq_sum_matrixUnit B
   have hunit (i j : Mode) :
       ρ.expectation (D (Finsupp.matrixUnit i j)) =
-        if i = j then (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) else 0 := by
+        if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
     change ρ.expectation
       (Common.finiteHilbertOperatorAlgEquiv
         (AlgebraicFock.occupationConjugate
@@ -103,7 +104,7 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
     by_cases hij : i = j
     · subst j
       simpa only [E, Module.End.mul_eq_comp, ite_true] using h
-    · simpa only [E, Module.End.mul_eq_comp, if_neg hij, if_neg (Ne.symm hij)] using h
+    · simpa only [E, Module.End.mul_eq_comp, ite_eq_right hij, ite_eq_right (Ne.symm hij)] using h
   conv_lhs => rw [hB]
   simp only [map_sum, map_smul, hunit, smul_eq_mul]
   apply Finset.sum_congr rfl
