@@ -122,33 +122,22 @@ private theorem heq_subtypeFunctions_of_finset_eq
   cases hST
   exact heq_of_eq (funext h)
 
-/-- Connected local blocks also ensure that no internal-only vacuum
-component survives the assembly. Each prescribed partition part is
-nonempty and therefore supplies an external vertex reachable from all
-its assigned interaction vertices. -/
-theorem ExternalInsertion.hasNoVacuumComponent_assembleDiagram
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (F : ∀ B : π.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
-    (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
-    HasNoVacuumComponent ((ExternalInsertion.assembleDiagram π heven σ) S F).vertexGraph := by
-  intro v
-  let B : π.parts := ((ExternalInsertion.interactionEquiv σ) S v).1
-  have hnonempty : (B : Finset (Fin (2 * E))).Nonempty :=
-    Finset.nonempty_iff_ne_empty.mpr (π.ne_bot B.2)
-  obtain ⟨e, he⟩ := hnonempty
-  refine ⟨e, ?_⟩
-  rw [← ((ExternalInsertion.assembleDiagram π heven σ) S F).vertexGraph.mem_componentBlock]
-  change Sum.inl e ∈ ((ExternalInsertion.assembleDiagram π heven σ) S F).vertexGraph.componentPartition.part (Sum.inr v)
-  rw [(ExternalInsertion.componentPartition_assembleDiagram π heven σ) S F hconnected,
-    (ExternalInsertion.mem_vertexPartition_part π heven σ), eq_comm]
-  have hsource : ((ExternalInsertion.sourceEquiv π heven) e).1 = B := by
-    apply Subtype.ext
-    simpa only [(ExternalInsertion.sourceEquiv_fst π heven)] using
-      (π.part_eq_of_mem B.2 he)
-  simpa only [(ExternalInsertion.vertexEquiv_external π heven σ), (ExternalInsertion.vertexEquiv_interaction π heven σ)] using
-    hsource
+/-- The prescribed full partition already rules out vacuum components. -/
+theorem ExternalInsertion.hasNoVacuumComponent_of_partition_eq
+    (S : Finset (Fin N)) (G : SimpleGraph (ExternalInsertionVertex E S))
+    (hpart : G.componentPartition = ExternalInsertion.vertexPartition π heven σ S) :
+    HasNoVacuumComponent G := by
+  apply (hasNoVacuumComponent_iff_forall_component_meetsExternal G).2
+  intro C
+  obtain ⟨v, _, hv⟩ := G.componentPartition.part_surjOn C.2
+  have hleft : C.1.toLeft = ((ExternalInsertion.vertexEquiv π heven σ S v).1 :
+      Finset (Fin (2 * E))) := by
+    rw [← hv, hpart, ExternalInsertion.vertexPartition_part_toLeft π heven σ]
+  obtain ⟨e, he⟩ := Finset.nonempty_iff_ne_empty.mpr
+    (π.ne_bot (ExternalInsertion.vertexEquiv π heven σ S v).1.2)
+  refine ⟨e, Finset.mem_toLeft.mp ?_⟩
+  rw [hleft]
+  exact he
 
 /-- Independent block assembly is **injective on the complete labelled
 diagram data**: all local external labels, interaction labels and pairing
