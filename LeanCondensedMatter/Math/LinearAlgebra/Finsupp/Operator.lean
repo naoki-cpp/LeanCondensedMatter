@@ -63,14 +63,14 @@ theorem blockDiagonalLinear_entry
   rw [blockDiagonalLinear_single, Finsupp.finsetSum_apply]
   by_cases h : x = y
   · subst y
-    rw [if_pos rfl, Finset.sum_eq_single a]
+    rw [ite_eq_left rfl, Finset.sum_eq_single a]
     · simp
     · intro c _ hca
       apply Finsupp.single_eq_of_ne
       intro he
       exact hca (congrArg Prod.snd (label.injective he)).symm
     · simp
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     apply Finset.sum_eq_zero
     intro c _
     apply Finsupp.single_eq_of_ne
