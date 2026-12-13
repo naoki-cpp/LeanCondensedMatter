@@ -99,14 +99,10 @@ theorem IsFormalAdjoint.abs_im_mul_norm_le_norm_sub_smul
 
 variable [CompleteSpace H]
 
-/-- Self-adjoint specialization of the nonreal-shift lower bound. -/
-private theorem isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul
-    (hA : IsSelfAdjoint A) (z : ℂ) (x : A.domain) :
-    |z.im| * ‖(x : H)‖ ≤ ‖A x - z • (x : H)‖ := by
-  have hadj : A.adjoint = A := LinearPMap.isSelfAdjoint_def.mp hA
-  have hformal : A.IsFormalAdjoint A := by
-    simpa only [hadj] using LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
-  exact hformal.abs_im_mul_norm_le_norm_sub_smul z x
+private theorem formalAdjoint_of_selfAdjoint (hA : IsSelfAdjoint A) : A.IsFormalAdjoint A := by
+  simpa only [LinearPMap.isSelfAdjoint_def.mp hA] using
+    LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
+
 
 /-- A nonreal shift of a self-adjoint operator has trivial kernel on its domain. -/
 private theorem isSelfAdjoint_sub_smul_eq_zero_iff
@@ -114,7 +110,7 @@ private theorem isSelfAdjoint_sub_smul_eq_zero_iff
     A x - z • (x : H) = 0 ↔ x = 0 := by
   constructor
   · intro hx
-    have hbound := isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul hA z x
+    have hbound := (formalAdjoint_of_selfAdjoint hA).abs_im_mul_norm_le_norm_sub_smul z x
     rw [hx, norm_zero] at hbound
     have himpos : 0 < |z.im| := abs_pos.mpr hz
     have hnorm : ‖(x : H)‖ = 0 := by nlinarith [norm_nonneg (x : H)]
@@ -153,7 +149,7 @@ private theorem isSelfAdjoint_shiftDomainMap_range_isClosed
     refine ⟨N, ?_⟩
     intro m hm n hn
     have hbound :=
-      isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul hA z (x m - x n)
+      (formalAdjoint_of_selfAdjoint hA).abs_im_mul_norm_le_norm_sub_smul z (x m - x n)
     have hshift : shiftDomainMap A z (x m - x n) = u m - u n := by
       rw [(shiftDomainMap A z).map_sub, hx m, hx n]
     have hbound' :
@@ -223,8 +219,7 @@ private theorem isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot
   have hwdom : w ∈ A.domain := by
     simpa only [hadj] using hwadj
   let wdom : A.domain := ⟨w, hwdom⟩
-  have hformal : A.IsFormalAdjoint A := by
-    simpa only [hadj] using LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
+  have hformal := formalAdjoint_of_selfAdjoint hA
   have hAw : A wdom = star z • w := by
     apply hA.dense_domain.eq_of_inner_left ℂ
     intro v hv
@@ -277,7 +272,7 @@ private theorem nonrealShiftLinearEquiv_symm_norm_le
     ‖(nonrealShiftLinearEquiv A hA z hz).symm y‖ ≤ |z.im|⁻¹ * ‖y‖ := by
   let e := nonrealShiftLinearEquiv A hA z hz
   let x : A.domain := e.symm y
-  have hbound := isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul hA z x
+  have hbound := (formalAdjoint_of_selfAdjoint hA).abs_im_mul_norm_le_norm_sub_smul z x
   have hright : shiftDomainMap A z x = y := by
     exact e.apply_symm_apply y
   have hright' : z • (x : H) - A x = y := hright
@@ -455,9 +450,7 @@ theorem nonrealResolvent_adjoint
   have hAu : A u = star z • (u : H) - x := by
     rw [← hu]
     abel
-  have hformal : A.IsFormalAdjoint A := by
-    have hadj : A.adjoint = A := LinearPMap.isSelfAdjoint_def.mp hA
-    simpa only [hadj] using LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
+  have hformal := formalAdjoint_of_selfAdjoint hA
   change inner ℂ (u : H) y = inner ℂ x (v : H)
   calc
     inner ℂ (u : H) y = inner ℂ (u : H) (z • (v : H) - A v) := by rw [hv]
