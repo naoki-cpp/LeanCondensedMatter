@@ -37,63 +37,6 @@ private theorem sum_orderedDysonAmplitude_eq_of_heq {p q m k : ℕ}
   subst k
   rw [eq_of_heq hd, eq_of_heq ht]
 
-/-- The full interaction-order sum is preserved by component restriction and standardization. -/
-theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_componentOrderedSum_eq_local
-    {n : ℕ} (layout : ExternalInsertionBlockLayout E n)
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
-        ((B : Finset (Fin (2 * E))).card / 2) n
-        (layout.interactionBlock (Finset.univ : Finset (Fin n)) B))
-    (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) (e : Fin (2 * E)) :
-    let d : ExternalInsertionWickDiagram Mode E n :=
-      layout.assembleDiagram (Finset.univ : Finset (Fin n)) F
-    let C : d.vertexGraph.componentPartition.parts :=
-      ⟨d.vertexGraph.componentBlock (Sum.inl e),
-        d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
-    (∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
-        (d.componentOrderedDiagram C) ε β g
-        (d.componentExternalTime externalTime C) order) =
-      ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
-        ((F (layout.sourceEquiv e).1).slotCongr
-          (Combinatorics.standardSlotEquiv
-            (layout.interactionBlock (Finset.univ : Finset (Fin n))
-              (layout.sourceEquiv e).1))) ε β g
-        (fun i => externalTime
-          (layout.sourceEquiv.symm ⟨(layout.sourceEquiv e).1, i⟩)) order := by
-  classical
-  let S : Finset (Fin n) := Finset.univ
-  let B := (layout.sourceEquiv e).1
-  let d : ExternalInsertionWickDiagram Mode E n := layout.assembleDiagram S F
-  let C : d.vertexGraph.componentPartition.parts :=
-    ⟨d.vertexGraph.componentBlock (Sum.inl e),
-      d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩
-  let T := interactionSector (C : Finset (ExternalInsertionVertex E S))
-  have hsector : T = layout.interactionBlock S B :=
-    layout.assembleDiagram_componentInteractionSector_external S F hconnected e
-  have hcount : d.externalPairCount C = B.1.card / 2 :=
-    layout.assembleDiagram_componentExternalPairCount_external S F hconnected e
-  have hphysical : HEq (d.restrictComponent C) (F B) :=
-    ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local
-      layout S F hconnected e
-  have hordered : HEq (d.componentOrderedDiagram C)
-      ((F B).slotCongr (Combinatorics.standardSlotEquiv
-        (layout.interactionBlock S B))) :=
-    ExternalInsertionDiagram.standardSlotCongr_heq
-      hcount hsector (d.restrictComponent C) (F B) hphysical
-  have htimes : HEq (d.componentExternalTime externalTime C)
-      (fun i : Fin (2 * (B.1.card / 2)) =>
-        externalTime (layout.sourceEquiv.symm ⟨B, i⟩)) :=
-    layout.assembleDiagram_componentExternalFamily_heq S F hconnected e externalTime
-  exact sum_orderedDysonAmplitude_eq_of_heq
-    (d.componentOrderedDiagram C)
-    ((F B).slotCongr (Combinatorics.standardSlotEquiv
-      (layout.interactionBlock S B)))
-    (d.componentExternalTime externalTime C)
-    (fun i => externalTime (layout.sourceEquiv.symm ⟨B, i⟩))
-    ε β g hcount (congrArg Finset.card hsector) hordered htimes
-
 /-- The full global order sum factors into local full-order sums and the external Koszul sign. -/
 theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes
     {n : ℕ} (layout : ExternalInsertionBlockLayout E n)
@@ -136,23 +79,29 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subse
           ((F B).slotCongr (Combinatorics.standardSlotEquiv
             (layout.interactionBlock S B)))
           ε β g (fun i => externalTime (layout.sourceEquiv.symm ⟨B, i⟩)) order := by
-    obtain ⟨e, -, he⟩ := layout.partition.part_surjOn B.2
-    have hsource : (layout.sourceEquiv e).1 = B :=
-      Subtype.ext ((layout.sourceEquiv_fst e).trans he)
-    have hC :
-        reindex.symm B =
-          ⟨d.vertexGraph.componentBlock (Sum.inl e),
-            d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl e)⟩ := by
-      apply reindex.injective
-      apply Subtype.ext
-      rw [Equiv.apply_symm_apply, hblock]
-      exact (congrArg Subtype.val hsource.symm).trans
-        (layout.assembleDiagram_componentExternalSector_external S F hconnected e).symm
-    rw [hC]
-    have h := ExternalInsertionBlockLayout.assembleConnectedBlocks_componentOrderedSum_eq_local
-      layout F hconnected ε β g externalTime e
-    rw [hsource] at h
-    simpa only [d, S] using h
+    let C := reindex.symm B
+    have hB : C.1.toLeft = B.1 := by
+      change (reindex.symm B).1.toLeft = B.1
+      rw [← hblock, Equiv.apply_symm_apply]
+    have hfull := layout.componentPartition_assembleDiagram S F hconnected
+    have hsector : interactionSector C.1 = layout.interactionBlock S B :=
+      layout.componentInteractionSector_eq S d hfull C B hB
+    have hcount : d.externalPairCount C = B.1.card / 2 :=
+      congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
+    have hordered : HEq (d.componentOrderedDiagram C)
+        ((F B).slotCongr (Combinatorics.standardSlotEquiv
+          (layout.interactionBlock S B))) :=
+      ExternalInsertionDiagram.standardSlotCongr_heq hcount hsector
+        (d.restrictComponent C) (F B)
+        (layout.assembleDiagram_restrictComponent_heq_local S F hconnected C B hB)
+    exact sum_orderedDysonAmplitude_eq_of_heq
+      (d.componentOrderedDiagram C)
+      ((F B).slotCongr (Combinatorics.standardSlotEquiv
+        (layout.interactionBlock S B)))
+      (d.componentExternalTime externalTime C)
+      (fun i => externalTime (layout.sourceEquiv.symm ⟨B, i⟩))
+      ε β g hcount (congrArg Finset.card hsector) hordered
+      (layout.componentExternalFamily_heq S d C B hB externalTime)
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   change (∑ order, d.orderedDysonAmplitude ε β g externalTime order) = _
   rw [d.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
