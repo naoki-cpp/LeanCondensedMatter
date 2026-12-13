@@ -50,22 +50,6 @@ theorem star_timeDependentPhysicalDysonCoupling_eq_neg (lam : ℝ) :
   simp
   ring_nf
 
-private theorem continuousTimeDependentDysonInteraction
-    {V : ℝ → (H →L[ℂ] H)} {β M : ℝ} (hM : 0 ≤ M)
-    (hVcont : Continuous (timeDependentInteractionPerturbation U V))
-    (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
-      ‖timeDependentInteractionPerturbation U V s‖ ≤ M) :
-    Dyson.ContinuousBoundedInteraction
-      (timeDependentInteractionPerturbation U V) β M := by
-  exact
-    { toBoundedInteraction :=
-        { norm_one_le := by
-            change ‖ContinuousLinearMap.id ℂ H‖ ≤ 1
-            exact ContinuousLinearMap.norm_id_le
-          bound_nonneg := hM
-          interaction_norm_le := hVbound }
-      interaction_continuous := hVcont }
-
 /-- The two unitary identities for the physical interaction-picture Dyson propagator. -/
 theorem timeDependentInteractionPropagator_unitary_relations_of_isSelfAdjoint
     {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
@@ -86,7 +70,13 @@ theorem timeDependentInteractionPropagator_unitary_relations_of_isSelfAdjoint
     exact (isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hVself s).star_eq
   · exact star_timeDependentPhysicalDysonCoupling_eq_neg hbar lam
   · exact hβ
-  · exact continuousTimeDependentDysonInteraction U hM hVcont hVbound
+  · exact
+      { norm_one_le := by
+          change ‖ContinuousLinearMap.id ℂ H‖ ≤ 1
+          exact ContinuousLinearMap.norm_id_le
+        bound_nonneg := hM
+        interaction_norm_le := hVbound
+        interaction_continuous := hVcont }
   · exact ht
 
 /-- For a pointwise Hermitian perturbation, the finite-coupling observable map preserves the
