@@ -185,18 +185,10 @@ noncomputable section
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-private theorem finiteHilbertEquiv_one (b : Module.Basis Mode ℂ H) :
-    finiteHilbertEquiv b 1 = Common.finiteHilbertBasisState (∅ : Occupation Mode) := by
-  rw [← exteriorBasis_empty b, ← occupationEquiv_basisState]
-  change Common.finiteHilbertFockEquiv
-    ((occupationEquiv b).symm (occupationEquiv b
-      (Common.basisState (∅ : Occupation Mode)))) = _
-  rw [LinearEquiv.symm_apply_apply]
-  exact Common.finiteHilbertFockEquiv_basisState (∅ : Occupation Mode)
-
 private theorem norm_finiteHilbertEquiv_one (b : Module.Basis Mode ℂ H) :
     ‖finiteHilbertEquiv b 1‖ = 1 := by
-  rw [finiteHilbertEquiv_one]
+  rw [← exteriorBasis_empty b, finiteHilbertEquiv, LinearEquiv.trans_apply,
+    occupationEquiv_symm_exteriorBasis, Common.finiteHilbertFockEquiv_basisState]
   simpa only [Common.finiteHilbertOrthonormalBasis_apply] using
     (Common.finiteHilbertOrthonormalBasis (Config := Occupation Mode)).orthonormal.1
       (∅ : Occupation Mode)
