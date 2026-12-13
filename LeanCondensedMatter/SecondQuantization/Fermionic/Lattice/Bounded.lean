@@ -67,7 +67,8 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
   change HasAlgebraicDerivAt
     (fun A => boundedOneBodyOperator (Site := Site) (K.peierlsBondHamiltonian ℏ q x y A))
     (-boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y)) 0
-  simpa only [LieHom.coe_toLinearMap, map_neg] using
+  rw [← map_neg]
+  exact
     (K.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero ℏ q x y).map
       (boundedOneBodyOperator (Site := Site)).toLinearMap
 
@@ -85,11 +86,7 @@ theorem isSelfAdjoint_boundedHoppingHamiltonian
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.HasHermitianAmplitudes) :
     IsSelfAdjoint (boundedHoppingHamiltonian K) := by
   rw [isSelfAdjoint_iff]
-  apply AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix
-  intro i j
-  change star (K (Finsupp.single j 1) i) =
-    K (Finsupp.single i 1) j
-  exact hK i j
+  exact AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix _ _ _ hK
 
 /-- The finite hopping Hamiltonian is the amplitude-weighted sum of bounded
 second-quantized matrix units. -/
@@ -97,13 +94,8 @@ theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : (Site →₀ ℂ) →�
     boundedHoppingHamiltonian K =
       ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
   change boundedOneBodyOperator K = _
-  calc
-    boundedOneBodyOperator K =
-        boundedOneBodyOperator (∑ x : Site, ∑ y : Site,
-          K (Finsupp.single y 1) x • Finsupp.matrixUnit x y) :=
-      congrArg (fun A => boundedOneBodyOperator (Site := Site) A) (Finsupp.eq_sum_matrixUnit K)
-    _ = _ := by
-      simp only [LinearMap.amplitude, map_sum, map_smul]
+  simpa only [LinearMap.amplitude, map_sum, map_smul] using
+    congrArg (fun A => boundedOneBodyOperator (Site := Site) A) (Finsupp.eq_sum_matrixUnit K)
 
 /-- A site relabeling that preserves the hopping amplitudes fixes the full
 finite fermionic hopping Hamiltonian, not only its one-particle matrix. -/
