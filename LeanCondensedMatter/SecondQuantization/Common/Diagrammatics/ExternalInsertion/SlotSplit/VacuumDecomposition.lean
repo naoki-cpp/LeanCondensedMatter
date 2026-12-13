@@ -110,8 +110,10 @@ theorem ExternalInsertionDiagram.externalBearingDiagram_partner
           (externallySupportedInteractionPart_subset d.vertexGraph) (Sum.inl i)) =
       externalInsertionSlotLegSplitting (E := E)
         (externallySupportedInteractionPart_subset d.vertexGraph)
-        (Sum.inl (d.externalBearingDiagram.pairing.partner i)) :=
-  Combinatorics.PairingOn.partner_splitLeft
+        (Sum.inl (d.externalBearingDiagram.pairing.partner i)) := by
+  simp only [ExternalInsertionDiagram.externalBearingDiagram,
+    ExternalInsertionDiagram.slotSplitExternal, ExternalInsertionDiagram.ofData_pairing]
+  exact Combinatorics.PairingOn.partner_splitLeft
     (externalInsertionSlotLegSplitting (E := E) (externallySupportedInteractionPart_subset d.vertexGraph))
     d.pairing_isSplit_externallySupportedInteractionPart i
 
@@ -203,14 +205,17 @@ variable (h : T ⊆ S)
 and vacuum vertex graphs. -/
 noncomputable def supportSlotVertexGraphIso :
     (ext.vertexGraph ⊕g vac.vertexGraph) ≃g
-      (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph := by
-  let iso := PairingOn.vertexGraphOfSplitIso (externalInsertionDependentSlotLegSplitting (E := E) h)
+      (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexGraph where
+  toEquiv := supportSlotVertexEquiv h
+  map_rel_iff' := by
+    intro u v
+    simp only [ExternalInsertionDiagram.vertexGraph, ExternalInsertionDiagram.ofSlotSplit_pairing]
+    exact (PairingOn.vertexGraphOfSplitIso (externalInsertionDependentSlotLegSplitting (E := E) h)
     ext.pairing vac.pairing
     (externalInsertionVertexOfLeg (E := E) (S := T)) Sigma.fst
     (supportSlotVertexEquiv h) (externalInsertionVertexOfLeg (E := E) (S := S))
     (fun i => supportSlotVertex_of_left_leg h i)
-    (fun i => supportSlotVertex_of_right_leg h i)
-  exact iso
+    (fun i => supportSlotVertex_of_right_leg h i)).map_rel_iff'
 
 /-- Reachability in the external-bearing piece is reflected by the disjoint graph sum. -/
 private theorem supportSlotVertex_reachable_iff (x y : ExternalInsertionVertex E T) :
