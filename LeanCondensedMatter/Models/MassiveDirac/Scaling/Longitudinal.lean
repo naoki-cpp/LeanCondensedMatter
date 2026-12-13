@@ -1,7 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Scaling.Domain
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
 
 set_option linter.style.header false
 
@@ -55,19 +53,14 @@ theorem AheBornRtaParameters.bornRtaLongitudinalConductivity_eq_coefficient_div_
     (params : AheBornRtaParameters) :
     params.bornRtaLongitudinalConductivity =
       params.bornRtaLongitudinalCoefficient / params.disorderStrength := by
-  apply (eq_div_iff (ne_of_gt params.disorder_pos)).2
-  simpa [mul_comm] using
-    (AheBornRtaParameters.disorderStrength_mul_bornRtaLongitudinalConductivity_eq params)
+  exact zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq
+    params.e params.hbar params.v params.m params.fermiEnergy params.disorderStrength
+    params.velocity_ne_zero params.hbar_pos params.disorder_pos params.metallic
 
-/-- The totalized closed form has a well-defined positive-disorder scaling limit. -/
-def bornRtaLongitudinalConductivityClosedForm
-    (e hbar v m fermiEnergy disorderStrength : ℝ) : ℝ :=
-  e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
-    (Real.pi * disorderStrength * (fermiEnergy ^ 2 + 3 * m ^ 2))
-
+/-- Pure scaling of the totalized expression; metallicity is needed for its physical
+interpretation, not for cancellation along the positive-disorder filter. -/
 theorem tendsto_disorderStrength_mul_bornRtaLongitudinalConductivityClosedForm
-    (e hbar v m fermiEnergy : ℝ)
-    (hmetal : |m| < fermiEnergy) :
+    (e hbar v m fermiEnergy : ℝ) :
     Tendsto
       (fun disorderStrength : ℝ =>
         disorderStrength *
@@ -77,27 +70,9 @@ theorem tendsto_disorderStrength_mul_bornRtaLongitudinalConductivityClosedForm
       (nhds
         (e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
           (Real.pi * (fermiEnergy ^ 2 + 3 * m ^ 2)))) := by
-  have hfermiPos : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
-  have hfermiNe : fermiEnergy ≠ 0 := ne_of_gt hfermiPos
-  have hfermiSq : 0 < fermiEnergy ^ 2 := sq_pos_of_ne_zero hfermiNe
-  have hden : fermiEnergy ^ 2 + 3 * m ^ 2 ≠ 0 :=
-    ne_of_gt
-      (add_pos_of_pos_of_nonneg hfermiSq
-        (mul_nonneg (by norm_num) (sq_nonneg m)))
-  have hconst : Tendsto
-      (fun _ : ℝ =>
-        e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
-          (Real.pi * (fermiEnergy ^ 2 + 3 * m ^ 2)))
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
-          (Real.pi * (fermiEnergy ^ 2 + 3 * m ^ 2)))) :=
-    tendsto_const_nhds
-  refine hconst.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
-  change 0 < disorderStrength at hdisorder
-  unfold bornRtaLongitudinalConductivityClosedForm
-  field_simp [ne_of_gt hdisorder, hden, Real.pi_ne_zero]
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with w hw
+  exact (mul_div_cancel₀ _ (show 0 < w from hw).ne').symm
 
 end
 
