@@ -239,22 +239,24 @@ theorem ExternalInsertion.restrictComponent_heq_of_coordinates
     let k : Fin (2 * (2 * T.card + d.externalPairCount C)) ≃
         Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2)) :=
       finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-    change (d.pairing.restrictAlongEquiv (d.legInComponent C.1)
-      (d.legInComponent_partner_iff C.1) (d.componentBlockLegEquiv C)).transport k.symm =
-        F.pairing
-    rw [PairingOn.restrictAlongEquiv, PairingOn.transport_trans]
-    change d.pairing.restrictAlongEquiv (d.legInComponent C.1)
-      (d.legInComponent_partner_iff C.1) ((d.componentBlockLegEquiv C).trans k) =
-        F.pairing
-    refine d.pairing.restrictAlongEquiv_eq _ _ _ _ ?_
+    have hleg (i : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
+        d.componentDiagramLeg C (k.symm i) =
+          (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ := by
+      rw [ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hpart C B hB]
+      exact congrArg (fun j => (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, j⟩)
+        (k.apply_symm_apply i)
+    apply PairingOn.ext
+    apply Equiv.ext
     intro i
-    change d.pairing.partner (d.componentDiagramLeg C (k.symm i)) =
+    apply k.symm.injective
+    apply (d.componentBlockLegEquiv C).symm.injective
+    apply Subtype.ext
+    change d.componentDiagramLeg C (k.symm
+      (((d.restrictComponent C).pairing.transport k.symm).partner i)) =
       d.componentDiagramLeg C (k.symm (F.pairing.partner i))
-    rw [(ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ) S d hpart C B hB
-        (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm i),
-      (ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ) S d hpart C B hB
-        (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm (F.pairing.partner i))]
-    simpa only [k, Equiv.apply_symm_apply] using hpartner i
+    rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply,
+      d.componentDiagramLeg_restrictComponent_pairing_partner, hleg, hleg]
+    exact hpartner i
   have hpairHeq : HEq (d.restrictComponent C).pairing F.pairing :=
     Combinatorics.Pairing.heq_of_finCongr_transport hcards _ _ hpair
   have hsrc' : HEq (d.restrictComponent C).externalLabel F.externalLabel := by
