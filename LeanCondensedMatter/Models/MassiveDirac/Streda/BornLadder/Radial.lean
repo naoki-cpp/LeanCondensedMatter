@@ -47,22 +47,6 @@ private theorem continuous_polarPauliOperator (a b d : ℂ) :
   unfold polarPauliMatrix
   fun_prop
 
-private theorem intervalIntegrable_polarPauli_directionTrace
-    (measured : Fin 2) (q aL aR bL bR dL dR : ℂ)
-    (coefficients : InPlaneCoefficientVector) :
-    IntervalIntegrable
-      (fun θ : ℝ =>
-        finiteDimensionalOperatorTrace
-          ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (directionPauli measured)) *
-            polarPauliOperator aL bL dL θ *
-            inPlanePauliVertexOperator coefficients *
-            polarPauliOperator aR bR dR θ))
-      volume 0 (2 * Real.pi) := by
-  apply Continuous.intervalIntegrable
-  exact (finiteDimensionalOperatorTrace (H := DiracHilbert)).continuous.comp
-    (((continuous_const.mul (continuous_polarPauliOperator aL bL dL)).mul
-      continuous_const).mul (continuous_polarPauliOperator aR bR dR))
-
 /-- Hilbert--Schmidt orthogonality of the Hermitian Pauli basis projects an in-plane
 operator onto its measured coefficient; the scalar `q` multiplies the trace rather
 than occupying the conjugate-linear slot of the Hilbert--Schmidt pairing. -/
@@ -204,6 +188,12 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
           polarPauliOperator aL bL dL θ *
           inPlanePauliVertexOperator coefficients *
           polarPauliOperator aR bR dR θ)
+  have hIntegrable (aL aR bL bR dL dR : ℂ) (c : InPlaneCoefficientVector) :
+      IntervalIntegrable (angularTrace aL aR bL bR dL dR c) volume 0 (2 * Real.pi) := by
+    apply Continuous.intervalIntegrable
+    exact (finiteDimensionalOperatorTrace (H := DiracHilbert)).continuous.comp
+      (((continuous_const.mul (continuous_polarPauliOperator aL bL dL)).mul
+        continuous_const).mul (continuous_polarPauliOperator aR bR dR))
   let ra := angularTrace aR aA bR bA dR dA (q • dressed)
   let rr := angularTrace aR aR bR bR dR dR (q • bare)
   let aa := angularTrace aA aA bA bA dA dA (q • bare)
@@ -231,11 +221,11 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
       (inPlanePauliVertexOperator (q • bare))
       (polarPauliOperator aA bA dA θ)]
   have hraIntegrable : IntervalIntegrable ra volume 0 (2 * Real.pi) :=
-    intervalIntegrable_polarPauli_directionTrace measured q aR aA bR bA dR dA (q • dressed)
+    hIntegrable aR aA bR bA dR dA (q • dressed)
   have hrrIntegrable : IntervalIntegrable rr volume 0 (2 * Real.pi) :=
-    intervalIntegrable_polarPauli_directionTrace measured q aR aR bR bR dR dR (q • bare)
+    hIntegrable aR aR bR bR dR dR (q • bare)
   have haaIntegrable : IntervalIntegrable aa volume 0 (2 * Real.pi) :=
-    intervalIntegrable_polarPauli_directionTrace measured q aA aA bA bA dA dA (q • bare)
+    hIntegrable aA aA bA bA dA dA (q • bare)
   have hra := integral_polarPauli_directionTrace_eq
     measured q aR aA bR bA dR dA (q • dressed)
   have hrr := integral_polarPauli_directionTrace_eq
