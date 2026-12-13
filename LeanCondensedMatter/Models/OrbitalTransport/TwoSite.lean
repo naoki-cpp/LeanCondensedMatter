@@ -4,13 +4,12 @@ import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.Transport.Reciprocity.Kubo
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -28,7 +27,11 @@ The basis order is `(0,x), (0,y), (1,x), (1,y)`. In units `ℏ = 1`:
   generator of the full-angle rotation of the two real orbital basis functions.
 
 The bond flux is derived from the hopping commutator, not postulated as an
-independent observable. Both local Heisenberg equations contain an onsite
+independent observable. We apply the projector balance of Go et al.,
+Phys. Rev. Research **2**, 033401 (2020), Appendix F, Eqs. (F1)–(F6),
+https://doi.org/10.1103/PhysRevResearch.2.033401, to orbital rather than
+spin polarization. Outgoing flux is the negative of their influx.
+Both local Heisenberg equations contain an onsite
 orbital torque. The two bond fluxes cancel because the hopping preserves the
 total internal angular momentum.
 
@@ -39,6 +42,9 @@ This is a finite one-particle model, not a derivation of continuum
 namespace QuantumTheory.Models.OrbitalTransport.TwoSite
 
 open scoped Matrix
+open QuantumTheory.ConservationLaw
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-- A complex-linear observable in the four-state two-site/two-orbital basis. -/
 abbrev OrbitalMatrix := Matrix (Fin 4) (Fin 4) ℂ
@@ -62,6 +68,14 @@ noncomputable def hopping (t : ℝ) : OrbitalMatrix :=
 /-- Hamiltonian with onsite crystal field and orbital-preserving hopping. -/
 noncomputable def hamiltonian (Δ t : ℝ) : OrbitalMatrix :=
   crystalField Δ + hopping t
+
+/-- Explicit two-site Hamiltonian is Hermitian for real hopping and splitting. -/
+theorem hamiltonian_isHermitian (Δ hoppingStrength : ℝ) :
+    (hamiltonian Δ hoppingStrength).IsHermitian := by
+  apply Matrix.IsHermitian.ext
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    simp [hamiltonian, crystalField, hopping]
 
 /-- Site-local angular momentum is the site projector tensor the shared
 full-angle planar orbital observable, in the existing four-state basis. -/
@@ -110,17 +124,17 @@ def chargeProjectorZero : OrbitalMatrix :=
      0, 0, 0, 0;
      0, 0, 0, 0]
 
-/-- Crystal-field torque on a specified local orbital moment. -/
-noncomputable def localTorque (Δ : ℝ) (L : OrbitalMatrix) : OrbitalMatrix :=
-  Complex.I • (crystalField Δ * L - L * crystalField Δ)
+/-- Onsite crystal-field torque at the chosen site. -/
+noncomputable def localTorque (Δ : ℝ) (site : Fin 2) : OrbitalMatrix :=
+  heisenbergDerivation 1 (crystalField Δ) (localOrbitalMoment site)
 
-/-- Outgoing orbital bond flux from site zero to site one. -/
-noncomputable def bondFluxZeroToOne (t : ℝ) : OrbitalMatrix :=
-  -Complex.I • (hopping t * (localOrbitalMoment 0) - (localOrbitalMoment 0) * hopping t)
+/-- Orbital flux leaving the selected site through its only bond. -/
+noncomputable def outgoingBondFlux (t : ℝ) (site : Fin 2) : OrbitalMatrix :=
+  -heisenbergDerivation 1 (hopping t) (localOrbitalMoment site)
 
-/-- Outgoing orbital bond flux from site one to site zero. -/
-noncomputable def bondFluxOneToZero (t : ℝ) : OrbitalMatrix :=
-  -Complex.I • (hopping t * (localOrbitalMoment 1) - (localOrbitalMoment 1) * hopping t)
+/-- Unit-charge flux from site zero to one, from the same hopping Hamiltonian. -/
+noncomputable def chargeBondSource (t : ℝ) : OrbitalMatrix :=
+  -heisenbergDerivation 1 (hopping t) chargeProjectorZero
 
 /-- Explicit coordinates for evaluating the finite model, derived from the
 site projector and shared orbital generator rather than defining new operators. -/
@@ -150,59 +164,42 @@ theorem hopping_commutes_totalOrbital (t : ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [hopping, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
 
-/-- The two oriented bond fluxes are antisymmetric. -/
-theorem bondFluxOneToZero_eq_neg (t : ℝ) :
-    bondFluxOneToZero t = -bondFluxZeroToOne t := by
-  have hsum :
-      (hopping t * (localOrbitalMoment 0) - (localOrbitalMoment 0) * hopping t) +
-        (hopping t * (localOrbitalMoment 1) - (localOrbitalMoment 1) * hopping t) = 0 := by
-    calc
-      _ = hopping t * ((localOrbitalMoment 0) + (localOrbitalMoment 1)) -
-            ((localOrbitalMoment 0) + (localOrbitalMoment 1)) * hopping t := by
-              rw [mul_add, add_mul]
-              abel
-      _ = 0 := sub_eq_zero.mpr (hopping_commutes_totalOrbital t)
-  have hcomm :
-      hopping t * (localOrbitalMoment 1) - (localOrbitalMoment 1) * hopping t =
-        -(hopping t * (localOrbitalMoment 0) - (localOrbitalMoment 0) * hopping t) :=
-    eq_neg_of_add_eq_zero_right hsum
-  unfold bondFluxOneToZero bondFluxZeroToOne
-  rw [hcomm]
-  simp only [smul_neg]
+private theorem hopping_derivation_total_eq_zero (t : ℝ) :
+    heisenbergDerivation 1 (hopping t) (localOrbitalMoment 0 + localOrbitalMoment 1) = 0 := by
+  rw [heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
+    hopping_commutes_totalOrbital, sub_self, smul_zero]
 
-/-- Site-zero local orbital balance: derivative + outgoing flux = local torque. -/
-theorem continuity_zero (Δ t : ℝ) :
-    Complex.I • (hamiltonian Δ t * (localOrbitalMoment 0) -
-        (localOrbitalMoment 0) * hamiltonian Δ t) +
-      bondFluxZeroToOne t = localTorque Δ (localOrbitalMoment 0) := by
-  unfold hamiltonian bondFluxZeroToOne localTorque
-  simp only [add_mul, mul_add]
-  module
+/-- Hopping conservation makes the two outgoing orbital fluxes opposite. -/
+theorem outgoingBondFlux_reverse (t : ℝ) :
+    outgoingBondFlux t 1 = -outgoingBondFlux t 0 := by
+  apply eq_neg_of_add_eq_zero_right
+  unfold outgoingBondFlux
+  rw [← neg_add, ← map_add,
+    hopping_derivation_total_eq_zero, neg_zero]
 
-/-- Site-one local orbital balance: derivative + outgoing flux = local torque. -/
-theorem continuity_one (Δ t : ℝ) :
-    Complex.I • (hamiltonian Δ t * (localOrbitalMoment 1) -
-        (localOrbitalMoment 1) * hamiltonian Δ t) +
-      bondFluxOneToZero t = localTorque Δ (localOrbitalMoment 1) := by
-  unfold hamiltonian bondFluxOneToZero localTorque
-  simp only [add_mul, mul_add]
-  module
+/-- Local orbital balance for either site: derivative + outgoing flux = torque. -/
+theorem orbital_continuity (Δ t : ℝ) (site : Fin 2) :
+    heisenbergDerivation 1 (hamiltonian Δ t) (localOrbitalMoment site) +
+      outgoingBondFlux t site = localTorque Δ site := by
+  unfold hamiltonian outgoingBondFlux localTorque
+  simp only [heisenbergDerivation_apply, add_lie, smul_add, add_neg_cancel_right]
 
 /-- Explicit crystal-field torque on site zero, with no spin-orbit coupling. -/
 theorem localTorque_zero_eq (Δ : ℝ) :
-    localTorque Δ (localOrbitalMoment 0) =
+    localTorque Δ 0 =
       !![0, 2 * (Δ : ℂ), 0, 0;
          2 * (Δ : ℂ), 0, 0, 0;
          0, 0, 0, 0;
          0, 0, 0, 0] := by
-  simp only [localOrbitalMoment_entries]
+  simp only [localTorque, heisenbergDerivation_apply, heisenbergScale,
+    LieRing.of_associative_ring_bracket, Complex.ofReal_one, div_one, localOrbitalMoment_entries]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [localTorque, crystalField] <;> ring_nf <;> simp
+    simp [crystalField] <;> ring_nf <;> simp
 
 /-- In particular the site-zero torque is nonzero for nonzero splitting. -/
 theorem localTorque_zero_ne_zero (Δ : ℝ) (hΔ : Δ ≠ 0) :
-    localTorque Δ (localOrbitalMoment 0) ≠ 0 := by
+    localTorque Δ 0 ≠ 0 := by
   intro h
   rw [localTorque_zero_eq] at h
   have h01 := congrArg (fun M : OrbitalMatrix => M 0 1) h
@@ -214,17 +211,12 @@ theorem localTorque_zero_ne_zero (Δ : ℝ) (hΔ : Δ ≠ 0) :
 /-- Total orbital angular momentum changes only through the crystal-field
 torques; the bond flux cancels between the two sites. -/
 theorem totalOrbitalEvolution (Δ t : ℝ) :
-    Complex.I • (hamiltonian Δ t * ((localOrbitalMoment 0) + (localOrbitalMoment 1)) -
-      ((localOrbitalMoment 0) + (localOrbitalMoment 1)) * hamiltonian Δ t) =
-        localTorque Δ (localOrbitalMoment 0) + localTorque Δ (localOrbitalMoment 1) := by
-  unfold hamiltonian localTorque
-  rw [add_mul, mul_add, hopping_commutes_totalOrbital t]
-  simp only [mul_add, add_mul, smul_add, smul_sub]
-  module
+    heisenbergDerivation 1 (hamiltonian Δ t) (localOrbitalMoment 0 + localOrbitalMoment 1) =
+      localTorque Δ 0 + localTorque Δ 1 := by
+  rw [map_add, ← orbital_continuity Δ t 0, ← orbital_continuity Δ t 1,
+    outgoingBondFlux_reverse, add_add_add_comm, add_neg_cancel, add_zero]
 
 section Reciprocity
-
-attribute [local instance 100] LieRing.ofAssociativeRing
 
 open QuantumTheory.LinearResponse QuantumTheory.Transport
 open ContinuousLinearMap
@@ -241,20 +233,28 @@ theorem orbitalDisplacement_eq :
   fin_cases i <;> fin_cases j <;>
     simp [LinearMap.symmetrizedProduct_eq, chargeProjectorZero] <;> ring
 
-/-- For the chosen site coordinate, the orbital dipole derivative contains
-the onsite crystal-field torque in addition to the oriented bond transport.
+/-- Because hopping conserves the total internal moment, the outgoing
+orbital flux is the symmetric product of the charge flux and that moment.
+This identifies the model vertex with the conventional current, not the
+dipole derivative in the presence of crystal-field torque. -/
+theorem outgoingBondFlux_zero_eq_conventionalCurrent (t : ℝ) :
+    outgoingBondFlux t 0 = conventionalCurrent (chargeBondSource t)
+      (localOrbitalMoment 0 + localOrbitalMoment 1) := by
+  unfold outgoingBondFlux conventionalCurrent chargeBondSource
+  conv_lhs => rw [← orbitalDisplacement_eq]
+  rw [heisenbergDerivation_symmetrizedProduct,
+    hopping_derivation_total_eq_zero, map_zero, add_zero, map_neg, LinearMap.neg_apply]
+
+/-- The coordinate is one at site zero and zero at site one, so the
+orbital dipole derivative is the onsite torque minus the outgoing current.
 For nonzero splitting the extra term is nonzero by `localTorque_zero_ne_zero`. -/
-theorem orbitalDipoleDerivative_eq :
-    ∀ Δ t : ℝ,
-      QuantumTheory.ConservationLaw.dipoleDerivative 1 (hamiltonian Δ t)
-        chargeProjectorZero ((localOrbitalMoment 0) + (localOrbitalMoment 1)) =
-      localTorque Δ (localOrbitalMoment 0) - bondFluxZeroToOne t := by
-  intro Δ t
-  rw [QuantumTheory.ConservationLaw.dipoleDerivative, orbitalDisplacement_eq]
-  simp only [QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
-    QuantumTheory.ConservationLaw.heisenbergScale, Complex.ofReal_one, div_one,
-    LieRing.of_associative_ring_bracket]
-  exact eq_sub_of_add_eq (continuity_zero Δ t)
+theorem orbitalDipoleDerivative_eq (Δ t : ℝ) :
+    dipoleDerivative 1 (hamiltonian Δ t) chargeProjectorZero
+        (localOrbitalMoment 0 + localOrbitalMoment 1) =
+      localTorque Δ 0 - conventionalCurrent (chargeBondSource t)
+        (localOrbitalMoment 0 + localOrbitalMoment 1) := by
+  rw [dipoleDerivative, orbitalDisplacement_eq, ← outgoingBondFlux_zero_eq_conventionalCurrent]
+  exact eq_sub_of_add_eq (orbital_continuity Δ t 0)
 
 /-- The one-particle Hilbert realization of the two real orbitals at two sites. -/
 abbrev OneParticleSpace := EuclideanSpace ℂ (Fin 4)
@@ -310,10 +310,7 @@ private noncomputable def system (Δ t : ℝ) : BoundedFreeSystem OneParticleSpa
   hamiltonian := ⟨(Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (hamiltonian Δ t), by
     apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
         OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
-    apply Matrix.IsHermitian.isSelfAdjoint
-    apply Matrix.IsHermitian.ext
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [hamiltonian, crystalField, hopping]⟩
+    exact (hamiltonian_isHermitian Δ t).isSelfAdjoint⟩
   hbar := 1
   hbar_pos := by norm_num
 

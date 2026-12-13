@@ -4,7 +4,6 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 import Mathlib.Analysis.Matrix.Hermitian
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 set_option linter.style.header false
@@ -66,14 +65,6 @@ theorem boundedOrbitalMatrix_selfAdjoint (A : OrbitalMatrix)
   rw [boundedOrbitalMatrix_eq_sum]
   exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit id A hA
 
-/-- Explicit two-site Hamiltonian is Hermitian for real hopping and splitting. -/
-theorem orbitalHamiltonian_isHermitian (Δ hoppingStrength : ℝ) :
-    (hamiltonian Δ hoppingStrength).IsHermitian := by
-  apply Matrix.IsHermitian.ext
-  intro i j
-  fin_cases i <;> fin_cases j <;>
-    simp [hamiltonian, crystalField, hopping]
-
 /-- Bounded Fock Hamiltonian of the same finite orbital model. -/
 noncomputable def boundedOrbitalHamiltonian (Δ hoppingStrength : ℝ) :
     OrbitalFock →L[ℂ] OrbitalFock :=
@@ -83,27 +74,21 @@ noncomputable def boundedOrbitalHamiltonian (Δ hoppingStrength : ℝ) :
 noncomputable def orbitalFreeSystem (Δ hoppingStrength : ℝ) :
     BoundedFreeSystem OrbitalFock where
   hamiltonian := ⟨boundedOrbitalHamiltonian Δ hoppingStrength,
-    boundedOrbitalMatrix_selfAdjoint _ (orbitalHamiltonian_isHermitian Δ hoppingStrength)⟩
+    boundedOrbitalMatrix_selfAdjoint _ (hamiltonian_isHermitian Δ hoppingStrength)⟩
   hbar := 1
   hbar_pos := by norm_num
 
 /-- Second-quantized orbital flux from site zero to one. -/
 noncomputable def boundedOrbitalBondFlux (hoppingStrength : ℝ) :
     OrbitalFock →L[ℂ] OrbitalFock :=
-  boundedOrbitalMatrix (bondFluxZeroToOne hoppingStrength)
+  boundedOrbitalMatrix (outgoingBondFlux hoppingStrength 0)
 
 /-- Reversing the bond reverses its bounded orbital current. -/
 theorem boundedOrbitalBondFlux_reverse (hoppingStrength : ℝ) :
-    boundedOrbitalMatrix (bondFluxOneToZero hoppingStrength) =
+    boundedOrbitalMatrix (outgoingBondFlux hoppingStrength 1) =
       -boundedOrbitalBondFlux hoppingStrength := by
-  rw [bondFluxOneToZero_eq_neg, boundedOrbitalMatrix_neg]
+  rw [outgoingBondFlux_reverse, boundedOrbitalMatrix_neg]
   rfl
-
-/-- The oriented charge-bond vertex obtained from the same hopping term as
-the orbital flux. It is the negative Heisenberg change in the left-site charge. -/
-noncomputable def chargeBondSource (hoppingStrength : ℝ) : OrbitalMatrix :=
-  -Complex.I • (hopping hoppingStrength * chargeProjectorZero -
-    chargeProjectorZero * hopping hoppingStrength)
 
 /-- Bounded charge-current source coupled to an external vector-potential-like
 parameter; any physical charge or lattice-spacing factors remain explicit. -/
