@@ -70,13 +70,6 @@ private theorem exchangeUnitWeight_neg_one_pow {R : Type*} [CommSemiring R]
   rw [map_pow]
   simp [exchangeUnitWeightHom, exchangeUnitWeight]
 
-private theorem exchangeUnitWeight_sign_eq_cycleWeight {α R : Type*}
-    [Fintype α] [DecidableEq α] [CommSemiring R]
-    (ζ : R) (hζ : ζ * ζ = 1) (σ : Equiv.Perm α) :
-    exchangeUnitWeight ζ (Equiv.Perm.sign σ) = ζ ^ (transpositionGenerators α).wordLength σ := by
-  rw [Equiv.Perm.sign_of_cycleType, exchangeUnitWeight_neg_one_pow ζ hζ]
-  exact pow_eq_pow_of_modEq (n := 2) (transposition_wordLength_mod_two σ) (by simpa only [pow_two] using hζ)
-
 /-! ## Private pairing ↔ permutation implementation -/
 
 private def sidePairing (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) : Pairing m :=
@@ -167,11 +160,6 @@ private noncomputable def sideListingPerm (e : SideSplitting m) (σ : Equiv.Perm
     Equiv.Perm (Fin (2 * m)) :=
   (sideListingEquiv m).trans ((Equiv.sumCongr (Equiv.refl (Fin m)) σ).trans e)
 
-private theorem blockPair_sideListingPerm (e : SideSplitting m) (σ : Equiv.Perm (Fin m))
-    (k : Fin m) :
-    blockPair (sideListingPerm e σ) k = (e (Sum.inl k), e (Sum.inr (σ k))) := by
-  simp [blockPair, sideListingPerm, sideListingEquiv, blockSideEquiv, finTwoEquiv]
-
 private noncomputable def baseListingPerm (e : SideSplitting m) : Equiv.Perm (Fin (2 * m)) :=
   (sideListingEquiv m).trans e
 
@@ -185,22 +173,16 @@ private theorem neg_one_pow_crossingCount_eq_of_sidePairing (e : SideSplitting m
       Equiv.Perm.sign (baseListingPerm e) * (-1) ^ sideReversedCount e σ * Equiv.Perm.sign σ := by
   have hsign : Equiv.Perm.sign (sideListingPerm e σ) =
       (-1 : ℤˣ) ^ sideReversedCount e σ * (-1) ^ (sidePairing e σ).crossingCount := by
-    simpa only [blockPair_sideListingPerm, sideReversedCount] using
+    have hblock (k : Fin m) :
+        blockPair (sideListingPerm e σ) k = (e (Sum.inl k), e (Sum.inr (σ k))) := by
+      simp [blockPair, sideListingPerm, sideListingEquiv, blockSideEquiv, finTwoEquiv]
+    simpa only [hblock, sideReversedCount] using
       (sidePairing e σ).sign_eq_of_partner_blockPair (sideListingPerm e σ)
-        (fun k => by rw [blockPair_sideListingPerm, sidePairing_partner_inl])
-  have hlisting :
-      Equiv.Perm.sign (sideListingPerm e σ) =
-        Equiv.Perm.sign (baseListingPerm e) * Equiv.Perm.sign σ := by
-    rw [sideListingPerm, baseListingPerm]
-    simp [Equiv.Perm.sign_trans_trans, mul_comm]
-  rw [hlisting] at hsign
-  calc
-    (-1 : ℤˣ) ^ (sidePairing e σ).crossingCount =
-        (-1 : ℤˣ) ^ sideReversedCount e σ *
-          ((-1 : ℤˣ) ^ sideReversedCount e σ *
-            (-1 : ℤˣ) ^ (sidePairing e σ).crossingCount) := by
-      rw [← mul_assoc, Int.units_mul_self, one_mul]
-    _ = _ := by rw [← hsign]; ac_rfl
+        (fun k => by rw [hblock, sidePairing_partner_inl])
+  rw [sideListingPerm, Equiv.Perm.sign_trans_trans] at hsign
+  rw [← mul_left_cancel_iff (a := (-1 : ℤˣ) ^ sideReversedCount e σ), ← hsign]
+  simp only [Equiv.Perm.sign_sumCongr, Equiv.Perm.sign_refl, one_mul, baseListingPerm, mul_comm, mul_left_comm]
+  rw [← mul_assoc, Int.units_mul_self, one_mul]
 
 /-- The splitting-dependent scalar factor in the exchange-sum reduction. Its internal construction
 is deliberately hidden; callers only need that it depends on `ζ` and the chosen side splitting. -/
@@ -212,9 +194,12 @@ private theorem pairingWeight_sidePairing {R : Type*} [CommSemiring R]
     (ζ : R) (hζ : ζ * ζ = 1) (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
     ζ ^ (sidePairing e σ).crossingCount =
       sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ζ ^ (transpositionGenerators (Fin m)).wordLength σ := by
-  simpa only [exchangeUnitWeight_mul ζ hζ, exchangeUnitWeight_neg_one_pow ζ hζ,
-    exchangeUnitWeight_sign_eq_cycleWeight ζ hζ, sideSplittingWeight] using
-    congrArg (exchangeUnitWeight ζ) (neg_one_pow_crossingCount_eq_of_sidePairing e σ)
+  rw [← exchangeUnitWeight_neg_one_pow ζ hζ, neg_one_pow_crossingCount_eq_of_sidePairing,
+    exchangeUnitWeight_mul ζ hζ, exchangeUnitWeight_mul ζ hζ,
+    exchangeUnitWeight_neg_one_pow ζ hζ, Equiv.Perm.sign_of_cycleType σ,
+    exchangeUnitWeight_neg_one_pow ζ hζ]
+  exact congrArg (sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ·)
+    (pow_eq_pow_of_modEq (n := 2) (transposition_wordLength_mod_two σ) (by simpa only [pow_two] using hζ))
 
 /-! ## Private selection rule and orientation absorption -/
 
