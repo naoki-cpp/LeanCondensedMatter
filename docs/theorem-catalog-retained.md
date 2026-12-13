@@ -545,10 +545,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.ExternalInsertionDiagram.externalBearingDiagram_externalLabel` — Canonical external-bearing restriction preserves every external label.
 - `SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_pairing` — Canonical `@[simp]` computation rule exposing the binary pairing assembled by the external-insertion slot split, rather than a disposable proof-only forwarding lemma.
 
-- `SecondQuantization.Common.interactionSector_componentBlock_slotSplitVacuumVertex` — geometric identification of the interaction-vertex support of a reassembled vacuum component with its original quartic component. Used to establish component-map support preservation; it is a standalone graph-decomposition fact, not a throwaway proof cast.
-- `SecondQuantization.Common.componentBlock_slotSplitVacuumVertex_mem_vacuumComponentParts` — identifies any quartic-side vertex component as an ambient vacuum component. It supplies the well-typed vacuum-component embedding.
-- `SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vacuumLeg_mem_right` — geometric characterization that every leg in an ambient vacuum component of a reassembled external-insertion diagram lies in the quartic side when the left piece is vacuum-free. A graph/leg support invariant distinct from pairing-order identities.
-
 - `AddAction.exists_finite_orbit_representatives` — Finite orbit quotient implies a finite orbit-covering set without assuming a free action; the existence statement is strictly more general than the unique normal-form result.
 - `AddAction.exists_finite_orbit_normal_form` — Free additive actions with finite orbit quotient admit unique group-element/representative decompositions; this is the general mathematical endpoint for lattice/motif normal forms.
 - `CartesianProjectors.outer_add_transverse` — Canonical longitudinal/transverse numerator decomposition, valid over a commutative ring including at the zero vector; used in the orbital-relaxation spectral decomposition.

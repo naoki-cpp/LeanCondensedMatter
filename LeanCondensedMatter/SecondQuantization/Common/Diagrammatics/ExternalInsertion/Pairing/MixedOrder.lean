@@ -199,5 +199,32 @@ theorem ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective
   intro i
   simp only [PairingOn.transport_partner, Equiv.refl_symm, Equiv.refl_apply]
 
+/-- The canonical external-support reindexing carries exactly the standalone
+mixed-time pairing; the original gap positions of the support contribute no
+extra pairing transport. No vacuum-free condition is required. -/
+theorem ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder
+    {ExternalLabel InternalLabel : Type*} {E N : ℕ}
+    (T : Finset (Fin N))
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
+    let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
+      standardSlotEquiv T
+    let σT : Fin T.card → ℝ :=
+      σ ∘ fun i => (T.orderIsoOfFin rfl i).1
+    (d.slotCongr e).pairingInMixedOrder externalTime σT =
+      d.pairing.transport
+        (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σT).symm := by
+  intro e σT
+  simp only [ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.slotCongr,
+    ExternalInsertionDiagram.ofData_pairing]
+  change (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm).transport
+    (externalInsertionMixedTimeAmbientPositionEquiv externalTime σT) =
+      d.pairing.transport
+        (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σT).symm
+  rw [PairingOn.transport_trans]
+  rw [show e = standardSlotEquiv T from rfl,
+    externalInsertionLegCongr_standardize (E := E) T]
+  congr 1
+
 end Common
 end SecondQuantization
