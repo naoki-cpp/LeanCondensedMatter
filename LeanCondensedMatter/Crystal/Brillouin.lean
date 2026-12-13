@@ -46,9 +46,7 @@ the real-discriminant bridge used by periodic-potential models. -/
 theorem blochPhase_add_inv_eq_two_cos (k R : K) :
     blochPhase k R + (blochPhase k R)⁻¹ =
       ((2 * Real.cos (inner ℝ k R) : ℝ) : ℂ) := by
-  rw [blochPhase_apply, ← Complex.exp_neg]
-  rw [show -((inner ℝ k R : ℂ) * Complex.I) = (-(inner ℝ k R : ℂ)) * Complex.I by ring]
-  rw [← Complex.two_cos]
+  rw [blochPhase_apply, ← Complex.exp_neg, ← neg_mul, ← Complex.two_cos]
   norm_cast
 
 /-- The reciprocal lattice consists exactly of wave vectors whose Bloch character
@@ -68,10 +66,8 @@ theorem blochPhase_add_eq_of_mem_reciprocalLattice
     {L : Submodule ℤ K} (k : K) {G R : K}
     (hG : G ∈ reciprocalLattice L) (hR : R ∈ L) :
     blochPhase (k + G) R = blochPhase k R := by
-  calc
-    blochPhase (k + G) R = blochPhase k R * blochPhase G R := by
-      simp [blochPhase_apply, inner_add_left, add_mul, Complex.exp_add]
-    _ = blochPhase k R := by
-      rw [mem_reciprocalLattice_iff_blochPhase_eq_one.mp hG R hR, mul_one]
+  have h := mem_reciprocalLattice_iff_blochPhase_eq_one.mp hG R hR
+  rw [blochPhase_apply] at h
+  simp only [blochPhase_apply, inner_add_left, Complex.ofReal_add, add_mul, Complex.exp_add, h, mul_one]
 
 end LeanCondensedMatter.Crystal
