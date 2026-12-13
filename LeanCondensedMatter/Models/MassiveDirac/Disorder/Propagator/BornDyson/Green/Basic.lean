@@ -152,7 +152,7 @@ noncomputable def finiteCutoffContinuumBornDysonGreenOperator
     (side : SpectralSide)
     (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) :
     DiracHilbert →L[ℂ] DiracHilbert :=
-  matrixOperator
+  Matrix.toEuclideanCLM
     (finiteCutoffContinuumBornDysonGreenMatrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax)
 
@@ -214,8 +214,7 @@ theorem finiteCutoffContinuumBornDysonGreenMatrix_polar_eq
           side v m p 0 probeEnergy broadening disorderStrength hbar pMax) θ := by
   apply (Matrix.toEuclideanCLM :
     Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).injective
-  simpa [finiteCutoffContinuumBornDysonGreenOperator, polarPauliOperator,
-    matrixOperator] using
+  simpa [finiteCutoffContinuumBornDysonGreenOperator, polarPauliOperator] using
     (finiteCutoffContinuumBornDysonGreenOperator_polar_eq
       side v m p θ probeEnergy broadening disorderStrength hbar pMax)
 
@@ -251,8 +250,7 @@ massive-Dirac Pauli Green operator. -/
     pauliGreenDenominatorOfRegulator
   simp [finiteCutoffContinuumBornEffectiveEnergy,
     finiteCutoffContinuumBornEffectiveMass, spectralParameter,
-    pauliGreenDenominator, pauliGreenDenominatorOfRegulator, InternalSpace.pauliAxisComponent,
-    matrixOperator, map_add, map_smul]
+    pauliGreenDenominator, pauliGreenDenominatorOfRegulator, InternalSpace.pauliAxisComponent, map_add, map_smul]
 
 end
 
