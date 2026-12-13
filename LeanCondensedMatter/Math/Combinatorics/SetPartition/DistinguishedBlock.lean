@@ -147,7 +147,9 @@ theorem sum_blockContaining_card (s : Finset α) (a : α) (ha : a ∈ s)
   rw [← Finset.sum_subtype (p := fun B => B ∈ Set.Icc ({a} : Finset α) s)
     (Finset.Icc {a} s) (fun _ => Finset.mem_Icc) (fun B => f B.card),
     Finset.Icc_eq_image_powerset (Finset.singleton_subset_iff.mpr ha),
-    Finset.sdiff_singleton_eq_erase, Finset.sum_image hinj]
+    Finset.sdiff_singleton_eq_erase]
+  simp only [Finset.singleton_union]
+  rw [Finset.sum_image hinj]
   calc
     (∑ T ∈ (s.erase a).powerset, f (insert a T).card) =
         ∑ T ∈ (s.erase a).powerset, f (T.card + 1) := by
