@@ -49058,8 +49058,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential),\n  evolution.hbar ≠ 0",
+    "terminal": true,
+    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential) (t : ℝ)\n  (ψ : ↥QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D) (test : ℝ → ℝ)\n  (htest : MeasureTheory.MemLp (fun x => ↑(test x)) ⊤ MeasureTheory.volume),\n  HasDerivAt\n    (fun τ =>\n      QuantumMechanics.SingleParticle.Continuum.wholeSpaceSmearedProbabilityDensity1D test fun x =>\n        ↑↑((evolution.propagator τ) ↑ψ) x)\n    (inner ℂ ((evolution.propagator t) ↑ψ)\n          ((QuantumMechanics.SingleParticle.Continuum.l2MultiplicationOperator1D\n              (QuantumMechanics.SingleParticle.Continuum.realLInfMultiplier1D test htest))\n            (-(Complex.I / ↑evolution.hbar) •\n              ↑(QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D κ potential\n                    hpotential)\n                ⟨(evolution.propagator t) ↑ψ, ⋯⟩)) +\n        inner ℂ\n          (-(Complex.I / ↑evolution.hbar) •\n            ↑(QuantumMechanics.SingleParticle.Continuum.continuumRealPotentialSchrodingerHamiltonian1D κ potential\n                  hpotential)\n              ⟨(evolution.propagator t) ↑ψ, ⋯⟩)\n          ((QuantumMechanics.SingleParticle.Continuum.l2MultiplicationOperator1D\n              (QuantumMechanics.SingleParticle.Continuum.realLInfMultiplier1D test htest))\n            ((evolution.propagator t) ↑ψ))).re\n    t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49071,6 +49071,46 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D",
+    "externalAxioms": [],
+    "docString": "The bounded real-test probability density has a strong-time derivative on the Hamiltonian\ndomain. This is the weak density-rate identity before spatial integration by parts.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential),\n  evolution.hbar ≠ 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
     "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hbar_ne_zero",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D",
     "externalAxioms": [],
@@ -49078,21 +49118,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.integral_density_rate_eq_zero",
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity",
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval"
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv",
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.integral_density_rate_eq_zero",
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity",
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval"
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hamiltonian_eq_smul_deriv"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49160,8 +49194,8 @@
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.totalProbability1D_l2_propagator",
     "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D",
@@ -49191,7 +49225,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  (evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential)\n  (ψ : ℝ → SchwartzMap ℝ ℂ),\n  (∀ (t : ℝ), (ψ t).toLp 2 MeasureTheory.volume = (evolution.propagator t) ((ψ 0).toLp 2 MeasureTheory.volume)) →\n    ∀ (t : ℝ),\n      (QuantumMechanics.SingleParticle.Continuum.totalProbability1D fun x => (ψ t) x) =\n        QuantumMechanics.SingleParticle.Continuum.totalProbability1D fun x => (ψ 0) x",
     "standardAxioms": [
       "Classical.choice",
@@ -49199,7 +49233,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -49210,177 +49244,10 @@
     "docString": "A Schwartz-valued family representing the abstract unitary evolution has exactly conserved\nwhole-space probability.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.totalProbability_eq_initial"
-    ],
+    "dependents": [],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.norm_propagator_apply",
       "QuantumMechanics.SingleParticle.Continuum.totalProbability1D_schwartz_eq_toLp_norm_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.totalProbability_eq_initial"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  {evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential}\n  (representative : QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D evolution)\n  (t : ℝ),\n  ∫ (x : ℝ),\n      QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue\n        ((representative.wavefunction t) x) (representative.timeDerivative t x) =\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.integral_density_rate_eq_zero",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.RepresentativeContinuity1D",
-    "externalAxioms": [],
-    "docString": "The whole-space integral of the local probability-density rate vanishes for the representative.\nThis is the local-continuity side of total probability conservation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hbar_ne_zero",
-      "QuantumMechanics.SingleParticle.Continuum.integral_probabilityDensityTimeDerivativeValue_of_schrodinger_schwartz_eq_zero"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  {evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential}\n  (representative : QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D evolution)\n  (t x : ℝ),\n  deriv (fun τ => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue ((representative.wavefunction τ) x))\n        t +\n      deriv\n        (fun y =>\n          QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D evolution.hbar κ\n            ((representative.wavefunction t) y)\n            ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D (representative.wavefunction t)) y))\n        x =\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.RepresentativeContinuity1D",
-    "externalAxioms": [],
-    "docString": "The operator-generated Schwartz representative satisfies the pointwise continuity equation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hbar_ne_zero",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_schrodinger_continuity_of_schwartz"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  {evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential}\n  (representative : QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D evolution)\n  (t : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.totalProbability1D fun x => (representative.wavefunction t) x) =\n    QuantumMechanics.SingleParticle.Continuum.totalProbability1D fun x => (representative.wavefunction 0) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.totalProbability_eq_initial",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.RepresentativeContinuity1D",
-    "externalAxioms": [],
-    "docString": "The same Schwartz representative has exactly conserved Born probability by the unitary `L²`\nevolution. This is the global operator-theoretic side of the bridge.",
-    "directWrapperTargetModule": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Probability1D",
-    "directWrapperOf": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.totalProbability1D_schwartz_eq_initial",
-    "dependents": [],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.totalProbability1D_schwartz_eq_initial"
-    ],
-    "crossModuleDirectWrapper": true,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {κ : ℝ} {potential : ℝ → ℝ} {hpotential : MeasureTheory.MemLp (fun x => ↑(potential x)) ⊤ MeasureTheory.volume}\n  {evolution : QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D κ potential hpotential}\n  (representative : QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D evolution)\n  (t a b : ℝ) {test testDerivative : ℝ → ℝ},\n  (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n    IntervalIntegrable testDerivative MeasureTheory.volume a b →\n      IntervalIntegrable\n          (fun x =>\n            QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D evolution.hbar κ\n              ((representative.wavefunction t) x)\n              ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D\n                  (representative.wavefunction t))\n                x))\n          MeasureTheory.volume a b →\n        ∫ (x : ℝ) in a..b,\n            test x *\n              QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue\n                ((representative.wavefunction t) x) (representative.timeDerivative t x) =\n          (∫ (x : ℝ) in a..b,\n              testDerivative x *\n                QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D evolution.hbar κ\n                  ((representative.wavefunction t) x)\n                  ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D\n                      (representative.wavefunction t))\n                    x)) -\n            QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test fun x =>\n              QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D evolution.hbar κ\n                ((representative.wavefunction t) x)\n                ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D (representative.wavefunction t))\n                  x)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.RepresentativeContinuity1D",
-    "externalAxioms": [],
-    "docString": "Interval-weak continuity for an operator-generated Schwartz representative. The test-function\nand current-divergence integrability hypotheses are exactly those of the existing scalar theorem.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hbar_ne_zero",
-      "QuantumMechanics.SingleParticle.Continuum.schrodinger_weak_continuity_interval_of_schwartz"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -49692,6 +49559,46 @@
       "QuantumMechanics.SingleParticle.Continuum.continuumH2LaplacianPMap1D_eq_continuumMaximalLaplacian1D"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D ≤\n  QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_le_H1",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D",
+    "externalAxioms": [],
+    "docString": "Two weak derivatives imply one weak derivative.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.mem_continuumH2Domain1D_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50843,7 +50750,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  deriv (⇑(QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D ℏ κ ψ)) x =\n    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x)\n      ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x)",
+    "statement": "∀ (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  deriv (⇑(QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D ℏ κ ψ)) x =\n    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x)\n      (((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50866,8 +50773,6 @@
     ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_probabilityCurrentValue1D",
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialDerivative1D",
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialSecondDerivative1D",
       "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
     ],
     "crossModuleDirectWrapper": false,
@@ -51835,98 +51740,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  HasDerivAt (fun y => ψ y) ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D ψ) x) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialDerivative1D",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D",
-    "externalAxioms": [],
-    "docString": "A Schwartz wavefunction has the canonical first derivative at every spatial point.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_schrodinger_continuity_of_schwartz",
-      "QuantumMechanics.SingleParticle.Continuum.schrodinger_weak_continuity_interval_of_schwartz"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_schrodinger_continuity_of_schwartz",
-      "QuantumMechanics.SingleParticle.Continuum.schrodinger_weak_continuity_interval_of_schwartz"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  HasDerivAt (fun y => (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D ψ) y)\n    ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialSecondDerivative1D",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D",
-    "externalAxioms": [],
-    "docString": "The first Schwartz derivative has the canonical second derivative at every spatial point.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_schrodinger_continuity_of_schwartz",
-      "QuantumMechanics.SingleParticle.Continuum.schrodinger_weak_continuity_interval_of_schwartz"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
-      "QuantumMechanics.SingleParticle.Continuum.oneDimensional_schrodinger_continuity_of_schwartz",
-      "QuantumMechanics.SingleParticle.Continuum.schrodinger_weak_continuity_interval_of_schwartz"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (t : ℝ) {s : Set ℝ} {bound : ℝ → ℝ} {ψ ψt : ℝ → ℝ → ℂ},\n  s ∈ nhds t →\n    (∀ τ ∈ s,\n        MeasureTheory.AEStronglyMeasurable\n          (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ τ x)) MeasureTheory.volume) →\n      MeasureTheory.Integrable (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψ t x))\n          MeasureTheory.volume →\n        MeasureTheory.AEStronglyMeasurable\n            (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))\n            MeasureTheory.volume →\n          (∀ (x τ : ℝ),\n              τ ∈ s →\n                ‖QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ τ x) (ψt τ x)‖ ≤\n                  bound x) →\n            MeasureTheory.Integrable bound MeasureTheory.volume →\n              (∀ (x τ : ℝ), τ ∈ s → HasDerivAt (fun u => ψ u x) (ψt τ x) τ) →\n                HasDerivAt (fun τ => QuantumMechanics.SingleParticle.Continuum.totalProbability1D (ψ τ))\n                  (∫ (x : ℝ),\n                    QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ t x) (ψt t x))\n                  t",
     "standardAxioms": [
       "Classical.choice",
@@ -51971,7 +51784,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (t ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {s : Set ℝ} {bound : ℝ → ℝ} (ψ : ℝ → SchwartzMap ℝ ℂ) {ψt : ℝ → ℝ → ℂ} {potential : ℝ → ℝ},\n      s ∈ nhds t →\n        (∀ τ ∈ s,\n            MeasureTheory.AEStronglyMeasurable\n              (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue ((ψ τ) x))\n              MeasureTheory.volume) →\n          MeasureTheory.Integrable\n              (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue ((ψ t) x))\n              MeasureTheory.volume →\n            MeasureTheory.AEStronglyMeasurable\n                (fun x =>\n                  QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ((ψ t) x) (ψt t x))\n                MeasureTheory.volume →\n              (∀ (x τ : ℝ),\n                  τ ∈ s →\n                    ‖QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ((ψ τ) x)\n                          (ψt τ x)‖ ≤\n                      bound x) →\n                MeasureTheory.Integrable bound MeasureTheory.volume →\n                  (∀ (x τ : ℝ), τ ∈ s → HasDerivAt (fun u => (ψ u) x) (ψt τ x) τ) →\n                    (∀ (x : ℝ),\n                        Complex.I * ↑ℏ * ψt t x =\n                          -↑κ * (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D (ψ t)) x +\n                            ↑(potential x) * (ψ t) x) →\n                      HasDerivAt (fun τ => QuantumMechanics.SingleParticle.Continuum.totalProbability1D ⇑(ψ τ)) 0 t",
+    "statement": "∀ (t ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {s : Set ℝ} {bound : ℝ → ℝ} (ψ : ℝ → SchwartzMap ℝ ℂ) {ψt : ℝ → ℝ → ℂ} {potential : ℝ → ℝ},\n      s ∈ nhds t →\n        (∀ τ ∈ s,\n            MeasureTheory.AEStronglyMeasurable\n              (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue ((ψ τ) x))\n              MeasureTheory.volume) →\n          MeasureTheory.Integrable\n              (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue ((ψ t) x))\n              MeasureTheory.volume →\n            MeasureTheory.AEStronglyMeasurable\n                (fun x =>\n                  QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ((ψ t) x) (ψt t x))\n                MeasureTheory.volume →\n              (∀ (x τ : ℝ),\n                  τ ∈ s →\n                    ‖QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue ((ψ τ) x)\n                          (ψt τ x)‖ ≤\n                      bound x) →\n                MeasureTheory.Integrable bound MeasureTheory.volume →\n                  (∀ (x τ : ℝ), τ ∈ s → HasDerivAt (fun u => (ψ u) x) (ψt τ x) τ) →\n                    (∀ (x : ℝ),\n                        Complex.I * ↑ℏ * ψt t x =\n                          -↑κ * ((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) (ψ t))) x +\n                            ↑(potential x) * (ψ t) x) →\n                      HasDerivAt (fun τ => QuantumMechanics.SingleParticle.Continuum.totalProbability1D ⇑(ψ τ)) 0 t",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52187,7 +52000,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -52199,6 +52012,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D",
       "QuantumMechanics.SingleParticle.Continuum.inner_l2ChargeDensityOperator1D_eq_wholeSpaceSmearedChargeDensity1D"
     ],
     "dependencies": [
@@ -52209,7 +52023,92 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D",
       "QuantumMechanics.SingleParticle.Continuum.inner_l2ChargeDensityOperator1D_eq_wholeSpaceSmearedChargeDensity1D"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ℏ κ : ℝ) (ψ : ↥(QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D 1)),\n  MeasureTheory.Integrable\n    (fun x =>\n      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (↑↑↑ψ x)\n        (↑↑(QuantumMechanics.SingleParticle.Continuum.continuumH1Derivative1D ψ) x))\n    MeasureTheory.volume",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_H1",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
+    "externalAxioms": [],
+    "docString": "A Sobolev wavefunction of order one has an integrable probability current, with its unique\nweak derivative as the second argument of the existing pointwise current.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_l2"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [
+      "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_l2"
+    ],
+    "replacementCandidateCount": 1,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (ℏ κ : ℝ) (ψ χ : QuantumMechanics.SingleParticle.Continuum.ContinuumL2Wavefunction1D),\n  MeasureTheory.Integrable\n    (fun x => QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (↑↑ψ x) (↑↑χ x))\n    MeasureTheory.volume",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_l2",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
+    "externalAxioms": [],
+    "docString": "The standard probability current is integrable for any two square-integrable representatives\nof a wavefunction and its first derivative, by the Hilbert-space Hölder estimate.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_H1"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.integrable_probabilityCurrentValue1D_of_H1"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -52226,7 +52125,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ),\n  ∫ (x : ℝ),\n      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x)\n        ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x) =\n    0",
+    "statement": "∀ (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ),\n  ∫ (x : ℝ),\n      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x)\n        (((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x) =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52268,14 +52167,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ (x : ℝ),\n          Complex.I * ↑ℏ * ψt x =\n            -↑κ * (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x +\n              ↑(potential x) * ψ x) →\n        ∫ (x : ℝ), QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) = 0",
+    "statement": "∀ (ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ (x : ℝ),\n          Complex.I * ↑ℏ * ψt x =\n            -↑κ * ((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x + ↑(potential x) * ψ x) →\n        ∫ (x : ℝ), QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) = 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -52287,7 +52186,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.integral_density_rate_eq_zero",
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_totalProbability1D_of_schrodinger_schwartz"
     ],
     "dependencies": [
@@ -52297,10 +52195,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.integral_density_rate_eq_zero",
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_totalProbability1D_of_schrodinger_schwartz"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52481,6 +52378,46 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ (ψ : ↥(QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D 1)),\n  QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D\n      (QuantumMechanics.SingleParticle.Continuum.continuumH1Derivative1D ψ) =\n    LineDeriv.lineDerivOp 1 (QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D ↑ψ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH1Derivative1D",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D",
+    "externalAxioms": [],
+    "docString": "The derivative represents the distributional derivative, not a selected classical derivative.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_injective"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ (ψ : ↥QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D),\n  QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D\n      (QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D ψ) =\n    Laplacian.laplacian (QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D ↑ψ)",
     "standardAxioms": [
@@ -52644,6 +52581,7 @@
     "dependents": [
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D_schwartz_toLp",
       "QuantumMechanics.SingleParticle.Continuum.continuumMaximalLaplacian1D_agrees_on_H2",
+      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH1Derivative1D",
       "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH2Laplacian1D",
       "QuantumMechanics.SingleParticle.Continuum.mem_continuumMaximalLaplacian1D_graph_iff",
       "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff",
@@ -52653,16 +52591,18 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumH1Derivative1D",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D",
       "QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian1D_schwartz_toLp",
       "QuantumMechanics.SingleParticle.Continuum.continuumMaximalLaplacian1D_agrees_on_H2",
       "QuantumMechanics.SingleParticle.Continuum.continuumMaximalLaplacianOnDomain1D",
+      "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH1Derivative1D",
       "QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumH2Laplacian1D",
       "QuantumMechanics.SingleParticle.Continuum.mem_continuumMaximalLaplacian1D_graph_iff",
       "QuantumMechanics.SingleParticle.Continuum.mem_continuumSchrodingerHamiltonian1D_graph_iff",
       "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.MaximalLaplacian1D.0.QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D_continuumMaximalLaplacianOnDomain1D"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52696,6 +52636,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_le_H1",
       "QuantumMechanics.SingleParticle.Continuum.continuumMaximalLaplacianDomain1D_le_continuumH2Domain1D",
       "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumH2Domain1D",
       "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D.0.QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian_memSobolev_zero"
@@ -52704,11 +52645,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.continuumH2Domain1D_le_H1",
       "QuantumMechanics.SingleParticle.Continuum.continuumMaximalLaplacianDomain1D_le_continuumH2Domain1D",
       "QuantumMechanics.SingleParticle.Continuum.schwartz_toLp_mem_continuumH2Domain1D",
       "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D.0.QuantumMechanics.SingleParticle.Continuum.continuumH2Laplacian_memSobolev_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53040,15 +52982,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ (ℏ κ potential : ℝ),\n  ℏ ≠ 0 →\n    ∀ {ψTime : ℝ → ℂ} (ψSpace : SchwartzMap ℝ ℂ) {ψt : ℂ} {t x : ℝ},\n      ψTime t = ψSpace x →\n        HasDerivAt ψTime ψt t →\n          Complex.I * ↑ℏ * ψt =\n              -↑κ * (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψSpace) x +\n                ↑potential * ψSpace x →\n            deriv (fun s => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψTime s)) t +\n                deriv\n                  (fun y =>\n                    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψSpace y)\n                      ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D ψSpace) y))\n                  x =\n              0",
+    "terminal": true,
+    "statement": "∀ (ℏ κ potential : ℝ),\n  ℏ ≠ 0 →\n    ∀ {ψTime : ℝ → ℂ} (ψSpace : SchwartzMap ℝ ℂ) {ψt : ℂ} {t x : ℝ},\n      ψTime t = ψSpace x →\n        HasDerivAt ψTime ψt t →\n          Complex.I * ↑ℏ * ψt =\n              -↑κ * ((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψSpace)) x + ↑potential * ψSpace x →\n            deriv (fun s => QuantumMechanics.SingleParticle.Continuum.probabilityDensityValue (ψTime s)) t +\n                deriv\n                  (fun y =>\n                    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψSpace y)\n                      (((SchwartzMap.derivCLM ℂ ℂ) ψSpace) y))\n                  x =\n              0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -53059,20 +53001,14 @@
     "docString": "Pointwise Schrödinger continuity with all spatial differentiability supplied by a Schwartz\nwavefunction. Only the time-slice differentiability and pointwise equation of motion remain\nexplicit.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity"
-    ],
+    "dependents": [],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialDerivative1D",
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialSecondDerivative1D",
       "QuantumMechanics.SingleParticle.Continuum.oneDimensional_schrodinger_continuity"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.pointwise_continuity"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53665,15 +53601,15 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ (a b ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {test testDerivative : ℝ → ℝ} (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n        (∀ (x : ℝ),\n            Complex.I * ↑ℏ * ψt x =\n              -↑κ * (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x +\n                ↑(potential x) * ψ x) →\n          IntervalIntegrable testDerivative MeasureTheory.volume a b →\n            IntervalIntegrable\n                (fun x =>\n                  QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x)\n                    ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x))\n                MeasureTheory.volume a b →\n              ∫ (x : ℝ) in a..b,\n                  test x *\n                    QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n                (∫ (x : ℝ) in a..b,\n                    testDerivative x *\n                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x)\n                        ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D ψ) x)) -\n                  QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test fun x =>\n                    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x)\n                      ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D ψ) x)",
+    "terminal": true,
+    "statement": "∀ (a b ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ {test testDerivative : ℝ → ℝ} (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x) →\n        (∀ (x : ℝ),\n            Complex.I * ↑ℏ * ψt x =\n              -↑κ * ((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x + ↑(potential x) * ψ x) →\n          IntervalIntegrable testDerivative MeasureTheory.volume a b →\n            IntervalIntegrable\n                (fun x =>\n                  QuantumMechanics.SingleParticle.Continuum.probabilityCurrentDivergenceValue1D ℏ κ (ψ x)\n                    (((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x))\n                MeasureTheory.volume a b →\n              ∫ (x : ℝ) in a..b,\n                  test x *\n                    QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n                (∫ (x : ℝ) in a..b,\n                    testDerivative x *\n                      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x)\n                        (((SchwartzMap.derivCLM ℂ ℂ) ψ) x)) -\n                  QuantumMechanics.SingleParticle.Continuum.weightedBoundaryCurrent1D a b test fun x =>\n                    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x)\n                      (((SchwartzMap.derivCLM ℂ ℂ) ψ) x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -53684,20 +53620,14 @@
     "docString": "Interval weak Schrödinger continuity with all spatial differentiability supplied by a Schwartz\nwavefunction. The current-divergence integrability hypothesis remains explicit.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval"
-    ],
+    "dependents": [],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialDerivative1D",
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialSecondDerivative1D",
       "QuantumMechanics.SingleParticle.Continuum.schrodinger_weak_continuity_interval"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.ContinuumSchwartzEvolutionRepresentative1D.weak_continuity_interval"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53753,7 +53683,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (test : SchwartzMap ℝ ℝ) (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ (x : ℝ),\n          Complex.I * ↑ℏ * ψt x =\n            -↑κ * (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x +\n              ↑(potential x) * ψ x) →\n        ∫ (x : ℝ),\n            test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n          ∫ (x : ℝ), deriv (⇑test) x * (QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D ℏ κ ψ) x",
+    "statement": "∀ (ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (test : SchwartzMap ℝ ℝ) (ψ : SchwartzMap ℝ ℂ) {ψt : ℝ → ℂ} {potential : ℝ → ℝ},\n      (∀ (x : ℝ),\n          Complex.I * ↑ℏ * ψt x =\n            -↑κ * ((SchwartzMap.derivCLM ℂ ℂ) ((SchwartzMap.derivCLM ℂ ℂ) ψ)) x + ↑(potential x) * ψ x) →\n        ∫ (x : ℝ),\n            test x * QuantumMechanics.SingleParticle.Continuum.probabilityDensityTimeDerivativeValue (ψ x) (ψt x) =\n          ∫ (x : ℝ), deriv (⇑test) x * (QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D ℏ κ ψ) x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53794,7 +53724,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (q ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D q ℏ κ ψ) x =\n    QuantumMechanics.SingleParticle.Continuum.chargeCurrentValue1D q ℏ κ (ψ x)\n      ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D ψ) x)",
+    "statement": "∀ (q ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D q ℏ κ ψ) x =\n    QuantumMechanics.SingleParticle.Continuum.chargeCurrentValue1D q ℏ κ (ψ x) (((SchwartzMap.derivCLM ℂ ℂ) ψ) x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53877,46 +53807,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ (current α : SchwartzMap ℝ ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzLocalCurrentPairing1D current) α = ∫ (x : ℝ), α x * current x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzLocalCurrentPairing1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
-    "statement": "∀ (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D ℏ κ ψ) x =\n    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x)\n      ((QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D ψ) x)",
+    "statement": "∀ (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D ℏ κ ψ) x =\n    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ (ψ x) (((SchwartzMap.derivCLM ℂ ℂ) ψ) x)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53991,82 +53883,6 @@
       "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D ψ) x = deriv (⇑ψ) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D ψ) x =\n    deriv (⇑(QuantumMechanics.SingleParticle.Continuum.schwartzSpatialDerivative1D ψ)) x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzSpatialSecondDerivative1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -180533,6 +180349,44 @@
       "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_velocityExpectation"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ψ : ↥(QuantumMechanics.SingleParticle.Continuum.continuumSobolevDomain1D 1)),\n  TemperedDistribution.MemSobolev 0 2\n    (LineDeriv.lineDerivOp 1 (QuantumMechanics.SingleParticle.Continuum.l2ToTemperedDistribution1D ↑ψ))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D.0.QuantumMechanics.SingleParticle.Continuum.continuumH1Derivative_memSobolev_zero",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
