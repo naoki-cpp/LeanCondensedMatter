@@ -164,19 +164,17 @@ theorem componentBlock_mem_componentPartition [Fintype V] (G : SimpleGraph V) (v
   change G.componentPartition.part v ∈ G.componentPartition.parts
   exact G.componentPartition.part_mem.2 (Finset.mem_univ v)
 
-/-- Reachable vertices determine the same connected-component block. -/
-theorem componentBlock_eq_of_reachable [Fintype V] (G : SimpleGraph V) {v w : V}
-    (h : G.Reachable v w) : G.componentBlock v = G.componentBlock w := by
-  change G.componentPartition.part v = G.componentPartition.part w
-  exact (G.componentPartition.mem_part_iff_part_eq_part
-    (Finset.mem_univ v) (Finset.mem_univ w)).1 ((G.mem_componentBlock w v).2 h)
-
 /-- Two component blocks are equal exactly when their base vertices are reachable. -/
 theorem componentBlock_eq_iff_reachable [Fintype V] (G : SimpleGraph V) (v w : V) :
     G.componentBlock v = G.componentBlock w ↔ G.Reachable v w := by
   rw [← G.mem_componentBlock w v]
   exact (G.componentPartition.mem_part_iff_part_eq_part
     (Finset.mem_univ v) (Finset.mem_univ w)).symm
+
+/-- Reachable vertices determine the same connected-component block. -/
+theorem componentBlock_eq_of_reachable [Fintype V] (G : SimpleGraph V) {v w : V}
+    (h : G.Reachable v w) : G.componentBlock v = G.componentBlock w :=
+  (G.componentBlock_eq_iff_reachable v w).2 h
 
 /-- The graph induced on a finite connected-component block is connected. -/
 theorem connected_induce_componentBlock [Fintype V] (G : SimpleGraph V) (u : V) :
@@ -224,14 +222,8 @@ theorem reachable_finTwo_of_even_left_components
     ext e
     fin_cases e
     · simp [B, Finset.mem_toLeft, G.self_mem_componentBlock]
-    · simp only [Finset.mem_toLeft, Finset.mem_singleton]
-      exact iff_of_false
-        (fun hx => hDisconnected
-          ((G.mem_componentBlock (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))).1 hx).symm)
-        (by decide)
-  have hParity := hEven B
-  rw [hExternalSector] at hParity
-  simp at hParity
+    · simpa [B, G.mem_componentBlock, G.reachable_comm] using hDisconnected
+  simpa [hExternalSector] using hEven B
 
 section AmbientFinset
 
