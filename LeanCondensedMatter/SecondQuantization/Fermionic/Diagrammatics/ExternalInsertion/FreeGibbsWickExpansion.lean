@@ -88,7 +88,8 @@ private noncomputable def fixedExternalInsertionWickDiagramEquivMixedData
     · exact d.2.symm
     · funext _
       rfl
-    · change (d.1.pairing.transport
+    · simp only [ExternalInsertionDiagram.ofData_pairing, ExternalInsertionDiagram.pairingInMixedOrder]
+      change (d.1.pairing.transport
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)).transport
           (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm =
             d.1.pairing
@@ -98,7 +99,8 @@ private noncomputable def fixedExternalInsertionWickDiagramEquivMixedData
     apply Prod.ext
     · funext _
       rfl
-    · change (pairing.transport
+    · simp only [ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.ofData_pairing]
+      change (pairing.transport
         (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm).transport
           (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ) = pairing
       exact (PairingOn.transportEquiv
