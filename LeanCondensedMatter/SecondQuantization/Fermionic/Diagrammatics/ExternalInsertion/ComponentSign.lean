@@ -69,8 +69,6 @@ noncomputable def componentExternalOrderSign
   (Common.Statistics.fermion.zetaInt : ℂ) ^
     d.componentExternalShuffle.orderedBlockInversionCount blockOrder
 
-
-
 /-- The fermionic external-component regrouping sign is independent of the
 chosen order of full graph components, including the vacuum components.
 
@@ -126,25 +124,14 @@ theorem componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
         Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
     componentExternalOrderSign d blockOrder = 1 := by
   classical
-  let A : d.vertexGraph.componentPartition.parts :=
-    ⟨d.vertexGraph.componentBlock (Sum.inl anchor),
-      d.vertexGraph.componentBlock_mem_componentPartition (Sum.inl anchor)⟩
-  have hsingle : Common.externallySupportedComponentParts d.vertexGraph = {A} :=
+  rw [componentExternalOrderSign_eq_supportedParts d blockOrder,
     (Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton
-      d.vertexGraph anchor).mp hconnected
-  rw [componentExternalOrderSign_eq_supportedParts d blockOrder, hsingle]
+      d.vertexGraph anchor).mp hconnected]
   simp
 
-end Fermionic
-end SecondQuantization
-
-namespace SecondQuantization
-namespace Fermionic
-
 open Common
-open scoped BigOperators
 
-variable {Mode : Type*} {E : ℕ}
+variable {Mode : Type*}
 
 /-- A fixed convention for a partition's fermionic source sign. For partitions
 with even blocks the choice of block order does not affect the result. Odd
@@ -171,23 +158,16 @@ theorem externalPartitionSourceSign_eq_one_of_separated
     rcases hsep B C hne with h | h
     · rw [Finset.sum_eq_zero (fun y hy => ite_eq_right (not_lt_of_ge (h x hx y hy).le))]
       decide
-    · have hc : (∑ y ∈ C.1, if y < x then (1 : ℕ) else 0) = C.1.card := by
-        calc
-          _ = ∑ _y ∈ C.1, (1 : ℕ) :=
-            Finset.sum_congr rfl fun y hy => ite_eq_left (h x hx y hy)
-          _ = _ := by simp
-      rw [hc]
-      exact heven C
+    · rw [Finset.sum_congr rfl (fun y hy => ite_eq_left (h x hx y hy))]
+      simpa using heven C
   have hEven : Even (π.shuffleOfIncreasingOrder.orderedBlockInversionCount
       (Fintype.equivFin π.parts)) := by
     unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
     apply Finset.even_sum
     intro BC hBC
-    by_cases h : Fintype.equivFin π.parts BC.1 < Fintype.equivFin π.parts BC.2
-    · rw [ite_eq_left h]
-      exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
-    · rw [ite_eq_right h]
-      decide
+    split
+    · exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
+    · decide
   unfold externalPartitionSourceSign externalPartitionOrderSign
   rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
     neg_one_pow_eq_ite, ite_eq_left hEven]
