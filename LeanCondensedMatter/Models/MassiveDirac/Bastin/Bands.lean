@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Resolvent.Spectral
 import Mathlib.Topology.Algebra.GroupWithZero
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Berry
@@ -37,8 +38,12 @@ noncomputable def bastinBandPairContribution
     (e v m px py probeEnergy broadening : ℝ) : ℂ :=
   scalarBastinBandPairContribution (bandEnergy source v m px py)
     (bandEnergy target v m px py) probeEnergy broadening
-    (currentBandBlockTrace μ ν source target e v m px py)
-    (currentBandBlockTrace ν μ source target e v m px py)
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator target v m px py) (currentOperator μ e v)
+      (bandProjectorOperator source v m px py) (currentOperator ν e v))
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator target v m px py) (currentOperator ν e v)
+      (bandProjectorOperator source v m px py) (currentOperator μ e v))
 
 /-- Diagonal/intraband part of the finite-broadening projector Hall trace. -/
 noncomputable def diagonalBastinTraceContribution
@@ -63,7 +68,7 @@ theorem projectorBastinTraceIntegrand_eq_band_sum
   unfold projectorBastinTraceIntegrand
   dsimp only [projectorBastinOperatorIntegrand, bastinOperatorKernelFromPropagators]
   unfold spectralProjectorResolvent
-  simpa only [bastinBandPairContribution, scalarBastinBandPairContribution, currentBandBlockTrace,
+  simpa only [bastinBandPairContribution, scalarBastinBandPairContribution, Algebra.projectorBlockTrace,
     scalarSpectralDifferenceCoefficient] using
     (finiteProjectorBastinTrace_eq_band_sum
       (P := fun band : TwoBand => bandProjectorOperator band v m px py)
@@ -131,8 +136,12 @@ theorem tendsto_projectorBastinTraceIntegrand_zero
         tendsto_finsetSum Finset.univ (fun (target : TwoBand) _ =>
           tendsto_scalarBastinBandPairContribution_zero
             (bandEnergy source v m px py) (bandEnergy target v m px py) probeEnergy
-            (currentBandBlockTrace 0 1 source target e v m px py)
-            (currentBandBlockTrace 1 0 source target e v m px py)
+            (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+              (bandProjectorOperator target v m px py) (currentOperator 0 e v)
+              (bandProjectorOperator source v m px py) (currentOperator 1 e v))
+            (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+              (bandProjectorOperator target v m px py) (currentOperator 1 e v)
+              (bandProjectorOperator source v m px py) (currentOperator 0 e v))
             (havoid source) (havoid target))))
   refine hsum.congr' ?_
   filter_upwards with broadening
