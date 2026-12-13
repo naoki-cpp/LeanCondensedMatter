@@ -76,11 +76,17 @@ spin/charge response channel built from the physical spin-space polarization
 `SpinHalf.SpinSpace`, the clean Rashba velocity `velocityOperator`, and the
 signed charge-current vertex `currentBoundedOperator`.
 
-The theorem `conventionalSpinCurrentMatrix_z_eq` derives the operator identity
-`{v_i, S_z}/2 = (ℏ_spin/2) (p_i/m_eff) σ_z`: the Rashba velocity term
-anticommutes with `σ_z`. The `rashbaSpinChargePointChannel_z_origin_retardedKernel`
-theorem then proves that the exact causal Kubo kernel vanishes at the
-momentum origin for arbitrary normalized expectations and positive `ℏ`.
+For Rashba's velocity and symmetrized spin-current tensor
+([Eqs. (1), (3), (6)](https://arxiv.org/abs/cond-mat/0311110)), the model uses
+physical momentum, Rashba velocity `α`, and `S(n) = (ℏ_spin/2) n·σ`.
+`conventionalSpinCurrentMatrix_eq` splits the current into
+`(p_i/m_eff) S(n) + (ℏ_spin/2) α (ẑ × n)_i I`. The second term is zero for
+z polarization but can be nonzero for in-plane spin even at zero momentum.
+`rashbaSpinChargePointChannel_retardedKernel_eq` proves that this scalar
+term drops out of the retarded commutator: only `p_i/m_eff` times the
+spin/charge susceptibility remains. Thus `p_i = 0` suffices for a zero
+kernel at any polarization, for every normalized expectation and positive
+`ℏ`. The dynamics and source can still depend on the Rashba coupling.
 
 **Scope:** this supplies a physically nontrivial single-sector selection rule,
 not the full finite 2D spinful lattice or momentum-grid mixed Kubo/Lehmann
