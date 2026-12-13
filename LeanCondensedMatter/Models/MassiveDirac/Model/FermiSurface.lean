@@ -207,24 +207,16 @@ theorem coe_upperBandFermiSurfaceScalarOverlapWeight_eq_projectorTrace
             (metallicFermiRadius v m fermiEnergy * Real.cos θ)
             (metallicFermiRadius v m fermiEnergy * Real.sin θ)) := by
   have hE := energy_metallicFermiRadius v m fermiEnergy hv hmF
-  have hENe : energy v m (metallicFermiRadius v m fermiEnergy) 0 ≠ 0 := by
-    rw [hE]
-    exact hfermiEnergy
-  rw [upperBandProjectorOverlap_eq]
-  · rw [energy_polar_eq_radial, hE]
-    have hpFproduct :
-        metallicFermiRadius v m fermiEnergy *
-              (metallicFermiRadius v m fermiEnergy * Real.cos θ) +
-            0 * (metallicFermiRadius v m fermiEnergy * Real.sin θ) =
-          metallicFermiRadius v m fermiEnergy ^ 2 * Real.cos θ := by
-      ring
-    rw [hpFproduct, metallicFermiRadius_sq v m fermiEnergy hmF]
-    unfold upperBandFermiSurfaceScalarOverlapWeight
-    push_cast
-    (field_simp [hfermiEnergy, hv]; ring)
-  · exact hENe
-  · rw [energy_polar_eq_radial]
-    exact hENe
+  rw [upperBandProjectorOverlap_eq _ _ _ _ _ _
+    (by rw [hE]; exact hfermiEnergy)
+    (by rw [energy_polar_eq_radial, hE]; exact hfermiEnergy),
+    energy_polar_eq_radial, hE, zero_mul, add_zero,
+    ← mul_assoc (metallicFermiRadius v m fermiEnergy), ← sq (metallicFermiRadius v m fermiEnergy),
+    metallicFermiRadius_sq v m fermiEnergy hmF]
+  unfold upperBandFermiSurfaceScalarOverlapWeight
+  push_cast
+  field_simp [hfermiEnergy, hv]
+  ring
 
 end
 
