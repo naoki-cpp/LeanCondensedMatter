@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.FirstRungNormBound
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Tactic.Linarith
+import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -19,9 +19,8 @@ potential norm `M`. In particular, for clean signed-regulator propagators,
 ```
 
 When the right-hand side is strictly below one, the bounded ladder has a
-Neumann-invertible shift `I-L`. The resummed vertex is a fixed point, and
-the contribution *after the first rung* has a geometric bound in the norm
-of the operator space. No diagrammatic identification with exact disorder
+Neumann-invertible shift `I-L`. Finite ladder iterates converge to the
+resummed vertex with a geometric error bound at every truncation order. No diagrammatic identification with exact disorder
 averaging or vanishing-regulator limit is implied.
 -/
 
@@ -31,57 +30,55 @@ noncomputable section
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 
-/-- For a fixed-point resummed vertex, the part beyond the first ladder rung
-is another ladder applied to the dressed-minus-bare difference. -/
-theorem resummedLadderVertex_sub_eq_firstRung_add_tail
-    (ladder : V →L[ℂ] V) (hinvertible : IsUnit (1 - ladder))
-    (bareVertex : V) :
-    resummedLadderVertex ladder hinvertible bareVertex - bareVertex =
-      ladder bareVertex +
-        ladder (resummedLadderVertex ladder hinvertible bareVertex - bareVertex) := by
-  let dressed := resummedLadderVertex ladder hinvertible bareVertex
-  have hfixed : dressed = bareVertex + ladder dressed :=
-    resummedLadderVertex_fixedPoint ladder hinvertible bareVertex
-  change dressed - bareVertex = ladder bareVertex + ladder (dressed - bareVertex)
-  rw [map_sub]
-  nth_rw 1 [hfixed]
-  abel
-
-/-- Geometric norm bound on the sum of second and higher ladder rungs, for any
-bounded complex-linear ladder fixed point. The upper bound `q < 1`
-is explicit and need not equal the exact operator norm. -/
-theorem norm_resummedLadderVertex_tail_le
+/-- After `n` ladder rungs beyond the bare vertex, the error is bounded by
+`q^(n+1) ‖J‖ / (1-q)`. The bare vertex is the first iterate of the affine
+Bethe–Salpeter update starting at zero. Invertibility supplies the fixed point;
+the separate norm bound ensures this iteration approximates it. -/
+theorem norm_finiteLadderVertex_sub_resummedLadderVertex_le
     (ladder : V →L[ℂ] V) (hinvertible : IsUnit (1 - ladder))
     (bareVertex : V) (q : ℝ)
-    (hq : ‖ladder‖ ≤ q) (hsmall : q < 1) :
-    ‖ladder (resummedLadderVertex ladder hinvertible bareVertex - bareVertex)‖ ≤
-      q ^ 2 / (1 - q) * ‖bareVertex‖ := by
-  let dressed := resummedLadderVertex ladder hinvertible bareVertex
-  have hqnonneg : 0 ≤ q := (norm_nonneg ladder).trans hq
-  have hpositive : 0 < 1 - q := sub_pos.mpr hsmall
-  have hdecomp : dressed - bareVertex =
-      ladder bareVertex + ladder (dressed - bareVertex) :=
-    resummedLadderVertex_sub_eq_firstRung_add_tail ladder hinvertible bareVertex
-  have haction (x : V) : ‖ladder x‖ ≤ q * ‖x‖ :=
-    (ladder.le_opNorm x).trans
-      (mul_le_mul_of_nonneg_right hq (norm_nonneg x))
-  have hdiff :
-      ‖dressed - bareVertex‖ ≤
-        q * ‖bareVertex‖ + q * ‖dressed - bareVertex‖ := by
-    conv_lhs => rw [hdecomp]
-    exact (norm_add_le _ _).trans (add_le_add (haction _) (haction _))
-  have hlin :
-      ‖dressed - bareVertex‖ * (1 - q) ≤ q * ‖bareVertex‖ := by
-    nlinarith [hdiff]
-  have hratio :
-      ‖dressed - bareVertex‖ ≤ (q * ‖bareVertex‖) / (1 - q) :=
-    (le_div_iff₀ hpositive).2 hlin
-  calc
-    ‖ladder (dressed - bareVertex)‖ ≤ q * ‖dressed - bareVertex‖ :=
-      haction _
-    _ ≤ q * ((q * ‖bareVertex‖) / (1 - q)) :=
-      mul_le_mul_of_nonneg_left hratio hqnonneg
-    _ = q ^ 2 / (1 - q) * ‖bareVertex‖ := by ring
+    (hq : ‖ladder‖ ≤ q) (hsmall : q < 1) (n : ℕ) :
+    ‖finiteLadderVertex ladder bareVertex n -
+      resummedLadderVertex ladder hinvertible bareVertex‖ ≤
+      q ^ (n + 1) / (1 - q) * ‖bareVertex‖ := by
+  let step : V → V := fun v => bareVertex + ladder v
+  let K : NNReal := ⟨q, (norm_nonneg ladder).trans hq⟩
+  have hc : ContractingWith K step := by
+    refine ⟨hsmall, LipschitzWith.of_dist_le_mul ?_⟩
+    intro v w
+    simp only [step, dist_eq_norm, add_sub_add_left_eq_sub, ← map_sub]
+    exact (ladder.le_opNorm _).trans (mul_le_mul_of_nonneg_right hq (norm_nonneg _))
+  have hfixed : Function.IsFixedPt step (resummedLadderVertex ladder hinvertible bareVertex) :=
+    (resummedLadderVertex_fixedPoint ladder hinvertible bareVertex).symm
+  have hiter : finiteLadderVertex ladder bareVertex n = step^[n + 1] 0 := by
+    induction n with
+    | zero => simp [finiteLadderVertex, step]
+    | succ n ih =>
+      rw [Function.iterate_succ_apply' step (n + 1) 0, finiteLadderVertex]
+      exact congrArg step ih
+  have hdist := hc.toLipschitzWith.dist_iterate_succ_le_geometric 0 (n + 1)
+  rw [Function.iterate_succ_apply' step (n + 1) 0] at hdist
+  rw [hiter, ← dist_eq_norm]
+  refine (hc.dist_le_of_fixedPoint _ hfixed).trans ?_
+  refine (div_le_div_of_nonneg_right hdist hc.one_sub_K_pos.le).trans_eq ?_
+  simp only [step, map_zero, add_zero, dist_zero_left, show (K : ℝ) = q from rfl]
+  ring
+
+/-- Under strict norm contraction, finite ladder sums converge to the
+inverse-defined vertex. No completeness hypothesis is needed when the inverse
+is supplied. -/
+theorem tendsto_finiteLadderVertex_of_norm_lt_one
+    (ladder : V →L[ℂ] V) (hinvertible : IsUnit (1 - ladder))
+    (bareVertex : V) (hsmall : ‖ladder‖ < 1) :
+    Filter.Tendsto (finiteLadderVertex ladder bareVertex) Filter.atTop
+      (nhds (resummedLadderVertex ladder hinvertible bareVertex)) := by
+  apply tendsto_iff_norm_sub_tendsto_zero.mpr
+  refine squeeze_zero (fun _ => norm_nonneg _)
+    (norm_finiteLadderVertex_sub_resummedLadderVertex_le
+      ladder hinvertible bareVertex ‖ladder‖ le_rfl hsmall) ?_
+  have h := tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg ladder) hsmall
+  simpa only [Function.comp_def, zero_div, zero_mul] using
+    ((h.comp (Filter.tendsto_add_atTop_nat 1)).div_const (1 - ‖ladder‖)).mul_const ‖bareVertex‖
 
 variable {H Ω : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]

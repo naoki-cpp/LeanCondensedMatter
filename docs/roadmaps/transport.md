@@ -162,8 +162,9 @@ The next finite-ensemble resummation step is in `Disorder.LadderNormBound` and
 `Disorder.ConnectedLadderNormBound`. At fixed nonzero signed regulators and `‖Vω‖≤M`,
 the exact finite second moment and clean-operator ladder obey
 `‖C₂(X)‖≤M²‖X‖` and `‖L‖≤q=M²/(|γL||γR|)`.
-If `q<1`, `I-L` is a unit and the resummed fixed-point tail beyond the first
-rung has norm at most `q² ‖J‖/(1-q)`. For centered disorder, combining with
+If `q<1`, `I-L` is a unit and the vertex after `n` rungs converges to the resummed
+fixed point with error at most `q^(n+1) ‖J‖/(1-q)`. For centered disorder, combining
+the `n = 1` bound with
 the cubic first-rung comparison yields a bound on
 `‖C_LR(J)-G₀ᴸ(Γ_res-J)G₀ᴿ‖` by
 `[4 B_L³ B_R²+2 B_L² B_R³] M³ ‖J‖ + B_L B_R q² ‖J‖/(1-q)`.
