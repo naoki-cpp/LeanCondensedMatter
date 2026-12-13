@@ -38,77 +38,80 @@ private theorem sum_orderedDysonAmplitude_eq_of_heq {p q m k : ℕ}
   rw [eq_of_heq hd, eq_of_heq ht]
 
 /-- The full global order sum factors into local full-order sums and the external Koszul sign. -/
-theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes
-    {n : ℕ} (layout : ExternalInsertionBlockLayout E n)
-    (F : ∀ B : layout.partition.parts,
+theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
+    {n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)
+    (F : ∀ B : π.parts,
       ExternalInsertionDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
         ((B : Finset (Fin (2 * E))).card / 2) n
-        (layout.interactionBlock (Finset.univ : Finset (Fin n)) B))
+        ((ExternalInsertion.interactionBlock σ) (Finset.univ : Finset (Fin n)) B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (externalTime : Fin (2 * E) → ℝ) :
     let d : ExternalInsertionWickDiagram Mode E n :=
-      layout.assembleDiagram (Finset.univ : Finset (Fin n)) F
+      (ExternalInsertion.assembleDiagram π heven σ) (Finset.univ : Finset (Fin n)) F
     (∑ order, d.orderedDysonAmplitude ε β g externalTime order) =
-      externalPartitionSourceSign layout.partition *
-        ∏ B : layout.partition.parts,
+      externalPartitionSourceSign π *
+        ∏ B : π.parts,
           ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
             ((F B).slotCongr (Combinatorics.standardSlotEquiv
-              (layout.interactionBlock (Finset.univ : Finset (Fin n)) B)))
+              ((ExternalInsertion.interactionBlock σ) (Finset.univ : Finset (Fin n)) B)))
             ε β g (Finset.restrictEvenOrder externalTime
-              (B : Finset (Fin (2 * E))) (layout.evenBlocks B)) order := by
+              (B : Finset (Fin (2 * E))) (heven B)) order := by
   classical
   let S : Finset (Fin n) := Finset.univ
-  let d : ExternalInsertionWickDiagram Mode E n := layout.assembleDiagram S F
+  let d : ExternalInsertionWickDiagram Mode E n := (ExternalInsertion.assembleDiagram π heven σ) S F
   have hVac : HasNoVacuumComponent d.vertexGraph :=
-    layout.hasNoVacuumComponent_assembleDiagram S F hconnected
-  have hpart : externalComponentPartition d.vertexGraph = layout.partition :=
-    layout.externalComponentPartition_assembleDiagram S F hconnected
-  let reindex : d.vertexGraph.componentPartition.parts ≃ layout.partition.parts :=
+    (ExternalInsertion.hasNoVacuumComponent_assembleDiagram π heven σ) S F hconnected
+  have hpart : externalComponentPartition d.vertexGraph = π :=
+    ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph
+      (ExternalInsertion.componentPartition_assembleDiagram π heven σ S F hconnected)
+  let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
     (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
   have hblock (C : d.vertexGraph.componentPartition.parts) :
       (reindex C : Finset (Fin (2 * E))) =
         (C.1 : Finset (ExternalInsertionVertex E S)).toLeft :=
     vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac C
-  have hlocal (B : layout.partition.parts) :
+  have hlocal (B : π.parts) :
       (∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
           (d.componentOrderedDiagram (reindex.symm B)) ε β g
           (d.componentExternalTime externalTime (reindex.symm B)) order) =
         ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
           ((F B).slotCongr (Combinatorics.standardSlotEquiv
-            (layout.interactionBlock S B)))
-          ε β g (fun i => externalTime (layout.sourceEquiv.symm ⟨B, i⟩)) order := by
+            ((ExternalInsertion.interactionBlock σ) S B)))
+          ε β g (fun i => externalTime ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)) order := by
     let C := reindex.symm B
     have hB : C.1.toLeft = B.1 := by
       change (reindex.symm B).1.toLeft = B.1
       rw [← hblock, Equiv.apply_symm_apply]
-    have hfull := layout.componentPartition_assembleDiagram S F hconnected
-    have hsector : interactionSector C.1 = layout.interactionBlock S B :=
-      layout.componentInteractionSector_eq S d hfull C B hB
+    have hfull := (ExternalInsertion.componentPartition_assembleDiagram π heven σ) S F hconnected
+    have hsector : interactionSector C.1 = (ExternalInsertion.interactionBlock σ) S B :=
+      (ExternalInsertion.componentInteractionSector_eq π heven σ) S d hfull C B hB
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
     have hordered : HEq (d.componentOrderedDiagram C)
         ((F B).slotCongr (Combinatorics.standardSlotEquiv
-          (layout.interactionBlock S B))) :=
+          ((ExternalInsertion.interactionBlock σ) S B))) :=
       ExternalInsertionDiagram.standardSlotCongr_heq hcount hsector
         (d.restrictComponent C) (F B)
-        (layout.assembleDiagram_restrictComponent_heq_local S F hconnected C B hB)
+        ((ExternalInsertion.assembleDiagram_restrictComponent_heq_local π heven σ) S F hconnected C B hB)
     exact sum_orderedDysonAmplitude_eq_of_heq
       (d.componentOrderedDiagram C)
       ((F B).slotCongr (Combinatorics.standardSlotEquiv
-        (layout.interactionBlock S B)))
+        ((ExternalInsertion.interactionBlock σ) S B)))
       (d.componentExternalTime externalTime C)
-      (fun i => externalTime (layout.sourceEquiv.symm ⟨B, i⟩))
+      (fun i => externalTime ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩))
       ε β g hcount (congrArg Finset.card hsector) hordered
-      (layout.componentExternalFamily_heq S d C B hB externalTime)
+      ((ExternalInsertion.componentExternalFamily_heq π heven) S d C B hB externalTime)
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   change (∑ order, d.orderedDysonAmplitude ε β g externalTime order) = _
   rw [d.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
     ε β g externalTime blockOrder,
     ← externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree d hVac blockOrder,
     hpart]
-  apply congrArg (fun z : ℂ => externalPartitionSourceSign layout.partition * z)
+  apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
   exact (Equiv.prod_comp reindex.symm
     (fun C : d.vertexGraph.componentPartition.parts =>
       ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
@@ -119,7 +122,7 @@ theorem ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subse
 open Classical in
 /-- Sum over the connected families of a given size. The count of owner
 assignments cancels the product of local factorials. -/
-theorem ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
+theorem ExternalInsertion.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
     {n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
@@ -131,14 +134,13 @@ theorem ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factor
     (times : Fin (2 * E) → ℝ) :
     (∑ τ : Combinatorics.FamilySlotShuffleTo size n,
       externalPartitionSourceSign π *
-        ∑ F : (ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).ConnectedBlockFamily
-          (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode),
+        ∑ F : ExternalInsertion.ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+          (InternalLabel := QuarticVertexLabel Mode) π τ,
         ∏ B : π.parts,
           if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
             ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
               ((F B).1.slotCongr (Combinatorics.standardSlotEquiv
-                ((ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).interactionBlock
+                ((ExternalInsertion.interactionBlock τ)
                   (Finset.univ : Finset (Fin n)) B))) ε β g
               (Finset.restrictEvenOrder times B.1 (heven B)) order
           else 0) =
@@ -154,8 +156,6 @@ theorem ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factor
                 (B : Finset (Fin (2 * E))) (heven B))
             else 0) := by
   classical
-  let L (τ : Combinatorics.FamilySlotShuffleTo size n) :=
-    ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ
   let S : Finset (Fin n) := Finset.univ
   let W (B : π.parts) : ℂ :=
     ∑ d : {d : ExternalInsertionWickDiagram Mode
@@ -166,14 +166,13 @@ theorem ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factor
       else 0
   have hlocal (τ : Combinatorics.FamilySlotShuffleTo size n) :
       (externalPartitionSourceSign π *
-        ∑ F : (L τ).ConnectedBlockFamily
-          (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode),
+        ∑ F : ExternalInsertion.ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+          (InternalLabel := QuarticVertexLabel Mode) π τ,
         ∏ B : π.parts,
           if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
             ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
               ((F B).1.slotCongr (Combinatorics.standardSlotEquiv
-                ((L τ).interactionBlock S B))) ε β g
+                ((ExternalInsertion.interactionBlock τ) S B))) ε β g
               (Finset.restrictEvenOrder times B.1 (heven B)) order
           else 0) =
         externalPartitionSourceSign π *
@@ -182,11 +181,11 @@ theorem ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factor
     let weight (B : π.parts)
         (d : {d : ExternalInsertionDiagram
           (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
-          (B.1.card / 2) n ((L τ).interactionBlock S B) //
+          (B.1.card / 2) n ((ExternalInsertion.interactionBlock τ) S B) //
           d.vertexGraph.Preconnected}) : ℂ :=
       if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
         ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
-          (d.1.slotCongr (Combinatorics.standardSlotEquiv ((L τ).interactionBlock S B)))
+          (d.1.slotCongr (Combinatorics.standardSlotEquiv ((ExternalInsertion.interactionBlock τ) S B)))
           ε β g (Finset.restrictEvenOrder times B.1 (heven B)) order
       else 0
     refine (Fintype.prod_sum weight).symm.trans ?_
@@ -195,16 +194,16 @@ theorem ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factor
     let φ := ExternalInsertionDiagram.preconnectedSlotCongrEquiv
       (E := B.1.card / 2) (ExternalLabel := Common.FieldLabel Mode)
       (InternalLabel := QuarticVertexLabel Mode)
-      (Combinatorics.standardSlotEquiv ((L τ).interactionBlock S B))
+      (Combinatorics.standardSlotEquiv ((ExternalInsertion.interactionBlock τ) S B))
     calc
       _ = ∑ d : {d : ExternalInsertionWickDiagram Mode
-          (B.1.card / 2) ((L τ).interactionBlock S B).card // d.vertexGraph.Preconnected},
+          (B.1.card / 2) ((ExternalInsertion.interactionBlock τ) S B).card // d.vertexGraph.Preconnected},
           if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
             ∑ order, d.1.orderedDysonAmplitude ε β g
               (Finset.restrictEvenOrder times B.1 (heven B)) order
           else 0 := Fintype.sum_equiv φ _ _ (fun _ => rfl)
       _ = _ := by
-        have hsize : ((L τ).interactionBlock S B).card = size B := by
+        have hsize : ((ExternalInsertion.interactionBlock τ) S B).card = size B := by
           have h := τ.card_ownerFiber B
           rw [Fintype.card_subtype] at h
           exact h
