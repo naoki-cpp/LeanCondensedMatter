@@ -71,38 +71,6 @@ theorem ExternalInsertion.componentInteractionSector_eq
     (ExternalInsertion.vertexEquiv_interaction π heven σ)]
   rfl
 
-/-- Canonical increasing leg coordinates agree on an actual component
-and its prescribed block, independently of how the diagram was constructed. -/
-theorem ExternalInsertion.componentDiagramLeg_eq_blockLeg
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-    (hpart : d.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven σ) S)
-    (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
-    (hB : C.1.toLeft = B.1)
-    (h : 2 * (2 * (interactionSector C.1).card + d.externalPairCount C) =
-      2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2))
-    (p : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
-    d.componentDiagramLeg C ((finCongr h).symm p) =
-      (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, p⟩ := by
-  classical
-  have hleg (i : Fin (2 * (2 * S.card + E))) :
-      d.legInComponent C.1 i ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
-    rw [d.legInComponent_iff_vertex_mem C.2 i,
-      (ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hpart C B hB,
-      (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
-  have hm : StrictMono (fun i => d.componentDiagramLeg C ((finCongr h).symm i)) :=
-    (d.componentLegShuffle.strictMono C).comp (fun _ _ hij => hij)
-  apply congrFun (StrictMono.eq_of_fin_range_subset hm
-    (ExternalInsertion.blockLegEmbedding_strictMono π heven σ S B) ?_) p
-  intro i
-  let l := (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩
-  have hl : d.legInComponent C.1 l := (hleg l).2 (by
-    dsimp only [l]
-    rw [Equiv.apply_symm_apply])
-  refine ⟨finCongr h (d.componentBlockLegEquiv C ⟨l, hl⟩), ?_⟩
-  rw [Equiv.symm_apply_apply]
-  exact congrArg Subtype.val ((d.componentBlockLegEquiv C).symm_apply_apply ⟨l, hl⟩)
-
 /-- The prescribed full partition already rules out vacuum components. -/
 theorem ExternalInsertion.hasNoVacuumComponent_of_partition_eq
     (S : Finset (Fin N)) (G : SimpleGraph (ExternalInsertionVertex E S))
@@ -202,14 +170,30 @@ theorem ExternalInsertion.restrictComponent_pairing_transport_eq
       (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, P.partner i⟩) :
     (d.restrictComponent C).pairing.transport
       (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm = P := by
+  classical
   let k := finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
   have hinj : Function.Injective (d.componentDiagramLeg C) :=
     fun _ _ h => (d.componentBlockLegEquiv C).symm.injective (Subtype.ext h)
   have hleg (i : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
       d.componentDiagramLeg C (k.symm i) =
-        (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ :=
-    ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hpart C B hB
-      (congrArg (fun k : ℕ => 2 * k) hcards) i
+        (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ := by
+    have hleg (i : Fin (2 * (2 * S.card + E))) :
+        d.legInComponent C.1 i ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
+      rw [d.legInComponent_iff_vertex_mem C.2 i,
+        (ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hpart C B hB,
+        (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
+    have hm : StrictMono (fun i => d.componentDiagramLeg C (k.symm i)) :=
+      (d.componentLegShuffle.strictMono C).comp (fun _ _ hij => hij)
+    apply congrFun (StrictMono.eq_of_fin_range_subset hm
+      (ExternalInsertion.blockLegEmbedding_strictMono π heven σ S B) ?_) i
+    intro j
+    let l := (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, j⟩
+    have hl : d.legInComponent C.1 l := (hleg l).2 (by
+      dsimp only [l]
+      rw [Equiv.apply_symm_apply])
+    refine ⟨k (d.componentBlockLegEquiv C ⟨l, hl⟩), ?_⟩
+    rw [Equiv.symm_apply_apply]
+    exact congrArg Subtype.val ((d.componentBlockLegEquiv C).symm_apply_apply ⟨l, hl⟩)
   apply PairingOn.ext
   apply Equiv.ext
   intro i
