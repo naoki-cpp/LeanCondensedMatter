@@ -322,8 +322,10 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_p
       (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B))) :
     d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner p) =
       d.pairing.partner (d.componentDiagramLeg B p) :=
-  d.pairing.restrictAlongEquiv_partner_symm_val (d.legInComponent B.1)
-    (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B) p
+  by
+    simp only [ExternalInsertionDiagram.restrictComponent, ExternalInsertionDiagram.ofData_pairing]
+    exact d.pairing.restrictAlongEquiv_partner_symm_val (d.legInComponent B.1)
+      (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B) p
 
 /-- On an external slot, the component leg embedding is the ambient external slot selected by
 the component's increasing external-sector order. -/
