@@ -11,8 +11,9 @@ set_option linter.style.header false
 
 A fixed-point-free involution of half-edges, together with an incidence map to vertices,
 is the standard half-edge presentation of an undirected multigraph (loops allowed).
-See M. Polyak, *Feynman diagrams for pedestrians and mathematicians*, §2.4,
-https://arxiv.org/abs/math/0406251. The construction here is its underlying simple graph.
+For finite graphs this is the tail-free case of Kaufmann and Ward, *Feynman Categories*,
+§A.1.1 and Remark A.3, https://arxiv.org/abs/1312.1269. The construction here is the underlying
+simple graph.
 Parallel edges and loops remain in the pairing data. Two distinct vertices are adjacent exactly when some paired
 leg has one endpoint at each vertex.
 
@@ -63,6 +64,15 @@ noncomputable def PairingOn.vertexGraphTransportIso
       · rw [h i, hi]
       · rw [hpartner i, h (P.partner i), hj]
 
+/-- The vertex graph of the disjoint sum of two pairings is the disjoint graph sum
+when incidence is given by the sum of the two incidence maps. -/
+theorem PairingOn.vertexGraph_sumCongr {L K V W : Type*}
+    (P : PairingOn L) (Q : PairingOn K) (leftVertex : L → V) (rightVertex : K → W) :
+    (P.sumCongr Q).vertexGraph (Sum.map leftVertex rightVertex) =
+      P.vertexGraph leftVertex ⊕g Q.vertexGraph rightVertex := by
+  ext x y
+  cases x <;> cases y <;> simp [PairingOn.vertexGraph, Sum.exists]
+
 /-- Splitting the legs of a pairing induces a disjoint sum of vertex graphs when the
 incidence maps identify the two vertex sectors with disjoint summands. -/
 noncomputable def PairingOn.vertexGraphOfSplitIso
@@ -79,63 +89,9 @@ noncomputable def PairingOn.vertexGraphOfSplitIso
   toEquiv := vertexEquiv
   map_rel_iff' := by
     intro x y
-    constructor
-    · rintro ⟨hne, leg, hx, hy⟩
-      obtain ⟨z, rfl⟩ := e.surjective leg
-      cases z with
-      | inl i =>
-          rw [hleft] at hx
-          rw [PairingOn.ofSplit_partner_inl, hleft] at hy
-          have hx' : x = Sum.inl (leftVertex i) :=
-            (vertexEquiv.injective hx).symm
-          have hy' : y = Sum.inl (leftVertex (P.partner i)) :=
-            (vertexEquiv.injective hy).symm
-          subst x
-          subst y
-          change (PairingOn.vertexGraph P leftVertex).Adj _ _
-          refine ⟨?_, i, rfl, rfl⟩
-          intro hxy
-          exact hne (congrArg vertexEquiv (congrArg Sum.inl hxy))
-      | inr i =>
-          rw [hright] at hx
-          rw [PairingOn.ofSplit_partner_inr, hright] at hy
-          have hx' : x = Sum.inr (rightVertex i) :=
-            (vertexEquiv.injective hx).symm
-          have hy' : y = Sum.inr (rightVertex (Q.partner i)) :=
-            (vertexEquiv.injective hy).symm
-          subst x
-          subst y
-          change (PairingOn.vertexGraph Q rightVertex).Adj _ _
-          refine ⟨?_, i, rfl, rfl⟩
-          intro hxy
-          exact hne (congrArg vertexEquiv (congrArg Sum.inr hxy))
-    · cases x with
-      | inl x =>
-          cases y with
-          | inl y =>
-              intro hadj
-              obtain ⟨hne, i, hi, hj⟩ := hadj
-              refine ⟨?_, e (Sum.inl i), ?_, ?_⟩
-              · intro heq
-                exact hne (Sum.inl.inj (vertexEquiv.injective heq))
-              · rw [hleft, hi]
-              · rw [PairingOn.ofSplit_partner_inl, hleft, hj]
-          | inr y =>
-              intro hadj
-              cases hadj
-      | inr x =>
-          cases y with
-          | inl y =>
-              intro hadj
-              cases hadj
-          | inr y =>
-              intro hadj
-              obtain ⟨hne, i, hi, hj⟩ := hadj
-              refine ⟨?_, e (Sum.inr i), ?_, ?_⟩
-              · intro heq
-                exact hne (Sum.inr.inj (vertexEquiv.injective heq))
-              · rw [hright, hi]
-              · rw [PairingOn.ofSplit_partner_inr, hright, hj]
+    rw [← PairingOn.vertexGraph_sumCongr]
+    exact ((P.sumCongr Q).vertexGraphTransportIso e (Sum.map leftVertex rightVertex)
+      vertexOfLeg vertexEquiv (Sum.forall.mpr ⟨hleft, hright⟩)).map_rel_iff (a := x) (b := y)
 
 /-- Independent fiber pairings have no adjacency between different vertex fibers. -/
 theorem PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
