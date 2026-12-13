@@ -7,7 +7,9 @@ set_option linter.style.header false
 /-!
 # Fourier diagonalization of the quadratic magnon ring
 
-The Fourier creation has positive exponent and annihilation negative exponent.
+The normalized Fourier annihilation mode uses the negative exponent, as in
+Liu–Xiong–Wang, arXiv:2509.26607v1, below (7). Applying their bond formula (6)
+to a ring, not a square lattice, gives 4Js(1 − cos k) for Jz = J⊥ = 2J and h = Dz = 0.
 The coefficient is the bond-once energy with exchange J(2s), rather than the
 directed-neighbor coefficient of the source. Source: Stancil-Prabhakar,
 Section 2.7.1, equations (2.157)-(2.166).
@@ -32,25 +34,18 @@ theorem comm_fourier_annihilate_create (q r : ZMod N) :
   rw [orthonormal_iff_ite.mp (ZMod.fourierBasis (N := N)).orthonormal]
   split_ifs <;> simp
 
-private theorem sum_shift {A : Type*} [AddCommMonoid A] (f : ZMod N → A) :
-    (∑ i : ZMod N, f (i + 1)) = ∑ i : ZMod N, f i := by
-  let e : Equiv.Perm (ZMod N) :=
-    { toFun := fun i => i + 1
-      invFun := fun i => i - 1
-      left_inv := by intro i; simp
-      right_inv := by intro i; simp }
-  exact Equiv.sum_comp e f
-
 /-- The site quadratic operator is the additive second quantization of the periodic Laplacian.
 At 2s=1 its one-particle operator is the exact spin ring's one-magnon restriction. -/
 theorem excitationHamiltonian_eq_dGamma (J : ℝ) (twiceSpin : ℕ) :
     excitationHamiltonian (N := N) J twiceSpin =
       dGamma (ZMod.cyclicLaplacian (J * twiceSpin)) := by
   classical
-  have hn := sum_shift (N := N) (fun i => numberOperator i)
+  have hn : (∑ i : ZMod N, numberOperator (i + 1)) = ∑ i : ZMod N, numberOperator i :=
+    Equiv.sum_comp (Equiv.addRight (1 : ZMod N)) numberOperator
   have hh : (∑ i : ZMod N, (create (i - 1)).comp (annihilate i)) =
       ∑ i : ZMod N, (create i).comp (annihilate (i + 1)) := by
-    simpa using (sum_shift (N := N) (fun i => (create (i - 1)).comp (annihilate i))).symm
+    simpa using (Equiv.sum_comp (Equiv.addRight (1 : ZMod N))
+      (fun i => (create (i - 1)).comp (annihilate i))).symm
   rw [dGamma_eq_sum_of_basis (EuclideanSpace.basisFun (ZMod N) ℂ)]
   simp_rw [EuclideanSpace.basisFun_apply, ZMod.cyclicLaplacian_single,
     map_smul, map_add, map_sub, createVector_single, annihilateVector_single,
@@ -87,12 +82,9 @@ theorem excitationHamiltonian_oneParticle_fourierBasis (J : ℝ) (twiceSpin : �
     excitationHamiltonian J twiceSpin (oneParticleEmbedding (ZMod.fourierBasis q)) =
       (ZMod.cyclicLaplacianEigenvalue (J * twiceSpin) q : ℂ) •
         oneParticleEmbedding (ZMod.fourierBasis q) := by
-  have h := LinearMap.congr_fun
-    (excitationHamiltonian_comp_oneParticleEmbedding (N := N) J twiceSpin) (ZMod.fourierBasis q)
-  change excitationHamiltonian J twiceSpin (oneParticleEmbedding (ZMod.fourierBasis q)) =
-    oneParticleEmbedding (ZMod.cyclicLaplacian (J * twiceSpin) (ZMod.fourierBasis q)) at h
-  rw [ZMod.cyclicLaplacian_fourierBasis, map_smul] at h
-  exact h
+  simpa only [LinearMap.comp_apply, ZMod.cyclicLaplacian_fourierBasis, map_smul] using
+    LinearMap.congr_fun (excitationHamiltonian_comp_oneParticleEmbedding (N := N) J twiceSpin)
+      (ZMod.fourierBasis q)
 
 end
 end Models.Heisenberg.QuadraticMagnon
