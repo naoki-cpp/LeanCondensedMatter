@@ -49,12 +49,19 @@ complex linearity in the bare vertex are proved under that hypothesis. Separate 
 one-rung, and residual-routing declarations are not public APIs. No geometric-series convergence or
 Ward identity is inferred from the ladder algebra alone.
 
+The iterative ladder equation has the affine form `Γ = J + L(Γ)`; compare the linear-medium
+ladder in [Cherroret, §3.1, Eq. (7)](https://arxiv.org/pdf/1607.08519#page=4).
+This is a correspondence of iteration structure, not an identification of microscopic kernels.
+For `‖L‖ ≤ q < 1`, `Disorder.LadderNormBound` uses Mathlib's
+`ContractingWith.dist_le_of_fixedPoint` and `LipschitzWith.dist_iterate_succ_le_geometric`
+to bound the error after `n` rungs by `q^(n+1) ‖J‖/(1-q)` and prove convergence to
+the inverse-defined vertex. The bare vertex (`n = 0`) is the first update starting at zero.
+
 For clean finite-ensemble propagators at independent nonzero signed regulators,
-`Disorder.LadderNormBound` derives `‖L‖ ≤ q = M²/(|γL||γR|)` from `‖Vω‖ ≤ M`.
-If `q < 1`, `isUnit_one_sub_freeGreenLadder_of_smallPotential` proves invertibility and
-`norm_resummedLadderVertex_tail_le` bounds the tail beyond the first rung.
+`‖Vω‖ ≤ M` gives `‖L‖ ≤ q = M²/(|γL||γR|)`. When `q < 1`,
+`isUnit_one_sub_freeGreenLadder_of_smallPotential` supplies the inverse.
 For centered disorder, `Disorder.ConnectedLadderNormBound.norm_connectedTwoGreen_sub_resummedFreeLadder_le`
-combines that tail with the cubic first-rung comparison. These results do not justify a
+combines the `n = 1` tail with the cubic first-rung comparison. These results do not justify a
 supplied continuum/SCBA ladder or a zero-broadening limit.
 
 ## Conservation bridge

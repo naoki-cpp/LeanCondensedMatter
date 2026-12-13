@@ -110,28 +110,28 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
     ensemble.norm_freeGreenLadder_le_uniformPotential_sq
       energyLeft regulatorLeft energyRight regulatorRight
       hregLeft hregRight potentialBound hpotential
-  have htail : ‖ladder (dressed - vertex)‖ ≤
+  let truncated := finiteLadderVertex ladder vertex 1
+  have htail : ‖truncated - dressed‖ ≤
       q ^ 2 / (1 - q) * ‖vertex‖ :=
-    norm_resummedLadderVertex_tail_le ladder hinvertible vertex q hq hsmall
+    norm_finiteLadderVertex_sub_resummedLadderVertex_le ladder hinvertible vertex q hq hsmall 1
   have htailNonneg : 0 ≤ q ^ 2 / (1 - q) * ‖vertex‖ := by
     apply mul_nonneg
     · exact div_nonneg (sq_nonneg q) (le_of_lt (sub_pos.mpr hsmall))
     · exact norm_nonneg vertex
   have hdiff :
       firstRung - freeLeft * (dressed - vertex) * freeRight =
-        -(freeLeft * ladder (dressed - vertex) * freeRight) := by
+        freeLeft * (truncated - dressed) * freeRight := by
     change freeLeft * ladder vertex * freeRight -
       freeLeft * (dressed - vertex) * freeRight = _
-    nth_rw 1 [resummedLadderVertex_sub_eq_firstRung_add_tail
-      ladder hinvertible vertex]
+    simp only [truncated, finiteLadderVertex]
     noncomm_ring
   have htailSandwich :
       ‖firstRung - freeLeft * (dressed - vertex) * freeRight‖ ≤
         (leftBound * rightBound) * (q ^ 2 / (1 - q) * ‖vertex‖) := by
-    rw [hdiff, norm_neg]
+    rw [hdiff]
     calc
-      ‖freeLeft * ladder (dressed - vertex) * freeRight‖ ≤
-          ‖freeLeft‖ * ‖ladder (dressed - vertex)‖ * ‖freeRight‖ :=
+      ‖freeLeft * (truncated - dressed) * freeRight‖ ≤
+          ‖freeLeft‖ * ‖truncated - dressed‖ * ‖freeRight‖ :=
         norm_mul₃_le
       _ ≤ leftBound * (q ^ 2 / (1 - q) * ‖vertex‖) * rightBound := by
         gcongr
