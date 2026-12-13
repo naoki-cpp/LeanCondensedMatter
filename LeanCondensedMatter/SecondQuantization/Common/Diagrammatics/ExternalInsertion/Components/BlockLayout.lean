@@ -361,7 +361,9 @@ private noncomputable def ExternalInsertionBlockLayout.assembleNative
       vertexLabel := fun v =>
         (F (layout.interactionEquiv S v).1).vertexLabel (layout.interactionEquiv S v).2
       pairing := (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
-        (layout.legEquiv S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)} := by
+        (layout.legEquiv S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) ∧
+      ((∀ B, (F B).vertexGraph.Preconnected) →
+        D.1.vertexGraph.componentPartitionOn = layout.vertexPartition S)} := by
   let a (i : Fin (2 * E)) :=
     (F (layout.sourceEquiv i).1).externalLabel (layout.sourceEquiv i).2
   let q (v : ↥S) :=
@@ -423,7 +425,44 @@ private noncomputable def ExternalInsertionBlockLayout.assembleNative
   refine ⟨⟨VertexDiagram.reassemble π G, ?_⟩, ?_⟩
   · rw [hD]
     exact (ExternalInsertionDiagram.vertexDiagramEquiv d).2
-  · exact Subtype.ext hD
+  · refine ⟨Subtype.ext hD, ?_⟩
+    intro hconnected
+    let V (B : layout.partition.parts) :=
+      ExternalInsertionVertex (B.1.card / 2) (layout.interactionBlock S B)
+    let kv : (Σ C : π.parts, V (r C)) ≃ Σ B : layout.partition.parts, V B :=
+      Equiv.sigmaCongrLeft (β := V) r
+    let v := ((Equiv.subtypeUnivEquiv
+      (fun x : ExternalInsertionVertex E S => Finset.mem_univ x)).trans
+        (layout.vertexEquiv S)).trans kv.symm
+    have hv (x : ↥(Finset.univ : Finset (ExternalInsertionVertex E S))) :
+        (v x).1 = (π.equivSigmaParts x).1 := by
+      apply r.injective
+      have hr : r (v x).1 = (layout.vertexEquiv S x.1).1 :=
+        congrArg Sigma.fst (kv.apply_symm_apply (layout.vertexEquiv S x.1))
+      rw [hr]
+      apply Subtype.ext
+      rw [layout.vertexPartitionEquiv_apply]
+      exact (layout.vertexPartition_part_toLeft S x.1).symm
+    have hi (p : Σ x : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
+        Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
+          (labels x)) :
+        v p.1 = ⟨(e p).1, externalInsertionVertexOfLeg (e p).2⟩ := by
+      apply kv.injective
+      have hp := d.vertexDiagramLegEquiv_vertex (j.symm p)
+      change (j (j.symm p)).1.1 = externalInsertionVertexOfLeg (j.symm p) at hp
+      rw [Equiv.apply_symm_apply] at hp
+      have hk : k (e p) = layout.legEquiv S (j.symm p) :=
+        k.apply_symm_apply _
+      have hh := congrArg (fun x : Σ B : layout.partition.parts, L B =>
+        (⟨x.1, externalInsertionVertexOfLeg x.2⟩ : Σ B : layout.partition.parts, V B)) hk
+      change layout.vertexEquiv S p.1.1 =
+        ⟨r (e p).1, externalInsertionVertexOfLeg (e p).2⟩
+      rw [hp, layout.vertexEquiv_vertexOfLeg]
+      exact hh.symm
+    exact VertexDiagram.componentPartition_reassemble π G
+      (VertexDiagram.coordinateComponentFamily_isConnected π labels
+        (fun C => (F (r C)).pairing) e h v hv
+        (fun _ => externalInsertionVertexOfLeg) hi (fun C => hconnected (r C)))
 
 /-- Reassemble local diagrams using ordinary vertex-diagram reassembly. -/
 noncomputable def ExternalInsertionBlockLayout.assembleDiagram
@@ -449,7 +488,23 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_eq
       pairing := (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
         (layout.legEquiv S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) := by
   unfold ExternalInsertionBlockLayout.assembleDiagram
-  rw [(layout.assembleNative S F).2, Equiv.symm_apply_apply]
+  rw [(layout.assembleNative S F).2.1, Equiv.symm_apply_apply]
+
+/-- Connected reassembly recovers the prescribed partition by the native
+vertex-diagram component decomposition theorem. -/
+theorem ExternalInsertionBlockLayout.componentPartition_assembleDiagram
+    {ExternalLabel InternalLabel : Type*}
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (F : ∀ B : layout.partition.parts,
+      ExternalInsertionDiagram ExternalLabel InternalLabel
+        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
+    (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
+    (layout.assembleDiagram S F).vertexGraph.componentPartition =
+      layout.vertexPartition S := by
+  rw [← (layout.assembleDiagram S F).vertexDiagram_componentPartition]
+  unfold ExternalInsertionBlockLayout.assembleDiagram
+  rw [Equiv.apply_symm_apply]
+  exact (layout.assembleNative S F).2.2 hconnected
 
 /-- The assembled external field labels are exactly the independently
 specified block labels in their canonical increasing source order. -/
