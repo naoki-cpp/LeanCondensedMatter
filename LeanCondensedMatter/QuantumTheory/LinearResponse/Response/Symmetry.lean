@@ -12,6 +12,12 @@ expectation is invariant under the same symmetry, the causal commutator
 kernel and the full response channel are invariant after transforming both
 measured and source operators.
 
+The kernel has the two-slot transformation law of Seemann et al.,
+arXiv:1507.04947, Eqs. (3), (12), at fixed background and with the extra
+operator equal to the identity. The coefficients index the transformed
+operator first: `R i k` corresponds to the entry `D k i` for the measured
+family, and likewise for the source. The two matrices need not coincide.
+
 The channel proof also transforms the first-order observable variation:
 it does **not** discard the contact contribution. These statements are
 independent of specific current operators and physical conductivity
@@ -67,10 +73,8 @@ theorem retardedSusceptibility_symmetry
     (A B : H →L[ℂ] H) (t s : ℝ) :
     retardedSusceptibility U hbar expectation (Φ A) (Φ B) t s =
       retardedSusceptibility U hbar expectation A B t s := by
-  by_cases hs : s ≤ t
-  · simpa [retardedSusceptibility, hs] using
-      commutatorSusceptibility_symmetry U Φ hU hbar expectation hω A B t s
-  · simp [retardedSusceptibility, hs]
+  simp only [retardedSusceptibility,
+    commutatorSusceptibility_symmetry U Φ hU hbar expectation hω]
 
 /-- The explicit contact expectation transforms covariantly under the same
 microscopic symmetry as the retarded kernel. -/
@@ -100,26 +104,9 @@ theorem ResponseChannel.causalResponse_symmetry
        observableVariation := Φ channel.observableVariation } : ResponseChannel H).causalResponse
          U hbar expectation f t =
       channel.causalResponse U hbar expectation f t := by
-  change
-    (∫ s in (0 : ℝ)..t, (f s : ℂ) *
-      retardedSusceptibility U hbar expectation (Φ channel.measured) (Φ channel.source) t s) +
-      expectation (heisenbergEvolution U t (Φ channel.observableVariation)) =
-    (∫ s in (0 : ℝ)..t, (f s : ℂ) *
-      retardedSusceptibility U hbar expectation channel.measured channel.source t s) +
-      expectation (heisenbergEvolution U t channel.observableVariation)
-  rw [expectation_heisenbergEvolution_symmetry U Φ hU expectation hω
-    channel.observableVariation t]
-  exact congrArg
-    (fun z : ℂ => z + expectation (heisenbergEvolution U t channel.observableVariation))
-    (intervalIntegral.integral_congr (a := 0) (b := t)
-      (f := fun s => (f s : ℂ) *
-        retardedSusceptibility U hbar expectation (Φ channel.measured) (Φ channel.source) t s)
-      (g := fun s => (f s : ℂ) *
-        retardedSusceptibility U hbar expectation channel.measured channel.source t s)
-      (fun s _ => congrArg (fun z : ℂ => (f s : ℂ) * z)
-        (retardedSusceptibility_symmetry U Φ hU hbar expectation hω
-          channel.measured channel.source t s)))
-
+  simp only [causalResponse, retardedKernel, contactExpectation,
+    retardedSusceptibility_symmetry U Φ hU hbar expectation hω,
+    expectation_heisenbergEvolution_symmetry U Φ hU expectation hω]
 
 /-- Microscopic unitary symmetry transports a retarded Kubo kernel along
 independent reindexings of the measured and source observables. The
@@ -170,20 +157,9 @@ theorem ResponseChannel.causalResponse_indexEquiv
          source := source j,
          observableVariation := variation i j } : ResponseChannel H).causalResponse
          U hbar expectation f t := by
-  have h := ResponseChannel.causalResponse_symmetry U Φ
-    ({ measured := measured i, source := source j,
-       observableVariation := variation i j } : ResponseChannel H)
-    hU hbar expectation hω f t
-  change
-    ({ measured := Φ (measured i), source := Φ (source j),
-       observableVariation := Φ (variation i j) } : ResponseChannel H).causalResponse
-         U hbar expectation f t =
-      ({ measured := measured i, source := source j,
-         observableVariation := variation i j } : ResponseChannel H).causalResponse
-         U hbar expectation f t at h
-  rw [hMeasured i, hSource j, hVariation i j] at h
-  exact h
-
+  simpa only [hMeasured i, hSource j, hVariation i j] using
+    ResponseChannel.causalResponse_symmetry U Φ
+      ⟨measured i, source j, variation i j⟩ hU hbar expectation hω f t
 
 /-- A microscopic spatial symmetry mixing the measured and source operators
 linearly induces the corresponding two-index transformation law for the
@@ -208,53 +184,14 @@ theorem retardedSusceptibility_linearMixing
       R i k * S j l *
         retardedSusceptibility U hbar expectation (measured k) (source l) t s) =
       retardedSusceptibility U hbar expectation (measured i) (source j) t s := by
-  classical
-  have hSourceLinear (k : I) :
-      retardedSusceptibility U hbar expectation (measured k)
-          (∑ l, S j l • source l) t s =
-        ∑ l, S j l *
-          retardedSusceptibility U hbar expectation (measured k) (source l) t s := by
-    change
-      (retardedSusceptibilityBilinearMap U hbar expectation t s (measured k))
-          (∑ l, S j l • source l) =
-        ∑ l, S j l *
-          (retardedSusceptibilityBilinearMap U hbar expectation t s (measured k))
-            (source l)
-    simp only [map_sum, map_smul, smul_eq_mul]
-  have hMeasuredLinear :
-      retardedSusceptibility U hbar expectation
-          (∑ k, R i k • measured k)
-          (∑ l, S j l • source l) t s =
-        ∑ k, R i k *
-          retardedSusceptibility U hbar expectation (measured k)
-            (∑ l, S j l • source l) t s := by
-    change
-      ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip
-        (∑ l, S j l • source l))
-          (∑ k, R i k • measured k) =
-        ∑ k, R i k *
-          ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip
-        (∑ l, S j l • source l)) (measured k)
-    simp only [map_sum, map_smul, smul_eq_mul]
-  have hsym := retardedSusceptibility_symmetry U Φ hU hbar expectation hω
-    (measured i) (source j) t s
-  rw [hMeasured i, hSource j] at hsym
-  calc
-    (∑ k, ∑ l, R i k * S j l *
-        retardedSusceptibility U hbar expectation (measured k) (source l) t s) =
-      ∑ k, R i k * (∑ l, S j l *
-        retardedSusceptibility U hbar expectation (measured k) (source l) t s) := by
-          simp only [Finset.mul_sum, mul_assoc]
-    _ = ∑ k, R i k *
-        retardedSusceptibility U hbar expectation (measured k)
-          (∑ l, S j l • source l) t s := by
-            apply Finset.sum_congr rfl
-            intro k _
-            rw [hSourceLinear k]
-    _ = retardedSusceptibility U hbar expectation
-          (∑ k, R i k • measured k)
-          (∑ l, S j l • source l) t s := hMeasuredLinear.symm
-    _ = _ := hsym
+  refine Eq.trans ?_ (retardedSusceptibility_symmetry U Φ hU hbar expectation hω
+    (measured i) (source j) t s)
+  rw [hMeasured i, hSource j]
+  let K := retardedSusceptibilityBilinearMap U hbar expectation t s
+  change (∑ k, ∑ l, R i k * S j l * K (measured k) (source l)) =
+    K (∑ k, R i k • measured k) (∑ l, S j l • source l)
+  simp only [map_sum K, map_smul K, LinearMap.sum_apply, LinearMap.smul_apply]
+  simp only [map_sum, map_smul, smul_eq_mul, Finset.mul_sum, mul_assoc]
 
 /-- The same mixed-index law holds for the explicitly source-dependent
 observable/contact contribution; unlike a purely paramagnetic response,
@@ -274,7 +211,6 @@ theorem expectation_heisenbergEvolution_linearMixing
     (∑ k, ∑ l, (R i k * S j l) *
       expectation (heisenbergEvolution U t (variation k l))) =
       expectation (heisenbergEvolution U t (variation i j)) := by
-  classical
   have h := expectation_heisenbergEvolution_symmetry U Φ hU expectation hω
     (variation i j) t
   rw [hVariation i j] at h
@@ -309,20 +245,9 @@ theorem ResponseChannel.causalResponse_linearMixing
       ({ measured := measured i, source := source j,
          observableVariation := variation i j } : ResponseChannel H).causalResponse
            U hbar expectation f t := by
-  classical
-  have h := ResponseChannel.causalResponse_symmetry U Φ
-    ({ measured := measured i, source := source j,
-       observableVariation := variation i j } : ResponseChannel H)
-    hU hbar expectation hω f t
-  change
-    ({ measured := Φ (measured i), source := Φ (source j),
-       observableVariation := Φ (variation i j) } : ResponseChannel H).causalResponse
-           U hbar expectation f t =
-      ({ measured := measured i, source := source j,
-         observableVariation := variation i j } : ResponseChannel H).causalResponse
-           U hbar expectation f t at h
-  rw [hMeasured i, hSource j, hVariation i j] at h
-  exact h
+  simpa only [hMeasured i, hSource j, hVariation i j] using
+    ResponseChannel.causalResponse_symmetry U Φ
+      ⟨measured i, source j, variation i j⟩ hU hbar expectation hω f t
 
 end
 end QuantumTheory.LinearResponse
