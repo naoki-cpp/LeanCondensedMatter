@@ -145,11 +145,7 @@ def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
       rw [show P.effect (s ∩ t) x = ∑' m : (s ∩ t : Set M), F m x from
         POVM.ofEffects_effect_apply F hF hnorm _ (hs.inter ht) x]
       rw [tsum_subtype s (fun m : M => t.indicator (fun n => F n x) m),
-        tsum_subtype (s ∩ t) (fun m : M => F m x)]
-      apply tsum_congr
-      intro m
-      by_cases hs : m ∈ s <;> by_cases ht : m ∈ t <;>
-        simp [Set.indicator_apply, Set.mem_inter_iff, hs, ht]
+        Set.indicator_indicator, tsum_subtype (s ∩ t) (fun m : M => F m x)]
 
 @[simp]
 theorem ofEffects_E [MeasurableSingletonClass M] (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
