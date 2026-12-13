@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Resolvent.Spectral
 import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Bridge
 import LeanCondensedMatter.QuantumTheory.TwoBand
@@ -41,10 +42,14 @@ open ContinuousLinearMap
 numerator. -/
 theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
     (μ ν : Fin 2) (band : TwoBand) (e v m px py : ℝ) :
-    currentBandBlockTrace μ ν band (oppositeBand band) e v m px py =
-      (((e ^ 2 : ℝ) : ℂ)) * forceMatrixTraceNumerator μ ν band v m px py := by
-  unfold currentBandBlockTrace bandProjectorOperator currentOperator matrixOperator current
-    forceMatrixTraceNumerator
+    Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator μ e v)
+      (bandProjectorOperator band v m px py) (currentOperator ν e v) =
+      (((e ^ 2 : ℝ) : ℂ)) * Algebra.projectorBlockTrace Matrix.trace
+        (bandProjector (oppositeBand band) v m px py) (velocity μ v)
+        (bandProjector band v m px py) (velocity ν v) := by
+  unfold Algebra.projectorBlockTrace bandProjectorOperator currentOperator matrixOperator current
+    Algebra.projectorBlockTrace
   rw [← map_mul, ← map_mul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM]
   simp only [mul_smul_comm, smul_mul_assoc, smul_smul, Matrix.trace_smul, smul_eq_mul,
     Complex.ofReal_pow, Complex.ofReal_neg]
@@ -55,7 +60,9 @@ theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
 Massive-Dirac spectral bridge. -/
 theorem two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_pointwiseBerryCurvature
     (band : TwoBand) (e v m px py : ℝ) (hE : energy v m px py ≠ 0) :
-    2 * (currentBandBlockTrace 0 1 band (oppositeBand band) e v m px py).im /
+    2 * (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v)
+      (bandProjectorOperator band v m px py) (currentOperator 1 e v)).im /
         interbandEnergyGap band v m px py ^ 2 =
       e ^ 2 * (pointwiseEigenbasisData v m px py hE).berryCurvature 0 1 band := by
   rw [currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator 0 1]
