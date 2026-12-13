@@ -35,9 +35,11 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 noncomputable section
 
+local notation "Dₛ" => (SchwartzMap.derivCLM ℂ ℂ).toLinearMap
+
 /-- Kinetic Schrödinger operator `-κ D²` on Schwartz space. -/
 @[expose] noncomputable def kineticOperator (κ : ℝ) : Space →ₗ[ℂ] Space :=
-  (-(κ : ℂ)) • derivative.comp derivative
+  (-(κ : ℂ)) • Dₛ.comp Dₛ
 
 /-- Schrödinger operator with a temperate-growth multiplication potential.
 The explicit growth hypothesis ensures multiplication preserves Schwartz space. -/
@@ -57,7 +59,7 @@ theorem positionOperator_apply (ψ : Space) (x : ℝ) :
 
 /-- Velocity associated with `H = -κ D² + V`, namely `v = -2 i κ D / ℏ`. -/
 @[expose] noncomputable def velocityOperator (ℏ κ : ℝ) : Space →ₗ[ℂ] Space :=
-  ((2 : ℂ) * (Complex.I / (ℏ : ℂ)) * (-(κ : ℂ))) • derivative
+  ((2 : ℂ) * (Complex.I / (ℏ : ℂ)) * (-(κ : ℂ))) • Dₛ
 
 
 /-- A local multiplication potential commutes with every other multiplication operator.
@@ -87,7 +89,7 @@ private theorem heisenberg_localization_of_product_rule
     (ℏ κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
     (M N : Space →ₗ[ℂ] Space) (f : ℝ → ℂ)
     (hM : ∀ ψ x, M ψ x = f x * ψ x)
-    (hD : ∀ ψ, derivative (M ψ) = N ψ + M (derivative ψ)) :
+    (hD : ∀ ψ, Dₛ (M ψ) = N ψ + M (Dₛ ψ)) :
     (Complex.I / (ℏ : ℂ)) • ⁅schrodingerOperator κ potential hpotential, M⁆ =
       (1 / 2 : ℂ) • (N.comp (velocityOperator ℏ κ) + (velocityOperator ℏ κ).comp N) := by
   rw [lie_schrodinger_localization_eq_kinetic κ potential hpotential M f hM]
@@ -101,13 +103,13 @@ private theorem heisenberg_localization_of_product_rule
   module
 
 private theorem derivative_position_apply (ψ : Space) :
-    derivative (positionOperator ψ) = ψ + positionOperator (derivative ψ) := by
+    Dₛ (positionOperator ψ) = ψ + positionOperator (Dₛ ψ) := by
   ext x
   have hc : HasDerivAt (fun y : ℝ => (y : ℂ)) 1 x := by
     simpa using (hasDerivAt_id x).ofReal_comp
   change deriv (fun y : ℝ => (y : ℂ) * ψ y) x =
     ψ x + (x : ℂ) * deriv ψ x
-  simpa only [one_mul] using (hc.mul (SchwartzMap.hasDerivAt ψ x)).deriv
+  simpa only [Pi.mul_apply, one_mul] using (hc.mul (SchwartzMap.hasDerivAt ψ x)).deriv
 
 /-- Velocity is the Heisenberg derivative of position on the common invariant domain. -/
 theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (potential : ℝ → ℂ)
@@ -130,10 +132,10 @@ theorem heisenberg_localization_eq_symmetrized_velocity
     (Complex.I / (ℏ : ℂ)) •
         ⁅schrodingerOperator κ potential hpotential, multiplicationLinear f⁆ =
       (1 / 2 : ℂ) •
-        ((multiplicationLinear (derivative f)).comp (velocityOperator ℏ κ) +
-          (velocityOperator ℏ κ).comp (multiplicationLinear (derivative f))) :=
+        ((multiplicationLinear (Dₛ f)).comp (velocityOperator ℏ κ) +
+          (velocityOperator ℏ κ).comp (multiplicationLinear (Dₛ f))) :=
   heisenberg_localization_of_product_rule ℏ κ potential hpotential
-    (multiplicationLinear f) (multiplicationLinear (derivative f)) f
+    (multiplicationLinear f) (multiplicationLinear (Dₛ f)) f
     (fun _ _ => rfl) (derivative_multiplication_apply f)
 end
 end SchwartzSchrodinger1D
