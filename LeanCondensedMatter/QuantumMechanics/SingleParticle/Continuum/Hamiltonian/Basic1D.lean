@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D
 import Mathlib.Analysis.Distribution.Sobolev
 import Mathlib.LinearAlgebra.LinearPMap
+import Mathlib.Tactic.NormNum
 
 set_option linter.style.header false
 
@@ -48,34 +49,84 @@ theorem l2ToTemperedDistribution1D_injective :
   apply LinearMap.ker_eq_bot.mp
   exact MeasureTheory.Lp.ker_toTemperedDistributionCLM_eq_bot
 
-/-- The natural `H²(ℝ)` domain for the one-dimensional distributional Laplacian, expressed as a
-submodule of the physical `L²` wavefunction space. -/
-noncomputable def continuumH2Domain1D :
+/-- Sobolev regularity of an `L²` wavefunction, as a submodule at arbitrary order. -/
+noncomputable def continuumSobolevDomain1D (s : ℝ) :
     Submodule ℂ ContinuumL2Wavefunction1D where
   carrier := {ψ |
-    TemperedDistribution.MemSobolev (2 : ℝ) 2 (l2ToTemperedDistribution1D ψ)}
+    TemperedDistribution.MemSobolev s 2 (l2ToTemperedDistribution1D ψ)}
   zero_mem' := by
-    change TemperedDistribution.MemSobolev (2 : ℝ) 2 (l2ToTemperedDistribution1D 0)
+    change TemperedDistribution.MemSobolev s 2 (l2ToTemperedDistribution1D 0)
     rw [map_zero]
-    exact TemperedDistribution.memSobolev_fun_zero ℝ ℂ 2 2
+    exact TemperedDistribution.memSobolev_fun_zero ℝ ℂ s 2
   add_mem' := by
     intro ψ φ hψ hφ
-    change TemperedDistribution.MemSobolev (2 : ℝ) 2
+    change TemperedDistribution.MemSobolev s 2
       (l2ToTemperedDistribution1D (ψ + φ))
     rw [map_add]
     exact TemperedDistribution.MemSobolev.add hψ hφ
   smul_mem' := by
     intro c ψ hψ
-    change TemperedDistribution.MemSobolev (2 : ℝ) 2
+    change TemperedDistribution.MemSobolev s 2
       (l2ToTemperedDistribution1D (c • ψ))
     rw [map_smul]
     exact TemperedDistribution.MemSobolev.smul c hψ
+
+/-- The natural kinetic domain is the Sobolev submodule of order two. -/
+noncomputable def continuumH2Domain1D : Submodule ℂ ContinuumL2Wavefunction1D :=
+  continuumSobolevDomain1D 2
 
 @[simp]
 theorem mem_continuumH2Domain1D_iff (ψ : ContinuumL2Wavefunction1D) :
     ψ ∈ continuumH2Domain1D ↔
       TemperedDistribution.MemSobolev (2 : ℝ) 2 (l2ToTemperedDistribution1D ψ) :=
   Iff.rfl
+
+/-- Two weak derivatives imply one weak derivative. -/
+theorem continuumH2Domain1D_le_H1 :
+    continuumH2Domain1D ≤ continuumSobolevDomain1D 1 := by
+  intro ψ hψ
+  exact TemperedDistribution.MemSobolev.mono (by norm_num : (1 : ℝ) ≤ 2)
+    ((mem_continuumH2Domain1D_iff ψ).mp hψ)
+
+private theorem continuumH1Derivative_memSobolev_zero
+    (ψ : continuumSobolevDomain1D 1) :
+    TemperedDistribution.MemSobolev 0 2
+      (∂_{(1 : ℝ)} (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D))) := by
+  have hψ : TemperedDistribution.MemSobolev 1 2
+      (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) := ψ.property
+  simpa using hψ.lineDerivOp (m := (1 : ℝ))
+
+/-- The first distributional derivative on the Sobolev domain of order one, with its unique
+`L²` representative. The derivative along the unit real direction is the spatial derivative. -/
+noncomputable def continuumH1Derivative1D :
+    continuumSobolevDomain1D 1 →ₗ[ℂ] ContinuumL2Wavefunction1D :=
+  (LinearEquiv.ofInjective l2ToTemperedDistribution1D.toLinearMap
+    l2ToTemperedDistribution1D_injective).symm.toLinearMap.comp
+      (((LineDeriv.lineDerivOpCLM ℂ 𝓢'(ℝ, ℂ) (1 : ℝ)).toLinearMap.comp
+        (l2ToTemperedDistribution1D.toLinearMap.comp (continuumSobolevDomain1D 1).subtype)).codRestrict
+          l2ToTemperedDistribution1D.toLinearMap.range (by
+            intro ψ
+            obtain ⟨φ, hφ⟩ := TemperedDistribution.memSobolev_zero_iff.mp
+              (continuumH1Derivative_memSobolev_zero ψ)
+            apply LinearMap.mem_range.mpr
+            refine ⟨φ, ?_⟩
+            change l2ToTemperedDistribution1D φ =
+              ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D))
+            simpa [l2ToTemperedDistribution1D] using hφ.symm))
+
+/-- The derivative represents the distributional derivative, not a selected classical derivative. -/
+theorem l2ToTemperedDistribution1D_continuumH1Derivative1D
+    (ψ : continuumSobolevDomain1D 1) :
+    l2ToTemperedDistribution1D (continuumH1Derivative1D ψ) =
+      ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) := by
+  change l2ToTemperedDistribution1D.toLinearMap
+    ((LinearEquiv.ofInjective l2ToTemperedDistribution1D.toLinearMap
+      l2ToTemperedDistribution1D_injective).symm
+      ((((LineDeriv.lineDerivOpCLM ℂ 𝓢'(ℝ, ℂ) (1 : ℝ)).toLinearMap.comp
+        (l2ToTemperedDistribution1D.toLinearMap.comp (continuumSobolevDomain1D 1).subtype)).codRestrict
+          l2ToTemperedDistribution1D.toLinearMap.range _) ψ)) = _
+  rw [LinearEquiv.ofInjective_symm_apply]
+  rfl
 
 private theorem continuumH2Laplacian_memSobolev_zero (ψ : continuumH2Domain1D) :
     TemperedDistribution.MemSobolev 0 2

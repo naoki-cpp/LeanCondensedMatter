@@ -26,37 +26,6 @@ noncomputable section
 open MeasureTheory
 open scoped Interval
 
-/-- The first spatial derivative of a complex Schwartz wavefunction, still in Schwartz space. -/
-def schwartzSpatialDerivative1D (ψ : SchwartzMap ℝ ℂ) : SchwartzMap ℝ ℂ :=
-  SchwartzMap.derivCLM ℂ ℂ ψ
-
-/-- The second spatial derivative of a complex Schwartz wavefunction, still in Schwartz space. -/
-def schwartzSpatialSecondDerivative1D (ψ : SchwartzMap ℝ ℂ) : SchwartzMap ℝ ℂ :=
-  SchwartzMap.derivCLM ℂ ℂ (schwartzSpatialDerivative1D ψ)
-
-@[simp]
-theorem schwartzSpatialDerivative1D_apply (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
-    schwartzSpatialDerivative1D ψ x = deriv ψ x :=
-  rfl
-
-@[simp]
-theorem schwartzSpatialSecondDerivative1D_apply (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
-    schwartzSpatialSecondDerivative1D ψ x = deriv (schwartzSpatialDerivative1D ψ) x :=
-  rfl
-
-/-- A Schwartz wavefunction has the canonical first derivative at every spatial point. -/
-theorem hasDerivAt_schwartzSpatialDerivative1D (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
-    HasDerivAt (fun y : ℝ => ψ y) (schwartzSpatialDerivative1D ψ x) x := by
-  simpa [schwartzSpatialDerivative1D] using (SchwartzMap.hasDerivAt ψ x)
-
-/-- The first Schwartz derivative has the canonical second derivative at every spatial point. -/
-theorem hasDerivAt_schwartzSpatialSecondDerivative1D (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
-    HasDerivAt (fun y : ℝ => schwartzSpatialDerivative1D ψ y)
-      (schwartzSpatialSecondDerivative1D ψ x) x := by
-  change HasDerivAt (schwartzSpatialDerivative1D ψ)
-    (deriv (schwartzSpatialDerivative1D ψ) x) x
-  exact SchwartzMap.hasDerivAt (schwartzSpatialDerivative1D ψ) x
-
 /-- Pointwise Schrödinger continuity with all spatial differentiability supplied by a Schwartz
 wavefunction. Only the time-slice differentiability and pointwise equation of motion remain
 explicit. -/
@@ -67,15 +36,15 @@ theorem oneDimensional_schrodinger_continuity_of_schwartz
     (htime : HasDerivAt ψTime ψt t)
     (hschrodinger :
       Complex.I * (ℏ : ℂ) * ψt =
-        -(κ : ℂ) * schwartzSpatialSecondDerivative1D ψSpace x +
+        -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψSpace) x +
           (potential : ℂ) * ψSpace x) :
     deriv (fun s => probabilityDensityValue (ψTime s)) t +
       deriv (fun y => probabilityCurrentValue1D ℏ κ (ψSpace y)
-        (schwartzSpatialDerivative1D ψSpace y)) x = 0 := by
+        (SchwartzMap.derivCLM ℂ ℂ ψSpace y)) x = 0 := by
   exact oneDimensional_schrodinger_continuity ℏ κ potential hℏ hsame
     htime
-    (hasDerivAt_schwartzSpatialDerivative1D ψSpace x)
-    (hasDerivAt_schwartzSpatialSecondDerivative1D ψSpace x)
+    (SchwartzMap.hasDerivAt ψSpace x)
+    (SchwartzMap.hasDerivAt (SchwartzMap.derivCLM ℂ ℂ ψSpace) x)
     hschrodinger
 
 /-- Interval weak Schrödinger continuity with all spatial differentiability supplied by a Schwartz
@@ -87,23 +56,23 @@ theorem schrodinger_weak_continuity_interval_of_schwartz
     (htest : ∀ x ∈ Set.uIcc a b, HasDerivAt test (testDerivative x) x)
     (hschrodinger : ∀ x,
       Complex.I * (ℏ : ℂ) * ψt x =
-        -(κ : ℂ) * schwartzSpatialSecondDerivative1D ψ x +
+        -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x +
           (potential x : ℂ) * ψ x)
     (htestIntegrable : IntervalIntegrable testDerivative volume a b)
     (hcurrentIntegrable : IntervalIntegrable
       (fun x => probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
-        (schwartzSpatialSecondDerivative1D ψ x)) volume a b) :
+        (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x)) volume a b) :
     (∫ x in a..b, test x * probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
       (∫ x in a..b, testDerivative x * probabilityCurrentValue1D ℏ κ (ψ x)
-            (schwartzSpatialDerivative1D ψ x)) -
+            (SchwartzMap.derivCLM ℂ ℂ ψ x)) -
         weightedBoundaryCurrent1D a b test
           (fun x => probabilityCurrentValue1D ℏ κ (ψ x)
-            (schwartzSpatialDerivative1D ψ x)) := by
+            (SchwartzMap.derivCLM ℂ ℂ ψ x)) := by
   apply schrodinger_weak_continuity_interval a b ℏ κ hℏ htest
   · intro x _
-    exact hasDerivAt_schwartzSpatialDerivative1D ψ x
+    exact SchwartzMap.hasDerivAt ψ x
   · intro x _
-    exact hasDerivAt_schwartzSpatialSecondDerivative1D ψ x
+    exact SchwartzMap.hasDerivAt (SchwartzMap.derivCLM ℂ ℂ ψ) x
   · exact hschrodinger
   · exact htestIntegrable
   · exact hcurrentIntegrable

@@ -1,5 +1,7 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Probability1D
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Complex.RealDeriv
 
 set_option linter.style.header false
 
@@ -14,8 +16,10 @@ conservation of total Born probability.  The dynamics-independent bridges
 for `L²` wavefunctions and their Schwartz specialization are owned below dynamics in the
 `L²` probability bridge layer.
 
-No pointwise time derivative is inferred from strong `L²` differentiability. The finer connection
-to the local continuity equation remains a separate representative-regularity layer.
+The smeared density is differentiated directly as a bounded multiplication expectation using
+strong Hilbert-space differentiation on the Hamiltonian domain. No pointwise time derivative
+or Schwartz-valued trajectory is assumed. The spatial Green identity converting the kinetic
+matrix element into the first-derivative current is a separate analytic step.
 -/
 
 namespace QuantumMechanics
@@ -52,6 +56,46 @@ theorem ContinuumSchrodingerEvolution1D.totalProbability1D_schwartz_eq_initial
   rw [totalProbability1D_schwartz_eq_toLp_norm_sq,
     totalProbability1D_schwartz_eq_toLp_norm_sq]
   rw [hrep t, evolution.norm_propagator_apply]
+
+/-- The bounded real-test probability density has a strong-time derivative on the Hamiltonian
+domain. This is the weak density-rate identity before spatial integration by parts. -/
+theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
+    (t : ℝ) (ψ : continuumH2Domain1D) (test : ℝ → ℝ)
+    (htest : MemLp (fun x => (test x : ℂ)) ∞ (volume : Measure ℝ)) :
+    HasDerivAt
+      (fun τ => wholeSpaceSmearedProbabilityDensity1D test
+        (fun x => evolution.propagator τ (ψ : ContinuumL2Wavefunction1D) x))
+      ((inner ℂ (evolution.propagator t (ψ : ContinuumL2Wavefunction1D))
+        (l2MultiplicationOperator1D (realLInfMultiplier1D test htest)
+          (-(Complex.I / (evolution.hbar : ℂ)) •
+            continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
+              ⟨evolution.propagator t (ψ : ContinuumL2Wavefunction1D),
+                evolution.preserves_domain t ψ⟩)) +
+        inner ℂ (-(Complex.I / (evolution.hbar : ℂ)) •
+          continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
+            ⟨evolution.propagator t (ψ : ContinuumL2Wavefunction1D),
+              evolution.preserves_domain t ψ⟩)
+          (l2MultiplicationOperator1D (realLInfMultiplier1D test htest)
+            (evolution.propagator t (ψ : ContinuumL2Wavefunction1D)))).re) t := by
+  let M := l2MultiplicationOperator1D (realLInfMultiplier1D test htest)
+  have hψ := evolution.hasDerivAt_propagator_apply t ψ
+  have hM := (M.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t hψ
+  have hinner := HasDerivAt.inner ℂ hψ hM
+  have hreal := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t hinner
+  have hfun : (fun τ => (inner ℂ
+      (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D))
+      (M (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D)))).re) =
+      (fun τ => wholeSpaceSmearedProbabilityDensity1D test
+        (fun x => evolution.propagator τ (ψ : ContinuumL2Wavefunction1D) x)) := by
+    funext τ
+    dsimp only [M]
+    rw [inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D]
+    simp
+  change HasDerivAt (fun τ => (inner ℂ
+    (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D))
+    (M (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D)))).re) _ t at hreal
+  rw [hfun] at hreal
+  exact hreal
 
 end
 end Continuum
