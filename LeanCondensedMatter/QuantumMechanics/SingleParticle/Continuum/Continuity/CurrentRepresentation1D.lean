@@ -18,8 +18,8 @@ For a wavefunction and an operator image in Schwartz space, the local real expec
 density is `Re (star ψ * χ)`. In particular, the probability current is the real local
 expectation density of the Schrödinger velocity; its charge multiple and usual differential
 formula follow from this definition. Real Schwartz densities pair with real test functions by
-integration. The weak continuity identity and the vanishing integrated divergence use
-Schwartz integration by parts.
+integration. The classical integrated divergence uses Schwartz regularity. The weak continuity of the
+actual Hilbert-space evolution is owned by `Evolution/Probability1D` and uses Sobolev regularity.
 -/
 
 namespace QuantumMechanics
@@ -97,19 +97,6 @@ theorem schwartzProbabilityCurrent1D_apply
   exact (probabilityCurrentValue1D_eq_velocityExpectation ℏ κ
     (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x)).symm
 
-/-- Charge current obtained by scaling the bundled Schwartz probability current by `q`. -/
-noncomputable def schwartzChargeCurrent1D
-    (q ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) : SchwartzMap ℝ ℝ :=
-  q • schwartzProbabilityCurrent1D ℏ κ ψ
-
-@[simp]
-theorem schwartzChargeCurrent1D_apply
-    (q ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
-    schwartzChargeCurrent1D q ℏ κ ψ x =
-      chargeCurrentValue1D q ℏ κ (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x) := by
-  change q * schwartzProbabilityCurrent1D ℏ κ ψ x = _
-  exact congrArg (fun j : ℝ => q * j) (schwartzProbabilityCurrent1D_apply ℏ κ ψ x)
-
 /-- Spatial differentiation of the bundled Schwartz probability current gives the standard
 probability-current divergence. -/
 theorem deriv_schwartzProbabilityCurrent1D
@@ -122,47 +109,6 @@ theorem deriv_schwartzProbabilityCurrent1D
   exact (hasDerivAt_probabilityCurrentValue1D ℏ κ
     (SchwartzMap.hasDerivAt ψ x)
     (SchwartzMap.hasDerivAt (SchwartzMap.derivCLM ℂ ℂ ψ) x)).deriv
-
-/-- Whole-space weak Schrödinger continuity for an arbitrary real Schwartz test function.
-
-The right-hand side is exactly the transport functional represented by the bundled local
-probability-current density. No separate spatial integrability or boundary assumptions are needed
-because both the test and current are Schwartz functions. -/
-theorem schrodinger_weak_continuity_wholeSpace_of_schwartz
-    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0)
-    (test : SchwartzMap ℝ ℝ) (ψ : SchwartzMap ℝ ℂ)
-    {ψt : ℝ → ℂ} {potential : ℝ → ℝ}
-    (hschrodinger : ∀ x,
-      Complex.I * (ℏ : ℂ) * ψt x =
-        -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x +
-          (potential x : ℂ) * ψ x) :
-    (∫ x, test x * probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
-      ∫ x, deriv test x * schwartzProbabilityCurrent1D ℏ κ ψ x := by
-  let current := schwartzProbabilityCurrent1D ℏ κ ψ
-  have hpointwise : ∀ x,
-      probabilityDensityTimeDerivativeValue (ψ x) (ψt x) = -deriv current x := by
-    intro x
-    have hbalance := probability_continuity_balance_of_schrodinger
-      ℏ κ (potential x) (ψ x) (ψt x)
-        (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) hℏ (hschrodinger x)
-    have hcurrent : deriv current x =
-        probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
-          (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) := by
-      simpa [current] using deriv_schwartzProbabilityCurrent1D ℏ κ ψ x
-    rw [← hcurrent] at hbalance
-    linarith
-  calc
-    (∫ x, test x * probabilityDensityTimeDerivativeValue (ψ x) (ψt x)) =
-        ∫ x, -(test x * deriv current x) := by
-      apply integral_congr_ae
-      filter_upwards with x
-      rw [hpointwise x]
-      ring
-    _ = -(∫ x, test x * deriv current x) := by
-      rw [integral_neg]
-    _ = ∫ x, deriv test x * current x := by
-      rw [SchwartzMap.integral_mul_deriv_eq_neg_deriv_mul test current]
-      simp
 
 /-- The probability-current divergence integrates to zero for a Schwartz wavefunction:
 the bundled current and its derivative are both integrable on the real line. -/
