@@ -117,9 +117,7 @@ theorem spectralParameterOfRegulator_sub_real_ne_zero
     (energy regulator eigenvalue : ℝ) (hregulator : regulator ≠ 0) :
     spectralParameterOfRegulator energy regulator - (eigenvalue : ℂ) ≠ 0 := by
   intro hzero
-  have him : regulator = 0 := by
-    simpa [spectralParameterOfRegulator] using congrArg Complex.im hzero
-  exact hregulator him
+  exact hregulator (by simpa using congrArg Complex.im hzero)
 
 /-- Side-indexed spectral parameter `E + iγˢ`, where `γˢ = side.regulator η`. -/
 def spectralParameter (side : SpectralSide) (energy broadening : ℝ) : ℂ :=
@@ -165,12 +163,9 @@ theorem spectralShift_mul_resolvent_spectralParameterOfRegulator
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     (algebraMap ℂ (H →L[ℂ] H) (spectralParameterOfRegulator energy regulator) - hamiltonian) *
         resolvent hamiltonian (spectralParameterOfRegulator energy regulator) = 1 := by
-  have hres : spectralParameterOfRegulator energy regulator ∈ resolventSet ℂ hamiltonian :=
-    spectrum.notMem_iff.mp (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
-      hamiltonian hself (spectralParameterOfRegulator energy regulator)
-      (by rw [spectralParameterOfRegulator_im]; exact hregulator))
-  rw [spectrum.resolvent_eq hres]
-  exact hres.mul_val_inv
+  exact Ring.mul_inverse_cancel _ (spectrum.notMem_iff.mp
+    (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero hamiltonian hself
+      (spectralParameterOfRegulator energy regulator) (by simpa using hregulator)))
 
 /-- For an arbitrary nonzero signed regulator, its resolvent multiplied by the spectral shift is
 the identity. -/
@@ -180,12 +175,9 @@ theorem resolvent_spectralParameterOfRegulator_mul_spectralShift
     resolvent hamiltonian (spectralParameterOfRegulator energy regulator) *
         (algebraMap ℂ (H →L[ℂ] H) (spectralParameterOfRegulator energy regulator) - hamiltonian) =
       1 := by
-  have hres : spectralParameterOfRegulator energy regulator ∈ resolventSet ℂ hamiltonian :=
-    spectrum.notMem_iff.mp (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
-      hamiltonian hself (spectralParameterOfRegulator energy regulator)
-      (by rw [spectralParameterOfRegulator_im]; exact hregulator))
-  rw [spectrum.resolvent_eq hres]
-  exact hres.val_inv_mul
+  exact Ring.inverse_mul_cancel _ (spectrum.notMem_iff.mp
+    (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero hamiltonian hself
+      (spectralParameterOfRegulator energy regulator) (by simpa using hregulator)))
 
 /-- Uniform resolvent norm bound for a bounded self-adjoint Hamiltonian at any nonzero
 signed regulator: no spectral gap or finite-dimensionality is needed. -/
@@ -285,10 +277,8 @@ theorem spectralShift_mul_spectralResolvent
     (energy broadening : ℝ) (hbroadening : broadening ≠ 0) :
     (algebraMap ℂ (H →L[ℂ] H) (spectralParameter side energy broadening) - hamiltonian) *
         spectralResolvent side hamiltonian energy broadening = 1 := by
-  simpa only [spectralResolvent, spectralParameter] using
-    spectralShift_mul_resolvent_spectralParameterOfRegulator
-      hamiltonian hself energy (side.regulator broadening)
-      (side.regulator_ne_zero hbroadening)
+  exact spectralShift_mul_resolvent_spectralParameterOfRegulator hamiltonian hself energy
+    (side.regulator broadening) (side.regulator_ne_zero hbroadening)
 
 /-- The canonical spectral resolvent multiplied by its side-indexed shift is the identity. -/
 theorem spectralResolvent_mul_spectralShift
@@ -297,10 +287,8 @@ theorem spectralResolvent_mul_spectralShift
     spectralResolvent side hamiltonian energy broadening *
         (algebraMap ℂ (H →L[ℂ] H) (spectralParameter side energy broadening) - hamiltonian) =
       1 := by
-  simpa only [spectralResolvent, spectralParameter] using
-    resolvent_spectralParameterOfRegulator_mul_spectralShift
-      hamiltonian hself energy (side.regulator broadening)
-      (side.regulator_ne_zero hbroadening)
+  exact resolvent_spectralParameterOfRegulator_mul_spectralShift hamiltonian hself energy
+    (side.regulator broadening) (side.regulator_ne_zero hbroadening)
 
 end
 end Transport
