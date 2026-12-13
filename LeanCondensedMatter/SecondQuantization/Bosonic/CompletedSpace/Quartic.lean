@@ -37,63 +37,6 @@ noncomputable def completedQuarticVertexOperator (q : Common.QuarticVertexLabel 
       ((completedAnnihilate (q.annihilationModes 1)).compOnNaturalDomain
         (completedAnnihilate (q.annihilationModes 0))))
 
-
-private theorem algebraicToCompleted_mem_completedCreateDomain
-    (i : Mode) (x : FockSpace Mode) :
-    algebraicToCompleted x ∈ (completedCreate i).domain := by
-  change Common.algebraicToCompleted x ∈
-    Common.completedDiagonalDomain
-      (fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ))
-  exact Common.algebraicToCompleted_mem_completedDiagonalDomain _ x
-
-private theorem algebraicToCompleted_mem_completedAnnihilateDomain
-    (i : Mode) (x : FockSpace Mode) :
-    algebraicToCompleted x ∈ (completedAnnihilate i).domain := by
-  change Common.algebraicToCompleted x ∈
-    Common.completedDiagonalDomain
-      (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))
-  exact Common.algebraicToCompleted_mem_completedDiagonalDomain _ x
-
-private theorem completedCreate_algebraicToCompleted
-    (i : Mode) (x : FockSpace Mode)
-    (h : algebraicToCompleted x ∈ (completedCreate i).domain) :
-    completedCreate i ⟨algebraicToCompleted x, h⟩ =
-      algebraicToCompleted (create i x) := by
-  have hcore :=
-    congrArg (fun f : FockSpace Mode →ₗ[ℂ] CompletedFockSpace Mode => f x)
-      (completedCreate_comp_algebraicCore i)
-  change
-    (completedCreate i).toFun
-        (Common.algebraicToCompletedDiagonalDomain
-          (fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ)) x) =
-      algebraicToCompleted (create i x) at hcore
-  have hdomain :
-      Common.algebraicToCompletedDiagonalDomain
-          (fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ)) x =
-        ⟨algebraicToCompleted x, h⟩ := Subtype.ext rfl
-  rw [hdomain] at hcore
-  exact hcore
-
-private theorem completedAnnihilate_algebraicToCompleted
-    (i : Mode) (x : FockSpace Mode)
-    (h : algebraicToCompleted x ∈ (completedAnnihilate i).domain) :
-    completedAnnihilate i ⟨algebraicToCompleted x, h⟩ =
-      algebraicToCompleted (annihilate i x) := by
-  have hcore :=
-    congrArg (fun f : FockSpace Mode →ₗ[ℂ] CompletedFockSpace Mode => f x)
-      (completedAnnihilate_comp_algebraicCore i)
-  change
-    (completedAnnihilate i).toFun
-        (Common.algebraicToCompletedDiagonalDomain
-          (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ)) x) =
-      algebraicToCompleted (annihilate i x) at hcore
-  have hdomain :
-      Common.algebraicToCompletedDiagonalDomain
-          (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ)) x =
-        ⟨algebraicToCompleted x, h⟩ := Subtype.ext rfl
-  rw [hdomain] at hcore
-  exact hcore
-
 /-- The algebraic-core intertwining property is stable under natural-domain composition.
 Each input core vector lies in the right operator's domain, and its image lies in the left
 operator's domain, so no unrestricted composition of unbounded operators is assumed. -/
@@ -132,34 +75,22 @@ private theorem completedQuarticVertexOperator_algebraicCore_aux
     ∃ h : algebraicToCompleted x ∈ (completedQuarticVertexOperator q).domain,
       completedQuarticVertexOperator q ⟨algebraicToCompleted x, h⟩ =
         algebraicToCompleted (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q x) := by
-  let p1 := (completedAnnihilate (q.annihilationModes 1)).compOnNaturalDomain
-    (completedAnnihilate (q.annihilationModes 0))
-  let a1 := (annihilate (q.annihilationModes 1)).comp (annihilate (q.annihilationModes 0))
-  have hp1 (y : FockSpace Mode) :
-      ∃ h : algebraicToCompleted y ∈ p1.domain,
-        p1 ⟨algebraicToCompleted y, h⟩ = algebraicToCompleted (a1 y) := by
-    exact compOnNaturalDomain_algebraicCore
-      (completedAnnihilate (q.annihilationModes 1)) (completedAnnihilate (q.annihilationModes 0))
-      (annihilate (q.annihilationModes 1)) (annihilate (q.annihilationModes 0))
-      (fun z => ⟨algebraicToCompleted_mem_completedAnnihilateDomain (q.annihilationModes 1) z,
-        completedAnnihilate_algebraicToCompleted (q.annihilationModes 1) z _⟩)
-      (fun z => ⟨algebraicToCompleted_mem_completedAnnihilateDomain (q.annihilationModes 0) z,
-        completedAnnihilate_algebraicToCompleted (q.annihilationModes 0) z _⟩) y
-  let p2 := (completedCreate (q.creationModes 1)).compOnNaturalDomain p1
-  let a2 := (create (q.creationModes 1)).comp a1
-  have hp2 (y : FockSpace Mode) :
-      ∃ h : algebraicToCompleted y ∈ p2.domain,
-        p2 ⟨algebraicToCompleted y, h⟩ = algebraicToCompleted (a2 y) := by
-    exact compOnNaturalDomain_algebraicCore (completedCreate (q.creationModes 1)) p1
-      (create (q.creationModes 1)) a1
-      (fun z => ⟨algebraicToCompleted_mem_completedCreateDomain (q.creationModes 1) z,
-        completedCreate_algebraicToCompleted (q.creationModes 1) z _⟩)
-      hp1 y
-  exact compOnNaturalDomain_algebraicCore (completedCreate (q.creationModes 0)) p2
-    (create (q.creationModes 0)) a2
-    (fun z => ⟨algebraicToCompleted_mem_completedCreateDomain (q.creationModes 0) z,
-      completedCreate_algebraicToCompleted (q.creationModes 0) z _⟩)
-    hp2 x
+  have hCreate (i : Mode) (y : FockSpace Mode) :
+      ∃ h : algebraicToCompleted y ∈ (completedCreate i).domain,
+        completedCreate i ⟨algebraicToCompleted y, h⟩ = algebraicToCompleted (create i y) :=
+    ⟨Common.algebraicToCompleted_mem_completedDiagonalDomain
+      (fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ)) y,
+      LinearMap.congr_fun (completedCreate_comp_algebraicCore i) y⟩
+  have hAnnihilate (i : Mode) (y : FockSpace Mode) :
+      ∃ h : algebraicToCompleted y ∈ (completedAnnihilate i).domain,
+        completedAnnihilate i ⟨algebraicToCompleted y, h⟩ = algebraicToCompleted (annihilate i y) :=
+    ⟨Common.algebraicToCompleted_mem_completedDiagonalDomain
+      (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ)) y,
+      LinearMap.congr_fun (completedAnnihilate_comp_algebraicCore i) y⟩
+  exact compOnNaturalDomain_algebraicCore _ _ _ _ (hCreate (q.creationModes 0))
+    (compOnNaturalDomain_algebraicCore _ _ _ _ (hCreate (q.creationModes 1))
+      (compOnNaturalDomain_algebraicCore _ _ _ _
+        (hAnnihilate (q.annihilationModes 1)) (hAnnihilate (q.annihilationModes 0)))) x
 
 /-- Every finite-support algebraic bosonic Fock vector lies in the exact domain of every completed
 quartic vertex. -/
