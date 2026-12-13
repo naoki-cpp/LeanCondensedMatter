@@ -407,19 +407,5 @@ theorem ExternalInsertionDiagram.heq_of_fields
   exact heq_of_eq (ExternalInsertionDiagram.ext
     (eq_of_heq he) (eq_of_heq hv) (eq_of_heq hp))
 
-/-- Connectivity is invariant under transport of the diagram's finite indices. -/
-theorem ExternalInsertionDiagram.preconnected_of_heq
-    {ExternalLabel InternalLabel : Type*} {E₁ E₂ n : ℕ}
-    {S₁ S₂ : Finset (Fin n)}
-    (hE : E₁ = E₂) (hS : S₁ = S₂)
-    (p : ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁)
-    (q : ExternalInsertionDiagram ExternalLabel InternalLabel E₂ n S₂)
-    (h : HEq p q) (hp : p.vertexGraph.Preconnected) :
-    q.vertexGraph.Preconnected := by
-  cases hE
-  cases hS
-  rw [← eq_of_heq h]
-  exact hp
-
 end Common
 end SecondQuantization

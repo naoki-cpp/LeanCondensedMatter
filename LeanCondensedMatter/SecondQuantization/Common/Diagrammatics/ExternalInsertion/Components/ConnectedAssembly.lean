@@ -58,22 +58,6 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
     funext B
     exact Subtype.ext (congrFun hf B)
   · rintro ⟨d, hlayout⟩
-    have hVac := ExternalInsertion.hasNoVacuumComponent_of_partition_eq π heven σ S d.vertexGraph hlayout
-    have hext := ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph hlayout
-    let r : d.vertexGraph.componentPartition.parts ≃ π.parts :=
-      (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
-        (Equiv.subtypeEquivRight (fun _ => by rw [hext]))
-    let C (B : π.parts) := r.symm B
-    have hC (B : π.parts) : (C B).1.toLeft = B.1 := by
-      have h := vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac (C B)
-      change ((r (C B) : π.parts) : Finset (Fin (2 * E))) = _ at h
-      rw [show r (C B) = B from r.apply_symm_apply B] at h
-      exact h.symm
-    have hsector (B : π.parts) :
-        interactionSector (C B).1 = ExternalInsertion.interactionBlock σ S B :=
-      ExternalInsertion.componentInteractionSector_eq π heven σ S d hlayout (C B) B (hC B)
-    have hcount (B : π.parts) : d.externalPairCount (C B) = B.1.card / 2 :=
-      congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) (hC B)
     let e := ExternalInsertion.legEquiv π heven σ S
     let P := d.pairing.transport e.symm
     have howner (p : Fin (2 * (2 * S.card + E))) :
@@ -94,17 +78,6 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
         (fun i => d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩))
         (fun v => d.vertexLabel ((ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩))
         (P.sigmaFiberPairing hP B)
-    have hpartner (B : π.parts)
-        (p : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
-        d.pairing.partner (e.symm ⟨B, p⟩) =
-          e.symm ⟨B, (F B).pairing.partner p⟩ := by
-      simp only [F, ExternalInsertionDiagram.ofData_pairing]
-      apply e.injective
-      rw [Equiv.apply_symm_apply]
-      exact P.sigmaFiberPairing_partner hP B p
-    have hF (B : π.parts) : HEq (d.restrictComponent (C B)) (F B) :=
-      ExternalInsertion.restrictComponent_heq_of_coordinates π heven σ S d hlayout
-        (C B) B (hC B) (F B) (fun _ => rfl) (fun _ => rfl) (hpartner B)
     have hRound : (ExternalInsertion.assembleDiagram π heven σ) S F = d := by
       apply ExternalInsertionDiagram.ext
       · funext i
@@ -114,11 +87,20 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
       · simp only [ExternalInsertion.assembleDiagram, ExternalInsertionDiagram.ofData_pairing, F]
         rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
         exact d.pairing.transport_symm_transport e.symm
-    refine ⟨fun B => ⟨F B, ?_⟩, ?_⟩
-    · exact ExternalInsertionDiagram.preconnected_of_heq
-        (hcount B) (hsector B) (d.restrictComponent (C B)) (F B) (hF B)
-        (d.restrictComponent_preconnected (C B))
-    · exact Subtype.ext hRound
+    refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩
+    apply PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected
+      (fun C => (F C).pairing) e (ExternalInsertion.vertexEquiv π heven σ S)
+      externalInsertionVertexOfLeg (fun _ => externalInsertionVertexOfLeg)
+      (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ S) ?_ B
+    intro u v huv
+    have hr : d.vertexGraph.Reachable u v := by
+      apply (d.vertexGraph.mem_componentBlock v u).1
+      change u ∈ d.vertexGraph.componentPartition.part v
+      rw [hlayout, ExternalInsertion.mem_vertexPartition_part π heven σ]
+      exact huv.symm
+    rw [← hRound] at hr
+    simpa only [ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram,
+      ExternalInsertionDiagram.ofData_pairing] using hr
 
 end
 

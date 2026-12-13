@@ -90,29 +90,18 @@ theorem ExternalInsertion.componentDiagramLeg_eq_blockLeg
     rw [d.legInComponent_iff_vertex_mem C.2 i,
       (ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hpart C B hB,
       (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
-  let T := (((ExternalInsertion.legEquiv π heven σ) S).subtypeEquiv hleg).trans
-    (Equiv.sigmaSubtype B)
-  let c := (d.componentBlockLegEquiv C).symm.trans T
-  have hbridge (i : Fin (2 * (2 * (interactionSector C.1).card + d.externalPairCount C))) :
-      ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, c i⟩ = d.componentDiagramLeg C i := by
-    change (T.symm (c i)).1 = ((d.componentBlockLegEquiv C).symm i).1
-    rw [show c i = T ((d.componentBlockLegEquiv C).symm i) from rfl,
-      Equiv.symm_apply_apply]
-  have hc : StrictMono c := by
-    intro i j hij
-    apply ((ExternalInsertion.blockLegEmbedding_strictMono π heven σ) S B).lt_iff_lt.mp
-    rw [hbridge i, hbridge j]
-    exact d.componentLegShuffle.strictMono C hij
-  let iso : Fin (2 * (2 * (interactionSector C.1).card + d.externalPairCount C)) ≃o
-      Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2)) :=
-    { toEquiv := c
-      map_rel_iff' := by
-        intro a b
-        exact hc.le_iff_le }
-  have hp : c ((finCongr h).symm p) = p :=
-    (Fin.ext (Fin.coe_orderIso_apply iso ((finCongr h).symm p))).trans
-      ((finCongr h).apply_symm_apply p)
-  simpa only [hp] using (hbridge ((finCongr h).symm p)).symm
+  have hm : StrictMono (fun i => d.componentDiagramLeg C ((finCongr h).symm i)) :=
+    (d.componentLegShuffle.strictMono C).comp (fun _ _ hij => hij)
+  apply congrFun (StrictMono.eq_of_fin_range_subset hm
+    (ExternalInsertion.blockLegEmbedding_strictMono π heven σ S B) ?_) p
+  intro i
+  let l := (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩
+  have hl : d.legInComponent C.1 l := (hleg l).2 (by
+    dsimp only [l]
+    rw [Equiv.apply_symm_apply])
+  refine ⟨finCongr h (d.componentBlockLegEquiv C ⟨l, hl⟩), ?_⟩
+  rw [Equiv.symm_apply_apply]
+  exact congrArg Subtype.val ((d.componentBlockLegEquiv C).symm_apply_apply ⟨l, hl⟩)
 
 /-- Equal finite supports allow pointwise equality of dependent subtype
 functions to be promoted to heterogeneous equality of the functions. -/
