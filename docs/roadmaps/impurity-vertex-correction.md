@@ -24,8 +24,15 @@ layers unless separately identified with exact averages.
 advanced side by adjoint. Algebraic consequences such as the matching second-moment difference
 relation are exact once those data are supplied.
 
-The module does not prove existence, uniqueness, or convergence of the nonlinear SCBA fixed point,
-and does not identify an SCBA Green operator with the exact disorder-averaged Green operator.
+At fixed broadening `η > 0` with `‖C₂‖ η⁻² < 1`,
+`existsUnique_dissipative_scbaSolution_of_contracting` selects a unique solution with
+`Im Gᴿ ≤ 0`. The SCBA update contracts on the closed set of dissipative self-energies;
+Mathlib’s `ContractingWith.fixedPoint_unique'` identifies the self-energy, and uniqueness of
+the inverse identifies the Green operator. This does not require finite-dimensional state space.
+The sign convention corresponds to `m = -Gᴿ`, `a = H₀`, `S = C₂` in
+[Alt, Erdős and Krüger, Eq. (1.1)](https://doi.org/10.4171/dm/780). The local contraction
+argument does not establish the full upper-half-plane result of that setting, nor equality
+with the exact disorder average.
 
 ## Ladder boundary
 
@@ -79,8 +86,7 @@ Ward--Takahashi identity.
 ## Open work
 - connect a corrected vertex to Kubo--Bastin/Středa conductivity with source, contact, and tensor
   normalization assumptions stated explicitly;
-- justify nonlinear SCBA existence/convergence and dressed-ladder convergence beyond the
-  finite clean-ladder smallness regime;
+- extend dissipative SCBA well-posedness beyond the contraction regime and justify
+  dressed-ladder convergence beyond the finite clean-ladder bound;
 - crossed diagrams, weak localization, skew scattering, and side-jump decompositions;
-- trace-per-unit-volume, thermodynamic, DC, and zero-broadening limits;
-- infinite-dimensional nonlinear SCBA fixed-point analysis.
+- trace-per-unit-volume, thermodynamic, DC, and zero-broadening limits.

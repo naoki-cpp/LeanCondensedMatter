@@ -232,10 +232,11 @@ measure. Crossed real-space Fourier blocks retain their momentum measure upstrea
 
 ## SCBA and ladder boundary
 
-SCBA stores supplied self-consistent approximation data using the same exact second-moment action
-`C₂`; it does not assert existence of the nonlinear fixed point or equality with the exact disorder
-average. Because the supplied fixed-point data distinguish physical retarded and advanced branches,
-SCBA remains explicitly `SpectralSide`-aware.
+SCBA stores algebraic retarded fixed-point data using the same exact second-moment action
+`C₂` and derives the advanced side by adjoint. The spectral label alone does not impose
+dissipativity. For fixed `η > 0` and `‖C₂‖ η⁻² < 1`, the
+[SCBA contraction theorem](impurity-vertex-correction.md#scba-boundary) selects a unique
+dissipative solution, not an identification with the exact disorder average.
 
 `Disorder.Ladder` owns the reusable retarded-advanced action
 
@@ -248,7 +249,7 @@ together with finite iteration and conditional resummation/uniqueness under the 
 not public APIs. For the clean finite-ensemble ladder, `Disorder.LadderNormBound` proves
 Neumann invertibility under `q = M²/(|γL||γR|) < 1` and bounds the resummed tail;
 `Disorder.ConnectedLadderNormBound` controls the exact covariance comparison for centered disorder.
-General supplied dressed-ladder convergence and nonlinear SCBA existence/convergence remain open.
+General dressed-ladder convergence and SCBA well-posedness outside the contraction regime remain open.
 A **finite, conditional charge-vertex Ward-consistency identity** is already proved in `Disorder.Ward` from supplied SCBA inverse/fixed-point data, a charge symmetry of the common second-moment action, and `IsUnit (1 - L_RA)`; see the [impurity vertex-correction roadmap](impurity-vertex-correction.md#conservation-bridge). This is not a full electromagnetic Ward–Takahashi identity, a derivation of nonlinear SCBA existence, or a conductivity/DC-limit theorem.
 
 ## Proved model-specific checkpoints
@@ -309,8 +310,8 @@ thermodynamic/DC limit.
 - vertex-corrected Kubo–Bastin/Středa conductivity with stated source/contact assumptions;
 - trace per unit volume and controlled thermodynamic limits;
 - justified DC and zero-broadening limits;
-- nonlinear SCBA existence/convergence and dressed-ladder convergence beyond the proved
-  fixed-regulator finite clean-ladder smallness regime;
+- SCBA well-posedness beyond the contraction regime and dressed-ladder convergence beyond
+  the fixed-regulator clean-ladder bound;
 - controlled two-particle vertex and error-to-Hall-response estimates, including physical
   continuum-disorder matching and noncommuting regulator/DC limits;
 - exact two-Green connected insertion to diagrammatic non-crossing / diffuson and full Kubo
