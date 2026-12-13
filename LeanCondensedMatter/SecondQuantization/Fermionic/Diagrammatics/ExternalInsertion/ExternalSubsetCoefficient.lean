@@ -135,42 +135,9 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
             d.1.1.dysonAmplitude ε β g times else 0 := by
   classical
   let S : Finset (Fin n) := Finset.univ
-  let canonical : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
   let P := {d : {d : ExternalInsertionWickDiagram Mode K n //
     HasNoVacuumComponent d.vertexGraph} //
     externalComponentPartition d.1.vertexGraph = π}
-  let A (d : P) (order : Fin S.card ≃ ↥S) : ℂ :=
-    if d.1.1.externalLabel = labels then
-      d.1.1.orderedDysonAmplitude ε β g times order else 0
-  let C (d : P) : ℂ :=
-    if d.1.1.externalLabel = labels then d.1.1.dysonAmplitude ε β g times else 0
-  have horder (order : Fin S.card ≃ ↥S) :
-      (∑ d : P, C d) = ∑ d : P, A d order := by
-    let e := canonical.symm.trans order
-    let φ : P ≃ P :=
-      ExternalInsertionDiagram.fixedPartitionVacuumFreeSlotCongrEquiv
-        (ExternalLabel := Common.FieldLabel Mode)
-        (InternalLabel := QuarticVertexLabel Mode) e π
-    have he : canonical.trans e = order := by
-      ext i
-      simp [e]
-    refine Fintype.sum_equiv φ C (fun d => A d order) ?_
-    intro d
-    change (if d.1.1.externalLabel = labels then
-        d.1.1.dysonAmplitude ε β g times else 0) =
-      (if (d.1.1.slotCongr e).externalLabel = labels then
-        ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.1.slotCongr e)
-          ε β g times order else 0)
-    rw [ExternalInsertionDiagram.slotCongr_externalLabel]
-    have hamplitude := d.1.1.dysonAmplitude_eq_slotCongr_orderedDysonAmplitude
-      e ε β hβ g times
-    change _ = ExternalInsertionWickDiagram.orderedDysonAmplitude (d.1.1.slotCongr e)
-      ε β g times (canonical.trans e) at hamplitude
-    rw [he] at hamplitude
-    exact if_congr Iff.rfl hamplitude rfl
-  have hcard : Fintype.card (Fin S.card ≃ ↥S) = n.factorial := by
-    rw [Fintype.card_equiv canonical, Fintype.card_fin]
-    simp [S]
   rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels
     (fun d : ExternalInsertionWickDiagram Mode K n =>
       ∑ order : Fin S.card ≃ ↥S, d.orderedDysonAmplitude ε β g times order),
@@ -183,21 +150,24 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
           if d.1.externalLabel = labels then
             ∑ order : Fin S.card ≃ ↥S,
               d.1.orderedDysonAmplitude ε β g times order else 0
-        else 0) = ∑ d : P, ∑ order : Fin S.card ≃ ↥S, A d order := by
+        else 0) = ∑ d : P,
+          if d.1.1.externalLabel = labels then
+            ∑ order : Fin S.card ≃ ↥S, d.1.1.orderedDysonAmplitude ε β g times order
+          else 0 := by
     rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
-    apply Finset.sum_congr rfl
-    intro d _
-    by_cases hl : d.1.1.externalLabel = labels <;> simp [A, hl]
   have hright :
       (∑ d : {d : ExternalInsertionWickDiagram Mode K n //
           HasNoVacuumComponent d.vertexGraph},
         if externalComponentPartition d.1.vertexGraph = π then
           if d.1.externalLabel = labels then d.1.dysonAmplitude ε β g times else 0
-        else 0) = ∑ d : P, C d := by
+        else 0) = ∑ d : P, if d.1.1.externalLabel = labels then
+          d.1.1.dysonAmplitude ε β g times else 0 := by
     rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
-  rw [hleft, hright, Finset.sum_comm]
-  simp_rw [← horder]
-  rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
+  rw [hleft, hright]
+  exact sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
+    (fun d : P => d.1.1)
+    (fun e => ExternalInsertionDiagram.fixedPartitionVacuumFreeSlotCongrEquiv e π)
+    (fun _ _ => rfl) ε β hβ g labels times
 
 open Classical in
 /-- The fixed-partition physical order-`n` Dyson fiber is the
