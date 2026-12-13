@@ -57,6 +57,7 @@ theorem externalInsertionSlotLegSplitting_right_orderedMixedPosition
       (externalInsertionOrderedSlotLegSplitting (E := E) T (Sum.inr p))) = _
   rw [Equiv.apply_symm_apply, externalInsertionOrderedSlotLegSplitting_right,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
+  rfl
 
 /-- If the standalone vacuum-only mixed ordering preserves the flattened quartic-leg
 order, its embedding into the full mixed-time family also preserves that order.
