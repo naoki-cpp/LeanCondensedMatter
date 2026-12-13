@@ -91,10 +91,7 @@ theorem occupationConjugate_dGamma_eq_diagonalOperator
     occupationEquiv_basisState]
   induction n using Finset.induction_on_min with
   | empty =>
-      have hempty : b.ExteriorAlgebra (∅ : Occupation Mode) = (1 : AlgebraicFock 𝓗₁) := by
-        rw [ExteriorAlgebra.basis_apply_ofCard (n := 0) b rfl]
-        simp [ExteriorAlgebra.ιMulti_family, ExteriorAlgebra.ιMulti_apply]
-      rw [hempty]
+      rw [exteriorBasis_empty]
       simpa [vacuum] using dGamma_vacuum 𝓗₁ A
   | insert i s hmin ih =>
       have hi : i ∉ s := fun h => (lt_irrefl i) (hmin i h)
@@ -109,13 +106,17 @@ theorem occupationConjugate_totalNumberOperator
     (b : Module.Basis Mode ℂ 𝓗₁) :
     occupationConjugate b (totalNumberOperator 𝓗₁) =
       SecondQuantization.Fermionic.totalNumberOperator (Mode := Mode) := by
-  rw [totalNumberOperator, occupationConjugate_dGamma_eq_diagonalOperator
-    b LinearMap.id (fun _ => 1) (fun _ => by simp)]
   apply Common.linearMap_ext_basisState
   intro n
-  rw [Finsupp.diagonalOperator_single, SecondQuantization.Fermionic.totalNumberOperator_basisState,
-    particleNumber_eq_card]
-  simp
+  apply (occupationEquiv b).injective
+  rw [occupationEquiv_occupationConjugate_apply,
+    SecondQuantization.Fermionic.totalNumberOperator_basisState, map_smul,
+    occupationEquiv_basisState, particleNumber_eq_card]
+  apply Module.End.mem_eigenspace_iff.mp
+  rw [eigenspace_totalNumberOperator_eq_exteriorPower]
+  exact (ExteriorAlgebra.basis_eq_coe_basis b
+    (Set.powersetCard.ofCard (rfl : n.card = n.card))).symm ▸
+      (b.exteriorPower n.card (Set.powersetCard.ofCard rfl : Set.powersetCard Mode n.card)).property
 
 end
 end AlgebraicFock

@@ -158,6 +158,7 @@ theorem dGamma_exchangeTransport_eq_spinCurrent
   rw [_root_.ConservationLaw.localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp
     _ _ _ _ _ (schwartzComponentVelocityLocalizationFlux_eq_comp1D ℏ κ potential hpotential _ hW) hQ,
     LinearMap.comp_apply]
+  rfl
 
 end
 end QuantumTheory.Models.SpinPumping

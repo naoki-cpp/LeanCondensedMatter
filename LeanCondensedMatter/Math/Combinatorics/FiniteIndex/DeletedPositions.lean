@@ -40,22 +40,17 @@ theorem deletedPositionsOrderIso_apply (n : ℕ) (j : Fin (n + 2)) (hj : j ≠ 0
     (i : Fin n) :
     (deletedPositionsOrderIso n j hj i : Fin (n + 2)) =
       (((j.pred hj).succAbove i).succ) := by
-  let k := j.pred hj
-  have hj' : j = k.succ := (Fin.succ_pred _ _).symm
-  have hmem : ∀ i : Fin n, ((k.succAbove i).succ : Fin (n + 2)) ∈
-      deletedPositions n j := by
-    intro i
-    simp only [deletedPositions, Finset.mem_erase, Finset.mem_univ, and_true]
-    refine ⟨?_, Fin.succ_ne_zero _⟩
-    rw [hj']
-    exact fun h => Fin.succAbove_ne k i (Fin.succ_injective _ h)
-  have hmono : StrictMono (fun i : Fin n => ((k.succAbove i).succ : Fin (n + 2))) :=
-    Fin.strictMono_succ.comp (Fin.strictMono_succAbove k)
-  have huniq := Finset.orderEmbOfFin_unique (card_deletedPositions n j hj) hmem hmono
-  have h1 : (deletedPositionsOrderIso n j hj i : Fin (n + 2)) =
-      Finset.orderEmbOfFin (deletedPositions n j) (card_deletedPositions n j hj) i :=
-    Finset.coe_orderIsoOfFin_apply _ _ i
-  rw [h1, ← huniq]
+  rw [deletedPositionsOrderIso, Finset.coe_orderIsoOfFin_apply]
+  symm
+  apply congrFun (Finset.orderEmbOfFin_unique (card_deletedPositions n j hj)
+    (f := fun i : Fin n => ((j.pred hj).succAbove i).succ) ?_
+    (Fin.strictMono_succ.comp (Fin.strictMono_succAbove (j.pred hj)))) i
+  intro k
+  simp only [deletedPositions, Finset.mem_erase, Finset.mem_univ, and_true]
+  refine ⟨?_, Fin.succ_ne_zero _⟩
+  intro h
+  exact Fin.succAbove_ne (j.pred hj) k
+    (Fin.succ_injective _ (h.trans (Fin.succ_pred j hj).symm))
 
 /-- Separate the two deleted positions (false for zero, true for the other position) from the
 increasingly enumerated remaining positions. -/
@@ -69,12 +64,9 @@ increasingly enumerated remaining positions. -/
       ⟨x, by simp [deletedPositions, h0, hj']⟩)
   left_inv := by
     rintro (b | i)
-    · cases b
-      · rfl
-      · simp [hj]
+    · cases b <;> simp [hj]
     · have hm := Finset.mem_erase.mp (deletedPositionsOrderIso n j hj i).property
-      have h0 := (Finset.mem_erase.mp hm.2).1
-      simp [h0, hm.1]
+      simp [hm.1, (Finset.mem_erase.mp hm.2).1]
   right_inv := by
     intro x
     by_cases h0 : x = 0

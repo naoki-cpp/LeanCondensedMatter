@@ -56,8 +56,9 @@ Transport/
 
 `Transport.Reciprocity.Data` owns transport-specific microscopic time-reversal hypotheses;
 `Transport.Reciprocity.Kubo` derives signed finite-time mixed-observable reciprocity from the canonical
-Kubo susceptibility and finite-time adiabatic transform. Ordinary charge-current
-reciprocity is the all-odd case; independent contacts must satisfy the signed exchange law.
+Kubo susceptibility and finite-time adiabatic transform. Independent contacts must
+satisfy the signed exchange law. Unsigned reciprocity holds exactly when nonzero
+coefficients connect equal parities, including the all-odd charge-current case.
 For displacement-conjugate forces, `displacementForceResponse_reverse` instead derives
 the contact from the measured displacement and source using `ResponseChannel.ofDisplacement`.
 The equal-time boundary cancels, and the fixed-positive-rate force response is reciprocal

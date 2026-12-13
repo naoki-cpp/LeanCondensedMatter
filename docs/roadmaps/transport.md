@@ -54,8 +54,12 @@ observable correlation with the product of their reversal parities. The contact
 expectation obeys the same signed exchange by its required operator covariance
 and Hermiticity. `conductivityFamily_reverse` proves the signed law for the
 finite-time, exponentially switched response with common electric-field normalization;
-`conductivityFamily_isOnsagerReciprocal` recovers ordinary unsigned reciprocity
-when all observables are odd. Mixed spin/orbital and charge response needs the
+`conductivityFamily_isOnsagerReciprocal_iff` characterizes ordinary unsigned reciprocity:
+the opposite-parity blocks must vanish, not just for one value of the control
+parameter but throughout the family. Equal-parity blocks need no such restriction.
+For the sign convention compare [Jacquod et al., Table IV](https://arxiv.org/pdf/1207.1629#page=8);
+the scattering conductances there are not identified with the finite-time Kubo response.
+Mixed spin/orbital and charge response needs the
 appropriate conjugate source/force identification and contact covariance; these are
 not implied by parity alone.
 
@@ -66,9 +70,9 @@ contact boundary and yields signed reciprocity at positive switching rate and
 infinite observation time. No independent contact covariance is needed in this
 case. Symmetric position/spin or position/orbital displacement gives the proper
 current. The displacement parity product fixes the sign; model-specific
-realizations of the force and displacement are still required. This is a finite-time statement,
-not the earlier infinite-time Lehmann evaluation. The `OperatorAlgebra.Conjugation.Antiunitary`
-module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
+realizations of the force and displacement are still required. The finite-time restriction
+applies to the family with independent contacts, not to this displacement theorem.
+The `OperatorAlgebra.Conjugation.Antiunitary` module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
 a Mathlib conjugate-linear isometric equivalence and proves the algebraic,
 and finite-dimensional exponential transformation laws without imposing a
 constraint on the square of the state-space antiunitary.
@@ -158,8 +162,9 @@ The next finite-ensemble resummation step is in `Disorder.LadderNormBound` and
 `Disorder.ConnectedLadderNormBound`. At fixed nonzero signed regulators and `‖Vω‖≤M`,
 the exact finite second moment and clean-operator ladder obey
 `‖C₂(X)‖≤M²‖X‖` and `‖L‖≤q=M²/(|γL||γR|)`.
-If `q<1`, `I-L` is a unit and the resummed fixed-point tail beyond the first
-rung has norm at most `q² ‖J‖/(1-q)`. For centered disorder, combining with
+If `q<1`, `I-L` is a unit and the vertex after `n` rungs converges to the resummed
+fixed point with error at most `q^(n+1) ‖J‖/(1-q)`. For centered disorder, combining
+the `n = 1` bound with
 the cubic first-rung comparison yields a bound on
 `‖C_LR(J)-G₀ᴸ(Γ_res-J)G₀ᴿ‖` by
 `[4 B_L³ B_R²+2 B_L² B_R³] M³ ‖J‖ + B_L B_R q² ‖J‖/(1-q)`.

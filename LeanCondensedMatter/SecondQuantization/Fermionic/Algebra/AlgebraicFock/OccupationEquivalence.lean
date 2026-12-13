@@ -120,6 +120,13 @@ private theorem exteriorBasis_eq_sort_prod
       rw [Finset.listMap_orderEmbOfFin_finRange]
       rfl
 
+/-- The empty exterior basis vector is the multiplicative unit. -/
+@[simp]
+theorem exteriorBasis_empty (b : Module.Basis Mode ℂ 𝓗₁) :
+    b.ExteriorAlgebra (∅ : Finset Mode) = 1 := by
+  rw [exteriorBasis_eq_sort_prod]
+  simp
+
 /-- A singleton exterior basis vector is the canonical degree-one embedding. -/
 theorem exteriorBasis_singleton (b : Module.Basis Mode ℂ 𝓗₁) (i : Mode) :
     b.ExteriorAlgebra ({i} : Finset Mode) = oneParticle 𝓗₁ (b i) := by
@@ -200,19 +207,11 @@ private theorem create_exteriorBasis
               have hfalse : False := by simpa using hx
               exact hfalse.elim
           simp [fermionSign, hfilter, insertOccupation]
-        · have hcar := congrArg
-            (fun z => z * b.ExteriorAlgebra s)
-            (ExteriorAlgebra.ι_add_mul_swap (R := ℂ) (b i) (b a))
-          have hswap :
-              create 𝓗₁ (b i) (create 𝓗₁ (b a) (b.ExteriorAlgebra s)) =
-                -create 𝓗₁ (b a) (create 𝓗₁ (b i) (b.ExteriorAlgebra s)) := by
-            change
-              oneParticle 𝓗₁ (b i) *
-                  (oneParticle 𝓗₁ (b a) * b.ExteriorAlgebra s) =
-                -(oneParticle 𝓗₁ (b a) *
-                  (oneParticle 𝓗₁ (b i) * b.ExteriorAlgebra s))
-            rw [add_mul, zero_mul, mul_assoc, mul_assoc] at hcar
-            exact eq_neg_of_add_eq_zero_left hcar
+        · have hcar := LinearMap.congr_fun
+            (create_comp_add_swap 𝓗₁ (b i) (b a)) (b.ExteriorAlgebra s)
+          simp only [Module.End.mul_eq_comp, LinearMap.add_apply, LinearMap.comp_apply,
+            LinearMap.zero_apply] at hcar
+          have hswap := eq_neg_of_add_eq_zero_left hcar
           rw [hswap]
           have hiStep := ih i
           rw [ite_eq_right his] at hiStep
@@ -278,7 +277,7 @@ private theorem annihilateDual_exteriorBasis
       else 0 := by
   induction n using Finset.induction_on_min with
   | empty =>
-      rw [exteriorBasis_eq_sort_prod]
+      rw [exteriorBasis_empty]
       simpa [vacuum] using annihilateDual_vacuum 𝓗₁ (b.coord i)
   | insert a s hmin ih =>
       have ha : a ∉ s := fun h => (lt_irrefl a) (hmin a h)

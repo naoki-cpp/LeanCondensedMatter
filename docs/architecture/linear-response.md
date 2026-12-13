@@ -65,10 +65,15 @@ The finite complex-energy response in `Lehmann.FiniteTable` is a finite sum of s
 spectral fractions with real energy gaps. Mathlib's analytic finite sums and quotients
 (`Mathlib.Analysis.Analytic.Constructions`) establish its analyticity on the upper half-plane
 and at regular real points, including terms with identically zero occupation difference.
-`Lehmann.Matsubara` proves the positive imaginary-axis values directly by the Euclidean
-Gibbs Fourier coefficient; the existing retarded fixed-rate response is its value at
-`z = ℏω + iℏη` for positive `ℏ` and `η`. The same finite complex-energy function thus supplies
-both evaluations. Totalized values at poles are not boundary limits. Analyticity alone
+`Lehmann.Matsubara` uses Mathlib’s `integral_exp_mul_complex` for nonconstant modes
+and integrates the constant mode separately. At every nonzero bosonic Matsubara energy,
+the connected Euclidean Gibbs Fourier coefficient is the response at `z = iν`; for
+`ν > 0` it agrees with the retarded fixed-rate response at `ω = 0`, `η = ν / ℏ`.
+At `ν = 0` the Fourier coefficient also contains `β` times
+`FiniteLehmannTable.zeroModeCovariance`: the equal-energy sum (including off-diagonal
+terms within degenerate blocks) minus the product of the one-point means. See
+[Watzenböck et al., Eqs. (25), (30)–(31)](https://arxiv.org/pdf/2112.02903#page=8).
+Totalized values at poles are not boundary limits. Analyticity alone
 does not ensure uniqueness from the discrete Matsubara values; no rational-function
 uniqueness, distributional boundary value, thermodynamic limit or Baym–Mermin uniqueness
 is asserted.
@@ -152,7 +157,8 @@ The componentwise localization identity
 `schwartzComponentVelocityLocalizationFlux_eq_comp1D` holds for any commuting local perturbation.
 The general algebraic theorem `localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp`
 identifies that transport with `ConservationLaw.conventionalCurrent` paired
-with the differentiated test function, using `SpinHalf.spinMatrix` as the internal observable. The equality is lifted by `dGamma` directly. No
+with the differentiated test function, using `SpinHalf.spinMatrix` as the
+internal observable. The equality is lifted by `dGamma` directly. No
 spin-specific current or representation wrapper is needed.
 
 The model works on a common invariant algebraic domain without a finite
