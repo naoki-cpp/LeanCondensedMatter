@@ -73,7 +73,7 @@ theorem ExternalInsertion.componentInteractionSector_eq
 
 /-- Canonical increasing leg coordinates agree on an actual component
 and its prescribed block, independently of how the diagram was constructed. -/
-private theorem ExternalInsertion.componentDiagramLeg_eq_blockLeg
+theorem ExternalInsertion.componentDiagramLeg_eq_blockLeg
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (hpart : d.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven σ) S)
@@ -206,6 +206,77 @@ theorem ExternalInsertion.componentExternalFamily_heq
     (heven B) hB).trans
     (heq_of_eq (funext fun i => congrArg f ((ExternalInsertion.sourceEquiv_symm_apply π heven) B i).symm))
 
+/-- A local diagram is the actual component restriction when its labels and
+partners agree with the canonical block coordinates. -/
+theorem ExternalInsertion.restrictComponent_heq_of_coordinates
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (hpart : d.vertexGraph.componentPartition = ExternalInsertion.vertexPartition π heven σ S)
+    (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
+    (hB : C.1.toLeft = B.1)
+    (F : ExternalInsertionDiagram ExternalLabel InternalLabel (B.1.card / 2) N
+      (ExternalInsertion.interactionBlock σ S B))
+    (hsrc : ∀ i, d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩) =
+      F.externalLabel i)
+    (hvertex : ∀ v, d.vertexLabel ((ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩) =
+      F.vertexLabel v)
+    (hpartner : ∀ i, d.pairing.partner ((ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩) =
+      (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, F.pairing.partner i⟩) :
+    HEq (d.restrictComponent C) F := by
+  classical
+  let T := interactionSector (C : Finset (ExternalInsertionVertex E S))
+  have hsector : T = (ExternalInsertion.interactionBlock σ) S B :=
+    (ExternalInsertion.componentInteractionSector_eq π heven σ) S d hpart C B hB
+  have hcount : d.externalPairCount C = B.1.card / 2 :=
+    congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
+  have hcards : 2 * T.card + d.externalPairCount C =
+      2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2 := by
+    rw [hsector, hcount]
+  have hpair :
+      (d.restrictComponent C).pairing.transport
+        (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm =
+      F.pairing := by
+    let k : Fin (2 * (2 * T.card + d.externalPairCount C)) ≃
+        Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2)) :=
+      finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
+    change (d.pairing.restrictAlongEquiv (d.legInComponent C.1)
+      (d.legInComponent_partner_iff C.1) (d.componentBlockLegEquiv C)).transport k.symm =
+        F.pairing
+    rw [PairingOn.restrictAlongEquiv, PairingOn.transport_trans]
+    change d.pairing.restrictAlongEquiv (d.legInComponent C.1)
+      (d.legInComponent_partner_iff C.1) ((d.componentBlockLegEquiv C).trans k) =
+        F.pairing
+    refine d.pairing.restrictAlongEquiv_eq _ _ _ _ ?_
+    intro i
+    change d.pairing.partner (d.componentDiagramLeg C (k.symm i)) =
+      d.componentDiagramLeg C (k.symm (F.pairing.partner i))
+    rw [(ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ) S d hpart C B hB
+        (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm i),
+      (ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ) S d hpart C B hB
+        (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm (F.pairing.partner i))]
+    simpa only [k, Equiv.apply_symm_apply] using hpartner i
+  have hpairHeq : HEq (d.restrictComponent C).pairing F.pairing :=
+    Combinatorics.Pairing.heq_of_finCongr_transport hcards _ _ hpair
+  have hsrc' : HEq (d.restrictComponent C).externalLabel F.externalLabel := by
+    exact ((ExternalInsertion.componentExternalFamily_heq π heven) S d C B hB
+      d.externalLabel).trans (heq_of_eq (funext
+        hsrc))
+  have hvertex' : HEq (d.restrictComponent C).vertexLabel F.vertexLabel := by
+    apply HEq.symm
+    refine heq_subtypeFunctions_of_finset_eq
+      F.vertexLabel (d.restrictComponent C).vertexLabel hsector.symm ?_
+    intro v
+    have hidx :
+        (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩ : ↥S) =
+          ⟨v.1, (Finset.mem_filter.mp v.2).1⟩ := by
+      apply Subtype.ext
+      rfl
+    have hlabel := hvertex v
+    rw [hidx] at hlabel
+    exact hlabel.symm
+  exact ExternalInsertionDiagram.heq_of_fields hcount hsector
+    (d.restrictComponent C) F hsrc' hvertex' hpairHeq
+
 /-- The actual restriction of an assembled diagram recovers the local diagram
 on its component's external block, without choosing a distinguished vertex. -/
 theorem ExternalInsertion.assembleDiagram_restrictComponent_heq_local
@@ -217,61 +288,12 @@ theorem ExternalInsertion.assembleDiagram_restrictComponent_heq_local
     (C : ((ExternalInsertion.assembleDiagram π heven σ) S F).vertexGraph.componentPartition.parts)
     (B : π.parts) (hB : C.1.toLeft = B.1) :
     HEq (((ExternalInsertion.assembleDiagram π heven σ) S F).restrictComponent C) (F B) := by
-  classical
-  let d := (ExternalInsertion.assembleDiagram π heven σ) S F
-  let T := interactionSector (C : Finset (ExternalInsertionVertex E S))
-  have hpart := (ExternalInsertion.componentPartition_assembleDiagram π heven σ) S F hconnected
-  have hsector : T = (ExternalInsertion.interactionBlock σ) S B :=
-    (ExternalInsertion.componentInteractionSector_eq π heven σ) S d hpart C B hB
-  have hcount : d.externalPairCount C = B.1.card / 2 :=
-    congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
-  have hcards : 2 * T.card + d.externalPairCount C =
-      2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2 := by
-    rw [hsector, hcount]
-  have hpair :
-      (d.restrictComponent C).pairing.transport
-        (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm =
-      (F B).pairing := by
-    let k : Fin (2 * (2 * T.card + d.externalPairCount C)) ≃
-        Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2)) :=
-      finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-    change (d.pairing.restrictAlongEquiv (d.legInComponent C.1)
-      (d.legInComponent_partner_iff C.1) (d.componentBlockLegEquiv C)).transport k.symm =
-        (F B).pairing
-    rw [PairingOn.restrictAlongEquiv, PairingOn.transport_trans]
-    change d.pairing.restrictAlongEquiv (d.legInComponent C.1)
-      (d.legInComponent_partner_iff C.1) ((d.componentBlockLegEquiv C).trans k) =
-        (F B).pairing
-    refine d.pairing.restrictAlongEquiv_eq _ _ _ _ ?_
-    intro i
-    change d.pairing.partner (d.componentDiagramLeg C (k.symm i)) =
-      d.componentDiagramLeg C (k.symm ((F B).pairing.partner i))
-    rw [(ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ) S d hpart C B hB
-        (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm i),
-      (ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ) S d hpart C B hB
-        (congrArg (fun k : ℕ => 2 * k) hcards) (k.symm ((F B).pairing.partner i))]
-    simpa only [k, Equiv.apply_symm_apply] using (ExternalInsertion.assembleDiagram_partner π heven σ) S F B i
-  have hpairHeq : HEq (d.restrictComponent C).pairing (F B).pairing :=
-    Combinatorics.Pairing.heq_of_finCongr_transport hcards _ _ hpair
-  have hsrc : HEq (d.restrictComponent C).externalLabel (F B).externalLabel := by
-    exact ((ExternalInsertion.componentExternalFamily_heq π heven) S d C B hB
-      d.externalLabel).trans (heq_of_eq (funext
-        ((ExternalInsertion.assembleDiagram_externalLabel π heven σ) S F B)))
-  have hvertex : HEq (d.restrictComponent C).vertexLabel (F B).vertexLabel := by
-    apply HEq.symm
-    refine heq_subtypeFunctions_of_finset_eq
-      (F B).vertexLabel (d.restrictComponent C).vertexLabel hsector.symm ?_
-    intro v
-    have hidx :
-        (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩ : ↥S) =
-          ⟨v.1, (Finset.mem_filter.mp v.2).1⟩ := by
-      apply Subtype.ext
-      rfl
-    have hlabel := (ExternalInsertion.assembleDiagram_vertexLabel π heven σ) S F B v
-    rw [hidx] at hlabel
-    exact hlabel.symm
-  exact ExternalInsertionDiagram.heq_of_fields hcount hsector
-    (d.restrictComponent C) (F B) hsrc hvertex hpairHeq
+  exact ExternalInsertion.restrictComponent_heq_of_coordinates π heven σ S
+    (ExternalInsertion.assembleDiagram π heven σ S F)
+    (ExternalInsertion.componentPartition_assembleDiagram π heven σ S F hconnected)
+    C B hB (F B) (ExternalInsertion.assembleDiagram_externalLabel π heven σ S F B)
+    (ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B)
+    (ExternalInsertion.assembleDiagram_partner π heven σ S F B)
 
 end
 
