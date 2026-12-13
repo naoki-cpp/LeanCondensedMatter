@@ -538,6 +538,92 @@ private theorem reassemble_partner (π : Finpartition S)
     (assemblyLegEquiv π F)).partner ((assemblyLegEquiv π F).symm ⟨B, p⟩) = _
   rw [PairingOn.transport_partner, Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
 
+/-- Component leg coordinates inherited from a global label family. -/
+private noncomputable def componentCoordinates (π : Finpartition S)
+    (q : ↥S → Label) :
+    (Σ B : π.parts, Σ v : ↥(B : Finset α),
+      Leg (q (π.equivSigmaParts.symm ⟨B, v⟩))) ≃
+      (Σ v : ↥S, Leg (q v)) :=
+  (Equiv.sigmaAssoc (fun (B : π.parts) (v : ↥(B : Finset α)) =>
+    Leg (q (π.equivSigmaParts.symm ⟨B, v⟩)))).symm.trans
+    (Equiv.sigmaCongrLeft (β := fun v => Leg (q v)) π.equivSigmaParts.symm)
+
+/-- Restrict a coordinate equivalence to one component fiber. -/
+noncomputable def componentCoordinateEquiv (π : Finpartition S)
+    (q : ↥S → Label) {L : π.parts → Type*}
+    (e : (Σ v : ↥S, Leg (q v)) ≃ Σ B : π.parts, L B)
+    (h : ∀ p, (e p).1 = (π.equivSigmaParts p.1).1) (B : π.parts) :
+    (Σ v : ↥(B : Finset α), Leg (q (π.equivSigmaParts.symm ⟨B, v⟩))) ≃ L B :=
+  (Equiv.sigmaSubtype B).symm.trans
+    (((componentCoordinates π q).trans e).subtypeEquiv
+      (fun x => by
+        change x.1 = B ↔ (e (componentCoordinates π q x)).1 = B
+        rw [h]
+        change x.1 = B ↔
+          (π.equivSigmaParts (π.equivSigmaParts.symm ⟨x.1, x.2.1⟩)).1 = B
+        rw [Equiv.apply_symm_apply])).trans
+    (Equiv.sigmaSubtype B)
+
+private theorem componentCoordinateEquiv_apply (π : Finpartition S)
+    (q : ↥S → Label) {L : π.parts → Type*}
+    (e : (Σ v : ↥S, Leg (q v)) ≃ Σ B : π.parts, L B)
+    (h : ∀ p, (e p).1 = (π.equivSigmaParts p.1).1) (B : π.parts)
+    (p : Σ v : ↥(B : Finset α), Leg (q (π.equivSigmaParts.symm ⟨B, v⟩))) :
+    e (componentCoordinates π q ⟨B, p⟩) =
+      ⟨B, componentCoordinateEquiv π q e h B p⟩ := by
+  let y : {x : Σ B : π.parts, L B // x.1 = B} :=
+    ⟨e (componentCoordinates π q ⟨B, p⟩), by
+      rw [h]
+      change (π.equivSigmaParts (π.equivSigmaParts.symm ⟨B, p.1⟩)).1 = B
+      rw [Equiv.apply_symm_apply]⟩
+  exact (congrArg Subtype.val ((Equiv.sigmaSubtype B).symm_apply_apply y)).symm
+
+/-- Interpret pairings in compatible component coordinates as vertex diagrams
+on the actual parts, with the ambient labels restricted to each part. -/
+noncomputable def coordinateComponentFamily (π : Finpartition S)
+    (q : ↥S → Label) {L : π.parts → Type*} (P : ∀ B, PairingOn (L B))
+    (e : (Σ v : ↥S, Leg (q v)) ≃ Σ B : π.parts, L B)
+    (h : ∀ p, (e p).1 = (π.equivSigmaParts p.1).1) :
+    ∀ B : π.parts, VertexDiagram Leg (B : Finset α) :=
+  fun B =>
+    { vertexLabel := fun v => q (π.equivSigmaParts.symm ⟨B, v⟩)
+      pairing := (P B).transport (componentCoordinateEquiv π q e h B) }
+
+/-- Reassembly is compatible with arbitrary leg coordinates preserving the
+component of the incident vertex. -/
+theorem reassemble_coordinateComponentFamily (π : Finpartition S)
+    (q : ↥S → Label) {L : π.parts → Type*} (P : ∀ B, PairingOn (L B))
+    (e : (Σ v : ↥S, Leg (q v)) ≃ Σ B : π.parts, L B)
+    (h : ∀ p, (e p).1 = (π.equivSigmaParts p.1).1) :
+    reassemble π (coordinateComponentFamily π q P e h) =
+      ⟨q, (PairingOn.sigmaCongrRight P).transport e⟩ := by
+  let F := coordinateComponentFamily π q P e h
+  let D : VertexDiagram Leg S := ⟨q, (PairingOn.sigmaCongrRight P).transport e⟩
+  change reassemble π F = D
+  have hl : (reassemble π F).vertexLabel = D.vertexLabel := by
+    funext v
+    change q (π.equivSigmaParts.symm (π.equivSigmaParts v)) = q v
+    rw [Equiv.symm_apply_apply]
+  let k := componentCoordinates π q
+  have hk (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
+      labelLegEquiv hl ((assemblyLegEquiv π F).symm ⟨B, p⟩) = k ⟨B, p⟩ := by
+    apply Sigma.ext
+    · exact assemblyLegEquiv_symm_vertex π F B p
+    · exact (labelLegEquiv_snd hl _).trans (assemblyLegEquiv_symm_snd π F B p)
+  apply eq_of_label_partner hl
+  intro p
+  obtain ⟨⟨B, x⟩, rfl⟩ := (assemblyLegEquiv π F).symm.surjective p
+  rw [reassemble_partner, hk, hk]
+  apply e.injective
+  change e (k ⟨B, (F B).pairing.partner x⟩) =
+    e (((PairingOn.sigmaCongrRight P).transport e).partner (k ⟨B, x⟩))
+  rw [PairingOn.transport_partner, Equiv.apply_symm_apply]
+  simp only [k, componentCoordinateEquiv_apply π q e h, PairingOn.sigmaCongrRight_partner]
+  change Sigma.mk B (componentCoordinateEquiv π q e h B
+      (((P B).transport (componentCoordinateEquiv π q e h B)).partner x)) =
+    Sigma.mk B ((P B).partner (componentCoordinateEquiv π q e h B x))
+  rw [PairingOn.transport_partner, Equiv.apply_symm_apply]
+
 /-- Reassembly of a diagram's own component restrictions recovers the diagram. -/
 theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
     reassemble d.vertexGraph.componentPartitionOn
