@@ -72,20 +72,22 @@ theorem externalFieldOperator_eq_shiftedDispersion
           externalFieldOperator (fun k => ε k - μ) τ (.annihilation i)
       rw [externalFieldOperator_annihilation_eq_smul,
         externalFieldOperator_annihilation_eq_smul, smul_smul, ← Complex.exp_add]
-      congr 1
-      congr 1
-      push_cast
-      ring
+      have h : -(τ : ℂ) * (μ : ℂ) +
+          -(τ : ℂ) * ((ε i - μ : ℝ) : ℂ) = -(τ : ℂ) * (ε i : ℂ) := by
+        rw [Complex.ofReal_sub]
+        ring
+      exact congrArg (fun z : ℂ => Complex.exp z • annihilate i) h.symm
   | creation i =>
       change externalFieldOperator ε τ (.creation i) =
         Complex.exp ((τ : ℂ) * (μ : ℂ)) •
           externalFieldOperator (fun k => ε k - μ) τ (.creation i)
       rw [externalFieldOperator_creation_eq_smul,
         externalFieldOperator_creation_eq_smul, smul_smul, ← Complex.exp_add]
-      congr 1
-      congr 1
-      push_cast
-      ring
+      have h : (τ : ℂ) * (μ : ℂ) +
+          (τ : ℂ) * ((ε i - μ : ℝ) : ℂ) = (τ : ℂ) * (ε i : ℂ) := by
+        rw [Complex.ofReal_sub]
+        ring
+      exact congrArg (fun z : ℂ => Complex.exp z • create i) h.symm
 
 /-- One external field or one full quartic interaction-picture vertex. -/
 noncomputable def externalInsertionTimedEventOperator {E n : ℕ}
