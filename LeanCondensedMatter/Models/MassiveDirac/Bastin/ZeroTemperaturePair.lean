@@ -47,10 +47,10 @@ theorem norm_targetCenteredZeroTemperatureInterbandBastinPairIntegral_radial_le
   exact norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
     (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
     radius broadening (radialInterbandSpectatorUniformBound e v m radius)
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator band v m p 0) (currentOperator 0 e v)
       (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 1 e v))
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator band v m p 0) (currentOperator 1 e v)
       (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 0 e v))
     (fun offset => (zeroTemperatureOccupation fermiEnergy
