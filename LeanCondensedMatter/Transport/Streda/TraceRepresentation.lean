@@ -225,7 +225,7 @@ theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add
       fun E => ra E - ss E := by
     funext E
     rw [regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen]
-    simp only [suppliedGreenStredaSurfacePrimitiveTraceKernel, ra, ss, R, A, mul_sub]
+    simp only [suppliedGreenStredaIPrimitiveTraceKernel, ra, ss, R, A, mul_sub]
   rw [hpoint, intervalIntegral.integral_sub hraInt hssInt] at hsplit
   change regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation =
     -(∫ E in a..b, ra E) + (∫ E in a..b, ss E) + (∫ E in a..b, sea E)
