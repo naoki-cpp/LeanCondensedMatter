@@ -63,9 +63,7 @@ theorem diagonalEvolution_basisState (energy : Config → ℝ) (τ : ℝ) (c : C
 @[simp]
 theorem diagonalEvolution_zero (energy : Config → ℝ) :
     diagonalEvolution energy 0 = 1 := by
-  apply linearMap_ext_basisState
-  intro c
-  simp [diagonalEvolution_basisState, Module.End.one_eq_id]
+  simp [diagonalEvolution, ← Pi.one_def]
 
 /-- **The one-parameter semigroup law**, `e^{τH₀} e^{τ'H₀} = e^{(τ+τ')H₀}`. -/
 theorem diagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
@@ -74,37 +72,26 @@ theorem diagonalEvolution_add (energy : Config → ℝ) (τ τ' : ℝ) :
   rw [diagonalEvolution, diagonalEvolution, diagonalEvolution, ← map_mul]
   congr 1
   funext c
-  rw [Pi.mul_apply, ← Complex.exp_add]
-  congr 2
-  push_cast
-  ring
+  simp only [Pi.mul_apply, add_mul, Complex.ofReal_add, Complex.exp_add]
 
 /-- **`e^{τH₀}` and `e^{-τH₀}` are mutually inverse.** -/
 @[simp]
 theorem diagonalEvolution_comp_neg (energy : Config → ℝ) (τ : ℝ) :
     diagonalEvolution energy τ * diagonalEvolution energy (-τ) = 1 := by
-  rw [diagonalEvolution_add]
-  simp
+  simp [diagonalEvolution_add]
 
 @[simp]
 theorem diagonalEvolution_neg_comp (energy : Config → ℝ) (τ : ℝ) :
     diagonalEvolution energy (-τ) * diagonalEvolution energy τ = 1 := by
-  rw [diagonalEvolution_add]
-  simp
+  simp [diagonalEvolution_add]
 
 /-- Diagonal evolution as a linear automorphism, with inverse parameter `-τ`. -/
 noncomputable def diagonalEvolutionEquiv (energy : Config → ℝ) (τ : ℝ) :
     AlgebraicFock Config ≃ₗ[ℂ] AlgebraicFock Config where
   __ := diagonalEvolution energy τ
   invFun := diagonalEvolution energy (-τ)
-  left_inv x := by
-    change (diagonalEvolution energy (-τ) * diagonalEvolution energy τ) x = x
-    rw [diagonalEvolution_neg_comp]
-    rfl
-  right_inv x := by
-    change (diagonalEvolution energy τ * diagonalEvolution energy (-τ)) x = x
-    rw [diagonalEvolution_comp_neg]
-    rfl
+  left_inv x := DFunLike.congr_fun (diagonalEvolution_neg_comp energy τ) x
+  right_inv x := DFunLike.congr_fun (diagonalEvolution_comp_neg energy τ) x
 
 /-! ## Algebraic Heisenberg-type evolution of a general operator -/
 
@@ -121,10 +108,7 @@ noncomputable def heisenbergEvolve (energy : Config → ℝ) (τ : ℝ) :
 theorem heisenbergEvolve_eq_comp (energy : Config → ℝ) (τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     heisenbergEvolve energy τ A =
-      diagonalEvolution energy τ * (A * diagonalEvolution energy (-τ)) := by
-  apply LinearMap.ext
-  intro x
-  rfl
+      diagonalEvolution energy τ * (A * diagonalEvolution energy (-τ)) := rfl
 
 /-- A finite ordered product of eigenoperators evolves with the sum of their energy shifts.
 The operators need not commute, and the number of factors is arbitrary. -/
@@ -150,8 +134,7 @@ provides the basis-diagonal Gibbs-weight coefficients. -/
 theorem matrixCoeff_diagonalEvolution_eq_ite (energy : Config → ℝ) (τ : ℝ) (m n : Config) :
     matrixCoeff (diagonalEvolution energy τ) m n =
       if m = n then Complex.exp ((τ * energy n : ℝ) : ℂ) else 0 := by
-  simpa only [diagonalEvolution] using
-    matrixCoeff_diagonalOperator (fun c => Complex.exp ((τ * energy c : ℝ) : ℂ)) m n
+  exact matrixCoeff_diagonalOperator (fun c => Complex.exp ((τ * energy c : ℝ) : ℂ)) m n
 
 /-- Left composition by a diagonal evolution rescales a matrix coefficient by the output
 configuration's exponential weight. -/
@@ -258,7 +241,7 @@ theorem support_interactionPicture_basisState_subset (energy : Config → ℝ)
   change matrixCoeff (interactionPicture energy V τ) m n ≠ 0 at hm
   change matrixCoeff V m n ≠ 0
   rw [interactionPicture, matrixCoeff_heisenbergEvolve] at hm
-  exact fun hzero => hm (by simp [hzero])
+  exact right_ne_zero_of_mul hm
 
 /-- Every interaction-picture matrix coefficient is continuous in imaginary time. -/
 theorem continuous_matrixCoeff_interactionPicture (energy : Config → ℝ)
