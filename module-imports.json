@@ -3286,7 +3286,7 @@
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.Model"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange",
@@ -3319,7 +3319,7 @@
         "LeanCondensedMatter.QuantumTheory.SpinHalf",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models",

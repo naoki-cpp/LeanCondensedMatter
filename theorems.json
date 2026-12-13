@@ -1411,14 +1411,15 @@
     "name": "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements",
     "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
     "externalAxioms": [],
-    "docString": "Force/Hamiltonian-derivative matrix-element representation of Berry curvature for a\nnondegenerate band.\n\nThis is the finite-dimensional pointwise formula needed by the clean anomalous-Hall consumer.\nSelf-adjointness of all directional Hamiltonian derivatives is an explicit hypothesis.",
+    "docString": "Force/Hamiltonian-derivative matrix-element representation of Berry curvature for a\nnondegenerate band.\n\nThis is the finite-dimensional pointwise formula needed by the clean anomalous-Hall consumer.\nSelf-adjointness of all directional Hamiltonian derivatives is an explicit hypothesis.\nIn Berry (1984), doi:10.1098/rspa.1984.0023, Eqs. (8)–(10), the phase is the negative flux\nof the field in Eq. (10). Reversing the band indices conjugates the numerator, so the\noriented curvature component here has a positive prefactor.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
+      "BerryGeometry.PointwiseEigenbasisData.inner_eigenvectorDerivative_eq_div",
+      "BerryGeometry.PointwiseEigenbasisData.star_hamiltonianDerivativeMatrixElement",
       "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.diagonal_innerProduct_im_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
@@ -1539,8 +1540,7 @@
     "directWrapperOf": null,
     "dependents": [
       "BerryGeometry.PointwiseEigenbasisData.berryConnection_offDiagonal_eq",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
+      "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements"
     ],
     "dependencies": [
       "BerryGeometry.PointwiseEigenbasisData.inner_hamiltonian_right"
@@ -1549,10 +1549,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "BerryGeometry.PointwiseEigenbasisData.berryConnection_offDiagonal_eq",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
+      "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1662,7 +1661,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -1674,17 +1673,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
+      "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
+      "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -6781,7 +6778,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
+    "soleCompiledConsumerPrivate": true,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
@@ -6794,13 +6791,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.heq_of_finCongr_transport"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.heq_of_finCongr_transport"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -7033,50 +7030,6 @@
       "Combinatorics.Pairing.prod_pairs_eq_firstPair_mul"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {a b : ℕ} (h : a = b) (P : Combinatorics.Pairing a) (Q : Combinatorics.Pairing b),\n  Combinatorics.PairingOn.transport P (finCongr ⋯).symm = Q → P ≍ Q",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.Pairing.heq_of_finCongr_transport",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core",
-    "externalAxioms": [],
-    "docString": "Pairing transport along an equality cast is only a change in the\ndependent pair-count index; it does not change any Wick partners.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates"
-    ],
-    "dependencies": [
-      "Combinatorics.Pairing.cast_eq_transport"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8250,7 +8203,7 @@
       "Combinatorics.PairingOn.transport_trans",
       "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_injective",
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
+      "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner"
     ],
@@ -8267,7 +8220,7 @@
       "Combinatorics.PairingOn.transport_trans",
       "Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion",
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_injective",
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
+      "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_of_injective",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.eq_of_label_partner"
     ],
@@ -10573,7 +10526,7 @@
       "Combinatorics.PairingOn.transport_trans",
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso",
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_partner",
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
+      "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
@@ -10596,7 +10549,7 @@
       "Combinatorics.PairingOn.transport_trans",
       "SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso",
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_partner",
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
+      "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
@@ -27594,7 +27547,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {Value : Type u_2} [inst : LinearOrder α] (f : α → Value) {S T : Finset α} (hS : Even S.card)\n  (hT : Even T.card), S = T → Finset.restrictEvenOrder f S hS ≍ Finset.restrictEvenOrder f T hT",
+    "statement": "∀ {α : Type u_1} {Value : Type u_2} [inst : LinearOrder α] (f : α → Value) {S T : Finset α} (hS : Even S.card)\n  (hT : Even T.card) (h : S = T) (i : Fin (2 * (T.card / 2))),\n  Finset.restrictEvenOrder f S hS ((finCongr ⋯).symm i) = Finset.restrictEvenOrder f T hT i",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -27606,20 +27559,20 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Finset.restrictEvenOrder_heq_of_eq",
+    "name": "Finset.restrictEvenOrder_eq_of_eq",
     "module": "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
     "externalAxioms": [],
-    "docString": "Increasing restriction respects equality of the underlying finite subsets.",
+    "docString": "Increasing restriction agrees pointwise after identifying the finite index types.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_heq"
+      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_heq"
+      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -32056,7 +32009,8 @@
     "dependents": [
       "InternalSpace.pauliVectorCoefficient_one",
       "InternalSpace.trace_pauliCombination",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq",
+      "QuantumTheory.Models.RashbaExchange.trace_velocityOperator"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -32064,9 +32018,10 @@
     "compiledConsumers": [
       "InternalSpace.pauliVectorCoefficient_one",
       "InternalSpace.trace_pauliCombination",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq",
+      "QuantumTheory.Models.RashbaExchange.trace_velocityOperator"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -86454,8 +86409,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_intrinsicHallConductivityCutoff_atTop"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity.0.QuantumTheory.Models.MassiveDirac.tendsto_metallicBerryWeightUV_sub_correction_atTop",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity.0.QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBerryWeightCutoff_eq_zpow"
+      "QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBerryWeightCutoff_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -86980,7 +86934,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
@@ -86993,7 +86947,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity.0.QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBerryWeightCutoff_eq_zpow"
+      "QuantumTheory.Models.MassiveDirac.tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.energyShellBerryWeight_eq",
@@ -87004,7 +86958,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity.0.QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBerryWeightCutoff_eq_zpow"
+      "QuantumTheory.Models.MassiveDirac.tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -91764,7 +91718,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.trace_velocityOperator_ne_zero"
+      "QuantumTheory.Models.RashbaExchange.trace_velocityOperator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -92512,52 +92466,10 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.RashbaExchange.trace_velocityOperator_ne_zero"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.trace_velocityOperator_ne_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (direction : Fin 2) (px py : ℝ),\n  (if direction = 0 then px / params.effectiveMass else py / params.effectiveMass) ≠ 0 →\n    Matrix.trace (QuantumTheory.Models.RashbaExchange.velocityOperator params direction px py) ≠ 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.trace_velocityOperator_ne_zero",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.VelocityPositionObstruction",
-    "externalAxioms": [],
-    "docString": "A nonzero parabolic velocity component gives a nonzero finite matrix trace.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
       "QuantumTheory.Models.RashbaExchange.no_pointwise_rashba_position_of_nonzero_parabolic_velocity"
     ],
     "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.trace_velocityOperator"
+      "InternalSpace.trace_pauliBasis"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -92623,8 +92535,50 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (kinetic : SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2)) (Jex : ℝ)\n  (m₀ δm : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial) (c : ℂ),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) (m₀ + c • δm)) =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n        (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m₀) -\n      c •\n        SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n          ((QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) δm)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_add_smul",
+    "module": "LeanCondensedMatter.Models.SpinPumping",
+    "externalAxioms": [],
+    "docString": "The signed perturbation of (S1) lifts by linearity of the existing\nalgebraic second quantization, with no boundedness or dimension hypothesis\non its one-particle domain. No separate Fock Hamiltonian wrapper is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_harmonics"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_harmonics"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (kinetic : SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2)) (Jex : ℝ)\n  (m₀ x y : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial) (φ : ℝ),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) (m₀ + ↑(Real.cos φ) • x + ↑(Real.sin φ) • y)) =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n          (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m₀) -\n        (Complex.exp (↑φ * Complex.I) / 2) •\n          SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n            ((QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) (x - Complex.I • y)) -\n      (Complex.exp (-↑φ * Complex.I) / 2) •\n        SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n          ((QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) (x + Complex.I • y))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92636,14 +92590,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_add_smul",
+    "name": "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_harmonics",
     "module": "LeanCondensedMatter.Models.SpinPumping",
     "externalAxioms": [],
-    "docString": "The signed perturbation of (S1) lifts by linearity of the existing\nalgebraic second quantization, with no boundedness or dimension hypothesis\non its one-particle domain. No separate Fock Hamiltonian wrapper is needed.",
+    "docString": "Harmonics of the signed exchange drive on algebraic Fock space. Compare\narXiv:2112.14685, Eq. (1) and the FM precession profile following Eq. (2):\n`φ = ω₀t`, with the cone factors absorbed into the three spatial profiles.\nHere we use continuum profiles rather than the paper's tight-binding sites.\nWith the exp(−inφ) convention below Eq. (8), the first rotating term\nis n = −1 and the second is n = +1.\nThe two rotating terms describe the drive only, not a truncation of the\nFloquet scattering matrix or of the harmonics of the pumped current.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_add_smul"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -97450,7 +97406,7 @@
     "name": "QuantumTheory.Transport.FiniteDisorderEnsemble.retardedAdvancedLadderCLM_apply",
     "module": "LeanCondensedMatter.Transport.Disorder.Ladder",
     "externalAxioms": [],
-    "docString": "Evaluation of the finite covariance ladder is the expected operator insertion\n`C₂(Gᴿ Γ Gᴬ)`.",
+    "docString": "Evaluation of the finite second-moment ladder is the expected operator insertion\n`C₂(Gᴿ Γ Gᴬ)`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -100577,7 +100533,7 @@
     "name": "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
     "module": "LeanCondensedMatter.Transport.KuboBastin.Eigenbasis",
     "externalAxioms": [],
-    "docString": "At positive switching rate, one eigenbasis Lehmann transition equals its retarded-resolvent\nKubo–Bastin form.",
+    "docString": "At positive switching rate, one eigenbasis Lehmann transition equals its retarded-resolvent\nKubo–Bastin form. This is a single retarded pole at width `ℏη`, not the static current trace\nwith both resolvent derivatives in Bonbien–Manchon (arXiv:2005.04678, Eq. (5)).",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -100589,7 +100545,6 @@
       "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy",
       "QuantumTheory.Transport.spectralParameterOfRegulator_im",
       "QuantumTheory.Transport.spectralParameterOfRegulator_re",
-      "QuantumTheory.Transport.spectralParameter_retarded_ofRegulator",
       "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator"
     ],
     "crossModuleDirectWrapper": false,
@@ -104997,7 +104952,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
-      "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedEvolution",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator",
@@ -105013,7 +104967,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.resummedLadderVertex_charge_ward_consistency",
-      "QuantumTheory.Transport.eigenbasisLehmannVertexTerm_eq_bastinSpectral",
       "QuantumTheory.Transport.retardedResolvent_eq_integral_boundedEvolution",
       "QuantumTheory.Transport.scalarSpectralDifferenceCoefficient_eq_lorentzian",
       "QuantumTheory.Transport.spectralResolvent_retarded_ofRegulator",
@@ -105022,7 +104975,7 @@
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -113809,7 +113762,8 @@
       "ScalarExchange.eq_ratio_mul_of_exchange_rotation",
       "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operator_comp_rotate",
       "SecondQuantization.Bosonic.FreeThermalField.operatorPeelSum_mem_grandCanonicalGibbsDomain",
-      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum"
+      "SecondQuantization.Bosonic.FreeThermalField.operator_comp_orderedProduct_eq_operatorPeelSum",
+      "SecondQuantization.Bosonic.FreeThermalField.orderedProduct_cons"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -114110,8 +114064,8 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -114123,15 +114077,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable.0.SecondQuantization.Bosonic.FreeThermalField.orderedProduct_basisState_bound_aux"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -121588,7 +121544,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates"
+      "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq"
     ],
     "dependencies": [
       "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono",
@@ -121600,7 +121556,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates"
+      "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -121617,40 +121573,38 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {ExternalLabel : Type u_1}\n  {InternalLabel : Type u_2} {Value : Type u_3} (S : Finset (Fin N))\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (C : ↥d.vertexGraph.componentPartition.parts) (B : ↥π.parts),\n  (↑C).toLeft = ↑B →\n    ∀ (f : Fin (2 * E) → Value),\n      (fun i => f ↑((d.externalSectorOrderIso C) i)) ≍ fun i =>\n        f ((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {ExternalLabel : Type u_1}\n  {InternalLabel : Type u_2} {Value : Type u_3} (S : Finset (Fin N))\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (C : ↥d.vertexGraph.componentPartition.parts) (B : ↥π.parts) (hB : (↑C).toLeft = ↑B) (f : Fin (2 * E) → Value)\n  (i : Fin (2 * ((↑B).card / 2))),\n  f ↑((d.externalSectorOrderIso C) ((finCongr ⋯).symm i)) =\n    f ((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_heq",
+    "name": "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_eq",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
     "externalAxioms": [],
-    "docString": "The restriction of any external-slot family agrees with the canonical\nincreasing order of the component's external block.",
+    "docString": "A component's increasing external coordinates agree with its prescribed block.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
       "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
-      "Finset.restrictEvenOrder_heq_of_eq",
+      "Finset.restrictEvenOrder_eq_of_eq",
       "SecondQuantization.Common.ExternalInsertion.sourceEquiv_symm_apply",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalSector_card_even"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
       "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -121672,7 +121626,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -121684,7 +121638,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
       "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
@@ -121695,10 +121648,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
       "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122124,7 +122076,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N)) (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S),\n  d.vertexGraph.componentPartition = SecondQuantization.Common.ExternalInsertion.vertexPartition π heven σ S →\n    ∀ (C : ↥d.vertexGraph.componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀\n          (F :\n            SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel ((↑B).card / 2) N\n              (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B)),\n          (∀ (i : Fin (2 * ((↑B).card / 2))),\n              d.externalLabel ((SecondQuantization.Common.ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩) =\n                F.externalLabel i) →\n            (∀ (v : ↥(SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B)),\n                d.vertexLabel ((SecondQuantization.Common.ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩) =\n                  F.vertexLabel v) →\n              (∀\n                  (i :\n                    Fin\n                      (2 *\n                        (2 * (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B).card +\n                          (↑B).card / 2))),\n                  d.pairing.partner ((SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩) =\n                    (SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S).symm ⟨B, F.pairing.partner i⟩) →\n                d.restrictComponent C ≍ F",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N)) (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S),\n  d.vertexGraph.componentPartition = SecondQuantization.Common.ExternalInsertion.vertexPartition π heven σ S →\n    ∀ (C : ↥d.vertexGraph.componentPartition.parts) (B : ↥π.parts),\n      (↑C).toLeft = ↑B →\n        ∀\n          (P :\n            Combinatorics.Pairing\n              (2 * (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B).card + (↑B).card / 2))\n          (hcards :\n            2 * (SecondQuantization.Common.interactionSector ↑C).card + d.externalPairCount C =\n              2 * (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B).card + (↑B).card / 2),\n          (∀\n              (i :\n                Fin\n                  (2 *\n                    (2 * (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B).card + (↑B).card / 2))),\n              d.pairing.partner ((SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩) =\n                (SecondQuantization.Common.ExternalInsertion.legEquiv π heven σ S).symm ⟨B, P.partner i⟩) →\n            Combinatorics.PairingOn.transport (d.restrictComponent C).pairing (finCongr ⋯).symm = P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122136,25 +122088,20 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
+    "name": "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
     "externalAxioms": [],
-    "docString": "A local diagram is the actual component restriction when its labels and\npartners agree with the canonical block coordinates.",
+    "docString": "The component pairing agrees with the local pairing in canonical block coordinates.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
-      "Combinatorics.Pairing.heq_of_finCongr_transport",
       "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.transport_partner",
       "SecondQuantization.Common.ExternalInsertion.componentDiagramLeg_eq_blockLeg",
-      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_heq",
-      "SecondQuantization.Common.ExternalInsertion.componentInteractionSector_eq",
-      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.heq_of_fields",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.heq_subtypeFunctions_of_finset_eq"
+      "SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -122240,14 +122187,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono",
-      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_heq"
+      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono",
-      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_heq"
+      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_eq"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -122664,7 +122611,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
+      "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition"
     ],
     "dependencies": [
@@ -122677,7 +122624,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
+      "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosition"
     ],
     "compiledConsumerCount": 2,
@@ -123083,9 +123030,9 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.ext_iff",
-      "SecondQuantization.Common.ExternalInsertionDiagram.heq_of_fields",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_slotSplit",
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit"
+      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -123093,9 +123040,9 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_injective",
       "SecondQuantization.Common.ExternalInsertionDiagram.ext_iff",
-      "SecondQuantization.Common.ExternalInsertionDiagram.heq_of_fields",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_slotSplit",
-      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit"
+      "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
     ],
     "compiledConsumerCount": 5,
     "axioms": [
@@ -123386,7 +123333,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_heq",
+      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.allExternalVerticesConnected_two",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even"
     ],
@@ -123397,7 +123344,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_heq",
+      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_eq",
       "SecondQuantization.Common.ExternalInsertionDiagram.allExternalVerticesConnected_two",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even"
     ],
@@ -123492,50 +123439,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_3} {InternalLabel : Type u_4} {E₁ E₂ n : ℕ} {S₁ S₂ : Finset (Fin n)},\n  E₁ = E₂ →\n    S₁ = S₂ →\n      ∀ (p : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁)\n        (q : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E₂ n S₂),\n        p.externalLabel ≍ q.externalLabel → p.vertexLabel ≍ q.vertexLabel → p.pairing ≍ q.pairing → p ≍ q",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.heq_of_fields",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
-    "externalAxioms": [],
-    "docString": "Two dependent external-insertion diagrams are the same diagram\nafter equality of their external sizes and interaction supports, provided\ntheir three original fields are equal in the heterogeneous sense.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.ext"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130747,57 +130650,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (T : Finset (Fin n)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (p : Fin (2 * (2 * T.card + E))),\n  have f := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)\n      (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n        (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f\n          ((SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f)) p))) =\n    (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)\n      (Sum.inl\n        ((Equiv.symm\n            (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n              (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i))))\n          p))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder",
-    "externalAxioms": [],
-    "docString": "The mixed-position embedding of the external half is the mixed-order image\nof the actual left leg of the assembled slot splitting.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
-      "SecondQuantization.Common.externalInsertionLegCongr_symm",
-      "SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv_legPosition",
-      "SecondQuantization.Common.externalInsertionSlotLegSplitting_external",
-      "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_interaction"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E n : ℕ} (T : Finset (Fin n)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have split :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  StrictMono fun p => ((localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card))))).trans split) (Sum.inl p)",
+    "statement": "∀ {E n : ℕ} (T : Finset (Fin n)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  StrictMono fun p => (SecondQuantization.Common.externalInsertionMixedSlotLegSplitting T externalTime σ) (Sum.inl p)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130812,7 +130665,7 @@
     "name": "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder",
     "externalAxioms": [],
-    "docString": "The external half of the reindexed mixed-time slot splitting is strictly\nincreasing. This does not assert that the original flattened external order is\npreserved by the physical time ordering.",
+    "docString": "The external half of the mixed-time split preserves its own mixed order.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -130820,8 +130673,8 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
     "dependencies": [
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_strictMono"
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left",
+      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -130830,50 +130683,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E n : ℕ} (T : Finset (Fin n)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  StrictMono fun p =>\n    SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n      (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) (fun i => ↑((T.orderIsoOfFin ⋯) i))\n        ((SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime\n            (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)))\n          p))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.externalInsertionLeftMixedPosition_strictMono",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder",
-    "externalAxioms": [],
-    "docString": "The external-half mixed-position embedding preserves mixed time order, because\nthe support slots have been enumerated increasingly.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130997,7 +130806,7 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components",
       "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed"
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left"
     ],
     "dependencies": [
       "Combinatorics.univ_orderIsoOfFin_symm_val",
@@ -131011,7 +130820,7 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components",
       "SecondQuantization.Common.ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed"
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -131048,14 +130857,14 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionEquiv_apply",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed"
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionEquiv_apply",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed"
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -131213,7 +131022,57 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E n : ℕ} (T : Finset (Fin n)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have split :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  have mixedSplit := (localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card))))).trans split;\n  StrictAnti (σ ∘ f) →\n    (Equiv.Perm.sign (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ) *\n        (-1) ^ ∑ i, ∑ j, if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) =\n      Equiv.Perm.sign (localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card)))))",
+    "statement": "∀ {E n : ℕ} (T : Finset (Fin n)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) (p : Fin (2 * (2 * T.card + E))),\n  have f := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  (SecondQuantization.Common.externalInsertionMixedSlotLegSplitting T externalTime σ) (Sum.inl p) =\n    SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n      (SecondQuantization.Common.orderedExternalInsertionLegMap (fun e => e) f\n        ((SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f)) p))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder",
+    "externalAxioms": [],
+    "docString": "The left coordinate of the mixed split is the canonical embedding of the\nstandalone mixed-time leg.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.externalInsertionLegCongr_standardize",
+      "SecondQuantization.Common.externalInsertionLegCongr_symm",
+      "SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv_legPosition",
+      "SecondQuantization.Common.externalInsertionSlotLegSplitting_external",
+      "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_interaction"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization.0.SecondQuantization.Fermionic.externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {E n : ℕ} (T : Finset (Fin n)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have mixedSplit := SecondQuantization.Common.externalInsertionMixedSlotLegSplitting T externalTime σ;\n  StrictAnti (σ ∘ f) →\n    (Equiv.Perm.sign (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ) *\n        (-1) ^ ∑ i, ∑ j, if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) =\n      Equiv.Perm.sign (localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card)))))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131284,7 +131143,7 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionEquiv_apply",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_orderedMixedPosition"
     ],
     "dependencies": [
@@ -131296,7 +131155,7 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPositionEquiv_apply",
       "SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder_partner_legPosition",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_orderedMixedPosition"
     ],
     "compiledConsumerCount": 4,
@@ -131527,7 +131386,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPosition_strictMono",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_strictMono",
+      "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_strictMono_of_localOrder"
     ],
     "dependencies": [
@@ -131539,7 +131398,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPosition_strictMono",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_strictMono",
+      "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_strictMono_of_localOrder"
     ],
     "compiledConsumerCount": 3,
@@ -131846,7 +131705,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ} (T : Finset (Fin n))\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have split :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  have mixedSplit := (localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card))))).trans split;\n  have e :=\n    (Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card).trans\n      ((Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm.trans toLex);\n  have depSplit := ((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr e.symm).trans mixedSplit;\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac).pairingInMixedOrder externalTime σ =\n    Combinatorics.PairingOn.ofSplit depSplit (Combinatorics.PairingOn.transport ext.pairing localFixed)\n      ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac).snd",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E n : ℕ} (T : Finset (Fin n))\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have mixedSplit := SecondQuantization.Common.externalInsertionMixedSlotLegSplitting T externalTime σ;\n  have e :=\n    (Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card).trans\n      ((Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm.trans toLex);\n  have depSplit := ((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr e.symm).trans mixedSplit;\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac).pairingInMixedOrder externalTime σ =\n    Combinatorics.PairingOn.ofSplit depSplit (Combinatorics.PairingOn.transport ext.pairing localFixed)\n      ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac).snd",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132000,7 +131859,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition.0.SecondQuantization.Common.supportSlotVertex_of_left_leg"
@@ -132010,7 +131869,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition.0.SecondQuantization.Common.supportSlotVertex_of_left_leg"
@@ -132098,7 +131957,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.FixedSlotSplitOrder.0.SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedRight_lt_leftInteraction_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition.0.SecondQuantization.Common.supportSlotVertex_of_left_leg"
@@ -132110,7 +131969,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left",
       "SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.FixedSlotSplitOrder.0.SecondQuantization.Common.externalInsertionSlotLegSplitting_fixedRight_lt_leftInteraction_iff",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition.0.SecondQuantization.Common.supportSlotVertex_of_left_leg"
@@ -132270,7 +132129,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (T : Finset (Fin N)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ)\n  (p : Fin (2 * (2 * (Finset.univ \\ T).card))),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have splitting :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  splitting (Sum.inr p) =\n    SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n      (Sum.inr\n        (⟨↑(order ((Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card) p).1), ⋯⟩,\n          ((Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card) p).2))",
+    "statement": "∀ {E N : ℕ} (T : Finset (Fin N)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ)\n  (p : Fin (2 * (2 * (Finset.univ \\ T).card))),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have splitting := SecondQuantization.Common.externalInsertionMixedSlotLegSplitting T externalTime σ;\n  splitting (Sum.inr p) =\n    SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ\n      (Sum.inr\n        (⟨↑(order ((Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card) p).1), ⋯⟩,\n          ((Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card) p).2))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -132317,7 +132176,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (T : Finset (Fin N)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have splitting :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  have localPosition := fun q =>\n    SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition Fin.elim0 (σ ∘ f)\n      (Sum.inr\n        (⟨((Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card) q).1, ⋯⟩,\n          ((Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card) q).2));\n  StrictMono localPosition → StrictMono fun q => splitting (Sum.inr q)",
+    "statement": "∀ {E N : ℕ} (T : Finset (Fin N)) (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ),\n  let S := Finset.univ \\ T;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have splitting := SecondQuantization.Common.externalInsertionMixedSlotLegSplitting T externalTime σ;\n  have localPosition := fun q =>\n    SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition Fin.elim0 (σ ∘ f)\n      (Sum.inr\n        (⟨((Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card) q).1, ⋯⟩,\n          ((Combinatorics.FiniteIndex.evenBlockEquiv 2 S.card) q).2));\n  StrictMono localPosition → StrictMono fun q => splitting (Sum.inr q)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143682,16 +143541,16 @@
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_externalLabel",
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_partner",
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_vertexLabel",
-      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_heq",
+      "SecondQuantization.Common.ExternalInsertion.componentExternalFamily_eq",
       "SecondQuantization.Common.ExternalInsertion.componentInteractionSector_eq",
       "SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
       "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_of_partition_eq",
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates",
+      "SecondQuantization.Common.ExternalInsertion.restrictComponent_pairing_transport_eq",
       "SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks_apply",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq_of_heq"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -168569,52 +168428,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ ν : κ),\n  IsSelfAdjoint (data.hamiltonianDerivative μ) →\n    IsSelfAdjoint (data.hamiltonianDerivative ν) →\n      ∀ {m n : ι},\n        m ≠ n →\n          data.energy m ≠ data.energy n →\n            -2 *\n                (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis m) *\n                    inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative ν n)).im =\n              2 *\n                (data.hamiltonianDerivativeMatrixElement μ m n / ↑(data.energy n - data.energy m) *\n                    (data.hamiltonianDerivativeMatrixElement ν n m / ↑(data.energy n - data.energy m))).im",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
-    "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
-    "externalAxioms": [],
-    "docString": "An off-diagonal completeness term equals the conventional force-matrix Berry-curvature term.\nThe two level-spacing factors are kept separate in this local eigenvector perturbation calculation;\nthe public curvature formula combines them into a squared real denominator.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements"
-    ],
-    "dependencies": [
-      "BerryGeometry.PointwiseEigenbasisData.inner_eigenvectorDerivative_eq_div",
-      "BerryGeometry.PointwiseEigenbasisData.star_hamiltonianDerivativeMatrixElement",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ ν : κ)\n  (n : ι),\n  (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis n) *\n        inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ν n)).im =\n    0",
     "standardAxioms": [
       "Classical.choice",
@@ -168643,51 +168456,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ : κ),\n  IsSelfAdjoint (data.hamiltonianDerivative μ) →\n    ∀ {m n : ι},\n      m ≠ n →\n        data.energy m ≠ data.energy n →\n          inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis m) =\n            data.hamiltonianDerivativeMatrixElement μ n m / ↑(data.energy n - data.energy m)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div",
-    "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
-    "externalAxioms": [],
-    "docString": "The left derivative-state matrix element is the Hermitian-conjugate eigenvector perturbation term.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements"
-    ],
-    "dependencies": [
-      "BerryGeometry.PointwiseEigenbasisData.inner_eigenvectorDerivative_eq_div",
-      "BerryGeometry.PointwiseEigenbasisData.star_hamiltonianDerivativeMatrixElement"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -173091,92 +172859,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (m εF : ℝ),\n  Filter.Tendsto (fun Λ => QuantumTheory.Models.MassiveDirac.metallicBerryWeightUV m εF - m / 2 * Λ ^ (-1)) Filter.atTop\n    (nhds (QuantumTheory.Models.MassiveDirac.metallicBerryWeightUV m εF))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity.0.QuantumTheory.Models.MassiveDirac.tendsto_metallicBerryWeightUV_sub_correction_atTop",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (m εF Λ : ℝ),\n  |m| ≤ εF →\n    εF ≤ Λ →\n      QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBerryWeightCutoff m εF Λ =\n        QuantumTheory.Models.MassiveDirac.metallicBerryWeightUV m εF - m / 2 * Λ ^ (-1)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity.0.QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBerryWeightCutoff_eq_zpow",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
-    "externalAxioms": [],
-    "docString": "The occupation-derived finite-cutoff Berry weight in a form adapted to the `Λ → +∞` proof.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.zeroTemperatureOccupiedBerryWeightCutoff_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -180314,48 +179996,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} {β : Type u_2} {S T : Finset α} (f : ↥S → β) (g : ↥T → β) (hST : S = T),\n  (∀ (v : ↥S), f v = g ⟨↑v, ⋯⟩) → f ≍ g",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.heq_subtypeFunctions_of_finset_eq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "Equal finite supports allow pointwise equality of dependent subtype\nfunctions to be promoted to heterogeneous equality of the functions.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertion.restrictComponent_heq_of_coordinates"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (B : ↥d.vertexGraph.componentPartition.parts) (p : { i // d.legInComponent (↑B) i }),\n  (↑d).includeLeg ⋯ ((SecondQuantization.Common.ExternalInsertionDiagram.nativeComponentLegEquiv✝ d B) p) =\n    d.vertexDiagramLegEquiv ↑p",
     "standardAxioms": [
       "Classical.choice",
@@ -183462,7 +183102,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) p n S)\n  (d₂ :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ),\n  p = q →\n    S = T →\n      d₁ ≍ d₂ →\n        t₁ ≍ t₂ →\n          ∑ order,\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude\n                (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr (Combinatorics.standardSlotEquiv S) d₁) ε\n                β g t₁ order =\n            ∑ order,\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude\n                (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr (Combinatorics.standardSlotEquiv T) d₂) ε\n                β g t₂ order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) p n S)\n  (d₂ :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ) (hp : p = q) (hST : S = T),\n  (∀ (i : Fin (2 * q)), d₁.externalLabel ((finCongr ⋯).symm i) = d₂.externalLabel i) →\n    (∀ (v : ↥T), d₁.vertexLabel ⟨↑v, ⋯⟩ = d₂.vertexLabel v) →\n      Combinatorics.PairingOn.transport d₁.pairing (finCongr ⋯).symm = d₂.pairing →\n        (∀ (i : Fin (2 * q)), t₁ ((finCongr ⋯).symm i) = t₂ i) →\n          ∑ order,\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude\n                (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr (Combinatorics.standardSlotEquiv S) d₁) ε\n                β g t₁ order =\n            ∑ order,\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude\n                (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr (Combinatorics.standardSlotEquiv T) d₂) ε\n                β g t₂ order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183474,7 +183114,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq_of_heq",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly",
     "externalAxioms": [],
     "docString": null,
@@ -183483,7 +183123,10 @@
     "dependents": [
       "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "Combinatorics.Pairing.cast_eq_transport",
+      "SecondQuantization.Common.ExternalInsertionDiagram.ext"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -183733,7 +183376,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have split :=\n    (((Equiv.refl (Fin (2 * (2 * T.card + E)))).sumCongr (Combinatorics.FiniteIndex.evenBlockReindex 2 S order)).trans\n          (SecondQuantization.Common.externalInsertionSlotLegSplitting ⋯)).trans\n      (SecondQuantization.Common.externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm;\n  have mixedSplit := (localFixed.sumCongr (Equiv.refl (Fin (2 * (2 * S.card))))).trans split;\n  have localPairing := Combinatorics.PairingOn.transport ext.pairing localFixed;\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  have kernel :=\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β\n      (SecondQuantization.Common.ExternalInsertionDiagram.externalLabel d) externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ;\n  have leftKernel :=\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β ext.externalLabel externalTime\n      (fun v => ext.vertexLabel ((T.orderIsoOfFin ⋯) v)) (σ ∘ fT);\n  StrictAnti (σ ∘ f) →\n    Combinatorics.PairingOn.evaluation\n        (SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder d externalTime σ)\n        (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n          (SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder d externalTime σ))\n        kernel =\n      (↑SecondQuantization.Common.Statistics.fermion.zetaInt ^\n          ∑ i, ∑ j, if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) *\n        (Combinatorics.PairingOn.evaluation localPairing\n            (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion localPairing) leftKernel *\n          SecondQuantization.Fermionic.orderedVacuumPairingEvaluation SecondQuantization.Common.quarticLocalLeg ε β\n            ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac) (σ ∘ f))",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] (ε : Mode → ℝ) (β : ℝ) {E n : ℕ}\n  (T : Finset (Fin n))\n  (ext :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) E n T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (Finset.univ \\ T)) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  let S := Finset.univ \\ T;\n  have order := (S.orderIsoOfFin ⋯).toEquiv;\n  have f := fun i => ↑((S.orderIsoOfFin ⋯) i);\n  have fT := fun i => ↑((T.orderIsoOfFin ⋯) i);\n  have localFixed :=\n    Equiv.symm\n      (SecondQuantization.Common.externalInsertionStandardToMixedAtomicPositionEquiv externalTime\n        (σ ∘ fun i => ↑((T.orderIsoOfFin ⋯) i)));\n  have mixedSplit := SecondQuantization.Common.externalInsertionMixedSlotLegSplitting T externalTime σ;\n  have localPairing := Combinatorics.PairingOn.transport ext.pairing localFixed;\n  have d := SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit ⋯ ext vac;\n  have kernel :=\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β\n      (SecondQuantization.Common.ExternalInsertionDiagram.externalLabel d) externalTime\n      (SecondQuantization.Common.ExternalInsertionDiagram.vertexLabelSequence d) σ;\n  have leftKernel :=\n    SecondQuantization.Fermionic.externalInsertionMixedTimeOrderedAtomicPairValue ε β ext.externalLabel externalTime\n      (fun v => ext.vertexLabel ((T.orderIsoOfFin ⋯) v)) (σ ∘ fT);\n  StrictAnti (σ ∘ f) →\n    Combinatorics.PairingOn.evaluation\n        (SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder d externalTime σ)\n        (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion\n          (SecondQuantization.Common.ExternalInsertionDiagram.pairingInMixedOrder d externalTime σ))\n        kernel =\n      (↑SecondQuantization.Common.Statistics.fermion.zetaInt ^\n          ∑ i, ∑ j, if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) *\n        (Combinatorics.PairingOn.evaluation localPairing\n            (Combinatorics.PairingOn.weight SecondQuantization.Common.Statistics.fermion localPairing) leftKernel *\n          SecondQuantization.Fermionic.orderedVacuumPairingEvaluation SecondQuantization.Common.quarticLocalLeg ε β\n            ((Combinatorics.VertexDiagram.orderedDataEquiv order) vac) (σ ∘ f))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -183758,8 +183401,8 @@
       "Combinatorics.FiniteIndex.blockEquiv_lt_iff",
       "Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem",
-      "SecondQuantization.Common.externalInsertionLeftMixedPosition_fixed",
       "SecondQuantization.Common.externalInsertionLeftMixedPosition_split_strictMono",
+      "SecondQuantization.Common.externalInsertionMixedSlotLegSplitting_left",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegEquiv_position",
       "SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti",
       "SecondQuantization.Common.externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal",
