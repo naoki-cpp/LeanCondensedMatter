@@ -42,7 +42,11 @@ theorem hasDerivAt_thermalOccupation (s : Statistics) (β ξ : ℝ)
     simpa only [id, mul_one] using (hasDerivAt_id ξ).const_mul β
   have hexp := (Real.hasDerivAt_exp (β * ξ)).comp ξ hlin
   have hd := (hexp.sub_const (s.zetaInt : ℝ)).inv h
-  simpa only [thermalOccupation_eq_inv_sub] using hd
+  rw [show thermalOccupation s (fun x : ℝ => x) β =
+      (fun x : ℝ => (Real.exp (β * x) - (s.zetaInt : ℝ))⁻¹) by
+    funext x
+    exact thermalOccupation_eq_inv_sub s (fun x : ℝ => x) β x]
+  exact hd
 
 /-- Bare thermal pair value: the reverse ordering follows the exchange relation
 and has weight `1 + ζ f`; equal-kind fields have zero contraction. -/
