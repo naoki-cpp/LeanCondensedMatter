@@ -247,7 +247,8 @@ private theorem ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
     (β μ : ℝ) (i : Mode) :
     (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) =
       (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)⁻¹ := by
-  simp only [Common.thermalOccupation, Complex.ofReal_inv, Complex.ofReal_add,
+  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion, Int.cast_neg,
+    Int.cast_one, sub_neg_eq_add, Complex.ofReal_inv, Complex.ofReal_add,
     Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
 
 omit [LinearOrder Mode] [Fintype Mode] in
