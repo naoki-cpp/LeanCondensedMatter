@@ -73,28 +73,19 @@ def degreeTwoRate : ℝ := data.totalRate - data.secondCoefficient
 theorem collision_coordinate (p : Ω) (i : Fin 3) :
     finiteCollision data.kernel (fun q => data.direction q i) p =
       -data.momentumRate * data.direction p i := by
-  have h := finiteCollision_of_gain data.kernel (fun q => data.direction q i)
-    data.totalRate data.firstCoefficient p (data.total_moment p)
+  rw [momentumRate, neg_sub]
+  exact finiteCollision_of_gain data.kernel _ _ _ p (data.total_moment p)
     (data.first_moment p i)
-  rw [h]
-  unfold momentumRate
-  ring
-
-private theorem quadrupole_gain (p : Ω) (i j : Fin 3) :
-    (∑ q, data.kernel p q * quadrupoleMode data.direction i j q) =
-      data.secondCoefficient * quadrupoleMode data.direction i j p := by
-  simp only [quadrupoleMode, mul_sub, Finset.sum_sub_distrib]
-  rw [← Finset.sum_mul, data.second_moment p i j, data.total_moment p]
-  split_ifs <;> ring
 
 /-- The traceless quadratic mode is an eigenfunction of the collision action. -/
 theorem collision_quadrupole (p : Ω) (i j : Fin 3) :
     finiteCollision data.kernel (quadrupoleMode data.direction i j) p =
       -data.degreeTwoRate * quadrupoleMode data.direction i j p := by
-  rw [finiteCollision_of_gain data.kernel _ data.totalRate data.secondCoefficient p
-    (data.total_moment p) (data.quadrupole_gain p i j)]
-  unfold degreeTwoRate
-  ring
+  rw [degreeTwoRate, neg_sub]
+  refine finiteCollision_of_gain data.kernel _ _ _ p (data.total_moment p) ?_
+  simp only [quadrupoleMode, mul_sub, Finset.sum_sub_distrib]
+  rw [← Finset.sum_mul, data.second_moment p i j, data.total_moment p]
+  split_ifs <;> ring
 
 end AngularKernelMoments
 
