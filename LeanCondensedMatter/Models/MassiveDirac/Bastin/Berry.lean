@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Resolvent.Spectral
 import LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Bridge
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin
@@ -70,8 +71,12 @@ noncomputable def projectorBastinOperatorIntegrand
     DiracHilbert →L[ℂ] DiracHilbert :=
   bastinOperatorKernelFromPropagators
     (currentOperator 0 e v) (currentOperator 1 e v)
-    (projectorResolvent (spectralParameter .retarded probeEnergy broadening) v m px py)
-    (projectorResolvent (spectralParameter .advanced probeEnergy broadening) v m px py)
+    (spectralProjectorResolvent (spectralParameter .retarded probeEnergy broadening)
+        (fun band => bandProjectorOperator band v m px py)
+        (fun band => bandEnergy band v m px py))
+    (spectralProjectorResolvent (spectralParameter .advanced probeEnergy broadening)
+        (fun band => bandProjectorOperator band v m px py)
+        (fun band => bandEnergy band v m px py))
 
 /-- Ordinary trace of the projector-expanded Bastin operator kernel. -/
 noncomputable def projectorBastinTraceIntegrand
@@ -90,7 +95,7 @@ theorem regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
       projectorBastinTraceIntegrand e v m px py probeEnergy broadening := by
   simpa only [projectorBastinTraceIntegrand,
     projectorBastinOperatorIntegrand, bastinOperatorKernelFromPropagators,
-    projectorResolvent] using
+    spectralProjectorResolvent] using
     (QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum
       (hamiltonianOperator v m px py) (hamiltonianOperator_isSelfAdjoint v m px py)
       (fun band : TwoBand => bandProjectorOperator band v m px py)
