@@ -85,17 +85,14 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
       { externalLabel := fun i => d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)
         vertexLabel := fun v => d.vertexLabel ((ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩)
         pairing := (d.restrictComponent (C B)).pairing.transport (k B).symm }
-    have hleg (B : π.parts) (p : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
-        d.componentDiagramLeg (C B) ((k B).symm p) =
-          (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, p⟩ := by
-      rw [ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hlayout
-        (C B) B (hC B) (hcards B)]
-      simp only [k, Equiv.apply_symm_apply]
     have hpartner (B : π.parts)
         (p : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
         d.pairing.partner ((ExternalInsertion.legEquiv π heven σ S).symm ⟨B, p⟩) =
           (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, (F B).pairing.partner p⟩ := by
-      rw [← hleg B p, ← hleg B ((F B).pairing.partner p)]
+      rw [← ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hlayout
+          (C B) B (hC B) (hcards B) p,
+        ← ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hlayout
+          (C B) B (hC B) (hcards B) ((F B).pairing.partner p)]
       change d.pairing.partner (d.componentDiagramLeg (C B) ((k B).symm p)) =
         d.componentDiagramLeg (C B) ((k B).symm
           (((d.restrictComponent (C B)).pairing.transport (k B).symm).partner p))
