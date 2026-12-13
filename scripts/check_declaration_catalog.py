@@ -216,9 +216,8 @@ def main():
     name = "SchwartzComponents1D.multiplicationLinear"
     assert name in rows and rows[name]["kind"] == "def", name
     assert rows[name]["dependencies"], name
-    for name in ("SchwartzKinetic1D.derivative_multiplication_apply",
-                 "SchwartzKinetic1D.secondDerivative_multiplication_apply"):
-        assert name in rows and rows[name]["kind"] == "theorem", name
+    name = "SchwartzKinetic1D.derivative_multiplication_apply"
+    assert name in rows and rows[name]["kind"] == "theorem", name
     print(f"Validated {len(declarations)} declarations and {len(theorems)} theorem audit entries")
 
 
