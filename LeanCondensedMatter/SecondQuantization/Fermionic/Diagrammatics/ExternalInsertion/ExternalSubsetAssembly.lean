@@ -230,7 +230,17 @@ theorem ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factor
         externalPartitionSourceSign π *
           ∏ B : π.parts, ((size B).factorial : ℂ) * W B := by
     apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
-    rw [← Fintype.prod_sum]
+    let weight (B : π.parts)
+        (d : {d : ExternalInsertionDiagram
+          (Common.FieldLabel Mode) (QuarticVertexLabel Mode)
+          (B.1.card / 2) n ((L τ).interactionBlock S B) //
+          d.vertexGraph.Preconnected}) : ℂ :=
+      if d.1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
+        ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+          (d.1.slotCongr (Combinatorics.standardSlotEquiv ((L τ).interactionBlock S B)))
+          ε β g (Finset.restrictEvenOrder times B.1 (heven B)) order
+      else 0
+    refine (Fintype.prod_sum weight).symm.trans ?_
     apply Finset.prod_congr rfl
     intro B _
     let φ := ExternalInsertionDiagram.preconnectedSlotCongrEquiv
@@ -266,14 +276,19 @@ theorem ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factor
     simp only [Combinatorics.FamilyOrdersOf, Fintype.card_prod, Fintype.card_pi,
       Fintype.card_perm, Fintype.card_fin] at h
     exact (mul_comm _ _).trans h.symm
-  simp_rw [hlocal]
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.prod_mul_distrib]
-  have hc : (Fintype.card (Combinatorics.FamilySlotShuffleTo size n) : ℂ) *
-      ∏ B : π.parts, ((size B).factorial : ℂ) = (n.factorial : ℂ) := by
-    exact_mod_cast hcard
-  change _ = (n.factorial : ℂ) * (externalPartitionSourceSign π * ∏ B, W B)
-  rw [← hc]
-  ring
+  calc
+    _ = ∑ _τ : Combinatorics.FamilySlotShuffleTo size n,
+          externalPartitionSourceSign π *
+            ∏ B : π.parts, ((size B).factorial : ℂ) * W B :=
+      Finset.sum_congr rfl (fun τ _ => hlocal τ)
+    _ = _ := by
+      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.prod_mul_distrib]
+      have hc : (Fintype.card (Combinatorics.FamilySlotShuffleTo size n) : ℂ) *
+          ∏ B : π.parts, ((size B).factorial : ℂ) = (n.factorial : ℂ) := by
+        exact_mod_cast hcard
+      change _ = (n.factorial : ℂ) * (externalPartitionSourceSign π * ∏ B, W B)
+      rw [← hc]
+      ring
 
 end Fermionic
 end SecondQuantization
