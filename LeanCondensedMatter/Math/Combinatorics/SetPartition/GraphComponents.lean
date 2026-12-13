@@ -55,10 +55,7 @@ theorem reachable_inf_deleteEdge_of_not_reachable
       (fun hr => hv (SimpleGraph.Reachable.mono hdrop hr))
   have hr : (H.deleteEdges {s(a, b)}).Reachable u v :=
     (SimpleGraph.reachable_deleteEdges_iff_exists_walk).2 ⟨p, hnot⟩
-  apply SimpleGraph.Reachable.mono _ hr
-  intro x y hadj
-  have hh := SimpleGraph.deleteEdges_adj.mp hadj
-  exact ⟨hh.1, SimpleGraph.deleteEdges_adj.mpr ⟨hle hh.1, hh.2⟩⟩
+  exact hr.mono (le_inf (SimpleGraph.deleteEdges_le _) hdrop)
 
 /-- If edges preserve the index of a dependent fiber decomposition and each fiber is
 internally reachable, reachability is exactly equality of fiber indices. -/
@@ -177,12 +174,9 @@ theorem componentBlock_eq_of_reachable [Fintype V] (G : SimpleGraph V) {v w : V}
 /-- Two component blocks are equal exactly when their base vertices are reachable. -/
 theorem componentBlock_eq_iff_reachable [Fintype V] (G : SimpleGraph V) (v w : V) :
     G.componentBlock v = G.componentBlock w ↔ G.Reachable v w := by
-  constructor
-  · intro h
-    apply (G.mem_componentBlock w v).1
-    rw [← h]
-    exact G.self_mem_componentBlock v
-  · exact G.componentBlock_eq_of_reachable
+  rw [← G.mem_componentBlock w v]
+  exact (G.componentPartition.mem_part_iff_part_eq_part
+    (Finset.mem_univ v) (Finset.mem_univ w)).symm
 
 /-- The graph induced on a finite connected-component block is connected. -/
 theorem connected_induce_componentBlock [Fintype V] (G : SimpleGraph V) (u : V) :
@@ -193,9 +187,8 @@ theorem connected_induce_componentBlock [Fintype V] (G : SimpleGraph V) (u : V) 
     change G.connectedComponentMk v = G.connectedComponentMk u ↔ v ∈ G.componentBlock u
     rw [SimpleGraph.ConnectedComponent.eq]
     exact (G.mem_componentBlock u v).symm
-  have hc : (SimpleGraph.induce C.supp G).Connected := C.connected_toSimpleGraph
-  rw [hC] at hc
-  exact hc
+  rw [← hC]
+  exact C.connected_toSimpleGraph
 
 /-- A vertex belongs to a component part exactly when its component block is that part. -/
 theorem componentBlock_eq_iff_mem [Fintype V] (G : SimpleGraph V) {B : Finset V}
@@ -232,14 +225,10 @@ theorem reachable_finTwo_of_even_left_components
     fin_cases e
     · simp [B, Finset.mem_toLeft, G.self_mem_componentBlock]
     · simp only [Finset.mem_toLeft, Finset.mem_singleton]
-      constructor
-      · intro hx
-        apply False.elim
-        apply hDisconnected
-        exact ((G.mem_componentBlock
-          (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))).1 hx).symm
-      · intro hx
-        exact False.elim (by simp at hx)
+      exact iff_of_false
+        (fun hx => hDisconnected
+          ((G.mem_componentBlock (Sum.inl (0 : Fin 2)) (Sum.inl (1 : Fin 2))).1 hx).symm)
+        (by decide)
   have hParity := hEven B
   rw [hExternalSector] at hParity
   simp at hParity
