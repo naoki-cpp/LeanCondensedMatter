@@ -82,11 +82,20 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
   have hM := (M.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t hψ
   have hinner := HasDerivAt.inner ℂ hψ hM
   have hreal := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t hinner
-  convert hreal using 1
-  funext τ
-  rw [show M = l2MultiplicationOperator1D (realLInfMultiplier1D test htest) from rfl,
-    inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D]
-  simp
+  have hfun : (fun τ => (inner ℂ
+      (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D))
+      (M (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D)))).re) =
+      (fun τ => wholeSpaceSmearedProbabilityDensity1D test
+        (fun x => evolution.propagator τ (ψ : ContinuumL2Wavefunction1D) x)) := by
+    funext τ
+    dsimp only [M]
+    rw [inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D]
+    simp
+  change HasDerivAt (fun τ => (inner ℂ
+    (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D))
+    (M (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D)))).re) _ t at hreal
+  rw [hfun] at hreal
+  exact hreal
 
 end
 end Continuum
