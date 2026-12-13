@@ -80,10 +80,10 @@ theorem pauliGreenOperatorOfRegulator_polar_eq
       inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator +
         (((Real.cos θ : ℝ) : ℂ) •
           (pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator •
-            matrixOperator sigmaX)) +
+            Matrix.toEuclideanCLM sigmaX)) +
         (((Real.sin θ : ℝ) : ℂ) •
           (pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator •
-            matrixOperator sigmaY)) := by
+            Matrix.toEuclideanCLM sigmaY)) := by
   rw [inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels]
   rw [pauliGreenOperatorOfRegulator]
   rw [pauliGreenScalarCoefficientOfRegulator_polar,
@@ -111,10 +111,10 @@ theorem continuumAngularGreenIntegralOfRegulator_eq
     inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator
   let xPart : DiracHilbert →L[ℂ] DiracHilbert :=
     pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator •
-      matrixOperator sigmaX
+      Matrix.toEuclideanCLM sigmaX
   let yPart : DiracHilbert →L[ℂ] DiracHilbert :=
     pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator •
-      matrixOperator sigmaY
+      Matrix.toEuclideanCLM sigmaY
   let harmonics : AngularHarmonicCoefficients (DiracHilbert →L[ℂ] DiracHilbert) :=
     { constant := even
       firstCosine := xPart
