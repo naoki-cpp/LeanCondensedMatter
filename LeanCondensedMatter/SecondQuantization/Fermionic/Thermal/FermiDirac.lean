@@ -34,14 +34,13 @@ def fermiDiracDerivativeProfile (x : ℝ) : ℝ :=
 
 /-- Energy differentiation gives the scaled thermal weight. -/
 theorem hasDerivAt_fermiDiracOccupation (β ξ : ℝ) :
-    HasDerivAt (fermiDiracOccupation (fun x : ℝ => x) β)
+    HasDerivAt (Common.thermalOccupation .fermion (fun x : ℝ => x) β)
       (-(β * fermiDiracDerivativeProfile (β * ξ))) ξ := by
-  have hlin : HasDerivAt (fun x : ℝ => β * x) β ξ := by
-    simpa only [id, mul_one] using (hasDerivAt_id ξ).const_mul β
-  have hexp := (Real.hasDerivAt_exp (β * ξ)).comp ξ hlin
-  have h := (hexp.add_const 1).inv (show Real.exp (β * ξ) + 1 ≠ 0 by positivity)
-  change HasDerivAt (fermiDiracOccupation (fun x : ℝ => x) β)
-    (-(Real.exp (β * ξ) * β) / (Real.exp (β * ξ) + 1) ^ 2) ξ at h
+  have h := Common.hasDerivAt_thermalOccupation .fermion β ξ
+    (by simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+      sub_neg_eq_add]; positivity)
+  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+    sub_neg_eq_add] at h
   convert h using 1
   unfold fermiDiracDerivativeProfile
   ring
@@ -127,7 +126,7 @@ theorem tendsto_integral_neg_deriv_fermiDiracOccupation_smul
     (μ : ℝ) (kernel : ℝ → E) (hk : Integrable kernel)
     (hc : ContinuousAt kernel μ) :
     Tendsto (fun β : ℝ => ∫ energy : ℝ,
-      (-deriv (fermiDiracOccupation (fun x : ℝ => x) β) (energy - μ)) • kernel energy)
+      (-deriv (Common.thermalOccupation .fermion (fun x : ℝ => x) β) (energy - μ)) • kernel energy)
       atTop (𝓝 (kernel μ)) := by
   have h := tendsto_integral_comp_smul_smul_of_integrable'
     (φ := fermiDiracDerivativeProfile) fermiDiracDerivativeProfile_nonneg
