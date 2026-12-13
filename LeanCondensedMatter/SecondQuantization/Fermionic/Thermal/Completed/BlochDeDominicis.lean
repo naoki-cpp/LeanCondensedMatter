@@ -382,21 +382,16 @@ theorem grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate
       (Config := Occupation Mode) ε β μ hsum).expectation
         (completedCreate j * completedAnnihilate i) =
       if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
-  have hpair := grandCanonicalGibbsDensityOperator_expectation_pair ε β μ hsum
-    (Common.FieldLabel.creation j) (Common.FieldLabel.annihilation i)
-  simp only [CompletedThermalLadder.operator_create, CompletedThermalLadder.operator_annihilate,
-    Common.FieldLabel.kmsFactor,
-    Common.FieldLabel.exchangeValue] at hpair
-  rw [hpair]
-  by_cases hij : i = j
-  · subst j
-    simp only [ite_true, mul_one, Common.thermalOccupation, Complex.ofReal_inv,
-      Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
-    rw [show -(β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
-      -((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) by ring, Complex.exp_neg]
-    have hne := Complex.exp_ne_zero ((β : ℂ) * ((ε i - μ : ℝ) : ℂ))
-    field_simp
-  · simp [hij, Ne.symm hij]
+  rw [show completedCreate j * completedAnnihilate i =
+      CompletedThermalLadder.operator (.creation j) *
+        CompletedThermalLadder.operator (.annihilation i) by rfl,
+    grandCanonicalGibbsDensityOperator_expectation_pair]
+  have h := Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion
+    (fun k => ε k - μ) β (fun k => by
+      simpa [Complex.ofReal_mul, add_comm] using
+        Complex.one_add_exp_ofReal_ne_zero (β * (ε k - μ)))
+    (.creation j) (.annihilation i)
+  simpa [Common.freeThermalPairValue, eq_comm] using h
 
 /-- Fermi--Dirac occupation of one mode in the completed grand-canonical free
 Gibbs state, for an arbitrary (possibly infinite) ordered mode type.
