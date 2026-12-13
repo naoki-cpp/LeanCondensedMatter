@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Models.Heisenberg.QuadraticMagnon
 import LeanCondensedMatter.Models.HolsteinPrimakoff
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle
 
 set_option linter.style.header false
 
@@ -45,13 +46,43 @@ theorem transverseReplacedBond_eq (J : ℝ) (twiceSpin : ℕ) (i j : Mode) :
         (2 * (J : ℂ)) • (numberOperator i).comp (numberOperator j) := by
   apply LinearMap.ext
   intro ψ
-  apply Finsupp.ext
-  intro n
   simp only [transverseReplacedBond, excitationBond, HolsteinPrimakoff.spinZ,
     Complex.ofReal_one, one_smul, LinearMap.smul_apply, LinearMap.add_apply,
-    LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply, map_sub, map_smul,
-    Finsupp.add_apply, Finsupp.sub_apply, Finsupp.smul_apply, smul_eq_mul]
-  ring
+    LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply, map_sub, map_smul]
+  module
+
+open HolsteinPrimakoff in
+/-- On a single embedded boson the exact HP exchange bond agrees with the quadratic
+bond including its polarized energy. The spin interpretation requires `twiceSpin ≥ 1`;
+the algebraic identity uses only distinct endpoints. Compare Liu–Xiong–Wang,
+arXiv:2509.26607, Eqs. (1), (6), at Jz = J⊥ = 2J and zero field and anisotropy. -/
+theorem exchangeBond_oneParticleEmbedding [Fintype Mode] (J : ℝ) (twiceSpin : ℕ)
+    {i j : Mode} (hij : i ≠ j) (v : EuclideanSpace ℂ Mode) :
+    let ψ := oneParticleEmbedding v
+    (-2 * (J : ℂ)) • (spinZ 1 twiceSpin i (spinZ 1 twiceSpin j ψ) +
+      (1 / 2 : ℂ) • (spinMinus 1 twiceSpin i (spinPlus 1 twiceSpin j ψ) +
+        spinMinus 1 twiceSpin j (spinPlus 1 twiceSpin i ψ))) =
+      (-((J : ℂ) * twiceSpin ^ 2 / 2)) • ψ + excitationBond J twiceSpin i j ψ := by
+  -- Annihilating the only boson leaves both square roots acting on the vacuum.
+  have hop (k l : Mode) :
+      spinMinus 1 twiceSpin k (spinPlus 1 twiceSpin l (oneParticleEmbedding v)) =
+        (twiceSpin : ℂ) • create k (annihilate l (oneParticleEmbedding v)) := by
+    simp only [spinMinus, spinPlus, Complex.ofReal_one, one_smul, LinearMap.comp_apply,
+      annihilate_oneParticleEmbedding, map_smul, deviationFactor_basisState, vacuum,
+      Finsupp.zero_apply, Nat.cast_zero, sub_zero, smul_smul]
+    rw [mul_assoc, sqrt_natCast_mul_self, mul_comm]
+  have density : numberOperator i (numberOperator j (oneParticleEmbedding v)) = 0 := by
+    change numberOperator i (create j (annihilate j (oneParticleEmbedding v))) = 0
+    rw [annihilate_oneParticleEmbedding, map_smul, create_fockVacuum, map_smul,
+      numberOperator_basisState]
+    simp [singleOccupation, hij.symm]
+  have h := LinearMap.congr_fun (transverseReplacedBond_eq J twiceSpin i j)
+    (oneParticleEmbedding v)
+  simp only [transverseReplacedBond, LinearMap.smul_apply, LinearMap.add_apply,
+    LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply, density, smul_zero, sub_zero] at h
+  dsimp only
+  rw [hop, hop, ← smul_add, smul_smul, one_div, ← div_eq_inv_mul]
+  exact h
 
 variable {N : ℕ} [NeZero N]
 
@@ -62,14 +93,11 @@ theorem sum_transverseReplacedBond (J : ℝ) (twiceSpin : ℕ) :
       hamiltonian J twiceSpin -
         (2 * (J : ℂ)) • ∑ i : ZMod N, (numberOperator i).comp (numberOperator (i + 1)) := by
   simp_rw [transverseReplacedBond_eq]
-  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.smul_sum]
   apply LinearMap.ext
   intro ψ
-  apply Finsupp.ext
-  intro n
   simp [hamiltonian, excitationHamiltonian, polarizedEnergy, ZMod.card,
-    LinearMap.sum_apply, Finset.sum_apply]
-  ring
+    LinearMap.sum_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.smul_sum]
+  module
 
 end
 end Models.Heisenberg.QuadraticMagnon
