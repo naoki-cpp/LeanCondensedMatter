@@ -246,12 +246,8 @@ theorem PairingOn.vertexGraphWithoutPair_partner
     (cut : Leg) :
     pairing.vertexGraphWithoutPair vertexOfLeg (pairing.partner cut) =
       pairing.vertexGraphWithoutPair vertexOfLeg cut := by
-  have h (leg : Leg) : leg ≠ pairing.partner cut ↔ pairing.partner leg ≠ cut := by
-    constructor
-    · intro hn he
-      exact hn (pairing.partner.injective (he.trans (pairing.partner_partner cut).symm))
-    · intro hn he
-      exact hn (by rw [he, pairing.partner_partner])
+  have h (leg : Leg) : leg ≠ pairing.partner cut ↔ pairing.partner leg ≠ cut :=
+    not_congr pairing.partner_involutive.eq_iff.symm
   ext v w
   simp only [PairingOn.vertexGraphWithoutPair, h, pairing.partner_partner, and_left_comm]
 
@@ -278,7 +274,7 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
     · by_cases hpartner : pairing.partner leg = cut
       · right
         have hlegEq : leg = pairing.partner cut :=
-          pairing.partner.injective (hpartner.trans (pairing.partner_partner cut).symm)
+          pairing.partner_involutive.eq_iff.mp hpartner
         exact (SimpleGraph.edge_adj _ _ _ _).2
           ⟨Or.inr ⟨hv.symm.trans (congrArg vertexOfLeg hlegEq),
             hw.symm.trans (congrArg vertexOfLeg hpartner)⟩, hne⟩
@@ -384,10 +380,7 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
     · exact Or.inl hi
     · right
       by_contra hj
-      have hp : P.partner i.1 ≠ cut := by
-        intro he
-        exact hj (by rw [← he, P.partner_partner])
-      exact i.2.2 ((hm i.1 hi hp).1 i.2.1)
+      exact i.2.2 ((hm i.1 hi (mt P.partner_involutive.eq_iff.mp hj)).1 i.2.1)
   letI : Unique {leg // p leg ∧ ¬ p (P.partner leg)} :=
     { default := x, uniq := hx }
   have hboundary : Fintype.card {i : Leg // p i ∧ ¬ p (P.partner i)} = 1 :=
