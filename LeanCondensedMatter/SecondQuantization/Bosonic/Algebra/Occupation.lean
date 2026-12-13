@@ -54,13 +54,11 @@ theorem particleNumber_eq_finsupp_sum (n : Occupation Mode) :
 
 @[simp]
 theorem particleNumber_zero : particleNumber (0 : Occupation Mode) = 0 := by
-  rw [particleNumber_eq_finsupp_sum]
-  simp
+  simp [particleNumber_eq_finsupp_sum]
 
 theorem particleNumber_add (m n : Occupation Mode) :
     particleNumber (m + n) = particleNumber m + particleNumber n := by
-  rw [particleNumber_eq_finsupp_sum, particleNumber_eq_finsupp_sum,
-    particleNumber_eq_finsupp_sum]
+  simp only [particleNumber_eq_finsupp_sum]
   exact Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
 
 section FiniteMode
@@ -94,20 +92,12 @@ theorem occupation_le_particleNumber (n : Occupation Mode) (i : Mode) :
 finite, even though the full bosonic occupation space is infinite. -/
 instance finiteParticleNumberSector [Finite Mode] (N : ℕ) :
     Finite (Common.ParticleNumberSector Mode (Occupation Mode) N) := by
-  classical
-  letI : Fintype Mode := Fintype.ofFinite Mode
   let encode : Common.ParticleNumberSector Mode (Occupation Mode) N →
       Mode → Fin (N + 1) :=
-    fun n i => ⟨n.val i, Nat.lt_succ_of_le (by
-      calc
-        n.val i ≤ particleNumber n.val := occupation_le_particleNumber n.val i
-        _ = N := n.property)⟩
-  refine Finite.of_injective encode ?_
-  intro n m h
-  apply Subtype.ext
-  apply Finsupp.ext
-  intro i
-  exact congrArg Fin.val (congrFun h i)
+    fun n i => ⟨n.val i, Nat.lt_succ_of_le
+      ((occupation_le_particleNumber n.val i).trans_eq n.property)⟩
+  exact Finite.of_injective encode fun _ _ h =>
+    Subtype.ext (Finsupp.ext fun i => congrArg Fin.val (congrFun h i))
 
 /-- If a bosonic mode exists, every prescribed particle number can be realized. -/
 instance nonemptyParticleNumberSector [Nonempty Mode] (N : ℕ) :
@@ -116,8 +106,7 @@ instance nonemptyParticleNumberSector [Nonempty Mode] (N : ℕ) :
   obtain ⟨i⟩ := ‹Nonempty Mode›
   refine ⟨⟨Finsupp.single i N, ?_⟩⟩
   change particleNumber (Finsupp.single i N : Occupation Mode) = N
-  rw [particleNumber_eq_finsupp_sum]
-  simp
+  simp [particleNumber_eq_finsupp_sum]
 
 /-- The occupation state with one particle in mode `i`. -/
 noncomputable def singleOccupation (i : Mode) : Occupation Mode := Finsupp.single i 1
@@ -184,9 +173,7 @@ theorem removeOccupation_createOccupation (i : Mode) (n : Occupation Mode) :
 /-- Adding one particle in a fixed mode is injective on occupation configurations. -/
 theorem createOccupation_injective (i : Mode) :
     Function.Injective (createOccupation i : Occupation Mode → Occupation Mode) := by
-  intro m n h
-  have h' := congrArg (removeOccupation i) h
-  simpa only [removeOccupation_createOccupation] using h'
+  exact Function.LeftInverse.injective (removeOccupation_createOccupation i)
 
 theorem particleNumber_removeOccupation_of_pos {i : Mode} {n : Occupation Mode} (h : n i ≠ 0) :
     particleNumber (removeOccupation i n) + 1 = particleNumber n := by
