@@ -216,6 +216,7 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
       change fixed.symm (slot (Sum.inr (right j))) =
         fixed.symm (slot (Sum.inr (unflatten.symm (ordered j))))
       rw [hj, Equiv.symm_apply_apply]
+  simp only [ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.ofSlotSplit_pairing]
   change (PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E)
     (Finset.subset_univ T)) ext.pairing vac.pairing).transport fixed = _
   calc
