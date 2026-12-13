@@ -297,16 +297,14 @@ noncomputable def ExternalInsertion.assembleDiagram
     (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
         (B.1.card / 2) N (ExternalInsertion.interactionBlock σ S B)) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N S where
-  externalLabel i :=
-    (F (ExternalInsertion.sourceEquiv π heven i).1).externalLabel
-      (ExternalInsertion.sourceEquiv π heven i).2
-  vertexLabel v :=
-    (F (ExternalInsertion.interactionEquiv σ S v).1).vertexLabel
-      (ExternalInsertion.interactionEquiv σ S v).2
-  pairing :=
-    (PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
-      (ExternalInsertion.legEquiv π heven σ S)
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
+  ExternalInsertionDiagram.ofData
+    (fun i => (F (ExternalInsertion.sourceEquiv π heven i).1).externalLabel
+      (ExternalInsertion.sourceEquiv π heven i).2)
+    (fun v => (F (ExternalInsertion.interactionEquiv σ S v).1).vertexLabel
+      (ExternalInsertion.interactionEquiv σ S v).2)
+    ((PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
+      (ExternalInsertion.legEquiv π heven σ S))
 
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
@@ -323,8 +321,10 @@ theorem ExternalInsertion.componentPartition_assembleDiagram
   let v := ExternalInsertion.vertexEquiv π heven σ S
   have h := ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ S
   have hreach (a b : ExternalInsertionVertex E S) :
-      d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 :=
-    SimpleGraph.reachable_iff_same_fiber _ v
+      d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 := by
+    simp only [d, ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram,
+      ExternalInsertionDiagram.ofData_pairing]
+    exact SimpleGraph.reachable_iff_same_fiber _ v
       (fun _ _ ha => PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
         (fun B => (F B).pairing) e v externalInsertionVertexOfLeg
         (fun _ => externalInsertionVertexOfLeg) h ha)

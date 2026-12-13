@@ -91,15 +91,21 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
       (ExternalInsertion.componentInteractionSector_eq π heven σ) S d hfull C B hB
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
+    have hd : HEq (d.restrictComponent C) (F B) := by
+      refine ExternalInsertion.restrictComponent_heq_of_coordinates π heven σ S d hfull C B hB
+        (F B) ?_ ?_ ?_
+      · intro i
+        exact ExternalInsertion.assembleDiagram_externalLabel π heven σ S F B i
+      · intro v
+        exact ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B v
+      · intro i
+        dsimp only [d]
+        apply ExternalInsertion.assembleDiagram_partner
     exact sum_orderedDysonAmplitude_slotCongr_eq_of_heq
       (d.restrictComponent C) (F B)
       (d.componentExternalTime externalTime C)
       (fun i => externalTime ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩))
-      ε β g hcount hsector
-      (ExternalInsertion.restrictComponent_heq_of_coordinates π heven σ S d hfull C B hB
-        (F B) (ExternalInsertion.assembleDiagram_externalLabel π heven σ S F B)
-        (ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B)
-        (ExternalInsertion.assembleDiagram_partner π heven σ S F B))
+      ε β g hcount hsector hd
       (ExternalInsertion.componentExternalFamily_heq π heven S d C B hB externalTime)
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   change (∑ order, d.orderedDysonAmplitude ε β g externalTime order) = _

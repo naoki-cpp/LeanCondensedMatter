@@ -294,13 +294,13 @@ noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)
     (B : d.vertexGraph.componentPartition.parts) :
     ExternalInsertionDiagram ExternalLabel InternalLabel (d.externalPairCount B) N
       (interactionSector
-        (B : Finset (ExternalInsertionVertex E S))) where
-  externalLabel e := d.externalLabel (d.externalSectorOrderIso B e).1
-  vertexLabel v :=
-    d.vertexLabel ⟨v.1, interactionSector_subset
-      (B : Finset (ExternalInsertionVertex E S)) v.2⟩
-  pairing := d.pairing.restrictAlongEquiv (d.legInComponent B.1)
-    (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B)
+        (B : Finset (ExternalInsertionVertex E S))) :=
+  ExternalInsertionDiagram.ofData
+    (fun e => d.externalLabel (d.externalSectorOrderIso B e).1)
+    (fun v => d.vertexLabel ⟨v.1, interactionSector_subset
+      (B : Finset (ExternalInsertionVertex E S)) v.2⟩)
+    (d.pairing.restrictAlongEquiv (d.legInComponent B.1)
+      (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B))
 
 /-- Embed a flattened leg of a restricted component into the ambient diagram's fixed flattened-leg
 enumeration. -/
@@ -322,8 +322,10 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_p
       (B : Finset (ExternalInsertionVertex E S))).card + d.externalPairCount B))) :
     d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner p) =
       d.pairing.partner (d.componentDiagramLeg B p) :=
-  d.pairing.restrictAlongEquiv_partner_symm_val (d.legInComponent B.1)
-    (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B) p
+  by
+    simp only [ExternalInsertionDiagram.restrictComponent, ExternalInsertionDiagram.ofData_pairing]
+    exact d.pairing.restrictAlongEquiv_partner_symm_val (d.legInComponent B.1)
+      (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B) p
 
 /-- On an external slot, the component leg embedding is the ambient external slot selected by
 the component's increasing external-sector order. -/

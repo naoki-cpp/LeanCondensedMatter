@@ -85,13 +85,12 @@ noncomputable def ExternalInsertionDiagram.ofSlotSplit
     {S T : Finset (Fin N)} (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N S where
-  externalLabel := ext.externalLabel
-  vertexLabel v :=
-    if hv : (v : Fin N) ∈ T then ext.vertexLabel ⟨v, hv⟩
-    else vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩
-  pairing := PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E) h)
-    ext.pairing vac.pairing
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
+  ExternalInsertionDiagram.ofData ext.externalLabel
+    (fun v => if hv : (v : Fin N) ∈ T then ext.vertexLabel ⟨v, hv⟩
+      else vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩)
+    (PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E) h)
+      ext.pairing vac.pairing)
 
 /-- Reassembly retains the external labels of the external-bearing piece. -/
 @[simp]
@@ -109,7 +108,8 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairing
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =
       PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E) h)
-        ext.pairing vac.pairing := rfl
+        ext.pairing vac.pairing := by
+  simp only [ExternalInsertionDiagram.ofSlotSplit, ExternalInsertionDiagram.ofData_pairing]
 
 theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
@@ -173,10 +173,9 @@ noncomputable def ExternalInsertionDiagram.slotSplitExternal
     (h : T ⊆ S)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (hd : d.pairing.IsSplit (externalInsertionSlotLegSplitting (E := E) h)) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N T where
-  externalLabel := d.externalLabel
-  vertexLabel v := d.vertexLabel ⟨v.1, h v.2⟩
-  pairing := d.pairing.splitLeft (externalInsertionDependentSlotLegSplitting (E := E) h) hd
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N T :=
+  ExternalInsertionDiagram.ofData d.externalLabel (fun v => d.vertexLabel ⟨v.1, h v.2⟩)
+    (d.pairing.splitLeft (externalInsertionDependentSlotLegSplitting (E := E) h) hd)
 
 /-- The complementary vacuum piece as an ordinary quartic diagram. -/
 noncomputable def ExternalInsertionDiagram.slotSplitVacuum
@@ -198,7 +197,9 @@ theorem ExternalInsertionDiagram.ofSlotSplit_slotSplit
   · by_cases hv : (v : Fin N) ∈ T
     · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem h _ _ v hv
     · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem h _ _ v hv
-  · exact congrArg Subtype.val ((PairingOn.splitEquiv
+  · simp only [ExternalInsertionDiagram.ofSlotSplit, ExternalInsertionDiagram.slotSplitExternal,
+      ExternalInsertionDiagram.slotSplitVacuum, ExternalInsertionDiagram.ofData_pairing]
+    exact congrArg Subtype.val ((PairingOn.splitEquiv
       (externalInsertionDependentSlotLegSplitting (E := E) h)).symm_apply_apply ⟨d.pairing, hd⟩)
 
 /-- Reassembling and reading off the external-bearing piece returns that piece. -/
@@ -212,7 +213,9 @@ theorem ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit
   refine ExternalInsertionDiagram.ext rfl (funext fun v => ?_) ?_
   · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem h ext vac
       ⟨v.1, h v.2⟩ v.2
-  · exact congrArg Prod.fst ((PairingOn.splitEquiv
+  · simp only [ExternalInsertionDiagram.slotSplitExternal, ExternalInsertionDiagram.ofData_pairing,
+      ExternalInsertionDiagram.ofSlotSplit_pairing]
+    exact congrArg Prod.fst ((PairingOn.splitEquiv
       (externalInsertionDependentSlotLegSplitting (E := E) h)).apply_symm_apply
         (ext.pairing, vac.pairing))
 
@@ -229,8 +232,9 @@ theorem ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit
     funext v
     exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem h ext vac
       ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ (Finset.mem_sdiff.mp v.2).2
-  have hp : d.pairing = vac.pairing :=
-    congrArg Prod.snd ((PairingOn.splitEquiv
+  have hp : d.pairing = vac.pairing := by
+    simp only [d, ExternalInsertionDiagram.slotSplitVacuum, ExternalInsertionDiagram.ofSlotSplit_pairing]
+    exact congrArg Prod.snd ((PairingOn.splitEquiv
       (externalInsertionDependentSlotLegSplitting (E := E) h)).apply_symm_apply
         (ext.pairing, vac.pairing))
   exact congrArg₂ (fun (q : ↥(S \ T) → InternalLabel)

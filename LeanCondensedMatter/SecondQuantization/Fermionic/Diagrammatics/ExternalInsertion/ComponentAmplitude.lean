@@ -123,18 +123,26 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       (d.componentExternalTime externalTime B)
       (d.componentOrderedDiagram B).vertexLabelSequence
       (d.componentInteractionTime σ B)
+  have hcross : pairing.crossingCount =
+      (∑ B, (localPairing B).crossingCount) +
+        pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ) := by
+    refine PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
+      pairing localPairing (d.componentMixedPairEquiv externalTime σ)
+      (fun B => d.componentMixedPosition externalTime σ B)
+      (fun B => d.componentMixedPosition_strictMono externalTime σ B) ?_
+    intro B pr
+    apply d.componentMixedPairEquiv_apply
+  have hparity : pairing.crossingCount % 2 =
+      ((∑ B, (localPairing B).crossingCount) +
+        mixedShuffle.orderedBlockInversionCount blockOrder) % 2 := by
+    rw [hcross]
+    exact (Nat.ModEq.refl _).add hmixed
   simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq]
   exact PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
     (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num)
     pairing localPairing (d.componentMixedPairEquiv externalTime σ)
     (mixedShuffle.orderedBlockInversionCount blockOrder) pairValue localPairValue
-    ((congrArg (fun k : ℕ => k % 2)
-      (PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
-        pairing localPairing (d.componentMixedPairEquiv externalTime σ)
-        (fun B => d.componentMixedPosition externalTime σ B)
-        (fun B => d.componentMixedPosition_strictMono externalTime σ B)
-        (d.componentMixedPairEquiv_apply externalTime σ))).trans
-      ((Nat.ModEq.refl _).add hmixed))
+    hparity
     (fun B pr => by
       rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
       let a := pr.1.1

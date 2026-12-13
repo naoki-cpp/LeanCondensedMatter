@@ -141,6 +141,8 @@ theorem ExternalInsertionDiagram.supportSlotCongr_pairingInMixedOrder
       d.pairing.transport
         (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σT).symm := by
   intro e σT
+  simp only [ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.slotCongr,
+    ExternalInsertionDiagram.ofData_pairing]
   change (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm).transport
     (externalInsertionMixedTimeAmbientPositionEquiv externalTime σT) =
       d.pairing.transport

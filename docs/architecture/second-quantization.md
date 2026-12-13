@@ -269,11 +269,11 @@ proof-routing wrappers.
 
 `Math.Combinatorics.VertexDiagram` is the general finite labelled pairing diagram.
 `Common.ExternalVertexDiagram` is its sector-compatible subtype with one leg per external
-vertex and arbitrary internal leg types. `Common.ExternalInsertionDiagram` is the remaining
-quartic, flattened-coordinate representation, with `E` denoting `2 * E` external insertions.
-The existing `vertexDiagramEquiv` identifies this representation with the general vertex
-diagram while preserving leg incidence and the component partition. Its dependent-label
-coordinate change uses the ordinary sigma and subtype equivalences. Two-point diagrams
+vertex and arbitrary internal leg types. `Common.ExternalInsertionDiagram` is its quartic
+specialization, with `E` denoting `2 * E` external insertions. The only stored pairing is
+the intrinsic `VertexDiagram.pairing`; the canonical flattened pairing is a transported
+coordinate view for ordered evaluations and signs. The ordered-data equivalence uses the
+ordinary pairing transport and sector-labelled vertex functions. Two-point diagrams
 are the case `E = 1`, not a separate diagram structure. Odd external
 sectors are outside this paired-diagram representation and their subset moments and connected
 series vanish by fermion parity. Flattened leg order is explicit: external insertions come first,

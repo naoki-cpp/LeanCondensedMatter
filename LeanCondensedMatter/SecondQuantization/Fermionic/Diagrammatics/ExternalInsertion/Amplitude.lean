@@ -117,7 +117,7 @@ noncomputable def ExternalInsertionWickDiagram.mixedPairingValue {E n : ℕ}
     (ε : Mode → ℝ) (β : ℝ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
   vertexPairingEvaluation Common.Statistics.fermion
-    (ExternalInsertionDiagram.vertexDiagramEquiv d).1
+    d.1
     ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).trans
       d.vertexDiagramLegEquiv)
     (externalInsertionMixedTimeOrderedAtomicPairValue ε β
@@ -134,18 +134,9 @@ theorem ExternalInsertionWickDiagram.mixedPairingValue_eq {E n : ℕ}
         ((d.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
         (externalInsertionMixedTimeOrderedAtomicPairValue ε β
           d.externalLabel externalTime d.vertexLabelSequence σ) := by
-  unfold ExternalInsertionWickDiagram.mixedPairingValue vertexPairingEvaluation
-  rw [d.vertexDiagram_pairing, PairingOn.transport_trans]
-  have h : (((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).trans
-      d.vertexDiagramLegEquiv).trans d.vertexDiagramLegEquiv.symm) =
-        externalInsertionMixedTimeAmbientPositionEquiv externalTime σ := by
-    apply Equiv.ext
-    intro i
-    exact d.vertexDiagramLegEquiv.symm_apply_apply _
-  rw [h]
-  rfl
-
-
+  simp only [ExternalInsertionWickDiagram.mixedPairingValue, vertexPairingEvaluation,
+    ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.pairing,
+    PairingOn.transport_trans]
 
 end Fermionic
 end SecondQuantization
