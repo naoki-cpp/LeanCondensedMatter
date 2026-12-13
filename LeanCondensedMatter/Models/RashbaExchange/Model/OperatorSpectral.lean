@@ -26,7 +26,7 @@ open QuantumTheory.Transport
 noncomputable def bandProjectorOperator
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-  Matrix.toEuclideanCLM (bandProjector params band px py)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (bandProjector params band px py)
 
 /-- The bounded-operator projectors inherit the complete orthogonal family
 from the matrix realization under the algebra equivalence. -/
