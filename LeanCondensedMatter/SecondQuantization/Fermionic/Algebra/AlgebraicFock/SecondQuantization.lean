@@ -245,16 +245,6 @@ noncomputable def totalNumberOperator :
     AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁ :=
   dGamma 𝓗₁ LinearMap.id
 
-@[simp]
-theorem totalNumberOperator_vacuum :
-    totalNumberOperator 𝓗₁ (vacuum 𝓗₁) = 0 := by
-  simp [totalNumberOperator]
-
-@[simp]
-theorem totalNumberOperator_oneParticle (f : 𝓗₁) :
-    totalNumberOperator 𝓗₁ (oneParticle 𝓗₁ f) = oneParticle 𝓗₁ f := by
-  simp [totalNumberOperator]
-
 /-- On a homogeneous exterior power, the total number operator acts by its degree. -/
 theorem exteriorPower_le_eigenspace_totalNumberOperator (n : ℕ) :
     (⋀[ℂ]^n 𝓗₁) ≤ Module.End.eigenspace (totalNumberOperator 𝓗₁) (n : ℂ) := by
@@ -265,7 +255,7 @@ theorem exteriorPower_le_eigenspace_totalNumberOperator (n : ℕ) :
   induction n with
   | zero =>
       rw [ExteriorAlgebra.ιMulti_zero_apply]
-      simpa [vacuum] using totalNumberOperator_vacuum 𝓗₁
+      simpa [totalNumberOperator, vacuum] using dGamma_vacuum 𝓗₁ LinearMap.id
   | succ n ih =>
       rw [ExteriorAlgebra.ιMulti_succ_apply]
       change dGamma 𝓗₁ LinearMap.id
