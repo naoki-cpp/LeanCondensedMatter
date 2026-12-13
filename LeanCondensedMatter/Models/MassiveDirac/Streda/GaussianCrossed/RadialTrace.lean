@@ -119,16 +119,12 @@ theorem finiteCutoffContinuumBornDysonRadialGreen_ra_scalar_x_minor_eq_k0_sub_k2
       .advanced v m probeEnergy broadening disorderStrength hbar pMax (-radius)
     a0 * rx - r0 * ax =
       first * (a0 * moment .retarded - r0 * moment .advanced) := by
-  have hR :=
+  have hx (side : SpectralSide) :=
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
+      side v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  have hA :=
-    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-      hbroadening hdisorder hpMax
-  dsimp only at hR hA ⊢
-  rw [hR, hA]
+  dsimp only at hx ⊢
+  rw [hx .retarded, hx .advanced]
   ring
 
 /-- The Pauli-z/source-current minor appearing in the regulated crossed X Hall
@@ -235,27 +231,19 @@ theorem finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moment
         .x .advanced v m probeEnergy broadening disorderStrength hbar pMax radius =
       first * (secondMoment bR * zerothMoment dA -
         zerothMoment dR * secondMoment bA) := by
-  have hRx :=
+  have hx (side : SpectralSide) :=
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+      side v m probeEnergy broadening disorderStrength hbar pMax (-radius)
       hbroadening hdisorder hpMax
-  have hAx :=
-    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax (-radius)
-      hbroadening hdisorder hpMax
-  have hRz :=
+  have hz (side : SpectralSide) :=
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
-      .z .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-      hbroadening hdisorder hpMax
-  have hAz :=
-    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
-      .z .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
+      .z side v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
   dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData] at hRz hAz
-  simp only [neg_neg] at hRx hAx
-  dsimp only at hRx hAx hRz hAz ⊢
-  rw [hRx, hAx, hRz, hAz]
+    finiteCutoffContinuumBornDysonRadialPauliData] at hz
+  simp only [neg_neg] at hx
+  dsimp only at hx hz ⊢
+  rw [hx .retarded, hx .advanced, hz .retarded, hz .advanced]
   ring
 
 /-- On the real-space radial axis, the two-dimensional crossed trace kernel equals
