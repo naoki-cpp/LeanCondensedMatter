@@ -65,7 +65,8 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
   have hVac : HasNoVacuumComponent d.vertexGraph :=
     (ExternalInsertion.hasNoVacuumComponent_assembleDiagram π heven σ) S F hconnected
   have hpart : externalComponentPartition d.vertexGraph = π :=
-    (ExternalInsertion.externalComponentPartition_assembleDiagram π heven σ) S F hconnected
+    ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph
+      (ExternalInsertion.componentPartition_assembleDiagram π heven σ S F hconnected)
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
     (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
