@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics
@@ -28,7 +29,9 @@ open MeasureTheory
 /-- The natural radial `x-y` Bastin block at a target-band pole is purely imaginary. -/
 theorem bastinXYBandBlockTrace_opposite_source_radial
     (band : TwoBand) (e v m p : ℝ) (hE : energy v m p 0 ≠ 0) :
-    currentBandBlockTrace 0 1 (oppositeBand band) band e v m p 0 =
+    Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator band v m p 0) (currentOperator 0 e v)
+      (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 1 e v) =
       (((e ^ 2 : ℝ) : ℂ)) *
         (((bandSign band * m * v ^ 2 / energy v m p 0 : ℝ) : ℂ)) * Complex.I := by
   have hblock :=
@@ -68,7 +71,11 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     bastinXYBandBlockTrace_opposite_source_radial (oppositeBand band) e v m p hE
   simp only [oppositeBand_oppositeBand, bandSign_oppositeBand] at hxyOpp
   rw [bastinXYBandBlockTrace_opposite_source_radial band e v m p hE,
-    currentBandBlockTrace_swap 0 1 (oppositeBand band) band,
+    Algebra.projectorBlockTrace_swap
+      (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
+      ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm
+      (bandProjectorOperator band v m p 0) (currentOperator 1 e v)
+      (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 0 e v),
     hxyOpp]
   simp only [SpectralSide.regulator_retarded, SpectralSide.regulator_advanced]
   unfold radialInterbandCurrentAmplitude
@@ -225,8 +232,12 @@ theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
     (norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
       (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
       radius broadening (radialInterbandSpectatorUniformBound e v m radius)
-      (currentBandBlockTrace 0 1 (oppositeBand band) band e v m p 0)
-      (currentBandBlockTrace 1 0 (oppositeBand band) band e v m p 0)
+      (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (bandProjectorOperator band v m p 0) (currentOperator 0 e v)
+        (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 1 e v))
+      (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (bandProjectorOperator band v m p 0) (currentOperator 1 e v)
+        (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 0 e v))
       (fun _ => 1) hradiusPos.le hbroadening (radialInterbandSpectatorUniformBound_nonneg e v m radius)
       (fun _ _ => by simp)
       (fun offset hoffset =>
