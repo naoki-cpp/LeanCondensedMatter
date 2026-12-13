@@ -56,12 +56,8 @@ theorem commutatorSusceptibility_symmetry
     (A B : H →L[ℂ] H) (t s : ℝ) :
     commutatorSusceptibility U hbar expectation (Φ A) (Φ B) t s =
       commutatorSusceptibility U hbar expectation A B t s := by
-  have hcomm (X Y : H →L[ℂ] H) :
-      ⁅Φ X, Φ Y⁆ = Φ ⁅X, Y⁆ := by
-    simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
-  unfold commutatorSusceptibility
-  rw [heisenbergEvolution_symmetry U Φ hU t A,
-    heisenbergEvolution_symmetry U Φ hU s B, hcomm, hω]
+  simp only [commutatorSusceptibility, heisenbergEvolution_symmetry U Φ hU,
+    LieRing.of_associative_ring_bracket, ← map_mul, ← map_sub, hω]
 
 /-- The same microscopic invariance descends to the retarded causal kernel.
 The causal support condition is untouched by a unitary spatial symmetry. -/
@@ -211,10 +207,8 @@ theorem expectation_heisenbergEvolution_linearMixing
     (∑ k, ∑ l, (R i k * S j l) *
       expectation (heisenbergEvolution U t (variation k l))) =
       expectation (heisenbergEvolution U t (variation i j)) := by
-  have h := expectation_heisenbergEvolution_symmetry U Φ hU expectation hω
-    (variation i j) t
-  rw [hVariation i j] at h
-  simpa only [map_sum, map_smul, smul_eq_mul] using h
+  simpa only [hVariation i j, map_sum, map_smul, smul_eq_mul] using
+    expectation_heisenbergEvolution_symmetry U Φ hU expectation hω (variation i j) t
 
 /-- The *completed* Kubo channel response is invariant when both operator
 families are mixed by independent finite complex matrices and the contact
