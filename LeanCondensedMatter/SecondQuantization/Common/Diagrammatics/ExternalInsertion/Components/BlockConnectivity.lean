@@ -19,77 +19,6 @@ open Combinatorics
 
 variable {E N : ℕ}
 
-/-- A propagator in the assembled physical vertex graph cannot connect
-different source-partition blocks, independently of whether the local graphs
-are connected. -/
-theorem ExternalInsertionBlockLayout.assembleDiagram_adj_same_block
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    {v w : ExternalInsertionVertex E S}
-    (h : (layout.assembleDiagram S F).vertexGraph.Adj v w) :
-    (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
-  rw [layout.assembleDiagram_eq] at h
-  exact PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
-    (fun B => (F B).pairing) (layout.legEquiv S) (layout.vertexEquiv S)
-    externalInsertionVertexOfLeg (fun _ => externalInsertionVertexOfLeg)
-    (layout.vertexEquiv_vertexOfLeg S) h
-
-/-- Each local block graph embeds as an induced graph in the assembled diagram. -/
-noncomputable def ExternalInsertionBlockLayout.blockGraphEmbedding
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    (B : layout.partition.parts) :
-    (F B).vertexGraph ↪g (layout.assembleDiagram S F).vertexGraph := by
-  rw [layout.assembleDiagram_eq]
-  exact PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
-    (fun B => (F B).pairing) (layout.legEquiv S) (layout.vertexEquiv S)
-    externalInsertionVertexOfLeg (fun _ => externalInsertionVertexOfLeg)
-    (layout.vertexEquiv_vertexOfLeg S) B
-
-/-- If all independently supplied local graphs are preconnected, then
-global reachability is exactly agreement of the assigned external blocks.
-The forward implication holds without any connectedness assumptions. -/
-theorem ExternalInsertionBlockLayout.assembleDiagram_reachable_iff_same_block
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
-    (v w : ExternalInsertionVertex E S) :
-    (layout.assembleDiagram S F).vertexGraph.Reachable v w ↔
-      (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
-  exact SimpleGraph.reachable_iff_same_fiber _ (layout.vertexEquiv S)
-    (fun _ _ h => layout.assembleDiagram_adj_same_block S F h)
-    (fun B u v => ((hconnected B) u v).map (layout.blockGraphEmbedding S F B).toHom)
-    v w
-
-/-- The full vertex partition of a connected assembly is its prescribed
-finite partition, rather than a separate recovered layout. -/
-theorem ExternalInsertionBlockLayout.componentPartition_assembleDiagram
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
-    (layout.assembleDiagram S F).vertexGraph.componentPartition =
-      layout.vertexPartition S := by
-  apply Finpartition.eq_of_part_eq_on
-  intro v _
-  ext w
-  change w ∈ (layout.assembleDiagram S F).vertexGraph.componentBlock v ↔ _
-  rw [(layout.assembleDiagram S F).vertexGraph.mem_componentBlock,
-    (layout.assembleDiagram S F).vertexGraph.reachable_comm,
-    layout.assembleDiagram_reachable_iff_same_block S F hconnected,
-    layout.mem_vertexPartition_part]
-
 /-- Independent assembly of preconnected local diagrams has exactly the
 prescribed external connected-component partition. This is a statement
 about actual assembled pairings, not a postulated partition of diagrams. -/
@@ -215,8 +144,10 @@ theorem ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram
     Finset.nonempty_iff_ne_empty.mpr (layout.partition.ne_bot B.2)
   obtain ⟨e, he⟩ := hnonempty
   refine ⟨e, ?_⟩
-  apply (layout.assembleDiagram_reachable_iff_same_block S F hconnected
-    (Sum.inl e) (Sum.inr v)).2
+  rw [← (layout.assembleDiagram S F).vertexGraph.mem_componentBlock]
+  change Sum.inl e ∈ (layout.assembleDiagram S F).vertexGraph.componentPartition.part (Sum.inr v)
+  rw [layout.componentPartition_assembleDiagram S F hconnected,
+    layout.mem_vertexPartition_part, eq_comm]
   have hsource : (layout.sourceEquiv e).1 = B := by
     apply Subtype.ext
     simpa only [layout.sourceEquiv_fst] using
