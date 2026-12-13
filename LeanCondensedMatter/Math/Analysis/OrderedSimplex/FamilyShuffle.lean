@@ -81,7 +81,6 @@ end Combinatorics
 namespace Combinatorics
 
 open intervalIntegral
-open BinaryShuffle
 
 /-- The ordered-simplex term associated with a recursively constructed family shuffle is the binary
 ambient-slot term whose right integrand is the shuffled tail-family integrand. -/
@@ -148,7 +147,7 @@ private theorem FamilySlotShuffle.sum_integral_eq_prod_fin :
             orderedSimplexIntegral (size 0) β (localIntegrand 0) *
               orderedSimplexIntegral (FamilySlotShuffle.tailTotal size) β
                 (tail.ambientIntegrand tailIntegrand) :=
-        BinaryShuffle.sum_slotShuffle_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
+        SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
           (size 0) (FamilySlotShuffle.tailTotal size) β
           (localIntegrand 0) (tail.ambientIntegrand tailIntegrand)
           (hlocal 0) (tail.measurableLocallyBounded_ambientIntegrand tailIntegrand htail)
