@@ -8,7 +8,6 @@ import LeanCondensedMatter.Crystal.PointGroup
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import Mathlib.Algebra.Module.Submodule.Map
 import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -21,8 +20,10 @@ import Mathlib.Topology.Algebra.OpenSubgroup
 # Classification-facing crystal symmetry
 
 The point group of an atomic configuration acts on its translation lattice. A full periodic
-configuration gives a faithful integral representation. In two dimensions this representation
-and orthogonality yield the crystallographic restriction on point-group element orders.
+configuration gives a faithful integral representation. Matrix coordinates, when needed, are
+obtained from that representation using Mathlib's basis-dependent linear-map API. In two
+dimensions, trace integrality and orthogonality yield the crystallographic restriction on
+point-group element orders.
 -/
 
 namespace LeanCondensedMatter.Crystal
@@ -122,40 +123,6 @@ theorem finite_pointGroup [FiniteDimensional ℝ V] (X : AtomicConfiguration E S
   letI : Finite (latticePointGroup L) := latticePointGroup.finite L
   exact Finite.of_injective _ (Subgroup.inclusion_injective
     (X.pointGroup_le_latticePointGroup (V := V)))
-
-/-- After choosing an integral basis of the translation lattice, the point group acts by
-invertible integer matrices. Coordinates are selected here, not stored in the configuration.
-
-The index type may later be specialized to `Fin n`; no finite-dimensional assumption or
-chosen basis is needed for the preceding basis-free representation. -/
-def pointGroupMatrixRepresentation (X : AtomicConfiguration E Species)
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (b : Module.Basis ι ℤ
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))) :
-    X.pointGroup (V := V) →* Matrix.GeneralLinearGroup ι ℤ :=
-  (((Matrix.GeneralLinearGroup.toLin' b).trans
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv ℤ _)).symm.toMonoidHom).comp
-      (X.pointGroupLatticeRepresentation (V := V))
-
-/-- For a periodic configuration, the matrix representation is faithful in any chosen
-integral lattice basis. -/
-theorem pointGroupMatrixRepresentation_injective (X : AtomicConfiguration E Species)
-    (hX : X.Periodic (V := V))
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (b : Module.Basis ι ℤ
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))) :
-    Function.Injective (X.pointGroupMatrixRepresentation (V := V) b) := by
-  intro g h hgh
-  let e : Matrix.GeneralLinearGroup ι ℤ ≃*
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)) ≃ₗ[ℤ]
-        AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) :=
-    (Matrix.GeneralLinearGroup.toLin' b).trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv ℤ _)
-  change e.symm (X.pointGroupLatticeRepresentation (V := V) g) =
-    e.symm (X.pointGroupLatticeRepresentation (V := V) h) at hgh
-  exact (X.pointGroupLatticeRepresentation_injective (V := V) hX)
-    (e.symm.injective hgh)
-
 
 /-- The trace of a crystallographic point-group action is integral.
 
@@ -283,7 +250,7 @@ private theorem linearIsometryEquiv_eq_one_of_trace_eq_card
   exact LinearMap.congr_fun hlinear x
 
 /-- In two Euclidean dimensions a point-group element of trace two is the identity. -/
-theorem pointGroup_eq_one_of_trace_eq_two
+private theorem pointGroup_eq_one_of_trace_eq_two
     (X : AtomicConfiguration E Species) (g : X.pointGroup (V := V))
     (o : OrthonormalBasis (Fin 2) ℝ V)
     (htrace : LinearMap.trace ℝ V
@@ -294,7 +261,7 @@ theorem pointGroup_eq_one_of_trace_eq_two
 
 /-- A planar point-group isometry of trace minus two is the half-turn, by
 applying the maximal-trace result to its negative. -/
-theorem pointGroup_sq_eq_one_of_trace_eq_neg_two
+private theorem pointGroup_sq_eq_one_of_trace_eq_neg_two
     (X : AtomicConfiguration E Species) (g : X.pointGroup (V := V))
     (o : OrthonormalBasis (Fin 2) ℝ V)
     (htrace : LinearMap.trace ℝ V
@@ -323,7 +290,7 @@ theorem pointGroup_sq_eq_one_of_trace_eq_neg_two
 
 /-- A power identity for the matrix of a point-group linear part transfers to the
 point-group element itself in any finite basis. This is independent of crystallographic periodicity. -/
-theorem pointGroup_pow_eq_one_of_toMatrix_pow_eq_one
+private theorem pointGroup_pow_eq_one_of_toMatrix_pow_eq_one
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (X : AtomicConfiguration E Species) (g : X.pointGroup (V := V))
     (b : Module.Basis ι ℝ V) (n : ℕ)
