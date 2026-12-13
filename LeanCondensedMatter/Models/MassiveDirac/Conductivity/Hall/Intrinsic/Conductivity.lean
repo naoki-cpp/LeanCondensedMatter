@@ -30,6 +30,10 @@ combine to `-e²/h`, with `h = 2πℏ`. The resulting metallic benchmark is
 σxy^int = -(e² / 2h) * m / εF.
 ```
 
+This matches the intrinsic term of Ado et al. (arXiv:1504.03658), Eq. (12a), in the metallic
+regime. The signed single-cone weight is not a lattice Chern number; no ultraviolet completion
+is specified here.
+
 The algebraic normalization identities are stated for the totalized real-field operations; physical
 uses may separately impose nonzero `ℏ` and Fermi energy. This file does not identify a finite
 regularized Středa calculation with the continuum limit.
@@ -39,34 +43,11 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
-
 open Filter QuantumTheory.Transport
 
 /-- Metallic occupied-state Berry weight after removing the continuum ultraviolet cutoff. -/
 def metallicBerryWeightUV (m εF : ℝ) : ℝ :=
   m / (2 * εF)
-
-/-- The occupation-derived finite-cutoff Berry weight in a form adapted to the `Λ → +∞` proof. -/
-private theorem zeroTemperatureOccupiedBerryWeightCutoff_eq_zpow (m εF Λ : ℝ)
-    (hmF : |m| ≤ εF) (hFΛ : εF ≤ Λ) :
-    zeroTemperatureOccupiedBerryWeightCutoff m εF Λ =
-      metallicBerryWeightUV m εF - (m / 2) * Λ ^ (-1 : ℤ) := by
-  rw [zeroTemperatureOccupiedBerryWeightCutoff_eq m εF Λ hmF hFΛ]
-  simp [metallicBerryWeightUV, div_eq_mul_inv]
-  ring
-
-private theorem tendsto_metallicBerryWeightUV_sub_correction_atTop (m εF : ℝ) :
-    Tendsto
-      (fun Λ : ℝ => metallicBerryWeightUV m εF - (m / 2) * Λ ^ (-1 : ℤ))
-      atTop (nhds (metallicBerryWeightUV m εF)) := by
-  have hInv : Tendsto (fun Λ : ℝ => Λ ^ (-1 : ℤ)) atTop (nhds 0) :=
-    tendsto_zpow_atTop_zero (by norm_num)
-  have hCorrection :
-      Tendsto (fun Λ : ℝ => (m / 2) * Λ ^ (-1 : ℤ)) atTop (nhds 0) := by
-    simpa using
-      (tendsto_const_nhds : Tendsto (fun _ : ℝ => m / 2) atTop (nhds (m / 2))).mul hInv
-  simpa using tendsto_const_nhds.sub hCorrection
 
 /-- The canonical zero-temperature occupation-derived finite-cutoff Berry weight converges to the
 metallic continuum weight, including the massless endpoint. -/
@@ -74,9 +55,12 @@ theorem tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop (m εF : ℝ)
     (hmF : |m| ≤ εF) :
     Tendsto (zeroTemperatureOccupiedBerryWeightCutoff m εF) atTop
       (nhds (metallicBerryWeightUV m εF)) := by
-  apply Tendsto.congr' ?_ (tendsto_metallicBerryWeightUV_sub_correction_atTop m εF)
+  have hUV : Tendsto (fun Λ : ℝ => m / (2 * Λ)) atTop (nhds 0) :=
+    (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 2)).const_div_atTop m
+  refine Tendsto.congr' ?_ (show Tendsto (fun Λ => metallicBerryWeightUV m εF - m / (2 * Λ))
+    atTop (nhds (metallicBerryWeightUV m εF)) by simpa using tendsto_const_nhds.sub hUV)
   filter_upwards [eventually_ge_atTop εF] with Λ hFΛ
-  exact (zeroTemperatureOccupiedBerryWeightCutoff_eq_zpow m εF Λ hmF hFΛ).symm
+  exact (zeroTemperatureOccupiedBerryWeightCutoff_eq m εF Λ hmF hFΛ).symm
 
 /-- Berry/Kubo Hall prefactor written directly in the physical-momentum convention.
 
@@ -122,13 +106,8 @@ theorem intrinsicHallConductivity_eq_massiveDirac (e hbar m εF : ℝ) :
     intrinsicHallConductivity e hbar m εF =
       -(e ^ 2 / (2 * planckConstantFromReduced hbar)) * (m / εF) := by
   rw [intrinsicHallConductivity, intrinsicHallPrefactorFromMomentumMeasure_eq]
-  unfold metallicBerryWeightUV
-  by_cases hhbar : hbar = 0
-  · simp [planckConstantFromReduced, hhbar]
-  · by_cases hεF : εF = 0
-    · simp [hεF]
-    · unfold planckConstantFromReduced
-      field_simp [hhbar, hεF, Real.pi_ne_zero]
+  simp only [metallicBerryWeightUV, div_eq_mul_inv, mul_inv_rev]
+  ring
 
 end
 
