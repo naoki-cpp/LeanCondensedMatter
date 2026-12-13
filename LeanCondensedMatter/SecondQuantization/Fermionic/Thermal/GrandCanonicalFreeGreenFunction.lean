@@ -325,9 +325,6 @@ private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ :
       (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) =
       (q j + 1)⁻¹ - (q i + 1)⁻¹
   rw [hj]
-  change (q i + 1)⁻¹ * (q j / (q j + 1)) *
-      (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) =
-      (q j + 1)⁻¹ - (q i + 1)⁻¹
   calc
     _ = (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) * q j - q j) /
         ((q i + 1) * (q j + 1)) := by
