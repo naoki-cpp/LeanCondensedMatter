@@ -100,6 +100,7 @@ theorem resolvent_spectralParameterOfRegulator_eq_sum
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     resolvent hamiltonian (spectralParameterOfRegulator energy regulator) =
       spectralProjectorResolvent (spectralParameterOfRegulator energy regulator) P eigenvalue := by
+  unfold spectralProjectorResolvent
   apply Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action
     hamiltonian P (fun i => (eigenvalue i : ℂ)) hcomplete haction
   · apply QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
