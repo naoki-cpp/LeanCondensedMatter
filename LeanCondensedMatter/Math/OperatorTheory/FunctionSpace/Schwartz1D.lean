@@ -22,10 +22,6 @@ noncomputable section
 /-- Complex Schwartz functions on the real line. -/
 abbrev Space := SchwartzMap ℝ ℂ
 
-/-- Spatial differentiation on complex Schwartz space. -/
-@[expose] noncomputable def derivative : Space →ₗ[ℂ] Space :=
-  (SchwartzMap.derivCLM ℂ ℂ).toLinearMap
-
 /-- The multiplication operator depends complex-linearly on its Schwartz multiplier. -/
 @[expose] noncomputable def multiplicationLinear : Space →ₗ[ℂ] (Space →ₗ[ℂ] Space) :=
   (ContinuousLinearMap.coeLM ℂ).comp
@@ -33,8 +29,8 @@ abbrev Space := SchwartzMap ℝ ℂ
 
 /-- Differentiation obeys the product rule on Schwartz multiplication. -/
 theorem derivative_multiplication_apply (f ψ : Space) :
-    derivative (multiplicationLinear f ψ) =
-      multiplicationLinear (derivative f) ψ +
+    SchwartzMap.derivCLM ℂ ℂ (multiplicationLinear f ψ) =
+      multiplicationLinear (SchwartzMap.derivCLM ℂ ℂ f) ψ +
         multiplicationLinear f (derivative ψ) := by
   ext x
   change deriv (fun y : ℝ => f y * ψ y) x =
