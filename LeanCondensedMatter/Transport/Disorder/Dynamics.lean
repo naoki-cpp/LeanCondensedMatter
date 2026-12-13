@@ -502,7 +502,6 @@ theorem norm_fluctuation_le_of_common_initial
     rw [eq_heisenbergEvolution_neg_of_vonNeumann
       (ensemble.configurationSystem hbar hbar_pos ω) (X ω) (fun u => hX u ω) s,
       norm_heisenbergEvolution, hinit ω]
-    exact le_rfl
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let E := heisenbergEvolution (freePropagatorGroup system)
   let g := fun ξ s => X ξ s - ensemble.average (fun ζ => X ζ s)
