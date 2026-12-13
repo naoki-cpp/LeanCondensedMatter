@@ -96,6 +96,8 @@ private theorem heisenberg_localization_of_product_rule
   simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
     LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
     LinearMap.add_apply, kineticOperator, velocityOperator]
+  change ∀ ψ, (SchwartzMap.derivCLM ℂ ℂ).toLinearMap (M ψ) =
+    N ψ + M ((SchwartzMap.derivCLM ℂ ℂ).toLinearMap ψ) at hD
   rw [hD, map_add, hD]
   simp only [map_smul]
   module
