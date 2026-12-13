@@ -167,21 +167,9 @@ private theorem norm_radialInterbandBastinPairDensity_le_dominatingConstant
   have hre := Complex.abs_re_le_norm
     (targetCenteredInterbandBastinPairIntegral
       band e v m p 0 radius broadening)
-  have hre' :
-      |(targetCenteredInterbandBastinPairIntegral
-          band e v m p 0 radius broadening).re| ≤
-        radialInterbandBastinPairUniformBound e v m radius :=
-    hre.trans hpair
-  have hB := radialInterbandBastinPairUniformBound_nonneg e v m radius
   unfold radialInterbandBastinPairDensity radialInterbandBastinDominatingConstant
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hp.1]
-  calc
-    p * |(targetCenteredInterbandBastinPairIntegral
-        band e v m p 0 radius broadening).re| ≤
-      p * radialInterbandBastinPairUniformBound e v m radius :=
-        mul_le_mul_of_nonneg_left hre' hp.1
-    _ ≤ pMax * radialInterbandBastinPairUniformBound e v m radius :=
-      mul_le_mul_of_nonneg_right hp.2 hB
+  exact mul_le_mul hp.2 (hre.trans hpair) (abs_nonneg _) (hp.1.trans hp.2)
 
 /-- The model-specific nonzero-mass bounds discharge all hypotheses of finite-radial dominated
 convergence. Thus the finite-broadening radial momentum integral converges to the integral of the
