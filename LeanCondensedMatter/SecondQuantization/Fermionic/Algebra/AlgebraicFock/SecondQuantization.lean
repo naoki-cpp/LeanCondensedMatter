@@ -56,6 +56,8 @@ private theorem secondQuantizationStep_fold_condition (T : 𝓗₁ →ₗ[ℂ] �
         (CliffordAlgebra.ι (0 : QuadraticForm ℂ 𝓗₁) f * x,
           secondQuantizationStep 𝓗₁ T f (x, dx)) =
       (0 : QuadraticForm ℂ 𝓗₁) f • dx := by
+  have hzero : (0 : QuadraticForm ℂ 𝓗₁) f • dx = 0 := by simp
+  rw [hzero]
   change secondQuantizationStep 𝓗₁ T f
     (oneParticle 𝓗₁ f * x, secondQuantizationStep 𝓗₁ T f (x, dx)) = 0
   simp only [secondQuantizationStep_apply, mul_add, ← mul_assoc]
