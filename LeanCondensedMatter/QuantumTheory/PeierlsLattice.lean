@@ -187,25 +187,6 @@ noncomputable def oneParticleChargeFluxBalance [Fintype Site]
     intro y _
     exact smul_comm _ _ _
 
-/-- The Peierls link Hamiltonian has derivative equal to minus the one-particle bond current. -/
-theorem hasAlgebraicDerivAt_peierlsBondHamiltonian_zero
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (x y : Site) :
-    HasAlgebraicDerivAt (K.peierlsBondHamiltonian ℏ q x y)
-      (-K.oneParticleBondCurrent ℏ q x y) 0 := by
-  have hforward := hasAlgebraicDerivAt_smul_const
-    (hasDerivAt_peierlsPhase_zero (peierlsCoupling ℏ q))
-    (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y)
-  have hr : HasDerivAt (peierlsPhase (-peierlsCoupling ℏ q)) (peierlsCoupling ℏ q) 0 := by
-    simpa only [neg_neg] using hasDerivAt_peierlsPhase_zero (-peierlsCoupling ℏ q)
-  have hreverse := hasAlgebraicDerivAt_smul_const hr
-    (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
-  have hsum := hforward.add hreverse
-  unfold peierlsBondHamiltonian oneParticleBondCurrent bondOperator
-  convert hsum using 1
-  rw [smul_sub, neg_sub]
-  simp only [neg_smul]
-  abel
-
 /-- Peierls-dependent one-particle current on an oriented bond, defined as the explicit negative
 link-Hamiltonian derivative. -/
 noncomputable def peierlsBondCurrentOperator (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
@@ -215,6 +196,22 @@ noncomputable def peierlsBondCurrentOperator (K : (Site →₀ ℂ) →ₗ[ℂ] 
       (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y) +
     ((-peierlsCoupling ℏ q) * peierlsPhase (-peierlsCoupling ℏ q) A) •
       (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
+
+/-- At every link source the Peierls current is the negative algebraic
+derivative of the link Hamiltonian. -/
+theorem hasAlgebraicDerivAt_peierlsBondHamiltonian
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (x y : Site) (A : ℂ) :
+    HasAlgebraicDerivAt (K.peierlsBondHamiltonian ℏ q x y)
+      (-K.peierlsBondCurrentOperator ℏ q x y A) A := by
+  have hf := hasAlgebraicDerivAt_smul_const
+    (hasDerivAt_peierlsPhase (peierlsCoupling ℏ q) A)
+    (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y)
+  have hr := hasAlgebraicDerivAt_smul_const
+    (hasDerivAt_peierlsPhase (-peierlsCoupling ℏ q) A)
+    (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
+  unfold peierlsBondHamiltonian peierlsBondCurrentOperator
+  convert hf.add hr using 1
+  module
 
 /-- Computing the bond current of the conjugated hopping gives precisely
 the original source-dependent link current on exact differences. -/
@@ -250,17 +247,17 @@ theorem hasAlgebraicDerivAt_peierlsBondCurrentOperator_zero
     HasAlgebraicDerivAt (K.peierlsBondCurrentOperator ℏ q x y)
       (K.oneParticleBondContact ℏ q x y) 0 := by
   have hforward := hasAlgebraicDerivAt_smul_const
-    ((hasDerivAt_peierlsPhase_zero (peierlsCoupling ℏ q)).const_mul
+    ((hasDerivAt_peierlsPhase (peierlsCoupling ℏ q) 0).const_mul
       (peierlsCoupling ℏ q))
     (K.amplitude x y • Finsupp.matrixUnit (R := ℂ) x y)
-  have hr : HasDerivAt (peierlsPhase (-peierlsCoupling ℏ q)) (peierlsCoupling ℏ q) 0 := by
-    simpa only [neg_neg] using hasDerivAt_peierlsPhase_zero (-peierlsCoupling ℏ q)
   have hreverse := hasAlgebraicDerivAt_smul_const
-    (hr.const_mul (-peierlsCoupling ℏ q))
+    ((hasDerivAt_peierlsPhase (-peierlsCoupling ℏ q) 0).const_mul
+      (-peierlsCoupling ℏ q))
     (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
   unfold peierlsBondCurrentOperator oneParticleBondContact
   rw [peierlsBondHamiltonian_zero]
   convert hforward.add hreverse using 1
+  simp only [peierlsPhase_zero, mul_one]
   module
 
 
