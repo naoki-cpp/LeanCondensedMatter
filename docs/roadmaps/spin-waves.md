@@ -104,8 +104,13 @@ E_q=2J(1-\cos(2\pi q/N)).
 for N >= 3. `ZMod.cyclicLaplacianEigenvalue_zero` gives zero shifted energy for q=0;
 `ZMod.cyclicLaplacianEigenvalue_pos` proves strict positivity for J > 0 and q != 0 modulo N.
 
-For lattice spacing a > 0, define the continuous dispersion expression
-E(k)=2J(1-cos(ka)). `tendsto_dispersion_div_sq` proves E(k)/k^2 -> J a^2 through nonzero k.
+For physical spacing \(a>0\), the dispersion is \(E(k)=2J(1-\cos(ka))\).
+In [Karbach and Müller, Eqs. (1), (4)–(5)](https://arxiv.org/pdf/cond-mat/9809162#page=2)
+the exchange coefficient is \(2J\) in our notation and the wave number is \(ka\).
+`dispersion_eq_sinc_sq` factors this expression as
+\(Ja^2 k^2 \operatorname{sinc}^2(ak/2)\), including the zero mode.
+By continuity of the unnormalized sinc, `tendsto_dispersion_div_sq` gives
+\(E(k)/k^2 \to Ja^2\) through nonzero \(k\) for any real parameter \(a\).
 This limit of an expression does not establish a thermodynamic-limit theorem for states.
 Angular frequency is E/hbar with hbar > 0; group velocity and effective mass are optional
 consequences after the spectrum is established.

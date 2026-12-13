@@ -52,39 +52,31 @@ theorem dispersion_wavevector (J a : ℝ) (ha : a ≠ 0) (q : ZMod N) :
         rw [mul_div_mul_right _ _ ha, mul_div_assoc]
   rw [dispersion, ZMod.cyclicLaplacianEigenvalue, harg]
 
-/-- Quadratic small-wavevector behavior through nonzero k, for a positive lattice spacing.
-This is a limit of the dispersion expression, not a thermodynamic-limit theorem. -/
-theorem tendsto_dispersion_div_sq (J a : ℝ) (ha : 0 < a) :
+/-- Exact lattice correction to the quadratic dispersion, including the zero mode. -/
+theorem dispersion_eq_sinc_sq (J a k : ℝ) :
+    dispersion J a k = J * a ^ 2 * Real.sinc (a * k / 2) ^ 2 * k ^ 2 := by
+  have hs (x : ℝ) : x * Real.sinc x = Real.sin x := by
+    simpa [Real.sinc_eq_dslope] using sub_smul_dslope Real.sin 0 x
+  calc
+    dispersion J a k = 4 * J * Real.sin (a * k / 2) ^ 2 := by
+      rw [dispersion, Real.sin_sq_eq_half_sub, mul_div_cancel₀ _ two_ne_zero]
+      ring
+    _ = _ := by rw [← hs]; ring
+
+/-- The long-wavelength coefficient of the dispersion expression. This analytic
+limit needs no sign condition on the spacing parameter and is not a limit of states. -/
+theorem tendsto_dispersion_div_sq (J a : ℝ) :
     Filter.Tendsto (fun k => dispersion J a k / k ^ 2) (𝓝[≠] 0)
       (𝓝 (J * a ^ 2)) := by
-  have hs : Filter.Tendsto (fun k : ℝ => Real.sinc (a * k / 2)) (𝓝[≠] 0) (𝓝 1) := by
-    have hi : Filter.Tendsto (fun k : ℝ => a * k / 2) (𝓝[≠] 0) (𝓝 0) := by
-      simpa using ((tendsto_const_nhds.mul
-        (Filter.tendsto_id.mono_left nhdsWithin_le_nhds)).div_const 2 :
-        Filter.Tendsto (fun k : ℝ => a * k / 2) (𝓝[≠] 0) (𝓝 (a * 0 / 2)))
-    have hc : ContinuousAt Real.sinc 0 := Real.continuous_sinc.continuousAt
-    simpa [Function.comp_def] using hc.tendsto.comp hi
-  have hlim : Filter.Tendsto (fun k : ℝ => J * (a ^ 2 * Real.sinc (a * k / 2) ^ 2))
-      (𝓝[≠] 0) (𝓝 (J * a ^ 2)) := by
-    simpa using (tendsto_const_nhds.mul (tendsto_const_nhds.mul (hs.pow 2)) :
-      Filter.Tendsto (fun k : ℝ => J * (a ^ 2 * Real.sinc (a * k / 2) ^ 2))
-        (𝓝[≠] 0) (𝓝 (J * (a ^ 2 * 1 ^ 2))))
-  apply Filter.Tendsto.congr' _ (by simpa using hlim :
-    Filter.Tendsto (fun k : ℝ => J * (a ^ 2 * Real.sinc (a * k / 2) ^ 2))
+  have hc : Continuous (fun k : ℝ => J * a ^ 2 * Real.sinc (a * k / 2) ^ 2) :=
+    continuous_const.mul ((Real.continuous_sinc.comp
+      ((continuous_const.mul continuous_id).div_const 2)).pow 2)
+  have ht := hc.continuousWithinAt (x := 0) (s := {(0 : ℝ)}ᶜ)
+  apply Filter.Tendsto.congr' _ (by simpa [ContinuousWithinAt] using ht :
+    Filter.Tendsto (fun k : ℝ => J * a ^ 2 * Real.sinc (a * k / 2) ^ 2)
       (𝓝[≠] 0) (𝓝 (J * a ^ 2)))
   filter_upwards [self_mem_nhdsWithin] with k hk
-  have hk0 : k ≠ 0 := hk
-  have hak : a * k / 2 ≠ 0 := div_ne_zero (mul_ne_zero ha.ne' hk0) (by norm_num)
-  rw [Real.sinc_of_ne_zero hak]
-  have hc := Real.cos_two_mul (a * k / 2)
-  have hsc := Real.sin_sq_add_cos_sq (a * k / 2)
-  have harg : 2 * (a * k / 2) = a * k := by ring
-  rw [harg] at hc
-  have hid : 1 - Real.cos (a * k) = 2 * Real.sin (a * k / 2) ^ 2 := by
-    nlinarith
-  unfold dispersion
-  rw [hid]
-  field_simp [hk0, ha.ne']
+  rw [dispersion_eq_sinc_sq, mul_div_cancel_right₀ _ (pow_ne_zero 2 (show k ≠ 0 from hk))]
 
 end
 end Models.Heisenberg
