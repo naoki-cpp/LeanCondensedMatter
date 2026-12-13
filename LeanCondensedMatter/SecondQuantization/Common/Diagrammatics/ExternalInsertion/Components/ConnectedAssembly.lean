@@ -17,13 +17,17 @@ open Combinatorics
 
 variable {E N : ℕ}
 
+section
+
+variable (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N)
+
 /-- Connected independent labelled blocks over all ambient interaction
 slots. Every block is required to be preconnected, so the assembled
 diagram has no disconnected vacuum component. -/
 abbrev ExternalInsertion.ConnectedBlockFamily
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) :=
+    {ExternalLabel InternalLabel : Type*} :=
   ∀ B : π.parts,
     {d : ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N
@@ -33,12 +37,9 @@ abbrev ExternalInsertion.ConnectedBlockFamily
 /-- The independent families of a fixed layout enumerate precisely the
 physical vacuum-free diagrams with that full vertex partition. -/
 noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) :
-    (ExternalInsertion.ConnectedBlockFamily π σ) (ExternalLabel := ExternalLabel)
-        (InternalLabel := InternalLabel) ≃
+    {ExternalLabel InternalLabel : Type*} :
+    ExternalInsertion.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
+          (InternalLabel := InternalLabel) π σ ≃
       {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
           (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} //
         d.1.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven σ) Finset.univ} := by
@@ -169,6 +170,8 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
         ((parts.2 (c B)).2.1 (iso u) (iso v))
     · exact Subtype.ext (Subtype.ext hRound)
 
+end
+
 /-- Every actual vacuum-free physical Wick diagram with the specified
 external-component partition is uniquely represented by (i) the local
 interaction cardinality of each external block, (ii) an order-preserving
@@ -183,8 +186,8 @@ noncomputable def ExternalInsertion.fixedPartitionPhysicalSizeShuffleEquiv
           HasNoVacuumComponent d.vertexGraph} //
       externalComponentPartition d.1.vertexGraph = π} ≃
       Σ data : (Σ size : π.parts → ℕ, FamilySlotShuffleTo size N),
-        (ExternalInsertion.ConnectedBlockFamily π data.2)
-          (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) := by
+        ExternalInsertion.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
+          (InternalLabel := InternalLabel) π data.2 := by
   classical
   let S : Finset (Fin N) := Finset.univ
   let V := {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
@@ -263,8 +266,8 @@ noncomputable def ExternalInsertion.fixedPartitionPhysicalSizeShuffleEquiv
       right_inv := fun v => Subtype.ext rfl }
   exact (Equiv.sigmaFiberEquiv zOf).symm.trans
     (Equiv.sigmaCongrRight fun z => (fiberEquiv z).trans
-      ((ExternalInsertion.connectedBlockFamilyEquivFiber π heven z.2)
-        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel)).symm)
+      (ExternalInsertion.connectedBlockFamilyEquivFiber
+        (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel) π heven z.2).symm)
 
 end Common
 end SecondQuantization
