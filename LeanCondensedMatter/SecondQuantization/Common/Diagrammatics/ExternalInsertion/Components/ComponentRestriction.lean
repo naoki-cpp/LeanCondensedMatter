@@ -361,20 +361,14 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_interaction
     ExternalInsertionDiagram.componentBlockLegDataEquiv,
     componentLegDataEquiv, externalInsertionInteractionLeg]; rfl
 
-/-- The actual restricted diagram is connected. Compare its leg coordinates
-with the intrinsic vertex-diagram component, rather than constructing a
-second independent local diagram. -/
+/-- The actual restriction is connected by the induced component graph and
+the general pairing-incidence homomorphism. -/
 theorem ExternalInsertionDiagram.restrictComponent_preconnected
     {S : Finset (Fin N)}
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts) :
     (d.restrictComponent B).vertexGraph.Preconnected := by
   classical
-  let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
-  let parts := VertexDiagram.componentDecompositionEquiv D
-  have hπ : parts.1 = d.vertexGraph.componentPartition := d.vertexDiagram_componentPartition
-  let C : parts.1.parts := ⟨B.1, by rw [hπ]; exact B.2⟩
-  let K := (parts.2 C).1
   let T := interactionSector B.1
   let vLeft : Fin (2 * d.externalPairCount B) ≃
       {v : Fin (2 * E) // (Sum.inl v : ExternalInsertionVertex E S) ∈ B.1} :=
@@ -428,13 +422,13 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
         change d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner (lift p)) =
           d.componentDiagramLeg B (lift ⟨d.pairing.partner p.1, hp⟩)
         rw [d.componentDiagramLeg_restrictComponent_pairing_partner, hlift, hlift])
-  let nativeHom : K.vertexGraph →g (d.restrictComponent B).vertexGraph :=
-    { toFun := vEquiv.symm
-      map_rel' := fun {u v} h => hom.map_adj (by
-        change d.vertexGraph.Adj u.1 v.1
-        exact d.vertexDiagramGraphIso.map_rel_iff'.mp ((D.restrictComponent_adj_iff C.2 u v).1 h)) }
+  obtain ⟨w, _, hw⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
+  have hc : (SimpleGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S))
+      d.vertexGraph).Connected := by
+    rw [← hw]
+    exact d.vertexGraph.connected_induce_componentBlock w
   intro u v
-  have h := ((parts.2 C).2.1 (vEquiv u) (vEquiv v)).map nativeHom
+  have h := (hc.preconnected (vEquiv u) (vEquiv v)).map hom
   change (d.restrictComponent B).vertexGraph.Reachable
     (vEquiv.symm (vEquiv u)) (vEquiv.symm (vEquiv v)) at h
   simpa only [Equiv.symm_apply_apply] using h
