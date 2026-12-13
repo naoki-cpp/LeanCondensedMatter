@@ -118,20 +118,8 @@ theorem FamilySlotShuffleTo.castTotalEquiv_blockInversionCount
     (shuffle : FamilySlotShuffleTo size m) (h : m = n) (i j : ι) :
     ((FamilySlotShuffleTo.castTotalEquiv h) shuffle).blockInversionCount i j =
       shuffle.blockInversionCount i j := by
-  classical
-  by_cases hij : i = j
-  · subst j
-    simp
-  · rw [((FamilySlotShuffleTo.castTotalEquiv h) shuffle).blockInversionCount_of_ne hij,
-      shuffle.blockInversionCount_of_ne hij]
-    apply Finset.sum_congr rfl
-    intro p _
-    apply Finset.sum_congr rfl
-    intro q _
-    change (if (Fin.castOrderIso h) (shuffle.slotEquiv ⟨j, q⟩) <
-        (Fin.castOrderIso h) (shuffle.slotEquiv ⟨i, p⟩) then 1 else 0) = _
-    exact if_congr (Fin.castOrderIso h).lt_iff_lt rfl rfl
-
+  cases h
+  rfl
 
 /-- Total inter-block inversion count relative to an explicit ordering of the blocks.
 
@@ -240,7 +228,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers
         σ.slotEquiv ⟨i, e i (.inr ⟨v, p⟩)⟩) ↔ rank j w < rank i v) :
     Nat.ModEq 2 (σ.orderedBlockInversionCount order) (τ.orderedBlockInversionCount order) := by
   classical
-  letI : ∀ i, Fintype (V i) := fun i => Fintype.ofFinite (V i)
+  let : ∀ i, Fintype (V i) := fun i => Fintype.ofFinite (V i)
   apply σ.orderedBlockInversionCount_modEq_of_blockInversionCount_modEq τ order
   intro i j hij
   rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
@@ -301,23 +289,11 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockInversionCount
       τ.orderedBlockInversionCount orderτ := by
   classical
   unfold FamilySlotShuffleTo.orderedBlockInversionCount
-  refine Finset.sum_bij (fun p _ => (e p.1, e p.2)) ?_ ?_ ?_ ?_
+  refine Finset.sum_equiv (e.prodCongr e) ?_ ?_
+  · intro p
+    simp [Finset.mem_offDiag]
   · intro p hp
-    exact Finset.mem_offDiag.mpr
-      ⟨Finset.mem_univ _, Finset.mem_univ _,
-        e.injective.ne (Finset.mem_offDiag.mp hp).2.2⟩
-  · intro p _ q _ heq
-    exact Prod.ext (e.injective (congrArg Prod.fst heq))
-      (e.injective (congrArg Prod.snd heq))
-  · intro q hq
-    refine ⟨(e.symm q.1, e.symm q.2), ?_, ?_⟩
-    · refine Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, ?_⟩
-      intro h
-      apply (Finset.mem_offDiag.mp hq).2.2
-      simpa using congrArg e h
-    · ext <;> simp
-  · intro p hp
-    simp only [horder p.1 p.2, hInv p.1 p.2 (Finset.mem_offDiag.mp hp).2.2]
+    exact if_congr (horder p.1 p.2) (hInv p.1 p.2 (Finset.mem_offDiag.mp hp).2.2) rfl
 
 /-- Equality of the occupied ambient slots for each block implies equality
 of the total ordered inter-block inversion counts, after reindexing the block
@@ -351,34 +327,16 @@ theorem FamilySlotShuffleTo.blockInversionCount_add_swap
   classical
   rw [shuffle.blockInversionCount_of_ne hij,
     shuffle.blockInversionCount_of_ne hij.symm]
-  have hswap :
-      (∑ p : Fin (size j), ∑ q : Fin (size i),
-        if shuffle.slotEquiv ⟨i, q⟩ < shuffle.slotEquiv ⟨j, p⟩ then 1 else 0) =
-        (∑ p : Fin (size i), ∑ q : Fin (size j),
-          if shuffle.slotEquiv ⟨i, p⟩ < shuffle.slotEquiv ⟨j, q⟩ then 1 else 0) := by
-    rw [Finset.sum_comm]
-  rw [hswap]
+  conv_lhs => rhs; rw [Finset.sum_comm]
+  rw [← Finset.sum_add_distrib]
   calc
-    _ = ∑ p : Fin (size i), ∑ q : Fin (size j),
-          ((if shuffle.slotEquiv ⟨j, q⟩ < shuffle.slotEquiv ⟨i, p⟩ then 1 else 0) +
-            (if shuffle.slotEquiv ⟨i, p⟩ < shuffle.slotEquiv ⟨j, q⟩ then 1 else 0)) := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro p _
-      rw [← Finset.sum_add_distrib]
     _ = ∑ _p : Fin (size i), ∑ _q : Fin (size j), (1 : ℕ) := by
-      apply Finset.sum_congr rfl
-      intro p _
-      apply Finset.sum_congr rfl
-      intro q _
-      have htag : (⟨i, p⟩ : Σ k, Fin (size k)) ≠ ⟨j, q⟩ := by
-        intro h
-        exact hij (congrArg Sigma.fst h)
+      refine Finset.sum_congr rfl fun p _ => ?_
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun q _ => ?_
       have hne : shuffle.slotEquiv ⟨i, p⟩ ≠ shuffle.slotEquiv ⟨j, q⟩ :=
-        shuffle.slotEquiv.injective.ne htag
-      rcases lt_or_gt_of_ne hne with hlt | hlt
-      · simp [hlt, (asymm hlt)]
-      · simp [hlt, (asymm hlt)]
+        shuffle.slotEquiv.injective.ne (fun h => hij (congrArg Sigma.fst h))
+      rcases lt_or_gt_of_ne hne with hlt | hlt <;> simp [hlt, asymm hlt]
     _ = size i * size j := by simp
 
 /-- When every block has even size, the inter-block inversion parity is
