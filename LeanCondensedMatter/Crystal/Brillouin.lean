@@ -5,6 +5,7 @@ Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.Lattice
 import Mathlib.Algebra.Group.AddChar
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.Complex.Trigonometric
 
@@ -50,16 +51,16 @@ theorem blochPhase_add_inv_eq_two_cos (k R : K) :
   rw [← Complex.two_cos]
   norm_cast
 
-/-- A reciprocal-lattice vector has trivial Bloch phase on every real-space lattice vector. -/
-theorem blochPhase_eq_one_of_mem_reciprocalLattice
-    {L : Submodule ℤ K} {G R : K}
-    (hG : G ∈ reciprocalLattice L) (hR : R ∈ L) :
-    blochPhase G R = 1 := by
-  obtain ⟨n, hn⟩ := (mem_reciprocalLattice.mp hG) R hR
-  rw [blochPhase_apply, hn]
-  convert Complex.exp_int_mul_two_pi_mul_I n using 1
-  push_cast
-  ring_nf
+/-- The reciprocal lattice consists exactly of wave vectors whose Bloch character
+is trivial on all direct-lattice translations (Ashcroft and Mermin, *Solid State
+Physics*, Ch. 5, Eq. (5.2)). The equivalence also holds for any integer submodule. -/
+theorem mem_reciprocalLattice_iff_blochPhase_eq_one
+    {L : Submodule ℤ K} {G : K} :
+    G ∈ reciprocalLattice L ↔ ∀ R ∈ L, blochPhase G R = 1 := by
+  simp only [mem_reciprocalLattice, blochPhase_apply, Complex.exp_eq_one_iff]
+  refine forall_congr' fun R => forall_congr' fun _ => exists_congr fun n => ?_
+  rw [← mul_assoc, mul_left_inj' Complex.I_ne_zero, mul_comm (n : ℂ)]
+  norm_cast
 
 /-- Shifting a wave vector by a reciprocal-lattice vector leaves every lattice Bloch phase
 unchanged. -/
@@ -71,6 +72,6 @@ theorem blochPhase_add_eq_of_mem_reciprocalLattice
     blochPhase (k + G) R = blochPhase k R * blochPhase G R := by
       simp [blochPhase_apply, inner_add_left, add_mul, Complex.exp_add]
     _ = blochPhase k R := by
-      rw [blochPhase_eq_one_of_mem_reciprocalLattice hG hR, mul_one]
+      rw [mem_reciprocalLattice_iff_blochPhase_eq_one.mp hG R hR, mul_one]
 
 end LeanCondensedMatter.Crystal
