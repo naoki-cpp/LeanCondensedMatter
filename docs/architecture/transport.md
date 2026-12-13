@@ -240,9 +240,14 @@ through any matching complex Lie realization at positive switching rate. Neither
 identity alone establishes an origin-independent or locally conserved current.
 `dipoleDerivative_add_smul_one` makes the origin dependence explicit: shifting
 the position by `a • 1` adds `a • heisenbergDerivation ℏ h m` to the dipole
-derivative. For any linear expectation, a vanishing average source therefore
-suffices for origin independence of the expectation at a fixed state, not
-necessarily of the operator or its driven response. Shi et al.,
+derivative. `map_dipoleDerivative_origin_invariant_iff` characterizes invariance
+under all real shifts for a fixed linear map: it must annihilate the source.
+For the equilibrium expectation this tests the average torque; for the retarded
+kernel take the observable realization followed by the susceptibility at fixed
+source and times. The latter tests the **torque response**, not the equilibrium
+torque. This criterion does not include contact variation or shifts of the
+driving perturbation. Compare [Go et al.](https://arxiv.org/abs/2407.00517),
+Eqs. (3)–(5) and the discussion following Eq. (6). Shi et al.,
 [Phys. Rev. Lett. 96, 076604 (2006)](https://doi.org/10.1103/PhysRevLett.96.076604),
 Eqs. (2)–(5), separately require a torque-divergence representation and a boundary
 condition to identify the bulk averaged current with the spin-displacement derivative.

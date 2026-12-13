@@ -136,6 +136,24 @@ theorem dipoleDerivative_add_smul_one
     heisenbergDerivation ℏ h (F X) + a • heisenbergDerivation ℏ h m
   simp only [map_add, map_smul, hF]
 
+/-- A fixed linear measurement of the dipole derivative is invariant under every real
+coordinate shift exactly when it annihilates the source. For angular momentum, this
+tests the torque in that measurement, not vanishing of the torque operator.
+See Go et al. (https://arxiv.org/abs/2407.00517), Eqs. (3)–(5) and the discussion
+of origin dependence following Eq. (6). -/
+theorem map_dipoleDerivative_origin_invariant_iff
+    {B : Type*} [AddCommGroup B] [Module ℂ B]
+    (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜) :
+    (∀ a : ℝ, L (dipoleDerivative ℏ h (X + (a : ℂ) • (1 : 𝒜)) m) =
+      L (dipoleDerivative ℏ h X m)) ↔ L (heisenbergDerivation ℏ h m) = 0 := by
+  constructor
+  · intro hshift
+    have hunit := hshift 1
+    rw [Complex.ofReal_one, dipoleDerivative_add_smul_one, one_smul, map_add] at hunit
+    exact add_left_cancel (hunit.trans (add_zero _).symm)
+  · intro hzero a
+    rw [dipoleDerivative_add_smul_one, map_add, map_smul, hzero, smul_zero, add_zero]
+
 /-- A linear observable realization preserves the additive decomposition of the
 one-body symmetric-product derivative. No multiplication or Lie-bracket preservation is needed. -/
 theorem map_heisenbergDerivation_symmetrizedProduct
