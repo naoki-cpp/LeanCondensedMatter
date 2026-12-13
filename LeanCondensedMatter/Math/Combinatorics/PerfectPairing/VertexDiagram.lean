@@ -154,15 +154,19 @@ def includeLeg (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
   fun p => ⟨⟨p.1.1, h p.1.2⟩, p.2⟩
 
 omit [DecidableEq α] in
+/-- Legs on a vertex subset are exactly the ambient legs incident to that subset. -/
+def includeLegEquiv (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
+    (Σ v : ↥B, Leg (d.vertexLabel ⟨v.1, h v.2⟩)) ≃
+      {p : Σ v : ↥S, Leg (d.vertexLabel v) // p.1.1 ∈ B} where
+  toFun p := ⟨d.includeLeg h p, p.1.2⟩
+  invFun p := ⟨⟨p.1.1.1, p.2⟩, p.1.2⟩
+  left_inv := by rintro ⟨v, p⟩; rfl
+  right_inv := by rintro ⟨⟨v, p⟩, hv⟩; rfl
+
+omit [DecidableEq α] in
 private theorem includeLeg_injective (d : VertexDiagram Leg S) {B : Finset α}
-    (h : B ⊆ S) : Function.Injective (d.includeLeg h) := by
-  rintro ⟨v, p⟩ ⟨w, q⟩ hp
-  have hv : v = w := Subtype.ext (congrArg (fun x => x.1.1) hp)
-  subst w
-  have hq : p = q := by
-    simpa only [includeLeg, Sigma.mk.injEq, heq_eq_eq, true_and] using hp
-  cases hq
-  rfl
+    (h : B ⊆ S) : Function.Injective (d.includeLeg h) :=
+  fun _ _ he => (d.includeLegEquiv h).injective (Subtype.ext he)
 
 private theorem includeLeg_closed (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
