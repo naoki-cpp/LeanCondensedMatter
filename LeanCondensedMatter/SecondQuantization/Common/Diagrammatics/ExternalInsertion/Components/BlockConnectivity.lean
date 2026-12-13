@@ -81,8 +81,9 @@ theorem ExternalInsertion.componentDiagramLeg_eq_blockLeg
     (hB : C.1.toLeft = B.1)
     (h : 2 * (2 * (interactionSector C.1).card + d.externalPairCount C) =
       2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2))
-    (p : Fin (2 * (2 * (interactionSector C.1).card + d.externalPairCount C))) :
-    d.componentDiagramLeg C p = ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, finCongr h p⟩ := by
+    (p : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
+    d.componentDiagramLeg C ((finCongr h).symm p) =
+      (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, p⟩ := by
   classical
   have hleg (i : Fin (2 * (2 * S.card + E))) :
       d.legInComponent C.1 i ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
@@ -108,9 +109,10 @@ theorem ExternalInsertion.componentDiagramLeg_eq_blockLeg
       map_rel_iff' := by
         intro a b
         exact hc.le_iff_le }
-  have hp : c p = finCongr h p := Fin.ext (Fin.coe_orderIso_apply iso p)
-  rw [← hp]
-  exact (hbridge p).symm
+  have hp : c ((finCongr h).symm p) = p :=
+    (Fin.ext (Fin.coe_orderIso_apply iso ((finCongr h).symm p))).trans
+      ((finCongr h).apply_symm_apply p)
+  simpa only [hp] using (hbridge ((finCongr h).symm p)).symm
 
 /-- Equal finite supports allow pointwise equality of dependent subtype
 functions to be promoted to heterogeneous equality of the functions. -/
@@ -239,12 +241,6 @@ theorem ExternalInsertion.restrictComponent_heq_of_coordinates
     let k : Fin (2 * (2 * T.card + d.externalPairCount C)) ≃
         Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2)) :=
       finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-    have hleg (i : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
-        d.componentDiagramLeg C (k.symm i) =
-          (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ := by
-      rw [ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hpart C B hB]
-      exact congrArg (fun j => (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, j⟩)
-        (k.apply_symm_apply i)
     apply PairingOn.ext
     apply Equiv.ext
     intro i
@@ -255,7 +251,11 @@ theorem ExternalInsertion.restrictComponent_heq_of_coordinates
       (((d.restrictComponent C).pairing.transport k.symm).partner i)) =
       d.componentDiagramLeg C (k.symm (F.pairing.partner i))
     rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply,
-      d.componentDiagramLeg_restrictComponent_pairing_partner, hleg, hleg]
+      d.componentDiagramLeg_restrictComponent_pairing_partner,
+      ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hpart C B hB
+        (congrArg (fun k : ℕ => 2 * k) hcards),
+      ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hpart C B hB
+        (congrArg (fun k : ℕ => 2 * k) hcards)]
     exact hpartner i
   have hpairHeq : HEq (d.restrictComponent C).pairing F.pairing :=
     Combinatorics.Pairing.heq_of_finCongr_transport hcards _ _ hpair
