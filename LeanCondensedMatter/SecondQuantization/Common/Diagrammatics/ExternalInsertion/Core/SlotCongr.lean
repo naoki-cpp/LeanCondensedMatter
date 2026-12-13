@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 
@@ -168,6 +169,87 @@ noncomputable def ExternalInsertionDiagram.preconnectedSlotCongrEquiv
   Equiv.subtypeEquiv
     (ExternalInsertionDiagram.slotCongrEquiv (E := E) e)
     (fun d => (d.slotCongrVertexGraphIso (M := M) e).preconnected_iff)
+
+/-- Restrict interaction-slot relabeling to diagrams without purely vacuum components. -/
+noncomputable def ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
+    (e : ↥T ≃ ↥U) :
+    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
+      HasNoVacuumComponent d.vertexGraph} ≃
+    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E M U //
+      HasNoVacuumComponent d.vertexGraph} :=
+  Equiv.subtypeEquiv (ExternalInsertionDiagram.slotCongrEquiv (E := E) e)
+    (fun d => (hasNoVacuumComponent_congr_iff
+      (d.slotCongrVertexGraphIso (M := M) e) (Equiv.refl (Fin (2 * E))) e
+      (fun _ => rfl) (fun _ => rfl)).symm)
+
+/-- The entire fiber of **vacuum-free physical Wick diagrams** over a
+fixed external-component partition is preserved bijectively by an
+arbitrary interaction-slot relabeling. The external partition is not
+reindexed, and vacuum-freeness follows from the actual graph
+isomorphism. Thus a physical fixed-partition diagram sum may be
+reindexed without inserting extra owner or shuffle multiplicities. -/
+noncomputable def ExternalInsertionDiagram.fixedPartitionVacuumFreeSlotCongrEquiv
+    (e : ↥T ≃ ↥U)
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
+    {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
+        HasNoVacuumComponent d.vertexGraph} //
+      externalComponentPartition d.1.vertexGraph = π} ≃
+    {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E M U //
+        HasNoVacuumComponent d.vertexGraph} //
+      externalComponentPartition d.1.vertexGraph = π} :=
+  Equiv.subtypeEquiv (ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
+    (E := E) e) (fun d => by
+    change externalComponentPartition d.1.vertexGraph = π ↔
+      externalComponentPartition (d.1.slotCongr (M := M) e).vertexGraph = π
+    rw [d.1.slotCongr_externalComponentPartition (M := M) e])
+
+/-- Canonically enumerate the interaction slots of a vacuum-free external diagram.
+External insertion labels are not reordered. -/
+noncomputable def ExternalInsertionDiagram.standardizeVacuumFree
+    (T : Finset (Fin N)) {m : ℕ} (h : T.card = m) :
+    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
+      HasNoVacuumComponent d.vertexGraph} ≃
+    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E m
+        (Finset.univ : Finset (Fin m)) //
+      HasNoVacuumComponent d.vertexGraph} :=
+  ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
+    (standardSlotEquivOfCardEq T h)
+
+/-- The increasing support-slot standardization preserves the actual flattened
+leg positions. Neither the external legs nor the internal four-leg blocks are
+permuted within their sectors. -/
+theorem externalInsertionLegCongr_standardize
+    (T : Finset (Fin N)) :
+    externalInsertionLegCongr (E := E)
+      (standardSlotEquiv T) =
+      finCongr (by simp) := by
+  classical
+  apply Equiv.ext
+  intro p
+  obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective p
+  cases x with
+  | inl e =>
+      change externalInsertionLegCongr (E := E) (standardSlotEquiv T)
+        (externalInsertionExternalLeg E T e) = _
+      rw [externalInsertionLegCongr_externalLeg]
+      apply Fin.ext
+      change (externalInsertionExternalLeg E
+          (Finset.univ : Finset (Fin T.card)) e).val =
+        (Fin.cast rfl (externalInsertionExternalLeg E T e)).val
+      simp only [Fin.val_cast, externalInsertionExternalLeg_val]
+  | inr vl =>
+      rcases vl with ⟨v, l⟩
+      change externalInsertionLegCongr (E := E) (standardSlotEquiv T)
+        (externalInsertionInteractionLeg (E := E) v l) = _
+      rw [externalInsertionLegCongr_interactionLeg]
+      let vFin : Fin T.card := (T.orderIsoOfFin rfl).symm v
+      apply Fin.ext
+      change (externalInsertionInteractionLeg (E := E)
+          (⟨vFin, Finset.mem_univ vFin⟩ :
+            ↥(Finset.univ : Finset (Fin T.card))) l).val =
+        (Fin.cast rfl (externalInsertionInteractionLeg (E := E) v l)).val
+      simp only [Fin.val_cast, externalInsertionInteractionLeg_val]
+      rw [Combinatorics.univ_orderIsoOfFin_symm_val]
 
 end Common
 end SecondQuantization

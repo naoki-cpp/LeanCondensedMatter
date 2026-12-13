@@ -324,6 +324,10 @@ connected component.
 `Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting` owns the timeless slot partition,
 diagram restriction/reassembly, and their inverse laws. External-support decomposition,
 connectivity, and fiber sums consume this structure without ordering dependencies.
+`Core.SlotCongr` owns vacuum-free and fixed-partition relabeling and increasing slot
+standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
+`SlotSplit.ExternalSupportFiber` owns the support-fiber equivalence and its shuffle-indexed sums.
+The graph-sum isomorphism describes the component correspondence without a separate vacuum-component API.
 `Common.Diagrammatics.ExternalInsertion.Factorization.FixedSlotSplitOrder` owns the fixed-order
 monotonicity of support/vacuum leg embeddings and the even inter-sector inversion count.
 `Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder` owns the corresponding
