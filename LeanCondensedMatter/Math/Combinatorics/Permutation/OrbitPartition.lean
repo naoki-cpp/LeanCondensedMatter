@@ -74,14 +74,6 @@ private theorem cycleType_card_le_sum (σ : Perm α) :
   simpa using (Multiset.card_nsmul_le_sum (s := σ.cycleType) (a := (1 : ℕ))
     (fun _ hn => Nat.le_of_lt (Equiv.Perm.one_lt_of_mem_cycleType hn)))
 
-private theorem cycleType_sub_eq_sum_cycleFactorsFinset (σ : Perm α) :
-    σ.cycleType.sum - σ.cycleType.card = ∑ c ∈ σ.cycleFactorsFinset, (c.support.card - 1) := by
-  rw [Finset.sum_tsub_distrib σ.cycleFactorsFinset
-    (f := fun c : Perm α => c.support.card) (g := fun _ => 1)
-    (fun c hc =>
-      (Equiv.Perm.mem_cycleFactorsFinset_iff.1 hc).1.two_le_card_support.trans' (by omega))]
-  simp [Equiv.Perm.cycleType_def]
-
 /-- Two points lie in the same block exactly when they are in the same permutation orbit. -/
 theorem mem_part_orbitFinpartition_iff (σ : Perm α) [DecidableRel σ.SameCycle] (a b : α) :
     b ∈ (orbitFinpartition σ).part a ↔ σ.SameCycle a b :=
@@ -104,9 +96,15 @@ private theorem cycleType_sub_eq_sum_orbitFinpartition (σ : Perm α) :
     rw [Equiv.Perm.cycle_is_cycleOf hx hc]
     exact support_cycleOf_eq_orbitPart σ x
       (Equiv.Perm.mem_cycleFactorsFinset_support_le hc hx)
-  rw [cycleType_sub_eq_sum_cycleFactorsFinset]
   calc
-    (∑ c ∈ σ.cycleFactorsFinset, (c.support.card - 1)) =
+    σ.cycleType.sum - σ.cycleType.card =
+        ∑ c ∈ σ.cycleFactorsFinset, (c.support.card - 1) := by
+      rw [Finset.sum_tsub_distrib σ.cycleFactorsFinset
+        (f := fun c : Perm α => c.support.card) (g := fun _ => 1)
+        (fun c hc => (Equiv.Perm.mem_cycleFactorsFinset_iff.1 hc).1.two_le_card_support.trans'
+          (by omega))]
+      simp [Equiv.Perm.cycleType_def]
+    _ =
         ∑ B ∈ P.parts.filter (fun B => 1 < B.card), (B.card - 1) := by
       refine Finset.sum_bij (fun c _ => c.support) ?_ ?_ ?_ ?_
       · intro c hc
@@ -255,10 +253,14 @@ private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
   change Fintype.card α - Q.parts.card ≤ Fintype.card α - P.parts.card + 1
   omega
 
-private theorem cycleType_sub_wordProd_le
-    (l : List ({σ : Perm α // σ.IsSwap} × Bool)) :
-    ((transpositionGenerators α).wordProd l).cycleType.sum -
-      ((transpositionGenerators α).wordProd l).cycleType.card ≤ l.length := by
+/-- Reflection length in a finite symmetric group is the total cycle excess. -/
+theorem transposition_wordLength_eq_cycleType_sub (σ : Perm α) :
+    (transpositionGenerators α).wordLength σ = σ.cycleType.sum - σ.cycleType.card := by
+  apply le_antisymm (wordLength_le_cycleType_sub σ)
+  obtain ⟨l, hl, he⟩ := (transpositionGenerators α).exists_isGeodesic σ
+  subst σ
+  rw [hl.eq]
+  clear hl
   induction l with
   | nil => simp
   | cons g l ih =>
@@ -267,16 +269,6 @@ private theorem cycleType_sub_wordProd_le
     have h := cycleType_sub_swap_mul_le ((transpositionGenerators α).wordProd l) x y
     cases b <;> rw [Group.Generators.wordProd_cons] <;>
       exact h.trans (Nat.add_le_add_right ih 1)
-
-/-- Reflection length in a finite symmetric group is the total cycle excess. -/
-theorem transposition_wordLength_eq_cycleType_sub (σ : Perm α) :
-    (transpositionGenerators α).wordLength σ = σ.cycleType.sum - σ.cycleType.card := by
-  apply le_antisymm (wordLength_le_cycleType_sub σ)
-  obtain ⟨l, hl, he⟩ := (transpositionGenerators α).exists_isGeodesic σ
-  have h := cycleType_sub_wordProd_le l
-  rw [he] at h
-  rw [← hl.eq, he] at h
-  exact h
 
 /-- Reflection length is the sum of the excess sizes of the permutation orbits. -/
 theorem transposition_wordLength_eq_sum_orbitFinpartition (σ : Perm α) :
