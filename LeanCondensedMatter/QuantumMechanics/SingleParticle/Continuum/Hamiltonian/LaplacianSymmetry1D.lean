@@ -3,6 +3,7 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import Mathlib.Analysis.InnerProductSpace.LinearPMap
 
 set_option linter.style.header false
@@ -155,14 +156,16 @@ theorem continuumH2Laplacian1D_inner_eq_neg_inner_derivative
     fourier_continuumH1Derivative1D_ae u, fourier_continuumH1Derivative1D_ae v₁]
     with x hv hu hv₁
   rw [hv, hu, hv₁]
-  change inner ℂ (_ : ℂ) (laplacianFourierSymbol1D x * _) =
-    -inner ℂ ((2 * (Real.pi : ℂ) * Complex.I * (x : ℂ)) * _)
-      ((2 * (Real.pi : ℂ) * Complex.I * (x : ℂ)) * _)
-  simp only [RCLike.inner_apply, laplacianFourierSymbol1D, Real.norm_eq_abs, sq_abs,
-    Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_pow, Complex.ofReal_ofNat,
-    map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
-  ring_nf
-  simp [Complex.I_sq]
+  let z : ℂ := 2 * (Real.pi : ℂ) * Complex.I * (x : ℂ)
+  have hz : laplacianFourierSymbol1D x = -(star z * z) := by
+    apply Complex.ext
+    · simp [laplacianFourierSymbol1D, z, Complex.mul_re, Complex.mul_im,
+        Real.norm_eq_abs, sq_abs, pow_two] ; ring
+    · simp [laplacianFourierSymbol1D, z, Complex.mul_re, Complex.mul_im]
+  change inner ℂ (_ : ℂ) (laplacianFourierSymbol1D x • (_ : ℂ)) =
+    -inner ℂ (z • (_ : ℂ)) (z • (_ : ℂ))
+  rw [inner_smul_right, inner_smul_left, inner_smul_right, hz]
+  ring
 
 /-- Symmetry is the two-domain specialization of Green's identity. -/
 theorem continuumH2Laplacian1D_symmetric
@@ -177,8 +180,12 @@ theorem continuumH2Laplacian1D_symmetric
     -inner ℂ (continuumH1Derivative1D φ₁) (continuumH1Derivative1D ψ₁) at hψ
   change inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D φ) =
     -inner ℂ (continuumH1Derivative1D ψ₁) (continuumH1Derivative1D φ₁) at hφ
-  rw [← inner_conj_symm (𝕜 := ℂ) (φ : ContinuumL2Wavefunction1D)
-    (continuumH2Laplacian1D ψ), hψ, hφ, map_neg, inner_conj_symm]
+  calc
+    _ = star (inner ℂ (φ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D ψ)) :=
+      (inner_conj_symm _ _).symm
+    _ = -inner ℂ (continuumH1Derivative1D ψ₁) (continuumH1Derivative1D φ₁) := by
+      rw [hψ, map_neg, inner_conj_symm]
+    _ = _ := hφ.symm
 
 /-- The explicit `H²` Laplacian is a formal adjoint of itself. -/
 theorem continuumH2LaplacianPMap1D_isFormalAdjoint :
