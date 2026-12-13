@@ -31,11 +31,11 @@ open Combinatorics
 variable {E N : ℕ}
 
 /-- The interaction vertices assigned to a particular external block. -/
-noncomputable def ExternalInsertion.interactionBlock
-    {ι : Type*} {size : ι → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
-    (B : ι) : Finset (Fin N) := by
-  classical
-  exact S.filter (fun v => (σ.slotEquiv.symm v).1 = B)
+def ExternalInsertion.interactionBlock
+    {ι : Type*} [DecidableEq ι] {size : ι → ℕ}
+    (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (B : ι) : Finset (Fin N) :=
+  S.filter (fun v => (σ.slotEquiv.symm v).1 = B)
 
 /-- Canonical increasing external source slots, grouped by a partition into
 independent even-sized blocks. -/
@@ -69,7 +69,8 @@ theorem ExternalInsertion.sourceEquiv_symm_apply
 /-- Any assignment of interaction vertices to external blocks partitions
 the interaction sector exactly, including empty local interaction sectors. -/
 noncomputable def ExternalInsertion.interactionEquiv
-    {ι : Type*} {size : ι → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
+    {ι : Type*} [DecidableEq ι] {size : ι → ℕ}
+    (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
     ↥S ≃ Σ B : ι, ↥((ExternalInsertion.interactionBlock σ) S B) := by
   classical
   exact Combinatorics.equivSigmaSubfinsets S
