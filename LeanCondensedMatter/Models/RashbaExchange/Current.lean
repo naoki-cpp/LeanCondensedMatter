@@ -47,7 +47,7 @@ def currentOperator (params : Parameters) (direction : Fin 2) (px py : ℝ) : In
 noncomputable def currentBoundedOperator
     (params : Parameters) (direction : Fin 2) (px py : ℝ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-  Matrix.toEuclideanCLM (currentOperator params direction px py)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (currentOperator params direction px py)
 
 @[simp] theorem currentBoundedOperator_eq_charge_smul_velocity
     (params : Parameters) (direction : Fin 2) (px py : ℝ) :
