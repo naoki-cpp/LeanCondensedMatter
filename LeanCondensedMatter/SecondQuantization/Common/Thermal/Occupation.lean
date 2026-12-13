@@ -109,7 +109,11 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
         change q⁻¹ / (q⁻¹ - (s.zetaInt : ℂ)) * _ =
           (q - (s.zetaInt : ℂ))⁻¹
         rw [he, div_div_eq_mul_div, inv_mul_cancel₀ hq, one_div]
-        cases s <;> simp [mul_inv_rev]
+        cases s with
+        | boson =>
+          simp
+          rw [show 1 - q = -(q - 1) by ring, inv_neg, neg_neg]
+        | fermion => simp
       · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
 
 end
