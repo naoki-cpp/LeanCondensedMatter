@@ -35,20 +35,6 @@ local instance instDecidableEqOrderedProductSummable : DecidableEq Mode := Class
 private noncomputable def orderedProductMajorant (n : Occupation Mode) (K : ℕ) : ℝ :=
   ∏ i, ((n i + K + 1 : ℕ) : ℝ)
 
-/-- Every individual shifted occupation factor is bounded by the full finite-mode product majorant. -/
-private theorem shiftedOccupation_le_orderedProductMajorant
-    (n : Occupation Mode) (K : ℕ) (i : Mode) :
-    ((n i + K + 1 : ℕ) : ℝ) ≤ orderedProductMajorant n K := by
-  rw [orderedProductMajorant,
-    ← Finset.mul_prod_erase Finset.univ
-      (fun j => ((n j + K + 1 : ℕ) : ℝ)) (Finset.mem_univ i)]
-  have hfactor : 0 ≤ ((n i + K + 1 : ℕ) : ℝ) := by positivity
-  have hrest : 1 ≤ ∏ j ∈ Finset.univ.erase i, ((n j + K + 1 : ℕ) : ℝ) := by
-    apply Finset.one_le_prod₀
-    intro j hj
-    exact_mod_cast (show 1 ≤ n j + K + 1 by omega)
-  nlinarith
-
 /-- The product majorant is nonnegative. -/
 private theorem orderedProductMajorant_nonneg (n : Occupation Mode) (K : ℕ) :
     0 ≤ orderedProductMajorant n K := by
@@ -60,17 +46,13 @@ private theorem sqrt_natCast_le_orderedProductMajorant
     (n : Occupation Mode) (K k : ℕ) (i : Mode)
     (hk : k ≤ n i + K + 1) :
     Real.sqrt (k : ℝ) ≤ orderedProductMajorant n K := by
-  have hle : (k : ℝ) ≤ ((n i + K + 1 : ℕ) : ℝ) := by
-    exact_mod_cast hk
-  have hs := Real.sqrt_le_sqrt hle
-  have hR0 : 0 ≤ ((n i + K + 1 : ℕ) : ℝ) := by positivity
-  have hsRsq := Real.sq_sqrt hR0
-  have hR1 : 1 ≤ ((n i + K + 1 : ℕ) : ℝ) := by
-    exact_mod_cast (show 1 ≤ n i + K + 1 by omega)
-  have hsR : Real.sqrt (((n i + K + 1 : ℕ) : ℝ)) ≤
-      ((n i + K + 1 : ℕ) : ℝ) := by
-    nlinarith [Real.sqrt_nonneg (((n i + K + 1 : ℕ) : ℝ))]
-  exact (hs.trans hsR).trans (shiftedOccupation_le_orderedProductMajorant n K i)
+  have hone (j : Mode) : 1 ≤ ((n j + K + 1 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.succ_pos (n j + K)
+  refine (Real.sqrt_le_sqrt (Nat.cast_le.mpr hk)).trans ?_
+  refine (Real.sqrt_le_self_iff.mpr (.inr (hone i))).trans ?_
+  unfold orderedProductMajorant
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
+  exact le_mul_of_one_le_right (by positivity) (Finset.one_le_prod₀ fun j _ => hone j)
 
 /-- Basis-state action of an arbitrary free-thermal-field list, with a uniform coefficient bound.
 
@@ -190,25 +172,9 @@ theorem FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain
   change boltzmannWeight ξ β n *
       ‖Common.matrixCoeff (FreeThermalField.orderedProduct fields) n n‖ ≤ _
   have hcoeff := FreeThermalField.norm_matrixCoeff_orderedProduct_le fields n
-  have heq :
-      (orderedProductMajorant n fields.length) ^ fields.length =
-        ∏ i, ((n i + (fields.length + 1) : ℕ) : ℝ) ^ fields.length := by
-    rw [orderedProductMajorant]
-    calc
-      (∏ i, ((n i + fields.length + 1 : ℕ) : ℝ)) ^ fields.length =
-          (∏ i, ((n i + (fields.length + 1) : ℕ) : ℝ)) ^ fields.length := by
-        congr 1
-      _ = ∏ i, ((n i + (fields.length + 1) : ℕ) : ℝ) ^ fields.length := by
-        rw [Finset.prod_pow]
-  rw [heq] at hcoeff
-  calc
-    boltzmannWeight ξ β n *
-        ‖Common.matrixCoeff (FreeThermalField.orderedProduct fields) n n‖ ≤
-      boltzmannWeight ξ β n *
-        (∏ i, ((n i + (fields.length + 1) : ℕ) : ℝ) ^ fields.length) :=
-      mul_le_mul_of_nonneg_left hcoeff (Real.exp_nonneg _)
-    _ = (∏ i, ((n i + (fields.length + 1) : ℕ) : ℝ) ^ fields.length) *
-        boltzmannWeight ξ β n := by ring
+  rw [orderedProductMajorant, ← Finset.prod_pow] at hcoeff
+  rw [mul_comm]
+  exact mul_le_mul_of_nonneg_right hcoeff (Real.exp_nonneg _)
 
 end
 end Bosonic
