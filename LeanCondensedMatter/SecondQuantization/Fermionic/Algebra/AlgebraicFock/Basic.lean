@@ -31,9 +31,6 @@ abbrev AlgebraicFock := ExteriorAlgebra ℂ 𝓗₁
 
 namespace AlgebraicFock
 
-/-- The homogeneous `n`-particle sector inside `AlgebraicFock 𝓗₁`. -/
-abbrev ParticleSector (n : ℕ) := ⋀[ℂ]^n 𝓗₁
-
 /-- The Fock vacuum, represented by the multiplicative unit of the exterior algebra. -/
 def vacuum : AlgebraicFock 𝓗₁ := 1
 
