@@ -48,7 +48,7 @@ theorem periodicBlochMatrix_isHermitian (R : D → L) (T : D → Matrix A A ℂ)
   refine Eq.trans ?_ (Equiv.sum_comp rev (fun d => blochPhase k (R d) * T d a b))
   apply Finset.sum_congr rfl
   intro d _
-  simp [hR, hT, blochPhase, ← Complex.exp_conj, mul_comm]
+  simp [hR, hT, blochPhase_apply, ← Complex.exp_conj, mul_comm]
 
 variable [Fintype A]
 
@@ -63,11 +63,6 @@ def cellFourier (L : Submodule ℤ V) (A : Type*) [DecidableEq A]
     (k : V) : (L × A →₀ ℂ) →ₗ[ℂ] (A → ℂ) :=
   (Finsupp.lift (A → ℂ) ℂ (L × A)) fun p a =>
     if a = p.2 then blochPhase k (-(p.1 : V)) else 0
-
-private theorem phase_shift (k x y : V) :
-    blochPhase k (y - x) = blochPhase k y * blochPhase k (-x) := by
-  rw [sub_eq_add_neg]
-  simp [blochPhase, inner_add_right, add_mul, Complex.exp_add]
 
 /-- Fourier evaluation intertwines the real-space hopping with the periodic Bloch matrix. -/
 theorem cellFourier_comp_orbitalHopping [DecidableEq A] (R : D → L)
@@ -85,7 +80,7 @@ theorem cellFourier_comp_orbitalHopping [DecidableEq A] (R : D → L)
       mul_left_comm, mul_comm] using hsum
   apply Finset.sum_congr rfl
   intro d _
-  rw [phase_shift]
+  rw [sub_eq_add_neg, AddChar.map_add_eq_mul]
   ring
 
 end
