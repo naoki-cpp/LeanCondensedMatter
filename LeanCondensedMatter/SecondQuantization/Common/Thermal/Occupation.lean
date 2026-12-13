@@ -1,4 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Tactic.FieldSimp
@@ -64,10 +66,21 @@ def freeThermalPairValue {Mode : Type*} [DecidableEq Mode]
 The denominator condition excludes the singular Bose factor. -/
 theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
     {Mode : Type*} [DecidableEq Mode] (s : Statistics) (ε : Mode → ℝ)
-    (β : ℝ) (hden : ∀ i, Complex.exp ((β : ℂ) * (ε i : ℂ)) -
-      (s.zetaInt : ℂ) ≠ 0) (C D : FieldLabel Mode) :
+    (β : ℝ) (hpos : s = .boson → ∀ i, 0 < β * ε i) (C D : FieldLabel Mode) :
     (C.kmsFactor ε β / (C.kmsFactor ε β - (s.zetaInt : ℂ))) *
       FieldLabel.exchangeValue s C D = freeThermalPairValue s ε β C D := by
+  have hden (i : Mode) : Complex.exp ((β : ℂ) * (ε i : ℂ)) -
+      (s.zetaInt : ℂ) ≠ 0 := by
+    cases s with
+    | fermion =>
+      simpa [Complex.ofReal_mul, add_comm] using
+        Complex.one_add_exp_ofReal_ne_zero (β * ε i)
+    | boson =>
+      simp only [Statistics.zetaInt_boson, Int.cast_one]
+      apply sub_ne_zero.mpr
+      intro heq
+      have hre := Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm)
+      exact (ne_of_gt (hpos rfl i)) (by simpa using hre)
   cases C with
   | annihilation i =>
     cases D with
@@ -101,10 +114,6 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
           apply (eq_div_iff hq).2
           rw [sub_mul, inv_mul_cancel₀ hq]
           cases s <;> simp <;> ring
-        have hz : (s.zetaInt : ℂ) ≠ 0 := by cases s <;> simp
-        have hdi : q⁻¹ - (s.zetaInt : ℂ) ≠ 0 := by
-          rw [he]
-          exact div_ne_zero (mul_ne_zero (neg_ne_zero.mpr hz) hd) hq
         simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, freeThermalPairValue,
           ite_true, thermalOccupation_eq_inv_sub, Complex.ofReal_inv, Complex.ofReal_sub,
           Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
@@ -113,10 +122,8 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
         change q⁻¹ / (q⁻¹ - (s.zetaInt : ℂ)) *
           (match s with | .boson => (-1 : ℂ) | .fermion => 1) =
             (q - (s.zetaInt : ℂ))⁻¹
-        rw [he]
-        cases s <;> simp only [Statistics.zetaInt_boson, Statistics.zetaInt_fermion,
-          Int.cast_one, Int.cast_neg] at hd hdi ⊢ <;>
-          field_simp [hq, hd, hdi] <;> ring
+        rw [he, div_div_eq_mul_div, inv_mul_cancel₀ hq, one_div]
+        cases s <;> simp [mul_inv_rev]
       · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
 
 end
