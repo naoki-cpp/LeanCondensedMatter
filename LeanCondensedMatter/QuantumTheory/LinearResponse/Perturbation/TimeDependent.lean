@@ -95,8 +95,7 @@ private theorem timeDependentDysonBoundedInteraction
 theorem timeDependentInteractionPropagator_zero_coupling
     (V : ℝ → (H →L[ℂ] H)) (t : ℝ) :
     timeDependentInteractionPropagator U hbar V 0 t = 1 := by
-  simpa [timeDependentInteractionPropagator, timeDependentPhysicalDysonCoupling] using
-    Dyson.evolution_zero_coupling (timeDependentInteractionPerturbation U V) t
+  simp [timeDependentInteractionPropagator, timeDependentPhysicalDysonCoupling]
 
 @[simp]
 theorem timeDependentInteractionPropagator_zero_time
@@ -118,14 +117,9 @@ theorem timeDependentInteractionPropagator_eq_one_sub_integral_of_bound
         ∫ s in (0 : ℝ)..t,
           timeDependentInteractionPerturbation U V s *
             timeDependentInteractionPropagator U hbar V lam s := by
-  have hDyson : Dyson.ContinuousBoundedInteraction
-      (timeDependentInteractionPerturbation U V) β M := by
-    exact
-      { toBoundedInteraction := timeDependentDysonBoundedInteraction U hM hV
-        interaction_continuous := hVcont }
-  simpa [timeDependentInteractionPropagator, timeDependentPhysicalDysonCoupling] using
-    (Dyson.evolution_eq_one_sub_integral_of_bound
-      hDyson ht (timeDependentPhysicalDysonCoupling hbar lam))
+  exact Dyson.evolution_eq_one_sub_integral_of_bound
+    ⟨timeDependentDysonBoundedInteraction U hM hV, hVcont⟩ ht
+    (timeDependentPhysicalDysonCoupling hbar lam)
 
 /-- The physical interaction-picture propagator has the generic Dyson remainder bound
 after retaining degrees less than `p`. -/
@@ -194,12 +188,9 @@ theorem isSelfAdjoint_integral_timeDependentInteractionPerturbation_of_isSelfAdj
     IsSelfAdjoint
       (∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) := by
   rw [isSelfAdjoint_iff]
-  calc
-    star (∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) =
-        ∫ s in (0 : ℝ)..t, star (timeDependentInteractionPerturbation U V s) :=
-      ((starₗᵢ ℝ).toLinearIsometry.intervalIntegral_comp_comm
-        (fun s => timeDependentInteractionPerturbation U V s)).symm
-    _ = _ := intervalIntegral.integral_congr fun s _ =>
+  exact ((starₗᵢ ℝ).toLinearIsometry.intervalIntegral_comp_comm
+    (timeDependentInteractionPerturbation U V)).symm.trans <|
+    intervalIntegral.integral_congr fun s _ =>
       (isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hV s).star_eq
 
 /-- Pointwise self-adjointness of `V(t)` is sufficient for the first propagator variation `K_V(t)`
