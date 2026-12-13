@@ -294,13 +294,13 @@ noncomputable def ExternalInsertionDiagram.restrictComponent {S : Finset (Fin N)
     (B : d.vertexGraph.componentPartition.parts) :
     ExternalInsertionDiagram ExternalLabel InternalLabel (d.externalPairCount B) N
       (interactionSector
-        (B : Finset (ExternalInsertionVertex E S))) where
-  externalLabel e := d.externalLabel (d.externalSectorOrderIso B e).1
-  vertexLabel v :=
-    d.vertexLabel ⟨v.1, interactionSector_subset
-      (B : Finset (ExternalInsertionVertex E S)) v.2⟩
-  pairing := d.pairing.restrictAlongEquiv (d.legInComponent B.1)
-    (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B)
+        (B : Finset (ExternalInsertionVertex E S))) :=
+  ExternalInsertionDiagram.ofData
+    (fun e => d.externalLabel (d.externalSectorOrderIso B e).1)
+    (fun v => d.vertexLabel ⟨v.1, interactionSector_subset
+      (B : Finset (ExternalInsertionVertex E S)) v.2⟩)
+    (d.pairing.restrictAlongEquiv (d.legInComponent B.1)
+      (d.legInComponent_partner_iff B.1) (d.componentBlockLegEquiv B))
 
 /-- Embed a flattened leg of a restricted component into the ambient diagram's fixed flattened-leg
 enumeration. -/
