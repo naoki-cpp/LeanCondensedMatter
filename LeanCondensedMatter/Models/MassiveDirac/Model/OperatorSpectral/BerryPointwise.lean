@@ -168,7 +168,7 @@ private theorem bandProjectorOperator_eq_spectralExpression
         ((1 : DiracHilbert →L[ℂ] DiracHilbert) +
           (((bandSign band / energy v m px py : ℝ) : ℂ)) •
             hamiltonianOperator v m px py) := by
-  unfold bandProjectorOperator bandProjector hamiltonianOperator matrixOperator
+  unfold bandProjectorOperator bandProjector hamiltonianOperator
   rw [map_smul, map_add, map_one, map_smul]
 
 private theorem bandProjectorOperator_apply_pointwiseEigenbasis
