@@ -83,12 +83,8 @@ theorem spectralPVM_represents (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) :
   let f : C_c(spectrum ℝ A.1, ℝ) :=
     ⟨(ContinuousMap.id ℝ).restrict (spectrum ℝ A.1), HasCompactSupport.of_compactSpace _⟩
   have h := spectralPVM_represents_continuous A f
-  have he : (⟨cfcHom A.2 f.toContinuousMap,
-      cfcHom_predicate A.2 f.toContinuousMap⟩ : { T : H →L[ℂ] H // IsSelfAdjoint T }) = A := by
-    apply Subtype.ext
-    exact cfcHom_id A.2
-  rw [he] at h
-  exact h
+  rwa [show (⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩ :
+    { T : H →L[ℂ] H // IsSelfAdjoint T }) = A from Subtype.ext (cfcHom_id A.2)] at h
 
 /-- Finite-valued spectral integration is the first moment of the relabeled measurement. -/
 theorem spectralOperatorIntegral_eq_firstMoment_map (A : { T : H →L[ℂ] H // IsSelfAdjoint T })
@@ -199,15 +195,10 @@ theorem eigenbasisPVM_map_effect (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) 
           (A.2.isSymmetric.apply_eigenvectorBasis rfl m) f.toContinuousMap)
     have h := (eigenbasisPVM A).toPOVM.firstMoment_represents (fun m => f (spectralPoint A m))
     rw [hB] at h
-    change Integrable (fun t => f t) (Measure.map (spectralPoint A)
-      ((eigenbasisPVM A).toPOVM.vectorMeasure x)) ∧
-      (∫ t, f t ∂Measure.map (spectralPoint A) ((eigenbasisPVM A).toPOVM.vectorMeasure x)) =
-        diagonalExpectationValue B.1 B.2 x
     exact ⟨f.1.2.integrable_of_hasCompactSupport f.2,
-      (integral_map (Measurable.of_discrete (f := spectralPoint A)).aemeasurable
-        (show AEStronglyMeasurable (fun t => f t)
-          (Measure.map (spectralPoint A) ((eigenbasisPVM A).toPOVM.vectorMeasure x)) from
-          f.1.2.aestronglyMeasurable)).trans (h x).2⟩
+      (integral_map (μ := (eigenbasisPVM A).toPOVM.vectorMeasure x)
+        (Measurable.of_discrete (f := spectralPoint A)).aemeasurable
+        f.1.2.aestronglyMeasurable).trans (h x).2⟩
   · exact spectralPVM_represents_continuous A
 
 end ContinuousLinearMap
