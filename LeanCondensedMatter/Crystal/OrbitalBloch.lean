@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Crystal.Brillouin
 import Mathlib.LinearAlgebra.Finsupp.LSum
+import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Tactic
 
@@ -70,13 +71,14 @@ theorem cellFourier_comp_orbitalHopping [DecidableEq A] (R : D → L)
     (T : D → Matrix A A ℂ) (k : V) :
     (cellFourier L A k).comp (orbitalHopping R T) =
       (periodicBlochMatrix R T k).mulVecLin.comp (cellFourier L A k) := by
-  apply Finsupp.lhom_ext
-  rintro ⟨x, b⟩ c
+  apply Finsupp.basisSingleOne.ext
+  rintro ⟨x, b⟩
+  simp only [Finsupp.coe_basisSingleOne]
   funext a
-  suffices hsum : (∑ d, c * (T d a b * blochPhase k ((R d : V) - x))) =
-      ∑ d, blochPhase k (R d) * T d a b * (c * blochPhase k (-(x : V))) by
+  suffices hsum : (∑ d, T d a b * blochPhase k ((R d : V) - x)) =
+      ∑ d, blochPhase k (R d) * T d a b * blochPhase k (-(x : V)) by
     simpa [LinearMap.comp_apply, orbitalHopping, cellFourier, Finsupp.lift_apply,
-    map_sum, Finset.sum_apply, Matrix.mulVecLin, Matrix.mulVec, dotProduct,
+      map_sum, Finset.sum_apply, Matrix.mulVecLin, Matrix.mulVec, dotProduct,
       periodicBlochMatrix, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
       mul_ite, Finset.mul_sum, Finset.sum_mul, mul_assoc,
       mul_left_comm, mul_comm] using hsum
