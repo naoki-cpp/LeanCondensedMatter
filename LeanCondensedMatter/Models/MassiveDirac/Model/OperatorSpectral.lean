@@ -36,7 +36,7 @@ open ContinuousLinearMap
 transport stack. -/
 noncomputable def bandProjectorOperator (band : TwoBand) (v m px py : ℝ) :
     DiracHilbert →L[ℂ] DiracHilbert :=
-  Matrix.toEuclideanCLM (bandProjector band v m px py)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (bandProjector band v m px py)
 
 /-- Every band projector is a nonzero bounded operator. -/
 theorem bandProjectorOperator_ne_zero (band : TwoBand) (v m px py : ℝ) :
