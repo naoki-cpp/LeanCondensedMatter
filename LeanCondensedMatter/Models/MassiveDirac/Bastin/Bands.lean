@@ -38,10 +38,10 @@ noncomputable def bastinBandPairContribution
     (e v m px py probeEnergy broadening : ℝ) : ℂ :=
   scalarBastinBandPairContribution (bandEnergy source v m px py)
     (bandEnergy target v m px py) probeEnergy broadening
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator target v m px py) (currentOperator μ e v)
       (bandProjectorOperator source v m px py) (currentOperator ν e v))
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator target v m px py) (currentOperator ν e v)
       (bandProjectorOperator source v m px py) (currentOperator μ e v))
 
@@ -136,10 +136,10 @@ theorem tendsto_projectorBastinTraceIntegrand_zero
         tendsto_finsetSum Finset.univ (fun (target : TwoBand) _ =>
           tendsto_scalarBastinBandPairContribution_zero
             (bandEnergy source v m px py) (bandEnergy target v m px py) probeEnergy
-            (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+            (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
               (bandProjectorOperator target v m px py) (currentOperator 0 e v)
               (bandProjectorOperator source v m px py) (currentOperator 1 e v))
-            (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+            (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
               (bandProjectorOperator target v m px py) (currentOperator 1 e v)
               (bandProjectorOperator source v m px py) (currentOperator 0 e v))
             (havoid source) (havoid target))))
