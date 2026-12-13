@@ -387,9 +387,7 @@ theorem grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate
         CompletedThermalLadder.operator (.annihilation i) by rfl,
     grandCanonicalGibbsDensityOperator_expectation_pair]
   have h := Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion
-    (fun k => ε k - μ) β (fun k => by
-      simpa [Complex.ofReal_mul, add_comm] using
-        Complex.one_add_exp_ofReal_ne_zero (β * (ε k - μ)))
+    (fun k => ε k - μ) β (by simp)
     (.creation j) (.annihilation i)
   simpa [Common.freeThermalPairValue, eq_comm] using h
 
