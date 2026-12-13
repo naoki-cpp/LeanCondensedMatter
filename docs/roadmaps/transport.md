@@ -54,8 +54,12 @@ observable correlation with the product of their reversal parities. The contact
 expectation obeys the same signed exchange by its required operator covariance
 and Hermiticity. `conductivityFamily_reverse` proves the signed law for the
 finite-time, exponentially switched response with common electric-field normalization;
-`conductivityFamily_isOnsagerReciprocal` recovers ordinary unsigned reciprocity
-when all observables are odd. Mixed spin/orbital and charge response needs the
+`conductivityFamily_isOnsagerReciprocal_iff` characterizes ordinary unsigned reciprocity:
+the opposite-parity blocks must vanish, not just for one value of the control
+parameter but throughout the family. Equal-parity blocks need no such restriction.
+For the sign convention compare [Jacquod et al., Table IV](https://arxiv.org/pdf/1207.1629#page=8);
+the scattering conductances there are not identified with the finite-time Kubo response.
+Mixed spin/orbital and charge response needs the
 appropriate conjugate source/force identification and contact covariance; these are
 not implied by parity alone.
 
@@ -66,9 +70,9 @@ contact boundary and yields signed reciprocity at positive switching rate and
 infinite observation time. No independent contact covariance is needed in this
 case. Symmetric position/spin or position/orbital displacement gives the proper
 current. The displacement parity product fixes the sign; model-specific
-realizations of the force and displacement are still required. This is a finite-time statement,
-not the earlier infinite-time Lehmann evaluation. The `OperatorAlgebra.Conjugation.Antiunitary`
-module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
+realizations of the force and displacement are still required. The finite-time restriction
+applies to the family with independent contacts, not to this displacement theorem.
+The `OperatorAlgebra.Conjugation.Antiunitary` module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
 a Mathlib conjugate-linear isometric equivalence and proves the algebraic,
 and finite-dimensional exponential transformation laws without imposing a
 constraint on the square of the state-space antiunitary.
