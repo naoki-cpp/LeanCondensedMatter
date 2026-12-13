@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Damping
 import LeanCondensedMatter.QuantumTheory.ScatteringRate
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -33,34 +32,15 @@ def continuumBornUpperBandSingleParticleScatteringRate
 
 /-- Closed physical-momentum expression for the upper-band Born single-particle scattering rate. -/
 theorem continuumBornUpperBandSingleParticleScatteringRate_eq
-    (v m fermiEnergy disorderStrength hbar : ℝ)
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0) :
+    (v m fermiEnergy disorderStrength hbar : ℝ) :
     continuumBornUpperBandSingleParticleScatteringRate
         v m fermiEnergy disorderStrength hbar =
       disorderStrength / (2 * hbar ^ 3 * v ^ 2) *
         (fermiEnergy + m ^ 2 / fermiEnergy) := by
   unfold continuumBornUpperBandSingleParticleScatteringRate
     continuumBornUpperBandDampingEnergy scatteringRateOfDamping
-  (field_simp [hvelocity, hhbar, hfermiEnergy]; ring)
-
-/-- The Born single-particle scattering rate is nonzero whenever its algebraic prefactors and Fermi
-energy are nonzero. -/
-theorem continuumBornUpperBandSingleParticleScatteringRate_ne_zero
-    (v m fermiEnergy disorderStrength hbar : ℝ)
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hdisorder : disorderStrength ≠ 0)
-    (hfermiEnergy : fermiEnergy ≠ 0) :
-    continuumBornUpperBandSingleParticleScatteringRate
-      v m fermiEnergy disorderStrength hbar ≠ 0 := by
-  rw [continuumBornUpperBandSingleParticleScatteringRate_eq
-    v m fermiEnergy disorderStrength hbar hvelocity hhbar hfermiEnergy]
-  have hsum : fermiEnergy ^ 2 + m ^ 2 ≠ 0 :=
-    ne_of_gt (add_pos_of_pos_of_nonneg
-      (sq_pos_of_ne_zero hfermiEnergy) (sq_nonneg m))
-  have hterm : fermiEnergy + m ^ 2 / fermiEnergy ≠ 0 := by
-    rw [show fermiEnergy + m ^ 2 / fermiEnergy =
-      (fermiEnergy ^ 2 + m ^ 2) / fermiEnergy by field_simp [hfermiEnergy]]
-    exact div_ne_zero hsum hfermiEnergy
-  exact mul_ne_zero (div_ne_zero hdisorder (by positivity)) hterm
+  simp only [div_eq_mul_inv, mul_inv]
+  ring
 
 /-- The Born single-particle scattering rate is positive for positive `ℏ` and positive disorder
 strength in the strict metallic regime `|m| < εF`. -/
