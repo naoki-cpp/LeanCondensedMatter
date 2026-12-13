@@ -82,7 +82,7 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
     have he' := congrArg (fun z : ℂ => z * q) he
     simp only [add_mul, inv_mul_cancel₀ hq, one_mul, zero_mul] at he'
     exact hden he'
-  field_simp [hq, hden, hdi] <;> ring
+  field_simp [hq, hden, hdi]
 
 /-- The Fermi–Dirac occupation is the normalized grand-canonical mean of the mode
 number operator. The off-diagonal creation-annihilation mean vanishes. -/
