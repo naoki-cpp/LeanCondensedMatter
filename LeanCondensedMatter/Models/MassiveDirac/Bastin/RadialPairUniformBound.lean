@@ -29,7 +29,7 @@ open MeasureTheory
 /-- The natural radial `x-y` Bastin block at a target-band pole is purely imaginary. -/
 theorem bastinXYBandBlockTrace_opposite_source_radial
     (band : TwoBand) (e v m p : ℝ) (hE : energy v m p 0 ≠ 0) :
-    Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator band v m p 0) (currentOperator 0 e v)
       (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 1 e v) =
       (((e ^ 2 : ℝ) : ℂ)) *
@@ -232,10 +232,10 @@ theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
     (norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
       (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
       radius broadening (radialInterbandSpectatorUniformBound e v m radius)
-      (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
         (bandProjectorOperator band v m p 0) (currentOperator 0 e v)
         (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 1 e v))
-      (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
         (bandProjectorOperator band v m p 0) (currentOperator 1 e v)
         (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 0 e v))
       (fun _ => 1) hradiusPos.le hbroadening (radialInterbandSpectatorUniformBound_nonneg e v m radius)
