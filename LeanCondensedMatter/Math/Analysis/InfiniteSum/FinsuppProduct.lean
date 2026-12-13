@@ -35,15 +35,6 @@ private theorem hasSum_prod_equiv
     Fintype.prod_equiv e (fun i => a (e i)) a (fun i => rfl)
   rwa [hprod] at h'
 
-private theorem hasSum_prod_fin_zero
-    {R : Type*} [NormedCommRing R] (f : Fin 0 → M → R) (a : Fin 0 → R) :
-    HasSum (fun n : Fin 0 →₀ M => ∏ i : Fin 0, f i (n i)) (∏ i : Fin 0, a i) := by
-  have hzero : ∀ n : Fin 0 →₀ M, n = 0 := fun n => by ext i; exact i.elim0
-  have hsum : HasSum (fun n : Fin 0 →₀ M => ∏ i : Fin 0, f i (n i))
-      (∏ i : Fin 0, f i ((0 : Fin 0 →₀ M) i)) :=
-    hasSum_single (0 : Fin 0 →₀ M) (fun n hn => absurd (hzero n) hn)
-  simpa using hsum
-
 private theorem hasSum_prod_finSucc_option
     {k : ℕ} {R : Type*} [NormedCommRing R] [CompleteSpace R]
     (f : Fin (k + 1) → M → R) (a : Fin (k + 1) → R)
@@ -57,13 +48,11 @@ private theorem hasSum_prod_finSucc_option
       (∏ i : Option (Fin k), a ((finSuccEquiv k).symm i)) := by
   let tail : (Fin k →₀ M) → R :=
     fun n => ∏ i : Fin k, f i.succ (n i)
-  have hmul : Summable
-      (fun p : M × (Fin k →₀ M) => f 0 p.1 * tail p.2) :=
-    summable_mul_of_summable_norm habsHead habsTail
   have hprod : HasSum
       (fun p : M × (Fin k →₀ M) => f 0 p.1 * tail p.2)
       (a 0 * ∏ i : Fin k, a i.succ) :=
-    hhead.mul (show HasSum tail (∏ i : Fin k, a i.succ) from htail) hmul
+    hhead.mul (show HasSum tail (∏ i : Fin k, a i.succ) from htail)
+      (summable_mul_of_summable_norm habsHead habsTail)
   convert ((Equiv.hasSum_iff Finsupp.optionEquiv).mpr hprod) using 1
   · funext n
     simp only [Function.comp_apply, Finsupp.optionEquiv_apply, Fintype.prod_option,
@@ -82,8 +71,9 @@ private theorem hasSum_prod_fin (k : ℕ) (f : Fin k → M → R) (a : Fin k →
         (∏ i : Fin k, ∑' n, ‖f i n‖) := by
   induction k with
   | zero =>
-      exact ⟨hasSum_prod_fin_zero f a,
-        hasSum_prod_fin_zero (fun i n => ‖f i n‖) (fun i => ∑' n, ‖f i n‖)⟩
+      have hzero : ∀ n : Fin 0 →₀ M, n = 0 := fun n => by ext i; exact i.elim0
+      constructor <;> simp only [Fintype.prod_empty] <;>
+        exact hasSum_single (0 : Fin 0 →₀ M) (fun n hn => absurd (hzero n) hn)
   | succ k ih =>
       obtain ⟨htail, hnormTail⟩ :=
         ih (fun i => f i.succ) (fun i => a i.succ)
