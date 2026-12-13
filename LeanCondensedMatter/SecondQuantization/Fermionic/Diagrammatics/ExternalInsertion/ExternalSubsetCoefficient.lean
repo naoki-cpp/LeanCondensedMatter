@@ -210,8 +210,8 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
   let S : Finset (Fin n) := Finset.univ
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
   let family {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n) :=
-    (ExternalInsertion.ConnectedBlockFamily π τ) (ExternalLabel := Common.FieldLabel Mode)
-      (InternalLabel := QuarticVertexLabel Mode)
+    ExternalInsertion.ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+          (InternalLabel := QuarticVertexLabel Mode) π τ
   let Y := Σ s : ↥sizes, Σ τ : Combinatorics.FamilySlotShuffleTo s.1 n, family τ
   let f : (Σ z : (Σ s : π.parts → ℕ, Combinatorics.FamilySlotShuffleTo s n),
       family z.2) ≃ Y :=
