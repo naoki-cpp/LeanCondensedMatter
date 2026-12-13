@@ -20,7 +20,9 @@ namespace Fermionic
 open Combinatorics
 open Common
 
-/-- The real Fermi–Dirac occupation of a single mode. -/
+/-- The closed real occupation factor for a free fermion mode, with energy measured
+relative to the chemical potential. Its identification with the Gibbs mean of the
+number operator is `grandCanonicalFiniteGibbsExpectation_create_comp_annihilate`. -/
 noncomputable def fermiDiracOccupation {Mode : Type*} (ε : Mode → ℝ) (β : ℝ) (i : Mode) : ℝ :=
   (Real.exp (β * ε i) + 1)⁻¹
 
@@ -65,43 +67,55 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
       (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
       (by simpa only [Module.End.one_eq_id] using hcomm) hne
 
-/-- The mixed annihilation-creation contraction in its conventional Fermi-factor form. -/
-theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
-    (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) :
-    Common.finiteGibbsExpectation
-        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-        ((annihilate i).comp (create j)) =
-      if i = j then
-        Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) /
-          (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)
-      else 0 := by
-  have h := grandCanonicalFiniteGibbsExpectation_pair ε β μ
-    (.annihilation i) (.creation j)
-  simp only [bareExternalFieldOperator, Common.FieldLabel.ladderOperator,
-    Common.FieldLabel.exchangeValue, Common.FieldLabel.energyShift] at h
-  rw [h]
-  by_cases hij : i = j
-  · simp only [ite_eq_left hij]
-    rw [show ((-(ε i - μ) * β : ℝ) : ℂ) =
-      -((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) by push_cast; ring, Complex.exp_neg]
-    field_simp [Complex.exp_ne_zero]
-  · simp [hij]
-
-/-- The mixed creation-annihilation contraction in its conventional Fermi-factor form. -/
+/-- The Fermi–Dirac occupation is the normalized grand-canonical mean of the mode
+number operator. The off-diagonal creation-annihilation mean vanishes. -/
 theorem grandCanonicalFiniteGibbsExpectation_create_comp_annihilate
     (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) :
     Common.finiteGibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         ((create j).comp (annihilate i)) =
-      if i = j then 1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1) else 0 := by
+      if i = j then (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) else 0 := by
   have h := grandCanonicalFiniteGibbsExpectation_pair ε β μ
     (.creation j) (.annihilation i)
   by_cases hij : i = j
   · subst j
     simpa [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
-      Complex.ofReal_mul, mul_comm, add_comm] using h
+      fermiDiracOccupation, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_one,
+      Complex.ofReal_exp, Complex.ofReal_mul, one_div, mul_comm, add_comm] using h
   · simpa [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
       hij, Ne.symm hij] using h
+
+/-- The reverse contraction follows from the occupation mean and the CAR,
+so the complementary weight is exactly one minus the Fermi–Dirac occupation. -/
+theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
+    (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) :
+    Common.finiteGibbsExpectation
+        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
+        ((annihilate i).comp (create j)) =
+      if i = j then 1 - (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) else 0 := by
+  have hcar := anticomm_annihilate_create i j
+  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add,
+    Module.End.mul_eq_comp] at hcar
+  have hmean := congrArg
+    (Common.finiteGibbsExpectation
+      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) hcar
+  have hocc := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i j
+  change (Common.finiteGibbsExpectationLinearMap
+    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) _ = _ at hmean
+  rw [map_add] at hmean
+  change Common.finiteGibbsExpectation
+      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
+        ((annihilate i).comp (create j)) +
+    Common.finiteGibbsExpectation
+      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
+        ((create j).comp (annihilate i)) = _ at hmean
+  rw [hocc] at hmean
+  by_cases hij : i = j
+  · simp only [ite_eq_left hij, Common.finiteGibbsExpectation_id] at hmean
+    rw [if_pos hij]
+    exact eq_sub_of_add_eq hmean
+  · simp only [ite_eq_right hij, Common.finiteGibbsExpectation, map_zero, add_zero] at hmean
+    simpa only [if_neg hij, Common.finiteGibbsExpectation] using hmean
 
 /-- Grand-canonical two-point contraction with physical-time fields at ε and Gibbs weights
 at ε - μ. -/
