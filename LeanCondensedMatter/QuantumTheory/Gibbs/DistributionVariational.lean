@@ -53,32 +53,15 @@ theorem gibbsVariational_helmholtzFreeEnergy_le
     (hsum : EigenbasisGibbsSummable E β) (p : GibbsVariationalDistribution E) :
     -(1 / β) * Real.log (eigenbasisPartitionFunction E β) ≤
       p.helmholtzFreeEnergy β := by
-  let Z := eigenbasisPartitionFunction E β
-  let q := eigenbasisBoltzmannWeight E β
-  have hZpos : 0 < Z := by
-    simpa [Z] using eigenbasisPartitionFunction_pos E β hsum
-  have hqsum : Summable q := by
-    simpa [q] using eigenbasisBoltzmannWeight_summable E β hsum
-  have hqsum_le : ∑' i, q i ≤ Z := by
-    rfl
-  have hEnergy : Summable fun i => p.probability i * E i :=
-    Summable.of_norm p.energyIntegrable
-  have hlog : ∀ i, -Real.log (q i) ≤ β * E i := by
-    intro i
-    exact le_of_eq (by simp [q, eigenbasisBoltzmannWeight])
-  obtain ⟨-, hmain'⟩ :=
-    Real.summable_negMulLog_and_tsum_le_gibbs
-      p.probability q E β Z p.nonneg p.hasSum_one hEnergy
-      hqsum hqsum_le (fun i => eigenbasisBoltzmannWeight_pos E β i) hZpos hlog
-  have hmain : p.entropy ≤ β * p.energy + Real.log Z := by
-    simpa [GibbsVariationalDistribution.entropy, GibbsVariationalDistribution.energy] using hmain'
-  have hβinv : 0 < 1 / β := by positivity
-  have hmul := mul_le_mul_of_nonneg_left hmain hβinv.le
-  have hcancel : (1 / β) * (β * p.energy) = p.energy := by
-    field_simp
-  rw [mul_add, hcancel] at hmul
-  change -(1 / β) * Real.log Z ≤
-    p.energy - (1 / β) * p.entropy
+  have hmain : p.entropy ≤ β * p.energy + Real.log (eigenbasisPartitionFunction E β) :=
+    (Real.summable_negMulLog_and_tsum_le_gibbs p.probability
+      (eigenbasisBoltzmannWeight E β) E β (eigenbasisPartitionFunction E β)
+      p.nonneg p.hasSum_one (Summable.of_norm p.energyIntegrable)
+      (eigenbasisBoltzmannWeight_summable E β hsum) le_rfl
+      (eigenbasisBoltzmannWeight_pos E β) (eigenbasisPartitionFunction_pos E β hsum)
+      (fun i => by simp [eigenbasisBoltzmannWeight])).2
+  unfold GibbsVariationalDistribution.helmholtzFreeEnergy
+  field_simp
   linarith
 
 /-- The normalized energy-level Gibbs probabilities, bundled as an admissible variational competitor.
@@ -101,36 +84,6 @@ theorem gibbsEquilibriumDistribution_probability [Nonempty ι]
     (gibbsEquilibriumDistribution E β hsum hint).probability i =
       eigenbasisGibbsProbability E β i := rfl
 
-private theorem gibbsVariational_entropy_eq_iff
-    [Nonempty ι] (E : ι → ℝ) (β : ℝ)
-    (hsum : EigenbasisGibbsSummable E β) (p : GibbsVariationalDistribution E) :
-    p.entropy = β * p.energy + Real.log (eigenbasisPartitionFunction E β) ↔
-      ∀ i, p.probability i = eigenbasisGibbsProbability E β i := by
-  let Z := eigenbasisPartitionFunction E β
-  let q := eigenbasisBoltzmannWeight E β
-  have hZpos : 0 < Z := by
-    simpa [Z] using eigenbasisPartitionFunction_pos E β hsum
-  have hqsum : Summable q := by
-    simpa [q] using eigenbasisBoltzmannWeight_summable E β hsum
-  have hEnergy : Summable fun i => p.probability i * E i :=
-    Summable.of_norm p.energyIntegrable
-  have hlog : ∀ i, -Real.log (q i) ≤ β * E i := by
-    intro i
-    exact le_of_eq (by simp [q, eigenbasisBoltzmannWeight])
-  have hcore := Real.tsum_negMulLog_eq_gibbs_iff
-    p.probability q E β Z p.nonneg p.hasSum_one hEnergy hqsum (by rfl)
-    (fun i => eigenbasisBoltzmannWeight_pos E β i) hZpos hlog
-  change (∑' i, Real.negMulLog (p.probability i)) =
-      β * (∑' i, p.probability i * E i) + Real.log Z ↔ _
-  rw [hcore]
-  constructor
-  · rintro ⟨_, hterm⟩ i
-    simpa [q, Z, eigenbasisGibbsProbability, div_eq_mul_inv, mul_comm] using (hterm i).1
-  · intro hp
-    refine ⟨rfl, fun i => ⟨?_, ?_⟩⟩
-    · simpa [q, Z, eigenbasisGibbsProbability, div_eq_mul_inv, mul_comm] using hp i
-    · simp [q, eigenbasisBoltzmannWeight]
-
 /-- Equality in the countable energy-level Helmholtz lower bound holds exactly when the competitor
 probabilities are the normalized Gibbs probabilities. -/
 theorem gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq
@@ -139,22 +92,21 @@ theorem gibbsVariational_helmholtzFreeEnergy_eq_iff_probability_eq
     p.helmholtzFreeEnergy β =
         -(1 / β) * Real.log (eigenbasisPartitionFunction E β) ↔
       ∀ i, p.probability i = eigenbasisGibbsProbability E β i := by
-  have hβne : β ≠ 0 := ne_of_gt hβ
-  have hcore := gibbsVariational_entropy_eq_iff E β hsum p
-  constructor
-  · intro hfree
-    apply hcore.mp
-    have hfree' := hfree
-    change p.energy - (1 / β) * p.entropy =
-      -(1 / β) * Real.log (eigenbasisPartitionFunction E β) at hfree'
-    field_simp [hβne] at hfree'
-    linarith
-  · intro hp
-    have hentropy := hcore.mpr hp
-    change p.energy - (1 / β) * p.entropy =
-      -(1 / β) * Real.log (eigenbasisPartitionFunction E β)
-    field_simp [hβne]
-    linarith
+  have hcore := Real.tsum_negMulLog_eq_gibbs_iff p.probability
+    (eigenbasisBoltzmannWeight E β) E β (eigenbasisPartitionFunction E β)
+    p.nonneg p.hasSum_one (Summable.of_norm p.energyIntegrable)
+    (eigenbasisBoltzmannWeight_summable E β hsum) le_rfl
+    (eigenbasisBoltzmannWeight_pos E β) (eigenbasisPartitionFunction_pos E β hsum)
+    (fun i => by simp [eigenbasisBoltzmannWeight])
+  calc
+    _ ↔ p.entropy = β * p.energy + Real.log (eigenbasisPartitionFunction E β) := by
+      unfold GibbsVariationalDistribution.helmholtzFreeEnergy
+      field_simp
+      constructor <;> intro h <;> linarith
+    _ ↔ _ := by
+      simpa [eigenbasisGibbsProbability, eigenbasisPartitionFunction,
+        div_eq_mul_inv, mul_comm, eigenbasisBoltzmannWeight,
+        GibbsVariationalDistribution.entropy, GibbsVariationalDistribution.energy] using hcore
 
 /-- The Gibbs competitor attains the countable energy-level Helmholtz lower bound. -/
 theorem gibbsEquilibriumDistribution_helmholtzFreeEnergy_eq
