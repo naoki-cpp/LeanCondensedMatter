@@ -261,30 +261,14 @@ theorem continuousAt_interbandPoleRegularFactor_of_gap_add_offset_ne_zero
       (fun q : ℝ × ℝ =>
         targetCenteredSourceCoefficient side gap q.1 q.2) p := by
     intro side
-    have hparameter : ContinuousAt
-        (fun q : ℝ × ℝ => spectralParameter side q.1 q.2) p := by
-      unfold spectralParameter spectralParameterOfRegulator SpectralSide.regulator
+    simp only [targetCenteredSourceCoefficient_eq]
+    apply ContinuousAt.inv₀
+    · unfold SpectralSide.regulator
       fun_prop
-    have hden :
-        spectralParameter side p.1 p.2 - ((-gap : ℝ) : ℂ) ≠ 0 := by
-      intro hzero
-      have hre : gap + p.1 = 0 := by
-        simpa [spectralParameter, spectralParameterOfRegulator, add_comm] using
-          congrArg Complex.re hzero
-      exact hshift hre
-    change ContinuousAt
-      (fun q : ℝ × ℝ =>
-        (spectralParameter side q.1 q.2 - ((-gap : ℝ) : ℂ))⁻¹) p
-    exact (hparameter.sub continuousAt_const).inv₀ hden
-  have hret := hside .retarded
-  have hadv := hside .advanced
-  have hforward := (hret.pow 2).mul
-    (continuousAt_const : ContinuousAt (fun _ : ℝ × ℝ => forward) p)
-  have hreverse := (hadv.pow 2).mul
-    (continuousAt_const : ContinuousAt (fun _ : ℝ × ℝ => reverse) p)
-  unfold interbandPoleRegularFactor
-  dsimp
-  exact hforward.sub hreverse
+    · intro hzero
+      exact hshift (by simpa using congrArg Complex.re hzero)
+  exact (((hside .retarded).pow 2).mul continuousAt_const).sub
+    (((hside .advanced).pow 2).mul continuousAt_const)
 
 /-- Lorentzian-weighted fixed-window integral of the regular interband factor. -/
 noncomputable def interbandPoleRegularFactorIntegral
@@ -306,22 +290,13 @@ theorem tendsto_interbandPoleRegularFactorIntegral
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (Real.pi • interbandPoleRegularFactor gap forward reverse (0, 0))) := by
-  let factor : ℝ × ℝ → ℂ := interbandPoleRegularFactor gap forward reverse
-  have hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧
-      ContinuousOn factor
-        (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) etaMax) := by
-    refine ⟨1, by norm_num, ?_⟩
-    intro p hp
-    have hshift : gap + p.1 ≠ 0 := by
-      have hbound := abs_gap_sub_radius_le_abs_gap_add_offset
-        gap p.1 radius (abs_le.mpr hp.1)
-      exact abs_pos.mp (lt_of_lt_of_le (sub_pos.mpr hradius) hbound)
-    exact
-      (continuousAt_interbandPoleRegularFactor_of_gap_add_offset_ne_zero
-        gap forward reverse p hshift).continuousWithinAt
-  have hgeneric := Lorentzian.tendsto_integral_spectralKernel_mul
-    factor radius hradiusPos hrectangle
-  simpa [factor, interbandPoleRegularFactorIntegral] using hgeneric
+  refine Lorentzian.tendsto_integral_spectralKernel_mul
+    (interbandPoleRegularFactor gap forward reverse) radius hradiusPos ⟨1, zero_lt_one, ?_⟩
+  intro p hp
+  apply ContinuousAt.continuousWithinAt
+  apply continuousAt_interbandPoleRegularFactor_of_gap_add_offset_ne_zero
+  exact abs_pos.mp ((sub_pos.mpr hradius).trans_le
+    (abs_gap_sub_radius_le_abs_gap_add_offset gap p.1 radius (abs_le.mpr hp.1)))
 
 /-- Canonical isolated interband Bastin pole integral after exact factorization of the target-band
 retarded-minus-advanced coefficient. -/
