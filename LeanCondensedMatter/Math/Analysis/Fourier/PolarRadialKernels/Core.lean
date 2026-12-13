@@ -77,15 +77,8 @@ theorem polarFourierRadialPhase_hasDerivAt (z θ : ℝ) :
     HasDerivAt (polarFourierRadialPhase z)
       ((-Complex.I * (z : ℂ) * ((Real.sin θ : ℝ) : ℂ)) *
         polarFourierRadialPhase z θ) θ := by
-  have hcos : HasDerivAt (fun t : ℝ => ((z * Real.cos t : ℝ) : ℂ))
-      ((-z * Real.sin θ : ℝ) : ℂ) θ := by
-    simpa using ((Real.hasDerivAt_cos θ).const_mul z).ofReal_comp
-  have harg : HasDerivAt
-      (fun t : ℝ => Complex.I * ((z * Real.cos t : ℝ) : ℂ))
-      (Complex.I * ((-z * Real.sin θ : ℝ) : ℂ)) θ :=
-    hcos.const_mul Complex.I
-  have hphase := (Complex.hasDerivAt_exp _).comp θ harg
-  convert hphase using 1
+  have harg := ((Real.hasDerivAt_cos θ).const_mul z).ofReal_comp.const_mul Complex.I
+  convert (Complex.hasDerivAt_exp _).comp θ harg using 1
   · rfl
   · simp [polarFourierRadialPhase]
     ring
@@ -95,18 +88,10 @@ theorem polarFourierRadialPhase_hasDerivAt_radius (z θ : ℝ) :
     HasDerivAt (fun t : ℝ => polarFourierRadialPhase t θ)
       (Complex.I * ((Real.cos θ : ℝ) : ℂ) *
         polarFourierRadialPhase z θ) z := by
-  have hmul : HasDerivAt (fun t : ℝ => t * Real.cos θ)
-      (Real.cos θ) z := by
-    simpa using (hasDerivAt_id z).mul_const (Real.cos θ)
-  have harg : HasDerivAt
-      (fun t : ℝ => Complex.I * ((t * Real.cos θ : ℝ) : ℂ))
-      (Complex.I * ((Real.cos θ : ℝ) : ℂ)) z :=
-    hmul.ofReal_comp |>.const_mul Complex.I
-  have hphase := (Complex.hasDerivAt_exp _).comp z harg
-  convert hphase using 1
+  have harg := ((hasDerivAt_id z).mul_const (Real.cos θ)).ofReal_comp.const_mul Complex.I
+  convert (Complex.hasDerivAt_exp _).comp z harg using 1
   · rfl
-  · dsimp [polarFourierRadialPhase]
-    ring
+  · simp [polarFourierRadialPhase, mul_comm]
 
 /-- Complex conjugation of the angular Fourier phase reverses its radial argument. -/
 theorem polarFourierRadialPhase_conj (z θ : ℝ) :
