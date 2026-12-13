@@ -72,8 +72,8 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
   change HasAlgebraicDerivAt
     (fun A => boundedOneBodyOperator (Site := Site) (K.peierlsBondHamiltonian ℏ q x y A))
     (-boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y)) 0
-  simpa only [LieHom.coe_toLinearMap, map_neg] using
-    (K.hasAlgebraicDerivAt_peierlsBondHamiltonian_zero ℏ q x y).map
+  simpa only [LieHom.coe_toLinearMap, map_neg, peierlsBondCurrentOperator_zero] using
+    (K.hasAlgebraicDerivAt_peierlsBondHamiltonian ℏ q x y 0).map
       (boundedOneBodyOperator (Site := Site)).toLinearMap
 
 /-- Reversing a bond negates its bounded current observable. -/
