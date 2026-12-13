@@ -135,59 +135,6 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
   exact ScalarExchange.eq_ratio_mul_of_exchange_rotation
     (by simpa only [one_mul] using hpeel) hkms hden
 
-/-- The KMS solution factor times the bare CCR exchange coefficient is exactly the grand-canonical
-normalized two-field free thermal kernel. -/
-theorem grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
-    (C D : FreeThermalField Mode) :
-    (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) * FieldLabel.exchangeValue .boson C D =
-      freeThermalPairValue (fun i => ε i - μ) β C D := by
-  have hnonunit (i : Mode) :
-      Complex.exp ((-(ε i - μ) * β : ℝ) : ℂ) ≠ 1 := by
-    intro heq
-    have hre := Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm)
-    have hzero : -(ε i - μ) * β = 0 := by simpa using hre
-    nlinarith [hpos i]
-  cases C with
-  | annihilation i =>
-      cases D with
-      | annihilation j => simp [FieldLabel.exchangeValue, freeThermalPairValue]
-      | creation j =>
-          by_cases hij : i = j
-          · subst j
-            simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue,
-              freeThermalPairValue, ite_true, mul_one]
-            rw [show (β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
-              -((-(ε i - μ) * β : ℝ) : ℂ) by push_cast; ring, Complex.exp_neg]
-            let q := Complex.exp ((-(ε i - μ) * β : ℝ) : ℂ)
-            change q⁻¹ / (q⁻¹ - 1) = (1 - q)⁻¹
-            have hq : q ≠ 0 := Complex.exp_ne_zero _
-            have hq1 : q ≠ 1 := hnonunit i
-            have hqi : q⁻¹ - 1 ≠ 0 := by
-              intro h
-              apply hq1
-              calc
-                q = (q⁻¹)⁻¹ := (inv_inv q).symm
-                _ = 1 := by rw [sub_eq_zero.mp h, inv_one]
-            field_simp [hq, hqi, sub_ne_zero.mpr (Ne.symm hq1)]
-          · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
-  | creation i =>
-      cases D with
-      | creation j => simp [FieldLabel.exchangeValue, freeThermalPairValue]
-      | annihilation j =>
-          by_cases hij : i = j
-          · subst j
-            simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue,
-              freeThermalPairValue, ite_true]
-            rw [show -(β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
-              ((-(ε i - μ) * β : ℝ) : ℂ) by push_cast; ring]
-            let q := Complex.exp ((-(ε i - μ) * β : ℝ) : ℂ)
-            change q / (q - 1) * (-1) = q * (1 - q)⁻¹
-            have hq1 : q ≠ 1 := hnonunit i
-            field_simp [sub_ne_zero.mpr hq1, sub_ne_zero.mpr (Ne.symm hq1)]
-            ring
-          · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
-
 end FreeThermalField
 
 end

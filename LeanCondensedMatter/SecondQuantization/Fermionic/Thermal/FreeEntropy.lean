@@ -29,34 +29,38 @@ variable {Mode : Type*}
 
 private theorem fermiDiracOccupation_eq_exp_neg_div
     (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
-    fermiDiracOccupation ε β i =
+    Common.thermalOccupation .fermion ε β i =
       Real.exp (-β * ε i) / (1 + Real.exp (-β * ε i)) := by
-  rw [fermiDiracOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
+  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
+    Int.cast_neg, Int.cast_one, sub_neg_eq_add]
+  rw [show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
   field_simp [Real.exp_ne_zero]
 
 private theorem one_sub_fermiDiracOccupation_eq_inv_one_add_exp_neg
     (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
-    1 - fermiDiracOccupation ε β i =
+    1 - Common.thermalOccupation .fermion ε β i =
       (1 + Real.exp (-β * ε i))⁻¹ := by
-  rw [fermiDiracOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
+  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
+    Int.cast_neg, Int.cast_one, sub_neg_eq_add]
+  rw [show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
   field_simp [Real.exp_ne_zero]
   ring
 
 private theorem binaryEntropy_fermiDiracOccupation
     (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
-    Real.negMulLog (fermiDiracOccupation ε β i) +
-        Real.negMulLog (1 - fermiDiracOccupation ε β i) =
-      (β * ε i) * fermiDiracOccupation ε β i +
+    Real.negMulLog (Common.thermalOccupation .fermion ε β i) +
+        Real.negMulLog (1 - Common.thermalOccupation .fermion ε β i) =
+      (β * ε i) * Common.thermalOccupation .fermion ε β i +
         Real.log (1 + Real.exp (-β * ε i)) := by
   have hqpos : 0 < Real.exp (-β * ε i) := Real.exp_pos _
   have hdenpos : 0 < 1 + Real.exp (-β * ε i) := by positivity
   have hlogf :
-      Real.log (fermiDiracOccupation ε β i) =
+      Real.log (Common.thermalOccupation .fermion ε β i) =
         -β * ε i - Real.log (1 + Real.exp (-β * ε i)) := by
     rw [fermiDiracOccupation_eq_exp_neg_div ε β i,
       Real.log_div hqpos.ne' hdenpos.ne', Real.log_exp]
   have hlog1mf :
-      Real.log (1 - fermiDiracOccupation ε β i) =
+      Real.log (1 - Common.thermalOccupation .fermion ε β i) =
         -Real.log (1 + Real.exp (-β * ε i)) := by
     rw [one_sub_fermiDiracOccupation_eq_inv_one_add_exp_neg ε β i,
       Real.log_inv]
@@ -87,7 +91,7 @@ private theorem log_eigenbasisPartitionFunction_fermionEnergy_eq_sum
 theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
     (ε : Mode → ℝ) (β : ℝ) :
     eigenbasisGibbsEnergyExpectation (fermionEnergy ε) β =
-      ∑ i, ε i * fermiDiracOccupation ε β i := by
+      ∑ i, ε i * Common.thermalOccupation .fermion ε β i := by
   letI : LinearOrder Mode :=
     LinearOrder.lift' (Fintype.equivFin Mode) (Fintype.equivFin Mode).injective
   let D := Finsupp.diagonalOperator (fun i => (ε i : ℂ))
@@ -111,9 +115,9 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
     Common.finiteGibbsExpectation_eq_sum] at h
   apply Complex.ofReal_injective
   rw [eigenbasisGibbsEnergyExpectation, tsum_fintype]
-  push_cast [fermiDiracOccupation, Complex.ofReal_exp]
+  push_cast
   simpa [D, Common.matrixCoeff_diagonalOperator, Finsupp.diagonalOperator_apply,
-    Finsupp.single_apply, fermionEnergy_eq_sum, div_eq_mul_inv] using h
+    Finsupp.single_apply, fermionEnergy_eq_sum] using h
 
 /-- The full-occupation-space finite fermionic grand-canonical Gibbs entropy is the
 sum of binary entropies for occupations at the effective energy `ε - μ`.
@@ -127,8 +131,8 @@ theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         (eigenbasisGibbsSummable_of_finite
           (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β))).toReal =
-      ∑ i, (Real.negMulLog (fermiDiracOccupation (fun j => ε j - μ) β i) +
-        Real.negMulLog (1 - fermiDiracOccupation (fun j => ε j - μ) β i)) := by
+      ∑ i, (Real.negMulLog (Common.thermalOccupation .fermion (fun j => ε j - μ) β i) +
+        Real.negMulLog (1 - Common.thermalOccupation .fermion (fun j => ε j - μ) β i)) := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ =
       fermionEnergy ξ := by
@@ -144,14 +148,14 @@ theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
     eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac,
     log_eigenbasisPartitionFunction_fermionEnergy_eq_sum]
   calc
-    β * (∑ i, ξ i * fermiDiracOccupation ξ β i) +
+    β * (∑ i, ξ i * Common.thermalOccupation .fermion ξ β i) +
         ∑ i, Real.log (1 + Real.exp (-β * ξ i)) =
-      ∑ i, ((β * ξ i) * fermiDiracOccupation ξ β i +
+      ∑ i, ((β * ξ i) * Common.thermalOccupation .fermion ξ β i +
         Real.log (1 + Real.exp (-β * ξ i))) := by
       rw [Finset.mul_sum, Finset.sum_add_distrib]
       ring_nf
-    _ = ∑ i, (Real.negMulLog (fermiDiracOccupation ξ β i) +
-        Real.negMulLog (1 - fermiDiracOccupation ξ β i)) := by
+    _ = ∑ i, (Real.negMulLog (Common.thermalOccupation .fermion ξ β i) +
+        Real.negMulLog (1 - Common.thermalOccupation .fermion ξ β i)) := by
       apply Finset.sum_congr rfl
       intro i hi
       exact (binaryEntropy_fermiDiracOccupation ξ β i).symm
