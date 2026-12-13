@@ -324,14 +324,9 @@ theorem ExternalInsertion.componentPartition_assembleDiagram
       d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 := by
     simp only [d, ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram,
       ExternalInsertionDiagram.ofData_pairing]
-    exact SimpleGraph.reachable_iff_same_fiber _ v
-      (fun _ _ ha => PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
-        (fun B => (F B).pairing) e v externalInsertionVertexOfLeg
-        (fun _ => externalInsertionVertexOfLeg) h ha)
-      (fun B u w => (hconnected B u w).map
-        (PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
-          (fun C => (F C).pairing) e v externalInsertionVertexOfLeg
-          (fun _ => externalInsertionVertexOfLeg) h B).toHom) a b
+    exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
+      (fun B => (F B).pairing) e v externalInsertionVertexOfLeg
+      (fun _ => externalInsertionVertexOfLeg) h hconnected a b
   apply Finpartition.eq_of_part_eq_on
   intro a _
   ext b
