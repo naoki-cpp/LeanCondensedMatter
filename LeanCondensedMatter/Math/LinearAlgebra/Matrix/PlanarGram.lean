@@ -92,11 +92,8 @@ theorem gram_basisSwap_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
   constructor
   · intro hInv
     dsimp at hInv
-    have h00 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
-    have heq : G 1 1 = G 0 0 := by
-      simpa [Matrix.mul_apply, Fin.sum_univ_two] using h00
-    exact heq.symm
+    simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+      congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv.symm
   · intro hDiag
     dsimp
     ext i j
@@ -140,15 +137,7 @@ theorem gram_sixthTurn_either_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
       -!![0, -1; 1, -1] := by
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num
-  have hTranspose : (!![0, 1; -1, 1] : Matrix (Fin 2) (Fin 2) ℝ).transpose =
-      -(!![0, -1; 1, -1] : Matrix (Fin 2) (Fin 2) ℝ).transpose :=
-    congrArg Matrix.transpose hNeg
-  change ((!![0, -1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).transpose * G *
-      !![0, -1; 1, 1] = G ∨
-    (!![0, 1; -1, 1] : Matrix (Fin 2) (Fin 2) ℝ).transpose * G *
-      !![0, 1; -1, 1] = G) ↔ _
-  rw [hTranspose, hNeg]
-  simp only [Matrix.neg_mul, Matrix.mul_neg, neg_neg]
+  simp only [hNeg, Matrix.transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
   rw [gram_companion_iff G hSymm 1, gram_companion_iff G hSymm (-1)]
   simp only [one_mul, neg_one_mul]
   rw [← and_or_left, ← abs_eq_abs, abs_of_pos hPos, abs_mul,
@@ -214,17 +203,13 @@ theorem gram_reduced_fixedFirst_reflection_bound
       2 * G 0 1 = (A 0 1 : ℝ) * G 0 0 := by
   have hRelation :=
     gram_fixedFirst_reflection_relation G A hFirst hDet hInv
+  refine ⟨?_, hRelation⟩
   have hAbs : |(A 0 1 : ℝ)| ≤ 1 := by
     apply (mul_le_mul_iff_of_pos_right hPos).mp
-    calc
-      |(A 0 1 : ℝ)| * G 0 0 = |(A 0 1 : ℝ) * G 0 0| := by
-        rw [abs_mul, abs_of_pos hPos]
-      _ = 2 * |G 0 1| := by
-        rw [← hRelation, abs_mul, abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))]
-      _ ≤ 1 * G 0 0 := by simpa only [one_mul] using hOff
-  have hZBound : (-1 : ℤ) ≤ A 0 1 ∧ A 0 1 ≤ 1 := by
-    exact_mod_cast (abs_le.mp hAbs)
-  exact ⟨hZBound, hRelation⟩
+    rw [one_mul, ← abs_of_pos hPos, ← abs_mul, ← hRelation, abs_mul,
+      abs_of_pos hPos, abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))]
+    exact hOff
+  exact_mod_cast (abs_le.mp hAbs)
 
 /-- The sum and difference of two primitive lattice vectors form an orthogonal
 conventional cell exactly when the vectors have equal squared lengths.
