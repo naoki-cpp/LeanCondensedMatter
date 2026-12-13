@@ -125,12 +125,13 @@ theorem conductivityYX_eq_conventional_add_torque :
     (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
         (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional
     F hopping X m B rfl (7 / 10) (1 / 5) (by norm_num)
+  have hhbar : many.hbar = 1 := rfl
   change σ (ResponseChannel.ofDisplacement 1 many.hamiltonian.1
-      (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1) =
-    σ { measured := J hopping, source := F B, observableVariation := J (-B) } +
-    σ { measured := P hopping, source := F B, observableVariation := P (-B) } at h
-  rw [hB] at h ⊢
-  exact h
+      (F (LinearMap.symmetrizedProduct (K := ℂ) X m))
+      (boundedDirectionalCurrent (spinfulGeometry geometry) 1 1 hopping
+        (LinearMap.fst ℝ ℝ ℝ)) 1) = _
+  rw [← hB]
+  simpa only [hhbar] using h
 
 /-- The actual benchmark conductivity is the one-particle Lehmann response
 of the centered displacement and geometric charge source. -/
