@@ -120,24 +120,12 @@ theorem exp_tangent_strict (β x₀ x : ℝ) (hβ : β ≠ 0) (hx : x ≠ x₀) 
     (-β * Real.exp (-β * x₀)) * x +
         (Real.exp (-β * x₀) - (-β * Real.exp (-β * x₀)) * x₀) <
       Real.exp (-β * x) := by
-  have harg_ne : -β * (x - x₀) ≠ 0 := by
-    exact mul_ne_zero (neg_ne_zero.mpr hβ) (sub_ne_zero.mpr hx)
-  have hexp_ne : Real.exp (-β * (x - x₀)) ≠ 1 := by
-    intro h
-    apply harg_ne
-    apply Real.exp_injective
-    simpa using h
-  have hlog := Real.log_lt_sub_one_of_pos
-    (Real.exp_pos (-β * (x - x₀))) hexp_ne
-  rw [Real.log_exp] at hlog
-  have hexp : Real.exp (-β * x) =
-      Real.exp (-β * x₀) * Real.exp (-β * (x - x₀)) := by
+  have h := Real.add_one_lt_exp (mul_ne_zero (neg_ne_zero.mpr hβ) (sub_ne_zero.mpr hx))
+  have hexp : Real.exp (-β * x) = Real.exp (-β * x₀) * Real.exp (-β * (x - x₀)) := by
     rw [← Real.exp_add]
-    congr 1
-    ring
+    ring_nf
   rw [hexp]
-  have hmul := mul_lt_mul_of_pos_left hlog (Real.exp_pos (-β * x₀))
-  nlinarith
+  linarith [mul_lt_mul_of_pos_left h (Real.exp_pos (-β * x₀))]
 
 /-- For nonzero `β`, equality with the tangent line occurs exactly at the tangency point. -/
 theorem exp_tangent_eq_iff (β x₀ x : ℝ) (hβ : β ≠ 0) :
@@ -162,41 +150,11 @@ theorem exp_tangent_weighted_sum_eq_support
             (Real.exp (-β * x₀) - (-β * Real.exp (-β * x₀)) * x₀)) =
         ∑ i, w i * Real.exp (-β * E i)) :
     ∀ i, 0 < w i → E i = x₀ := by
-  have hgap_nonneg (i : ι) :
-      0 ≤ Real.exp (-β * E i) -
-        ((-β * Real.exp (-β * x₀)) * E i +
-          (Real.exp (-β * x₀) - (-β * Real.exp (-β * x₀)) * x₀)) :=
-    sub_nonneg.mpr (exp_tangent β x₀ (E i))
-  have hsumzero :
-      ∑ i, w i *
-          (Real.exp (-β * E i) -
-            ((-β * Real.exp (-β * x₀)) * E i +
-              (Real.exp (-β * x₀) - (-β * Real.exp (-β * x₀)) * x₀))) = 0 := by
-    calc
-      _ = (∑ i, w i * Real.exp (-β * E i)) -
-          ∑ i, w i *
-            ((-β * Real.exp (-β * x₀)) * E i +
-              (Real.exp (-β * x₀) - (-β * Real.exp (-β * x₀)) * x₀)) := by
-        rw [← Finset.sum_sub_distrib]
-        apply Finset.sum_congr rfl
-        intro i hi
-        ring
-      _ = 0 := sub_eq_zero.mpr heq.symm
-  have htermzero : ∀ i, w i *
-      (Real.exp (-β * E i) -
-        ((-β * Real.exp (-β * x₀)) * E i +
-          (Real.exp (-β * x₀) - (-β * Real.exp (-β * x₀)) * x₀))) = 0 := by
-    intro i
-    exact (Finset.sum_eq_zero_iff_of_nonneg
-      (fun j _ => mul_nonneg (hw j) (hgap_nonneg j))).mp hsumzero i (Finset.mem_univ i)
   intro i hwi
-  have hgapzero :
-      Real.exp (-β * E i) -
-        ((-β * Real.exp (-β * x₀)) * E i +
-          (Real.exp (-β * x₀) - (-β * Real.exp (-β * x₀)) * x₀)) = 0 :=
-    (mul_eq_zero.mp (htermzero i)).resolve_left hwi.ne'
-  apply (exp_tangent_eq_iff β x₀ (E i) hβ).mp
-  linarith
+  have hterms := (Finset.sum_eq_sum_iff_of_le
+    (fun j _ => mul_le_mul_of_nonneg_left (exp_tangent β x₀ (E j)) (hw j))).mp heq
+  exact (exp_tangent_eq_iff β x₀ (E i) hβ).mp
+    (mul_left_cancel₀ hwi.ne' (hterms i (Finset.mem_univ i)))
 
 noncomputable section
 
@@ -265,7 +223,7 @@ theorem gibbs_peierls_bogoliubov_eq_iff_eigenvector
     let hG : IsSelfAdjoint G := IsSelfAdjoint.cfc (f := fun x : ℝ => Real.exp (-β * x)) (a := T)
     have hTb (i : Fin (Module.finrank ℂ H)) :
         (T : H →ₗ[ℂ] H) (b i) = (E i : ℂ) • b i := by
-      simpa [E, b] using hT.isSymmetric.apply_eigenvectorBasis rfl i
+      simp [E, b]
     have hGb (i : Fin (Module.finrank ℂ H)) :
         (G : H →ₗ[ℂ] H) (b i) = (Real.exp (-β * E i) : ℂ) • b i := by
       simpa [G] using
@@ -276,16 +234,9 @@ theorem gibbs_peierls_bogoliubov_eq_iff_eigenvector
     have hw_sum : ∑ i, w i = 1 := by
       have hnorm := (EuclideanSpace.norm_sq_eq (b.repr e)).symm
       simpa [w, he] using hnorm
-    have hTsum := diagonalExpectationValue_eq_sum_orthonormal_eigenbasis
-      T hT b E hTb e
     have hmean : ∑ i, w i * E i = x₀ := by
-      calc
-        ∑ i, w i * E i = ∑ i, E i * ‖b.repr e i‖ ^ 2 := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          simp [w, mul_comm]
-        _ = diagonalExpectationValue T hT e := hTsum.symm
-        _ = x₀ := rfl
+      simpa only [w, mul_comm] using
+        (diagonalExpectationValue_eq_sum_orthonormal_eigenbasis T hT b E hTb e).symm
     have hGsum : diagonalExpectationValue G hG e =
         ∑ i, Real.exp (-β * E i) * w i := by
       simpa [w] using
@@ -311,22 +262,9 @@ theorem gibbs_peierls_bogoliubov_eq_iff_eigenvector
           dsimp [m, c]
           ring
     have hright : ∑ i, w i * Real.exp (-β * E i) = Real.exp (-β * x₀) := by
-      calc
-        ∑ i, w i * Real.exp (-β * E i) =
-            ∑ i, Real.exp (-β * E i) * w i := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          ring
-        _ = diagonalExpectationValue G hG e := hGsum.symm
-        _ = Real.exp (-β * x₀) := heqG.symm
-    have hweighted :
-        ∑ i, w i *
-            ((-β * Real.exp (-β * x₀)) * E i +
-              (Real.exp (-β * x₀) - (-β * Real.exp (-β * x₀)) * x₀)) =
-          ∑ i, w i * Real.exp (-β * E i) := by
-      simpa [m, c] using hleft.trans hright.symm
+      simpa only [mul_comm] using hGsum.symm.trans heqG.symm
     have hsupport := exp_tangent_weighted_sum_eq_support
-      β x₀ hβ w E hw_nonneg hweighted
+      β x₀ hβ w E hw_nonneg (hleft.trans hright.symm)
     apply b.repr.injective
     ext i
     have hcoord := hT.isSymmetric.eigenvectorBasis_apply_self_apply rfl e i
