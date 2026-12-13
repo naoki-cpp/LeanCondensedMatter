@@ -168,24 +168,6 @@ variable {α ι : Type*} [Fintype α] [LinearOrder α] [Fintype ι] [LinearOrder
 
 variable [LocallyFiniteOrderTop ι] [LocallyFiniteOrderBot ι]
 
-private theorem crossingCount_eq_sum_Ioi_crossesIndicator (pairing : PairingOn α)
-    (e : ι ≃ pairing.NormalizedPair) :
-    pairing.crossingCount =
-      ∑ k : ι, ∑ l ∈ Finset.Ioi k, if Crosses (e k).1 (e l).1 then 1 else 0 := by
-  classical
-  let f (k l : ι) : ℕ := if OrientedCrosses (e k).1 (e l).1 then 1 else 0
-  rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv e]
-  change (∑ k : ι, ∑ l : ι, f k l) = _
-  calc
-    _ = ∑ k : ι, ∑ l ∈ ({k} : Finset ι)ᶜ, f k l :=
-      Finset.sum_congr rfl fun k _ => by
-        rw [← Finset.sum_erase_add Finset.univ (f k) (Finset.mem_univ k),
-          show f k k = 0 from ite_eq_right (not_orientedCrosses_self _),
-          add_zero, ← Finset.compl_singleton]
-    _ = ∑ k : ι, ∑ l ∈ Finset.Ioi k, (f k l + f l k) :=
-      (Finset.sum_sum_Ioi_add_eq_sum_sum_off_diag (fun k l => f l k)).symm
-    _ = _ := by simp only [f, orientedCrossesIndicator_add]
-
 /-- The inversion sum over unordered pairs in any ordered presentation has the parity of
 the pairing's crossing count, regardless of each pair's endpoint orientation. -/
 theorem PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
@@ -194,12 +176,21 @@ theorem PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
     (∑ k : ι, ∑ l ∈ Finset.Ioi k, pairEndpointInversionCount (present k) (present l)) % 2 =
       pairing.crossingCount % 2 := by
   classical
-  rw [crossingCount_eq_sum_Ioi_crossesIndicator pairing e]
-  refine Nat.ModEq.sum (n := 2) fun k _ => ?_
-  refine Nat.ModEq.sum (n := 2) fun l hl => ?_
-  rw [pairEndpointInversionCount_eq_of_eq_or_swap _ _ _ _ (hpres k) (hpres l)]
-  exact pairing.pairEndpointInversionCount_modEq_crossesIndicator (e k) (e l)
-    (fun h => (ne_of_lt (Finset.mem_Ioi.1 hl)) (e.injective h))
+  let f (k l : ι) : ℕ := if OrientedCrosses (e k).1 (e l).1 then 1 else 0
+  rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv e]
+  trans (∑ k : ι, ∑ l ∈ Finset.Ioi k, (f k l + f l k)) % 2
+  · refine Nat.ModEq.sum (n := 2) fun k _ => Nat.ModEq.sum fun l hl => ?_
+    dsimp only [f]
+    rw [orientedCrossesIndicator_add, pairEndpointInversionCount_eq_of_eq_or_swap _ _ _ _
+      (hpres k) (hpres l)]
+    exact pairing.pairEndpointInversionCount_modEq_crossesIndicator (e k) (e l)
+      (e.injective.ne (ne_of_lt (Finset.mem_Ioi.1 hl)))
+  · rw [Finset.sum_sum_Ioi_add_eq_sum_sum_off_diag (fun k l => f l k)]
+    apply congrArg (fun n : ℕ => n % 2)
+    refine Finset.sum_congr rfl fun k _ => ?_
+    exact Finset.sum_subset (Finset.subset_univ _) fun l _ hl => by
+      simp only [Finset.mem_compl, Finset.mem_singleton, not_not] at hl
+      simp [f, hl, not_orientedCrosses_self]
 
 end GeometricParity
 
