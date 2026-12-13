@@ -439,31 +439,16 @@ private theorem assemblyLegEquiv_symm_vertex (π : Finpartition S)
     (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
     ((assemblyLegEquiv π F).symm ⟨B, p⟩).1 = π.equivSigmaParts.symm ⟨B, p.1⟩ := rfl
 
-/-- The inclusion of each block into the reassembled diagram preserves adjacency. -/
-private noncomputable def reassembleComponentHom (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α)) (B : π.parts) :
-    (F B).vertexGraph →g (reassemble π F).vertexGraph :=
-  (PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
-    (fun B => (F B).pairing) (assemblyLegEquiv π F) π.equivSigmaParts
-    Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) B).toHom
-
 /-- If every input block is connected, reassembly recovers precisely the
 original vertex partition. -/
 theorem componentPartition_reassemble (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
     (hF : ∀ B, (F B).IsConnected) :
     (reassemble π F).vertexGraph.componentPartitionOn = π := by
-  let G := (reassemble π F).vertexGraph
-  have hadj (u v : ↥S) (hu : G.Adj u v) :
-      (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1 := by
-    exact PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
-      (fun B => (F B).pairing) (assemblyLegEquiv π F) π.equivSigmaParts
-      Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) hu
-  have hreach (u v : ↥S) :
-      G.Reachable u v ↔ (π.equivSigmaParts u).1 = (π.equivSigmaParts v).1 :=
-    G.reachable_iff_same_fiber π.equivSigmaParts hadj
-      (fun B u v => ((hF B).1 u v).map (reassembleComponentHom π F B)) u v
-  exact G.componentPartitionOn_eq_of_reachable_iff_same_part π hreach
+  apply SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part
+  exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
+    (fun B => (F B).pairing) (assemblyLegEquiv π F) π.equivSigmaParts
+    Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) (fun B => (hF B).1)
 
 /-- Equality of label functions induces the canonical identification of legs. -/
 private def labelLegEquiv {d e : VertexDiagram Leg S}
