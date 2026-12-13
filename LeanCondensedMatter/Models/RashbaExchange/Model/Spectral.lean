@@ -1,8 +1,6 @@
 import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.RashbaExchange.Model
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -53,19 +51,15 @@ theorem rashbaPauliCoefficients_dot_self
 
 /-- Squaring the positive spin-orbit energy recovers its defining polynomial. -/
 theorem spinOrbitEnergy_sq (params : HamiltonianParameters) (px py : ℝ) :
-    spinOrbitEnergy params px py ^ 2 = spinOrbitEnergySq params px py := by
-  exact Real.sq_sqrt (by
-    unfold spinOrbitEnergySq
-    positivity)
+    spinOrbitEnergy params px py ^ 2 = spinOrbitEnergySq params px py :=
+  Real.sq_sqrt (by unfold spinOrbitEnergySq; positivity)
 
 /-- The traceless spin Hamiltonian squares to `E² I`. -/
 theorem spinHamiltonian_mul_self (params : HamiltonianParameters) (px py : ℝ) :
     spinHamiltonian params px py * spinHamiltonian params px py =
       ((spinOrbitEnergySq params px py : ℝ) : ℂ) •
         (1 : InternalSpace.PauliMatrix) := by
-  unfold spinHamiltonian
-  rw [InternalSpace.pauliCombination_mul_self,
-    rashbaPauliCoefficients_dot_self]
+  rw [spinHamiltonian, InternalSpace.pauliCombination_mul_self, rashbaPauliCoefficients_dot_self]
 
 /-- Gauge-independent projector onto one Rashba-exchange band. -/
 def bandProjector (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
@@ -97,9 +91,8 @@ theorem bandProjector_eq_pauliCombination
 theorem bandEnergy_injective
     (params : HamiltonianParameters) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
-    Function.Injective (fun band : TwoBand => bandEnergy params band px py) := by
-  exact TwoBand.shiftedEnergy_injective
-    (kineticEnergy params px py) (spinOrbitEnergy params px py) hE
+    Function.Injective (fun band : TwoBand => bandEnergy params band px py) :=
+  TwoBand.shiftedEnergy_injective _ _ hE
 
 /-- Away from the degeneracy, the Hamiltonian acts on `P_s` with the corresponding shifted band
 energy `ε₀+sE`. -/
@@ -113,8 +106,7 @@ theorem hamiltonian_mul_bandProjector
     (spinHamiltonian params px py) (((spinOrbitEnergy params px py : ℝ) : ℂ))
     (((kineticEnergy params px py : ℝ) : ℂ)) (((bandSign band : ℝ) : ℂ))
     (by exact_mod_cast hE)
-    (by simpa only [← spinOrbitEnergy_sq, Complex.ofReal_pow] using
-      spinHamiltonian_mul_self params px py)
+    (by rw [← Complex.ofReal_pow, spinOrbitEnergy_sq, spinHamiltonian_mul_self])
     (by exact_mod_cast bandSign_sq band)
   simpa [hamiltonian, spinHamiltonian, bandProjector, bandEnergy] using h
 
@@ -127,7 +119,7 @@ theorem bandProjector_completeOrthogonalIdempotents
       (fun band : TwoBand => bandProjector params band px py) := by
   exact TwoBand.quadraticProjector_completeOrthogonalIdempotents
     (spinHamiltonian params px py) (spinOrbitEnergy params px py) hE
-    (by simpa only [← spinOrbitEnergy_sq] using spinHamiltonian_mul_self params px py)
+    (by rw [spinOrbitEnergy_sq, spinHamiltonian_mul_self])
 
 end
 
