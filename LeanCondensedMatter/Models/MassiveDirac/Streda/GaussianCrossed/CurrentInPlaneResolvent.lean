@@ -820,9 +820,11 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
   have hcont : Continuous (fun q : ℝ × ℝ => F q.1 q.2) :=
     (continuous_gaussianCrossed_K2_energyFactor v hbar radius).comp
       (continuous_fst.add continuous_snd)
+  have hU : IsCompact U := isCompact_Icc
+  have hV : IsCompact V := isCompact_Icc
   have huniformContinuous : UniformContinuousOn (Function.uncurry F) (U ×ˢ V) :=
-    (isCompact_Icc.prod isCompact_Icc).uniformContinuousOn_of_continuous
-      hcont.continuousOn
+    IsCompact.uniformContinuousOn_of_continuous
+      (s := U ×ˢ V) (f := Function.uncurry F) (hU.prod hV) hcont.continuousOn
   have hE0 : E0 ∈ U := by
     dsimp [U]
     constructor <;> linarith
