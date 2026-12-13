@@ -159,10 +159,6 @@ theorem Pairing.cast_eq_transport {m n : ℕ} (h : m = n) (P : Pairing m) :
     Equiv.cast (congrArg Pairing h) P =
       P.transport (finCongr (congrArg (fun k : ℕ => 2 * k) h)).symm := by
   subst n
-  apply PairingOn.ext
-  apply Equiv.ext
-  intro p
-  rw [PairingOn.transport_partner]
   rfl
 
 @[simp]
@@ -195,11 +191,7 @@ theorem PairingOn.sigmaCongrRight_transport
         (fun i => (P i).transport (e i).symm) =
       (PairingOn.sigmaCongrRight P).transport
         (Equiv.sigmaCongrRight e).symm := by
-  apply PairingOn.ext
-  apply Equiv.ext
-  rintro ⟨i, x⟩
-  simp only [PairingOn.transport_partner, PairingOn.sigmaCongrRight_partner,
-    Equiv.sigmaCongrRight_symm, Equiv.sigmaCongrRight_apply, Equiv.symm_symm]
+  rfl
 
 /-- Transporting independent fiber pairings to an ambient type preserves the fiber index
 of each partner. -/
@@ -208,9 +200,7 @@ theorem PairingOn.sigmaCongrRight_transport_partner_fst
     (P : ∀ i, PairingOn (β i)) (e : α ≃ (Σ i, β i)) (x : α) :
     (e (((PairingOn.sigmaCongrRight P).transport e).partner x)).1 = (e x).1 := by
   rw [PairingOn.transport_partner, Equiv.apply_symm_apply]
-  cases h : e x with
-  | mk i y =>
-    simp only [PairingOn.sigmaCongrRight_partner]
+  rfl
 
 /-- The normalized ordered pairs `(i, partner i)` with `i < partner i`, one per partner orbit. -/
 def PairingOn.pairs {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α) :
