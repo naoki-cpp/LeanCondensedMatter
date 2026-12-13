@@ -92,21 +92,6 @@ private theorem regularizedBastinOperatorIntegrand_eq_expanded
 
 variable [FiniteDimensional ℂ H]
 
-/-- Ordinary finite-dimensional trace written as the diagonal sum in the supplied eigenbasis
-basis. -/
-private theorem finiteDimensionalOperatorTrace_eq_sum_inner_energyEigenbasis
-    (operator : H →L[ℂ] H) :
-    finiteDimensionalOperatorTrace (H := H) operator =
-      ∑ m : ι, inner ℂ (data.basis m) (operator (data.basis m)) := by
-  rw [finiteDimensionalOperatorTrace_apply]
-  rw [LinearMap.trace_eq_sum_inner
-    (operator : H →ₗ[ℂ] H) data.basis.toOrthonormalBasis]
-  apply Finset.sum_congr rfl
-  intro m _
-  rw [show data.basis.toOrthonormalBasis m = data.basis m by
-    exact congrFun (HilbertBasis.coe_toOrthonormalBasis data.basis) m]
-  rfl
-
 /-- Finite eigenbasis spectral expansion of the canonical ordinary-trace Bastin integrand. -/
 theorem regularizedBastinTraceIntegrand_eq_spectral_sum
     (current₁ current₂ : H →L[ℂ] H)
@@ -116,10 +101,9 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
       regularizedBastinSpectralTraceSum
         system data current₁ current₂ energy broadening := by
   unfold regularizedBastinTraceIntegrand
-  rw [finiteDimensionalOperatorTrace_eq_sum_inner_energyEigenbasis
-    system data
-    (regularizedBastinOperatorIntegrand
-      system.hamiltonian.1 current₁ current₂ energy broadening)]
+  rw [finiteDimensionalOperatorTrace_apply,
+    LinearMap.trace_eq_sum_inner _ data.basis.toOrthonormalBasis]
+  simp only [HilbertBasis.coe_toOrthonormalBasis, ContinuousLinearMap.coe_coe]
   unfold regularizedBastinSpectralTraceSum
   apply Finset.sum_congr rfl
   intro m _
@@ -149,24 +133,12 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
     change spectralResolvent .retarded system.hamiltonian.1 energy broadening (data.basis n) -
       spectralResolvent .advanced system.hamiltonian.1 energy broadening (data.basis n) = _
     rw [hside .retarded n, hside .advanced n, sub_smul]
-  rw [inner_mul_diagonal_mul_mul_diagonal
-    data.basis current₁
-      ((retardedResolvent system.hamiltonian.1 energy broadening) ^ 2)
-      current₂
-      (retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening)
-      (fun n => (scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n)) ^ 2)
-      (fun n => scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n) -
-        scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n))
-      (hmiddle .retarded) hterminal m m]
-  rw [inner_mul_diagonal_mul_mul_diagonal
-    data.basis current₂
-      ((advancedResolvent system.hamiltonian.1 energy broadening) ^ 2)
-      current₁
-      (retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening)
-      (fun n => (scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n)) ^ 2)
-      (fun n => scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n) -
-        scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n))
-      (hmiddle .advanced) hterminal m m]
+  rw [inner_mul_diagonal_mul_mul_diagonal data.basis current₁
+        ((retardedResolvent system.hamiltonian.1 energy broadening) ^ 2) current₂ _ _ _
+        (hmiddle .retarded) hterminal m m,
+      inner_mul_diagonal_mul_mul_diagonal data.basis current₂
+        ((advancedResolvent system.hamiltonian.1 energy broadening) ^ 2) current₁ _ _ _
+        (hmiddle .advanced) hterminal m m]
   ring
 
 
