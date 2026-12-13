@@ -25,12 +25,9 @@ variable {N : ℕ} [NeZero N]
 theorem excitationHamiltonian_fourierMode (hN : 2 < N) (J : ℝ) (q : ZMod N) :
     excitationHamiltonian J (oneMagnonEmbedding (ZMod.fourierMode q)) =
       (ZMod.cyclicLaplacianEigenvalue J q : ℂ) • oneMagnonEmbedding (ZMod.fourierMode q) := by
-  have h := LinearMap.congr_fun
-    (excitationHamiltonian_comp_oneMagnonEmbedding hN J) (ZMod.fourierMode q)
-  change excitationHamiltonian J (oneMagnonEmbedding (ZMod.fourierMode q)) =
-    oneMagnonEmbedding (ZMod.cyclicLaplacian J (ZMod.fourierMode q)) at h
-  rw [ZMod.cyclicLaplacian_fourierMode, map_smul] at h
-  exact h
+  simpa only [LinearMap.comp_apply, LinearIsometry.coe_toLinearMap,
+    ZMod.cyclicLaplacian_fourierMode, map_smul] using
+    LinearMap.congr_fun (excitationHamiltonian_comp_oneMagnonEmbedding hN J) (ZMod.fourierMode q)
 
 /-- Continuous dispersion expression for lattice spacing `a`; this is not an
 infinite-volume construction. Stancil-Prabhakar, equation (2.91). -/
@@ -43,14 +40,8 @@ def wavevector (a : ℝ) (q : ZMod N) : ℝ := 2 * Real.pi * q.val / (N * a)
 omit [NeZero N] in
 theorem dispersion_wavevector (J a : ℝ) (ha : a ≠ 0) (q : ZMod N) :
     dispersion J a (wavevector a q) = ZMod.cyclicLaplacianEigenvalue J q := by
-  have harg : a * wavevector a q = 2 * Real.pi * (q.val / N) := by
-    unfold wavevector
-    calc
-      _ = (2 * Real.pi * (q.val : ℝ) * a) / ((N : ℝ) * a) := by
-        rw [← mul_div_assoc, mul_comm a (2 * Real.pi * (q.val : ℝ))]
-      _ = 2 * Real.pi * (q.val / N) := by
-        rw [mul_div_mul_right _ _ ha, mul_div_assoc]
-  rw [dispersion, ZMod.cyclicLaplacianEigenvalue, harg]
+  rw [dispersion, wavevector, ZMod.cyclicLaplacianEigenvalue, ← mul_div_assoc,
+    mul_comm a, mul_div_mul_right _ _ ha, mul_div_assoc]
 
 /-- Exact lattice correction to the quadratic dispersion, including the zero mode. -/
 theorem dispersion_eq_sinc_sq (J a k : ℝ) :
