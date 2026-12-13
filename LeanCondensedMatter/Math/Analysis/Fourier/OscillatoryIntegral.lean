@@ -82,23 +82,11 @@ theorem spectralProfile_decay :
     by_cases hx : x = 0
     · subst x
       simp
-    · have hn : 0 < ‖x‖ := norm_pos_iff.mpr hx
-      have hsq : x ^ 2 = ‖x‖ ^ 2 := by
-        rw [Real.norm_eq_abs, sq_abs]
-      rw [spectralProfile, norm_timeIntegral_sq x 1 hx]
-      simp only [mul_one]
-      rw [hsq]
-      calc
-        ‖x‖ * ((4 * Real.sin (x / 2) ^ 2 / ‖x‖ ^ 2) / (2 * Real.pi)) =
-            (2 / Real.pi) * (Real.sin (x / 2) ^ 2 / ‖x‖) := by
-              field_simp [ne_of_gt hn, Real.pi_ne_zero]
-              ring
-        _ ≤ (2 / Real.pi) * (1 / ‖x‖) := by
-          gcongr
-          exact Real.sin_sq_le_one (x / 2)
-        _ = (2 / Real.pi) * ‖x⁻¹‖ := by
-          rw [norm_inv]
-          ring
+    · have hn := norm_pos_iff.mpr hx
+      rw [spectralProfile, norm_timeIntegral_sq x 1 hx, mul_one, norm_inv,
+        ← sq_abs x, ← Real.norm_eq_abs]
+      field_simp
+      linarith [Real.sin_sq_le_one (x / 2)]
   have hinv : Tendsto (fun x : ℝ => ‖x⁻¹‖) (cobounded ℝ) (𝓝 0) := by
     simpa using (Filter.tendsto_inv₀_cobounded (α := ℝ)).norm
   exact squeeze_zero
