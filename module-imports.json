@@ -52,7 +52,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.Brillouin"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Crystal.Periodicity",
@@ -563,9 +563,11 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion"
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
+        "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+        "LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
@@ -1755,9 +1757,10 @@
       "sourceFile": "LeanCondensedMatter/Models/HolsteinPrimakoff/MultiSite.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.SubalgebraRestriction",
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Models.HolsteinPrimakoff",
-        "LeanCondensedMatter.QuantumTheory.LocalizedSpin"
+        "LeanCondensedMatter.QuantumTheory.LocalizedSpin",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock"
       ],
       "externalImportCount": 2
     },
@@ -5737,7 +5740,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Creation"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock",
