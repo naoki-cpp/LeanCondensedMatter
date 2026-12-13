@@ -15,10 +15,9 @@ The orbital index may include sites within a cell. Their intracell positions do 
 enter the cell Fourier phase. This is the periodic Bloch matrix (basis I),
 not the position-embedded canonical Bloch matrix (basis II), in the terminology of
 [Cayssol and Fuchs, J. Phys. Mater. 4, 034007 (2021)](https://doi.org/10.1088/2515-7639/abf0b5).
-The latter would require intracell positions and a momentum-dependent diagonal
-basis transformation; no equivalence of untransformed momentum derivatives
-or physical Berry connections is asserted here. All real-space states have finite
-support; Fourier evaluation is not a completed-space unitary Bloch transform.
+For r = x + δ, Eq. (60) and the change of basis before Eq. (61) give the
+basis-II entry phase exp(i k · (δ_b - δ_a)). No Berry connection is inferred.
+States have finite support; no completed-space unitarity is asserted.
 -/
 
 namespace LeanCondensedMatter.Crystal
@@ -52,6 +51,14 @@ theorem periodicBlochMatrix_isHermitian (R : D → L) (T : D → Matrix A A ℂ)
   congr 1
   simp [blochPhase_apply, ← Complex.exp_conj, mul_comm]
 
+/-- The embedded (basis II) entry picks up the intracell phase under a reciprocal shift. -/
+theorem embeddedBlochEntry_add (R : D → L) (T : D → Matrix A A ℂ) (δ : A → V)
+    (k : V) {G : V} (hG : G ∈ reciprocalLattice L) (a b : A) :
+    blochPhase (k + G) (δ b - δ a) * periodicBlochMatrix R T (k + G) a b =
+      blochPhase G (δ b - δ a) * (blochPhase k (δ b - δ a) * periodicBlochMatrix R T k a b) := by
+  rw [periodicBlochMatrix_periodic R T k hG, add_comm k G]
+  simp [blochPhase_apply, inner_add_left, add_mul, Complex.exp_add, mul_assoc]
+
 variable [Fintype A]
 
 /-- Translation-invariant hopping on cell and orbital kets. -/
@@ -73,19 +80,10 @@ theorem cellFourier_comp_orbitalHopping [DecidableEq A] (R : D → L)
       (periodicBlochMatrix R T k).mulVecLin.comp (cellFourier L A k) := by
   apply Finsupp.basisSingleOne.ext
   rintro ⟨x, b⟩
-  simp only [Finsupp.coe_basisSingleOne]
   funext a
-  suffices hsum : (∑ d, T d a b * blochPhase k ((R d : V) - x)) =
-      ∑ d, blochPhase k (R d) * T d a b * blochPhase k (-(x : V)) by
-    simpa [LinearMap.comp_apply, orbitalHopping, cellFourier, Finsupp.lift_apply,
-      map_sum, Finset.sum_apply, Matrix.mulVecLin, Matrix.mulVec, dotProduct,
-      periodicBlochMatrix, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-      mul_ite, Finset.mul_sum, Finset.sum_mul, mul_assoc,
-      mul_left_comm, mul_comm] using hsum
-  apply Finset.sum_congr rfl
-  intro d _
-  rw [sub_eq_add_neg, AddChar.map_add_eq_mul]
-  ring
+  simp [orbitalHopping, cellFourier, Finsupp.lift_apply, Finset.sum_apply,
+    Matrix.mulVecLin, Matrix.mulVec, dotProduct, periodicBlochMatrix,
+    mul_ite, sub_eq_add_neg, AddChar.map_add_eq_mul, mul_left_comm]
 
 end
 
