@@ -159,8 +159,13 @@ theorem grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue
               Statistics.zetaInt_boson, Int.cast_one, ite_true, mul_one, one_mul,
               thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
               Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_one]
-            field_simp [hden i]
-            ring
+            let q := Complex.exp ((β : ℂ) * ((ε i : ℂ) - (μ : ℂ)))
+            have hq1 : q - 1 ≠ 0 := by
+              simpa only [q, Complex.ofReal_sub] using hden i
+            change q / (q - 1) = 1 + (q - 1)⁻¹
+            symm
+            apply (eq_div_iff hq1).2
+            rw [add_mul, one_mul, inv_mul_cancel₀ hq1] <;> ring
           · simp [FieldLabel.exchangeValue, Common.freeThermalPairValue, hij]
   | creation i =>
       cases D with
@@ -171,22 +176,21 @@ theorem grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue
             simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, Common.freeThermalPairValue,
               ite_true, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
               Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_one]
-            rw [show -(β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
-              -((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) by ring, Complex.exp_neg]
-            let q := Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ))
+            rw [show -(β : ℂ) * ((ε i : ℂ) - (μ : ℂ)) =
+              -((β : ℂ) * ((ε i : ℂ) - (μ : ℂ))) by ring, Complex.exp_neg]
+            let q := Complex.exp ((β : ℂ) * ((ε i : ℂ) - (μ : ℂ)))
             change q⁻¹ / (q⁻¹ - 1) * (-1) = (q - 1)⁻¹
             have hq : q ≠ 0 := Complex.exp_ne_zero _
-            have hq1 : q - 1 ≠ 0 := hden i
+            have hq1 : q - 1 ≠ 0 := by
+              simpa only [q, Complex.ofReal_sub] using hden i
             have hqi : q⁻¹ - 1 ≠ 0 := by
               intro h
-              apply hq1
-              rw [show q = 1 by
+              have heq : q = 1 := by
                 calc
                   q = (q⁻¹)⁻¹ := (inv_inv q).symm
-                  _ = 1 := by rw [sub_eq_zero.mp h, inv_one]]
-              simp
-            field_simp [hq, hq1, hqi]
-            ring
+                  _ = 1 := by rw [sub_eq_zero.mp h, inv_one]
+              exact hq1 (sub_eq_zero.mpr heq)
+            field_simp [hq, hq1, hqi] <;> ring
           · simp [FieldLabel.exchangeValue, Common.freeThermalPairValue, hij]
 
 end FreeThermalField
