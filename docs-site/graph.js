@@ -1,3 +1,4 @@
+import { searchCatalog } from "./catalog-search.js";
 import { buildGraphScene } from "./graph-layout.js";
 import { catalogData } from "./catalog-data.js";
 import { createGraphPresentation } from "./graph-presentation.js";
@@ -743,39 +744,7 @@ function populateControls() {
   }
 }
 
-function searchScore(entry, query) {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return null;
-  const name = entry.name.toLowerCase();
-  const base = declarationBaseName(entry.name).toLowerCase();
-  const moduleName = entry.module.toLowerCase();
-  const docs = (entry.docString ?? "").toLowerCase();
-  const tokens = needle.split(/\s+/).filter(Boolean);
-  const haystack = `${name} ${moduleName} ${docs}`;
-  if (!tokens.every((token) => haystack.includes(token))) return null;
-  if (name === needle) return 0;
-  if (base === needle) return 1;
-  if (name.startsWith(needle)) return 2;
-  if (base.startsWith(needle)) return 3;
-  const nameIndex = name.indexOf(needle);
-  if (nameIndex >= 0) return 10 + nameIndex / 1000;
-  if (moduleName.includes(needle)) return 20;
-  if (docs.includes(needle)) return 30;
-  return 40;
-}
-
-function findSearchResults(query) {
-  const ranked = [];
-  const entries = state.graphKind === "modules" ? state.catalog : visibleDeclarations().entries;
-  for (const entry of entries) {
-    const score = searchScore(entry, query);
-    if (score !== null) ranked.push({ entry, score });
-  }
-  ranked.sort((a, b) => a.score - b.score || a.entry.name.localeCompare(b.entry.name));
-  return ranked.slice(0, SEARCH_LIMIT).map(({ entry }) => entry);
-}
-
-function updateSearchActive() {
+function updateSearchActive(reveal = false) {
   const results = [...ui.searchResults.querySelectorAll(".search-result")];
   results.forEach((button, index) => {
     const active = index === state.searchIndex;
@@ -783,20 +752,22 @@ function updateSearchActive() {
     button.setAttribute("aria-selected", String(active));
   });
   const active = results[state.searchIndex];
+  if (active && reveal) active.scrollIntoView({ block: "nearest", inline: "nearest" });
   if (active) ui.search.setAttribute("aria-activedescendant", active.id);
   else ui.search.removeAttribute("aria-activedescendant");
 }
 
 function renderSearchResults() {
   const query = ui.search.value.trim();
-  state.searchResults = findSearchResults(query);
+  const entries = state.graphKind === "modules" ? state.catalog : visibleDeclarations().entries;
+  state.searchResults = searchCatalog(entries, query, SEARCH_LIMIT);
   ui.searchStatus.textContent = query && state.searchResults.length === 0
-    ? "No matches. Try a declaration name, module, or another keyword."
+    ? state.graphKind === "modules" ? "No matching modules." : "No matches. Try a declaration name, module, or another keyword."
     : "";
   state.searchIndex = state.searchResults.length > 0 ? 0 : -1;
   ui.searchResults.replaceChildren();
   if (!query || state.searchResults.length === 0) {
-    hideSearchResults();
+    hideSearchResults({ keepStatus: true });
     return;
   }
   state.searchResults.forEach((entry, index) => {
@@ -805,9 +776,16 @@ function renderSearchResults() {
     button.id = `search-result-${index}`;
     button.tabIndex = -1;
     button.setAttribute("role", "option");
-    button.append(element("strong", "", entry.name));
-    const context = entry.docString?.trim() || shortModule(entry.module);
-    button.append(element("small", "", `${shortModule(entry.module)}${context && context !== shortModule(entry.module) ? ` · ${context}` : ""}`));
+    const name = element("strong", "", entry.name);
+    const label = element("span", "search-result-label");
+    label.append(name);
+    if (state.graphKind !== "modules" && entry.kind) {
+      label.append(element("span", "search-result-kind", entry.kind));
+    }
+    button.append(label);
+    const context = state.graphKind === "modules" ? "" : shortModule(entry.module);
+    const description = [context, entry.docString?.trim()].filter(Boolean).join(" · ");
+    if (description) button.append(element("small", "", description));
     button.addEventListener("click", () => focusRoot(entry.name));
     button.addEventListener("mousemove", () => {
       state.searchIndex = index;
@@ -816,11 +794,13 @@ function renderSearchResults() {
     ui.searchResults.append(button);
   });
   ui.searchResults.hidden = false;
+  ui.searchResults.scrollTop = 0;
   ui.search.setAttribute("aria-expanded", "true");
   updateSearchActive();
 }
 
-function hideSearchResults() {
+function hideSearchResults({ keepStatus = false } = {}) {
+  if (!keepStatus) ui.searchStatus.textContent = "";
   ui.searchResults.hidden = true;
   ui.search.setAttribute("aria-expanded", "false");
   ui.search.removeAttribute("aria-activedescendant");
@@ -950,21 +930,34 @@ function bindEvents() {
     next.focus();
   });
   ui.search.addEventListener("input", renderSearchResults);
+  ui.searchForm.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !ui.searchForm.contains(event.relatedTarget)) hideSearchResults();
+  });
   ui.search.addEventListener("focus", () => { if (ui.search.value.trim()) renderSearchResults(); });
   ui.search.addEventListener("keydown", (event) => {
-    if (ui.searchResults.hidden) return;
+    if (event.isComposing) return;
+    if (ui.searchResults.hidden) {
+      if (event.key === "ArrowDown" && ui.search.value.trim()) {
+        event.preventDefault();
+        renderSearchResults();
+      }
+      return;
+    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       state.searchIndex = Math.min(state.searchResults.length - 1, state.searchIndex + 1);
-      updateSearchActive();
+      updateSearchActive(true);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       state.searchIndex = Math.max(0, state.searchIndex - 1);
-      updateSearchActive();
+      updateSearchActive(true);
     } else if (event.key === "Enter") {
       event.preventDefault();
       openActiveSearchResult();
-    } else if (event.key === "Escape") hideSearchResults();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      hideSearchResults();
+    }
   });
   ui.searchForm.addEventListener("submit", (event) => {
     event.preventDefault();

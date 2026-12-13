@@ -219,6 +219,7 @@ select:disabled {
 
 .search-result {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   gap: 3px;
   padding: 10px;
@@ -228,9 +229,16 @@ select:disabled {
   border: 0;
   border-radius: 5px;
 }
+.search-result-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+.search-result-kind { color: var(--map-muted, var(--muted)); font: 500 11px/1.5 var(--code-font); }
 .search-result:hover, .search-result.active { background: var(--hover); }
 .search-result strong { overflow-wrap: anywhere; font: 500 12px/1.55 var(--code-font); }
-.search-result small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.search-result small { min-width: 0; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 
 .graph-controls {
   display: grid;
