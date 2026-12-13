@@ -357,6 +357,31 @@ noncomputable def ExternalInsertionDiagram.vertexGraph {S : Finset (Fin N)}
     SimpleGraph (ExternalInsertionVertex E S) :=
   d.pairing.vertexGraph (externalInsertionVertexOfLeg (E := E))
 
+/-- The flattened leg order does not change the incident vertex. -/
+theorem ExternalInsertionDiagram.vertexDiagramLegEquiv_vertex {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (p : Fin (2 * (2 * S.card + E))) :
+    (d.vertexDiagramLegEquiv p).1.1 = externalInsertionVertexOfLeg p := by
+  rcases d with ⟨⟨l, P⟩, a, q, h⟩
+  change l = externalInsertionCombinedLabel a q at h
+  subst l
+  change (externalInsertionFlatLegEquiv a q p).1.1 = _
+  unfold externalInsertionFlatLegEquiv externalInsertionVertexOfLeg
+  simp only [Equiv.trans_apply]
+  cases externalInsertionLegEquiv E S p with
+  | inl e => rfl
+  | inr v => rcases v with ⟨v, k⟩; rfl
+
+/-- The ordered graph is just the intrinsic graph with its universal subtype removed. -/
+noncomputable def ExternalInsertionDiagram.vertexDiagramGraphIso {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    d.1.vertexGraph ≃g d.vertexGraph :=
+  d.1.pairing.vertexGraphTransportIso d.vertexDiagramLegEquiv.symm
+    Sigma.fst externalInsertionVertexOfLeg
+    (Equiv.subtypeUnivEquiv (fun v => Finset.mem_univ v))
+    (fun p => by
+      rw [← d.vertexDiagramLegEquiv_vertex, Equiv.apply_symm_apply] ; rfl)
+
 /-- A proper 1PI diagram has at least one interaction vertex and is irreducible
 under cuts of pairs internal to the interaction sector. -/
 def ExternalInsertionDiagram.IsOneParticleIrreducible {S : Finset (Fin N)}
