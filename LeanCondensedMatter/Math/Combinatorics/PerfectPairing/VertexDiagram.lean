@@ -140,13 +140,6 @@ theorem vertexWeight_eq_prod_vertexLabel_order {M : Type*} [CommMonoid M] {k : �
 
 variable [DecidableEq α]
 
-/-- Every partner preserves the component of its incident vertex. -/
-theorem componentBlock_partner (d : VertexDiagram Leg S)
-    (p : Σ v : ↥S, Leg (d.vertexLabel v)) :
-    d.vertexGraph.componentBlockOn p.1 =
-      d.vertexGraph.componentBlockOn (d.pairing.partner p).1 :=
-  PairingOn.vertexGraph_componentBlockOn_partner d.pairing Sigma.fst p
-
 /-- Include the legs above a subset of vertices into the ambient diagram. -/
 def includeLeg (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
     (Σ v : ↥B, Leg (d.vertexLabel ⟨v.1, h v.2⟩)) →
@@ -167,15 +160,9 @@ private theorem componentLeg_mem_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
     (p : Σ v : ↥S, Leg (d.vertexLabel v)) :
     p.1.1 ∈ B ↔ (d.pairing.partner p).1.1 ∈ B := by
-  constructor
-  · intro h
-    exact (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).1
-      ((d.componentBlock_partner p).symm.trans
-        ((d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).2 h))
-  · intro h
-    exact (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).1
-      ((d.componentBlock_partner p).trans
-        ((d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).2 h))
+  rw [← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB,
+    ← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB]
+  exact congrArg (· = B) (d.pairing.vertexGraph_componentBlockOn_partner Sigma.fst p) |>.to_iff
 
 /-- Restrict a diagram to a component of its vertex graph, using the invariant
 subtype of intrinsic legs above the component vertices. -/
