@@ -71,19 +71,6 @@ theorem lehmannDenominator_re
     (lehmannDenominator hbar omega eta energyGap).re = eta := by
   simp [lehmannDenominator]
 
-/-- A single causal Lehmann transition mode. -/
-noncomputable def lehmannMode
-    (hbar omega eta energyGap : ℝ) (t : ℝ) : ℂ :=
-  Complex.exp (-lehmannDenominator hbar omega eta energyGap * (t : ℂ))
-
-/-- Every single Lehmann mode is integrable on the causal half-line for `eta > 0`. -/
-theorem integrableOn_lehmannMode_Ioi_zero
-    (hbar omega eta energyGap : ℝ) (heta : 0 < eta) :
-    IntegrableOn (lehmannMode hbar omega eta energyGap) (Ioi 0) volume := by
-  unfold lehmannMode
-  apply integrableOn_exp_mul_complex_Ioi
-  simpa using neg_lt_zero.mpr heta
-
 /-- A nonzero switching rate makes every scalar Lehmann denominator nonzero. -/
 theorem lehmannDenominator_ne_zero
     (hbar omega eta energyGap : ℝ) (heta : eta ≠ 0) :
@@ -92,25 +79,6 @@ theorem lehmannDenominator_ne_zero
   have hre : eta = 0 := by
     simpa [lehmannDenominator] using congrArg Complex.re hzero
   exact heta hre
-
-/-- At positive switching rate, the inverse denominator is uniformly bounded by `1 / eta`. -/
-theorem norm_inv_lehmannDenominator_le
-    (hbar omega eta energyGap : ℝ) (heta : 0 < eta) :
-    ‖(lehmannDenominator hbar omega eta energyGap)⁻¹‖ ≤ 1 / eta := by
-  rw [norm_inv]
-  simpa [one_div] using one_div_le_one_div_of_le heta
-    (by simpa using
-      RCLike.re_le_norm (lehmannDenominator hbar omega eta energyGap))
-
-/-- The mode integral written in conventional resolvent-denominator form. -/
-theorem integral_lehmannMode_Ioi_zero_eq_resolvent
-    (hbar omega eta energyGap : ℝ) (heta : 0 < eta) :
-    (∫ t : ℝ in Ioi 0, lehmannMode hbar omega eta energyGap t) =
-      (lehmannDenominator hbar omega eta energyGap)⁻¹ := by
-  unfold lehmannMode
-  simpa using integral_exp_mul_complex_Ioi
-    (a := -lehmannDenominator hbar omega eta energyGap)
-    (by simpa using neg_lt_zero.mpr heta) 0
 
 /-- One scalar term in a Lehmann representation. -/
 noncomputable def lehmannTerm
@@ -196,51 +164,40 @@ noncomputable def adiabaticTimeTerm
   Complex.exp ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (t : ℂ)) *
     transition.timeTerm t
 
-/-- The switched integrand written directly from the canonical transition record. -/
-theorem adiabaticTimeTerm_eq_weight_mul_mode
-    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta : ℝ)
-    (τ : ℝ) :
-    transition.adiabaticTimeTerm omega eta τ =
-      transition.weight *
-        lehmannMode hbar omega eta
-          transition.energyGap τ := by
-  rw [adiabaticTimeTerm, timeTerm,
-    lehmannMode, lehmannDenominator]
-  rw [show
-      Complex.exp
-          ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (τ : ℂ)) *
-          (transition.weight *
-            Complex.exp
-              (Complex.I *
-                ((((transition.energyGap * τ) /
-                  hbar : ℝ)) : ℂ))) =
-        transition.weight *
-          (Complex.exp
-              ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (τ : ℂ)) *
-            Complex.exp
-              (Complex.I *
-                ((((transition.energyGap * τ) /
-                  hbar : ℝ)) : ℂ))) by ring]
-  rw [← Complex.exp_add]
+/-- Combine the switching phase and the ordered Lehmann phase into a single exponential. -/
+private theorem adiabaticTimeTerm_eq_weight_mul_exp
+    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta t : ℝ) :
+    transition.adiabaticTimeTerm omega eta t =
+      transition.weight * Complex.exp
+        (-lehmannDenominator hbar omega eta transition.energyGap * (t : ℂ)) := by
+  rw [adiabaticTimeTerm, timeTerm, mul_left_comm, ← Complex.exp_add, lehmannDenominator]
   congr 2
   push_cast
   ring
 
-/-- The causal integral of one switched transition is its canonical fixed-rate frequency term. -/
+/-- The causal integral of a switched transition is its fixed-rate frequency term. -/
 theorem integral_adiabaticTimeTerm_Ioi_zero
     {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta : ℝ)
     (hη : 0 < eta) :
-    (∫ τ : ℝ in Ioi 0,
-      transition.adiabaticTimeTerm omega eta τ) =
+    (∫ t : ℝ in Ioi 0, transition.adiabaticTimeTerm omega eta t) =
       transition.frequencyTerm omega eta := by
-  rw [setIntegral_congr_fun measurableSet_Ioi fun τ _ =>
-    adiabaticTimeTerm_eq_weight_mul_mode
-      transition omega eta τ]
-  rw [integral_const_mul]
-  rw [integral_lehmannMode_Ioi_zero_eq_resolvent
-    hbar omega eta
-      transition.energyGap hη]
-  rfl
+  simp_rw [adiabaticTimeTerm_eq_weight_mul_exp]
+  rw [integral_const_mul, integral_exp_mul_complex_Ioi
+    (a := -lehmannDenominator hbar omega eta transition.energyGap) (by simpa using hη)]
+  simp [frequencyTerm, lehmannTerm]
+
+/-- The absolute integral of a switched transition is independent of frequency and gap.
+The estimate is at fixed positive rate and is not uniform as the rate goes to zero. -/
+theorem integral_norm_adiabaticTimeTerm_Ioi_zero
+    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta : ℝ)
+    (hη : 0 < eta) :
+    (∫ t : ℝ in Ioi 0, ‖transition.adiabaticTimeTerm omega eta t‖) =
+      (1 / eta) * ‖transition.weight‖ := by
+  simp only [adiabaticTimeTerm, norm_mul, norm_timeTerm, Complex.norm_exp,
+    Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, zero_mul, mul_zero, sub_zero, zero_sub]
+  rw [integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
+  simp
 
 /-- Absolute weight summability permits exchanging the transition sum with the causal integral. -/
 theorem integral_tsum_adiabaticTimeTerm_Ioi_zero
@@ -252,69 +209,38 @@ theorem integral_tsum_adiabaticTimeTerm_Ioi_zero
   have hInt : ∀ j, IntegrableOn
       ((transition j).adiabaticTimeTerm omega eta) (Ioi 0) volume := by
     intro j
-    have hmode := integrableOn_lehmannMode_Ioi_zero
-      hbar omega eta (transition j).energyGap hη
-    have hweighted : IntegrableOn (fun t : ℝ =>
-        (transition j).weight * lehmannMode hbar omega eta (transition j).energyGap t)
-        (Ioi 0) volume :=
+    have hmode := integrableOn_exp_mul_complex_Ioi
+      (a := -lehmannDenominator hbar omega eta (transition j).energyGap)
+      (by simpa using hη) 0
+    simpa only [IntegrableOn, ← adiabaticTimeTerm_eq_weight_mul_exp] using
       hmode.const_mul (transition j).weight
-    apply hweighted.congr_fun
-    · intro t _
-      exact ((transition j).adiabaticTimeTerm_eq_weight_mul_mode omega eta t).symm
-    · exact measurableSet_Ioi
   have hSum : Summable fun j =>
       ∫ t : ℝ in Ioi 0, ‖(transition j).adiabaticTimeTerm omega eta t‖ := by
-    let C : ℝ := ∫ t : ℝ in Ioi 0,
-      ‖Complex.exp ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (t : ℂ))‖
-    apply (hweight.mul_left C).congr
-    intro j
-    symm
-    calc
-      (∫ t : ℝ in Ioi 0, ‖(transition j).adiabaticTimeTerm omega eta t‖) =
-          ∫ t : ℝ in Ioi 0, ‖(transition j).weight‖ *
-            ‖Complex.exp ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (t : ℂ))‖ := by
-        apply setIntegral_congr_fun measurableSet_Ioi
-        intro t _
-        simp only [adiabaticTimeTerm, norm_mul, norm_timeTerm]
-        ring
-      _ = ‖(transition j).weight‖ * C := by rw [integral_const_mul]
-      _ = C * ‖(transition j).weight‖ := by ring
+    simp_rw [integral_norm_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
+    exact hweight.mul_left (1 / eta)
   rw [← MeasureTheory.integral_tsum_of_summable_integral_norm
     (μ := volume.restrict (Ioi 0)) hInt hSum]
-  apply tsum_congr
-  intro j
-  exact (transition j).integral_adiabaticTimeTerm_Ioi_zero omega eta hη
+  exact tsum_congr fun j => (transition j).integral_adiabaticTimeTerm_Ioi_zero omega eta hη
 
-end LehmannTransitionData
-
-/-- Uniform comparison estimate for a single Lehmann term at positive switching rate. -/
-theorem norm_lehmannTerm_le
-    (hbar omega eta energyGap : ℝ) (weight : ℂ) (heta : 0 < eta) :
-    ‖lehmannTerm hbar omega eta energyGap weight‖ ≤
-      (1 / eta) * ‖weight‖ := by
-  unfold lehmannTerm
-  rw [norm_mul]
-  calc
-    ‖weight‖ * ‖(lehmannDenominator hbar omega eta energyGap)⁻¹‖ ≤
-        ‖weight‖ * (1 / eta) :=
-      mul_le_mul_of_nonneg_left
-        (norm_inv_lehmannDenominator_le hbar omega eta energyGap heta)
-        (norm_nonneg weight)
-    _ = (1 / eta) * ‖weight‖ := by ring
+/-- The fixed-rate resolvent contribution is bounded by the absolute time integral. -/
+theorem norm_frequencyTerm_le
+    {hbar : ℝ} (transition : LehmannTransitionData hbar) (omega eta : ℝ) (hη : 0 < eta) :
+    ‖transition.frequencyTerm omega eta‖ ≤ (1 / eta) * ‖transition.weight‖ := by
+  rw [← transition.integral_adiabaticTimeTerm_Ioi_zero omega eta hη,
+    ← transition.integral_norm_adiabaticTimeTerm_Ioi_zero omega eta hη]
+  exact norm_integral_le_integral_norm _
 
 /-- An absolutely summable family of canonical transition weights produces a summable
 fixed-rate frequency series at any strictly positive switching rate. -/
-theorem LehmannTransitionData.summable_frequencyTerm_of_pos
+theorem summable_frequencyTerm_of_pos
     {κ : Type*} {hbar : ℝ} (omega eta : ℝ)
     (transition : κ → LehmannTransitionData hbar)
     (hweight : Summable fun j => ‖(transition j).weight‖) (heta : 0 < eta) :
     Summable fun j => (transition j).frequencyTerm omega eta := by
   apply (hweight.mul_left (1 / eta)).of_norm_bounded
-  intro j
-  simpa [LehmannTransitionData.frequencyTerm] using
-    norm_lehmannTerm_le hbar omega eta
-      (transition j).energyGap (transition j).weight heta
+  exact fun j => (transition j).norm_frequencyTerm_le omega eta heta
 
+end LehmannTransitionData
 
 end
 end LinearResponse
