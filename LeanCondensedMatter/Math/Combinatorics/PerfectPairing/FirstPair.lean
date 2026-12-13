@@ -50,32 +50,6 @@ theorem Pairing.eraseZeroOrderIso_partner {n : ℕ} (pairing : Pairing (n + 1))
     pairing.partner (pairing.eraseZeroOrderIso i) := by
   exact (PairingOn.partner_splitRight _ pairing.isSplit_firstPair i).symm
 
-private theorem Pairing.eraseZeroPair_mem_pairs_iff {n : ℕ} (pairing : Pairing (n + 1))
-    (i k : Fin (2 * n)) :
-    (i, k) ∈ (pairing.eraseZeroPair).pairs ↔
-      ((pairing.eraseZeroOrderIso i : Fin (2 * (n + 1))),
-        (pairing.eraseZeroOrderIso k : Fin (2 * (n + 1)))) ∈ pairing.pairs := by
-  let e : Fin (2 * n) ↪o Fin (2 * (n + 1)) :=
-    OrderEmbedding.ofStrictMono (fun i => pairing.eraseZeroOrderIso i)
-      (fun _ _ h => pairing.eraseZeroOrderIso.strictMono h)
-  exact (pairing.eraseZeroPair.mem_pairs_map_iff pairing e
-    (fun i => (pairing.eraseZeroOrderIso_partner i).symm) i k).symm
-
-/-- The first endpoint of a normalized pair other than `firstPair` is a remaining position. -/
-private theorem Pairing.mem_pairs_firstEndpoint_mem_deletedPositions {n : ℕ}
-    (pairing : Pairing (n + 1))
-    {p : Fin (2 * (n + 1)) × Fin (2 * (n + 1))} (hp : p ∈ pairing.pairs)
-    (hne : p ≠ pairing.firstPair) :
-    p.1 ∈ deletedPositions (2 * n) (pairing.partner 0) := by
-  have hne' : (⟨p, hp⟩ : pairing.NormalizedPair) ≠
-      ⟨pairing.firstPair, pairing.firstPair_mem_pairs⟩ :=
-    fun h => hne (congrArg Subtype.val h)
-  have h := pairing.pairEndpoint_ne_of_normalizedPair_ne _ _ hne'
-  have hEnds := And.intro (h 0 0) (h 0 1)
-  simp only [pairEndpointAt_zero, pairEndpointAt_one] at hEnds
-  change p.1 ≠ 0 ∧ p.1 ≠ pairing.partner 0 at hEnds
-  simp [deletedPositions, hEnds.1, hEnds.2]
-
 /-- Map a pair of remaining positions to its original ambient positions. -/
 noncomputable def Pairing.eraseZeroPairEmbedding {n : ℕ} (pairing : Pairing (n + 1)) :
     (Fin (2 * n) × Fin (2 * n)) ↪
@@ -91,22 +65,27 @@ theorem Pairing.pairs_erase_firstPair_eq_map {n : ℕ} (pairing : Pairing (n + 1
   rw [Finset.map_eq_image]
   ext p
   simp only [Finset.mem_erase, Finset.mem_image]
+  let e : Fin (2 * n) ↪o Fin (2 * (n + 1)) :=
+    OrderEmbedding.ofStrictMono (fun i => pairing.eraseZeroOrderIso i)
+      (fun _ _ h => pairing.eraseZeroOrderIso.strictMono h)
+  have he : ∀ i, pairing.partner (e i) = e (pairing.eraseZeroPair.partner i) :=
+    fun i => (pairing.eraseZeroOrderIso_partner i).symm
   constructor
   · rintro ⟨hne, hp⟩
-    have h1 := pairing.mem_pairs_firstEndpoint_mem_deletedPositions hp hne
-    let e : Fin (2 * n) ↪o Fin (2 * (n + 1)) :=
-      OrderEmbedding.ofStrictMono (fun i => pairing.eraseZeroOrderIso i)
-        (fun _ _ h => pairing.eraseZeroOrderIso.strictMono h)
+    have h := pairing.pairEndpoint_ne_of_normalizedPair_ne ⟨p, hp⟩
+      ⟨pairing.firstPair, pairing.firstPair_mem_pairs⟩ (fun h => hne (congrArg Subtype.val h))
+    have h1 : p.1 ∈ deletedPositions (2 * n) (pairing.partner 0) :=
+      Finset.mem_erase.mpr ⟨h 0 1, Finset.mem_erase.mpr ⟨h 0 0, Finset.mem_univ _⟩⟩
     have hfirst : ∃ i, e i = p.1 := by
       refine ⟨pairing.eraseZeroOrderIso.symm ⟨p.1, h1⟩, ?_⟩
       change (↑(pairing.eraseZeroOrderIso (pairing.eraseZeroOrderIso.symm ⟨p.1, h1⟩)) :
         Fin (2 * (n + 1))) = p.1
       simp
     obtain ⟨q, hq⟩ := pairing.eraseZeroPair.exists_normalizedPairEmbedding_eq_of_firstEndpoint
-      pairing e (fun i => (pairing.eraseZeroOrderIso_partner i).symm) ⟨p, hp⟩ hfirst
+      pairing e he ⟨p, hp⟩ hfirst
     exact ⟨q.1, q.2, congrArg Subtype.val hq⟩
   · rintro ⟨pr, hpr, rfl⟩
-    refine ⟨?_, (pairing.eraseZeroPair_mem_pairs_iff pr.1 pr.2).1 hpr⟩
+    refine ⟨?_, (pairing.eraseZeroPair.mem_pairs_map_iff pairing e he pr.1 pr.2).2 hpr⟩
     intro heq
     have h0 : (pairing.eraseZeroOrderIso pr.1 : Fin (2 * (n + 1))) ≠ 0 :=
       (Finset.mem_erase.mp (Finset.mem_erase.mp (pairing.eraseZeroOrderIso pr.1).property).2).1
@@ -115,20 +94,6 @@ theorem Pairing.pairs_erase_firstPair_eq_map {n : ℕ} (pairing : Pairing (n + 1
 /-- The pairing on a two-element type. -/
 private def boolPairing : PairingOn Bool :=
   PairingOn.ofPartner (Equiv.swap false true) (by decide)
-
-private theorem boolPairing_unique (P : PairingOn Bool) : P = boolPairing := by
-  apply PairingOn.ext
-  apply Equiv.ext
-  intro b
-  cases b
-  · change P.partner false = true
-    cases h : P.partner false
-    · exact (P.partner_ne false h).elim
-    · rfl
-  · change P.partner true = false
-    cases h : P.partner true
-    · rfl
-    · exact (P.partner_ne true h).elim
 
 /-- Insert a new pair `(0, j)` ahead of a smaller pairing. -/
 noncomputable def Pairing.insertFirstPair {n : ℕ} (pairing : Pairing n) (j : Fin (2 * (n + 1)))
@@ -157,7 +122,12 @@ theorem Pairing.insertFirstPair_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 
   let e := deletedPositionsSumEquiv (2 * n) (pairing.partner 0) (pairing.partner_ne 0)
   have h := pairing.isSplit_firstPair
   change PairingOn.ofSplit e boolPairing (pairing.splitRight e h) = pairing
-  rw [← boolPairing_unique (pairing.splitLeft e h)]
+  have hleft : pairing.splitLeft e h = boolPairing := by
+    apply PairingOn.ext
+    apply Equiv.ext
+    intro b
+    cases b <;> exact Bool.eq_not_of_ne ((pairing.splitLeft e h).partner_ne _)
+  rw [← hleft]
   exact congrArg Subtype.val ((PairingOn.splitEquiv e).symm_apply_apply ⟨pairing, h⟩)
 
 /-- A pairing decomposes into the partner of `0` and the smaller pairing obtained by erasing it. -/
