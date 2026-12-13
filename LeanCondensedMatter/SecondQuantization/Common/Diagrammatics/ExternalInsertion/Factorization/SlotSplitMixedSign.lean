@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.FixedSlotSplitOrder
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder
 
 set_option linter.style.header false
@@ -17,6 +18,59 @@ namespace SecondQuantization
 namespace Common
 
 open Combinatorics
+
+/-- Each complementary vertex has four legs with identical comparison against
+any one support leg, so the fixed inter-sector inversion count is even. -/
+private theorem externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq_zero
+    {E N : ℕ} (T : Finset (Fin N)) :
+    let S := (Finset.univ : Finset (Fin N)) \ T
+    (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : Fin (2 * (2 * S.card)),
+      if externalInsertionOrderedSlotLegSplitting (E := E) T (Sum.inr j) <
+        externalInsertionOrderedSlotLegSplitting (E := E) T (Sum.inl i) then 1 else 0) % 2 = 0 := by
+  classical
+  intro S
+  let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
+  apply Nat.mod_eq_zero_of_dvd
+  rw [← Equiv.sum_comp (externalInsertionLegEquiv E T).symm]
+  refine Finset.dvd_sum fun leg _ => ?_
+  rw [← Equiv.sum_comp (FiniteIndex.evenBlockEquiv 2 S.card).symm]
+  refine Fintype.dvd_sum_equiv_sigma_of_dvd_card
+    (Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm _ ?_ (fun _ => by decide)
+  rintro ⟨w, k⟩ ⟨w', k'⟩ h
+  change w = w' at h
+  subst w'
+  let v : ↥(Finset.univ : Finset (Fin N)) := ⟨(order w).1, Finset.mem_univ _⟩
+  let p := externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
+    (Sum.inl ((externalInsertionLegEquiv E T).symm leg))
+  have hr (q : Fin 4) :
+      externalInsertionOrderedSlotLegSplitting (E := E) T
+        (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, q))) =
+          externalInsertionInteractionLeg (E := E) v q := by
+    simpa only [Equiv.apply_symm_apply] using
+      (externalInsertionOrderedSlotLegSplitting_right (E := E) T
+        ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, q)))
+  change (if externalInsertionOrderedSlotLegSplitting (E := E) T
+      (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, k))) < p then (1 : ℕ) else 0) =
+    (if externalInsertionOrderedSlotLegSplitting (E := E) T
+      (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, k'))) < p then 1 else 0)
+  rw [hr k, hr k']
+  cases leg with
+  | inl e =>
+      have hlt (q : Fin 4) : ¬ externalInsertionInteractionLeg (E := E) v q < p := by
+        dsimp only [p]
+        rw [externalInsertionSlotLegSplitting_external]
+        exact not_lt_of_ge (le_of_lt (externalInsertionExternalLeg_lt_interactionLeg e v q))
+      rw [if_neg (hlt k), if_neg (hlt k')]
+  | inr ul =>
+      rcases ul with ⟨u, l⟩
+      let u' : ↥(Finset.univ : Finset (Fin N)) := ⟨u.1, Finset.mem_univ _⟩
+      have hp : p = externalInsertionInteractionLeg (E := E) u' l :=
+        externalInsertionSlotLegSplitting_left_interaction (Finset.subset_univ T) u l
+      have hne : v ≠ u' := by
+        intro h
+        exact (Finset.mem_sdiff.mp (order w).2).2 ((congrArg Subtype.val h).symm ▸ u.2)
+      rw [hp]
+      simp only [externalInsertionInteractionLeg_lt_iff, hne, false_and, or_false]
 
 /-- The ambient time-order sign cancels the inter-sector crossing sign, leaving
 precisely the local external-support reordering sign. This is the sign identity
@@ -39,13 +93,10 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
       Equiv.Perm.sign
         (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))) := by
   intro S f localFixed mixedSplit htime
-  let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
   let fixedSplit :
       (Fin (2 * (2 * T.card + E)) ⊕ Fin (2 * (2 * S.card))) ≃
         Fin (2 * (2 * n + E)) :=
-    ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-      (FiniteIndex.evenBlockReindex 2 S order)).trans
-      (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
+    (externalInsertionOrderedSlotLegSplitting (E := E) T).trans
       (finCongr (by simp)).symm
   let fixedCount : ℕ :=
     ∑ i : Fin (2 * (2 * T.card + E)),
