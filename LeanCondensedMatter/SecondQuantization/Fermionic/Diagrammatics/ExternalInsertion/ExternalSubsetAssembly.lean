@@ -62,11 +62,9 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
   classical
   let S : Finset (Fin n) := Finset.univ
   let d : ExternalInsertionWickDiagram Mode E n := (ExternalInsertion.assembleDiagram π heven σ) S F
-  have hVac : HasNoVacuumComponent d.vertexGraph :=
-    (ExternalInsertion.hasNoVacuumComponent_assembleDiagram π heven σ) S F hconnected
-  have hpart : externalComponentPartition d.vertexGraph = π :=
-    ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph
-      (ExternalInsertion.componentPartition_assembleDiagram π heven σ S F hconnected)
+  have hfull := ExternalInsertion.componentPartition_assembleDiagram π heven σ S F hconnected
+  have hVac := ExternalInsertion.hasNoVacuumComponent_of_partition_eq π heven σ S d.vertexGraph hfull
+  have hpart := ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph hfull
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
     (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
@@ -86,7 +84,6 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
     have hB : C.1.toLeft = B.1 := by
       change (reindex.symm B).1.toLeft = B.1
       rw [← hblock, Equiv.apply_symm_apply]
-    have hfull := (ExternalInsertion.componentPartition_assembleDiagram π heven σ) S F hconnected
     have hsector : interactionSector C.1 = (ExternalInsertion.interactionBlock σ) S B :=
       (ExternalInsertion.componentInteractionSector_eq π heven σ) S d hfull C B hB
     have hcount : d.externalPairCount C = B.1.card / 2 :=
