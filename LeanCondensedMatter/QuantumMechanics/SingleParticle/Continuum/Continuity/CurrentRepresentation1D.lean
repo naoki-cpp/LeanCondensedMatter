@@ -88,7 +88,9 @@ theorem integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero
     (show Integrable (fun x => star (w x) * w x) volume from
       (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ)
         (w.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ)) w).integrable)]
-  simp [Complex.mul_re, Complex.mul_im, mul_comm]
+  have hzero (x : ℝ) : (star (w x) * w x).im = 0 := by
+    rw [mul_comm, Complex.star_def, Complex.mul_conj, Complex.ofReal_im]
+  simp [hzero]
 
 /-- A scalar-potential Schrödinger equation has zero whole-space probability-density rate for a
 Schwartz spatial wavefunction. -/
