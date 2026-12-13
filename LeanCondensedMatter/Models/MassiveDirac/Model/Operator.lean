@@ -32,21 +32,17 @@ open QuantumTheory
 /-- Canonical two-level Hilbert space on which the massive-Dirac matrices act. -/
 abbrev DiracHilbert := EuclideanSpace ℂ (Fin 2)
 
-/-- A `2 × 2` complex matrix as a bounded operator on the canonical two-level Hilbert space. -/
-noncomputable def matrixOperator (M : Matrix2) : DiracHilbert →L[ℂ] DiracHilbert :=
-  (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)) M
-
 /-- Bounded-operator realization of `polarPauliMatrix`. -/
 noncomputable def polarPauliOperator (a b d : ℂ) (θ : ℝ) :
     DiracHilbert →L[ℂ] DiracHilbert :=
-  matrixOperator (polarPauliMatrix a b d θ)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (polarPauliMatrix a b d θ)
 
 /-- A Cartesian Pauli operator with one common denominator, angle-independent scalar and mass
 numerators, and isotropic linear in-plane numerator reduces to `polarPauliOperator` after the polar
 substitution `pₓ = p cos θ`, `pᵧ = p sin θ`. -/
 theorem commonDenominatorPauliOperator_polar_eq
     (denominator energy mass : ℂ) (v p θ : ℝ) :
-    matrixOperator
+    (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
         ((denominator⁻¹ * energy) • (1 : Matrix2) +
           (denominator⁻¹ * ((v * (p * Real.cos θ) : ℝ) : ℂ)) • sigmaX +
           (denominator⁻¹ * ((v * (p * Real.sin θ) : ℝ) : ℂ)) • sigmaY +
@@ -56,50 +52,50 @@ theorem commonDenominatorPauliOperator_polar_eq
         (denominator⁻¹ * ((v * p : ℝ) : ℂ))
         (denominator⁻¹ * mass) θ := by
   unfold polarPauliOperator
-  apply congrArg matrixOperator
+  apply congrArg (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
   unfold polarPauliMatrix
   push_cast
   module
 
 /-- The clean massive-Dirac Hamiltonian as a bounded operator. -/
 noncomputable def hamiltonianOperator (v m px py : ℝ) : DiracHilbert →L[ℂ] DiracHilbert :=
-  matrixOperator (hamiltonian v m px py)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (hamiltonian v m px py)
 
 /-- Massive-Dirac velocity as a bounded operator in direction `μ`. -/
 noncomputable def velocityOperator
     (direction : Fin 2) (v : ℝ) : DiracHilbert →L[ℂ] DiracHilbert :=
-  matrixOperator (velocity direction v)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (velocity direction v)
 
 /-- Direction-indexed bounded adapter for the massive-Dirac charge-current vertex `j_μ = -e v_μ`. -/
 noncomputable def currentOperator
     (direction : Fin 2) (e v : ℝ) : DiracHilbert →L[ℂ] DiracHilbert :=
-  matrixOperator (current direction e v)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (current direction e v)
 
 /-- The bounded current vertex is electron charge times the bounded velocity in either direction. -/
 @[simp]
 theorem currentOperator_eq_charge_smul_velocityOperator
     (direction : Fin 2) (e v : ℝ) :
     currentOperator direction e v = (((-e : ℝ) : ℂ)) • velocityOperator direction v := by
-  unfold currentOperator velocityOperator current matrixOperator
+  unfold currentOperator velocityOperator current
   rw [map_smul]
 
 /-- Dimensionless in-plane Pauli vertex with direction-indexed coefficients. -/
 noncomputable def inPlanePauliVertexOperator
     (coefficients : Fin 2 → ℂ) : DiracHilbert →L[ℂ] DiracHilbert :=
-  coefficients 0 • matrixOperator sigmaX + coefficients 1 • matrixOperator sigmaY
+  coefficients 0 • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX + coefficients 1 • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY
 
 /-- The in-plane Pauli operator is the operator realization of the corresponding matrix sum. -/
 theorem inPlanePauliVertexOperator_eq_matrixOperator (coefficients : Fin 2 → ℂ) :
     inPlanePauliVertexOperator coefficients =
-      matrixOperator (coefficients 0 • sigmaX + coefficients 1 • sigmaY) := by
-  simp [inPlanePauliVertexOperator, matrixOperator, map_add, map_smul]
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (coefficients 0 • sigmaX + coefficients 1 • sigmaY) := by
+  simp [inPlanePauliVertexOperator, map_add, map_smul]
 
 /-- Canonical complex-linear embedding of in-plane coefficients into the Pauli-operator subspace. -/
 noncomputable def inPlanePauliVertexCLM :
     (Fin 2 → ℂ) →L[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) :=
   LinearMap.toContinuousLinearMap
-    ((LinearMap.proj 0 : (Fin 2 → ℂ) →ₗ[ℂ] ℂ).smulRight (matrixOperator sigmaX) +
-      (LinearMap.proj 1 : (Fin 2 → ℂ) →ₗ[ℂ] ℂ).smulRight (matrixOperator sigmaY))
+    ((LinearMap.proj 0 : (Fin 2 → ℂ) →ₗ[ℂ] ℂ).smulRight ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX) +
+      (LinearMap.proj 1 : (Fin 2 → ℂ) →ₗ[ℂ] ℂ).smulRight ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY))
 
 @[simp]
 theorem inPlanePauliVertexCLM_apply (coefficients : Fin 2 → ℂ) :
@@ -116,8 +112,8 @@ theorem inPlanePauliVertexCLM_injective :
         right 0 • sigmaX + right 1 • sigmaY := by
     apply (Matrix.toEuclideanCLM :
       Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).injective
-    change matrixOperator (left 0 • sigmaX + left 1 • sigmaY) =
-      matrixOperator (right 0 • sigmaX + right 1 • sigmaY)
+    change (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (left 0 • sigmaX + left 1 • sigmaY) =
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (right 0 • sigmaX + right 1 • sigmaY)
     simpa only [inPlanePauliVertexCLM_apply,
       inPlanePauliVertexOperator_eq_matrixOperator] using h
   have hAxis : Function.Injective inPlanePauliAxis := by
@@ -153,7 +149,7 @@ theorem inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliVertexOperator
   rw [inPlaneCurrentOperator,
     currentOperator_eq_charge_smul_velocityOperator,
     currentOperator_eq_charge_smul_velocityOperator]
-  unfold velocityOperator velocity inPlanePauliVertexOperator matrixOperator
+  unfold velocityOperator velocity inPlanePauliVertexOperator
   rw [map_smul, map_smul]
   simp [directionPauli, inPlanePauliAxis, InternalSpace.pauliBasis]
   module
@@ -185,25 +181,25 @@ theorem current_isHermitian (direction : Fin 2) (e v : ℝ) :
   unfold current
   exact (velocity_isHermitian direction v).smul (by simp [isSelfAdjoint_iff])
 
-/-- Transporting the Hermitian Hamiltonian through `Matrix.toEuclideanCLM` gives a self-adjoint
+/-- Transporting the Hermitian Hamiltonian through `(Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))` gives a self-adjoint
 bounded operator. -/
 theorem hamiltonianOperator_isSelfAdjoint (v m px py : ℝ) :
     IsSelfAdjoint (hamiltonianOperator v m px py) := by
-  simpa [hamiltonianOperator, matrixOperator] using
+  simpa [hamiltonianOperator] using
     (hamiltonian_isHermitian v m px py).isSelfAdjoint.map
       (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
 
 /-- The direction-indexed velocity operator is self-adjoint. -/
 theorem velocityOperator_isSelfAdjoint (direction : Fin 2) (v : ℝ) :
     IsSelfAdjoint (velocityOperator direction v) := by
-  simpa [velocityOperator, matrixOperator] using
+  simpa [velocityOperator] using
     (velocity_isHermitian direction v).isSelfAdjoint.map
       (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
 
 /-- The direction-indexed current operator is self-adjoint. -/
 theorem currentOperator_isSelfAdjoint (direction : Fin 2) (e v : ℝ) :
     IsSelfAdjoint (currentOperator direction e v) := by
-  simpa [currentOperator, matrixOperator] using
+  simpa [currentOperator] using
     (current_isHermitian direction e v).isSelfAdjoint.map
       (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
 

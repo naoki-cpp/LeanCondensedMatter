@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 import LeanCondensedMatter.Transport.Spectral.Eigenbasis
 import LeanCondensedMatter.Transport.Streda.TraceKernel
+import LeanCondensedMatter.Transport.Resolvent.Spectral
 
 set_option linter.style.header false
 
@@ -61,24 +62,19 @@ variable
   (system : BoundedFreeSystem H)
   (data : EnergyEigenbasisLehmannData system ι)
 
-/-- Side-indexed scalar resolvent factor on the `n`th energy eigenvector. -/
-noncomputable def stredaSpectralFactor
-    (side : SpectralSide) (energy broadening : ℝ) (n : ι) : ℂ :=
-  (spectralParameter side energy broadening - (data.energy n : ℂ))⁻¹
-
 /-- Nested finite eigenbasis sum for the canonical static Bastin trace integrand. -/
 noncomputable def regularizedBastinSpectralTraceSum
     (current₁ current₂ : H →L[ℂ] H)
     (energy broadening : ℝ) : ℂ :=
   ∑ m : ι,
-    (stredaSpectralFactor system data .retarded energy broadening m -
-      stredaSpectralFactor system data .advanced energy broadening m) *
+    (scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy m) -
+      scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy m)) *
       ((∑ n : ι,
-          (stredaSpectralFactor system data .retarded energy broadening n) ^ 2 *
+          (scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n)) ^ 2 *
             inner ℂ (data.basis m) (current₁ (data.basis n)) *
             inner ℂ (data.basis n) (current₂ (data.basis m))) -
         ∑ n : ι,
-          (stredaSpectralFactor system data .advanced energy broadening n) ^ 2 *
+          (scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n)) ^ 2 *
             inner ℂ (data.basis m) (current₂ (data.basis n)) *
             inner ℂ (data.basis n) (current₁ (data.basis m)))
 
@@ -132,21 +128,21 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   rw [sub_apply, inner_sub_right]
   have hside (side : SpectralSide) (n : ι) :
       spectralResolvent side system.hamiltonian.1 energy broadening (data.basis n) =
-        stredaSpectralFactor system data side energy broadening n • data.basis n := by
+        scalarResolventCoefficient (spectralParameter side energy broadening) (data.energy n) • data.basis n := by
     exact resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
       system data energy (side.regulator broadening)
       (side.regulator_ne_zero (ne_of_gt hbroadening)) n
   have hmiddle (side : SpectralSide) (n : ι) :
       ((spectralResolvent side system.hamiltonian.1 energy broadening) ^ 2) (data.basis n) =
-        (stredaSpectralFactor system data side energy broadening n) ^ 2 • data.basis n := by
+        (scalarResolventCoefficient (spectralParameter side energy broadening) (data.energy n)) ^ 2 • data.basis n := by
     exact resolvent_spectralParameterOfRegulator_sq_apply_energyEigenbasis_at_energy
       system data energy (side.regulator broadening)
       (side.regulator_ne_zero (ne_of_gt hbroadening)) n
   have hterminal : ∀ n : ι,
       retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening
           (data.basis n) =
-        (stredaSpectralFactor system data .retarded energy broadening n -
-          stredaSpectralFactor system data .advanced energy broadening n) • data.basis n := by
+        (scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n) -
+          scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n)) • data.basis n := by
     intro n
     unfold retardedAdvancedResolventDifference
     rw [sub_apply]
@@ -158,18 +154,18 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
       ((retardedResolvent system.hamiltonian.1 energy broadening) ^ 2)
       current₂
       (retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening)
-      (fun n => (stredaSpectralFactor system data .retarded energy broadening n) ^ 2)
-      (fun n => stredaSpectralFactor system data .retarded energy broadening n -
-        stredaSpectralFactor system data .advanced energy broadening n)
+      (fun n => (scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n)) ^ 2)
+      (fun n => scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n) -
+        scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n))
       (hmiddle .retarded) hterminal m m]
   rw [inner_mul_diagonal_mul_mul_diagonal
     data.basis current₂
       ((advancedResolvent system.hamiltonian.1 energy broadening) ^ 2)
       current₁
       (retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening)
-      (fun n => (stredaSpectralFactor system data .advanced energy broadening n) ^ 2)
-      (fun n => stredaSpectralFactor system data .retarded energy broadening n -
-        stredaSpectralFactor system data .advanced energy broadening n)
+      (fun n => (scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n)) ^ 2)
+      (fun n => scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n) -
+        scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n))
       (hmiddle .advanced) hterminal m m]
   ring
 

@@ -28,6 +28,26 @@ are introduced here. Downstream physics layers apply these primitives where an o
 is genuinely required.
 -/
 
+namespace Algebra
+
+/-- Trace of the ordered block between two supplied projectors, with independently
+chosen measured and source operators. The definition applies to matrices and
+bounded operators alike; it needs no idempotence or spectral hypotheses. -/
+def projectorBlockTrace {A R : Type*} [Mul A]
+    (trace : A → R) (target measured source perturbation : A) : R :=
+  trace (target * measured * source * perturbation)
+
+/-- Cyclicity exchanges the two ordered blocks without complex conjugation. -/
+theorem projectorBlockTrace_swap {A R : Type*} [Semigroup A]
+    (trace : A → R) (hcyclic : ∀ X Y, trace (X * Y) = trace (Y * X))
+    (target measured source perturbation : A) :
+    projectorBlockTrace trace target measured source perturbation =
+      projectorBlockTrace trace source perturbation target measured := by
+  simpa only [projectorBlockTrace, mul_assoc] using
+    hcyclic (target * measured) (source * perturbation)
+
+end Algebra
+
 namespace ContinuousLinearMap
 
 noncomputable section

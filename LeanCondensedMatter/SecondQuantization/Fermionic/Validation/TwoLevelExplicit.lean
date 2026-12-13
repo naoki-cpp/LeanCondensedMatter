@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Resolvent.Spectral
 import LeanCondensedMatter.SecondQuantization.Fermionic.Validation.FiniteToys
 
 set_option linter.style.header false
@@ -45,7 +46,7 @@ theorem twoLevel_scalarCurrent_spectralTraceSum
           ((spectralParameter .advanced energy broadening)⁻¹) ^ 2) := by
   classical
   have henergy (i : Fin 2) : twoLevelData.energy i = 0 := rfl
-  simp [regularizedBastinSpectralTraceSum, stredaSpectralFactor,
+  simp [regularizedBastinSpectralTraceSum, scalarResolventCoefficient,
     twoLevelScalarCurrent,
     henergy]
   ring

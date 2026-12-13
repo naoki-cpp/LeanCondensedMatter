@@ -161,14 +161,14 @@ theorem finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
   have htraceOne :
       finiteDimensionalOperatorTrace
           (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy) 0) = 1 := by
-    rw [bandProjectorOperator, matrixOperator, finiteDimensionalOperatorTrace_toEuclideanCLM,
+    rw [bandProjectorOperator, finiteDimensionalOperatorTrace_toEuclideanCLM,
       trace_bandProjector]
   have htraceZ :
       finiteDimensionalOperatorTrace
           (bandProjectorOperator .upper v m (metallicFermiRadius v m fermiEnergy) 0 *
-            matrixOperator sigmaZ) =
+            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ) =
         ((m / energy v m (metallicFermiRadius v m fermiEnergy) 0 : ℝ) : ℂ) := by
-    unfold bandProjectorOperator matrixOperator
+    unfold bandProjectorOperator
     rw [← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM,
       bandProjector_eq_pauliCombination, smul_mul_assoc, add_mul, one_mul]
     rw [show sigmaZ = InternalSpace.pauliBasis .z by rfl]
