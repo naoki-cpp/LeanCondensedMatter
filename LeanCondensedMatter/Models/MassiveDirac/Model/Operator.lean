@@ -137,8 +137,7 @@ noncomputable def inPlaneCurrentOperator
 /-- The operator realization is continuous in the complete in-plane coefficient vector. -/
 theorem continuous_inPlaneCurrentOperator (e v : ℝ) : Continuous (inPlaneCurrentOperator e v) := by
   unfold inPlaneCurrentOperator
-  exact ((continuous_apply 0).smul continuous_const).add
-    ((continuous_apply 1).smul continuous_const)
+  fun_prop
 
 /-- The physical in-plane current is the charge-velocity scale multiplying the corresponding
 in-plane Pauli vertex. -/
@@ -185,23 +184,20 @@ theorem current_isHermitian (direction : Fin 2) (e v : ℝ) :
 bounded operator. -/
 theorem hamiltonianOperator_isSelfAdjoint (v m px py : ℝ) :
     IsSelfAdjoint (hamiltonianOperator v m px py) := by
-  simpa [hamiltonianOperator] using
-    (hamiltonian_isHermitian v m px py).isSelfAdjoint.map
-      (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
+  exact (hamiltonian_isHermitian v m px py).isSelfAdjoint.map
+    (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
 
 /-- The direction-indexed velocity operator is self-adjoint. -/
 theorem velocityOperator_isSelfAdjoint (direction : Fin 2) (v : ℝ) :
     IsSelfAdjoint (velocityOperator direction v) := by
-  simpa [velocityOperator] using
-    (velocity_isHermitian direction v).isSelfAdjoint.map
-      (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
+  exact (velocity_isHermitian direction v).isSelfAdjoint.map
+    (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
 
 /-- The direction-indexed current operator is self-adjoint. -/
 theorem currentOperator_isSelfAdjoint (direction : Fin 2) (e v : ℝ) :
     IsSelfAdjoint (currentOperator direction e v) := by
-  simpa [currentOperator] using
-    (current_isHermitian direction e v).isSelfAdjoint.map
-      (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
+  exact (current_isHermitian direction e v).isSelfAdjoint.map
+    (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
 
 end
 
