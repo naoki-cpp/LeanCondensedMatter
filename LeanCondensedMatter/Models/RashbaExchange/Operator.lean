@@ -54,7 +54,7 @@ theorem hamiltonian_isHermitian (params : HamiltonianParameters) (px py : ℝ) :
 required by the generic finite-broadening Středa/Bastin layer. -/
 theorem hamiltonianOperator_isSelfAdjoint (params : HamiltonianParameters) (px py : ℝ) :
     IsSelfAdjoint (hamiltonianOperator params px py) := by
-  simpa [hamiltonianOperator, Matrix.toEuclideanCLM] using
+  simpa [hamiltonianOperator] using
     (hamiltonian_isHermitian params px py).isSelfAdjoint.map
       (Matrix.toEuclideanCLM :
         InternalSpace.PauliMatrix ≃⋆ₐ[ℂ]
