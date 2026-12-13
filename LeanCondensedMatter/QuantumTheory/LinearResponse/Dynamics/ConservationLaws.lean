@@ -31,10 +31,8 @@ variable (system : BoundedFreeSystem H)
 theorem commute_freePropagator_of_commute_hamiltonian
     (A : H →L[ℂ] H) (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     Commute (freePropagator system t) A := by
-  have hgenerator : Commute (schrodingerGenerator system) A := by
-    simpa [schrodingerGenerator] using
-      hA.smul_left (-(Complex.I / (system.hbar : ℂ)))
-  simpa [freePropagator_eq_exp] using (hgenerator.smul_left (t : ℂ)).exp_left
+  rw [freePropagator_eq_exp, schrodingerGenerator]
+  exact ((hA.smul_left _).smul_left _).exp_left
 
 /-- A bounded operator commuting with the Hamiltonian is fixed by Heisenberg evolution. -/
 theorem heisenbergEvolution_eq_self_of_commute_hamiltonian
@@ -92,12 +90,11 @@ theorem isStationary_toNormalizedFunctional_of_commute_hamiltonian
     (ρ : DensityOperator H) (hρ : Commute system.hamiltonian.1 ρ.op) :
     IsStationary (freePropagatorGroup system) ρ.toNormalizedFunctional := by
   intro t A
-  rw [DensityOperator.toNormalizedFunctional_apply,
-    DensityOperator.toNormalizedFunctional_apply]
-  rw [Unitary.conjStarAlgAut_star_apply,
+  rw [DensityOperator.toNormalizedFunctional_apply, DensityOperator.toNormalizedFunctional_apply,
+    Unitary.conjStarAlgAut_star_apply,
     ← ρ.expectation_unitaryConjugate (freePropagatorGroup system (Multiplicative.ofAdd t)) A]
-  exact congrArg (fun σ : DensityOperator H => σ.expectation A)
-    (evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ t)
+  change (evolveDensityOperator system ρ t).expectation A = _
+  rw [evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ]
 
 /-- A normalized real-energy eigenvector supplies a stationary physical
 rank-one density expectation, including on non-self-adjoint operators. -/
