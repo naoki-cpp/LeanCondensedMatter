@@ -63,13 +63,7 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
     let parts := VertexDiagram.componentDecompositionEquiv D
     have hπ : parts.1 = d.vertexGraph.componentPartition :=
       d.vertexDiagram_componentPartition
-    have hext : externalComponentPartition d.vertexGraph = π := by
-      apply Finpartition.eq_of_part_eq_on
-      intro i _
-      rw [externalComponentPartition_part_eq_toLeft_componentBlock]
-      change (d.vertexGraph.componentPartition.part (Sum.inl i)).toLeft = _
-      rw [hlayout, ExternalInsertion.vertexPartition_part_toLeft π heven σ,
-        ExternalInsertion.vertexEquiv_external π heven σ, ExternalInsertion.sourceEquiv_fst π heven]
+    have hext := ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph hlayout
     let r : d.vertexGraph.componentPartition.parts ≃ π.parts :=
       (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
         (Equiv.subtypeEquivRight (fun _ => by rw [hext]))
@@ -243,13 +237,7 @@ noncomputable def ExternalInsertion.fixedPartitionPhysicalSizeShuffleEquiv
         exact ⟨fun h => congrArg (reindex p) (Subtype.ext h),
           fun h => congrArg Subtype.val ((reindex p).injective h)⟩⟩
       invFun := fun v => by
-        have hp : externalComponentPartition v.1.1.vertexGraph = π := by
-          apply Finpartition.eq_of_part_eq_on
-          intro i _
-          rw [externalComponentPartition_part_eq_toLeft_componentBlock]
-          change (v.1.1.vertexGraph.componentPartition.part (Sum.inl i)).toLeft = _
-          rw [v.2, (ExternalInsertion.vertexPartition_part_toLeft π heven z.2),
-            (ExternalInsertion.vertexEquiv_external π heven z.2), (ExternalInsertion.sourceEquiv_fst π heven)]
+        have hp := ExternalInsertion.externalComponentPartition_eq π heven z.2 S v.1.1.vertexGraph v.2
         let p : P := ⟨v.1, hp⟩
         have ho : owner p = (fun i => (z.2.slotEquiv.symm i).1) := by
           funext i
