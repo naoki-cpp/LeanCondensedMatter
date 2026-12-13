@@ -220,13 +220,6 @@ normalization and orientation. -/
 def cellBlochPhase (params : Parameters) (k : ℝ) : ℂ :=
   blochPhase k params.period
 
-/-- The model-local one-cell phase/cosine bridge inherited from `Crystal.blochPhase`. -/
-theorem cellBlochPhase_add_inv_eq_two_cos (params : Parameters) (k : ℝ) :
-    cellBlochPhase params k + (cellBlochPhase params k)⁻¹ =
-      ((2 * Real.cos (k * params.period) : ℝ) : ℂ) := by
-  simpa [cellBlochPhase, mul_comm] using
-    (blochPhase_add_inv_eq_two_cos k params.period)
-
 /-- Reciprocal-lattice shifts preserve the one-cell Bloch phase whenever the model period is a
 translation in the ambient real-space lattice. This is the bridge from the model coordinate to the
 canonical `Crystal.reciprocalLattice`/Brillouin convention. -/
@@ -251,9 +244,9 @@ theorem BlochCondition.phase_form
     {params : Parameters} {energy k : ℝ} (h : BlochCondition params energy k) :
     (((2 * discriminant params energy : ℝ) : ℂ) =
       cellBlochPhase params k + (cellBlochPhase params k)⁻¹) := by
-  rw [cellBlochPhase_add_inv_eq_two_cos]
-  norm_cast
   rw [h]
+  simpa [cellBlochPhase, mul_comm] using
+    (blochPhase_add_inv_eq_two_cos k params.period).symm
 
 /-- An energy in the finite model lies in an allowed band exactly when the normalized
 discriminant has absolute value at most one. -/
