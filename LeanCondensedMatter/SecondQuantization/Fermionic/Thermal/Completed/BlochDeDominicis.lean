@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
@@ -380,7 +381,7 @@ theorem grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate
     (Common.grandCanonicalGibbsDensityOperator
       (Config := Occupation Mode) ε β μ hsum).expectation
         (completedCreate j * completedAnnihilate i) =
-      if i = j then 1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1) else 0 := by
+      if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
   have hpair := grandCanonicalGibbsDensityOperator_expectation_pair ε β μ hsum
     (Common.FieldLabel.creation j) (Common.FieldLabel.annihilation i)
   simp only [CompletedThermalLadder.operator_create, CompletedThermalLadder.operator_annihilate,
@@ -389,7 +390,8 @@ theorem grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate
   rw [hpair]
   by_cases hij : i = j
   · subst j
-    simp only [ite_true, mul_one]
+    simp only [ite_true, mul_one, Common.thermalOccupation, Complex.ofReal_inv,
+      Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
     rw [show -(β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
       -((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) by ring, Complex.exp_neg]
     have hne := Complex.exp_ne_zero ((β : ℂ) * ((ε i - μ : ℝ) : ℂ))
@@ -406,15 +408,9 @@ theorem grandCanonicalGibbsDensityOperator_expectation_completedNumberOperator
     (i : Mode) :
     (Common.grandCanonicalGibbsDensityOperator
       (Config := Occupation Mode) ε β μ hsum).expectation (completedNumberOperator i) =
-      Complex.exp (-(β : ℂ) * ((ε i - μ : ℝ) : ℂ)) /
-        (1 + Complex.exp (-(β : ℂ) * ((ε i - μ : ℝ) : ℂ))) := by
-  have hpair := grandCanonicalGibbsDensityOperator_expectation_pair
-    ε β μ hsum (Common.FieldLabel.creation i) (Common.FieldLabel.annihilation i)
-  simpa only [CompletedThermalLadder.operator_create,
-    CompletedThermalLadder.operator_annihilate,
-    Common.FieldLabel.kmsFactor,
-    Common.FieldLabel.exchangeValue,
-    completedCreate_comp_completedAnnihilate_eq_numberOperator, ↓reduceIte, mul_one] using hpair
+      (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
+  simpa only [completedCreate_comp_completedAnnihilate_eq_numberOperator, ite_true] using
+    grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate ε β μ hsum i i
 
 end
 end Fermionic
