@@ -263,6 +263,90 @@ theorem ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg
     rw [layout.legEquiv_interactionLeg]
     simp
 
+/-- The block selected by the increasing source-slot equivalence is
+precisely the part of the prescribed partition containing that source. -/
+@[simp]
+theorem ExternalInsertionBlockLayout.sourceEquiv_fst
+    (layout : ExternalInsertionBlockLayout E N) (e : Fin (2 * E)) :
+    ((layout.sourceEquiv e).1 : Finset (Fin (2 * E))) =
+      layout.partition.part e := by
+  rfl
+
+open Classical in
+/-- The ordinary partition of all vertices prescribed by the external blocks
+and their interaction fibers. The partition is independent of the labels and pairings. -/
+noncomputable def ExternalInsertionBlockLayout.vertexPartition
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
+    Finpartition (Finset.univ : Finset (ExternalInsertionVertex E S)) :=
+  Finpartition.ofSetoid {
+    r := fun v w => (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1
+    iseqv := ⟨fun _ => rfl, fun h => h.symm, fun h k => h.trans k⟩
+  }
+
+/-- The prescribed partition is the fiber partition of the vertex coordinates. -/
+theorem ExternalInsertionBlockLayout.mem_vertexPartition_part
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (v w : ExternalInsertionVertex E S) :
+    w ∈ (layout.vertexPartition S).part v ↔
+      (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
+  classical
+  unfold ExternalInsertionBlockLayout.vertexPartition
+  rw [Finpartition.mem_part_ofSetoid_iff_rel]
+  rfl
+
+/-- The external projection of a prescribed full vertex block is exactly
+the external partition block containing the same vertex. -/
+theorem ExternalInsertionBlockLayout.vertexPartition_part_toLeft
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (v : ExternalInsertionVertex E S) :
+    ((layout.vertexPartition S).part v).toLeft =
+      ((layout.vertexEquiv S v).1 : Finset (Fin (2 * E))) := by
+  classical
+  ext e
+  rw [Finset.mem_toLeft, layout.mem_vertexPartition_part,
+    layout.vertexEquiv_external]
+  change (layout.vertexEquiv S v).1 = (layout.sourceEquiv e).1 ↔ _
+  rw [eq_comm, Subtype.ext_iff, layout.sourceEquiv_fst]
+  exact layout.partition.part_eq_iff_mem (layout.vertexEquiv S v).1.2
+
+/-- Each prescribed full vertex part is identified by its external sector. -/
+noncomputable def ExternalInsertionBlockLayout.vertexPartitionEquiv
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
+    (layout.vertexPartition S).parts ≃ layout.partition.parts := by
+  classical
+  let π := layout.vertexPartition S
+  have hm (C : π.parts) : C.1.toLeft ∈ layout.partition.parts := by
+    obtain ⟨v, _, hv⟩ := π.part_surjOn C.2
+    rw [← hv, layout.vertexPartition_part_toLeft]
+    exact (layout.vertexEquiv S v).1.2
+  refine Equiv.ofBijective (fun C : π.parts => ⟨C.1.toLeft, hm C⟩) ⟨?_, ?_⟩
+  · intro C D h
+    obtain ⟨v, _, hC⟩ := π.part_surjOn C.2
+    obtain ⟨w, _, hD⟩ := π.part_surjOn D.2
+    have he : (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
+      apply Subtype.ext
+      rw [← layout.vertexPartition_part_toLeft S v,
+        ← layout.vertexPartition_part_toLeft S w, hC, hD]
+      exact congrArg Subtype.val h
+    apply Subtype.ext
+    rw [← hC]
+    apply (π.part_eq_iff_mem D.2).2
+    rw [← hD, layout.mem_vertexPartition_part]
+    exact he.symm
+  · intro B
+    obtain ⟨e, _, he⟩ := layout.partition.part_surjOn B.2
+    refine ⟨⟨π.part (Sum.inl e), π.part_mem.2 (Finset.mem_univ _)⟩, Subtype.ext ?_⟩
+    change (π.part (Sum.inl e)).toLeft = B.1
+    rw [layout.vertexPartition_part_toLeft, layout.vertexEquiv_external,
+      layout.sourceEquiv_fst, he]
+
+@[simp]
+theorem ExternalInsertionBlockLayout.vertexPartitionEquiv_apply
+    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+    (C : (layout.vertexPartition S).parts) :
+    ((layout.vertexPartitionEquiv S C : layout.partition.parts) :
+      Finset (Fin (2 * E))) = C.1.toLeft := rfl
+
 /-- Assemble a labelled Wick diagram from **independent, block-local**
 external-insertion diagrams.
 
