@@ -79,10 +79,8 @@ theorem heisenbergDerivation_symmetrizedProduct
     heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) A B) =
       LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h A) B +
         LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergDerivation ℏ h B) := by
-  simp only [LinearMap.symmetrizedProduct_eq, map_smul, map_add,
-    heisenbergDerivation_mul, ← smul_add]
-  congr 1
-  abel
+  simp only [heisenbergDerivation_apply, LinearMap.lie_symmetrizedProduct, smul_add,
+    map_smul, LinearMap.smul_apply]
 
 /-- Conventional current of an arbitrary observable `m` for a supplied velocity `v`,
 `J(v,m) = {v,m}/2`. This is the shared velocity-current vertex for charge
@@ -128,13 +126,8 @@ theorem dipoleDerivative_add_smul_one
     (ℏ : ℝ) (h X m : 𝒜) (a : ℂ) :
     dipoleDerivative ℏ h (X + a • (1 : 𝒜)) m =
       dipoleDerivative ℏ h X m + a • heisenbergDerivation ℏ h m := by
-  let F := (LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m
-  have hF : F 1 = m := by
-    change LinearMap.symmetrizedProduct (K := ℂ) (1 : 𝒜) m = m
-    rw [LinearMap.symmetrizedProduct_comm, LinearMap.symmetrizedProduct_one_right]
-  change heisenbergDerivation ℏ h (F (X + a • (1 : 𝒜))) =
-    heisenbergDerivation ℏ h (F X) + a • heisenbergDerivation ℏ h m
-  simp only [map_add, map_smul, hF]
+  simp only [dipoleDerivative, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
+    LinearMap.symmetrizedProduct_comm (1 : 𝒜) m, LinearMap.symmetrizedProduct_one_right]
 
 /-- A fixed linear measurement of the dipole derivative is invariant under every real
 coordinate shift exactly when it annihilates the source. For angular momentum, this
@@ -176,6 +169,20 @@ section FiniteSites
 
 variable {Site : Type*}
 
+/-- For the layer projection of Go et al. (https://arxiv.org/abs/2407.00517),
+Eqs. (9)–(13), an origin shift cancels in the summed proper-current response
+exactly when the measured total torque vanishes. Individual layers need not
+be origin independent. Only completeness of the layer projections is used. -/
+theorem sum_map_localized_dipoleDerivative_origin_invariant_iff [Fintype Site]
+    {B : Type*} [AddCommGroup B] [Module ℂ B]
+    (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜) (P : Site → 𝒜) (hP : ∑ z, P z = 1) :
+    (∀ a : ℝ, (∑ z, L (LinearMap.symmetrizedProduct (K := ℂ)
+      (dipoleDerivative ℏ h (X + (a : ℂ) • (1 : 𝒜)) m) (P z))) =
+      ∑ z, L (LinearMap.symmetrizedProduct (K := ℂ) (dipoleDerivative ℏ h X m) (P z))) ↔
+      L (heisenbergDerivation ℏ h m) = 0 := by
+  simp only [← map_sum, hP, LinearMap.symmetrizedProduct_one_right]
+  exact map_dipoleDerivative_origin_invariant_iff L ℏ h X m
+
 /-- Outgoing bond transport of an arbitrary observable, using the symmetric product
 of that observable with the charge-one bond current. For a partition by orthogonal
 site projections the bond generator uses only the corresponding hopping blocks.
@@ -208,18 +215,10 @@ theorem sum_finiteBondTransport_eq_neg_influx [Fintype Site]
     (hP : ∑ y : Site, P y = 1) (x : Site) :
     (∑ y : Site, finiteBondTransport ℏ h m P x y) =
       -LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h (P x)) m := by
-  classical
-  have hsum : (∑ y : Site, (P x * h * P y - P y * h * P x)) = P x * h - h * P x := by
-    simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
-      hP, mul_one, one_mul]
-  have hneg : (∑ y : Site, heisenbergScale ℏ • (P x * h * P y - P y * h * P x)) =
-      -heisenbergDerivation ℏ h (P x) := by
-    rw [← Finset.smul_sum, hsum, heisenbergDerivation_apply,
-      LieRing.of_associative_ring_bracket, ← smul_neg, neg_sub]
-  let F := (LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m
-  change (∑ y : Site, F (heisenbergScale ℏ • (P x * h * P y - P y * h * P x))) =
-    -F (heisenbergDerivation ℏ h (P x))
-  rw [← map_sum, hneg, map_neg]
+  unfold finiteBondTransport
+  simp only [LinearMap.symmetrizedProduct_comm (K := ℂ) _ m, ← map_sum, ← Finset.smul_sum,
+    Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hP, mul_one, one_mul,
+    heisenbergDerivation_apply, LieRing.of_associative_ring_bracket, ← map_neg, ← smul_neg, neg_sub]
 
 /-- Exact finite-site continuity with a source: the algebraic extension of
 Go et al. (2020), Appendix F, Eqs. (F1), (F3), (F4) and (F6).
