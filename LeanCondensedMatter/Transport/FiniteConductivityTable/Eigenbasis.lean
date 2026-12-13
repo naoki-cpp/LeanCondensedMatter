@@ -89,7 +89,9 @@ theorem displacementConductivity_eq
         system.hbar expectation D B ω η / (volume.volume : ℂ) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
     _ system expectation hstationary D rfl
-    (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul]) ω η hη]
+    (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul,
+      QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
+      QuantumTheory.ConservationLaw.heisenbergScale]) ω η hη]
   change finiteVolumeConductivityFromVectorPotential volume ω η
     (-(Complex.I * (ω : ℂ) - (η : ℂ)) *
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
