@@ -41,9 +41,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — physical commuting-localizer limit of the corrected-current response.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_smul_one` — scalar transported quantity has no localization-correction contribution to the retarded response.
 
-- `Combinatorics.BinaryShuffle.leftSlot_consRight` — canonical `@[simp]` recursion for left-slot coordinates when a right slot is prepended; it completes the public constructor computation rules of `BinaryShuffle`.
-- `Combinatorics.BinaryShuffle.rightSlot_consRight_zero` — canonical `@[simp]` evaluation of the new right-slot head at ambient position zero in `consRight`.
-- `Combinatorics.BinaryShuffle.rightSlot_consRight_succ` — canonical `@[simp]` successor recursion for right-slot coordinates of `consRight`; it is a stable shuffle normalization rule.
+- `Combinatorics.SlotShuffle.leftSlot_consRight` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.rightSlot_consRight_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.rightSlot_consRight_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `QuantumTheory.coe_bornProbability` — identifies the complex embedding of a measurable event's Born probability with the canonical density expectation of its effect.
 - `SecondQuantization.Common.analyticDysonPartitionFunction_zero` — canonical `@[simp]` zero-coupling specialization of the interacting analytic partition function to the finite pure-point Gibbs partition function.
 - `SecondQuantization.Common.completedPhaseMultiplier_apply` — canonical `@[simp]` coordinate-action rule for the isometric phase multiplier, exposing the public completed-Fock API.
@@ -130,15 +130,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.FamilySlotShuffle.orderedSimplexIntegral_cons` — public recursion law identifying the ordered-simplex integral of a constructed family shuffle with the corresponding binary head-versus-tail shuffled integral.
 - `intervalIntegral.orderedSimplexIntegral_const` — canonical closed-form evaluation of the ordered-simplex integral on constant integrands, giving the oriented simplex factor `β^n / n!`; retain as a mathematical endpoint even without a current code consumer.
 - `intervalIntegral.hasDerivAt_orderedSimplexIntegral_succ` — fundamental-theorem-of-calculus endpoint for ordered-simplex integrals: differentiation in the upper bound exposes the outermost time coordinate; retain as core analytic API even without a current code consumer.
-- `Combinatorics.BinaryShuffle.sum_succ_succ` — canonical recursion splitting a finite binary-shuffle sum by the side supplying the outermost slot.
-- `Combinatorics.BinaryShuffle.sum_zero_left` — canonical boundary evaluation of a shuffle sum when the left family is empty.
-- `Combinatorics.BinaryShuffle.sum_zero_right` — canonical boundary evaluation of a shuffle sum when the right family is empty.
+- `Combinatorics.SlotShuffle.sum_succ_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `Combinatorics.FamilySlotShuffle.cons_slotEquiv_succ` — canonical `[simp]` computation rule for tail-block coordinates under the recursive family-shuffle constructor.
-- `Combinatorics.BinaryShuffle.eq_allLeft` — canonical uniqueness theorem for the boundary type `BinaryShuffle m 0`; it underlies `zeroRightEquiv` and provides a direct rewrite to the unique all-left shuffle.
-- `Combinatorics.BinaryShuffle.eq_allRight` — canonical uniqueness theorem for the boundary type `BinaryShuffle 0 n`; it underlies `zeroLeftEquiv` and provides a direct rewrite to the unique all-right shuffle.
-- `Combinatorics.BinaryShuffle.leftSlot_consLeft_succ` — `[simp]` computation rule for recursive left-slot coordinates after a left outer step; it is part of the public recursive slot API used by shuffle-equivalence proofs.
-- `Combinatorics.BinaryShuffle.leftSlot_consLeft_zero` — `[simp]` computation rule identifying the newly inserted left outer slot with ambient slot zero.
-- `Combinatorics.BinaryShuffle.rightSlot_consLeft` — `[simp]` computation rule for right-slot coordinates after a left outer shuffle step; it is used in the recursive slot-equivalence proofs.
+- `Combinatorics.SlotShuffle.leftSlot_consLeft_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.leftSlot_consLeft_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.SlotShuffle.rightSlot_consLeft` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `BerryGeometry.PointwiseEigenbasisData.berryConnection_diagonal_im_eq_zero` — canonical gauge-local Berry-connection fact that each diagonal connection element is real; this is a physically meaningful endpoint derived from Hermiticity, not proof routing.
 - `BerryGeometry.PointwiseEigenbasisData.berryCurvature_swap` — canonical antisymmetry of pointwise Berry curvature under exchange of parameter directions.
 - `BerryGeometry.PointwiseEigenbasisData.berryConnection_offDiagonal_eq` — canonical first-order perturbation formula for the off-diagonal Berry connection relating eigenvector derivatives to Hamiltonian-derivative matrix elements and level spacings.
@@ -147,9 +143,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements` — canonical pointwise force-matrix representation of Berry curvature for a nondegenerate band, with self-adjoint directional Hamiltonian derivatives explicit; the clean massive-Dirac consumer uses this general spectral identity.
 - `Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin` — canonical identification of the increasing enumeration of ambient left slots with the slot-shuffle embedding; it identifies the canonical support-slot enumeration in binary shuffle constructions.
 - `Combinatorics.SlotShuffle.card_eq_choose` — canonical binomial-cardinality theorem for ambient order-preserving slot shuffles; it follows from the direct left-slot-set correspondence and supplies the recursive binary-shuffle equivalence.
-- `Combinatorics.BinaryShuffle.card_succ_succ` — natural Pascal recurrence for the recursively defined binary-shuffle type and the induction step underlying the closed binomial cardinality formula.
-- `Combinatorics.BinaryShuffle.card_zero_left` — canonical `[simp]` boundary stating uniqueness of a binary shuffle with no left slots.
-- `Combinatorics.BinaryShuffle.card_zero_right` — canonical `[simp]` boundary stating uniqueness of a binary shuffle with no right slots.
 - `LinearPMap.boundedSelfAdjointApproximation_commute` — reusable resolvent-approximation commutation theorem for arbitrary positive scales; its present private error-estimate consumer does not make the operator-theoretic statement implementation-only.
 - `LinearPMap.boundedEvolution_add_generator_of_commute` — reusable factorization law for bounded evolutions generated by commuting operators; retain the general operator theorem rather than inline it into one private estimate.
 - `QuantumTheory.LinearResponse.hasStaticLimit_lehmannTerm` — reusable scalar Lehmann-term continuity result at fixed nonzero switching rate.
@@ -407,7 +400,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components` — Fermionic pairing-level factorization of the relative shuffle sign and mixed contraction values into the external-component sign and component products, without conflating it with the full amplitude.
 - `SecondQuantization.Common.ExternalInsertionDiagram.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components` — Permutation-sign factorization relating the relative shuffle, global mixed-time order, and component-local orders; retain as the independent sign bridge.
 - `PowerSeries.coeff_one_logOf` — The first coefficient of the formal logarithm of a normalized complex power series equals its first original coefficient; retain as a general power-series identity.
-- `Combinatorics.BinaryShuffle.card_eq_choose` — canonical binomial-cardinality formula for recursively constructed binary shuffles. It is used source-level to prove the bijectivity of `BinaryShuffle.slotShuffleEquiv`, even though this proof-only dependency is absent from the compiled-consumer count.
 - `Combinatorics.PairingOn.isSplit_inr` — intrinsic closure of the right part of a split pairing, derived from the left-closure definition and the involutive partner map; retain this symmetric mathematical consequence as an independently usable split-pairing fact.
 - `Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn` — intrinsic finite-permutation formula identifying the connected contribution on the full index set with the sum over full cycles. Retain the combinatorial identity independently of its current private assignment-to-trace bridge.
 - `BerryGeometry.projectorCurvatureComplex_isSelfAdjoint` — pointwise reality of the projector-curvature trace for self-adjoint arguments, independent of periodicity or idempotence; the periodic Bloch curvature specializes this identity.
@@ -528,10 +520,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.prod_pairs_eq_prod_components` — generic product factorization over normalized pairing components, assuming kernel compatibility; independent of scalar evaluation weights.
 - `Combinatorics.sum_order_eq_mul_prod_sum_familyOrders` — finite-order sum factorization into a scalar and fiber-local order sums under shuffle-weight factorization, including empty fibers.
 - `Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions` — crossing parity for two local families presenting the ambient normalized pairs, combining local counts and position inversions without requiring a specific pairing assembly.
-- `Combinatorics.BinaryShuffle.leftSlot_strictMono` — strict order-preservation of left recursive slots; it supplies the canonical left component of the order-preserving binary-shuffle representation.
-- `Combinatorics.BinaryShuffle.rightSlot_strictMono` — strict order-preservation of right recursive slots, dual to the left identity and needed to construct the ambient slot shuffle.
-- `Combinatorics.BinaryShuffle.slotEquiv_injective` — injectivity of the recursive shuffle representation as an ambient slot equivalence; distinct recursive insertion histories cannot describe the same ordered interleaving.
-- `Combinatorics.BinaryShuffle.sum_slotShuffle` — canonical equivalence-based finite-sum reindexing between recursive binary shuffles and order-preserving ambient slot shuffles, used across ordered-simplex and diagrammatic integrations.
 - `Combinatorics.SlotShuffle.eq_of_leftSlots_eq` — uniqueness of an order-preserving slot shuffle from the set of its left positions; a substantial reconstruction principle reused by the family-shuffle decomposition.
 - `Combinatorics.FamilySlotShuffleTo.blockInversionCount_add_swap` — pairwise inversion-complement identity: the two block orientations together count every cross-block slot pair exactly once.
 - `Finpartition.bind_le` — independently refining every block always yields a refinement of the starting partition; this defines the inverse of the refinement-fiber equivalence.
@@ -592,7 +580,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `PolarRadialKernels.integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second` — Integrated first-harmonic recurrence for arbitrary radial weights, retaining the zero-argument case and finite cutoff without dividing by the Fourier argument.
 - `QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature` — Model-level identification of the isolated, unweighted ordered interband pole integral limit with the Berry-curvature coefficient under the explicit nondegeneracy and window hypotheses; not a full conductivity limit.
 - `QuantumTheory.im_inner_self_resolvent_apply` — Imaginary-part identity for the resolvent quadratic form of a bounded self-adjoint operator at any nonreal spectral parameter; the signed regulator and finite disorder ensemble are downstream applications.
-- `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue` — Grand-canonical KMS exchange factor identifies the normalized free two-field contraction under positive shifted thermal energies; a physical bridge rather than a proof-only scalar rearrangement.
 - `SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono` — Order preservation of the canonical external-support inclusion into the flattened fixed-order slot array; needed independently of any chosen pairing or sign.
 - `SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono` — Order preservation of the canonically enumerated vacuum-sector inclusion into the flattened ambient slot array; complements the external-support inclusion.
 
