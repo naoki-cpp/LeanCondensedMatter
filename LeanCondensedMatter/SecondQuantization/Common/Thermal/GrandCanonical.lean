@@ -63,12 +63,8 @@ theorem grandCanonicalPartitionFunction_eq_shifted
     grandCanonicalPartitionFunction (Config := Config) ε β μ =
       eigenbasisPartitionFunction
         (occupationEnergy (Config := Config) (fun i => ε i - μ)) β := by
-  unfold grandCanonicalPartitionFunction eigenbasisPartitionFunction
-  apply tsum_congr
-  intro n
-  change Real.exp (-β * grandCanonicalEnergy ε μ n) =
-    Real.exp (-β * occupationEnergy (fun i => ε i - μ) n)
-  rw [grandCanonicalEnergy_eq_shifted]
+  unfold grandCanonicalPartitionFunction
+  rw [funext (grandCanonicalEnergy_eq_shifted (Config := Config) ε μ)]
 
 /-- Grand-canonical Boltzmann summability is equivalent to summability
 for shifted one-particle energies. -/
@@ -77,12 +73,7 @@ theorem grandCanonicalGibbsSummable_iff_shifted
     EigenbasisGibbsSummable (grandCanonicalEnergy (Config := Config) ε μ) β ↔
       EigenbasisGibbsSummable
         (occupationEnergy (Config := Config) (fun i => ε i - μ)) β := by
-  have hE :
-      grandCanonicalEnergy (Config := Config) ε μ =
-        occupationEnergy (Config := Config) (fun i => ε i - μ) := by
-    funext n
-    exact grandCanonicalEnergy_eq_shifted ε μ n
-  rw [hE]
+  rw [funext (grandCanonicalEnergy_eq_shifted (Config := Config) ε μ)]
 
 /-- Summable grand-canonical Boltzmann weights have a strictly positive
 partition function. The vacuum ensures the occupation type is nonempty. -/
@@ -90,7 +81,7 @@ theorem grandCanonicalPartitionFunction_pos
     (ε : Mode → ℝ) (β μ : ℝ)
     (hsum : EigenbasisGibbsSummable (grandCanonicalEnergy (Config := Config) ε μ) β) :
     0 < grandCanonicalPartitionFunction (Config := Config) ε β μ := by
-  letI : Nonempty Config :=
+  let : Nonempty Config :=
     ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config)⟩
   exact eigenbasisPartitionFunction_pos
     (grandCanonicalEnergy (Config := Config) ε μ) β hsum
@@ -118,7 +109,7 @@ theorem grandCanonicalGibbsDensityOperator_apply_basis
       (eigenbasisGibbsProbability
         (grandCanonicalEnergy (Config := Config) ε μ) β n : ℂ) •
         completedBasisState n := by
-  letI : Nonempty Config :=
+  let : Nonempty Config :=
     ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config)⟩
   simpa [grandCanonicalGibbsDensityOperator, completedHilbertBasis_apply] using
     (eigenbasisGibbsDensityOperator_apply_basis
@@ -167,13 +158,8 @@ theorem grandCanonicalGibbsDensityOperator_shift_invariant
         (fun i => ε i + C) β (μ + C)
         ((grandCanonicalGibbsSummable_shift_iff (Config := Config) ε β μ C).2 hsum) =
       grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum := by
-  classical
-  apply DensityOperator.ext
-  apply continuousLinearMap_ext_completedBasis
-  intro n
-  rw [grandCanonicalGibbsDensityOperator_apply_basis,
-    grandCanonicalGibbsDensityOperator_apply_basis]
-  rw [grandCanonicalEnergy_shift_eq]
+  unfold grandCanonicalGibbsDensityOperator
+  simp only [grandCanonicalEnergy_shift_eq]
 
 end
 
