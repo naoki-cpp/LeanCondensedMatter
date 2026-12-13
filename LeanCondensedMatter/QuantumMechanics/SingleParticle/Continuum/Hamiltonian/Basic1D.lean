@@ -128,6 +128,18 @@ theorem l2ToTemperedDistribution1D_continuumH1Derivative1D
   rw [LinearEquiv.ofInjective_symm_apply]
   rfl
 
+/-- The first weak derivative of an `H²` wavefunction itself belongs to `H¹`. -/
+theorem continuumH1Derivative1D_mem_H1_of_H2
+    (ψ : continuumH2Domain1D) :
+    continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩ ∈
+      continuumSobolevDomain1D 1 := by
+  change TemperedDistribution.MemSobolev 1 2
+    (l2ToTemperedDistribution1D
+      (continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩))
+  rw [l2ToTemperedDistribution1D_continuumH1Derivative1D]
+  have hψ := (mem_continuumH2Domain1D_iff ψ.val).mp ψ.property
+  simpa using hψ.lineDerivOp (m := (1 : ℝ))
+
 private theorem continuumH2Laplacian_memSobolev_zero (ψ : continuumH2Domain1D) :
     TemperedDistribution.MemSobolev 0 2
       (Δ (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D))) := by
