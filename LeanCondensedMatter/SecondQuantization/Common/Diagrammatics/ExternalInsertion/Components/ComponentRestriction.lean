@@ -387,66 +387,55 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
   let vEquiv : ExternalInsertionVertex (d.externalPairCount B) T ≃ ↥B.1 :=
     (Equiv.sumCongr vLeft vRight).trans
       (Equiv.subtypeSum (p := fun v : ExternalInsertionVertex E S => v ∈ B.1)).symm
-  let iLeg :
-      {p : (Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
-        Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
-          (D.vertexLabel v)) // p.1.1 ∈ B.1} ≃
-        (Σ v : ↥B.1, Sum.elim (fun _ : ExternalLabel => PUnit)
-          (fun _ : InternalLabel => Fin 4) (K.vertexLabel v)) :=
-    { toFun := fun p => ⟨⟨p.1.1.1, p.2⟩, p.1.2⟩
-      invFun := fun p => ⟨D.includeLeg (D.vertexGraph.componentPartitionOn.le C.2) p, p.1.2⟩
-      left_inv := by rintro ⟨⟨⟨v, hv⟩, p⟩, hp⟩; rfl
-      right_inv := by rintro ⟨⟨v, hv⟩, p⟩; rfl }
-  let e := (d.componentBlockLegEquiv B).symm.trans
-    ((d.vertexDiagramLegEquiv.subtypeEquiv (fun p => by
-      rw [d.vertexDiagramLegEquiv_vertex, d.legInComponent_iff_vertex_mem B.2])).trans iLeg)
-  have hinclude (p : Fin (2 * (2 * T.card + d.externalPairCount B))) :
-      D.includeLeg (D.vertexGraph.componentPartitionOn.le C.2) (e p) =
-        d.vertexDiagramLegEquiv (d.componentDiagramLeg B p) := rfl
-  have hpair : (d.restrictComponent B).pairing = K.pairing.transport e := by
-    apply d.pairing.restrictAlongEquiv_eq
-    intro p
-    change d.pairing.partner (d.componentDiagramLeg B p) =
-      d.componentDiagramLeg B ((K.pairing.transport e).partner p)
-    apply d.vertexDiagramLegEquiv.injective
-    rw [← hinclude ((K.pairing.transport e).partner p)]
-    have h := D.restrictComponent_partner C.2 (e p)
-    rw [hinclude p] at h
-    change D.pairing.partner (d.vertexDiagramLegEquiv (d.componentDiagramLeg B p)) =
-      D.includeLeg (D.vertexGraph.componentPartitionOn.le C.2) (K.pairing.partner (e p)) at h
-    rw [show D.pairing = d.pairing.transport d.vertexDiagramLegEquiv.symm from
-      d.vertexDiagram_pairing, PairingOn.transport_partner, Equiv.symm_symm,
-      Equiv.symm_apply_apply] at h
-    simpa only [PairingOn.transport_partner, Equiv.apply_symm_apply] using h
   have hv (p : Fin (2 * (2 * T.card + d.externalPairCount B))) :
-      (e p).1 = vEquiv (externalInsertionVertexOfLeg p) := by
-    apply Subtype.ext
-    change (d.vertexDiagramLegEquiv (d.componentDiagramLeg B p)).1.1 = _
-    rw [d.vertexDiagramLegEquiv_vertex]
+      (vEquiv (externalInsertionVertexOfLeg p)).1 =
+        externalInsertionVertexOfLeg (d.componentDiagramLeg B p) := by
     obtain ⟨l, rfl⟩ := (externalInsertionLegEquiv (d.externalPairCount B) T).symm.surjective p
     rcases l with a | ⟨v, k⟩
-    · change externalInsertionVertexOfLeg
-        (d.componentDiagramLeg B (externalInsertionExternalLeg (d.externalPairCount B) T a)) =
-          (vEquiv (externalInsertionVertexOfLeg
-            (externalInsertionExternalLeg (d.externalPairCount B) T a))).1
+    · change (vEquiv (externalInsertionVertexOfLeg
+          (externalInsertionExternalLeg (d.externalPairCount B) T a))).1 =
+        externalInsertionVertexOfLeg
+          (d.componentDiagramLeg B (externalInsertionExternalLeg (d.externalPairCount B) T a))
       rw [d.componentDiagramLeg_external, externalInsertionVertexOfLeg_externalLeg,
         externalInsertionVertexOfLeg_externalLeg]
       rfl
-    · change externalInsertionVertexOfLeg
-        (d.componentDiagramLeg B (externalInsertionInteractionLeg (E := d.externalPairCount B) v k)) =
-          (vEquiv (externalInsertionVertexOfLeg
-            (externalInsertionInteractionLeg (E := d.externalPairCount B) v k))).1
+    · change (vEquiv (externalInsertionVertexOfLeg
+          (externalInsertionInteractionLeg (E := d.externalPairCount B) v k))).1 =
+        externalInsertionVertexOfLeg
+          (d.componentDiagramLeg B (externalInsertionInteractionLeg (E := d.externalPairCount B) v k))
       rw [d.componentDiagramLeg_interaction, externalInsertionVertexOfLeg_interactionLeg,
         externalInsertionVertexOfLeg_interactionLeg]
       rfl
-  let iso : (d.restrictComponent B).vertexGraph ≃g K.vertexGraph := by
-    have h := (d.restrictComponent B).pairing.vertexGraphTransportIso e
-      externalInsertionVertexOfLeg Sigma.fst vEquiv hv
-    rw [hpair, PairingOn.transport_symm_transport] at h
-    exact h
+  let lift (p : {i : Fin (2 * (2 * S.card + E)) //
+      externalInsertionVertexOfLeg i ∈ (↑B.1 : Set (ExternalInsertionVertex E S))}) :=
+    d.componentBlockLegEquiv B ⟨p.1, (d.legInComponent_iff_vertex_mem B.2 p.1).2 p.2⟩
+  have hlift (p : {i : Fin (2 * (2 * S.card + E)) //
+      externalInsertionVertexOfLeg i ∈ (↑B.1 : Set (ExternalInsertionVertex E S))}) :
+      d.componentDiagramLeg B (lift p) = p.1 :=
+    congrArg Subtype.val ((d.componentBlockLegEquiv B).symm_apply_apply _)
+  let hom : SimpleGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S)) d.vertexGraph →g
+      (d.restrictComponent B).vertexGraph :=
+    d.pairing.vertexGraphInduceHom (d.restrictComponent B).pairing
+      externalInsertionVertexOfLeg externalInsertionVertexOfLeg _ vEquiv.symm
+      vEquiv.symm.injective lift
+      (fun p => by
+        apply vEquiv.injective
+        apply Subtype.ext
+        rw [hv, hlift, Equiv.apply_symm_apply])
+      (fun p hp => by
+        apply (d.componentBlockLegEquiv B).symm.injective
+        apply Subtype.ext
+        change d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner (lift p)) =
+          d.componentDiagramLeg B (lift ⟨d.pairing.partner p.1, hp⟩)
+        rw [d.componentDiagramLeg_restrictComponent_pairing_partner, hlift, hlift])
+  let nativeHom : K.vertexGraph →g (d.restrictComponent B).vertexGraph :=
+    { toFun := vEquiv.symm
+      map_rel' := fun {u v} h => hom.map_adj (by
+        change d.vertexGraph.Adj u.1 v.1
+        exact d.vertexDiagramGraphIso.map_rel_iff'.mp ((D.restrictComponent_adj_iff C.2 u v).1 h)) }
   intro u v
-  exact (SimpleGraph.Iso.reachable_iff (φ := iso) (u := u) (v := v)).mp
-    ((parts.2 C).2.1 (iso u) (iso v))
+  simpa only [nativeHom, Equiv.symm_apply_apply] using
+    ((parts.2 C).2.1 (vEquiv u) (vEquiv v)).map nativeHom
 
 /-- The component-local leg embeddings, taken over every connected component, form the canonical
 order-preserving family shuffle onto the full ambient flattened-leg enumeration. -/
