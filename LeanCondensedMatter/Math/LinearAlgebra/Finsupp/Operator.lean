@@ -53,7 +53,15 @@ noncomputable def blockDiagonalLinear
       apply Finsupp.basisSingleOne.ext
       intro p
       simp [Finsupp.lift_apply, Finsupp.sum_single_index, Finset.smul_sum,
-        Finsupp.smul_single] }
+        Finsupp.smul_single]
+      apply Finset.sum_congr rfl
+      intro a _
+      ext i
+      by_cases h : label ((label.symm p).1, a) = i
+      · simp [Finsupp.mul_apply, Finsupp.smul_apply, Finsupp.single_apply, h,
+          smul_eq_mul]
+      · simp [Finsupp.mul_apply, Finsupp.smul_apply, Finsupp.single_apply, h,
+          smul_eq_mul] }
 
 /-- A coordinate vector is acted on by its own internal block. -/
 theorem blockDiagonalLinear_single
