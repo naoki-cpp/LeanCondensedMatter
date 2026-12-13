@@ -119,36 +119,17 @@ theorem completedCreate_isFormalAdjoint_completedAnnihilate (i : Mode) :
       rw [completedCreateDiagonal_pullback_eq]
       rfl
 
-/-- A basis-action formula determines the coordinates of the adjoint on its domain. -/
-private theorem adjoint_apply_of_basisState
-    (A : CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode)
-    (hdense : Dense ((A.domain : Submodule ℂ (CompletedFockSpace Mode)) :
-      Set (CompletedFockSpace Mode)))
-    (f : Occupation Mode → Occupation Mode) (w : Occupation Mode → ℂ)
-    (hmem : ∀ n, completedBasisState n ∈ A.domain)
-    (hbasis : ∀ n,
-      A ⟨completedBasisState n, hmem n⟩ = w n • completedBasisState (f n))
-    (y : A.adjoint.domain) (n : Occupation Mode) :
-    A.adjoint y n = star (w n) * (y : CompletedFockSpace Mode) (f n) := by
-  have h := ((A.adjoint_isFormalAdjoint hdense).symm
-    (⟨completedBasisState n, hmem n⟩ : A.domain) y)
-  rw [hbasis n] at h
-  change inner ℂ (w n • completedBasisState (f n)) (y : CompletedFockSpace Mode) =
-    inner ℂ (completedBasisState n) (A.adjoint y) at h
-  rw [inner_smul_left] at h
-  simp only [completedBasisState, Common.inner_completedBasisState_left] at h
-  exact h.symm
-
 private theorem completedCreate_adjoint_apply
     (i : Mode) (y : (completedCreate i).adjoint.domain) (n : Occupation Mode) :
     (completedCreate i).adjoint y n =
       (Real.sqrt (n i + 1 : ℝ) : ℂ) *
         (y : CompletedFockSpace Mode) (createOccupation i n) := by
-  simpa using
-    (adjoint_apply_of_basisState (completedCreate i) (completedCreate_denseDomain i)
-      (createOccupation i) (fun n => (Real.sqrt (n i + 1 : ℝ) : ℂ))
-      (fun n => completedBasisState_mem_completedCreateDomain i n)
-      (fun n => completedCreate_basisState i n _) y n)
+  have h := ((completedCreate i).adjoint_isFormalAdjoint (completedCreate_denseDomain i)).symm
+    (⟨completedBasisState n, completedBasisState_mem_completedCreateDomain i n⟩ :
+      (completedCreate i).domain) y
+  rw [completedCreate_basisState i n (completedBasisState_mem_completedCreateDomain i n)] at h
+  simpa only [inner_smul_left, completedBasisState, Common.inner_completedBasisState_left,
+    Complex.conj_ofReal] using h.symm
 
 private theorem completedCreate_adjoint_domain_le_annihilateDomain (i : Mode) :
     (completedCreate i).adjoint.domain ≤ completedAnnihilateDomain i := by
