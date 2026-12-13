@@ -126,11 +126,8 @@ noncomputable def inversePlanarRotation (angle : ℝ) (x : ℝ × ℝ) : ℝ × 
 theorem inversePlanarRotation_add (t s : ℝ) (x : ℝ × ℝ) :
     inversePlanarRotation (t + s) x =
       inversePlanarRotation t (inversePlanarRotation s x) := by
-  apply Prod.ext
-  · simp [inversePlanarRotation, Real.sin_add, Real.cos_add, smul_eq_mul]
-    ring
-  · simp [inversePlanarRotation, Real.sin_add, Real.cos_add, smul_eq_mul]
-    ring
+  apply Prod.ext <;>
+    simp [inversePlanarRotation, Real.sin_add, Real.cos_add, smul_eq_mul] <;> ring
 
 /-- Differentiate inverse rotations along an affine spatial line with a varying angle. -/
 private theorem inversePlanarRotation_affine_componentDerivatives
@@ -160,17 +157,6 @@ private theorem inversePlanarRotation_affine_componentDerivatives
     · simp
       ring
 
-/-- Infinitesimal inverse rotation of a point, allowing arbitrary real angular speed. -/
-private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : ℝ) :
-    HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x)
-      (speed • (x.2, -x.1)) 0 := by
-  have ht : HasDerivAt (fun t : ℝ => t * speed) speed 0 := by
-    simpa using (hasDerivAt_id (0 : ℝ)).mul_const speed
-  have h := inversePlanarRotation_affine_componentDerivatives x 0 ht
-  dsimp only at h
-  have hd := h.1.prodMk h.2
-  simpa [smul_eq_mul] using hd
-
 /-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
 The angular speed can depend on position; this theorem concerns a fixed position. -/
 theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
@@ -181,7 +167,12 @@ theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
       (speed • D (x.2, -x.1)) 0 := by
   have hbase : inversePlanarRotation (0 * speed) x = x := by
     simp [inversePlanarRotation]
-  have hpath := hasDerivAt_inversePlanarRotation_zero x speed
+  have ht : HasDerivAt (fun t : ℝ => t * speed) speed 0 := by
+    simpa using (hasDerivAt_id (0 : ℝ)).mul_const speed
+  have hpath : HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x)
+      (speed • (x.2, -x.1)) 0 := by
+    simpa [inversePlanarRotation, Pi.add_def] using
+      (ht.cos.smul_const x).add (ht.sin.smul_const (x.2, -x.1))
   rw [← D.map_smul]
   exact HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := ℝ × ℝ) (E := W)
     (l := ψ) (l' := D) (f := fun t : ℝ => inversePlanarRotation (t * speed) x)
