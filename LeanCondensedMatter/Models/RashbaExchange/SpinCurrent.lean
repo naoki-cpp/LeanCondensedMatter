@@ -84,7 +84,7 @@ noncomputable def rashbaSpinChargePointChannel
     (measured source : Fin 2) (px py : ℝ) :
     ResponseChannel (EuclideanSpace ℂ (Fin 2)) :=
   ResponseChannel.fixed
-    (Matrix.toEuclideanCLM (ConservationLaw.conventionalCurrent
+    ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (ConservationLaw.conventionalCurrent
       (velocityOperator params measured px py)
       (QuantumTheory.SpinHalf.spinMatrix spinScale component)))
     (currentBoundedOperator params source px py)
@@ -96,7 +96,7 @@ theorem rashbaSpinChargePointChannel_z_origin_measured
     (rashbaSpinChargePointChannel params spinScale
       (QuantumTheory.SpinHalf.cartesianBasisVector .z)
       measured source 0 0).measured = 0 := by
-  change Matrix.toEuclideanCLM
+  change (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
     (ConservationLaw.conventionalCurrent
       (velocityOperator params measured 0 0)
       (QuantumTheory.SpinHalf.spinMatrix spinScale
