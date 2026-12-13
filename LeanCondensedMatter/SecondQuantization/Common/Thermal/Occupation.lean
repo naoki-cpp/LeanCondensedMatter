@@ -60,5 +60,64 @@ def freeThermalPairValue {Mode : Type*} [DecidableEq Mode]
   | .annihilation _, .annihilation _ => 0
   | .creation _, .creation _ => 0
 
+/-- The common KMS ratio gives the same occupation kernel in either statistics.
+The denominator condition excludes the singular Bose factor. -/
+theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
+    {Mode : Type*} [DecidableEq Mode] (s : Statistics) (ε : Mode → ℝ)
+    (β : ℝ) (hden : ∀ i, Complex.exp ((β : ℂ) * (ε i : ℂ)) -
+      (s.zetaInt : ℂ) ≠ 0) (C D : FieldLabel Mode) :
+    (C.kmsFactor ε β / (C.kmsFactor ε β - (s.zetaInt : ℂ))) *
+      FieldLabel.exchangeValue s C D = freeThermalPairValue s ε β C D := by
+  cases C with
+  | annihilation i =>
+    cases D with
+    | annihilation j => simp [FieldLabel.exchangeValue, freeThermalPairValue]
+    | creation j =>
+      by_cases hij : i = j
+      · subst j
+        let q := Complex.exp ((β : ℂ) * (ε i : ℂ))
+        have hd : q - (s.zetaInt : ℂ) ≠ 0 := hden i
+        simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, freeThermalPairValue,
+          ite_true, mul_one, thermalOccupation_eq_inv_sub, Complex.ofReal_inv,
+          Complex.ofReal_sub, Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
+        change q / (q - (s.zetaInt : ℂ)) =
+          1 + (s.zetaInt : ℂ) * (q - (s.zetaInt : ℂ))⁻¹
+        symm
+        apply (eq_div_iff hd).2
+        rw [add_mul, one_mul, mul_assoc, inv_mul_cancel₀ hd, mul_one]
+        ring
+      · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
+  | creation i =>
+    cases D with
+    | creation j => simp [FieldLabel.exchangeValue, freeThermalPairValue]
+    | annihilation j =>
+      by_cases hij : i = j
+      · subst j
+        let q := Complex.exp ((β : ℂ) * (ε i : ℂ))
+        have hq : q ≠ 0 := Complex.exp_ne_zero _
+        have hd : q - (s.zetaInt : ℂ) ≠ 0 := hden i
+        have he : q⁻¹ - (s.zetaInt : ℂ) =
+            -(s.zetaInt : ℂ) * (q - (s.zetaInt : ℂ)) / q := by
+          apply (eq_div_iff hq).2
+          rw [sub_mul, inv_mul_cancel₀ hq]
+          cases s <;> simp <;> ring
+        have hz : (s.zetaInt : ℂ) ≠ 0 := by cases s <;> simp
+        have hdi : q⁻¹ - (s.zetaInt : ℂ) ≠ 0 := by
+          rw [he]
+          exact div_ne_zero (mul_ne_zero (neg_ne_zero.mpr hz) hd) hq
+        simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, freeThermalPairValue,
+          ite_true, thermalOccupation_eq_inv_sub, Complex.ofReal_inv, Complex.ofReal_sub,
+          Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
+        rw [show -(β : ℂ) * (ε i : ℂ) = -((β : ℂ) * (ε i : ℂ)) by ring,
+          Complex.exp_neg]
+        change q⁻¹ / (q⁻¹ - (s.zetaInt : ℂ)) *
+          (match s with | .boson => (-1 : ℂ) | .fermion => 1) =
+            (q - (s.zetaInt : ℂ))⁻¹
+        rw [he]
+        cases s <;> simp only [Statistics.zetaInt_boson, Statistics.zetaInt_fermion,
+          Int.cast_one, Int.cast_neg] at hd hdi ⊢ <;>
+          field_simp [hq, hd, hdi] <;> ring
+      · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
+
 end
 end SecondQuantization.Common
