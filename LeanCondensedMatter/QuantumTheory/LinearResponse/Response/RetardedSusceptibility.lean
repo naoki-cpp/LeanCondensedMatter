@@ -160,20 +160,8 @@ theorem commutatorSusceptibility_eq_timeDifference_of_stationary
     (A B : H →L[ℂ] H) (t s : ℝ) :
     commutatorSusceptibility U hbar expectation A B t s =
       commutatorSusceptibility U hbar expectation A B (t - s) 0 := by
-  rw [commutatorSusceptibility, commutatorSusceptibility]
-  simp only [heisenbergEvolution_zero]
-  apply congrArg (fun z : ℂ => (Complex.I / (hbar : ℂ)) * z)
-  calc
-    expectation
-        ⁅heisenbergEvolution U t A,
-          heisenbergEvolution U s B⁆ =
-      expectation
-        (heisenbergEvolution U s
-          ⁅heisenbergEvolution U (t - s) A, B⁆) := by
-        rw [lie_heisenbergEvolution_eq_relativeTime]
-    _ = expectation
-        ⁅heisenbergEvolution U (t - s) A, B⁆ :=
-      hstationary s ⁅heisenbergEvolution U (t - s) A, B⁆
+  rw [commutatorSusceptibility, commutatorSusceptibility, heisenbergEvolution_zero,
+    lie_heisenbergEvolution_eq_relativeTime, hstationary s]
 
 /-- Under stationarity, the retarded kernel is the causal extension of a one-time-difference
 susceptibility. -/
@@ -185,13 +173,8 @@ theorem retardedSusceptibility_eq_timeDifference_of_stationary
       if 0 ≤ t - s then
         commutatorSusceptibility U hbar expectation A B (t - s) 0
       else 0 := by
-  by_cases h : s ≤ t
-  · have hdiff : 0 ≤ t - s := sub_nonneg.mpr h
-    simp [retardedSusceptibility, h, hdiff,
-      commutatorSusceptibility_eq_timeDifference_of_stationary
-        U hbar expectation hstationary A B t s]
-  · have hdiff : ¬ 0 ≤ t - s := fun hnonneg => h (sub_nonneg.mp hnonneg)
-    simp [retardedSusceptibility, h, hdiff]
+  simp only [retardedSusceptibility, sub_nonneg,
+    commutatorSusceptibility_eq_timeDifference_of_stationary U hbar expectation hstationary A B t s]
 
 /-- The retarded response kernel is complex-bilinear in the measured and source operators. -/
 noncomputable def retardedSusceptibilityBilinearMap
