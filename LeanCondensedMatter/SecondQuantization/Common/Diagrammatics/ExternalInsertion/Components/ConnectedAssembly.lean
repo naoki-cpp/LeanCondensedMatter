@@ -57,27 +57,19 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
     have hf := (ExternalInsertion.assembleDiagram_injective π heven σ) S hd
     funext B
     exact Subtype.ext (congrFun hf B)
-  · rintro ⟨⟨d, hVac⟩, hlayout⟩
+  · rintro ⟨⟨d, _⟩, hlayout⟩
     let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
     let parts := VertexDiagram.componentDecompositionEquiv D
     have hπ : parts.1 = d.vertexGraph.componentPartition :=
       d.vertexDiagram_componentPartition
-    have hext : externalComponentPartition d.vertexGraph = π := by
-      apply Finpartition.eq_of_part_eq_on
-      intro i _
-      rw [externalComponentPartition_part_eq_toLeft_componentBlock]
-      change (d.vertexGraph.componentPartition.part (Sum.inl i)).toLeft = _
-      rw [hlayout, (ExternalInsertion.vertexPartition_part_toLeft π heven σ),
-        (ExternalInsertion.vertexEquiv_external π heven σ), (ExternalInsertion.sourceEquiv_fst π heven)]
     let r : d.vertexGraph.componentPartition.parts ≃ π.parts :=
-      (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
-        (Equiv.subtypeEquivRight (fun _ => by rw [hext]))
+      (Equiv.subtypeEquivRight (fun _ => by rw [hlayout])).trans
+        (ExternalInsertion.vertexPartitionEquiv π heven σ S)
     let C (B : π.parts) := r.symm B
     have hC (B : π.parts) : (C B).1.toLeft = B.1 := by
-      have h := vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac (C B)
-      change ((r (C B) : π.parts) : Finset (Fin (2 * E))) = _ at h
-      rw [show r (C B) = B from r.apply_symm_apply B] at h
-      exact h.symm
+      have h := congrArg Subtype.val (r.apply_symm_apply B)
+      change (C B).1.toLeft = B.1 at h
+      exact h
     let c (B : π.parts) : parts.1.parts :=
       ⟨(C B).1, by rw [hπ]; exact (C B).2⟩
     have hmem (B : π.parts) (v : ExternalInsertionVertex E S) :
