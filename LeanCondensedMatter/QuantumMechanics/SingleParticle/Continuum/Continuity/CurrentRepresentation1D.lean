@@ -38,7 +38,7 @@ theorem integrable_probabilityCurrentValue1D_of_l2
     Integrable (fun x => probabilityCurrentValue1D ℏ κ (ψ x) (χ x)) volume := by
   have h := Complex.imCLM.integrable_comp (MeasureTheory.L2.integrable_inner (𝕜 := ℂ) ψ χ)
   simpa only [probabilityCurrentValue1D, probabilityCurrentPairingValue, RCLike.inner_apply,
-    Complex.imCLM_apply, Complex.star_def] using h.const_mul (2 * κ / ℏ)
+    Complex.imCLM_apply, Complex.star_def, mul_comm] using h.const_mul (2 * κ / ℏ)
 
 /-- A Sobolev wavefunction of order one has an integrable probability current, with its unique
 weak derivative as the second argument of the existing pointwise current. -/
