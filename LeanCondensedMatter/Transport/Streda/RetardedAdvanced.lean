@@ -4,7 +4,7 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Retarded-advanced Fermi-surface trace channel
+# Retarded–advanced trace channel of the conventional Smrčka–Středa I term
 
 This module isolates the finite-dimensional two-Green trace block
 
@@ -12,13 +12,15 @@ This module isolates the finite-dimensional two-Green trace block
 Tr[J_meas G_left Γ G_right]
 ```
 
-that carries the retarded-advanced (RA) part of the Středa Fermi-surface response.  The supplied
+that carries the retarded–advanced (RA) part of the conventional I contribution. The supplied
 Green operators and source vertex are kept independent, so downstream disorder approximations can
 reuse this algebra without being identified with the exact clean resolvent.
 
-For arbitrary measured/source vertices, the clean regularized Smrčka–Středa surface primitive trace
-is exactly the RA block minus an explicit same-side RR/AA half-sum.  No same-side term is dropped,
-and no disorder, zero-broadening, DC, or thermodynamic-limit claim is made here.
+The conventional I primitive is RA minus the same-side RR/AA half-sum. Only its vertex-symmetric
+part has the overlap-free surface form; the antisymmetric part is the overlap. See Bonbien and
+Manchon, [arXiv:2005.04678](https://arxiv.org/abs/2005.04678), Eqs. (6), (8a), (9) and (11).
+Here the common ℏ/(2π) prefactor is omitted and the primitive multiplies `-f′`.
+These are trace identities, not a disorder approximation or a DC or thermodynamic limit.
 -/
 
 namespace QuantumTheory
@@ -38,6 +40,16 @@ noncomputable def twoGreenVertexTraceKernel
   finiteDimensionalOperatorTrace
     (measuredVertex * leftGreen * sourceVertex * rightGreen)
 
+/-- Cyclicity exchanges the two vertex–Green pairs. Swapping only the vertices is
+therefore a symmetry for equal Green operators, not in general for an RA block. -/
+theorem twoGreenVertexTraceKernel_swap_pairs
+    (X L Y M : H →L[ℂ] H) :
+    twoGreenVertexTraceKernel X L Y M =
+      twoGreenVertexTraceKernel Y M X L := by
+  unfold twoGreenVertexTraceKernel
+  simpa only [mul_assoc] using
+    (finiteDimensionalOperatorTrace_mul_comm (H := H) (X * L) (Y * M))
+
 /-- Explicit same-side half-sum accompanying the RA block for arbitrary measured/source vertices.
 The advanced term retains the current order produced directly by the Smrčka–Středa surface factor. -/
 noncomputable def sameSideVertexTraceRemainder
@@ -46,24 +58,23 @@ noncomputable def sameSideVertexTraceRemainder
     (twoGreenVertexTraceKernel measuredVertex retardedGreen sourceVertex retardedGreen +
       twoGreenVertexTraceKernel sourceVertex advancedGreen measuredVertex advancedGreen)
 
-/-- Supplied-Green Středa surface trace kernel.  This is only the finite-dimensional trace algebra
-`RA - same-side`; downstream approximations decide which Green operators and source vertex to
-supply. -/
-noncomputable def suppliedGreenStredaSurfacePrimitiveTraceKernel
+/-- Conventional Smrčka–Středa I primitive for supplied Green operators, before
+projecting onto the symmetric surface and antisymmetric overlap parts. -/
+noncomputable def suppliedGreenStredaIPrimitiveTraceKernel
     (measuredVertex retardedGreen sourceVertex advancedGreen : H →L[ℂ] H) : ℂ :=
   twoGreenVertexTraceKernel
       measuredVertex retardedGreen sourceVertex advancedGreen -
     sameSideVertexTraceRemainder
       measuredVertex sourceVertex retardedGreen advancedGreen
 
-/-- For arbitrary current vertices, the clean regularized Středa surface primitive is exactly the
+/-- For arbitrary current vertices, the clean regularized Středa I primitive is exactly the
 supplied-Green `RA - RR/AA` trace kernel evaluated on the canonical resolvents. -/
 theorem regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
     (hamiltonian measuredVertex sourceVertex : H →L[ℂ] H)
     (energy broadening : ℝ) :
     regularizedStredaSurfacePrimitiveTrace
         hamiltonian measuredVertex sourceVertex energy broadening =
-      suppliedGreenStredaSurfacePrimitiveTraceKernel
+      suppliedGreenStredaIPrimitiveTraceKernel
         measuredVertex
         (retardedResolvent hamiltonian energy broadening)
         sourceVertex
@@ -73,9 +84,7 @@ theorem regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
   have hcyclic :
       finiteDimensionalOperatorTrace (sourceVertex * A * measuredVertex * R) =
         finiteDimensionalOperatorTrace (measuredVertex * R * sourceVertex * A) := by
-    simpa [mul_assoc] using
-      (finiteDimensionalOperatorTrace_mul_comm
-        (H := H) (sourceVertex * A) (measuredVertex * R))
+    exact twoGreenVertexTraceKernel_swap_pairs sourceVertex A measuredVertex R
   have hexpand :
       (measuredVertex * R * sourceVertex - sourceVertex * A * measuredVertex) * (R - A) =
         measuredVertex * R * sourceVertex * R - measuredVertex * R * sourceVertex * A -
@@ -83,7 +92,7 @@ theorem regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
     noncomm_ring
   unfold regularizedStredaSurfacePrimitiveTrace
     regularizedStredaSurfacePrimitiveOperator smrckaStredaSurfaceFactor
-    retardedAdvancedResolventDifference suppliedGreenStredaSurfacePrimitiveTraceKernel
+    retardedAdvancedResolventDifference suppliedGreenStredaIPrimitiveTraceKernel
     sameSideVertexTraceRemainder twoGreenVertexTraceKernel
   change finiteDimensionalOperatorTrace
       ((-(1 / 2 : ℂ)) •
@@ -93,36 +102,41 @@ theorem regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
   rw [hcyclic]
   ring
 
-/-- Equal-side Green traces are invariant under exchange of the measured
-and source vertices by cyclicity, without requiring self-adjoint vertices. -/
-theorem twoGreenVertexTraceKernel_sameSide_swap
-    (X Y G : H →L[ℂ] H) :
-    twoGreenVertexTraceKernel X G Y G =
-      twoGreenVertexTraceKernel Y G X G := by
-  unfold twoGreenVertexTraceKernel
-  simpa only [mul_assoc] using
-    (finiteDimensionalOperatorTrace_mul_comm (H := H) (X * G) (Y * G))
-
 /-- The RR/AA remainder is symmetric in the ordered vertices. -/
 theorem sameSideVertexTraceRemainder_swap
     (X Y R A : H →L[ℂ] H) :
     sameSideVertexTraceRemainder X Y R A =
       sameSideVertexTraceRemainder Y X R A := by
   unfold sameSideVertexTraceRemainder
-  rw [twoGreenVertexTraceKernel_sameSide_swap X Y R,
-    twoGreenVertexTraceKernel_sameSide_swap Y X A]
+  rw [twoGreenVertexTraceKernel_swap_pairs X R Y R,
+    twoGreenVertexTraceKernel_swap_pairs Y A X A]
+
+/-- The symmetric projection has the surface form of Bonbien–Manchon Eq. (9).
+The trace algebra only requires the same two Green operators in both vertex orders. -/
+theorem suppliedGreenStredaIPrimitiveTraceKernel_symm
+    (X Y R A : H →L[ℂ] H) :
+    (suppliedGreenStredaIPrimitiveTraceKernel X R Y A +
+      suppliedGreenStredaIPrimitiveTraceKernel Y R X A) / 2 =
+      -(1 / 2 : ℂ) * twoGreenVertexTraceKernel X (R - A) Y (R - A) := by
+  unfold suppliedGreenStredaIPrimitiveTraceKernel
+  rw [sameSideVertexTraceRemainder_swap Y X R A,
+    twoGreenVertexTraceKernel_swap_pairs Y R X A]
+  unfold sameSideVertexTraceRemainder
+  rw [twoGreenVertexTraceKernel_swap_pairs Y A X A]
+  simp only [twoGreenVertexTraceKernel, mul_sub, sub_mul, map_sub]
+  ring
 
 /-- Antisymmetrizing the conventional I primitive cancels RR and AA exactly,
 leaving the antisymmetric RA trace. This is the overlap part of the Středa
 split, not the full antisymmetric response: the conventional II contribution
 must still be included. -/
-theorem suppliedGreenStredaSurfacePrimitiveTraceKernel_antisymm
+theorem suppliedGreenStredaIPrimitiveTraceKernel_antisymm
     (X Y R A : H →L[ℂ] H) :
-    (suppliedGreenStredaSurfacePrimitiveTraceKernel X R Y A -
-      suppliedGreenStredaSurfacePrimitiveTraceKernel Y R X A) / 2 =
+    (suppliedGreenStredaIPrimitiveTraceKernel X R Y A -
+      suppliedGreenStredaIPrimitiveTraceKernel Y R X A) / 2 =
       (twoGreenVertexTraceKernel X R Y A -
         twoGreenVertexTraceKernel Y R X A) / 2 := by
-  unfold suppliedGreenStredaSurfacePrimitiveTraceKernel
+  unfold suppliedGreenStredaIPrimitiveTraceKernel
   rw [sameSideVertexTraceRemainder_swap X Y R A]
   ring
 

@@ -90,7 +90,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_
         (neg_ne_zero.mpr (ne_of_gt hbroadening))
   rw [← hret, ← hadv]
   symm
-  simpa [suppliedGreenStredaSurfacePrimitiveTraceKernel] using
+  simpa [suppliedGreenStredaIPrimitiveTraceKernel] using
     (regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
       (hamiltonianOperator v m px py)
       (currentOperator measured e v)
