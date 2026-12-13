@@ -87,9 +87,9 @@ theorem schwartzComponentVelocityLocalizationFlux_eq_comp1D
   intro ψ
   funext a
   have h := congrArg
-    (fun T : SchwartzKinetic1D.Space →ₗ[ℂ] SchwartzKinetic1D.Space => T (ψ a))
-    (congrArg (fun T => T f)
-      (schwartzVelocityLocalizationFlux_eq_comp1D ℏ κ potential hpotential))
+    (fun T : SchwartzKinetic1D.Space →ₗ[ℂ]
+      (SchwartzKinetic1D.Space →ₗ[ℂ] SchwartzKinetic1D.Space) => T f (ψ a))
+    (schwartzVelocityLocalizationFlux_eq_comp1D ℏ κ potential hpotential)
   simp only [LinearMap.comp_apply, heisenbergDerivation_apply,
     _root_.ConservationLaw.localizedQuantityFunctional_apply] at h
   exact h
