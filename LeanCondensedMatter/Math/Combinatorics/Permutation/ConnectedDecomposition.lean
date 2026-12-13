@@ -1,3 +1,4 @@
+import Mathlib.GroupTheory.Perm.Cycle.Factors
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition
@@ -9,7 +10,8 @@ set_option linter.style.header false
 # Connected decomposition of finite permutations
 
 A permutation supported on a finite set decomposes uniquely into its orbit partition and one
-single-orbit permutation on every block. The structural decomposition is independent of exchange
+single-orbit permutation on every block. The cycle through any member of a block gives the same
+ambient permutation, including the identity on a singleton. The decomposition is independent of exchange
 weights. The final section instantiates the generic `MultiplicativeWeight` with the arbitrary-`ζ`
 cycle weight and a two-index kernel.
 
@@ -32,20 +34,12 @@ variable {α : Type*}
 private theorem sameCycle_permCongr_iff {β : Type*} (e : α ≃ β) (σ : Equiv.Perm α)
     (x y : α) :
     (e.permCongr σ).SameCycle (e x) (e y) ↔ σ.SameCycle x y := by
-  constructor
-  · rintro ⟨z, hz⟩
-    refine ⟨z, ?_⟩
-    have hpow : e.permCongr (σ ^ z) = (e.permCongr σ) ^ z := by
-      simpa using map_zpow e.permCongrHom σ z
-    have hz' := hz
-    rw [← hpow] at hz'
-    exact e.injective (by simpa [Equiv.permCongr_apply] using hz')
-  · rintro ⟨z, hz⟩
-    refine ⟨z, ?_⟩
-    have hpow : e.permCongr (σ ^ z) = (e.permCongr σ) ^ z := by
-      simpa using map_zpow e.permCongrHom σ z
-    rw [← hpow]
-    simpa [Equiv.permCongr_apply, hz]
+  apply exists_congr
+  intro z
+  have hpow : e.permCongr (σ ^ z) = (e.permCongr σ) ^ z := by
+    simpa using map_zpow e.permCongrHom σ z
+  rw [← hpow]
+  simp [Equiv.permCongr_apply]
 
 private theorem sigmaCongrRight_zpow_fst {ι : Type*} {β : ι → Type*}
     (c : ∀ i, Equiv.Perm (β i)) (z : ℤ) (x : Σ i, β i) :
@@ -79,36 +73,9 @@ private theorem sameCycle_sigmaCongrRight_iff_fst_eq {ι : Type*} {β : ι → T
       simpa using map_zpow (Equiv.Perm.sigmaCongrRightHom β) (fun i => (c i).1) z
     rw [← hpow]
     change (⟨i, ((c i).1 ^ z) x⟩ : Σ i, β i) = ⟨i, y⟩
-    simpa [hz]
+    simp [hz]
 
-variable [DecidableEq α]
-
-private noncomputable def extendBlockPerm (B : Finset α) (τ : Equiv.Perm B) : Equiv.Perm α :=
-  τ.extendDomain (Equiv.refl B)
-
-private theorem extendBlockPerm_apply_mem (B : Finset α) (τ : Equiv.Perm B)
-    {x : α} (hx : x ∈ B) :
-    extendBlockPerm B τ x = (τ ⟨x, hx⟩ : B) := by
-  exact Equiv.Perm.extendDomain_apply_subtype τ (Equiv.refl B) hx
-
-private theorem extendBlockPerm_apply_not_mem (B : Finset α) (τ : Equiv.Perm B)
-    {x : α} (hx : x ∉ B) : extendBlockPerm B τ x = x := by
-  exact Equiv.Perm.extendDomain_apply_not_subtype τ (Equiv.refl B) hx
-
-private theorem extendBlockPerm_isCycleOn (B : Finset α) (τ : Equiv.Perm B)
-    (hτ : τ.IsCycleOn Set.univ) :
-    (extendBlockPerm B τ).IsCycleOn (B : Set α) := by
-  have hset : ((fun x : ↥B => (x : α)) ∘ Equiv.refl ↥B) ''
-      (Set.univ : Set ↥B) = (B : Set α) := by
-    ext x
-    constructor
-    · rintro ⟨y, _, rfl⟩
-      exact y.2
-    · intro hx
-      exact ⟨⟨x, hx⟩, Set.mem_univ _, rfl⟩
-  simpa only [extendBlockPerm, hset] using hτ.extendDomain (Equiv.refl ↥B)
-
-variable [Fintype α]
+variable [DecidableEq α] [Fintype α]
 
 private abbrev SupportedPerm (S : Finset α) :=
   {σ : Equiv.Perm α // σ.support ⊆ S}
@@ -146,14 +113,6 @@ private theorem mem_part_orbitFinpartitionOn_iff (S : Finset α) (σ : Equiv.Per
     exact Finset.mem_erase.mpr ⟨Finset.nonempty_iff_ne_empty.mp ⟨a, haa⟩,
       Finset.mem_image.mpr ⟨P.part a, P.part_mem.2 (by simp), rfl⟩⟩
 
-private theorem SupportedPerm.apply_mem {S : Finset α} (σ : SupportedPerm S)
-    {x : α} (hx : x ∈ S) : σ.1 x ∈ S := by
-  by_cases hfix : σ.1 x = x
-  · simpa [hfix] using hx
-  · have hxSupp : x ∈ σ.1.support := Equiv.Perm.mem_support.mpr hfix
-    have hσxSupp : σ.1 x ∈ σ.1.support := by simpa using hxSupp
-    exact σ.2 hσxSupp
-
 private theorem SupportedPerm.apply_eq_self_of_not_mem {S : Finset α} (σ : SupportedPerm S)
     {x : α} (hx : x ∉ S) : σ.1 x = x := by
   by_contra h
@@ -163,79 +122,49 @@ private theorem SingleOrbitPerm.apply_eq_self_of_not_mem {S : Finset α} (σ : S
     {x : α} (hx : x ∉ S) : σ.1 x = x := by
   exact SupportedPerm.apply_eq_self_of_not_mem ⟨σ.1, σ.2.1⟩ hx
 
-private theorem apply_mem_orbitBlock {S : Finset α} (σ : SupportedPerm S)
-    (B : (orbitFinpartitionOn S σ.1).parts) {_x : α} (hx : _x ∈ B.1) :
-    σ.1 _x ∈ B.1 := by
-  let π := orbitFinpartitionOn S σ.1
-  have hxS : _x ∈ S := π.subset B.2 hx
-  have hσxS : σ.1 _x ∈ S := σ.apply_mem hxS
-  have hpart : π.part _x = B.1 := π.part_eq_of_mem B.2 hx
-  rw [← hpart]
-  exact (mem_part_orbitFinpartitionOn_iff S σ.1 _x (σ.1 _x)).2
-    ⟨hxS, hσxS, ⟨1, by simp⟩⟩
-
-private noncomputable def restrictOrbitBlockSubtype {S : Finset α} (σ : SupportedPerm S)
-    (B : (orbitFinpartitionOn S σ.1).parts) : Equiv.Perm B.1 :=
-  Equiv.Perm.subtypePermOfFintype σ.1 (fun _ hx => apply_mem_orbitBlock σ B hx)
-
-private theorem restrictOrbitBlockSubtype_isCycleOn {S : Finset α} (σ : SupportedPerm S)
-    (B : (orbitFinpartitionOn S σ.1).parts) :
-    (restrictOrbitBlockSubtype σ B).IsCycleOn Set.univ := by
-  constructor
-  · exact (restrictOrbitBlockSubtype σ B).bijOn (fun _ => by simp)
-  · intro x _ y _
-    have hpart : (orbitFinpartitionOn S σ.1).part (x : α) = B.1 :=
-      (orbitFinpartitionOn S σ.1).part_eq_of_mem B.2 x.2
-    have hyPart : (y : α) ∈ (orbitFinpartitionOn S σ.1).part (x : α) := by
-      simpa [hpart] using y.2
-    have hsame : σ.1.SameCycle (x : α) (y : α) :=
-      (mem_part_orbitFinpartitionOn_iff S σ.1 x y).1 hyPart |>.2.2
-    simpa [restrictOrbitBlockSubtype, Equiv.Perm.subtypePermOfFintype] using hsame
-
-private theorem extendBlockPerm_support_subset (B : Finset α) (τ : Equiv.Perm B) :
-    (extendBlockPerm B τ).support ⊆ B := by
-  intro x hx
-  by_contra hxB
-  exact (Equiv.Perm.mem_support.mp hx) (extendBlockPerm_apply_not_mem B τ hxB)
+/-- Orbit blocks include singleton fixed points, even though their cycle has empty support. -/
+private theorem sameCycle_of_orbitBlock {S : Finset α} (σ : SupportedPerm S)
+    (B : (orbitFinpartitionOn S σ.1).parts) {x y : α} (hx : x ∈ B.1) (hy : y ∈ B.1) :
+    σ.1.SameCycle x y := by
+  have hpart := (orbitFinpartitionOn S σ.1).part_eq_of_mem B.2 hx
+  exact ((mem_part_orbitFinpartitionOn_iff S σ.1 x y).1 (hpart.symm ▸ hy)).2.2
 
 private noncomputable def restrictOrbitBlockConnected {S : Finset α} (σ : SupportedPerm S)
-    (B : (orbitFinpartitionOn S σ.1).parts) : SingleOrbitPerm B.1 :=
-  ⟨extendBlockPerm B.1 (restrictOrbitBlockSubtype σ B),
-    extendBlockPerm_support_subset B.1 (restrictOrbitBlockSubtype σ B),
-    extendBlockPerm_isCycleOn B.1 (restrictOrbitBlockSubtype σ B)
-      (restrictOrbitBlockSubtype_isCycleOn σ B),
-    Finset.nonempty_iff_ne_empty.mpr ((orbitFinpartitionOn S σ.1).ne_bot B.2)⟩
+    (B : (orbitFinpartitionOn S σ.1).parts) : SingleOrbitPerm B.1 := by
+  let π := orbitFinpartitionOn S σ.1
+  have hB := π.nonempty_of_mem_parts B.2
+  let x := Classical.choose hB
+  have hx : x ∈ B.1 := Classical.choose_spec hB
+  have hs : (σ.1.cycleOf x).support ⊆ B.1 := by
+    intro y hy
+    rw [← π.part_eq_of_mem B.2 hx]
+    exact (mem_part_orbitFinpartitionOn_iff S σ.1 x y).2
+      ⟨π.subset B.2 hx, σ.2 (support_cycleOf_le σ.1 x hy), (mem_support_cycleOf_iff.mp hy).1⟩
+  refine ⟨σ.1.cycleOf x, hs, ⟨(σ.1.cycleOf x).bijOn (isInvariant_of_support_le hs), ?_⟩, hB⟩
+  intro y hy z hz
+  rw [(sameCycle_of_orbitBlock σ B hx hy).cycleOf_eq]
+  obtain ⟨n, hn⟩ := sameCycle_of_orbitBlock σ B hy hz
+  exact ⟨n, (cycleOf_zpow_apply_self σ.1 y n).trans hn⟩
 
 private theorem restrictOrbitBlockConnected_apply {S : Finset α} (σ : SupportedPerm S)
     (B : (orbitFinpartitionOn S σ.1).parts) (x : B.1) :
-    (restrictOrbitBlockConnected σ B).1 x = σ.1 x := by
-  change extendBlockPerm B.1 (restrictOrbitBlockSubtype σ B) x = σ.1 x
-  rw [extendBlockPerm_apply_mem B.1 _ x.2]
-  rfl
+    (restrictOrbitBlockConnected σ B).1 x = σ.1 x :=
+  (sameCycle_of_orbitBlock σ B
+    (Classical.choose_spec ((orbitFinpartitionOn S σ.1).nonempty_of_mem_parts B.2)) x.2).cycleOf_apply
 
 private noncomputable def decomposePermutation (S : Finset α) (σ : SupportedPerm S) :
     Σ π : Finpartition S, ∀ B : π.parts, SingleOrbitPerm B.1 :=
   ⟨orbitFinpartitionOn S σ.1, fun B => restrictOrbitBlockConnected σ B⟩
 
-private theorem connected_apply_mem {B : Finset α} (τ : SingleOrbitPerm B)
-    {_x : α} (hx : _x ∈ B) : τ.1 _x ∈ B := by
-  have hxSet : _x ∈ (B : Set α) := by simpa using hx
-  have h := τ.2.2.1.1.mapsTo hxSet
-  simpa using h
-
 private noncomputable def connectedSubtypePerm {B : Finset α} (τ : SingleOrbitPerm B) :
     Equiv.Perm B :=
-  Equiv.Perm.subtypePermOfFintype τ.1 (fun _ hx => connected_apply_mem τ hx)
+  τ.1.subtypePerm_of_support_le τ.2.1
 
 private theorem connectedSubtypePerm_isCycleOn {B : Finset α} (τ : SingleOrbitPerm B) :
-    (connectedSubtypePerm τ).IsCycleOn Set.univ := by
-  constructor
-  · exact (connectedSubtypePerm τ).bijOn (fun _ => by simp)
-  · intro x _ y _
-    have hx : (x : α) ∈ (B : Set α) := by simpa using x.2
-    have hy : (y : α) ∈ (B : Set α) := by simpa using y.2
-    have hsame : τ.1.SameCycle (x : α) (y : α) := τ.2.2.1.2 hx hy
-    simpa [connectedSubtypePerm, Equiv.Perm.subtypePermOfFintype] using hsame
+    (connectedSubtypePerm τ).IsCycleOn Set.univ :=
+  ⟨(connectedSubtypePerm τ).bijOn (fun _ => by simp),
+    fun x _ y _ => (sameCycle_subtypePerm (h := isInvariant_of_support_le τ.2.1)
+      (x := x) (y := y)).mpr (τ.2.2.1.2 x.2 y.2)⟩
 
 private noncomputable def assembleSubtypePermutation {S : Finset α} (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) : Equiv.Perm S :=
@@ -311,9 +240,7 @@ private theorem assemble_decompose {S : Finset α} (σ : SupportedPerm S) :
   intro x
   by_cases hx : x ∈ S
   · rw [assemblePermutation_apply_mem _ _ hx]
-    change extendBlockPerm _ _ x = σ.1 x
-    rw [extendBlockPerm_apply_mem _ _ ((decomposePermutation S σ).1.mem_part hx)]
-    rfl
+    exact restrictOrbitBlockConnected_apply σ _ ⟨x, (decomposePermutation S σ).1.mem_part hx⟩
   · rw [SupportedPerm.apply_eq_self_of_not_mem σ hx]
     simp [assemblePermutation, Equiv.Perm.extendDomain_apply_not_subtype, hx]
 
@@ -330,9 +257,7 @@ private theorem decompose_assemble {S : Finset α} (π : Finpartition S)
   apply Equiv.ext
   intro x
   by_cases hx : x ∈ B
-  · change extendBlockPerm B (restrictOrbitBlockSubtype (assemblePermutation π c) ⟨B, hB⟩) x =
-      (c ⟨B, hB'⟩).1 x
-    rw [extendBlockPerm_apply_mem B _ hx]
+  · refine (restrictOrbitBlockConnected_apply (assemblePermutation π c) ⟨B, hB⟩ ⟨x, hx⟩).trans ?_
     change (assemblePermutation π c).1 x = (c ⟨B, hB'⟩).1 x
     have hxS : x ∈ S := π.subset hB' hx
     rw [assemblePermutation_apply_mem π c hxS]
@@ -340,10 +265,9 @@ private theorem decompose_assemble {S : Finset α} (π : Finpartition S)
       Subtype.ext (π.part_eq_of_mem hB' hx)
     cases hpart
     rfl
-  · change extendBlockPerm B (restrictOrbitBlockSubtype (assemblePermutation π c) ⟨B, hB⟩) x =
-      (c ⟨B, hB'⟩).1 x
-    rw [extendBlockPerm_apply_not_mem B _ hx,
-      SingleOrbitPerm.apply_eq_self_of_not_mem (c ⟨B, hB'⟩) hx]
+  · exact (SingleOrbitPerm.apply_eq_self_of_not_mem
+      (restrictOrbitBlockConnected (assemblePermutation π c) ⟨B, hB⟩) hx).trans
+        (SingleOrbitPerm.apply_eq_self_of_not_mem (c ⟨B, hB'⟩) hx).symm
 
 private noncomputable def permutationConnectedDecomposition
     (α : Type*) [DecidableEq α] [Fintype α] : ConnectedDecomposition α where
@@ -486,7 +410,7 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn [Nonempty α]
       ∑ σ : {σ : Equiv.Perm α // σ.IsCycleOn (Set.univ : Set α)},
         ζ ^ ((univ : Finset α).card - 1) * ∏ i : α, K i (σ.1 i) := by
   classical
-  letI : Fintype (SingleOrbitPerm (univ : Finset α)) := Fintype.ofFinite _
+  let : Fintype (SingleOrbitPerm (univ : Finset α)) := Fintype.ofFinite _
   rw [singleCycleContribution, MultiplicativeWeight.connectedContribution]
   change
     (∑ d : SingleOrbitPerm (univ : Finset α),
@@ -514,7 +438,7 @@ theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
     permutationSum ζ K univ =
       ∑ σ : Equiv.Perm α, ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : α, K i (σ i) := by
   classical
-  letI : Fintype ((permutationConnectedDecomposition α).Object (univ : Finset α)) :=
+  let : Fintype ((permutationConnectedDecomposition α).Object (univ : Finset α)) :=
     (permutationConnectedDecomposition α).fintypeObject univ
   rw [permutationSum, MultiplicativeWeight.objectMoment]
   let e : Equiv.Perm α ≃ (permutationConnectedDecomposition α).Object (univ : Finset α) :=
