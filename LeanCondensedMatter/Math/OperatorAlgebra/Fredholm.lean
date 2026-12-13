@@ -32,9 +32,8 @@ def diagonalDet (coeff : ι → ℂ) : ℂ :=
 
 /-- Equivalent enumerations of the same diagonal coefficients give the same determinant. -/
 theorem diagonalDet_reindex (e : κ ≃ ι) (coeff : ι → ℂ) :
-    diagonalDet (coeff ∘ e) = diagonalDet coeff := by
-  simpa only [diagonalDet, Function.comp_apply] using
-    e.tprod_eq (fun i => 1 + coeff i)
+    diagonalDet (coeff ∘ e) = diagonalDet coeff :=
+  e.tprod_eq (fun i => 1 + coeff i)
 
 /-- The determinant of the zero diagonal perturbation is one. -/
 @[simp]
@@ -45,18 +44,15 @@ theorem diagonalDet_zero : diagonalDet (fun _ : ι => 0) = 1 := by
 that finite product. -/
 theorem diagonalDet_eq_finsetProd (coeff : ι → ℂ) (s : Finset ι)
     (hcoeff : ∀ i ∉ s, coeff i = 0) :
-    diagonalDet coeff = ∏ i ∈ s, (1 + coeff i) := by
-  unfold diagonalDet
-  apply tprod_eq_prod
-  intro i hi
-  simp [hcoeff i hi]
+    diagonalDet coeff = ∏ i ∈ s, (1 + coeff i) :=
+  tprod_eq_prod (f := fun i => 1 + coeff i) fun i hi => by simp [hcoeff i hi]
 
 /-- On a finite index type, the diagonal Fredholm determinant is the ordinary finite product of the
 diagonal factors. -/
 @[simp]
 theorem diagonalDet_fintype [Fintype ι] (coeff : ι → ℂ) :
-    diagonalDet coeff = ∏ i, (1 + coeff i) := by
-  simp [diagonalDet]
+    diagonalDet coeff = ∏ i, (1 + coeff i) :=
+  tprod_fintype (fun i => 1 + coeff i)
 
 /-- For absolutely summable diagonal data, the determinant vanishes exactly when one coefficient is
 `-1`, equivalently when one factor `1 + coeff i` vanishes. -/
@@ -64,15 +60,11 @@ theorem diagonalDet_eq_zero_iff_exists_coeff_eq_neg_one (coeff : ι → ℂ)
     (hcoeff : Summable fun i => ‖coeff i‖) :
     diagonalDet coeff = 0 ↔ ∃ i, coeff i = -1 := by
   constructor
-  · intro hdet
-    by_contra hmissing
-    exact (tprod_one_add_ne_zero_of_summable (f := coeff) (fun i hzero =>
-      hmissing ⟨i, eq_neg_of_add_eq_zero_left (by simpa [add_comm] using hzero)⟩) hcoeff) hdet
+  · contrapose!
+    exact fun h => tprod_one_add_ne_zero_of_summable (f := coeff)
+      (fun i hi => h i (eq_neg_of_add_eq_zero_right hi)) hcoeff
   · rintro ⟨i, hi⟩
-    unfold diagonalDet
-    apply tprod_of_exists_eq_zero
-    exact ⟨i, by simp [hi]⟩
-
+    exact tprod_of_exists_eq_zero (f := fun j => 1 + coeff j) ⟨i, by simp [hi]⟩
 
 /-- On a finite Hilbert basis, the diagonal Fredholm determinant agrees with Mathlib's ordinary
 determinant of `1 + diagonalOp b coeff`. -/
@@ -82,7 +74,7 @@ theorem diagonalDet_eq_det_one_add_diagonalOp
     diagonalDet coeff =
       ((1 : H →L[ℂ] H) + HilbertBasis.diagonalOp b coeff).det := by
   classical
-  letI := Fintype.ofFinite ι
+  let := Fintype.ofFinite ι
   let B : Module.Basis ι ℂ H := b.toOrthonormalBasis.toBasis
   have happly (j : ι) :
       ((↑(1 : H →L[ℂ] H) +
