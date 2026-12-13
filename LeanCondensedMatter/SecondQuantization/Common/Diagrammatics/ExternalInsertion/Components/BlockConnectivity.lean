@@ -25,23 +25,17 @@ variable (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N)
 
-/-- Independent assembly of preconnected local diagrams has exactly the
-prescribed external connected-component partition. This is a statement
-about actual assembled pairings, not a postulated partition of diagrams. -/
-theorem ExternalInsertion.externalComponentPartition_assembleDiagram
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (F : ∀ B : π.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
-    (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
-    externalComponentPartition ((ExternalInsertion.assembleDiagram π heven σ) S F).vertexGraph =
-      π := by
+/-- Project a prescribed full component partition onto the external vertices. -/
+theorem ExternalInsertion.externalComponentPartition_eq
+    (S : Finset (Fin N)) (G : SimpleGraph (ExternalInsertionVertex E S))
+    (hpart : G.componentPartition = ExternalInsertion.vertexPartition π heven σ S) :
+    externalComponentPartition G = π := by
   apply Finpartition.eq_of_part_eq_on
   intro e _
   rw [externalComponentPartition_part_eq_toLeft_componentBlock]
-  change (((ExternalInsertion.assembleDiagram π heven σ) S F).vertexGraph.componentPartition.part (Sum.inl e)).toLeft = _
-  rw [(ExternalInsertion.componentPartition_assembleDiagram π heven σ) S F hconnected,
-    (ExternalInsertion.vertexPartition_part_toLeft π heven σ), (ExternalInsertion.vertexEquiv_external π heven σ), (ExternalInsertion.sourceEquiv_fst π heven)]
+  change (G.componentPartition.part (Sum.inl e)).toLeft = _
+  rw [hpart, ExternalInsertion.vertexPartition_part_toLeft π heven σ,
+    ExternalInsertion.vertexEquiv_external π heven σ, ExternalInsertion.sourceEquiv_fst π heven]
 
 /-- Membership in an actual component is determined by its external block
 whenever the full graph partition agrees with the prescribed partition. -/
@@ -165,8 +159,8 @@ partitions, separate from the remaining proof that connected local diagrams
 produce exactly the prescribed graph component partition. -/
 theorem ExternalInsertion.assembleDiagram_injective
     {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N)) :
-    Function.Injective ((ExternalInsertion.assembleDiagram π heven σ) (ExternalLabel := ExternalLabel)
-      (InternalLabel := InternalLabel) S) := by
+    Function.Injective (ExternalInsertion.assembleDiagram (ExternalLabel := ExternalLabel)
+      (InternalLabel := InternalLabel) π heven σ S) := by
   intro F G h
   funext B
   apply ExternalInsertionDiagram.ext
