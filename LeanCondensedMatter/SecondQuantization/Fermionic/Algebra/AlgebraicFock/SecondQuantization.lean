@@ -264,7 +264,8 @@ theorem exteriorPower_le_eigenspace_totalNumberOperator (n : ℕ) :
   rw [Module.End.mem_eigenspace_iff]
   induction n with
   | zero =>
-      simp [totalNumberOperator, ← vacuum]
+      rw [ExteriorAlgebra.ιMulti_zero_apply]
+      simpa [vacuum] using totalNumberOperator_vacuum 𝓗₁
   | succ n ih =>
       rw [ExteriorAlgebra.ιMulti_succ_apply]
       change dGamma 𝓗₁ LinearMap.id
