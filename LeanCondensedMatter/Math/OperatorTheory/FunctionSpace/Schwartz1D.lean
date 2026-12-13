@@ -31,7 +31,7 @@ abbrev Space := SchwartzMap ℝ ℂ
 theorem derivative_multiplication_apply (f ψ : Space) :
     SchwartzMap.derivCLM ℂ ℂ (multiplicationLinear f ψ) =
       multiplicationLinear (SchwartzMap.derivCLM ℂ ℂ f) ψ +
-        multiplicationLinear f (derivative ψ) := by
+        multiplicationLinear f (SchwartzMap.derivCLM ℂ ℂ ψ) := by
   ext x
   change deriv (fun y : ℝ => f y * ψ y) x =
     deriv f x * ψ x + f x * deriv ψ x
