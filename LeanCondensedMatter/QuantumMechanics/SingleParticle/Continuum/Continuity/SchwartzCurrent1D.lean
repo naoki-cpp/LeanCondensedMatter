@@ -50,7 +50,7 @@ theorem schwartzVelocityLocalizationFlux_eq_comp1D
         SchwartzKinetic1D.multiplicationLinear) =
       (_root_.ConservationLaw.localizedQuantityFunctional
         SchwartzKinetic1D.multiplicationLinear
-        (SchwartzSchrodinger1D.velocityOperator ℏ κ)).comp SchwartzKinetic1D.derivative := by
+        (SchwartzSchrodinger1D.velocityOperator ℏ κ)).comp (SchwartzMap.derivCLM ℂ ℂ).toLinearMap := by
   apply LinearMap.ext
   intro f
   simp only [LinearMap.comp_apply, heisenbergDerivation_apply,
@@ -78,12 +78,12 @@ theorem schwartzTransport_eq_current_of_commutes
       (_root_.ConservationLaw.localizedQuantityFunctional
         SchwartzKinetic1D.multiplicationLinear
         (conventionalCurrent (SchwartzSchrodinger1D.velocityOperator ℏ κ) m)).comp
-          SchwartzKinetic1D.derivative :=
+          (SchwartzMap.derivCLM ℂ ℂ).toLinearMap :=
   (_root_.ConservationLaw.symmetrizedVelocityCurrentRepresentation
     ((heisenbergDerivation ℏ (SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential)).comp
       SchwartzKinetic1D.multiplicationLinear)
     m (SchwartzSchrodinger1D.velocityOperator ℏ κ)
-    SchwartzKinetic1D.derivative SchwartzKinetic1D.multiplicationLinear
+    (SchwartzMap.derivCLM ℂ ℂ).toLinearMap SchwartzKinetic1D.multiplicationLinear
     (schwartzVelocityLocalizationFlux_eq_comp1D ℏ κ potential hpotential) hcomm).property
 
 /-- The componentwise velocity-generated flux is a differential current for the finite-component Schrödinger
@@ -95,7 +95,7 @@ theorem schwartzComponentVelocityLocalizationFlux_eq_comp1D
         (SchwartzComponents1D.multiplicationLinear (ι := ι))) =
       (_root_.ConservationLaw.localizedQuantityFunctional
         (SchwartzComponents1D.multiplicationLinear (ι := ι))
-        (SchwartzComponentSchrodinger1D.velocityOperator (ι := ι) ℏ κ)).comp SchwartzKinetic1D.derivative := by
+        ((SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft ι)).comp (SchwartzMap.derivCLM ℂ ℂ).toLinearMap := by
   apply LinearMap.ext
   intro f
   simp only [LinearMap.comp_apply, heisenbergDerivation_apply,
@@ -120,9 +120,9 @@ theorem schwartzComponentTransport_eq_current
         (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q) =
       (_root_.ConservationLaw.localizedQuantityFunctional
         (SchwartzComponents1D.multiplicationLinear (ι := ι))
-        (conventionalCurrent (SchwartzComponentSchrodinger1D.velocityOperator (ι := ι) ℏ κ)
+        (conventionalCurrent ((SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft ι)
           (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q))).comp
-            SchwartzKinetic1D.derivative := by
+            (SchwartzMap.derivCLM ℂ ℂ).toLinearMap := by
   have hcomm (α : SchwartzComponents1D.Spatial) :
       ⁅SchwartzComponents1D.multiplicationLinear (ι := ι) α,
         FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q⁆ = 0 :=
