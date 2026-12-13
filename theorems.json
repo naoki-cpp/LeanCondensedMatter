@@ -11058,7 +11058,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -11070,6 +11070,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected",
       "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff"
     ],
     "dependencies": [
@@ -11078,9 +11079,51 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected",
       "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ι : Type u_1} {A : Type u_2} {U : Type u_3} {L : ι → Type u_4} {V : ι → Type u_5}\n  (P : (b : ι) → Combinatorics.PairingOn (L b)) (e : A ≃ (b : ι) × L b) (f : U ≃ (b : ι) × V b) (vertex : A → U)\n  (localVertex : (b : ι) → L b → V b),\n  (∀ (p : A), f (vertex p) = ⟨(e p).fst, localVertex (e p).fst (e p).snd⟩) →\n    (∀ (u v : U),\n        (f u).fst = (f v).fst →\n          (((Combinatorics.PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex).Reachable u v) →\n      ∀ (b : ι), ((P b).vertexGraph (localVertex b)).Preconnected",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected",
+    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
+    "externalAxioms": [],
+    "docString": "Reachability within the prescribed fibers of a disjoint assembly implies\npreconnectedness of each local pairing graph, without reindexing its diagram.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber",
+      "SimpleGraph.reachable_of_closed_image"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35122,7 +35165,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {K : Type u_1} [inst : Field K] {A : Type u_2} [inst_1 : Ring A] [inst_2 : Algebra K A] (h a b : A),\n  ⁅h, (LinearMap.symmetrizedProduct a) b⁆ =\n    (LinearMap.symmetrizedProduct ⁅h, a⁆) b + (LinearMap.symmetrizedProduct a) ⁅h, b⁆",
     "standardAxioms": [
       "Classical.choice",
@@ -35130,7 +35173,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -35141,12 +35184,16 @@
     "docString": "The commutator is a derivation of the symmetric product.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -35971,7 +36018,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -35983,15 +36030,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
+      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one",
+      "QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
+      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one",
+      "QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -36148,7 +36197,8 @@
     "directWrapperOf": null,
     "dependents": [
       "ConservationLaw.correctedChargeCurrentFlux_eq",
-      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
+      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one",
+      "QuantumTheory.ConservationLaw.sum_map_localized_dipoleDerivative_origin_invariant_iff"
     ],
     "dependencies": [
       "LinearMap.symmetrizedProduct_eq_mul_of_commutes"
@@ -36157,9 +36207,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "ConservationLaw.correctedChargeCurrentFlux_eq",
-      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
+      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one",
+      "QuantumTheory.ConservationLaw.sum_map_localized_dipoleDerivative_origin_invariant_iff"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -42160,8 +42211,7 @@
       "SecondQuantization.Bosonic.annihilateVector_single",
       "SecondQuantization.Bosonic.createVector_single",
       "SecondQuantization.Bosonic.dGamma_eq_sum_of_basis",
-      "ZMod.cyclicLaplacian_single",
-      "_private.LeanCondensedMatter.Models.Heisenberg.QuadraticMagnonFourier.0.Models.Heisenberg.QuadraticMagnon.sum_shift"
+      "ZMod.cyclicLaplacian_single"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -54174,7 +54224,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -54186,17 +54236,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_reverse"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx",
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_reverse"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54251,7 +54299,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h A B : 𝒜),\n  (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) (A * B) =\n    (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) A * B +\n      A * (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) B",
     "standardAxioms": [
       "Classical.choice",
@@ -54259,7 +54307,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -54270,16 +54318,12 @@
     "docString": "The ordinary noncommutative Leibniz rule: the Heisenberg map is an inner derivation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54319,7 +54363,7 @@
       "QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent"
     ],
     "dependencies": [
-      "QuantumTheory.ConservationLaw.heisenbergDerivation_mul"
+      "LinearMap.lie_symmetrizedProduct"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -54457,7 +54501,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {B : Type u_2} [inst_2 : AddCommGroup B]\n  [inst_3 : _root_.Module ℂ B] (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜),\n  (∀ (a : ℝ),\n      L (QuantumTheory.ConservationLaw.dipoleDerivative ℏ h (X + ↑a • 1) m) =\n        L (QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m)) ↔\n    L ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) m) = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -54465,7 +54509,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -54476,14 +54520,18 @@
     "docString": "A fixed linear measurement of the dipole derivative is invariant under every real\ncoordinate shift exactly when it annihilates the source. For angular momentum, this\ntests the torque in that measurement, not vanishing of the torque operator.\nSee Go et al. (https://arxiv.org/abs/2407.00517), Eqs. (3)–(5) and the discussion\nof origin dependence following Eq. (6).",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.ConservationLaw.sum_map_localized_dipoleDerivative_origin_invariant_iff"
+    ],
     "dependencies": [
       "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.ConservationLaw.sum_map_localized_dipoleDerivative_origin_invariant_iff"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54608,7 +54656,7 @@
       "QuantumTheory.ConservationLaw.heisenbergDerivation_localized_add_sum_bondTransport"
     ],
     "dependencies": [
-      "QuantumTheory.ConservationLaw.heisenbergDerivation_apply"
+      "LinearMap.symmetrizedProduct_comm"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -54616,6 +54664,47 @@
       "QuantumTheory.ConservationLaw.heisenbergDerivation_localized_add_sum_bondTransport"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {Site : Type u_2} [inst_2 : Fintype Site] {B : Type u_3}\n  [inst_3 : AddCommGroup B] [inst_4 : _root_.Module ℂ B] (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜) (P : Site → 𝒜),\n  ∑ z, P z = 1 →\n    ((∀ (a : ℝ),\n        ∑ z,\n            L\n              ((LinearMap.symmetrizedProduct (QuantumTheory.ConservationLaw.dipoleDerivative ℏ h (X + ↑a • 1) m))\n                (P z)) =\n          ∑ z, L ((LinearMap.symmetrizedProduct (QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m)) (P z))) ↔\n      L ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) m) = 0)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.ConservationLaw.sum_map_localized_dipoleDerivative_origin_invariant_iff",
+    "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+    "externalAxioms": [],
+    "docString": "For the layer projection of Go et al. (https://arxiv.org/abs/2407.00517),\nEqs. (9)–(13), an origin shift cancels in the summed proper-current response\nexactly when the measured total torque vanishes. Individual layers need not\nbe origin independent. Only completeness of the layer projections is used.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LinearMap.symmetrizedProduct_one_right",
+      "QuantumTheory.ConservationLaw.map_dipoleDerivative_origin_invariant_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -121505,7 +121594,8 @@
       "SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono",
       "SecondQuantization.Common.ExternalInsertion.mem_component_iff_vertexOwner",
       "SecondQuantization.Common.ExternalInsertion.vertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem"
+      "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem",
+      "StrictMono.eq_of_fin_range_subset"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -124088,44 +124178,6 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.allExternalVerticesConnected_two",
       "SecondQuantization.Common.preconnected_iff_hasNoVacuumComponent_and_allExternalVerticesConnected"
     ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {ExternalLabel : Type u_3} {InternalLabel : Type u_4} {E₁ E₂ n : ℕ} {S₁ S₂ : Finset (Fin n)},\n  E₁ = E₂ →\n    S₁ = S₂ →\n      ∀ (p : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁)\n        (q : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E₂ n S₂),\n        p ≍ q → p.vertexGraph.Preconnected → q.vertexGraph.Preconnected",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.preconnected_of_heq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
-    "externalAxioms": [],
-    "docString": "Connectivity is invariant under transport of the diagram's finite indices.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -155208,7 +155260,7 @@
     "name": "SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Theorem",
     "externalAxioms": [],
-    "docString": "Fermionic Dyson Linked Cluster Theorem.",
+    "docString": "For nonzero order, the formal logarithm of `Z/Z₀` selects connected fermionic vacuum\ndiagrams. The vertices are labelled, hence the factor `n!` on the coefficient.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -161362,6 +161414,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected",
       "Combinatorics.VertexDiagram.restrictComponent_isConnected",
       "SimpleGraph.reachable_sum_inr_iff"
     ],
@@ -161369,10 +161422,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected",
       "Combinatorics.VertexDiagram.restrictComponent_isConnected",
       "SimpleGraph.reachable_sum_inr_iff"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
@@ -161756,6 +161810,7 @@
       "Combinatorics.FamilySlotShuffleTo.eq_of_same_owner",
       "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.familyOrder_eq_of_strictMono",
+      "SecondQuantization.Common.ExternalInsertion.componentDiagramLeg_eq_blockLeg",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right"
     ],
@@ -161766,10 +161821,11 @@
       "Combinatorics.FamilySlotShuffleTo.eq_of_same_owner",
       "Combinatorics.SlotShuffle.eq_of_leftSlots_eq",
       "Combinatorics.familyOrder_eq_of_strictMono",
+      "SecondQuantization.Common.ExternalInsertion.componentDiagramLeg_eq_blockLeg",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172269,48 +172325,6 @@
     ],
     "compiledConsumerCount": 2,
     "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {N : ℕ} [inst : NeZero N] {A : Type u_1} [inst_1 : AddCommMonoid A] (f : ZMod N → A), ∑ i, f (i + 1) = ∑ i, f i",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.Heisenberg.QuadraticMagnonFourier.0.Models.Heisenberg.QuadraticMagnon.sum_shift",
-    "module": "LeanCondensedMatter.Models.Heisenberg.QuadraticMagnonFourier",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
