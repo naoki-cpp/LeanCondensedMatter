@@ -46,7 +46,7 @@ private theorem externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq
       externalInsertionOrderedSlotLegSplitting (E := E) T
         (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, q))) =
           externalInsertionInteractionLeg (E := E) v q := by
-    simpa only [Equiv.apply_symm_apply] using
+    simpa only [S, order, v, Equiv.apply_symm_apply] using
       (externalInsertionOrderedSlotLegSplitting_right (E := E) T
         ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, q)))
   change (if externalInsertionOrderedSlotLegSplitting (E := E) T
@@ -60,7 +60,7 @@ private theorem externalInsertionSlotLegSplitting_fixedInversionCount_mod_two_eq
         dsimp only [p]
         rw [externalInsertionSlotLegSplitting_external]
         exact not_lt_of_ge (le_of_lt (externalInsertionExternalLeg_lt_interactionLeg e v q))
-      rw [if_neg (hlt k), if_neg (hlt k')]
+      rw [ite_eq_right (hlt k), ite_eq_right (hlt k')]
   | inr ul =>
       rcases ul with ⟨u, l⟩
       let u' : ↥(Finset.univ : Finset (Fin N)) := ⟨u.1, Finset.mem_univ _⟩
