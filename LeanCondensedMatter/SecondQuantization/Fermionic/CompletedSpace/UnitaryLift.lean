@@ -219,26 +219,6 @@ theorem completedExterior_map_denseRange {V : Type*} [AddCommGroup V] [Module �
   let S := (LinearMap.range J).topologicalClosure
   have hclosed : IsClosed (S : Set (CompletedFockSpace Mode)) :=
     (LinearMap.range J).isClosed_topologicalClosure
-  have hcreate (v : V) (x : AlgebraicFock V) :
-      J (AlgebraicFock.create V v x) = completedCreateField (j v) (J x) := by
-    change completedExterior (ExteriorAlgebra.map j (AlgebraicFock.create V v x)) = _
-    rw [AlgebraicFock.map_create_apply]
-    exact completedExterior_create (j v) (ExteriorAlgebra.map j x)
-  have hstable (v : V) (y : CompletedFockSpace Mode) (hy : y ∈ S) :
-      completedCreateField (j v) y ∈ S := by
-    have hsub : (LinearMap.range J : Set (CompletedFockSpace Mode)) ⊆
-        (completedCreateField (j v)) ⁻¹' (S : Set (CompletedFockSpace Mode)) := by
-      rintro _ ⟨x, rfl⟩
-      exact (LinearMap.range J).le_topologicalClosure
-        ⟨AlgebraicFock.create V v x, hcreate v x⟩
-    exact (closure_minimal hsub
-      (hclosed.preimage (completedCreateField (j v)).continuous)) hy
-  have hstable_all (v : Common.CompletedFock Mode) (y : CompletedFockSpace Mode)
-      (hy : y ∈ S) : completedCreateField v y ∈ S := by
-    refine hj.induction_on v (hclosed.preimage ?_) ?_
-    · exact completedCreateField.continuous.clm_apply continuous_const
-    · intro a
-      exact hstable a y hy
   have hmem (x : AlgebraicFock (Common.CompletedFock Mode)) : completedExterior x ∈ S := by
     induction x using CliffordAlgebra.left_induction with
     | algebraMap a =>
@@ -251,14 +231,19 @@ theorem completedExterior_map_denseRange {V : Type*} [AddCommGroup V] [Module �
     | ι_mul x v hx =>
         change completedExterior (AlgebraicFock.create _ v x) ∈ S
         rw [completedExterior_create]
-        exact hstable_all v (completedExterior x) hx
-  have hsub : Set.range (completedExterior (Mode := Mode)) ⊆
-      (S : Set (CompletedFockSpace Mode)) := by
-    rintro _ ⟨y, rfl⟩
-    exact hmem y
+        refine hj.induction_on v (hclosed.preimage
+          (completedCreateField.continuous.clm_apply continuous_const)) ?_
+        intro a
+        refine closure_minimal (s := (LinearMap.range J : Set (CompletedFockSpace Mode)))
+          (t := (completedCreateField (j a)) ⁻¹' (S : Set (CompletedFockSpace Mode)))
+          ?_ (hclosed.preimage (completedCreateField (j a)).continuous) hx
+        rintro _ ⟨y, rfl⟩
+        apply (LinearMap.range J).le_topologicalClosure
+        refine ⟨AlgebraicFock.create V a y, ?_⟩
+        simp only [J, LinearMap.comp_apply, AlgHom.toLinearMap_apply,
+          AlgebraicFock.map_create_apply, completedExterior_create]
   intro x
-  change x ∈ S
-  exact (closure_minimal hsub hclosed) (completedExterior_denseRange x)
+  exact completedExterior_denseRange.induction_on x hclosed hmem
 
 /-- Strongly continuous one-particle unitary families act jointly continuously on completed
 Fock space. No operator-norm continuity of the one-particle or Fock family is assumed. -/
