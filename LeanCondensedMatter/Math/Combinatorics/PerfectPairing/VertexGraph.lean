@@ -37,6 +37,29 @@ noncomputable def PairingOn.vertexGraph {Leg Vertex : Type*} (pairing : PairingO
     exact hvv rfl⟩
 
 
+/-- A restriction of paired legs induces the graph on its retained vertices.
+Every ambient leg incident to a retained vertex must have a local preimage. -/
+theorem PairingOn.vertexGraph_adj_iff_of_leg_inclusion
+    {L K V W : Type*} (P : PairingOn L) (Q : PairingOn K)
+    (vertex : L → V) (localVertex : K → W)
+    (f : W → V) (hf : Function.Injective f) (j : K → L)
+    (hvertex : ∀ i, vertex (j i) = f (localVertex i))
+    (hpartner : ∀ i, P.partner (j i) = j (Q.partner i))
+    (hcover : ∀ p u, vertex p = f u → ∃ i, j i = p)
+    (u v : W) :
+    (Q.vertexGraph localVertex).Adj u v ↔ (P.vertexGraph vertex).Adj (f u) (f v) := by
+  constructor
+  · rintro ⟨hne, i, hi, hj⟩
+    refine ⟨fun h => hne (hf h), j i, ?_, ?_⟩
+    · rw [hvertex, hi]
+    · rw [hpartner, hvertex, hj]
+  · rintro ⟨hne, p, hp, hq⟩
+    obtain ⟨i, rfl⟩ := hcover p u hp
+    refine ⟨fun h => hne (congrArg f h), i, hf ((hvertex i).symm.trans hp), ?_⟩
+    apply hf
+    rw [← hvertex, ← hpartner]
+    exact hq
+
 /-- Transporting the paired legs and their incident vertices along compatible equivalences
 induces an isomorphism of the pairing vertex graphs. -/
 noncomputable def PairingOn.vertexGraphTransportIso
@@ -48,21 +71,11 @@ noncomputable def PairingOn.vertexGraphTransportIso
   toEquiv := f
   map_rel_iff' := by
     intro a b
-    have hpartner (i : L) :
-        (P.transport e.symm).partner (e i) = e (P.partner i) := by
-      simp only [PairingOn.transport_partner, Equiv.symm_symm,
-        Equiv.symm_apply_apply]
-    constructor
-    · rintro ⟨hne, leg, hleg, hpair⟩
-      obtain ⟨i, rfl⟩ := e.surjective leg
-      rw [h i] at hleg
-      rw [hpartner i, h (P.partner i)] at hpair
-      exact ⟨fun hab => hne (congrArg f hab), i,
-        f.injective hleg, f.injective hpair⟩
-    · rintro ⟨hne, i, hi, hj⟩
-      refine ⟨fun hab => hne (f.injective hab), e i, ?_, ?_⟩
-      · rw [h i, hi]
-      · rw [hpartner i, h (P.partner i), hj]
+    exact (P.transport e.symm).vertexGraph_adj_iff_of_leg_inclusion P vertex' vertex
+      f f.injective e h
+      (fun i => by simp only [PairingOn.transport_partner, Equiv.symm_symm,
+        Equiv.symm_apply_apply])
+      (fun p _ _ => e.surjective p) a b |>.symm
 
 /-- The vertex graph of the disjoint sum of two pairings is the disjoint graph sum
 when incidence is given by the sum of the two incidence maps. -/
@@ -320,30 +333,6 @@ theorem PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary
       (fun i => p (vertexOfLeg i)) cut leg hcut
       (hl.symm ▸ hu) (hp.symm ▸ hv)
     exact ⟨hne, leg, he, hpe, hl, hp⟩
-
-/-- A lift of the legs incident to a vertex domain induces a graph homomorphism
-when it preserves incidence and the partner of every pair internal to that domain.
-Boundary legs may be paired differently in the target. -/
-noncomputable def PairingOn.vertexGraphInduceHom
-    {L K V W : Type*} (P : PairingOn L) (Q : PairingOn K)
-    (vertex : L → V) (vertex' : K → W) (s : Set V)
-    (f : s → W) (hf : Function.Injective f)
-    (lift : {i : L // vertex i ∈ s} → K)
-    (hvertex : ∀ i, vertex' (lift i) = f ⟨vertex i.1, i.2⟩)
-    (hpartner : ∀ (i : {i : L // vertex i ∈ s}) (hp : vertex (P.partner i.1) ∈ s),
-      Q.partner (lift i) = lift ⟨P.partner i.1, hp⟩) :
-    SimpleGraph.induce s (P.vertexGraph vertex) →g Q.vertexGraph vertex' where
-  toFun := f
-  map_rel' := by
-    intro u v h
-    change (P.vertexGraph vertex).Adj u.1 v.1 at h
-    obtain ⟨hne, i, hi, hj⟩ := h
-    have hi' : vertex i ∈ s := hi.symm ▸ u.2
-    have hj' : vertex (P.partner i) ∈ s := hj.symm ▸ v.2
-    refine ⟨fun he => hne (congrArg Subtype.val (hf he)), lift ⟨i, hi'⟩, ?_, ?_⟩
-    · exact (hvertex ⟨i, hi'⟩).trans (congrArg f (Subtype.ext hi))
-    · rw [hpartner ⟨i, hi'⟩ hj']
-      exact (hvertex ⟨P.partner i, hj'⟩).trans (congrArg f (Subtype.ext hj))
 
 /-- The full half-edge graph is preconnected and no edge whose two endpoints
 satisfy `internal` is a bridge of the full graph. This is a restriction on the
