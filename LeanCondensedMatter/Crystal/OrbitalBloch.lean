@@ -48,7 +48,8 @@ theorem periodicBlochMatrix_isHermitian (R : D → L) (T : D → Matrix A A ℂ)
   apply Finset.sum_congr rfl
   intro d _
   rw [Matrix.conjTranspose_smul, hT, hR]
-  congr 1 <;> simp [blochPhase_apply, ← Complex.exp_conj, mul_comm]
+  congr 1
+  simp [blochPhase_apply, ← Complex.exp_conj, mul_comm]
 
 variable [Fintype A]
 
