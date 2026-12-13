@@ -152,7 +152,7 @@ noncomputable def finiteCutoffContinuumBornDysonGreenOperator
     (side : SpectralSide)
     (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) :
     DiracHilbert →L[ℂ] DiracHilbert :=
-  Matrix.toEuclideanCLM
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
     (finiteCutoffContinuumBornDysonGreenMatrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax)
 
