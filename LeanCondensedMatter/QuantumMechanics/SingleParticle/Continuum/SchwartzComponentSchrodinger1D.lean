@@ -25,27 +25,19 @@ noncomputable section
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Componentwise Schwartz velocity operator. -/
-noncomputable def velocityOperator (ℏ κ : ℝ) : State ι →ₗ[ℂ] State ι :=
-  (SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft ι
-
-/-- Componentwise scalar Schrodinger Hamiltonian. -/
-noncomputable def spatialHamiltonian (κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) : State ι →ₗ[ℂ] State ι :=
-  (SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential).compLeft ι
-
 /-- State Hamiltonian consisting of scalar spatial dynamics plus an arbitrary internal matrix.
 
 The internal term is an arbitrary constant internal coupling at this abstract level.
 It commutes with spatial localization; its physical interpretation belongs downstream. -/
 noncomputable def hamiltonian
     (κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) (internalH : Matrix ι ι ℂ) : State ι →ₗ[ℂ] State ι :=
-  spatialHamiltonian (ι := ι) κ potential hpotential + internalOperator (M := Spatial) internalH
+  (SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential).compLeft ι + internalOperator (M := Spatial) internalH
 
 /-- The localization commutator of the finite-component state Hamiltonian is unaffected by the internal matrix term. -/
 theorem lie_hamiltonian_localization_eq_spatial
     (κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) (internalH : Matrix ι ι ℂ) (f : Spatial) :
     ⁅hamiltonian κ potential hpotential internalH, multiplicationLinear (ι := ι) f⁆ =
-      ⁅spatialHamiltonian (ι := ι) κ potential hpotential, multiplicationLinear (ι := ι) f⁆ := by
+      ⁅(SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential).compLeft ι, multiplicationLinear (ι := ι) f⁆ := by
   rw [hamiltonian, add_lie]
   have h := lie_compLeft_internalOperator_eq_zero
     (SchwartzKinetic1D.multiplicationLinear f) internalH
@@ -64,8 +56,8 @@ theorem heisenberg_localization_eq_symmetrized_velocity
     (Complex.I / (ℏ : ℂ)) •
         ⁅hamiltonian κ potential hpotential internalH, multiplicationLinear (ι := ι) f⁆ =
       (1 / 2 : ℂ) •
-        ((multiplicationLinear (ι := ι) (SchwartzKinetic1D.derivative f)).comp (velocityOperator (ι := ι) ℏ κ) +
-          (velocityOperator (ι := ι) ℏ κ).comp (multiplicationLinear (ι := ι) (SchwartzKinetic1D.derivative f))) := by
+        ((multiplicationLinear (ι := ι) (SchwartzMap.derivCLM ℂ ℂ f)).comp ((SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft ι) +
+          ((SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft ι).comp (multiplicationLinear (ι := ι) (SchwartzMap.derivCLM ℂ ℂ f))) := by
   rw [lie_hamiltonian_localization_eq_spatial]
   apply LinearMap.ext
   intro ψ
@@ -74,10 +66,10 @@ theorem heisenberg_localization_eq_symmetrized_velocity
       ⁅SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential,
         SchwartzKinetic1D.multiplicationLinear f⁆) (ψ a) =
     ((1 / 2 : ℂ) •
-      ((SchwartzKinetic1D.multiplicationLinear (SchwartzKinetic1D.derivative f)).comp
+      ((SchwartzKinetic1D.multiplicationLinear (SchwartzMap.derivCLM ℂ ℂ f)).comp
           (SchwartzSchrodinger1D.velocityOperator ℏ κ) +
         (SchwartzSchrodinger1D.velocityOperator ℏ κ).comp
-          (SchwartzKinetic1D.multiplicationLinear (SchwartzKinetic1D.derivative f)))) (ψ a)
+          (SchwartzKinetic1D.multiplicationLinear (SchwartzMap.derivCLM ℂ ℂ f)))) (ψ a)
   exact congrArg (fun T : Spatial →ₗ[ℂ] Spatial => T (ψ a))
     (SchwartzSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity ℏ κ potential hpotential f)
 
@@ -87,7 +79,7 @@ theorem lie_hamiltonian_internalOperator_eq_internal
     (κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) (internalH S : Matrix ι ι ℂ) :
     ⁅hamiltonian κ potential hpotential internalH, internalOperator (M := Spatial) S⁆ =
       ⁅internalOperator (M := Spatial) internalH, internalOperator (M := Spatial) S⁆ := by
-  simp only [hamiltonian, add_lie, spatialHamiltonian,
+  simp only [hamiltonian, add_lie,
     lie_compLeft_internalOperator_eq_zero, zero_add]
 end
 end SchwartzComponentSchrodinger1D
