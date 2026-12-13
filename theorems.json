@@ -709,8 +709,7 @@
       "AngularHarmonics.AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
       "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
-      "QuantumTheory.Models.MassiveDirac.integral_polarPauliOperator_inPlane_eq",
-      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq_integral"
+      "QuantumTheory.Models.MassiveDirac.integral_polarPauliOperator_inPlane_eq"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics.0.AngularHarmonics.integral_complex_cos_mul_sin_zero_two_pi",
@@ -724,10 +723,9 @@
       "AngularHarmonics.AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval",
       "PolarRadialKernels.polarFourierSecondCosineAngularKernel_zero",
       "QuantumTheory.Models.MassiveDirac.continuumAngularGreenIntegralOfRegulator_eq",
-      "QuantumTheory.Models.MassiveDirac.integral_polarPauliOperator_inPlane_eq",
-      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq_integral"
+      "QuantumTheory.Models.MassiveDirac.integral_polarPauliOperator_inPlane_eq"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31611,6 +31609,7 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.trace_directionPauli_inPlane_eq"
@@ -31627,11 +31626,12 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.trace_directionPauli_inPlane_eq"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67180,7 +67180,7 @@
     "name": "QuantumTheory.Models.MassiveDirac.adoCrossedXBesselReference_tendsto_benchmark",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
     "externalAxioms": [],
-    "docString": "The **reference Bessel integral** underlying Ado et al. Eq. (16a)\nreproduces the closed crossed-X benchmark Eq. (17).\n\nThis consumes the formally proved J₁²/r moment and requires only the\n*explicit* first/second-kind Bessel Wronskian relation. It does **not**\nassert that the model's cutoff-dependent Born-Dyson crossed-X integral\nhas this Bessel representation, or justify its regulator limits. Those\nphysical bridge theorems remain the outstanding Phase 7 obligations.",
+    "docString": "The **reference Bessel integral** underlying Ado et al. Eq. (16a)\nreproduces the closed crossed-X benchmark Eq. (17).\n\nThis consumes the formally proved J₁²/r moment and requires only the\n*explicit* first/second-kind Bessel Wronskian relation. It does **not**\nassert that the model's cutoff-dependent Born-Dyson crossed-X integral\nhas this Bessel representation, or justify its regulator limits. Those\nphysical bridge theorems are separate obligations.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -67298,7 +67298,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -67310,15 +67310,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.adoNonCrossingSkew_mul_fullSkew_neg",
       "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_adoEq18SkewBenchmark_sum_eq_gaussianBenchmark"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.adoNonCrossingSkew_mul_fullSkew_neg",
       "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_adoEq18SkewBenchmark_sum_eq_gaussianBenchmark"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67353,6 +67355,46 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (e hbar m probeEnergy : ℝ),\n  e ≠ 0 →\n    0 < hbar →\n      m ≠ 0 →\n        |m| < probeEnergy →\n          have nonCrossing :=\n            -(e ^ 2 / QuantumTheory.planckConstantFromReduced hbar) *\n              (3 * m * (probeEnergy ^ 2 - m ^ 2) ^ 2 / (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2));\n          have crossed :=\n            4 * e ^ 2 / QuantumTheory.planckConstantFromReduced hbar *\n              (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2);\n          nonCrossing * (nonCrossing + crossed) < 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.adoNonCrossingSkew_mul_fullSkew_neg",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
+    "externalAxioms": [],
+    "docString": "In the strict metallic regime with nonzero mass and charge, adding the\nclosed X target reverses the sign of the non-crossing skew benchmark\n(Ado et al., Fig. 4 and Eqs. (12c), (17)). This statement concerns skew\nscattering, not the total Hall conductivity or a regulated integral.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.adoEq18SkewBenchmark_eq_nonCrossingSkew_add_crossedTarget"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -79697,57 +79739,13 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.adoEq18SkewBenchmark_eq_nonCrossingSkew_add_crossedTarget",
-      "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_nonCrossingSkewType_sum_eq_nonCrossingHallConductivity",
-      "QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_add_gaussianCrossedTarget_eq_gaussianBenchmark"
+      "QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_add_gaussianCrossedTarget_eq_gaussianBenchmark",
+      "QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_eq_ado_eq12_sum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (e hbar m probeEnergy : ℝ),\n  hbar ≠ 0 →\n    probeEnergy ≠ 0 →\n      have sideJumpType :=\n        -(e ^ 2 / QuantumTheory.planckConstantFromReduced hbar) *\n          (2 * m * (probeEnergy ^ 2 - m ^ 2) / (probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2)));\n      have nonCrossingSkewType :=\n        -(e ^ 2 / QuantumTheory.planckConstantFromReduced hbar) *\n          (3 * m * (probeEnergy ^ 2 - m ^ 2) ^ 2 / (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2));\n      QuantumTheory.Models.MassiveDirac.intrinsicHallConductivity e hbar m probeEnergy + sideJumpType +\n          nonCrossingSkewType =\n        QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity e hbar m probeEnergy",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_nonCrossingSkewType_sum_eq_nonCrossingHallConductivity",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingMechanismClassification",
-    "externalAxioms": [],
-    "docString": "The theorem-level intrinsic, side-jump-type, and non-crossing-skew-type pieces sum to the completed\nnon-crossing Hall conductivity.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_adoEq18SkewBenchmark_sum_eq_gaussianBenchmark"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_eq_ado_eq12_sum"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_adoEq18SkewBenchmark_sum_eq_gaussianBenchmark"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -81884,7 +81882,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_nonCrossingSkewType_sum_eq_nonCrossingHallConductivity",
+      "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_adoEq18SkewBenchmark_sum_eq_gaussianBenchmark",
       "QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_sub_intrinsicHallConductivity_eq_ado_eq12bc"
     ],
     "dependencies": [
@@ -81893,7 +81891,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_nonCrossingSkewType_sum_eq_nonCrossingHallConductivity",
+      "QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_adoEq18SkewBenchmark_sum_eq_gaussianBenchmark",
       "QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_sub_intrinsicHallConductivity_eq_ado_eq12bc"
     ],
     "compiledConsumerCount": 2,
@@ -89932,48 +89930,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ (params : QuantumTheory.Models.Parabolic2DEG.Parameters) (measured source : Fin 2) (p : ℝ),\n  QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct params measured source p =\n    ∫ (θ : ℝ) in 0..2 * Real.pi,\n      (QuantumTheory.Models.Parabolic2DEG.currentProductAngularCoefficients params measured source p).eval θ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq_integral",
-    "module": "LeanCondensedMatter.Models.Parabolic2DEG.Response",
-    "externalAxioms": [],
-    "docString": "The model-level angular reduction is exactly the integral of the canonical harmonic\nrepresentation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "AngularHarmonics.AngularHarmonicCoefficients.integral_eval"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.Parabolic2DEG.Parameters) (measured source : Fin 2),\n  measured ≠ source →\n    ∀ (p : ℝ), QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct params measured source p = 0",
+    "statement": "∀ (params : QuantumTheory.Models.Parabolic2DEG.Parameters) (measured source : Fin 2) (p : ℝ),\n  QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct params measured source p =\n    if measured = source then Real.pi * QuantumTheory.Models.Parabolic2DEG.radialCurrentScale params p ^ 2 else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89982,19 +89940,20 @@
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq_zero_of_ne",
+    "name": "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq",
     "module": "LeanCondensedMatter.Models.Parabolic2DEG.Response",
     "externalAxioms": [],
-    "docString": "The isotropic current product has no constant angular harmonic for unequal directions.",
+    "docString": "The unnormalized angular integral is `π (q p / m_eff)² δᵢⱼ`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.Parabolic2DEG.finiteCutoffResponseComponent_eq_zero_of_ne"
     ],
     "dependencies": [
+      "QuantumTheory.Models.Parabolic2DEG.currentComponent_polar",
       "QuantumTheory.Models.Parabolic2DEG.radialCurrentScale_eq"
     ],
     "crossModuleDirectWrapper": false,
@@ -90094,7 +90053,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (params : QuantumTheory.Models.Parabolic2DEG.Parameters) (direction : Fin 2) (p θ : ℝ),\n  QuantumTheory.Models.Parabolic2DEG.currentComponent params direction (p * Real.cos θ) (p * Real.sin θ) =\n    QuantumTheory.Models.Parabolic2DEG.radialCurrentScale params p * if direction = 0 then Real.cos θ else Real.sin θ",
     "standardAxioms": [
       "Classical.choice",
@@ -90102,7 +90061,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -90113,12 +90072,16 @@
     "docString": "On a polar momentum circle, every Cartesian current component is the named radial current scale\ntimes the corresponding sine/cosine factor. This pins the angular reduction to the model current\nconvention.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90191,6 +90154,46 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (params : QuantumTheory.Models.Parabolic2DEG.Parameters) (measured source : Fin 2) (p : ℝ),\n  QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel params measured source p =\n    ↑p *\n      ∫ (θ : ℝ) in 0..2 * Real.pi,\n        QuantumTheory.Models.Parabolic2DEG.stredaSurfacePointKernel params measured source (p * Real.cos θ)\n          (p * Real.sin θ)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral",
+    "module": "LeanCondensedMatter.Models.Parabolic2DEG.Response",
+    "externalAxioms": [],
+    "docString": "The reduced radial kernel integrates the original operator trace, including the polar\nJacobian. Isotropy is used only to evaluate the Hamiltonian at `(p, 0)`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -90353,7 +90356,7 @@
       "QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityComponent_eq_zero_of_ne"
     ],
     "dependencies": [
-      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq_zero_of_ne"
+      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -90567,13 +90570,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq_zero_of_ne"
+      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq_zero_of_ne"
+      "QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -91554,7 +91557,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (direction : Fin 2) (px py spinScale : ℝ),\n  (QuantumTheory.ConservationLaw.conventionalCurrent\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params direction px py))\n      ((QuantumTheory.SpinHalf.spinMatrix spinScale)\n        (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z)) =\n    (↑(spinScale / 2) * ↑((if direction = 0 then px else py) / params.effectiveMass)) • InternalSpace.pauliZ",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (direction : Fin 2) (px py spinScale : ℝ)\n  (n : QuantumTheory.SpinHalf.SpinSpace),\n  (QuantumTheory.ConservationLaw.conventionalCurrent\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params direction px py))\n      ((QuantumTheory.SpinHalf.spinMatrix spinScale) n) =\n    ↑((if direction = 0 then px else py) / params.effectiveMass) • (QuantumTheory.SpinHalf.spinMatrix spinScale) n +\n      ↑(spinScale / 2 * params.rashbaVelocity * if direction = 0 then -n.ofLp 1 else n.ofLp 0) • 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91566,66 +91569,22 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_eq",
+    "name": "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq",
     "module": "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
     "externalAxioms": [],
-    "docString": "The Rashba spin-orbit term cancels from the conventional out-of-plane spin current:\n`{v_i, S_z}/2 = (ℏ_spin/2)(p_i/m_eff) σ_z`.\nThis is an operator identity, not an assumption about the response.",
+    "docString": "The conventional current splits into a drift term and a central Rashba term.\nThe latter is proportional to the flow component of `ẑ × n`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_origin"
+      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_retardedKernel_eq"
     ],
     "dependencies": [
-      "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector"
+      "InternalSpace.pauliCombination_eq_components"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_origin"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (direction : Fin 2) (spinScale : ℝ),\n  (QuantumTheory.ConservationLaw.conventionalCurrent\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params direction 0 0))\n      ((QuantumTheory.SpinHalf.spinMatrix spinScale)\n        (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z)) =\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_origin",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
-    "externalAxioms": [],
-    "docString": "At the momentum origin, the conventional z-polarized spin current vanishes\nfor either in-plane flow direction and arbitrary Rashba/exchange parameters.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_measured"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_measured"
+      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_retardedKernel_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -92771,52 +92730,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (spinScale : ℝ) (measured source : Fin 2),\n  (QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel params spinScale\n        (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z) measured source 0 0).measured =\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_measured",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
-    "externalAxioms": [],
-    "docString": "At the momentum origin the channel's measured z-spin current is zero,\nalthough the charge source can retain a nonzero Rashba vertex.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_retardedKernel"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_origin"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_retardedKernel"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (hparams : params.IsRegular) (spinScale : ℝ)\n  (measured source : Fin 2)\n  (expectation : NormalizedFunctional (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))) (t s : ℝ),\n  (QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel params spinScale\n          (QuantumTheory.SpinHalf.cartesianBasisVector InternalSpace.PauliAxis.z) measured source 0 0).retardedKernel\n      (QuantumTheory.LinearResponse.freePropagatorGroup\n        (QuantumTheory.Models.RashbaExchange.rashbaPointFreeSystem params 0 0 hparams))\n      params.hbar expectation t s =\n    0",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (hhbar : 0 < params.hbar) (spinScale : ℝ)\n  (n : QuantumTheory.SpinHalf.SpinSpace) (measured source : Fin 2) (px py : ℝ)\n  (expectation : NormalizedFunctional (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))) (t s : ℝ),\n  (QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel params spinScale n measured source px\n          py).retardedKernel\n      (QuantumTheory.LinearResponse.freePropagatorGroup\n        (QuantumTheory.Models.RashbaExchange.rashbaPointFreeSystem params px py hhbar))\n      params.hbar expectation t s =\n    ↑((if measured = 0 then px else py) / params.effectiveMass) *\n      QuantumTheory.LinearResponse.retardedSusceptibility\n        (QuantumTheory.LinearResponse.freePropagatorGroup\n          (QuantumTheory.Models.RashbaExchange.rashbaPointFreeSystem params px py hhbar))\n        params.hbar expectation (Matrix.toEuclideanCLM ((QuantumTheory.SpinHalf.spinMatrix spinScale) n))\n        (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params source px py) t s",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92828,15 +92743,15 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_retardedKernel",
+    "name": "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_retardedKernel_eq",
     "module": "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
     "externalAxioms": [],
-    "docString": "A model-specific finite Kubo selection rule: the retarded z-spin / charge\nresponse at the Rashba momentum origin is exactly zero for every normalized\nexpectation, positive ℏ, source direction, and pair of times.",
+    "docString": "Only the drift part of the measured current contributes to the retarded\nkernel. In particular, the kernel vanishes whenever the momentum component\nalong the measured flow is zero, even for a nonzero scalar spin current.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.rashbaSpinChargePointChannel_z_origin_measured"
+      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -94358,7 +94273,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (ℏ : ℝ) (axis : InternalSpace.PauliAxis),\n  (QuantumTheory.SpinHalf.spinMatrix ℏ) (QuantumTheory.SpinHalf.cartesianBasisVector axis) =\n    ↑(ℏ / 2) • InternalSpace.pauliBasis axis",
     "standardAxioms": [
       "Classical.choice",
@@ -94366,7 +94281,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -94377,18 +94292,14 @@
     "docString": "The standard Cartesian spin-space basis is represented by the corresponding Pauli matrix.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_eq"
-    ],
+    "dependents": [],
     "dependencies": [
       "InternalSpace.pauliCombination_eq_components"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.conventionalSpinCurrentMatrix_z_eq"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104682,6 +104593,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral",
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders"
     ],
     "dependencies": [
@@ -104691,9 +104603,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
+      "QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral",
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162305,9 +162218,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "SimpleGraph.componentBlock_eq_of_reachable",
-      "SimpleGraph.mem_componentBlock",
-      "SimpleGraph.self_mem_componentBlock"
+      "SimpleGraph.mem_componentBlock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -162334,7 +162245,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -162346,8 +162257,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
-      "SimpleGraph.componentBlock_eq_iff_reachable"
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner"
     ],
     "dependencies": [
       "SimpleGraph.mem_componentBlock"
@@ -162355,10 +162265,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
-      "SimpleGraph.componentBlock_eq_iff_reachable"
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163000,7 +162909,6 @@
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentMeetsExternal_iff_exists_eq_componentBlock",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_forall_component_meetsExternal",
-      "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.reachable_finTwo_of_even_left_components"
     ],
@@ -163015,11 +162923,10 @@
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentMeetsExternal_iff_exists_eq_componentBlock",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_forall_component_meetsExternal",
-      "SimpleGraph.componentBlock_eq_iff_reachable",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.reachable_finTwo_of_even_left_components"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168041,94 +167948,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S)\n  {x : α}, x ∈ S → ↑σ x ∈ S",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.SupportedPerm.apply_mem",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.apply_mem_orbitBlock"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.apply_mem_orbitBlock"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S)\n  (B : ↥(Combinatorics.orbitFinpartitionOn✝ S ↑σ).parts) {_x : α}, _x ∈ ↑B → ↑σ _x ∈ ↑B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.apply_mem_orbitBlock",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockSubtype_isCycleOn"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.SupportedPerm.apply_mem",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.mem_part_orbitFinpartitionOn_iff"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockSubtype",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockSubtype_isCycleOn"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (π : Finpartition S)\n  (c : (B : ↥π.parts) → Combinatorics.SingleOrbitPerm✝ ↑B) {x : α} (hx : x ∈ S),\n  ↑(Combinatorics.assemblePermutation✝ π c) x = ↑(c ⟨π.part x, ⋯⟩) x",
     "standardAxioms": [
       "Classical.choice",
@@ -168241,7 +168060,7 @@
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.SupportedPerm.apply_eq_self_of_not_mem",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemblePermutation_apply_mem",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_apply_mem"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -168373,58 +168192,13 @@
     "dependents": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.connected_apply_mem"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assembleSubtype_sameCycle_iff"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {B : Finset α} (τ : Combinatorics.SingleOrbitPerm✝ B)\n  {_x : α}, _x ∈ B → ↑τ _x ∈ B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.connected_apply_mem",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.connectedSubtypePerm_isCycleOn"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.connectedSubtypePerm",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.connectedSubtypePerm_isCycleOn"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168462,177 +168236,8 @@
       "Finpartition.partFamily_heq_of_eq",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.SingleOrbitPerm.apply_eq_self_of_not_mem",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemblePermutation_apply_mem",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_apply_mem",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_apply_not_mem",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] (B : Finset α) (τ : Equiv.Perm ↥B) {x : α} (hx : x ∈ B),\n  (Combinatorics.extendBlockPerm✝ B τ) x = ↑(τ ⟨x, hx⟩)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_apply_mem",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] (B : Finset α) (τ : Equiv.Perm ↥B) {x : α},\n  x ∉ B → (Combinatorics.extendBlockPerm✝ B τ) x = x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_apply_not_mem",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_support_subset"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_support_subset"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] (B : Finset α) (τ : Equiv.Perm ↥B),\n  τ.IsCycleOn Set.univ → (Combinatorics.extendBlockPerm✝ B τ).IsCycleOn ↑B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_isCycleOn",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] (B : Finset α) (τ : Equiv.Perm ↥B),\n  (Combinatorics.extendBlockPerm✝ B τ).support ⊆ B",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_support_subset",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_apply_not_mem"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -168711,9 +168316,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.apply_mem_orbitBlock",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_part_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockSubtype_isCycleOn"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_of_orbitBlock"
     ],
     "dependencies": [
       "Combinatorics.mem_part_orbitFinpartition_iff"
@@ -168721,11 +168325,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.apply_mem_orbitBlock",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_part_eq",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockSubtype_isCycleOn"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_of_orbitBlock"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168881,8 +168484,8 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -168894,17 +168497,21 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.kernelProduct_eq_prod_orbitBlocks"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.extendBlockPerm_apply_mem"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_of_orbitBlock"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemble_decompose",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.decompose_assemble",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.kernelProduct_eq_prod_orbitBlocks"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168918,34 +168525,37 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S)\n  (B : ↥(Combinatorics.orbitFinpartitionOn✝ S ↑σ).parts),\n  (Combinatorics.restrictOrbitBlockSubtype✝ σ B).IsCycleOn Set.univ",
+    "terminal": false,
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] [inst_1 : Fintype α] {S : Finset α} (σ : Combinatorics.SupportedPerm✝ S)\n  (B : ↥(Combinatorics.orbitFinpartitionOn✝ S ↑σ).parts) {x y : α}, x ∈ ↑B → y ∈ ↑B → (↑σ).SameCycle x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockSubtype_isCycleOn",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.sameCycle_of_orbitBlock",
     "module": "LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition",
     "externalAxioms": [],
-    "docString": null,
+    "docString": "Orbit blocks include singleton fixed points, even though their cycle has empty support.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
+    ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.apply_mem_orbitBlock",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.mem_part_orbitFinpartitionOn_iff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.restrictOrbitBlockConnected_apply"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

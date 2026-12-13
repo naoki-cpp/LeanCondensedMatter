@@ -818,7 +818,7 @@
         "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition",
@@ -1966,10 +1966,10 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments",
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingMechanismClassification",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingDecomposition",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
@@ -3105,14 +3105,14 @@
       "name": "LeanCondensedMatter.Models.Parabolic2DEG.Response",
       "sourceFile": "LeanCondensedMatter/Models/Parabolic2DEG/Response.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Models.Parabolic2DEG.Green",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
-        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
+        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
+        "LeanCondensedMatter.Transport.Streda.TraceKernel"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Models.Parabolic2DEG",
