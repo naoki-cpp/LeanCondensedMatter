@@ -164,18 +164,14 @@ theorem hopping_commutes_totalOrbital (t : ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [hopping, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
 
-private theorem hopping_derivation_total_eq_zero (t : ℝ) :
-    heisenbergDerivation 1 (hopping t) (localOrbitalMoment 0 + localOrbitalMoment 1) = 0 := by
-  rw [heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
-    hopping_commutes_totalOrbital, sub_self, smul_zero]
-
 /-- Hopping conservation makes the two outgoing orbital fluxes opposite. -/
 theorem outgoingBondFlux_reverse (t : ℝ) :
     outgoingBondFlux t 1 = -outgoingBondFlux t 0 := by
   apply eq_neg_of_add_eq_zero_right
   unfold outgoingBondFlux
-  rw [← neg_add, ← map_add,
-    hopping_derivation_total_eq_zero, neg_zero]
+  rw [← neg_add, ← map_add, heisenbergDerivation_apply,
+    LieRing.of_associative_ring_bracket, hopping_commutes_totalOrbital,
+    sub_self, smul_zero, neg_zero]
 
 /-- Local orbital balance for either site: derivative + outgoing flux = torque. -/
 theorem orbital_continuity (Δ t : ℝ) (site : Fin 2) :
@@ -203,10 +199,7 @@ theorem localTorque_zero_ne_zero (Δ : ℝ) (hΔ : Δ ≠ 0) :
   intro h
   rw [localTorque_zero_eq] at h
   have h01 := congrArg (fun M : OrbitalMatrix => M 0 1) h
-  have hc : (Δ : ℂ) = 0 := by
-    have htwo : (2 : ℂ) * (Δ : ℂ) = 0 := by simpa using h01
-    exact (mul_eq_zero.mp htwo).resolve_left (by norm_num)
-  exact hΔ (Complex.ofReal_inj.mp hc)
+  simp [hΔ] at h01
 
 /-- Total orbital angular momentum changes only through the crystal-field
 torques; the bond flux cancels between the two sites. -/
@@ -242,8 +235,12 @@ theorem outgoingBondFlux_zero_eq_conventionalCurrent (t : ℝ) :
       (localOrbitalMoment 0 + localOrbitalMoment 1) := by
   unfold outgoingBondFlux conventionalCurrent chargeBondSource
   conv_lhs => rw [← orbitalDisplacement_eq]
+  have h := outgoingBondFlux_reverse t
+  unfold outgoingBondFlux at h
+  rw [neg_neg, neg_eq_iff_eq_neg] at h
   rw [heisenbergDerivation_symmetrizedProduct,
-    hopping_derivation_total_eq_zero, map_zero, add_zero, map_neg, LinearMap.neg_apply]
+    map_add (heisenbergDerivation 1 (hopping t)), h, add_neg_cancel,
+    map_zero, add_zero, map_neg, LinearMap.neg_apply]
 
 /-- The coordinate is one at site zero and zero at site one, so the
 orbital dipole derivative is the onsite torque minus the outgoing current.
