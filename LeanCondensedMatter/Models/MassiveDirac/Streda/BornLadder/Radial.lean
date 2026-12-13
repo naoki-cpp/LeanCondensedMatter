@@ -82,7 +82,6 @@ private theorem trace_directionPauli_inPlane_eq
     rw [inPlanePauliVertexOperator_eq_matrixOperator]
     simp [InternalSpace.pauliCombination_eq_components, sigmaX, sigmaY, u]
   rw [hmatrix]
-
   rw [← map_smul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM]
   rw [smul_mul_assoc, Matrix.trace_smul]
   change
