@@ -99,10 +99,8 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
       · intro v
         exact ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B v
       · intro i
-        change ((ExternalInsertion.assembleDiagram π heven σ) S F).pairing.partner
-          ((ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩) =
-            (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, (F B).pairing.partner i⟩
-        rw [ExternalInsertion.assembleDiagram_partner π heven σ]
+        dsimp only [d]
+        apply ExternalInsertion.assembleDiagram_partner
     exact sum_orderedDysonAmplitude_slotCongr_eq_of_heq
       (d.restrictComponent C) (F B)
       (d.componentExternalTime externalTime C)
