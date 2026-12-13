@@ -214,7 +214,6 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffle
           change (v.1.1.vertexGraph.componentPartition.part
             (Sum.inr ⟨i, Finset.mem_univ i⟩)).toLeft = _
           rw [v.2, (L z).vertexPartition_part_toLeft, (L z).vertexEquiv_interaction]
-          rfl
         refine ⟨p, ?_⟩
         apply e.symm.injective
         change e.symm (e (owner p)) = e.symm z
