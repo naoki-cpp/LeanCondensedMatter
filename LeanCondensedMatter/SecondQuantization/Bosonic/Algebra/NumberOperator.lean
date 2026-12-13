@@ -37,7 +37,7 @@ noncomputable instance exchangeAlgebra :
 
 /-- The single-mode number operator `N_i = a_i† a_i`. -/
 noncomputable def numberOperator (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
-  (create i).comp (annihilate i)
+  create i * annihilate i
 
 /-- The number-operator eigenvalue equation `N_i |n⟩ = n_i |n⟩`. -/
 theorem numberOperator_basisState (i : Mode) (n : Occupation Mode) :
