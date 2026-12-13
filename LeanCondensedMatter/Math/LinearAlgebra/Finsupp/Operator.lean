@@ -171,14 +171,14 @@ theorem eigenspace_diagonalOperator_eq_range_fiberProjection
     change diagonalOperator (fun j => if g j = n then (1 : K) else 0) x i = x i
     rw [diagonalOperator_apply]
     by_cases hi : g i = n
-    · rw [if_pos hi, one_mul]
+    · rw [ite_eq_left hi, one_mul]
     · have hc := congrArg (fun y : Config →₀ K => y i) hx
       change a (g i) * x i = a n * x i at hc
       have hz : (a (g i) - a n) * x i = 0 := by
         rw [sub_mul, hc, sub_self]
       have hxzero := (mul_eq_zero.mp hz).resolve_left
         (sub_ne_zero.mpr (fun h => hi (ha h)))
-      rw [if_neg hi, zero_mul, hxzero]
+      rw [ite_eq_right hi, zero_mul, hxzero]
   · rintro ⟨y, rfl⟩
     ext i
     change a (g i) * ((if g i = n then (1 : K) else 0) * y i) =
