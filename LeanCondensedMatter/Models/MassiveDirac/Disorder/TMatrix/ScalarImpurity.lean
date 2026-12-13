@@ -77,18 +77,18 @@ theorem eventually_isUnit_scalarImpurityShiftMatrix (greenLoop : Matrix2) :
         ((1 : Matrix2) - (((impurityStrength : ℝ) : ℂ)) • greenLoop) := by
   let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := Matrix.toEuclideanCLM
   have hcont : Continuous (fun strength : ℝ =>
-      (1 : DiracHilbert →L[ℂ] DiracHilbert) - (strength : ℂ) • matrixOperator greenLoop) :=
+      (1 : DiracHilbert →L[ℂ] DiracHilbert) - (strength : ℂ) • Matrix.toEuclideanCLM greenLoop) :=
     continuous_const.sub (Complex.continuous_ofReal.smul continuous_const)
   have ht : Tendsto (fun strength : ℝ =>
-      (1 : DiracHilbert →L[ℂ] DiracHilbert) - (strength : ℂ) • matrixOperator greenLoop)
+      (1 : DiracHilbert →L[ℂ] DiracHilbert) - (strength : ℂ) • Matrix.toEuclideanCLM greenLoop)
       (𝓝 0) (𝓝 1) := by
     simpa only [ContinuousAt, Complex.ofReal_zero, zero_smul, sub_zero] using
       hcont.continuousAt (x := (0 : ℝ))
   filter_upwards [ht (Units.nhds (1 : (DiracHilbert →L[ℂ] DiracHilbert)ˣ))] with strength hs
   change IsUnit ((1 : DiracHilbert →L[ℂ] DiracHilbert) -
-    (strength : ℂ) • matrixOperator greenLoop) at hs
+    (strength : ℂ) • Matrix.toEuclideanCLM greenLoop) at hs
   apply (isUnit_map_iff φ ((1 : Matrix2) - (strength : ℂ) • greenLoop)).mp
-  simpa only [φ, matrixOperator, map_sub, map_one, map_smul] using hs
+  simpa only [φ, map_sub, map_one, map_smul] using hs
 
 end
 
