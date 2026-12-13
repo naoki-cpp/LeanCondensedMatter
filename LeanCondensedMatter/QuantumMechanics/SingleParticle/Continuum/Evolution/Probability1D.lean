@@ -6,14 +6,14 @@ import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSymmetry1D
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 set_option linter.style.header false
 
 /-!
 # Born probability under continuum Schrödinger evolution
 
-This file contains only the dynamical consequence of the abstract unitary evolution: exact
-conservation of total Born probability.  The dynamics-independent bridges
+This file connects the abstract unitary evolution to total and local Born probability.  The dynamics-independent bridges
 
 `totalProbability1D = ‖ψ‖²`
 
@@ -46,20 +46,6 @@ theorem ContinuumSchrodingerEvolution1D.totalProbability1D_l2_propagator
       totalProbability1D (fun x => ψ x) := by
   rw [totalProbability1D_l2_coe_eq_norm_sq, totalProbability1D_l2_coe_eq_norm_sq]
   rw [evolution.norm_propagator_apply]
-
-/-- A Schwartz-valued family representing the abstract unitary evolution has exactly conserved
-whole-space probability. -/
-theorem ContinuumSchrodingerEvolution1D.totalProbability1D_schwartz_eq_initial
-    (ψ : ℝ → SchwartzMap ℝ ℂ)
-    (hrep : ∀ t,
-      (ψ t).toLp 2 (volume : Measure ℝ) =
-        evolution.propagator t ((ψ 0).toLp 2 (volume : Measure ℝ)))
-    (t : ℝ) :
-    totalProbability1D (fun x => ψ t x) =
-      totalProbability1D (fun x => ψ 0 x) := by
-  rw [totalProbability1D_schwartz_eq_toLp_norm_sq,
-    totalProbability1D_schwartz_eq_toLp_norm_sq]
-  rw [hrep t, evolution.norm_propagator_apply]
 
 /-- The bounded real-test probability density has a strong-time derivative on the Hamiltonian
 domain. This is the weak density-rate identity before spatial integration by parts. -/
