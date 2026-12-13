@@ -199,9 +199,9 @@ noncomputable def PairingOn.vertexGraphWithoutPair
         vertexOfLeg (pairing.partner leg) = w
   symm := ⟨by
     rintro v w ⟨hne, leg, hleg, hpartner, hv, hw⟩
-    exact ⟨hne.symm, pairing.partner leg, hpartner,
-      by simpa only [pairing.partner_partner] using hleg, hw,
-      by simpa only [pairing.partner_partner] using hv⟩
+    refine ⟨hne.symm, pairing.partner leg, hpartner, ?_, hw, ?_⟩
+    · simpa only [pairing.partner_partner] using hleg
+    · simpa only [pairing.partner_partner] using hv⟩
   loopless := ⟨by
     rintro v ⟨hvv, -⟩
     exact hvv rfl⟩
