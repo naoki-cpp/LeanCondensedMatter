@@ -187,10 +187,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 private theorem finiteHilbertEquiv_one (b : Module.Basis Mode ℂ H) :
     finiteHilbertEquiv b 1 = Common.finiteHilbertBasisState (∅ : Occupation Mode) := by
-  have hempty : b.ExteriorAlgebra (∅ : Occupation Mode) = (1 : AlgebraicFock H) := by
-    rw [ExteriorAlgebra.basis_apply_ofCard (n := 0) b rfl]
-    simp [ExteriorAlgebra.ιMulti_family, ExteriorAlgebra.ιMulti_apply]
-  rw [← hempty, ← occupationEquiv_basisState]
+  rw [← exteriorBasis_empty b, ← occupationEquiv_basisState]
   change Common.finiteHilbertFockEquiv
     ((occupationEquiv b).symm (occupationEquiv b
       (Common.basisState (∅ : Occupation Mode)))) = _
