@@ -36,15 +36,14 @@ open ContinuousLinearMap
 transport stack. -/
 noncomputable def bandProjectorOperator (band : TwoBand) (v m px py : ℝ) :
     DiracHilbert →L[ℂ] DiracHilbert :=
-  matrixOperator (bandProjector band v m px py)
+  Matrix.toEuclideanCLM (bandProjector band v m px py)
 
 /-- Every band projector is a nonzero bounded operator. -/
 theorem bandProjectorOperator_ne_zero (band : TwoBand) (v m px py : ℝ) :
     bandProjectorOperator band v m px py ≠ 0 := by
   intro hzero
   have htrace := congrArg (finiteDimensionalOperatorTrace (H := DiracHilbert)) hzero
-  simp only [bandProjectorOperator, matrixOperator,
-    finiteDimensionalOperatorTrace_toEuclideanCLM, trace_bandProjector, map_zero,
+  simp only [bandProjectorOperator, finiteDimensionalOperatorTrace_toEuclideanCLM, trace_bandProjector, map_zero,
     one_ne_zero] at htrace
 
 /-- The bounded-operator projectors inherit the complete orthogonal family
@@ -62,7 +61,7 @@ theorem hamiltonianOperator_mul_bandProjectorOperator
     hamiltonianOperator v m px py * bandProjectorOperator band v m px py =
       (((bandEnergy band v m px py : ℝ) : ℂ)) •
         bandProjectorOperator band v m px py := by
-  unfold hamiltonianOperator bandProjectorOperator matrixOperator
+  unfold hamiltonianOperator bandProjectorOperator
   rw [← map_mul, hamiltonian_mul_bandProjector band v m px py hE, map_smul]
 
 end
