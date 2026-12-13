@@ -60,13 +60,14 @@ theorem greenDenominator_ne_zero
       params.chemicalPotential (side.regulator params.broadening)
       (bandEnergy params px py) (side.regulator_ne_zero hbroadening)
 
-/-- The canonical operator Green function acts by the named scalar Green factor. This is the
-explicit bridge that lets response code use scalar one-band algebra without bypassing the common
-resolvent boundary. -/
-theorem greenOperator_apply
+/-- Operator/scalar Green bridge for the one-band model. -/
+theorem greenOperator_eq_greenScalar_smul_id
     (side : SpectralSide) (params : Parameters) (px py : ℝ)
-    (hbroadening : params.broadening ≠ 0) (ψ : BandHilbert) :
-    greenOperator side params px py ψ = greenScalar side params px py • ψ := by
+    (hbroadening : params.broadening ≠ 0) :
+    greenOperator side params px py =
+      greenScalar side params px py • (1 : BandHilbert →L[ℂ] BandHilbert) := by
+  apply ContinuousLinearMap.ext
+  intro ψ
   have heigen :
       hamiltonianOperator params px py ψ =
         (((bandEnergy params px py : ℝ) : ℂ)) • ψ := by
@@ -80,17 +81,6 @@ theorem greenOperator_apply
       params.chemicalPotential
       (side.regulator params.broadening)
       (side.regulator_ne_zero hbroadening))
-
-/-- Operator/scalar Green bridge for the one-band model. -/
-theorem greenOperator_eq_greenScalar_smul_id
-    (side : SpectralSide) (params : Parameters) (px py : ℝ)
-    (hbroadening : params.broadening ≠ 0) :
-    greenOperator side params px py =
-      greenScalar side params px py • (1 : BandHilbert →L[ℂ] BandHilbert) := by
-  apply ContinuousLinearMap.ext
-  intro ψ
-  rw [greenOperator_apply side params px py hbroadening]
-  simp
 
 /-- The radial scalar Green function is continuous at every finite nonzero broadening. -/
 theorem continuous_greenScalar_radial
