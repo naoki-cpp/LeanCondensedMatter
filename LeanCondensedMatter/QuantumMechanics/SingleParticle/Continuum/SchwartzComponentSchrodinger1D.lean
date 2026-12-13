@@ -39,13 +39,13 @@ The internal term is an arbitrary constant internal coupling at this abstract le
 It commutes with spatial localization; its physical interpretation belongs downstream. -/
 noncomputable def hamiltonian
     (κ : ℝ) (potential : Spatial) (internalH : Matrix ι ι ℂ) : State ι →ₗ[ℂ] State ι :=
-  spatialHamiltonian κ potential + internalOperator (M := Spatial) internalH
+  spatialHamiltonian (ι := ι) κ potential + internalOperator (M := Spatial) internalH
 
 /-- The localization commutator of the finite-component state Hamiltonian is unaffected by the internal matrix term. -/
 theorem lie_hamiltonian_localization_eq_spatial
     (κ : ℝ) (potential : Spatial) (internalH : Matrix ι ι ℂ) (f : Spatial) :
     ⁅hamiltonian κ potential internalH, multiplicationOperator (ι := ι) f⁆ =
-      ⁅spatialHamiltonian κ potential, multiplicationOperator (ι := ι) f⁆ := by
+      ⁅spatialHamiltonian (ι := ι) κ potential, multiplicationOperator (ι := ι) f⁆ := by
   rw [hamiltonian, add_lie]
   have h := lie_compLeft_internalOperator_eq_zero
     (SchwartzKinetic1D.multiplicationOperator f) internalH
@@ -64,8 +64,8 @@ theorem heisenberg_localization_eq_symmetrized_velocity
     (Complex.I / (ℏ : ℂ)) •
         ⁅hamiltonian κ potential internalH, multiplicationOperator (ι := ι) f⁆ =
       (1 / 2 : ℂ) •
-        ((multiplicationOperator (ι := ι) (SchwartzKinetic1D.derivative f)).comp (velocityOperator ℏ κ) +
-          (velocityOperator ℏ κ).comp (multiplicationOperator (ι := ι) (SchwartzKinetic1D.derivative f))) := by
+        ((multiplicationOperator (ι := ι) (SchwartzKinetic1D.derivative f)).comp (velocityOperator (ι := ι) ℏ κ) +
+          (velocityOperator (ι := ι) ℏ κ).comp (multiplicationOperator (ι := ι) (SchwartzKinetic1D.derivative f))) := by
   rw [lie_hamiltonian_localization_eq_spatial]
   apply LinearMap.ext
   intro ψ
