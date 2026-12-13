@@ -1,8 +1,9 @@
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingMechanismClassification
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingDecomposition
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -74,17 +75,31 @@ theorem adoEq18SkewBenchmark_eq_nonCrossingSkew_add_crossedTarget
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     have hsq : 0 < probeEnergy ^ 2 := sq_pos_of_ne_zero hprobe
     nlinarith [sq_nonneg m]
-  have hfrac :
-      m * (probeEnergy ^ 2 - m ^ 2) * (5 * probeEnergy ^ 2 + 3 * m ^ 2) /
-          (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) =
-        -(3 * m * (probeEnergy ^ 2 - m ^ 2) ^ 2 /
-          (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2)) +
-        4 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
-          (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 := by
-    field_simp [hprobe, hden]
-    ring
-  rw [hfrac]
+  field_simp [hprobe, hden]
   ring
+
+/-- In the strict metallic regime with nonzero mass and charge, adding the
+closed X target reverses the sign of the non-crossing skew benchmark
+(Ado et al., Fig. 4 and Eqs. (12c), (17)). This statement concerns skew
+scattering, not the total Hall conductivity or a regulated integral. -/
+theorem adoNonCrossingSkew_mul_fullSkew_neg
+    (e hbar m probeEnergy : ℝ) (he : e ≠ 0) (hhbar : 0 < hbar)
+    (hm : m ≠ 0) (hmetal : |m| < probeEnergy) :
+    let nonCrossing := -(e ^ 2 / planckConstantFromReduced hbar) *
+      (3 * m * (probeEnergy ^ 2 - m ^ 2) ^ 2 /
+        (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))
+    let crossed := (4 * e ^ 2 / planckConstantFromReduced hbar) *
+      (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
+        (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2)
+    nonCrossing * (nonCrossing + crossed) < 0 := by
+  have hp : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
+  have hgap : 0 < probeEnergy ^ 2 - m ^ 2 := by nlinarith [sq_abs m, abs_nonneg m]
+  dsimp only
+  rw [← adoEq18SkewBenchmark_eq_nonCrossingSkew_add_crossedTarget e hbar m probeEnergy hp.ne']
+  unfold planckConstantFromReduced
+  field_simp
+  rw [mul_zero, neg_lt_zero]
+  positivity
 
 /-- The full Gaussian-disorder Hall *benchmark* is the Ado intrinsic
 Eq. (12a) plus side-jump Eq. (12b) plus full skew Eq. (18) sum.
@@ -109,13 +124,8 @@ theorem intrinsic_sideJumpType_adoEq18SkewBenchmark_sum_eq_gaussianBenchmark
   rw [adoEq18SkewBenchmark_eq_nonCrossingSkew_add_crossedTarget
     e hbar m probeEnergy hprobe]
   rw [← nonCrossingHallConductivity_add_gaussianCrossedTarget_eq_gaussianBenchmark]
-  have hnc :=
-    intrinsic_sideJumpType_nonCrossingSkewType_sum_eq_nonCrossingHallConductivity
-      e hbar m probeEnergy hhbar hprobe
-  dsimp at hnc
-  rw [← hnc]
-  ring
-
+  rw [nonCrossingHallConductivity_eq_ado_eq12_sum e hbar m probeEnergy hhbar hprobe]
+  exact (add_assoc _ _ _).symm
 
 /-- The full Gaussian Hall benchmark is odd under mass reversal.
 
@@ -153,7 +163,7 @@ This consumes the formally proved J₁²/r moment and requires only the
 *explicit* first/second-kind Bessel Wronskian relation. It does **not**
 assert that the model's cutoff-dependent Born-Dyson crossed-X integral
 has this Bessel representation, or justify its regulator limits. Those
-physical bridge theorems remain the outstanding Phase 7 obligations. -/
+physical bridge theorems are separate obligations. -/
 theorem adoCrossedXBesselReference_tendsto_benchmark
     (Y0 Y1 : ℝ → ℂ) (hW : RealWronskianCondition Y0 Y1)
     (e hbar m probeEnergy : ℝ) :
