@@ -206,7 +206,7 @@ either from explicit lag integrability or from a positive switching rate for bou
 The observation-time source value is factored out; real harmonic quadratures retain their own
 source-dependent contact factors.
 
-The common `ResponseChannel.ofDisplacement` directly packages the lifted symmetrized
+The common `ResponseChannel.ofDisplacement` uses `ConservationLaw.heisenbergDerivation` for both measured current and explicit source variation. It directly packages the lifted symmetrized
 displacement and the geometric source. For charge use the displacement `q • X`.
 `boundedChargeResponseData_eq_properCurrent` in the fermionic conductivity normalization module
 identifies all three bond-sum charge response fields with this specialization, including the mixed

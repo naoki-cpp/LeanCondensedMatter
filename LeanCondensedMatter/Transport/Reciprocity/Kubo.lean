@@ -277,7 +277,9 @@ theorem displacementForceResponse_reverse
       (isStationary_toNormalizedFunctional_of_commute_hamiltonian
         (data.system n) (data.density n) (data.density_stationary n))
       (data.observable n a).1 rfl
-      (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul])
+      (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul,
+      QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
+      QuantumTheory.ConservationLaw.heisenbergScale])
       ω η hη]
     rfl
   rw [hresponse m i j, hresponse (data.reverse m) j i,

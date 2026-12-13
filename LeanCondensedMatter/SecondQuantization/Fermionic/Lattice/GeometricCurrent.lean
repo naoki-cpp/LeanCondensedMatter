@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
-import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
+import LeanCondensedMatter.Math.Geometry.SiteCoordinates
 import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
 
 set_option linter.style.header false
