@@ -74,7 +74,7 @@ theorem hasDerivAt_totalProbability1D_of_schrodinger_schwartz
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ)
     (hschrodinger : ∀ x,
       Complex.I * (ℏ : ℂ) * ψt t x =
-        -(κ : ℂ) * schwartzSpatialSecondDerivative1D (ψ t) x +
+        -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ (ψ t)) x +
           (potential x : ℂ) * ψ t x) :
     HasDerivAt (fun τ => totalProbability1D (ψ τ)) 0 t := by
   have hdensity := hasDerivAt_totalProbability1D
