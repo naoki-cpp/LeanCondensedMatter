@@ -42,7 +42,7 @@ open ContinuousLinearMap
 numerator. -/
 theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
     (μ ν : Fin 2) (band : TwoBand) (e v m px py : ℝ) :
-    Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator μ e v)
       (bandProjectorOperator band v m px py) (currentOperator ν e v) =
       (((e ^ 2 : ℝ) : ℂ)) * Algebra.projectorBlockTrace Matrix.trace
@@ -59,7 +59,7 @@ theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
 Massive-Dirac spectral bridge. -/
 theorem two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_pointwiseBerryCurvature
     (band : TwoBand) (e v m px py : ℝ) (hE : energy v m px py ≠ 0) :
-    2 * (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    2 * (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v)
       (bandProjectorOperator band v m px py) (currentOperator 1 e v)).im /
         interbandEnergyGap band v m px py ^ 2 =
