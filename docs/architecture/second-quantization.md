@@ -331,7 +331,7 @@ The graph-sum isomorphism describes the component correspondence without a separ
 `Common.Diagrammatics.ExternalInsertion.Factorization.FixedSlotSplitOrder` owns the fixed-order
 monotonicity of support/vacuum leg embeddings and the even inter-sector inversion count.
 `Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder` owns the corresponding
-mixed-time position, local-order preservation, and ordered vacuum pairing coherence used by
+canonical mixed-time leg splitting, local-order preservation, and ordered vacuum pairing coherence used by
 fermionic shuffle integrals.
 It also owns support-side mixed-position embeddings and reassembly after local pairing reindexing.
 Support mixed-to-fixed coordinates use the inverse of the standalone standard-to-mixed permutation.

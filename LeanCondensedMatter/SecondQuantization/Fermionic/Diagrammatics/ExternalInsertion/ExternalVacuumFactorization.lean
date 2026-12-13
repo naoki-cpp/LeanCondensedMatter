@@ -108,13 +108,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
     let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
-    let split :=
-      ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (FiniteIndex.evenBlockReindex 2 S order)).trans
-        (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
-        (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-    let mixedSplit :=
-      (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))).trans split
+    let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
     let localPairing : Pairing (2 * T.card + E) := ext.pairing.transport localFixed
     let d : ExternalInsertionWickDiagram Mode E n :=
       ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
@@ -135,7 +129,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
               leftKernel *
             orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
               (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f)) := by
-  intro S order f fT localFixed split mixedSplit localPairing d kernel
+  intro S order f fT localFixed mixedSplit localPairing d kernel
     leftKernel htime
   have hleftMono :
       StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
@@ -148,28 +142,22 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
   have hrightMono :
       StrictMono (fun q : Fin (2 * (2 * S.card)) =>
         mixedSplit (Sum.inr q)) := by
-    simpa only [mixedSplit, split, Equiv.trans_apply, Equiv.sumCongr_apply,
-      Sum.map_inr, Equiv.refl_apply] using hright0
+    exact hright0
   have hposLeft (p : Fin (2 * (2 * T.card + E))) :
       mixedSplit (Sum.inl p) =
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
           (orderedExternalInsertionLegMap (fun e => e) fT
             (externalInsertionMixedTimeOrderedAtomicLegEquiv
               externalTime (σ ∘ fT) p)) := by
-    apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
-    simpa only [mixedSplit, split, Equiv.trans_apply, Equiv.sumCongr_apply,
-      Sum.map_inl, Equiv.refl_apply, Equiv.apply_symm_apply] using
-        (externalInsertionLeftMixedPosition_fixed T externalTime σ p).symm
+    exact externalInsertionMixedSlotLegSplitting_left T externalTime σ p
   have hposRight (q : Fin (2 * (2 * S.card))) :
       mixedSplit (Sum.inr q) =
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
           (Sum.inr
             (⟨(order (FiniteIndex.evenBlockEquiv 2 S.card q).1).1, Finset.mem_univ _⟩,
               (FiniteIndex.evenBlockEquiv 2 S.card q).2)) := by
-    simpa only [mixedSplit, split, Equiv.trans_apply, Equiv.sumCongr_apply,
-      Sum.map_inr, Equiv.refl_apply] using
-        (externalInsertionSlotLegSplitting_right_orderedMixedPosition
-          T externalTime σ q)
+    exact externalInsertionSlotLegSplitting_right_orderedMixedPosition
+      T externalTime σ q
   have hleft : ∀ pr : localPairing.NormalizedPair,
       kernel (mixedSplit (Sum.inl pr.1.1))
         (mixedSplit (Sum.inl pr.1.2)) = leftKernel pr.1.1 pr.1.2 := by
@@ -387,13 +375,7 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
           (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
               leftKernel *
             vacuumValue)
-    let split :=
-      ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (FiniteIndex.evenBlockReindex 2 S order)).trans
-        (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
-        (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-    let mixedSplit :=
-      (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))).trans split
+    let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
     let inversions : ℕ :=
       ∑ i : Fin (2 * (2 * T.card + E)),
         ∑ j : Fin (2 * (2 * S.card)),
