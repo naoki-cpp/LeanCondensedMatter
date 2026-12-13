@@ -65,9 +65,7 @@ theorem finiteTimeAdiabaticTransform_derivative_add_initial
       have hcast : HasDerivAt (fun s : ℝ => (s : ℂ)) 1 t :=
         (hasDerivAt_id (x := t)).ofReal_comp
       simpa only [mul_one] using hcast.const_mul z
-    change HasDerivAt (fun s : ℝ => Complex.exp (z * (s : ℂ)))
-      (z * Complex.exp (z * (t : ℂ))) t
-    rw [mul_comm z (Complex.exp (z * (t : ℂ)))]
+    rw [mul_comm z (P t)]
     exact hz.cexp
   have hPc : Continuous P := continuous_iff_continuousAt.mpr
     fun t => (hP t).continuousAt
@@ -135,13 +133,9 @@ theorem intervalIntegrable_finiteTimeRetardedIntegrand
   apply ContinuousOn.intervalIntegrable
   refine (hp.mul hcomm).continuousOn.congr ?_
   intro s hs
-  have hs' : s ∈ Set.Icc (0 : ℝ) T := by
-    simpa only [Set.uIcc_of_le hT] using hs
-  change adiabaticFrequencyPhase ω η (T - s) *
-      retardedSusceptibility U system.hbar expectation A B T s =
-    adiabaticFrequencyPhase ω η (T - s) *
-      commutatorSusceptibility U system.hbar expectation A B T s
-  rw [retardedSusceptibility_eq_commutatorSusceptibility_of_le U system.hbar expectation A B hs'.2]
+  rw [Set.uIcc_of_le hT] at hs
+  exact congrArg (adiabaticFrequencyPhase ω η (T - s) * ·)
+    (retardedSusceptibility_eq_commutatorSusceptibility_of_le U system.hbar expectation A B hs.2)
 
 namespace ResponseChannel
 
@@ -208,9 +202,7 @@ theorem finiteTimeAdiabaticResponse_eq_stationaryLag
         U hbar
         expectation hstationary channel.measured channel.source T s]
       simp [g, sub_nonneg.mpr hsIcc.2]
-    _ = ∫ τ in (0 : ℝ)..T, g τ := by
-      simpa using intervalIntegral.integral_comp_sub_left
-        (a := (0 : ℝ)) (b := T) g T
+    _ = ∫ τ in (0 : ℝ)..T, g τ := by simp
 
 /-- For a fixed displacement D, the channel measuring its time derivative
 has an explicit source variation (i/ℏ)[-B,D]. In a stationary state, its
@@ -413,25 +405,16 @@ theorem finiteTimeAdiabaticResponse_exists_intertwiningMap
       measured source variation R (fun j l => S l j) (hU g) hbar expectation
       (hω g) (hMeasured g) (hSource g) (hVariation g) ω η T hIntegrable i j
     change (∑ k, ∑ l, (R i k * S l j) * X k l) = X i j at h
-    rw [← h]
-    simp only [Matrix.mul_apply, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    apply Finset.sum_congr rfl
-    intro l hl
-    ring
+    simpa only [Matrix.mul_apply, Finset.mul_sum, mul_assoc, mul_comm (X _ _) (_ : ℂ)] using h
   have hInv : S * P = 1 := by
     dsimp only [S, P]
     rw [← LinearMap.toMatrix'_mul, ← ρin.map_mul, inv_mul_cancel, ρin.map_one,
       LinearMap.toMatrix'_one]
-  have hComm : R * X = X * P := by
-    have h := congrArg (fun A : Matrix I J ℂ => A * P) hCov
-    change (R * X * S) * P = X * P at h
-    rw [Matrix.mul_assoc (R * X) S P, hInv, Matrix.mul_one] at h
-    exact h
   apply LinearMap.toMatrix'.injective
   simp only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin']
-  exact hComm.symm
+  calc
+    X * P = R * X * S * P := congrArg (· * P) hCov.symm
+    _ = R * X := by rw [Matrix.mul_assoc (R * X), hInv, Matrix.mul_one]
 
 end ResponseChannel
 
