@@ -82,13 +82,6 @@ theorem hamiltonianOperator_mul_bandProjectorOperator
   unfold hamiltonianOperator bandProjectorOperator matrixOperator
   rw [← map_mul, hamiltonian_mul_bandProjector band v m px py hE, map_smul]
 
-/-- Gauge-free finite-band spectral candidate for the resolvent of the massive-Dirac Hamiltonian. -/
-noncomputable def projectorResolvent
-    (z : ℂ) (v m px py : ℝ) : DiracHilbert →L[ℂ] DiracHilbert :=
-  ∑ band : TwoBand,
-    scalarResolventCoefficient z (bandEnergy band v m px py) •
-      bandProjectorOperator band v m px py
-
 end
 
 end QuantumTheory.Models.MassiveDirac
