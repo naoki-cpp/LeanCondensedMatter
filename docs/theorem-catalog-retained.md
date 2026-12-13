@@ -579,6 +579,161 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono` — Order preservation of the canonical external-support inclusion into the flattened fixed-order slot array; needed independently of any chosen pairing or sign.
 - `SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono` — Order preservation of the canonically enumerated vacuum-sector inclusion into the flattened ambient slot array; complements the external-support inclusion.
 
+- `Algebra.mul_sum_inv_smul_eq_one_of_diagonal_action` — Constructs a right inverse from a complete diagonal action in a semiring without requiring subtraction or spectral theory.
+- `Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action` — Provides a finite algebraic resolvent expansion for transport without orthogonality or topology.
+- `Algebra.sum_smul_mul_of_orthogonalIdempotents` — Extracts a coefficient by right multiplication with an idempotent, independently of PVM structure.
+- `Algebra.sum_smul_sq_of_orthogonalIdempotents` — Reduces the square of a weighted orthogonal family to coefficient squares for band trace calculations.
+- `BesselRadialMoments.besselJ_zero_sq_add_one_sq_tendsto_zero` — Decay of the radial Bessel energy, independent of any integrated moment.
+- `BesselRadialMoments.tendsto_integral_besselJ_one_sq_div` — The order-one radial moment limit 1/2 without a Wronskian-pair hypothesis.
+- `BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi` — The universal limit 1/π for a normalized Wronskian pair, independent of any Massive Dirac application.
+- `Combinatorics.Pairing.crossingCount_eraseZeroPair` — Exact crossing-number decomposition under first-pair deletion, retaining information beyond parity.
+- `Combinatorics.Pairing.crossingsWithFirstPair_mod_two` — Boundary crossing parity for the first pair, independent of the pairing weights.
+- `Combinatorics.Pairing.pow_crossingCount_eraseZeroPair` — Multiplicative first-pair deletion formula over arbitrary monoids, not just commutative scalar weights.
+- `Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion` — The abstract passage from admissible first-pair recursion to a moment pairing sum, independent of thermal specialization.
+- `Finpartition.reindexUniv_orderedBlockInversionCount` — Invariance of ordered-block inversions under monotone reindexing to a subset, needed for external-subset signs.
+- `Finpartition.shuffleOfIncreasingOrderFull_blockSlotSet` — Identifies a block's occupied positions on the full finite index, used to compare external-insertion signs.
+- `Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount` — Preserves the ordered block inversion count across the full-size cast used in external-insertion signs.
+- `Finpartition.weightedCumulantFromMoment_eq_sub_properPartitions` — Exposes the nonempty support recursion without unfolding the well-founded fixpoint or dependent block products.
+- `Finpartition.weightedCumulantFromMoment_mul_elementWeights` — Transfers elementwise rescaling through the inverse moment transform without requiring invertible weights.
+- `Finpartition.weightedPartitionSum_eq_of_proper_zero` — Recovers the top block from vanishing proper subset values independently of all proper partition weights.
+- `Finsupp.hasAlgebraicDerivAt_of_matrixEntries` — Reconstructs the algebraic derivative from finite matrix entries without choosing an operator norm.
+- `HasAlgebraicDerivAt.const_smul` — Exposes constant scalar multiplication as a derivative rule without requiring callers to construct a scaled identity map.
+- `HasAlgebraicDerivAt.sum` — Transports scalarwise differentiation through arbitrary finite sums in modules without a topology.
+- `L2Multiplication.inner_multiplicationOperator_eq_integral` — Converts an abstract L² expectation to a representative-independent integral for arbitrary measures, used by the 1D specialization.
+- `L2Multiplication.multiplicationOperator_norm_le` — Bounds the operator norm by the essential supremum on arbitrary measure spaces without assuming equality or finite measure.
+- `L2Multiplication.realMultiplicationOperator_symmetric` — Establishes the L² inner-product symmetry of real bounded multipliers before specialization to the real line.
+- `LeanCondensedMatter.Crystal.blochPhase_add_inv_eq_two_cos` — Converts a Bloch character and its inverse to the real cosine discriminant used by Kronig–Penney.
+- `LeanCondensedMatter.Crystal.blochPhase_apply` — Exposes the positive-sign exponential convention without unfolding the additive character structure.
+- `LeanCondensedMatter.Crystal.mem_reciprocalLattice_iff_blochPhase_eq_one` — Characterizes reciprocal-lattice membership by trivial phase on every direct-lattice translation.
+- `List.Pairwise.idxOf_lt_iff_of_ne` — Converts index order to an antisymmetric relation for distinct members of a pairwise list without requiring a linear order or a duplicate-free list.
+- `List.idxOf_flatMap_block_lt_iff` — Within one block, flattened index order agrees with local order without decidable equality on the event type; the distinct-block comparison does not cover this case.
+- `Lorentzian.strictThresholdPoleWeight_at_cutoff` — Canonical symmetric-window half weight π / 2 at the strict cutoff.
+- `Lorentzian.strictThresholdPoleWeight_of_above` — Canonical simplification to zero weight strictly above the cutoff.
+- `Lorentzian.strictThresholdPoleWeight_of_below` — Canonical simplification to full weight π strictly below the cutoff.
+- `Lorentzian.tendsto_strictThreshold_spectralKernel_finite_window` — One-sided zero-width limit of the finite-window Lorentzian integral for every positive window radius and all three cutoff regimes.
+- `OscillatoryIntegral.spectralProfile_decay` — Decay of the spectral profile at infinity independently of a unit-mass condition.
+- `OscillatoryIntegral.tendsto_scaled_spectralProfile_of_mass` — Approximate-identity limit for the scaled spectral kernel with explicit unit mass.
+- `OscillatoryIntegral.timeIntegral_of_ne_zero` — Nonresonant complex time-integral formula retaining the phase, not only its norm.
+- `OscillatoryIntegral.timeIntegral_zero` — The resonant case excluded by the nonzero-frequency formula, used by the static-transition theory.
+- `QuantumTheory.LinearResponse.ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded` — The derivative of the source-dependent measured expectation including its contact variation.
+- `QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos` — Infinite observation-time limit in a bounded free system, deriving measurability instead of assuming it.
+- `QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos` — Measurability-based limit for a general unitary group without a bounded generator hypothesis.
+- `QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary` — Abstract conversion from a finite-time displacement boundary identity to the infinite-time response.
+- `QuantumTheory.LinearResponse.commutatorSusceptibility_eq_timeDifference_of_stationary` — Reduces the ungated two-time commutator to relative time without imposing causal support.
+- `QuantumTheory.LinearResponse.retardedSusceptibility_eq_zero_of_lt` — Provides the causal-support simp rule for strictly pre-source times, leaving equal time intact.
+- `QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation` — Identifies the equal-time response with the signed source commutator used in finite-time response.
+- `QuantumTheory.LinearResponse.sourceCoupledInteractionPropagator_eq_positiveSourceDyson` — Exact all-order transfer between the Hamiltonian source sign and the positive-source Dyson convention.
+- `QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq_retardedSusceptibility` — Standalone integral sign conversion at nonnegative time, without the channel-derivative hypotheses.
+- `QuantumTheory.LinearResponse.tendsto_adiabaticFrequencyPhase_mul_of_bounded` — Vanishing boundary term for an arbitrary bounded complex function times a positively damped phase.
+- `QuantumTheory.Models.MassiveDirac.bastinXYBandBlockTrace_opposite_source_radial` — Explicit purely imaginary radial interband current trace.
+- `QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel` — Entrywise momentum continuity on the real line at finite regulator, stronger than integrability on a fixed cutoff interval.
+- `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandCollision_firstHarmonic` — The finite-circle collision eigenvalue on arbitrary first angular harmonics is minus the transport rate.
+- `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight` — Normalization bridge between the single-particle rate and its Fermi-circle angular weight.
+- `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime` — Explicit lifetime ratio independently of a ladder approximation, used to identify the weak-disorder vertex coefficient.
+- `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate` — Rate comparison without division by a scattering rate, valid at zero disorder strength.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialScalarMidpointGrid_zero_count` — Canonical simplification of the empty midpoint grid at arbitrary cutoff.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialScalarMidpointGrid_zero_cutoff` — Canonical simplification for zero interval width at arbitrary grid resolution.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffBornRadialMidpoint_mem_Ioo` — Strict interior sampling at a valid midpoint and positive cutoff, excluding both endpoints.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_y_zero_mass` — Pointwise massless vanishing in the y channel before integration.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_z_zero_mass` — Pointwise massless vanishing in the z channel before integration.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass` — Integrated y/z vanishing at zero mass and finite positive width under the physical cutoff and disorder assumptions.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_z_minor_eq_k0_sub_k2` — Isolates a common first-harmonic factor of a radial-current minor in the crossed trace.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude` — Identifies the pointwise antisymmetric X trace with twice the generator amplitude before Hall integration.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_radialAxis_eq` — Equates the two-dimensional X/Psi trace with the signed-radius axis representation.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded` — Reduces the regulated X amplitude to the retarded generator alone under nonzero broadening, without the stronger hypotheses for the trace reduction.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_zero_mass` — Massless finite-radius X amplitude vanishing, used by the Hall response.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators` — Expresses all three independent X Green minors in scalar generators and radial derivatives before contraction with the current block.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMomentumIntegralZeroBroadeningBoundary_eq_rungSolvedProvenance` — Algebraic identification of the surface boundary momentum integral with the two rung-solved contributions, independent of a weak-disorder limit.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue` — UV limit of the frozen-self-energy kernel, including nonzero disorder.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenUVValue_eq_besselJCenter` — Bessel-J representation including the normalization of the physical momentum measure.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliScalarCoefficient` — Pointwise scalar projection onto the zeroth angular harmonic before any regularity hypotheses for integration.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoefficient` — Pointwise decomposition into the first cosine x channel, vanishing y channel, and zeroth z channel before integration.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_atTop` — Joint convergence of the physical scalar and Pauli-z channels from the common generating function.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_scalar_x_minor_eq_k0_sub_k2` — Fixes the sign and factor of the advanced–retarded scalar/x minor at negative radius.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moments` — Resolves the positive-radius advanced–retarded x/z minor into its radial harmonic moments.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius` — Full-matrix σ_z conjugation under signed-radius reversal, independent of a crossed trace contraction.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop` — Zero-disorder diagonal limit when both cutoffs increase together.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix` — Matrix-level right inverse assuming only that the denominator is nonzero.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator` — Bounded-operator right inverse for the physical shift including self-energy.
+- `QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le` — Momentum-uniform interband amplitude bound including zero energy.
+- `QuantumTheory.Models.MassiveDirac.norm_radialSpectatorResolvent_le_inv_margin` — Uniform spectral-margin bound for the spectator resolvent on either spectral side.
+- `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator` — Finite-width adjoint relation between the retarded and advanced Green operators.
+- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_disorder_zero` — Joint one-sided limit of the two rung-solved components, consumed by the noncrossing conductivity classification.
+- `QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map` — Identifies the full Born distribution after merging degenerate eigenvalue labels, not just its mean.
+- `QuantumTheory.Observable.integral_spectralMeasure` — Identifies the scalar spectral integral of a continuous test function with the density-state expectation of its continuous functional calculus.
+- `QuantumTheory.Observable.measurementExpectation_eq_discrete` — Connects the general spectral mean to the finite eigenbasis measurement via integration against the pushed-forward distribution.
+- `QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral` — Represents Born means of bounded measurable functions by spectral operator integrals without assuming continuity.
+- `QuantumTheory.Transport.FiniteDisorderEnsemble.isUnit_one_sub_freeGreenLadder_of_smallPotential` — Passes from a microscopic small-potential bound to invertibility of the free-Green ladder.
+- `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_retardedAdvancedLadderCLM_le_uniformPotential_sq` — Operator-norm bound for finite ladder maps with arbitrary retarded and advanced inputs.
+- `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_secondMoment_le_uniformPotential_sq` — Uniform bound for the uncentered second-moment action on an arbitrary kernel.
+- `QuantumTheory.Transport.inPlaneLadderCLM_apply` — Normalizes the bounded ladder operator to its vector action for coordinate simplification.
+- `QuantumTheory.Transport.inPlaneLadderSolvedVector_eq_resummedLadderVertex` — Identifies the explicit vector solution with the generic resummed vertex used by the Massive Dirac dressed current.
+- `QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse` — Reduces the unmixed rung to a scalar longitudinal factor and zero transverse response at the weak-disorder boundary.
+- `QuantumTheory.Transport.inPlaneShiftMatrix_det` — Normalizes the shifted matrix determinant to the scalar ladder denominator for the invertibility criterion.
+- `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral` — Identifies the occupation-weighted traced Bastin energy integral with its finite eigenbasis integral at positive broadening, without taking a DC limit.
+- `QuantumTheory.Transport.tendsto_finiteLadderVertex_of_norm_lt_one` — Convergence of finite ladder sums under an explicit inverse and contraction bound without imposing completeness.
+- `QuantumTheory.bandEnergyMeasure_Iio` — The strict cumulative count identifies the pushforward below μ with the occupied-region measure, excluding Fermi-level atoms.
+- `QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn` — On a strictly increasing branch, this identifies the restricted energy count with the momentum interval below the Fermi point.
+- `QuantumTheory.bandEnergyMeasure_singleton` — The mass at a single energy counts its Fermi-surface states even when no density of states exists.
+- `QuantumTheory.bornMeasure_eq_of_effect_eq` — Transfers equality of measurable effects to equality of state distributions without identifying POVMs on nonmeasurable sets.
+- `QuantumTheory.bornMeasure_pure` — Identifies the spectral mixture for a pure state with the normalized vector's diagonal measure.
+- `QuantumTheory.bornProbability_le_one` — Bounds the NNReal trace probability directly without requiring callers to coerce into extended reals.
+- `QuantumTheory.damping_eq_hbar_div_two_lifetime` — Recovers the pole half-width from the single-particle lifetime under the total reciprocal convention, without a nonzero damping hypothesis.
+- `QuantumTheory.eigenbasisGibbsProbability_add_const` — Common energy shifts leave the normalized Gibbs law invariant before any density operator is chosen.
+- `QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy` — The positive-temperature variational principle directly compares the Gibbs state with any density operator.
+- `QuantumTheory.hasSum_negMulLog_eigenbasisGibbsProbability` — The scalar Gibbs entropy identity separates finite mean energy from partition summability without assuming a Hilbert basis.
+- `QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState` — The equality criterion identifies the unique saturating state for every nonzero inverse temperature, independently of the positive-temperature bound.
+- `QuantumTheory.integral_bandEnergyMeasure` — The test-function identity transfers energy averages to momentum space without assuming an absolutely continuous spectrum.
+- `QuantumTheory.measurementExpectation_map` — Transports a real measurement mean across outcome relabeling by composing the readout with the measurable map.
+- `QuantumTheory.norm_exp_dampedPole_sq` — Squaring a damped pole amplitude gives the probability decay rate with the factor of two, independently of the real energy.
+- `QuantumTheory.resolvent_apply_eigenvector` — The scalar action of a resolvent on an eigenvector requires neither self-adjointness nor a transport regulator.
+- `QuantumTheory.signed_im_inner_intervalIntegral_nonpos` — Passes the dissipativity sign through operator-valued interval integration independently of the model and regulator.
+- `QuantumTheory.vonNeumannEntropy_gibbsState` — The entropy identity includes finiteness and covers zero inverse temperature, where division by inverse temperature is unavailable.
+- `SecondQuantization.Bosonic.FreeThermalField.norm_matrixCoeff_orderedProduct_le` — The polynomial growth estimate bounds arbitrary ordered diagonal coefficients independently of temperature, chemical potential or Gibbs summability.
+- `SecondQuantization.Bosonic.comm_create_annihilate` — The reverse mixed CCR supplies the negative Kronecker delta directly for creation-first exchanges in the thermal operator peel.
+- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue` — Positive energies and positive inverse temperature suffice for a finite mode set even though the occupation space is infinite.
+- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy` — The finite-mode grand-canonical criterion needs only positive inverse temperature and a chemical potential below every mode energy.
+- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_of_mode` — For arbitrary mode sets this lifts shifted one-particle summability and positive scaled gaps to the full grand-canonical occupation sum.
+- `SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_coe_grandCanonicalPartitionFunction` — Identifies the algebraic diagonal sum with the real grand partition function without assuming convergence; used in the completed heat trace proof.
+- `SecondQuantization.Bosonic.tsumTrace_annihilate_comp` — Moves annihilation across the algebraic Fock diagonal trace by occupation reindexing, independently of Gibbs weights.
+- `SecondQuantization.Bosonic.tsumTrace_create_comp` — Moves creation across the algebraic Fock diagonal trace without a Gibbs assumption, as used by the creation case of KMS rotation.
+- `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_boson` — Normalizes every bosonic pairing weight to one without counting crossings.
+- `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_fermion` — Exposes the fermionic crossing sign for the grand-canonical Gibbs pairing sum.
+- `SecondQuantization.Common.BlochDeDominicis.four_position_pairings_and_weights` — Checks exhaustiveness and the adjacent, crossing and nested weights (1, ζ, 1) in the four-point formula.
+- `SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq` — Reduces statistics phases modulo two in Gibbs recursion, in particular from 2m + 1 to 1.
+- `SecondQuantization.Common.ExternalInsertion.blockLegEmbedding_strictMono` — Strict monotonicity of the full flattened Wick-leg embedding fixes the canonical order of both sources and quartic legs, not just the sources.
+- `SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram` — Identifies the actual graph component partition of assembled connected diagrams with the assigned vertex partition, enabling recovery of blocks from connectivity.
+- `SecondQuantization.Common.ExternalInsertion.legEquiv_symm_externalLeg` — The inverse leg equivalence embeds a local external leg at its canonical ambient source index, independently of quartic-vertex coordinates.
+- `SecondQuantization.Common.ExternalInsertion.legEquiv_symm_interactionLeg` — The inverse leg equivalence transports the interaction vertex while preserving its Fin 4 slot, distinguishing vertex relabeling from leg permutation.
+- `SecondQuantization.Common.grandCanonicalEnergy_vacuum` — The vacuum simp rule normalizes the grand-canonical generator without unfolding particle number.
+- `SecondQuantization.Common.grandCanonicalGibbsDensityOperator_shift_invariant` — The normalized full-Fock state is independent of a common energy and chemical-potential shift under explicit summability.
+- `SecondQuantization.Common.grandCanonicalGibbsSummable_shift_iff` — The equivalence transports the existence hypothesis required to construct the shifted Gibbs state.
+- `SecondQuantization.Common.grandCanonicalPartitionFunction_shift_invariant` — The grand partition function is independent of the common energy origin without a summability premise.
+- `SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff` — Identifies the ordered three-interval Dyson convolution with the unnormalized thermal trace for two noncommuting insertions.
+- `SecondQuantization.Common.interactionSectorComponentEquiv_fst` — Identifies the first projection of the sector decomposition with the actual graph component of the ambient interaction vertex.
+- `SecondQuantization.Common.interactionSector_eq_filter` — Converts right-summand membership into the ambient filter used by external insertion block connectivity.
+- `SecondQuantization.Common.prod_eq_prod_interactionSectors` — Factors vertex weights by connected component while preserving their ambient subtype for mixed-order diagrams.
+- `SecondQuantization.Common.sum_interactionSector_card_eq` — Accounts for all ambient interaction vertices when assembling the fermionic component integral.
+- `SecondQuantization.Fermionic.Transport.tendsto_twoModeFockHallKuboResponse_re` — The one-sided clean limit for a normalized diagonal Fock state supplies the gapped two-mode input to the massive Dirac pointwise Hall result.
+- `SecondQuantization.Fermionic.Transport.twoModeFockHallKuboResponse_re` — The exact finite-broadening Hall coefficient holds even at a closed gap, unlike the clean limit.
+- `SecondQuantization.Fermionic.completedAnnihilate_mem_completedFreeHamiltonianDomain` — Annihilation preserves the maximal weighted domain, so the unbounded free Hamiltonian can act after lowering occupation.
+- `SecondQuantization.Fermionic.completedAnticomm_createField_createField` — Establishes the creation-creation CAR for arbitrary square-summable coefficients, used to prove nilpotence in the exterior lift.
+- `SecondQuantization.Fermionic.completedCreateField_basisState` — Normalizes a smeared creation field on a basis vector to the original mode operator, as needed for exterior-lift density.
+- `SecondQuantization.Fermionic.completedCreate_mem_completedFreeHamiltonianDomain` — Creation preserves the maximal weighted domain, so the unbounded free Hamiltonian can act after raising occupation.
+- `SecondQuantization.Fermionic.completedFreeHamiltonian_annihilate_commutator` — The annihilation commutator on the invariant domain realizes the negative mode-energy shift as an equality of linear maps.
+- `SecondQuantization.Fermionic.completedFreeHamiltonian_create_commutator` — The creation commutator on the invariant domain realizes the positive mode-energy shift as an equality of linear maps.
+- `SecondQuantization.Fermionic.completedModeTruncation_apply` — Normalizes finite-mode truncation coefficients by testing whether every occupied mode lies in the cutoff.
+- `SecondQuantization.Fermionic.completedNumberOperator_apply` — Reduces a number-operator coefficient on an arbitrary completed Fock vector to the occupation membership test.
+- `SecondQuantization.Fermionic.completedNumberOperator_basisState` — Gives the zero-or-one action on occupation basis vectors without expanding coordinates.
+- `SecondQuantization.Fermionic.constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs` — Identifies the connected series at zero perturbative order with the free grand-canonical Gibbs cumulant, including the stable equal-time ordering and disconnected subtraction.
+- `SecondQuantization.Fermionic.create_comp_annihilate_eq_numberOperator` — Identifies the signed ladder product with the order-independent occupation projector before Hilbert completion.
+- `SecondQuantization.Fermionic.create_comp_self` — Exposes Pauli exclusion as creation nilpotence in the occupation representation without requiring a CAR expansion.
+- `SecondQuantization.Fermionic.inner_completedCreateField_vacuum` — Identifies the vacuum-created one-particle sector isometrically by recovering the full complex inner product.
+- `SecondQuantization.Fermionic.lie_totalNumberOperator_annihilate` — Exposes the negative unit charge of annihilation as a total-number commutator for operator calculations.
+- `SecondQuantization.Fermionic.lie_totalNumberOperator_create` — Exposes the positive unit charge of creation as a total-number commutator for operator calculations.
+- `SecondQuantization.Fermionic.norm_completedCreateField_le` — Bounds the operator norm of a completed creation field by the one-particle norm independently of support size.
+- `SecondQuantization.Fermionic.tendsto_completedModeTruncation` — Establishes strong convergence along the directed net of finite mode sets without requiring a countable exhaustion.
+
 ## Other retained API contracts (outside theorem audit)
 
 These structural interfaces are worth retaining, but they are not independent proof declarations
