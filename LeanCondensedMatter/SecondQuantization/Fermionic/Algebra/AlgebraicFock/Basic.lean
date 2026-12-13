@@ -31,20 +31,12 @@ abbrev AlgebraicFock := ExteriorAlgebra ℂ 𝓗₁
 
 namespace AlgebraicFock
 
-/-- The homogeneous `n`-particle sector inside `AlgebraicFock 𝓗₁`. -/
-abbrev ParticleSector (n : ℕ) := ⋀[ℂ]^n 𝓗₁
-
 /-- The Fock vacuum, represented by the multiplicative unit of the exterior algebra. -/
 def vacuum : AlgebraicFock 𝓗₁ := 1
 
 /-- The canonical basis-independent embedding of one-particle states into Fock space. -/
 abbrev oneParticle : 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁ :=
   ExteriorAlgebra.ι ℂ
-
-/-- The one-particle embedding is injective, without any finite-dimensionality assumption. -/
-theorem oneParticle_injective : Function.Injective (oneParticle 𝓗₁) := by
-  intro f g h
-  exact (ExteriorAlgebra.ι_inj ℂ f g).mp h
 
 /-- The vacuum is nonzero. -/
 @[simp]
