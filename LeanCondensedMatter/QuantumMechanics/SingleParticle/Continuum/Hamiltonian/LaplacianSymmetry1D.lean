@@ -8,7 +8,7 @@ import Mathlib.Analysis.InnerProductSpace.LinearPMap
 set_option linter.style.header false
 
 /-!
-# Symmetry of the one-dimensional `H²` Laplacian
+# Green identity and symmetry of the one-dimensional Sobolev Laplacian
 
 The distributional `H²` Laplacian has the expected real Fourier symbol
 
@@ -16,7 +16,7 @@ The distributional `H²` Laplacian has the expected real Fourier symbol
 
 We first identify the Fourier transform of the `L²` Laplacian representative almost everywhere,
 using uniqueness of locally integrable functions that define the same distribution. Plancherel then
-turns the reality of the Fourier symbol into symmetry of the `H²` Laplacian.
+gives the first-derivative Green identity on `H¹ × H²`, from which symmetry follows.
 -/
 
 namespace QuantumMechanics
@@ -113,33 +113,72 @@ theorem fourier_continuumH2Laplacian1D_ae
   funext x
   simp [laplacianFourierSymbol1D]
 
-/-- The distributional Laplacian on the explicit `H²` domain is symmetric in the physical
-`L²` inner product. -/
+/-- On `H¹`, the first weak derivative has Fourier symbol `2π i ξ` almost everywhere. -/
+theorem fourier_continuumH1Derivative1D_ae
+    (ψ : continuumSobolevDomain1D 1) :
+    (fun x => (𝓕 (continuumH1Derivative1D ψ) : ContinuumL2Wavefunction1D) x) =ᵐ[volume]
+      fun x => (2 * (Real.pi : ℂ) * Complex.I * (x : ℂ)) *
+        (𝓕 (ψ : ContinuumL2Wavefunction1D) : ContinuumL2Wavefunction1D) x := by
+  apply ae_eq_mul_of_l2ToTemperedDistribution_eq_smulLeft
+    (𝓕 (continuumH1Derivative1D ψ) : ContinuumL2Wavefunction1D)
+    (𝓕 (ψ : ContinuumL2Wavefunction1D) : ContinuumL2Wavefunction1D)
+    (fun x : ℝ => 2 * (Real.pi : ℂ) * Complex.I * (x : ℂ)) (by fun_prop)
+  have hFourier (v : ContinuumL2Wavefunction1D) :
+      l2ToTemperedDistribution1D (𝓕 v) = 𝓕 (l2ToTemperedDistribution1D v) := by
+    simpa [l2ToTemperedDistribution1D] using
+      (MeasureTheory.Lp.fourier_toTemperedDistribution_eq v).symm
+  rw [hFourier, hFourier, l2ToTemperedDistribution1D_continuumH1Derivative1D,
+    TemperedDistribution.fourier_lineDerivOp_eq]
+  have hinner : (fun x : ℝ => (inner ℝ x (1 : ℝ) : ℂ)) = fun x : ℝ => (x : ℂ) := by
+    funext x
+    simp [RCLike.inner_apply]
+  rw [hinner]
+  rw [← TemperedDistribution.smulLeftCLM_smul (F := ℂ)
+    (g := fun x : ℝ => (x : ℂ)) (by fun_prop) (2 * (Real.pi : ℂ) * Complex.I)]
+  rfl
+
+/-- Green's identity on the real line, with no boundary term: the first entry needs only
+one weak derivative, while the second lies in the Laplacian domain. -/
+theorem continuumH2Laplacian1D_inner_eq_neg_inner_derivative
+    (u : continuumSobolevDomain1D 1) (v : continuumH2Domain1D) :
+    inner ℂ (u : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D v) =
+      -inner ℂ (continuumH1Derivative1D u)
+        (continuumH1Derivative1D ⟨v.val, continuumH2Domain1D_le_H1 v.property⟩) := by
+  let v₁ : continuumSobolevDomain1D 1 := ⟨v.val, continuumH2Domain1D_le_H1 v.property⟩
+  rw [← MeasureTheory.Lp.inner_fourier_eq (u : ContinuumL2Wavefunction1D)
+    (continuumH2Laplacian1D v),
+    ← MeasureTheory.Lp.inner_fourier_eq (continuumH1Derivative1D u)
+      (continuumH1Derivative1D v₁)]
+  rw [MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def, ← integral_neg]
+  apply integral_congr_ae
+  filter_upwards [fourier_continuumH2Laplacian1D_ae v,
+    fourier_continuumH1Derivative1D_ae u, fourier_continuumH1Derivative1D_ae v₁]
+    with x hv hu hv₁
+  rw [hv, hu, hv₁]
+  change inner ℂ (_ : ℂ) (laplacianFourierSymbol1D x * _) =
+    -inner ℂ ((2 * (Real.pi : ℂ) * Complex.I * (x : ℂ)) * _)
+      ((2 * (Real.pi : ℂ) * Complex.I * (x : ℂ)) * _)
+  simp only [RCLike.inner_apply, laplacianFourierSymbol1D, Real.norm_eq_abs, sq_abs,
+    Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_pow, Complex.ofReal_ofNat,
+    map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I]
+  ring_nf
+  simp [Complex.I_sq]
+
+/-- Symmetry is the two-domain specialization of Green's identity. -/
 theorem continuumH2Laplacian1D_symmetric
     (ψ φ : continuumH2Domain1D) :
     inner ℂ (continuumH2Laplacian1D ψ) (φ : ContinuumL2Wavefunction1D) =
       inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D φ) := by
-  calc
-    inner ℂ (continuumH2Laplacian1D ψ) (φ : ContinuumL2Wavefunction1D) =
-        inner ℂ (𝓕 (continuumH2Laplacian1D ψ) : ContinuumL2Wavefunction1D)
-          (𝓕 (φ : ContinuumL2Wavefunction1D) : ContinuumL2Wavefunction1D) :=
-      (MeasureTheory.Lp.inner_fourier_eq
-        (continuumH2Laplacian1D ψ) (φ : ContinuumL2Wavefunction1D)).symm
-    _ = inner ℂ (𝓕 (ψ : ContinuumL2Wavefunction1D) : ContinuumL2Wavefunction1D)
-          (𝓕 (continuumH2Laplacian1D φ) : ContinuumL2Wavefunction1D) := by
-      rw [MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]
-      apply integral_congr_ae
-      filter_upwards [fourier_continuumH2Laplacian1D_ae ψ,
-        fourier_continuumH2Laplacian1D_ae φ] with x hψ hφ
-      rw [hψ, hφ]
-      let r : ℝ := -((2 * Real.pi) ^ 2) * ‖x‖ ^ 2
-      change inner ℂ ((r : ℂ) • (_ : ℂ)) (_ : ℂ) =
-        inner ℂ (_ : ℂ) ((r : ℂ) • (_ : ℂ))
-      rw [inner_smul_left, inner_smul_right]
-      simp
-    _ = inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D φ) :=
-      MeasureTheory.Lp.inner_fourier_eq
-        (ψ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D φ)
+  let ψ₁ : continuumSobolevDomain1D 1 := ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩
+  let φ₁ : continuumSobolevDomain1D 1 := ⟨φ.val, continuumH2Domain1D_le_H1 φ.property⟩
+  have hψ := continuumH2Laplacian1D_inner_eq_neg_inner_derivative φ₁ ψ
+  have hφ := continuumH2Laplacian1D_inner_eq_neg_inner_derivative ψ₁ φ
+  change inner ℂ (φ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D ψ) =
+    -inner ℂ (continuumH1Derivative1D φ₁) (continuumH1Derivative1D ψ₁) at hψ
+  change inner ℂ (ψ : ContinuumL2Wavefunction1D) (continuumH2Laplacian1D φ) =
+    -inner ℂ (continuumH1Derivative1D ψ₁) (continuumH1Derivative1D φ₁) at hφ
+  rw [← inner_conj_symm (𝕜 := ℂ) (φ : ContinuumL2Wavefunction1D)
+    (continuumH2Laplacian1D ψ), hψ, hφ, map_neg, inner_conj_symm]
 
 /-- The explicit `H²` Laplacian is a formal adjoint of itself. -/
 theorem continuumH2LaplacianPMap1D_isFormalAdjoint :
