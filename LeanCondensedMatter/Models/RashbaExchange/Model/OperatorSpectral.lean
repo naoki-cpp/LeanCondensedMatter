@@ -49,14 +49,6 @@ theorem hamiltonianOperator_mul_bandProjectorOperator
   unfold hamiltonianOperator bandProjectorOperator matrixOperator
   rw [← map_mul, hamiltonian_mul_bandProjector params band px py hE, map_smul]
 
-/-- Gauge-free finite-band spectral candidate for the resolvent. -/
-noncomputable def projectorResolvent
-    (z : ℂ) (params : HamiltonianParameters) (px py : ℝ) :
-    EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-  ∑ band : TwoBand,
-    scalarResolventCoefficient z (bandEnergy params band px py) •
-      bandProjectorOperator params band px py
-
 end
 
 end QuantumTheory.Models.RashbaExchange
