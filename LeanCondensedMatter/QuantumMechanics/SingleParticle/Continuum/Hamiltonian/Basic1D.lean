@@ -2,6 +2,7 @@ import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multipli
 import Mathlib.Analysis.Distribution.Sobolev
 import Mathlib.LinearAlgebra.LinearPMap
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -127,6 +128,40 @@ theorem l2ToTemperedDistribution1D_continuumH1Derivative1D
           l2ToTemperedDistribution1D.toLinearMap.range _) ψ)) = _
   rw [LinearEquiv.ofInjective_symm_apply]
   rfl
+
+/-- The spatial product rule for distributions and smooth multipliers, proved by duality
+against Schwartz tests. The two growth hypotheses ensure that both multipliers act on
+tempered distributions; no classical differentiability of the distribution is required. -/
+theorem lineDeriv_smulLeftCLM_one
+    (T : 𝓢'(ℝ, ℂ)) (f : ℝ → ℂ)
+    (hf : f.HasTemperateGrowth) (hf' : (deriv f).HasTemperateGrowth) :
+    ∂_{(1 : ℝ)} (TemperedDistribution.smulLeftCLM ℂ f T) =
+      TemperedDistribution.smulLeftCLM ℂ (deriv f) T +
+        TemperedDistribution.smulLeftCLM ℂ f (∂_{(1 : ℝ)} T) := by
+  ext1 g
+  change T (SchwartzMap.smulLeftCLM ℂ f (- ∂_{(1 : ℝ)} g)) =
+    T (SchwartzMap.smulLeftCLM ℂ (deriv f) g) +
+      T (- ∂_{(1 : ℝ)} (SchwartzMap.smulLeftCLM ℂ f g))
+  rw [← map_add]
+  apply congrArg T
+  ext x
+  have hd (u : SchwartzMap ℝ ℂ) :
+      (∂_{(1 : ℝ)} u : SchwartzMap ℝ ℂ) x = deriv u x := by
+    rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, fderiv_apply_one_eq_deriv]
+  have hp : HasDerivAt (fun y : ℝ => f y * g y)
+      (deriv f x * g x + f x * deriv g x) x :=
+    (hf.1.differentiable (by simp) x).hasDerivAt.mul (SchwartzMap.hasDerivAt g x)
+  have hmul : (SchwartzMap.smulLeftCLM ℂ f g : ℝ → ℂ) =
+      fun y => f y * g y := by
+    funext y
+    simpa only [smul_eq_mul] using SchwartzMap.smulLeftCLM_apply_apply hf g y
+  have hderiv : deriv (SchwartzMap.smulLeftCLM ℂ f g : ℝ → ℂ) x =
+      deriv f x * g x + f x * deriv g x := by
+    rw [hmul]
+    exact hp.deriv
+  simp [SchwartzMap.smulLeftCLM_apply_apply hf,
+    SchwartzMap.smulLeftCLM_apply_apply hf', hd, hderiv, smul_eq_mul]
+  ring
 
 /-- The first weak derivative of an `H²` wavefunction itself belongs to `H¹`. -/
 theorem continuumH1Derivative1D_mem_H1_of_H2
