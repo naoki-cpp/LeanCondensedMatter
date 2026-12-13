@@ -11,7 +11,7 @@ test("map labels and hit tests use the same visible child regions", () => {
     { name: "left", module: "Example.Left", kind: "def" },
     { name: "right", module: "Example.Right", kind: "theorem" },
   ]);
-  const scene = createMapScene([...hierarchy.root.children.values()], hierarchy, 960, 670);
+  const scene = createMapScene(hierarchy, 960, 670);
   const navigation = createMapNavigation(960, 670);
   const example = scene.region("Example");
   const left = scene.region("Example.Left");
@@ -110,9 +110,9 @@ test("module paths, subtree counts, and directional sibling dependencies share o
 
 test("camera selection, parent transitions, and reset keep the visible scope consistent", () => {
   const navigation = createMapNavigation(960, 670);
-  const parent = { x: 480, y: 335, radius: 140, children: [], points: [] };
-  const child = { x: 420, y: 385, radius: 25, children: [], points: [], parent };
-  const sibling = { x: 540, y: 385, radius: 25, children: [], points: [], parent };
+  const parent = { x: 480, y: 335, zoom: 3, radius: 140, children: [], points: [] };
+  const child = { x: 420, y: 385, zoom: 9, radius: 25, children: [], points: [], parent };
+  const sibling = { x: 540, y: 385, zoom: 9, radius: 25, children: [], points: [], parent };
   parent.children.push(child, sibling);
   const siblingPoint = { positions: new Map([[null, { x: 10, y: 10 }], [parent, { x: 540, y: 385 }]]) };
   navigation.open(child, false);
@@ -138,7 +138,7 @@ test("camera selection, parent transitions, and reset keep the visible scope con
 
 test("reset animates from the current camera back to the whole map", () => {
   const navigation = createMapNavigation(960, 670);
-  navigation.open({ x: 100, y: 120, radius: 20, children: [] }, false);
+  navigation.open({ x: 100, y: 120, zoom: 12, radius: 20, children: [] }, false);
   const start = { ...navigation.view };
   navigation.reset(true);
   assert.equal(navigation.active, null);
@@ -158,9 +158,67 @@ test("zoom keeps the cursor anchored and camera completion is deterministic", ()
   const navigation = createMapNavigation(960, 670);
   navigation.zoom(2, 800, 150);
   assert.deepEqual(navigation.screen(800, 150), [800, 150]);
-  navigation.open({ x: 100, y: 120, radius: 20, children: [] }, true);
+  navigation.open({ x: 100, y: 120, zoom: 12, radius: 20, children: [] }, true);
   navigation.step(10);
   navigation.step(430);
   assert.equal(navigation.animating, false);
   assert.deepEqual(navigation.screen(100, 120), [480, 335]);
+});
+
+test("home and nested modules share layout, bundles and hit targets at every zoom", () => {
+  for (const width of [360, 960, 1600]) {
+    const hierarchy = buildDeclarationHierarchy([
+      { name: "a", module: "A.Big", dependencies: ["b", "c"] },
+      { name: "b", module: "A.Small" },
+      { name: "c", module: "B" },
+      { name: "d", module: "A.Big" },
+      { name: "e", module: "A.Big" },
+    ]);
+    const scene = createMapScene(hierarchy, width, 670);
+    const nav = createMapNavigation(width, 670);
+    const home = scene.frame(nav);
+    const a = scene.region("A");
+    const centers = home.labels.map(({ x, y }) => nav.screen(x, y));
+    assert.equal(home.labels[0], a);
+    assert.equal(home.bundles.length, 1);
+    nav.zoom(2);
+    assert.equal(scene.frame(nav).bundles, home.bundles);
+    assert.equal(scene.frame(nav).target(...nav.screen(a.x, a.y)).region, a);
+    nav.open(a, false);
+    const nested = scene.frame(nav);
+    assert.equal(nested.bundles.length, 1);
+    assert.equal(nested.bundles[0].a, scene.region("A.Big"));
+    assert.ok(nested.labels[0].radius > nested.labels[1].radius);
+    nested.labels.forEach((region, index) => {
+      const pos = nav.screen(region.x, region.y);
+      assert.ok(pos.every((v, i) => Math.abs(v - centers[index][i]) < 1e-8));
+      assert.equal(nested.target(...pos).region, region);
+      assert.equal(nested.hoverPoint(...pos), null);
+    });
+    nav.zoom(1 / 1.5, undefined, undefined, false);
+    assert.equal(nav.active, null);
+    assert.equal(scene.frame(nav).bundles, home.bundles);
+  }
+});
+
+test("direct declarations are selectable only in their own scope including home", () => {
+  const hierarchy = buildDeclarationHierarchy([
+    { name: "root", module: "LeanCondensedMatter" },
+    { name: "child", module: "A" },
+    { name: "other", module: "A.B" },
+  ]);
+  const scene = createMapScene(hierarchy, 960, 670);
+  const nav = createMapNavigation(960, 670);
+  for (const name of ["root", "child"]) {
+    const point = scene.point(name);
+    if (point.region) nav.open(point.region, false);
+    const frame = scene.frame(nav);
+    const pos = frame.pointOnScreen(point);
+    assert.equal(frame.hoverPoint(...pos), point);
+    assert.equal(frame.target(...pos).point, point);
+    nav.select(point);
+    assert.deepEqual(nav.pointOnScreen(point), [480, 335]);
+    assert.equal(nav.active, point.region);
+  }
+  assert.ok(!scene.frame(nav).points.includes(scene.point("root")));
 });
