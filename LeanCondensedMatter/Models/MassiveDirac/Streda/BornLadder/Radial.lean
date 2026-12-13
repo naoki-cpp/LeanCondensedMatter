@@ -53,7 +53,7 @@ private theorem intervalIntegrable_polarPauli_directionTrace
     IntervalIntegrable
       (fun θ : ℝ =>
         finiteDimensionalOperatorTrace
-          ((q • matrixOperator (directionPauli measured)) *
+          ((q • Matrix.toEuclideanCLM (directionPauli measured)) *
             polarPauliOperator aL bL dL θ *
             inPlanePauliVertexOperator coefficients *
             polarPauliOperator aR bR dR θ))
@@ -69,7 +69,7 @@ than occupying the conjugate-linear slot of the Hilbert--Schmidt pairing. -/
 private theorem trace_directionPauli_inPlane_eq
     (measured : Fin 2) (q : ℂ) (coefficients : InPlaneCoefficientVector) :
     finiteDimensionalOperatorTrace
-        ((q • matrixOperator (directionPauli measured)) *
+        ((q • Matrix.toEuclideanCLM (directionPauli measured)) *
           inPlanePauliVertexOperator coefficients) =
       2 * q * coefficients measured := by
   let u : PauliAxis → ℂ
@@ -78,11 +78,11 @@ private theorem trace_directionPauli_inPlane_eq
     | .z => 0
   have hmatrix :
       inPlanePauliVertexOperator coefficients =
-        matrixOperator (InternalSpace.pauliCombination u) := by
+        Matrix.toEuclideanCLM (InternalSpace.pauliCombination u) := by
     rw [inPlanePauliVertexOperator_eq_matrixOperator]
     simp [InternalSpace.pauliCombination_eq_components, sigmaX, sigmaY, u]
   rw [hmatrix]
-  unfold matrixOperator
+
   rw [← map_smul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM]
   rw [smul_mul_assoc, Matrix.trace_smul]
   change
@@ -101,7 +101,7 @@ private theorem integral_polarPauli_directionTrace_eq
     (coefficients : InPlaneCoefficientVector) :
     (∫ θ in (0 : ℝ)..(2 * Real.pi),
       finiteDimensionalOperatorTrace
-        ((q • matrixOperator (directionPauli measured)) *
+        ((q • Matrix.toEuclideanCLM (directionPauli measured)) *
           polarPauliOperator aL bL dL θ *
           inPlanePauliVertexOperator coefficients *
           polarPauliOperator aR bR dR θ)) =
@@ -118,7 +118,7 @@ private theorem integral_polarPauli_directionTrace_eq
       (continuous_polarPauliOperator aR bR dR)
   let L : DiracOperator →L[ℂ] ℂ :=
     finiteDimensionalOperatorTrace.comp
-      (ContinuousLinearMap.mul ℂ DiracOperator (q • matrixOperator (directionPauli measured)))
+      (ContinuousLinearMap.mul ℂ DiracOperator (q • Matrix.toEuclideanCLM (directionPauli measured)))
   trans (∫ θ in (0 : ℝ)..(2 * Real.pi), L (rung θ))
   · apply intervalIntegral.integral_congr
     intro θ _
@@ -184,9 +184,9 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
   let dA := finiteCutoffContinuumBornDysonPauliCoefficient .z
     .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
   have hmeasured : currentOperator measured e v =
-      q • matrixOperator (directionPauli measured) := by
+      q • Matrix.toEuclideanCLM (directionPauli measured) := by
     simp only [currentOperator_eq_charge_smul_velocityOperator, velocityOperator,
-      velocity, matrixOperator, map_smul, smul_smul, q]
+      velocity, map_smul, smul_smul, q]
   have hcurrent (coefficients : InPlaneCoefficientVector) :
       inPlaneCurrentOperator e v coefficients =
         inPlanePauliVertexOperator (q • coefficients) := by
@@ -201,7 +201,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
       (coefficients : InPlaneCoefficientVector) : ℝ → ℂ :=
     fun θ =>
       finiteDimensionalOperatorTrace
-        ((q • matrixOperator (directionPauli measured)) *
+        ((q • Matrix.toEuclideanCLM (directionPauli measured)) *
           polarPauliOperator aL bL dL θ *
           inPlanePauliVertexOperator coefficients *
           polarPauliOperator aR bR dR θ)
@@ -228,7 +228,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
       simpa only [mul_assoc] using
         (finiteDimensionalOperatorTrace_mul_comm (B * A) (J * A))
     rw [hcyclic
-      (q • matrixOperator (directionPauli measured))
+      (q • Matrix.toEuclideanCLM (directionPauli measured))
       (inPlanePauliVertexOperator (q • bare))
       (polarPauliOperator aA bA dA θ)]
   have hraIntegrable : IntervalIntegrable ra volume 0 (2 * Real.pi) :=
