@@ -277,23 +277,6 @@ theorem ExternalInsertion.restrictComponent_heq_of_coordinates
   exact ExternalInsertionDiagram.heq_of_fields hcount hsector
     (d.restrictComponent C) F hsrc' hvertex' hpairHeq
 
-/-- The actual restriction of an assembled diagram recovers the local diagram
-on its component's external block, without choosing a distinguished vertex. -/
-theorem ExternalInsertion.assembleDiagram_restrictComponent_heq_local
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
-    (F : ∀ B : π.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
-    (hconnected : ∀ B, (F B).vertexGraph.Preconnected)
-    (C : ((ExternalInsertion.assembleDiagram π heven σ) S F).vertexGraph.componentPartition.parts)
-    (B : π.parts) (hB : C.1.toLeft = B.1) :
-    HEq (((ExternalInsertion.assembleDiagram π heven σ) S F).restrictComponent C) (F B) := by
-  exact ExternalInsertion.restrictComponent_heq_of_coordinates π heven σ S
-    (ExternalInsertion.assembleDiagram π heven σ S F)
-    (ExternalInsertion.componentPartition_assembleDiagram π heven σ S F hconnected)
-    C B hB (F B) (ExternalInsertion.assembleDiagram_externalLabel π heven σ S F B)
-    (ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B)
-    (ExternalInsertion.assembleDiagram_partner π heven σ S F B)
 
 end
 
