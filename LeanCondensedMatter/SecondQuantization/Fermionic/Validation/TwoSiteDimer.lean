@@ -80,18 +80,14 @@ noncomputable def twoSiteDimerContact (t : ℂ) :
 /-- Hermiticity of the hopping model makes the supplied dimer current self-adjoint. -/
 theorem twoSiteDimerCurrent_selfAdjoint (t : ℂ) :
     IsSelfAdjoint (twoSiteDimerCurrent t) := by
-  simpa [twoSiteDimerCurrent] using
-    isSelfAdjoint_boundedBondCurrent_ofReal
-      (twoSiteDimerHopping t)
-      (twoSiteDimerHopping_hasHermitianAmplitudes t)
-      (1 : ℝ) (1 : ℝ) 0 1
+  simpa only [twoSiteDimerCurrent, Complex.ofReal_one] using isSelfAdjoint_boundedBondCurrent_ofReal
+    (twoSiteDimerHopping t) (twoSiteDimerHopping_hasHermitianAmplitudes t) 1 1 0 1
 
 /-- Reversing the oriented dimer bond negates its bounded current. -/
 theorem twoSiteDimerCurrent_reverse (t : ℂ) :
     boundedBondCurrent (1 : ℂ) (1 : ℂ) (twoSiteDimerHopping t) 1 0 =
-      -twoSiteDimerCurrent t := by
-  simpa [twoSiteDimerCurrent] using
-    boundedBondCurrent_swap (1 : ℂ) (1 : ℂ) (twoSiteDimerHopping t) 0 1
+      -twoSiteDimerCurrent t :=
+  boundedBondCurrent_swap 1 1 (twoSiteDimerHopping t) 0 1
 
 /-! ## Zero-hopping and zero-charge checks
 
@@ -113,8 +109,8 @@ theorem twoSiteDimerHamiltonian_zero :
 @[simp]
 theorem twoSiteDimerCurrent_zero_hopping :
     twoSiteDimerCurrent 0 = 0 := by
-  rw [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit]
-  simp [twoSiteDimerHopping, LinearMap.ofFiniteAmplitudes_apply]
+  simp [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit, twoSiteDimerHopping,
+    LinearMap.ofFiniteAmplitudes_apply]
 
 /-- Turning off the hopping also removes the Peierls contact operator. -/
 @[simp]
@@ -128,15 +124,13 @@ theorem twoSiteDimerContact_zero_hopping :
 @[simp]
 theorem twoSiteDimerBondCurrent_zero_charge (t : ℂ) :
     boundedBondCurrent (1 : ℂ) 0 (twoSiteDimerHopping t) 0 1 = 0 := by
-  rw [boundedBondCurrent_eq_matrixUnit]
-  simp [peierlsCoupling]
+  simp [boundedBondCurrent_eq_matrixUnit, peierlsCoupling]
 
 /-- At zero charge, the source derivative of the Peierls current also vanishes. -/
 @[simp]
 theorem twoSiteDimerBondContact_zero_charge (t : ℂ) :
     boundedBondContact (twoSiteDimerHopping t) (1 : ℂ) 0 0 1 = 0 := by
-  unfold boundedBondContact
-  simp [LinearMap.oneParticleBondContact, peierlsCoupling]
+  simp [boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero, peierlsCoupling]
 
 end ZeroParameterChecks
 
