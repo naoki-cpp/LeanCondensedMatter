@@ -86,9 +86,8 @@ theorem hamiltonian_eq_smul_deriv (x : H) :
   simpa [freePropagator, smul_smul, div_eq_mul_inv, neg_mul] using hd
 
 @[simp]
-theorem freePropagator_zero : freePropagator system 0 = 1 := by
-  simp only [freePropagator,
-    LinearPMap.boundedEvolution_zero]
+theorem freePropagator_zero : freePropagator system 0 = 1 :=
+  LinearPMap.boundedEvolution_zero _
 
 private theorem scaledHamiltonian_isSelfAdjoint :
     IsSelfAdjoint (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1) := by
@@ -114,10 +113,9 @@ theorem freePropagatorGroup_apply (t : ℝ) :
 /-- A bounded free propagator preserves vector norms. -/
 @[simp]
 theorem norm_freePropagator_apply (t : ℝ) (x : H) :
-    ‖freePropagator system t x‖ = ‖x‖ := by
-  simpa only [freePropagatorGroup_apply] using
-    ContinuousLinearMap.norm_map_of_mem_unitary
-      (freePropagatorGroup system (Multiplicative.ofAdd t)).property x
+    ‖freePropagator system t x‖ = ‖x‖ :=
+  ContinuousLinearMap.norm_map_of_mem_unitary
+    (freePropagatorGroup system (Multiplicative.ofAdd t)).property x
 
 /-- A star-algebra symmetry fixing the bounded Hamiltonian also fixes the
 Schrödinger propagator. Continuity follows from the isometry of a complex
@@ -143,11 +141,8 @@ theorem heisenbergEvolution_freePropagatorGroup_apply (t : ℝ) (A : H →L[ℂ]
   simp only [Unitary.conjStarAlgAut_star_apply, freePropagatorGroup_apply, star_freePropagator]
 
 /-- The free propagator depends continuously on real time in operator norm. -/
-theorem continuous_freePropagator : Continuous (freePropagator system) := by
-  change Continuous (fun t : ℝ => freePropagator system t)
-  simpa only [freePropagator] using
-    (LinearPMap.boundedEvolution_continuous
-      (((system.hbar : ℂ)⁻¹) • system.hamiltonian.1))
+theorem continuous_freePropagator : Continuous (freePropagator system) :=
+  LinearPMap.boundedEvolution_continuous _
 
 /-- Free Heisenberg evolution of a fixed bounded observable is norm-continuous in time. -/
 theorem continuous_heisenbergEvolution (A : H →L[ℂ] H) :
