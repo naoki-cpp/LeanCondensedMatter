@@ -35,10 +35,10 @@ open QuantumTheory.Transport QuantumTheory.TwoBand
 /-- Antisymmetric direction exchange of the interband Bastin block at a selected target band. -/
 noncomputable def bastinInterbandBlockDifference
     (μ ν : Fin 2) (band : TwoBand) (e v m px py : ℝ) : ℂ :=
-  Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+  Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
     (bandProjectorOperator band v m px py) (currentOperator μ e v)
     (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator ν e v) -
-    Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator band v m px py) (currentOperator ν e v)
       (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator μ e v)
 
@@ -75,10 +75,10 @@ noncomputable def targetCenteredInterbandSpectatorCurrentFactor
     (band : TwoBand) (e v m px py : ℝ) (offsetBroadening : ℝ × ℝ) : ℂ :=
   interbandPoleRegularFactor
     (interbandEnergyGap band v m px py)
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator band v m px py) (currentOperator 0 e v)
       (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator band v m px py) (currentOperator 1 e v)
       (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
     offsetBroadening
@@ -104,10 +104,10 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
         band e v m px py radius broadening =
       interbandBastinPoleIntegral
         (interbandEnergyGap band v m px py)
-        (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
           (bandProjectorOperator band v m px py) (currentOperator 0 e v)
           (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
-        (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
           (bandProjectorOperator band v m px py) (currentOperator 1 e v)
           (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
         radius broadening := by
@@ -115,10 +115,10 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
     interbandPoleRegularFactorIntegral, bastinBandPairContribution, interbandEnergyGap, one_mul] using
     (integral_weighted_scalarBastinBandPairContribution_targetCentered
       (bandEnergy (oppositeBand band) v m px py) (bandEnergy band v m px py)
-      radius broadening (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      radius broadening (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
         (bandProjectorOperator band v m px py) (currentOperator 0 e v)
         (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
-      (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
         (bandProjectorOperator band v m px py) (currentOperator 1 e v)
         (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
       (fun _ => 1) hbroadening)
@@ -141,10 +141,10 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
       (nhds (-2 * Real.pi * (e ^ 2 * berryCurvature band v m px py))) := by
   apply tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos
     (interbandEnergyGap band v m px py)
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator band v m px py) (currentOperator 0 e v)
       (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
       (bandProjectorOperator band v m px py) (currentOperator 1 e v)
       (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
     radius (e ^ 2 * berryCurvature band v m px py)
