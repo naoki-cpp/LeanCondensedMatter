@@ -290,24 +290,6 @@ theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ
     Continuous (fun τ => term V lam τ n) := by
   exact continuous_const.smul (continuous_coeff hV n)
 
-/-- The weighted generic Dyson coefficients are summable at each time in a bounded interval. -/
-theorem summable_term_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M)
-    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    Summable (term V lam τ) := by
-  have hnorm : Summable (fun n : ℕ => ‖term V lam τ n‖) :=
-    (summable_majorant (‖lam‖ * M) τ).of_nonneg_of_le
-      (fun n => norm_nonneg _)
-      (fun n => norm_term_le_of_bound h lam n hτ)
-  exact hnorm.of_norm
-
-/-- The defining series has sum `evolution` whenever the interaction is uniformly bounded. -/
-theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M)
-    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    HasSum (term V lam τ) (evolution V lam τ) := by
-  exact (summable_term_of_bound h lam hτ).hasSum
-
 /-- On a bounded nonnegative interval, the generic Dyson series converges uniformly in norm. -/
 theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
     (h : BoundedInteraction V β M) (lam : ℂ) :
@@ -324,6 +306,13 @@ theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
       (fun n τ hτ =>
         (norm_term_le_of_bound h lam n hτ).trans
           (majorant_mono_time hWeighted hτ.1 hτ.2 n)))
+
+/-- The defining series has sum `evolution` whenever the interaction is uniformly bounded. -/
+theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}
+    (h : BoundedInteraction V β M)
+    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
+    HasSum (term V lam τ) (evolution V lam τ) := by
+  exact (hasSumUniformlyOn_evolution_of_bound h lam).hasSum hτ
 
 /-- A continuous bounded interaction family has a continuous Dyson evolution on the compact
 nonnegative interval where the uniform bound is available. -/
