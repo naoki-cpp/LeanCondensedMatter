@@ -269,46 +269,6 @@ private theorem orderedSimplexIntegral_consRight_boundary {m n : ℕ}
     | zero => simp
     | succ j => simp
 
-/-- The inner contribution at a left recursive shuffle step is interval integrable under measurable
-local boundedness. -/
-private theorem intervalIntegrable_orderedSimplexIntegral_consLeft {m n : ℕ}
-    (σ : SlotShuffle m n) (β : ℝ)
-    (f : (Fin (m + 1) → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ)
-    (hf : MeasurableLocallyBounded f) (hg : MeasurableLocallyBounded g) :
-    IntervalIntegrable
-      (fun t => orderedSimplexIntegral (m + n) t
-          (σ.integrand (fun rest => f (Fin.cons t rest)) g))
-      volume 0 β := by
-  let hdim : m + 1 + n = (m + n) + 1 := by lia
-  let F : (Fin ((m + n) + 1) → ℝ) → ℂ := fun τ =>
-    (consLeft σ).integrand f g
-      (fun i => τ (Fin.cast hdim i))
-  have hF : MeasurableLocallyBounded F := by
-    exact (measurableLocallyBounded_slotShuffleIntegrand (consLeft σ) f g hf hg).comp_finCoordinateSelection
-      (Fin.cast hdim)
-  have hInt := hF.intervalIntegrable_orderedSimplexIntegral_boundary β
-  simpa only [F, hdim, orderedSimplexIntegral_consLeft_boundary] using hInt
-
-/-- The inner contribution at a right recursive shuffle step is interval integrable under measurable
-local boundedness. -/
-private theorem intervalIntegrable_orderedSimplexIntegral_consRight {m n : ℕ}
-    (σ : SlotShuffle m n) (β : ℝ)
-    (f : (Fin m → ℝ) → ℂ) (g : (Fin (n + 1) → ℝ) → ℂ)
-    (hf : MeasurableLocallyBounded f) (hg : MeasurableLocallyBounded g) :
-    IntervalIntegrable
-      (fun t => orderedSimplexIntegral (m + n) t
-          (σ.integrand f (fun rest => g (Fin.cons t rest))))
-      volume 0 β := by
-  let hdim : m + (n + 1) = (m + n) + 1 := by lia
-  let F : (Fin ((m + n) + 1) → ℝ) → ℂ := fun τ =>
-    (consRight σ).integrand f g
-      (fun i => τ (Fin.cast hdim i))
-  have hF : MeasurableLocallyBounded F := by
-    exact (measurableLocallyBounded_slotShuffleIntegrand (consRight σ) f g hf hg).comp_finCoordinateSelection
-      (Fin.cast hdim)
-  have hInt := hF.intervalIntegrable_orderedSimplexIntegral_boundary β
-  simpa only [F, hdim, orderedSimplexIntegral_consRight_boundary] using hInt
-
 /-- The outer left slot gives the ordinary ordered-simplex boundary integral. -/
 private theorem orderedSimplexIntegral_consLeft {m n : ℕ}
     (σ : SlotShuffle m n) (β : ℝ)
@@ -420,12 +380,16 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
           orderedSimplexIntegral (m + (n + 1)) t
           (σ.integrand (fun rest => f (Fin.cons t rest)) g)) volume 0 β := by
         intro σ
-        exact intervalIntegrable_orderedSimplexIntegral_consLeft σ β f g hf hg
+        simp_rw [orderedSimplexIntegral_consLeft_boundary]
+        exact ((measurableLocallyBounded_slotShuffleIntegrand (consLeft σ) f g hf hg).comp_finCoordinateSelection
+          (Fin.cast (by lia))).intervalIntegrable_orderedSimplexIntegral_boundary β
       have hIntRight : ∀ σ : SlotShuffle (m + 1) n, IntervalIntegrable (fun t : ℝ =>
           orderedSimplexIntegral (m + 1 + n) t
           (σ.integrand f (fun rest => g (Fin.cons t rest)))) volume 0 β := by
         intro σ
-        exact intervalIntegrable_orderedSimplexIntegral_consRight σ β f g hf hg
+        simp_rw [orderedSimplexIntegral_consRight_boundary]
+        exact ((measurableLocallyBounded_slotShuffleIntegrand (consRight σ) f g hf hg).comp_finCoordinateSelection
+          (Fin.cast (by lia))).intervalIntegrable_orderedSimplexIntegral_boundary β
       rw [orderedSimplexIntegral_succ_mul_succ_of_measurableLocallyBounded m n β f g hf hg]
       simp_rw [← hleft, ← hright]
       rw [intervalIntegral.integral_add]
