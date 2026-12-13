@@ -432,7 +432,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Analysis/OrderedSimplex/BinarySlotShuffle.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffleSlots"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
       ],
       "externalImportCount": 3
     },
@@ -960,21 +960,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffle",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/BinaryShuffle.lean",
-      "imports": [],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffleSlots",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/BinaryShuffleSlots.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
-      ],
-      "externalImportCount": 2
-    },
-    {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilyOrderShuffle.lean",
       "imports": [
@@ -1037,14 +1022,12 @@
         "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffleSlots",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
@@ -1188,7 +1171,9 @@
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Finsupp/SupportShift.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator"
+      ],
       "externalImportCount": 4
     },
     {
@@ -1712,7 +1697,8 @@
       "sourceFile": "LeanCondensedMatter/Models/Heisenberg/QuadraticMagnon/TransverseReplacement.lean",
       "imports": [
         "LeanCondensedMatter.Models.Heisenberg.QuadraticMagnon",
-        "LeanCondensedMatter.Models.HolsteinPrimakoff"
+        "LeanCondensedMatter.Models.HolsteinPrimakoff",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle"
       ],
       "externalImportCount": 0
     },
@@ -3192,8 +3178,8 @@
         "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
-        "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
+        "LeanCondensedMatter.QuantumTheory.SpinfulModes",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
       ],
       "externalImportCount": 0
     },
@@ -3251,7 +3237,7 @@
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/RealSpaceHopping.lean",
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.Model",
-        "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
+        "LeanCondensedMatter.QuantumTheory.SpinfulModes",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
       ],
       "externalImportCount": 0
@@ -4381,10 +4367,9 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/SpinfulLattice.lean",
+      "name": "LeanCondensedMatter.QuantumTheory.SpinfulModes",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/SpinfulModes.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Geometry.Lattice.Discrete",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.QuantumTheory.SpinHalf"
@@ -4422,7 +4407,7 @@
         "LeanCondensedMatter.QuantumTheory.ScatteringRate",
         "LeanCondensedMatter.QuantumTheory.SpinHalf",
         "LeanCondensedMatter.QuantumTheory.SpinHalf.Finite",
-        "LeanCondensedMatter.QuantumTheory.SpinfulLattice",
+        "LeanCondensedMatter.QuantumTheory.SpinfulModes",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
       "externalImportCount": 0
@@ -4795,7 +4780,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/FreeThermalField.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation",
-        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation"
       ],
       "externalImportCount": 2
     },
@@ -5618,6 +5603,15 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal/Occupation.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel"
+      ],
+      "externalImportCount": 5
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Thermal",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Thermal.lean",
       "imports": [
@@ -5634,7 +5628,8 @@
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition"
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonicalSectorDecomposition",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation"
       ],
       "externalImportCount": 0
     },
@@ -6314,6 +6309,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.CanonicalGrandCanonicalCompatibility",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.CanonicalAnticommutationRelations",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.Gibbs"
       ],
@@ -6396,9 +6392,10 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/OneBodyExpectation.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction"
       ],
       "externalImportCount": 0
     },
@@ -6409,6 +6406,7 @@
         "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField"
       ],
       "externalImportCount": 1
