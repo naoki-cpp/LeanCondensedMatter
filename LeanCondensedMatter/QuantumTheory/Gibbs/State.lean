@@ -59,20 +59,11 @@ theorem gibbsOp_fixed_of_hamiltonian_fixed
 theorem finiteDimensional_of_gibbsOp_isCompact (hamiltonian : Observable H) (β : ℝ)
     (hcompact : IsCompactOperator (gibbsOp hamiltonian β)) : FiniteDimensional ℂ H := by
   let u := gibbsOpUnit hamiltonian β
-  have hcompact_u : IsCompactOperator (u : H →L[ℂ] H) := by
-    change IsCompactOperator (gibbsOp hamiltonian β)
-    exact hcompact
-  have hcompact_one : IsCompactOperator (1 : H →L[ℂ] H) := by
-    have hcompact_inv_mul :
-        IsCompactOperator ((↑u⁻¹ : H →L[ℂ] H) * (u : H →L[ℂ] H)) := by
-      change IsCompactOperator (⇑(↑u⁻¹ : H →L[ℂ] H) ∘ ⇑(u : H →L[ℂ] H))
-      exact hcompact_u.clm_comp (↑u⁻¹ : H →L[ℂ] H)
-    exact u.inv_val ▸ hcompact_inv_mul
-  have hone : (⇑(1 : H →L[ℂ] H)) = (id : H → H) := by
-    rfl
-  apply FiniteDimensional.of_isCompactOperator_id
-  rw [← hone]
-  exact hcompact_one
+  have hcompact_u : IsCompactOperator (u : H →L[ℂ] H) := hcompact
+  have hmul : IsCompactOperator ((↑u⁻¹ : H →L[ℂ] H) * (u : H →L[ℂ] H)) :=
+    hcompact_u.clm_comp (↑u⁻¹ : H →L[ℂ] H)
+  have hone : IsCompactOperator (1 : H →L[ℂ] H) := u.inv_val ▸ hmul
+  exact FiniteDimensional.of_isCompactOperator_id hone
 
 /-- `gibbsOp` is positive. -/
 theorem gibbsOp_isPositive (hamiltonian : Observable H) (β : ℝ) : (gibbsOp hamiltonian β).IsPositive := by
@@ -126,8 +117,6 @@ theorem gibbsState_apply_eigenvector [Nontrivial H] [FiniteDimensional ℂ H]
         (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)⁻¹ : ℝ) •
         (Real.exp (-β * E) : ℂ)) • v := by
   rw [gibbsState_op hamiltonian β, smul_apply, gibbsOp_apply_eigenvector hamiltonian β hv]
-  exact (smul_assoc (((gibbsOp_isTraceClass hamiltonian β).realTrace
-    (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)⁻¹ : ℝ)
-    (Real.exp (-β * E) : ℂ) v).symm
+  exact (smul_assoc _ _ _).symm
 
 end QuantumTheory
