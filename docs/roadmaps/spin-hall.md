@@ -179,7 +179,6 @@ Fock Hamiltonian **directly** via `boundedOneBodyOperator`, without a
 fictitious real-space hopping adapter. The shared finite-Fock
 `SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` proves self-adjointness
 for Hermitian coefficient matrices with arbitrary mode assignments; summing these blocks is used by
-`boundedFiniteMomentumBlockOneBody_selfAdjoint` and
 `finiteRashbaMomentumFockHamiltonian_selfAdjoint`. The related
 `SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` also replaces the
 older, repeated proof in `Validation.TwoSiteOrbitalResponse`.

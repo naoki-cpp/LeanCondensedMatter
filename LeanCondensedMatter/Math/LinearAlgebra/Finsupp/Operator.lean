@@ -37,31 +37,11 @@ noncomputable def blockDiagonalLinear
     {Block Internal : Type*} [Fintype Internal]
     (label : Block × Internal ≃ ι) :
     (Block → Matrix Internal Internal R) →ₗ[R] ((ι →₀ R) →ₗ[R] (ι →₀ R)) :=
-  { toFun := fun S => Finsupp.lift (ι →₀ R) R ι (fun p => ∑ a : Internal,
-      Finsupp.single (label ((label.symm p).1, a))
-        (S (label.symm p).1 a (label.symm p).2))
-    map_add' := by
-      intro S T
-      classical
-      apply Finsupp.basisSingleOne.ext
-      intro p
-      simp [Finsupp.lift_apply, Finsupp.sum_single_index, Finset.sum_add_distrib,
-        Finsupp.single_add]
-    map_smul' := by
-      intro c S
-      classical
-      apply Finsupp.basisSingleOne.ext
-      intro p
-      simp [Finsupp.lift_apply, Finsupp.sum_single_index, Finset.smul_sum,
-        Finsupp.smul_single]
-      apply Finset.sum_congr rfl
-      intro a _
-      ext i
-      by_cases h : label ((label.symm p).1, a) = i
-      · simp [Finsupp.mul_apply, Finsupp.smul_apply, Finsupp.single_apply, h,
-          smul_eq_mul]
-      · simp [Finsupp.mul_apply, Finsupp.smul_apply, Finsupp.single_apply, h,
-          smul_eq_mul] }
+  (Finsupp.llift (ι →₀ R) R R ι).toLinearMap.comp
+    (LinearMap.pi fun p : ι => ∑ a : Internal,
+      (Finsupp.lsingle (R := R) (label ((label.symm p).1, a))).comp
+        ((Matrix.entryLinearMap R R a (label.symm p).2).comp
+          (LinearMap.proj (R := R) (label.symm p).1)))
 
 /-- A coordinate vector is acted on by its own internal block. -/
 theorem blockDiagonalLinear_single
@@ -70,11 +50,7 @@ theorem blockDiagonalLinear_single
     (x : Block) (b : Internal) :
     blockDiagonalLinear label S (Finsupp.single (label (x, b)) 1) =
       ∑ a : Internal, Finsupp.single (label (x, a)) (S x a b) := by
-  change (Finsupp.lift (ι →₀ R) R ι (fun p => ∑ a : Internal,
-      Finsupp.single (label ((label.symm p).1, a))
-        (S (label.symm p).1 a (label.symm p).2)))
-      (Finsupp.single (label (x, b)) 1) = _
-  simp [Finsupp.lift_apply, Finsupp.sum_single_index]
+  simp [blockDiagonalLinear, Finsupp.sum_single_index, LinearMap.sum_apply]
 
 /-- The ordinary finite matrix-unit expansion of the block-diagonal action. -/
 theorem blockDiagonalLinear_eq_sum

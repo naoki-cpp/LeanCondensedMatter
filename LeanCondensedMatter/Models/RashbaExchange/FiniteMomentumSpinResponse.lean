@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Models.RashbaExchange.Operator
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.QuantumTheory.SpinfulModes
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
@@ -30,7 +30,7 @@ namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulModes
 open QuantumTheory.LinearResponse
-open SecondQuantization SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice
+open SecondQuantization SecondQuantization.Fermionic
 
 noncomputable section
 
@@ -52,27 +52,6 @@ noncomputable def finiteRashbaMomentumVelocity
   Finsupp.blockDiagonalLinear (toLex : Grid × Fin 2 ≃ SpinfulMode Grid) (fun k =>
     velocityOperator params direction (momentum k).1 (momentum k).2)
 
-/-- The canonical finite-Hilbert second quantization of block-diagonal
-one-particle matrices expands into the same bounded matrix units. -/
-theorem boundedFiniteMomentumBlockOneBody_eq_sum
-    (blocks : Grid → InternalSpace.PauliMatrix) :
-    boundedOneBodyOperator (Finsupp.blockDiagonalLinear (toLex : Grid × Fin 2 ≃ SpinfulMode Grid) blocks) =
-      ∑ k : Grid, ∑ a : Fin 2, ∑ b : Fin 2,
-        blocks k a b • boundedOneBodyOperator (Finsupp.matrixUnit (spinfulMode k a) (spinfulMode k b)) := by
-  rw [Finsupp.blockDiagonalLinear_eq_sum]
-  simp only [map_sum, map_smul, spinfulMode]
-
-/-- Hermitian momentum blocks yield a self-adjoint full-Fock observable
-by the shared bounded matrix-unit theorem. -/
-theorem boundedFiniteMomentumBlockOneBody_selfAdjoint
-    (blocks : Grid → InternalSpace.PauliMatrix)
-    (hblocks : ∀ k, (blocks k).IsHermitian) :
-    IsSelfAdjoint (boundedOneBodyOperator (Finsupp.blockDiagonalLinear (toLex : Grid × Fin 2 ≃ SpinfulMode Grid) blocks)) := by
-  rw [boundedFiniteMomentumBlockOneBody_eq_sum]
-  apply isSelfAdjoint_sum
-  intro k _
-  exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit (spinfulMode k) (blocks k) (hblocks k)
-
 /-- The full-Fock Rashba Hamiltonian is the direct second quantization of
 its sampled one-body Hamiltonian; no artificial hopping representation is needed. -/
 noncomputable def finiteRashbaMomentumFockHamiltonian
@@ -86,9 +65,14 @@ Fock space, for arbitrary real Rashba, exchange, and mass parameters. -/
 theorem finiteRashbaMomentumFockHamiltonian_selfAdjoint
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ) :
     IsSelfAdjoint (finiteRashbaMomentumFockHamiltonian params momentum) := by
-  exact boundedFiniteMomentumBlockOneBody_selfAdjoint
-    (fun k => hamiltonian params (momentum k).1 (momentum k).2)
-    (fun k => hamiltonian_isHermitian params (momentum k).1 (momentum k).2)
+  unfold finiteRashbaMomentumFockHamiltonian finiteRashbaMomentumHamiltonian
+  rw [Finsupp.blockDiagonalLinear_eq_sum]
+  simp only [map_sum, map_smul]
+  apply isSelfAdjoint_sum
+  intro k _
+  exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit (fun a : Fin 2 => toLex (k, a))
+    (hamiltonian params (momentum k).1 (momentum k).2)
+    (hamiltonian_isHermitian params (momentum k).1 (momentum k).2)
 
 /-- Finite-momentum spin/charge response channel: conventional spin current
 `dΓ({v_i,S(n)}/2)`, signed electric source `dΓ(q v_j)`, and a supplied
