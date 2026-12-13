@@ -3,6 +3,7 @@ import Mathlib.Data.Finsupp.Basic
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.LinearAlgebra.Finsupp.LSum
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
+import Mathlib.Logic.Function.Iterate
 
 set_option linter.style.header false
 
@@ -56,10 +57,8 @@ noncomputable local instance indexDecidableEq : DecidableEq ι := Classical.decE
 /-- Indices reachable from `n` after exactly `order` applications of the linear operator
 `V`, with possible cancellation deliberately ignored. -/
 noncomputable def reachableSupport
-    (V : (ι →₀ R) →ₗ[R] (ι →₀ R)) : ℕ → ι → Finset ι
-  | 0, n => {n}
-  | order + 1, n =>
-      (reachableSupport V order n).biUnion fun k => (V (Finsupp.single k 1)).support
+    (V : (ι →₀ R) →ₗ[R] (ι →₀ R)) (order : ℕ) (n : ι) : Finset ι :=
+  (fun S : Finset ι => S.biUnion fun k => (V (Finsupp.single k 1)).support)^[order] {n}
 
 /-- If the matrix columns of `A` are supported in the corresponding columns of `B`,
 applying `A` advances the support bound for `B` by one step. -/
@@ -72,7 +71,7 @@ theorem support_apply_subset_reachableSupport_succ
   intro m hm
   obtain ⟨k, hk, hne⟩ := exists_mem_support_of_apply_ne_zero A x
     (Finsupp.mem_support_iff.mp hm)
-  rw [reachableSupport, Finset.mem_biUnion]
+  rw [reachableSupport, Function.iterate_succ_apply', Finset.mem_biUnion]
   exact ⟨k, hx hk, hAB k (Finsupp.mem_support_iff.mpr hne)⟩
 
 end
