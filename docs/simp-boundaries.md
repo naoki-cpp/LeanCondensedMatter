@@ -101,7 +101,6 @@ All current `@[simp]` declarations in the following modules are Green:
 - `SingleParticle/Continuum/Continuity/OperatorCurrentBridge1D`
 - `SingleParticle/Continuum/Continuity/Schwartz1D`
 - `SingleParticle/Continuum/Continuity/FiniteDimensional`
-- `SingleParticle/Continuum/Continuity/SchwartzSpinCurrent1D`
 
 The remaining reviewed declarations are also Green:
 
