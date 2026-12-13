@@ -295,7 +295,7 @@ private noncomputable def timeReversal : OneParticleSpace ≃ₗᵢ⋆[ℂ] OneP
 conjugation (not adjunction). -/
 private theorem conjugate_matrixOperator (A B : OrbitalMatrix)
     (h : ∀ i j, star (A i j) = B i j) :
-    timeReversal.conjugateOperator (Matrix.toEuclideanCLM A) = Matrix.toEuclideanCLM B := by
+    timeReversal.conjugateOperator ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) A) = (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) B := by
   apply ContinuousLinearMap.ext
   intro x
   apply PiLp.ext
@@ -307,7 +307,7 @@ private theorem conjugate_matrixOperator (A B : OrbitalMatrix)
   rw [star_mul, star_star, h i j, mul_comm]
 
 private noncomputable def system (Δ t : ℝ) : BoundedFreeSystem OneParticleSpace where
-  hamiltonian := ⟨Matrix.toEuclideanCLM (hamiltonian Δ t), by
+  hamiltonian := ⟨(Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (hamiltonian Δ t), by
     apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
         OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
     apply Matrix.IsHermitian.isSelfAdjoint
@@ -320,14 +320,14 @@ private noncomputable def system (Δ t : ℝ) : BoundedFreeSystem OneParticleSpa
 private theorem hamiltonian_reverse (Δ t : ℝ) :
     timeReversal.conjugateOperator (system Δ t).hamiltonian.1 =
       (system Δ t).hamiltonian.1 := by
-  change timeReversal.conjugateOperator (Matrix.toEuclideanCLM (hamiltonian Δ t)) = _
+  change timeReversal.conjugateOperator ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (hamiltonian Δ t)) = _
   apply conjugate_matrixOperator
   intro i j
   fin_cases i <;> fin_cases j <;> simp [hamiltonian, crystalField, hopping]
 
 private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace :=
   if i = 0 then
-    ⟨Matrix.toEuclideanCLM chargeProjectorZero, by
+    ⟨(Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) chargeProjectorZero, by
       apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
         OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
       apply Matrix.IsHermitian.isSelfAdjoint
@@ -335,7 +335,7 @@ private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace
       intro a b
       fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]⟩
   else
-    ⟨Matrix.toEuclideanCLM (localOrbitalMoment 0), by
+    ⟨(Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (localOrbitalMoment 0), by
       apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
         OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
       apply Matrix.IsHermitian.isSelfAdjoint
@@ -348,14 +348,14 @@ private theorem displacement_reverse (i : Fin 2) :
     timeReversal.conjugateOperator (displacement i).1 =
       Complex.ofReal (if i = 0 then (1 : ℝ) else -1) • (displacement i).1 := by
   fin_cases i
-  · have h : timeReversal.conjugateOperator (Matrix.toEuclideanCLM chargeProjectorZero) =
-        Matrix.toEuclideanCLM chargeProjectorZero := by
+  · have h : timeReversal.conjugateOperator ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) chargeProjectorZero) =
+        (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) chargeProjectorZero := by
       apply conjugate_matrixOperator
       intro a b
       fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]
     simpa [displacement] using h
-  · have h : timeReversal.conjugateOperator (Matrix.toEuclideanCLM (localOrbitalMoment 0)) =
-        Matrix.toEuclideanCLM (-(localOrbitalMoment 0)) := by
+  · have h : timeReversal.conjugateOperator ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (localOrbitalMoment 0)) =
+        (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (-(localOrbitalMoment 0)) := by
       apply conjugate_matrixOperator
       intro a b
       fin_cases a <;> fin_cases b <;> simp [localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
