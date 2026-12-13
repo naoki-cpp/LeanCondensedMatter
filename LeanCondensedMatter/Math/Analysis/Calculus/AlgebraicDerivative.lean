@@ -71,8 +71,7 @@ theorem lie_const {L : Type*} [LieRing L] [LieAlgebra 𝕜 L]
 theorem const_smul {F : 𝕜 → V} {F' : V} {A : 𝕜}
     (hF : HasAlgebraicDerivAt F F' A) (c : 𝕜) :
     HasAlgebraicDerivAt (fun z => c • F z) (c • F') A := by
-  intro ℓ
-  simpa only [map_smul, smul_eq_mul] using (hF ℓ).const_mul c
+  exact hF.map (c • LinearMap.id)
 
 /-- Finite sums preserve algebraic derivatives. -/
 theorem sum {ι : Type*} (s : Finset ι) {F : ι → 𝕜 → V} {F' : ι → V} {A : 𝕜}
@@ -97,11 +96,4 @@ theorem Finsupp.hasAlgebraicDerivAt_of_matrixEntries {ι : Type*} [Finite ι]
   have hs := HasAlgebraicDerivAt.sum (Finset.univ : Finset ι)
     (fun i _ => HasAlgebraicDerivAt.sum (Finset.univ : Finset ι)
       (fun j _ => hasAlgebraicDerivAt_smul_const (h i j) (Finsupp.matrixUnit (R := 𝕜) i j)))
-  have hf : (fun z : 𝕜 => ∑ i : ι, ∑ j : ι,
-      F z (Finsupp.single j 1) i • Finsupp.matrixUnit (R := 𝕜) i j) = F :=
-    funext fun z => (Finsupp.eq_sum_matrixUnit (F z)).symm
-  have hf' : (∑ i : ι, ∑ j : ι,
-      F' (Finsupp.single j 1) i • Finsupp.matrixUnit (R := 𝕜) i j) = F' :=
-    (Finsupp.eq_sum_matrixUnit F').symm
-  rw [hf, hf'] at hs
-  exact hs
+  simpa only [← Finsupp.eq_sum_matrixUnit] using hs
