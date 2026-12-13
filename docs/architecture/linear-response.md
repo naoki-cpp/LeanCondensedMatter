@@ -148,9 +148,11 @@ The signed time-dependent exchange perturbation follows by linearity of
 spatial localization even when its magnetization varies with position.
 The intrinsic localized spin transport therefore agrees with that of the
 reference Hamiltonian, while the exchange torque need not vanish.
-The existing `schwartzSpinCurrentRepresentation1D` represents that transport;
-its pairing with the differentiated test function is lifted by `dGamma`
-without introducing a new spin-current definition.
+The direct theorem `schwartzSpinTransport_eq_current` identifies that transport
+with the existing `ConservationLaw.conventionalCurrent` paired with the
+differentiated test function. The equality is lifted by `dGamma`; the former
+Schwartz-specific proof-carrying current wrapper and its projection lemmas
+are removed. The general current-representation API remains available.
 
 The model works on a common invariant algebraic domain without a finite
 mode cutoff. It does not establish self-adjoint closures on the completed
