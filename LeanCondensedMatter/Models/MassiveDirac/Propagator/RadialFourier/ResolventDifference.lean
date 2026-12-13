@@ -63,6 +63,16 @@ theorem massiveDiracUnitResolvent_den_ne_zero (s : ℂ)
     Complex.zero_im] at him
   exact hs him
 
+private theorem continuous_radialWeight (c : ℝ) :
+    Continuous (fun p : ℝ => (p : ℂ) * polarFourierZerothAngularKernel (p * c)) :=
+  (Complex.continuous_ofReal.comp continuous_id).mul
+    (continuous_polarFourierZerothAngularKernel.comp (continuous_id.mul continuous_const))
+
+private theorem continuous_unitResolvent (s : ℂ) (hs : s.im ≠ 0) :
+    Continuous (fun p : ℝ => (s - ((p ^ 2 : ℝ) : ℂ))⁻¹) := by
+  have hden : Continuous (fun p : ℝ => s - ((p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  exact hden.inv₀ (massiveDiracUnitResolvent_den_ne_zero s hs)
+
 /-- The finite-cutoff radial Fourier resolvent difference is exactly
 a two-denominator integral, with no limit or distributional prescription. -/
 theorem massiveDiracUnitResolvent_integral_sub
@@ -82,24 +92,8 @@ theorem massiveDiracUnitResolvent_integral_sub
   let g : ℝ → ℂ := fun p =>
     (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
       (t - ((p ^ 2 : ℝ) : ℂ))⁻¹
-  have hK : Continuous (fun p : ℝ =>
-      polarFourierZerothAngularKernel (p * c)) :=
-    continuous_polarFourierZerothAngularKernel.comp
-      (continuous_id.mul continuous_const)
-  have hInvS : Continuous (fun p : ℝ =>
-      (s - ((p ^ 2 : ℝ) : ℂ))⁻¹) := by
-    have hden : Continuous (fun p : ℝ =>
-        s - ((p ^ 2 : ℝ) : ℂ)) := by fun_prop
-    exact hden.inv₀ (massiveDiracUnitResolvent_den_ne_zero s hs)
-  have hInvT : Continuous (fun p : ℝ =>
-      (t - ((p ^ 2 : ℝ) : ℂ))⁻¹) := by
-    have hden : Continuous (fun p : ℝ =>
-        t - ((p ^ 2 : ℝ) : ℂ)) := by fun_prop
-    exact hden.inv₀ (massiveDiracUnitResolvent_den_ne_zero t ht)
-  have hf : Continuous f :=
-    ((Complex.continuous_ofReal.comp continuous_id).mul hK).mul hInvS
-  have hg : Continuous g :=
-    ((Complex.continuous_ofReal.comp continuous_id).mul hK).mul hInvT
+  have hf : Continuous f := (continuous_radialWeight c).mul (continuous_unitResolvent s hs)
+  have hg : Continuous g := (continuous_radialWeight c).mul (continuous_unitResolvent t ht)
   have hpoint (p : ℝ) :
       f p - g p = (t - s) *
         massiveDiracUnitResolventDifferenceKernel c s t p := by
@@ -246,25 +240,9 @@ theorem massiveDiracUnitResolventDifferenceKernel_integrableOn
     exact (le_max_left (1 : ℝ) (2 * ‖s‖)).trans
       (le_max_left (max 1 (2 * ‖s‖)) (max 1 (2 * ‖t‖)))
   have ha0 : (0 : ℝ) < a := by linarith
-  have hK : Continuous (fun p : ℝ =>
-      polarFourierZerothAngularKernel (p * c)) :=
-    continuous_polarFourierZerothAngularKernel.comp
-      (continuous_id.mul continuous_const)
-  have hInvS : Continuous (fun p : ℝ =>
-      (s - ((p ^ 2 : ℝ) : ℂ))⁻¹) := by
-    have hden : Continuous (fun p : ℝ =>
-        s - ((p ^ 2 : ℝ) : ℂ)) := by fun_prop
-    exact hden.inv₀ (massiveDiracUnitResolvent_den_ne_zero s hs)
-  have hInvT : Continuous (fun p : ℝ =>
-      (t - ((p ^ 2 : ℝ) : ℂ))⁻¹) := by
-    have hden : Continuous (fun p : ℝ =>
-        t - ((p ^ 2 : ℝ) : ℂ)) := by fun_prop
-    exact hden.inv₀ (massiveDiracUnitResolvent_den_ne_zero t ht)
-  have hcont :
-      Continuous (massiveDiracUnitResolventDifferenceKernel c s t) := by
-    unfold massiveDiracUnitResolventDifferenceKernel
-    exact ((Complex.continuous_ofReal.comp continuous_id).mul hK).mul
-      (hInvS.mul hInvT)
+  have hcont : Continuous (massiveDiracUnitResolventDifferenceKernel c s t) :=
+    (continuous_radialWeight c).mul
+      ((continuous_unitResolvent s hs).mul (continuous_unitResolvent t ht))
   have hnear : IntegrableOn
       (massiveDiracUnitResolventDifferenceKernel c s t)
       (Set.Ioc 0 a) := hcont.integrableOn_Ioc
