@@ -5,7 +5,6 @@ import Mathlib.Analysis.Complex.RealDeriv
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Regularity1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSymmetry1D
 import Mathlib.Tactic.Ring
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 set_option linter.style.header false
 
@@ -111,29 +110,19 @@ private theorem realMultiplier_inner_im
     (u : ContinuumL2Wavefunction1D) :
     (inner ℂ (l2MultiplicationOperator1D (realLInfMultiplier1D f hf) u)
       (l2MultiplicationOperator1D (realLInfMultiplier1D g hg) u)).im = 0 := by
-  let F := realLInfMultiplier1D f hf
-  let G := realLInfMultiplier1D g hg
-  change (inner ℂ (F • u : ContinuumL2Wavefunction1D)
-    (G • u : ContinuumL2Wavefunction1D)).im = 0
-  have him := Complex.imCLM.integral_comp_comm (MeasureTheory.L2.integrable_inner
-    (𝕜 := ℂ) (F • u : ContinuumL2Wavefunction1D) (G • u : ContinuumL2Wavefunction1D))
-  change (∫ x, (inner ℂ ((F • u : ContinuumL2Wavefunction1D) x)
-    ((G • u : ContinuumL2Wavefunction1D) x)).im) =
-    (∫ x, inner ℂ ((F • u : ContinuumL2Wavefunction1D) x)
-      ((G • u : ContinuumL2Wavefunction1D) x)).im at him
-  rw [MeasureTheory.L2.inner_def, ← him]
+  rw [L2Multiplication.inner_realMultiplicationOperator_im]
   calc
     _ = ∫ x : ℝ, (0 : ℝ) := by
       apply integral_congr_ae
-      filter_upwards [Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) F u,
-        Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) G u,
-        realLInfMultiplier1D_coeFn f hf, realLInfMultiplier1D_coeFn g hg]
-        with x hF hG hf' hg'
-      rw [hF, hG]
-      change (inner ℂ (F x * u x) (G x * u x)).im = 0
-      rw [show F x = (f x : ℂ) from hf', show G x = (g x : ℂ) from hg']
-      simp [RCLike.inner_apply, Complex.mul_re, Complex.mul_im]
-      ring
+      filter_upwards [Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) (realLInfMultiplier1D g hg) u,
+        hg.coeFn_toLp] with x hu hg'
+      change f x * (inner ℂ (u x)
+        ((realLInfMultiplier1D g hg • u : ContinuumL2Wavefunction1D) x)).im = 0
+      rw [hu, hg']
+      rw [show (g x : ℂ) * u x = (g x : ℂ) • u x from rfl, inner_smul_right]
+      simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+      have hz : (inner ℂ (u x) (u x)).im = 0 := inner_self_im (𝕜 := ℂ) _
+      rw [hz, mul_zero, mul_zero]
     _ = 0 := by simp
 
 private theorem realMultiplier_inner_current
@@ -143,21 +132,11 @@ private theorem realMultiplier_inner_current
     (2 * κ / ℏ) * (inner ℂ
       (l2MultiplicationOperator1D (realLInfMultiplier1D f hf) u) w).im =
         ∫ x, f x * probabilityCurrentValue1D ℏ κ (u x) (w x) := by
-  let F := realLInfMultiplier1D f hf
-  change (2 * κ / ℏ) * (inner ℂ (F • u : ContinuumL2Wavefunction1D) w).im = _
-  have him := Complex.imCLM.integral_comp_comm (MeasureTheory.L2.integrable_inner
-    (𝕜 := ℂ) (F • u : ContinuumL2Wavefunction1D) w)
-  change (∫ x, (inner ℂ ((F • u : ContinuumL2Wavefunction1D) x) (w x)).im) =
-    (∫ x, inner ℂ ((F • u : ContinuumL2Wavefunction1D) x) (w x)).im at him
-  rw [MeasureTheory.L2.inner_def, ← him, ← integral_const_mul]
+  rw [L2Multiplication.inner_realMultiplicationOperator_im, ← integral_const_mul]
   apply integral_congr_ae
-  filter_upwards [Lp.coeFn_lpSMul (r := (2 : ℝ≥0∞)) F u,
-    realLInfMultiplier1D_coeFn f hf] with x hF hf'
-  rw [hF]
-  change (2 * κ / ℏ) * (inner ℂ (F x * u x) (w x)).im = _
-  rw [show F x = (f x : ℂ) from hf']
-  simp [probabilityCurrentValue1D, probabilityCurrentPairingValue, RCLike.inner_apply,
-    Complex.mul_re, Complex.mul_im]
+  filter_upwards with x
+  simp only [probabilityCurrentValue1D, probabilityCurrentPairingValue, RCLike.inner_apply,
+    Complex.star_def, mul_comm (w x)]
   ring
 
 /-- The imaginary part of the localized Hamiltonian form is its kinetic flux.
