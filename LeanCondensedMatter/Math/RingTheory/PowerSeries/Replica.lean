@@ -230,22 +230,17 @@ theorem replicaCoeffPolynomial_eq_replicaPolynomial
       (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) =
         Finpartition.momentFromCumulant κ :=
     funext hMoment
-  have hcoeff :
-      partialBellCoeff Z s.card k =
-        ∑ ρ : Finpartition s,
-          (Nat.stirlingSecond ρ.parts.card k : R) *
-            Finpartition.partitionProduct κ ρ := by
-    rw [← Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq κ s k,
-      ← hmfun]
-    apply Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence
-      (fun n => (n.factorial : R) * coeff n Z) (partialBellCoeff Z)
-    · simp [partialBellCoeff, egfCoeff]
-    · intro j
-      simp [partialBellCoeff, egfCoeff, coeff_zero_eq_constantCoeff, hZ]
-    · intro n
-      simp [partialBellCoeff, egfCoeff]
-    · exact partialBellCoeff_succ_succ Z
-  rw [hcoeff]
+  congr 2
+  rw [← Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq κ s k,
+    ← hmfun]
+  apply Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence
+    (fun n => (n.factorial : R) * coeff n Z) (partialBellCoeff Z)
+  · simp [partialBellCoeff, egfCoeff]
+  · intro j
+    simp [partialBellCoeff, egfCoeff, coeff_zero_eq_constantCoeff, hZ]
+  · intro n
+    simp [partialBellCoeff, egfCoeff]
+  · exact partialBellCoeff_succ_succ Z
 
 
 /-- Replica-method form of the generic formal linked-cluster theorem.  If the
@@ -260,15 +255,9 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution_replica
     {s : Finset α} (hs : s ≠ ∅) :
     (s.card.factorial : R) * coeff s.card (logOf Z) =
       W.connectedContribution s := by
-  have hpoly := congrArg (fun p : Polynomial R => p.coeff 1)
-    (replicaCoeffPolynomial_eq_replicaPolynomial hZ W.connectedContribution s (fun T => by
-      calc
-        (T.card.factorial : R) * coeff T.card Z = W.objectMoment T := by
-          exact hMoment T
-        _ = Finpartition.momentFromCumulant W.connectedContribution T :=
-          W.objectMoment_eq_momentFromCumulant T))
-  rw [PowerSeries.replicaCoeffPolynomial_coeff_one hZ s.card,
-    Finpartition.replicaPolynomial_coeff_one W.connectedContribution hs] at hpoly
-  exact hpoly
+  rw [← PowerSeries.replicaCoeffPolynomial_coeff_one hZ,
+    replicaCoeffPolynomial_eq_replicaPolynomial hZ W.connectedContribution s
+      (fun T => (hMoment T).trans (W.objectMoment_eq_momentFromCumulant T))]
+  exact Finpartition.replicaPolynomial_coeff_one W.connectedContribution hs
 
 end Combinatorics
