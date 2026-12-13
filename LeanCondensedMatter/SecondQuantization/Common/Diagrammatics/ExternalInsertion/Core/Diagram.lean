@@ -288,6 +288,18 @@ noncomputable def ExternalInsertionDiagram.ofData {S : Finset (Fin N)}
     P.transport (externalInsertionFlatLegEquiv a q).symm⟩, ⟨a, q, rfl⟩⟩
 
 @[simp]
+theorem ExternalInsertionDiagram.ofData_externalLabel {S : Finset (Fin N)}
+    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
+    (P : Pairing (2 * S.card + E)) :
+    (ExternalInsertionDiagram.ofData a q P).externalLabel = a := rfl
+
+@[simp]
+theorem ExternalInsertionDiagram.ofData_vertexLabel {S : Finset (Fin N)}
+    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
+    (P : Pairing (2 * S.card + E)) :
+    (ExternalInsertionDiagram.ofData a q P).vertexLabel = q := rfl
+
+@[simp]
 theorem ExternalInsertionDiagram.ofData_pairing {S : Finset (Fin N)}
     (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
     (P : Pairing (2 * S.card + E)) :
