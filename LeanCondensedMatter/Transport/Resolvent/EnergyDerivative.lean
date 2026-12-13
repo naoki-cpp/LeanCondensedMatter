@@ -26,25 +26,6 @@ namespace QuantumTheory.Transport
 
 noncomputable section
 
-/-- The signed spectral parameter has unit derivative along the real axis. -/
-private theorem hasDerivAt_spectralParameterOfRegulator (energy regulator : ℝ) :
-    HasDerivAt (fun x : ℝ => spectralParameterOfRegulator x regulator) (1 : ℂ) energy := by
-  simpa only [spectralParameterOfRegulator, Complex.ofRealCLM_apply, Complex.ofReal_one] using
-    (Complex.ofRealCLM.hasDerivAt (x := energy)).add_const ((regulator : ℂ) * Complex.I)
-
-/-- Restrict a complex derivative to the real-energy path at fixed regulator. -/
-private theorem hasDerivAt_realEnergy {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F]
-    (energy regulator : ℝ) {f : ℂ → F} {d : F}
-    (hf : HasDerivAt f d (spectralParameterOfRegulator energy regulator)) :
-    HasDerivAt (fun x : ℝ => f (spectralParameterOfRegulator x regulator)) d energy := by
-  have h : HasDerivAt (f ∘ fun x : ℝ => spectralParameterOfRegulator x regulator)
-      ((1 : ℂ) • d) energy :=
-    HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := F) energy hf
-      (hasDerivAt_spectralParameterOfRegulator energy regulator)
-  rw [one_smul] at h
-  exact h
-
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- A resolvent at fixed nonzero signed regulator differentiates to minus its square along the real
@@ -61,8 +42,13 @@ theorem hasDerivAt_resolvent_spectralParameterOfRegulator_energy
       (QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
         hamiltonian hself (spectralParameterOfRegulator energy regulator)
         (by rw [spectralParameterOfRegulator_im]; exact hregulator))
-  exact hasDerivAt_realEnergy (F := H →L[ℂ] H) energy regulator
-    (spectrum.hasDerivAt_resolvent_const_left hz)
+  have hpath : HasDerivAt (fun x : ℝ => spectralParameterOfRegulator x regulator)
+      (1 : ℂ) energy := by
+    simpa only [spectralParameterOfRegulator, Complex.ofRealCLM_apply, Complex.ofReal_one] using
+      (Complex.ofRealCLM.hasDerivAt (x := energy)).add_const ((regulator : ℂ) * Complex.I)
+  simpa only [one_smul, Function.comp_def] using
+    HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℂ) (F := H →L[ℂ] H) energy
+      (spectrum.hasDerivAt_resolvent_const_left hz) hpath
 
 /-- At fixed nonzero signed regulator, the resolvent is continuous along the real-energy axis. -/
 theorem continuous_resolvent_spectralParameterOfRegulator_energy
