@@ -86,14 +86,9 @@ theorem gram_congruence
     simpa only [Ar, A, v, Matrix.map_apply, LinearMap.toMatrix_apply, LinearEquiv.coe_coe,
       Submodule.coe_sum, Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
   change Ar.transpose * Matrix.gram ℝ v * Ar = Matrix.gram ℝ v
-  calc
-    _ = Matrix.gram ℝ (fun j => ∑ i, Ar i j • v i) :=
-      (gram_matrix_congruence v Ar).symm
-    _ = Matrix.gram ℝ (fun j => ((restrict L g (b j) : L) : V)) := by
-      congr 1
-      funext j
-      exact hcomb j
-    _ = _ := gram_restrict L b g
+  rw [← gram_matrix_congruence]
+  simp_rw [hcomb]
+  exact gram_restrict L b g
 
 /-- A real-linear automorphism that preserves a full basis Gram matrix is
 an isometry. If it also preserves lattice membership, it belongs to the
@@ -277,18 +272,11 @@ theorem mem_representation_range_toLin_iff_gram_congruence [FiniteDimensional �
     have h := congrArg (fun x : L => (x : V)) (hBasis j)
     simpa only [v, Ar, Matrix.map_apply, Submodule.coe_sum,
       Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
-  have hEq : Matrix.gram ℝ (fun j => ((e (b j) : L) : V)) =
-      Ar.transpose * Matrix.gram ℝ v * Ar := by
-    calc
-      _ = Matrix.gram ℝ (fun j => ∑ i, Ar i j • v i) := by
-        congr 1
-        funext j
-        exact hImage j
-      _ = _ := gram_matrix_congruence v Ar
   rw [mem_representation_range_iff_gram L b]
   change Matrix.gram ℝ (fun j => ((e (b j) : L) : V)) = Matrix.gram ℝ v ↔
     Ar.transpose * Matrix.gram ℝ v * Ar = Matrix.gram ℝ v
-  rw [hEq]
+  simp_rw [hImage]
+  rw [gram_matrix_congruence]
 
 end
 
