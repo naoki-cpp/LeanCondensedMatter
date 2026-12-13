@@ -54,7 +54,7 @@ theorem forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
           (bandProjectorOperator (oppositeBand band) v m px py * velocityOperator μ v *
             bandProjectorOperator band v m px py * velocityOperator ν v) := by
     symm
-    simpa [Algebra.projectorBlockTrace, bandProjectorOperator, velocityOperator, matrixOperator] using
+    simpa [Algebra.projectorBlockTrace, bandProjectorOperator, velocityOperator] using
       finiteDimensionalOperatorTrace_toEuclideanCLM
         (bandProjector (oppositeBand band) v m px py * velocity μ v *
           bandProjector band v m px py * velocity ν v)
