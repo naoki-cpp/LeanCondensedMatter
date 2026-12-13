@@ -494,10 +494,12 @@ Pauli integration identities with explicit entrywise integrability.
 
 Concrete models may consume generic Transport and Analysis results, but reusable mathematics or
 transport infrastructure should be moved upstream rather than duplicated in a concrete model.
-Massive-Dirac Bastin band, pole, and Berry calculations consume the ordered
-`Model.OperatorSpectral.currentBandBlockTrace` directly. The finite band-sum expansion
-normalizes its current-first trace order locally using finite trace cyclicity; it does
-not expose a second trace representation to downstream consumers.
+Bastin band, pole, and Berry calculations in both two-band models consume
+`Algebra.projectorBlockTrace` with the appropriate matrix or bounded-operator trace.
+Its cyclicity is independent of the model, spectral assumptions, and the choice of
+measured and perturbing observables. The finite band-sum expansion uses the same
+ordered block. Both models use `spectralProjectorResolvent` for finite spectral sums;
+the eigenbasis Středa trace uses `scalarResolventCoefficient` directly.
 The canonical top-level owner of all three concrete benchmark families is `Models`;
 `Transport` contains only reusable model-independent theory.
 
