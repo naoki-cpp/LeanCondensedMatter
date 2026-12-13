@@ -23,11 +23,14 @@ noncomputable def Finset.restrictEvenOrder {α Value : Type*} [LinearOrder α]
     Fin (2 * (S.card / 2)) → Value :=
   fun i => f (S.evenOrderIso h i).1
 
-/-- Increasing restriction respects equality of the underlying finite subsets. -/
-theorem Finset.restrictEvenOrder_heq_of_eq {α Value : Type*} [LinearOrder α]
+/-- Increasing restriction agrees pointwise after identifying the finite index types. -/
+theorem Finset.restrictEvenOrder_eq_of_eq {α Value : Type*} [LinearOrder α]
     (f : α → Value) {S T : Finset α}
-    (hS : Even S.card) (hT : Even T.card) (h : S = T) :
-    HEq (Finset.restrictEvenOrder f S hS) (Finset.restrictEvenOrder f T hT) := by
+    (hS : Even S.card) (hT : Even T.card) (h : S = T)
+    (i : Fin (2 * (T.card / 2))) :
+    Finset.restrictEvenOrder f S hS
+      ((finCongr (congrArg (fun t : Finset α => 2 * (t.card / 2)) h)).symm i) =
+      Finset.restrictEvenOrder f T hT i := by
   cases h
   rfl
 
