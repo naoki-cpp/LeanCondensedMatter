@@ -24,15 +24,13 @@ open Common
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- The finite Gibbs contraction of any two bare ladder fields follows directly from
-the statistics-independent two-point CAR/KMS identity. The exchange coefficient
-also covers the vanishing same-kind and unequal-mode contractions. -/
-private theorem grandCanonicalFiniteGibbsExpectation_pair_eq_ratio
+the statistics-independent two-point CAR/KMS identity and common occupation kernel. -/
+theorem grandCanonicalFiniteGibbsExpectation_pair
     (ε : Mode → ℝ) (β μ : ℝ) (C D : Common.FieldLabel Mode) :
     Common.finiteGibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         ((bareExternalFieldOperator C).comp (bareExternalFieldOperator D)) =
-      Common.FieldLabel.exchangeValue .fermion C D /
-        (1 + Complex.exp (((C.energyShift (fun i => ε i - μ) * β : ℝ) : ℂ))) := by
+      Common.freeThermalPairValue .fermion (fun i => ε i - μ) β C D := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ =
       fermionEnergy ξ := by
@@ -55,12 +53,36 @@ private theorem grandCanonicalFiniteGibbsExpectation_pair_eq_ratio
       Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)) ≠ 0 := by
     simpa only [neg_one_mul, sub_neg_eq_add] using
       Complex.one_add_exp_ofReal_ne_zero (C.energyShift ξ * β)
-  simpa only [neg_one_mul, sub_neg_eq_add, ξ, Module.End.mul_eq_comp] using
-    Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator
-      (fermionEnergy ξ) β (C.energyShift ξ) (-1)
-      (Common.FieldLabel.exchangeValue .fermion C D)
-      (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
-      (by simpa only [Module.End.one_eq_id] using hcomm) hne
+  have hp := Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator
+    (fermionEnergy ξ) β (C.energyShift ξ) (-1)
+    (Common.FieldLabel.exchangeValue .fermion C D)
+    (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
+    (by simpa only [Module.End.one_eq_id] using hcomm) hne
+  simp only [neg_one_mul, sub_neg_eq_add, Module.End.mul_eq_comp] at hp
+  rw [hp]
+  have hk := Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion ξ β
+    (fun i => by
+      simpa [Complex.ofReal_mul, add_comm] using
+        Complex.one_add_exp_ofReal_ne_zero (β * ξ i)) C D
+  rw [← hk]
+  let q := Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ))
+  have hq : q ≠ 0 := Complex.exp_ne_zero _
+  have hden : 1 + q ≠ 0 := by
+    exact Complex.one_add_exp_ofReal_ne_zero _
+  have hki : C.kmsFactor ξ β = q⁻¹ := by
+    rw [← Complex.exp_neg]
+    congr 1
+    cases C <;> simp [Common.FieldLabel.kmsFactor, Common.FieldLabel.energyShift] <;> ring
+  rw [hki]
+  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, sub_neg_eq_add]
+  change Common.FieldLabel.exchangeValue .fermion C D / (1 + q) =
+    q⁻¹ / (q⁻¹ + 1) * Common.FieldLabel.exchangeValue .fermion C D
+  have hdi : q⁻¹ + 1 ≠ 0 := by
+    intro he
+    have he' := congrArg (fun z : ℂ => z * q) he
+    simp only [add_mul, inv_mul_cancel₀ hq, one_mul, zero_mul] at he'
+    exact hden he'
+  field_simp [hq, hden, hdi] <;> ring
 
 /-- The Fermi–Dirac occupation is the normalized grand-canonical mean of the mode
 number operator. The off-diagonal creation-annihilation mean vanishes. -/
@@ -70,75 +92,18 @@ theorem grandCanonicalFiniteGibbsExpectation_create_comp_annihilate
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         ((create j).comp (annihilate i)) =
       if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
-  have h := grandCanonicalFiniteGibbsExpectation_pair_eq_ratio ε β μ
-    (.creation j) (.annihilation i)
-  by_cases hij : i = j
-  · subst j
-    simpa [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
-      Common.thermalOccupation, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_one,
-      Complex.ofReal_exp, Complex.ofReal_mul, one_div, mul_comm, add_comm] using h
-  · simpa [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
-      hij, Ne.symm hij] using h
+  simpa [bareExternalFieldOperator, Common.freeThermalPairValue, eq_comm] using
+    grandCanonicalFiniteGibbsExpectation_pair ε β μ (.creation j) (.annihilation i)
 
-/-- The reverse contraction follows from the occupation mean and the CAR,
-so the complementary weight is exactly one minus the Fermi–Dirac occupation. -/
+/-- The reverse mean is the CAR complement of the same mode occupation. -/
 theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
     (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) :
     Common.finiteGibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         ((annihilate i).comp (create j)) =
       if i = j then 1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
-  have hcar := anticomm_annihilate_create i j
-  simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add,
-    Module.End.mul_eq_comp] at hcar
-  have hmean := congrArg
-    (Common.finiteGibbsExpectation
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) hcar
-  have hocc := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i j
-  change (Common.finiteGibbsExpectationLinearMap
-    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) _ = _ at hmean
-  rw [map_add] at hmean
-  change Common.finiteGibbsExpectation
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-        ((annihilate i).comp (create j)) +
-    Common.finiteGibbsExpectation
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-        ((create j).comp (annihilate i)) = _ at hmean
-  rw [hocc] at hmean
-  by_cases hij : i = j
-  · simp only [ite_eq_left hij, Common.finiteGibbsExpectation_id] at hmean
-    rw [ite_eq_left hij]
-    exact eq_sub_of_add_eq hmean
-  · simp only [ite_eq_right hij, Common.finiteGibbsExpectation, map_zero, add_zero] at hmean
-    simpa only [ite_eq_right hij, Common.finiteGibbsExpectation] using hmean
-
-/-- The finite free Gibbs two-point function is the common statistics-indexed
-pair kernel. The two mixed cases are the number mean and its CAR complement. -/
-theorem grandCanonicalFiniteGibbsExpectation_pair
-    (ε : Mode → ℝ) (β μ : ℝ) (C D : Common.FieldLabel Mode) :
-    Common.finiteGibbsExpectation
-        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-        ((bareExternalFieldOperator C).comp (bareExternalFieldOperator D)) =
-      Common.freeThermalPairValue .fermion (fun i => ε i - μ) β C D := by
-  cases C with
-  | annihilation i =>
-      cases D with
-      | annihilation j =>
-          simpa [Common.freeThermalPairValue, Common.FieldLabel.exchangeValue] using
-            grandCanonicalFiniteGibbsExpectation_pair_eq_ratio ε β μ
-              (.annihilation i) (.annihilation j)
-      | creation j =>
-          simpa [bareExternalFieldOperator, Common.freeThermalPairValue, sub_eq_add_neg] using
-            grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i j
-  | creation i =>
-      cases D with
-      | annihilation j =>
-          simpa [bareExternalFieldOperator, Common.freeThermalPairValue, eq_comm] using
-            grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ j i
-      | creation j =>
-          simpa [Common.freeThermalPairValue, Common.FieldLabel.exchangeValue] using
-            grandCanonicalFiniteGibbsExpectation_pair_eq_ratio ε β μ
-              (.creation i) (.creation j)
+  simpa [bareExternalFieldOperator, Common.freeThermalPairValue, sub_eq_add_neg] using
+    grandCanonicalFiniteGibbsExpectation_pair ε β μ (.annihilation i) (.creation j)
 
 /-- Grand-canonical two-point contraction with physical-time fields at ε and Gibbs weights
 at ε - μ. -/
