@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
+import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D
+import Mathlib.Tactic.FieldSimp
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Linarith
@@ -10,20 +11,12 @@ set_option linter.style.header false
 /-!
 # Local current representations for one-dimensional Schwartz wavefunctions
 
-This module connects the representation-independent weak-current API to a concrete one-dimensional
-continuum realization. Real Schwartz test functions are differentiated by the canonical Schwartz
-derivative, and a real Schwartz current density `j` is paired with a test 1-form `α` by
-
-`∫ x, α x * j x`.
-
-Because differentiation, multiplication, and integration are all bundled linear maps on Schwartz
-space, this gives an actual `ConservationLaw.LocalCurrentDensityRepresentation` rather than a
-pointwise formula carrying separate integrability hypotheses.
-
-The second part bundles the usual Schrödinger probability current and its charge multiple as real
-Schwartz current densities, then proves the whole-space weak probability-continuity identity for
-arbitrary real Schwartz test functions, and proves the vanishing of the integrated current
-divergence and the corresponding total density rate.
+For a wavefunction and an operator image in Schwartz space, the local real expectation
+density is `Re (star ψ * χ)`. In particular, the probability current is the real local
+expectation density of the Schrödinger velocity; its charge multiple and usual differential
+formula follow from this definition. Real Schwartz densities pair with real test functions by
+integration. The weak continuity identity and the vanishing integrated divergence use
+Schwartz integration by parts.
 -/
 
 namespace QuantumMechanics
@@ -34,31 +27,54 @@ noncomputable section
 
 open MeasureTheory
 
-/-- The real Schwartz function representing `Im (star ψ * χ)`. -/
-noncomputable def schwartzProbabilityCurrentPairing1D
+/-- Real local expectation density `Re (star ψ * χ)` of two complex Schwartz functions. -/
+noncomputable def schwartzRealInnerProductDensity1D
     (ψ χ : SchwartzMap ℝ ℂ) : SchwartzMap ℝ ℝ :=
   (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℂ)
-    (ψ.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ)) χ).postcompCLM Complex.imCLM
+    (ψ.postcompCLM (Complex.conjCLE : ℂ →L[ℝ] ℂ)) χ).postcompCLM Complex.reCLM
 
 @[simp]
-theorem schwartzProbabilityCurrentPairing1D_apply
+theorem schwartzRealInnerProductDensity1D_apply
     (ψ χ : SchwartzMap ℝ ℂ) (x : ℝ) :
-    schwartzProbabilityCurrentPairing1D ψ χ x =
-      probabilityCurrentPairingValue (ψ x) (χ x) :=
+    schwartzRealInnerProductDensity1D ψ χ x = (star (ψ x) * χ x).re :=
   rfl
 
-/-- The standard one-dimensional probability current, bundled as a real Schwartz function. -/
+private theorem velocityScalar_eq
+    (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) :
+    (2 : ℂ) * (Complex.I / (ℏ : ℂ)) * (-(κ : ℂ)) =
+      ((-(2 * κ / ℏ) : ℝ) : ℂ) * Complex.I := by
+  simp [div_eq_mul_inv]
+  field_simp [hℏ]
+
+/-- The pointwise Schrödinger probability current is the real local expectation of the velocity
+operator. -/
+theorem probabilityCurrentValue1D_eq_velocityExpectation
+    (ℏ κ : ℝ) (ψ ψx : ℂ) :
+    probabilityCurrentValue1D ℏ κ ψ ψx =
+      (star ψ *
+        (((2 : ℂ) * (Complex.I / (ℏ : ℂ)) * (-(κ : ℂ))) * ψx)).re := by
+  by_cases hℏ : ℏ = 0
+  · subst ℏ
+    simp [probabilityCurrentValue1D]
+  · rw [velocityScalar_eq ℏ κ hℏ]
+    rw [probabilityCurrentValue1D_eq_coordinates]
+    simp [Complex.mul_re, Complex.mul_im]
+    ring
+
+/-- The probability current is the local real expectation density of the velocity. -/
 noncomputable def schwartzProbabilityCurrent1D
     (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) : SchwartzMap ℝ ℝ :=
-  (2 * κ / ℏ) •
-    schwartzProbabilityCurrentPairing1D ψ (schwartzSpatialDerivative1D ψ)
+  schwartzRealInnerProductDensity1D ψ (SchwartzSchrodinger1D.velocityOperator ℏ κ ψ)
 
 @[simp]
 theorem schwartzProbabilityCurrent1D_apply
     (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
     schwartzProbabilityCurrent1D ℏ κ ψ x =
-      probabilityCurrentValue1D ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) :=
-  rfl
+      probabilityCurrentValue1D ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) := by
+  rw [schwartzProbabilityCurrent1D, schwartzRealInnerProductDensity1D_apply]
+  simp only [SchwartzSchrodinger1D.velocityOperator, LinearMap.smul_apply]
+  exact (probabilityCurrentValue1D_eq_velocityExpectation ℏ κ
+    (ψ x) (schwartzSpatialDerivative1D ψ x)).symm
 
 /-- Charge current obtained by scaling the bundled Schwartz probability current by `q`. -/
 noncomputable def schwartzChargeCurrent1D
@@ -69,7 +85,9 @@ noncomputable def schwartzChargeCurrent1D
 theorem schwartzChargeCurrent1D_apply
     (q ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ) :
     schwartzChargeCurrent1D q ℏ κ ψ x =
-      chargeCurrentValue1D q ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) :=
+      chargeCurrentValue1D q ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) := by
+  change q * schwartzProbabilityCurrent1D ℏ κ ψ x = _
+  rw [schwartzProbabilityCurrent1D_apply]
   rfl
 
 /-- Zeroth-order local pairing `j, α ↦ ∫ α(x) j(x) dx` for real Schwartz current densities. -/
@@ -85,28 +103,6 @@ theorem schwartzLocalCurrentPairing1D_apply
     (current α : SchwartzMap ℝ ℝ) :
     schwartzLocalCurrentPairing1D current α = ∫ x, α x * current x :=
   rfl
-
-/-- The usual Schrödinger probability current is one concrete local current-density
-representation. -/
-noncomputable def schwartzProbabilityCurrentRepresentation1D
-    (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) :
-    ConservationLaw.LocalCurrentDensityRepresentation
-      (SchwartzMap.derivCLM ℝ ℝ).toLinearMap
-      ((schwartzLocalCurrentPairing1D (schwartzProbabilityCurrent1D ℏ κ ψ)).comp
-        (SchwartzMap.derivCLM ℝ ℝ).toLinearMap)
-      schwartzLocalCurrentPairing1D :=
-  ⟨schwartzProbabilityCurrent1D ℏ κ ψ, rfl⟩
-
-/-- The usual Schrödinger charge current is a local current-density representation obtained by
-scaling the probability current by the particle charge. -/
-noncomputable def schwartzChargeCurrentRepresentation1D
-    (q ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) :
-    ConservationLaw.LocalCurrentDensityRepresentation
-      (SchwartzMap.derivCLM ℝ ℝ).toLinearMap
-      ((schwartzLocalCurrentPairing1D (schwartzChargeCurrent1D q ℏ κ ψ)).comp
-        (SchwartzMap.derivCLM ℝ ℝ).toLinearMap)
-      schwartzLocalCurrentPairing1D :=
-  ⟨schwartzChargeCurrent1D q ℏ κ ψ, rfl⟩
 
 /-- Spatial differentiation of the bundled Schwartz probability current gives the standard
 probability-current divergence. -/
