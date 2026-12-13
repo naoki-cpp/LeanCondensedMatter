@@ -49,7 +49,6 @@ theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
         (bandProjector (oppositeBand band) v m px py) (velocity μ v)
         (bandProjector band v m px py) (velocity ν v) := by
   unfold Algebra.projectorBlockTrace bandProjectorOperator currentOperator matrixOperator current
-    Algebra.projectorBlockTrace
   rw [← map_mul, ← map_mul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM]
   simp only [mul_smul_comm, smul_mul_assoc, smul_smul, Matrix.trace_smul, smul_eq_mul,
     Complex.ofReal_pow, Complex.ofReal_neg]
