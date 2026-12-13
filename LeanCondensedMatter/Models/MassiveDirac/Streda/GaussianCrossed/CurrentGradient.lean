@@ -261,10 +261,6 @@ private theorem finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
     (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
       side v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax).deriv
-  have hratio (p : ℝ) :
-      (hbar : ℂ) * (((p / hbar : ℝ) : ℂ)) = (p : ℂ) := by
-    push_cast
-    field_simp [Complex.ofReal_ne_zero.mpr hhbar]
   have hpoint (p : ℝ) :
       (hbar : ℂ) *
         (((p : ℂ) *
@@ -276,13 +272,8 @@ private theorem finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
         polarFourierFirstCosineAngularKernel (p * radius / hbar) *
         (finiteCutoffContinuumBornDysonDenominator
           side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) := by
-    calc
-      _ = ((hbar : ℂ) * (((p / hbar : ℝ) : ℂ))) *
-          (Complex.I * ((p : ℂ) *
-            polarFourierFirstCosineAngularKernel (p * radius / hbar) *
-            (finiteCutoffContinuumBornDysonDenominator
-              side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹)) := by ring
-      _ = _ := by rw [hratio]; ring
+    push_cast
+    field_simp [Complex.ofReal_ne_zero.mpr hhbar]
   rw [hderiv, ← mul_assoc, mul_comm (hbar : ℂ), mul_assoc,
     ← intervalIntegral.integral_const_mul]
   simp_rw [hpoint]
@@ -330,24 +321,9 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
     finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
       .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
       hhbar hbroadening hdisorder hpMax
-  calc
-    Complex.I * finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-      v m probeEnergy broadening disorderStrength hbar pMax radius =
-      Complex.I * (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ((∫ p in (0 : ℝ)..pMax, moment .retarded p) -
-         (∫ p in (0 : ℝ)..pMax, moment .advanced p)) := by
-      rw [hmoment]
-      ring
-    _ = (hbar : ℂ) *
-        deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-          .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
-        (hbar : ℂ) *
-        deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-          .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius := by
-          rw [hR, hA]
-          dsimp [moment]
-          ring
-    _ = _ := by ring
+  rw [hmoment, mul_sub (hbar : ℂ), hR, hA]
+  dsimp [moment]
+  ring
 
 /-- Exact spectral-gap-multiplied gradient identity for both first-harmonic components
 and both source directions, without dividing by the gap. -/
