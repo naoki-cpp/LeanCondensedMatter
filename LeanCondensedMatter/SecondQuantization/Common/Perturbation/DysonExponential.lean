@@ -28,14 +28,8 @@ variable {Config : Type*} [Fintype Config]
 private theorem continuousDiagonalHamiltonian_basis_apply (energy : Config → ℝ) (c : Config) :
     continuousDiagonalHamiltonian energy (finiteAnalyticBasis c) =
       (energy c : ℂ) • finiteAnalyticBasis c := by
-  calc
-    continuousDiagonalHamiltonian energy (finiteAnalyticBasis c) =
-        finiteAnalyticFockEquiv
-          (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) (basisState c)) := by
-      rw [continuousDiagonalHamiltonian, ← finiteAnalyticFockEquiv_basisState,
-        finiteContinuousOperator_equiv_apply]
-    _ = (energy c : ℂ) • finiteAnalyticBasis c := by
-      rw [Finsupp.diagonalOperator_single, map_smul, finiteAnalyticFockEquiv_basisState]
+  rw [continuousDiagonalHamiltonian, ← finiteAnalyticFockEquiv_basisState,
+    finiteContinuousOperator_equiv_apply, Finsupp.diagonalOperator_single, map_smul]
 
 /-- The Banach-algebra exponential of the free Hamiltonian acts diagonally with the expected
 scalar exponential. -/
@@ -83,17 +77,8 @@ private theorem continuousInteractionPicture_mul_dysonExponentialCandidate
           NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam))) := by
   rw [continuousInteractionPicture_eq_conj, dysonExponentialCandidate,
     ← continuousDiagonalEvolution_eq_exp energy τ]
-  have hinv := continuousDiagonalEvolution_neg_comp energy τ
-  calc
-    _ = continuousDiagonalEvolution energy τ * finiteContinuousOperatorAlgEquiv V *
-        (continuousDiagonalEvolution energy (-τ) *
-          continuousDiagonalEvolution energy τ) *
-        NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) := by
-      noncomm_ring
-    _ = continuousDiagonalEvolution energy τ * finiteContinuousOperatorAlgEquiv V * 1 *
-        NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) := by
-      rw [hinv]
-    _ = _ := by noncomm_ring
+  rw [mul_assoc, mul_assoc, ← mul_assoc (continuousDiagonalEvolution energy (-τ)),
+    continuousDiagonalEvolution_neg_comp, one_mul]
 
 /-- The exact candidate solves the same interaction-picture differential equation as the Dyson
 series. -/
