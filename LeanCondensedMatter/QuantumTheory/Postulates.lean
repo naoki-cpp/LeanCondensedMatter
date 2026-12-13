@@ -1,3 +1,4 @@
+import Physlib.QuantumMechanics.HilbertSpaces.DensityOperator
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.Math.OperatorTheory.POVM.Basic
@@ -20,14 +21,39 @@ open scoped ComplexOrder
 
 namespace QuantumTheory
 
-/-- A density operator is a positive trace-class operator with trace one. -/
-structure DensityOperator (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] where
-  /-- The operator representing the quantum state. -/
-  op : H →L[ℂ] H
-  pos : op.IsPositive
-  isTraceClass : IsTraceClass op
-  trace_eq_one : isTraceClass.trace = 1
+/-- The canonical quantum density state is Physlib's positive trace-class operator of trace one. -/
+abbrev DensityOperator (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] := QuantumMechanics.DensityOperator H
+
+namespace DensityOperator
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- The underlying bounded operator. -/
+abbrev op (ρ : DensityOperator H) : H →L[ℂ] H := ρ.val.toOperator
+
+/-- The underlying operator is positive. -/
+theorem pos (ρ : DensityOperator H) : ρ.op.IsPositive :=
+  nonneg_iff_isPositive.mp ρ.property.1
+
+/-- The underlying operator is trace class. -/
+theorem isTraceClass (ρ : DensityOperator H) : IsTraceClass ρ.op :=
+  ρ.val.isTraceClass
+
+/-- The trace of a density state is one. -/
+theorem trace_eq_one (ρ : DensityOperator H) : ρ.isTraceClass.trace = 1 := by
+  change TraceClass.trace (TraceClass.ofOperator ρ.op ρ.isTraceClass) = 1
+  have h : TraceClass.ofOperator ρ.op ρ.isTraceClass = ρ.val :=
+    TraceClass.toOperator_injective rfl
+  rw [h]
+  exact ρ.property.2
+
+/-- Construct a density state from a positive trace-class operator with trace one. -/
+def ofTraceClass (T : H →L[ℂ] H) (hpos : T.IsPositive) (hT : IsTraceClass T)
+    (hnorm : hT.trace = 1) : DensityOperator H :=
+  ⟨TraceClass.ofOperator T hT, nonneg_iff_isPositive.mpr hpos, hnorm⟩
+
+end DensityOperator
 
 /-- A bounded observable is a self-adjoint bounded operator on the system Hilbert space. -/
 def Observable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] :=
@@ -37,13 +63,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- Closed-system state evolution is `ρ ↦ U ρ U†` for a unitary operator `U`. -/
 def DensityOperator.unitaryConjugate (ρ : DensityOperator H)
-    (U : unitary (H →L[ℂ] H)) : DensityOperator H where
-  op := adjointConjugate (U : H →L[ℂ] H) ρ.op
-  pos := ρ.pos.conj_adjoint (U : H →L[ℂ] H)
-  isTraceClass := ρ.isTraceClass.adjointConjugate (U : H →L[ℂ] H)
-  trace_eq_one :=
-    (ρ.isTraceClass.trace_adjointConjugate (U : H →L[ℂ] H)
-      (Unitary.mem_iff.mp U.property).1).trans ρ.trace_eq_one
+    (U : unitary (H →L[ℂ] H)) : DensityOperator H :=
+  DensityOperator.ofTraceClass
+    (adjointConjugate (U : H →L[ℂ] H) ρ.op)
+    (ρ.pos.conj_adjoint (U : H →L[ℂ] H))
+    (ρ.isTraceClass.adjointConjugate (U : H →L[ℂ] H))
+    ((ρ.isTraceClass.trace_adjointConjugate (U : H →L[ℂ] H)
+      (Unitary.mem_iff.mp U.property).1).trans ρ.trace_eq_one)
 
 
 variable {Ω : Type*} [MeasurableSpace Ω]

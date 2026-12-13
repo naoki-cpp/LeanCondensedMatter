@@ -16,13 +16,12 @@ open ContinuousLinearMap
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- A normalized pure state defines its rank-one density operator. -/
-noncomputable def pure (ψ : ↥(Metric.sphere (0 : H) 1)) : DensityOperator H where
-  op := InnerProductSpace.rankOne ℂ ψ.1 ψ.1
-  pos := InnerProductSpace.isPositive_rankOne_self ψ.1
-  isTraceClass := isTraceClass_rankOne_self ψ.1
-  trace_eq_one := by
-    rw [(isTraceClass_rankOne_self ψ.1).trace_rankOne, inner_self_eq_norm_sq_to_K, (norm_eq_of_mem_sphere ψ)]
-    norm_num
+noncomputable def pure (ψ : ↥(Metric.sphere (0 : H) 1)) : DensityOperator H :=
+  DensityOperator.ofTraceClass (InnerProductSpace.rankOne ℂ ψ.1 ψ.1)
+    (InnerProductSpace.isPositive_rankOne_self ψ.1) (isTraceClass_rankOne_self ψ.1) (by
+      rw [(isTraceClass_rankOne_self ψ.1).trace_rankOne, inner_self_eq_norm_sq_to_K,
+        (norm_eq_of_mem_sphere ψ)]
+      norm_num)
 
 /-- A density operator is physically pure when it is represented by a normalized state vector. -/
 def IsPureDensity (ρ : DensityOperator H) : Prop :=

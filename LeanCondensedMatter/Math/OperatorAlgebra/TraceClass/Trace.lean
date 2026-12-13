@@ -1,3 +1,4 @@
+import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.Trace
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General
 import LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt
 import LeanCondensedMatter.Math.OperatorAlgebra.Polar
@@ -73,7 +74,7 @@ theorem exists_hilbertSchmidt_factorization_normSq_eq_traceNorm
       hA.normSq = hT.traceNorm ∧ hB.normSq = hT.traceNorm := by
   obtain ⟨U, hUleft, -, hUnorm⟩ := exists_leftPolarFactor T
   let S : H →L[ℂ] H := CFC.sqrt (CFC.abs T)
-  have hS : IsHilbertSchmidt S := hT
+  have hS : IsHilbertSchmidt S := (isTraceClass_iff_isHilbertSchmidt_sqrt_abs T).mp hT
   have hSself : IsSelfAdjoint S := (CFC.sqrt_nonneg (CFC.abs T)).isSelfAdjoint
   have hSS : S * S = CFC.abs T :=
     CFC.sqrt_mul_sqrt_self (CFC.abs T) (CFC.abs_nonneg T)
@@ -151,30 +152,15 @@ end IsTraceClass
 
 namespace IsTraceClass
 
-/-- The basis-independent complex trace of a trace-class operator. -/
+/-- The basis-independent complex trace of a trace-class operator, using Physlib's trace. -/
 noncomputable def trace {T : H →L[ℂ] H} (hT : IsTraceClass T) : ℂ :=
-  let w : Set H := Classical.choose hT
-  let hw : ∃ d : HilbertBasis w ℂ H,
-      IsHilbertSchmidtWrt d (CFC.sqrt (CFC.abs T)) := Classical.choose_spec hT
-  let d : HilbertBasis w ℂ H := Classical.choose hw
-  ∑' i, inner ℂ (d i) (T (d i))
+  TraceClass.trace (TraceClass.ofOperator T hT)
 
 /-- The absolutely convergent diagonal series sums to the trace in every Hilbert basis. -/
 theorem hasSum_trace {T : H →L[ℂ] H} (hT : IsTraceClass T)
     {ι : Type*} (d : HilbertBasis ι ℂ H) :
-    HasSum (fun i => inner ℂ (d i) (T (d i))) hT.trace := by
-  obtain ⟨A, B, hA, hB, hfactor⟩ :=
-    (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
-  have heq : hT.trace = ∑' i, inner ℂ (d i) (T (d i)) := by
-    unfold trace
-    simp_rw [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
-    exact innerHS_eq_of_isHilbertSchmidt _ d hA hB
-  rw [heq]
-  have hs : Summable (fun i => inner ℂ (d i) (T (d i))) := by
-    simpa only [← hfactor, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right] using
-      Summable.of_norm (summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
-        (hA.hasSum_norm_sq_apply d) (hB.hasSum_norm_sq_apply d)).1
-  exact hs.hasSum
+    HasSum (fun i => inner ℂ (d i) (T (d i))) hT.trace :=
+  TraceClass.hasSum_trace (TraceClass.ofOperator T hT) d
 
 /-- The trace of a rank-one operator is the inner product of its defining vectors. -/
 theorem trace_rankOne {x y : H}
@@ -289,7 +275,8 @@ theorem realTrace_pos {T : H →L[ℂ] H}
     have hsq := CFC.sqrt_mul_sqrt_self (CFC.abs T) (CFC.abs_nonneg T)
     rw [hz, zero_mul, habs] at hsq
     exact hne hsq.symm
-  exact IsHilbertSchmidt.normSq_pos hT hsne
+  exact IsHilbertSchmidt.normSq_pos
+    ((isTraceClass_iff_isHilbertSchmidt_sqrt_abs T).mp hT) hsne
 
 end IsTraceClass
 

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Physlib.Mathematics.ForMathlib.HilbertSpace.Parseval
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.MeanInequalities
 import Mathlib.Tactic.NormNum
@@ -67,12 +68,6 @@ end Orthonormal
 namespace HilbertBasis
 
 variable {𝕜 E ι : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-
-/-- Parseval's identity for the squared norms of Hilbert-basis coefficients. -/
-theorem hasSum_norm_sq_inner (b : HilbertBasis ι 𝕜 E) (x : E) :
-    HasSum (fun i => ‖inner 𝕜 (b i) x‖ ^ 2) (‖x‖ ^ 2) := by
-  simpa only [show (2 : ENNReal).toReal = (2 : ℝ) by norm_num, Real.rpow_two,
-    b.repr_apply_apply, b.repr.norm_map] using (lp.hasSum_norm (p := 2) (by norm_num) (b.repr x))
 
 /-- Weighted Parseval for an arbitrary vector family, with the total sum preserved. -/
 theorem hasSum_weighted_norm_sq_inner {κ : Type*}

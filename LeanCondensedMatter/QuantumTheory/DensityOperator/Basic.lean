@@ -29,12 +29,7 @@ attribute [simp] DensityOperator.trace_eq_one
 are proof data. -/
 @[ext]
 theorem DensityOperator.ext {ρ σ : DensityOperator H} (h : ρ.op = σ.op) : ρ = σ := by
-  cases ρ with
-  | mk op hpos htrace hnorm =>
-    cases σ with
-    | mk op' hpos' htrace' hnorm' =>
-      cases h
-      rfl
+  exact Subtype.ext (TraceClass.toOperator_injective h)
 
 /-- A density operator's underlying operator is symmetric. -/
 theorem DensityOperator.isSymmetric (ρ : DensityOperator H) : (ρ.op : H →ₗ[ℂ] H).IsSymmetric :=
@@ -74,18 +69,16 @@ noncomputable def normalizePositive
     (htrace : IsTraceClass T) (hne : T ≠ 0) : DensityOperator H := by
   let r : ℝ := (htrace.realTrace hpos.isSelfAdjoint)⁻¹
   have hZpos := htrace.realTrace_pos hpos hne
-  exact {
-    op := (r : ℂ) • T
-    pos := hpos.smul_of_nonneg (RCLike.ofReal_nonneg.mpr (inv_nonneg.mpr hZpos.le))
-    isTraceClass := (traceClassSubmodule (H := H)).smul_mem (r : ℂ) htrace
-    trace_eq_one := by
-      change traceClassTrace ((r : ℂ) • (⟨T, htrace⟩ : traceClassSubmodule (H := H))) = 1
-      rw [map_smul]
-      change (r : ℂ) * htrace.trace = 1
-      rw [← htrace.coe_realTrace hpos.isSelfAdjoint]
-      dsimp [r]
-      exact_mod_cast inv_mul_cancel₀ (ne_of_gt hZpos)
-  }
+  refine ofTraceClass ((r : ℂ) • T)
+    (hpos.smul_of_nonneg (RCLike.ofReal_nonneg.mpr (inv_nonneg.mpr hZpos.le)))
+    ((traceClassSubmodule (H := H)).smul_mem (r : ℂ) htrace) ?_
+  change traceClassTrace ((r : ℂ) • (⟨T, htrace⟩ : traceClassSubmodule (H := H))) = 1
+  rw [map_smul]
+  change (r : ℂ) * htrace.trace = 1
+  rw [← htrace.coe_realTrace hpos.isSelfAdjoint]
+  dsimp [r]
+  exact_mod_cast inv_mul_cancel₀ (ne_of_gt hZpos)
+
 
 @[simp]
 theorem normalizePositive_op

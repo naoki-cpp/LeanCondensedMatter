@@ -1,3 +1,4 @@
+import Physlib.Mathematics.ForMathlib.HilbertSpace.TraceClass.AbsoluteValue
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
@@ -10,7 +11,7 @@ set_option linter.style.header false
 /-!
 # General trace-class membership and trace norm
 
-This module defines trace-class membership for bounded operators on a complete complex Hilbert
+This module uses Physlib's trace-class membership for bounded operators on a complete complex Hilbert
 space. For a Hilbert basis `d`, `IsTraceClassWrt d T` means that the nonnegative diagonal
 series of the canonical operator absolute value `CFC.abs T = |T|` is summable.
 
@@ -32,19 +33,24 @@ def IsTraceClassWrt {ι : Type*} (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H)
   Summable (fun i =>
     diagonalExpectationValue (CFC.abs T) (CFC.abs_nonneg T).isSelfAdjoint (d i))
 
-/-- A bounded operator is trace class when `sqrt(|T|)` is Hilbert--Schmidt. The equivalent
-Hilbert-basis diagonal criterion is `isTraceClass_iff_isTraceClassWrt`. -/
-def IsTraceClass (T : H →L[ℂ] H) : Prop :=
-  IsHilbertSchmidt (CFC.sqrt (CFC.abs T))
-
 /-- Trace-class membership is equivalent to summability of the diagonal of `|T|` in any chosen
 Hilbert basis. -/
 theorem isTraceClass_iff_isTraceClassWrt {ι : Type*} (d : HilbertBasis ι ℂ H)
     (T : H →L[ℂ] H) :
     IsTraceClass T ↔ IsTraceClassWrt d T := by
-  unfold IsTraceClass IsTraceClassWrt
-  simpa only [IsHilbertSchmidtWrt, diagonalExpectationValue_eq_norm_sq_sqrt (CFC.abs T) (CFC.abs_nonneg T)] using
-    (isHilbertSchmidt_iff_isHilbertSchmidtWrt d (CFC.sqrt (CFC.abs T)))
+  rw [IsTraceClass.iff_summable_abs d, IsTraceClassWrt]
+  simp only [← coe_diagonalExpectationValue_right (CFC.abs T)
+    (CFC.abs_nonneg T).isSelfAdjoint, Complex.summable_ofReal]
+
+/-- Physlib's trace-class criterion is equivalent to the Hilbert–Schmidt criterion for
+the square root of the absolute value. -/
+theorem isTraceClass_iff_isHilbertSchmidt_sqrt_abs (T : H →L[ℂ] H) :
+    IsTraceClass T ↔ IsHilbertSchmidt (CFC.sqrt (CFC.abs T)) := by
+  obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
+  rw [isTraceClass_iff_isTraceClassWrt d T,
+    isHilbertSchmidt_iff_isHilbertSchmidtWrt d (CFC.sqrt (CFC.abs T))]
+  simp only [IsTraceClassWrt, IsHilbertSchmidtWrt,
+    diagonalExpectationValue_eq_norm_sq_sqrt (CFC.abs T) (CFC.abs_nonneg T)]
 
 /-- A bounded operator diagonal in a Hilbert basis is trace class exactly when its
 complex diagonal weights are absolutely summable. -/
@@ -61,7 +67,7 @@ namespace IsTraceClass
 
 /-- The trace norm of a trace-class operator. -/
 noncomputable def traceNorm {T : H →L[ℂ] H} (hT : IsTraceClass T) : ℝ :=
-  IsHilbertSchmidt.normSq hT
+  IsHilbertSchmidt.normSq ((isTraceClass_iff_isHilbertSchmidt_sqrt_abs T).mp hT)
 
 /-- The diagonal series of `|T|` sums to the trace norm in every Hilbert basis. -/
 theorem hasSum_abs_diagonalExpectationValue {T : H →L[ℂ] H}
@@ -69,7 +75,8 @@ theorem hasSum_abs_diagonalExpectationValue {T : H →L[ℂ] H}
     HasSum (fun i => diagonalExpectationValue (CFC.abs T)
       (CFC.abs_nonneg T).isSelfAdjoint (d i)) hT.traceNorm := by
   simpa only [traceNorm, diagonalExpectationValue_eq_norm_sq_sqrt (CFC.abs T) (CFC.abs_nonneg T)] using
-    IsHilbertSchmidt.hasSum_norm_sq_apply hT d
+    IsHilbertSchmidt.hasSum_norm_sq_apply
+      ((isTraceClass_iff_isHilbertSchmidt_sqrt_abs T).mp hT) d
 
 /-- The absolute diagonal weights sum to the trace norm. -/
 theorem hasSum_norm_diagonal_weights {T : H →L[ℂ] H} (hT : IsTraceClass T)
@@ -82,7 +89,7 @@ theorem hasSum_norm_diagonal_weights {T : H →L[ℂ] H} (hT : IsTraceClass T)
 /-- The trace norm is nonnegative. -/
 theorem traceNorm_nonneg {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     0 ≤ hT.traceNorm :=
-  IsHilbertSchmidt.normSq_nonneg hT
+  IsHilbertSchmidt.normSq_nonneg ((isTraceClass_iff_isHilbertSchmidt_sqrt_abs T).mp hT)
 
 /-- For a positive trace-class operator, the diagonal expectation values in every Hilbert basis
 sum to the trace norm. -/

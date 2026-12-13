@@ -16,8 +16,9 @@ The rank-one constructor `pure` uses positivity, general trace-class membership,
 trace formula for normalization. `purity_pure` follows from the density-state expectation formula
 and the action of the rank-one projection on its normalized vector.
 
-`QuantumTheory.DensityOperator H` is the canonical density-state type. It contains a bounded operator,
-positivity, general trace-class membership, and normalization of the canonical complex trace to `1`.
+`QuantumTheory.DensityOperator H` is an abbreviation of Physlib Core's `QuantumMechanics.DensityOperator H`.
+It is a positive trace-class operator with canonical complex trace `1`. Trace-class membership and trace
+are supplied by Physlib; the Hilbert–Schmidt criterion, spectral formulas and trace norm extend that API.
 Compactness, self-adjointness, spectral summability, and the real spectral-trace formula are derived. `QuantumTheory.IsPureDensity ρ` is the predicate that a density operator is represented by
 some normalized vector through the rank-one constructor `pure`. Physical pure states have the same
 state type and equality as all density operators. For this density model, the existential
@@ -36,8 +37,8 @@ that actually require an ordinary finite matrix trace or another genuinely finit
 
 Canonical ownership is feature-based:
 
-- `QuantumTheory/Postulates.lean` defines density states, bounded observables, the Born trace probability,
-  and unitary conjugation of states; it imports only mathematical foundations;
+- `QuantumTheory/Postulates.lean` exposes Physlib's density-state type, defines bounded observables,
+  the Born trace probability, and unitary conjugation of states;
 - `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one embedding, expectation, purity predicates and formulas,
   diagonal formulas, and finite-dimensional specializations;
 - `Math/OperatorTheory/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral

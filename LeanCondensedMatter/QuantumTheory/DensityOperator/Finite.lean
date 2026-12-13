@@ -25,11 +25,7 @@ noncomputable def DensityOperator.ofFiniteDimensional
     (ρ : H →L[ℂ] H) (hpos : ρ.IsPositive)
     (htrace : LinearMap.trace ℂ H (ρ : H →ₗ[ℂ] H) = 1) : DensityOperator H := by
   let hρ := isTraceClass_of_finiteDimensional ρ
-  exact
-    { op := ρ
-      pos := hpos
-      isTraceClass := hρ
-      trace_eq_one := hρ.trace_eq_linearMap_trace.trans htrace }
+  exact DensityOperator.ofTraceClass ρ hpos hρ (hρ.trace_eq_linearMap_trace.trans htrace)
 
 @[simp]
 theorem DensityOperator.ofFiniteDimensional_op
