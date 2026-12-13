@@ -89,9 +89,8 @@ theorem bornMeasure_apply (P : POVM H Ω) (ρ : DensityOperator H)
 /-- Every measurable event has Born probability at most one. -/
 theorem bornProbability_le_one (P : POVM H Ω) (ρ : DensityOperator H)
     (s : Set Ω) (hs : MeasurableSet s) : bornProbability P ρ s hs ≤ 1 := by
-  have h : (bornProbability P ρ s hs : ENNReal) ≤ 1 := by
-    rw [← bornMeasure_apply P ρ s hs, ← measure_univ (μ := bornMeasure P ρ)]
-    exact measure_mono (Set.subset_univ s)
+  have h := prob_le_one (μ := bornMeasure P ρ) (s := s)
+  rw [bornMeasure_apply P ρ s hs] at h
   exact_mod_cast h
 
 /-- For a normalized vector, the Born measure is its scalar diagonal measure. -/
@@ -101,13 +100,8 @@ theorem bornMeasure_pure (P : POVM H Ω) (ψ : ↥(Metric.sphere (0 : H) 1)) :
   rw [bornMeasure_apply P _ s hs, ← ENNReal.ofReal_coe_nnreal, P.vectorMeasure_apply ψ.1 s hs]
   apply congrArg ENNReal.ofReal
   apply Complex.ofReal_injective
-  calc
-    _ = (pure ψ).expectation (P.effect s) :=
-      coe_bornProbability P (pure ψ) s hs
-    _ = inner ℂ ψ.1 (P.effect s ψ.1) :=
-      DensityOperator.expectation_pure ψ (P.effect s)
-    _ = _ := (coe_diagonalExpectationValue_right
-      (P.effect s) (P.pos s hs).isSelfAdjoint ψ.1).symm
+  rw [coe_bornProbability, DensityOperator.expectation_pure,
+    coe_diagonalExpectationValue_right]
 
 /-- POVMs with equal measurable event operators give the same Born distribution. -/
 theorem bornMeasure_eq_of_effect_eq (P Q : POVM H Ω) (ρ : DensityOperator H)
