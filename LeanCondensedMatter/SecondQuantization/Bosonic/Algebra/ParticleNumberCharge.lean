@@ -23,10 +23,7 @@ variable {Mode : Type*}
 theorem carriesParticleNumberCharge_annihilate (i : Mode) :
     Finsupp.CarriesShift
       (fun n : Occupation Mode => (particleNumber n : ℤ)) (annihilate i) (-1) := by
-  refine Finsupp.CarriesShift.of_single_smul
-    (target := removeOccupation i)
-    (coeff := fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))
-    (annihilate_basisState_eq i) ?_
+  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
   intro n hn
   have hi : n i ≠ 0 := by
     intro h
@@ -41,10 +38,7 @@ a basis state `n` with one more particle. -/
 theorem carriesParticleNumberCharge_create (i : Mode) :
     Finsupp.CarriesShift
       (fun n : Occupation Mode => (particleNumber n : ℤ)) (create i) 1 := by
-  refine Finsupp.CarriesShift.of_single_smul
-    (target := createOccupation i)
-    (coeff := fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ))
-    (create_basisState_eq i) ?_
+  refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
   intro n _
   have hcard := particleNumber_createOccupation i n
   change (particleNumber (createOccupation i n) : ℤ) =

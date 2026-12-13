@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import Mathlib.Data.Finsupp.Basic
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.LinearAlgebra.Finsupp.LSum
@@ -167,5 +168,39 @@ theorem CarriesShift.diagonal_eq_zero [IsLeftCancelAdd G] (hA : CarriesShift gra
   have hshift := hA n n h
   have hEq : grading n + q = grading n + 0 := by simpa using hshift.symm
   exact hq (add_left_cancel hEq)
+
+/-! ## Diagonal commutators -/
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- A fixed scalar grading shift is equivalent to being an eigenoperator of the
+commutator with the corresponding diagonal endomorphism. No finiteness assumption
+on the coordinate index is required. -/
+theorem carriesShift_iff_lie_diagonalOperator {K : Type*} [Field K]
+    (d : Config → K) (A : (Config →₀ K) →ₗ[K] (Config →₀ K)) (q : K) :
+    CarriesShift d A q ↔ ⁅diagonalOperator d, A⁆ = q • A := by
+  classical
+  have hentry (m n : Config) :
+      ⁅diagonalOperator d, A⁆ (Finsupp.single n 1) m =
+        (d m - d n) * A (Finsupp.single n 1) m := by
+    rw [← lie_skew, LinearMap.neg_apply, Finsupp.neg_apply,
+      lie_diagonalOperator_single_apply, ← neg_mul, neg_sub]
+  constructor
+  · intro h
+    apply Finsupp.basisSingleOne.ext
+    intro n
+    simp only [Finsupp.coe_basisSingleOne]
+    apply Finsupp.ext
+    intro m
+    rw [hentry, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+    by_cases hm : A (Finsupp.single n 1) m = 0
+    · simp [hm]
+    · rw [h m n hm]
+      simp
+  · intro h m n hm
+    have he := congrArg (fun T : (Config →₀ K) →ₗ[K] (Config →₀ K) =>
+      T (Finsupp.single n 1) m) h
+    rw [hentry, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] at he
+    exact (sub_eq_iff_eq_add.mp (mul_right_cancel₀ hm he)).trans (add_comm _ _)
 
 end Finsupp

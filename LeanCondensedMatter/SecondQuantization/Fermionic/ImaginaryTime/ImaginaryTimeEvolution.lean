@@ -55,11 +55,7 @@ noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
 /-- Annihilation at mode `i` carries free-energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (fermionEnergy ε) (annihilate i) (-ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul
-    (target := removeOccupation i)
-    (coeff := fun n : Occupation Mode =>
-      if i ∈ n then (fermionSign i n : ℂ) else 0)
-    (annihilate_basisState_eq i) ?_
+  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
   intro n hn
   by_cases hi : i ∈ n
   · rw [fermionEnergy_removeOccupation_of_mem hi]
@@ -69,11 +65,7 @@ theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
 /-- Creation at mode `i` carries free-energy shift `+ε i`. -/
 theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (fermionEnergy ε) (create i) (ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul
-    (target := insertOccupation i)
-    (coeff := fun n : Occupation Mode =>
-      if i ∈ n then 0 else (fermionSign i n : ℂ))
-    (create_basisState_eq i) ?_
+  refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
   intro n hn
   by_cases hi : i ∈ n
   · simp [hi] at hn
