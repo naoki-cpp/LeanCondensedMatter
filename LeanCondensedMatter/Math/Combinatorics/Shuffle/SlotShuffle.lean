@@ -197,32 +197,32 @@ private def rightEquiv {m n : ℕ} (σ : SlotShuffle m n) :
 @[simp]
 private theorem leftSlot_leftEquiv_zero {m n : ℕ} (σ : SlotShuffle m n) :
     leftEquiv σ (.inl 0) = 0 := by
-  simp [leftEquiv, rightEquiv, leftStep, Equiv.sumCongr_apply]
+  simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 private theorem leftSlot_leftEquiv_succ {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
     leftEquiv σ (.inl i.succ) = Fin.cast (by lia) (σ.slotEquiv (.inl i)).succ := by
-  simp [leftEquiv, rightEquiv, leftStep, Equiv.sumCongr_apply]
+  simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 private theorem rightSlot_leftEquiv {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
     leftEquiv σ (.inr j) = Fin.cast (by lia) (σ.slotEquiv (.inr j)).succ := by
-  simp [leftEquiv, rightEquiv, leftStep, Equiv.sumCongr_apply]
+  simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 private theorem leftSlot_rightEquiv {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
     rightEquiv σ (.inl i) = Fin.cast (by lia) (σ.slotEquiv (.inl i)).succ := by
-  simp [leftEquiv, rightEquiv, leftStep, Equiv.sumCongr_apply]
+  simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 private theorem rightSlot_rightEquiv_zero {m n : ℕ} (σ : SlotShuffle m n) :
     rightEquiv σ (.inr 0) = 0 := by
-  simp [leftEquiv, rightEquiv, leftStep, Equiv.sumCongr_apply]
+  simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 private theorem rightSlot_rightEquiv_succ {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
     rightEquiv σ (.inr j.succ) = Fin.cast (by lia) (σ.slotEquiv (.inr j)).succ := by
-  simp [leftEquiv, rightEquiv, leftStep, Equiv.sumCongr_apply]
+  simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 /-- Adjoin the outermost left slot to an ambient shuffle. -/
 def consLeft {m n : ℕ} (σ : SlotShuffle m n) : SlotShuffle (m + 1) n where
@@ -356,7 +356,7 @@ noncomputable def outerEquiv (m n : ℕ) :
           | inr τ => exact congrArg Sum.inr (consRight_injective h)
     · rw [Fintype.card_sum, card_eq_choose, card_eq_choose, card_eq_choose]
       simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
-        (Nat.choose_succ_succ' (m + n + 1) m)
+        (Nat.choose_succ_succ' (m + n + 1) m).symm
 
 /-- Split a shuffle sum by the side supplying the outermost slot. -/
 theorem sum_succ_succ [AddCommMonoid M] (m n : ℕ)
