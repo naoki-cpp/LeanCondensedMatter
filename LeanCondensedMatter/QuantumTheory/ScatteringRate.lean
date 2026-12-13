@@ -46,10 +46,8 @@ theorem damping_eq_half_hbar_mul_rate (hbar damping : ℝ) (hhbar : hbar ≠ 0) 
 /-- Equivalent lifetime convention, stated without model-specific nonvanishing assumptions. -/
 theorem damping_eq_hbar_div_two_lifetime (hbar damping : ℝ) (hhbar : hbar ≠ 0) :
     damping = hbar / (2 * lifetimeOfDamping hbar damping) := by
-  by_cases hdamping : damping = 0
-  · simp [hdamping, lifetimeOfDamping, scatteringRateOfDamping]
-  · unfold lifetimeOfDamping scatteringRateOfDamping
-    field_simp [hhbar, hdamping]
+  rw [div_mul_eq_div_div, lifetimeOfDamping, div_inv_eq_mul]
+  exact damping_eq_half_hbar_mul_rate hbar damping hhbar
 
 /-- For the scalar damped-pole ansatz, squaring the amplitude doubles the exponent.
 This proves the rate convention for that ansatz, not exponential decay for a general Hamiltonian. -/
@@ -58,11 +56,8 @@ theorem norm_exp_dampedPole_sq (hbar energy damping time : ℝ) :
         Complex.I * ((energy * time / hbar : ℝ) : ℂ))‖ ^ 2 =
       Real.exp (-scatteringRateOfDamping hbar damping * time) := by
   rw [Complex.norm_exp]
-  have hre :
-      (-((damping * time / hbar : ℝ) : ℂ) -
-        Complex.I * ((energy * time / hbar : ℝ) : ℂ)).re =
-        -(damping * time / hbar) := by simp
-  rw [hre, pow_two, ← Real.exp_add]
+  simp only [Complex.sub_re, Complex.neg_re, Complex.ofReal_re, Complex.I_mul_re,
+    Complex.ofReal_im, neg_zero, sub_zero, pow_two, ← Real.exp_add]
   congr 1
   unfold scatteringRateOfDamping
   ring
