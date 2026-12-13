@@ -38,18 +38,6 @@ variable [MetricSpace E] [NormedAddTorsor V E]
 
 noncomputable section
 
-private theorem conjugate_constVAdd_eq_constVAdd_linearPart
-    (g : E ≃ᵢ E) (v : V) :
-    g * (IsometryEquiv.constVAdd v : E ≃ᵢ E) * g⁻¹ =
-      IsometryEquiv.constVAdd (g.toRealAffineIsometryEquiv.linearIsometryEquiv v) := by
-  ext x
-  change g (v +ᵥ g⁻¹ x) = g.toRealAffineIsometryEquiv.linearIsometryEquiv v +ᵥ x
-  calc
-    g (v +ᵥ g⁻¹ x) =
-        g.toRealAffineIsometryEquiv.linearIsometryEquiv v +ᵥ g (g⁻¹ x) := by
-      exact g.toRealAffineIsometryEquiv.map_vadd (g⁻¹ x) v
-    _ = g.toRealAffineIsometryEquiv.linearIsometryEquiv v +ᵥ x := by simp
-
 /-- A configuration point group is a subgroup of the intrinsic symmetry group of
 its derived translation lattice. The reverse inclusion need not hold: a species-labeled
 motif can break lattice rotations or reflections.
@@ -66,7 +54,12 @@ theorem pointGroup_le_latticePointGroup (X : AtomicConfiguration E Species) :
   intro v
   have h := Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer g.property)
     (IsometryEquiv.constVAdd v : E ≃ᵢ E)
-  rw [conjugate_constVAdd_eq_constVAdd_linearPart] at h
+  have hconj : g.val * (IsometryEquiv.constVAdd v : E ≃ᵢ E) * g.val⁻¹ =
+      IsometryEquiv.constVAdd (g.val.toRealAffineIsometryEquiv.linearIsometryEquiv v) := by
+    ext x
+    change g.val (v +ᵥ g.val⁻¹ x) = g.val.toRealAffineIsometryEquiv.linearIsometryEquiv v +ᵥ x
+    exact (g.val.toRealAffineIsometryEquiv.map_vadd (g.val⁻¹ x) v).trans (by simp)
+  rw [hconj] at h
   exact h.symm
 
 /-- The integral representation of the point group on the translation lattice. -/
@@ -223,16 +216,6 @@ private theorem linearIsometryEquiv_eq_one_of_trace_eq_card
   intro x
   exact LinearMap.congr_fun hlinear x
 
-/-- In two Euclidean dimensions a point-group element of trace two is the identity. -/
-private theorem pointGroup_eq_one_of_trace_eq_two
-    (X : AtomicConfiguration E Species) (g : X.pointGroup (V := V))
-    (o : OrthonormalBasis (Fin 2) ℝ V)
-    (htrace : LinearMap.trace ℝ V
-      (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = 2) :
-    g = 1 := by
-  apply Subtype.ext
-  exact linearIsometryEquiv_eq_one_of_trace_eq_card _ o (by simpa using htrace)
-
 /-- A planar point-group isometry of trace minus two is the half-turn, by
 applying the maximal-trace result to its negative. -/
 private theorem pointGroup_sq_eq_one_of_trace_eq_neg_two
@@ -331,7 +314,8 @@ theorem pointGroup_rotation_power_of_det_one
         (by simpa [hz] using htraceM) hdetM
     exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 6 hM
   · left
-    exact X.pointGroup_eq_one_of_trace_eq_two g o (by simpa [hz] using htrace)
+    apply Subtype.ext
+    exact linearIsometryEquiv_eq_one_of_trace_eq_card _ o (by simpa [hz] using htrace)
 
 
 /-- The planar crystallographic restriction: every point-group element of a rank-two
