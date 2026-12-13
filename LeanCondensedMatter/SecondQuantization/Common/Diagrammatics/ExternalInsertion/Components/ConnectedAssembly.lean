@@ -94,6 +94,7 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
           (C B) B (hC B) (hcards B) p,
         ← ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hlayout
           (C B) B (hC B) (hcards B) ((F B).pairing.partner p)]
+      simp only [F, ExternalInsertionDiagram.ofData_pairing]
       change d.pairing.partner (d.componentDiagramLeg (C B) ((k B).symm p)) =
         d.componentDiagramLeg (C B) ((k B).symm
           (((d.restrictComponent (C B)).pairing.transport (k B).symm).partner p))
