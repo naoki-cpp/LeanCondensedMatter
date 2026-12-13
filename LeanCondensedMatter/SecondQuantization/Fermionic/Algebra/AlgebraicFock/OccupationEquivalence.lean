@@ -197,15 +197,8 @@ private theorem create_exteriorBasis
             · exact lt_trans hlt (hmin x hx)
           have hnew := create_exteriorBasis_of_lt b i (insert a s) hmin'
           rw [hnew]
-          have hfilter : (insert a s).filter (fun x => x < i) = ∅ := by
-            ext x
-            simp only [Finset.mem_filter]
-            constructor
-            · intro hx
-              exact (lt_asymm hx.2 (hmin' x hx.1)).elim
-            · intro hx
-              have hfalse : False := by simpa using hx
-              exact hfalse.elim
+          have hfilter : (insert a s).filter (fun x => x < i) = ∅ :=
+            Finset.filter_eq_empty_iff.mpr fun x hx => (hmin' x hx).not_gt
           simp [fermionSign, hfilter, insertOccupation]
         · have hcar := LinearMap.congr_fun
             (create_comp_add_swap 𝓗₁ (b i) (b a)) (b.ExteriorAlgebra s)
@@ -231,18 +224,6 @@ private theorem create_exteriorBasis
           rw [haStep, fermionSign_insertOccupation_of_lt ha hgt]
           simp [insertOccupation, Finset.insert_comm]
 
-private theorem occupationEquiv_create_basisState
-    (b : Module.Basis Mode ℂ 𝓗₁) (i : Mode) (n : Occupation Mode) :
-    occupationEquiv b (SecondQuantization.Fermionic.create i (basisState n)) =
-      create 𝓗₁ (b i) (occupationEquiv b (basisState n)) := by
-  rw [occupationEquiv_basisState]
-  by_cases hi : i ∈ n
-  · rw [SecondQuantization.Fermionic.create_basisState_of_mem hi, map_zero]
-    simpa [hi] using (create_exteriorBasis b i n).symm
-  · rw [SecondQuantization.Fermionic.create_basisState_of_not_mem hi, map_smul,
-      occupationEquiv_basisState]
-    simpa [hi] using (create_exteriorBasis b i n).symm
-
 /-- The basis-induced equivalence intertwines occupation creation with exterior multiplication by
 the matching basis vector. -/
 theorem occupationEquiv_create
@@ -255,7 +236,9 @@ theorem occupationEquiv_create
   change
     occupationEquiv b (SecondQuantization.Fermionic.create i (basisState n)) =
       create 𝓗₁ (b i) (occupationEquiv b (basisState n))
-  exact occupationEquiv_create_basisState b i n
+  rw [SecondQuantization.Fermionic.create_basisState_eq, map_smul,
+    occupationEquiv_basisState, occupationEquiv_basisState, create_exteriorBasis]
+  split <;> simp
 
 /-- Exterior creation by a basis vector conjugates to occupation creation in the corresponding
 mode. -/
@@ -284,13 +267,8 @@ private theorem annihilateDual_exteriorBasis
       rw [← create_exteriorBasis_of_lt b a s hmin, annihilateDual_create_apply, ih]
       by_cases hia : i = a
       · subst i
-        have hf : s.filter (· < a) = ∅ := by
-          ext x
-          simp only [Finset.mem_filter]
-          constructor
-          · intro hx
-            exact (lt_asymm hx.2 (hmin x hx.1)).elim
-          · simp
+        have hf : s.filter (· < a) = ∅ :=
+          Finset.filter_eq_empty_iff.mpr fun x hx => (hmin x hx).not_gt
         have hs : fermionSign a (insert a s) = 1 := by
           rw [show insert a s = insertOccupation a s from rfl,
             fermionSign_insertOccupation_of_not_lt (lt_irrefl a)]
@@ -299,16 +277,8 @@ private theorem annihilateDual_exteriorBasis
       · by_cases hi : i ∈ s
         · have hs : fermionSign i (insert a s) = -fermionSign i s :=
             fermionSign_insertOccupation_of_lt ha (hmin i hi)
-          have hr : removeOccupation i (insert a s) = insert a (removeOccupation i s) := by
-            ext x
-            simp only [removeOccupation, Finset.mem_erase, Finset.mem_insert]
-            constructor
-            · rintro ⟨hxi, hxa | hx⟩
-              · exact Or.inl hxa
-              · exact Or.inr ⟨hxi, hx⟩
-            · rintro (rfl | ⟨hxi, hx⟩)
-              · exact ⟨Ne.symm hia, Or.inl rfl⟩
-              · exact ⟨hxi, Or.inr hx⟩
+          have hr : removeOccupation i (insert a s) = insert a (removeOccupation i s) :=
+            Finset.erase_insert_of_ne (Ne.symm hia)
           have hnew := create_exteriorBasis_of_lt b a (removeOccupation i s)
             (fun x hx => hmin x (Finset.mem_of_mem_erase hx))
           rw [ite_eq_left hi, map_smul, hnew]
@@ -325,12 +295,9 @@ theorem occupationConjugate_annihilateDual
   intro n
   apply (occupationEquiv b).injective
   rw [occupationEquiv_occupationConjugate_apply, occupationEquiv_basisState,
-    annihilateDual_exteriorBasis]
-  by_cases hi : i ∈ n
-  · rw [ite_eq_left hi, SecondQuantization.Fermionic.annihilate_basisState_of_mem hi,
-      map_smul, occupationEquiv_basisState]
-  · rw [ite_eq_right hi, SecondQuantization.Fermionic.annihilate_basisState_of_not_mem hi,
-      map_zero]
+    annihilateDual_exteriorBasis, SecondQuantization.Fermionic.annihilate_basisState_eq,
+    map_smul, occupationEquiv_basisState]
+  split <;> simp
 
 end
 
