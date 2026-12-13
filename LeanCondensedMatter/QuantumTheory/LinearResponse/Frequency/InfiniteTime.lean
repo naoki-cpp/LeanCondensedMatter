@@ -256,22 +256,13 @@ theorem infiniteTimeAdiabaticResponse_eq_of_displacement_boundary
     channel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos
       system expectation hstationary ω η hη
   unfold HasInfiniteObservationTimeLimit at hresponse
-  have hlimit : Tendsto
-      (fun T => channel.finiteTimeAdiabaticResponse U system.hbar expectation ω η T)
-      atTop (𝓝 (-(z * infiniteTimeAdiabaticTransform K ω η))) := by
-    have h := hboundary.sub (htransform.const_mul z)
-    rw [zero_sub] at h
-    apply h.congr'
-    filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
-    exact (hfinite T hT).symm
-  have heq := tendsto_nhds_unique hresponse hlimit
-  change channel.infiniteTimeAdiabaticResponse U system.hbar expectation ω η =
-    -z * adiabaticFrequencyDomainSusceptibility U system.hbar expectation D channel.source ω η
-  have hχ : infiniteTimeAdiabaticTransform K ω η =
-      adiabaticFrequencyDomainSusceptibility U system.hbar expectation D channel.source ω η :=
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility
-      U system.hbar expectation D channel.source ω η
-  simpa only [hχ, neg_mul] using heq
+  rw [neg_mul, ← infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
+  apply tendsto_nhds_unique hresponse
+  have h := hboundary.sub (htransform.const_mul z)
+  rw [zero_sub] at h
+  apply h.congr'
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
+  exact (hfinite T hT).symm
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
