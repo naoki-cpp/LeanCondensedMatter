@@ -59,6 +59,10 @@ particle-number grading. It specializes the general diagonal-operator eigenspace
 `Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection` and does not require a finite
 mode space. See also Dereziński, Sect. 5.2, for the action of the number operator on fixed-particle
 sectors. No separate sector-subspace definition is needed.
+In the basis-independent algebraic representation, `eigenspace_totalNumberOperator_eq_exteriorPower`
+identifies the same number-eigenspace concept with Mathlib's native exterior power
+`⋀[ℂ]^n 𝓗₁`. It follows from the action of `dGamma id` on homogeneous wedges and the
+native graded direct sum, without selecting a basis or introducing a new sector definition.
 
 `AlgebraicFock.Annihilation` also owns transport of dual contraction: pulling a covector back along
 a one-particle linear map makes annihilation commute with the exterior lift. For a one-particle
