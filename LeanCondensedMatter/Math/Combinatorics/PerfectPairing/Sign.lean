@@ -80,46 +80,23 @@ private theorem sign_eq_pow_blockInversions (τ : Equiv.Perm (Fin (2 * n))) :
     Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l hl =>
       hcross k l (Finset.mem_Ioi.1 hl)]
 
-/-- A permutation of ambient positions **presents** a pairing when its two-element blocks are
-exactly the normalized pairs of `pairing`, each in either endpoint order. -/
-def Pairing.PresentsPairs (pairing : Pairing n) (τ : Equiv.Perm (Fin (2 * n))) : Prop :=
-  ∃ e : Fin n ≃ pairing.NormalizedPair, ∀ k : Fin n,
-    blockPair τ k = (e k).1 ∨ blockPair τ k = (e k).1.swap
-
-/-- **Sign under presentation.** If a permutation's two-element blocks carry the normalized pairs of
-`pairing`, each in either endpoint order, its sign is `-1` to the number of reversed blocks times
-`-1` to `pairing`'s crossing count. -/
-theorem Pairing.sign_eq_of_presentsPairs (pairing : Pairing n) (τ : Equiv.Perm (Fin (2 * n)))
-    (h : pairing.PresentsPairs τ) :
+/-- A permutation that lists partners in consecutive two-element blocks has the Pfaffian
+matching sign times one minus sign per reversed block. The permutation already enumerates all
+endpoints, so no separate enumeration of the normalized pairs is required. -/
+theorem Pairing.sign_eq_of_partner_blockPair (pairing : Pairing n)
+    (τ : Equiv.Perm (Fin (2 * n)))
+    (h : ∀ k : Fin n, pairing.partner (blockPair τ k).1 = (blockPair τ k).2) :
     Equiv.Perm.sign τ =
       (-1) ^ (∑ k : Fin n, if (blockPair τ k).2 < (blockPair τ k).1 then 1 else 0) *
         (-1) ^ pairing.crossingCount := by
-  classical
-  obtain ⟨e, hpres⟩ := h
   rw [sign_eq_pow_blockInversions τ]
   congr 1
   refine pow_eq_pow_of_modEq (n := 2) (x := (-1 : ℤˣ)) ?_ (by decide)
-  exact pairing.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount e (blockPair τ) hpres
-
-/-- **Criterion for presenting a pairing.** A permutation presents a pairing as soon as each of its
-two-element blocks carries a pair of partners. No enumeration has to be supplied: the blocks are
-disjoint and there are as many of them as there are pairs, so they exhaust the pairs. -/
-theorem Pairing.presentsPairs_of_partner_blockPair (pairing : Pairing n)
-    (τ : Equiv.Perm (Fin (2 * n)))
-    (h : ∀ k : Fin n, pairing.partner (blockPair τ k).1 = (blockPair τ k).2) :
-    pairing.PresentsPairs τ := by
-  classical
-  have hpartner : ∀ k : Fin n,
-      pairing.partner (τ ((pairSlotIndexEquiv n).symm (k, 0))) =
-        τ ((pairSlotIndexEquiv n).symm (k, 1)) := h
-  let e := pairing.normalizedPairEquivOfEndpointEquiv
-    ((pairSlotIndexEquiv n).symm.trans τ) hpartner
-  refine ⟨e, fun k => ?_⟩
-  have horient : (e k).1 = blockPair τ k ∨ (e k).1 = (blockPair τ k).swap :=
-    pairing.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap
-      ((pairSlotIndexEquiv n).symm.trans τ) hpartner k
-  rcases horient with hk | hk
+  let E := (pairSlotIndexEquiv n).symm.trans τ
+  refine pairing.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
+    (pairing.normalizedPairEquivOfEndpointEquiv E h) (blockPair τ) fun k => ?_
+  rcases pairing.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap E h k with hk | hk
   · exact Or.inl hk.symm
-  · exact Or.inr (by rw [hk, Prod.swap_swap])
+  · exact Or.inr (congrArg Prod.swap hk.symm)
 
 end Combinatorics

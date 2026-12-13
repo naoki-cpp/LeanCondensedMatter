@@ -186,9 +186,8 @@ private theorem neg_one_pow_crossingCount_eq_of_sidePairing (e : SideSplitting m
   have hsign : Equiv.Perm.sign (sideListingPerm e σ) =
       (-1 : ℤˣ) ^ sideReversedCount e σ * (-1) ^ (sidePairing e σ).crossingCount := by
     simpa only [blockPair_sideListingPerm, sideReversedCount] using
-      (sidePairing e σ).sign_eq_of_presentsPairs (sideListingPerm e σ)
-        ((sidePairing e σ).presentsPairs_of_partner_blockPair (sideListingPerm e σ)
-          (fun k => by rw [blockPair_sideListingPerm, sidePairing_partner_inl]))
+      (sidePairing e σ).sign_eq_of_partner_blockPair (sideListingPerm e σ)
+        (fun k => by rw [blockPair_sideListingPerm, sidePairing_partner_inl])
   have hlisting :
       Equiv.Perm.sign (sideListingPerm e σ) =
         Equiv.Perm.sign (baseListingPerm e) * Equiv.Perm.sign σ := by
