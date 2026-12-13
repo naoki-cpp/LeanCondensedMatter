@@ -228,8 +228,14 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
   let weight : P → ℂ := fun d => w d.1
   let localWeight {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n)
       (F : family τ) : ℂ :=
-    let d : X := (L τ).assembleDiagram Finset.univ (fun B => (F B).1)
-    if d.externalLabel = labels then amplitude d else 0
+    externalPartitionSourceSign π *
+      ∏ B : π.parts,
+        if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
+          ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+            ((F B).1.slotCongr (Combinatorics.standardSlotEquiv
+              ((L τ).interactionBlock S B))) ε β g
+            (Finset.restrictEvenOrder times B.1 (heven B)) order
+        else 0
   calc
     _ = ∑ d : P, weight d := by
       rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels amplitude]
@@ -241,8 +247,26 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       change (L (e d).1.2).assembleDiagram Finset.univ
         (fun B => ((e d).2 B).1) = d.1.1 at hd
       change weight d = localWeight (e d).1.2 (e d).2
-      dsimp only [weight, w, localWeight]
-      rw [hd]
+      let τ := (e d).1.2
+      let F := (e d).2
+      change (if d.1.1.externalLabel = labels then amplitude d.1.1 else 0) =
+        localWeight τ F
+      change (L τ).assembleDiagram S (fun B => (F B).1) = d.1.1 at hd
+      rw [← hd]
+      dsimp only [amplitude, localWeight]
+      rw [(L τ).assembleDiagram_externalLabel_eq_iff S (fun B => (F B).1) labels]
+      rw [ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes
+        (L τ) (fun B => (F B).1) (fun B => (F B).2) ε β g times]
+      by_cases h : ∀ B : π.parts,
+          (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B)
+      · rw [if_pos h]
+        apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
+        apply Finset.prod_congr rfl
+        intro B _
+        rw [if_pos (h B)]
+      · rw [if_neg h]
+        obtain ⟨B, hB⟩ := not_forall.mp h
+        rw [Finset.prod_eq_zero (Finset.mem_univ B) (if_neg hB), mul_zero]
     _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
           ∑ F : family τ, localWeight τ F := by
       rw [Fintype.sum_sigma]
@@ -257,8 +281,9 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       obtain ⟨σ⟩ :=
         Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mpr
           (Finset.mem_piAntidiag.mp hs).1
-      exact ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
-        π heven σ labels ε β hβ g times
+      simpa only [localWeight, Finset.mul_sum] using
+        (ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
+          π heven σ labels ε β hβ g times)
 
 /-- Fully external-connected, vacuum-free Dyson coefficient using the actual
 integrated signed Wick diagram amplitude, with all labels and times fixed. -/
