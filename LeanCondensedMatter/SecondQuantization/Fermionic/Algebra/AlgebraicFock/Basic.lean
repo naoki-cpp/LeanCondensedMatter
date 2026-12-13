@@ -38,11 +38,6 @@ def vacuum : AlgebraicFock 𝓗₁ := 1
 abbrev oneParticle : 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁ :=
   ExteriorAlgebra.ι ℂ
 
-/-- The one-particle embedding is injective, without any finite-dimensionality assumption. -/
-theorem oneParticle_injective : Function.Injective (oneParticle 𝓗₁) := by
-  intro f g h
-  exact (ExteriorAlgebra.ι_inj ℂ f g).mp h
-
 /-- The vacuum is nonzero. -/
 @[simp]
 theorem vacuum_ne_zero : vacuum 𝓗₁ ≠ 0 := by
