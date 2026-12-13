@@ -112,14 +112,9 @@ open scoped Matrix.Norms.L2Operator in
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t => cartesianRotation axis t i j) 0 := by
-  let G : Matrix (Fin 3) (Fin 3) ℂ := cartesianRotationGenerator axis
   simp only [cartesianRotation_eq_exponential]
-  change (Complex.I * (ℏ : ℂ)) * G i j =
-    (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) i j) 0
-  rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) i j) =
-    (fun t : ℝ => (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap
-      (NormedSpace.exp ((t : ℂ) • G))) from rfl,
-    smul_deriv_exp, smul_eq_mul]; rfl
+  exact (smul_deriv_exp ℏ (cartesianRotationGenerator (R := ℂ) axis)
+    (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap).symm
 
 open scoped Matrix.Norms.L2Operator in
 /-- Fixed-axis composition is Mathlib's exponential law. -/
@@ -246,13 +241,8 @@ theorem cartesianOrbitalQuadrupole_eq_generator (i j a b : Fin 3) :
     cartesianOrbitalQuadrupole i j a b =
       (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun t : ℝ =>
         (NormedSpace.exp ((t : ℂ) • cartesianQuadrupoleDirection i j)) a b) 0 := by
-  let G := cartesianQuadrupoleDirection i j
-  change (Complex.I * ((1 : ℝ) : ℂ)) * G a b =
-    (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) a b) 0
-  rw [show (fun t : ℝ => (NormedSpace.exp ((t : ℂ) • G)) a b) =
-    (fun t : ℝ => (Matrix.entryLinearMap ℂ ℂ a b).toContinuousLinearMap
-      (NormedSpace.exp ((t : ℂ) • G))) from rfl,
-    smul_deriv_exp, smul_eq_mul]; rfl
+  exact (smul_deriv_exp 1 (cartesianQuadrupoleDirection i j)
+    (Matrix.entryLinearMap ℂ ℂ a b).toContinuousLinearMap).symm
 
 /-- The conventional traceless anticommutator is a realization of the
 internal generator, not its defining equation. The angular momenta
