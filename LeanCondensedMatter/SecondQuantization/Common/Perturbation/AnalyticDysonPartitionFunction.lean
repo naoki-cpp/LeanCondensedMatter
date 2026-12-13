@@ -97,35 +97,22 @@ theorem coeff_dysonTraceFPowerSeries (energy : Config → ℝ) (β : ℝ)
     (dysonTraceFPowerSeries energy β V).coeff n = dysonTraceCoeff energy β V n := by
   simp [dysonTraceFPowerSeries]
 
-omit [Fintype Config] in
-private theorem radius_dysonTraceFPowerSeries_eq_top [Finite Config]
-    (energy : Config → ℝ) {β : ℝ} (hβ : 0 ≤ β)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
-    (dysonTraceFPowerSeries energy β V).radius = ⊤ := by
-  letI := Fintype.ofFinite Config
-  apply FormalMultilinearSeries.radius_eq_top_of_summable_norm
-  intro r
-  have hs : Summable (fun n : ℕ =>
-      ‖(r : ℂ) ^ n * dysonTraceCoeff energy β V n‖) :=
-    (hasSum_dysonTraceCoeff_analyticDysonPartitionFunction
-      energy hβ V (r : ℂ)).summable.norm
-  simpa [dysonTraceFPowerSeries, norm_mul, norm_pow, mul_comm] using hs
-
 /-- Taylor-series packaging at zero for downstream analytic logarithms. -/
 theorem hasFPowerSeriesAt_analyticDysonPartitionFunction
     (energy : Config → ℝ) {β : ℝ} (hβ : 0 ≤ β)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     HasFPowerSeriesAt (analyticDysonPartitionFunction energy β V)
       (dysonTraceFPowerSeries energy β V) 0 := by
-  have hBall : HasFPowerSeriesOnBall (analyticDysonPartitionFunction energy β V)
-      (dysonTraceFPowerSeries energy β V) 0 ⊤ := by
-    refine ⟨?_, by simp, ?_⟩
-    · rw [radius_dysonTraceFPowerSeries_eq_top energy hβ V]
-    · intro lam _
-      simpa [dysonTraceFPowerSeries,
-        FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using
-        hasSum_dysonTraceCoeff_analyticDysonPartitionFunction energy hβ V lam
-  exact hBall.hasFPowerSeriesAt
+  refine ⟨⊤, ?_, by simp, ?_⟩
+  · apply ge_of_eq
+    apply FormalMultilinearSeries.radius_eq_top_of_summable_norm
+    intro r
+    simpa [dysonTraceFPowerSeries, norm_mul, norm_pow, mul_comm] using
+      (hasSum_dysonTraceCoeff_analyticDysonPartitionFunction energy hβ V (r : ℂ)).summable.norm
+  · intro lam _
+    simpa [dysonTraceFPowerSeries,
+      FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using
+      hasSum_dysonTraceCoeff_analyticDysonPartitionFunction energy hβ V lam
 
 /-- At zero coupling, the analytic partition function is the canonical finite pure-point
 partition function for any inverse temperature. -/
