@@ -113,30 +113,6 @@ theorem operatorProduct_append (l₁ l₂ : List (Common.FieldLabel Mode)) :
     operatorProduct (l₁ ++ l₂) = operatorProduct l₁ * operatorProduct l₂ := by
   simp [operatorProduct, List.map_append, List.prod_append]
 
-private theorem operator_mul_operator_eq_exchange
-    (C D : Common.FieldLabel Mode) :
-    (operator C) * (operator D) =
-      Common.FieldLabel.exchangeValue .fermion C D •
-          (1 : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) +
-        (-1 : ℂ) • ((operator D) * (operator C)) := by
-  have hone :
-      (1 : CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) =
-        ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := rfl
-  rw [hone]
-  have h := completedAnticomm_operator_operator C D
-  simp only [ScalarExchange.qCommutator_eq] at h
-  exact sub_eq_iff_eq_add.mp h
-
-private theorem operator_comp_operatorProduct_eq_peelSum
-    (C₁ : Common.FieldLabel Mode) (l : List (Common.FieldLabel Mode)) :
-    operator C₁ * operatorProduct l =
-      ScalarExchange.peelSum operator (Common.FieldLabel.exchangeValue .fermion C₁) (-1 : ℂ) l +
-        ((-1 : ℂ) ^ l.length) • (operatorProduct l * operator C₁) := by
-  have h := ScalarExchange.mul_prod_eq_peelSum
-    operator (Common.FieldLabel.exchangeValue .fermion C₁) (-1 : ℂ) (operator C₁) l
-    (fun D _ => operator_mul_operator_eq_exchange C₁ D)
-  simpa [operatorProduct] using h
-
 /-- Canonical completed free-Gibbs expectation of an ordered thermal-ladder list. -/
 noncomputable def grandCanonicalGibbsExpectation
     (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
@@ -160,29 +136,14 @@ theorem grandCanonicalGibbsExpectation_cons_eq_peel_add_rotated
     grandCanonicalGibbsExpectation ε β μ hsum (C₁ :: l) =
       (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator (Common.FieldLabel.exchangeValue .fermion C₁) (-1 : ℂ) l) +
         ((-1 : ℂ) ^ l.length) * grandCanonicalGibbsExpectation ε β μ hsum (l ++ [C₁]) := by
-  rw [grandCanonicalGibbsExpectation, operatorProduct_cons,
-    operator_comp_operatorProduct_eq_peelSum C₁ l]
+  have hpeel := ScalarExchange.mul_prod_eq_peelSum
+    operator (Common.FieldLabel.exchangeValue .fermion C₁) (-1 : ℂ) (operator C₁) l
+    (fun D _ => sub_eq_iff_eq_add.mp (completedAnticomm_operator_operator C₁ D))
+  rw [grandCanonicalGibbsExpectation, operatorProduct_cons, operatorProduct, hpeel]
   rw [map_add, map_smul]
   simp only [smul_eq_mul]
   rw [grandCanonicalGibbsExpectation, operatorProduct_append]
-  simp
-
-
-/-- Expectation of the completed CAR peel as an indexed finite sum over the removed tail position. -/
-private theorem grandCanonicalGibbsExpectation_peelSum_eq_sum
-    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (C₁ : Common.FieldLabel Mode) (l : List (Common.FieldLabel Mode)) :
-    (Common.grandCanonicalGibbsDensityOperator (Config := Occupation Mode) ε β μ hsum).expectation (ScalarExchange.peelSum operator (Common.FieldLabel.exchangeValue .fermion C₁) (-1 : ℂ) l) =
-      ∑ j : Fin l.length,
-        ((-1 : ℂ) ^ (j : ℕ)) * Common.FieldLabel.exchangeValue .fermion C₁ (l[(j : ℕ)]'j.isLt) *
-          grandCanonicalGibbsExpectation ε β μ hsum (l.eraseIdx j) := by
-  rw [ScalarExchange.peelSum, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [map_smul]
-  simp only [smul_eq_mul, grandCanonicalGibbsExpectation, operatorProduct]
-
+  simp [operatorProduct]
 
 /-- Completed free-Gibbs KMS rotation for one thermal ladder and an arbitrary bounded operator:
 `⟨C A⟩β = gβ(C) ⟨A C⟩β`.  The scalar `gβ(C)` is the same factor appearing in
@@ -299,8 +260,10 @@ noncomputable def grandCanonicalGibbsExpectationRecursion
             grandCanonicalGibbsExpectation ε β μ hsum [C 0, C j.succ] *
               grandCanonicalGibbsExpectation ε β μ hsum
                 (List.ofFn fun i : Fin (2 * n) => C ((j.succAbove i).succ)) := by
-        rw [grandCanonicalGibbsExpectation_peelSum_eq_sum, hl]
-        simpa only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one] using
+        rw [hl]
+        simpa only [ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul,
+          grandCanonicalGibbsExpectation, operatorProduct, Common.Statistics.zetaInt_fermion,
+          Int.cast_neg, Int.cast_one] using
           (Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair
             (-1 : ℂ)
             ((C 0).kmsFactor (fun i => ε i - μ) β /
