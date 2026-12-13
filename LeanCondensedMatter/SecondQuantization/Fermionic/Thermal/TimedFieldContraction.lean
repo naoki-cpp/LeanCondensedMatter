@@ -20,6 +20,10 @@ namespace Fermionic
 open Combinatorics
 open Common
 
+/-- The real Fermi–Dirac occupation of a single mode. -/
+noncomputable def fermiDiracOccupation {Mode : Type*} (ε : Mode → ℝ) (β : ℝ) (i : Mode) : ℝ :=
+  (Real.exp (β * ε i) + 1)⁻¹
+
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- The finite Gibbs contraction of any two bare ladder fields follows directly from
@@ -44,18 +48,18 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
     simpa only [externalFieldOperator, imaginaryTimeEvolve, bareExternalFieldOperator,
       mul_comm (-β) (C.energyShift ξ)] using
       (externalFieldOperator_eq_smul_bare ξ (-β) C)
-  have hcomm : ScalarExchange.zetaCommutator (-1 : ℂ)
+  have hcomm : ScalarExchange.qCommutator (-1 : ℂ)
       (bareExternalFieldOperator C) (bareExternalFieldOperator D) =
         Common.FieldLabel.exchangeValue .fermion C D •
           (LinearMap.id : OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) := by
     simpa only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one] using
-      zetaCommutator_bareExternalFieldOperator C D
+      qCommutator_bareExternalFieldOperator C D
   have hne : (1 : ℂ) - (-1 : ℂ) *
       Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)) ≠ 0 := by
     simpa only [neg_one_mul, sub_neg_eq_add] using
       Complex.one_add_exp_ofReal_ne_zero (C.energyShift ξ * β)
   simpa only [neg_one_mul, sub_neg_eq_add, ξ, Module.End.mul_eq_comp] using
-    Common.finiteGibbsExpectation_comp_eq_div_of_zetaCommutator
+    Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator
       (fermionEnergy ξ) β (C.energyShift ξ) (-1)
       (Common.FieldLabel.exchangeValue .fermion C D)
       (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
@@ -131,12 +135,14 @@ theorem continuous_grandCanonicalTimedFieldPairingEvaluation
     Continuous (fun x : X => pairing.evaluation weight
       (fun a b => grandCanonicalTimedFieldPairContraction ε β μ
         ⟨time a x, label a⟩ ⟨time b x, label b⟩)) := by
+  have hphase (p : α) : Continuous (fun x : X =>
+      Complex.exp (((time p x * Common.FieldLabel.energyShift ε (label p) : ℝ) : ℂ))) :=
+    Complex.continuous_exp.comp
+      (Complex.continuous_ofReal.comp ((htime p).mul continuous_const))
   simp only [PairingOn.evaluation]
   exact continuous_const.mul (continuous_finsetProd _ fun pr _ => by
     simp only [grandCanonicalTimedFieldPairContraction_eq]
-    have ha := htime pr.1
-    have hb := htime pr.2
-    fun_prop)
+    exact ((hphase pr.1).mul (hphase pr.2)).mul continuous_const)
 
 /-- Grand-canonical free-fermion Wick expansion on an arbitrary finite ordered
 position type of even cardinality. The physical evolution uses `ε`, while
@@ -156,7 +162,7 @@ theorem grandCanonicalGibbsExpectation_prod_timedFieldOperator_eq_sum_pairingOn
     refine ⟨(fun p => Common.FieldLabel.energyShift (fun i => ε i - μ) (fields (e.toEquiv p)).label),
       (fun a b => timedFieldCommutatorCoeff ε (fields (e.toEquiv a)) (fields (e.toEquiv b))),
       (fun p => heisenbergEvolve_timedFieldOperator ε (fun i => ε i - μ) β (fields (e.toEquiv p))),
-      (fun a b _ => zetaCommutator_timedFieldOperator ε (fields (e.toEquiv a)) (fields (e.toEquiv b))), ?_⟩
+      (fun a b _ => qCommutator_timedFieldOperator ε (fields (e.toEquiv a)) (fields (e.toEquiv b))), ?_⟩
     intro p
     simpa [Common.Statistics.zetaInt_fermion] using
       Complex.one_add_exp_ofReal_ne_zero

@@ -47,12 +47,12 @@ structure ChargeSymmetry
   baseHamiltonian_commute : Commute ensemble.baseHamiltonian.1 charge
   secondMoment_mul_charge :
     ∀ kernel,
-      ensemble.exactSecondMoment kernel * charge =
-        ensemble.exactSecondMoment (kernel * charge)
+      ensemble.secondMoment kernel * charge =
+        ensemble.secondMoment (kernel * charge)
   charge_mul_secondMoment :
     ∀ kernel,
-      charge * ensemble.exactSecondMoment kernel =
-        ensemble.exactSecondMoment (charge * kernel)
+      charge * ensemble.secondMoment kernel =
+        ensemble.secondMoment (charge * kernel)
 
 /-- The identity operator is always a charge symmetry. This does not require scalar disorder:
 identity commutes with every clean Hamiltonian, and left/right multiplication by identity leaves
@@ -80,9 +80,9 @@ theorem ChargeSymmetry.of_impurityPotential_commute
     ChargeSymmetry ensemble charge where
   baseHamiltonian_commute := hbase
   secondMoment_mul_charge := fun kernel =>
-    ensemble.exactSecondMoment_mul_of_commutes kernel charge himpurity
+    ensemble.secondMoment_mul_of_commutes kernel charge himpurity
   charge_mul_secondMoment := fun kernel =>
-    ensemble.mul_exactSecondMoment_of_commutes charge kernel himpurity
+    ensemble.mul_secondMoment_of_commutes charge kernel himpurity
 
 namespace FiniteSCBASolution
 
@@ -180,9 +180,9 @@ theorem resummedLadderVertex_charge_ward_consistency
             simp
   have hfixed : dressed = bare + ladder dressed := by
     change dressed = bare +
-      ensemble.exactSecondMoment
+      ensemble.secondMoment
         (solution.green .retarded * dressed * solution.green .advanced)
-    rw [hinsertion, ensemble.exactSecondMoment_sub]
+    rw [hinsertion, ensemble.secondMoment.map_sub]
     rw [← symmetry.secondMoment_mul_charge (solution.green .retarded)]
     rw [← symmetry.charge_mul_secondMoment (solution.green .advanced)]
     rw [← solution.selfEnergy_eq_secondMoment .retarded,

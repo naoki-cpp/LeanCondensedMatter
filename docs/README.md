@@ -48,7 +48,7 @@ and cross-track targets. Follow these topic documents for details.
 | Area | Topic documents |
 | --- | --- |
 | Cross-track structures | [Unifying mathematical structures (ideas)](roadmaps/unifying-structures.md) |
-| Quantum theory | [Foundations](roadmaps/quantum-theory-foundations.md) |
+| Quantum theory | [Foundations](roadmaps/quantum-theory-foundations.md), [atomic orbitals](roadmaps/atomic-orbitals.md) |
 | Magnetism | [Spin waves](roadmaps/spin-waves.md), [terminology](glossary/magnetism/CONTEXT.md), [model boundaries](adr/0022-spin-wave-model-boundaries.md) |
 | Combinatorics | [Combinatorics](roadmaps/combinatorics.md) |
 | Operator analysis | [Operator algebra](roadmaps/operator-algebra.md), [Fredholm determinant](roadmaps/fredholm-determinant.md) |

@@ -52,7 +52,7 @@ theorem adiabaticFrequencyDomainSusceptibility_eq_bastinSpectralVertexSum
     (measured source : H →L[ℂ] H)
     (omega eta : ℝ) (heta : 0 < eta) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedExpectation system data)
+        (eigenbasisNormalizedFunctional system data)
         measured source omega eta =
       finiteKuboBastinSpectralVertexSum system data measured source omega eta := by
   rw [adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
@@ -69,7 +69,7 @@ noncomputable def finiteKuboBastinSpectralChannelResponse
     (omega eta : ℝ) : ℂ :=
   finiteKuboBastinSpectralVertexSum
       system data channel.measured channel.source omega eta +
-    eigenbasisNormalizedExpectation system data channel.observableVariation
+    eigenbasisNormalizedFunctional system data channel.observableVariation
 
 /-- The channel response reduces to its aggregate spectral vertex sum. -/
 theorem finiteKuboBastinSpectralChannelResponse_eq_vertexSum
@@ -77,7 +77,7 @@ theorem finiteKuboBastinSpectralChannelResponse_eq_vertexSum
     (omega eta : ℝ) :
     finiteKuboBastinSpectralChannelResponse system data channel omega eta =
       finiteKuboBastinSpectralVertexSum system data channel.measured channel.source omega eta +
-        eigenbasisNormalizedExpectation system data channel.observableVariation := by
+        eigenbasisNormalizedFunctional system data channel.observableVariation := by
   rfl
 
 /-- The infinite-observation-time response of any channel in a finite eigenbasis state
@@ -87,7 +87,7 @@ theorem infiniteTimeAdiabaticResponse_eq_bastinSpectral
     (channel : ResponseChannel H)
     (omega eta : ℝ) (heta : 0 < eta) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedExpectation system data) omega eta =
+        (eigenbasisNormalizedFunctional system data) omega eta =
       finiteKuboBastinSpectralChannelResponse system data channel omega eta := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse, finiteKuboBastinSpectralChannelResponse,
     infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,

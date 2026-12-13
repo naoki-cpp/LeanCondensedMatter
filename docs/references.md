@@ -72,11 +72,12 @@ Annotated reference list. One entry per source: full citation, what it is used f
 - **Varga Bonbien and Aurélien Manchon.** “Symmetrized Decomposition of the Kubo-Bastin Formula.”
   *Physical Review B* **102**, 085113 (2020). DOI:
   [10.1103/PhysRevB.102.085113](https://doi.org/10.1103/PhysRevB.102.085113).
-  - **Project use:** Motivates keeping the project's `residualSea` remainder distinct from the
-    conventional Středa-II term, whose overlap with the conventional Středa-I term is removed by
-    the paper's trace-level symmetrized decomposition.
-  - **Caveat:** `regularizedStredaResidualSeaOperatorKernel` is defined as an operator-level exact
-    remainder. The project has not identified it directly with the paper's trace-level sea term.
+  - **Project use:** `Streda.TraceKernel` defines the conventional II trace kernel using Eq. (7)
+    of [arXiv:2005.04678](https://arxiv.org/abs/2005.04678), proves its equality to the traced
+    Bastin residual, and identifies the surface, overlap and sea permutation projections
+    (Eqs. (9)–(11)).
+  - **Caveat:** The conventional I/II integrals are not the overlap-free surface/sea integrals.
+    No magnetic-density derivative or zero-broadening limit follows from these trace identities.
 
 ### Massive-Dirac mechanisms and the Smrčka–Středa bridge
 

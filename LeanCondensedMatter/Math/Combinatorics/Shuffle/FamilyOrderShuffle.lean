@@ -3,6 +3,8 @@ import Mathlib.Logic.Equiv.Basic
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 set_option linter.style.header false
 
@@ -127,12 +129,13 @@ private noncomputable def familyGlobalSlotEquiv {total : ℕ}
     (ambientEquiv : α ≃ Σ i, F i)
     (order : Fin total ≃ α) (i : ι) :
     F i ≃ ↥(familyGlobalSlots F ambientEquiv order i) :=
-  (Equiv.ofInjective
-      (fun x : F i => order.symm (ambientEquiv.symm ⟨i, x⟩))
-      (familyGlobalSlot_injective F ambientEquiv order i)).trans
-    (Set.equivOfEq (by
-      ext x
-      simp [familyGlobalSlots]))
+  Equiv.ofBijective
+    (fun x => ⟨order.symm (ambientEquiv.symm ⟨i, x⟩),
+      Finset.mem_image.mpr ⟨x, Finset.mem_univ _, rfl⟩⟩)
+    ⟨fun _ _ h => familyGlobalSlot_injective F ambientEquiv order i (congrArg Subtype.val h),
+      fun y => by
+        obtain ⟨x, _, hx⟩ := Finset.mem_image.mp y.2
+        exact ⟨x, Subtype.ext hx⟩⟩
 
 /-- Canonical increasing-slot order on one fiber induced by a global order. -/
 private noncomputable def familyOrderOfOrder {total : ℕ} (size : ι → ℕ)
@@ -158,25 +161,10 @@ private theorem familyOrderOfOrder_slot {total : ℕ} (size : ι → ℕ)
     order.symm (ambientEquiv.symm ⟨i, familyOrderOfOrder F size hcard ambientEquiv order i j⟩) =
       ((familyGlobalSlots F ambientEquiv order i).orderIsoOfFin
         ((card_familyGlobalSlots F ambientEquiv order i).trans (hcard i)) j : Fin total) := by
-  change
-    order.symm
-        (ambientEquiv.symm
-          ⟨i, (familyGlobalSlotEquiv F ambientEquiv order i).symm
-            ((familyGlobalSlots F ambientEquiv order i).orderIsoOfFin
-              ((card_familyGlobalSlots F ambientEquiv order i).trans (hcard i)) j)⟩) = _
-  let y :=
-    (familyGlobalSlots F ambientEquiv order i).orderIsoOfFin
-      ((card_familyGlobalSlots F ambientEquiv order i).trans (hcard i)) j
-  have h := congrArg Subtype.val
-      ((familyGlobalSlotEquiv F ambientEquiv order i).apply_symm_apply y)
-  have hval (x : F i) :
-      ((familyGlobalSlotEquiv F ambientEquiv order i x :
-        ↥(familyGlobalSlots F ambientEquiv order i)) : Fin total) =
-        order.symm (ambientEquiv.symm ⟨i, x⟩) := by
-    simp only [familyGlobalSlotEquiv, Equiv.trans_apply, Equiv.ofInjective_apply]
-    rw [Set.equivOfEq_apply]
-  rw [hval] at h
-  exact h
+  exact congrArg Subtype.val
+    ((familyGlobalSlotEquiv F ambientEquiv order i).apply_symm_apply
+      ((familyGlobalSlots F ambientEquiv order i).orderIsoOfFin
+        ((card_familyGlobalSlots F ambientEquiv order i).trans (hcard i)) j))
 
 /-- The extracted local order of each fiber is strictly increasing in ambient slot number. -/
 theorem familyOrdersOfOrder_strictMono {total : ℕ} (size : ι → ℕ)
@@ -305,15 +293,10 @@ theorem FamilySlotShuffleTo.eq_of_same_owner
       ∃ q : Fin (size i), σ.slotEquiv ⟨i, q⟩ = τ.slotEquiv ⟨i, k⟩ := by
     have hi : (σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩)).1 = i := by
       simpa using howner (τ.slotEquiv ⟨i, k⟩)
-    rcases heq : σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩) with ⟨i', q⟩
-    have hii : i' = i := by simpa [heq] using hi
-    subst i'
-    refine ⟨q, ?_⟩
-    calc
-      σ.slotEquiv ⟨i, q⟩ =
-          σ.slotEquiv (σ.slotEquiv.symm (τ.slotEquiv ⟨i, k⟩)) :=
-        congrArg σ.slotEquiv heq.symm
-      _ = _ := σ.slotEquiv.apply_symm_apply _
+    let v : {v : Fin total // (σ.slotEquiv.symm v).1 = i} :=
+      ⟨τ.slotEquiv ⟨i, k⟩, hi⟩
+    obtain ⟨q, hq⟩ := (σ.ownerFiberEquiv i).symm.surjective v
+    exact ⟨q, congrArg Subtype.val hq⟩
   exact congrFun ((σ.strictMono i).eq_of_fin_range_subset (τ.strictMono i) hsubset) j
 
 open Classical in
@@ -324,9 +307,7 @@ theorem FamilySlotShuffleTo.card_ownerFiber
     (σ : FamilySlotShuffleTo size total) (i : ι) :
     Fintype.card {v : Fin total // (σ.slotEquiv.symm v).1 = i} = size i := by
   classical
-  let e : {v : Fin total // (σ.slotEquiv.symm v).1 = i} ≃ Fin (size i) :=
-    (σ.slotEquiv.symm.subtypeEquiv (fun _ => Iff.rfl)).trans (Equiv.sigmaSubtype i)
-  simpa using Fintype.card_congr e
+  simpa using Fintype.card_congr (σ.ownerFiberEquiv i)
 
 open Classical in
 /-- Construct the unique order-preserving shuffle of a fixed prescribed
@@ -455,5 +436,39 @@ theorem FamilySlotShuffleTo.nonempty_iff_sum
       (F := fun i : ι => Fin (size i)) (α := α) (total := n)
       size (fun i => by simp) (Equiv.refl α)
     exact ⟨(dec order).2⟩
+
+/-- Sum over all orders of an arbitrary finite family by first summing over
+interleavings, then over the individual fiber orders. Empty fibers are retained,
+so the ordered support need not contain every vertex of a diagram. -/
+theorem sum_order_eq_mul_prod_sum_familyOrders
+    {ι α R : Type*} [Fintype ι] [Fintype α] [DecidableEq α] [CommSemiring R]
+    (F : ι → Type*) [∀ i, Fintype (F i)] [∀ i, DecidableEq (F i)] (size : ι → ℕ)
+    (hcard : ∀ i, Fintype.card (F i) = size i) {total : ℕ}
+    (e : α ≃ Σ i, F i)
+    (globalWeight : (Fin total ≃ α) → R)
+    (localWeight : ∀ i, (Fin (size i) ≃ F i) → R) (c : R)
+    (hshuffle : ∀ orders : FamilyOrdersOf F size,
+      (∑ shuffle : FamilySlotShuffleTo size total,
+        globalWeight (assembleFamilyOrderOfSize F size e orders shuffle)) =
+        c * ∏ i, localWeight i (orders i)) :
+    (∑ order : Fin total ≃ α, globalWeight order) =
+      c * ∏ i, ∑ order : Fin (size i) ≃ F i, localWeight i order := by
+  classical
+  calc
+    _ = ∑ x : FamilyOrdersOf F size × FamilySlotShuffleTo size total,
+        globalWeight (assembleFamilyOrderOfSize F size e x.1 x.2) := by
+      rw [← Equiv.sum_comp (familyOrderDecompositionEquivOfSize F size hcard e).symm]
+      rfl
+    _ = ∑ orders : FamilyOrdersOf F size,
+        c * ∏ i, localWeight i (orders i) := by
+      rw [Fintype.sum_prod_type]
+      apply Fintype.sum_congr
+      intro orders
+      exact hshuffle orders
+    _ = _ := by
+      rw [← Finset.mul_sum]
+      congr 1
+      simpa using (Finset.prod_univ_sum
+        (fun i => (Finset.univ : Finset (Fin (size i) ≃ F i))) localWeight).symm
 
 end Combinatorics

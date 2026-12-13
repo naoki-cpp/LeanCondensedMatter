@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
-import LeanCondensedMatter.Math.Algebra.ScalarExchange
+import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.Statistics
 
 set_option linter.style.header false
@@ -18,7 +18,7 @@ namespace Common
 /-- The `ζ`-commutator with `ζ` selected by the exchange statistics `s`. -/
 noncomputable def exchangeCommutator {V : Type*} [AddCommGroup V] [Module ℂ V]
     (s : Statistics) (A B : V →ₗ[ℂ] V) : V →ₗ[ℂ] V :=
-  ScalarExchange.zetaCommutator (s.zetaInt : ℂ) A B
+  ScalarExchange.qCommutator (s.zetaInt : ℂ) A B
 
 /-- Creation/annihilation operators satisfying the exchange statistics `s`. -/
 class ExchangeAlgebra (s : Statistics) (Mode Config : Type*) [DecidableEq Mode] where
@@ -43,7 +43,7 @@ theorem annihilate_comp_create_self (i : Mode) :
       1 + (s.zetaInt : ℂ) • (ExchangeAlgebra.create (s := s) (Config := Config) i *
         ExchangeAlgebra.annihilate (s := s) (Config := Config) i) := by
   have hcomm := ExchangeAlgebra.annihilate_create (s := s) (Config := Config) i i
-  simp only [exchangeCommutator, ScalarExchange.zetaCommutator_eq] at hcomm
+  simp only [exchangeCommutator, ScalarExchange.qCommutator_eq] at hcomm
   simpa [Module.End.one_eq_id] using (sub_eq_iff_eq_add.mp hcomm)
 
 end Common

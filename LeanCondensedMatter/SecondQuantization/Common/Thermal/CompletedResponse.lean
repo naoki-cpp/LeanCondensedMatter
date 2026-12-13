@@ -39,7 +39,7 @@ theorem isStationary_grandCanonicalGibbsDensityOperator
       (LinearPMap.stoneEvolutionUnitaryGroup
         (completedDiagonalOperator (fun n => (D n : ℂ)))
         (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp)))
-      (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).toNormalizedExpectation := by
+      (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).toNormalizedFunctional := by
   intro t B
   let ρ := grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum
   let p := eigenbasisGibbsProbability (grandCanonicalEnergy (Config := Config) ε μ) β
@@ -53,7 +53,7 @@ theorem isStationary_grandCanonicalGibbsDensityOperator
   apply tsum_congr
   intro n
   congr 1
-  simp only [heisenbergEvolution_apply, LinearPMap.stoneEvolutionUnitaryGroup_apply,
+  simp only [Unitary.conjStarAlgAut_star_apply, LinearPMap.stoneEvolutionUnitaryGroup_apply,
     mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_right, completedHilbertBasis_apply]
   exact LinearPMap.inner_stoneEvolution_eigenvector _ _
@@ -71,7 +71,7 @@ theorem adiabaticIntegrable_grandCanonicalGibbsDensityOperator
       (LinearPMap.stoneEvolutionUnitaryGroup
         (completedDiagonalOperator (fun n => (D n : ℂ)))
         (completedDiagonalOperator_isSelfAdjoint_of_star _ (fun n => by simp)))
-      hbar (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).toNormalizedExpectation
+      hbar (grandCanonicalGibbsDensityOperator (Config := Config) ε β μ hsum).toNormalizedFunctional
       A B ω η := by
   apply adiabaticIntegrable_of_pos _ _ _ A B ω η hη
   apply measurable_retardedTimeDifferenceKernel

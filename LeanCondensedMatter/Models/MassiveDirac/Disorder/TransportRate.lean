@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.ScatteringRate
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate
+import LeanCondensedMatter.Transport.Analysis.FermiSurface
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import Mathlib.Tactic.FieldSimp
@@ -67,15 +68,14 @@ theorem isotropicUpperBandSingleParticleAngularWeight_eq
 /-- Upper-band transport mean, weighted by `1 - cos θ`. -/
 def isotropicUpperBandTransportAngularWeight
     (v m fermiEnergy : ℝ) : ℝ :=
-  AngularHarmonics.circleMean (fun θ =>
-    upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy θ * (1 - Real.cos θ))
+  circleTransportRate (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
 
 /-- The scalar-disorder transport angular weight is `(1 + 3 m²/ε_F²)/4`. -/
 theorem isotropicUpperBandTransportAngularWeight_eq
     (v m fermiEnergy : ℝ) :
     isotropicUpperBandTransportAngularWeight v m fermiEnergy =
       (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4 := by
-  unfold isotropicUpperBandTransportAngularWeight
+  unfold isotropicUpperBandTransportAngularWeight circleTransportRate
   rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine]
   have h (θ : ℝ) : 1 - Real.cos θ = 1 + (-1) * Real.cos θ := by ring
   simp_rw [h]
@@ -111,6 +111,27 @@ def continuumBornUpperBandTransportScatteringRate
   continuumBornUpperBandFermiCircleRatePrefactor
       v fermiEnergy disorderStrength hbar *
     isotropicUpperBandTransportAngularWeight v m fermiEnergy
+
+/-- The microscopic Fermi-circle collision acts on every first angular
+harmonic with the negative transport scattering rate. The prefactor is the
+same one checked against single-particle Born damping above. -/
+theorem continuumBornUpperBandCollision_firstHarmonic
+    (v m fermiEnergy disorderStrength hbar a b φ : ℝ) :
+    continuumBornUpperBandFermiCircleRatePrefactor v fermiEnergy disorderStrength hbar *
+      circleCollision (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy)
+        (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
+      -continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar *
+        (a * Real.cos φ + b * Real.sin φ) := by
+  have hW : Continuous (upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy) := by
+    rw [upperBandFermiSurfaceScalarOverlapWeight_eq_affineCosine]
+    exact continuous_const.add (continuous_const.mul Real.continuous_cos)
+  have hsym : ∀ θ, upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy (2 * Real.pi - θ) =
+      upperBandFermiSurfaceScalarOverlapWeight v m fermiEnergy θ := by
+    intro θ
+    simp only [upperBandFermiSurfaceScalarOverlapWeight, Real.cos_two_pi_sub]
+  rw [circleCollision_firstHarmonic _ hW hsym]
+  unfold continuumBornUpperBandTransportScatteringRate isotropicUpperBandTransportAngularWeight
+  ring
 
 /-- Closed physical-momentum expression for the upper-band Born transport scattering rate. -/
 theorem continuumBornUpperBandTransportScatteringRate_eq

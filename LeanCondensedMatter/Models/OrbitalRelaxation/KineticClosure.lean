@@ -54,7 +54,7 @@ structure QuasistationaryOrbitalKineticClosure
   mode_nonzero : ∃ p, quadrupoleMode data.direction i j p ≠ 0
   /-- Quasistationary balance between collision loss and polarization source. -/
   stationary_quadrupole : ∀ t p,
-    angularCollision data.kernel
+    finiteCollision data.kernel
         (fun q => quadrupoleAmplitude t * quadrupoleMode data.direction i j q) p =
       -(polarization t) * quadrupoleMode data.direction i j p
   /-- Phenomenological orbital-to-quadrupole coupling, with the *proved*
@@ -78,7 +78,7 @@ theorem quadrupoleAmplitude_eq (t : ℝ) :
       degreeTwoTime data.degreeTwoRate * closure.polarization t := by
   obtain ⟨p, hp⟩ := closure.mode_nonzero
   have hs := closure.stationary_quadrupole t p
-  rw [angularCollision_const_mul, data.collision_quadrupole] at hs
+  rw [finiteCollision_const_mul, data.collision_quadrupole] at hs
   have heq : closure.quadrupoleAmplitude t * data.degreeTwoRate =
       closure.polarization t := by
     apply mul_right_cancel₀ hp

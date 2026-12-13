@@ -10,15 +10,19 @@ import Mathlib.Algebra.BigOperators.Fin
 set_option linter.style.header false
 
 /-!
-# Scalar exchange algebra
+# q-Commutators
 
-This module owns the representation-independent algebra behind fixed-sign exchange relations.
+This module develops q-commutators and the associated ordered-product exchange identities.
 
-For an associative unital algebra over a commutative ring, the fixed-sign bracket is
+For an associative unital algebra over a commutative ring, the q-commutator (with parameter written `ζ` here) is
 
 ```text
 [A,B]_ζ = A B - ζ B A.
 ```
+
+This convention agrees with *Generating q-Commutator Identities and the q-BCH Formula*
+(2016), https://doi.org/10.1155/2016/9598409. The ordinary commutator and anticommutator
+are recovered at `ζ = 1` and `ζ = -1`, respectively; no grading or quantum-group structure is assumed.
 
 Concrete endomorphism APIs may specialize this algebra without owning a second copy of the
 exchange identities. Finite-product peeling repeatedly moves one fixed element through an
@@ -31,21 +35,21 @@ variable {R : Type*} [CommRing R]
 
 open scoped BigOperators
 
-/-- The fixed-sign bracket `[A,B]_ζ = A B - ζ B A` in an associative algebra over a commutative ring. -/
-noncomputable def zetaCommutator {A : Type*} [Ring A] [Algebra R A]
+/-- The q-commutator `[A,B]_ζ = A B - ζ B A` in an associative algebra over a commutative ring. -/
+noncomputable def qCommutator {A : Type*} [Ring A] [Algebra R A]
     (ζ : R) : A →ₗ[R] A →ₗ[R] A :=
   LinearMap.mul R A - ζ • (LinearMap.mul R A).flip
 
 /-- The bilinear exchange bracket evaluated on two algebra elements. -/
-theorem zetaCommutator_eq {A : Type*} [Ring A] [Algebra R A]
-    (ζ : R) (a b : A) : zetaCommutator ζ a b = a * b - ζ • (b * a) :=
+theorem qCommutator_eq {A : Type*} [Ring A] [Algebra R A]
+    (ζ : R) (a b : A) : qCommutator ζ a b = a * b - ζ • (b * a) :=
   rfl
 
-/-- Evaluation of the generic fixed-sign bracket on R-linear endomorphisms. -/
-theorem zetaCommutator_apply {V : Type*} [AddCommGroup V] [Module R V]
+/-- Evaluation of the generic q-commutator on R-linear endomorphisms. -/
+theorem qCommutator_apply {V : Type*} [AddCommGroup V] [Module R V]
     (ζ : R) (A B : V →ₗ[R] V) (v : V) :
-    zetaCommutator ζ A B v = A (B v) - ζ • B (A v) := by
-  simp [zetaCommutator_eq, Module.End.mul_eq_comp]
+    qCommutator ζ A B v = A (B v) - ζ • B (A v) := by
+  simp [qCommutator_eq, Module.End.mul_eq_comp]
 
 end ScalarExchange
 

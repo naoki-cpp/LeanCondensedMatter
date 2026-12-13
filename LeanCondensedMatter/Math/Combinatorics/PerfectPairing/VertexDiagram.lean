@@ -70,6 +70,54 @@ noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
 noncomputable def vertexGraph (d : VertexDiagram Leg S) : SimpleGraph ↥S :=
   PairingOn.vertexGraph d.pairing Sigma.fst
 
+/-- The legs incident to a grouped vertex are the dependent disjoint union
+of the original vertex legs over its fiber, with lexicographic order when
+the original vertices and local leg types are ordered. -/
+abbrev groupedLeg {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
+    (f : ↥S → ↥T) (b : ↥T) : Type _ :=
+  Lex (Σ v : {v : ↥S // f v = b}, Leg (d.vertexLabel v.1))
+
+/-- The number of legs of a composite vertex is the sum of its constituent arities. -/
+theorem card_groupedLeg {β : Type*} [DecidableEq β] {T : Finset β}
+    [∀ a, Fintype (Leg a)] (d : VertexDiagram Leg S)
+    (f : ↥S → ↥T) (b : ↥T) :
+    Fintype.card (d.groupedLeg f b) =
+      ∑ v : {v : ↥S // f v = b}, Fintype.card (Leg (d.vertexLabel v.1)) := by
+  change Fintype.card (Lex (Σ v : {v : ↥S // f v = b}, Leg (d.vertexLabel v.1))) = _
+  rw [Fintype.card_lex, Fintype.card_sigma]
+
+/-- Grouping vertices changes leg coordinates, not their pairing. -/
+def groupedLegEquiv {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
+    (f : ↥S → ↥T) :
+    (Σ b : ↥T, d.groupedLeg f b) ≃ (Σ v : ↥S, Leg (d.vertexLabel v)) where
+  toFun p := ⟨p.2.1.1, p.2.2⟩
+  invFun p := ⟨f p.1, ⟨⟨p.1, rfl⟩, p.2⟩⟩
+  left_inv := by
+    rintro ⟨b, ⟨⟨v, hv⟩, p⟩⟩
+    subst b
+    rfl
+  right_inv := by
+    rintro ⟨v, p⟩
+    rfl
+
+/-- Regard a family of vertices as composite vertices. All original field
+labels and pair partners are retained. The target support may include
+zero-leg vertices. -/
+def grouped {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
+    (f : ↥S → ↥T) : VertexDiagram (d.groupedLeg f) T where
+  vertexLabel := id
+  pairing := d.pairing.transport (d.groupedLegEquiv f)
+
+/-- The grouped graph is induced by the same pairing with the composed
+incidence map; in particular no contraction is deleted when its endpoints
+belong to the same composite vertex. -/
+theorem grouped_vertexGraph {β : Type*} {T : Finset β} (d : VertexDiagram Leg S)
+    (f : ↥S → ↥T) :
+    (d.grouped f).vertexGraph = d.pairing.vertexGraph (f ∘ Sigma.fst) := by
+  ext u v
+  exact (d.pairing.vertexGraphTransportIso (d.groupedLegEquiv f).symm
+    (f ∘ Sigma.fst) Sigma.fst (Equiv.refl _) (fun _ => rfl)).map_rel_iff'
+
 /-- A connected diagram has a nonempty, preconnected vertex graph. -/
 def IsConnected (d : VertexDiagram Leg S) : Prop :=
   d.vertexGraph.Preconnected ∧ S.Nonempty
@@ -338,7 +386,7 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
 
 /-- Restriction to a component preserves and reflects adjacency under
 the inclusion of its vertices. -/
-private theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
+theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) (u v : ↥B) :
     (d.restrictComponent hB).vertexGraph.Adj u v ↔
       d.vertexGraph.Adj
@@ -567,14 +615,36 @@ noncomputable def componentDecompositionEquiv :
     apply Subtype.ext
     exact restrictComponent_reassemble π _ ⟨B, hBπ⟩ hBd
 
+/-- Component decomposition restricts to any constraint on the vertex
+label family. This handles fixed composite labels and sector-labelled diagrams
+through the same equivalence. -/
+noncomputable def componentDecompositionEquivWithLabels
+    (P : (↥S → Label) → Prop) :
+    {d : VertexDiagram Leg S // P d.vertexLabel} ≃
+      {x : Σ π : Finpartition S, ∀ B : π.parts,
+        {d : VertexDiagram Leg (B : Finset α) // d.IsConnected} //
+        P (fun v => (x.2 (x.1.equivSigmaParts v).1).1.vertexLabel
+          (x.1.equivSigmaParts v).2)} := by
+  let e := componentDecompositionEquiv (Leg := Leg) (S := S)
+  refine Equiv.subtypeEquiv e (fun d => ?_)
+  change P d.vertexLabel ↔ P (e.symm (e d)).vertexLabel
+  rw [e.symm_apply_apply]
+
+/-- The same connected decomposition applies after grouping vertices,
+with the original composite labels retained by the label constraint. -/
+noncomputable def groupedComponentDecomposition {β : Type*} [DecidableEq β]
+    {T : Finset β} (d : VertexDiagram Leg S) (f : ↥S → ↥T) :=
+  componentDecompositionEquivWithLabels (Leg := d.groupedLeg f) (S := T)
+    (fun q => q = id) ⟨d.grouped f, rfl⟩
+
 /-- The existing connected-decomposition interface for arbitrary finite
 labelled leg types. -/
 noncomputable def connectedDecomposition (Leg : Label → Type*)
     [Fintype Label] [∀ a, Fintype (Leg a)] : ConnectedDecomposition α where
   Object S := VertexDiagram Leg S
   ConnectedObject S := {d : VertexDiagram Leg S // d.IsConnected}
-  fintypeObject _ := inferInstance
   fintypeConnectedObject _ := Fintype.ofFinite _
+  connectedObject_empty := ⟨fun d => by simpa using d.2.2⟩
   decompose _ := componentDecompositionEquiv
 
 /-- A vertex-diagram weight that factors over connected components is multiplicative. -/

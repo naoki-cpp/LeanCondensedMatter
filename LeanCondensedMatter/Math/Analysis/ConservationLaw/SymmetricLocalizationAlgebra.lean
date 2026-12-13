@@ -34,7 +34,7 @@ noncomputable def localizedQuantityFunctional
     (M : Test →ₗ[K] A) :
     A →ₗ[K] (Test →ₗ[K] A) :=
   ((LinearMap.llcomp K Test A A).flip M).comp
-    (LinearMap.symmetrizedProductBilinear (K := K) A).flip
+    (LinearMap.symmetrizedProduct (K := K) (A := A)).flip
 
 @[simp]
 theorem localizedQuantityFunctional_apply
@@ -77,7 +77,7 @@ theorem localizationCorrectionCurrentFlux_apply
   change
     LinearMap.symmetrizedProduct (K := K) (LinearMap.symmetrizedProduct (K := K) (N α) velocity) m -
       LinearMap.symmetrizedProduct (K := K) (N α) (LinearMap.symmetrizedProduct (K := K) velocity m) = _
-  rw [LinearMap.symmetrizedProduct_nested, add_comm, add_sub_cancel_right]
+  exact LinearMap.symmetrizedProduct_associator (N α) velocity m
 
 /-- The nested flux is exactly the symmetrized flux plus localization correction. -/
 theorem nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction
@@ -129,19 +129,6 @@ theorem nestedSymmetrizedCurrentFlux_eq_comp
   subst L
   rfl
 
-/-- Any representative of a transport already represented by the nested flux agrees with that
-flux on exact differentials, regardless of how the original transport was obtained. -/
-theorem currentEquivalent_nestedSymmetrizedCurrentFlux
-    (Φ : Test →ₗ[K] A)
-    (m velocity : A)
-    (d : Test →ₗ[K] OneForm)
-    (N : OneForm →ₗ[K] A)
-    (hΦ : Φ = (nestedSymmetrizedCurrentFlux velocity m N).comp d)
-    (R : DifferentialCurrentRepresentation d Φ) :
-    R.val.comp d =
-      (nestedSymmetrizedCurrentFlux velocity m N).comp d :=
-  R.property.symm.trans hΦ
-
 /-- Any representative of the same intrinsic transport has the form
 
 `J = J_sym + J_corr + K`
@@ -163,7 +150,7 @@ theorem exists_current_eq_symmetrized_add_correction_add_invisible
   refine ⟨R.val - nestedSymmetrizedCurrentFlux velocity m N,
     ?_, ?_⟩
   · rw [LinearMap.sub_comp,
-      currentEquivalent_nestedSymmetrizedCurrentFlux Φ m velocity d N hΦ R,
+      R.property.symm.trans hΦ,
       sub_self]
   · rw [← nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
       add_comm, sub_add_cancel]

@@ -31,6 +31,14 @@ representation-independent scalar factor that appears in every finite-projector 
 noncomputable def scalarResolventCoefficient (z : ℂ) (eigenvalue : ℝ) : ℂ :=
   (z - (eigenvalue : ℂ))⁻¹
 
+/-- Finite spectral sum of scalar resolvent coefficients against supplied projectors.
+This algebraic candidate is defined even at poles; equality with the analytic
+resolvent requires a spectral resolution and a resolvent-set hypothesis. -/
+noncomputable def spectralProjectorResolvent
+    {ι A : Type*} [Fintype ι] [AddCommMonoid A] [Module ℂ A]
+    (z : ℂ) (P : ι → A) (eigenvalue : ι → ℝ) : A :=
+  ∑ i, scalarResolventCoefficient z (eigenvalue i) • P i
+
 /-- Away from a real spectral pole, the side-indexed regulated scalar coefficient converges to the
 ordinary real-energy scalar resolvent as the broadening tends to zero. -/
 theorem tendsto_scalarResolventCoefficient_spectralParameter_zero
@@ -91,8 +99,8 @@ theorem resolvent_spectralParameterOfRegulator_eq_sum
     (haction : ∀ i, hamiltonian * P i = (eigenvalue i : ℂ) • P i)
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     resolvent hamiltonian (spectralParameterOfRegulator energy regulator) =
-      ∑ i, scalarResolventCoefficient
-        (spectralParameterOfRegulator energy regulator) (eigenvalue i) • P i := by
+      spectralProjectorResolvent (spectralParameterOfRegulator energy regulator) P eigenvalue := by
+  unfold spectralProjectorResolvent
   apply Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action
     hamiltonian P (fun i => (eigenvalue i : ℂ)) hcomplete haction
   · apply QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero

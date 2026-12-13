@@ -1,182 +1,142 @@
-import Mathlib.Basic.Complex.Basic
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
 /-!
-# Shared-provenance traced Středa response matrices
+# Permutation decomposition of the traced Bastin response matrix
 
-Static response data carry Fermi-sea antisymmetry as an invariant. The traced representation
-constructs all entries from a single analytic setup, rather than unrelated scalar representations. This module
-keeps one `TracedStredaKernelFacts` value for the Hamiltonian, broadening, energy interval,
-occupation, and occupation derivative shared by every matrix component. Pair-specific data is
-restricted to the integration-by-parts boundary condition; the canonical trace-kernel derivative,
-continuity, and integrability facts are inherited from the shared owner.
-
-The resulting matrix is one regularized Středa calculation evaluated on a family of current
-vertices. Its Fermi-sea antisymmetry follows from the exact traced residual-sea kernel antisymmetry,
-rather than being supplied independently. No physical conductivity normalization is introduced
-here.
+The matrix contains the complete ordered finite-window Bastin integrals. Its symmetric and
+antisymmetric projections are the overlap-free surface and sea contributions of Bonbien–Manchon,
+not the conventional I and II contributions separately. The finite-window surface identification
+uses the existing integration-by-parts boundary data; the sea projection needs only integrability.
+No separate response structure, supplied antisymmetry invariant, or physical normalization is needed.
 -/
 
-namespace QuantumTheory
-namespace Transport
+namespace QuantumTheory.Transport
 
-open MeasureTheory
+open MeasureTheory ContinuousLinearMap
 
 noncomputable section
 
-/-- Coordinate-indexed static Středa response data. The sea contribution carries its defining
-antisymmetry as an invariant rather than as a convention on off-diagonal entries. -/
-structure StaticStredaResponseMatrix (ι : Type*) where
-  /-- Fermi-surface response contribution. -/
-  fermiSurface : ι → ι → ℂ
-  /-- Fermi-sea response contribution. -/
-  fermiSea : ι → ι → ℂ
-  /-- The Středa sea contribution is antisymmetric in its current/source indices. -/
-  fermiSea_swap : ∀ i j, fermiSea i j = -fermiSea j i
+variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+  [CompleteSpace H] [FiniteDimensional ℂ H]
 
-namespace StaticStredaResponseMatrix
+/-- The complete ordered finite-window traced Bastin response, as an ordinary complex matrix. -/
+noncomputable def regularizedTracedBastinResponseMatrix
+    (hamiltonian : H →L[ℂ] H) (current : ι → H →L[ℂ] H)
+    (broadening lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ) : Matrix ι ι ℂ :=
+  fun i j => regularizedTracedBastinEnergyIntegral hamiltonian (current i) (current j)
+    broadening lowerEnergy upperEnergy occupation
 
-variable {ι : Type*}
+/-- The antisymmetric projection of the full response is the overlap-free sea integral.
+There is no integration-by-parts boundary assumption. -/
+theorem regularizedTracedBastinResponseMatrix_antisymm
+    (hamiltonian : H →L[ℂ] H) (current : ι → H →L[ℂ] H)
+    (broadening lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ)
+    (hself : IsSelfAdjoint hamiltonian) (hη : 0 < broadening)
+    (hocc : ContinuousOn occupation (Set.uIcc lowerEnergy upperEnergy)) (i j : ι) :
+    let M := regularizedTracedBastinResponseMatrix hamiltonian current broadening
+      lowerEnergy upperEnergy occupation
+    (M i j - M j i) / 2 =
+      ∫ energy in lowerEnergy..upperEnergy,
+        occupation energy * ((1 / 2 : ℂ) * finiteDimensionalOperatorTrace
+          ((current i * ((retardedResolvent hamiltonian energy broadening) ^ 2 +
+            (advancedResolvent hamiltonian energy broadening) ^ 2) * current j -
+            current j * ((retardedResolvent hamiltonian energy broadening) ^ 2 +
+              (advancedResolvent hamiltonian energy broadening) ^ 2) * current i) *
+            retardedAdvancedResolventDifference hamiltonian energy broadening)) := by
+  let B (k l : ι) (energy : ℝ) :=
+    regularizedBastinTraceIntegrand hamiltonian (current k) (current l) energy broadening
+  have hi (k l : ι) : IntervalIntegrable (fun energy => occupation energy * B k l energy)
+      volume lowerEnergy upperEnergy :=
+    ContinuousOn.intervalIntegrable (hocc.mul
+      ((finiteDimensionalOperatorTrace (H := H)).continuous.comp
+        (continuous_regularizedBastinOperatorIntegrand_energy hamiltonian hself
+          (current k) (current l) broadening hη)).continuousOn)
+  dsimp only [regularizedTracedBastinResponseMatrix, regularizedTracedBastinEnergyIntegral]
+  change ((∫ energy in lowerEnergy..upperEnergy, occupation energy * B i j energy) -
+    (∫ energy in lowerEnergy..upperEnergy, occupation energy * B j i energy)) / 2 = _
+  rw [← intervalIntegral.integral_sub (hi i j) (hi j i)]
+  rw [div_eq_mul_inv, mul_comm _ (2 : ℂ)⁻¹, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro energy _
+  calc
+    _ = occupation energy * ((B i j energy - B j i energy) / 2) := by ring
+    _ = _ := by
+      exact congrArg (fun z : ℂ => occupation energy * z)
+        (regularizedBastinTraceIntegrand_antisymm hamiltonian (current i) (current j)
+          energy broadening)
 
-/-- Complete static Středa response matrix. -/
-noncomputable def total (response : StaticStredaResponseMatrix ι) : ι → ι → ℂ :=
-  fun i j => response.fermiSurface i j + response.fermiSea i j
-
-/-- The Fermi-sea contribution vanishes on the diagonal. -/
-@[simp]
-theorem fermiSea_self
-    (response : StaticStredaResponseMatrix ι) (i : ι) :
-    response.fermiSea i i = 0 :=
-  CharZero.eq_neg_self_iff.mp (response.fermiSea_swap i i)
-
-/-- A diagonal total response is entirely the diagonal Fermi-surface contribution. -/
-theorem total_self_eq_fermiSurface
-    (response : StaticStredaResponseMatrix ι) (i : ι) :
-    response.total i i = response.fermiSurface i i := by
-  simp [total]
-
-end StaticStredaResponseMatrix
-
-variable {H ι : Type*}
-variable [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-variable [CompleteSpace H] [FiniteDimensional ℂ H]
-
-/-- Traced Středa response-matrix data with one shared analytic setup.
-
-All matrix entries consume the same Hamiltonian, finite broadening, energy interval, occupation, and
-occupation regularity. Only the finite-interval boundary condition depends on the ordered current
-pair. -/
-structure TracedStredaResponseMatrixAnalyticData
-    (hamiltonian : H →L[ℂ] H)
-    (current : ι → H →L[ℂ] H)
-    (broadening lowerEnergy upperEnergy : ℝ)
-    (occupation occupationDerivative : ℝ → ℂ) where
-  /-- Pair-independent traced-kernel provenance. -/
-  sharedFacts :
-    TracedStredaKernelFacts hamiltonian broadening lowerEnergy upperEnergy
-      occupation occupationDerivative
-  /-- Pair-dependent vanishing of the integration-by-parts boundary term. -/
-  boundary_vanishes : ∀ i j,
-    occupation upperEnergy *
-        regularizedStredaSurfacePrimitiveTrace
-          hamiltonian (current i) (current j) upperEnergy broadening -
+/-- The symmetric projection of the full response is the overlap-free surface integral.
+The conventional II terms cancel and the symmetric I primitive is identified by cyclicity. -/
+theorem regularizedTracedBastinResponseMatrix_symm
+    (hamiltonian : H →L[ℂ] H) (current : ι → H →L[ℂ] H)
+    (broadening lowerEnergy upperEnergy : ℝ) (occupation occupationDerivative : ℝ → ℂ)
+    (facts : TracedStredaKernelFacts hamiltonian broadening lowerEnergy upperEnergy
+      occupation occupationDerivative)
+    (boundary : ∀ k l, occupation upperEnergy *
+        regularizedStredaSurfacePrimitiveTrace hamiltonian (current k) (current l)
+          upperEnergy broadening -
       occupation lowerEnergy *
-        regularizedStredaSurfacePrimitiveTrace
-          hamiltonian (current i) (current j) lowerEnergy broadening = 0
-
-namespace TracedStredaResponseMatrixAnalyticData
-
-variable {hamiltonian : H →L[ℂ] H}
-variable {current : ι → H →L[ℂ] H}
-variable {broadening lowerEnergy upperEnergy : ℝ}
-variable {occupation occupationDerivative : ℝ → ℂ}
-
-/-- Pair adapter obtained from the common traced-kernel facts and the pair-specific boundary
-condition. No regularity or integrability proof is rebuilt here. -/
-theorem pairData
-    (data : TracedStredaResponseMatrixAnalyticData hamiltonian current broadening
-      lowerEnergy upperEnergy occupation occupationDerivative)
-    (i j : ι) :
-    TracedStredaAnalyticData hamiltonian (current i) (current j) broadening
-      lowerEnergy upperEnergy occupation occupationDerivative where
-  toTracedStredaKernelFacts := data.sharedFacts
-  boundary_vanishes := data.boundary_vanishes i j
-
-/-- Fermi-surface response matrix extracted from the shared traced Středa data. -/
-noncomputable def fermiSurfaceMatrix
-    (data : TracedStredaResponseMatrixAnalyticData hamiltonian current broadening
-      lowerEnergy upperEnergy occupation occupationDerivative) : ι → ι → ℂ :=
-  fun i j =>
-    regularizedStredaFermiSurface
-      (data.pairData i j).toRegularizedStredaIntegralData
-
-/-- Fermi-sea response matrix extracted from the shared traced Středa data. -/
-noncomputable def fermiSeaMatrix
-    (data : TracedStredaResponseMatrixAnalyticData hamiltonian current broadening
-      lowerEnergy upperEnergy occupation occupationDerivative) : ι → ι → ℂ :=
-  fun i j =>
-    regularizedStredaFermiSea
-      (data.pairData i j).toRegularizedStredaIntegralData
-
-/-- The integrated Fermi-sea matrix remains antisymmetric because the occupation and integration
-window are common to every component and the traced residual-sea kernel is pointwise
-antisymmetric. -/
-theorem fermiSeaMatrix_swap
-    (data : TracedStredaResponseMatrixAnalyticData hamiltonian current broadening
-      lowerEnergy upperEnergy occupation occupationDerivative)
-    (i j : ι) :
-    data.fermiSeaMatrix i j = -data.fermiSeaMatrix j i := by
-  unfold fermiSeaMatrix regularizedStredaFermiSea
-    TracedStredaAnalyticData.toRegularizedStredaIntegralData
-    TracedStredaKernelFacts.toRegularizedStredaIntegralData
-  rw [show
-      (fun energy => occupation energy *
-        regularizedStredaResidualSeaTraceKernel
-          hamiltonian (current i) (current j) energy broadening) =
-      (fun energy =>
-        -(occupation energy *
-          regularizedStredaResidualSeaTraceKernel
-            hamiltonian (current j) (current i) energy broadening)) by
-    funext energy
-    rw [regularizedStredaResidualSeaTraceKernel_swap]
-    ring]
-  rw [intervalIntegral.integral_neg]
-
-/-- Static Středa response matrix associated with one shared traced analytic setup. -/
-noncomputable def toStaticStredaResponseMatrix
-    (data : TracedStredaResponseMatrixAnalyticData hamiltonian current broadening
-      lowerEnergy upperEnergy occupation occupationDerivative) :
-    StaticStredaResponseMatrix ι where
-  fermiSurface := data.fermiSurfaceMatrix
-  fermiSea := data.fermiSeaMatrix
-  fermiSea_swap := data.fermiSeaMatrix_swap
-
-/-- The complete response-matrix component is exactly the canonical traced Bastin energy integral
-for the same ordered current pair and shared physical/analytic setup. -/
-theorem toStaticStredaResponseMatrix_total_eq_tracedBastin
-    (data : TracedStredaResponseMatrixAnalyticData hamiltonian current broadening
-      lowerEnergy upperEnergy occupation occupationDerivative)
-    (i j : ι) :
-    data.toStaticStredaResponseMatrix.total i j =
-      regularizedTracedBastinEnergyIntegral
-        hamiltonian (current i) (current j) broadening
-        lowerEnergy upperEnergy occupation := by
-  change
-    regularizedStredaFermiSurface
-        (data.pairData i j).toRegularizedStredaIntegralData +
-      regularizedStredaFermiSea
-        (data.pairData i j).toRegularizedStredaIntegralData =
-      regularizedTracedBastinEnergyIntegral
-        hamiltonian (current i) (current j) broadening
-        lowerEnergy upperEnergy occupation
-  rw [← regularizedBastinEnergyIntegral_eq_surface_add_sea]
-  exact (data.pairData i j).regularizedBastinEnergyIntegral_eq_traced
-
-end TracedStredaResponseMatrixAnalyticData
+        regularizedStredaSurfacePrimitiveTrace hamiltonian (current k) (current l)
+          lowerEnergy broadening = 0) (i j : ι) :
+    let M := regularizedTracedBastinResponseMatrix hamiltonian current broadening
+      lowerEnergy upperEnergy occupation
+    (M i j + M j i) / 2 =
+      -(∫ energy in lowerEnergy..upperEnergy,
+        occupationDerivative energy * (-(1 / 2 : ℂ) * finiteDimensionalOperatorTrace
+          (current i * retardedAdvancedResolventDifference hamiltonian energy broadening *
+            current j * retardedAdvancedResolventDifference hamiltonian energy broadening))) := by
+  let M := regularizedTracedBastinResponseMatrix hamiltonian current broadening
+    lowerEnergy upperEnergy occupation
+  let P (k l : ι) (energy : ℝ) :=
+    regularizedStredaSurfacePrimitiveTrace hamiltonian (current k) (current l) energy broadening
+  let Q (k l : ι) (energy : ℝ) :=
+    regularizedStredaIITraceKernel hamiltonian (current k) (current l) energy broadening
+  let d (k l : ι) : TracedStredaAnalyticData hamiltonian (current k) (current l) broadening
+      lowerEnergy upperEnergy occupation occupationDerivative :=
+    ⟨facts, boundary k l⟩
+  have hsplit (k l : ι) : M k l =
+      -(∫ energy in lowerEnergy..upperEnergy, occupationDerivative energy * P k l energy) +
+        ∫ energy in lowerEnergy..upperEnergy, occupation energy * Q k l energy :=
+    (d k l).regularizedBastinEnergyIntegral_eq_traced.symm.trans
+      (regularizedBastinEnergyIntegral_eq_surface_add_sea (d k l).toRegularizedStredaIntegralData)
+  have hq : (∫ energy in lowerEnergy..upperEnergy, occupation energy * Q j i energy) =
+      -(∫ energy in lowerEnergy..upperEnergy, occupation energy * Q i j energy) := by
+    rw [← intervalIntegral.integral_neg]
+    apply intervalIntegral.integral_congr
+    intro energy _
+    change occupation energy * regularizedStredaIITraceKernel hamiltonian (current j)
+      (current i) energy broadening = -(occupation energy *
+        regularizedStredaIITraceKernel hamiltonian (current i) (current j) energy broadening)
+    rw [regularizedStredaIITraceKernel_swap]
+    ring
+  have hp (k l : ι) : IntervalIntegrable (fun energy => occupationDerivative energy * P k l energy)
+      volume lowerEnergy upperEnergy :=
+    facts.occupationDerivative_intervalIntegrable.mul_continuousOn
+      (d k l).toRegularizedStredaIntegralData.surfacePrimitive_continuous
+  change (M i j + M j i) / 2 = _
+  rw [hsplit i j, hsplit j i, hq]
+  calc
+    _ = -(1 / 2 : ℂ) * ((∫ energy in lowerEnergy..upperEnergy,
+        occupationDerivative energy * P i j energy) +
+      ∫ energy in lowerEnergy..upperEnergy, occupationDerivative energy * P j i energy) := by ring
+    _ = -(∫ energy in lowerEnergy..upperEnergy, (1 / 2 : ℂ) *
+        (occupationDerivative energy * P i j energy +
+          occupationDerivative energy * P j i energy)) := by
+      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add (hp i j) (hp j i)]
+      ring
+    _ = _ := by
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro energy _
+      calc
+        _ = occupationDerivative energy * ((P i j energy + P j i energy) / 2) := by ring
+        _ = _ := by
+          exact congrArg (fun z : ℂ => occupationDerivative energy * z)
+            (regularizedStredaSurfacePrimitiveTrace_symm hamiltonian (current i) (current j)
+              energy broadening)
 
 end
-end Transport
-end QuantumTheory
+end QuantumTheory.Transport

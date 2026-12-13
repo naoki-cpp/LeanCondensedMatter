@@ -113,7 +113,7 @@ noncomputable def finiteKuboBastinOccupationResolvedChannelResponse
   (∑ mn : ι × ι,
       eigenbasisKuboBastinOccupationResolvedVertexTerm
         system data interpolation channel.measured channel.source omega eta mn) +
-    eigenbasisNormalizedExpectation system data channel.observableVariation
+    eigenbasisNormalizedFunctional system data channel.observableVariation
 
 /-- The occupation-resolved channel response reduces to its aggregate transition sum. -/
 theorem finiteKuboBastinOccupationResolvedChannelResponse_eq_vertexSum
@@ -125,7 +125,7 @@ theorem finiteKuboBastinOccupationResolvedChannelResponse_eq_vertexSum
       (∑ mn : ι × ι,
         eigenbasisKuboBastinOccupationResolvedVertexTerm
           system data interpolation channel.measured channel.source omega eta mn) +
-        eigenbasisNormalizedExpectation system data channel.observableVariation := by
+        eigenbasisNormalizedFunctional system data channel.observableVariation := by
   rfl
 
 /-- The neutral finite spectral channel response equals its occupation-resolved form. -/

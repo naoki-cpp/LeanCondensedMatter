@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.QuantumTheory.TwoBand
@@ -27,36 +28,20 @@ def interbandEnergyGap
   bandEnergy params band px py -
     bandEnergy params (oppositeBand band) px py
 
-/-- The scalar kinetic shift cancels from the interband gap. -/
-theorem interbandEnergyGap_eq
-    (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
-    interbandEnergyGap params band px py =
-      2 * bandSign band * spinOrbitEnergy params px py := by
-  exact TwoBand.shiftedEnergy_sub_oppositeBand band
-    (kineticEnergy params px py) (spinOrbitEnergy params px py)
-
 @[simp] theorem interbandEnergyGap_oppositeBand
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
     interbandEnergyGap params (oppositeBand band) px py =
       -interbandEnergyGap params band px py := by
   simp only [interbandEnergyGap, oppositeBand_oppositeBand, neg_sub]
 
-/-- Gauge-independent interband velocity numerator
-`Tr(P_op v_μ P_band v_ν)`. -/
-def forceMatrixTraceNumerator
-    (params : HamiltonianParameters) (μ ν : Fin 2) (band : TwoBand) (px py : ℝ) : ℂ :=
-  Matrix.trace
-    (bandProjector params (oppositeBand band) px py *
-      velocityOperator params μ px py *
-      bandProjector params band px py *
-      velocityOperator params ν px py)
-
 /-- Exact x-y interband velocity trace.  The terms proportional to `p_i/m_eff I` cancel once the
 projectors are nondegenerate, leaving only the Rashba/exchange Pauli geometry. -/
 theorem forceMatrixTraceNumerator_xy_eq
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
-    forceMatrixTraceNumerator params 0 1 band px py =
+    Algebra.projectorBlockTrace Matrix.trace
+      (bandProjector params (oppositeBand band) px py) (velocityOperator params 0 px py)
+      (bandProjector params band px py) (velocityOperator params 1 px py) =
       -(((params.rashbaVelocity ^ 4 * px * py /
           spinOrbitEnergy params px py ^ 2 : ℝ) : ℂ)) -
         (((bandSign band * params.exchangeSplitting *
@@ -86,7 +71,7 @@ theorem forceMatrixTraceNumerator_xy_eq
   have h := InternalSpace.trace_oppositePauliProjectors u x y
     ((px / params.effectiveMass : ℝ) : ℂ) ((py / params.effectiveMass : ℝ) : ℂ)
   simp only [hx, hy, ← sub_eq_add_neg] at h
-  rw [forceMatrixTraceNumerator, bandProjector_eq_pauliCombination,
+  rw [Algebra.projectorBlockTrace, bandProjector_eq_pauliCombination,
     bandProjector_eq_pauliCombination]
   simp only [bandSign_oppositeBand, neg_div, Complex.ofReal_neg, neg_smul,
     map_neg, ← sub_eq_add_neg]
@@ -99,7 +84,9 @@ theorem forceMatrixTraceNumerator_xy_eq
 /-- The force-matrix expression for the x-y Berry curvature. -/
 def forceMatrixBerryCurvature
     (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) : ℝ :=
-  2 * (forceMatrixTraceNumerator params 0 1 band px py).im /
+  2 * (Algebra.projectorBlockTrace Matrix.trace
+      (bandProjector params (oppositeBand band) px py) (velocityOperator params 0 px py)
+      (bandProjector params band px py) (velocityOperator params 1 px py)).im /
     interbandEnergyGap params band px py ^ 2
 
 /-- The gauge-independent force-matrix curvature equals the model's closed Berry-curvature formula
@@ -111,7 +98,10 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature
       berryCurvature params band px py := by
   rw [forceMatrixBerryCurvature,
     forceMatrixTraceNumerator_xy_eq params band px py hE,
-    interbandEnergyGap_eq]
+    show interbandEnergyGap params band px py =
+      2 * bandSign band * spinOrbitEnergy params px py from
+        TwoBand.shiftedEnergy_sub_oppositeBand band
+          (kineticEnergy params px py) (spinOrbitEnergy params px py)]
   simpa only [berryCurvature, Complex.ofReal_neg, mul_assoc] using
     (BerryGeometry.signedInterbandBerryWeight_eq
       (-(params.rashbaVelocity ^ 4 * (px * py) / spinOrbitEnergy params px py ^ 2))

@@ -13,6 +13,11 @@ integration interval. This permits differentiation with respect to a signed
 radial parameter through a **finite** radial integral for any
 continuous complex radial weight. The interval endpoint and the Fourier scale are
 arbitrary real parameters; no improper integral is differentiated.
+
+The angular recurrences are the unnormalized Fourier versions of the standard
+Bessel recurrences and derivative identities (NIST DLMF §10.6,
+https://dlmf.nist.gov/10.6). The differentiation and estimates below use the
+angular-integral identities directly, without depending on the Bessel series.
 -/
 
 namespace PolarRadialKernels
@@ -56,7 +61,7 @@ theorem polarFourierFirstCosineAngularKernel_norm_le (z : ℝ) :
 when its derivative is continuous and uniformly bounded. -/
 private theorem hasDerivAt_integral_scaled_kernel
     (weight K K' : ℝ → ℂ) (hweight : Continuous weight)
-    (hK : Continuous K) (hK' : Continuous K')
+    (hK' : Continuous K')
     (hderivK : ∀ z, HasDerivAt K (K' z) z)
     (C : ℝ) (hboundK : ∀ z, ‖K' z‖ ≤ C)
     (pMax scale radius : ℝ) :
@@ -73,16 +78,13 @@ private theorem hasDerivAt_integral_scaled_kernel
     have harg : HasDerivAt (fun t : ℝ => p * t / scale) (p / scale) r := by
       convert (((hasDerivAt_id r).const_mul p).div_const scale) using 1 <;>
         first | rfl | ring
-    have hk := ((hderivK (p * r / scale)).hasFDerivAt.comp r harg.hasFDerivAt).hasDerivAt
-    have h := hk.const_mul (weight p)
-    convert h using 1
-    · rfl
-    · dsimp [F']
-      push_cast
-      ring
+    simpa only [F, F', Function.comp_def, Complex.real_smul] using
+      ((hderivK (p * r / scale)).scomp r harg).const_mul (weight p)
   have hcontArg (r : ℝ) : Continuous (fun p : ℝ => p * r / scale) := by
     fun_prop
   have hcontRatio : Continuous (fun p : ℝ => p / scale) := by fun_prop
+  have hK : Continuous K :=
+    continuous_iff_continuousAt.mpr fun z => (hderivK z).continuousAt
   have hcont (r : ℝ) : Continuous (F r) := by
     dsimp [F]
     exact hweight.mul (hK.comp (hcontArg r))
@@ -126,7 +128,6 @@ theorem hasDerivAt_integral_polarFourierZerothAngularKernel
   simpa only [mul_assoc, mul_left_comm, mul_comm] using
     hasDerivAt_integral_scaled_kernel weight polarFourierZerothAngularKernel
       (fun z => Complex.I * polarFourierFirstCosineAngularKernel z) hweight
-      continuous_polarFourierZerothAngularKernel
       (continuous_const.mul continuous_polarFourierFirstCosineAngularKernel)
       polarFourierZerothAngularKernel_hasDerivAt (2 * Real.pi)
       (fun z => by
@@ -143,10 +144,7 @@ theorem polarFourierSecondCosineAngularKernel_norm_le (z : ℝ) :
   apply norm_fullAngleIntegral_le
   intro θ
   have hreal : |Real.cos θ ^ 2 - Real.sin θ ^ 2| ≤ 1 := by
-    apply abs_le.mpr
-    constructor <;>
-      nlinarith [Real.sin_sq_add_cos_sq θ, sq_nonneg (Real.cos θ),
-        sq_nonneg (Real.sin θ)]
+    simpa only [Real.cos_add, pow_two] using Real.abs_cos_le_one (θ + θ)
   have hcast :
       (((Real.cos θ : ℝ) : ℂ) ^ 2) - (((Real.sin θ : ℝ) : ℂ) ^ 2) =
         ((Real.cos θ ^ 2 - Real.sin θ ^ 2 : ℝ) : ℂ) := by push_cast; ring
@@ -173,7 +171,7 @@ theorem hasDerivAt_integral_polarFourierFirstCosineAngularKernel
   have hboundAngle (z : ℝ) :
       ‖(Complex.I / 2) *
           (polarFourierZerothAngularKernel z +
-            polarFourierSecondCosineAngularKernel z)‖ ≤ 3 * Real.pi := by
+            polarFourierSecondCosineAngularKernel z)‖ ≤ 2 * Real.pi := by
     calc
       _ = (1 / 2 : ℝ) *
           ‖polarFourierZerothAngularKernel z +
@@ -182,21 +180,19 @@ theorem hasDerivAt_integral_polarFourierFirstCosineAngularKernel
       _ ≤ (1 / 2 : ℝ) *
           (‖polarFourierZerothAngularKernel z‖ +
             ‖polarFourierSecondCosineAngularKernel z‖) := by
-          gcongr
-          exact norm_add_le _ _
-      _ ≤ (1 / 2 : ℝ) * (2 * Real.pi + 2 * Real.pi) := by
-          gcongr
-          · exact polarFourierZerothAngularKernel_norm_le z
-          · exact polarFourierSecondCosineAngularKernel_norm_le z
-      _ ≤ 3 * Real.pi := by
-          nlinarith [Real.pi_pos]
+          exact mul_le_mul_of_nonneg_left (norm_add_le _ _) (by norm_num)
+      _ ≤ (1 / 2 : ℝ) * (2 * Real.pi + 2 * Real.pi) :=
+          mul_le_mul_of_nonneg_left
+            (add_le_add (polarFourierZerothAngularKernel_norm_le z)
+              (polarFourierSecondCosineAngularKernel_norm_le z)) (by norm_num)
+      _ = 2 * Real.pi := by ring
   exact hasDerivAt_integral_scaled_kernel weight polarFourierFirstCosineAngularKernel
     (fun z => (Complex.I / 2) *
       (polarFourierZerothAngularKernel z + polarFourierSecondCosineAngularKernel z))
-    hweight continuous_polarFourierFirstCosineAngularKernel
+    hweight
     (continuous_const.mul (continuous_polarFourierZerothAngularKernel.add
       continuous_polarFourierSecondCosineAngularKernel))
-    polarFourierFirstCosineAngularKernel_hasDerivAt (3 * Real.pi) hboundAngle
+    polarFourierFirstCosineAngularKernel_hasDerivAt (2 * Real.pi) hboundAngle
     pMax scale radius
 
 /-- The second radial derivative of a finite zeroth-harmonic integral with any continuous
@@ -228,6 +224,28 @@ theorem hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel
   intro p _
   dsimp [w]
   ring
+
+-- Keep the polynomial normalization independent of the analytic kernels.
+private theorem tracelessHessian_scalar (s r p q w k0 k1 k2 : ℂ)
+    (hrat : s * q = p)
+    (hrec : 2 * k1 = Complex.I * (r * q) * (k0 - k2)) :
+    s ^ 2 * (r * ((w * (Complex.I * q)) *
+      (q * ((Complex.I / 2) * (k0 + k2)))) - w * (Complex.I * q * k1)) =
+      -r * p ^ 2 * k2 * w := by
+  have hk1val : k1 = (Complex.I * r * q * (k0 - k2)) / 2 := by
+    linear_combination (1 / 2 : ℂ) * hrec
+  have hrat2 : s ^ 2 * q ^ 2 = p ^ 2 := by
+    calc
+      _ = (s * q) ^ 2 := by ring
+      _ = _ := by rw [hrat]
+  rw [hk1val]
+  calc
+    _ = s ^ 2 * (-r * q ^ 2 * k2 * w) := by
+      ring_nf
+      simp only [Complex.I_sq]
+      ring
+    _ = -r * (s ^ 2 * q ^ 2) * k2 * w := by ring
+    _ = _ := by rw [hrat2]
 
 /-- The signed-radius traceless Hessian of a finite radial Fourier integral is its second
 cosine harmonic, for any continuous complex weight. No nonzero-radius assumption is needed. -/
@@ -294,22 +312,8 @@ theorem prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
       (p * radius / scale)
     rw [hz] at hrec
     change 2 * k1 p = Complex.I * ((radius : ℂ) * ratio p) * (k0 p - k2 p) at hrec
-    have hk1val : k1 p =
-        (Complex.I * (radius : ℂ) * ratio p * (k0 p - k2 p)) / 2 := by
-      linear_combination (1 / 2 : ℂ) * hrec
-    have hrat2 : (scale : ℂ) ^ 2 * ratio p ^ 2 = (p : ℂ) ^ 2 := by
-      calc
-        _ = ((scale : ℂ) * ratio p) ^ 2 := by ring
-        _ = (p : ℂ) ^ 2 := by rw [hrat]
-    dsimp only [first, second]
-    rw [hk1val]
-    calc
-      _ = (scale : ℂ) ^ 2 * (-(radius : ℂ) * ratio p ^ 2 * k2 p * weight p) := by
-        ring_nf
-        simp only [Complex.I_sq]
-        ring
-      _ = -(radius : ℂ) * ((scale : ℂ) ^ 2 * ratio p ^ 2) * k2 p * weight p := by ring
-      _ = _ := by rw [hrat2]
+    exact tracelessHessian_scalar (scale : ℂ) (radius : ℂ) (p : ℂ)
+      (ratio p) (weight p) (k0 p) (k1 p) (k2 p) hrat hrec
   rw [h1, h2]
   calc
     _ = prefactor * ((scale : ℂ) ^ 2 *
@@ -322,10 +326,11 @@ theorem prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
           rw [intervalIntegral.integral_const_mul]
     _ = prefactor * ∫ p in (0 : ℝ)..pMax,
           -(radius : ℂ) * (p : ℂ) ^ 2 * k2 p * weight p := by
-          congr 1
-          apply intervalIntegral.integral_congr
-          intro p _
-          exact hpoint p
+          exact congrArg (fun z : ℂ => prefactor * z)
+            (intervalIntegral.integral_congr (a := 0) (b := pMax)
+              (f := fun p => (scale : ℂ) ^ 2 * ((radius : ℂ) * second p - first p))
+              (g := fun p => -(radius : ℂ) * (p : ℂ) ^ 2 * k2 p * weight p)
+              (fun p _ => hpoint p))
     _ = _ := by
       simp only [mul_assoc]
       rw [intervalIntegral.integral_const_mul]

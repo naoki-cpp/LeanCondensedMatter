@@ -125,7 +125,7 @@ def validate_reviewed_definition_bodies(declarations):
         "QuantumTheory.Transport.spectralParameterOfRegulator",
         "QuantumTheory.ConservationLaw.heisenbergScale",
         "Finpartition.partitionProduct",
-        "Finpartition.weightedMomentFromCumulant",
+        "Finpartition.weightedPartitionSum",
     }
     bodies = {
         row["name"]: row for row in declarations

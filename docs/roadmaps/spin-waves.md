@@ -218,9 +218,38 @@ has a finite partition function. Any zero-mode constraint or gap-removal limit c
 the hypotheses and must be named. Bloch's low-temperature law and thermodynamic limits
 require further dimension-dependent analysis.
 
-For interactions, derive the quartic coefficients in the existing vertex convention
-and prove crystal momentum conservation modulo reciprocal lattice vectors. A quartic
-formula alone establishes neither stability nor convergence of a Gibbs/Dyson expansion.
+For interactions, distinguish the longitudinal remainder of the transverse-replaced
+bond from the full leading large-spin correction. With distinct sites, spin length
+s > 0, dimensionless spins and the bond-once exchange -2J S_i · S_j, expanding
+sqrt(2s - n) to its first occupation-dependent term gives the formal O(s^0)
+quartic bond
+
+\[
+H_{4,ij}=-2J n_i n_j+
+\frac{J}{2}\left[
+ a_i^\dagger(n_i+n_j)a_j+a_j^\dagger(n_i+n_j)a_i
+\right].
+\]
+
+This is the convention-adjusted isotropic, zero-field exchange part of Eq. (8)
+of K. Liu, F. Xiong and F. Wang, *Projected Holstein-Primakoff boson
+representation of quantum spins for spin wave theory*,
+[arXiv:2509.26607v1, Sec. III](https://arxiv.org/html/2509.26607v1#S3)
+(set J_z = J_perp = 2J and D_z = 0). The existing
+`transverseReplacedBond_eq` proves only the longitudinal term in this formula,
+not the full large-spin expansion. The transverse term and its ordered
+operator derivation remain targets, not proved equalities for the exact HP model.
+
+Derive both terms in the existing vertex convention and prove momentum
+conservation modulo reciprocal lattice vectors after Fourier transformation.
+Keep a formal leading large-spin interaction separate from an exact finite-spin
+two-magnon restriction: the latter must preserve the occupation cap and agree
+with the original spin action. In particular, at s = 1/2 a doubly occupied site
+is outside the physical sector. The projected HP treatment in the same reference,
+Eqs. (2) and (9), illustrates why this distinction matters; no projected
+normal-ordered expansion or exact two-magnon theorem is currently claimed.
+A quartic formula alone establishes neither stability nor convergence of a
+Gibbs/Dyson expansion.
 
 ### SW5: Macroscopic magnetization and Polder susceptibility
 

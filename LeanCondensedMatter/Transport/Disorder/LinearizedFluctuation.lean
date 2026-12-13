@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
-import LeanCondensedMatter.Transport.Disorder.TwoParticleNormBound
+import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Disorder.Moments
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.GCongr

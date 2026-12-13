@@ -20,7 +20,11 @@ dΓ(T) (f ∧ Ψ) = Tf ∧ Ψ + f ∧ dΓ(T) Ψ.
 The construction uses `CliffordAlgebra.foldr'` at the zero quadratic form, so it is independent of
 a basis and requires no finite-dimensionality, inner product, completion, or boundedness assumption.
 The construction is complex-linear, natural under one-particle intertwiners, and preserves the Lie
-bracket of endomorphisms.
+bracket of endomorphisms. The recursion uses the existing linear creation field, precomposed with
+standard product projections. It implements the additive second quantization acting as the sum of
+one-particle operators on each particle sector; compare *Effective Dynamics of Extended Fermi
+Gases in the High-Density Regime*, https://doi.org/10.1007/s00220-023-04677-x. This is not the
+multiplicative lift `ExteriorAlgebra.map`.
 -/
 
 namespace SecondQuantization
@@ -32,43 +36,11 @@ variable (𝓗₁ : Type*) [AddCommGroup 𝓗₁] [Module ℂ 𝓗₁]
 /-- The bilinear recursion step used to extend a one-particle operator to the exterior algebra. -/
 private noncomputable def secondQuantizationStep (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
     𝓗₁ →ₗ[ℂ]
-      (AlgebraicFock 𝓗₁ × AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) where
-  toFun f :=
-    { toFun := fun xdx =>
-        oneParticle 𝓗₁ (T f) * xdx.1 + oneParticle 𝓗₁ f * xdx.2
-      map_add' := by
-        intro x y
-        change
-          oneParticle 𝓗₁ (T f) * (x.1 + y.1) +
-              oneParticle 𝓗₁ f * (x.2 + y.2) =
-            (oneParticle 𝓗₁ (T f) * x.1 + oneParticle 𝓗₁ f * x.2) +
-              (oneParticle 𝓗₁ (T f) * y.1 + oneParticle 𝓗₁ f * y.2)
-        simp only [mul_add]
-        abel
-      map_smul' := by
-        intro c x
-        change
-          oneParticle 𝓗₁ (T f) * (c • x.1) + oneParticle 𝓗₁ f * (c • x.2) =
-            c • (oneParticle 𝓗₁ (T f) * x.1 + oneParticle 𝓗₁ f * x.2)
-        simp [smul_add] }
-  map_add' := by
-    intro f g
-    apply LinearMap.ext
-    intro xdx
-    change
-      oneParticle 𝓗₁ (T (f + g)) * xdx.1 + oneParticle 𝓗₁ (f + g) * xdx.2 =
-        (oneParticle 𝓗₁ (T f) * xdx.1 + oneParticle 𝓗₁ f * xdx.2) +
-          (oneParticle 𝓗₁ (T g) * xdx.1 + oneParticle 𝓗₁ g * xdx.2)
-    simp only [map_add, add_mul]
-    abel
-  map_smul' := by
-    intro c f
-    apply LinearMap.ext
-    intro xdx
-    change
-      oneParticle 𝓗₁ (T (c • f)) * xdx.1 + oneParticle 𝓗₁ (c • f) * xdx.2 =
-        c • (oneParticle 𝓗₁ (T f) * xdx.1 + oneParticle 𝓗₁ f * xdx.2)
-    simp [smul_add]
+      (AlgebraicFock 𝓗₁ × AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) :=
+  let F := AlgebraicFock 𝓗₁
+  let precomp := LinearMap.llcomp ℂ (F × F) F F
+  ((precomp.flip (LinearMap.fst ℂ F F)).comp ((create 𝓗₁).comp T)) +
+    (precomp.flip (LinearMap.snd ℂ F F)).comp (create 𝓗₁)
 
 @[simp]
 private theorem secondQuantizationStep_apply (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)
@@ -77,11 +49,17 @@ private theorem secondQuantizationStep_apply (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (
       oneParticle 𝓗₁ (T f) * x + oneParticle 𝓗₁ f * dx :=
   rfl
 
-/-- The recursion step respects the exterior relation `f ∧ f = 0`. -/
-private theorem secondQuantizationStep_square (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)
+/-- The recursion step respects the exterior relation, as required by `CliffordAlgebra.foldr'`. -/
+private theorem secondQuantizationStep_fold_condition (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)
     (x dx : AlgebraicFock 𝓗₁) :
     secondQuantizationStep 𝓗₁ T f
-        (oneParticle 𝓗₁ f * x, secondQuantizationStep 𝓗₁ T f (x, dx)) = 0 := by
+        (CliffordAlgebra.ι (0 : QuadraticForm ℂ 𝓗₁) f * x,
+          secondQuantizationStep 𝓗₁ T f (x, dx)) =
+      (0 : QuadraticForm ℂ 𝓗₁) f • dx := by
+  have hzero : (0 : QuadraticForm ℂ 𝓗₁) f • dx = 0 := by simp
+  rw [hzero]
+  change secondQuantizationStep 𝓗₁ T f
+    (oneParticle 𝓗₁ f * x, secondQuantizationStep 𝓗₁ T f (x, dx)) = 0
   simp only [secondQuantizationStep_apply, mul_add, ← mul_assoc]
   have hcar :
       oneParticle 𝓗₁ (T f) * oneParticle 𝓗₁ f +
@@ -90,16 +68,6 @@ private theorem secondQuantizationStep_square (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) 
       (ExteriorAlgebra.ι_add_mul_swap (R := ℂ) (T f) f)
   rw [← add_assoc, ← add_mul, hcar, zero_mul]
   simp [oneParticle]
-
-/-- The exact compatibility condition required by `CliffordAlgebra.foldr'` at the zero quadratic
-form. -/
-private theorem secondQuantizationStep_fold_condition (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)
-    (x dx : AlgebraicFock 𝓗₁) :
-    secondQuantizationStep 𝓗₁ T f
-        (CliffordAlgebra.ι (0 : QuadraticForm ℂ 𝓗₁) f * x,
-          secondQuantizationStep 𝓗₁ T f (x, dx)) =
-      (0 : QuadraticForm ℂ 𝓗₁) f • dx := by
-  simpa [oneParticle] using secondQuantizationStep_square 𝓗₁ T f x dx
 
 /-- The algebraic second quantization `dΓ(T)` of a one-particle linear operator `T`.
 
@@ -130,7 +98,7 @@ theorem dGamma_vacuum (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
 @[simp]
 theorem dGamma_oneParticle (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁) :
     dGamma 𝓗₁ T (oneParticle 𝓗₁ f) = oneParticle 𝓗₁ (T f) := by
-  simpa [dGamma, oneParticle, secondQuantizationStep] using
+  simpa [dGamma, oneParticle] using
     (CliffordAlgebra.foldr'_ι
       (Q := (0 : QuadraticForm ℂ 𝓗₁))
       (secondQuantizationStep 𝓗₁ T) (secondQuantizationStep_fold_condition 𝓗₁ T)
@@ -141,7 +109,7 @@ theorem dGamma_oneParticle_mul (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)
     (Ψ : AlgebraicFock 𝓗₁) :
     dGamma 𝓗₁ T (oneParticle 𝓗₁ f * Ψ) =
       oneParticle 𝓗₁ (T f) * Ψ + oneParticle 𝓗₁ f * dGamma 𝓗₁ T Ψ := by
-  simpa [dGamma, oneParticle, secondQuantizationStep] using
+  simpa [dGamma, oneParticle] using
     (CliffordAlgebra.foldr'_ι_mul
       (Q := (0 : QuadraticForm ℂ 𝓗₁))
       (secondQuantizationStep 𝓗₁ T) (secondQuantizationStep_fold_condition 𝓗₁ T)
@@ -216,29 +184,6 @@ theorem map_dGamma (f : V →ₗ[ℂ] W) (T : V →ₗ[ℂ] V) (S : W →ₗ[ℂ
         dGamma W S (ExteriorAlgebra.map f (oneParticle V v * x))
       simp [dGamma_oneParticle_mul, oneParticle, h, hx]
 
-/-- Changing one-particle coordinates before second quantization agrees with changing the
-exterior-Fock coordinates after second quantization. The inverse maps are the existing
-`ExteriorAlgebra.map` applied to the two directions of the linear equivalence. -/
-theorem map_dGamma_conj (e : V ≃ₗ[ℂ] W) (T : V →ₗ[ℂ] V) (Ψ : AlgebraicFock W) :
-    ExteriorAlgebra.map e.toLinearMap
-        (dGamma V T (ExteriorAlgebra.map e.symm.toLinearMap Ψ)) =
-      dGamma W (e.conjAlgEquiv ℂ T) Ψ := by
-  have hcomp : e.toLinearMap.comp e.symm.toLinearMap = LinearMap.id := by
-    ext w
-    exact e.apply_symm_apply w
-  have hcancel : ExteriorAlgebra.map e.toLinearMap
-      (ExteriorAlgebra.map e.symm.toLinearMap Ψ) = Ψ := by
-    have hmap := congrArg (fun F : AlgebraicFock W →ₐ[ℂ] AlgebraicFock W => F Ψ)
-      (ExteriorAlgebra.map_comp_map e.symm.toLinearMap e.toLinearMap)
-    simpa only [AlgHom.comp_apply, hcomp, ExteriorAlgebra.map_id, AlgHom.id_apply] using hmap
-  have hintertwine (v : V) : e.toLinearMap (T v) = (e.conjAlgEquiv ℂ T) (e.toLinearMap v) := by
-    change e (T v) = e (T (e.symm (e v)))
-    rw [e.symm_apply_apply]
-  have h := map_dGamma e.toLinearMap T (e.conjAlgEquiv ℂ T) hintertwine
-    (ExteriorAlgebra.map e.symm.toLinearMap Ψ)
-  rw [hcancel] at h
-  exact h
-
 /-! ## Lie algebra functoriality -/
 
 section Lie
@@ -256,48 +201,17 @@ private theorem dGamma_lie_raw (S T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
   induction Ψ using CliffordAlgebra.left_induction with
   | algebraMap c => simp
   | add x y hx hy =>
-      simp only [map_add]
-      calc
-        dGamma 𝓗₁ S (dGamma 𝓗₁ T x) + dGamma 𝓗₁ S (dGamma 𝓗₁ T y) -
-              (dGamma 𝓗₁ T (dGamma 𝓗₁ S x) + dGamma 𝓗₁ T (dGamma 𝓗₁ S y)) =
-            (dGamma 𝓗₁ S (dGamma 𝓗₁ T x) - dGamma 𝓗₁ T (dGamma 𝓗₁ S x)) +
-              (dGamma 𝓗₁ S (dGamma 𝓗₁ T y) - dGamma 𝓗₁ T (dGamma 𝓗₁ S y)) := by
-          abel
-        _ = dGamma 𝓗₁ (⁅S, T⁆) x +
-              dGamma 𝓗₁ (⁅S, T⁆) y := by
-          rw [hx, hy]
+      simp only [map_add, ← hx, ← hy]
+      abel
   | ι_mul x f hx =>
       change
         dGamma 𝓗₁ S (dGamma 𝓗₁ T (oneParticle 𝓗₁ f * x)) -
             dGamma 𝓗₁ T (dGamma 𝓗₁ S (oneParticle 𝓗₁ f * x)) =
           dGamma 𝓗₁ (⁅S, T⁆) (oneParticle 𝓗₁ f * x)
-      calc
-        dGamma 𝓗₁ S (dGamma 𝓗₁ T (oneParticle 𝓗₁ f * x)) -
-              dGamma 𝓗₁ T (dGamma 𝓗₁ S (oneParticle 𝓗₁ f * x)) =
-            (oneParticle 𝓗₁ (S (T f)) * x +
-                oneParticle 𝓗₁ (T f) * dGamma 𝓗₁ S x +
-              (oneParticle 𝓗₁ (S f) * dGamma 𝓗₁ T x +
-                oneParticle 𝓗₁ f * dGamma 𝓗₁ S (dGamma 𝓗₁ T x))) -
-            (oneParticle 𝓗₁ (T (S f)) * x +
-                oneParticle 𝓗₁ (S f) * dGamma 𝓗₁ T x +
-              (oneParticle 𝓗₁ (T f) * dGamma 𝓗₁ S x +
-                oneParticle 𝓗₁ f * dGamma 𝓗₁ T (dGamma 𝓗₁ S x))) := by
-          rw [dGamma_oneParticle_mul, dGamma_oneParticle_mul]
-          rw [map_add, map_add]
-          rw [dGamma_oneParticle_mul, dGamma_oneParticle_mul,
-            dGamma_oneParticle_mul, dGamma_oneParticle_mul]
-        _ = oneParticle 𝓗₁ (S (T f) - T (S f)) * x +
-              oneParticle 𝓗₁ f *
-                (dGamma 𝓗₁ S (dGamma 𝓗₁ T x) -
-                  dGamma 𝓗₁ T (dGamma 𝓗₁ S x)) := by
-          rw [map_sub, sub_mul, mul_sub]
-          abel
-        _ = oneParticle 𝓗₁ (S (T f) - T (S f)) * x +
-              oneParticle 𝓗₁ f * dGamma 𝓗₁ (⁅S, T⁆) x := by
-          rw [hx]
-        _ = dGamma 𝓗₁ (⁅S, T⁆) (oneParticle 𝓗₁ f * x) := by
-          rw [dGamma_oneParticle_mul]
-          simp [LieRing.of_associative_ring_bracket]
+      simp only [dGamma_oneParticle_mul, map_add, ← hx]
+      simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
+        LinearMap.sub_apply, LinearMap.comp_apply, map_sub, sub_mul, mul_sub]
+      abel
 
 /-- Fermionic second quantization as a Lie algebra homomorphism between endomorphism algebras. -/
 noncomputable def dGammaLieHom :

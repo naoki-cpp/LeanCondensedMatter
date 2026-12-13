@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Combinatorics.SimpleGraph.Operations
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
@@ -9,8 +9,11 @@ set_option linter.style.header false
 /-!
 # Vertex graphs induced by perfect pairings
 
-A perfect pairing of arbitrarily indexed legs induces a simple graph on any chosen vertex type once every
-leg is assigned to its incident vertex. Two distinct vertices are adjacent exactly when some paired
+A fixed-point-free involution of half-edges, together with an incidence map to vertices,
+is the standard half-edge presentation of an undirected multigraph (loops allowed).
+See M. Polyak, *Feynman diagrams for pedestrians and mathematicians*, §2.4,
+https://arxiv.org/abs/math/0406251. The construction here is its underlying simple graph.
+Parallel edges and loops remain in the pairing data. Two distinct vertices are adjacent exactly when some paired
 leg has one endpoint at each vertex.
 
 This construction is independent of diagram labels, particle statistics, and second quantization.
@@ -281,8 +284,9 @@ theorem PairingOn.vertexGraphWithoutPair_partner
     exact ⟨hne, leg, (h leg).mpr hp, fun he => hl (pairing.partner.injective he), hv, hw⟩
 
 /-- The original vertex graph is recovered by adjoining the edge underlying the removed
-pair. This equality retains any parallel pairs in the cut graph and lets
-standard `SimpleGraph` edge-deletion and bridge theory be used downstream. -/
+pair. This equality retains any parallel pairs in the cut graph and permits
+reachability arguments via adjoining one simple edge. Deleting the projected
+simple edge itself is not in general equivalent to deleting one partner orbit. -/
 theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
     {Leg Vertex : Type*} (pairing : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
     (cut : Leg) :
@@ -321,6 +325,25 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
       · refine ⟨hne, pairing.partner cut, hv.symm, ?_⟩
         rw [pairing.partner_involutive cut]
         exact hw.symm
+
+/-- In a preconnected half-edge graph, deleting one edge preserves preconnectedness
+if and only if its endpoints remain reachable. This is the usual non-bridge
+criterion (Diestel, *Graph Theory*, §1.4), applied to individual partner orbits,
+not to edges of the projected simple graph. Loops and parallel edges are allowed. -/
+theorem PairingOn.preconnected_withoutPair_iff_reachable_endpoints
+    {Leg Vertex : Type*} (P : PairingOn Leg) (vertex : Leg → Vertex)
+    (hconnected : (P.vertexGraph vertex).Preconnected) (cut : Leg) :
+    (P.vertexGraphWithoutPair vertex cut).Preconnected ↔
+      (P.vertexGraphWithoutPair vertex cut).Reachable
+        (vertex cut) (vertex (P.partner cut)) := by
+  constructor
+  · exact fun h => h _ _
+  · intro hab u v
+    apply SimpleGraph.reachable_sup_edge_of_reachable
+      (P.vertexGraphWithoutPair vertex cut) (vertex cut) (vertex (P.partner cut)) hab
+    have huv := hconnected u v
+    rw [P.vertexGraph_eq_withoutPair_sup_edge vertex cut] at huv
+    exact huv
 
 /-- The endpoints of any surviving pair remain connected after cutting another line. -/
 theorem PairingOn.reachable_partner_withoutPair
@@ -378,10 +401,13 @@ noncomputable def PairingOn.vertexGraphInduceHom
     · rw [hpartner ⟨i, hi'⟩ hj']
       exact (hvertex ⟨P.partner i, hj'⟩).trans (congrArg f (Subtype.ext hj))
 
-/-- A preconnected pairing graph is irreducible on a vertex domain when removing
-any pair with both endpoints in that domain preserves preconnectedness.
-The pair, rather than its underlying simple-graph edge, is removed. -/
-def PairingOn.IsIrreducibleOn {Leg Vertex : Type*} (P : PairingOn Leg)
+/-- The full half-edge graph is preconnected and no edge whose two endpoints
+satisfy `internal` is a bridge of the full graph. This is a restriction on the
+edges eligible for deletion, not bridge-freeness of the induced subgraph on
+internal vertices. Edges are individual partner orbits, so parallel edges are
+not collapsed. For all vertices eligible, this is the preconnected analogue of
+connected bridge-free (2-edge-connected) multigraphs, without nonemptiness. -/
+def PairingOn.IsBridgeFreeOn {Leg Vertex : Type*} (P : PairingOn Leg)
     (vertex : Leg → Vertex) (internal : Vertex → Prop) : Prop :=
   (P.vertexGraph vertex).Preconnected ∧
     ∀ cut : Leg, (internal (vertex cut) ∧ internal (vertex (P.partner cut))) →
@@ -403,28 +429,34 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
   let G := P.vertexGraphWithoutPair vertex cut
   let B := G.componentBlock root
   let p : Leg → Prop := fun leg => vertex leg ∈ B
-  let q : Leg → Prop := fun leg => p leg ∧ leg ≠ cut ∧ P.partner leg ≠ cut
   have hm (leg : Leg) (hl : leg ≠ cut) (hp : P.partner leg ≠ cut) :
       p leg ↔ p (P.partner leg) := by
     have hr := P.reachable_partner_withoutPair vertex cut leg hl hp
     simp only [p, B, G.mem_componentBlock]
     exact ⟨fun h => hr.symm.trans h, fun h => hr.trans h⟩
-  have hq (leg : Leg) : q leg ↔ q (P.partner leg) := by
-    change (p leg ∧ leg ≠ cut ∧ P.partner leg ≠ cut) ↔
-      (p (P.partner leg) ∧ P.partner leg ≠ cut ∧
-        P.partner (P.partner leg) ≠ cut)
-    rw [P.partner_partner]
-    exact ⟨fun h => ⟨(hm leg h.2.1 h.2.2).1 h.1, h.2.2, h.2.1⟩,
-      fun h => ⟨(hm leg h.2.2 h.2.1).2 h.1, h.2.2, h.2.1⟩⟩
-  let e : (Unit ⊕ {leg // q leg}) ≃ {leg // p leg} :=
-    P.boundaryInteriorEquiv p q (fun _ : Unit => cut)
-      (by intro leg; simp [q]) (fun _ => hends)
-      (fun _ _ _ => Subsingleton.elim _ _)
-  have hcard := Fintype.card_congr e
-  simp only [Fintype.card_sum, Fintype.card_unit] at hcard
-  obtain ⟨k, hk⟩ := (P.restrict q hq).even_card
-  change Odd (Fintype.card {leg // p leg})
-  exact ⟨k, by omega⟩
+  let x : {leg // p leg ∧ ¬ p (P.partner leg)} :=
+    ⟨P.facingLeg p cut, P.facingLeg_mem_and_partner_not_mem p cut hends⟩
+  have hx (i : {leg // p leg ∧ ¬ p (P.partner leg)}) : i = x := by
+    apply Subtype.ext
+    apply P.eq_facingLeg_of_mem p cut i.1 hends _ i.2.1
+    by_cases hi : i.1 = cut
+    · exact Or.inl hi
+    · right
+      by_contra hj
+      have hp : P.partner i.1 ≠ cut := by
+        intro he
+        exact hj (by rw [← he, P.partner_partner])
+      exact i.2.2 ((hm i.1 hi hp).1 i.2.1)
+  letI : Unique {leg // p leg ∧ ¬ p (P.partner leg)} :=
+    { default := x, uniq := hx }
+  have hboundary : Fintype.card {i : Leg // p i ∧ ¬ p (P.partner i)} = 1 :=
+    Fintype.card_unique
+  have hcard := P.card_mod_two_eq_card_boundary p
+  -- Use intrinsic cardinalities, independent of the decidable predicates
+  -- chosen by the two subtype enumerations.
+  simp only [← Nat.card_eq_fintype_card] at hboundary hcard ⊢
+  change Odd (Nat.card {i : Leg // p i})
+  exact ⟨Nat.card {i : Leg // p i} / 2, by omega⟩
 
 open Classical in
 /-- If every unmarked vertex has an even number of incident legs, a component
@@ -445,30 +477,27 @@ theorem PairingOn.exists_marked_vertex_of_cut
   change Odd (Fintype.card {leg : Leg // vertex leg ∈ B}) at hodd
   by_contra h
   have hnot (v : ↥B) : ¬ marked v.1 := fun hv => h ⟨v.1, v.2, hv⟩
-  let e : {leg : Leg // vertex leg ∈ B} ≃
-      (Σ v : ↥B, {leg : Leg // vertex leg = v.1}) :=
-    { toFun := fun l => ⟨⟨vertex l.1, l.2⟩, ⟨l.1, rfl⟩⟩
-      invFun := fun v => ⟨v.2.1, v.2.2.symm ▸ v.1.2⟩
-      left_inv := by intro l; rfl
-      right_inv := by
-        rintro ⟨⟨v, hv⟩, ⟨l, hl⟩⟩
-        change vertex l = v at hl
-        subst v
-        rfl }
-  have hsum (T : Finset ↥B) :
-      Even (∑ v ∈ T, Fintype.card {leg : Leg // vertex leg = v.1}) := by
-    induction T using Finset.induction_on with
-    | empty => simp
-    | @insert v T hv ih =>
-      rw [Finset.sum_insert hv]
-      exact (heven v.1 (hnot v)).add ih
-  have hcard := Fintype.card_congr e
-  rw [Fintype.card_sigma] at hcard
-  have he := hsum Finset.univ
-  rw [← hcard] at he
-  obtain ⟨k, hk⟩ := hodd
-  obtain ⟨j, hj⟩ := he
-  omega
+  let S : Finset Leg := Finset.univ.filter (fun leg => vertex leg ∈ B)
+  have hcard := Finset.card_eq_sum_card_fiberwise (f := vertex) (s := S) (t := B)
+    (by intro leg hleg; exact (Finset.mem_filter.mp hleg).2)
+  have hdvd : 2 ∣ S.card := by
+    rw [hcard]
+    apply Finset.dvd_sum
+    intro v hv
+    have hfiber : S.filter (fun leg => vertex leg = v) =
+        Finset.univ.filter (fun leg => vertex leg = v) := by
+      ext leg
+      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · exact And.right
+      · intro h
+        exact ⟨h.symm ▸ hv, h⟩
+    rw [hfiber, ← Fintype.card_subtype]
+    exact even_iff_two_dvd.mp (heven v (hnot ⟨v, hv⟩))
+  have hs : Fintype.card {leg : Leg // vertex leg ∈ B} = S.card :=
+    Fintype.card_subtype _
+  rw [← hs, ← even_iff_two_dvd] at hdvd
+  exact (Nat.not_even_iff_odd.mpr hodd) hdvd
 
 open Classical in
 /-- In a preconnected pairing graph whose unmarked vertices have even leg
@@ -492,14 +521,8 @@ theorem PairingOn.preconnected_withoutPair_iff_marked_connected
     let G := P.vertexGraphWithoutPair vertex cut
     let a := vertex cut
     let b := vertex (P.partner cut)
-    have hsep : ¬ G.Reachable a b := by
-      intro hab
-      apply hn
-      intro u v
-      apply SimpleGraph.reachable_sup_edge_of_reachable G a b hab
-      have huv := hconnected u v
-      rw [P.vertexGraph_eq_withoutPair_sup_edge vertex cut] at huv
-      exact huv
+    have hsep : ¬ G.Reachable a b :=
+      fun hab => hn ((P.preconnected_withoutPair_iff_reachable_endpoints vertex hconnected cut).2 hab)
     obtain ⟨u, hu, hmu⟩ := P.exists_marked_vertex_of_cut vertex marked heven cut a
       (Or.inl ⟨G.self_mem_componentBlock a,
         fun hm => hsep ((G.mem_componentBlock a b).1 hm).symm⟩)

@@ -13,15 +13,15 @@ set_option linter.style.header false
 
 For a self-adjoint partial operator `A` and a positive real scale `r`, write
 
-`R₊ = (A - i r)⁻¹`, `R₋ = (A + i r)⁻¹`.
+`R₊ = (i r - A)⁻¹`, `R₋ = (-i r - A)⁻¹`.
 
 The symmetric resolvent combinations
 
-`Jᵣ = (i r / 2) (R₋ - R₊)`
+`Jᵣ = (i r / 2) (R₊ - R₋)`
 
 and
 
-`Aᵣ = (r² / 2) (R₊ + R₋)`
+`Aᵣ = -(r² / 2) (R₊ + R₋)`
 
 are bounded self-adjoint operators.  The first is the standard resolvent regularizer and the second
 is the corresponding bounded approximation of the unbounded generator.  On the original operator
@@ -56,13 +56,13 @@ private theorem star_imaginaryParameter_im_ne_zero {r : ℝ} (hr : 0 < r) :
   simpa [imaginaryParameter, mul_comm] using neg_ne_zero.mpr (ne_of_gt hr)
 
 private noncomputable def regularizerCoefficient (r : ℝ) : ℂ :=
-  ((r / 2 : ℝ) : ℂ) * I
+  -(((r / 2 : ℝ) : ℂ) * I)
 
 private noncomputable def approximationCoefficient (r : ℝ) : ℂ :=
-  ((r ^ 2 / 2 : ℝ) : ℂ)
+  -((r ^ 2 / 2 : ℝ) : ℂ)
 
 /-- The bounded symmetric resolvent regularizer
-`Jᵣ = (i r / 2) ((A + i r)⁻¹ - (A - i r)⁻¹)`. -/
+`Jᵣ = (i r / 2) ((i r - A)⁻¹ - (-i r - A)⁻¹)`. -/
 noncomputable def resolventRegularizer
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) : H →L[ℂ] H :=
   regularizerCoefficient r •
@@ -86,7 +86,7 @@ theorem resolventRegularizer_isSelfAdjoint
   module
 
 /-- The bounded self-adjoint resolvent approximation
-`Aᵣ = (r² / 2) ((A - i r)⁻¹ + (A + i r)⁻¹)`. -/
+`Aᵣ = -(r² / 2) ((i r - A)⁻¹ + (-i r - A)⁻¹)`. -/
 noncomputable def boundedSelfAdjointApproximation
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) : H →L[ℂ] H :=
   approximationCoefficient r •
@@ -170,13 +170,13 @@ theorem norm_resolventRegularizer_le
   have hminus := norm_resolvent_star_imaginaryParameter_le A hA r hr y
   have hplus := norm_resolvent_imaginaryParameter_le A hA r hr y
   change
-    ‖(((r / 2 : ℝ) : ℂ) * I) •
+    ‖(-(((r / 2 : ℝ) : ℂ) * I)) •
         (nonrealResolvent A hA (star ((r : ℂ) * I))
             (star_imaginaryParameter_im_ne_zero hr) y -
           nonrealResolvent A hA ((r : ℂ) * I)
             (imaginaryParameter_im_ne_zero hr) y)‖ ≤ ‖y‖
   rw [norm_smul]
-  have hcoef : ‖(((r / 2 : ℝ) : ℂ) * I)‖ = r / 2 := by
+  have hcoef : ‖(-(((r / 2 : ℝ) : ℂ) * I))‖ = r / 2 := by
     simp [abs_of_pos hr]
   rw [hcoef]
   calc
@@ -192,13 +192,13 @@ theorem resolventRegularizer_apply_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r)
     (x : A.domain) :
     resolventRegularizer A hA r hr (x : H) =
-      (x : H) - ((1 / 2 : ℝ) : ℂ) •
+      (x : H) + ((1 / 2 : ℝ) : ℂ) •
         (nonrealResolvent A hA (star ((r : ℂ) * I))
             (star_imaginaryParameter_im_ne_zero hr) (A x) +
           nonrealResolvent A hA ((r : ℂ) * I)
             (imaginaryParameter_im_ne_zero hr) (A x)) := by
   change
-    (((r / 2 : ℝ) : ℂ) * I) •
+    (-(((r / 2 : ℝ) : ℂ) * I)) •
         (nonrealResolvent A hA (star ((r : ℂ) * I))
             (star_imaginaryParameter_im_ne_zero hr) (x : H) -
           nonrealResolvent A hA ((r : ℂ) * I)
@@ -218,7 +218,7 @@ theorem norm_resolventRegularizer_sub_le
   rw [resolventRegularizer_apply_domain A hA r hr x]
   have hminus := norm_resolvent_star_imaginaryParameter_le A hA r hr (A x)
   have hplus := norm_resolvent_imaginaryParameter_le A hA r hr (A x)
-  rw [sub_right_comm, sub_self, zero_sub, norm_neg, norm_smul]
+  rw [add_sub_cancel_left, norm_smul]
   have hhalf : ‖(((1 / 2 : ℝ) : ℂ))‖ = (1 / 2 : ℝ) := by norm_num
   rw [hhalf]
   calc

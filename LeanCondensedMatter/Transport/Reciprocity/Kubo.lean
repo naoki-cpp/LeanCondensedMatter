@@ -132,7 +132,7 @@ theorem correlation_reverse (m : M) (t : ℝ)
         (data.density (data.reverse m)).expectation
           (heisenbergEvolution U t B' * A') :=
     IsStationary.expectation_mul_heisenbergEvolution_neg U
-      (isStationary_toNormalizedExpectation_of_commute_hamiltonian
+      (isStationary_toNormalizedFunctional_of_commute_hamiltonian
         (data.system (data.reverse m)) (data.density (data.reverse m))
         (data.density_stationary (data.reverse m))) B' A' t
   calc
@@ -196,17 +196,17 @@ theorem observable_commutator_reverse (m : M) (i j : d) (t : ℝ) :
 theorem commutatorSusceptibility_reverse (m : M) (i j : d) (t : ℝ) :
     commutatorSusceptibility
       (freePropagatorGroup (data.system m)) (data.system m).hbar
-      (data.density m).toNormalizedExpectation
+      (data.density m).toNormalizedFunctional
       (data.observable m i).1 (data.observable m j).1 t 0 =
     ((data.parity i * data.parity j : ℝ) : ℂ) *
       commutatorSusceptibility
         (freePropagatorGroup (data.system (data.reverse m)))
         (data.system (data.reverse m)).hbar
-        (data.density (data.reverse m)).toNormalizedExpectation
+        (data.density (data.reverse m)).toNormalizedFunctional
         (data.observable (data.reverse m) j).1
         (data.observable (data.reverse m) i).1 t 0 := by
   simp only [commutatorSusceptibility, heisenbergEvolution_zero,
-    LieRing.of_associative_ring_bracket, DensityOperator.toNormalizedExpectation_apply]
+    LieRing.of_associative_ring_bracket, DensityOperator.toNormalizedFunctional_apply]
   rw [data.system_hbar m, data.system_hbar (data.reverse m),
     data.observable_commutator_reverse m i j t]
   ring
@@ -218,13 +218,13 @@ theorem adiabaticFrequencyDomainSusceptibility_reverse
     (m : M) (i j : d) (ω η : ℝ) :
     adiabaticFrequencyDomainSusceptibility
       (freePropagatorGroup (data.system m)) (data.system m).hbar
-      (data.density m).toNormalizedExpectation
+      (data.density m).toNormalizedFunctional
       (data.observable m i).1 (data.observable m j).1 ω η =
     ((data.parity i * data.parity j : ℝ) : ℂ) *
       adiabaticFrequencyDomainSusceptibility
         (freePropagatorGroup (data.system (data.reverse m)))
         (data.system (data.reverse m)).hbar
-        (data.density (data.reverse m)).toNormalizedExpectation
+        (data.density (data.reverse m)).toNormalizedFunctional
         (data.observable (data.reverse m) j).1 (data.observable (data.reverse m) i).1 ω η := by
   simp only [← infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
   unfold infiniteTimeAdiabaticTransform
@@ -234,7 +234,7 @@ theorem adiabaticFrequencyDomainSusceptibility_reverse
   change adiabaticFrequencyPhase ω η t *
     commutatorSusceptibility
       (freePropagatorGroup (data.system m)) (data.system m).hbar
-      (data.density m).toNormalizedExpectation
+      (data.density m).toNormalizedFunctional
       (data.observable m i).1 (data.observable m j).1 t 0 = _
   rw [data.commutatorSusceptibility_reverse m i j t]
   ring
@@ -261,20 +261,20 @@ theorem displacementForceResponse_reverse
       (ResponseChannel.ofDisplacement (data.system n).hbar (data.system n).hamiltonian.1
         (data.observable n a).1 (data.observable n b).1 1).infiniteTimeAdiabaticResponse
           (freePropagatorGroup (data.system n)) (data.system n).hbar
-          (data.density n).toNormalizedExpectation ω η / (volume.volume : ℂ)
+          (data.density n).toNormalizedFunctional ω η / (volume.volume : ℂ)
     R m i j = ((data.parity i * data.parity j : ℝ) : ℂ) * R (data.reverse m) j i := by
   intro R
   have hresponse (n : M) (a b : d) :
       R n a b = (-(Complex.I * (ω : ℂ) - (η : ℂ)) *
         adiabaticFrequencyDomainSusceptibility
           (freePropagatorGroup (data.system n)) (data.system n).hbar
-          (data.density n).toNormalizedExpectation
+          (data.density n).toNormalizedFunctional
           (data.observable n a).1 (data.observable n b).1 ω η) /
         (volume.volume : ℂ) := by
     dsimp only [R]
     rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
-      _ (data.system n) (data.density n).toNormalizedExpectation
-      (isStationary_toNormalizedExpectation_of_commute_hamiltonian
+      _ (data.system n) (data.density n).toNormalizedFunctional
+      (isStationary_toNormalizedFunctional_of_commute_hamiltonian
         (data.system n) (data.density n) (data.density_stationary n))
       (data.observable n a).1 rfl
       (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul])
@@ -317,7 +317,7 @@ noncomputable def conductivityFamily
         (finiteTimeAdiabaticTransform
           (fun t => commutatorSusceptibility
             (freePropagatorGroup (data.system m)) (data.system m).hbar
-            (data.density m).toNormalizedExpectation
+            (data.density m).toNormalizedFunctional
             (data.observable m i).1 (data.observable m j).1 t 0)
           omega eta duration +
           (data.density m).expectation (contact m i j).1) *
@@ -335,11 +335,11 @@ theorem conductivityFamily_reverse
   let c : ℂ := ((data.parity i * data.parity j : ℝ) : ℂ)
   let K := fun t => commutatorSusceptibility
     (freePropagatorGroup (data.system m)) (data.system m).hbar
-    (data.density m).toNormalizedExpectation
+    (data.density m).toNormalizedFunctional
     (data.observable m i).1 (data.observable m j).1 t 0
   let K' := fun t => commutatorSusceptibility
     (freePropagatorGroup (data.system (data.reverse m))) (data.system (data.reverse m)).hbar
-    (data.density (data.reverse m)).toNormalizedExpectation
+    (data.density (data.reverse m)).toNormalizedFunctional
     (data.observable (data.reverse m) j).1 (data.observable (data.reverse m) i).1 t 0
   have hK (t : ℝ) : K t = c * K' t :=
     data.commutatorSusceptibility_reverse m i j t

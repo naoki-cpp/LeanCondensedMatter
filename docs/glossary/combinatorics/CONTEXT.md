@@ -26,8 +26,10 @@ _Avoid_: an extra independent choice of pair orientation
 
 **Geometric crossing count**:
 The number of interleaving pairs of distinct normalized pairs. The oriented test
-`Crosses (a,b) (c,d)` means `a < c < b < d`; counting this test over ordered pairs of
-normalized pairs counts each geometric crossing once. The count depends on the ambient
+`OrientedCrosses (a,b) (c,d)` means `a < c < b < d`; counting this test over ordered pairs of
+normalized pairs counts each geometric crossing once. The symmetric relation `Crosses p q`
+means either orientation holds. See Chen et al., *Crossings and Nestings of Matchings and
+Partitions* ([arXiv:math/0501230](https://arxiv.org/abs/math/0501230)). The count depends on the ambient
 linear order, whereas the underlying pairing does not.
 _Avoid_: a permutation-invariant property under arbitrary endpoint relabeling
 

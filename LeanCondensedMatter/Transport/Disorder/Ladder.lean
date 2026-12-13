@@ -45,7 +45,7 @@ The same exact second moment owns both this map and the finite Born self-energy.
 noncomputable def retardedAdvancedLadderCLM
     (retardedGreen advancedGreen : H →L[ℂ] H) :
     (H →L[ℂ] H) →L[ℂ] (H →L[ℂ] H) :=
-  ensemble.exactSecondMomentCLM.comp
+  ensemble.secondMoment.comp
     ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) retardedGreen advancedGreen)
 
 /-- Evaluation of the finite covariance ladder is the expected operator insertion
@@ -54,7 +54,7 @@ noncomputable def retardedAdvancedLadderCLM
 theorem retardedAdvancedLadderCLM_apply
     (retardedGreen advancedGreen vertex : H →L[ℂ] H) :
     ensemble.retardedAdvancedLadderCLM retardedGreen advancedGreen vertex =
-      ensemble.exactSecondMoment (retardedGreen * vertex * advancedGreen) :=
+      ensemble.secondMoment (retardedGreen * vertex * advancedGreen) :=
   rfl
 
 end FiniteDisorderEnsemble

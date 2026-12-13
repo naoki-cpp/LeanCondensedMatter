@@ -123,6 +123,7 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       (d.componentExternalTime externalTime B)
       (d.componentOrderedDiagram B).vertexLabelSequence
       (d.componentInteractionTime σ B)
+  simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq]
   exact PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
     (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num)
     pairing localPairing (d.componentMixedPairEquiv externalTime σ)

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.OperatorTheory.Spectral.CyclicSpectral
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.Integral
 import LeanCondensedMatter.Math.OperatorTheory.POVM.Moment
 import LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus

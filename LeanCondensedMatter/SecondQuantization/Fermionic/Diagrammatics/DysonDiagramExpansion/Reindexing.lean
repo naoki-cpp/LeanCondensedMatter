@@ -46,30 +46,27 @@ theorem dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude
 
 open scoped BigOperators
 
-/-- The normalized fermionic Dyson partition-series moments are precisely the normalized
+/-- The normalized fermionic Dyson partition-series moments are precisely the
 object moments of the field-vertex Wick-diagram connected decomposition. -/
 theorem dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment
     {Label : Type*} [Fintype Label] {width : Label → ℕ}
     (heven : ∀ a, 2 ∣ width a)
     (legs : ∀ q, Fin (width q) → Common.FieldLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (g : Label → ℂ) {N : ℕ}
-    (hZ : PowerSeries.constantCoeff
+    (S : Finset (Fin N)) :
+    PowerSeries.egfCoeff
       (PowerSeries.normalizeByConstantCoeff
-        (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))) = 1) :
-    Combinatorics.powerSeriesMomentSetFunction (α := Fin N)
-        (PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))) hZ =
-      (wickDiagramMultiplicativeWeight (N := N) heven legs ε β g).normalizedObjectMoment := by
-  rw [Combinatorics.powerSeriesMomentSetFunction_eq_iff]
-  intro S
-  change
-    (S.card.factorial : ℂ) *
-        PowerSeries.coeff S.card
-          (PowerSeries.normalizeByConstantCoeff
-            (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))) =
-      ∑ d : Combinatorics.VertexDiagram (fun q => Fin (width q)) S, wickDiagramAmplitude legs ε β g d
-  rw [← dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude heven legs ε β g S]
-  rfl
+        (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
+      S.card =
+      (wickDiagramMultiplicativeWeight (N := N) heven legs ε β g).objectMoment S := by
+  rw [dysonVertexMoment_fieldInteraction_eq_sum_wickDiagramAmplitude heven legs ε β g S]
+  unfold MultiplicativeWeight.objectMoment
+  exact @Fintype.sum_equiv _ _ ℂ inferInstance
+    ((VertexDiagram.connectedDecomposition (α := Fin N)
+      (fun q => Fin (width q))).fintypeObject S) inferInstance
+    (Equiv.refl (VertexDiagram (fun q => Fin (width q)) S))
+    (fun d => wickDiagramAmplitude legs ε β g d)
+    (fun d => wickDiagramAmplitude legs ε β g d) (fun _ => rfl)
 
 end Fermionic
 end SecondQuantization

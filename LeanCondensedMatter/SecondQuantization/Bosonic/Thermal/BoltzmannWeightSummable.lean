@@ -130,17 +130,9 @@ theorem tsum_boltzmannWeight_eq_inv_det_one_sub_diagonal_exp
         : Matrix Mode Mode ℂ) =
         Matrix.diagonal (fun i => 1 - Complex.exp (-(β : ℂ) * (ε i : ℂ))) := by
     rw [← Matrix.diagonal_one, Matrix.diagonal_sub]
-  rw [hdiag, Matrix.det_diagonal]
-  rw [Complex.ofReal_prod]
+  rw [hdiag, Matrix.det_diagonal, Complex.ofReal_prod]
   simp only [Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_one,
-    Complex.ofReal_exp]
-  rw [Finset.prod_inv_distrib]
-  congr 1
-  apply Finset.prod_congr rfl
-  intro i _
-  congr 2
-  push_cast
-  ring
+    Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_neg, Finset.prod_inv_distrib]
 
 end
 

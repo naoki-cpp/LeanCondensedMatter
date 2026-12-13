@@ -1,8 +1,6 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Evolution.Interface1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.SelfAdjoint1D
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -67,18 +65,8 @@ noncomputable def continuumSchrodingerEvolution1D
         (show H.domain from ψ)
     simpa [H] using hmem
   · intro t ψ
-    have hU :=
-      LinearPMap.stoneEvolution_apply_hasDerivAt H hH
-        (show H.domain from ψ) (t / hbar)
-    have hscale : HasDerivAt (fun τ : ℝ => τ / hbar) (1 / hbar) t := by
-      simpa [div_eq_mul_inv] using (hasDerivAt_id t).mul_const hbar⁻¹
-    have hcomp := hU.scomp t hscale
-    have hcoeff : (hbar⁻¹ : ℝ) • (-Complex.I : ℂ) =
-        -(Complex.I / (hbar : ℂ)) := by
-      change ((hbar⁻¹ : ℝ) : ℂ) * (-Complex.I) = _
-      rw [show ((hbar⁻¹ : ℝ) : ℂ) = (hbar : ℂ)⁻¹ from RCLike.ofReal_inv hbar]
-      ring
-    simpa only [one_div, ← smul_assoc, hcoeff, Function.comp_def, H] using hcomp
+    exact LinearPMap.stoneEvolution_apply_hasDerivAt_div H hH
+      (show H.domain from ψ) hbar t
 
 end
 end Continuum

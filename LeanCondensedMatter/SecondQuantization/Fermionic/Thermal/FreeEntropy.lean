@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
 
 set_option linter.style.header false
@@ -25,10 +26,6 @@ open QuantumTheory
 noncomputable section
 
 variable {Mode : Type*}
-
-/-- The real Fermi–Dirac occupation of a single mode. -/
-noncomputable def fermiDiracOccupation (ε : Mode → ℝ) (β : ℝ) (i : Mode) : ℝ :=
-  (Real.exp (β * ε i) + 1)⁻¹
 
 private theorem fermiDiracOccupation_eq_exp_neg_div
     (ε : Mode → ℝ) (β : ℝ) (i : Mode) :

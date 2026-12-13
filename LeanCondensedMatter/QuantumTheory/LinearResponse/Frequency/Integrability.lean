@@ -29,7 +29,7 @@ variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
 /-- The causal extension of a measurable scalar commutator kernel is measurable. -/
 theorem measurable_retardedTimeDifferenceKernel
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H)
     (hcomm : Measurable (fun τ : ℝ =>
       commutatorSusceptibility U hbar expectation A B τ 0)) :
@@ -42,7 +42,7 @@ theorem measurable_retardedTimeDifferenceKernel
 
 /-- A uniform scalar bound for the causal bounded-operator kernel. -/
 noncomputable def retardedTimeDifferenceKernelNormBound
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) : ℝ :=
   ‖Complex.I / (hbar : ℂ)‖ *
     ‖expectation.toContinuousLinearMap‖ *
@@ -50,7 +50,7 @@ noncomputable def retardedTimeDifferenceKernelNormBound
 
 /-- Uniform norm control of the causal retarded kernel. -/
 theorem norm_retardedTimeDifferenceKernel_le
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (τ : ℝ) :
     ‖retardedTimeDifferenceKernel U hbar expectation A B τ‖ ≤
       retardedTimeDifferenceKernelNormBound hbar expectation A B := by
@@ -78,7 +78,7 @@ theorem integrableOn_adiabaticFrequencyPhase_Ioi
   exact integrableOn_exp_mul_complex_Ioi hre c
 
 private theorem adiabaticFrequencySusceptibilityIntegrand_eq_indicator
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (omega eta : ℝ) :
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta =
       (Ici (0 : ℝ)).indicator
@@ -92,7 +92,7 @@ private theorem adiabaticFrequencySusceptibilityIntegrand_eq_indicator
 
 /-- A measurable scalar kernel of bounded observables is integrable at positive switching rate. -/
 theorem adiabaticIntegrable_of_pos
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η)
     (hMeas : Measurable (retardedTimeDifferenceKernel U hbar expectation A B)) :
     AdiabaticIntegrable U hbar expectation A B ω η := by
@@ -119,7 +119,7 @@ theorem adiabaticIntegrable_of_pos
 
 /-- Causality reduces the fixed-rate frequency integrand to the open positive half-line. -/
 theorem integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (omega eta : ℝ) :
     (∫ τ : ℝ,
         adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B omega eta τ) =

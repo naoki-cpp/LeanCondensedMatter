@@ -89,22 +89,6 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntr
       polarFourierFirstCosineAngularKernel (p * radius / hbar) • harmonics.firstCosine +
       polarFourierSecondCosineAngularKernel (p * radius / hbar) • harmonics.secondCosine)
 
-private theorem continuous_weighted_harmonicEntries
-    (h : ℝ → AngularHarmonicCoefficients Matrix2) (i j : Fin 2)
-    {k0 k1 k2 : ℝ → ℂ}
-    (hk0 : Continuous k0) (hk1 : Continuous k1) (hk2 : Continuous k2)
-    (hc0 : Continuous fun p => (h p).constant i j)
-    (hc1 : Continuous fun p => (h p).firstCosine i j)
-    (hc2 : Continuous fun p => (h p).secondCosine i j) :
-    Continuous fun p : ℝ =>
-      ((p : ℂ) • (k0 p • (h p).constant + k1 p • (h p).firstCosine +
-        k2 p • (h p).secondCosine)) i j := by
-  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  exact Complex.continuous_ofReal.mul
-    (((hk0.mul hc0).add (hk1.mul hc1)).add (hk2.mul hc2))
-
-set_option maxHeartbeats 800000 in
--- Checking the expanded matrix entries requires extra elaboration budget in Lean 4.36.
 private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
     {aL bL dL aR bR dR k0 k1 k2 : ℝ → ℂ}
     (coefficients : InPlaneCoefficientVector) (i j : Fin 2)
@@ -116,31 +100,38 @@ private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
         (aR p) (bR p) (dR p) coefficients
       ((p : ℂ) • (k0 p • h.constant + k1 p • h.firstCosine +
         k2 p • h.secondCosine)) i j := by
+  let h (p : ℝ) := polarPauliInPlaneHarmonics (aL p) (bL p) (dL p)
+    (aR p) (bR p) (dR p) coefficients
   have hc (z : ℂ) : Continuous (fun _ : ℝ => z) := continuous_const
+  have hmat (M : Matrix2) : Continuous (fun _ : ℝ => M) := continuous_const
   have hc0 := (haL.mul haR).sub (hdL.mul hdR)
   have hcxy := (hc Complex.I).mul ((haR.mul hdL).sub (haL.mul hdR))
   have hscalar := (haR.mul hbL).add (haL.mul hbR)
   have hscalarMix := (hbR.mul hdL).sub (hbL.mul hdR)
   have hmass := (hbR.mul hdL).add (hbL.mul hdR)
   have hmassMix := (haL.mul hbR).sub (haR.mul hbL)
-  refine continuous_weighted_harmonicEntries
-    (fun p => polarPauliInPlaneHarmonics (aL p) (bL p) (dL p)
-      (aR p) (bR p) (dR p) coefficients) i j hk0 hk1 hk2 ?_ ?_ ?_
-  · simp only [polarPauliInPlaneHarmonics, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    exact (((hc0.mul (hc (coefficients 0))).sub
-      (hcxy.mul (hc (coefficients 1)))).mul (hc (sigmaX i j))).add
+  have h0 : Continuous (fun p => (h p).constant) :=
+    (((hc0.mul (hc (coefficients 0))).sub
+      (hcxy.mul (hc (coefficients 1)))).smul (hmat sigmaX)).add
       (((hcxy.mul (hc (coefficients 0))).add
-        (hc0.mul (hc (coefficients 1)))).mul (hc (sigmaY i j)))
-  · simp only [polarPauliInPlaneHarmonics, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    exact (((hscalar.mul (hc (coefficients 0))).sub
-      (((hc Complex.I).mul hscalarMix).mul (hc (coefficients 1)))).mul
-        (hc ((1 : Matrix2) i j))).add
+        (hc0.mul (hc (coefficients 1)))).smul (hmat sigmaY))
+  have h1 : Continuous (fun p => (h p).firstCosine) :=
+    (((hscalar.mul (hc (coefficients 0))).sub
+      (((hc Complex.I).mul hscalarMix).mul (hc (coefficients 1)))).smul
+        (hmat (1 : Matrix2))).add
       (((hmass.mul (hc (coefficients 0))).sub
-        (((hc Complex.I).mul hmassMix).mul (hc (coefficients 1)))).mul
-          (hc (sigmaZ i j)))
-  · simp only [polarPauliInPlaneHarmonics, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-    exact (((hbL.mul hbR).mul (hc (coefficients 0))).mul (hc (sigmaX i j))).sub
-      (((hbL.mul hbR).mul (hc (coefficients 1))).mul (hc (sigmaY i j)))
+        (((hc Complex.I).mul hmassMix).mul (hc (coefficients 1)))).smul
+          (hmat sigmaZ))
+  have h2 : Continuous (fun p => (h p).secondCosine) :=
+    (((hbL.mul hbR).mul (hc (coefficients 0))).smul (hmat sigmaX)).sub
+      (((hbL.mul hbR).mul (hc (coefficients 1))).smul (hmat sigmaY))
+  have hw : Continuous (fun p : ℝ =>
+      (p : ℂ) • (k0 p • (h p).constant + k1 p • (h p).firstCosine +
+        k2 p • (h p).secondCosine)) :=
+    Complex.continuous_ofReal.smul (((hk0.smul h0).add (hk1.smul h1)).add (hk2.smul h2))
+  have heval : Continuous (fun M : Matrix2 => M i j) :=
+    (continuous_apply j).comp (continuous_apply i)
+  exact heval.comp hw
 
 /-- In the finite-broadening finite-cutoff regime, every Gaussian-crossed radial current
 entry kernel is continuous in radial momentum. -/
@@ -205,7 +196,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentB
     v m probeEnergy broadening disorderStrength hbar pMax
   let vertex : Matrix2 := factor • directionPauli source
   fun i j =>
-    finiteCutoffPhysicalMomentumPolarFourier hbar pMax
+    finiteCutoffMomentumPolarInverseFourier hbar pMax
       (fun p θ =>
         (finiteCutoffContinuumBornDysonGreenMatrix
             .advanced v m (p * Real.cos θ) (p * Real.sin θ)
@@ -547,7 +538,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
     simpa [coefficients] using
       (gaussianCrossedCurrentCoefficientVector_vertex source factor)
   change
-    finiteCutoffPhysicalMomentumPolarFourier hbar pMax
+    finiteCutoffMomentumPolarInverseFourier hbar pMax
       (fun p θ =>
         (finiteCutoffContinuumBornDysonGreenMatrix
             .advanced v m (p * Real.cos θ) (p * Real.sin θ)
@@ -579,7 +570,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
     finiteCutoffContinuumBornDysonRadialPauliData,
     factor, coefficients, harmonics, entryHarmonics, AngularHarmonicCoefficients.map,
     advanced, retarded] using
-    (finiteCutoffPhysicalMomentumPolarFourier_polarPoint2D_harmonics
+    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics
       hbar pMax radius angle (entryHarmonics i j))
 
 

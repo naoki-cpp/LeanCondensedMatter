@@ -5,6 +5,11 @@ Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.Translation
 import LeanCondensedMatter.Math.LinearAlgebra.AffineSpace.Translation
+import Mathlib.Algebra.Module.Submodule.Equiv
+import Mathlib.Algebra.Module.ZLattice.Basic
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Topology.Algebra.OpenSubgroup
+import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.Analysis.Normed.Affine.MazurUlam
 import Mathlib.GroupTheory.QuotientGroup.Basic
 
@@ -22,23 +27,29 @@ semidirect-product decomposition is assumed.
 
 namespace LeanCondensedMatter.Crystal
 
-/-- The full linear-isometry symmetry group of an integral translation lattice.
-Unlike the point group of a labeled atomic configuration, this only depends on
-the lattice and is therefore unaffected by symmetry breaking in the motif. -/
-def latticePointGroup {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (L : Submodule ℤ V) : Subgroup (V ≃ₗᵢ[ℝ] V) where
-  carrier := {g | ∀ v : V, g v ∈ L ↔ v ∈ L}
-  one_mem' := by
-    intro v
-    rfl
-  mul_mem' := by
-    intro g h hg hh v
-    change g (h v) ∈ L ↔ v ∈ L
-    exact (hg (h v)).trans (hh v)
-  inv_mem' := by
-    intro g hg v
-    simpa using (hg (g⁻¹ v)).symm
+section LatticeStabilizer
 
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+open scoped Pointwise
+
+/-- Ambient linear isometries act on vectors by evaluation. -/
+local instance linearIsometryMulAction : MulAction (V ≃ₗᵢ[ℝ] V) V where
+  smul g x := g x
+  one_smul _ := rfl
+  mul_smul _ _ _ := rfl
+
+/-- The setwise stabilizer of an integral submodule under ambient linear isometries.
+For a full Euclidean lattice this is its Bravais group, independent of the atomic motif. -/
+def latticePointGroup (L : Submodule ℤ V) : Subgroup (V ≃ₗᵢ[ℝ] V) :=
+  MulAction.stabilizer (V ≃ₗᵢ[ℝ] V) (L : Set V)
+
+@[simp]
+theorem mem_latticePointGroup {L : Submodule ℤ V} {g : V ≃ₗᵢ[ℝ] V} :
+    g ∈ latticePointGroup L ↔ ∀ v : V, g v ∈ L ↔ v ∈ L :=
+  MulAction.mem_stabilizer_set
+
+end LatticeStabilizer
 
 namespace latticePointGroup
 
@@ -46,22 +57,12 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- Restrict a linear isometry preserving an integral lattice to an integral-linear
 automorphism of the lattice itself. No lattice basis is required. -/
-def restrict (L : Submodule ℤ V) (g : latticePointGroup L) : L ≃ₗ[ℤ] L where
-  toFun v := ⟨(g : V ≃ₗᵢ[ℝ] V) v, (g.property v).2 v.property⟩
-  invFun v := ⟨((g⁻¹ : latticePointGroup L) : V ≃ₗᵢ[ℝ] V) v,
-    ((g⁻¹ : latticePointGroup L).property v).2 v.property⟩
-  left_inv v := by
-    apply Subtype.ext
-    simp
-  right_inv v := by
-    apply Subtype.ext
-    simp
-  map_add' x y := by
-    apply Subtype.ext
-    simp
-  map_smul' n x := by
-    apply Subtype.ext
-    simp
+def restrict (L : Submodule ℤ V) (g : latticePointGroup L) : L ≃ₗ[ℤ] L := by
+  let f := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.restrictScalars ℤ
+  refine f.ofSubmodules L L ?_
+  ext x
+  rw [Submodule.mem_map_equiv]
+  exact mem_latticePointGroup.mp (g⁻¹ : latticePointGroup L).property x
 
 /-- The canonical integral-linear representation of the intrinsic lattice point group. -/
 def representation (L : Submodule ℤ V) : latticePointGroup L →* (L ≃ₗ[ℤ] L) where
@@ -72,6 +73,68 @@ def representation (L : Submodule ℤ V) : latticePointGroup L →* (L ≃ₗ[�
   map_mul' g h := by
     ext v
     rfl
+
+/-- Restriction to a spanning integral submodule is faithful, since real-linear
+maps are determined by their values on any real spanning set. -/
+theorem representation_injective (L : Submodule ℤ V)
+    (hspan : Submodule.span ℝ (L : Set V) = ⊤) :
+    Function.Injective (representation L) := by
+  intro g h hgh
+  have heq : (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap =
+      (h : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap := by
+    apply LinearMap.ext_on hspan
+    intro x hx
+    exact congrArg Subtype.val (DFunLike.congr_fun hgh (⟨x, hx⟩ : L))
+  apply Subtype.ext
+  apply LinearIsometryEquiv.ext
+  intro x
+  exact LinearMap.congr_fun heq x
+
+/-- The point group of a spanning integral submodule is isomorphic to the
+image of its integral representation, without choosing a basis. -/
+noncomputable def representationEquivRange (L : Submodule ℤ V)
+    (hspan : Submodule.span ℝ (L : Set V) = ⊤) :
+    latticePointGroup L ≃* (representation L).range :=
+  MonoidHom.ofInjective (representation_injective L hspan)
+
+/-- A discrete integral submodule of a finite-dimensional real normed space
+has only finitely many vectors of bounded norm. -/
+theorem finite_lattice_vectors_norm_le [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] (R : ℝ) :
+    {x : L | ‖x‖ ≤ R}.Finite := by
+  have hClosed : IsClosed (L : Set V) := by
+    change IsClosed ((L.toAddSubgroup : AddSubgroup V) : Set V)
+    infer_instance
+  letI : ProperSpace L := ProperSpace.of_isClosed hClosed
+  have hCompact : IsCompact (Metric.closedBall (0 : L) R) :=
+    isCompact_closedBall (0 : L) R
+  have hFinite := hCompact.finite_of_discrete
+  simpa only [Metric.closedBall, Set.mem_ofPred_eq, dist_zero_right] using hFinite
+
+/-- The point group of a full discrete lattice is finite. An isometry is
+determined by the images of the finitely many basis vectors, each lying in
+a finite bounded subset of the lattice. This argument is independent of rank. -/
+theorem finite [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] :
+    Finite (latticePointGroup L) := by
+  classical
+  letI : Module.Finite ℤ L := ZLattice.module_finite ℝ L
+  letI : Module.Free ℤ L := ZLattice.module_free ℝ L
+  let b := Module.Free.chooseBasis ℤ L
+  letI : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
+  letI (i : Module.Free.ChooseBasisIndex ℤ L) : Finite {x : L // ‖x‖ ≤ ‖b i‖} :=
+    Set.finite_coe_iff.mpr (finite_lattice_vectors_norm_le L ‖b i‖)
+  let f : latticePointGroup L → (i : Module.Free.ChooseBasisIndex ℤ L) →
+      {x : L // ‖x‖ ≤ ‖b i‖} :=
+    fun g i => ⟨restrict L g (b i), by
+      change ‖(g : V ≃ₗᵢ[ℝ] V) (↑(b i) : V)‖ ≤ ‖(↑(b i) : V)‖
+      rw [(g : V ≃ₗᵢ[ℝ] V).norm_map]⟩
+  apply Finite.of_injective f
+  intro g h hgh
+  apply representation_injective L (IsZLattice.span_top (K := ℝ) (L := L))
+  apply b.ext'
+  intro i
+  exact congrArg Subtype.val (congrFun hgh i)
 
 end latticePointGroup
 

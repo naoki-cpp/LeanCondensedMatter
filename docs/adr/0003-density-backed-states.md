@@ -25,7 +25,7 @@ self-adjoint observable does not supply the Born measurement postulate.
 
 Gibbs lower bounds, attainment by the Gibbs state, and uniqueness of the minimizer are distinct
 results with explicit hypotheses; see the [variational theorem](../../LeanCondensedMatter/QuantumTheory/Gibbs/Variational.lean)
-and [minimizer uniqueness](../../LeanCondensedMatter/QuantumTheory/Gibbs/MinimizerUniqueness.lean).
+and the minimizer-uniqueness theorem in the same module.
 Do not require a competing density state to commute with the Hamiltonian merely to compare
 their free energies.
 

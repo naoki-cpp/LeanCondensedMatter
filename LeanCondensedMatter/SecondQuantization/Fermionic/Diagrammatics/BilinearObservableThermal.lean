@@ -46,8 +46,7 @@ private theorem constantCoeff_externalInsertionVertexDysonSeries_observablePair
     PowerSeries.constantCoeff (externalInsertionVertexDysonSeries (E := 1) ε β μ g
         (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)) =
       Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β
-        ((externalFieldOperator ε τ (.creation i)).comp
-          (externalFieldOperator ε τ (.annihilation j))) := by
+        ((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) := by
   classical
   letI : Unique (Fin 0 → Common.QuarticVertexLabel Mode) := Pi.uniqueOfIsEmpty _
   rw [externalInsertionVertexDysonSeries, PowerSeries.constantCoeff_mk,
@@ -59,7 +58,7 @@ private theorem constantCoeff_externalInsertionVertexDysonSeries_observablePair
     simp [Common.twoPointExternalTimes]
   rw [ht, externalInsertionMixedTimeOrderedVertexComp,
     externalInsertionMixedAtomicOrderSign_twoPoint, Common.orderedExternalInsertionTimedEvents_two_zero]
-  simp [twoPointExternalOrderSign, externalInsertionTimedEventOperator, Module.End.mul_eq_comp]
+  simp [twoPointExternalOrderSign, externalInsertionTimedEventOperator]
 
 private theorem constantCoeff_normalizedSingleObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ : ℝ) (hβ : 0 ≤ β)

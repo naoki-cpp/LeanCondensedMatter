@@ -2,7 +2,6 @@ import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.QuantumTheory.PeierlsLattice
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
-import Mathlib.Analysis.Matrix.Hermitian
 
 set_option linter.style.header false
 
@@ -14,11 +13,9 @@ arbitrary locally finite lattice. Here the site type is explicitly finite. The c
 identifies that exterior Fock representation with the occupation-subset representation, and the
 finite-Hilbert transport turns every algebraic endomorphism into a bounded operator.
 
-Both representation changes are algebra equivalences: conjugation by the occupation/exterior
-linear equivalence, followed in finite dimensions by the canonical algebraic-to-bounded Hilbert
-transport. Their composition therefore preserves linear combinations, identity, and composition
-without coordinate-level proofs. Matrix-unit actions on singleton states and adjoint
-identities are included in the same bounded realization.
+The one-body Lie homomorphism and matrix-unit identities are supplied by the
+algebraic Fock finite-Hilbert realization. This module specializes that realization
+to hopping Hamiltonians, bond currents, Peierls coupling and site relabeling.
 
 The resulting Hilbert space contains all occupation sectors of the finite site cutoff. No fixed
 particle-number sector is required for boundedness because the complete finite-lattice fermionic
@@ -50,44 +47,26 @@ section FiniteLattice
 
 variable [Fintype Site]
 
-/-- Finite-lattice second quantization as a complex-linear Lie algebra homomorphism.
-It preserves commutators, not products, on the full finite Hilbert Fock space. -/
-noncomputable def boundedOneBodyOperator :
-    ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) →ₗ⁅ℂ⁆
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) where
-  toLinearMap := (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Site) Finsupp.basisSingleOne).toLinearMap.comp
-    (AlgebraicFock.dGammaLieHom ((Site →₀ ℂ))).toLinearMap
-  map_lie' := by
-    intro S T
-    let F := AlgebraicFock.finiteHilbertOperatorAlgEquiv
-      (Mode := Site) (Finsupp.basisSingleOne : Module.Basis Site ℂ (Site →₀ ℂ))
-    change F (AlgebraicFock.dGamma (Site →₀ ℂ) ⁅S, T⁆) =
-      ⁅F (AlgebraicFock.dGamma (Site →₀ ℂ) S),
-        F (AlgebraicFock.dGamma (Site →₀ ℂ) T)⁆
-    rw [← AlgebraicFock.dGamma_lie]
-    simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
-
-
 /-- Bounded many-particle hopping Hamiltonian on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedHoppingHamiltonian (K : LocallyFiniteOperator ℂ Site) :
+noncomputable def boundedHoppingHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
-  boundedOneBodyOperator K.operator
+  boundedOneBodyOperator K
 
 /-- Bounded oriented bond-current observable on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
+noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (x y : Site) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y)
 
 /-- Bounded Peierls-coupled link Hamiltonian on the finite-lattice Hilbert Fock space. -/
-noncomputable def boundedPeierlsBondHamiltonian (K : LocallyFiniteOperator ℂ Site)
+noncomputable def boundedPeierlsBondHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
     FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
   boundedOneBodyOperator (K.peierlsBondHamiltonian ℏ q x y A)
 
 /-- The Peierls derivative/current equivalence survives the finite-dimensional bounded transport. -/
 theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
-    (K : LocallyFiniteOperator ℂ Site) (ℏ q : ℂ) (x y : Site) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (x y : Site) :
     HasAlgebraicDerivAt (boundedPeierlsBondHamiltonian K ℏ q x y)
       (-boundedBondCurrent ℏ q K x y) 0 := by
   change HasAlgebraicDerivAt
@@ -98,115 +77,43 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
       (boundedOneBodyOperator (Site := Site)).toLinearMap
 
 /-- Reversing a bond negates its bounded current observable. -/
-theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : LocallyFiniteOperator ℂ Site)
+theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (x y : Site) :
     boundedBondCurrent ℏ q K y x = -boundedBondCurrent ℏ q K x y := by
   change boundedOneBodyOperator (peierlsCoupling ℏ q • K.bondOperator y x) =
     -boundedOneBodyOperator (peierlsCoupling ℏ q • K.bondOperator x y)
   rw [K.bondOperator_swap x y, smul_neg, map_neg]
 
-/-! ## Matrix units and adjoints -/
-
-/-- The bounded matrix-unit realization is the finite-Hilbert creation-annihilation bilinear. -/
-private theorem boundedOneBodyMatrixUnit_eq_create_comp_annihilate (x y : Site) :
-    boundedOneBodyOperator (Finsupp.matrixUnit x y) =
-      finiteHilbertCreate x * finiteHilbertAnnihilate y := by
-  change Common.finiteHilbertOperatorAlgEquiv
-      (AlgebraicFock.occupationConjugate (Finsupp.basisSingleOne : Module.Basis Site ℂ (Site →₀ ℂ))
-        (AlgebraicFock.dGamma ((Site →₀ ℂ)) (Finsupp.matrixUnit x y))) = _
-  rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit,
-    finiteHilbertCreate, finiteHilbertAnnihilate]
-  exact map_mul (Common.finiteHilbertOperatorAlgEquiv (Config := Occupation Site))
-      (create x) (annihilate y)
-
-/-- On the one-particle occupation basis, the bounded second-quantized matrix unit sends the
-singleton state at `y` to the singleton state at `x`. -/
-@[simp]
-theorem boundedOneBodyMatrixUnit_apply_singleton (x y : Site) :
-    boundedOneBodyOperator (Finsupp.matrixUnit x y)
-        (Common.finiteHilbertBasisState ({y} : Occupation Site)) =
-      Common.finiteHilbertBasisState ({x} : Occupation Site) := by
-  rw [boundedOneBodyMatrixUnit_eq_create_comp_annihilate]
-  change finiteHilbertCreate x
-      (finiteHilbertAnnihilate y
-        (Common.finiteHilbertBasisState ({y} : Occupation Site))) = _
-  have hy : fermionSign y ({y} : Occupation Site) = 1 := by
-    calc
-      fermionSign y ({y} : Occupation Site) =
-          fermionSign y (insertOccupation y (vacuum : Occupation Site)) := by
-        simp [insertOccupation, vacuum]
-      _ = fermionSign y (vacuum : Occupation Site) :=
-        fermionSign_insertOccupation_of_not_lt (lt_irrefl y)
-      _ = 1 := fermionSign_vacuum y
-  rw [finiteHilbertAnnihilate_basisState_of_mem (by simp), hy]
-  simp only [Int.cast_one, one_smul]
-  rw [finiteHilbertCreate_basisState_of_not_mem (by simp [removeOccupation])]
-  simp [fermionSign, removeOccupation, insertOccupation]
-
-/-- A bounded second-quantized matrix unit kills a one-particle singleton state whose occupied site
-is not its source site. -/
-@[simp]
-theorem boundedOneBodyMatrixUnit_apply_singleton_of_ne (x y z : Site) (h : z ≠ y) :
-    boundedOneBodyOperator (Finsupp.matrixUnit x y)
-        (Common.finiteHilbertBasisState ({z} : Occupation Site)) = 0 := by
-  rw [boundedOneBodyMatrixUnit_eq_create_comp_annihilate]
-  change finiteHilbertCreate x
-      (finiteHilbertAnnihilate y
-        (Common.finiteHilbertBasisState ({z} : Occupation Site))) = 0
-  rw [finiteHilbertAnnihilate_basisState_of_not_mem]
-  · exact map_zero _
-  · simpa [eq_comm] using h
-
-/-- Taking the Hilbert-space adjoint reverses the oriented one-particle matrix unit. -/
-@[simp]
-theorem star_boundedOneBodyMatrixUnit (x y : Site) :
-    star (boundedOneBodyOperator (Finsupp.matrixUnit x y)) = boundedOneBodyOperator (Finsupp.matrixUnit y x) := by
-  rw [boundedOneBodyMatrixUnit_eq_create_comp_annihilate,
-    boundedOneBodyMatrixUnit_eq_create_comp_annihilate]
-  rw [star_mul, star_finiteHilbertAnnihilate, star_finiteHilbertCreate]
-
-/-- A Hermitian coefficient matrix yields a self-adjoint Fock observable for any
-assignment of its labels to modes. No injectivity of the assignment is needed. -/
-theorem isSelfAdjoint_sum_boundedOneBodyMatrixUnit
-    {Label : Type*} [Fintype Label] (site : Label → Site)
-    (A : Matrix Label Label ℂ) (hA : A.IsHermitian) :
-    IsSelfAdjoint
-      (∑ i : Label, ∑ j : Label, A i j • boundedOneBodyOperator (Finsupp.matrixUnit (site i) (site j))) := by
-  have hentry (i j : Label) : star (A j i) = A i j := by
-    have h := congrArg (fun B : Matrix Label Label ℂ => B i j) hA.star_eq
-    simpa [Matrix.conjTranspose_apply] using h
-  rw [isSelfAdjoint_iff]
-  simp only [star_sum, star_smul, star_boundedOneBodyMatrixUnit]
-  rw [Finset.sum_comm]
-  simp_rw [hentry]
-
 /-- The existing finite-lattice hopping Hamiltonian is self-adjoint whenever
 its one-particle hopping amplitudes are Hermitian. -/
 theorem isSelfAdjoint_boundedHoppingHamiltonian
-    (K : LocallyFiniteOperator ℂ Site) (hK : K.HasHermitianAmplitudes) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.HasHermitianAmplitudes) :
     IsSelfAdjoint (boundedHoppingHamiltonian K) := by
   rw [isSelfAdjoint_iff]
   apply AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix
   intro i j
-  change star (K.operator (Finsupp.single j 1) i) =
-    K.operator (Finsupp.single i 1) j
-  simp only [LocallyFiniteOperator.operator_single, one_smul]
+  change star (K (Finsupp.single j 1) i) =
+    K (Finsupp.single i 1) j
   exact hK i j
 
 /-- The finite hopping Hamiltonian is the amplitude-weighted sum of bounded
 second-quantized matrix units. -/
-theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : LocallyFiniteOperator ℂ Site) :
+theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     boundedHoppingHamiltonian K =
       ∑ x : Site, ∑ y : Site, K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) := by
-  change boundedOneBodyOperator K.operator = _
-  rw [Finsupp.eq_sum_matrixUnit K.operator]
-  simp only [LocallyFiniteOperator.operator_single, one_smul,
-    LocallyFiniteOperator.amplitude, map_sum, map_smul]
+  change boundedOneBodyOperator K = _
+  calc
+    boundedOneBodyOperator K =
+        boundedOneBodyOperator (∑ x : Site, ∑ y : Site,
+          K (Finsupp.single y 1) x • Finsupp.matrixUnit x y) :=
+      congrArg (fun A => boundedOneBodyOperator (Site := Site) A) (Finsupp.eq_sum_matrixUnit K)
+    _ = _ := by
+      simp only [LinearMap.amplitude, map_sum, map_smul]
 
 /-- A site relabeling that preserves the hopping amplitudes fixes the full
 finite fermionic hopping Hamiltonian, not only its one-particle matrix. -/
 theorem boundedHoppingHamiltonian_siteCovariance
-    (K : LocallyFiniteOperator ℂ Site) (p : Equiv.Perm Site)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (p : Equiv.Perm Site)
     (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
       (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
     (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
@@ -242,7 +149,7 @@ theorem exists_unitary_sitePermutation
     change Common.finiteHilbertFockEquiv (Common.basisState i) =
       Common.finiteHilbertBasisState i
     exact Common.finiteHilbertFockEquiv_basisState i
-  have hket (i : Site) : f (latticeKet i) = latticeKet (p i) :=
+  have hket (i : Site) : f (Finsupp.single i (1 : ℂ)) = Finsupp.single (p i) (1 : ℂ) :=
     Finsupp.domLCongr_single p i (1 : ℂ)
   have hf : e.toLinearEquiv.toLinearMap.comp j.toLinearMap = j.toLinearMap.comp f := by
     apply b₀.ext
@@ -255,18 +162,18 @@ theorem exists_unitary_sitePermutation
       f.comp (Finsupp.matrixUnit x y) = (Finsupp.matrixUnit (p x) (p y)).comp f := by
     apply b₀.ext
     intro z
-    change f (Finsupp.matrixUnit x y (latticeKet z)) =
-      Finsupp.matrixUnit (p x) (p y) (f (latticeKet z))
-    change f (Finsupp.single x (latticeKet z y)) =
-      Finsupp.single (p x) (f (latticeKet z) (p y))
+    change f (Finsupp.matrixUnit x y (Finsupp.single z (1 : ℂ))) =
+      Finsupp.matrixUnit (p x) (p y) (f (Finsupp.single z (1 : ℂ)))
+    change f (Finsupp.single x ((Finsupp.single z (1 : ℂ)) y)) =
+      Finsupp.single (p x) (f (Finsupp.single z (1 : ℂ)) (p y))
     rw [hket z]
     by_cases h : z = y
     · subst z
-      simp only [latticeKet, Finsupp.single_eq_same]
+      simp only [Finsupp.single_eq_same]
       exact hket x
     · have hyz : y ≠ z := Ne.symm h
       have hp : p y ≠ p z := fun heq => hyz (p.injective heq)
-      simp [latticeKet, Finsupp.single_eq_of_ne hyz,
+      simp [Finsupp.single_eq_of_ne hyz,
         Finsupp.single_eq_of_ne hp]
   refine ⟨AlgebraicFock.finiteHilbertMap b b e, ?_⟩
   intro x y

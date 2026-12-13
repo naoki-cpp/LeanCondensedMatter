@@ -57,9 +57,9 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_
   simpa [finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary] using
     tendsto_inPlaneLadderDeterminant hrung
 
-/-- A nonzero boundary determinant implies finite-`η` ladder regularity for all sufficiently small
+/-- A nonzero boundary determinant implies invertibility of the shifted finite-`η` ladder operator for all sufficiently small
 positive broadenings. -/
-theorem eventually_finiteCutoffContinuumBornDysonLadderRegular_broadening_zero_of_boundary_realRenormalization_lt_one
+theorem eventually_isUnit_finiteCutoffContinuumBornDysonLadderShift_broadening_zero_of_boundary_realRenormalization_lt_one
     (regime : FixedCutoffMetallicBornRegime)
     (hrenorm :
       finiteCutoffContinuumBornBoundaryRealRenormalization
@@ -68,13 +68,14 @@ theorem eventually_finiteCutoffContinuumBornDysonLadderRegular_broadening_zero_o
       finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
         regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠ 0) :
     ∀ᶠ broadening : ℝ in nhdsWithin 0 (Set.Ioi 0),
-      finiteCutoffContinuumBornDysonLadderRegular
-        regime.v regime.m regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax := by
+      IsUnit (1 - inPlaneLadderCLM
+        (finiteCutoffContinuumBornDysonCurrentRungVector
+          regime.v regime.m regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax)) := by
   have hdetLimit :=
     tendsto_finiteCutoffContinuumBornDysonLadderDeterminant_broadening_zero_of_boundary_realRenormalization_lt_one
       regime hrenorm
   filter_upwards [hdetLimit.eventually_ne hdet] with broadening hbroadening
-  exact hbroadening
+  exact (inPlaneLadderShift_isUnit_iff _).mpr hbroadening
 
 /-- The solved in-plane ladder vector converges at fixed disorder whenever the boundary determinant
 is nonzero. -/

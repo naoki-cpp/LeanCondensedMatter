@@ -38,24 +38,24 @@ is the torque dipole. A supplied velocity representation
 may be substituted for the Heisenberg derivative of position only after proving
 their equality. This identity concerns the retarded kernel, not contact variation. -/
 theorem retardedSusceptibility_properCurrent_eq_add
-    (expectation : NormalizedExpectation H) (source : H →L[ℂ] H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
     (h X m : A) (t s : ℝ) :
     retardedSusceptibility U hbar expectation
       (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =
       retardedSusceptibility U hbar expectation
         (realize (LinearMap.symmetrizedProduct (K := ℂ)
-          (QuantumTheory.ConservationLaw.heisenbergEvolution hbar h X) m)) source t s +
+          (QuantumTheory.ConservationLaw.heisenbergDerivation hbar h X) m)) source t s +
       retardedSusceptibility U hbar expectation
         (realize (LinearMap.symmetrizedProduct (K := ℂ) X
-          (QuantumTheory.ConservationLaw.heisenbergEvolution hbar h m))) source t s := by
+          (QuantumTheory.ConservationLaw.heisenbergDerivation hbar h m))) source t s := by
   rw [QuantumTheory.ConservationLaw.dipoleDerivative_eq_transport_add_sourceMoment, map_add]
-  exact (retardedSusceptibilityMeasuredLinearMap U hbar expectation source t s).map_add _ _
+  exact ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip source).map_add _ _
 
 /-- Retarded response of a realized flux, linear in the test object. -/
 def fluxRetardedResponse
-    (expectation : NormalizedExpectation H) (source : H →L[ℂ] H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
     (Φ : Test →ₗ[ℂ] A) (t s : ℝ) : Test →ₗ[ℂ] ℂ :=
-  (retardedSusceptibilityMeasuredLinearMap U hbar expectation source t s).comp
+  ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip source).comp
     (realize.comp Φ)
 
 /-- Response channel for a corrected current component with independent source and variation. -/
@@ -69,7 +69,7 @@ def correctedCurrentResponseChannel
 /-- On exact differentials the retarded flux response splits into symmetric and correction
 contributions for any linear realization of the current. -/
 theorem fluxRetardedResponse_eq_symmetrized_add_correction
-    (expectation : NormalizedExpectation H) (source : H →L[ℂ] H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
     (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A)
     (velocity m : A) (N : OneForm →ₗ[ℂ] A)
     (hΦ : Φ = (_root_.ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N).comp d)
@@ -85,7 +85,7 @@ theorem fluxRetardedResponse_eq_symmetrized_add_correction
 
 /-- Commuting localizers have no localization-correction response. -/
 theorem fluxRetardedResponse_eq_symmetrized_of_commutes
-    (expectation : NormalizedExpectation H) (source : H →L[ℂ] H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
     (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A)
     (velocity m : A) (N : OneForm →ₗ[ℂ] A)
     (hΦ : Φ = (_root_.ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N).comp d)
@@ -101,7 +101,7 @@ theorem fluxRetardedResponse_eq_symmetrized_of_commutes
 
 /-- Scalar transported quantities have no localization-correction response. -/
 theorem fluxRetardedResponse_eq_symmetrized_smul_one
-    (expectation : NormalizedExpectation H) (source : H →L[ℂ] H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
     (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A)
     (velocity : A) (N : OneForm →ₗ[ℂ] A) (q : ℂ)
     (hΦ : Φ = (_root_.ConservationLaw.nestedSymmetrizedCurrentFlux velocity (q • 1) N).comp d)

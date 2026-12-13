@@ -37,40 +37,31 @@ namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-/-- The exact finite disorder average inherits the signed-regulator Herglotz identity. -/
-private theorem im_inner_averagedGreenOfRegulator_apply_self
+/-- The imaginary part of the averaged resolvent quadratic form is the weighted sum of the
+configuration identities in the convention `G(z) = (z - H)⁻¹`. -/
+theorem im_inner_self_averagedGreenOfRegulator_apply
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) (v : H) :
-    (inner ℂ (ensemble.averagedGreenOfRegulator energy regulator v) v).im =
-      regulator *
+    (inner ℂ v (ensemble.averagedGreenOfRegulator energy regulator v)).im =
+      -regulator *
         ∑ ω, ensemble.probability ω *
           ‖ensemble.configurationGreenOfRegulator energy regulator ω v‖ ^ 2 := by
-  have hinner :
-      inner ℂ (ensemble.averagedGreenOfRegulator energy regulator v) v =
-        ∑ ω, (ensemble.probability ω : ℂ) *
-          inner ℂ (ensemble.configurationGreenOfRegulator energy regulator ω v) v := by
-    change inner ℂ ((∑ ω, (ensemble.probability ω : ℂ) •
-      ensemble.configurationGreenOfRegulator energy regulator ω) v) v = _
-    rw [sum_apply, sum_inner]
-    apply Finset.sum_congr rfl
-    intro ω _
-    simpa [Algebra.smul_def] using
-      (inner_smul_real_left (𝕜 := ℂ)
-        (ensemble.configurationGreenOfRegulator energy regulator ω v) v
-        (ensemble.probability ω))
-  rw [hinner, Complex.im_sum]
   have him (ω : Ω) :
-      (inner ℂ (ensemble.configurationGreenOfRegulator energy regulator ω v) v).im =
-        regulator * ‖ensemble.configurationGreenOfRegulator energy regulator ω v‖ ^ 2 := by
-    simpa only [FiniteDisorderEnsemble.configurationGreenOfRegulator] using
-      im_inner_resolvent_spectralParameterOfRegulator_apply_self
-        (ensemble.configurationHamiltonian ω).1
-        (ensemble.configurationHamiltonian ω).2 energy regulator hregulator v
-  simp_rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-    zero_mul, add_zero, him]
-  simp_rw [mul_left_comm (ensemble.probability _) regulator]
+      (inner ℂ v (ensemble.configurationGreenOfRegulator energy regulator ω v)).im =
+        -regulator * ‖ensemble.configurationGreenOfRegulator energy regulator ω v‖ ^ 2 := by
+    simpa only [FiniteDisorderEnsemble.configurationGreenOfRegulator,
+      spectralParameterOfRegulator_im] using
+      QuantumTheory.im_inner_self_resolvent_apply
+        (ensemble.configurationHamiltonian ω).1 (ensemble.configurationHamiltonian ω).2
+        (spectralParameterOfRegulator energy regulator)
+        (by simpa only [spectralParameterOfRegulator_im] using hregulator) v
+  change (inner ℂ v ((∑ ω, (ensemble.probability ω : ℂ) •
+    ensemble.configurationGreenOfRegulator energy regulator ω) v)).im = _
+  simp only [sum_apply, smul_apply, inner_sum, inner_smul_right, Complex.im_sum,
+    Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, him]
+  simp_rw [mul_left_comm (ensemble.probability _) (-regulator)]
   rw [← Finset.mul_sum]
 
-/-- The Herglotz identity and one positive-probability resolvent give a uniform inverse-norm bound
+/-- The imaginary-part identity and one positive-probability resolvent give a uniform inverse-norm bound
 for the exact averaged Green operator at any nonzero signed regulator. -/
 private theorem averagedGreenOfRegulator_antilipschitz
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
@@ -134,21 +125,22 @@ private theorem averagedGreenOfRegulator_antilipschitz
         ensemble.probability ω *
             ‖ensemble.configurationGreenOfRegulator energy regulator ω v‖ ^ 2 ≤ _)
   have himAbs :
-      |(inner ℂ (averaged v) v).im| =
+      |(inner ℂ v (averaged v)).im| =
         |regulator| *
           ∑ ξ, ensemble.probability ξ *
             ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2 := by
-    rw [show (inner ℂ (averaged v) v).im =
-        regulator *
+    rw [show (inner ℂ v (averaged v)).im =
+        -regulator *
           ∑ ξ, ensemble.probability ξ *
             ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2 by
       simpa [averaged] using
-        ensemble.im_inner_averagedGreenOfRegulator_apply_self
+        ensemble.im_inner_self_averagedGreenOfRegulator_apply
           energy regulator hregulator v]
-    rw [abs_mul, abs_of_nonneg hsumNonneg]
+    rw [abs_mul, abs_neg, abs_of_nonneg hsumNonneg]
   have himLe :
-      |(inner ℂ (averaged v) v).im| ≤ ‖averaged v‖ * ‖v‖ :=
-    (Complex.abs_im_le_norm _).trans (norm_inner_le_norm _ _)
+      |(inner ℂ v (averaged v)).im| ≤ ‖averaged v‖ * ‖v‖ := by
+    rw [mul_comm]
+    exact (Complex.abs_im_le_norm _).trans (norm_inner_le_norm _ _)
   have hsumLe :
       |regulator| *
           ∑ ξ, ensemble.probability ξ *

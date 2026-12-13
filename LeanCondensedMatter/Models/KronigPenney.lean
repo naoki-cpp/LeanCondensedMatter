@@ -87,8 +87,8 @@ def inEnergyDomain (params : Parameters) (energy : ℝ) : Prop :=
 
 /-- First Brillouin-zone representative interval for the one-dimensional lattice period.
 
-This is a coordinate representative of the existing Brillouin quotient, not a second quotient
-construction. -/
+This is a coordinate representative of the Brillouin quotient by the reciprocal lattice,
+not a separate quotient construction. -/
 def inBlochDomain (params : Parameters) (k : ℝ) : Prop :=
   k ∈ Set.Icc (-Real.pi / params.period) (Real.pi / params.period)
 

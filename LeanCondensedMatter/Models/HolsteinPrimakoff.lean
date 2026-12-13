@@ -208,7 +208,7 @@ private theorem spinMinus_spinPlus_basisState (hbar : ℝ) (twiceSpin : ℕ) (i 
 The occupation cap is required; no unrestricted boson-spin equivalence is asserted. -/
 theorem comm_spinPlus_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
     (ψ : FockSpace Mode) (hψ : ψ ∈ physicalSubspace twiceSpin i) :
-    ScalarExchange.zetaCommutator (1 : ℂ) (spinPlus hbar twiceSpin i)
+    ScalarExchange.qCommutator (1 : ℂ) (spinPlus hbar twiceSpin i)
       (spinMinus hbar twiceSpin i) ψ =
         (2 * (hbar : ℂ)) • spinZ hbar twiceSpin i ψ := by
   rw [← LinearMap.smul_apply]
@@ -217,7 +217,7 @@ theorem comm_spinPlus_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
     ?_ (by simpa only [physicalSubspace, Finsupp.supported_eq_span_single,
       basisState] using hψ)
   rintro _ ⟨n, hn, rfl⟩
-  simp only [ScalarExchange.zetaCommutator_apply,
+  simp only [ScalarExchange.qCommutator_apply,
     spinPlus_spinMinus_basisState hbar twiceSpin i n hn,
     spinMinus_spinPlus_basisState hbar twiceSpin i n hn,
     LinearMap.smul_apply, spinZ_basisState, smul_smul]
@@ -227,18 +227,18 @@ theorem comm_spinPlus_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
 
 /-- [Sz, S+] = hbar S+; the ambient algebraic operator identity also holds outside the cap. -/
 theorem comm_spinZ_spinPlus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
-    ScalarExchange.zetaCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
+    ScalarExchange.qCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
       (spinPlus hbar twiceSpin i) = (hbar : ℂ) • spinPlus hbar twiceSpin i := by
   apply Common.linearMap_ext_basisState
   intro n
-  change ScalarExchange.zetaCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
+  change ScalarExchange.qCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
     (spinPlus hbar twiceSpin i) (basisState n) =
       (hbar : ℂ) • spinPlus hbar twiceSpin i (basisState n)
   by_cases hz : n i = 0
-  · simp only [ScalarExchange.zetaCommutator_apply,
+  · simp only [ScalarExchange.qCommutator_apply,
       spinPlus_basisState_of_zero hbar twiceSpin i n hz, map_zero,
       spinZ_basisState, map_smul, smul_zero, sub_zero]
-  · simp only [ScalarExchange.zetaCommutator_apply, spinPlus_basisState,
+  · simp only [ScalarExchange.qCommutator_apply, spinPlus_basisState,
       spinZ_basisState, map_smul, removeOccupation_apply_same,
       smul_smul]
     have hpred : ((n i - 1 : ℕ) : ℂ) = (n i : ℂ) - 1 :=
@@ -249,14 +249,14 @@ theorem comm_spinZ_spinPlus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
 
 /-- [Sz, S-] = -hbar S-; the ambient algebraic operator identity also holds outside the cap. -/
 theorem comm_spinZ_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
-    ScalarExchange.zetaCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
+    ScalarExchange.qCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
       (spinMinus hbar twiceSpin i) = (-(hbar : ℂ)) • spinMinus hbar twiceSpin i := by
   apply Common.linearMap_ext_basisState
   intro n
-  change ScalarExchange.zetaCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
+  change ScalarExchange.qCommutator (1 : ℂ) (spinZ hbar twiceSpin i)
     (spinMinus hbar twiceSpin i) (basisState n) =
       (-(hbar : ℂ)) • spinMinus hbar twiceSpin i (basisState n)
-  simp only [ScalarExchange.zetaCommutator_apply, spinMinus_basisState,
+  simp only [ScalarExchange.qCommutator_apply, spinMinus_basisState,
     spinZ_basisState, map_smul, createOccupation_apply_same,
     smul_smul, Nat.cast_add, Nat.cast_one]
   rw [← sub_smul]

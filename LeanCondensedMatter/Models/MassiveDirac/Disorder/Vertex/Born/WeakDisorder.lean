@@ -2,6 +2,8 @@ import LeanCondensedMatter.QuantumTheory.ScatteringRate
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate
+import LeanCondensedMatter.Transport.Analysis.FermiSurface
+import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
@@ -35,6 +37,12 @@ open Filter
 open QuantumTheory.Transport
 open scoped Interval
 
+private theorem continuous_disorderStrength_bornDampingScale (v hbar : ℝ) :
+    Continuous (fun disorderStrength : ℝ =>
+      continuumBornDampingScale v disorderStrength hbar) := by
+  unfold continuumBornDampingScale
+  exact continuous_id.div_const _
+
 private theorem tendsto_continuumBornRADenominatorCenter_disorder_zero
     (v m p probeEnergy hbar : ℝ) :
     Tendsto
@@ -47,8 +55,10 @@ private theorem tendsto_continuumBornRADenominatorCenter_disorder_zero
       (fun disorderStrength : ℝ =>
         continuumBornRADenominatorCenter
           v m p probeEnergy disorderStrength hbar) 0 := by
-    unfold continuumBornRADenominatorCenter continuumBornDampingScale
-    fun_prop
+    unfold continuumBornRADenominatorCenter
+    exact (((continuous_const.sub
+      ((continuous_disorderStrength_bornDampingScale v hbar).pow 2)).mul
+        continuous_const).sub continuous_const).continuousAt
   simpa [nhdsWithin, continuumBornRADenominatorCenter, continuumBornDampingScale] using
     hcont.tendsto.mono_left inf_le_left
 
@@ -100,8 +110,9 @@ private theorem tendsto_continuumBornRetardedAdvancedCurrentRungPrefactorFactor_
         (1 + continuumBornDampingScale v disorderStrength hbar ^ 2) *
           (probeEnergy ^ 2 - m ^ 2) /
           (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))) 0 := by
-    unfold continuumBornDampingScale
-    fun_prop
+    exact ((((continuous_const.add
+      ((continuous_disorderStrength_bornDampingScale v hbar).pow 2)).mul
+        continuous_const).div_const _)).continuousAt
   simpa [nhdsWithin, continuumBornDampingScale] using
     hcont.tendsto.mono_left inf_le_left
 
@@ -186,6 +197,38 @@ theorem one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoeffi
   unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
   field_simp [hsum]
   ring
+
+/-- The microscopic weak-disorder RA rung is the first cosine moment of
+the shell gain kernel divided by its total loss weight. This identifies
+the scalar longitudinal rung with the normalized Boltzmann gain on the
+first angular harmonic, not merely the final lifetime ratio. -/
+theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean
+    (v m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0) :
+    continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy =
+      AngularHarmonics.circleMean
+        (fun θ => upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy θ * Real.cos θ) /
+      AngularHarmonics.circleMean (upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy) := by
+  have hW : Continuous (upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy) := by
+    unfold upperBandFermiSurfaceScalarOverlapWeight
+    fun_prop
+  have hmoment := circleTransportRate_eq_mean_sub_cos
+    (upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy) hW
+  change isotropicUpperBandTransportAngularWeight v m probeEnergy =
+    isotropicUpperBandSingleParticleAngularWeight v m probeEnergy -
+      AngularHarmonics.circleMean
+        (fun θ => upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy θ * Real.cos θ) at hmoment
+  have hcos' :
+      AngularHarmonics.circleMean
+        (fun θ => upperBandFermiSurfaceScalarOverlapWeight v m probeEnergy θ * Real.cos θ) =
+      isotropicUpperBandSingleParticleAngularWeight v m probeEnergy -
+        isotropicUpperBandTransportAngularWeight v m probeEnergy := by linarith
+  change _ = _ / isotropicUpperBandSingleParticleAngularWeight v m probeEnergy
+  rw [hcos', isotropicUpperBandSingleParticleAngularWeight_eq,
+    isotropicUpperBandTransportAngularWeight_eq]
+  have hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0 := by positivity
+  have hmean : (1 + m ^ 2 / probeEnergy ^ 2) / 2 ≠ 0 := by positivity
+  unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+  (field_simp [hprobe, hsum, hmean]; ring)
 
 /-- Solving the scalar ladder equation gives the transport-over-single-particle lifetime factor. -/
 theorem inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient

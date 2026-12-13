@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Transport.Disorder.TraceBridge
-import LeanCondensedMatter.Transport.Disorder.TwoParticleNormBound
+import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 
 set_option linter.style.header false

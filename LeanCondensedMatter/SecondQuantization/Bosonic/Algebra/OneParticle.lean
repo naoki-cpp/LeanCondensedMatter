@@ -47,7 +47,7 @@ theorem annihilate_oneParticleEmbedding (i : Mode) (v : EuclideanSpace ℂ Mode)
         if i = j then (basisState (vacuum : Occupation Mode)) else 0 := by
     have h := LinearMap.congr_fun (comm_annihilate_create i j) (basisState (vacuum : Occupation Mode))
     by_cases hij : i = j <;>
-      simpa [hij, ScalarExchange.zetaCommutator_apply] using h
+      simpa [hij, ScalarExchange.qCommutator_apply] using h
   simp [oneParticleEmbedding, map_sum, map_smul, hsingle, smul_ite, -Finsupp.smul_single]
 
 /-- Distinct one-particle amplitudes define distinct algebraic one-boson states. -/

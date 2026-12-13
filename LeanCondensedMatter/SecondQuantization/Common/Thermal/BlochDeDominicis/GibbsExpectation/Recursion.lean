@@ -37,10 +37,10 @@ dividing the singleton-tail peel identity `(1 - ζw₁) Tr[e^{-βH₀}(C₁Cⱼ)
 by the genuine (nonzero) partition function and by the (assumed nonzero) `1 - ζw₁` factor —
 matching the physics reference notes' `⟨Ĉ₁Ĉⱼ⟩ = C_{1,j}/(1 - ζw₁)` letter-for-letter rather than
 leaving it as an un-divided trace equation. -/
-theorem finiteGibbsExpectation_comp_eq_div_of_zetaCommutator (energy : Config → ℝ) (β q1 : ℝ)
+theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → ℝ) (β q1 : ℝ)
     (ζ c1j : ℂ) (C1 Cj : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
-    (hcomm : ScalarExchange.zetaCommutator ζ C1 Cj =
+    (hcomm : ScalarExchange.qCommutator ζ C1 Cj =
       c1j • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hne : (1 : ℂ) - ζ * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
     finiteGibbsExpectation energy β (C1 * Cj) =
@@ -51,7 +51,7 @@ theorem finiteGibbsExpectation_comp_eq_div_of_zetaCommutator (energy : Config �
     simpa only [tsumTrace_eq_traceFock] using
       traceFock_diagonalEvolution_ne_zero energy β
   simpa only [tsumTrace_eq_traceFock] using
-    normalizedTsumTrace_comp_eq_div_of_zetaCommutator energy β q1 ζ c1j C1 Cj
+    normalizedTsumTrace_comp_eq_div_of_qCommutator energy β q1 ζ c1j C1 Cj
       hC1 hcomm Summable.of_finite Summable.of_finite hZ hne
 
 /-- The normalized peel identity, as an indexed `Finset.sum`. -/
@@ -59,7 +59,7 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
     (C1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (l : List ((AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) × ℂ))
     (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
-    (hcomm : ∀ p ∈ l, ScalarExchange.zetaCommutator ζ C1 p.1 =
+    (hcomm : ∀ p ∈ l, ScalarExchange.qCommutator ζ C1 p.1 =
       p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hne : (1 : ℂ) - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
     finiteGibbsExpectation energy β (C1 * (List.prod (l.map Prod.fst))) =
@@ -122,13 +122,13 @@ theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ
           ζ ^ 2 * c14 * finiteGibbsExpectation energy β (C2 * C3)) /
         (1 - ζ ^ 3 * Complex.exp ((q1 * β : ℝ) : ℂ)) := by
     have hmem : ∀ p ∈ [(C2, c12), (C3, c13), (C4, c14)],
-        ScalarExchange.zetaCommutator ζ C1 p.1 =
+        ScalarExchange.qCommutator ζ C1 p.1 =
           p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
       intro p hp
       fin_cases hp
-      · simpa [ScalarExchange.zetaCommutator_eq] using hcomm12
-      · simpa [ScalarExchange.zetaCommutator_eq] using hcomm13
-      · simpa [ScalarExchange.zetaCommutator_eq] using hcomm14
+      · simpa [ScalarExchange.qCommutator_eq] using hcomm12
+      · simpa [ScalarExchange.qCommutator_eq] using hcomm13
+      · simpa [ScalarExchange.qCommutator_eq] using hcomm14
     have hpeel := finiteGibbsExpectation_peel_indexed energy β q1 ζ C1
       [(C2, c12), (C3, c13), (C4, c14)] hC1 hmem
       (by simpa [hζ3] using hne)
@@ -136,11 +136,11 @@ theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ
       List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
       add_assoc] using hpeel
   rw [hζ3, hζ2] at h4
-  have h12 := finiteGibbsExpectation_comp_eq_div_of_zetaCommutator energy β q1 ζ c12 C1 C2 hC1
+  have h12 := finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q1 ζ c12 C1 C2 hC1
     hcomm12 hne
-  have h13 := finiteGibbsExpectation_comp_eq_div_of_zetaCommutator energy β q1 ζ c13 C1 C3 hC1
+  have h13 := finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q1 ζ c13 C1 C3 hC1
     hcomm13 hne
-  have h14 := finiteGibbsExpectation_comp_eq_div_of_zetaCommutator energy β q1 ζ c14 C1 C4 hC1
+  have h14 := finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q1 ζ c14 C1 C4 hC1
     hcomm14 hne
   rw [h4, h12, h13, h14]
   field_simp
@@ -162,7 +162,7 @@ noncomputable def finiteGibbsExpectationRecursion (s : Statistics)
   admissible := fun n C => ∃ (q : Fin (2 * n) → ℝ) (c : Fin (2 * n) → Fin (2 * n) → ℂ),
     (∀ i, heisenbergEvolve energy (-β) (C i) =
       Complex.exp ((q i * (-β) : ℝ) : ℂ) • C i) ∧
-    (∀ i j, i ≠ j → ScalarExchange.zetaCommutator (s.zetaInt : ℂ) (C i) (C j) =
+    (∀ i j, i ≠ j → ScalarExchange.qCommutator (s.zetaInt : ℂ) (C i) (C j) =
       c i j • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)) ∧
     (∀ i, (1 : ℂ) - (s.zetaInt : ℂ) * Complex.exp ((q i * β : ℝ) : ℂ) ≠ 0)
   expectation_nil := by
@@ -181,7 +181,7 @@ noncomputable def finiteGibbsExpectationRecursion (s : Statistics)
     have hlmap : l.map Prod.fst = List.ofFn (fun i : Fin (2 * m + 1) => C i.succ) := by
       rw [hl, List.map_ofFn]
       rfl
-    have hcommL : ∀ p ∈ l, ScalarExchange.zetaCommutator (s.zetaInt : ℂ) (C 0) p.1 =
+    have hcommL : ∀ p ∈ l, ScalarExchange.qCommutator (s.zetaInt : ℂ) (C 0) p.1 =
         p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
       intro p hp
       rw [hl, List.mem_ofFn] at hp
@@ -208,7 +208,7 @@ noncomputable def finiteGibbsExpectationRecursion (s : Statistics)
     refine Finset.sum_congr rfl fun j _ => ?_
     have h2 : finiteGibbsExpectation energy β (C 0 * C j.succ) =
         c 0 j.succ / (1 - (s.zetaInt : ℂ) * Complex.exp ((q 0 * β : ℝ) : ℂ)) :=
-      finiteGibbsExpectation_comp_eq_div_of_zetaCommutator energy β (q 0) (s.zetaInt : ℂ)
+      finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β (q 0) (s.zetaInt : ℂ)
         (c 0 j.succ) (C 0) (C j.succ) (hC 0)
         (hcomm 0 j.succ (Ne.symm (Fin.succ_ne_zero j))) (hne 0)
     simp only [List.map_ofFn, Function.comp_def]
@@ -231,7 +231,7 @@ theorem finiteGibbsExpectation_prod_eq_sum_pairing (s : Statistics)
     ∀ (n : ℕ) (C : Fin (2 * n) → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
       (q : Fin (2 * n) → ℝ) (c : Fin (2 * n) → Fin (2 * n) → ℂ),
       (∀ i, heisenbergEvolve energy (-β) (C i) = Complex.exp ((q i * (-β) : ℝ) : ℂ) • C i) →
-      (∀ i j, i ≠ j → ScalarExchange.zetaCommutator (s.zetaInt : ℂ) (C i) (C j) =
+      (∀ i j, i ≠ j → ScalarExchange.qCommutator (s.zetaInt : ℂ) (C i) (C j) =
         c i j • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)) →
       (∀ i, (1 : ℂ) - (s.zetaInt : ℂ) * Complex.exp ((q i * β : ℝ) : ℂ) ≠ 0) →
       finiteGibbsExpectation energy β (List.prod (List.ofFn C)) =

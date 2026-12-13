@@ -169,6 +169,24 @@ theorem integral_quadratic_cos_zero_two_pi (a b c : ℝ) :
   ring
 
 
+/-- An integrand antisymmetric under reflection about the midpoint of a
+full circle has vanishing integral. This is independent of Fourier phases. -/
+theorem integral_fullPeriod_eq_zero_of_reflection_neg
+    {𝕜 : Type*} [RCLike 𝕜]
+    (f : ℝ → 𝕜) (hneg : ∀ θ, f (2 * Real.pi - θ) = -f θ) :
+    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ) = 0 := by
+  have hsub :
+      (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (2 * Real.pi - θ)) =
+        ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ := by
+    simpa using
+      (intervalIntegral.integral_comp_sub_left
+        (f := f) (a := (0 : ℝ)) (b := 2 * Real.pi) (2 * Real.pi))
+  have hflip :
+      (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (2 * Real.pi - θ)) =
+        -(∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ) := by
+    simp_rw [hneg, intervalIntegral.integral_neg]
+  exact CharZero.neg_eq_self_iff.mp (hflip.symm.trans hsub)
+
 /-- Normalized mean over one full circle. -/
 def circleMean (f : ℝ → ℝ) : ℝ :=
   (∫ θ in (0 : ℝ)..(2 * Real.pi), f θ) / (2 * Real.pi)

@@ -79,7 +79,7 @@ theorem averagedTwoGreenTrace_sub_bornDysonSurface_eq_residuals
     ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
         probeEnergy broadening probeEnergy (-broadening)
         measuredCurrent sourceCurrent -
-      (retardedAdvancedVertexTraceKernel measuredCurrent retarded dressed advanced -
+      (twoGreenVertexTraceKernel measuredCurrent retarded dressed advanced -
         sameSideVertexTraceRemainder measuredCurrent sourceCurrent retarded advanced) =
       ContinuousLinearMap.finiteDimensionalOperatorTrace
         (measuredCurrent *
@@ -96,7 +96,7 @@ theorem averagedTwoGreenTrace_sub_bornDysonSurface_eq_residuals
     _ = (ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
           probeEnergy broadening probeEnergy (-broadening)
           measuredCurrent sourceCurrent -
-        retardedAdvancedVertexTraceKernel measuredCurrent retarded dressed advanced) +
+        twoGreenVertexTraceKernel measuredCurrent retarded dressed advanced) +
         sameSideVertexTraceRemainder measuredCurrent sourceCurrent retarded advanced := by
           ring
     _ = _ := by rw [hRA]
@@ -177,7 +177,7 @@ theorem norm_averagedTwoGreenTrace_sub_bornDysonSurface_le_residuals
   let exactRA := ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
     probeEnergy broadening probeEnergy (-broadening) measuredCurrent sourceCurrent
   let suppliedRA :=
-    retardedAdvancedVertexTraceKernel measuredCurrent retarded dressed advanced
+    twoGreenVertexTraceKernel measuredCurrent retarded dressed advanced
   let sameSide :=
     sameSideVertexTraceRemainder measuredCurrent sourceCurrent retarded advanced
   have hdim : Module.finrank ℂ DiracHilbert = 2 := by

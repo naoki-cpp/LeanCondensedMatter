@@ -13,8 +13,9 @@ set_option linter.style.header false
 
 In energy units for imaginary time, the positive Matsubara energy is
 `ν = 2π n / β`. The connected Euclidean correlation with positive sign
-has Fourier coefficient equal to the canonical Lehmann response at
-`omega = 0, eta = ν / hbar`. This matches the response convention
+has Fourier coefficient equal to the finite complex-energy Lehmann response at `z = iν`.
+At positive `hbar` this is the fixed-rate response at `omega = 0, eta = ν / hbar`.
+This matches the response convention
 `+i / hbar` used in the transition weights. No zero-frequency limit or
 analytic continuation of an infinite system is asserted.
 -/
@@ -39,7 +40,18 @@ def finiteLehmannTableConnectedEuclidean
     (∑ m, (table.probability m : ℂ) * table.matrixA m m) *
       (∑ n, (table.probability n : ℂ) * table.matrixB n n)
 
-private theorem integral_matsubara_mode (β ν d : ℝ) (hν : ν ≠ 0)
+/-- The positive bosonic Matsubara phase returns to one at inverse temperature `β`. -/
+theorem exp_bosonicMatsubaraEnergy_mul_beta (β : ℝ) (hβ : β ≠ 0) (n : ℕ) :
+    Complex.exp (Complex.I * ((2 * Real.pi * (n : ℝ) / β : ℝ) : ℂ) * (β : ℂ)) = 1 := by
+  rw [show Complex.I * ((2 * Real.pi * (n : ℝ) / β : ℝ) : ℂ) * (β : ℂ) =
+    (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by
+      push_cast
+      field_simp [hβ]]
+  exact Complex.exp_nat_mul_two_pi_mul_I n
+
+/-- Integrate an exponential spectral mode at a nonzero bosonic Matsubara energy,
+specified by its periodic phase. -/
+theorem integral_matsubara_mode (β ν d : ℝ) (hν : ν ≠ 0)
     (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1) :
     (∫ τ in (0 : ℝ)..β,
       Complex.exp (((d : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))) =
@@ -55,29 +67,24 @@ private theorem integral_matsubara_mode (β ν d : ℝ) (hν : ν ≠ 0)
 
 /-- At every positive bosonic Matsubara energy the Fourier coefficient of
 the connected finite Gibbs spectral correlation agrees with the canonical
-fixed-rate Lehmann response. In particular, the constant disconnected term
+complex-energy Lehmann response on the positive imaginary axis. In particular, the constant disconnected term
 and all degenerate-energy transitions vanish at these frequencies. -/
-theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
-    (table : FiniteLehmannTable ι) (β hbar : ℝ)
-    (hβ : 0 < β) (hhbar : 0 < hbar) (n : ℕ) (hn : 0 < n)
+theorem integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse
+    (table : FiniteLehmannTable ι) (β : ℝ)
+    (hβ : 0 < β) (n : ℕ) (hn : 0 < n)
     (hp : ∀ m, table.probability m = eigenbasisGibbsProbability table.energy β m) :
     let ν := 2 * Real.pi * (n : ℝ) / β
     (∫ τ in (0 : ℝ)..β,
       Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
         finiteLehmannTableConnectedEuclidean table τ) =
-      finiteLehmannTableResponse hbar 0 (ν / hbar) table := by
+      finiteLehmannTableComplexEnergyResponse table (Complex.I * (ν : ℂ)) := by
   classical
   dsimp only
   let ν := 2 * Real.pi * (n : ℝ) / β
   have hν : 0 < ν := div_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)
     (by exact_mod_cast hn)) hβ
-  have hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1 := by
-    rw [show Complex.I * (ν : ℂ) * (β : ℂ) =
-      (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by
-        dsimp [ν]
-        push_cast
-        field_simp [ne_of_gt hβ]]
-    exact Complex.exp_nat_mul_two_pi_mul_I n
+  have hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1 :=
+    exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' n
   let d (mn : ι × ι) := table.energy mn.1 - table.energy mn.2
   let w (mn : ι × ι) := (table.probability mn.1 : ℂ) *
     table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
@@ -114,7 +121,7 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
   have hz := integral_matsubara_mode β ν 0 hν.ne' hphase
   push_cast at hz
   simp only [zero_mul, Complex.exp_zero, sub_self, zero_div] at hz
-  rw [hz, mul_zero, sub_zero, finiteLehmannTableResponse]
+  rw [hz, mul_zero, sub_zero, finiteLehmannTableComplexEnergyResponse]
   apply Finset.sum_congr rfl
   intro mn _
   unfold f
@@ -125,15 +132,9 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response
     have h := (eigenbasisGibbsProbability_eq_exp_gap_mul table.energy β mn.1 mn.2).symm
     simpa only [d, Complex.ofReal_mul, Complex.ofReal_exp, mul_comm] using
       congrArg (fun x : ℝ => (x : ℂ)) h
-  have hscale : (hbar : ℂ) * ((ν / hbar : ℝ) : ℂ) = (ν : ℂ) := by
-    rw [← Complex.ofReal_mul, mul_div_cancel₀ _ hhbar.ne']
-  rw [finiteLehmannTableTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
-    _ _ _ _ _ _ _ _ _ hhbar.ne']
   change _ = ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
     table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
-      ((d mn : ℂ) + (hbar : ℂ) * (0 : ℂ) +
-        Complex.I * ((hbar : ℂ) * ((ν / hbar : ℝ) : ℂ)))
-  rw [mul_zero, add_zero, hscale]
+      ((d mn : ℂ) + Complex.I * (ν : ℂ))
   unfold w
   rw [show (table.probability mn.1 : ℂ) *
       table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 *
@@ -191,24 +192,24 @@ The diagonal one-point expectation is unchanged by imaginary-time evolution. -/
 theorem connectedCorrelation_imaginaryTime_eq_finiteLehmannTable
     (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (τ : ℝ) :
-    connectedCorrelation (fun X => eigenbasisNormalizedExpectation system data X)
+    connectedCorrelation (fun X => eigenbasisNormalizedFunctional system data X)
       (imaginaryTimeEvolution system.hamiltonian τ A) B =
       finiteLehmannTableConnectedEuclidean (finiteLehmannTableOfEigenbasis system data A B) τ := by
   have hmean :
-      eigenbasisNormalizedExpectation system data (imaginaryTimeEvolution system.hamiltonian τ A) =
-        eigenbasisNormalizedExpectation system data A := by
-    simp only [eigenbasisNormalizedExpectation_apply]
+      eigenbasisNormalizedFunctional system data (imaginaryTimeEvolution system.hamiltonian τ A) =
+        eigenbasisNormalizedFunctional system data A := by
+    simp only [eigenbasisNormalizedFunctional_apply]
     apply tsum_congr
     intro i
     rw [inner_imaginaryTimeEvolution_of_eigenvectors _ _ _ _ _
       (data.hamiltonian_apply_basis i) (data.hamiltonian_apply_basis i)]
     simp
-  change eigenbasisNormalizedExpectation system data
+  change eigenbasisNormalizedFunctional system data
       (imaginaryTimeEvolution system.hamiltonian τ A * B) -
-    eigenbasisNormalizedExpectation system data (imaginaryTimeEvolution system.hamiltonian τ A) *
-      eigenbasisNormalizedExpectation system data B = _
+    eigenbasisNormalizedFunctional system data (imaginaryTimeEvolution system.hamiltonian τ A) *
+      eigenbasisNormalizedFunctional system data B = _
   rw [eigenbasisExpectation_mul_eq_tsum, hmean]
-  simp only [eigenbasisNormalizedExpectation_apply, tsum_fintype,
+  simp only [eigenbasisNormalizedFunctional_apply, tsum_fintype,
     finiteLehmannTableConnectedEuclidean, finiteLehmannTableOfEigenbasis]
   congr 1
   apply Finset.sum_congr rfl
@@ -235,7 +236,7 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
           (eigenbasisGibbsSummable_of_finite data.energy β)).expectation X)
         (imaginaryTimeEvolution system.hamiltonian τ A) B) =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedExpectation system data) A B 0 (ν / system.hbar) := by
+        (eigenbasisNormalizedFunctional system data) A B 0 (ν / system.hbar) := by
   letI := Fintype.ofFinite ι
   have hρ : eigenbasisDensityOperator system data =
       eigenbasisGibbsDensityOperator data.basis data.energy β
@@ -249,12 +250,21 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
   rw [← hρ]
   change (∫ τ in (0 : ℝ)..β,
       Complex.exp (Complex.I * ((2 * Real.pi * (n : ℝ) / β : ℝ) : ℂ) * (τ : ℂ)) *
-        connectedCorrelation (fun X => eigenbasisNormalizedExpectation system data X)
+        connectedCorrelation (fun X => eigenbasisNormalizedFunctional system data X)
           (imaginaryTimeEvolution system.hamiltonian τ A) B) = _
   simp_rw [connectedCorrelation_imaginaryTime_eq_finiteLehmannTable system data A B]
-  rw [integral_finiteLehmannTableConnectedEuclidean_eq_response
-    (finiteLehmannTableOfEigenbasis system data A B) β system.hbar hβ system.hbar_pos n hn hp,
-    finiteLehmannTableResponse_ofEigenbasis]
+  rw [integral_finiteLehmannTableConnectedEuclidean_eq_complexEnergyResponse
+    (finiteLehmannTableOfEigenbasis system data A B) β hβ n hn hp]
+  let ν := 2 * Real.pi * (n : ℝ) / β
+  have hscale : (system.hbar : ℂ) * ((ν / system.hbar : ℝ) : ℂ) = (ν : ℂ) := by
+    rw [← Complex.ofReal_mul, mul_div_cancel₀ _ system.hbar_pos.ne']
+  have hresponse := finiteLehmannTableResponse_eq_complexEnergyResponse
+    system.hbar 0 (ν / system.hbar) (finiteLehmannTableOfEigenbasis system data A B)
+    system.hbar_pos.ne'
+  rw [Complex.ofReal_zero, mul_zero, zero_add, hscale] at hresponse
+  change finiteLehmannTableComplexEnergyResponse
+    (finiteLehmannTableOfEigenbasis system data A B) (Complex.I * (ν : ℂ)) = _
+  rw [← hresponse, finiteLehmannTableResponse_ofEigenbasis]
   symm
   apply adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
   exact div_pos (div_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)

@@ -250,9 +250,9 @@ function operatorNotation(node, args, roles, renderOperand) {
       default: return null;
     }
   }
-  // The project uses one fixed-sign bracket for both CAR and CCR. Keep
+  // The q-commutator specializes to both CAR and CCR signs. Keep
   // the sign visible unless its identity can be established from the tree.
-  if (name === "ScalarExchange.zetaCommutator" && args.length === 3) {
+  if (name === "ScalarExchange.qCommutator" && args.length === 3) {
     const sign = node.args[0];
     // Do not guess a numeral from a bare OfNat.ofNat node: the old
     // presentation schema may have omitted its implicit Nat index.

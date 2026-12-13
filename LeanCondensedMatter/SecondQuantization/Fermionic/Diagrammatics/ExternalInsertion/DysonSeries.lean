@@ -3,6 +3,9 @@ import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalCompo
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 
+import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.Algebra.Polynomial.Eval.Defs
+
 set_option linter.style.header false
 
 /-!
@@ -13,13 +16,16 @@ into perturbative coefficients and formal power series. The vacuum-free series o
 vacuum connected components; distinct externally supported components remain allowed.
 
 The coefficientwise factorization against the free-state-normalized, zero-external-leg
-Dyson partition series is downstream.
+Dyson partition series is downstream. The component-counting polynomial selects fully
+externally connected amplitudes by taking its linear coefficient; this is a formal
+combinatorial selection, not a replicated field theory or an analytic replica limit.
 -/
 
 namespace SecondQuantization
 namespace Fermionic
 
 open Common
+open scoped BigOperators
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
@@ -86,7 +92,41 @@ noncomputable def partitionFunctionNormalizedExternalInsertionDysonSeries {E : �
     (PowerSeries.normalizeByConstantCoeff
       (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)))⁻¹
 
+/-- Order-`n` vacuum-free Wick diagrams with fixed external labels, weighted by
+the number of connected components that meet the external sector. -/
+noncomputable def vacuumFreeExternalComponentPolynomial {E : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) (n : ℕ) : Polynomial ℂ := by
+  classical
+  exact ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode E n externalLabel,
+    Polynomial.C (d.1.1.dysonAmplitude ε β g externalTime) *
+      Polynomial.X ^ (externalComponentPartition d.1.1.vertexGraph).parts.card
 
+open Classical in
+/-- For a nonempty family of external insertions, the degree-one coefficient is
+the sum of signed amplitudes whose external vertices are mutually connected. Pure vacuum components
+are excluded by the input diagram family, not by taking the linear coefficient. -/
+theorem vacuumFreeExternalComponentPolynomial_coeff_one
+    {E : ℕ} (anchor : Fin (2 * E))
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (externalLabel : Fin (2 * E) → Common.FieldLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
+    (vacuumFreeExternalComponentPolynomial
+      ε β g externalLabel externalTime n).coeff 1 =
+      ∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode E n externalLabel,
+        if AllExternalVerticesConnected d.1.1.vertexGraph then
+          d.1.1.dysonAmplitude ε β g externalTime else 0 := by
+  classical
+  letI : Nonempty (Fin (2 * E)) := ⟨anchor⟩
+  simp only [vacuumFreeExternalComponentPolynomial, Polynomial.finsetSum_coeff,
+    Polynomial.coeff_C_mul_X_pow]
+  apply Finset.sum_congr rfl
+  intro d _
+  exact if_congr
+    (eq_comm.trans
+      (allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one
+        d.1.1.vertexGraph).symm) rfl rfl
 
 end Fermionic
 end SecondQuantization

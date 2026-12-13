@@ -3,21 +3,21 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Susceptibility
 set_option linter.style.header false
 
 /-!
-# Fixed-rate adiabatic switching for retarded susceptibility
+# Fourier–Laplace susceptibility and adiabatic switching
 
-This module keeps the adiabatically switched transform separate from the unswitched Fourier
-transform.  For a real frequency `ω` and switching rate `η`, the phase convention is
-
-`exp ((i ω - η) τ)`
-
-and the fixed-rate transform is
+For complex frequency `z = ω + i η`, represented by its two real coordinates, the phase is
+`exp (i z τ) = exp ((i ω - η) τ)`. The susceptibility is the single transform
 
 `χᴿ_AB(ω, η) = ∫ τ : ℝ, exp ((i ω - η) τ) χᴿ_AB(τ)`.
 
-The named predicate `AdiabaticIntegrable` includes both the physical condition `η > 0` and
-Bochner integrability of the switched integrand.  No limit `η → 0⁺` is formed or assumed here.
-The zero-rate integrand is related explicitly to the unswitched convention from `FrequencyDomain`.
-Real cosine and sine source profiles and their phase decomposition are defined alongside the phase.
+The causal kernel vanishes for negative lag. The transform at `η = 0` is the unswitched
+Fourier integral, while `η > 0` supplies exponential damping at positive lag.
+The integral is totalized; `AdiabaticIntegrable` requires both positive rate and integrability.
+No equality between evaluation at zero rate and the limit `η → 0⁺` is assumed.
+Real cosine and sine source profiles are the quadratures of the same complex phase.
+
+See Tokmakoff, *Time-Dependent Quantum Mechanics and Spectroscopy*, §14.1,
+for the Fourier–Laplace representation of the causal response function.
 -/
 
 namespace QuantumTheory
@@ -29,7 +29,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
-/-- The fixed-rate adiabatic phase `exp ((i ω - η) τ)`. -/
+/-- The complex-frequency phase `exp ((i ω - η) τ)`; zero rate is allowed. -/
 noncomputable def adiabaticFrequencyPhase (ω η τ : ℝ) : ℂ :=
   Complex.exp ((Complex.I * (ω : ℂ) - (η : ℂ)) * (τ : ℂ))
 
@@ -37,11 +37,6 @@ noncomputable def adiabaticFrequencyPhase (ω η τ : ℝ) : ℂ :=
 theorem adiabaticFrequencyPhase_zero_time (ω η : ℝ) :
     adiabaticFrequencyPhase ω η 0 = 1 := by
   simp [adiabaticFrequencyPhase]
-
-@[simp]
-theorem adiabaticFrequencyPhase_zero_rate (ω τ : ℝ) :
-    adiabaticFrequencyPhase ω 0 τ = frequencyPhase ω τ := by
-  simp [adiabaticFrequencyPhase, frequencyPhase]
 
 @[simp]
 theorem adiabaticFrequencyPhase_zero_frequency (η τ : ℝ) :
@@ -93,31 +88,22 @@ theorem adiabaticSineSource_at_observation (ω η T : ℝ) :
 
 /-- The switched oscillatory integrand `exp ((i ω - η) τ) χᴿ_AB(τ)`. -/
 noncomputable def adiabaticFrequencySusceptibilityIntegrand
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η τ : ℝ) : ℂ :=
   adiabaticFrequencyPhase ω η τ *
     retardedTimeDifferenceKernel U hbar expectation A B τ
 
 @[simp]
 theorem adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η : ℝ) {τ : ℝ} (hτ : τ < 0) :
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ = 0 := by
   simp [adiabaticFrequencySusceptibilityIntegrand,
     retardedTimeDifferenceKernel_eq_zero_of_neg U hbar expectation A B hτ]
 
 @[simp]
-theorem adiabaticFrequencySusceptibilityIntegrand_zero_rate
-    (expectation : NormalizedExpectation H)
-    (A B : H →L[ℂ] H) (ω τ : ℝ) :
-    adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω 0 τ =
-      frequencySusceptibilityIntegrand U hbar expectation A B ω τ := by
-  simp [adiabaticFrequencySusceptibilityIntegrand,
-    frequencySusceptibilityIntegrand]
-
-@[simp]
 theorem adiabaticFrequencySusceptibilityIntegrand_zero_frequency
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (η τ : ℝ) :
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η τ =
       Complex.exp (-(η : ℂ) * (τ : ℂ)) *
@@ -126,14 +112,14 @@ theorem adiabaticFrequencySusceptibilityIntegrand_zero_frequency
 
 /-- Explicit assumptions for a physically adiabatic fixed-rate transform. -/
 def AdiabaticIntegrable
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η : ℝ) : Prop :=
   0 < η ∧ MeasureTheory.Integrable
     (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)
 
 /-- Integrability of the switched kernel carried by `AdiabaticIntegrable`. -/
 theorem AdiabaticIntegrable.integrable
-    {expectation : NormalizedExpectation H}
+    {expectation : NormalizedFunctional (H →L[ℂ] H)}
     {A B : H →L[ℂ] H} {ω η : ℝ}
     (hInt : AdiabaticIntegrable U hbar expectation A B ω η) :
     MeasureTheory.Integrable
@@ -142,22 +128,22 @@ theorem AdiabaticIntegrable.integrable
 
 /-- A zero switching rate is not an adiabatic rate. -/
 theorem not_adiabaticIntegrable_zero_rate
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω : ℝ) :
     ¬ AdiabaticIntegrable U hbar expectation A B ω 0 := by
   simp [AdiabaticIntegrable]
 
-/-- Totalized fixed-rate adiabatically switched retarded susceptibility.  Theorems using
-convergence carry `AdiabaticIntegrable` explicitly. -/
+/-- Totalized Fourier–Laplace susceptibility, including the unswitched case at zero rate.
+Theorems using adiabatic convergence carry `AdiabaticIntegrable` explicitly. -/
 noncomputable def adiabaticFrequencyDomainSusceptibility
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (ω η : ℝ) : ℂ :=
   ∫ τ : ℝ,
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ
 
 /-- At zero frequency, only the exponential damping remains. -/
 theorem adiabaticFrequencyDomainSusceptibility_zero_frequency
-    (expectation : NormalizedExpectation H)
+    (expectation : NormalizedFunctional (H →L[ℂ] H))
     (A B : H →L[ℂ] H) (η : ℝ) :
     adiabaticFrequencyDomainSusceptibility U hbar expectation A B 0 η =
       ∫ τ : ℝ,
@@ -165,16 +151,6 @@ theorem adiabaticFrequencyDomainSusceptibility_zero_frequency
           retardedTimeDifferenceKernel U hbar expectation A B τ := by
   simp [adiabaticFrequencyDomainSusceptibility,
     adiabaticFrequencySusceptibilityIntegrand]
-
-/-- At zero switching rate, the totalized switched integral is exactly the unswitched transform.
-This is an identity at fixed rate, not a statement about the limit `η → 0⁺`. -/
-theorem integral_adiabaticFrequencySusceptibilityIntegrand_zero_rate_eq_frequencyDomain
-    (expectation : NormalizedExpectation H)
-    (A B : H →L[ℂ] H) (ω : ℝ) :
-    (∫ τ : ℝ,
-        adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω 0 τ) =
-      frequencyDomainSusceptibility U hbar expectation A B ω := by
-  simp [frequencyDomainSusceptibility]
 
 end
 end LinearResponse

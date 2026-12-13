@@ -78,7 +78,7 @@ private theorem continuumBornRadialGreenKernelOfRegulator_eq
       continuumBornRadialIntegrandOfRegulator .scalar
           v m probeEnergy regulator p • 1 +
         continuumBornRadialIntegrandOfRegulator .z
-          v m probeEnergy regulator p • matrixOperator sigmaZ := by
+          v m probeEnergy regulator p • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
   rw [continuumBornRadialGreenKernelOfRegulator,
     inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels]
   simp [continuumBornRadialIntegrandOfRegulator, smul_add, smul_smul]
@@ -118,7 +118,7 @@ theorem continuous_continuumBornRadialGreenKernelOfRegulator
         continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy regulator p •
             (1 : DiracHilbert →L[ℂ] DiracHilbert) +
           continuumBornRadialIntegrandOfRegulator .z v m probeEnergy regulator p •
-            matrixOperator sigmaZ by
+            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ by
     funext p
     exact continuumBornRadialGreenKernelOfRegulator_eq v m probeEnergy regulator p]
   exact
@@ -156,7 +156,7 @@ theorem finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
       finiteCutoffContinuumBornIntegralOfRegulator .scalar
           v m probeEnergy regulator pMax • 1 +
         finiteCutoffContinuumBornIntegralOfRegulator .z
-          v m probeEnergy regulator pMax • matrixOperator sigmaZ := by
+          v m probeEnergy regulator pMax • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
   have hchannelOp (channel : BornSelfEnergyChannel)
       (op : DiracHilbert →L[ℂ] DiracHilbert) :
       IntervalIntegrable
@@ -172,12 +172,12 @@ theorem finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
           continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy regulator p •
               (1 : DiracHilbert →L[ℂ] DiracHilbert) +
             continuumBornRadialIntegrandOfRegulator .z v m probeEnergy regulator p •
-              matrixOperator sigmaZ := by
+              (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
     funext p
     exact continuumBornRadialGreenKernelOfRegulator_eq v m probeEnergy regulator p
   rw [hkernel]
   rw [intervalIntegral.integral_add (hchannelOp .scalar 1)
-    (hchannelOp .z (matrixOperator sigmaZ))]
+    (hchannelOp .z ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ))]
   rw [intervalIntegral.integral_smul_const, intervalIntegral.integral_smul_const]
   rfl
 
@@ -264,7 +264,7 @@ private theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_eq
       finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator .scalar
           v m probeEnergy regulator disorderStrength hbar pMax • 1 +
         finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator .z
-          v m probeEnergy regulator disorderStrength hbar pMax • matrixOperator sigmaZ := by
+          v m probeEnergy regulator disorderStrength hbar pMax • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
   rw [finiteCutoffContinuumBornSelfEnergyOfRegulator,
     finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
       v m probeEnergy regulator pMax hregulator]
@@ -280,7 +280,7 @@ theorem finiteCutoffContinuumBornSelfEnergy_eq
       finiteCutoffContinuumBornSelfEnergyCoefficient .scalar
           side v m probeEnergy broadening disorderStrength hbar pMax • 1 +
         finiteCutoffContinuumBornSelfEnergyCoefficient .z
-          side v m probeEnergy broadening disorderStrength hbar pMax • matrixOperator sigmaZ := by
+          side v m probeEnergy broadening disorderStrength hbar pMax • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
   simpa [finiteCutoffContinuumBornSelfEnergy,
     finiteCutoffContinuumBornSelfEnergyCoefficient,
     finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator] using

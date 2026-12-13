@@ -732,7 +732,7 @@ private def reviewedDefinitionBody (name : Name) : Bool :=
   name == `QuantumTheory.Transport.spectralParameterOfRegulator ||
   name == `QuantumTheory.ConservationLaw.heisenbergScale ||
   name == `Finpartition.partitionProduct ||
-  name == `Finpartition.weightedMomentFromCumulant
+  name == `Finpartition.weightedPartitionSum
 
 /-- Open the definition's leading lambdas using the very same local variables as its type.
 Do not unfold called definitions or expose theorem/opaque values. A nonmatching telescope

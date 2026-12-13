@@ -1,4 +1,4 @@
-import Mathlib.Data.Fintype.EquivFin
+import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Algebra.Group.Nat.Even
 import Mathlib.Logic.Equiv.Sum
 import Mathlib.Logic.Equiv.Basic
@@ -11,7 +11,8 @@ set_option linter.style.header false
 # Pairing restriction and binary decomposition
 
 A `PairingOn α` can be restricted to any partner-invariant predicate on `α`. The canonical
-restriction is itself a `PairingOn` on the invariant subtype; an arbitrary equivalence may then
+restriction is the native `Equiv.Perm.subtypePerm` on the invariant subtype; its cycles are
+exactly the selected two-element orbits. An arbitrary equivalence may then
 transport that pairing to any target type.
 
 The ordered finite `Pairing n` inherits this construction directly. Diagrammatic users remain
@@ -20,7 +21,7 @@ responsible only for the invariant predicate and their domain-specific reindexin
 For a binary splitting, restriction and assembly are inverse constructions. The normalized
 pairs of the assembly are equivalent to the sum of the local normalized pairs. Bipartite
 pairings instead exchange the two sides and induce a matching permutation. Invariant finite
-subsets have even cardinality, as follows from the normalized endpoint equivalence.
+subsets have even cardinality because every cycle of a fixed-point-free involution has length two.
 -/
 
 namespace Combinatorics
@@ -36,16 +37,8 @@ noncomputable def PairingOn.restrict {α : Type*} (pairing : PairingOn α)
     (p : α → Prop) (hpartner : ∀ i, p i ↔ p (pairing.partner i)) :
     PairingOn {i : α // p i} where
   partner := pairing.partner.subtypePerm fun i => (hpartner i).symm
-  partner_involutive := by
-    intro i
-    apply Subtype.ext
-    simp only [Equiv.Perm.subtypePerm_apply]
-    exact pairing.partner_involutive i
-  partner_ne := by
-    intro i hi
-    apply pairing.partner_ne i
-    have hv := congrArg Subtype.val hi
-    simpa only [Equiv.Perm.subtypePerm_apply] using hv
+  partner_involutive := fun i => Subtype.ext (pairing.partner_involutive i)
+  partner_ne := fun i hi => pairing.partner_ne i (congrArg Subtype.val hi)
 
 /-- The restricted pairing has the ambient partner as its underlying value. -/
 @[simp]
@@ -54,8 +47,7 @@ theorem PairingOn.restrict_partner_val {α : Type*} (pairing : PairingOn α)
     (i : {i : α // p i}) :
     (((pairing.restrict p hpartner).partner i : {i : α // p i}) : α) =
       pairing.partner i :=
-  congrArg Subtype.val
-    (Equiv.Perm.subtypePerm_apply pairing.partner (fun x => (hpartner x).symm) i)
+  rfl
 
 /-- Restrict a pairing to a partner-invariant subtype and transport the result along an arbitrary
 equivalence to the target type. -/
@@ -138,11 +130,8 @@ theorem PairingOn.restrictAlongEquiv_change_coordinates
     (P.restrictAlongEquiv p hp e).transport (e.symm.trans f).symm =
       P.restrictAlongEquiv p hp f := by
   unfold PairingOn.restrictAlongEquiv
-  rw [PairingOn.transport_trans]
-  congr 1
-  apply Equiv.ext
-  intro x
-  simp
+  rw [PairingOn.transport_trans, Equiv.symm_trans, Equiv.symm_symm,
+    Equiv.trans_assoc, Equiv.self_trans_symm, Equiv.trans_refl]
 
 /-- Restrict a perfect pairing on a dependent disjoint union to one
 fiber when partners preserve the fiber index. -/
@@ -195,15 +184,7 @@ theorem PairingOn.facingLeg_mem_and_partner_not_mem {α : Type*} (P : PairingOn 
     (h : (p cut ∧ ¬ p (P.partner cut)) ∨ (p (P.partner cut) ∧ ¬ p cut)) :
     p (P.facingLeg p cut) ∧ ¬ p (P.partner (P.facingLeg p cut)) := by
   classical
-  unfold PairingOn.facingLeg
-  split_ifs with hc
-  · rcases h with ⟨_, hout⟩ | ⟨_, hout⟩
-    · exact ⟨hc, hout⟩
-    · exact False.elim (hout hc)
-  · rcases h with ⟨hin, _⟩ | ⟨hin, hout⟩
-    · exact False.elim (hc hin)
-    · rw [P.partner_involutive cut]
-      exact ⟨hin, hout⟩
+  by_cases hc : p cut <;> simpa [PairingOn.facingLeg, hc] using h
 
 /-- A member of a pair crossing a predicate boundary is its facing endpoint. -/
 theorem PairingOn.eq_facingLeg_of_mem {α : Type*} (P : PairingOn α)
@@ -214,89 +195,8 @@ theorem PairingOn.eq_facingLeg_of_mem {α : Type*} (P : PairingOn α)
   classical
   rcases hpair with rfl | rfl
   · simp [PairingOn.facingLeg, hmem]
-  · have hn : ¬ p cut := by
-      rcases h with ⟨_, hout⟩ | ⟨_, hout⟩
-      · exact False.elim (hout hmem)
-      · exact hout
+  · have hn : ¬ p cut := by simpa [hmem] using h
     simp [PairingOn.facingLeg, hn]
-
-/-- The chosen endpoint lies in the original pair. -/
-theorem PairingOn.facingLeg_eq_or_partner {α : Type*} (P : PairingOn α)
-    (p : α → Prop) (cut : α) :
-    P.facingLeg p cut = cut ∨ P.facingLeg p cut = P.partner cut := by
-  classical
-  unfold PairingOn.facingLeg
-  split_ifs
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-/-- A leg outside a pair cannot be its facing endpoint. -/
-theorem PairingOn.ne_facingLeg_of_ne_pair {α : Type*} (P : PairingOn α)
-    (p : α → Prop) (cut leg : α) (h : leg ≠ cut) (hp : P.partner leg ≠ cut) :
-    leg ≠ P.facingLeg p cut := by
-  intro heq
-  rcases P.facingLeg_eq_or_partner p cut with hc | hc
-  · exact h (heq.trans hc)
-  · exact hp (by rw [heq, hc, P.partner_partner])
-
-/-- Choosing endpoints of distinct pairs gives distinct legs. -/
-theorem PairingOn.facingLeg_ne_of_pair_ne {α : Type*} (P : PairingOn α)
-    (p : α → Prop) (a b : α) (hne : a ≠ b) (hpne : P.partner a ≠ b) :
-    P.facingLeg p a ≠ P.facingLeg p b := by
-  apply P.ne_facingLeg_of_ne_pair p b
-  · rcases P.facingLeg_eq_or_partner p a with h | h
-    · rw [h]
-      exact hne
-    · rw [h]
-      exact hpne
-  · rcases P.facingLeg_eq_or_partner p a with h | h
-    · rw [h]
-      exact hpne
-    · rw [h, P.partner_partner]
-      exact hne
-
-/-- Split a selected leg domain into its designated boundary-facing endpoints and
-its uncut interior. The index type of boundary pairs is arbitrary. -/
-noncomputable def PairingOn.boundaryInteriorEquiv {α B : Type*} (P : PairingOn α)
-    (p q : α → Prop) (cut : B → α)
-    (hq : ∀ leg, q leg ↔ p leg ∧ ∀ b, leg ≠ cut b ∧ P.partner leg ≠ cut b)
-    (hends : ∀ b, (p (cut b) ∧ ¬ p (P.partner (cut b))) ∨
-      (p (P.partner (cut b)) ∧ ¬ p (cut b)))
-    (hinj : Function.Injective (fun b => P.facingLeg p (cut b))) :
-    (B ⊕ {i : α // q i}) ≃ {i : α // p i} := by
-  classical
-  let f : (B ⊕ {i : α // q i}) → {i : α // p i}
-    | .inl b => ⟨P.facingLeg p (cut b),
-        (P.facingLeg_mem_and_partner_not_mem p (cut b) (hends b)).1⟩
-    | .inr i => ⟨i.1, ((hq i.1).1 i.2).1⟩
-  have hdis (i : {i : α // q i}) (b : B) :
-      i.1 ≠ P.facingLeg p (cut b) :=
-    P.ne_facingLeg_of_ne_pair p (cut b) i.1
-      (((hq i.1).1 i.2).2 b).1 (((hq i.1).1 i.2).2 b).2
-  refine Equiv.ofBijective f ⟨?_, ?_⟩
-  · intro x y h
-    have hv := congrArg Subtype.val h
-    cases x with
-    | inl b =>
-      cases y with
-      | inl c => exact congrArg Sum.inl (hinj hv)
-      | inr i => exact False.elim (hdis i b hv.symm)
-    | inr i =>
-      cases y with
-      | inl b => exact False.elim (hdis i b hv)
-      | inr j => exact congrArg Sum.inr (Subtype.ext hv)
-  · intro x
-    by_cases hb : ∃ b, x.1 = cut b ∨ P.partner x.1 = cut b
-    · obtain ⟨b, hb⟩ := hb
-      have hpair : x.1 = cut b ∨ x.1 = P.partner (cut b) := by
-        rcases hb with h | h
-        · exact Or.inl h
-        · exact Or.inr (by rw [← h, P.partner_partner])
-      exact ⟨Sum.inl b, Subtype.ext
-        (P.eq_facingLeg_of_mem p (cut b) x.1 (hends b) hpair x.2).symm⟩
-    · refine ⟨Sum.inr ⟨x.1, (hq x.1).2 ⟨x.2, ?_⟩⟩, Subtype.ext rfl⟩
-      intro b
-      exact ⟨fun h => hb ⟨b, Or.inl h⟩, fun h => hb ⟨b, Or.inr h⟩⟩
 
 /-- A pair contained in a selected domain is distinct from a pair crossing its boundary. -/
 theorem PairingOn.ne_pair_of_mem_of_boundary {α : Type*} (P : PairingOn α)
@@ -436,11 +336,9 @@ noncomputable def PairingOn.splitEquiv (e : α ⊕ β ≃ γ) :
   right_inv PQ := by
     obtain ⟨P, Q⟩ := PQ
     apply Prod.ext
-    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq
-        (fun i => e (Sum.inl i)) (fun _ _ he => Sum.inl.inj (e.injective he))
+    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq _ _
         (PairingOn.isSplit_ofSplit e P Q) P (PairingOn.ofSplit_partner_inl e P Q)
-    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq
-        (fun i => e (Sum.inr i)) (fun _ _ he => Sum.inr.inj (e.injective he))
+    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq _ _
         (PairingOn.isSplit_inr e (PairingOn.isSplit_ofSplit e P Q)) Q
         (PairingOn.ofSplit_partner_inr e P Q)
 
@@ -528,12 +426,9 @@ noncomputable def Pairing.sideMatching (e : SideSplitting m) {P : Pairing m}
   let f : Fin m → Fin m := fun i => Classical.choose (h i)
   have hf : Function.Injective f := by
     intro i j hij
-    have hi : P.partner (e (Sum.inl i)) = e (Sum.inr (f i)) :=
-      Classical.choose_spec (h i)
-    have hj : P.partner (e (Sum.inl j)) = e (Sum.inr (f j)) :=
-      Classical.choose_spec (h j)
-    rw [hij, ← hj] at hi
-    exact Sum.inl.inj (e.injective (P.partner.injective hi))
+    have hs (k : Fin m) : P.partner (e (Sum.inl k)) = e (Sum.inr (f k)) :=
+      Classical.choose_spec (h k)
+    exact Sum.inl.inj (e.injective (P.partner.injective (by rw [hs i, hs j, hij])))
   exact Equiv.ofBijective f hf.bijective_of_finite
 
 /-- Applying the extracted side matching gives exactly the right-side position paired to a left-side
@@ -550,14 +445,40 @@ end BinaryDecomposition
 
 section Cardinality
 
-/-- A finite type carrying a perfect pairing has even cardinality. An auxiliary linear
-order selects one normalized representative per pair, independently of the original type. -/
+/-- A finite type carrying a perfect pairing has even cardinality: its permutation
+has no fixed points and all its cycles have length two. -/
 theorem PairingOn.even_card {α : Type*} [Fintype α] (P : PairingOn α) :
     Even (Fintype.card α) := by
-  letI : LinearOrder α :=
-    LinearOrder.lift' (Fintype.equivFin α) (Fintype.equivFin α).injective
-  refine ⟨Fintype.card P.NormalizedPair, ?_⟩
-  rw [P.card_eq_two_mul_card_normalizedPair, two_mul]
+  classical
+  have hsq : P.partner ^ 2 = 1 := by
+    ext x
+    simpa only [pow_two, Equiv.Perm.mul_apply, Equiv.Perm.one_apply] using
+      P.partner_involutive x
+  have hsupp : P.partner.support = Finset.univ := by
+    ext x
+    simp [P.partner_ne x]
+  have hdvd := Equiv.Perm.two_dvd_card_support hsq
+  rwa [hsupp, Finset.card_univ, ← even_iff_two_dvd] at hdvd
+
+open Classical in
+/-- Cut parity: the number of selected half-edges has the same parity as the
+number of pairs crossing the cut. Each crossing pair has exactly one selected
+endpoint; the remaining selected half-edges form complete pairs. -/
+theorem PairingOn.card_mod_two_eq_card_boundary {α : Type*} [Fintype α]
+    (P : PairingOn α) (p : α → Prop) :
+    Fintype.card {i // p i} % 2 =
+      Fintype.card {i // p i ∧ ¬ p (P.partner i)} % 2 := by
+  classical
+  have hcard := Fintype.card_congr (Equiv.sumCompl (fun i : {i // p i} => p (P.partner i.1)))
+  rw [Fintype.card_sum,
+    Fintype.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter p (fun i => p (P.partner i))),
+    Fintype.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter p (fun i => ¬ p (P.partner i)))]
+    at hcard
+  have hinv (i : α) : (p i ∧ p (P.partner i)) ↔
+      (p (P.partner i) ∧ p (P.partner (P.partner i))) := by
+    rw [P.partner_partner, and_comm]
+  obtain ⟨k, hk⟩ := (P.restrict (fun i => p i ∧ p (P.partner i)) hinv).even_card
+  omega
 
 /-- A fixed-point-free involution forces even cardinality. -/
 theorem even_card_of_fixedPointFreeInvolution {α : Type*} [Fintype α]

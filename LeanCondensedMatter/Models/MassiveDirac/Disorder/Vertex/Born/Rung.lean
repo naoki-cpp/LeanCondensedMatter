@@ -44,7 +44,7 @@ private noncomputable def continuumBornPauliGreenOperator
     (side : SpectralSide)
     (v m px py probeEnergy disorderStrength hbar : ℝ) :
     DiracHilbert →L[ℂ] DiracHilbert :=
-  matrixOperator
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
     (continuumBornPauliGreenScalarCoefficient
         side v m px py probeEnergy disorderStrength hbar • (1 : Matrix2) +
       continuumBornPauliGreenPauliCoefficient .x
@@ -115,7 +115,7 @@ noncomputable def continuumBornAngularRetardedAdvancedPauliXIntegral
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
     continuumBornPauliGreenOperator .retarded v m
         (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar *
-      matrixOperator sigmaX *
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX *
       continuumBornPauliGreenOperator .advanced v m
         (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar
 
@@ -127,7 +127,7 @@ theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
       inPlanePauliVertexOperator
         (continuumBornRetardedAdvancedPauliXAngularCoefficient
           v m p probeEnergy disorderStrength hbar) := by
-  have hbare : matrixOperator sigmaX = inPlanePauliVertexOperator inPlaneLadderBareXSource := by
+  have hbare : (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX = inPlanePauliVertexOperator inPlaneLadderBareXSource := by
     simp [inPlanePauliVertexOperator, inPlaneLadderBareXSource, inPlaneCoefficientVector]
   unfold continuumBornAngularRetardedAdvancedPauliXIntegral
   simp_rw [continuumBornPauliGreenOperator_polar_eq, hbare]
@@ -162,14 +162,14 @@ private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverse
     rw [pow_two, Complex.I_mul_I]
   fin_cases output
   · unfold continuumBornRetardedAdvancedPauliXAngularCoefficient
-      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient
+      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient pauliSandwichInPlaneCoefficients
     unfold continuumBornPauliGreenScalarCoefficient continuumBornPauliGreenPauliCoefficient
     simp [InternalSpace.pauliAxisComponent, continuumBornEffectiveEnergy, continuumBornEffectiveMass]
     ring_nf
     simp [hI]
     ring
   · unfold continuumBornRetardedAdvancedPauliXAngularCoefficient
-      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient
+      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient pauliSandwichInPlaneCoefficients
     unfold continuumBornPauliGreenScalarCoefficient continuumBornPauliGreenPauliCoefficient
     simp [InternalSpace.pauliAxisComponent, continuumBornEffectiveEnergy, continuumBornEffectiveMass]
     ring_nf

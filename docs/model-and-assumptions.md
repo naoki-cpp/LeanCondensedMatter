@@ -129,10 +129,9 @@ amplitudes. The third is the two-external-leg analogue after division by the zer
 partition series. This is a formal partition-function quotient, not a claim that the
 thermal state is the vacuum.
 
-The statistics-independent normalized moment boundary is expressed by
-`Combinatorics.NormalizedSetFunction`, `Combinatorics.powerSeriesMomentSetFunction`, and
-`Combinatorics.MultiplicativeWeight`. The zero-source linked-cluster theorem uses these objects
-directly. Finite-mode fermionic external-subset moments and connected source cumulants
+The statistics-independent moment boundary compares `PowerSeries.egfCoeff Z S.card` directly
+with `W.objectMoment S` for a `Combinatorics.MultiplicativeWeight` and a unit-constant formal
+series `Z`. The zero-source linked-cluster theorem uses this coefficient identity. Finite-mode fermionic external-subset moments and connected source cumulants
 are formal Dyson series, with Koszul-signed partition weights. The arbitrary-external
 physical-H connected identity assumes `0 ≤ β` and allows arbitrary real `μ`; see the
 [linked-cluster roadmap](roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants).

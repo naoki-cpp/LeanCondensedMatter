@@ -20,9 +20,8 @@ the common static Bastin–Středa trace prefactor is attached only when constru
 `ConductivityTensor`. Its Hall response is then the canonical antisymmetric
 `ConductivityTensor.hallComponent` projection of that completed tensor.
 
-The supplied-Green Středa surface primitive `RA - (RR + AA)/2` is an independent
-response kernel with explicit Green operators; it does not by itself define the full physical
-Hall tensor. No phenomenological broadening factor is attached to the Berry
+The conventional Středa I primitive is an independent response kernel, and its antisymmetric
+projection is the overlap contribution rather than the full physical Hall tensor. No phenomenological broadening factor is attached to the Berry
 curvature, which remains independent clean-band data in `Model`. No cutoff-removal,
 zero-broadening, weak-disorder, or universal-Hall-value statement is made here.
 -/
@@ -39,61 +38,17 @@ open scoped Interval
 def UsesCanonicalMomentumMeasure (params : Parameters) : Prop :=
   params.momentumMeasureNormalization = momentumMeasurePrefactor params.hbar
 
-/-- Supplied-Green Středa-surface response seam. Disorder code may replace either Green operator
-and the source vertex without reconstructing the Rashba Hamiltonian or measured charge-current
-vertex. This seam covers the surface channel only; no full disorder-dressed Bastin energy integral
-is asserted here. -/
-noncomputable def suppliedSurfaceHallPointKernel
-    (params : Parameters) (measured : Fin 2) (px py : ℝ)
-    (retardedGreen sourceVertex advancedGreen :
-      EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) : ℂ :=
-  suppliedGreenStredaSurfacePrimitiveTraceKernel
-    (currentBoundedOperator params measured px py)
-    retardedGreen sourceVertex advancedGreen
-
-/-- Exact clean finite-broadening Středa point kernel. -/
+/-- Exact clean finite-broadening conventional Středa I primitive. -/
 noncomputable def cleanSurfaceHallPointKernel
     (params : Parameters) (measured source : Fin 2) (px py : ℝ) : ℂ :=
-  suppliedSurfaceHallPointKernel params measured px py
-    (retardedResolvent (hamiltonianOperator params px py)
-      params.chemicalPotential params.broadening)
-    (currentBoundedOperator params source px py)
-    (advancedResolvent (hamiltonianOperator params px py)
-      params.chemicalPotential params.broadening)
-
-/-- The disorder/vertex seam specialized to clean resolvents and the bare charge-current source
-vertex is definitionally the clean surface kernel. -/
-theorem suppliedSurfaceHallPointKernel_bare_eq_clean
-    (params : Parameters) (measured source : Fin 2) (px py : ℝ) :
-    suppliedSurfaceHallPointKernel params measured px py
-        (retardedResolvent (hamiltonianOperator params px py)
-          params.chemicalPotential params.broadening)
-        (currentBoundedOperator params source px py)
-        (advancedResolvent (hamiltonianOperator params px py)
-          params.chemicalPotential params.broadening) =
-      cleanSurfaceHallPointKernel params measured source px py := by
-  rfl
-
-/-- The clean point kernel is exactly the generic regularized Středa surface primitive. -/
-theorem cleanSurfaceHallPointKernel_eq_regularized
-    (params : Parameters) (measured source : Fin 2) (px py : ℝ) :
-    cleanSurfaceHallPointKernel params measured source px py =
-      regularizedStredaSurfacePrimitiveTrace
-        (hamiltonianOperator params px py)
-        (currentBoundedOperator params measured px py)
-        (currentBoundedOperator params source px py)
-        params.chemicalPotential params.broadening := by
-  symm
-  simpa only [cleanSurfaceHallPointKernel, suppliedSurfaceHallPointKernel] using
-    (regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen
-      (hamiltonianOperator params px py)
-      (currentBoundedOperator params measured px py)
-      (currentBoundedOperator params source px py)
-      params.chemicalPotential params.broadening)
+  regularizedStredaSurfacePrimitiveTrace
+    (hamiltonianOperator params px py)
+    (currentBoundedOperator params measured px py) (currentBoundedOperator params source px py)
+    params.chemicalPotential params.broadening
 
 /-- Full finite-broadening Bastin response at one momentum point over an explicit finite energy
 window. Unlike the surface primitive above, this is the complete canonical traced Bastin energy
-integral and therefore retains both the surface-derivative and residual-sea contributions. -/
+integral and therefore retains both the conventional I and II contributions. -/
 noncomputable def cleanBastinPointResponse
     (params : Parameters) (measured source : Fin 2) (px py : ℝ)
     (lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ) : ℂ :=

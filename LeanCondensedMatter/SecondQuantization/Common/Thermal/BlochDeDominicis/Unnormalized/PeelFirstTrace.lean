@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
-import LeanCondensedMatter.Math.Algebra.ScalarExchange
+import LeanCondensedMatter.Math.Algebra.QCommutator
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.KMSRotation
 
 set_option linter.style.header false
@@ -39,7 +39,7 @@ theorem tsumTrace_diagonalEvolution_comp_peel
     (C1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (l : List ((AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) × ℂ))
     (hC1 : heisenbergEvolve energy (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
-    (hcomm : ∀ p ∈ l, ScalarExchange.zetaCommutator ζ C1 p.1 =
+    (hcomm : ∀ p ∈ l, ScalarExchange.qCommutator ζ C1 p.1 =
       p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hPeel : Summable (fun n =>
       matrixCoeff (diagonalEvolution energy (-β) * (ScalarExchange.peelSum Prod.fst Prod.snd ζ l)) n n))
@@ -56,7 +56,7 @@ theorem tsumTrace_diagonalEvolution_comp_peel
     intro p hp
     have hcomm' : C1 * p.1 - ζ • (p.1 * C1) =
         p.2 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
-      simpa only [ScalarExchange.zetaCommutator_eq] using hcomm p hp
+      simpa only [ScalarExchange.qCommutator_eq] using hcomm p hp
     exact (sub_eq_iff_eq_add).mp hcomm'
   have hopeq : C1 * ((l.map Prod.fst).prod) =
       ScalarExchange.peelSum Prod.fst Prod.snd ζ l +

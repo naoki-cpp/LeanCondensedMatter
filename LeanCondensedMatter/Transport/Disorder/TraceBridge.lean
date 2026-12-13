@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
-import LeanCondensedMatter.Transport.Disorder.TwoParticle
+import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.Analysis.Normed.Operator.Mul
 
@@ -10,7 +10,7 @@ set_option linter.style.header false
 
 The two-Green trace kernel is averaged configuration by configuration before any product of
 disorder averages is formed. Its exact finite-ensemble decomposition follows from the canonical
-connected two-particle insertion and the ordinary finite-dimensional operator trace.
+connected two-Green insertion and the ordinary finite-dimensional operator trace.
 
 This does not identify the connected term with a noncrossing vertex correction, nor does it
 supply the RR/AA remainder, sea term, contact term, conductivity normalization, or any limit.
@@ -100,7 +100,7 @@ theorem averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq
     ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
         energyLeft regulatorLeft energyRight regulatorRight
         measuredVertex bareSourceVertex -
-      retardedAdvancedVertexTraceKernel
+      twoGreenVertexTraceKernel
         measuredVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen =
       ContinuousLinearMap.finiteDimensionalOperatorTrace
         (measuredVertex *
@@ -131,7 +131,7 @@ theorem averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq
               suppliedRightGreen) := by
     noncomm_ring
   rw [ensemble.averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected]
-  simpa only [twoGreenVertexTraceKernel, retardedAdvancedVertexTraceKernel,
+  simpa only [twoGreenVertexTraceKernel,
     map_add, map_sub, mul_assoc] using congrArg trace hoperator
 
 end FiniteDisorderEnsemble

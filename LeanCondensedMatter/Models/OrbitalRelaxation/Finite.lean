@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
 import Mathlib.Tactic.Module
 import Mathlib.Basic.Real.Basic
@@ -33,22 +34,6 @@ open scoped Matrix
 /-- Real matrices in the Cartesian three-orbital basis. -/
 abbrev OrbitalMatrix := Matrix (Fin 3) (Fin 3) ℝ
 
-/-- Cartesian orbital-generator components as real skew matrices. The corresponding
-Hermitian angular-momentum observables are `i • orbitalGenerator axis`.
-Only the three axes of the supplied crystal model are indexed here. -/
-def orbitalGenerator (axis : Fin 3) : OrbitalMatrix :=
-  ![
-    !![0, 0, 0; 0, 0, -1; 0, 1, 0],
-    !![0, 0, 1; 0, 0, 0; -1, 0, 0],
-    !![0, -1, 0; 1, 0, 0; 0, 0, 0]
-  ] axis
-
-/-- Each real Cartesian orbital generator is skew-symmetric. -/
-theorem orbitalGenerator_transpose (axis : Fin 3) :
-    (orbitalGenerator axis).transpose = -orbitalGenerator axis := by
-  fin_cases axis <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [orbitalGenerator, Matrix.transpose_apply]
-
 /-- Orbital-momentum part of the centrosymmetric spin-1 Hamiltonian.
 The scalar kinetic term is omitted because it drops out of commutators.
 The off-diagonal entries encode one anticommutator per unordered pair. -/
@@ -81,18 +66,26 @@ def orbitalPolynomial (axis : Fin 3) (c₁ c₂ : ℝ) (k : Fin 3 → ℝ) : ℝ
 
 /-- Exact matrix double-commutator coefficient for any Cartesian
 polarization axis. The minus sign accounts for the physical generator
-being `i G`, whereas `orbitalGenerator` is real and skew. -/
+being `i G`, whereas `cartesianRotationGenerator` is real and skew. -/
 noncomputable def orbitalDoubleCommutator (axis : Fin 3) (c₁ c₂ : ℝ)
     (k : Fin 3 → ℝ) : ℝ :=
   let H := orbitalHamiltonian c₁ c₂ k
-  let G := orbitalGenerator axis
+  let G := QuantumTheory.cartesianRotationGenerator (R := ℝ) axis
   (-Matrix.trace ((H * (H * G - G * H) - (H * G - G * H) * H) * G)) / 2
+
+private theorem cartesianRotationGenerator_entries (axis : Fin 3) :
+    QuantumTheory.cartesianRotationGenerator (R := ℝ) axis =
+      ![!![0, 0, 0; 0, 0, -1; 0, 1, 0],
+        !![0, 0, 1; 0, 0, 0; -1, 0, 0],
+        !![0, -1, 0; 1, 0, 0; 0, 0, 0]] axis := by
+  fin_cases axis <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp [QuantumTheory.cartesianRotationGenerator, LinearMap.toMatrix'_apply, cross_apply]
 
 theorem orbitalDoubleCommutator_eq_polynomial (axis : Fin 3) (c₁ c₂ : ℝ)
     (k : Fin 3 → ℝ) :
     orbitalDoubleCommutator axis c₁ c₂ k = orbitalPolynomial axis c₁ c₂ k := by
   fin_cases axis <;>
-    simp [orbitalDoubleCommutator, orbitalHamiltonian, orbitalGenerator,
+    simp [orbitalDoubleCommutator, orbitalHamiltonian, cartesianRotationGenerator_entries,
       orbitalPolynomial, Matrix.trace, Fin.sum_univ_three] <;> ring
 
 /-- Exact fourth-moment cubature for coordinate-even homogeneous quartics.

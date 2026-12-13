@@ -144,6 +144,8 @@ theorem sum_fixedExternalInsertionWickDiagram_fixedTimeAmplitude_eq_mixedAtomicE
           F (e d) := by
         apply Finset.sum_congr rfl
         intro d _
+        simp only [ExternalInsertionWickDiagram.fixedTimeAmplitude,
+          ExternalInsertionWickDiagram.mixedPairingValue_eq]
         change
           sign * d.1.vertexWeight g *
             (d.1.pairingInMixedOrder externalTime σ).evaluation

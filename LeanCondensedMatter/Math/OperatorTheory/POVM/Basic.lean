@@ -100,10 +100,6 @@ theorem effect_univ (P : POVM H M) : P.effect Set.univ = ContinuousLinearMap.id 
 def E (P : POVM H M) (m : M) : H →L[ℂ] H :=
   P.effect {m}
 
-theorem E_pos [MeasurableSingletonClass M] (P : POVM H M) (m : M) :
-    (P.E m).IsPositive :=
-  P.pos {m} (measurableSet_singleton m)
-
 /-- The empty event has zero effect. -/
 @[simp]
 theorem effect_empty (P : POVM H M) : P.effect ∅ = 0 := by

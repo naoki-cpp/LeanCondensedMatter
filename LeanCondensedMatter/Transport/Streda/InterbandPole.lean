@@ -43,16 +43,16 @@ open Filter
 noncomputable def scalarSpectralDifferenceCoefficient
     (targetEnergy probeEnergy broadening : ℝ) : ℂ :=
   scalarResolventCoefficient
-      (retardedSpectralParameter probeEnergy broadening) targetEnergy -
+      (spectralParameter .retarded probeEnergy broadening) targetEnergy -
     scalarResolventCoefficient
-      (advancedSpectralParameter probeEnergy broadening) targetEnergy
+      (spectralParameter .advanced probeEnergy broadening) targetEnergy
 
 /-- Ordered finite-broadening Bastin pair for arbitrary source and target energies
 and the two current-trace orderings. -/
 noncomputable def scalarBastinBandPairContribution
     (sourceEnergy targetEnergy probeEnergy broadening : ℝ) (forward reverse : ℂ) : ℂ :=
-  let r := scalarResolventCoefficient (retardedSpectralParameter probeEnergy broadening) sourceEnergy
-  let a := scalarResolventCoefficient (advancedSpectralParameter probeEnergy broadening) sourceEnergy
+  let r := scalarResolventCoefficient (spectralParameter .retarded probeEnergy broadening) sourceEnergy
+  let a := scalarResolventCoefficient (spectralParameter .advanced probeEnergy broadening) sourceEnergy
   let d := scalarSpectralDifferenceCoefficient targetEnergy probeEnergy broadening
   r ^ 2 * d * forward - a ^ 2 * d * reverse
 
@@ -70,8 +70,7 @@ theorem tendsto_scalarSpectralDifferenceCoefficient_zero
     .retarded probeEnergy targetEnergy hprobe
   have hadv := tendsto_scalarResolventCoefficient_spectralParameter_zero
     .advanced probeEnergy targetEnergy hprobe
-  simpa only [scalarSpectralDifferenceCoefficient, retardedSpectralParameter,
-    advancedSpectralParameter, spectralParameter_retarded_ofRegulator,
+  simpa only [scalarSpectralDifferenceCoefficient, spectralParameter_retarded_ofRegulator,
     spectralParameter_advanced_ofRegulator, sub_self] using hret.sub hadv
 
 /-- A scalar Bastin pair vanishes pointwise in the zero-broadening limit away from both poles. -/
@@ -89,8 +88,7 @@ theorem tendsto_scalarBastinBandPairContribution_zero
   have hterm (side : SpectralSide) (z : ℂ) :=
     (((hside side).pow 2).mul hdiff).mul
       (tendsto_const_nhds : Tendsto (fun _ : ℝ => z) (nhds 0) (nhds z))
-  simpa only [scalarBastinBandPairContribution, retardedSpectralParameter,
-    advancedSpectralParameter, spectralParameter_retarded_ofRegulator,
+  simpa only [scalarBastinBandPairContribution, spectralParameter_retarded_ofRegulator,
     spectralParameter_advanced_ofRegulator, mul_zero, zero_mul, sub_self] using
     (hterm .retarded forward).sub (hterm .advanced reverse)
 
@@ -103,7 +101,6 @@ theorem scalarSpectralDifferenceCoefficient_eq_lorentzian
         (Lorentzian.spectralKernel
           (probeEnergy - targetEnergy) broadening : ℂ) := by
   unfold scalarSpectralDifferenceCoefficient scalarResolventCoefficient
-    retardedSpectralParameter advancedSpectralParameter
   rw [spectralParameter_retarded_ofRegulator, spectralParameter_advanced_ofRegulator]
   unfold spectralParameterOfRegulator
   simpa [sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using
@@ -190,7 +187,6 @@ theorem scalarBastinBandPairContribution_targetCentered
   dsimp
   rw [scalarSpectralDifferenceCoefficient_eq_lorentzian
     targetEnergy (targetEnergy + offset) broadening hbroadening]
-  simp only [retardedSpectralParameter, advancedSpectralParameter]
   rw [scalarResolventCoefficient_targetCentered .retarded,
     scalarResolventCoefficient_targetCentered .advanced]
   rw [show targetEnergy + offset - targetEnergy = offset by ring]

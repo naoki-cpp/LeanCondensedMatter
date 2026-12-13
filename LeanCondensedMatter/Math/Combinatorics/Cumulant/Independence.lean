@@ -9,8 +9,6 @@ If a moment function valued in a commutative ring factors across a disjoint pair
 every cumulant that straddles both regions vanishes.
 -/
 
-open IncidenceAlgebra
-
 variable {α R : Type*} [DecidableEq α]
 
 namespace Finpartition
@@ -38,97 +36,79 @@ end Monoid
 
 variable [CommRing R]
 
-/-- Candidate cumulant that vanishes on sets straddling both regions. -/
-noncomputable def splitCumulant (m : Finset α → R) (A B T : Finset α) : R :=
-  if T ≤ A ∨ T ≤ B then cumulantFromMoment m T else 0
-
-private theorem momentFromCumulant_splitCumulant_of_le {m : Finset α → R}
-    {A B T : Finset α} (hT : T ≠ ⊥) (hTA : T ≤ A ∨ T ≤ B) :
-    momentFromCumulant (splitCumulant m A B) T = m T := by
-  have heq : ∀ π : Finpartition T,
-      partitionProduct (splitCumulant m A B) π = partitionProduct (cumulantFromMoment m) π :=
-    fun π => Finset.prod_congr rfl fun C hC => by
-      have hCregion : C ≤ A ∨ C ≤ B :=
-        hTA.imp (fun h => (π.le hC).trans h) (fun h => (π.le hC).trans h)
-      simp [splitCumulant, hCregion]
-  rw [momentFromCumulant]
-  simp_rw [heq]
-  exact momentFromCumulant_cumulantFromMoment m hT
-
-private theorem momentFromCumulant_splitCumulant_eq {m : Finset α → R} {A B : Finset α}
-    (hind : IsIndependentAcross m A B) :
-    ∀ T ≤ A ⊔ B, momentFromCumulant (splitCumulant m A B) T = m T := by
-  classical
-  obtain ⟨hAB, hm0, hfact⟩ := hind
-  intro T hT
-  by_cases hT0 : T = ⊥
-  · subst T
-    exact (momentFromCumulant_empty (splitCumulant m A B)).trans hm0.symm
-  by_cases hTA : T ≤ A
-  · exact momentFromCumulant_splitCumulant_of_le hT0 (Or.inl hTA)
-  by_cases hTB : T ≤ B
-  · exact momentFromCumulant_splitCumulant_of_le hT0 (Or.inr hTB)
-  obtain ⟨x, hxT, hxA⟩ := Finset.not_subset.1 hTA
-  have hxB : x ∈ B := (Finset.mem_union.1 (hT hxT)).resolve_left hxA
-  have hTB' : T ⊓ B ≠ ⊥ := Finset.ne_empty_of_mem (Finset.mem_inter.2 ⟨hxT, hxB⟩)
-  obtain ⟨y, hyT, hyB⟩ := Finset.not_subset.1 hTB
-  have hyA : y ∈ A := (Finset.mem_union.1 (hT hyT)).resolve_right hyB
-  have hTA' : T ⊓ A ≠ ⊥ := Finset.ne_empty_of_mem (Finset.mem_inter.2 ⟨hyT, hyA⟩)
-  have hdisj : Disjoint (T ⊓ A) (T ⊓ B) := hAB.mono inf_le_right inf_le_right
-  have hunion : T ⊓ A ⊔ T ⊓ B = T := by
-    rw [← inf_sup_left]
-    exact inf_eq_left.2 hT
-  set σ₀ : Finpartition T := (Finpartition.indiscrete hTA').extend hTB' hdisj hunion with hσ₀_def
-  have hσ₀parts : σ₀.parts = insert (T ⊓ B) {T ⊓ A} := rfl
-  have hzero : ∀ π : Finpartition T, ¬π ≤ σ₀ → partitionProduct (splitCumulant m A B) π = 0 := by
-    intro π hπ
-    have hπ' : ¬∀ ⦃b : Finset α⦄, b ∈ π.parts → ∃ c ∈ σ₀.parts, b ≤ c := hπ
-    push Not at hπ'
-    obtain ⟨C, hC, hCnot⟩ := hπ'
-    have hmemA : T ⊓ A ∈ σ₀.parts := by rw [hσ₀parts]; simp
-    have hmemB : T ⊓ B ∈ σ₀.parts := by rw [hσ₀parts]; simp
-    have hCnotA : ¬C ≤ A := fun h => hCnot (T ⊓ A) hmemA (le_inf (π.le hC) h)
-    have hCnotB : ¬C ≤ B := fun h => hCnot (T ⊓ B) hmemB (le_inf (π.le hC) h)
-    exact Finset.prod_eq_zero hC (by simp [splitCumulant, hCnotA, hCnotB])
-  have hsum : momentFromCumulant (splitCumulant m A B) T =
-      ∑ π ∈ Finset.Iic σ₀, partitionProduct (splitCumulant m A B) π := by
-    symm
-    unfold momentFromCumulant
-    apply Finset.sum_subset (Finset.subset_univ _)
-    intro π _ hπ
-    exact hzero π (fun h => hπ (Finset.mem_Iic.mpr h))
-  have hne : T ⊓ B ∉ ({T ⊓ A} : Finset (Finset α)) := by
-    simp only [Finset.mem_singleton]
-    intro h
-    exact hTA' (disjoint_self.1 (h ▸ hdisj.symm))
-  rw [hsum, sum_Iic_partitionProduct_eq (splitCumulant m A B) σ₀, partitionProduct, hσ₀parts,
-    Finset.prod_insert hne, Finset.prod_singleton,
-    momentFromCumulant_splitCumulant_of_le (A := A) (B := B) hTB'
-      (Or.inr (inf_le_right : T ⊓ B ≤ B)),
-    momentFromCumulant_splitCumulant_of_le (A := A) (B := B) hTA'
-      (Or.inl (inf_le_right : T ⊓ A ≤ A)), mul_comm]
-  exact (hfact T hT).symm
-
-/-- The true cumulant agrees with `splitCumulant` on every nonempty subset of the two regions. -/
-theorem cumulantFromMoment_eq_splitCumulant_of_le {m : Finset α → R} {A B : Finset α}
-    (hind : IsIndependentAcross m A B) {T : Finset α} (hT : T ≤ A ⊔ B) (hT0 : T ≠ ⊥) :
-    cumulantFromMoment m T = splitCumulant m A B T := by
-  have hkey : cumulantFromMoment m T =
-      cumulantFromMoment (momentFromCumulant (splitCumulant m A B)) T := by
-    simp only [cumulantFromMoment, partitionProduct]
-    refine Finset.sum_congr rfl fun π _ => ?_
-    congr 1
-    exact Finset.prod_congr rfl fun C hC =>
-      (momentFromCumulant_splitCumulant_eq hind C ((π.le hC).trans hT)).symm
-  rw [hkey, cumulantFromMoment_momentFromCumulant (splitCumulant m A B) hT0]
-
-/-- Any set straddling both independent regions has vanishing cumulant. -/
+/-- Mixed cumulants vanish across independent regions (Speed, 1983).
+The cumulant function with mixed blocks set to zero reconstructs the same moments,
+so uniqueness of the moment transform identifies it with the original cumulants. -/
 theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Finset α}
     (hind : IsIndependentAcross m A B) {T : Finset α} (hT : T ≤ A ⊔ B) (hTA : ¬T ≤ A)
     (hTB : ¬T ≤ B) : cumulantFromMoment m T = 0 := by
-  have hT0 : T ≠ ⊥ := fun h => hTA (h ▸ bot_le)
-  rw [cumulantFromMoment_eq_splitCumulant_of_le hind hT hT0, splitCumulant,
-    ite_eq_right (not_or.2 ⟨hTA, hTB⟩)]
+  classical
+  obtain ⟨hAB, hm0, hfact⟩ := hind
+  let κ := cumulantFromMoment m
+  let κ' : Finset α → R := fun U => if U ≤ A ∨ U ≤ B then κ U else 0
+  have hmoment (U : Finset α) : momentFromCumulant κ U = m U := by
+    by_cases h : U = ∅
+    · subst U
+      exact (momentFromCumulant_empty κ).trans hm0.symm
+    · exact momentFromCumulant_cumulantFromMoment m h
+  have hrec (U : Finset α) (hU : U ≤ A ⊔ B) (hU0 : U ≠ ∅) :
+      momentFromCumulant κ' U = m U := by
+    have hunion : U ⊓ A ⊔ U ⊓ B = U := by
+      rw [← inf_sup_left, inf_eq_left.2 hU]
+    have hd : Disjoint (U ⊓ A) (U ⊓ B) := hAB.mono inf_le_right inf_le_right
+    have hne : U ⊓ A ≠ U ⊓ B := by
+      intro h
+      have hz : U ⊓ A = ⊥ := hd.eq_bot_of_le h.le
+      exact hU0 (show U = ⊥ from by simpa only [← h, sup_idem, hz] using hunion.symm)
+    let σ : Finpartition U :=
+      Finpartition.ofErase {U ⊓ A, U ⊓ B} ((Finset.supIndep_pair hne).2 hd)
+        (by simp only [Finset.sup_insert, Finset.sup_singleton, id, hunion])
+    have hparts : σ.parts = ({U ⊓ A, U ⊓ B} : Finset (Finset α)).erase ⊥ := rfl
+    have hgood (π : Finpartition U) : (∀ C ∈ π.parts, C ≤ A ∨ C ≤ B) ↔ π ≤ σ := by
+      constructor
+      · intro h C hC
+        rcases h C hC with hCA | hCB
+        · have hle : C ≤ U ⊓ A := le_inf (π.le hC) hCA
+          refine ⟨U ⊓ A, ?_, hle⟩
+          rw [hparts]
+          exact Finset.mem_erase.mpr ⟨ne_bot_of_le_ne_bot (π.ne_bot hC) hle,
+            Finset.mem_insert_self _ _⟩
+        · have hle : C ≤ U ⊓ B := le_inf (π.le hC) hCB
+          refine ⟨U ⊓ B, ?_, hle⟩
+          rw [hparts]
+          exact Finset.mem_erase.mpr ⟨ne_bot_of_le_ne_bot (π.ne_bot hC) hle,
+            Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩
+      · intro h C hC
+        obtain ⟨D, hD, hCD⟩ := h hC
+        rw [hparts] at hD
+        have hmem := Finset.mem_of_mem_erase hD
+        rw [Finset.mem_insert, Finset.mem_singleton] at hmem
+        rcases hmem with rfl | rfl
+        · exact Or.inl (hCD.trans inf_le_right)
+        · exact Or.inr (hCD.trans inf_le_right)
+    have hprod (π : Finpartition U) : partitionProduct κ' π =
+        if π ≤ σ then partitionProduct κ π else 0 := by
+      simp only [partitionProduct, κ', Finset.prod_ite_zero, hgood]
+    rw [momentFromCumulant_eq_sum]
+    simp_rw [hprod]
+    rw [← Finset.sum_filter]
+    have hf : (Finset.univ.filter (fun π : Finpartition U => π ≤ σ)) = Finset.Iic σ := by
+      ext π
+      simp
+    have hnot : U ⊓ A ∉ ({U ⊓ B} : Finset (Finset α)) := by
+      simpa only [Finset.mem_singleton] using hne
+    have hbot : momentFromCumulant κ (⊥ : Finset α) = 1 := momentFromCumulant_empty κ
+    rw [hf, sum_Iic_partitionProduct_eq, partitionProduct, hparts,
+      Finset.prod_erase _ hbot, Finset.prod_insert hnot,
+      Finset.prod_singleton, hmoment, hmoment]
+    exact (hfact U hU).symm
+  have heq : κ T = κ' T := by
+    apply eq_on_nonempty_of_weightedPartitionSum_eq (fun _ _ => 1) (fun _ _ => rfl)
+    · intro U hUT hU0
+      change momentFromCumulant κ U = momentFromCumulant κ' U
+      rw [hmoment, hrec U (hUT.trans hT) hU0]
+    · exact fun h => hTA (h ▸ bot_le)
+  simpa [κ', κ, hTA, hTB] using heq
 
 /-- The cumulant of a union of two nonempty independent regions vanishes. -/
 theorem cumulantFromMoment_eq_zero_of_isIndependentAcross {m : Finset α → R} {A B : Finset α}

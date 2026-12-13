@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
@@ -44,7 +45,8 @@ private theorem finiteProjectorTraceDoubleSum
     finiteDimensionalOperatorTrace (H := H)
         (J * (∑ s, c s • P s) * K * (∑ t, d t • P t)) =
       ∑ s, ∑ t, c s * d t *
-        finiteDimensionalOperatorTrace (H := H) (P t * J * P s * K) := by
+        Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := H)) (P t) J (P s) K := by
+  unfold Algebra.projectorBlockTrace
   simp only [Finset.mul_sum, Finset.sum_mul, map_sum]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
@@ -73,9 +75,9 @@ theorem finiteProjectorBastinTrace_eq_band_sum
         ((∑ t, r t • P t) - (∑ t, a t • P t))) =
       ∑ s, ∑ t,
         (r s ^ 2 * (r t - a t) *
-            finiteDimensionalOperatorTrace (H := H) (P t * J * P s * K) -
+            Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := H)) (P t) J (P s) K -
           a s ^ 2 * (r t - a t) *
-            finiteDimensionalOperatorTrace (H := H) (P t * K * P s * J)) := by
+            Algebra.projectorBlockTrace (finiteDimensionalOperatorTrace (H := H)) (P t) K (P s) J) := by
   have hdiff :
       (∑ t, r t • P t) - (∑ t, a t • P t) =
         ∑ t, (r t - a t) • P t := by
@@ -101,23 +103,21 @@ theorem regularizedBastinTraceIntegrand_eq_projectorSum
     (J K : H →L[ℂ] H)
     (probeEnergy broadening : ℝ) (hbroadening : broadening ≠ 0) :
     regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =
-      let r := ∑ i, scalarResolventCoefficient
-        (retardedSpectralParameter probeEnergy broadening) (eigenvalue i) • P i
-      let a := ∑ i, scalarResolventCoefficient
-        (advancedSpectralParameter probeEnergy broadening) (eigenvalue i) • P i
+      let r := spectralProjectorResolvent
+        (spectralParameter .retarded probeEnergy broadening) P eigenvalue
+      let a := spectralProjectorResolvent
+        (spectralParameter .advanced probeEnergy broadening) P eigenvalue
       finiteDimensionalOperatorTrace (H := H)
         ((J * r ^ 2 * K - K * a ^ 2 * J) * (r - a)) := by
   have hside (side : SpectralSide) :
       spectralResolvent side hamiltonian probeEnergy broadening =
-        ∑ i, scalarResolventCoefficient
-          (spectralParameter side probeEnergy broadening) (eigenvalue i) • P i := by
+        spectralProjectorResolvent (spectralParameter side probeEnergy broadening) P eigenvalue := by
     simpa only [spectralResolvent, spectralParameter] using
       (resolvent_spectralParameterOfRegulator_eq_sum
         hamiltonian hself P eigenvalue hcomplete haction
         probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening))
   unfold regularizedBastinTraceIntegrand regularizedBastinOperatorIntegrand
     retardedAdvancedResolventDifference retardedResolvent advancedResolvent
-    retardedSpectralParameter advancedSpectralParameter
   rw [hside .retarded, hside .advanced]
   congr 1
   noncomm_ring

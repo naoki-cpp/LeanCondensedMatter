@@ -95,7 +95,7 @@ The main semantic boundaries are:
 
 - finite spectral index and finite Hilbert-space dimension are separate assumptions;
 - ordinary operator trace is introduced only where an operator-valued kernel is traced;
-- Středa response matrices are response-level objects, not physical conductivity tensors;
+- traced Bastin response matrices are ordinary complex matrices, not physical conductivity tensors;
 - physical prefactors, volume or continuum normalization, and limiting procedures remain explicit
   before constructing a `Core.ConductivityTensor`;
 - `FiniteConductivityTable` is an electrical-conductivity adapter downstream of the generic
@@ -145,8 +145,8 @@ and conditional improper limits without a physical momentum measure.
 `QuantumTheory.LinearResponse.RetardedSusceptibility` owns the commutator and causal kernels,
 their stationarity laws, and linearity in the measured observable. It depends on the expectation
 and free-dynamics interface rather than perturbative derivation. `ResponseChannel` consumes this
-kernel directly. `SourceCoupling` owns the source-coupled Kubo derivative theorem, while
-`ObservableVariation` adds the affine measured-observable/contact contribution. Consumers of
+kernel directly. `KuboFormula` derives the contact from an arbitrary differentiable observable
+path, and `SourceCoupling` identifies the complete causal channel response. Consumers of
 channel data or frequency kernels therefore need not import the Dyson/Kubo derivation.
 
 `Resolvent.Basic` owns the signed spectral parameter `z(E, γ) = E + iγ`, `SpectralSide`, and the
@@ -169,7 +169,11 @@ adapter rather than owning duplicate pure-point spectral proofs.
 available.
 
 `KuboBastin` owns the finite/pure-point response algebra built on that spectral adapter. `Streda` owns the static
-surface/sea operator and traced response representation, together with the representation-level
+conventional I operator primitive, conventional II trace kernel, and traced response representation.
+The exact trace decomposition and Bonbien–Manchon permutation projections distinguish the
+conventional I/II split from overlap-free surface/sea contributions. The complete finite-window
+response is an ordinary complex matrix, and its symmetric and antisymmetric components are
+identified with the surface and sea integrals without storing separate response invariants. The layer also owns the representation-level
 `ℏ/(2π)` trace prefactor and its composition with an explicitly supplied continuum-measure
 normalization. `Core.ConductivityTensor` is independent of either representation.
 
@@ -185,9 +189,9 @@ distinct explicit conditions.
 
 ## Stationary channel response
 
-For a real-valued external profile, the derivative theorem in `LinearResponse.Response.ObservableVariation`
-uses `ResponseChannel.causalResponse` directly. Its `observableVariation` is the actual coefficient
-`A₁` in `A₀ + λ A₁`; the channel does not multiply it by the external profile again. A geometric
+For a real-valued external profile, the derivative theorem in `LinearResponse.Response.SourceCoupling`
+uses `ResponseChannel.causalResponse` directly. Its `observableVariation` is the actual derivative
+`A₁ = A'(0)` of the measured observable; the channel does not multiply it by the external profile again. A geometric
 current with contact operator `C` supplies `A₁ = f(t) C`. At observation time the normalized cosine
 profile gives `A₁ = C`, while the sine profile gives `A₁ = 0`, using the generic profile computation
 rules in `LinearResponse.Frequency.AdiabaticSwitching`. Current self-adjointness is supplied by the lattice
@@ -209,6 +213,21 @@ Peierls contact. The geometric current and mixed contact are defined by the sing
 and volume limits remain distinct; the finite stationary lag identity requires nonnegative
 observation time.
 
+The abstract balance is the weak test-space version of `∂ₜρ + div j = s`;
+with no boundary contribution the transport pairs the flux with the differential
+of the test function. The lattice `pairDifference` is the oriented graph
+coboundary on all ordered pairs (compare [*Information geometry of dynamics on graphs and hypergraphs*, §3.3](https://doi.org/10.1007/s41884-023-00125-w)).
+The half-weighted pair flux is a double-counting convention for antisymmetric
+pair data over fields of characteristic other than two, not a locality theorem.
+
+`QuantumTheory.ConservationLaw.conventionalCurrent` is the shared bilinear
+velocity-current vertex `J(v,m) = {v,m}/2` for arbitrary transported observables.
+It is definitionally the mathematical symmetric product; charge, spin, orbital,
+and exchange-driven spin-pumping responses use the same API. Form a one-body
+current before applying the fermionic one-body lift, which is not multiplicative.
+For interface transport the regional or bond flux must be identified separately;
+a supplied velocity vertex alone does not imply a local source-free balance.
+
 The primary source-free flux is the total localized evolution on differential tests
 when the source factors through them (`FluxBalanceLaw.absorbSource`).
 `QuantumTheory.ConservationLaw.dipoleDerivative_eq_current` identifies the dipole
@@ -219,6 +238,16 @@ is the torque dipole when the transported observable is angular momentum.
 `properCurrentConductivity_eq_add` carries both terms, including contact variations,
 through any matching complex Lie realization at positive switching rate. Neither
 identity alone establishes an origin-independent or locally conserved current.
+`dipoleDerivative_add_smul_one` makes the origin dependence explicit: shifting
+the position by `a • 1` adds `a • heisenbergDerivation ℏ h m` to the dipole
+derivative. For any linear expectation, a vanishing average source therefore
+suffices for origin independence of the expectation at a fixed state, not
+necessarily of the operator or its driven response. Shi et al.,
+[Phys. Rev. Lett. 96, 076604 (2006)](https://doi.org/10.1103/PhysRevLett.96.076604),
+Eqs. (2)–(5), separately require a torque-divergence representation and a boundary
+condition to identify the bulk averaged current with the spin-displacement derivative.
+The abstract factorization in `FluxBalanceLaw.absorbSource` does not by itself
+supply those continuum boundary conditions.
 
 `QuantumTheory.LinearResponse.Response.CorrectedCurrent`
 owns `fluxRetardedResponse` and the corrected-current response laws for an arbitrary linear realization
@@ -234,23 +263,26 @@ covariance from a hopping-preserving configuration symmetry. For a planar
 quarter-turn, apply `ConductivityTensor.isQuarterTurnInvariant_iff_isPlanarIsotropic`
 to the resulting tensor constraint. A proper rotation does not forbid Hall response.
 
-## Static response identification
+## Static response and regularization boundary
 
-`Streda.StaticChannelIdentification` owns the conditional identification of a complete static
-channel response with the traced Bastin integral. `StaticChannelTracedBastinIdentity` is an explicit
-assumption equating the vertex response to `V (-η)` times the traced integral minus the
-observable-variation expectation. It does not prove a model-specific Ward identity. Measured and
-source operators remain independent; the complete response includes the observable variation
-before the static electric-field normalization is cancelled. This differs from the vertex-only
-representation consumed by `Streda.GeneralizedStatic`. Nonzero switching rate suffices for
-normalization cancellation; the spectral integral identification requires positive switching rate.
+`FiniteConductivityTable.finiteConductivityTableValue_eq_subtractedLehmann` proves the
+exact finite spectral subtraction at positive switching rate. The normalized physical
+channel theorem in `FiniteConductivityTable.Eigenbasis` uses the existing Lehmann response
+and its actual contact. Occupations must agree within degenerate eigenspaces. The static
+residual is `χ(0,0) + ⟨C⟩`, where the zero-rate value is the algebraic Lehmann evaluation,
+not an unsubtracted time integral. The conventional subtracted Kubo–Greenwood term has
+one unshifted energy gap and one shifted gap. A static contact cancellation requires
+an independently proved physical identity (for example from a consistent gauge coupling).
 
-For finite disorder ensembles, apply `FiniteDisorderEnsemble.average` directly to the
-configuration-wise `finiteKuboBastinSpectralChannelResponse` with the common finite-volume
-normalization at zero driving frequency.
-A per-configuration `StaticChannelTracedBastinIdentity`, if available, can be applied under that
-finite average without a second-quantization-specific averaging wrapper. The Ward/f-sum identity
-is still a model-dependent assumption, not established by ensemble averaging.
+Do not equate this exact finite-rate response to the separately regularized traced
+Bastin kernel merely by identifying its single-particle broadening with `ℏη`.
+The exact spectral measure in the Bastin derivation and a finite Lorentzian replacing it
+are different objects; a controlled bridge requires spectral-measure/limit arguments.
+See Bastin et al., J. Phys. Chem. Solids 32, 1811–1824 (1971),
+[doi:10.1016/S0022-3697(71)80147-6](https://doi.org/10.1016/S0022-3697(71)80147-6),
+and [On the delta function broadening in the Kubo–Greenwood equation](https://doi.org/10.1016/j.cpc.2020.107714).
+Finite disorder averages preserve exact identities, not an unproved identification
+between these regularizations.
 
 ## Disorder boundary
 
@@ -278,8 +310,9 @@ configuration-dependent observables. The ensemble-independent connected two-poin
 functional and ordered multiplication of observables, not Gibbs, KMS, or Gaussianity.
 For a normalized expectation it is the physical second cumulant; normalization makes
 identity insertions vanish.
-`Disorder.ConnectedCorrelation` takes a supplied normalized expectation for each configuration
-and averages that connected correlation **after** evaluating each configuration's expectation.
+`Disorder.ConnectedCorrelation` takes a scalar-valued function on any multiplicative domain for each
+configuration and averages the connected subtraction **after** evaluating each configuration's function.
+Normalization and linearity are not needed for these identities; physical expectations specialize them.
 The disconnected product remains inside the average; its difference from the product of
 separately averaged one-point functions is the disorder covariance. A four-leg expansion
 must be supplied explicitly.
@@ -297,10 +330,15 @@ averaged Green operator on an arbitrary complete complex Hilbert space and defin
 `Disorder.Born` owns `bornSelfEnergyOfRegulator`, the conventional first-Born self-energy obtained by
 applying the exact second-moment action to the clean Green operator at arbitrary `γ`.
 
-`Disorder.SCBA` records supplied self-consistent approximation data and derives its side-indexed
-consequences. Here retarded/advanced branch semantics are part of the physical approximation data,
-so SCBA remains explicitly `SpectralSide`-aware rather than being treated as an analytic regulator
-wrapper. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
+`Disorder.SCBA` records supplied algebraic self-consistent approximation equations and derives
+their side-indexed consequences. The second-moment map represents the centered covariance only
+for centered disorder. The retarded/advanced labels specify the regulator and adjoint convention;
+the Green and self-energy spectral-sign conditions are equivalent but not automatic.
+The exact bounded resolvent has the time-evolution representation in `Transport.Resolvent.Basic`;
+at fixed positive broadening a contractive second-moment update constructs a dissipative SCBA
+solution from zero self-energy. For centered disorder the difference from the exact averaged
+resolvent is bounded by its cubic Born remainder and a fourth-order term. No global
+Stieltjes-transform representation or zero-broadening limit is proved for SCBA. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
 fixed-point/resummation algebra for bounded complex-linear endomorphisms. Conditional resummation
 and uniqueness use the canonical `IsUnit (1 - L)` hypothesis on the space where the ladder is
 represented; no geometric-series convergence is assumed. Concrete invariant subspaces, such as the
@@ -456,10 +494,12 @@ Pauli integration identities with explicit entrywise integrability.
 
 Concrete models may consume generic Transport and Analysis results, but reusable mathematics or
 transport infrastructure should be moved upstream rather than duplicated in a concrete model.
-Massive-Dirac Bastin band, pole, and Berry calculations consume the ordered
-`Model.OperatorSpectral.currentBandBlockTrace` directly. The finite band-sum expansion
-normalizes its current-first trace order locally using finite trace cyclicity; it does
-not expose a second trace representation to downstream consumers.
+Bastin band, pole, and Berry calculations in both two-band models consume
+`Algebra.projectorBlockTrace` with the appropriate matrix or bounded-operator trace.
+Its cyclicity is independent of the model, spectral assumptions, and the choice of
+measured and perturbing observables. The finite band-sum expansion uses the same
+ordered block. Both models use `spectralProjectorResolvent` for finite spectral sums;
+the eigenbasis Středa trace uses `scalarResolventCoefficient` directly.
 The canonical top-level owner of all three concrete benchmark families is `Models`;
 `Transport` contains only reusable model-independent theory.
 

@@ -24,7 +24,7 @@ The root [CONTEXT.md](CONTEXT.md) is a narrower subcontext: it defines terms for
 
 ### Crystal structure
 
-This context derives periodic structure, reciprocal-lattice conventions, and the Brillouin quotient from atomic configurations. See [ADR 0017](docs/adr/0017-crystal-from-atomic-configurations.md) and the Crystal declarations linked there.
+This context derives periodic structure and reciprocal-lattice conventions from atomic configurations. Brillouin quotients use Mathlib's additive quotient directly. See [ADR 0017](docs/adr/0017-crystal-from-atomic-configurations.md) and the Crystal declarations linked there.
 
 ### Spectral and Berry geometry
 

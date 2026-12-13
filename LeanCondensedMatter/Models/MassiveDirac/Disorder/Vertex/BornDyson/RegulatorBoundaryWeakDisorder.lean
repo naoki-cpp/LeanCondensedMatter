@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Vertex.PauliRung
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
@@ -96,8 +97,27 @@ private theorem boundaryRAProduct_eq
   push_cast
   ring
 
-set_option maxHeartbeats 800000 in
--- The real-to-complex integral coercion exceeds the default Lean 4.36 budget.
+/-- Transfer a scaled reciprocal kernel to a real interval integral. -/
+private theorem intervalIntegral_mul_inv_ofReal
+    (s t b : ℝ) (D : ℝ → ℂ) (d : ℝ → ℝ)
+    (hD : ∀ p, D p = (d p : ℂ)) :
+    (∫ p in (0 : ℝ)..b, (s : ℂ) * (p : ℂ) * (t : ℂ) * (D p)⁻¹) =
+      (((t * s) * (∫ p in (0 : ℝ)..b, p / d p) : ℝ) : ℂ) := by
+  calc
+    _ = ∫ p in (0 : ℝ)..b, (((t * s) * (p / d p) : ℝ) : ℂ) := by
+      apply intervalIntegral.integral_congr
+      intro p _
+      change (s : ℂ) * (p : ℂ) * (t : ℂ) * (D p)⁻¹ =
+        (((t * s) * (p / d p) : ℝ) : ℂ)
+      rw [hD p]
+      push_cast
+      simp only [div_eq_mul_inv]
+      ring
+    _ = Complex.ofReal (∫ p in (0 : ℝ)..b, (t * s) * (p / d p)) :=
+      RCLike.intervalIntegral_ofReal (𝕜 := ℂ) (μ := volume)
+        (f := fun p : ℝ => (t * s) * (p / d p)) (a := 0) (b := b)
+    _ = _ := by rw [intervalIntegral.integral_const_mul]
+
 private theorem currentRungBoundary_eq_lorentzianIntegral
     (output : Fin 2)
     (v m probeEnergy disorderStrength hbar pMax : ℝ)
@@ -110,35 +130,17 @@ private theorem currentRungBoundary_eq_lorentzianIntegral
           (∫ p in (0 : ℝ)..pMax,
             p / ((boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
               boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2)) : ℝ) : ℂ) := by
-  let A := boundaryRACenter v m probeEnergy disorderStrength hbar pMax
-  let B := boundaryRAWidth v m probeEnergy disorderStrength hbar pMax
-  let scale := 2 * Real.pi * weightedMomentumMeasurePrefactor disorderStrength hbar
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral]
-  apply congrArg (fun z : ℂ =>
+  exact congrArg (fun z : ℂ =>
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
       output 0 v m probeEnergy disorderStrength hbar pMax * z)
-  have hintegrand (p : ℝ) :
-      (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
-          ((2 * Real.pi : ℝ) : ℂ) *
-          (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
-            v m p probeEnergy disorderStrength hbar pMax)⁻¹ =
-        (((scale * (p / ((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2)) : ℝ)) : ℂ) := by
-    rw [boundaryRAProduct_eq v m p probeEnergy disorderStrength hbar pMax hvelocity hhbar]
-    dsimp [A, B, scale]
-    push_cast
-    simp [div_eq_mul_inv]
-    ring
-  have hcast :
-      (∫ p in (0 : ℝ)..pMax,
-        (((scale * (p / ((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2)) : ℝ)) : ℂ)) =
-        Complex.ofReal
-          (∫ p in (0 : ℝ)..pMax,
-            scale * (p / ((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2))) := by
-    exact RCLike.intervalIntegral_ofReal (𝕜 := ℂ) (μ := volume)
-      (f := fun p : ℝ => scale * (p / ((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2)))
-      (a := 0) (b := pMax)
-  simp_rw [hintegrand]
-  rw [hcast, intervalIntegral.integral_const_mul]
+    (intervalIntegral_mul_inv_ofReal
+      (weightedMomentumMeasurePrefactor disorderStrength hbar) (2 * Real.pi) pMax
+      (fun p => finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax)
+      (fun p => (boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
+        boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2)
+      (fun p => boundaryRAProduct_eq v m p probeEnergy disorderStrength hbar pMax hvelocity hhbar))
 
 /-- The physical retarded Born-Dyson spectral shell has a **positive**
 imaginary width approaching zero from above, and a real center converging
@@ -374,10 +376,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     fin_cases output
     · simpa [n0,
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-        inPlaneRotationMatrix, inPlaneCoefficientVector, pow_two] using hX
+        inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients, pow_two] using hX
     · simpa [n0,
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-        inPlaneRotationMatrix, inPlaneCoefficientVector, pow_two] using hY
+        inPlaneIsotropicMatrix, pauliSandwichInPlaneCoefficients, pow_two] using hY
   have hclosed := hnum'.mul hkernel.ofReal
   have htarget :
       n0 * ((((2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))⁻¹ * Real.pi : ℝ) : ℂ)) =

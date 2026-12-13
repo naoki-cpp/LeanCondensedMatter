@@ -90,12 +90,12 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
           (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
           (kuboBastinEnergyBroadening system.hbar eta)
           (data.basis mn.2) =
-        (retardedSpectralParameter
+        (spectralParameter .retarded
             (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
             (kuboBastinEnergyBroadening system.hbar eta) -
           (data.energy mn.2 : ℂ))⁻¹ • data.basis mn.2 := by
     simpa only [retardedResolvent, spectralResolvent_retarded_ofRegulator,
-      retardedSpectralParameter, spectralParameter_retarded_ofRegulator] using
+      spectralParameter_retarded_ofRegulator] using
       resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
         system data
         (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
@@ -106,7 +106,7 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
             (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
             (kuboBastinEnergyBroadening system.hbar eta)
             (data.basis mn.2)) =
-        (retardedSpectralParameter
+        (spectralParameter .retarded
             (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
             (kuboBastinEnergyBroadening system.hbar eta) -
           (data.energy mn.2 : ℂ))⁻¹ := by
@@ -117,11 +117,11 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
   unfold eigenbasisKuboBastinSpectralVertexTerm eigenbasisKuboBastinVertexTransitionFactor
   rw [hinner, show ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
       (system.hbar : ℂ) * (omega : ℂ) + Complex.I * ((system.hbar : ℂ) * (eta : ℂ)) =
-      retardedSpectralParameter
+      spectralParameter .retarded
         (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
         (kuboBastinEnergyBroadening system.hbar eta) - (data.energy mn.2 : ℂ) by
     apply Complex.ext <;>
-      simp [retardedSpectralParameter, kuboBastinRetardedEnergy,
+      simp [kuboBastinRetardedEnergy,
         kuboBastinEnergyBroadening]; ring]
   push_cast
   ring

@@ -33,14 +33,14 @@ variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 to the corresponding clean Green operator. -/
 noncomputable def bornSelfEnergyOfRegulator
     (energy regulator : ℝ) : H →L[ℂ] H :=
-  ensemble.exactSecondMoment (ensemble.freeGreenOfRegulator energy regulator)
+  ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator)
 
 /-- The first-Born self-energy has the dissipative sign of the clean resolvent. -/
 theorem bornSelfEnergyOfRegulator_dissipative
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ψ : H) :
     regulator * (inner ℂ ψ (ensemble.bornSelfEnergyOfRegulator energy regulator ψ)).im ≤ 0 := by
   unfold bornSelfEnergyOfRegulator
-  apply ensemble.exactSecondMoment_dissipative
+  apply ensemble.secondMoment_dissipative
   intro v
   have h := QuantumTheory.signed_im_inner_rightInverse_nonpos
     ensemble.baseHamiltonian.1 0 (ensemble.freeGreenOfRegulator energy regulator)
@@ -58,12 +58,12 @@ theorem star_bornSelfEnergyOfRegulator
       ensemble.bornSelfEnergyOfRegulator energy (-regulator) := by
   unfold bornSelfEnergyOfRegulator
   calc
-    star (ensemble.exactSecondMoment (ensemble.freeGreenOfRegulator energy regulator)) =
-        ensemble.exactSecondMoment (star (ensemble.freeGreenOfRegulator energy regulator)) :=
-      (ensemble.exactSecondMoment_star
+    star (ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator)) =
+        ensemble.secondMoment (star (ensemble.freeGreenOfRegulator energy regulator)) :=
+      (ensemble.secondMoment_star
         (ensemble.freeGreenOfRegulator energy regulator)).symm
-    _ = ensemble.exactSecondMoment (ensemble.freeGreenOfRegulator energy (-regulator)) := by
-      apply congrArg ensemble.exactSecondMoment
+    _ = ensemble.secondMoment (ensemble.freeGreenOfRegulator energy (-regulator)) := by
+      apply congrArg ensemble.secondMoment
       unfold freeGreenOfRegulator
       exact star_resolvent_spectralParameterOfRegulator
         ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator
@@ -131,7 +131,7 @@ theorem averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered
       ensemble.average (fun ω => V ω * G₀ * V ω) =
         ensemble.bornSelfEnergyOfRegulator energy regulator := by
     simpa only [G₀, V, bornSelfEnergyOfRegulator] using
-      (ensemble.exactSecondMoment_eq_average
+      (ensemble.secondMoment_eq_average
         (ensemble.freeGreenOfRegulator energy regulator)).symm
   have haverage :
       ensemble.average G = G₀ +

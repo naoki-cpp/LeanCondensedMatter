@@ -1,8 +1,7 @@
 import LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Disorder.Resolvent
-import LeanCondensedMatter.Transport.Disorder.TwoParticle
-import LeanCondensedMatter.Transport.Disorder.TwoParticleNormBound
+import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation
 import LeanCondensedMatter.Transport.Disorder.FirstRungNormBound
 import LeanCondensedMatter.Transport.Disorder.LadderNormBound

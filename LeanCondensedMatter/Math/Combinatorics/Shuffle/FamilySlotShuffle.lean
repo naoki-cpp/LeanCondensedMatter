@@ -140,6 +140,13 @@ theorem FamilySlotShuffleTo.ambientRelabel_owner
   simp [FamilySlotShuffleTo.ambientRelabel]
 
 
+/-- The ambient slots with a specified owner are equivalent to that owner's local slots. -/
+def FamilySlotShuffleTo.ownerFiberEquiv
+    {size : ι → ℕ} {total : ℕ}
+    (σ : FamilySlotShuffleTo size total) (i : ι) :
+    {v : Fin total // (σ.slotEquiv.symm v).1 = i} ≃ Fin (size i) :=
+  (σ.slotEquiv.symm.subtypeEquiv (fun _ => Iff.rfl)).trans (Equiv.sigmaSubtype i)
+
 /-- A fixed local owner fiber is relabeled in increasing order by the
 permutation between two order-preserving family shuffles. This is
 stronger than owner preservation: it identifies local increasing
@@ -149,27 +156,14 @@ theorem FamilySlotShuffleTo.ambientRelabel_strictMono_ownerFiber
     (σ τ : FamilySlotShuffleTo size total) (i : ι) :
     StrictMono (fun v : {v : Fin total // (σ.slotEquiv.symm v).1 = i} =>
       σ.ambientRelabel τ v.1) := by
-  have hrepr (v : {v : Fin total // (σ.slotEquiv.symm v).1 = i}) :
-      ∃ j : Fin (size i), v.1 = σ.slotEquiv ⟨i, j⟩ := by
-    rcases hq : σ.slotEquiv.symm v.1 with ⟨i', j⟩
-    have hi : i' = i := by
-      simpa [hq] using v.2
-    subst i'
-    refine ⟨j, ?_⟩
-    calc
-      v.1 = σ.slotEquiv (σ.slotEquiv.symm v.1) :=
-        (σ.slotEquiv.apply_symm_apply _).symm
-      _ = σ.slotEquiv ⟨i, j⟩ := congrArg σ.slotEquiv hq
   intro a b hab
-  obtain ⟨ja, ha⟩ := hrepr a
-  obtain ⟨jb, hb⟩ := hrepr b
-  change a.1 < b.1 at hab
-  rw [ha, hb] at hab
-  have hj : ja < jb := (σ.strictMono i).lt_iff_lt.mp hab
-  change (σ.ambientRelabel τ) a.1 < (σ.ambientRelabel τ) b.1
-  rw [ha, hb]
-  simp only [FamilySlotShuffleTo.ambientRelabel, Equiv.trans_apply, Equiv.symm_apply_apply]
-  exact (τ.strictMono i) hj
+  obtain ⟨j, rfl⟩ := (σ.ownerFiberEquiv i).symm.surjective a
+  obtain ⟨k, rfl⟩ := (σ.ownerFiberEquiv i).symm.surjective b
+  change σ.slotEquiv ⟨i, j⟩ < σ.slotEquiv ⟨i, k⟩ at hab
+  have hj := (σ.strictMono i).lt_iff_lt.mp hab
+  change τ.slotEquiv (σ.slotEquiv.symm (σ.slotEquiv ⟨i, j⟩)) <
+    τ.slotEquiv (σ.slotEquiv.symm (σ.slotEquiv ⟨i, k⟩))
+  simpa only [Equiv.symm_apply_apply] using τ.strictMono i hj
 
 
 /-- Relabel the *names* of the blocks in an order-preserving

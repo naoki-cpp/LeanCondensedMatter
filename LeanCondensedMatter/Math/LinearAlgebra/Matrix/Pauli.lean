@@ -309,6 +309,36 @@ theorem trace_four_pauliAffine
   rw [pauliAffine_mul_pauliAffine, pauliAffine_mul_pauliAffine,
     trace_pauliAffine_mul_pauliAffine]
 
+/-- Transverse four-Pauli trace for two propagators diagonal along a common
+unit axis `m`, a source vector `v` transverse to that axis, and an arbitrary
+measured vector `u`. The result separates the direct transverse projection
+from the oriented cross product, as in the SOC-free spin-pumping trace of
+Chen and Zhang, Phys. Rev. Lett. 114, 126602 (2015), supplement (S10)–(S11).
+The four scalar coefficients are independent; no Green-function approximation,
+reality condition, or transport normalization is built into this identity. -/
+theorem trace_pauliAffine_transverse
+    (u m v : PauliAxis → ℂ) (r0 r1 a0 a1 : ℂ)
+    (hm : dotProduct m m = 1) (hv : dotProduct m v = 0) :
+    Matrix.trace
+        (pauliCombination u *
+          (r0 • (1 : PauliMatrix) + pauliCombination (r1 • m)) *
+          pauliCombination v *
+          (a0 • (1 : PauliMatrix) + pauliCombination (a1 • m))) =
+      2 * ((r0 * a0 - r1 * a1) * dotProduct u v +
+        Complex.I * (r1 * a0 - r0 * a1) * dotProduct u (pauliCross m v)) := by
+  have htrace := trace_four_pauliAffine 0 r0 0 a0 u (r1 • m) v (a1 • m)
+  simp only [zero_smul, zero_add] at htrace
+  rw [htrace]
+  calc
+    _ = 2 * ((r0 * a0 - r1 * a1 * dotProduct m m) * dotProduct u v +
+        2 * r1 * a1 * dotProduct u m * dotProduct m v +
+        Complex.I * (r1 * a0 - r0 * a1) * dotProduct u (pauliCross m v)) := by
+      simp [dotProduct_pauliAxis, pauliCross, cross_apply, pauliAxisComponent, smul_eq_mul]
+      ring_nf
+      simp only [Complex.I_sq]
+      ring
+    _ = _ := by rw [hm, hv]; ring
+
 /-- The antisymmetric four-factor trace of arbitrary complex two-level
 matrices is controlled only by oriented triple products of their canonical
 Pauli coefficients. Symmetric terms cancel before specializing any model. -/

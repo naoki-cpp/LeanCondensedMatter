@@ -6,7 +6,7 @@ set_option linter.style.header false
 # Response channels for bounded observables
 
 The generic causal Kubo API keeps the measured observable and source coupling independent, while
-`ObservableVariation` keeps the first-order source dependence of the measured observable explicit.
+`KuboFormula` derives the explicit first-order source dependence of the measured observable.
 This module packages those three pieces as neutral response-channel data:
 
 ```text
@@ -42,7 +42,7 @@ structure ResponseChannel (H : Type*) [NormedAddCommGroup H] [InnerProductSpace 
   measured : H →L[ℂ] H
   /-- Operator coupled to the scalar source. -/
   source : H →L[ℂ] H
-  /-- Actual coefficient of the affine measured-observable variation at observation time.
+  /-- Actual derivative of the measured-observable path at zero source amplitude and observation time.
   Any source-profile factor prescribed for that coefficient is supplied by the caller. -/
   observableVariation : H →L[ℂ] H
 
@@ -69,14 +69,14 @@ noncomputable def ofDisplacement (hbar : ℝ) (h D B : H →L[ℂ] H)
 /-- Retarded kernel associated with the measured/source pair of a response channel. -/
 noncomputable def retardedKernel
     (channel : ResponseChannel H)
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (t s : ℝ) : ℂ :=
   retardedSusceptibility U hbar expectation channel.measured channel.source t s
 
 /-- Explicit contact contribution carried by a response channel at the observation time. -/
 noncomputable def contactExpectation
     (channel : ResponseChannel H)
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (expectation : NormalizedExpectation H)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (t : ℝ) : ℂ :=
   expectation (heisenbergEvolution U t channel.observableVariation)
 
@@ -86,21 +86,21 @@ The first term is the ordinary retarded Kubo response and the second is the expl
 variation/contact contribution. The profile is not applied again to the supplied variation. -/
 noncomputable def causalResponse
     (channel : ResponseChannel H)
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (f : ℝ → ℝ) (t : ℝ) : ℂ :=
   (∫ s in (0 : ℝ)..t, (f s : ℂ) * channel.retardedKernel U hbar expectation t s) +
     channel.contactExpectation U expectation t
 
 @[simp]
 theorem fixed_contactExpectation
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (expectation : NormalizedExpectation H)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (measured source : H →L[ℂ] H) (t : ℝ) :
     (fixed measured source).contactExpectation U expectation t = 0 := by
   simp [contactExpectation, fixed]
 
 /-- A fixed-observable channel reduces to the ordinary causal retarded convolution. -/
 theorem fixed_causalResponse_eq
-    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedExpectation H)
+    (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
     (measured source : H →L[ℂ] H) (f : ℝ → ℝ) (t : ℝ) :
     (fixed measured source).causalResponse U hbar expectation f t =
       ∫ s in (0 : ℝ)..t,

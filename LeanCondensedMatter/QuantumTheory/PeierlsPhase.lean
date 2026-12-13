@@ -5,8 +5,9 @@ set_option linter.style.header false
 /-!
 # Statistics-independent Peierls link phases
 
-The forward and reverse complex Peierls phases and their zero-source derivatives depend only on
-the coupling parameters, not on fermionic/bosonic occupation or a chosen lattice representation.
+One signed complex Peierls phase and its zero-source derivative describe both link
+orientations. Reversing the orientation negates the coupling in the phase.
+The phase is independent of particle statistics or a chosen lattice representation.
 The corresponding one-particle link Hamiltonians live in `QuantumTheory.PeierlsLattice`,
 with their second-quantized realizations downstream.
 -/
@@ -18,41 +19,21 @@ namespace PeierlsPhase
 noncomputable def peierlsCoupling (ℏ q : ℂ) : ℂ :=
   (Complex.I * q) / ℏ
 
-/-- Peierls phase on the oriented hopping term `h_xy |x><y|`. -/
-noncomputable def peierlsForwardPhase (ℏ q A : ℂ) : ℂ :=
-  Complex.exp (-(peierlsCoupling ℏ q) * A)
-
-/-- Peierls phase on the oppositely oriented hopping term `h_yx |y><x|`. -/
-noncomputable def peierlsReversePhase (ℏ q A : ℂ) : ℂ :=
-  Complex.exp (peierlsCoupling ℏ q * A)
+/-- The phase exp(-c A) for a signed coupling c and link source A.
+For physical charge q, c = i q / ℏ; the reverse orientation uses -c. -/
+noncomputable def peierlsPhase (c A : ℂ) : ℂ :=
+  Complex.exp (-c * A)
 
 @[simp]
-theorem peierlsForwardPhase_zero (ℏ q : ℂ) :
-    peierlsForwardPhase ℏ q 0 = 1 := by
-  simp [peierlsForwardPhase]
+theorem peierlsPhase_zero (c : ℂ) : peierlsPhase c 0 = 1 := by
+  simp [peierlsPhase]
 
-@[simp]
-theorem peierlsReversePhase_zero (ℏ q : ℂ) :
-    peierlsReversePhase ℏ q 0 = 1 := by
-  simp [peierlsReversePhase]
-
-/-- The forward Peierls phase has derivative `-i q / ℏ` at zero. -/
-theorem hasDerivAt_peierlsForwardPhase_zero (ℏ q : ℂ) :
-    HasDerivAt (peierlsForwardPhase ℏ q) (-(peierlsCoupling ℏ q)) 0 := by
-  change HasDerivAt
-    (fun A : ℂ => Complex.exp (-(peierlsCoupling ℏ q) * A))
-    (-(peierlsCoupling ℏ q)) 0
+/-- The same scalar derivative applies to either signed orientation. -/
+theorem hasDerivAt_peierlsPhase_zero (c : ℂ) :
+    HasDerivAt (peierlsPhase c) (-c) 0 := by
+  change HasDerivAt (fun A : ℂ => Complex.exp (-c * A)) (-c) 0
   simpa using
-    (hasDerivAt_const_mul (x := (0 : ℂ)) (-(peierlsCoupling ℏ q))).cexp
-
-/-- The reverse Peierls phase has derivative `i q / ℏ` at zero. -/
-theorem hasDerivAt_peierlsReversePhase_zero (ℏ q : ℂ) :
-    HasDerivAt (peierlsReversePhase ℏ q) (peierlsCoupling ℏ q) 0 := by
-  change HasDerivAt
-    (fun A : ℂ => Complex.exp (peierlsCoupling ℏ q * A))
-    (peierlsCoupling ℏ q) 0
-  simpa using
-    (hasDerivAt_const_mul (x := (0 : ℂ)) (peierlsCoupling ℏ q)).cexp
+    (hasDerivAt_const_mul (x := (0 : ℂ)) (-c)).cexp
 
 end PeierlsPhase
 end QuantumTheory

@@ -139,7 +139,7 @@ noncomputable def finiteKuboBastinCommonEnergyChannelResponse
     (omega eta : ℝ) : ℂ :=
   (∫ energy : ℝ, finiteKuboBastinCommonVertexEnergyKernel
       system data interpolation channel.measured channel.source omega eta energy) +
-    eigenbasisNormalizedExpectation system data channel.observableVariation
+    eigenbasisNormalizedFunctional system data channel.observableVariation
 
 /-- The generalized occupation-resolved channel response equals its common-energy-kernel
 representation. -/

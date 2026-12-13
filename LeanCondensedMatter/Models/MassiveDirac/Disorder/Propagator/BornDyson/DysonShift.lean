@@ -151,14 +151,14 @@ theorem finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
     (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornDysonShiftOperator
         side v m px py probeEnergy broadening disorderStrength hbar pMax =
-      matrixOperator
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
         (finiteCutoffContinuumBornDysonShiftMatrix
           side v m px py probeEnergy broadening disorderStrength hbar pMax) := by
   rw [finiteCutoffContinuumBornDysonShiftOperator,
     finiteCutoffContinuumBornSelfEnergy_eq
       side v m probeEnergy broadening disorderStrength hbar pMax hbroadening,
     hamiltonianOperator_eq_pauli]
-  unfold finiteCutoffContinuumBornDysonShiftMatrix matrixOperator
+  unfold finiteCutoffContinuumBornDysonShiftMatrix
   simp only [map_sub, map_smul, map_one]
   unfold finiteCutoffContinuumBornEffectiveEnergy finiteCutoffContinuumBornEffectiveMass
   simp [Algebra.algebraMap_eq_smul_one]
@@ -172,7 +172,7 @@ private theorem star_finiteCutoffContinuumBornDysonShiftMatrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax) =
       finiteCutoffContinuumBornDysonShiftMatrix
         side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax := by
-  let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := Matrix.toEuclideanCLM
+  let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
   have hstar := star_finiteCutoffContinuumBornDysonShiftOperator
     side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening
   rw [finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
@@ -212,7 +212,7 @@ theorem finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator
         side v m px py probeEnergy broadening disorderStrength hbar pMax = 1 := by
   rw [finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
     side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
-  unfold finiteCutoffContinuumBornDysonGreenOperator matrixOperator
+  unfold finiteCutoffContinuumBornDysonGreenOperator
   rw [← map_mul,
     finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax hden,

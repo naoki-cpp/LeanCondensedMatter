@@ -142,14 +142,6 @@ theorem toggleOccupation_involutive (i : Mode) :
   change (n ∆ {i}) ∆ {i} = n
   exact symmDiff_symmDiff_cancel_right ({i} : Occupation Mode) n
 
-/-- Toggling two modes commutes. -/
-theorem toggleOccupation_comm (i j : Mode) (n : Occupation Mode) :
-    toggleOccupation i (toggleOccupation j n) =
-      toggleOccupation j (toggleOccupation i n) := by
-  simpa [toggleOccupation] using
-    (symmDiff_right_comm
-      (a := n) (b := ({j} : Occupation Mode)) (c := ({i} : Occupation Mode)))
-
 /-- Toggling one mode is an equivalence of the full occupation basis. -/
 def toggleOccupationEquiv (i : Mode) : Occupation Mode ≃ Occupation Mode where
   toFun := toggleOccupation i

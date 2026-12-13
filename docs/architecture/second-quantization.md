@@ -9,7 +9,7 @@ This note records the stable ownership and dependency boundaries of
 ### Current linear-response interface
 
 The shared theory in `QuantumTheory.LinearResponse` takes a one-parameter unitary group,
-a normalized expectation functional, and bounded measured/source operators. It imposes
+a normalized continuous functional, and bounded measured/source operators. It imposes
 neither H = dΓ(h) nor an equilibrium state. An interacting reference system can use this
 interface when it supplies the required dynamics, state realization, and analytic hypotheses;
 this is not a construction of arbitrary interacting Fock dynamics.
@@ -20,8 +20,8 @@ self-adjoint generator. It still acts on bounded observables: allowing an unboun
 generator does not make the measured observable, current, or perturbation unbounded.
 The Stone generator must incorporate the chosen physical time scaling explicitly.
 
-`Expectation.Basic` defines `NormalizedExpectation` as a continuous complex-linear functional
-on bounded operators with value one on the identity; positivity is not a field of this minimal
+`Math.FunctionalAnalysis.NormalizedFunctional` defines `NormalizedFunctional` as a continuous complex-linear functional
+on a normed space with a distinguished unit with value one on the identity; positivity is not a field of this minimal
 interface. `DensityOperator` realizations provide physical expectations separately.
 `Response.Channel` stores bounded measured, source, and explicit observable-variation operators,
 so contact contributions are part of the response data rather than silently omitted.
@@ -46,7 +46,7 @@ for the current group-based response scope and its remaining conditions.
 Implementation anchors:
 
 - [reference group and bounded Hamiltonian realization](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean);
-- [minimal expectation functional](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Expectation/Basic.lean);
+- [normalized functional](../../LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean);
 - [bounded response channel](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean);
 - [bounded time-dependent perturbation](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/TimeDependent.lean);
 - [finite-Fock one-electron reduction](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/OneParticleResponse.lean).
@@ -74,13 +74,14 @@ for normed spaces; its adjoint law retains the inner-product-space assumption. C
 finite analytic Fock adapter owns the occupation-basis formula and algebraic-trace transport,
 while the analytic Dyson partition function uses this mathematical trace directly.
 
-Statistics-independent complex Peierls phase kernels and their scalar derivatives are owned by
+The statistics-independent signed complex Peierls phase and its scalar derivative are owned by
 `QuantumTheory.PeierlsPhase`. One-particle Peierls hopping, link current, and contact operators
 with their algebraic source derivatives are owned by `QuantumTheory.PeierlsLattice`;
 fermionic bounded/Fock transports remain downstream.
 
-The algebraic one-particle space, matrix units, locally finite hopping model, bond operators,
-and local continuity identity are owned by `Math.Geometry.Lattice.Discrete`. The paired site/internal
+The algebraic one-particle space, matrix units, bond operators and finite-incident
+continuity identity are ordinary free-module linear algebra in `Math.LinearAlgebra.Finsupp`.
+`Math.Geometry.Lattice.Discrete` supplies only the coordinate-dependent position operator. The paired site/internal
 index and finite one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulLattice`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
@@ -290,7 +291,7 @@ condition and the parity of the two one-legged external vertices proves that the
 always coincide.
 
 
-`PairingOn.IsIrreducibleOn` owns the mathematical cut-connectivity predicate for any vertex
+`PairingOn.IsBridgeFreeOn` owns the mathematical cut-connectivity predicate for any vertex
 domain. It removes a selected *pair*, not the simple-graph edge representing potentially parallel
 pairs. `ExternalInsertionDiagram.IsOneParticleIrreducible` in `ExternalInsertion.Core.Diagram`
 specializes this predicate to the interaction sector and excludes the zero-interaction bare line.
@@ -416,10 +417,9 @@ hypotheses, and analytic limitations are documented in the
 ## Normalized moment and connected-decomposition boundary
 
 The statistics-independent algebraic boundary is owned by `Math.Combinatorics`.
-`NormalizedSetFunction` is the canonical normalized finite-set representation,
-`powerSeriesMomentSetFunction` packages factorial-normalized coefficients of a unit-constant formal
-power series into that representation, and `MultiplicativeWeight` expresses factorization over
-connected components. The formal linked-cluster bridge consumes these objects directly.
+The formal linked-cluster bridge compares `PowerSeries.egfCoeff Z S.card` directly with
+`W.objectMoment S`, where `Z` has constant coefficient one and `MultiplicativeWeight` expresses
+factorization over connected components.
 
 There is no separate analytic source-functional wrapper in the current API. Finite-mode
 external-insertion subset moments and their Koszul-weighted source cumulants are implemented
@@ -461,6 +461,26 @@ number. The disconnected subtraction uses `connectedCorrelation`
 directly rather than a one-use observable-specific definition. To interpret it as a physical
 second cumulant, the functional must be normalized on the identity. Thermal or other
 concrete state realizations remain separate.
+`Fermionic.Thermal.GrandCanonicalFreeGreenFunction` specializes the connected subtraction to
+free grand-canonical Gibbs states at strictly ordered imaginary times, using the existing
+four-point Bloch–de Dominicis theorem. The surviving mixed contractions give the entrywise
+form of `-Tr(A G(τ,τ') B G(τ',τ))`, with independent one-body vertices and the canonical
+negative time-ordered Green-function convention. This is the finite-mode counterpart of
+Chen and Zhang, [Phys. Rev. Lett. 114, 126602 (2015)](https://doi.org/10.1103/PhysRevLett.114.126602),
+Supplemental Eqs. (S5)–(S6). For positive imaginary-time difference, the diagonal free
+propagators reduce the bubble to the one-particle transition sum with weight
+`fᵢ (1-fⱼ) exp((εᵢ-εⱼ)τ)`. Its actual positive bosonic Matsubara Fourier integral equals the
+existing complex-energy Lehmann sum with the Fermi occupations, by
+`fᵢ (1-fⱼ) (exp(β(εᵢ-εⱼ))-1) = fⱼ-fᵢ`.
+The canonical `fermiDiracOccupation` now belongs to `Thermal.TimedFieldContraction` and
+is reused by entropy. The Fourier calculation reuses the Matsubara phase and exponential
+integral in `LinearResponse.Lehmann.Matsubara`; it ignores equal-time endpoints only by
+interval-integral congruence. The one-particle occupations are not normalized Gibbs
+probabilities. This establishes the frequency response after evaluating the free bubble,
+rather than an unevaluated infinite fermionic-frequency convolution as in Eq. (S7).
+The charged-field phase shift cancels in the neutral bubble; the separate fermionic
+Fourier representation, metallic RA-only approximation, and interacting response are
+not established by this finite identity.
 `Fermionic.Diagrammatics.BilinearObservable` owns the associated normalized connected Dyson
 series and finite weighted configuration sum. `BilinearObservableThermal` identifies its constant
 coefficient with the stable time-ordered free Gibbs correlation; this does not establish interacting

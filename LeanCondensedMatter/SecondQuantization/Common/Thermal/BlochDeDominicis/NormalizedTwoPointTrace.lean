@@ -17,12 +17,12 @@ variable {Config : Type*}
 
 /-- Divide the summable two-point trace identity by the partition trace and exchange denominator.
 The rotated double series supplies the trace interchange; no countability assumption is needed. -/
-theorem normalizedTsumTrace_comp_eq_div_of_zetaCommutator
+theorem normalizedTsumTrace_comp_eq_div_of_qCommutator
     (energy : Config → ℝ) (β q : ℝ) (ζ c : ℂ)
     (C₁ C₂ : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (hC₁ : heisenbergEvolve energy (-β) C₁ =
       Complex.exp ((q * (-β) : ℝ) : ℂ) • C₁)
-    (hcomm : ScalarExchange.zetaCommutator ζ C₁ C₂ =
+    (hcomm : ScalarExchange.qCommutator ζ C₁ C₂ =
       c • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
     (hpartition : Summable (fun n =>
       matrixCoeff (diagonalEvolution energy (-β)) n n))

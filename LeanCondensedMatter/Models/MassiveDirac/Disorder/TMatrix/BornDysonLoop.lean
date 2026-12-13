@@ -136,7 +136,7 @@ theorem matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disord
     (side : SpectralSide)
     (v m probeEnergy broadening hbar pMax : ℝ)
     (hbroadening : broadening ≠ 0) :
-    matrixOperator
+    (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
         (finiteCutoffContinuumBornDysonGreenLoopMatrix
           side v m probeEnergy broadening 0 hbar pMax) =
       (((fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ)) •
@@ -147,7 +147,7 @@ theorem matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disord
   rw [finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
     v m probeEnergy (side.regulator broadening) pMax
     (side.regulator_ne_zero hbroadening)]
-  simp only [matrixOperator, map_add, map_smul, map_one]
+  simp only [map_add, map_smul, map_one]
   module
 
 /-- Under the explicit convention `W = n_imp v_imp²`, the quadratic clean-loop coefficient of
@@ -160,7 +160,7 @@ theorem ScalarImpurityParameters.quadraticCleanLoopSelfEnergy_eq_finiteCutoffCon
     (hbroadening : broadening ≠ 0)
     (hdisorder : disorderStrength = params.impurityDensity * params.impurityStrength ^ 2) :
     ((((params.impurityDensity * params.impurityStrength ^ 2 : ℝ) : ℂ))) •
-        matrixOperator
+        (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
           (finiteCutoffContinuumBornDysonGreenLoopMatrix
             side v m probeEnergy broadening 0 hbar pMax) =
       finiteCutoffContinuumBornSelfEnergyOfRegulator

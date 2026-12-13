@@ -36,13 +36,13 @@ theorem X_pow_eq_sum_stirlingSecond_descPochhammer {F : Type*} [CommRing F] (b :
     congrArg (Polynomial.map (Int.castRingHom F)) hz
 
 /-- The linear coefficient of a nonconstant falling factorial is a signed factorial. -/
-theorem descPochhammer_coeff_one_succ (n : ℕ) :
-    (descPochhammer ℤ (n + 1)).coeff 1 = (-1 : ℤ) ^ n * n.factorial := by
+theorem descPochhammer_coeff_one_succ {F : Type*} [CommRing F] (n : ℕ) :
+    (descPochhammer F (n + 1)).coeff 1 = (-1 : F) ^ n * (n.factorial : F) := by
   induction n with
   | zero => simp
   | succ n ih =>
     rw [descPochhammer_succ_right, mul_sub, Polynomial.coeff_sub, Polynomial.coeff_mul_X,
-      Polynomial.coeff_zero_eq_eval_zero, descPochhammer_ne_zero_eval_zero ℤ (Nat.succ_ne_zero n),
+      Polynomial.coeff_zero_eq_eval_zero, descPochhammer_ne_zero_eval_zero F (Nat.succ_ne_zero n),
       Polynomial.coeff_mul_natCast, ih, Nat.factorial_succ, pow_succ]
     push_cast
     ring

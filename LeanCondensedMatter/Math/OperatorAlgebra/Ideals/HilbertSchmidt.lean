@@ -28,24 +28,6 @@ images on the basis vectors are summable. Its relation to the basis-independent 
 def IsHilbertSchmidtWrt {ι : Type*} (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H) : Prop :=
   Summable (fun i => ‖T (d i)‖ ^ 2)
 
-/-- The squared matrix coefficients over any two Hilbert bases sum to the
-square-norm sum of the operator images on the domain basis. -/
-theorem hasSum_norm_sq_matrix_coeff {ι κ : Type*} (d : HilbertBasis ι ℂ H)
-    (f : HilbertBasis κ ℂ H) (T : H →L[ℂ] H) {a : ℝ}
-    (hd : HasSum (fun i => ‖T (d i)‖ ^ 2) a) :
-    HasSum (fun p : ι × κ => ‖(inner ℂ (T (d p.1)) (f p.2) : ℂ)‖ ^ 2) a := by
-  classical
-  set g : ι × κ → ℝ := fun p => ‖(inner ℂ (T (d p.1)) (f p.2) : ℂ)‖ ^ 2 with hg_def
-  have hg_nonneg : ∀ p, 0 ≤ g p := fun p => sq_nonneg _
-  have hrow : ∀ i, HasSum (fun j => g (i, j)) (‖T (d i)‖ ^ 2) := fun i => by
-    simpa only [hg_def, norm_inner_symm (𝕜 := ℂ) (T (d i))] using
-      f.hasSum_norm_sq_inner (T (d i))
-  have hg_summable : Summable g :=
-    (summable_prod_of_nonneg hg_nonneg).mpr ⟨fun i => (hrow i).summable, by
-      simpa only [fun i => (hrow i).tsum_eq] using hd.summable⟩
-  rw [← (hg_summable.hasSum.prod_fiberwise hrow).unique hd]
-  exact hg_summable.hasSum
-
 /-- **`T` is Hilbert–Schmidt**, independently of any particular choice of Hilbert basis. -/
 def IsHilbertSchmidt (T : H →L[ℂ] H) : Prop :=
   ∃ (w : Set H) (d : HilbertBasis w ℂ H), IsHilbertSchmidtWrt d T
@@ -102,10 +84,14 @@ private theorem hasSum_inner_adjoint_apply {ι κ : Type*} (d : HilbertBasis ι 
   set g : ι × κ → ℂ :=
     fun p => (inner ℂ (S (d p.1)) (f p.2) : ℂ) * (inner ℂ (f p.2) (T (d p.1)) : ℂ) with hg_def
   have hg_summable : Summable g := by
-    have h := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ)
-      (hasSum_norm_sq_matrix_coeff d f T hTd.hasSum)
-      (hasSum_norm_sq_matrix_coeff d f S hSd.hasSum)
-    simpa only [hg_def, RCLike.inner_apply, inner_conj_symm] using Summable.of_norm h.1
+    have hS := f.hasSum_weighted_norm_sq_inner (fun _ : ι => 1) (fun _ => zero_le_one)
+      (fun i => S (d i)) (by simpa only [one_mul] using hSd.hasSum)
+    have hT := f.hasSum_weighted_norm_sq_inner (fun _ : ι => 1) (fun _ => zero_le_one)
+      (fun i => T (d i)) (by simpa only [one_mul] using hTd.hasSum)
+    simp only [one_mul] at hS hT
+    have h := summable_norm_inner_and_tsum_le_of_hasSum_norm_sq (𝕜 := ℂ) hS hT
+    simpa only [hg_def, RCLike.inner_apply, inner_conj_symm, mul_comm] using
+      Summable.of_norm h.1
   -- Row sums of `g`: the resolution of the identity along `f`, applied to `⟪S dᵢ, T dᵢ⟫`.
   have hrow : ∀ i, HasSum (fun j => g (i, j)) ((inner ℂ (S (d i)) (T (d i)) : ℂ)) := fun i =>
     f.hasSum_inner_mul_inner (S (d i)) (T (d i))
@@ -342,8 +328,6 @@ private theorem inner_finiteRangeApprox_apply {ι : Type*} [DecidableEq ι]
   simp [finiteRangeApprox, InnerProductSpace.rankOne_apply, inner_sum, inner_smul_right,
     orthonormal_iff_ite.mp d.orthonormal, ContinuousLinearMap.adjoint_inner_left]
 
-set_option maxHeartbeats 800000 in
--- The operator-norm estimate and summable tail comparison exceed the default budget in Lean 4.36.
 private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι ℂ H)
     {T : H →L[ℂ] H} (hd : Summable (fun i => ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2))
     (s : Finset ι) :
@@ -355,19 +339,25 @@ private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι 
   refine (T - finiteRangeApprox d T s).opNorm_le_bound (Real.sqrt_nonneg tail) fun x => ?_
   rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg (Real.sqrt_nonneg tail) (norm_nonneg x)),
     mul_pow, Real.sq_sqrt htail_nonneg]
-  have hzero :
-      ∑ i ∈ s, ‖(inner ℂ (d i) ((T - finiteRangeApprox d T s) x) : ℂ)‖ ^ 2 = 0 :=
-    Finset.sum_eq_zero fun i hi => by
-      simp [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply, hi]
-  have htail := s.hasSum_iff_compl.mp
-    (d.hasSum_norm_sq_inner ((T - finiteRangeApprox d T s) x))
+  let y := (T - finiteRangeApprox d T s) x
+  change ‖y‖ ^ 2 ≤ tail * ‖x‖ ^ 2
+  have hentry (i : ι) : inner ℂ (d i) y =
+      if i ∈ s then 0 else inner ℂ ((ContinuousLinearMap.adjoint T) (d i)) x := by
+    dsimp only [y]
+    rw [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply]
+    split_ifs with hi
+    · exact sub_self _
+    · rw [sub_zero, ContinuousLinearMap.adjoint_inner_left]
+  have hzero : ∑ i ∈ s, ‖(inner ℂ (d i) y : ℂ)‖ ^ 2 = 0 :=
+    Finset.sum_eq_zero fun i hi => by rw [hentry, ite_eq_left hi, norm_zero, zero_pow (by decide)]
+  have htail := s.hasSum_iff_compl.mp (d.hasSum_norm_sq_inner y)
   rw [hzero, sub_zero] at htail
-  exact hasSum_le (fun i => by
-    rw [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply, ite_eq_right i.2, sub_zero,
-      ← ContinuousLinearMap.adjoint_inner_left T x (d i), Function.comp_apply, ← mul_pow]
-    exact pow_le_pow_left₀ (norm_nonneg _)
-      (norm_inner_le_norm ((ContinuousLinearMap.adjoint T) (d i)) x) 2)
-    htail ((hd.subtype (fun j => j ∉ s)).hasSum.mul_right (‖x‖ ^ 2))
+  have hbound (i : {j // j ∉ s}) :
+      ‖(inner ℂ (d i) y : ℂ)‖ ^ 2 ≤
+        ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2 * ‖x‖ ^ 2 := by
+    rw [hentry, ite_eq_right i.2, ← mul_pow]
+    exact pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
+  exact hasSum_le hbound htail ((hd.subtype (fun j => j ∉ s)).hasSum.mul_right (‖x‖ ^ 2))
 
 /-- Every Hilbert--Schmidt operator is compact. -/
 theorem isCompact {T : H →L[ℂ] H} (hT : IsHilbertSchmidt T) :

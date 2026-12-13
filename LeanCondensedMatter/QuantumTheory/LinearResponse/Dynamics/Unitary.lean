@@ -23,12 +23,6 @@ noncomputable abbrev heisenbergEvolution (t : ℝ) :
     (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H) :=
   Unitary.conjStarAlgAut ℂ (H →L[ℂ] H) (star (U (Multiplicative.ofAdd t)))
 
-theorem heisenbergEvolution_apply (t : ℝ) (A : H →L[ℂ] H) :
-    heisenbergEvolution U t A =
-      star (U (Multiplicative.ofAdd t) : H →L[ℂ] H) * A *
-        (U (Multiplicative.ofAdd t) : H →L[ℂ] H) :=
-  Unitary.conjStarAlgAut_star_apply (U (Multiplicative.ofAdd t)) A
-
 theorem heisenbergEvolution_zero (A : H →L[ℂ] H) :
     heisenbergEvolution U 0 A = A := by
   simp [heisenbergEvolution]
@@ -50,7 +44,7 @@ theorem lie_heisenbergEvolution_eq_relativeTime (A B : H →L[ℂ] H) (t s : ℝ
 
 theorem norm_heisenbergEvolution (A : H →L[ℂ] H) (t : ℝ) :
     ‖heisenbergEvolution U t A‖ = ‖A‖ := by
-  rw [heisenbergEvolution_apply, ← Unitary.coe_star,
+  rw [Unitary.conjStarAlgAut_star_apply, ← Unitary.coe_star,
     CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul]
 
 end QuantumTheory.LinearResponse

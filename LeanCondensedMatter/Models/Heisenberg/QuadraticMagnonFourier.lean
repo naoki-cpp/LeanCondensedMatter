@@ -24,7 +24,7 @@ variable {N : ℕ} [NeZero N]
 
 /-- The normalized Fourier fields obey the mixed bosonic CCR on the algebraic domain. -/
 theorem comm_fourier_annihilate_create (q r : ZMod N) :
-    ScalarExchange.zetaCommutator (1 : ℂ)
+    ScalarExchange.qCommutator (1 : ℂ)
       (annihilateVector (ZMod.fourierBasis q)) (createVector (ZMod.fourierBasis r)) =
       if q = r then LinearMap.id else 0 := by
   classical

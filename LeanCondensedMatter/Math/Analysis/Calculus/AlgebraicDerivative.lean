@@ -1,15 +1,24 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
 set_option linter.style.header false
 
 /-!
-# Weak algebraic derivatives
+# Scalarwise derivatives with respect to the algebraic dual
 
-A family valued in an algebraic vector space over a nontrivially normed field has an
-algebraic derivative when every scalar linear functional sees the corresponding ordinary
-scalar derivative. This gives a calculus for vector spaces with no chosen topology.
+For an algebraic vector space `V` over a nontrivially normed field, the derivative is
+tested by every element of the algebraic dual. This is scalarwise differentiability
+with a specified vector derivative, or convergence of difference quotients in the
+weak topology induced by the algebraic dual. It is not a distributional derivative.
+No norm on `V` is chosen.
+
+See Kriegl, [lecture notes, §1.5, Testing with functionals](https://www.mat.univie.ac.at/~kriegl/Skripten/2008SSa.pdf#page=22),
+for scalar testing with the continuous dual and its agreement with ordinary
+differentiability in finite dimensions over the reals. Here the entire algebraic
+dual is used instead, so arbitrary algebraic linear maps transport the derivative.
+This is not a claim of norm differentiability in infinite dimensions.
 -/
 
 open scoped BigOperators
@@ -18,7 +27,7 @@ variable {𝕜 V W : Type*} [NontriviallyNormedField 𝕜]
 variable [AddCommGroup V] [Module 𝕜 V]
 variable [AddCommGroup W] [Module 𝕜 W]
 
-/-- Weak derivative for a family valued in an algebraic vector space.
+/-- Scalarwise derivative tested against the full algebraic dual.
 
 No topology is imposed on `V`. Instead, every algebraic 𝕜-linear functional `V →ₗ[𝕜] 𝕜`
 must turn the family into an ordinarily differentiable scalar function with the stated
@@ -50,28 +59,20 @@ theorem map {F : 𝕜 → V} {F' : V} {A : 𝕜}
   intro ℓ
   simpa only [LinearMap.comp_apply] using hF (ℓ.comp T)
 
+attribute [local instance 100] LieRing.ofAssociativeRing in
+/-- Taking a Lie bracket with a fixed right argument commutes with algebraic differentiation. -/
+theorem lie_const {L : Type*} [LieRing L] [LieAlgebra 𝕜 L]
+    {F : 𝕜 → L} {F' : L} {A : 𝕜}
+    (hF : HasAlgebraicDerivAt F F' A) (D : L) :
+    HasAlgebraicDerivAt (fun z => ⁅F z, D⁆) ⁅F', D⁆ A := by
+  exact hF.map ((LieAlgebra.ad 𝕜 L).toLinearMap.flip D)
+
 /-- Multiplying an algebraic-vector-valued family by a constant scalar multiplies its derivative. -/
 theorem const_smul {F : 𝕜 → V} {F' : V} {A : 𝕜}
     (hF : HasAlgebraicDerivAt F F' A) (c : 𝕜) :
     HasAlgebraicDerivAt (fun z => c • F z) (c • F') A := by
   intro ℓ
   simpa only [map_smul, smul_eq_mul] using (hF ℓ).const_mul c
-
-/-- Reparametrizing an algebraic-vector-valued family by a scalar differentiable map obeys the
-chain rule. -/
-theorem comp {F : 𝕜 → V} {F' : V} {g : 𝕜 → 𝕜} {g' A : 𝕜}
-    (hF : HasAlgebraicDerivAt F F' (g A)) (hg : HasDerivAt g g' A) :
-    HasAlgebraicDerivAt (fun z => F (g z)) (g' • F') A := by
-  intro ℓ
-  simpa only [map_smul, smul_eq_mul, mul_comm, Function.comp_def] using
-    (hF ℓ).comp A hg
-
-/-- Scaling the source of a family at zero multiplies its algebraic derivative. -/
-theorem comp_const_mul_zero {F : 𝕜 → V} {F' : V}
-    (hF : HasAlgebraicDerivAt F F' 0) (c : 𝕜) :
-    HasAlgebraicDerivAt (fun z => F (c * z)) (c • F') 0 := by
-  have h : HasAlgebraicDerivAt F F' (c * 0) := by simpa only [mul_zero] using hF
-  exact h.comp (hasDerivAt_const_mul (x := (0 : 𝕜)) c)
 
 /-- Finite sums preserve algebraic derivatives. -/
 theorem sum {ι : Type*} (s : Finset ι) {F : ι → 𝕜 → V} {F' : ι → V} {A : 𝕜}
@@ -82,3 +83,25 @@ theorem sum {ι : Type*} (s : Finset ι) {F : ι → 𝕜 → V} {F' : ι → V}
   simpa only [map_sum] using HasDerivAt.fun_sum (fun i hi => hF i hi ℓ)
 
 end HasAlgebraicDerivAt
+
+/-- In finite coordinates, differentiating every matrix entry determines the
+algebraic derivative of an endomorphism-valued family. The proof uses the
+canonical matrix-unit expansion, not a choice of operator norm. -/
+theorem Finsupp.hasAlgebraicDerivAt_of_matrixEntries {ι : Type*} [Finite ι]
+    {F : 𝕜 → ((ι →₀ 𝕜) →ₗ[𝕜] (ι →₀ 𝕜))}
+    {F' : (ι →₀ 𝕜) →ₗ[𝕜] (ι →₀ 𝕜)} {a : 𝕜}
+    (h : ∀ i j : ι, HasDerivAt (fun z => F z (Finsupp.single j 1) i)
+      (F' (Finsupp.single j 1) i) a) : HasAlgebraicDerivAt F F' a := by
+  classical
+  letI := Fintype.ofFinite ι
+  have hs := HasAlgebraicDerivAt.sum (Finset.univ : Finset ι)
+    (fun i _ => HasAlgebraicDerivAt.sum (Finset.univ : Finset ι)
+      (fun j _ => hasAlgebraicDerivAt_smul_const (h i j) (Finsupp.matrixUnit (R := 𝕜) i j)))
+  have hf : (fun z : 𝕜 => ∑ i : ι, ∑ j : ι,
+      F z (Finsupp.single j 1) i • Finsupp.matrixUnit (R := 𝕜) i j) = F :=
+    funext fun z => (Finsupp.eq_sum_matrixUnit (F z)).symm
+  have hf' : (∑ i : ι, ∑ j : ι,
+      F' (Finsupp.single j 1) i • Finsupp.matrixUnit (R := 𝕜) i j) = F' :=
+    (Finsupp.eq_sum_matrixUnit F').symm
+  rw [hf, hf'] at hs
+  exact hs

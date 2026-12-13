@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
@@ -116,21 +117,13 @@ theorem radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass
   exact lt_of_lt_of_le hradius
     (two_mul_abs_mass_le_abs_interbandEnergyGap band v m px py)
 
-/-- Gauge-independent direction-indexed interband force-matrix numerator.
-
-For rank-one spectral projectors this trace equals
-`⟨m|v_μ|n⟩ ⟨n|v_ν|m⟩`, with `m = oppositeBand n`. -/
-def forceMatrixTraceNumerator
-    (μ ν : Fin 2) (band : TwoBand) (v m px py : ℝ) : ℂ :=
-  Matrix.trace
-    (bandProjector (oppositeBand band) v m px py * velocity μ v *
-      bandProjector band v m px py * velocity ν v)
-
 /-- Exact complex `x-y` interband force numerator. The symmetric term is the in-plane product,
 while the antisymmetric imaginary term is the mass component of the normalized Pauli vector. -/
 theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
     (hE : energy v m px py ≠ 0) :
-    forceMatrixTraceNumerator 0 1 band v m px py =
+    Algebra.projectorBlockTrace Matrix.trace
+      (bandProjector (oppositeBand band) v m px py) (velocity 0 v)
+      (bandProjector band v m px py) (velocity 1 v) =
       -(((v ^ 4 * px * py / energy v m px py ^ 2 : ℝ) : ℂ)) -
         (((bandSign band * m * v ^ 2 / energy v m px py : ℝ) : ℂ)) * Complex.I := by
   let u : PauliAxis → ℂ :=
@@ -146,7 +139,7 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
     simp [y, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
   have h := InternalSpace.trace_oppositePauliProjectors u x y 0 0
   simp only [hx, hy, zero_smul, zero_add] at h
-  rw [forceMatrixTraceNumerator, bandProjector_eq_pauliCombination,
+  rw [Algebra.projectorBlockTrace, bandProjector_eq_pauliCombination,
     bandProjector_eq_pauliCombination]
   simp only [bandSign_oppositeBand, neg_div, Complex.ofReal_neg, neg_smul,
     map_neg, ← sub_eq_add_neg]

@@ -100,8 +100,8 @@ noncomputable def wickDiagramMultiplicativeWeight
     .fermion (fun q l τ => (⟨τ, legs q l⟩ : TimedField Mode))
     (grandCanonicalTimedFieldPairContraction ε β 0)
     (fun {_} d order => by
-      change Continuous (orderedVacuumPairingEvaluation legs ε β (VertexDiagram.orderedDataEquiv order d))
-      exact continuous_orderedVacuumPairingEvaluation legs ε β _) β
+      exact intervalIntegral.Continuous.measurableLocallyBounded
+        (continuous_orderedVacuumPairingEvaluation legs ε β (VertexDiagram.orderedDataEquiv order d))) β
 
 end Fermionic
 end SecondQuantization

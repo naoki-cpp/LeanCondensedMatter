@@ -3,7 +3,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 import LeanCondensedMatter.QuantumTheory.SpinfulLattice
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
-import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
+import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
 
 set_option linter.style.header false
@@ -30,7 +30,7 @@ namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulLattice
 open QuantumTheory.LinearResponse
-open SecondQuantization.Fermionic.Lattice
+open SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice
 
 noncomputable section
 
@@ -109,7 +109,7 @@ noncomputable def finiteRashbaMomentumSpinChargeChannel
         FiniteLatticeHilbertFock (SpinfulSite Grid)) :
     ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Grid)) where
   measured :=
-    boundedOneBodyOperator (LinearMap.symmetrizedProduct (K := ℂ)
+    boundedOneBodyOperator (ConservationLaw.conventionalCurrent
       (finiteRashbaMomentumVelocity params momentum measured)
       (spinOneBodyLinear spinScale component))
   source :=
