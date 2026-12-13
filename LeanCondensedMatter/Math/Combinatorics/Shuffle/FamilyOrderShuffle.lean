@@ -323,20 +323,6 @@ noncomputable def assignmentShuffleOfSize
     (Equiv.refl (Fin total))).2
 
 open Classical in
-/-- Unshuffling the fixed-size owner assignment recovers its original
-block name pointwise. -/
-theorem assignmentShuffleOfSize_symm_owner
-    {ι : Type*} {size : ι → ℕ} {total : ℕ}
-    (owner : Fin total → ι)
-    (hcard : ∀ i, Fintype.card {v : Fin total // owner v = i} = size i)
-    (v : Fin total) :
-    ((assignmentShuffleOfSize owner hcard).slotEquiv.symm v).1 = owner v := by
-  classical
-  exact familyOrderDecompositionEquivOfSize_owner
-    (fun i : ι => {v : Fin total // owner v = i}) size hcard
-    (Equiv.sigmaFiberEquiv owner).symm (Equiv.refl (Fin total)) v
-
-open Classical in
 /-- At fixed block sizes, assignments of all ambient slots to named
 blocks, each with exactly its prescribed size, are equivalent to
 order-preserving family shuffles. This includes empty blocks. -/
@@ -348,16 +334,8 @@ noncomputable def familyShuffleOwnerEquiv
   toFun σ :=
     ⟨fun v => (σ.slotEquiv.symm v).1, fun i => σ.card_ownerFiber i⟩
   invFun o := assignmentShuffleOfSize o.1 o.2
-  left_inv σ := by
-    apply FamilySlotShuffleTo.eq_of_same_owner
-    intro v
-    exact (assignmentShuffleOfSize_symm_owner
-      (fun v => (σ.slotEquiv.symm v).1)
-      (fun i => σ.card_ownerFiber i) v)
-  right_inv o := by
-    apply Subtype.ext
-    funext v
-    exact assignmentShuffleOfSize_symm_owner o.1 o.2 v
+  left_inv _ := FamilySlotShuffleTo.eq_of_same_owner _ _ (fun _ => rfl)
+  right_inv _ := Subtype.ext rfl
 
 open Classical in
 /-- Any assignment of a finite sequence of slots to named blocks is uniquely
