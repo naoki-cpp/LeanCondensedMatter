@@ -102,8 +102,7 @@ theorem CarriesShift.map [AddCommMonoid H]
 /-- The zero map carries every shift. -/
 theorem CarriesShift.zero (grading : Config → G) (q : G) :
     CarriesShift grading (0 : (Config →₀ R) →ₗ[R] (Config →₀ R)) q := by
-  intro m n hmn
-  simp at hmn
+  simp [CarriesShift]
 
 /-- Maps with the same shift are closed under addition. -/
 theorem CarriesShift.add (hA : CarriesShift grading A q) (hB : CarriesShift grading B q) :
@@ -117,10 +116,7 @@ theorem CarriesShift.add (hA : CarriesShift grading A q) (hB : CarriesShift grad
 theorem CarriesShift.smul (hA : CarriesShift grading A q) (c : R) :
     CarriesShift grading (c • A) q := by
   intro m n hmn
-  apply hA m n
-  intro h
-  apply hmn
-  simp [h]
+  exact hA m n fun h => hmn (by simp [h])
 
 /-- Finite sums of maps with a common shift retain that shift. -/
 theorem CarriesShift.sum (s : Finset ι)
@@ -152,21 +148,14 @@ theorem CarriesShift.of_single_smul {target : Config → Config} {coeff : Config
 theorem CarriesShift.comp (hA : CarriesShift grading A qA) (hB : CarriesShift grading B qB) :
     CarriesShift grading (A.comp B) (qA + qB) := by
   intro m n hmn
-  change A (B (Finsupp.single n 1)) m ≠ 0 at hmn
-  obtain ⟨k, hk, hAk⟩ := exists_mem_support_of_apply_ne_zero A
-    (B (Finsupp.single n 1)) hmn
-  calc
-    grading m = grading k + qA := hA m k hAk
-    _ = (grading n + qB) + qA := by rw [hB k n (Finsupp.mem_support_iff.mp hk)]
-    _ = grading n + (qA + qB) := by ac_rfl
+  obtain ⟨k, hk, hAk⟩ := exists_mem_support_of_apply_ne_zero A (B (Finsupp.single n 1)) hmn
+  rw [hA m k hAk, hB k n (Finsupp.mem_support_iff.mp hk), add_assoc, add_comm qB]
 
 /-- A nonzero shift forces every diagonal coordinate to vanish. -/
 theorem CarriesShift.diagonal_eq_zero [IsLeftCancelAdd G] (hA : CarriesShift grading A q)
     (hq : q ≠ 0) (n : Config) : A (Finsupp.single n 1) n = 0 := by
   by_contra h
-  have hshift := hA n n h
-  have hEq : grading n + q = grading n + 0 := by simpa using hshift.symm
-  exact hq (add_left_cancel hEq)
+  exact hq (add_left_cancel ((hA n n h).symm.trans (add_zero _).symm))
 
 /-! ## Diagonal commutators -/
 
