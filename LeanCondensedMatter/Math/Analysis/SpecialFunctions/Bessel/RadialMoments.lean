@@ -128,19 +128,14 @@ theorem tendsto_integral_besselJ_one_sq_div :
     Filter.Tendsto (fun R : ℝ =>
       ∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 / (r : ℂ))
       Filter.atTop (nhds (1 / 2 : ℂ)) := by
-  have hpoint (R : ℝ) :
-      (∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 / (r : ℂ)) =
-        (1 - (Complex.besselJ 0 (R : ℂ) ^ 2 +
-          Complex.besselJ 1 (R : ℂ) ^ 2)) / 2 := by
-    rw [integral_besselJ_one_sq_div 0 R]
-    simp [Complex.besselJ_zero]
   have hconst : Filter.Tendsto (fun _ : ℝ => (1 : ℂ))
       Filter.atTop (nhds 1) := tendsto_const_nhds
   have hlimit := (hconst.sub besselJ_zero_sq_add_one_sq_tendsto_zero).div_const
     (2 : ℂ)
   convert hlimit using 1
   · funext R
-    exact hpoint R
+    rw [integral_besselJ_one_sq_div]
+    simp [Complex.besselJ_zero]
   · norm_num
 
 end
@@ -209,23 +204,15 @@ theorem tendsto_integral_wronskianBesselIntegrand_one_div_pi
       Filter.atTop (nhds (((1 / Real.pi : ℝ) : ℂ))) := by
   have hlimit := (tendsto_integral_besselJ_one_sq_div).const_mul
     (((2 / Real.pi : ℝ) : ℂ))
-  have hpoint (R : ℝ) :
-      (((2 / Real.pi : ℝ) : ℂ)) *
-          (∫ r in (0 : ℝ)..R,
-            Complex.besselJ 1 (r : ℂ) ^ 2 / (r : ℂ)) =
-        ∫ r in (0 : ℝ)..R,
-          Complex.besselJ 1 (r : ℂ) ^ 2 *
-            (Complex.besselJ 1 (r : ℂ) * Y0 r -
-              Complex.besselJ 0 (r : ℂ) * Y1 r) := by
-    rw [integral_besselJ_one_sq_div]
-    simpa [Complex.besselJ_zero] using
-      (integral_wronskianBesselIntegrand_eq_endpoints Y0 Y1 hW R).symm
   have hscale : (((2 / Real.pi : ℝ) : ℂ)) * (1 / 2 : ℂ) =
       ((1 / Real.pi : ℝ) : ℂ) := by
     push_cast
     ring
-  simpa only [hscale] using
-    hlimit.congr' (Filter.Eventually.of_forall hpoint)
+  rw [hscale] at hlimit
+  refine hlimit.congr' (Filter.Eventually.of_forall fun R => ?_)
+  rw [integral_besselJ_one_sq_div]
+  simpa [Complex.besselJ_zero] using
+    (integral_wronskianBesselIntegrand_eq_endpoints Y0 Y1 hW R).symm
 
 
 end
