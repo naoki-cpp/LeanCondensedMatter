@@ -52,14 +52,20 @@ noncomputable def twoSiteGappedHamiltonian (t : ℂ) (gap : ℝ) :
 private theorem twoSiteGappedHamiltonian_apply_site_zero (t : ℂ) (gap : ℝ) :
     twoSiteGappedHamiltonian t gap (twoSiteDimerSiteState 0) =
       (gap : ℂ) • twoSiteDimerSiteState 0 + t • twoSiteDimerSiteState 1 := by
-  simp [twoSiteGappedHamiltonian, twoSiteDimerHamiltonian, twoSiteDimerSiteState,
-    add_comm]
+  have h01 : (0 : TwoSite) ≠ 1 := by decide
+  simp only [twoSiteGappedHamiltonian, twoSiteDimerHamiltonian, twoSiteDimerSiteState,
+    add_apply, sub_apply, smul_apply, boundedOneBodyMatrixUnit_apply_singleton,
+    eq_self, ite_true, h01, ite_false, smul_zero, add_zero, sub_zero]
+  exact add_comm _ _
 
 private theorem twoSiteGappedHamiltonian_apply_site_one (t : ℂ) (gap : ℝ) :
     twoSiteGappedHamiltonian t gap (twoSiteDimerSiteState 1) =
       star t • twoSiteDimerSiteState 0 - (gap : ℂ) • twoSiteDimerSiteState 1 := by
-  simp [twoSiteGappedHamiltonian, twoSiteDimerHamiltonian, twoSiteDimerSiteState,
-    sub_eq_add_neg, add_comm]
+  have h10 : (1 : TwoSite) ≠ 0 := by decide
+  simp only [twoSiteGappedHamiltonian, twoSiteDimerHamiltonian, twoSiteDimerSiteState,
+    add_apply, sub_apply, smul_apply, boundedOneBodyMatrixUnit_apply_singleton,
+    eq_self, ite_true, h10, ite_false, smul_zero, zero_add, zero_sub, smul_neg]
+  rw [sub_eq_add_neg]
 
 /-- Lower eigenstate of the exact benchmark before normalization. -/
 noncomputable def twoSiteGappedBenchmarkGroundState : TwoSiteHilbertFock :=
