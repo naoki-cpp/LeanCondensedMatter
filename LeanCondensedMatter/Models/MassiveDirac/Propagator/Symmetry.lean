@@ -59,7 +59,7 @@ theorem pauliGreenOperatorOfRegulator_add_neg_momentum
       (2 : ℂ) •
         (pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator • 1 +
           pauliGreenPauliCoefficientOfRegulator .z v m px py probeEnergy regulator •
-            matrixOperator sigmaZ) := by
+            Matrix.toEuclideanCLM sigmaZ) := by
   simp [pauliGreenOperatorOfRegulator, pauliGreenPauliCoefficientOfRegulator_neg_momentum,
     pauliAxisMomentumInversionSign, two_smul]
   module
@@ -78,7 +78,7 @@ theorem inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels
     inversionSymmetrizedPauliGreenOperatorOfRegulator v m px py probeEnergy regulator =
       pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator • 1 +
         pauliGreenPauliCoefficientOfRegulator .z v m px py probeEnergy regulator •
-          matrixOperator sigmaZ := by
+          Matrix.toEuclideanCLM sigmaZ := by
   unfold inversionSymmetrizedPauliGreenOperatorOfRegulator
   rw [pauliGreenOperatorOfRegulator_add_neg_momentum]
   module
