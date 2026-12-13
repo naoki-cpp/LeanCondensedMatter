@@ -324,12 +324,15 @@ noncomputable def externalVertexDiagramEquiv {S : Finset (Fin N)}
           exact ⟨(a, q), rfl⟩⟩
   let F (l : V → ExternalLabel ⊕ InternalLabel) :=
     PairingOn (Σ v : V, Sum.elim (fun _ : ExternalLabel => PUnit) Leg (l v))
-  exact (Equiv.sigmaCongr e (fun q =>
-    PairingOn.transportEquiv (externalInsertionCombinedLegEquiv Leg q.1 q.2).symm)).trans
-    ((Equiv.subtypeSigmaEquiv F p).symm.trans
-      (VertexDiagram.equivSigma (Leg := Sum.elim (fun _ : ExternalLabel => PUnit) Leg)
-        (S := (Finset.univ : Finset (ExternalInsertionVertex E S)))).symm.subtypeEquiv
-          (fun _ => Iff.rfl))
+  let e' : (Σ q : (Fin (2 * E) → ExternalLabel) × (↥S → InternalLabel),
+      PairingOn (Fin (2 * E) ⊕ (Σ v : ↥S, Leg (q.2 v)))) ≃
+      (Σ l : {l : V → ExternalLabel ⊕ InternalLabel // p l}, F l.1) :=
+    Equiv.sigmaCongr e (fun q =>
+      PairingOn.transportEquiv (externalInsertionCombinedLegEquiv Leg q.1 q.2).symm)
+  exact e'.trans ((Equiv.subtypeSigmaEquiv F p).symm.trans
+    ((VertexDiagram.equivSigma (Leg := Sum.elim (fun _ : ExternalLabel => PUnit) Leg)
+      (S := (Finset.univ : Finset (ExternalInsertionVertex E S)))).symm.subtypeEquiv
+        (fun _ => Iff.rfl)))
 
 /-- The existing quartic syntax is a coordinate realization of the dependent
 vertex-diagram representation. -/
