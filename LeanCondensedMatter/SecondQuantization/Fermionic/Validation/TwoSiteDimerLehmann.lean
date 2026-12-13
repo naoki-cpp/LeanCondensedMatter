@@ -61,43 +61,35 @@ def twoSiteDimerGroundStateConductivityTable : FiniteConductivityTable (Fin 2) w
 
 @[simp]
 theorem twoSiteDimerGroundStateLehmannTable_energy_zero :
-    twoSiteDimerGroundStateLehmannTable.energy 0 = -1 := by
-  simp [twoSiteDimerGroundStateLehmannTable]
+    twoSiteDimerGroundStateLehmannTable.energy 0 = -1 := rfl
 
 @[simp]
 theorem twoSiteDimerGroundStateLehmannTable_energy_one :
-    twoSiteDimerGroundStateLehmannTable.energy 1 = 1 := by
-  simp [twoSiteDimerGroundStateLehmannTable]
+    twoSiteDimerGroundStateLehmannTable.energy 1 = 1 := rfl
 
 @[simp]
 theorem twoSiteDimerGroundStateLehmannTable_probability_zero :
-    twoSiteDimerGroundStateLehmannTable.probability 0 = 1 := by
-  simp [twoSiteDimerGroundStateLehmannTable]
+    twoSiteDimerGroundStateLehmannTable.probability 0 = 1 := rfl
 
 @[simp]
 theorem twoSiteDimerGroundStateLehmannTable_probability_one :
-    twoSiteDimerGroundStateLehmannTable.probability 1 = 0 := by
-  simp [twoSiteDimerGroundStateLehmannTable]
+    twoSiteDimerGroundStateLehmannTable.probability 1 = 0 := rfl
 
 @[simp]
 theorem twoSiteDimerEnergyBasisCurrent_zero_zero :
-    twoSiteDimerEnergyBasisCurrent 0 0 = 0 := by
-  simp [twoSiteDimerEnergyBasisCurrent]
+    twoSiteDimerEnergyBasisCurrent 0 0 = 0 := rfl
 
 @[simp]
 theorem twoSiteDimerEnergyBasisCurrent_one_one :
-    twoSiteDimerEnergyBasisCurrent 1 1 = 0 := by
-  simp [twoSiteDimerEnergyBasisCurrent]
+    twoSiteDimerEnergyBasisCurrent 1 1 = 0 := rfl
 
 @[simp]
 theorem twoSiteDimerEnergyBasisCurrent_zero_one :
-    twoSiteDimerEnergyBasisCurrent 0 1 = Complex.I := by
-  simp [twoSiteDimerEnergyBasisCurrent]
+    twoSiteDimerEnergyBasisCurrent 0 1 = Complex.I := rfl
 
 @[simp]
 theorem twoSiteDimerEnergyBasisCurrent_one_zero :
-    twoSiteDimerEnergyBasisCurrent 1 0 = -Complex.I := by
-  simp [twoSiteDimerEnergyBasisCurrent]
+    twoSiteDimerEnergyBasisCurrent 1 0 = -Complex.I := rfl
 
 @[simp]
 theorem twoSiteDimerGroundStateTransitionWeight_zero_one :
@@ -120,10 +112,8 @@ finite Lehmann current-current response is `4/5`. -/
 theorem twoSiteDimerGroundState_lehmannResponse_zero_one :
     finiteLehmannTableResponse 1 0 1 twoSiteDimerGroundStateLehmannTable =
       (4 : ℂ) / 5 := by
-  classical
-  unfold finiteLehmannTableResponse
-  rw [Fintype.sum_prod_type]
-  simp only [Fin.sum_univ_two, Fin.isValue, LehmannTransitionData.frequencyTerm,
+  simp only [finiteLehmannTableResponse, Fintype.sum_prod_type, Fin.sum_univ_two,
+    LehmannTransitionData.frequencyTerm,
     finiteLehmannTableTransitionData_energyGap,
     twoSiteDimerGroundStateLehmannTable_energy_zero, sub_neg_eq_add,
     twoSiteDimerGroundStateLehmannTable_energy_one, neg_add_cancel,
@@ -137,8 +127,7 @@ theorem twoSiteDimerGroundState_lehmannResponse_zero_one :
 theorem twoSiteDimerGroundState_contact_eq_groundEnergy :
     twoSiteDimerGroundStateConductivityTable.contact =
       twoSiteDimerGroundStateConductivityTable.lehmann.energy 0 := by
-  norm_num [twoSiteDimerGroundStateConductivityTable,
-    twoSiteDimerGroundStateLehmannTable]
+  simp [twoSiteDimerGroundStateConductivityTable]
 
 /-- At unit volume, zero frequency, and `η = 1`, the repository's finite-volume electric-field
 normalization is exactly `-1`. -/
