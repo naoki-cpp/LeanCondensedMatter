@@ -29,7 +29,7 @@ open QuantumTheory.Transport QuantumTheory.TwoBand
 force-matrix numerator. -/
 theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
     (params : Parameters) (μ ν : Fin 2) (band : TwoBand) (px py : ℝ) :
-    Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
       (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params μ px py)
       (bandProjectorOperator params band px py) (currentBoundedOperator params ν px py) =
       (((params.signedCharge ^ 2 : ℝ) : ℂ)) *
@@ -46,7 +46,7 @@ closed Rashba-exchange Berry curvature. -/
 theorem two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature
     (params : Parameters) (band : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
-    2 * (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    2 * (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
       (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py)
       (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)).im /
         interbandEnergyGap params band px py ^ 2 =
@@ -63,10 +63,10 @@ by its squared interband gap, is minus signed-charge-squared Berry curvature. -/
 theorem interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
     (params : Parameters) (band : TwoBand) (px py : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0) :
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
       (bandProjectorOperator params band px py) (currentBoundedOperator params 0 px py)
       (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 1 px py) -
-      Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
         (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
         (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py)).im /
         interbandEnergyGap params band px py ^ 2 =
