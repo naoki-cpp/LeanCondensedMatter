@@ -101,8 +101,7 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
     ring
   rw [ha]
   simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.I_re, Complex.I_im, zero_mul, mul_zero, sub_zero, zero_sub, one_mul,
-    mul_one, add_zero, zero_add, neg_neg]
+    Complex.I_re, Complex.I_im]
   ring
 
 private theorem realMultiplier_inner_im
