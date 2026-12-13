@@ -185,7 +185,7 @@ private theorem connected_four_fields_eq_green_product
     change _ * _ * w ((bareExternalFieldOperator a.label).comp
       (bareExternalFieldOperator c.label)) = 0
     rw [hz]
-    simp [a, c, Common.FieldLabel.exchangeValue]
+    simp [a, c, Common.freeThermalPairValue]
   have hg1 : grandCanonicalFreeGreenFunction ε β μ j k τ τ' =
       -w (op b * op c) := by
     rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
