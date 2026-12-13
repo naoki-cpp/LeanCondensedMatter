@@ -120,7 +120,7 @@ private theorem realMultiplier_inner_im
       rw [show F x = (f x : ℂ) from hf', show G x = (g x : ℂ) from hg']
       simp [RCLike.inner_apply, Complex.mul_re, Complex.mul_im]
       ring
-    _ = 0 := integral_zero _ _
+    _ = 0 := by simp
 
 private theorem realMultiplier_inner_current
     (ℏ κ : ℝ) (f : ℝ → ℝ)
@@ -216,8 +216,7 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity
   have hcurrent := realMultiplier_inner_current evolution.hbar κ (deriv f) hf'Lp u.val
     (continuumH1Derivative1D ⟨u.val, continuumH2Domain1D_le_H1 u.property⟩)
   rw [← hcurrent]
-  convert h using 1
-  ring
+  exact h.congr_deriv (by ring)
 
 end
 end Continuum
