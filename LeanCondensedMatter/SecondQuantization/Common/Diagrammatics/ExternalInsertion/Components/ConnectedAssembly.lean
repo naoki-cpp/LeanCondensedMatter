@@ -81,7 +81,6 @@ noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
         vertexLabel := fun v => d.vertexLabel ((layout.interactionEquiv S).symm ⟨B, v⟩)
         pairing := Q.sigmaFiberPairing hQ B }
     have hRound : layout.assembleDiagram S F = d := by
-      rw [layout.assembleDiagram_eq]
       apply ExternalInsertionDiagram.ext
       · funext i
         exact congrArg d.externalLabel (layout.sourceEquiv.symm_apply_apply i)
