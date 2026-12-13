@@ -207,6 +207,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
   let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
     (E := K) (N := n) (ExternalLabel := Common.FieldLabel Mode)
     (InternalLabel := QuarticVertexLabel Mode) π heven
+  let S : Finset (Fin n) := Finset.univ
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
   let L {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n) :=
     ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ
