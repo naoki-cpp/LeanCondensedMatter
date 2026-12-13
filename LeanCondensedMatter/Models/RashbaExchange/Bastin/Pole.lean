@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
@@ -47,16 +48,24 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
     targetCenteredInterbandBastinPairIntegral params band px py radius broadening =
       interbandBastinPoleIntegral
         (interbandEnergyGap params band px py)
-        (currentBandBlockTrace params 0 1 (oppositeBand band) band px py)
-        (currentBandBlockTrace params 1 0 (oppositeBand band) band px py)
+        (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+          (bandProjectorOperator params band px py) (currentBoundedOperator params 0 px py)
+          (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 1 px py))
+        (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+          (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
+          (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py))
         radius broadening := by
   simpa only [targetCenteredInterbandBastinPairIntegral, interbandBastinPoleIntegral,
     interbandPoleRegularFactorIntegral, bastinBandPairContribution, interbandEnergyGap,
     one_mul] using
     (integral_weighted_scalarBastinBandPairContribution_targetCentered
       (bandEnergy params (oppositeBand band) px py) (bandEnergy params band px py)
-      radius broadening (currentBandBlockTrace params 0 1 (oppositeBand band) band px py)
-      (currentBandBlockTrace params 1 0 (oppositeBand band) band px py)
+      radius broadening (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (bandProjectorOperator params band px py) (currentBoundedOperator params 0 px py)
+        (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 1 px py))
+      (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
+        (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py))
       (fun _ => 1) hbroadening)
 
 /-- Pointwise clean fixed-window limit of the *isolated* opposite-source
@@ -78,8 +87,12 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
           (params.signedCharge ^ 2 * berryCurvature params band px py))) := by
   apply tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos
     (interbandEnergyGap params band px py)
-    (currentBandBlockTrace params 0 1 (oppositeBand band) band px py)
-    (currentBandBlockTrace params 1 0 (oppositeBand band) band px py)
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator params band px py) (currentBoundedOperator params 0 px py)
+      (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 1 px py))
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
+      (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py))
     radius (params.signedCharge ^ 2 * berryCurvature params band px py)
     (fun broadening => targetCenteredInterbandBastinPairIntegral
       params band px py radius broadening) hradiusPos hradius
