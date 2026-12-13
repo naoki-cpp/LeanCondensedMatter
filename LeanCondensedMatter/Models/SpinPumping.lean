@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Module
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
@@ -116,6 +117,33 @@ theorem dGamma_exchangeHamiltonian_add_smul
       c • dGammaLinear (SchwartzComponents1D.State (Fin 2)) (exchangeCoupling Jex δm)
   simp only [map_add, map_sub, map_smul]
   abel
+
+/-- Harmonics of the signed exchange drive on algebraic Fock space. Compare
+arXiv:2112.14685, Eq. (1) and the FM precession profile following Eq. (2):
+`φ = ω₀t`, with the cone factors absorbed into the three spatial profiles.
+Here we use continuum profiles rather than the paper's tight-binding sites.
+With the exp(−inφ) convention below Eq. (8), the first rotating term
+is n = −1 and the second is n = +1.
+The two rotating terms describe the drive only, not a truncation of the
+Floquet scattering matrix or of the harmonics of the pumped current. -/
+theorem dGamma_exchangeHamiltonian_harmonics
+    (kinetic : SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2))
+    (Jex : ℝ) (m₀ x y : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial)
+    (φ : ℝ) :
+    dGamma (SchwartzComponents1D.State (Fin 2))
+        (kinetic - exchangeCoupling Jex
+          (m₀ + (Real.cos φ : ℂ) • x + (Real.sin φ : ℂ) • y)) =
+      dGamma (SchwartzComponents1D.State (Fin 2)) (kinetic - exchangeCoupling Jex m₀) -
+        (Complex.exp (φ * Complex.I) / 2) •
+          dGamma (SchwartzComponents1D.State (Fin 2)) (exchangeCoupling Jex (x - Complex.I • y)) -
+        (Complex.exp (-(φ : ℂ) * Complex.I) / 2) •
+          dGamma (SchwartzComponents1D.State (Fin 2)) (exchangeCoupling Jex (x + Complex.I • y)) := by
+  have h : m₀ + (Real.cos φ : ℂ) • x + (Real.sin φ : ℂ) • y =
+      m₀ + (Complex.exp (φ * Complex.I) / 2) • (x - Complex.I • y) +
+        (Complex.exp (-(φ : ℂ) * Complex.I) / 2) • (x + Complex.I • y) := by
+    rw [Complex.ofReal_cos, Complex.ofReal_sin, Complex.cos, Complex.sin]
+    module
+  rw [h, dGamma_exchangeHamiltonian_add_smul, dGamma_exchangeHamiltonian_add_smul]
 
 /-- The direct continuum spin-transport identity also holds for the
 exchange Hamiltonian. Its smeared current on exact
