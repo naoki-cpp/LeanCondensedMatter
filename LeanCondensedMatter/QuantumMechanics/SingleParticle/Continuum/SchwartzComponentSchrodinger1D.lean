@@ -9,7 +9,7 @@ set_option linter.style.header false
 # Finite-component Schwartz Schrödinger dynamics
 
 A physical specialization of componentwise Schwartz operators and finite internal matrices:
-the kinetic/potential Hamiltonian, internal coupling, velocity, and their Heisenberg
+the kinetic/temperate-growth-potential Hamiltonian, internal coupling, velocity, and their Heisenberg
 localization and internal-operator commutator identities.
 -/
 
@@ -30,28 +30,28 @@ noncomputable def velocityOperator (ℏ κ : ℝ) : State ι →ₗ[ℂ] State �
   (SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft ι
 
 /-- Componentwise scalar Schrodinger Hamiltonian. -/
-noncomputable def spatialHamiltonian (κ : ℝ) (potential : Spatial) : State ι →ₗ[ℂ] State ι :=
-  (SchwartzSchrodinger1D.schrodingerOperator κ potential).compLeft ι
+noncomputable def spatialHamiltonian (κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) : State ι →ₗ[ℂ] State ι :=
+  (SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential).compLeft ι
 
 /-- State Hamiltonian consisting of scalar spatial dynamics plus an arbitrary internal matrix.
 
 The internal term is an arbitrary constant internal coupling at this abstract level.
 It commutes with spatial localization; its physical interpretation belongs downstream. -/
 noncomputable def hamiltonian
-    (κ : ℝ) (potential : Spatial) (internalH : Matrix ι ι ℂ) : State ι →ₗ[ℂ] State ι :=
-  spatialHamiltonian (ι := ι) κ potential + internalOperator (M := Spatial) internalH
+    (κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) (internalH : Matrix ι ι ℂ) : State ι →ₗ[ℂ] State ι :=
+  spatialHamiltonian (ι := ι) κ potential hpotential + internalOperator (M := Spatial) internalH
 
 /-- The localization commutator of the finite-component state Hamiltonian is unaffected by the internal matrix term. -/
 theorem lie_hamiltonian_localization_eq_spatial
-    (κ : ℝ) (potential : Spatial) (internalH : Matrix ι ι ℂ) (f : Spatial) :
-    ⁅hamiltonian κ potential internalH, multiplicationOperator (ι := ι) f⁆ =
-      ⁅spatialHamiltonian (ι := ι) κ potential, multiplicationOperator (ι := ι) f⁆ := by
+    (κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) (internalH : Matrix ι ι ℂ) (f : Spatial) :
+    ⁅hamiltonian κ potential hpotential internalH, multiplicationLinear (ι := ι) f⁆ =
+      ⁅spatialHamiltonian (ι := ι) κ potential hpotential, multiplicationLinear (ι := ι) f⁆ := by
   rw [hamiltonian, add_lie]
   have h := lie_compLeft_internalOperator_eq_zero
-    (SchwartzKinetic1D.multiplicationOperator f) internalH
-  have hzero : ⁅internalOperator (M := Spatial) internalH, multiplicationOperator (ι := ι) f⁆ = 0 := by
+    (SchwartzKinetic1D.multiplicationLinear f) internalH
+  have hzero : ⁅internalOperator (M := Spatial) internalH, multiplicationLinear (ι := ι) f⁆ = 0 := by
     change ⁅internalOperator (M := Spatial) internalH,
-      (SchwartzKinetic1D.multiplicationOperator f).compLeft ι⁆ = 0
+      (SchwartzKinetic1D.multiplicationLinear f).compLeft ι⁆ = 0
     simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
       sub_eq_zero] at h ⊢
     exact h.symm
@@ -60,32 +60,32 @@ theorem lie_hamiltonian_localization_eq_spatial
 /-- The finite-component state localization has the same first-order Heisenberg current identity as the scalar
 Schwartz model, independently of the internal Hamiltonian matrix. -/
 theorem heisenberg_localization_eq_symmetrized_velocity
-    (ℏ κ : ℝ) (potential : Spatial) (internalH : Matrix ι ι ℂ) (f : Spatial) :
+    (ℏ κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) (internalH : Matrix ι ι ℂ) (f : Spatial) :
     (Complex.I / (ℏ : ℂ)) •
-        ⁅hamiltonian κ potential internalH, multiplicationOperator (ι := ι) f⁆ =
+        ⁅hamiltonian κ potential hpotential internalH, multiplicationLinear (ι := ι) f⁆ =
       (1 / 2 : ℂ) •
-        ((multiplicationOperator (ι := ι) (SchwartzKinetic1D.derivative f)).comp (velocityOperator (ι := ι) ℏ κ) +
-          (velocityOperator (ι := ι) ℏ κ).comp (multiplicationOperator (ι := ι) (SchwartzKinetic1D.derivative f))) := by
+        ((multiplicationLinear (ι := ι) (SchwartzKinetic1D.derivative f)).comp (velocityOperator (ι := ι) ℏ κ) +
+          (velocityOperator (ι := ι) ℏ κ).comp (multiplicationLinear (ι := ι) (SchwartzKinetic1D.derivative f))) := by
   rw [lie_hamiltonian_localization_eq_spatial]
   apply LinearMap.ext
   intro ψ
   funext a
   change ((Complex.I / (ℏ : ℂ)) •
-      ⁅SchwartzSchrodinger1D.schrodingerOperator κ potential,
-        SchwartzKinetic1D.multiplicationOperator f⁆) (ψ a) =
+      ⁅SchwartzSchrodinger1D.schrodingerOperator κ potential hpotential,
+        SchwartzKinetic1D.multiplicationLinear f⁆) (ψ a) =
     ((1 / 2 : ℂ) •
-      ((SchwartzKinetic1D.multiplicationOperator (SchwartzKinetic1D.derivative f)).comp
+      ((SchwartzKinetic1D.multiplicationLinear (SchwartzKinetic1D.derivative f)).comp
           (SchwartzSchrodinger1D.velocityOperator ℏ κ) +
         (SchwartzSchrodinger1D.velocityOperator ℏ κ).comp
-          (SchwartzKinetic1D.multiplicationOperator (SchwartzKinetic1D.derivative f)))) (ψ a)
+          (SchwartzKinetic1D.multiplicationLinear (SchwartzKinetic1D.derivative f)))) (ψ a)
   exact congrArg (fun T : Spatial →ₗ[ℂ] Spatial => T (ψ a))
-    (SchwartzSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity ℏ κ potential f)
+    (SchwartzSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity ℏ κ potential hpotential f)
 
 /-- For the full finite-component Hamiltonian, the commutator with any internal operator is entirely
 generated by the internal Hamiltonian matrix; scalar spatial dynamics contributes nothing. -/
 theorem lie_hamiltonian_internalOperator_eq_internal
-    (κ : ℝ) (potential : Spatial) (internalH S : Matrix ι ι ℂ) :
-    ⁅hamiltonian κ potential internalH, internalOperator (M := Spatial) S⁆ =
+    (κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth) (internalH S : Matrix ι ι ℂ) :
+    ⁅hamiltonian κ potential hpotential internalH, internalOperator (M := Spatial) S⁆ =
       ⁅internalOperator (M := Spatial) internalH, internalOperator (M := Spatial) S⁆ := by
   simp only [hamiltonian, add_lie, spatialHamiltonian,
     lie_compLeft_internalOperator_eq_zero, zero_add]
