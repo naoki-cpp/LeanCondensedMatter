@@ -228,7 +228,6 @@ private theorem rightSlot_rightEquiv_succ {m n : ℕ} (σ : SlotShuffle m n) (j 
 def consLeft {m n : ℕ} (σ : SlotShuffle m n) : SlotShuffle (m + 1) n where
   slotEquiv := leftEquiv σ
   strictMonoLeft := by
-    change StrictMono (fun i => leftEquiv σ (.inl i))
     rw [← Fin.cons_self_tail (fun i => leftEquiv σ (.inl i)), Fin.strictMono_cons]
     constructor
     · intro j
@@ -251,7 +250,6 @@ def consRight {m n : ℕ} (σ : SlotShuffle m n) : SlotShuffle m (n + 1) where
     simp only [leftSlot_rightEquiv]
     exact Fin.cast_strictMono _ (Fin.strictMono_succ (σ.strictMonoLeft hij))
   strictMonoRight := by
-    change StrictMono (fun j => rightEquiv σ (.inr j))
     rw [← Fin.cons_self_tail (fun j => rightEquiv σ (.inr j)), Fin.strictMono_cons]
     constructor
     · intro j
