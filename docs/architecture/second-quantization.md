@@ -267,13 +267,14 @@ bridges. The Moment consumer imports that bridge explicitly for its physical Gib
 Fermionic modules should call those results directly instead of exposing parameter-substitution or
 proof-routing wrappers.
 
-`Common.ExternalInsertionDiagram` is the core syntax for higher-point paired diagrams. Its parameter
-`E` represents `2 * E` one-legged external insertions, which keeps the total leg count even and
-lets the existing ordered `Pairing` API carry fermionic crossing data without a separate parity
-witness. At `E = 1` it has the same external/interaction shape as the established two-point
-diagram data, but the mature two-point representation remains independent so its definitional
-normal forms are preserved. The fixed-leg equivalence transports the diagram data and vertex graph; the fermionic bridge
-also identifies the mixed-time pairings, field families and Dyson amplitudes. Odd external
+`Math.Combinatorics.VertexDiagram` is the general finite labelled pairing diagram.
+`Common.ExternalVertexDiagram` is its sector-compatible subtype with one leg per external
+vertex and arbitrary internal leg types. `Common.ExternalInsertionDiagram` is the remaining
+quartic, flattened-coordinate representation, with `E` denoting `2 * E` external insertions.
+The existing `vertexDiagramEquiv` identifies this representation with the general vertex
+diagram while preserving leg incidence and the component partition. Its dependent-label
+coordinate change uses the ordinary sigma and subtype equivalences. Two-point diagrams
+are the case `E = 1`, not a separate diagram structure. Odd external
 sectors are outside this paired-diagram representation and their subset moments and connected
 series vanish by fermion parity. Flattened leg order is explicit: external insertions come first,
 followed by interaction vertices in increasing ambient index and local legs in `0,1,2,3` order.
@@ -286,9 +287,8 @@ vertex graph of the form `External ⊕ Internal`. `ComponentMeetsExternal`,
 `externallySupportedComponentParts` and `vacuumComponentParts` classify the parts of
 `SimpleGraph.componentPartition` directly. Diagram families use the generic `SimpleGraph` component APIs directly: `componentPartition` and
 `componentBlock` for full finite vertex types, and `componentPartitionOn` and `componentBlockOn` for
-graphs whose vertex type is an ambient-finset subtype. No family-specific forwarding API is kept. For two-point diagrams, `IsExternallyConnected` remains a separate semantic
-condition and the parity of the two one-legged external vertices proves that their component blocks
-always coincide.
+graphs whose vertex type is an ambient-finset subtype. No family-specific forwarding API is kept. For two-point diagrams, the parity of the two one-legged external vertices proves that their
+component blocks always coincide.
 
 
 `PairingOn.IsBridgeFreeOn` owns the mathematical cut-connectivity predicate for any vertex
@@ -374,7 +374,7 @@ order to atomic legs, and exposes the permutation from fixed flattened legs to m
 Transport and locality lemmas are added only when a concrete higher-point amplitude proof needs them.
 The fermionic layer attaches `TimedField` semantics directly to canonical external-insertion legs
 and pulls that family to mixed positions through the Common-owned equivalence, avoiding a parallel
-mixed-field-list representation. The established two-point imaginary-time ordering representation remains independent.
+mixed-field-list representation. Two-point amplitudes use the same external-insertion ordering.
 
 `componentDiagramLeg` embeds its local flattened legs back into the ambient fixed enumeration, and
 its partner-transport theorem states that this embedding intertwines the restricted and ambient
@@ -395,10 +395,10 @@ external arity, while `PairingOn.ofSplitNormalizedPairEquiv` and the general
 `componentMixedPairEquiv` provide normalized pair decomposition. Strict local order is only
 needed for orientation-sensitive embeddings and crossing comparisons, not for the split
 pairing identity itself. The graph-sum geometry and vacuum-component correspondence are also owned by the general
-external-support connectivity layer; the two-point specialization uses the fixed-leg bridge.
+external-support connectivity layer; the two-point specialization uses the same data at `E = 1`.
 
 Fermionic two-point amplitudes and series use the arbitrary-external insertion layer directly.
-The two-point 1PI selection uses the Common external-insertion predicate through the leg equivalence.
+The two-point 1PI selection uses the Common external-insertion predicate directly.
 
 The Common imaginary-time quartic sequence is the ordered product of evolved vertex operators.
 Its zero and successor equations remain available to recursive consumers; the fermionic flattened
