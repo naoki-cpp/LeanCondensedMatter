@@ -135,23 +135,6 @@ theorem schwartzComponentTransport_eq_current
     _root_.ConservationLaw.localizationCorrectionCurrentFlux_eq_zero_of_commutes _ _ _ hcomm,
     add_zero]
 
-/-- For this separable Hamiltonian the conventional current of an internal matrix simplifies
-to the ordinary velocity–observable product. -/
-theorem schwartzComponentCurrent_eq_velocity_comp_internalOperator
-    {ι : Type*} [Fintype ι] (ℏ κ : ℝ) (Q : Matrix ι ι ℂ) :
-    conventionalCurrent (SchwartzComponentSchrodinger1D.velocityOperator (ι := ι) ℏ κ)
-        (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q) =
-      (SchwartzComponentSchrodinger1D.velocityOperator (ι := ι) ℏ κ).comp
-        (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q) := by
-  apply _root_.LinearMap.symmetrizedProduct_eq_mul_of_commutes
-  change _ * _ = _ * _
-  apply sub_eq_zero.mp
-  change
-    ⁅(SchwartzSchrodinger1D.velocityOperator ℏ κ).compLeft ι,
-      FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q⁆ = 0
-  exact FiniteComponents.lie_compLeft_internalOperator_eq_zero
-    (SchwartzSchrodinger1D.velocityOperator ℏ κ) Q
-
 end
 end Continuum
 end SingleParticle
