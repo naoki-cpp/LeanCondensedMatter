@@ -24,17 +24,20 @@ open scoped BigOperators
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {E : ℕ}
 
--- Transport the indexed arguments before evaluating the amplitude.
-private theorem sum_orderedDysonAmplitude_eq_of_heq {p q m k : ℕ}
-    (d₁ : ExternalInsertionWickDiagram Mode p m)
-    (d₂ : ExternalInsertionWickDiagram Mode q k)
+-- Transport the actual component before standardizing its interaction slots.
+private theorem sum_orderedDysonAmplitude_slotCongr_eq_of_heq {p q n : ℕ}
+    {S T : Finset (Fin n)}
+    (d₁ : ExternalInsertionDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode) p n S)
+    (d₂ : ExternalInsertionDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode) q n T)
     (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (hp : p = q) (hm : m = k) (hd : HEq d₁ d₂) (ht : HEq t₁ t₂) :
-    (∑ order, d₁.orderedDysonAmplitude ε β g t₁ order) =
-      ∑ order, d₂.orderedDysonAmplitude ε β g t₂ order := by
+    (hp : p = q) (hST : S = T) (hd : HEq d₁ d₂) (ht : HEq t₁ t₂) :
+    (∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+      (d₁.slotCongr (Combinatorics.standardSlotEquiv S)) ε β g t₁ order) =
+      ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+        (d₂.slotCongr (Combinatorics.standardSlotEquiv T)) ε β g t₂ order := by
   subst q
-  subst k
+  subst T
   rw [eq_of_heq hd, eq_of_heq ht]
 
 /-- The full global order sum factors into local full-order sums and the external Koszul sign. -/
@@ -62,11 +65,9 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
   classical
   let S : Finset (Fin n) := Finset.univ
   let d : ExternalInsertionWickDiagram Mode E n := (ExternalInsertion.assembleDiagram π heven σ) S F
-  have hVac : HasNoVacuumComponent d.vertexGraph :=
-    (ExternalInsertion.hasNoVacuumComponent_assembleDiagram π heven σ) S F hconnected
-  have hpart : externalComponentPartition d.vertexGraph = π :=
-    ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph
-      (ExternalInsertion.componentPartition_assembleDiagram π heven σ S F hconnected)
+  have hfull := ExternalInsertion.componentPartition_assembleDiagram π heven σ S F hconnected
+  have hVac := ExternalInsertion.hasNoVacuumComponent_of_partition_eq π heven σ S d.vertexGraph hfull
+  have hpart := ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph hfull
   let reindex : d.vertexGraph.componentPartition.parts ≃ π.parts :=
     (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
       (Equiv.subtypeEquivRight (fun _ => by rw [hpart]))
@@ -86,25 +87,17 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
     have hB : C.1.toLeft = B.1 := by
       change (reindex.symm B).1.toLeft = B.1
       rw [← hblock, Equiv.apply_symm_apply]
-    have hfull := (ExternalInsertion.componentPartition_assembleDiagram π heven σ) S F hconnected
     have hsector : interactionSector C.1 = (ExternalInsertion.interactionBlock σ) S B :=
       (ExternalInsertion.componentInteractionSector_eq π heven σ) S d hfull C B hB
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
-    have hordered : HEq (d.componentOrderedDiagram C)
-        ((F B).slotCongr (Combinatorics.standardSlotEquiv
-          ((ExternalInsertion.interactionBlock σ) S B))) :=
-      ExternalInsertionDiagram.standardSlotCongr_heq hcount hsector
-        (d.restrictComponent C) (F B)
-        ((ExternalInsertion.assembleDiagram_restrictComponent_heq_local π heven σ) S F hconnected C B hB)
-    exact sum_orderedDysonAmplitude_eq_of_heq
-      (d.componentOrderedDiagram C)
-      ((F B).slotCongr (Combinatorics.standardSlotEquiv
-        ((ExternalInsertion.interactionBlock σ) S B)))
+    exact sum_orderedDysonAmplitude_slotCongr_eq_of_heq
+      (d.restrictComponent C) (F B)
       (d.componentExternalTime externalTime C)
       (fun i => externalTime ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩))
-      ε β g hcount (congrArg Finset.card hsector) hordered
-      ((ExternalInsertion.componentExternalFamily_heq π heven) S d C B hB externalTime)
+      ε β g hcount hsector
+      (ExternalInsertion.assembleDiagram_restrictComponent_heq_local π heven σ S F hconnected C B hB)
+      (ExternalInsertion.componentExternalFamily_heq π heven S d C B hB externalTime)
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   change (∑ order, d.orderedDysonAmplitude ε β g externalTime order) = _
   rw [d.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
