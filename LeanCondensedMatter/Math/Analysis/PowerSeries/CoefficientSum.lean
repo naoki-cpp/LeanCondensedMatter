@@ -31,17 +31,6 @@ addition, subtraction, and Cauchy multiplication retain explicit summability hyp
 noncomputable def coefficientSum (f : R⟦X⟧) (x : R) : R :=
   ∑' n : ℕ, PowerSeries.coeff n f * x ^ n
 
-private theorem coeff_mul_mul_pow (f g : R⟦X⟧) (x : R) (n : ℕ) :
-    PowerSeries.coeff n (f * g) * x ^ n =
-      ∑ p ∈ Finset.antidiagonal n,
-        (PowerSeries.coeff p.1 f * x ^ p.1) *
-          (PowerSeries.coeff p.2 g * x ^ p.2) := by
-  rw [PowerSeries.coeff_mul, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro p hp
-  rw [← Finset.mem_antidiagonal.mp hp, pow_add]
-  ring
-
 /-- Absolutely convergent formal coefficient series multiply by the Cauchy-product law.
 The sum witnesses give actual convergence, so completeness of the coefficient field
 is not required. -/
@@ -57,7 +46,13 @@ theorem hasSum_coefficientSum_mul (f g : R⟦X⟧) (x : R)
   rw [← hf.tsum_eq, ← hg.tsum_eq,
     tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm'
       hfn hf.summable hgn hg.summable]
-  simpa only [← coeff_mul_mul_pow f g x] using hs.hasSum
+  convert hs.hasSum using 1
+  funext n
+  rw [PowerSeries.coeff_mul, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro p hp
+  rw [← Finset.mem_antidiagonal.mp hp, pow_add]
+  ring
 
 /-- Addition of convergent formal coefficient series. -/
 theorem hasSum_coefficientSum_add (f g : R⟦X⟧) (x : R) {a b : R}
