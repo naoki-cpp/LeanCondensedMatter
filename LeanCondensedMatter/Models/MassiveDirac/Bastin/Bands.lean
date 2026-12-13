@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Resolvent.Spectral
 import Mathlib.Topology.Algebra.GroupWithZero
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Berry
 import LeanCondensedMatter.QuantumTheory.TwoBand
@@ -61,7 +62,7 @@ theorem projectorBastinTraceIntegrand_eq_band_sum
         bastinBandPairContribution 0 1 source target e v m px py probeEnergy broadening := by
   unfold projectorBastinTraceIntegrand
   dsimp only [projectorBastinOperatorIntegrand, bastinOperatorKernelFromPropagators]
-  unfold projectorResolvent
+  unfold spectralProjectorResolvent
   simpa only [bastinBandPairContribution, scalarBastinBandPairContribution, currentBandBlockTrace,
     scalarSpectralDifferenceCoefficient] using
     (finiteProjectorBastinTrace_eq_band_sum
