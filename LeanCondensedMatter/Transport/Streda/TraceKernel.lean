@@ -76,6 +76,11 @@ noncomputable def regularizedStredaIITraceKernel
       finiteDimensionalOperatorTrace (H := H) (current₁ * A * current₂ * A ^ 2) -
       finiteDimensionalOperatorTrace (H := H) (current₁ * A ^ 2 * current₂ * A))
 
+private theorem trace_rotate (P Q U V : H →L[ℂ] H) :
+    finiteDimensionalOperatorTrace (P * Q * U * V) =
+      finiteDimensionalOperatorTrace (U * V * P * Q) :=
+  Algebra.projectorBlockTrace_swap _ finiteDimensionalOperatorTrace_mul_comm P Q U V
+
 /-- The independently defined conventional II trace kernel is exactly the residual after
 subtracting the derivative of the scaled conventional I primitive from the Bastin trace.
 The identity uses trace cyclicity and requires no zero-broadening limit. -/
@@ -110,18 +115,12 @@ theorem regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII
       retardedAdvancedResolventDifference
       retardedAdvancedResolventDifferenceDerivative
     noncomm_ring
-  -- A four-factor cyclic rotation follows directly from the upstream two-factor identity.
-  have htraceRotate (P Q U V : H →L[ℂ] H) :
-      finiteDimensionalOperatorTrace (H := H) (P * Q * U * V) =
-        finiteDimensionalOperatorTrace (H := H) (U * V * P * Q) := by
-    simpa only [mul_assoc] using
-      (finiteDimensionalOperatorTrace_mul_comm (H := H) (P * Q) (U * V))
   unfold regularizedBastinTraceIntegrand regularizedStredaSurfacePrimitiveTraceDerivative
     regularizedStredaSurfacePrimitiveOperatorDerivative regularizedStredaIITraceKernel
   rw [hbastin current₁ current₂, hsurfaceDerivative current₁ current₂]
   simp only [map_sub, map_add, map_neg, map_smul, smul_eq_mul]
-  rw [htraceRotate current₂ (A ^ 2) current₁ R, htraceRotate current₂ A current₁ (R ^ 2),
-    htraceRotate current₂ (A ^ 2) current₁ A, htraceRotate current₂ A current₁ (A ^ 2)]
+  rw [trace_rotate current₂ (A ^ 2) current₁ R, trace_rotate current₂ A current₁ (R ^ 2),
+    trace_rotate current₂ (A ^ 2) current₁ A, trace_rotate current₂ A current₁ (A ^ 2)]
   ring
 
 /-- The conventional II trace kernel is antisymmetric in its current vertices. -/
@@ -132,23 +131,9 @@ theorem regularizedStredaIITraceKernel_swap
       -regularizedStredaIITraceKernel hamiltonian current₂ current₁ energy broadening := by
   let R : H →L[ℂ] H := retardedResolvent hamiltonian energy broadening
   let A : H →L[ℂ] H := advancedResolvent hamiltonian energy broadening
-  have hrotate (P Q U V : H →L[ℂ] H) :
-      finiteDimensionalOperatorTrace (H := H) (P * Q * U * V) =
-        finiteDimensionalOperatorTrace (H := H) (U * V * P * Q) := by
-    simpa only [mul_assoc] using
-      (finiteDimensionalOperatorTrace_mul_comm (H := H) (P * Q) (U * V))
-  change (1 / 2 : ℂ) *
-      (finiteDimensionalOperatorTrace (H := H) (current₁ * R ^ 2 * current₂ * R) -
-        finiteDimensionalOperatorTrace (current₁ * R * current₂ * R ^ 2) +
-        finiteDimensionalOperatorTrace (current₁ * A * current₂ * A ^ 2) -
-        finiteDimensionalOperatorTrace (current₁ * A ^ 2 * current₂ * A)) =
-      -((1 / 2 : ℂ) *
-        (finiteDimensionalOperatorTrace (current₂ * R ^ 2 * current₁ * R) -
-          finiteDimensionalOperatorTrace (current₂ * R * current₁ * R ^ 2) +
-          finiteDimensionalOperatorTrace (current₂ * A * current₁ * A ^ 2) -
-          finiteDimensionalOperatorTrace (current₂ * A ^ 2 * current₁ * A)))
-  rw [hrotate current₁ (R ^ 2) current₂ R, hrotate current₁ R current₂ (R ^ 2),
-    hrotate current₁ A current₂ (A ^ 2), hrotate current₁ (A ^ 2) current₂ A]
+  dsimp only [regularizedStredaIITraceKernel]
+  rw [trace_rotate current₁ (R ^ 2) current₂ R, trace_rotate current₁ R current₂ (R ^ 2),
+    trace_rotate current₁ A current₂ (A ^ 2), trace_rotate current₁ (A ^ 2) current₂ A]
   ring
 
 /-- The symmetric part of the conventional I primitive is the Bonbien–Manchon
@@ -171,9 +156,7 @@ theorem regularizedStredaSurfacePrimitiveTrace_symm
   rw [← mul_add, ← map_add]
   rw [show (X * R * Y - Y * A * X) * D + (Y * R * X - X * A * Y) * D =
       X * D * Y * D + Y * D * X * D by dsimp only [D]; noncomm_ring, map_add]
-  have hrotate : T (Y * D * X * D) = T (X * D * Y * D) := by
-    simpa only [T, mul_assoc] using finiteDimensionalOperatorTrace_mul_comm (Y * D) (X * D)
-  rw [hrotate]
+  rw [trace_rotate Y D X D]
   ring
 
 /-- The antisymmetric part of the conventional I primitive is the overlap primitive
@@ -238,15 +221,8 @@ theorem hasDerivAt_regularizedStredaSurfacePrimitiveTrace
       (regularizedStredaSurfacePrimitiveTraceDerivative
         hamiltonian current₁ current₂ energy broadening)
       energy := by
-  unfold regularizedStredaSurfacePrimitiveTrace
-    regularizedStredaSurfacePrimitiveTraceDerivative
-  change HasDerivAt
-    (finiteDimensionalOperatorTrace (H := H) ∘ fun x : ℝ =>
-      regularizedStredaSurfacePrimitiveOperator hamiltonian current₁ current₂ x broadening)
-    (finiteDimensionalOperatorTrace (H := H)
-      (regularizedStredaSurfacePrimitiveOperatorDerivative
-        hamiltonian current₁ current₂ energy broadening)) energy
-  simpa using
+  simpa [regularizedStredaSurfacePrimitiveTrace,
+    regularizedStredaSurfacePrimitiveTraceDerivative, Function.comp_def] using
     (((finiteDimensionalOperatorTrace (H := H)).hasFDerivAt).restrictScalars ℝ).comp_hasDerivAt
       energy (hasDerivAt_regularizedStredaSurfacePrimitiveOperator
         hamiltonian hself current₁ current₂ energy broadening hbroadening)
