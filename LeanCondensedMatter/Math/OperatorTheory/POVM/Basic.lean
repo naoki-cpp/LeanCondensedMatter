@@ -136,14 +136,10 @@ theorem hasSum_inner_apply [Countable M] [MeasurableSingletonClass M] (P : POVM 
     simpa using μ.tsum_indicator_apply_singleton Set.univ MeasurableSet.univ
   have hfin : (∑' m : M, μ {m}) ≠ ∞ := hu.trans_ne (measure_ne_top μ _)
   have hr := ENNReal.hasSum_toReal hfin
-  have hm : μ Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := P.vectorMeasure_univ x
-  rw [← ENNReal.tsum_toReal_eq (fun m => measure_ne_top μ {m}), hu,
-    hm, ENNReal.toReal_ofReal (by positivity)] at hr
+  rw [← ENNReal.tsum_toReal_eq (fun m => measure_ne_top μ {m}), hu] at hr
   have hc := Complex.hasSum_ofReal.mpr hr
-  have hnorm : Complex.ofReal (‖x‖ ^ 2) = inner ℂ x x := by
-    rw [← inner_self_eq_norm_sq (𝕜 := ℂ) x]
-    exact inner_self_ofReal_re x
-  rw [hnorm] at hc
+  change HasSum _ (Complex.ofReal ((P.vectorMeasure x).real Set.univ)) at hc
+  rw [← P.effect_diagonal x _ MeasurableSet.univ, P.effect_univ, ContinuousLinearMap.id_apply] at hc
   apply HasSum.congr_fun hc
   intro m
   change inner ℂ x (P.E m x) = Complex.ofReal ((P.vectorMeasure x).real {m})
