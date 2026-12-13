@@ -125,7 +125,7 @@ private theorem realMultiplier_inner_im
       change f x * (inner ℂ (u x) ((g x : ℂ) • u x)).im = 0
       rw [inner_smul_right]
       simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-      have hz : (inner ℂ (u x) (u x)).im = 0 := inner_self_im (𝕜 := ℂ) _
+      have hz : (inner ℂ (u x) (u x)).im = 0 := inner_self_im (𝕜 := ℂ) (u x)
       rw [hz, mul_zero, mul_zero]
     _ = 0 := by simp
 
@@ -206,9 +206,6 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity
     (deriv f) hf'Lp u.val
     (continuumH1Derivative1D ⟨u.val, continuumH2Domain1D_le_H1 u.property⟩)] at h
   refine h.congr_deriv ?_
-  change (2 / evolution.hbar) * (κ * ∫ x, deriv f x *
-    (inner ℂ (u.val x)
-      (continuumH1Derivative1D ⟨u.val, continuumH2Domain1D_le_H1 u.property⟩ x)).im) = _
   rw [← mul_assoc, ← integral_const_mul]
   apply integral_congr_ae
   filter_upwards with x
