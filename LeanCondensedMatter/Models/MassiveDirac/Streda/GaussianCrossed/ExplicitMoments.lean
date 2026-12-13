@@ -249,11 +249,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
   dsimp only
   rw [psi_conjugate_triple_half_eq_real_channels]
 
-private theorem psi_diagonal_product (t i a : ℂ) :
-    t ^ 2 + ((i + a) / 2) * ((i - a) / 2) =
-      t ^ 2 + (i ^ 2 - a ^ 2) / 4 := by
-  ring
-
 private def psiRealMinorChannels (z q : ℂ) : ℂ :=
   ((-8 * (z.re * q.im + z.im * q.re) : ℝ) : ℂ)
 
@@ -266,7 +261,8 @@ private theorem psi_minor_eq_of_moments
     X * S - B * (T ^ 2 + U * W) =
       x * (f * ((i - a) / 2) - g * t) -
         b * (t ^ 2 + (i ^ 2 - a ^ 2) / 4) := by
-  rw [hb, hx, hs, hu, hw, ht, psi_diagonal_product]
+  rw [hb, hx, hs, hu, hw, ht]
+  ring
 
 /-- The finite-regulator Psi antisymmetric radial trace in explicit K0/K1/K2 moments.
 No radial integration or regulator limit is asserted. -/
