@@ -210,6 +210,24 @@ theorem blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq {total n k : ℕ}
 def evenBlockEquiv (r n : ℕ) : Fin (2 * (r * n)) ≃ Fin n × Fin (2 * r) :=
   blockEquiv (by ac_rfl)
 
+/-- The flattened even-width block positions in lexicographic dependent-sum coordinates. -/
+def evenBlockLexEquiv (r n : ℕ) :
+    Fin (2 * (r * n)) ≃ Lex (Σ _ : Fin n, Fin (2 * r)) :=
+  (evenBlockEquiv r n).trans
+    ((Equiv.sigmaEquivProd (Fin n) (Fin (2 * r))).symm.trans toLex)
+
+theorem evenBlockLexEquiv_strictMono (r n : ℕ) :
+    StrictMono (evenBlockLexEquiv r n) := by
+  intro p q hpq
+  change Sigma.Lex (· < ·) (fun _ : Fin n => (· < ·))
+    (⟨(evenBlockEquiv r n p).1, (evenBlockEquiv r n p).2⟩ : Σ _ : Fin n, Fin (2 * r))
+    (⟨(evenBlockEquiv r n q).1, (evenBlockEquiv r n q).2⟩ : Σ _ : Fin n, Fin (2 * r))
+  rcases (blockEquiv_lt_iff (show 2 * (r * n) = n * (2 * r) by ac_rfl) p q).mp hpq with h | ⟨h, hl⟩
+  · exact Sigma.Lex.left _ _ h
+  · change (evenBlockEquiv r n p).1 = (evenBlockEquiv r n q).1 at h
+    rw [h]
+    exact Sigma.Lex.right _ _ hl
+
 /-- Flatten a family with even local width in row-major order. -/
 def evenBlockFamily {α : Type*} (r : ℕ) {n : ℕ}
     (f : Fin n → Fin (2 * r) → α) : Fin (2 * (r * n)) → α :=

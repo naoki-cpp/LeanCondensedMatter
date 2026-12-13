@@ -90,8 +90,7 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
         (∑ i : Fin (2 * (2 * T.card + E)),
           ∑ j : Fin (2 * (2 * S.card)),
             if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) =
-      Equiv.Perm.sign
-        (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))) := by
+      Equiv.Perm.sign localFixed := by
   intro S f localFixed mixedSplit htime
   let fixedSplit :
       (Fin (2 * (2 * T.card + E)) ⊕ Fin (2 * (2 * S.card))) ≃
@@ -115,13 +114,11 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
   have hmixedLeft : StrictMono
       (fun i : Fin (2 * (2 * T.card + E)) => mixedSplit (Sum.inl i)) :=
     externalInsertionLeftMixedPosition_split_strictMono T externalTime σ
-  have hright0 :=
+  have hmixedRight : StrictMono
+      (fun j : Fin (2 * (2 * S.card)) => mixedSplit (Sum.inr j)) :=
     externalInsertionSlotLegSplitting_right_strictMono_of_localOrder T externalTime σ
       (externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti
         (σ ∘ f) htime)
-  have hmixedRight : StrictMono
-      (fun j : Fin (2 * (2 * S.card)) => mixedSplit (Sum.inr j)) := by
-    exact hright0
   let localPerm : Equiv.Perm
       (Fin (2 * (2 * T.card + E)) ⊕ Fin (2 * (2 * S.card))) :=
     Equiv.sumCongr localFixed (Equiv.refl _)
@@ -131,8 +128,9 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
     apply Equiv.ext
     intro p
     rfl
-  exact sign_global_mul_binaryInversions_eq_local fixedSplit mixedSplit localPerm globalPerm
-    hcomposition hfixedLeft hfixedRight hmixedLeft hmixedRight hfixed
+  simpa only [localPerm, Equiv.Perm.sign_sumCongr, Equiv.Perm.sign_refl, mul_one] using
+    (sign_global_mul_binaryInversions_eq_local fixedSplit mixedSplit localPerm globalPerm
+      hcomposition hfixedLeft hfixedRight hmixedLeft hmixedRight hfixed)
 
 
 end Common

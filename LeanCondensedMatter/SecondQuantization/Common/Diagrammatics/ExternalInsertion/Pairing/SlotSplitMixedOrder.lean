@@ -160,8 +160,7 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
     let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
     let e : Fin (2 * (2 * S.card)) ≃ Lex (Σ _ : Fin S.card, Fin 4) :=
-      (FiniteIndex.evenBlockEquiv 2 S.card).trans
-        ((Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm.trans toLex)
+      FiniteIndex.evenBlockLexEquiv 2 S.card
     let depSplit :=
       (Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E)))) e.symm).trans mixedSplit
     (ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac).pairingInMixedOrder
@@ -186,7 +185,7 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
         ((FiniteIndex.evenBlockFinsetEquiv 2 (Finset.univ \ T))
           ((FiniteIndex.evenBlockFinsetEquiv 2 S).symm (order (ofLex z).1, (ofLex z).2))).2 =
             (ofLex z).2 by
-      simpa [right, e, FiniteIndex.evenBlockReindex, VertexDiagram.orderedLegEquiv, unflatten, ordered] using h
+      simpa [right, e, FiniteIndex.evenBlockLexEquiv, FiniteIndex.evenBlockReindex, VertexDiagram.orderedLegEquiv, unflatten, ordered] using h
     have hz := (FiniteIndex.evenBlockFinsetEquiv 2 S).apply_symm_apply
       (order (ofLex z).1, (ofLex z).2)
     exact ⟨congrArg Prod.fst hz, congrArg Prod.snd hz⟩
