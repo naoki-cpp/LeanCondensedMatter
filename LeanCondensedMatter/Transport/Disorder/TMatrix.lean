@@ -1,6 +1,6 @@
 import Mathlib.Algebra.Algebra.Basic
 import Mathlib.Basic.Complex.Basic
-import Mathlib.Tactic.Abel
+import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Tactic.Ring
@@ -55,21 +55,9 @@ theorem scalarImpurityTMatrix_sub_bare
     (hinvertible : IsUnit (1 - strength • greenLoop)) :
     scalarImpurityTMatrix strength greenLoop hinvertible - strength • (1 : R) =
       strength • (greenLoop * scalarImpurityTMatrix strength greenLoop hinvertible) := by
-  have hfixed := scalarImpurityTMatrix_fixedPoint strength greenLoop hinvertible
-  calc
-    _ = (strength • (1 : R) +
-          strength • (greenLoop * scalarImpurityTMatrix strength greenLoop hinvertible)) -
-          strength • (1 : R) :=
-      congrArg (fun x : R => x - strength • (1 : R)) hfixed
-    _ = _ := by abel
+  exact sub_eq_iff_eq_add'.mpr (scalarImpurityTMatrix_fixedPoint strength greenLoop hinvertible)
 
 end
-end Transport
-end QuantumTheory
-
-namespace QuantumTheory.Transport
-
-noncomputable section
 
 open Asymptotics Filter Topology
 
@@ -112,32 +100,12 @@ theorem scalarImpurityTMatrix_sub_bare_isBigO_sq [HasSummableGeomSeries R]
   have hinverse :=
     (NormedRing.inverse_add_norm_diff_first_order
       (R := R) (1 : Rˣ)).comp_tendsto hzero
-  rcases isBigO_iff'.mp hinverse with ⟨C, _hCpos, hC⟩
-  refine IsBigO.of_bound (C * ‖greenLoop‖) ?_
-  filter_upwards [hC] with impurityStrength hbound
-  have hbound' :
-      ‖Ring.inverse
-            ((1 : R) -
-              (((impurityStrength : ℝ) : ℂ)) • greenLoop) -
-          (1 : R)‖ ≤
-        C * ‖(((impurityStrength : ℝ) : ℂ)) • greenLoop‖ := by
-    simpa [Function.comp_def, sub_eq_add_neg, norm_neg, Real.norm_eq_abs,
-      abs_of_nonneg (norm_nonneg _)] using hbound
-  rw [← smul_sub, norm_smul]
-  calc
-    ‖((impurityStrength : ℝ) : ℂ)‖ *
-        ‖Ring.inverse
-            ((1 : R) -
-              (((impurityStrength : ℝ) : ℂ)) • greenLoop) -
-          (1 : R)‖ ≤
-      ‖((impurityStrength : ℝ) : ℂ)‖ *
-        (C * ‖(((impurityStrength : ℝ) : ℂ)) • greenLoop‖) :=
-      mul_le_mul_of_nonneg_left hbound' (norm_nonneg _)
-    _ = (C * ‖greenLoop‖) * ‖impurityStrength ^ 2‖ := by
-      rw [norm_smul]
-      simp only [Complex.norm_real, Real.norm_eq_abs, norm_pow]
-      ring
-
-end
+  have hloop : (fun v : ℝ => ‖-((v : ℂ) • greenLoop)‖) =O[𝓝 0] (fun v => v) := by
+    refine isBigO_of_le' (c := ‖greenLoop‖) _ fun v => ?_
+    simp [norm_smul, mul_comm]
+  have hcast : (fun v : ℝ => (v : ℂ)) =O[𝓝 0] (fun v => v) :=
+    isBigO_of_le _ fun v => by simp
+  simpa [Function.comp_def, sub_eq_add_neg, smul_add, smul_neg, smul_eq_mul, pow_two] using
+    hcast.smul (hinverse.trans hloop)
 
 end QuantumTheory.Transport
