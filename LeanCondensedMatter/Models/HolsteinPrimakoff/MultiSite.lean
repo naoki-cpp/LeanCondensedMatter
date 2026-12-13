@@ -1,6 +1,7 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Models.HolsteinPrimakoff
 import LeanCondensedMatter.QuantumTheory.LocalizedSpin
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import LeanCondensedMatter.Math.Algebra.SubalgebraRestriction
 import Mathlib.LinearAlgebra.Finsupp.Supported
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
@@ -64,79 +65,6 @@ theorem mem_simultaneousSubspace_of_mem_spinAlgebra (hbar : ℝ) (twiceSpin : �
   | mul A B _ _ hA hB =>
     exact hA (B ψ) (hB ψ hψ)
 
-private theorem spinPlus_comm_spinPlus (hbar : ℝ) (twiceSpin : ℕ)
-    {i j : Mode} (hij : i ≠ j) : Commute (spinPlus hbar twiceSpin i) (spinPlus hbar twiceSpin j) := by
-  change (spinPlus hbar twiceSpin i).comp (spinPlus hbar twiceSpin j) =
-    (spinPlus hbar twiceSpin j).comp (spinPlus hbar twiceSpin i)
-  apply Common.linearMap_ext_basisState; intro n
-  change spinPlus hbar twiceSpin i (spinPlus hbar twiceSpin j (basisState n)) =
-    spinPlus hbar twiceSpin j (spinPlus hbar twiceSpin i (basisState n))
-  simp only [spinPlus_basisState, map_smul, removeOccupation_apply_ne hij,
-    removeOccupation_apply_ne hij.symm, smul_smul, removeOccupation_comm hij]
-  congr 1
-  ring
-
-private theorem spinMinus_comm_spinMinus (hbar : ℝ) (twiceSpin : ℕ)
-    {i j : Mode} (hij : i ≠ j) : Commute (spinMinus hbar twiceSpin i) (spinMinus hbar twiceSpin j) := by
-  change (spinMinus hbar twiceSpin i).comp (spinMinus hbar twiceSpin j) =
-    (spinMinus hbar twiceSpin j).comp (spinMinus hbar twiceSpin i)
-  apply Common.linearMap_ext_basisState; intro n
-  change spinMinus hbar twiceSpin i (spinMinus hbar twiceSpin j (basisState n)) =
-    spinMinus hbar twiceSpin j (spinMinus hbar twiceSpin i (basisState n))
-  simp only [spinMinus_basisState, map_smul, createOccupation_apply_ne hij,
-    createOccupation_apply_ne hij.symm, smul_smul, createOccupation_comm i j]
-  congr 1
-  ring
-
-private theorem spinPlus_comm_spinMinus (hbar : ℝ) (twiceSpin : ℕ)
-    {i j : Mode} (hij : i ≠ j) : Commute (spinPlus hbar twiceSpin i) (spinMinus hbar twiceSpin j) := by
-  change (spinPlus hbar twiceSpin i).comp (spinMinus hbar twiceSpin j) =
-    (spinMinus hbar twiceSpin j).comp (spinPlus hbar twiceSpin i)
-  apply Common.linearMap_ext_basisState; intro n
-  change spinPlus hbar twiceSpin i (spinMinus hbar twiceSpin j (basisState n)) =
-    spinMinus hbar twiceSpin j (spinPlus hbar twiceSpin i (basisState n))
-  simp only [spinPlus_basisState, spinMinus_basisState, map_smul,
-    createOccupation_apply_ne hij, removeOccupation_apply_ne hij.symm, smul_smul,
-    removeOccupation_createOccupation_of_ne hij]
-  congr 1
-  ring
-
-private theorem spinZ_comm_spinPlus (hbar : ℝ) (twiceSpin : ℕ)
-    {i j : Mode} (hij : i ≠ j) : Commute (spinZ hbar twiceSpin i) (spinPlus hbar twiceSpin j) := by
-  change (spinZ hbar twiceSpin i).comp (spinPlus hbar twiceSpin j) =
-    (spinPlus hbar twiceSpin j).comp (spinZ hbar twiceSpin i)
-  apply Common.linearMap_ext_basisState; intro n
-  change spinZ hbar twiceSpin i (spinPlus hbar twiceSpin j (basisState n)) =
-    spinPlus hbar twiceSpin j (spinZ hbar twiceSpin i (basisState n))
-  simp only [spinZ_basisState, spinPlus_basisState, map_smul,
-    removeOccupation_apply_ne hij, smul_smul]
-  congr 1
-  ring
-
-private theorem spinZ_comm_spinMinus (hbar : ℝ) (twiceSpin : ℕ)
-    {i j : Mode} (hij : i ≠ j) : Commute (spinZ hbar twiceSpin i) (spinMinus hbar twiceSpin j) := by
-  change (spinZ hbar twiceSpin i).comp (spinMinus hbar twiceSpin j) =
-    (spinMinus hbar twiceSpin j).comp (spinZ hbar twiceSpin i)
-  apply Common.linearMap_ext_basisState; intro n
-  change spinZ hbar twiceSpin i (spinMinus hbar twiceSpin j (basisState n)) =
-    spinMinus hbar twiceSpin j (spinZ hbar twiceSpin i (basisState n))
-  simp only [spinZ_basisState, spinMinus_basisState, map_smul,
-    createOccupation_apply_ne hij, smul_smul]
-  congr 1
-  ring
-
-private theorem spinZ_comm_spinZ (hbar : ℝ) (twiceSpin : ℕ) (i j : Mode) :
-    Commute (spinZ hbar twiceSpin i) (spinZ hbar twiceSpin j) := by
-  let w (k : Mode) (n : Occupation Mode) : ℂ :=
-    (hbar : ℂ) * ((twiceSpin : ℂ) / 2 - n k)
-  have hd (k : Mode) : spinZ hbar twiceSpin k = Finsupp.diagonalOperator (w k) := by
-    apply Common.linearMap_ext_basisState
-    intro n
-    rw [Finsupp.diagonalOperator_single]
-    exact spinZ_basisState hbar twiceSpin k n
-  rw [hd i, hd j]
-  exact (Commute.all (w i) (w j)).map Finsupp.diagonalOperator
-
 /-- Distinct sites' local spin algebras commute, including all local spin polynomials.
 This holds on the ambient algebraic Fock space and hence on its physical sector. -/
 theorem commute_of_mem_spinAlgebra (hbar : ℝ) (twiceSpin : ℕ) {i j : Mode} (hij : i ≠ j)
@@ -149,16 +77,18 @@ theorem commute_of_mem_spinAlgebra (hbar : ℝ) (twiceSpin : ℕ) {i j : Mode} (
   intro a ha
   suffices h : Commute a b from h.symm
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
-  · exact spinPlus_comm_spinPlus hbar twiceSpin hij
-  · exact spinPlus_comm_spinMinus hbar twiceSpin hij
-  · exact (spinZ_comm_spinPlus hbar twiceSpin hij.symm).symm
-  · exact (spinPlus_comm_spinMinus hbar twiceSpin hij.symm).symm
-  · exact spinMinus_comm_spinMinus hbar twiceSpin hij
-  · exact (spinZ_comm_spinMinus hbar twiceSpin hij.symm).symm
-  · exact spinZ_comm_spinPlus hbar twiceSpin hij
-  · exact spinZ_comm_spinMinus hbar twiceSpin hij
-  · exact spinZ_comm_spinZ hbar twiceSpin i j
+  -- A generator changes only its own occupation; its coefficient depends only on that site.
+  apply Common.linearMap_ext_basisState
+  intro n
+  change a (b (basisState n)) = b (a (basisState n))
+  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
+    simp only [spinPlus_basisState, spinMinus_basisState, spinZ_basisState, map_smul,
+      removeOccupation_apply_ne hij, removeOccupation_apply_ne hij.symm,
+      createOccupation_apply_ne hij, createOccupation_apply_ne hij.symm,
+      removeOccupation_comm hij, createOccupation_comm i j,
+      removeOccupation_createOccupation_of_ne hij,
+      removeOccupation_createOccupation_of_ne hij.symm] <;>
+    exact smul_comm _ _ _
 
 section FiniteSites
 variable [Fintype Mode]
