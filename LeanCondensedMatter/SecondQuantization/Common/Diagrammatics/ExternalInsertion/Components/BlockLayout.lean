@@ -263,187 +263,31 @@ theorem ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg
     rw [layout.legEquiv_interactionLeg]
     simp
 
-/-- The block selected by the increasing source-slot equivalence is
-precisely the part of the prescribed partition containing that source. -/
-@[simp]
-theorem ExternalInsertionBlockLayout.sourceEquiv_fst
-    (layout : ExternalInsertionBlockLayout E N) (e : Fin (2 * E)) :
-    ((layout.sourceEquiv e).1 : Finset (Fin (2 * E))) =
-      layout.partition.part e := by
-  rfl
+/-- Assemble a labelled Wick diagram from **independent, block-local**
+external-insertion diagrams.
 
-open Classical in
-/-- The ordinary partition of all vertices prescribed by the external blocks
-and their interaction fibers. The partition is independent of the labels and pairings. -/
-noncomputable def ExternalInsertionBlockLayout.vertexPartition
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
-    Finpartition (Finset.univ : Finset (ExternalInsertionVertex E S)) :=
-  Finpartition.ofSetoid {
-    r := fun v w => (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1
-    iseqv := ⟨fun _ => rfl, fun h => h.symm, fun h k => h.trans k⟩
-  }
+The external source slots are assigned to blocks in increasing source order,
+and interaction vertices retain their original ambient labels. The pairing is
+the disjoint union of the chosen local pairings, transported along the
+concrete flattened-leg equivalence above.
 
-/-- The prescribed partition is the fiber partition of the vertex coordinates. -/
-theorem ExternalInsertionBlockLayout.mem_vertexPartition_part
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (v w : ExternalInsertionVertex E S) :
-    w ∈ (layout.vertexPartition S).part v ↔
-      (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
-  classical
-  unfold ExternalInsertionBlockLayout.vertexPartition
-  rw [Finpartition.mem_part_ofSetoid_iff_rel]
-  rfl
-
-/-- The external projection of a prescribed full vertex block is exactly
-the external partition block containing the same vertex. -/
-theorem ExternalInsertionBlockLayout.vertexPartition_part_toLeft
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (v : ExternalInsertionVertex E S) :
-    ((layout.vertexPartition S).part v).toLeft =
-      ((layout.vertexEquiv S v).1 : Finset (Fin (2 * E))) := by
-  classical
-  ext e
-  rw [Finset.mem_toLeft, layout.mem_vertexPartition_part,
-    layout.vertexEquiv_external]
-  change (layout.vertexEquiv S v).1 = (layout.sourceEquiv e).1 ↔ _
-  rw [eq_comm, Subtype.ext_iff, layout.sourceEquiv_fst]
-  exact layout.partition.part_eq_iff_mem (layout.vertexEquiv S v).1.2
-
-/-- The parts of the full vertex partition are identified with their nonempty external sectors. -/
-noncomputable def ExternalInsertionBlockLayout.vertexPartitionEquiv
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
-    (layout.vertexPartition S).parts ≃ layout.partition.parts := by
-  classical
-  let π := layout.vertexPartition S
-  have hm (C : π.parts) : C.1.toLeft ∈ layout.partition.parts := by
-    obtain ⟨v, _, hv⟩ := π.part_surjOn C.2
-    rw [← hv, layout.vertexPartition_part_toLeft]
-    exact (layout.vertexEquiv S v).1.2
-  refine Equiv.ofBijective (fun C : π.parts => ⟨C.1.toLeft, hm C⟩) ⟨?_, ?_⟩
-  · intro C D h
-    obtain ⟨v, hv, hC⟩ := π.part_surjOn C.2
-    obtain ⟨w, hw, hD⟩ := π.part_surjOn D.2
-    apply Subtype.ext
-    rw [← hC, ← hD]
-    apply (π.mem_part_iff_part_eq_part hv hw).1
-    apply (layout.mem_vertexPartition_part S w v).2
-    apply Subtype.ext
-    rw [← layout.vertexPartition_part_toLeft S w,
-      ← layout.vertexPartition_part_toLeft S v, hC, hD]
-    exact (congrArg Subtype.val h).symm
-  · intro B
-    obtain ⟨e, _, he⟩ := layout.partition.part_surjOn B.2
-    refine ⟨⟨π.part (Sum.inl e), π.part_mem.2 (Finset.mem_univ _)⟩, Subtype.ext ?_⟩
-    change (π.part (Sum.inl e)).toLeft = B.1
-    rw [layout.vertexPartition_part_toLeft, layout.vertexEquiv_external,
-      layout.sourceEquiv_fst, he]
-
-@[simp]
-theorem ExternalInsertionBlockLayout.vertexPartitionEquiv_apply
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (C : (layout.vertexPartition S).parts) :
-    ((layout.vertexPartitionEquiv S C : layout.partition.parts) :
-      Finset (Fin (2 * E))) = C.1.toLeft := rfl
-
-/-- Native reassembly on the prescribed full vertex partition, together
-with its coordinate identity in the original ordered Wick coordinates. -/
-private noncomputable def ExternalInsertionBlockLayout.assembleNative
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B)) :
-    {D : ExternalVertexDiagram ExternalLabel InternalLabel (fun _ => Fin 4) E S //
-      D = ExternalInsertionDiagram.vertexDiagramEquiv ({ externalLabel := fun i =>
-        (F (layout.sourceEquiv i).1).externalLabel (layout.sourceEquiv i).2
-      vertexLabel := fun v =>
-        (F (layout.interactionEquiv S v).1).vertexLabel (layout.interactionEquiv S v).2
-      pairing := (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
-        (layout.legEquiv S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)} := by
-  let d := ({ externalLabel := fun i =>
-        (F (layout.sourceEquiv i).1).externalLabel (layout.sourceEquiv i).2
-      vertexLabel := fun v =>
-        (F (layout.interactionEquiv S v).1).vertexLabel (layout.interactionEquiv S v).2
-      pairing := (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
-        (layout.legEquiv S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
-  let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
-  let π := layout.vertexPartition S
-  let r := layout.vertexPartitionEquiv S
-  let L (B : layout.partition.parts) :=
-    Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2))
-  let k : (Σ C : π.parts, L (r C)) ≃ Σ B : layout.partition.parts, L B :=
-    Equiv.sigmaCongrLeft (β := L) r
-  let e := (d.vertexDiagramLegEquiv.symm.trans (layout.legEquiv S)).trans k.symm
-  have h (p : Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
-      Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
-        (D.vertexLabel v)) :
-      (e p).1 = (π.equivSigmaParts p.1).1 := by
-    apply r.injective
-    have hr : r (e p).1 = (layout.legEquiv S (d.vertexDiagramLegEquiv.symm p)).1 :=
-      congrArg Sigma.fst (k.apply_symm_apply (layout.legEquiv S (d.vertexDiagramLegEquiv.symm p)))
-    rw [hr]
-    apply Subtype.ext
-    rw [layout.vertexPartitionEquiv_apply]
-    change ((layout.legEquiv S (d.vertexDiagramLegEquiv.symm p)).1 : Finset (Fin (2 * E))) =
-      (π.part p.1.1).toLeft
-    rw [layout.vertexPartition_part_toLeft]
-    have hv := d.vertexDiagramLegEquiv_vertex (d.vertexDiagramLegEquiv.symm p)
-    rw [Equiv.apply_symm_apply] at hv
-    rw [hv, layout.vertexEquiv_vertexOfLeg]
-  let G := VertexDiagram.coordinateComponentFamily π D.vertexLabel
-    (fun C => (F (r C)).pairing) e h
-  have hP : PairingOn.sigmaCongrRight (fun C : π.parts => (F (r C)).pairing) =
-      (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport k := by
-    apply PairingOn.ext
-    apply Equiv.ext
-    rintro ⟨C, p⟩
-    change Sigma.mk C ((F (r C)).pairing.partner p) =
-      k.symm ⟨r C, (F (r C)).pairing.partner p⟩
-    exact (k.symm_apply_apply ⟨C, (F (r C)).pairing.partner p⟩).symm
-  have he : e.trans k = d.vertexDiagramLegEquiv.symm.trans (layout.legEquiv S) := by
-    ext p
-    exact k.apply_symm_apply _
-  have hpair : (PairingOn.sigmaCongrRight (fun C : π.parts => (F (r C)).pairing)).transport e =
-      D.pairing := by
-    rw [hP, PairingOn.transport_trans, he, d.vertexDiagram_pairing, PairingOn.transport_trans]
-    rfl
-  have hD : VertexDiagram.reassemble π G = D := by
-    change VertexDiagram.reassemble π
-      (VertexDiagram.coordinateComponentFamily π D.vertexLabel
-        (fun C => (F (r C)).pairing) e h) = D
-    rw [VertexDiagram.reassemble_coordinateComponentFamily, hpair]
-  refine ⟨⟨VertexDiagram.reassemble π G, ?_⟩, ?_⟩
-  · rw [hD]
-    exact (ExternalInsertionDiagram.vertexDiagramEquiv d).2
-  · exact Subtype.ext hD
-
-/-- Assemble independent external blocks by ordinary vertex-diagram
-reassembly, then return to the existing ordered Wick coordinates. -/
+This defines a physical pairing; identifying its connected-component
+partition with the *given* external partition additionally requires that
+each chosen block diagram is fully connected. -/
 noncomputable def ExternalInsertionBlockLayout.assembleDiagram
     {ExternalLabel InternalLabel : Type*}
     (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
     (F : ∀ B : layout.partition.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B)) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertionDiagram.vertexDiagramEquiv.symm (layout.assembleNative S F).1
-
-/-- The native assembly preserves exactly the original external and
-interaction labels and flattened pairing, including their order. -/
-theorem ExternalInsertionBlockLayout.assembleDiagram_eq
-    {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
-      ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B)) :
-    layout.assembleDiagram S F = ({ externalLabel := fun i =>
-        (F (layout.sourceEquiv i).1).externalLabel (layout.sourceEquiv i).2
-      vertexLabel := fun v =>
-        (F (layout.interactionEquiv S v).1).vertexLabel (layout.interactionEquiv S v).2
-      pairing := (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
-        (layout.legEquiv S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) := by
-  unfold ExternalInsertionBlockLayout.assembleDiagram
-  rw [(layout.assembleNative S F).2, Equiv.symm_apply_apply]
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N S where
+  externalLabel e :=
+    (F (layout.sourceEquiv e).1).externalLabel (layout.sourceEquiv e).2
+  vertexLabel v :=
+    (F (layout.interactionEquiv S v).1).vertexLabel (layout.interactionEquiv S v).2
+  pairing :=
+    (Combinatorics.PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
+      (layout.legEquiv S)
 
 /-- The assembled external field labels are exactly the independently
 specified block labels in their canonical increasing source order. -/
@@ -458,7 +302,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_externalLabel
     (i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) :
     (layout.assembleDiagram S F).externalLabel
         (layout.sourceEquiv.symm ⟨B, i⟩) = (F B).externalLabel i := by
-  rw [layout.assembleDiagram_eq]
   change (F (layout.sourceEquiv (layout.sourceEquiv.symm ⟨B, i⟩)).1).externalLabel
     (layout.sourceEquiv (layout.sourceEquiv.symm ⟨B, i⟩)).2 = _
   rw [Equiv.apply_symm_apply]
@@ -475,7 +318,6 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_vertexLabel
     (B : layout.partition.parts) (v : ↥(layout.interactionBlock S B)) :
     (layout.assembleDiagram S F).vertexLabel
         ((layout.interactionEquiv S).symm ⟨B, v⟩) = (F B).vertexLabel v := by
-  rw [layout.assembleDiagram_eq]
   change (F ((layout.interactionEquiv S) ((layout.interactionEquiv S).symm ⟨B, v⟩)).1).vertexLabel
     ((layout.interactionEquiv S) ((layout.interactionEquiv S).symm ⟨B, v⟩)).2 = _
   rw [Equiv.apply_symm_apply]
@@ -497,8 +339,7 @@ theorem ExternalInsertionBlockLayout.assembleDiagram_partner
     (layout.assembleDiagram S F).pairing.partner
         ((layout.legEquiv S).symm ⟨B, i⟩) =
       (layout.legEquiv S).symm ⟨B, (F B).pairing.partner i⟩ := by
-  rw [layout.assembleDiagram_eq]
-  simp
+  simp [ExternalInsertionBlockLayout.assembleDiagram]
 
 end Common
 end SecondQuantization
