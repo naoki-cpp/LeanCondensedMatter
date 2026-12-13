@@ -60,23 +60,8 @@ private theorem prod_externalInsertionTimedEventAtomicOperators {E n : ℕ}
         orderedExternalInsertionLegField, timedFieldOperator,
         Module.End.mul_eq_comp, Module.End.one_eq_id]
   | inr v =>
-      have hlegs :
-          externalInsertionTimedEventAtomicOperators
-              ε externalLabel externalTime q σ (.inr v) =
-            List.ofFn (fun l : Fin 4 =>
-              imaginaryTimeEvolve ε (σ v) ((Common.quarticLocalLeg (q v) l).ladderOperator create annihilate)) := by
-        unfold externalInsertionTimedEventAtomicOperators
-          externalInsertionTimedEventAtomicLegs
-        rw [List.map_ofFn]
-        apply congrArg List.ofFn
-        funext l
-        change
-          timedFieldOperator ε
-            ⟨σ v, (Common.quarticLocalLeg (q v) l)⟩ =
-          imaginaryTimeEvolve ε (σ v)
-            ((Common.quarticLocalLeg (q v) l).ladderOperator create annihilate)
-        rfl
-      rw [hlegs]
+      unfold externalInsertionTimedEventAtomicOperators externalInsertionTimedEventAtomicLegs
+      rw [List.map_ofFn]
       change
         (List.ofFn (fun l : Fin 4 =>
           Common.heisenbergEvolve (fermionEnergy ε) (σ v)
