@@ -25,7 +25,6 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
     {E n : ℕ} (T : Finset (Fin n))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
     let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
@@ -39,7 +38,8 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
             if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) =
       Equiv.Perm.sign
         (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))) := by
-  intro S order f localFixed mixedSplit htime
+  intro S f localFixed mixedSplit htime
+  let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
   let fixedSplit :
       (Fin (2 * (2 * T.card + E)) ⊕ Fin (2 * (2 * S.card))) ≃
         Fin (2 * (2 * n + E)) :=
