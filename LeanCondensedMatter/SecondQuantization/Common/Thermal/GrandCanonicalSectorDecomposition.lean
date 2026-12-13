@@ -219,6 +219,26 @@ theorem grandCanonicalParticleNumberExpectation_nonneg
     mul_nonneg (eigenbasisGibbsProbability_nonneg (grandCanonicalEnergy ε μ) β c)
       (Nat.cast_nonneg (particleNumber (Mode := Mode) c))
 
+/-- Push a convergent occupation sum for a function of particle number onto
+the number sectors. For a normalized state this computes ⟨g(N)⟩, including
+centered squares when the corresponding second moment exists. The common
+occupation basis makes energy and particle number simultaneously diagonal.
+See UCSD Physics 140A/B, *Lecture Notes on Thermodynamics and Statistical
+Mechanics*, §4.5, Eqs. (4.118), (4.120), (4.128)–(4.129) (trace sums only). -/
+theorem hasSum_grandCanonicalObservable_mul_sectorProbability
+    (ε : Mode → ℝ) (β μ : ℝ) (g : ℕ → ℝ) {s : ℝ}
+    (h : HasSum (fun c : Config =>
+      eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c *
+        g (particleNumber (Mode := Mode) c)) s) :
+    HasSum (fun N : ℕ =>
+      g N * grandCanonicalSectorProbability (Config := Config) ε β μ N) s := by
+  refine (h.tsum_fiberwise (particleNumber (Mode := Mode) (Config := Config))).congr_fun ?_
+  intro N
+  rw [grandCanonicalSectorProbability_eq_tsum, ← tsum_mul_left]
+  apply tsum_congr
+  intro n
+  simp only [n.property, mul_comm]
+
 /-- The first moment of a grand-canonical particle-number distribution is
 the particle-number-weighted occupation-basis sum. The nonnegative count is
 unbounded; absolute integrability is therefore required independently of
@@ -229,36 +249,8 @@ theorem grandCanonicalParticleNumber_tsum_eq_sector_moment
     grandCanonicalParticleNumberExpectation (Config := Config) ε β μ =
       ∑' N : ℕ, (N : ℝ) *
         grandCanonicalSectorProbability (Config := Config) ε β μ N := by
-  let f : Config → ℝ := fun c =>
-    eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c *
-      (particleNumber (Mode := Mode) c : ℝ)
-  have hf : Summable f := Summable.of_norm hint
-  calc
-    grandCanonicalParticleNumberExpectation (Config := Config) ε β μ =
-        ∑' c : Config, f c := rfl
-    _ = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N, f n.val :=
-      (hf.hasSum.tsum_fiberwise
-        (particleNumber (Mode := Mode) (Config := Config))).tsum_eq.symm
-    _ = ∑' N : ℕ, (N : ℝ) *
-        grandCanonicalSectorProbability (Config := Config) ε β μ N := by
-      apply tsum_congr
-      intro N
-      calc
-        (∑' n : ParticleNumberSector Mode Config N, f n.val) =
-            ∑' n : ParticleNumberSector Mode Config N,
-              (N : ℝ) *
-                eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val := by
-          apply tsum_congr
-          intro n
-          simp only [f, n.property]
-          ring
-        _ = (N : ℝ) *
-            (∑' n : ParticleNumberSector Mode Config N,
-              eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val) := by
-          rw [tsum_mul_left]
-        _ = (N : ℝ) *
-            grandCanonicalSectorProbability (Config := Config) ε β μ N := by
-          rw [← grandCanonicalSectorProbability_eq_tsum ε β μ N]
+  exact (hasSum_grandCanonicalObservable_mul_sectorProbability ε β μ (fun N => (N : ℝ))
+    (hasSum_grandCanonicalParticleNumberExpectation ε β μ hint)).tsum_eq.symm
 
 /-- The grand-canonical sector probabilities form a normalized distribution
 over all natural particle numbers, with empty sectors assigned probability zero. -/
@@ -267,11 +259,11 @@ theorem grandCanonicalSectorProbability_tsum_eq_one
     (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β) :
     (∑' N : ℕ, grandCanonicalSectorProbability (Config := Config) ε β μ N) = 1 := by
-  change (∑' N : ℕ, (Real.exp (β * μ * (N : ℝ)) *
-      canonicalPartitionFunction (Config := Config) ε β N) /
-      grandCanonicalPartitionFunction (Config := Config) ε β μ) = 1
-  rw [tsum_div_const, ← grandCanonicalPartitionFunction_eq_tsum_sector ε β μ hsum]
-  exact div_self (grandCanonicalPartitionFunction_pos ε β μ hsum).ne'
+  letI : Nonempty Config := ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config)⟩
+  have h := hasSum_eigenbasisGibbsProbability _ _ hsum
+  simpa only [one_mul] using
+    (hasSum_grandCanonicalObservable_mul_sectorProbability (Config := Config)
+      ε β μ (fun _ => 1) (s := 1) (by simpa only [mul_one] using h)).tsum_eq
 
 end
 
