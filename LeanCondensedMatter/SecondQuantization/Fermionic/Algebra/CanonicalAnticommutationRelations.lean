@@ -114,5 +114,30 @@ theorem create_comp_annihilate_eq_numberOperator (i : Mode) :
       fermionSign_sq_complex, one_smul]
   · rw [ite_eq_right hi, annihilate_basisState_of_not_mem hi, map_zero]
 
+/-! ## Total particle number -/
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- Creation increases total particle number by one: `[N, aᵢ†] = aᵢ†`.
+This is the commutator form of the existing support selection rule. -/
+theorem lie_totalNumberOperator_create (i : Mode) :
+    ⁅totalNumberOperator (Mode := Mode), create i⁆ = create i := by
+  have hs : Finsupp.CarriesShift
+      (fun n : Occupation Mode => (particleNumber n : ℂ)) (create i) 1 := by
+    simpa [Function.comp_def] using
+      (carriesParticleNumberCharge_create i).map (Int.castAddHom ℂ)
+  simpa [totalNumberOperator] using
+    (Finsupp.carriesShift_iff_lie_diagonalOperator _ _ _).mp hs
+
+/-- Annihilation decreases total particle number by one: `[N, aᵢ] = -aᵢ`. -/
+theorem lie_totalNumberOperator_annihilate (i : Mode) :
+    ⁅totalNumberOperator (Mode := Mode), annihilate i⁆ = -annihilate i := by
+  have hs : Finsupp.CarriesShift
+      (fun n : Occupation Mode => (particleNumber n : ℂ)) (annihilate i) (-1) := by
+    simpa [Function.comp_def] using
+      (carriesParticleNumberCharge_annihilate i).map (Int.castAddHom ℂ)
+  simpa [totalNumberOperator] using
+    (Finsupp.carriesShift_iff_lie_diagonalOperator _ _ _).mp hs
+
 end Fermionic
 end SecondQuantization
