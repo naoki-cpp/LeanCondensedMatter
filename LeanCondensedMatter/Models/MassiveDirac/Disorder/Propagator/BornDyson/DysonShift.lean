@@ -151,14 +151,14 @@ theorem finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
     (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornDysonShiftOperator
         side v m px py probeEnergy broadening disorderStrength hbar pMax =
-      matrixOperator
+      Matrix.toEuclideanCLM
         (finiteCutoffContinuumBornDysonShiftMatrix
           side v m px py probeEnergy broadening disorderStrength hbar pMax) := by
   rw [finiteCutoffContinuumBornDysonShiftOperator,
     finiteCutoffContinuumBornSelfEnergy_eq
       side v m probeEnergy broadening disorderStrength hbar pMax hbroadening,
     hamiltonianOperator_eq_pauli]
-  unfold finiteCutoffContinuumBornDysonShiftMatrix matrixOperator
+  unfold finiteCutoffContinuumBornDysonShiftMatrix
   simp only [map_sub, map_smul, map_one]
   unfold finiteCutoffContinuumBornEffectiveEnergy finiteCutoffContinuumBornEffectiveMass
   simp [Algebra.algebraMap_eq_smul_one]
@@ -212,7 +212,7 @@ theorem finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator
         side v m px py probeEnergy broadening disorderStrength hbar pMax = 1 := by
   rw [finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
     side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening]
-  unfold finiteCutoffContinuumBornDysonGreenOperator matrixOperator
+  unfold finiteCutoffContinuumBornDysonGreenOperator
   rw [← map_mul,
     finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax hden,
