@@ -176,10 +176,8 @@ reciprocity, and bulk/device limits require additional model-specific hypotheses
 2×2 Hamiltonian and velocity blocks in the one-particle space on a **finite momentum
 grid with two spin modes per sampled momentum**, then constructs the finite fermionic
 Fock Hamiltonian **directly** via `boundedOneBodyOperator`, without a
-fictitious real-space hopping adapter. The shared finite-Fock
-`SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` proves self-adjointness
-for Hermitian coefficient matrices with arbitrary mode assignments; summing these blocks is used by
-`finiteRashbaMomentumFockHamiltonian_selfAdjoint`. The related
+fictitious real-space hopping adapter. The block-diagonal coordinate entries and `AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix`
+give `finiteRashbaMomentumFockHamiltonian_selfAdjoint` directly from Hermitian momentum blocks. The related
 `SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` also replaces the
 older, repeated proof in `Validation.TwoSiteOrbitalResponse`.
 Its mixed response channel uses the bounded lift of the symmetric velocity/spin product

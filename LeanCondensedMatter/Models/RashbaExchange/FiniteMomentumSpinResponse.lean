@@ -65,14 +65,21 @@ Fock space, for arbitrary real Rashba, exchange, and mass parameters. -/
 theorem finiteRashbaMomentumFockHamiltonian_selfAdjoint
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ) :
     IsSelfAdjoint (finiteRashbaMomentumFockHamiltonian params momentum) := by
-  unfold finiteRashbaMomentumFockHamiltonian finiteRashbaMomentumHamiltonian
-  rw [Finsupp.blockDiagonalLinear_eq_sum]
-  simp only [map_sum, map_smul]
-  apply isSelfAdjoint_sum
-  intro k _
-  exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit (fun a : Fin 2 => toLex (k, a))
-    (hamiltonian params (momentum k).1 (momentum k).2)
-    (hamiltonian_isHermitian params (momentum k).1 (momentum k).2)
+  rw [isSelfAdjoint_iff]
+  apply AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix
+  intro i j
+  let A := finiteRashbaMomentumHamiltonian params momentum
+  change star (A (Finsupp.single j 1) i) = A (Finsupp.single i 1) j
+  obtain ⟨⟨x, a⟩, rfl⟩ := (toLex : Grid × Fin 2 ≃ SpinfulMode Grid).surjective i
+  obtain ⟨⟨y, b⟩, rfl⟩ := (toLex : Grid × Fin 2 ≃ SpinfulMode Grid).surjective j
+  dsimp [A, finiteRashbaMomentumHamiltonian]
+  rw [Finsupp.blockDiagonalLinear_entry, Finsupp.blockDiagonalLinear_entry]
+  by_cases h : x = y
+  · subst y
+    have he := congrArg (fun M : InternalSpace.PauliMatrix => M b a)
+      (hamiltonian_isHermitian params (momentum x).1 (momentum x).2).star_eq
+    simpa [Matrix.conjTranspose_apply] using he
+  · simp [h, Ne.symm h]
 
 /-- Finite-momentum spin/charge response channel: conventional spin current
 `dΓ({v_i,S(n)}/2)`, signed electric source `dΓ(q v_j)`, and a supplied

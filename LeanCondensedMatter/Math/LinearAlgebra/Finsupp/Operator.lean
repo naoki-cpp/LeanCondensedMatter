@@ -52,42 +52,30 @@ theorem blockDiagonalLinear_single
       ∑ a : Internal, Finsupp.single (label (x, a)) (S x a b) := by
   simp [blockDiagonalLinear, Finsupp.sum_single_index, LinearMap.sum_apply]
 
-/-- The ordinary finite matrix-unit expansion of the block-diagonal action. -/
-theorem blockDiagonalLinear_eq_sum
-    {Block Internal : Type*} [Fintype Block] [Fintype Internal]
-    (label : Block × Internal ≃ ι) (S : Block → Matrix Internal Internal R) :
-    blockDiagonalLinear label S =
-      ∑ x : Block, ∑ a : Internal, ∑ b : Internal,
-        S x a b • matrixUnit (label (x, a)) (label (x, b)) := by
+/-- Matrix entries of the block-diagonal action, also for infinitely many blocks. -/
+theorem blockDiagonalLinear_entry
+    {Block Internal : Type*} [Fintype Internal] [DecidableEq Block]
+    (label : Block × Internal ≃ ι) (S : Block → Matrix Internal Internal R)
+    (x y : Block) (a b : Internal) :
+    blockDiagonalLinear label S (Finsupp.single (label (y, b)) 1) (label (x, a)) =
+      if x = y then S y a b else 0 := by
   classical
-  apply Finsupp.basisSingleOne.ext
-  intro p
-  obtain ⟨⟨x, b⟩, rfl⟩ := label.surjective p
-  simp only [Finsupp.coe_basisSingleOne]
-  rw [blockDiagonalLinear_single]
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply]
-  symm
-  rw [Finset.sum_eq_single x]
-  · apply Finset.sum_congr rfl
-    intro a _
-    rw [Finset.sum_eq_single b]
-    · simp [matrixUnit, Finsupp.smul_single]
-    · intro c _ hcb
-      have h : label (x, b) ≠ label (x, c) := by
-        intro he
-        exact hcb (congrArg Prod.snd (label.injective he)).symm
-      simp [matrixUnit, h]
+  rw [blockDiagonalLinear_single, Finsupp.finsetSum_apply]
+  by_cases h : x = y
+  · subst y
+    rw [if_pos rfl, Finset.sum_eq_single a]
     · simp
-  · intro y _ hyx
-    apply Finset.sum_eq_zero
-    intro a _
+    · intro c _ hca
+      apply Finsupp.single_eq_of_ne
+      intro he
+      exact hca (congrArg Prod.snd (label.injective he)).symm
+    · simp
+  · rw [if_neg h]
     apply Finset.sum_eq_zero
     intro c _
-    have h : label (x, b) ≠ label (y, c) := by
-      intro he
-      exact hyx (congrArg Prod.fst (label.injective he)).symm
-    simp [matrixUnit, h]
-  · simp
+    apply Finsupp.single_eq_of_ne
+    intro he
+    exact h (congrArg Prod.fst (label.injective he))
 
 /-- Every endomorphism of a finite free module is the sum of its matrix units
 weighted by its coordinate entries. -/
