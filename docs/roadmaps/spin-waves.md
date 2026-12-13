@@ -166,7 +166,14 @@ owns the comparison with the HP representation; the quadratic operators depend d
 bosonic algebra. Its `transverseReplacedBond_eq` and `sum_transverseReplacedBond` separate the quadratic
 terms from the longitudinal remainder -2J sum n_i n_(i+1), after replacing the
 transverse square-root factors by sqrt(2s). These identities do not estimate the
-error of that replacement. The vacuum eigenvalue equals the reference energy.
+error of that replacement. On the embedded one-boson sector,
+`exchangeBond_oneParticleEmbedding` proves that the exact HP exchange bond on
+distinct sites equals the polarized bond energy plus the quadratic excitation.
+Both transverse square roots act on the vacuum and the longitudinal product
+vanishes. This gives the one-boson case of [Liu–Xiong–Wang, Eqs. (1) and (6)](https://arxiv.org/html/2509.26607v1#S3)
+for isotropic exchange Jz = J⊥ = 2J and no field or single-ion anisotropy.
+The physical interpretation requires 2s ≥ 1, and this is not an estimate for
+states with two or more bosons. The vacuum eigenvalue equals the reference energy.
 The physical ring requires N >= 3, although the algebraic formulas make sense for
 any nonzero N. The directed-neighbor sum of Section 2.7 must be converted to this
 bond-once convention before transferring its coefficients.
