@@ -163,37 +163,27 @@ def includeLegEquiv (d : VertexDiagram Leg S) {B : Finset α} (h : B ⊆ S) :
   left_inv := by rintro ⟨v, p⟩; rfl
   right_inv := by rintro ⟨⟨v, p⟩, hv⟩; rfl
 
-omit [DecidableEq α] in
-private theorem includeLeg_injective (d : VertexDiagram Leg S) {B : Finset α}
-    (h : B ⊆ S) : Function.Injective (d.includeLeg h) :=
-  fun _ _ he => (d.includeLegEquiv h).injective (Subtype.ext he)
-
-private theorem includeLeg_closed (d : VertexDiagram Leg S) {B : Finset α}
+private theorem componentLeg_mem_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
-    (p : Σ v : ↥B, Leg (d.vertexLabel
-      ⟨v.1, d.vertexGraph.componentPartitionOn.le hB v.2⟩)) :
-    ∃ q, d.pairing.partner
-      (d.includeLeg (d.vertexGraph.componentPartitionOn.le hB) p) =
-        d.includeLeg (d.vertexGraph.componentPartitionOn.le hB) q := by
-  let h := d.vertexGraph.componentPartitionOn.le hB
-  let q := d.pairing.partner (d.includeLeg h p)
-  have hp : (d.includeLeg h p).1.1 ∈ B := p.1.2
-  have hpart := (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).2 hp
-  have heq := d.componentBlock_partner (d.includeLeg h p)
-  have hq : q.1.1 ∈ B := (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).1
-    (heq.symm.trans hpart)
-  exact ⟨⟨⟨q.1.1, hq⟩, q.2⟩, rfl⟩
+    (p : Σ v : ↥S, Leg (d.vertexLabel v)) :
+    p.1.1 ∈ B ↔ (d.pairing.partner p).1.1 ∈ B := by
+  constructor
+  · intro h
+    exact (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).1
+      ((d.componentBlock_partner p).symm.trans
+        ((d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).2 h))
+  · intro h
+    exact (d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).1
+      ((d.componentBlock_partner p).trans
+        ((d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB).2 h))
 
-/-- Restrict a diagram to a component of its vertex graph. The restriction
-uses the existing invariant-image pairing construction, not an arity-dependent
-flattened leg count. -/
+/-- Restrict a diagram to a component of its vertex graph, using the invariant
+subtype of intrinsic legs above the component vertices. -/
 noncomputable def restrictComponent (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts) : VertexDiagram Leg B where
   vertexLabel v := d.vertexLabel ⟨v.1, d.vertexGraph.componentPartitionOn.le hB v.2⟩
-  pairing := d.pairing.restrictAlongInjection
-    (d.includeLeg (d.vertexGraph.componentPartitionOn.le hB))
-    (d.includeLeg_injective (d.vertexGraph.componentPartitionOn.le hB))
-    (d.includeLeg_closed hB)
+  pairing := d.pairing.restrictAlongEquiv _ (d.componentLeg_mem_iff hB)
+    (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB)).symm
 
 /-- A constant factor per vertex and the vertex-local weights multiply over components. -/
 theorem pow_card_mul_vertexWeight_eq_prod_components {M : Type*} [CommMonoid M]
@@ -221,9 +211,8 @@ theorem restrictComponent_partner (d : VertexDiagram Leg S) {B : Finset α}
     d.pairing.partner (d.includeLeg (d.vertexGraph.componentPartitionOn.le hB) p) =
       d.includeLeg (d.vertexGraph.componentPartitionOn.le hB)
         ((d.restrictComponent hB).pairing.partner p) :=
-  d.pairing.restrictAlongInjection_partner _
-    (d.includeLeg_injective (d.vertexGraph.componentPartitionOn.le hB))
-    (d.includeLeg_closed hB) p
+  (d.pairing.restrictAlongEquiv_partner_symm_val _ (d.componentLeg_mem_iff hB)
+    (d.includeLegEquiv (d.vertexGraph.componentPartitionOn.le hB)).symm p).symm
 
 /-- Restriction and slot assembly identify the same vertex label. -/
 theorem restrictComponent_vertexLabel_assembleOrder (d : VertexDiagram Leg S)
