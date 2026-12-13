@@ -171,11 +171,13 @@ private def report : CommandElabM Unit := do
         if getReducibilityStatusCore env name == .instanceReducible then none else some d.value
       | _ => none
     scanned := scanned + 1
-    let typeFindings ← liftTermElabM <| inspect info.type
+    -- Each declaration is an independent audit unit, not one proof shared by the repository.
+    -- Keep the ordinary heartbeat limit for each unit even as the library grows.
+    let typeFindings ← liftTermElabM <| withCurrHeartbeats <| inspect info.type
     for finding in typeFindings do
       findings := findings.push s!"{name} [type]: {finding}"
     if let some body := body? then
-      let bodyFindings ← liftTermElabM <| inspect body
+      let bodyFindings ← liftTermElabM <| withCurrHeartbeats <| inspect body
       for finding in bodyFindings do
         findings := findings.push s!"{name} [definition]: {finding}"
   if scanned == 0 then
