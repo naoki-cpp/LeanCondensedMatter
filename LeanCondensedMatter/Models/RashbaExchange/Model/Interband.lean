@@ -88,8 +88,9 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature
   simp only [bandSign_oppositeBand, neg_div, Complex.ofReal_neg, neg_smul,
     map_neg, ← sub_eq_add_neg]
   rw [← hx, ← hy]
-  convert hcurv using 1 <;>
-    simp [berryCurvature, h, v, w, InternalSpace.pauliAxisComponent] <;> ring
+  convert hcurv using 1
+  simp [berryCurvature, h, v, w, InternalSpace.pauliAxisComponent]
+  ring
 
 end
 
