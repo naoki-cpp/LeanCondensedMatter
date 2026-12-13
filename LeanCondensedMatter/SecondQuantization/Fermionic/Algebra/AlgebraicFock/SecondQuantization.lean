@@ -1,5 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Creation
 import Mathlib.LinearAlgebra.CliffordAlgebra.Fold
+import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Tactic.Abel
@@ -252,6 +254,76 @@ theorem totalNumberOperator_vacuum :
 theorem totalNumberOperator_oneParticle (f : 𝓗₁) :
     totalNumberOperator 𝓗₁ (oneParticle 𝓗₁ f) = oneParticle 𝓗₁ f := by
   simp [totalNumberOperator]
+
+/-- On a homogeneous exterior power, the total number operator acts by its degree. -/
+theorem exteriorPower_le_eigenspace_totalNumberOperator (n : ℕ) :
+    (⋀[ℂ]^n 𝓗₁) ≤ Module.End.eigenspace (totalNumberOperator 𝓗₁) (n : ℂ) := by
+  rw [← ExteriorAlgebra.ιMulti_span_fixedDegree]
+  apply Submodule.span_le.mpr
+  rintro _ ⟨v, rfl⟩
+  rw [Module.End.mem_eigenspace_iff]
+  induction n with
+  | zero =>
+      simp [totalNumberOperator, ← vacuum]
+  | succ n ih =>
+      rw [ExteriorAlgebra.ιMulti_succ_apply]
+      change dGamma 𝓗₁ LinearMap.id
+          (oneParticle 𝓗₁ (v 0) * ExteriorAlgebra.ιMulti ℂ n (Matrix.vecTail v)) = _
+      rw [dGamma_oneParticle_mul, LinearMap.id_apply]
+      change oneParticle 𝓗₁ (v 0) * ExteriorAlgebra.ιMulti ℂ n (Matrix.vecTail v) +
+        oneParticle 𝓗₁ (v 0) *
+          totalNumberOperator 𝓗₁ (ExteriorAlgebra.ιMulti ℂ n (Matrix.vecTail v)) = _
+      rw [ih (Matrix.vecTail v), mul_smul_comm, Nat.cast_succ, add_smul, one_smul, add_comm]
+
+/-- The homogeneous exterior power is exactly the number-operator eigenspace at its degree.
+The proof uses the native graded direct sum; no choice of mode basis or finite-dimensionality
+assumption is needed. -/
+theorem eigenspace_totalNumberOperator_eq_exteriorPower (n : ℕ) :
+    Module.End.eigenspace (totalNumberOperator 𝓗₁) (n : ℂ) = ⋀[ℂ]^n 𝓗₁ := by
+  classical
+  let G : ℕ → Submodule ℂ (AlgebraicFock 𝓗₁) := fun k => ⋀[ℂ]^k 𝓗₁
+  change Module.End.eigenspace (totalNumberOperator 𝓗₁) (n : ℂ) = G n
+  have hgrade (k : ℕ) (y : G k) :
+      totalNumberOperator 𝓗₁ (y : AlgebraicFock 𝓗₁) =
+        (k : ℂ) • (y : AlgebraicFock 𝓗₁) :=
+    Module.End.mem_eigenspace_iff.mp
+      (exteriorPower_le_eigenspace_totalNumberOperator 𝓗₁ k y.property)
+  have hcomponent (y : AlgebraicFock 𝓗₁) (k : ℕ) :
+      (DirectSum.decompose G (totalNumberOperator 𝓗₁ y) k : AlgebraicFock 𝓗₁) =
+        (k : ℂ) • (DirectSum.decompose G y k : AlgebraicFock 𝓗₁) := by
+    induction y using DirectSum.Decomposition.inductionOn G with
+    | zero => simp
+    | add x y hx hy =>
+        simp only [map_add, DirectSum.decompose_add, DFinsupp.add_apply,
+          Submodule.coe_add, smul_add, hx, hy]
+    | @homogeneous j y =>
+        rw [hgrade j y, DirectSum.decompose_smul, DirectSum.smul_apply,
+          Submodule.coe_smul]
+        by_cases hj : j = k
+        · subst j
+          rfl
+        · rw [DirectSum.decompose_of_mem_ne G y.property hj]
+          simp
+  apply le_antisymm _ (exteriorPower_le_eigenspace_totalNumberOperator 𝓗₁ n)
+  intro x hx
+  rw [Module.End.mem_eigenspace_iff] at hx
+  have hzero (k : ℕ) (hk : k ≠ n) :
+      (DirectSum.decompose G x k : AlgebraicFock 𝓗₁) = 0 := by
+    have hc := hcomponent x k
+    rw [hx, DirectSum.decompose_smul, DirectSum.smul_apply, Submodule.coe_smul] at hc
+    have hkn : (k : ℂ) ≠ (n : ℂ) := by exact_mod_cast hk
+    have hz : ((k : ℂ) - (n : ℂ)) •
+        (DirectSum.decompose G x k : AlgebraicFock 𝓗₁) = 0 := by
+      rw [sub_smul, hc, sub_self]
+    exact (smul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hkn)
+  rw [← DirectSum.sum_support_decompose G x]
+  apply Submodule.sum_mem
+  intro k _
+  by_cases hk : k = n
+  · subst k
+    exact (DirectSum.decompose G x n).property
+  · rw [hzero k hk]
+    exact Submodule.zero_mem _
 
 /-- Every second-quantized one-particle operator commutes with total particle number. -/
 theorem totalNumberOperator_commutes_dGamma (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
