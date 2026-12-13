@@ -104,8 +104,22 @@ theorem ofFn_dependentBlockOrderIso {α : Type*} {n total : ℕ} {size : Fin n �
   have he : lhs = rhs :=
     List.Perm.eq_of_pairwise (fun _ _ _ _ hab hba => (lt_asymm hab hba).elim) hl hr hp
   let g : I → α := fun x => f (ofLex x).1 (ofLex x).2
-  simpa only [lhs, rhs, List.map_flatten, List.map_ofFn, block, g,
-    Function.comp_apply] using congrArg (List.map g) he
+  calc
+    _ = lhs.map g := by
+      dsimp only [lhs]
+      rw [List.map_ofFn]
+      rfl
+    _ = rhs.map g := congrArg (List.map g) he
+    _ = _ := by
+      dsimp only [rhs]
+      rw [List.map_flatten, List.map_ofFn]
+      apply congrArg List.flatten
+      apply congrArg List.ofFn
+      funext i
+      change (block i).map g = List.ofFn (f i)
+      dsimp only [block]
+      rw [List.map_ofFn]
+      rfl
 
 /-- The ordered product of a dependent block family equals the product of its block
 products, without commutativity of the factors. -/
