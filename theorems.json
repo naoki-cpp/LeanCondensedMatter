@@ -29270,7 +29270,7 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": true,
+    "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": true,
@@ -29283,13 +29283,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.support_dysonBasis_subset_reachableSupport"
+      "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.support_dysonBasis_subset_reachableSupport"
+      "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -130254,7 +130254,6 @@
       "Finsupp.linearMap_apply_eq_finsetSum_of_support_subset",
       "SecondQuantization.Common.continuous_matrixCoeff_interactionPicture",
       "SecondQuantization.Common.dysonCoeff_succ_basisState_apply",
-      "SecondQuantization.Common.dysonCoeff_zero",
       "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport"
     ],
     "crossModuleDirectWrapper": false,
@@ -130904,9 +130903,9 @@
     ],
     "dependencies": [
       "Finsupp.finiteSupportIntervalIntegral_apply",
+      "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport",
       "SecondQuantization.Common.support_interactionPicture_apply_subset_reachableSupport_succ",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonCoeff_basisState",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.support_dysonBasis_subset_reachableSupport"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonCoeff_succ_basisState"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -130997,24 +130996,19 @@
     "dependents": [
       "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Common.constantCoeff_dysonTraceSeries",
-      "SecondQuantization.Common.continuous_matrixCoeff_dysonCoeff",
       "SecondQuantization.Common.dysonCoeff_eq_sum_sequences",
       "SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff"
     ],
-    "dependencies": [
-      "SecondQuantization.Common.linearMap_ext_basisState",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonCoeff_basisState"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries",
       "SecondQuantization.Common.constantCoeff_dysonTraceSeries",
-      "SecondQuantization.Common.continuous_matrixCoeff_dysonCoeff",
       "SecondQuantization.Common.dysonCoeff_eq_sum_sequences",
       "SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137266,7 +137260,6 @@
       "SecondQuantization.Common.completedDiagonalOperator_comp_algebraicCore",
       "SecondQuantization.Common.continuousLinearMap_ext_completedBasis",
       "SecondQuantization.Common.diagonalEvolution_zero",
-      "SecondQuantization.Common.dysonCoeff_zero",
       "SecondQuantization.Common.matrixCoeff_ext",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_annihilateDual",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
@@ -137296,7 +137289,6 @@
       "SecondQuantization.Common.completedDiagonalOperator_comp_algebraicCore",
       "SecondQuantization.Common.continuousLinearMap_ext_completedBasis",
       "SecondQuantization.Common.diagonalEvolution_zero",
-      "SecondQuantization.Common.dysonCoeff_zero",
       "SecondQuantization.Common.matrixCoeff_ext",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_annihilateDual",
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator",
@@ -137309,7 +137301,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.UnitaryLift.0.SecondQuantization.Fermionic.completedExterior_denseRange"
     ],
-    "compiledConsumerCount": 25,
+    "compiledConsumerCount": 24,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139862,9 +139854,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport",
@@ -139874,18 +139866,20 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.continuous_matrixCoeff_dysonCoeff"
+      "SecondQuantization.Common.continuous_matrixCoeff_dysonCoeff",
+      "SecondQuantization.Common.dysonCoeff_succ_basisState_apply"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonCoeff_basisState",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.support_dysonBasis_subset_reachableSupport"
+      "Finsupp.support_finiteSupportIntervalIntegral_subset",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonCoeff_succ_basisState"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.continuous_matrixCoeff_dysonCoeff"
+      "SecondQuantization.Common.continuous_matrixCoeff_dysonCoeff",
+      "SecondQuantization.Common.dysonCoeff_succ_basisState_apply"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -185509,7 +185503,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (order : ℕ)\n  (τ : ℝ) (n : Config),\n  (SecondQuantization.Common.dysonCoeff energy V order τ) (SecondQuantization.Common.basisState n) =\n    SecondQuantization.Common.dysonBasis✝ energy V order τ n",
+    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (order : ℕ)\n  (τ : ℝ) (n : Config),\n  (SecondQuantization.Common.dysonCoeff energy V (order + 1) τ) (SecondQuantization.Common.basisState n) =\n    -Finsupp.finiteSupportIntervalIntegral (Finsupp.reachableSupport V (order + 1) n)\n        (fun σ =>\n          (SecondQuantization.Common.interactionPicture energy V σ)\n            ((SecondQuantization.Common.dysonCoeff energy V order σ) (SecondQuantization.Common.basisState n)))\n        0 τ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -185521,7 +185515,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonCoeff_basisState",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonCoeff_succ_basisState",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
     "externalAxioms": [],
     "docString": null,
@@ -185529,7 +185523,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.dysonCoeff_succ_basisState_apply",
-      "SecondQuantization.Common.dysonCoeff_zero",
       "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport"
     ],
     "dependencies": [],
@@ -185537,10 +185530,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.dysonCoeff_succ_basisState_apply",
-      "SecondQuantization.Common.dysonCoeff_zero",
       "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -185587,52 +185579,6 @@
       "SecondQuantization.Common.dysonCoeff_eq_sum_sequences"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Config : Type u_1} (energy : Config → ℝ)\n  (V : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (order : ℕ)\n  (τ : ℝ) (n : Config),\n  (SecondQuantization.Common.dysonBasis✝ energy V order τ n).support ⊆ Finsupp.reachableSupport V order n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.support_dysonBasis_subset_reachableSupport",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.dysonCoeff_succ_basisState_apply",
-      "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport"
-    ],
-    "dependencies": [
-      "Finsupp.support_finiteSupportIntervalIntegral_subset"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.dysonCoeff_succ_basisState_apply",
-      "SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
