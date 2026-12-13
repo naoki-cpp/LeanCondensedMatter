@@ -231,11 +231,7 @@ n - 1`. -/
 theorem carriesParticleNumberCharge_annihilate (i : Mode) :
     Finsupp.CarriesShift
       (fun n : Occupation Mode => (particleNumber n : ℤ)) (annihilate i) (-1) := by
-  refine Finsupp.CarriesShift.of_single_smul
-    (target := removeOccupation i)
-    (coeff := fun n : Occupation Mode =>
-      if i ∈ n then (fermionSign i n : ℂ) else 0)
-    (annihilate_basisState_eq i) ?_
+  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
   intro n hn
   by_cases hi : i ∈ n
   · have hcard := particleNumber_removeOccupation_of_mem hi
@@ -250,11 +246,7 @@ a basis state `n` with one more particle, `particleNumber m = particleNumber n +
 theorem carriesParticleNumberCharge_create (i : Mode) :
     Finsupp.CarriesShift
       (fun n : Occupation Mode => (particleNumber n : ℤ)) (create i) 1 := by
-  refine Finsupp.CarriesShift.of_single_smul
-    (target := insertOccupation i)
-    (coeff := fun n : Occupation Mode =>
-      if i ∈ n then 0 else (fermionSign i n : ℂ))
-    (create_basisState_eq i) ?_
+  refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
   intro n hn
   by_cases hi : i ∈ n
   · simp [hi] at hn
