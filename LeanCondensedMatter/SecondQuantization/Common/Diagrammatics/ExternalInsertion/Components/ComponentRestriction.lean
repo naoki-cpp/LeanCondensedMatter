@@ -361,6 +361,78 @@ theorem ExternalInsertionDiagram.componentDiagramLeg_interaction
     ExternalInsertionDiagram.componentBlockLegDataEquiv,
     componentLegDataEquiv, externalInsertionInteractionLeg]; rfl
 
+/-- The actual restriction is connected by the induced component graph and
+the general pairing-incidence homomorphism. -/
+theorem ExternalInsertionDiagram.restrictComponent_preconnected
+    {S : Finset (Fin N)}
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (B : d.vertexGraph.componentPartition.parts) :
+    (d.restrictComponent B).vertexGraph.Preconnected := by
+  classical
+  let T := interactionSector B.1
+  let vLeft : Fin (2 * d.externalPairCount B) ≃
+      {v : Fin (2 * E) // (Sum.inl v : ExternalInsertionVertex E S) ∈ B.1} :=
+    (d.externalSectorOrderIso B).toEquiv.trans
+      ((Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft)
+  let vRight : ↥T ≃ {v : ↥S // (Sum.inr v : ExternalInsertionVertex E S) ∈ B.1} :=
+    ((Equiv.subtypeEquivRight fun v : ↥S =>
+      (mem_interactionSector_subtype B.1 v).symm).trans
+      (Equiv.subtypeSubtypeEquivSubtype fun hv => interactionSector_subset B.1 hv)).symm
+  let vEquiv : ExternalInsertionVertex (d.externalPairCount B) T ≃ ↥B.1 :=
+    (Equiv.sumCongr vLeft vRight).trans
+      (Equiv.subtypeSum (p := fun v : ExternalInsertionVertex E S => v ∈ B.1)).symm
+  have hv (p : Fin (2 * (2 * T.card + d.externalPairCount B))) :
+      (vEquiv (externalInsertionVertexOfLeg p)).1 =
+        externalInsertionVertexOfLeg (d.componentDiagramLeg B p) := by
+    obtain ⟨l, rfl⟩ := (externalInsertionLegEquiv (d.externalPairCount B) T).symm.surjective p
+    rcases l with a | ⟨v, k⟩
+    · change (vEquiv (externalInsertionVertexOfLeg
+          (externalInsertionExternalLeg (d.externalPairCount B) T a))).1 =
+        externalInsertionVertexOfLeg
+          (d.componentDiagramLeg B (externalInsertionExternalLeg (d.externalPairCount B) T a))
+      rw [d.componentDiagramLeg_external, externalInsertionVertexOfLeg_externalLeg,
+        externalInsertionVertexOfLeg_externalLeg]
+      rfl
+    · change (vEquiv (externalInsertionVertexOfLeg
+          (externalInsertionInteractionLeg (E := d.externalPairCount B) v k))).1 =
+        externalInsertionVertexOfLeg
+          (d.componentDiagramLeg B (externalInsertionInteractionLeg (E := d.externalPairCount B) v k))
+      rw [d.componentDiagramLeg_interaction, externalInsertionVertexOfLeg_interactionLeg,
+        externalInsertionVertexOfLeg_interactionLeg]
+      rfl
+  let lift (p : {i : Fin (2 * (2 * S.card + E)) //
+      externalInsertionVertexOfLeg i ∈ (↑B.1 : Set (ExternalInsertionVertex E S))}) :=
+    d.componentBlockLegEquiv B ⟨p.1, (d.legInComponent_iff_vertex_mem B.2 p.1).2 p.2⟩
+  have hlift (p : {i : Fin (2 * (2 * S.card + E)) //
+      externalInsertionVertexOfLeg i ∈ (↑B.1 : Set (ExternalInsertionVertex E S))}) :
+      d.componentDiagramLeg B (lift p) = p.1 :=
+    congrArg Subtype.val ((d.componentBlockLegEquiv B).symm_apply_apply _)
+  let hom : SimpleGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S)) d.vertexGraph →g
+      (d.restrictComponent B).vertexGraph :=
+    d.pairing.vertexGraphInduceHom (d.restrictComponent B).pairing
+      externalInsertionVertexOfLeg externalInsertionVertexOfLeg _ vEquiv.symm
+      vEquiv.symm.injective lift
+      (fun p => by
+        apply vEquiv.injective
+        apply Subtype.ext
+        rw [hv, hlift, Equiv.apply_symm_apply])
+      (fun p hp => by
+        apply (d.componentBlockLegEquiv B).symm.injective
+        apply Subtype.ext
+        change d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner (lift p)) =
+          d.componentDiagramLeg B (lift ⟨d.pairing.partner p.1, hp⟩)
+        rw [d.componentDiagramLeg_restrictComponent_pairing_partner, hlift, hlift])
+  obtain ⟨w, _, hw⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
+  have hc : (SimpleGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S))
+      d.vertexGraph).Connected := by
+    rw [← hw]
+    exact d.vertexGraph.connected_induce_componentBlock w
+  intro u v
+  have h := (hc.preconnected (vEquiv u) (vEquiv v)).map hom
+  change (d.restrictComponent B).vertexGraph.Reachable
+    (vEquiv.symm (vEquiv u)) (vEquiv.symm (vEquiv v)) at h
+  simpa only [Equiv.symm_apply_apply] using h
+
 /-- The component-local leg embeddings, taken over every connected component, form the canonical
 order-preserving family shuffle onto the full ambient flattened-leg enumeration. -/
 noncomputable def ExternalInsertionDiagram.componentLegShuffle

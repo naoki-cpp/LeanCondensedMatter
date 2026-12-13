@@ -59,10 +59,6 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
     exact Subtype.ext (congrFun hf B)
   · rintro ⟨d, hlayout⟩
     have hVac := ExternalInsertion.hasNoVacuumComponent_of_partition_eq π heven σ S d.vertexGraph hlayout
-    let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
-    let parts := VertexDiagram.componentDecompositionEquiv D
-    have hπ : parts.1 = d.vertexGraph.componentPartition :=
-      d.vertexDiagram_componentPartition
     have hext := ExternalInsertion.externalComponentPartition_eq π heven σ S d.vertexGraph hlayout
     let r : d.vertexGraph.componentPartition.parts ≃ π.parts :=
       (vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac).trans
@@ -73,68 +69,38 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
       change ((r (C B) : π.parts) : Finset (Fin (2 * E))) = _ at h
       rw [show r (C B) = B from r.apply_symm_apply B] at h
       exact h.symm
-    let c (B : π.parts) : parts.1.parts :=
-      ⟨(C B).1, by rw [hπ]; exact (C B).2⟩
-    have hmem (B : π.parts) (v : ExternalInsertionVertex E S) :
-        v ∈ (C B).1 ↔ ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = B :=
-      (ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hlayout (C B) B (hC B) v
-    have hleg (B : π.parts) (p : Fin (2 * (2 * S.card + E))) :
-        externalInsertionVertexOfLeg p ∈ (C B).1 ↔
-          ((ExternalInsertion.legEquiv π heven σ) S p).1 = B := by
-      rw [hmem, (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
-    let vEquiv (B : π.parts) :
-        ExternalInsertionVertex (B.1.card / 2) ((ExternalInsertion.interactionBlock σ) S B) ≃ ↥(C B).1 :=
-      (Equiv.sigmaSubtype B).symm.trans
-        (((ExternalInsertion.vertexEquiv π heven σ) S).subtypeEquiv (hmem B)).symm
-    let K (B : π.parts) := (parts.2 (c B)).1
-    let iLeg (B : π.parts) :
-        {p : (Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
-          Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
-            (D.vertexLabel v)) // p.1.1 ∈ (C B).1} ≃
-          (Σ v : ↥(C B).1,
-            Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
-              ((K B).vertexLabel v)) :=
-      { toFun := fun p => ⟨⟨p.1.1.1, p.2⟩, p.1.2⟩
-        invFun := fun p => ⟨D.includeLeg
-          (D.vertexGraph.componentPartitionOn.le (c B).2) p, p.1.2⟩
-        left_inv := by rintro ⟨⟨⟨v, hv⟩, p⟩, hp⟩; rfl
-        right_inv := by rintro ⟨⟨v, hv⟩, p⟩; rfl }
-    let e (B : π.parts) :
-        Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2)) ≃
-          (Σ v : ↥(C B).1,
-            Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
-              ((K B).vertexLabel v)) :=
-      ((Equiv.sigmaSubtype B).symm.trans
-        (((ExternalInsertion.legEquiv π heven σ) S).subtypeEquiv (hleg B)).symm).trans
-        ((d.vertexDiagramLegEquiv.subtypeEquiv (fun p => by
-          rw [d.vertexDiagramLegEquiv_vertex])).trans (iLeg B))
-    have hinclude (B : π.parts)
-        (p : Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2))) :
-        D.includeLeg (D.vertexGraph.componentPartitionOn.le (c B).2) (e B p) =
-          d.vertexDiagramLegEquiv (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, p⟩) := by
-      rfl
+    have hsector (B : π.parts) :
+        interactionSector (C B).1 = ExternalInsertion.interactionBlock σ S B :=
+      ExternalInsertion.componentInteractionSector_eq π heven σ S d hlayout (C B) B (hC B)
+    have hcount (B : π.parts) : d.externalPairCount (C B) = B.1.card / 2 :=
+      congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) (hC B)
+    have hcards (B : π.parts) :
+        2 * (2 * (interactionSector (C B).1).card + d.externalPairCount (C B)) =
+          2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2) := by
+      rw [hsector B, hcount B]
+    let k (B : π.parts) := finCongr (hcards B)
     let F (B : π.parts) :
         ExternalInsertionDiagram ExternalLabel InternalLabel (B.1.card / 2) N
-          ((ExternalInsertion.interactionBlock σ) S B) :=
+          (ExternalInsertion.interactionBlock σ S B) :=
       { externalLabel := fun i => d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)
-        vertexLabel := fun v => d.vertexLabel (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩)
-        pairing := (K B).pairing.transport (e B) }
+        vertexLabel := fun v => d.vertexLabel ((ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩)
+        pairing := (d.restrictComponent (C B)).pairing.transport (k B).symm }
     have hpartner (B : π.parts)
-        (p : Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2))) :
-        d.pairing.partner (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, p⟩) =
-          ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, (F B).pairing.partner p⟩ := by
-      apply d.vertexDiagramLegEquiv.injective
-      rw [← hinclude B ((F B).pairing.partner p)]
-      have h := D.restrictComponent_partner (c B).2 (e B p)
-      rw [hinclude B p] at h
-      change D.pairing.partner
-        (d.vertexDiagramLegEquiv (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, p⟩)) =
-        D.includeLeg (D.vertexGraph.componentPartitionOn.le (c B).2)
-          ((K B).pairing.partner (e B p)) at h
-      rw [show D.pairing = d.pairing.transport d.vertexDiagramLegEquiv.symm from
-        d.vertexDiagram_pairing, PairingOn.transport_partner, Equiv.symm_symm,
-        Equiv.symm_apply_apply] at h
-      simpa only [F, PairingOn.transport_partner, Equiv.apply_symm_apply] using h
+        (p : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
+        d.pairing.partner ((ExternalInsertion.legEquiv π heven σ S).symm ⟨B, p⟩) =
+          (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, (F B).pairing.partner p⟩ := by
+      rw [← ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hlayout
+          (C B) B (hC B) (hcards B) p,
+        ← ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hlayout
+          (C B) B (hC B) (hcards B) ((F B).pairing.partner p)]
+      change d.pairing.partner (d.componentDiagramLeg (C B) ((k B).symm p)) =
+        d.componentDiagramLeg (C B) ((k B).symm
+          (((d.restrictComponent (C B)).pairing.transport (k B).symm).partner p))
+      rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
+      exact (d.componentDiagramLeg_restrictComponent_pairing_partner (C B) ((k B).symm p)).symm
+    have hF (B : π.parts) : HEq (d.restrictComponent (C B)) (F B) :=
+      ExternalInsertion.restrictComponent_heq_of_coordinates π heven σ S d hlayout
+        (C B) B (hC B) (F B) (fun _ => rfl) (fun _ => rfl) (hpartner B)
     have hRound : (ExternalInsertion.assembleDiagram π heven σ) S F = d := by
       apply ExternalInsertionDiagram.ext
       · funext i
@@ -148,24 +114,9 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
         rw [ExternalInsertion.assembleDiagram_partner π heven σ]
         exact (hpartner B i).symm
     refine ⟨fun B => ⟨F B, ?_⟩, ?_⟩
-    · have hvertex (p : Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2))) :
-          (e B p).1 = vEquiv B (externalInsertionVertexOfLeg p) := by
-        apply Subtype.ext
-        change (d.vertexDiagramLegEquiv (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, p⟩)).1.1 =
-          ((ExternalInsertion.vertexEquiv π heven σ) S).symm ⟨B, externalInsertionVertexOfLeg p⟩
-        rw [d.vertexDiagramLegEquiv_vertex]
-        apply ((ExternalInsertion.vertexEquiv π heven σ) S).injective
-        rw [(ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ), Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-      let iso : (F B).vertexGraph ≃g (K B).vertexGraph := by
-        change ((K B).pairing.transport (e B)).vertexGraph externalInsertionVertexOfLeg ≃g
-          (K B).pairing.vertexGraph Sigma.fst
-        have hi := ((K B).pairing.transport (e B)).vertexGraphTransportIso
-          (e B) externalInsertionVertexOfLeg Sigma.fst (vEquiv B) hvertex
-        rw [PairingOn.transport_symm_transport] at hi
-        exact hi
-      intro u v
-      exact (SimpleGraph.Iso.reachable_iff (φ := iso) (u := u) (v := v)).mp
-        ((parts.2 (c B)).2.1 (iso u) (iso v))
+    · exact ExternalInsertionDiagram.preconnected_of_heq
+        (hcount B) (hsector B) (d.restrictComponent (C B)) (F B) (hF B)
+        (d.restrictComponent_preconnected (C B))
     · exact Subtype.ext hRound
 
 end
