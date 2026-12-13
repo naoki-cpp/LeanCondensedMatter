@@ -536,19 +536,6 @@ noncomputable def ExternalInsertionDiagram.externalBlockLayout
         d.vertexGraph.componentBlock_mem_componentPartition
           (Sum.inr ⟨v, Finset.mem_univ v⟩)⟩
 
-/-- The assigned block is the actual graph component of the interaction vertex. -/
-theorem ExternalInsertionDiagram.externalBlockLayout_interactionOwner
-    {ExternalLabel InternalLabel : Type*}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-      (Finset.univ : Finset (Fin N)))
-    (hVac : HasNoVacuumComponent d.vertexGraph)
-    (v : ↥(Finset.univ : Finset (Fin N))) :
-    (d.externalBlockLayout hVac).interactionOwner v.1 =
-      vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac
-        ⟨d.vertexGraph.componentBlock (Sum.inr v),
-          d.vertexGraph.componentBlock_mem_componentPartition (Sum.inr v)⟩ := by
-  rfl
-
 /-- The layout's vertex coordinate is the actual graph component, reindexed
 by its external support. -/
 private theorem ExternalInsertionDiagram.externalBlockLayout_vertexOwner
@@ -566,7 +553,7 @@ private theorem ExternalInsertionDiagram.externalBlockLayout_vertexOwner
       rw [vacuumFreeComponentsEquivExternalBlocks_apply]
       exact externalComponentPartition_part_eq_toLeft_componentBlock d.vertexGraph e
   | inr w =>
-      exact d.externalBlockLayout_interactionOwner hVac w
+      rfl
 
 /-- Extracting the actual component assignment does not change the ordinary
 partition of all vertices. -/
