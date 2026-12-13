@@ -145,7 +145,8 @@ theorem ExternalInsertionDiagram.slotCongr_trans
   · rfl
   · funext v
     simp [ExternalInsertionDiagram.slotCongr]
-  · change
+  · simp only [ExternalInsertionDiagram.slotCongr, ExternalInsertionDiagram.ofData_pairing]
+    change
       (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm).transport
           (externalInsertionLegCongr (E := E) f).symm =
         d.pairing.transport (externalInsertionLegCongr (E := E) (e.trans f)).symm
@@ -155,8 +156,10 @@ theorem ExternalInsertionDiagram.slotCongr_trans
 /-- Interaction-slot relabeling induces an isomorphism of vertex graphs. -/
 noncomputable def ExternalInsertionDiagram.slotCongrVertexGraphIso (e : ↥T ≃ ↥U)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T) :
-    d.vertexGraph ≃g (d.slotCongr (M := M) e).vertexGraph :=
-  d.pairing.vertexGraphTransportIso (externalInsertionLegCongr (E := E) e)
+    d.vertexGraph ≃g (d.slotCongr (M := M) e).vertexGraph := by
+  unfold ExternalInsertionDiagram.vertexGraph
+  simp only [ExternalInsertionDiagram.slotCongr, ExternalInsertionDiagram.ofData_pairing]
+  exact d.pairing.vertexGraphTransportIso (externalInsertionLegCongr (E := E) e)
     (externalInsertionVertexOfLeg (E := E) (S := T))
     (externalInsertionVertexOfLeg (E := E) (S := U))
     (externalInsertionVertexCongr (E := E) e)
