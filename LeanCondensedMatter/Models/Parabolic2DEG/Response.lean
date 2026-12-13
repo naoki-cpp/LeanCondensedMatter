@@ -59,6 +59,22 @@ theorem currentOperator_eq_charge_smul_velocityOperator
   push_cast
   module
 
+/-- For a uniform vector potential in direction `i`, the current vertex is
+`−∂ H(p − q A eᵢ) / ∂A` at zero field, with signed charge `q`. This is the one-band
+specialization of [Nourafkan and Tremblay, Eq. (1)](https://arxiv.org/abs/1807.03852). -/
+theorem hasDerivAt_hamiltonianOperator_vectorPotential
+    (params : Parameters) (direction : Fin 2) (px py : ℝ) :
+    HasDerivAt (fun A : ℝ => hamiltonianOperator params
+      (px + momentumComponent direction (-params.signedCharge * A) 0)
+      (py + momentumComponent direction 0 (-params.signedCharge * A)))
+      (-currentOperator params direction px py) 0 := by
+  have hshift := (hasDerivAt_id' (0 : ℝ)).const_mul (-params.signedCharge)
+  fin_cases direction
+  · simpa [momentumComponent] using hasDerivAt_hamiltonianOperator_momentum
+      params (hshift.const_add px) (hasDerivAt_const (0 : ℝ) py)
+  · simpa [momentumComponent] using hasDerivAt_hamiltonianOperator_momentum
+      params (hasDerivAt_const (0 : ℝ) px) (hshift.const_add py)
+
 /-- The current operator is self-adjoint because the signed charge and velocity are real. -/
 theorem currentOperator_isSelfAdjoint
     (params : Parameters) (direction : Fin 2) (px py : ℝ) :

@@ -399,7 +399,10 @@ spectral broadening, signed charge/current convention, reduced Planck constant, 
 normalization explicit. `Model` owns only the clean Hamiltonian and velocity;
 `Green` owns the finite-response parameter bundle (using `Transport.Core.FiniteResponseParameters`),
 cutoff data, and finite-broadening scalar/operator resolvents; and `Response` owns
-charge-current vertices together with the finite conductivity calculation. The pointwise response consumes the
+charge-current vertices together with the finite conductivity calculation. The clean Hamiltonian's
+momentum-path derivative contracts velocity with the path tangent. Under the uniform substitution
+`p ↦ p − qA`, the negative derivative at zero potential is the same signed current vertex
+(`hasDerivAt_hamiltonianOperator_vectorPotential`). The pointwise response consumes the
 common finite-broadening Středa I kernel `RA - (RR + AA)/2` through these operators.
 `finiteBroadeningRadialKernel_eq_integral` identifies the radial kernel with the angular integral of
 this trace times the polar Jacobian. Mathlib’s sine and cosine integrals evaluate the real current
