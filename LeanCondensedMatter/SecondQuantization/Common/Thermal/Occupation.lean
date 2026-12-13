@@ -26,14 +26,7 @@ noncomputable section
 /-- Free mode occupation for the statistics-selected Bose or Fermi distribution. -/
 def thermalOccupation {Mode : Type*} (s : Statistics) (ε : Mode → ℝ)
     (β : ℝ) (i : Mode) : ℝ :=
-  match s with
-  | .boson => (Real.exp (β * ε i) - 1)⁻¹
-  | .fermion => (Real.exp (β * ε i) + 1)⁻¹
-
-theorem thermalOccupation_eq_inv_sub {Mode : Type*} (s : Statistics) (ε : Mode → ℝ)
-    (β : ℝ) (i : Mode) :
-    thermalOccupation s ε β i = (Real.exp (β * ε i) - (s.zetaInt : ℝ))⁻¹ := by
-  cases s <;> simp [thermalOccupation]
+  (Real.exp (β * ε i) - (s.zetaInt : ℝ))⁻¹
 
 /-- Differentiation of the common occupation away from a zero denominator. -/
 theorem hasDerivAt_thermalOccupation (s : Statistics) (β ξ : ℝ)
@@ -43,12 +36,7 @@ theorem hasDerivAt_thermalOccupation (s : Statistics) (β ξ : ℝ)
   have hlin : HasDerivAt (fun x : ℝ => β * x) β ξ := by
     simpa only [id, mul_one] using (hasDerivAt_id ξ).const_mul β
   have hexp := (Real.hasDerivAt_exp (β * ξ)).comp ξ hlin
-  have hd := (hexp.sub_const (s.zetaInt : ℝ)).inv h
-  rw [show thermalOccupation s (fun x : ℝ => x) β =
-      (fun x : ℝ => (Real.exp (β * x) - (s.zetaInt : ℝ))⁻¹) by
-    funext x
-    exact thermalOccupation_eq_inv_sub s (fun x : ℝ => x) β x]
-  exact hd
+  exact (hexp.sub_const (s.zetaInt : ℝ)).inv h
 
 /-- Bare thermal pair value: the reverse ordering follows the exchange relation
 and has weight `1 + ζ f`; equal-kind fields have zero contraction. -/
@@ -91,7 +79,7 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
         let q := Complex.exp ((β : ℂ) * (ε i : ℂ))
         have hd : q - (s.zetaInt : ℂ) ≠ 0 := hden i
         simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, freeThermalPairValue,
-          ite_true, mul_one, thermalOccupation_eq_inv_sub, Complex.ofReal_inv,
+          ite_true, mul_one, thermalOccupation, Complex.ofReal_inv,
           Complex.ofReal_sub, Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
         change q / (q - (s.zetaInt : ℂ)) =
           1 + (s.zetaInt : ℂ) * (q - (s.zetaInt : ℂ))⁻¹
@@ -108,14 +96,13 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
       · subst j
         let q := Complex.exp ((β : ℂ) * (ε i : ℂ))
         have hq : q ≠ 0 := Complex.exp_ne_zero _
-        have hd : q - (s.zetaInt : ℂ) ≠ 0 := hden i
         have he : q⁻¹ - (s.zetaInt : ℂ) =
             -(s.zetaInt : ℂ) * (q - (s.zetaInt : ℂ)) / q := by
           apply (eq_div_iff hq).2
           rw [sub_mul, inv_mul_cancel₀ hq]
           cases s <;> simp <;> ring
         simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, freeThermalPairValue,
-          ite_true, thermalOccupation_eq_inv_sub, Complex.ofReal_inv, Complex.ofReal_sub,
+          ite_true, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
           Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
         rw [show -(β : ℂ) * (ε i : ℂ) = -((β : ℂ) * (ε i : ℂ)) by ring,
           Complex.exp_neg]
