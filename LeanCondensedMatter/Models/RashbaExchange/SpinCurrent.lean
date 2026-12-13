@@ -84,7 +84,7 @@ noncomputable def rashbaSpinChargePointChannel
     (measured source : Fin 2) (px py : ℝ) :
     ResponseChannel (EuclideanSpace ℂ (Fin 2)) :=
   ResponseChannel.fixed
-    (matrixOperator (ConservationLaw.conventionalCurrent
+    (Matrix.toEuclideanCLM (ConservationLaw.conventionalCurrent
       (velocityOperator params measured px py)
       (QuantumTheory.SpinHalf.spinMatrix spinScale component)))
     (currentBoundedOperator params source px py)
@@ -96,13 +96,13 @@ theorem rashbaSpinChargePointChannel_z_origin_measured
     (rashbaSpinChargePointChannel params spinScale
       (QuantumTheory.SpinHalf.cartesianBasisVector .z)
       measured source 0 0).measured = 0 := by
-  change matrixOperator
+  change Matrix.toEuclideanCLM
     (ConservationLaw.conventionalCurrent
       (velocityOperator params measured 0 0)
       (QuantumTheory.SpinHalf.spinMatrix spinScale
         (QuantumTheory.SpinHalf.cartesianBasisVector .z))) = 0
   rw [conventionalSpinCurrentMatrix_z_origin]
-  simp [matrixOperator]
+  simp
 
 /-- A model-specific finite Kubo selection rule: the retarded z-spin / charge
 response at the Rashba momentum origin is exactly zero for every normalized
