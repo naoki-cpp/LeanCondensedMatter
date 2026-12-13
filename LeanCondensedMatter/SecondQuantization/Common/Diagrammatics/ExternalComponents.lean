@@ -49,19 +49,11 @@ theorem hasNoVacuumComponent_congr_iff
     (hext : ∀ x : External, φ (Sum.inl x) = Sum.inl (eExt x))
     (hint : ∀ x : Internal, φ (Sum.inr x) = Sum.inr (eInt x)) :
     HasNoVacuumComponent H ↔ HasNoVacuumComponent G := by
-  constructor
-  · intro h v
-    obtain ⟨f, hf⟩ := h (eInt v)
-    refine ⟨eExt.symm f, ?_⟩
-    apply (SimpleGraph.Iso.reachable_iff
-      (φ := φ) (u := Sum.inl (eExt.symm f)) (v := Sum.inr v)).mp
-    simpa only [hext, hint, Equiv.apply_symm_apply] using hf
-  · intro h v
-    obtain ⟨f, hf⟩ := h (eInt.symm v)
-    refine ⟨eExt f, ?_⟩
-    have hreach := (SimpleGraph.Iso.reachable_iff
-      (φ := φ) (u := Sum.inl f) (v := Sum.inr (eInt.symm v))).mpr hf
-    simpa only [hext, hint, Equiv.apply_symm_apply] using hreach
+  unfold HasNoVacuumComponent
+  symm
+  refine eInt.forall_congr fun v => eExt.exists_congr fun e => ?_
+  simpa only [hext, hint] using
+    (SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl e) (v := Sum.inr v)).symm
 
 /-- A preconnected external/internal graph has no vacuum component when its external type is
 nonempty. -/
@@ -330,7 +322,7 @@ theorem allExternalVerticesConnected_iff_externalComponentPartition_eq_top
     (G : SimpleGraph (External ⊕ Internal)) (anchor : External) :
     AllExternalVerticesConnected G ↔ externalComponentPartition G = ⊤ := by
   classical
-  letI : Nonempty External := ⟨anchor⟩
+  let : Nonempty External := ⟨anchor⟩
   have htop : (⊤ : Finpartition (Finset.univ : Finset External)).parts =
       {(Finset.univ : Finset External)} := by
     apply Finset.eq_singleton_iff_unique_mem.2
@@ -424,21 +416,6 @@ theorem externalComponentPartition_part_eq_toLeft_componentBlock
   rw [mem_externalComponentPartition_part, Finset.mem_toLeft, G.mem_componentBlock]
   exact G.reachable_comm
 
-/-- Every connected component with external support determines a block of
-the induced partition of external insertions. -/
-private theorem toLeft_mem_externalComponentPartition_parts
-    (G : SimpleGraph (External ⊕ Internal))
-    (B : G.componentPartition.parts)
-    (hB : B ∈ externallySupportedComponentParts G) :
-    (B : Finset (External ⊕ Internal)).toLeft ∈
-      (externalComponentPartition G).parts := by
-  classical
-  obtain ⟨e, hEq⟩ :=
-    (componentMeetsExternal_iff_exists_eq_componentBlock G B).mp
-      ((mem_externallySupportedComponentParts G B).mp hB)
-  rw [hEq, ← externalComponentPartition_part_eq_toLeft_componentBlock G e]
-  exact (externalComponentPartition G).part_mem.2 (Finset.mem_univ e)
-
 /-- The full-graph connected components meeting external insertions correspond
 bijectively to the blocks of the induced external partition.
 
@@ -456,7 +433,12 @@ noncomputable def supportedComponentsEquivExternalBlocks
       {B : G.componentPartition.parts // B ∈ externallySupportedComponentParts G} →
         π.parts := fun B =>
     ⟨(B.1.1 : Finset (External ⊕ Internal)).toLeft,
-      toLeft_mem_externalComponentPartition_parts G B.1 B.2⟩
+      by
+        obtain ⟨e, hEq⟩ :=
+          (componentMeetsExternal_iff_exists_eq_componentBlock G B.1).mp
+            ((mem_externallySupportedComponentParts G B.1).mp B.2)
+        rw [hEq, ← externalComponentPartition_part_eq_toLeft_componentBlock G e]
+        exact π.part_mem.2 (Finset.mem_univ e)⟩
   apply Equiv.ofBijective toBlock
   constructor
   · intro B C h
@@ -662,17 +644,9 @@ theorem hasNoVacuumComponent_iff_vacuumComponentParts_eq_empty
     (G : SimpleGraph (External ⊕ Internal)) :
     HasNoVacuumComponent G ↔ vacuumComponentParts G = ∅ := by
   rw [hasNoVacuumComponent_iff_forall_component_meetsExternal]
-  constructor
-  · intro h
-    ext B
-    rw [mem_vacuumComponentParts]
-    simp [ComponentIsVacuum, h B]
-  · intro h B
-    by_contra hB
-    have hmem : B ∈ vacuumComponentParts G :=
-      (mem_vacuumComponentParts G B).2 hB
-    rw [h] at hmem
-    simpa using hmem
+  classical
+  rw [vacuumComponentParts, Finset.filter_eq_empty_iff]
+  simp [ComponentIsVacuum]
 
 end Finite
 
