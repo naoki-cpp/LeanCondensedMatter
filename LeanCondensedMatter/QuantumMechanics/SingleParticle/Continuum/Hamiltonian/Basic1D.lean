@@ -161,7 +161,6 @@ theorem lineDeriv_smulLeftCLM_one
     exact hp.deriv
   simp [SchwartzMap.smulLeftCLM_apply_apply hf,
     SchwartzMap.smulLeftCLM_apply_apply hf', hd, hderiv, smul_eq_mul]
-  ring
 
 /-- The bounded multiplier on physical `L²` agrees with distributional multiplication
 when the multiplier is also smooth with temperate growth. -/
@@ -203,7 +202,9 @@ theorem continuumH1Derivative1D_mem_H1_of_H2
       (continuumH1Derivative1D ⟨ψ.val, continuumH2Domain1D_le_H1 ψ.property⟩))
   rw [l2ToTemperedDistribution1D_continuumH1Derivative1D]
   have hψ := (mem_continuumH2Domain1D_iff ψ.val).mp ψ.property
-  simpa using hψ.lineDerivOp (m := (1 : ℝ))
+  have h := hψ.lineDerivOp (m := (1 : ℝ))
+  rw [show (2 : ℝ) - 1 = 1 by norm_num] at h
+  exact h
 
 private theorem continuumH2Laplacian_memSobolev_zero (ψ : continuumH2Domain1D) :
     TemperedDistribution.MemSobolev 0 2
