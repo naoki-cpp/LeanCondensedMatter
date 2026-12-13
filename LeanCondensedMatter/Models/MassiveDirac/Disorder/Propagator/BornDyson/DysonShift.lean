@@ -151,7 +151,7 @@ theorem finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
     (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornDysonShiftOperator
         side v m px py probeEnergy broadening disorderStrength hbar pMax =
-      Matrix.toEuclideanCLM
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
         (finiteCutoffContinuumBornDysonShiftMatrix
           side v m px py probeEnergy broadening disorderStrength hbar pMax) := by
   rw [finiteCutoffContinuumBornDysonShiftOperator,
@@ -172,7 +172,7 @@ private theorem star_finiteCutoffContinuumBornDysonShiftMatrix
       side v m px py probeEnergy broadening disorderStrength hbar pMax) =
       finiteCutoffContinuumBornDysonShiftMatrix
         side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax := by
-  let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := Matrix.toEuclideanCLM
+  let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
   have hstar := star_finiteCutoffContinuumBornDysonShiftOperator
     side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening
   rw [finiteCutoffContinuumBornDysonShiftOperator_eq_matrix
