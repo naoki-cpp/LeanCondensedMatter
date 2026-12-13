@@ -117,6 +117,14 @@ private theorem create_apply_coord (i : Mode) (x : FockSpace Mode) (n : Occupati
   simpa only [evalN, evalR, LinearMap.comp_apply, LinearMap.smul_apply,
     Finsupp.lapply_apply, smul_eq_mul] using hx
 
+/-- Reindex a diagonal vanishing on the zero-occupation sector. -/
+private theorem tsum_createOccupation (i : Mode) (f : Occupation Mode → ℂ)
+    (hz : ∀ n : Occupation Mode, n i = 0 → f n = 0) :
+    ∑' n, f (createOccupation i n) = ∑' n, f n := by
+  have hs : Function.support f ⊆ positiveOccupationSet i := fun n hn hi => hn (hz n hi)
+  exact ((createOccupationEquivPositive i).tsum_eq (fun p => f p.1)).trans
+    (tsum_subtype_eq_of_support_subset hs)
+
 /-- Diagonal `Finsupp.tsumTrace` cyclicity for one annihilation operator, proved by occupation reindexing. -/
 theorem tsumTrace_annihilate_comp (i : Mode)
     (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) :
@@ -135,23 +143,12 @@ theorem tsumTrace_annihilate_comp (i : Mode)
       simp only [map_smul, Finsupp.smul_apply, smul_eq_mul,
         Nat.cast_add, Nat.cast_one]
     · simp [createOccupation_apply_same]
-  have hsupport : Function.support f ⊆ positiveOccupationSet i := by
-    intro n hn
-    change n i ≠ 0
-    intro hi
-    apply hn
-    unfold f Common.matrixCoeff
-    change (A (annihilate i (basisState n))) n = 0
-    rw [annihilate_basisState_of_zero hi, map_zero]
-    rfl
-  unfold Finsupp.tsumTrace
-  calc
-    (∑' n, Common.matrixCoeff ((annihilate i).comp A) n n) =
-        ∑' n, f (createOccupation i n) := tsum_congr hpoint
-    _ = ∑' p : positiveOccupationSet i, f p.1 :=
-      (createOccupationEquivPositive i).tsum_eq (fun p => f p.1)
-    _ = ∑' n, f n := tsum_subtype_eq_of_support_subset hsupport
-    _ = ∑' n, Common.matrixCoeff (A.comp (annihilate i)) n n := rfl
+  refine (tsum_congr hpoint).trans (tsum_createOccupation i f ?_)
+  intro n hi
+  unfold f Common.matrixCoeff
+  change (A (annihilate i (basisState n))) n = 0
+  rw [annihilate_basisState_of_zero hi, map_zero]
+  rfl
 
 /-- Diagonal `Finsupp.tsumTrace` cyclicity for one creation operator, proved by occupation reindexing. -/
 theorem tsumTrace_create_comp (i : Mode)
@@ -169,24 +166,13 @@ theorem tsumTrace_create_comp (i : Mode)
     rw [create_basisState_eq, map_smul, Finsupp.smul_apply, create_apply_coord,
       removeOccupation_createOccupation, createOccupation_apply_same]
     simp only [smul_eq_mul, Nat.cast_add, Nat.cast_one]
-  have hsupport : Function.support f ⊆ positiveOccupationSet i := by
-    intro n hn
-    change n i ≠ 0
-    intro hi
-    apply hn
-    unfold f Common.matrixCoeff
-    change create i (A (basisState n)) n = 0
-    rw [create_apply_coord, hi]
-    simp
-  unfold Finsupp.tsumTrace
-  calc
-    (∑' n, Common.matrixCoeff ((create i).comp A) n n) = ∑' n, f n := rfl
-    _ = ∑' p : positiveOccupationSet i, f p.1 :=
-      (tsum_subtype_eq_of_support_subset hsupport).symm
-    _ = ∑' n, f (createOccupation i n) :=
-      ((createOccupationEquivPositive i).tsum_eq (fun p => f p.1)).symm
-    _ = ∑' n, Common.matrixCoeff (A.comp (create i)) n n :=
-      tsum_congr fun n => (hpoint n).symm
+  symm
+  refine (tsum_congr hpoint).trans (tsum_createOccupation i f ?_)
+  intro n hi
+  unfold f Common.matrixCoeff
+  change create i (A (basisState n)) n = 0
+  rw [create_apply_coord, hi]
+  simp
 
 end
 end Bosonic
