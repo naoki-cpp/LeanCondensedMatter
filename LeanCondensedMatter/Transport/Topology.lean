@@ -110,18 +110,11 @@ momentum space. -/
 theorem directionalDerivative_isSelfAdjoint {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar) (k direction : K) :
     IsSelfAdjoint (data.directionalDerivative k direction) := by
-  have hstar :
-      (fun q : K => star (data.projector q)) = data.projector := by
-    funext q
-    exact (data.isStarProjection q).isSelfAdjoint
-  have hderiv :=
-    congrArg (fun f : K → H →L[ℂ] H => fderiv ℝ f k) hstar
-  rw [fderiv_star] at hderiv
-  have hdir := congrArg
-    (fun D : K →L[ℝ] (H →L[ℂ] H) => D direction) hderiv
-  change star (data.directionalDerivative k direction) =
-    data.directionalDerivative k direction
-  simpa [directionalDerivative] using hdir
+  have hstar : (fun q => star (data.projector q)) = data.projector :=
+    funext fun q => (data.isStarProjection q).isSelfAdjoint
+  have h := fderiv_star (𝕜 := ℝ) (f := data.projector) (x := k)
+  rw [hstar] at h
+  exact DFunLike.congr_fun h.symm direction
 
 /-- The Fréchet derivative of a reciprocal-lattice-periodic smooth projector family is periodic. -/
 theorem fderiv_projector_periodic {Lstar : Submodule ℤ K}
