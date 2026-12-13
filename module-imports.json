@@ -1430,7 +1430,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace",
@@ -2045,7 +2045,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
         "LeanCondensedMatter.Transport.Analysis.FermiSurface"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime",
@@ -2730,7 +2730,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime",
         "LeanCondensedMatter.Models.MassiveDirac.Scaling.Domain"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Scaling.Pair",
@@ -3083,7 +3083,7 @@
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
         "LeanCondensedMatter.Transport.Reciprocity.Kubo"
       ],
-      "externalImportCount": 10
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Models.Parabolic2DEG.Green",
@@ -3427,7 +3427,6 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/SchwartzCurrent1D.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D",
         "LeanCondensedMatter.QuantumTheory.ConservationLaw"
       ],
@@ -3645,22 +3644,12 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/SchwartzComponentSchrodinger1D.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
-        "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D"
-      ],
-      "externalImportCount": 1
-    },
-    {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/SchwartzSchrodinger1D.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum",
@@ -6572,7 +6561,7 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation",
