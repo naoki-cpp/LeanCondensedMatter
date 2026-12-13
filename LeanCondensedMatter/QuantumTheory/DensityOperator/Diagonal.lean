@@ -30,8 +30,8 @@ def diagonalDensityOperator (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
       (HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha))).tsum_eq.symm
   have hne : T ≠ 0 := by
     intro hz
-    have h := htrace.trace_congr ((traceClassSubmodule (H := H)).zero_mem) hz
-    change htrace.trace = traceClassTrace (0 : traceClassSubmodule (H := H)) at h
+    have h := htrace.trace_congr ((traceClassIdeal H).zero_mem) hz
+    change htrace.trace = TraceClass.trace (0 : TraceClass H) at h
     rw [map_zero, ← htrace.coe_realTrace hpos.isSelfAdjoint, hsum] at h
     exact hZ.ne' (by exact_mod_cast h)
   exact DensityOperator.normalizePositive T hpos htrace hne

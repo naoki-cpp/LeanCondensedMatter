@@ -103,8 +103,7 @@ theorem densityOperatorFirstVariation_eq_lie_of_star_eq_neg
 theorem isTraceClass_densityOperatorFirstVariation
     (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ) :
     ContinuousLinearMap.IsTraceClass (densityOperatorFirstVariation U hbar ρ V t) := by
-  exact (ContinuousLinearMap.traceClassSubmodule (H := H)).add_mem
-    (ρ.isTraceClass.comp_left _) (ρ.isTraceClass.comp_right _)
+  exact (ρ.isTraceClass.comp_left _).add (ρ.isTraceClass.comp_right _)
 
 /-- Trace duality between the density first variation and the observable first variation.
 This is an identity of trace pairings, not a trace-norm differentiability claim. -/
@@ -118,7 +117,7 @@ theorem trace_densityOperatorFirstVariation_comp_right
   let hX := (ρ.isTraceClass.comp_left K).comp_right A
   let hY := ρ.isTraceClass.comp_right (star K * A)
   calc
-    _ = ((ContinuousLinearMap.traceClassSubmodule (H := H)).add_mem hX hY :
+    _ = (hX.add hY :
         ContinuousLinearMap.IsTraceClass ((K * ρ.op) * A + ρ.op * (star K * A))).trace := by
       apply ContinuousLinearMap.IsTraceClass.trace_congr
       simp only [densityOperatorFirstVariation, add_mul, mul_assoc, K]

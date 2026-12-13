@@ -71,8 +71,8 @@ noncomputable def normalizePositive
   have hZpos := htrace.realTrace_pos hpos hne
   refine ofTraceClass ((r : ℂ) • T)
     (hpos.smul_of_nonneg (RCLike.ofReal_nonneg.mpr (inv_nonneg.mpr hZpos.le)))
-    ((traceClassSubmodule (H := H)).smul_mem (r : ℂ) htrace) ?_
-  change traceClassTrace ((r : ℂ) • (⟨T, htrace⟩ : traceClassSubmodule (H := H))) = 1
+    (((traceClassIdeal H).restrictScalars ℂ).smul_mem (r : ℂ) htrace) ?_
+  change TraceClass.trace ((r : ℂ) • TraceClass.ofOperator T htrace) = 1
   rw [map_smul]
   change (r : ℂ) * htrace.trace = 1
   rw [← htrace.coe_realTrace hpos.isSelfAdjoint]

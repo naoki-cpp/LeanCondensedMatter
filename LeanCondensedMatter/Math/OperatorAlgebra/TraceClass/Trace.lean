@@ -126,12 +126,8 @@ theorem isTraceClass_iff_exists_hilbertSchmidt_factorization {T : H →L[ℂ] H}
 /-- Taking the adjoint preserves trace-class membership. -/
 theorem IsTraceClass.adjoint {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     IsTraceClass (star T) := by
-  obtain ⟨A, B, hA, hB, hfactor⟩ :=
-    (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
-  apply (isTraceClass_iff_exists_hilbertSchmidt_factorization
-    (T := star T)).mpr
-  refine ⟨B, A, hB, hA, ?_⟩
-  simpa only [star_mul, star_star] using congrArg star hfactor
+  obtain ⟨x, y, h⟩ := hT
+  exact ⟨y, x, h.star⟩
 
 namespace IsTraceClass
 
@@ -293,9 +289,7 @@ theorem isTraceClass_of_finiteDimensional (T : H →L[ℂ] H) : IsTraceClass T :
 /-- In finite dimensions, the canonical trace agrees with the ordinary linear-map trace. -/
 theorem IsTraceClass.trace_eq_linearMap_trace {T : H →L[ℂ] H} (hT : IsTraceClass T) :
     hT.trace = LinearMap.trace ℂ H (T : H →ₗ[ℂ] H) := by
-  rw [← (hT.hasSum_trace (stdOrthonormalBasis ℂ H).toHilbertBasis).tsum_eq, tsum_fintype]
-  simp only [OrthonormalBasis.coe_toHilbertBasis]
-  exact (LinearMap.trace_eq_sum_inner _ (stdOrthonormalBasis ℂ H)).symm
+  exact TraceClass.trace_eq_linearMap_trace (TraceClass.ofOperator T hT)
 
 end FiniteDimensional
 
