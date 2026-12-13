@@ -44,13 +44,6 @@ noncomputable def sourceCoupledPerturbation
     (f : ℝ → ℝ) (B : H →L[ℂ] H) (t : ℝ) : H →L[ℂ] H :=
   (-(f t : ℂ)) • B
 
-/-- A real scalar source preserves self-adjointness of the coupling observable pointwise. -/
-theorem isSelfAdjoint_sourceCoupledPerturbation
-    (f : ℝ → ℝ) {B : H →L[ℂ] H} (hB : IsSelfAdjoint B) (t : ℝ) :
-    IsSelfAdjoint (sourceCoupledPerturbation f B t) := by
-  rw [isSelfAdjoint_iff]
-  simp [sourceCoupledPerturbation, hB.star_eq]
-
 /-- In the interaction picture, `-f(t) B` becomes `-f(t) B_I(t)`. -/
 @[simp]
 theorem timeDependentInteractionPerturbation_sourceCoupledPerturbation
@@ -97,14 +90,13 @@ theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
   rw [← intervalIntegral.integral_smul]
   apply intervalIntegral.integral_congr
   intro s hs
-  have hs' : s ∈ Icc (0 : ℝ) t := by
-    simpa [uIcc_of_le ht] using hs
+  rw [uIcc_of_le ht] at hs
   dsimp only
   rw [timeDependentInteractionPerturbation_sourceCoupledPerturbation, lie_smul]
   change (-(Complex.I / (hbar : ℂ))) *
     expectation.toContinuousLinearMap
       ((-(f s : ℂ)) • ⁅heisenbergEvolution U t A, heisenbergEvolution U s B⁆) = _
-  simp [retardedSusceptibility, hs'.2, commutatorSusceptibility]
+  simp [retardedSusceptibility, hs.2, commutatorSusceptibility]
   ring
 
 /-- The full causal response of a channel is the derivative of the actual source-dependent
@@ -130,7 +122,8 @@ theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retard
         (sourceCoupledPerturbation f channel.source) lam t (A lam))
       (channel.causalResponse U hbar expectation f t) 0 := by
   have h := hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo
-    U hbar expectation (fun s => isSelfAdjoint_sourceCoupledPerturbation f hB s)
+    U hbar expectation (V := sourceCoupledPerturbation f channel.source)
+    (fun s => by simp [isSelfAdjoint_iff, sourceCoupledPerturbation, hB.star_eq])
     hA hM hV ht hInt
   rw [hA₀, sourceCoupled_responseIntegral_eq_retardedSusceptibility
     U hbar expectation f channel.source channel.measured ht.1] at h
