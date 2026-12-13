@@ -93,7 +93,8 @@ theorem integral_probabilityCurrentDivergenceValue1D_of_schwartz_eq_zero
   rw [Complex.neg_im, ← him']
   have hzero (x : ℝ) : (star (w x) * w x).im = 0 := by
     rw [mul_comm, Complex.star_def, Complex.mul_conj, Complex.ofReal_im]
-  simp [hzero]
+  simp_rw [hzero]
+  simp
 
 /-- A scalar-potential Schrödinger equation has zero whole-space probability-density rate for a
 Schwartz spatial wavefunction. -/

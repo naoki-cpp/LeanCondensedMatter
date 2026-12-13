@@ -86,14 +86,24 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
   change HasDerivAt _ ((inner ℂ u.val (M (a • H u)) +
     inner ℂ (a • H u) (M u.val)).re) t at hreal
   refine hreal.congr_deriv ?_
-  rw [← hsym, ← inner_conj_symm (𝕜 := ℂ) (a • H u) (M u.val), inner_smul_right]
+  change (inner ℂ u.val (M (a • H u)) +
+    inner ℂ (a • H u) (M u.val)).re =
+      (2 / evolution.hbar) * (inner ℂ (M u.val) (H u)).im
+  rw [← hsym, Complex.add_re]
+  have hre : (inner ℂ (a • H u) (M u.val)).re =
+      (inner ℂ (M u.val) (a • H u)).re :=
+    inner_re_symm _ _
+  rw [hre, inner_smul_right]
   have ha : a = ((-evolution.hbar⁻¹ : ℝ) : ℂ) * Complex.I := by
     dsimp only [a]
     push_cast
     rw [div_eq_mul_inv]
     ring
   rw [ha]
-  simp [Complex.mul_re, Complex.mul_im, div_eq_mul_inv]; ring
+  simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.I_re, Complex.I_im, zero_mul, mul_zero, sub_zero, zero_sub, one_mul,
+    mul_one, add_zero, zero_add, neg_neg]
+  ring
 
 private theorem realMultiplier_inner_im
     (f g : ℝ → ℝ)
@@ -158,9 +168,9 @@ theorem localizedSchrodingerHamiltonian_im
     (κ : ℝ) (potential f : ℝ → ℝ)
     (hV : MemLp (fun x => (potential x : ℂ)) ∞ (volume : Measure ℝ))
     (hf : (fun x => (f x : ℂ)).HasTemperateGrowth)
-    (hf' : (fun x => (deriv f x : ℂ)).HasTemperateGrowth)
+    (hf' : (fun x => ((deriv f x : ℝ) : ℂ)).HasTemperateGrowth)
     (hfLp : MemLp (fun x => (f x : ℂ)) ∞ (volume : Measure ℝ))
-    (hf'Lp : MemLp (fun x => (deriv f x : ℂ)) ∞ (volume : Measure ℝ))
+    (hf'Lp : MemLp (fun x => ((deriv f x : ℝ) : ℂ)) ∞ (volume : Measure ℝ))
     (ψ : continuumH2Domain1D) :
     (inner ℂ (l2MultiplicationOperator1D (realLInfMultiplier1D f hfLp) ψ.val)
       (continuumRealPotentialSchrodingerHamiltonian1D κ potential hV ψ)).im =
@@ -171,7 +181,7 @@ theorem localizedSchrodingerHamiltonian_im
   let F' := l2MultiplicationOperator1D (realLInfMultiplier1D (deriv f) hf'Lp)
   let V := l2MultiplicationOperator1D (realLInfMultiplier1D potential hV)
   let d := continuumH1Derivative1D u
-  have hderiv : deriv (fun x => (f x : ℂ)) = fun x => (deriv f x : ℂ) := by
+  have hderiv : deriv (fun x => (f x : ℂ)) = fun x => ((deriv f x : ℝ) : ℂ) := by
     funext x
     have hfd : DifferentiableAt ℝ f x := by
       have h := (hf.1.differentiable (by simp) x)
@@ -179,7 +189,9 @@ theorem localizedSchrodingerHamiltonian_im
       rw [← he]
       exact Complex.reCLM.differentiableAt.comp x h
     exact (hfd.hasDerivAt.ofReal_comp).deriv
-  obtain ⟨hm, hv⟩ := continuumH1Derivative1D_multiplication u _ _ hderiv hf hf' hfLp hf'Lp
+  obtain ⟨hm, hv⟩ := continuumH1Derivative1D_multiplication u
+    (fun x => (f x : ℂ)) (fun x => ((deriv f x : ℝ) : ℂ))
+    hderiv hf hf' hfLp hf'Lp
   let v : continuumSobolevDomain1D 1 := ⟨F ψ.val, hm⟩
   change continuumH1Derivative1D v = F' ψ.val + F d at hv
   have hgreen := continuumH2Laplacian1D_inner_eq_neg_inner_derivative v ψ
@@ -205,9 +217,9 @@ canonical `L²` weak derivative, not a Schwartz representative. -/
 theorem ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity
     (t : ℝ) (ψ : continuumH2Domain1D) (f : ℝ → ℝ)
     (hf : (fun x => (f x : ℂ)).HasTemperateGrowth)
-    (hf' : (fun x => (deriv f x : ℂ)).HasTemperateGrowth)
+    (hf' : (fun x => ((deriv f x : ℝ) : ℂ)).HasTemperateGrowth)
     (hfLp : MemLp (fun x => (f x : ℂ)) ∞ (volume : Measure ℝ))
-    (hf'Lp : MemLp (fun x => (deriv f x : ℂ)) ∞ (volume : Measure ℝ)) :
+    (hf'Lp : MemLp (fun x => ((deriv f x : ℝ) : ℂ)) ∞ (volume : Measure ℝ)) :
     HasDerivAt
       (fun τ => wholeSpaceSmearedProbabilityDensity1D f
         (fun x => evolution.propagator τ ψ.val x))
