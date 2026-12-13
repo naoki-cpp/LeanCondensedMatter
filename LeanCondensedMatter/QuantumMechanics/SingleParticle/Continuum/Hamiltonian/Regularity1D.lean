@@ -81,33 +81,34 @@ theorem mem_continuumSobolevDomain1D_one_iff (ψ : ContinuumL2Wavefunction1D) :
       (f := l2ToTemperedDistribution1D ψ)).mp hB
     rwa [show (2 : ℝ) + (-1) = 1 by norm_num] at h
 
-/-- A bounded smooth multiplier with bounded derivative preserves the first Sobolev domain. -/
-theorem l2MultiplicationOperator1D_mem_H1
-    (ψ : continuumSobolevDomain1D 1) (f g : ℝ → ℂ)
-    (hfg : deriv f = g)
-    (hf : f.HasTemperateGrowth) (hg : g.HasTemperateGrowth)
-    (hfLp : MemLp f ∞ (volume : Measure ℝ))
-    (hgLp : MemLp g ∞ (volume : Measure ℝ)) :
-    l2MultiplicationOperator1D (hfLp.toLp f) ψ.val ∈ continuumSobolevDomain1D 1 := by
-  subst g
-  exact (mem_continuumSobolevDomain1D_one_iff _).mpr
-    ⟨_, (l2ToTemperedDistribution1D_localized_weakDerivative ψ f hf hg hfLp hgLp).symm⟩
-
-/-- The product rule for the canonical Hilbert-space weak derivative. -/
+/-- A bounded smooth multiplier with bounded derivative preserves the first Sobolev domain
+and obeys the canonical weak-derivative product rule. -/
 theorem continuumH1Derivative1D_multiplication
     (ψ : continuumSobolevDomain1D 1) (f g : ℝ → ℂ)
     (hfg : deriv f = g)
     (hf : f.HasTemperateGrowth) (hg : g.HasTemperateGrowth)
     (hfLp : MemLp f ∞ (volume : Measure ℝ))
     (hgLp : MemLp g ∞ (volume : Measure ℝ)) :
-    continuumH1Derivative1D ⟨l2MultiplicationOperator1D (hfLp.toLp f) ψ.val,
-        l2MultiplicationOperator1D_mem_H1 ψ f g hfg hf hg hfLp hgLp⟩ =
-      l2MultiplicationOperator1D (hgLp.toLp g) ψ.val +
-        l2MultiplicationOperator1D (hfLp.toLp f) (continuumH1Derivative1D ψ) := by
+    ∃ h : l2MultiplicationOperator1D (hfLp.toLp f) ψ.val ∈ continuumSobolevDomain1D 1,
+      continuumH1Derivative1D ⟨l2MultiplicationOperator1D (hfLp.toLp f) ψ.val, h⟩ =
+        l2MultiplicationOperator1D (hgLp.toLp g) ψ.val +
+          l2MultiplicationOperator1D (hfLp.toLp f) (continuumH1Derivative1D ψ) := by
   subst g
+  let u := l2MultiplicationOperator1D (hfLp.toLp f) ψ.val
+  let v := l2MultiplicationOperator1D (hgLp.toLp (deriv f)) ψ.val +
+    l2MultiplicationOperator1D (hfLp.toLp f) (continuumH1Derivative1D ψ)
+  have h : ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D u) =
+      l2ToTemperedDistribution1D v := by
+    dsimp only [u, v]
+    rw [l2ToTemperedDistribution1D_multiplication f hf hfLp,
+      lineDeriv_smulLeftCLM_one _ f hf hg, map_add,
+      l2ToTemperedDistribution1D_multiplication (deriv f) hg hgLp,
+      l2ToTemperedDistribution1D_multiplication f hf hfLp,
+      l2ToTemperedDistribution1D_continuumH1Derivative1D]
+  refine ⟨(mem_continuumSobolevDomain1D_one_iff u).mpr ⟨v, h.symm⟩, ?_⟩
   apply l2ToTemperedDistribution1D_injective
   rw [l2ToTemperedDistribution1D_continuumH1Derivative1D]
-  exact l2ToTemperedDistribution1D_localized_weakDerivative ψ f hf hg hfLp hgLp
+  exact h
 
 /-- If an `L²` wavefunction has an `L²` distributional Laplacian, then it belongs to `H²`. -/
 theorem continuumMaximalLaplacianDomain1D_le_continuumH2Domain1D :

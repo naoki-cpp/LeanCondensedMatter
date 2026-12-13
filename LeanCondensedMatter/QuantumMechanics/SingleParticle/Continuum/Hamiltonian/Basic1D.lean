@@ -174,25 +174,6 @@ theorem l2ToTemperedDistribution1D_multiplication
     TemperedDistribution.smulLeftCLM ℂ f (ψ : 𝓢'(ℝ, ℂ))
   exact MeasureTheory.Lp.toTemperedDistribution_smul_eq hf hfLp ψ
 
-/-- Localization of an `H¹` state has a distributional weak derivative represented by
-`L²` multiplication operators. This is the product rule on the maximal weak-derivative
-domain, before identifying that domain with the order-one Bessel-potential submodule. -/
-theorem l2ToTemperedDistribution1D_localized_weakDerivative
-    (ψ : continuumSobolevDomain1D 1) (f : ℝ → ℂ)
-    (hf : f.HasTemperateGrowth) (hf' : (deriv f).HasTemperateGrowth)
-    (hfLp : MemLp f ∞ (volume : Measure ℝ))
-    (hf'Lp : MemLp (deriv f) ∞ (volume : Measure ℝ)) :
-    ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D
-      (l2MultiplicationOperator1D (hfLp.toLp f) ψ.val)) =
-      l2ToTemperedDistribution1D
-        (l2MultiplicationOperator1D (hf'Lp.toLp (deriv f)) ψ.val +
-          l2MultiplicationOperator1D (hfLp.toLp f) (continuumH1Derivative1D ψ)) := by
-  rw [l2ToTemperedDistribution1D_multiplication f hf hfLp,
-    lineDeriv_smulLeftCLM_one _ f hf hf', map_add,
-    l2ToTemperedDistribution1D_multiplication (deriv f) hf' hf'Lp,
-    l2ToTemperedDistribution1D_multiplication f hf hfLp,
-    l2ToTemperedDistribution1D_continuumH1Derivative1D]
-
 /-- The first weak derivative of an `H²` wavefunction itself belongs to `H¹`. -/
 theorem continuumH1Derivative1D_mem_H1_of_H2
     (ψ : continuumH2Domain1D) :
@@ -254,21 +235,14 @@ theorem l2ToTemperedDistribution1D_continuumH2Laplacian1D
   rw [l2ToTemperedDistribution1D_continuumH1Derivative1D,
     distribution_laplacian_eq_lineDeriv_one_twice]
 
-/-- Schrödinger action on the explicit `H²` domain for kinetic coefficient `κ` and an essentially
-bounded complex potential. -/
-noncomputable def continuumSchrodingerHamiltonianOnH2Domain1D
-    (κ : ℝ) (potential : ContinuumLInfMultiplier1D) :
-    continuumH2Domain1D →ₗ[ℂ] ContinuumL2Wavefunction1D :=
-  -(κ : ℂ) • continuumH2Laplacian1D +
-    (l2MultiplicationOperator1D potential).toLinearMap.comp continuumH2Domain1D.subtype
-
 /-- The one-dimensional Schrödinger Hamiltonian as a partial linear map on `L²`, with domain
 `H²(ℝ)` and bounded multiplication potential. -/
 noncomputable def continuumSchrodingerHamiltonian1D
     (κ : ℝ) (potential : ContinuumLInfMultiplier1D) :
     ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D where
   domain := continuumH2Domain1D
-  toFun := continuumSchrodingerHamiltonianOnH2Domain1D κ potential
+  toFun := -(κ : ℂ) • continuumH2Laplacian1D +
+    (l2MultiplicationOperator1D potential).toLinearMap.comp continuumH2Domain1D.subtype
 
 @[simp]
 theorem continuumSchrodingerHamiltonian1D_domain

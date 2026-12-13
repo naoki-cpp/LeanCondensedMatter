@@ -179,10 +179,9 @@ theorem localizedSchrodingerHamiltonian_im
       rw [← he]
       exact Complex.reCLM.differentiableAt.comp x h
     exact (hfd.hasDerivAt.ofReal_comp).deriv
-  let v : continuumSobolevDomain1D 1 :=
-    ⟨F ψ.val, l2MultiplicationOperator1D_mem_H1 u _ _ hderiv hf hf' hfLp hf'Lp⟩
-  have hv : continuumH1Derivative1D v = F' ψ.val + F d :=
-    continuumH1Derivative1D_multiplication u _ _ hderiv hf hf' hfLp hf'Lp
+  obtain ⟨hm, hv⟩ := continuumH1Derivative1D_multiplication u _ _ hderiv hf hf' hfLp hf'Lp
+  let v : continuumSobolevDomain1D 1 := ⟨F ψ.val, hm⟩
+  change continuumH1Derivative1D v = F' ψ.val + F d at hv
   have hgreen := continuumH2Laplacian1D_inner_eq_neg_inner_derivative v ψ
   change inner ℂ (F ψ.val) (continuumH2Laplacian1D ψ) =
     -inner ℂ (continuumH1Derivative1D v) d at hgreen
