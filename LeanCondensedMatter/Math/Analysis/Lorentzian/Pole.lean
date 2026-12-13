@@ -96,20 +96,6 @@ private theorem continuousOn_regularFactorErrorIntegrand
   unfold regularFactorErrorIntegrand regularFactorError
   exact hkernelComplex.continuousOn.mul herror
 
-private theorem intervalIntegrable_regularFactorErrorIntegrand
-    (factor : ℝ × ℝ → ℂ) (radius broadening : ℝ)
-    (hradius : 0 ≤ radius)
-    (hslice : ContinuousOn (fun offset : ℝ => factor (offset, broadening))
-      (Set.Icc (-radius) radius))
-    (hbroadening : broadening ≠ 0) :
-    IntervalIntegrable
-      (regularFactorErrorIntegrand factor broadening)
-      MeasureTheory.volume (-radius) radius := by
-  have hab : -radius ≤ radius := by linarith
-  exact
-    (continuousOn_regularFactorErrorIntegrand
-      factor radius broadening hslice hbroadening).intervalIntegrable_of_Icc hab
-
 private theorem norm_integral_spectralKernel_mul_regularFactorError_le
     (factor : ℝ × ℝ → ℂ) (innerRadius broadening tolerance : ℝ)
     (hinner : 0 ≤ innerRadius) (hbroadening : 0 < broadening)
@@ -415,8 +401,9 @@ private theorem integral_spectralKernel_mul_eq_error_add_mass_smul_pole
       regularFactorErrorIntegral factor radius broadening +
         (∫ offset in -radius..radius,
           spectralKernel offset broadening) • factor (0, 0) := by
-  have herrorInt := intervalIntegrable_regularFactorErrorIntegrand
-    factor radius broadening hradius hslice hbroadening
+  have herrorInt := (continuousOn_regularFactorErrorIntegrand
+    factor radius broadening hslice hbroadening).intervalIntegrable_of_Icc
+      (μ := MeasureTheory.volume) (neg_le_self hradius)
   have hkernelCont :=
     continuous_spectralKernel_fixed_broadening broadening hbroadening
   have hpoleInt : IntervalIntegrable
