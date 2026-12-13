@@ -40,25 +40,25 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
     {ExternalLabel InternalLabel : Type*} :
     ExternalInsertion.ConnectedBlockFamily (ExternalLabel := ExternalLabel)
           (InternalLabel := InternalLabel) π σ ≃
-      {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
-          (Finset.univ : Finset (Fin N)) // HasNoVacuumComponent d.vertexGraph} //
-        d.1.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven σ) Finset.univ} := by
+      {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N
+          (Finset.univ : Finset (Fin N)) //
+        d.vertexGraph.componentPartition = ExternalInsertion.vertexPartition π heven σ Finset.univ} := by
   classical
   let S : Finset (Fin N) := Finset.univ
   refine Equiv.ofBijective
-    (fun F => ⟨⟨(ExternalInsertion.assembleDiagram π heven σ) S (fun B => (F B).1),
-      (ExternalInsertion.hasNoVacuumComponent_assembleDiagram π heven σ) S (fun B => (F B).1) (fun B => (F B).2)⟩,
-      (ExternalInsertion.componentPartition_assembleDiagram π heven σ) S (fun B => (F B).1) (fun B => (F B).2)⟩) ?_
+    (fun F => ⟨ExternalInsertion.assembleDiagram π heven σ S (fun B => (F B).1),
+      ExternalInsertion.componentPartition_assembleDiagram π heven σ S (fun B => (F B).1) (fun B => (F B).2)⟩) ?_
   constructor
   · intro F G h
     have hd :
         (ExternalInsertion.assembleDiagram π heven σ) S (fun B => (F B).1) =
           (ExternalInsertion.assembleDiagram π heven σ) S (fun B => (G B).1) :=
-      congrArg (fun d => d.1.1) h
+      congrArg Subtype.val h
     have hf := (ExternalInsertion.assembleDiagram_injective π heven σ) S hd
     funext B
     exact Subtype.ext (congrFun hf B)
-  · rintro ⟨⟨d, hVac⟩, hlayout⟩
+  · rintro ⟨d, hlayout⟩
+    have hVac := ExternalInsertion.hasNoVacuumComponent_of_partition_eq π heven σ S d.vertexGraph hlayout
     let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
     let parts := VertexDiagram.componentDecompositionEquiv D
     have hπ : parts.1 = d.vertexGraph.componentPartition :=
@@ -166,7 +166,7 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
       intro u v
       exact (SimpleGraph.Iso.reachable_iff (φ := iso) (u := u) (v := v)).mp
         ((parts.2 (c B)).2.1 (iso u) (iso v))
-    · exact Subtype.ext (Subtype.ext hRound)
+    · exact Subtype.ext hRound
 
 end
 
@@ -207,8 +207,9 @@ noncomputable def ExternalInsertion.fixedPartitionPhysicalSizeShuffleEquiv
   let zOf (d : P) := e (owner d)
   let fiberEquiv (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N) :
       {d : P // zOf d = z} ≃
-        {v : V // v.1.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven z.2) S} :=
-    { toFun := fun d => ⟨d.1.1, by
+        {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S //
+          d.vertexGraph.componentPartition = ExternalInsertion.vertexPartition π heven z.2 S} :=
+    { toFun := fun d => ⟨d.1.1.1, by
         let p := d.1
         have ho : owner p = (fun i => (z.2.slotEquiv.symm i).1) := by
           have h := congrArg e.symm d.2
@@ -237,15 +238,15 @@ noncomputable def ExternalInsertion.fixedPartitionPhysicalSizeShuffleEquiv
         exact ⟨fun h => congrArg (reindex p) (Subtype.ext h),
           fun h => congrArg Subtype.val ((reindex p).injective h)⟩⟩
       invFun := fun v => by
-        have hp := ExternalInsertion.externalComponentPartition_eq π heven z.2 S v.1.1.vertexGraph v.2
-        let p : P := ⟨v.1, hp⟩
+        have hp := ExternalInsertion.externalComponentPartition_eq π heven z.2 S v.1.vertexGraph v.2
+        let p : P := ⟨⟨v.1, ExternalInsertion.hasNoVacuumComponent_of_partition_eq π heven z.2 S v.1.vertexGraph v.2⟩, hp⟩
         have ho : owner p = (fun i => (z.2.slotEquiv.symm i).1) := by
           funext i
           apply Subtype.ext
           change ((reindex p (component p (Sum.inr ⟨i, Finset.mem_univ i⟩))) :
             Finset (Fin (2 * E))) = _
           rw [hproj]
-          change (v.1.1.vertexGraph.componentPartition.part
+          change (v.1.vertexGraph.componentPartition.part
             (Sum.inr ⟨i, Finset.mem_univ i⟩)).toLeft = _
           rw [v.2, (ExternalInsertion.vertexPartition_part_toLeft π heven z.2), (ExternalInsertion.vertexEquiv_interaction π heven z.2)]
           rfl
