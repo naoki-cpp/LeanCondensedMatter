@@ -382,6 +382,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {A : Type u_1} {R : Type u_2} [inst : Semigroup A] (trace : A → R),\n  (∀ (X Y : A), trace (X * Y) = trace (Y * X)) →\n    ∀ (target measured source perturbation : A),\n      Algebra.projectorBlockTrace trace target measured source perturbation =\n        Algebra.projectorBlockTrace trace source perturbation target measured",
+    "standardAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Algebra.projectorBlockTrace_swap",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+    "externalAxioms": [],
+    "docString": "Cyclicity exchanges the two ordered blocks without complex conjugation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
+      "QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature",
+      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
+      "QuantumTheory.Models.RashbaExchange.bastinBandPairContribution_diagonal_swap",
+      "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
+      "QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature",
+      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
+      "QuantumTheory.Models.RashbaExchange.bastinBandPairContribution_diagonal_swap",
+      "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
+    ],
+    "compiledConsumerCount": 5,
+    "axioms": [],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {K : Type u_1} {A : Type u_2} [inst : Field K] [inst_1 : Ring A] [inst_2 : Algebra K A] [CharZero K] (H : A)\n  (E ε s : K),\n  E ≠ 0 →\n    H * H = E ^ 2 • 1 →\n      s ^ 2 = 1 → (ε • 1 + H) * (1 / 2) • (1 + (s / E) • H) = (ε + s * E) • (1 / 2) • (1 + (s / E) • H)",
     "standardAxioms": [
       "Classical.choice",
@@ -1274,8 +1316,52 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ : κ)\n  (n : ι), (data.berryConnection μ n n).im = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "BerryGeometry.PointwiseEigenbasisData.berryConnection_diagonal_im_eq_zero",
+    "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
+    "externalAxioms": [],
+    "docString": "A diagonal Berry connection is real, expressed as vanishing imaginary part.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.diagonal_innerProduct_im_eq_zero"
+    ],
+    "dependencies": [
+      "BerryGeometry.PointwiseEigenbasisData.star_berryConnection"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.diagonal_innerProduct_im_eq_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ : κ)\n  {m n : ι},\n  m ≠ n →\n    data.energy m ≠ data.energy n →\n      data.berryConnection μ m n =\n        Complex.I * data.hamiltonianDerivativeMatrixElement μ m n / ↑(data.energy n - data.energy m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1287,15 +1373,15 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "BerryGeometry.PointwiseEigenbasisData.berryConnection_diagonal_im_eq_zero",
+    "name": "BerryGeometry.PointwiseEigenbasisData.berryConnection_offDiagonal_eq",
     "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
     "externalAxioms": [],
-    "docString": "A diagonal Berry connection is real, expressed as vanishing imaginary part.",
+    "docString": "Off-diagonal Berry connection from the differentiated eigenpair equation.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "BerryGeometry.PointwiseEigenbasisData.star_berryConnection"
+      "BerryGeometry.PointwiseEigenbasisData.inner_eigenvectorDerivative_eq_div"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -1398,94 +1484,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ : κ)\n  {m n : ι},\n  m ≠ n →\n    data.energy m ≠ data.energy n →\n      data.berryConnection μ m n =\n        Complex.I * data.hamiltonianDerivativeMatrixElement μ m n / ↑(data.energy n - data.energy m)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "BerryGeometry.PointwiseEigenbasisData.bornFock_berryConnection",
-    "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
-    "externalAxioms": [],
-    "docString": "Born--Fock formula in Berry-connection form.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "BerryGeometry.PointwiseEigenbasisData.bornFock_inner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ : κ)\n  {m n : ι},\n  m ≠ n →\n    data.energy m ≠ data.energy n →\n      inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative μ n) =\n        data.hamiltonianDerivativeMatrixElement μ m n / ↑(data.energy n - data.energy m)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "BerryGeometry.PointwiseEigenbasisData.bornFock_inner",
-    "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
-    "externalAxioms": [],
-    "docString": "Born--Fock off-diagonal eigenvector-derivative formula in parameter direction `μ`.\n\nThe nondegeneracy needed for division by the level spacing is an explicit theorem hypothesis rather\nthan a global restriction on `PointwiseEigenbasisData`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "BerryGeometry.PointwiseEigenbasisData.bornFock_berryConnection",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
-    ],
-    "dependencies": [
-      "BerryGeometry.PointwiseEigenbasisData.inner_hamiltonian_right"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "BerryGeometry.PointwiseEigenbasisData.bornFock_berryConnection",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
-      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ : κ)\n  (n : ι), ↑(data.energyDerivative μ n) = data.hamiltonianDerivativeMatrixElement μ n n",
     "standardAxioms": [
       "Classical.choice",
@@ -1526,6 +1524,54 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (μ : κ)\n  {m n : ι},\n  m ≠ n →\n    data.energy m ≠ data.energy n →\n      inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative μ n) =\n        data.hamiltonianDerivativeMatrixElement μ m n / ↑(data.energy n - data.energy m)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "BerryGeometry.PointwiseEigenbasisData.inner_eigenvectorDerivative_eq_div",
+    "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
+    "externalAxioms": [],
+    "docString": "First-order nondegenerate perturbation formula for the off-diagonal eigenvector derivative in parameter direction `μ`.\n\nThe nondegeneracy needed for division by the level spacing is an explicit theorem hypothesis rather\nthan a global restriction on `PointwiseEigenbasisData`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "BerryGeometry.PointwiseEigenbasisData.berryConnection_offDiagonal_eq",
+      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
+      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
+    ],
+    "dependencies": [
+      "BerryGeometry.PointwiseEigenbasisData.inner_hamiltonian_right"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "BerryGeometry.PointwiseEigenbasisData.berryConnection_offDiagonal_eq",
+      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
+      "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] {κ : Type u_3} (data : BerryGeometry.PointwiseEigenbasisData κ ι H) (m : ι)\n  (x : H), inner ℂ (data.eigenbasis m) (data.hamiltonian x) = ↑(data.energy m) * inner ℂ (data.eigenbasis m) x",
     "standardAxioms": [
       "Classical.choice",
@@ -1545,8 +1591,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "BerryGeometry.PointwiseEigenbasisData.bornFock_inner",
-      "BerryGeometry.PointwiseEigenbasisData.hellmannFeynman"
+      "BerryGeometry.PointwiseEigenbasisData.hellmannFeynman",
+      "BerryGeometry.PointwiseEigenbasisData.inner_eigenvectorDerivative_eq_div"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.inner_hamiltonian_right_of_eigenbasis"
@@ -1554,8 +1600,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "BerryGeometry.PointwiseEigenbasisData.bornFock_inner",
-      "BerryGeometry.PointwiseEigenbasisData.hellmannFeynman"
+      "BerryGeometry.PointwiseEigenbasisData.hellmannFeynman",
+      "BerryGeometry.PointwiseEigenbasisData.inner_eigenvectorDerivative_eq_div"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -11013,7 +11059,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ι : Type u_1} {β : ι → Type u_2} (P : Combinatorics.PairingOn ((i : ι) × β i))\n  (h : ∀ (x : (i : ι) × β i), (P.partner x).fst = x.fst),\n  Combinatorics.PairingOn.sigmaCongrRight (P.sigmaFiberPairing h) = P",
     "standardAxioms": [
       "Classical.choice",
@@ -11021,7 +11067,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -11032,9 +11078,7 @@
     "docString": "A pairing which preserves the indices of a dependent sum is precisely\nthe disjoint union of its restrictions to the individual fibers.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.PairingOn.ext",
       "Combinatorics.PairingOn.sigmaCongrRight_partner",
@@ -11042,10 +11086,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11547,8 +11589,7 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairing_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -11571,10 +11612,9 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_pairing_partner",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.orderedDataEquiv_partner_componentOrderedLegEquiv",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram.0.Combinatorics.VertexDiagram.reassemble_partner",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
     ],
-    "compiledConsumerCount": 19,
+    "compiledConsumerCount": 18,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -11962,18 +12002,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.PairingOn.vertexGraph_componentBlockOn_partner",
-      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
+      "Combinatorics.PairingOn.vertexGraph_componentBlock_partner"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13051,7 +13089,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -13063,8 +13101,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.VertexDiagram.restrictComponent_isConnected",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected"
     ],
     "dependencies": [
       "Combinatorics.VertexDiagram.restrictComponent_partner"
@@ -13072,10 +13109,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.restrictComponent_isConnected",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
+      "Combinatorics.VertexDiagram.restrictComponent_isConnected"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13089,7 +13125,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {α : Type u_1} {Label : Type u_2} {Leg : Label → Type u_3} {S : Finset α} [inst : DecidableEq α]\n  (d : Combinatorics.VertexDiagram Leg S) {B : Finset α} (hB : B ∈ d.vertexGraph.componentPartitionOn.parts),\n  (d.restrictComponent hB).IsConnected",
     "standardAxioms": [
       "Classical.choice",
@@ -13097,7 +13133,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -13108,9 +13144,7 @@
     "docString": "Restriction to a connected-component block is connected. This applies\nalso to an isolated zero-leg vertex.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
-    ],
+    "dependents": [],
     "dependencies": [
       "Combinatorics.VertexDiagram.restrictComponent_adj_iff",
       "SimpleGraph.componentBlockOn_eq_of_reachable",
@@ -13119,10 +13153,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20418,9 +20450,12 @@
     "directWrapperOf": null,
     "dependents": [
       "BerryGeometry.projectorCurvatureComplex_isSelfAdjoint",
-      "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_swap",
+      "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
+      "QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
-      "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_swap",
+      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
+      "QuantumTheory.Models.RashbaExchange.bastinBandPairContribution_diagonal_swap",
+      "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII",
       "QuantumTheory.Transport.regularizedStredaIITraceKernel_swap",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
@@ -20435,9 +20470,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "BerryGeometry.projectorCurvatureComplex_isSelfAdjoint",
-      "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_swap",
+      "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
+      "QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral_eq_radialCoefficient",
-      "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_swap",
+      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
+      "QuantumTheory.Models.RashbaExchange.bastinBandPairContribution_diagonal_swap",
+      "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII",
       "QuantumTheory.Transport.regularizedStredaIITraceKernel_swap",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
@@ -20445,7 +20483,7 @@
       "QuantumTheory.Transport.twoGreenVertexTraceKernel_sameSide_swap",
       "_private.LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin.0.QuantumTheory.Transport.finiteProjectorTraceDoubleSum"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25531,17 +25569,17 @@
     "name": "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
     "module": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Independence",
     "externalAxioms": [],
-    "docString": "Mixed cumulants vanish across independent regions (Speed, 1983). In the moment\nexpansion, refinements of the two-region partition reproduce the factorized moment.\nEvery other proper partition has a mixed block, whose cumulant vanishes inductively.",
+    "docString": "Mixed cumulants vanish across independent regions (Speed, 1983).\nThe cumulant function with mixed blocks set to zero reconstructs the same moments,\nso uniqueness of the moment transform identifies it with the original cumulants.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "Finpartition.cumulantFromMoment_eq_zero_of_isIndependentAcross"
     ],
     "dependencies": [
+      "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
       "Finpartition.momentFromCumulant_cumulantFromMoment",
+      "Finpartition.momentFromCumulant_empty",
       "Finpartition.momentFromCumulant_eq_sum",
-      "Finpartition.part_ssubset_of_ne_top",
-      "Finpartition.partitionProduct_top",
       "Finpartition.sum_Iic_partitionProduct_eq"
     ],
     "crossModuleDirectWrapper": false,
@@ -25732,6 +25770,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.momentFromCumulant_cumulantFromMoment",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
     ],
@@ -25742,10 +25781,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.momentFromCumulant_cumulantFromMoment",
       "Finpartition.weightedCumulantFromMoment_eq_of_moment_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25816,7 +25856,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -25828,6 +25868,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
     "dependencies": [
@@ -25836,9 +25877,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.momentFromCumulant_eq_of_card_recurrence"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26319,7 +26361,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
       "Finpartition.weightedPartitionSum_eq_of_proper_zero"
     ],
@@ -26327,11 +26368,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.eq_on_nonempty_of_weightedPartitionSum_eq",
       "Finpartition.weightedPartitionSum_eq_of_proper_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26533,7 +26573,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
       "Finpartition.weightedPartitionSum_eq_sum_proper_add_top"
     ],
@@ -26541,11 +26580,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Finpartition.cumulantFromMoment_eq_zero_of_straddles",
       "Finpartition.cumulantFromMoment_momentFromCumulant",
       "Finpartition.weightedPartitionSum_eq_sum_proper_add_top"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28508,6 +28546,7 @@
     "dependents": [
       "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
       "Finsupp.diagonalOperator_single",
+      "Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection",
       "Finsupp.lie_diagonalOperator_single_apply",
       "SecondQuantization.Common.matrixCoeff_diagonalEvolution_comp"
     ],
@@ -28517,10 +28556,11 @@
     "compiledConsumers": [
       "Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply",
       "Finsupp.diagonalOperator_single",
+      "Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection",
       "Finsupp.lie_diagonalOperator_single_apply",
       "SecondQuantization.Common.matrixCoeff_diagonalEvolution_comp"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -28728,6 +28768,50 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential.0.SecondQuantization.Common.continuousDiagonalHamiltonian_basis_apply"
     ],
     "compiledConsumerCount": 20,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_2} {K : Type u_3} {Grade : Type u_4} [inst : Field K] [inst_1 : DecidableEq Grade]\n  (g : Config → Grade) (a : Grade → K),\n  Function.Injective a →\n    ∀ (n : Grade), Module.End.eigenspace (Finsupp.diagonalOperator (a ∘ g)) (a n) = (Finsupp.fiberProjection g n).range",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+    "externalAxioms": [],
+    "docString": "For an injectively labelled diagonal operator, the eigenspace at a label is the range\nof the corresponding coordinate projection. No finite-index hypothesis is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.eigenspace_totalNumberOperator"
+    ],
+    "dependencies": [
+      "Finsupp.diagonalOperator_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.eigenspace_totalNumberOperator"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -66888,7 +66972,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.ScalarImpurityParameters) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  broadening ≠ 0 →\n    disorderStrength = params.impurityDensity * params.impurityStrength ^ 2 →\n      ↑(params.impurityDensity * params.impurityStrength ^ 2) •\n          QuantumTheory.Models.MassiveDirac.matrixOperator\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenLoopMatrix side v m probeEnergy\n              broadening 0 hbar pMax) =\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator v m probeEnergy\n          (side.regulator broadening) disorderStrength hbar pMax",
+    "statement": "∀ (params : QuantumTheory.Models.MassiveDirac.ScalarImpurityParameters) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  broadening ≠ 0 →\n    disorderStrength = params.impurityDensity * params.impurityStrength ^ 2 →\n      ↑(params.impurityDensity * params.impurityStrength ^ 2) •\n          Matrix.toEuclideanCLM\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenLoopMatrix side v m probeEnergy\n              broadening 0 hbar pMax) =\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator v m probeEnergy\n          (side.regulator broadening) disorderStrength hbar pMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67709,8 +67793,9 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature"
     ],
     "dependencies": [
+      "Algebra.projectorBlockTrace_swap",
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
       "QuantumTheory.Models.MassiveDirac.berryCurvature_oppositeBand",
-      "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_swap",
       "QuantumTheory.Models.MassiveDirac.interbandEnergyGap_oppositeBand",
       "QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_pointwiseBerryCurvature",
@@ -67737,7 +67822,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (band : QuantumTheory.TwoBand) (e v m p : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m p 0 ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.currentBandBlockTrace 0 1 band.oppositeBand band e v m p 0 =\n      ↑(e ^ 2) * ↑(band.bandSign * m * v ^ 2 / QuantumTheory.Models.MassiveDirac.energy v m p 0) * Complex.I",
+    "statement": "∀ (band : QuantumTheory.TwoBand) (e v m p : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m p 0 ≠ 0 →\n    Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n        (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band v m p 0)\n        (QuantumTheory.Models.MassiveDirac.currentOperator 0 e v)\n        (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band.oppositeBand v m p 0)\n        (QuantumTheory.Models.MassiveDirac.currentOperator 1 e v) =\n      ↑(e ^ 2) * ↑(band.bandSign * m * v ^ 2 / QuantumTheory.Models.MassiveDirac.energy v m p 0) * Complex.I",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -68012,10 +68097,11 @@
       "QuantumTheory.Models.MassiveDirac.cleanInterbandBastinPairLimitDensity_eq"
     ],
     "dependencies": [
+      "Algebra.projectorBlockTrace_swap",
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_apply",
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_eq_rankOne_pointwiseEigenbasis",
       "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_swap",
       "QuantumTheory.Models.MassiveDirac.currentOperator_eq_charge_smul_velocityOperator"
     ],
     "crossModuleDirectWrapper": false,
@@ -68207,7 +68293,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (denominator energy mass : ℂ) (v p θ : ℝ),\n  QuantumTheory.Models.MassiveDirac.matrixOperator\n      ((denominator⁻¹ * energy) • 1 +\n            (denominator⁻¹ * ↑(v * (p * Real.cos θ))) • QuantumTheory.Models.MassiveDirac.sigmaX +\n          (denominator⁻¹ * ↑(v * (p * Real.sin θ))) • QuantumTheory.Models.MassiveDirac.sigmaY +\n        (denominator⁻¹ * mass) • QuantumTheory.Models.MassiveDirac.sigmaZ) =\n    QuantumTheory.Models.MassiveDirac.polarPauliOperator (denominator⁻¹ * energy) (denominator⁻¹ * ↑(v * p))\n      (denominator⁻¹ * mass) θ",
+    "statement": "∀ (denominator energy mass : ℂ) (v p θ : ℝ),\n  Matrix.toEuclideanCLM\n      ((denominator⁻¹ * energy) • 1 +\n            (denominator⁻¹ * ↑(v * (p * Real.cos θ))) • QuantumTheory.Models.MassiveDirac.sigmaX +\n          (denominator⁻¹ * ↑(v * (p * Real.sin θ))) • QuantumTheory.Models.MassiveDirac.sigmaY +\n        (denominator⁻¹ * mass) • QuantumTheory.Models.MassiveDirac.sigmaZ) =\n    QuantumTheory.Models.MassiveDirac.polarPauliOperator (denominator⁻¹ * energy) (denominator⁻¹ * ↑(v * p))\n      (denominator⁻¹ * mass) θ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69903,7 +69989,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (μ ν : Fin 2) (band : QuantumTheory.TwoBand) (e v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.currentBandBlockTrace μ ν band band.oppositeBand e v m px py =\n    ↑(e ^ 2) * QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator μ ν band v m px py",
+    "statement": "∀ (μ ν : Fin 2) (band : QuantumTheory.TwoBand) (e v m px py : ℝ),\n  Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n      (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band.oppositeBand v m px py)\n      (QuantumTheory.Models.MassiveDirac.currentOperator μ e v)\n      (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band v m px py)\n      (QuantumTheory.Models.MassiveDirac.currentOperator ν e v) =\n    ↑(e ^ 2) *\n      Algebra.projectorBlockTrace Matrix.trace\n        (QuantumTheory.Models.MassiveDirac.bandProjector band.oppositeBand v m px py)\n        (QuantumTheory.Models.MassiveDirac.velocity μ v)\n        (QuantumTheory.Models.MassiveDirac.bandProjector band v m px py)\n        (QuantumTheory.Models.MassiveDirac.velocity ν v)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69935,54 +70021,6 @@
       "QuantumTheory.Models.MassiveDirac.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_pointwiseBerryCurvature"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (μ ν : Fin 2) (source target : QuantumTheory.TwoBand) (e v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.currentBandBlockTrace ν μ source target e v m px py =\n    QuantumTheory.Models.MassiveDirac.currentBandBlockTrace μ ν target source e v m px py",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_swap",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral",
-    "externalAxioms": [],
-    "docString": "Reversing the current order exchanges the source and target band labels.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature",
-      "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq"
-    ],
-    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -77289,7 +77327,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  broadening ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftOperator side v m px py probeEnergy broadening\n        disorderStrength hbar pMax =\n      QuantumTheory.Models.MassiveDirac.matrixOperator\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix side v m px py probeEnergy\n          broadening disorderStrength hbar pMax)",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  broadening ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftOperator side v m px py probeEnergy broadening\n        disorderStrength hbar pMax =\n      Matrix.toEuclideanCLM\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix side v m px py probeEnergy\n          broadening disorderStrength hbar pMax)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -77517,7 +77555,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy regulator pMax : ℝ),\n  regulator ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornGreenIntegralOfRegulator v m probeEnergy regulator pMax =\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar v m probeEnergy regulator pMax •\n          1 +\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z v m probeEnergy regulator pMax •\n          QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (v m probeEnergy regulator pMax : ℝ),\n  regulator ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornGreenIntegralOfRegulator v m probeEnergy regulator pMax =\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar v m probeEnergy regulator pMax •\n          1 +\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z v m probeEnergy regulator pMax •\n          Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78063,7 +78101,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  broadening ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergy side v m probeEnergy broadening\n        disorderStrength hbar pMax =\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar side v m probeEnergy broadening\n            disorderStrength hbar pMax •\n          1 +\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side v m probeEnergy broadening disorderStrength\n            hbar pMax •\n          QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ),\n  broadening ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergy side v m probeEnergy broadening\n        disorderStrength hbar pMax =\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar side v m probeEnergy broadening\n            disorderStrength hbar pMax •\n          1 +\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side v m probeEnergy broadening disorderStrength\n            hbar pMax •\n          Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78200,7 +78238,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (μ ν : Fin 2) (band : QuantumTheory.TwoBand) (v m px py : ℝ)\n  (hE : QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0),\n  QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator μ ν band v m px py =\n    (QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData v m px py hE).hamiltonianDerivativeMatrixElement μ\n        band.oppositeBand band *\n      (QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData v m px py hE).hamiltonianDerivativeMatrixElement ν band\n        band.oppositeBand",
+    "statement": "∀ (μ ν : Fin 2) (band : QuantumTheory.TwoBand) (v m px py : ℝ)\n  (hE : QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0),\n  Algebra.projectorBlockTrace Matrix.trace (QuantumTheory.Models.MassiveDirac.bandProjector band.oppositeBand v m px py)\n      (QuantumTheory.Models.MassiveDirac.velocity μ v) (QuantumTheory.Models.MassiveDirac.bandProjector band v m px py)\n      (QuantumTheory.Models.MassiveDirac.velocity ν v) =\n    (QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData v m px py hE).hamiltonianDerivativeMatrixElement μ\n        band.oppositeBand band *\n      (QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData v m px py hE).hamiltonianDerivativeMatrixElement ν band\n        band.oppositeBand",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78246,7 +78284,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (band : QuantumTheory.TwoBand) (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator 0 1 band v m px py =\n      -↑(v ^ 4 * px * py / QuantumTheory.Models.MassiveDirac.energy v m px py ^ 2) -\n        ↑(band.bandSign * m * v ^ 2 / QuantumTheory.Models.MassiveDirac.energy v m px py) * Complex.I",
+    "statement": "∀ (band : QuantumTheory.TwoBand) (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0 →\n    Algebra.projectorBlockTrace Matrix.trace\n        (QuantumTheory.Models.MassiveDirac.bandProjector band.oppositeBand v m px py)\n        (QuantumTheory.Models.MassiveDirac.velocity 0 v)\n        (QuantumTheory.Models.MassiveDirac.bandProjector band v m px py)\n        (QuantumTheory.Models.MassiveDirac.velocity 1 v) =\n      -↑(v ^ 4 * px * py / QuantumTheory.Models.MassiveDirac.energy v m px py ^ 2) -\n        ↑(band.bandSign * m * v ^ 2 / QuantumTheory.Models.MassiveDirac.energy v m px py) * Complex.I",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78504,7 +78542,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py =\n    ↑(v * px) • QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaX +\n        ↑(v * py) • QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaY +\n      ↑m • QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py =\n    ↑(v * px) • Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaX +\n        ↑(v * py) • Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaY +\n      ↑m • Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78565,7 +78603,7 @@
     "name": "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
     "externalAxioms": [],
-    "docString": "Transporting the Hermitian Hamiltonian through `Matrix.toEuclideanCLM` gives a self-adjoint\nbounded operator.",
+    "docString": "Transporting the Hermitian Hamiltonian through `(Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))` gives a self-adjoint\nbounded operator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -79060,7 +79098,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (coefficients : Fin 2 → ℂ),\n  QuantumTheory.Models.MassiveDirac.inPlanePauliVertexOperator coefficients =\n    QuantumTheory.Models.MassiveDirac.matrixOperator\n      (coefficients 0 • QuantumTheory.Models.MassiveDirac.sigmaX +\n        coefficients 1 • QuantumTheory.Models.MassiveDirac.sigmaY)",
+    "statement": "∀ (coefficients : Fin 2 → ℂ),\n  QuantumTheory.Models.MassiveDirac.inPlanePauliVertexOperator coefficients =\n    Matrix.toEuclideanCLM\n      (coefficients 0 • QuantumTheory.Models.MassiveDirac.sigmaX +\n        coefficients 1 • QuantumTheory.Models.MassiveDirac.sigmaY)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -79697,7 +79735,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m px py probeEnergy regulator : ℝ),\n  QuantumTheory.Models.MassiveDirac.inversionSymmetrizedPauliGreenOperatorOfRegulator v m px py probeEnergy regulator =\n    QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator • 1 +\n      QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m px py\n          probeEnergy regulator •\n        QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (v m px py probeEnergy regulator : ℝ),\n  QuantumTheory.Models.MassiveDirac.inversionSymmetrizedPauliGreenOperatorOfRegulator v m px py probeEnergy regulator =\n    QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator • 1 +\n      QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m px py\n          probeEnergy regulator •\n        Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -81572,7 +81610,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening hbar pMax : ℝ),\n  broadening ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.matrixOperator\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenLoopMatrix side v m probeEnergy broadening\n          0 hbar pMax) =\n      ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) •\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornGreenIntegralOfRegulator v m probeEnergy\n          (side.regulator broadening) pMax",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening hbar pMax : ℝ),\n  broadening ≠ 0 →\n    Matrix.toEuclideanCLM\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenLoopMatrix side v m probeEnergy broadening\n          0 hbar pMax) =\n      ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) •\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornGreenIntegralOfRegulator v m probeEnergy\n          (side.regulator broadening) pMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -82473,7 +82511,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m px py probeEnergy regulator : ℝ),\n  QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m px py probeEnergy regulator +\n      QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m (-px) (-py) probeEnergy regulator =\n    2 •\n      (QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator • 1 +\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m px py\n            probeEnergy regulator •\n          QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaZ)",
+    "statement": "∀ (v m px py probeEnergy regulator : ℝ),\n  QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m px py probeEnergy regulator +\n      QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m (-px) (-py) probeEnergy regulator =\n    2 •\n      (QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator • 1 +\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m px py\n            probeEnergy regulator •\n          Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -82562,7 +82600,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m p θ probeEnergy regulator : ℝ),\n  QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m (p * Real.cos θ) (p * Real.sin θ) probeEnergy\n      regulator =\n    QuantumTheory.Models.MassiveDirac.inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator +\n        ↑(Real.cos θ) •\n          QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n              probeEnergy regulator •\n            QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaX +\n      ↑(Real.sin θ) •\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n            probeEnergy regulator •\n          QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaY",
+    "statement": "∀ (v m p θ probeEnergy regulator : ℝ),\n  QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m (p * Real.cos θ) (p * Real.sin θ) probeEnergy\n      regulator =\n    QuantumTheory.Models.MassiveDirac.inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator +\n        ↑(Real.cos θ) •\n          QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n              probeEnergy regulator •\n            Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaX +\n      ↑(Real.sin θ) •\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n            probeEnergy regulator •\n          Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaY",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -84094,7 +84132,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (band : QuantumTheory.TwoBand) (e v m px py radius broadening : ℝ),\n  broadening ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral band e v m px py radius broadening =\n      QuantumTheory.Transport.interbandBastinPoleIntegral\n        (QuantumTheory.Models.MassiveDirac.interbandEnergyGap band v m px py)\n        (QuantumTheory.Models.MassiveDirac.currentBandBlockTrace 0 1 band.oppositeBand band e v m px py)\n        (QuantumTheory.Models.MassiveDirac.currentBandBlockTrace 1 0 band.oppositeBand band e v m px py) radius\n        broadening",
+    "statement": "∀ (band : QuantumTheory.TwoBand) (e v m px py radius broadening : ℝ),\n  broadening ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.targetCenteredInterbandBastinPairIntegral band e v m px py radius broadening =\n      QuantumTheory.Transport.interbandBastinPoleIntegral\n        (QuantumTheory.Models.MassiveDirac.interbandEnergyGap band v m px py)\n        (Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n          (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band v m px py)\n          (QuantumTheory.Models.MassiveDirac.currentOperator 0 e v)\n          (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band.oppositeBand v m px py)\n          (QuantumTheory.Models.MassiveDirac.currentOperator 1 e v))\n        (Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n          (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band v m px py)\n          (QuantumTheory.Models.MassiveDirac.currentOperator 1 e v)\n          (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band.oppositeBand v m px py)\n          (QuantumTheory.Models.MassiveDirac.currentOperator 0 e v))\n        radius broadening",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -84163,8 +84201,9 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_radialInterbandPoleIntegrand"
     ],
     "dependencies": [
+      "Algebra.projectorBlockTrace_swap",
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
       "QuantumTheory.Models.MassiveDirac.bastinXYBandBlockTrace_opposite_source_radial",
-      "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_swap",
       "QuantumTheory.Transport.SpectralSide.regulator_advanced",
       "QuantumTheory.Transport.SpectralSide.regulator_retarded",
       "QuantumTheory.Transport.targetCenteredSourceCoefficient_eq",
@@ -87232,7 +87271,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (band : QuantumTheory.TwoBand) (e v m px py : ℝ) (hE : QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0),\n  2 * (QuantumTheory.Models.MassiveDirac.currentBandBlockTrace 0 1 band band.oppositeBand e v m px py).im /\n      QuantumTheory.Models.MassiveDirac.interbandEnergyGap band v m px py ^ 2 =\n    e ^ 2 * (QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData v m px py hE).berryCurvature 0 1 band",
+    "statement": "∀ (band : QuantumTheory.TwoBand) (e v m px py : ℝ) (hE : QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0),\n  2 *\n        (Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n            (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band.oppositeBand v m px py)\n            (QuantumTheory.Models.MassiveDirac.currentOperator 0 e v)\n            (QuantumTheory.Models.MassiveDirac.bandProjectorOperator band v m px py)\n            (QuantumTheory.Models.MassiveDirac.currentOperator 1 e v)).im /\n      QuantumTheory.Models.MassiveDirac.interbandEnergyGap band v m px py ^ 2 =\n    e ^ 2 * (QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData v m px py hE).berryCurvature 0 1 band",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91026,7 +91065,8 @@
       "QuantumTheory.Models.RashbaExchange.antisymmetricBastinBandPairSum_eq_interband"
     ],
     "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_swap"
+      "Algebra.projectorBlockTrace_swap",
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -91474,7 +91514,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params μ ν band band.oppositeBand px py =\n    ↑(params.signedCharge ^ 2) *\n      QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator params.toHamiltonianParameters μ ν band px py",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n      (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters band.oppositeBand px py)\n      (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params μ px py)\n      (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters band px py)\n      (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params ν px py) =\n    ↑(params.signedCharge ^ 2) *\n      Algebra.projectorBlockTrace Matrix.trace\n        (QuantumTheory.Models.RashbaExchange.bandProjector params.toHamiltonianParameters band.oppositeBand px py)\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params.toHamiltonianParameters μ px py)\n        (QuantumTheory.Models.RashbaExchange.bandProjector params.toHamiltonianParameters band px py)\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params.toHamiltonianParameters ν px py)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91504,52 +91544,6 @@
       "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (source target : QuantumTheory.TwoBand)\n  (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params ν μ source target px py =\n    QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params μ ν target source px py",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_swap",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.Current",
-    "externalAxioms": [],
-    "docString": "Cyclicity of finite-dimensional trace exchanges the current directions\nand swaps the ordered band projectors, without complex conjugation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.bastinBandPairContribution_diagonal_swap",
-      "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.bastinBandPairContribution_diagonal_swap",
-      "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92151,7 +92145,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ≠ 0 →\n    QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator params 0 1 band px py =\n      -↑(params.rashbaVelocity ^ 4 * px * py / QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ^ 2) -\n        ↑(band.bandSign * params.exchangeSplitting * params.rashbaVelocity ^ 2 /\n              QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py) *\n          Complex.I",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ≠ 0 →\n    Algebra.projectorBlockTrace Matrix.trace\n        (QuantumTheory.Models.RashbaExchange.bandProjector params band.oppositeBand px py)\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params 0 px py)\n        (QuantumTheory.Models.RashbaExchange.bandProjector params band px py)\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params 1 px py) =\n      -↑(params.rashbaVelocity ^ 4 * px * py / QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ^ 2) -\n        ↑(band.bandSign * params.exchangeSplitting * params.rashbaVelocity ^ 2 /\n              QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py) *\n          Complex.I",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92385,7 +92379,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    (QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params 0 1 band.oppositeBand band px py -\n            QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params 1 0 band.oppositeBand band px py).im /\n        QuantumTheory.Models.RashbaExchange.interbandEnergyGap params.toHamiltonianParameters band px py ^ 2 =\n      -(params.signedCharge ^ 2 *\n          QuantumTheory.Models.RashbaExchange.berryCurvature params.toHamiltonianParameters band px py)",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    (Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n              (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters band px py)\n              (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 0 px py)\n              (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters\n                band.oppositeBand px py)\n              (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 1 px py) -\n            Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n              (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters band px py)\n              (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 1 px py)\n              (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters\n                band.oppositeBand px py)\n              (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 0 px py)).im /\n        QuantumTheory.Models.RashbaExchange.interbandEnergyGap params.toHamiltonianParameters band px py ^ 2 =\n      -(params.signedCharge ^ 2 *\n          QuantumTheory.Models.RashbaExchange.berryCurvature params.toHamiltonianParameters band px py)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -92407,8 +92401,9 @@
       "QuantumTheory.Models.RashbaExchange.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature"
     ],
     "dependencies": [
+      "Algebra.projectorBlockTrace_swap",
+      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm",
       "QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand",
-      "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_swap",
       "QuantumTheory.Models.RashbaExchange.interbandEnergyGap_oppositeBand",
       "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature",
       "QuantumTheory.TwoBand.oppositeBand_oppositeBand"
@@ -93186,7 +93181,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (band : QuantumTheory.TwoBand)\n  (px py radius broadening : ℝ),\n  broadening ≠ 0 →\n    QuantumTheory.Models.RashbaExchange.targetCenteredInterbandBastinPairIntegral params band px py radius broadening =\n      QuantumTheory.Transport.interbandBastinPoleIntegral\n        (QuantumTheory.Models.RashbaExchange.interbandEnergyGap params.toHamiltonianParameters band px py)\n        (QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params 0 1 band.oppositeBand band px py)\n        (QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params 1 0 band.oppositeBand band px py) radius\n        broadening",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (band : QuantumTheory.TwoBand)\n  (px py radius broadening : ℝ),\n  broadening ≠ 0 →\n    QuantumTheory.Models.RashbaExchange.targetCenteredInterbandBastinPairIntegral params band px py radius broadening =\n      QuantumTheory.Transport.interbandBastinPoleIntegral\n        (QuantumTheory.Models.RashbaExchange.interbandEnergyGap params.toHamiltonianParameters band px py)\n        (Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n          (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters band px py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 0 px py)\n          (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters band.oppositeBand px\n            py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 1 px py))\n        (Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n          (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters band px py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 1 px py)\n          (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters band.oppositeBand px\n            py)\n          (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 0 px py))\n        radius broadening",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93400,7 +93395,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    2 * (QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params 0 1 band band.oppositeBand px py).im /\n        QuantumTheory.Models.RashbaExchange.interbandEnergyGap params.toHamiltonianParameters band px py ^ 2 =\n      params.signedCharge ^ 2 *\n        QuantumTheory.Models.RashbaExchange.berryCurvature params.toHamiltonianParameters band px py",
+    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params.toHamiltonianParameters px py ≠ 0 →\n    2 *\n          (Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace)\n              (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters\n                band.oppositeBand px py)\n              (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 0 px py)\n              (QuantumTheory.Models.RashbaExchange.bandProjectorOperator params.toHamiltonianParameters band px py)\n              (QuantumTheory.Models.RashbaExchange.currentBoundedOperator params 1 px py)).im /\n        QuantumTheory.Models.RashbaExchange.interbandEnergyGap params.toHamiltonianParameters band px py ^ 2 =\n      params.signedCharge ^ 2 *\n        QuantumTheory.Models.RashbaExchange.berryCurvature params.toHamiltonianParameters band px py",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101793,7 +101788,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : FiniteDimensional ℂ H] [inst_3 : Fintype ι] (P : ι → H →L[ℂ] H),\n  OrthogonalIdempotents P →\n    ∀ (r a : ι → ℂ) (J K : H →L[ℂ] H),\n      ContinuousLinearMap.finiteDimensionalOperatorTrace\n          ((J * (∑ s, r s • P s) ^ 2 * K - K * (∑ s, a s • P s) ^ 2 * J) * (∑ t, r t • P t - ∑ t, a t • P t)) =\n        ∑ s,\n          ∑ t,\n            (r s ^ 2 * (r t - a t) * ContinuousLinearMap.finiteDimensionalOperatorTrace (P t * J * P s * K) -\n              a s ^ 2 * (r t - a t) * ContinuousLinearMap.finiteDimensionalOperatorTrace (P t * K * P s * J))",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : FiniteDimensional ℂ H] [inst_3 : Fintype ι] (P : ι → H →L[ℂ] H),\n  OrthogonalIdempotents P →\n    ∀ (r a : ι → ℂ) (J K : H →L[ℂ] H),\n      ContinuousLinearMap.finiteDimensionalOperatorTrace\n          ((J * (∑ s, r s • P s) ^ 2 * K - K * (∑ s, a s • P s) ^ 2 * J) * (∑ t, r t • P t - ∑ t, a t • P t)) =\n        ∑ s,\n          ∑ t,\n            (r s ^ 2 * (r t - a t) *\n                Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace) (P t) J (P s) K -\n              a s ^ 2 * (r t - a t) *\n                Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace) (P t) K (P s) J)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104153,7 +104148,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : FiniteDimensional ℂ H] [inst_3 : Fintype ι] [inst_4 : CompleteSpace H] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ),\n      ∑ i, P i = 1 →\n        (∀ (i : ι), hamiltonian * P i = ↑(eigenvalue i) • P i) →\n          ∀ (J K : H →L[ℂ] H) (probeEnergy broadening : ℝ),\n            broadening ≠ 0 →\n              QuantumTheory.Transport.regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =\n                have r :=\n                  ∑ i,\n                    QuantumTheory.Transport.scalarResolventCoefficient\n                        (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded\n                          probeEnergy broadening)\n                        (eigenvalue i) •\n                      P i;\n                have a :=\n                  ∑ i,\n                    QuantumTheory.Transport.scalarResolventCoefficient\n                        (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced\n                          probeEnergy broadening)\n                        (eigenvalue i) •\n                      P i;\n                ContinuousLinearMap.finiteDimensionalOperatorTrace ((J * r ^ 2 * K - K * a ^ 2 * J) * (r - a))",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : FiniteDimensional ℂ H] [inst_3 : Fintype ι] [inst_4 : CompleteSpace H] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ),\n      ∑ i, P i = 1 →\n        (∀ (i : ι), hamiltonian * P i = ↑(eigenvalue i) • P i) →\n          ∀ (J K : H →L[ℂ] H) (probeEnergy broadening : ℝ),\n            broadening ≠ 0 →\n              QuantumTheory.Transport.regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =\n                have r :=\n                  QuantumTheory.Transport.spectralProjectorResolvent\n                    (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.retarded probeEnergy\n                      broadening)\n                    P eigenvalue;\n                have a :=\n                  QuantumTheory.Transport.spectralProjectorResolvent\n                    (QuantumTheory.Transport.spectralParameter QuantumTheory.Transport.SpectralSide.advanced probeEnergy\n                      broadening)\n                    P eigenvalue;\n                ContinuousLinearMap.finiteDimensionalOperatorTrace ((J * r ^ 2 * K - K * a ^ 2 * J) * (r - a))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104780,7 +104775,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ),\n      ∑ i, P i = 1 →\n        (∀ (i : ι), hamiltonian * P i = ↑(eigenvalue i) • P i) →\n          ∀ (energy regulator : ℝ),\n            regulator ≠ 0 →\n              resolvent hamiltonian (QuantumTheory.Transport.spectralParameterOfRegulator energy regulator) =\n                ∑ i,\n                  QuantumTheory.Transport.scalarResolventCoefficient\n                      (QuantumTheory.Transport.spectralParameterOfRegulator energy regulator) (eigenvalue i) •\n                    P i",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} [inst_3 : Fintype ι] (hamiltonian : H →L[ℂ] H),\n  IsSelfAdjoint hamiltonian →\n    ∀ (P : ι → H →L[ℂ] H) (eigenvalue : ι → ℝ),\n      ∑ i, P i = 1 →\n        (∀ (i : ι), hamiltonian * P i = ↑(eigenvalue i) • P i) →\n          ∀ (energy regulator : ℝ),\n            regulator ≠ 0 →\n              resolvent hamiltonian (QuantumTheory.Transport.spectralParameterOfRegulator energy regulator) =\n                QuantumTheory.Transport.spectralProjectorResolvent\n                  (QuantumTheory.Transport.spectralParameterOfRegulator energy regulator) P eigenvalue",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122580,52 +122575,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (S : Finset (Fin N))\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S)\n  (hblock :\n    ∀ (leg : Fin (2 * (2 * S.card + E))),\n      ((layout.legEquiv S) (d.pairing.partner leg)).fst = ((layout.legEquiv S) leg).fst),\n  layout.assembleDiagram S (layout.restrictBlock S d hblock) = d",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "Reassembly of all restricted labelled blocks recovers exactly the\noriginal physical diagram, including every label and pairing partner.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.sigmaCongrRight_sigmaFiberPairing",
-      "SecondQuantization.Common.ExternalInsertionDiagram.ext",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (S : Finset (Fin N))\n  (F :\n    (B : ↥layout.partition.parts) →\n      SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel ((↑B).card / 2) N\n        (layout.interactionBlock S B)),\n  (∀ (B : ↥layout.partition.parts), (F B).vertexGraph.Preconnected) →\n    ∀ (e : Fin (2 * E)),\n      have d := layout.assembleDiagram S F;\n      have C := ⟨d.vertexGraph.componentBlock (Sum.inl e), ⋯⟩;\n      d.restrictComponent C ≍ F (layout.sourceEquiv e).fst",
     "standardAxioms": [
       "Classical.choice",
@@ -123445,8 +123394,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_adj_same_block",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst"
     ],
     "dependencies": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.legEquiv_externalLeg",
@@ -123461,10 +123409,9 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_adj_same_block",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.blockGraphEmbedding",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.blockGraphEmbedding"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124314,7 +124261,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_injective",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock",
       "SecondQuantization.Common.ExternalInsertionDiagram.ext_iff",
       "SecondQuantization.Common.ExternalInsertionDiagram.heq_of_fields",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_slotSplit",
@@ -124326,14 +124272,13 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_injective",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock",
       "SecondQuantization.Common.ExternalInsertionDiagram.ext_iff",
       "SecondQuantization.Common.ExternalInsertionDiagram.heq_of_fields",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_slotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotCongr_trans",
       "SecondQuantization.Common.ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124498,96 +124443,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph) (v : ↥Finset.univ),\n  (d.externalBlockLayout hVac).interactionOwner ↑v =\n    (SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac)\n      ⟨d.vertexGraph.componentBlock (Sum.inr v), ⋯⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_interactionOwner",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "The assigned block is the actual graph component of the interaction vertex.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph) (leg : Fin (2 * (2 * Finset.univ.card + E))),\n  (((d.externalBlockLayout hVac).legEquiv Finset.univ) (d.pairing.partner leg)).fst =\n    (((d.externalBlockLayout hVac).legEquiv Finset.univ) leg).fst",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "The physical component layout does not split a paired propagator\nbetween external blocks.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.vertexGraph_reachable_partner",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
-      "SimpleGraph.componentBlock_eq_iff_reachable",
-      "SimpleGraph.componentBlock_mem_componentPartition",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -125552,53 +125407,6 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph)\n  (B : ↥(d.externalBlockLayout hVac).partition.parts),\n  ((d.externalBlockLayout hVac).restrictBlock Finset.univ d ⋯ B).vertexGraph.Preconnected",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "Every extracted physical block is connected by the intrinsic vertex-diagram\ncomponent restriction. The local flattened coordinates merely identify its graph.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Combinatorics.VertexDiagram.restrictComponent_adj_iff",
-      "Combinatorics.VertexDiagram.restrictComponent_isConnected",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
-      "SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_componentPartition",
-      "SimpleGraph.componentBlock_eq_iff_mem",
-      "SimpleGraph.componentBlock_mem_componentPartition",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T),\n  SecondQuantization.Common.externalComponentPartition\n      (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr e d).vertexGraph =\n    SecondQuantization.Common.externalComponentPartition d.vertexGraph",
     "standardAxioms": [
       "Classical.choice",
@@ -126197,7 +126005,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S : Finset (Fin N)}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S),\n  (↑(SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagramEquiv d)).vertexGraph.componentPartitionOn =\n    d.vertexGraph.componentPartition",
     "standardAxioms": [
       "Classical.choice",
@@ -126205,7 +126013,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -126216,9 +126024,7 @@
     "docString": "Both graph descriptions have the same connected-component partition on\nthe original finite vertex set.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
-    ],
+    "dependents": [],
     "dependencies": [
       "Finpartition.eq_of_part_eq_on",
       "SimpleGraph.mem_componentBlock",
@@ -126226,10 +126032,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143684,8 +143488,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
-      "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma_conj"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic"
     ],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_algebraMap",
@@ -143695,50 +143498,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis",
-      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
-      "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma_conj"
+      "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {V : Type u_2} {W : Type u_3} [inst : AddCommGroup V] [inst_1 : _root_.Module ℂ V] [inst_2 : AddCommGroup W]\n  [inst_3 : _root_.Module ℂ W] (e : V ≃ₗ[ℂ] W) (T : V →ₗ[ℂ] V) (Ψ : SecondQuantization.Fermionic.AlgebraicFock W),\n  (ExteriorAlgebra.map ↑e) ((SecondQuantization.Fermionic.AlgebraicFock.dGamma V T) ((ExteriorAlgebra.map ↑e.symm) Ψ)) =\n    (SecondQuantization.Fermionic.AlgebraicFock.dGamma W ((LinearEquiv.conjAlgEquiv ℂ e) T)) Ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma_conj",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
-    "externalAxioms": [],
-    "docString": "Changing one-particle coordinates before second quantization agrees with changing the\nexterior-Fock coordinates after second quantization. The inverse maps are the existing\n`ExteriorAlgebra.map` applied to the two directions of the linear equivalence.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Fermionic.AlgebraicFock.map_dGamma"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144308,44 +144070,6 @@
       "SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertEquiv_oneParticle_basis"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁],\n  Function.Injective ⇑(SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.AlgebraicFock.oneParticle_injective",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Basic",
-    "externalAxioms": [],
-    "docString": "The one-particle embedding is injective, without any finite-dimensionality assumption.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -154867,6 +154591,46 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} (N : ℕ),\n  Module.End.eigenspace SecondQuantization.Fermionic.totalNumberOperator ↑N =\n    (Finsupp.fiberProjection (fun n => SecondQuantization.Fermionic.particleNumber n) N).range",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Fermionic.eigenspace_totalNumberOperator",
+    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
+    "externalAxioms": [],
+    "docString": "The sharp particle-number subspace is exactly the eigenspace of the total number\noperator at that particle number. The range of the existing coordinate projection\ncontains all linear combinations of the corresponding occupation configurations,\nnot just the individual basis states.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} (μ τ τ' : ℝ) (i j k l : Mode),\n  SecondQuantization.Fermionic.externalFieldFamilyChemicalPotentialFactor μ\n      (SecondQuantization.Fermionic.pairedObservableExternalLabels i j k l)\n      (SecondQuantization.Common.pairedExternalTimes τ τ') =\n    1",
     "standardAxioms": [
@@ -162768,7 +162532,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentMeetsExternal_iff_exists_eq_componentBlock",
       "SecondQuantization.Common.interactionSectorComponentEquiv_fst",
@@ -162779,13 +162542,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentMeetsExternal_iff_exists_eq_componentBlock",
       "SecondQuantization.Common.interactionSectorComponentEquiv_fst",
       "SecondQuantization.Common.interactionSector_component_unique"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162807,7 +162569,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -162819,7 +162581,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
     ],
     "dependencies": [
@@ -162830,10 +162591,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162918,10 +162678,8 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_vertexLabel_heq",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentBlock_slotSplitVacuumVertex_mem_vacuumComponentParts",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_forall_component_meetsExternal",
@@ -162944,10 +162702,8 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_vertexLabel_heq",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentBlock_slotSplitVacuumVertex_mem_vacuumComponentParts",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_forall_component_meetsExternal",
@@ -162961,7 +162717,7 @@
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
     ],
-    "compiledConsumerCount": 21,
+    "compiledConsumerCount": 19,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171670,14 +171426,14 @@
     "name": "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements",
     "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
     "externalAxioms": [],
-    "docString": "An off-diagonal completeness term equals the conventional force-matrix Berry-curvature term.\nThe two level-spacing factors are kept separate in this local Born–Fock calculation;\nthe public curvature formula combines them into a squared real denominator.",
+    "docString": "An off-diagonal completeness term equals the conventional force-matrix Berry-curvature term.\nThe two level-spacing factors are kept separate in this local eigenvector perturbation calculation;\nthe public curvature formula combines them into a squared real denominator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements"
     ],
     "dependencies": [
-      "BerryGeometry.PointwiseEigenbasisData.bornFock_inner",
+      "BerryGeometry.PointwiseEigenbasisData.inner_eigenvectorDerivative_eq_div",
       "BerryGeometry.PointwiseEigenbasisData.star_hamiltonianDerivativeMatrixElement",
       "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div"
     ],
@@ -171722,7 +171478,9 @@
     "dependents": [
       "BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "BerryGeometry.PointwiseEigenbasisData.berryConnection_diagonal_im_eq_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -171758,14 +171516,14 @@
     "name": "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.innerDerivative_basis_eq_hamiltonianDerivativeMatrixElement_div",
     "module": "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
     "externalAxioms": [],
-    "docString": "The left derivative-state matrix element is the Hermitian-conjugate Born--Fock term.",
+    "docString": "The left derivative-state matrix element is the Hermitian-conjugate eigenvector perturbation term.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.Math.Geometry.Berry.Pointwise.0.BerryGeometry.PointwiseEigenbasisData.curvatureInnerTerm_eq_hamiltonianDerivativeMatrixElements"
     ],
     "dependencies": [
-      "BerryGeometry.PointwiseEigenbasisData.bornFock_inner",
+      "BerryGeometry.PointwiseEigenbasisData.inner_eigenvectorDerivative_eq_div",
       "BerryGeometry.PointwiseEigenbasisData.star_hamiltonianDerivativeMatrixElement"
     ],
     "crossModuleDirectWrapper": false,
@@ -177313,7 +177071,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy regulator p : ℝ),\n  QuantumTheory.Models.MassiveDirac.continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p =\n    QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n          QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar v m probeEnergy regulator p •\n        1 +\n      QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n          QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z v m probeEnergy regulator p •\n        QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (v m probeEnergy regulator p : ℝ),\n  QuantumTheory.Models.MassiveDirac.continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p =\n    QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n          QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar v m probeEnergy regulator p •\n        1 +\n      QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n          QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z v m probeEnergy regulator p •\n        Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -177359,7 +177117,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy regulator disorderStrength hbar pMax : ℝ),\n  regulator ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator v m probeEnergy regulator\n        disorderStrength hbar pMax =\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar v m probeEnergy regulator disorderStrength\n            hbar pMax •\n          1 +\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z v m probeEnergy regulator disorderStrength hbar\n            pMax •\n          QuantumTheory.Models.MassiveDirac.matrixOperator QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (v m probeEnergy regulator disorderStrength hbar pMax : ℝ),\n  regulator ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator v m probeEnergy regulator\n        disorderStrength hbar pMax =\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar v m probeEnergy regulator disorderStrength\n            hbar pMax •\n          1 +\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z v m probeEnergy regulator disorderStrength hbar\n            pMax •\n          Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -180007,7 +179765,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (measured : Fin 2) (q aL aR bL bR dL dR : ℂ) (coefficients : QuantumTheory.Transport.InPlaneCoefficientVector),\n  ∫ (θ : ℝ) in 0..2 * Real.pi,\n      ContinuousLinearMap.finiteDimensionalOperatorTrace\n        (q •\n                QuantumTheory.Models.MassiveDirac.matrixOperator\n                  (QuantumTheory.Models.MassiveDirac.directionPauli measured) *\n              QuantumTheory.Models.MassiveDirac.polarPauliOperator aL bL dL θ *\n            QuantumTheory.Models.MassiveDirac.inPlanePauliVertexOperator coefficients *\n          QuantumTheory.Models.MassiveDirac.polarPauliOperator aR bR dR θ) =\n    2 * q *\n      QuantumTheory.Transport.inPlaneLadderAction\n        (QuantumTheory.Models.MassiveDirac.pauliRungAngularCoefficient aL aR dL dR) coefficients measured",
+    "statement": "∀ (measured : Fin 2) (q aL aR bL bR dL dR : ℂ) (coefficients : QuantumTheory.Transport.InPlaneCoefficientVector),\n  ∫ (θ : ℝ) in 0..2 * Real.pi,\n      ContinuousLinearMap.finiteDimensionalOperatorTrace\n        (q • Matrix.toEuclideanCLM (QuantumTheory.Models.MassiveDirac.directionPauli measured) *\n              QuantumTheory.Models.MassiveDirac.polarPauliOperator aL bL dL θ *\n            QuantumTheory.Models.MassiveDirac.inPlanePauliVertexOperator coefficients *\n          QuantumTheory.Models.MassiveDirac.polarPauliOperator aR bR dR θ) =\n    2 * q *\n      QuantumTheory.Transport.inPlaneLadderAction\n        (QuantumTheory.Models.MassiveDirac.pauliRungAngularCoefficient aL aR dL dR) coefficients measured",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -180053,7 +179811,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (measured : Fin 2) (q aL aR bL bR dL dR : ℂ) (coefficients : QuantumTheory.Transport.InPlaneCoefficientVector),\n  IntervalIntegrable\n    (fun θ =>\n      ContinuousLinearMap.finiteDimensionalOperatorTrace\n        (q •\n                QuantumTheory.Models.MassiveDirac.matrixOperator\n                  (QuantumTheory.Models.MassiveDirac.directionPauli measured) *\n              QuantumTheory.Models.MassiveDirac.polarPauliOperator aL bL dL θ *\n            QuantumTheory.Models.MassiveDirac.inPlanePauliVertexOperator coefficients *\n          QuantumTheory.Models.MassiveDirac.polarPauliOperator aR bR dR θ))\n    MeasureTheory.volume 0 (2 * Real.pi)",
+    "statement": "∀ (measured : Fin 2) (q aL aR bL bR dL dR : ℂ) (coefficients : QuantumTheory.Transport.InPlaneCoefficientVector),\n  IntervalIntegrable\n    (fun θ =>\n      ContinuousLinearMap.finiteDimensionalOperatorTrace\n        (q • Matrix.toEuclideanCLM (QuantumTheory.Models.MassiveDirac.directionPauli measured) *\n              QuantumTheory.Models.MassiveDirac.polarPauliOperator aL bL dL θ *\n            QuantumTheory.Models.MassiveDirac.inPlanePauliVertexOperator coefficients *\n          QuantumTheory.Models.MassiveDirac.polarPauliOperator aR bR dR θ))\n    MeasureTheory.volume 0 (2 * Real.pi)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -180097,7 +179855,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (measured : Fin 2) (q : ℂ) (coefficients : QuantumTheory.Transport.InPlaneCoefficientVector),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace\n      (q •\n          QuantumTheory.Models.MassiveDirac.matrixOperator (QuantumTheory.Models.MassiveDirac.directionPauli measured) *\n        QuantumTheory.Models.MassiveDirac.inPlanePauliVertexOperator coefficients) =\n    2 * q * coefficients measured",
+    "statement": "∀ (measured : Fin 2) (q : ℂ) (coefficients : QuantumTheory.Transport.InPlaneCoefficientVector),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace\n      (q • Matrix.toEuclideanCLM (QuantumTheory.Models.MassiveDirac.directionPauli measured) *\n        QuantumTheory.Models.MassiveDirac.inPlanePauliVertexOperator coefficients) =\n    2 * q * coefficients measured",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -181195,7 +180953,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (A B : QuantumTheory.Models.OrbitalTransport.TwoSite.OrbitalMatrix),\n  (∀ (i j : Fin 4), star (A i j) = B i j) →\n    QuantumTheory.Models.OrbitalTransport.TwoSite.timeReversal✝.conjugateOperator\n        (QuantumTheory.Models.OrbitalTransport.TwoSite.matrixOperator✝ A) =\n      QuantumTheory.Models.OrbitalTransport.TwoSite.matrixOperator✝ B",
+    "statement": "∀ (A B : QuantumTheory.Models.OrbitalTransport.TwoSite.OrbitalMatrix),\n  (∀ (i j : Fin 4), star (A i j) = B i j) →\n    QuantumTheory.Models.OrbitalTransport.TwoSite.timeReversal✝.conjugateOperator (Matrix.toEuclideanCLM A) =\n      Matrix.toEuclideanCLM B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -184787,51 +184545,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (S : Finset (Fin N))\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N S),\n  (∀ (leg : Fin (2 * (2 * S.card + E))),\n      ((layout.legEquiv S) (d.pairing.partner leg)).fst = ((layout.legEquiv S) leg).fst) →\n    ∀ (x : (B : ↥layout.partition.parts) × Fin (2 * (2 * (layout.interactionBlock S B).card + (↑B).card / 2))),\n      ((Combinatorics.PairingOn.transport d.pairing (layout.legEquiv S).symm).partner x).fst = x.fst",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.pairingTransport_preserves_block",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "A pairing whose partners stay in their prescribed external blocks\nalso preserves the dependent sigma index after transport by the concrete\nflattened-leg equivalence.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.transport_partner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictBlock",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.restrictBlock"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph)\n  (v : SecondQuantization.Common.ExternalInsertionVertex E Finset.univ),\n  (((d.externalBlockLayout hVac).vertexEquiv Finset.univ) v).fst =\n    (SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac)\n      ⟨d.vertexGraph.componentBlock v, ⋯⟩",
     "standardAxioms": [
       "Classical.choice",
@@ -184839,7 +184552,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -184851,12 +184564,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_interactionOwner",
       "SecondQuantization.Common.externalComponentPartition_part_eq_toLeft_componentBlock",
       "SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks_apply",
       "SimpleGraph.componentBlock_mem_componentPartition"
@@ -184864,11 +184574,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_partner_block",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
-      "SecondQuantization.Common.ExternalInsertionDiagram.restrictPhysicalBlocks_preconnected"
+      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187446,7 +187154,7 @@
     "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
     "externalAxioms": [],
-    "docString": "The exact compatibility condition required by `CliffordAlgebra.foldr'` at the zero quadratic\nform.",
+    "docString": "The recursion step respects the exterior relation, as required by `CliffordAlgebra.foldr'`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -187454,9 +187162,7 @@
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle",
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul"
     ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_square"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -187466,48 +187172,6 @@
       "SecondQuantization.Fermionic.AlgebraicFock.dGamma_oneParticle_mul"
     ],
     "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (𝓗₁ : Type u_1) [inst : AddCommGroup 𝓗₁] [inst_1 : _root_.Module ℂ 𝓗₁] (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)\n  (x dx : SecondQuantization.Fermionic.AlgebraicFock 𝓗₁),\n  ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep✝ 𝓗₁ T) f)\n      ((SecondQuantization.Fermionic.AlgebraicFock.oneParticle 𝓗₁) f * x,\n        ((SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep✝ 𝓗₁ T) f) (x, dx)) =\n    0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_square",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
-    "externalAxioms": [],
-    "docString": "The recursion step respects the exterior relation `f ∧ f = 0`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization.0.SecondQuantization.Fermionic.AlgebraicFock.secondQuantizationStep_fold_condition"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -191233,7 +190897,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : FiniteDimensional ℂ H] [inst_3 : Fintype ι] (P : ι → H →L[ℂ] H) (c d : ι → ℂ) (J K : H →L[ℂ] H),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace ((J * ∑ s, c s • P s) * K * ∑ t, d t • P t) =\n    ∑ s, ∑ t, c s * d t * ContinuousLinearMap.finiteDimensionalOperatorTrace (P t * J * P s * K)",
+    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : FiniteDimensional ℂ H] [inst_3 : Fintype ι] (P : ι → H →L[ℂ] H) (c d : ι → ℂ) (J K : H →L[ℂ] H),\n  ContinuousLinearMap.finiteDimensionalOperatorTrace ((J * ∑ s, c s • P s) * K * ∑ t, d t • P t) =\n    ∑ s,\n      ∑ t, c s * d t * Algebra.projectorBlockTrace (⇑ContinuousLinearMap.finiteDimensionalOperatorTrace) (P t) J (P s) K",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",

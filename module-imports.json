@@ -1181,7 +1181,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Finsupp/Operator.lean",
       "imports": [],
-      "externalImportCount": 9
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
@@ -1782,8 +1782,10 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/Bands.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.Berry",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
+        "LeanCondensedMatter.Transport.Resolvent.Spectral",
         "LeanCondensedMatter.Transport.Streda.InterbandPole"
       ],
       "externalImportCount": 1
@@ -1792,8 +1794,10 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.Berry",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/Berry.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Bridge",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
+        "LeanCondensedMatter.Transport.Resolvent.Spectral",
         "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin"
       ],
       "externalImportCount": 1
@@ -1812,6 +1816,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/Interband.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.Bands",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
@@ -1834,6 +1839,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/RadialPairUniformBound.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
@@ -1844,6 +1850,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.ZeroTemperaturePair",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Bastin/ZeroTemperaturePair.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.Transport.Streda.InterbandPole"
@@ -2461,6 +2468,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.ManyBody.PointwiseHall",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/ManyBody/PointwiseHall.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability",
@@ -2482,6 +2490,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Berry/Bridge.lean",
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
@@ -2574,6 +2583,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Model/Spectral.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
@@ -3115,8 +3125,10 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Bastin/Bands.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
+        "LeanCondensedMatter.Transport.Resolvent.Spectral",
         "LeanCondensedMatter.Transport.Streda.InterbandPole"
       ],
       "externalImportCount": 0
@@ -3125,10 +3137,12 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Bastin/Berry.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Current",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
         "LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
+        "LeanCondensedMatter.Transport.Resolvent.Spectral",
         "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin"
       ],
       "externalImportCount": 2
@@ -3137,6 +3151,7 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.Transport.Streda.InterbandPole"
@@ -3184,6 +3199,7 @@
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Model/Interband.lean",
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
@@ -6522,7 +6538,8 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoLevelExplicit.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.FiniteToys"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.FiniteToys",
+        "LeanCondensedMatter.Transport.Resolvent.Spectral"
       ],
       "externalImportCount": 0
     },
@@ -7082,6 +7099,7 @@
       "name": "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/FiniteProjectorBastin.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
         "LeanCondensedMatter.Transport.Resolvent.Spectral",
@@ -7150,6 +7168,7 @@
       "name": "LeanCondensedMatter.Transport.Streda.TraceSpectral",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/TraceSpectral.lean",
       "imports": [
+        "LeanCondensedMatter.Transport.Resolvent.Spectral",
         "LeanCondensedMatter.Transport.Spectral.Eigenbasis",
         "LeanCondensedMatter.Transport.Streda.TraceKernel",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
