@@ -25,13 +25,6 @@ open QuantumTheory.LinearResponse QuantumTheory.Transport
 
 noncomputable section
 
-/-- Inner products of the supplied two-level pure-point basis are Kronecker deltas. -/
-@[simp]
-theorem twoLevelData_inner_basis (m n : Fin 2) :
-    inner ℂ (twoLevelData.basis m) (twoLevelData.basis n) =
-      if m = n then 1 else 0 :=
-  orthonormal_iff_ite.mp twoLevelData.basis.orthonormal m n
-
 /-- Closed scalar form of the canonical Bastin spectral trace for the identity-current two-level
 toy. Both levels have the same zero energy, so the outer trace contributes the explicit factor two. -/
 theorem twoLevel_scalarCurrent_spectralTraceSum
@@ -47,7 +40,7 @@ theorem twoLevel_scalarCurrent_spectralTraceSum
   classical
   have henergy (i : Fin 2) : twoLevelData.energy i = 0 := rfl
   simp [regularizedBastinSpectralTraceSum, scalarResolventCoefficient,
-    twoLevelScalarCurrent,
+    twoLevelScalarCurrent, orthonormal_iff_ite.mp twoLevelData.basis.orthonormal,
     henergy]
   ring
 
@@ -57,11 +50,7 @@ theorem twoLevel_scalarCurrent_spectralTraceSum_one_one :
         twoLevelSystem twoLevelData
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
   rw [twoLevel_scalarCurrent_spectralTraceSum]
-  apply Complex.ext
-  · norm_num [
-      Complex.normSq, pow_two]
-  · norm_num [
-      Complex.normSq, pow_two]
+  apply Complex.ext <;> norm_num [Complex.normSq, pow_two]
 
 /-- The canonical ordinary-trace Bastin integrand has the same explicit nonzero value. -/
 theorem twoLevel_scalarCurrent_bastinTrace_one_one :
