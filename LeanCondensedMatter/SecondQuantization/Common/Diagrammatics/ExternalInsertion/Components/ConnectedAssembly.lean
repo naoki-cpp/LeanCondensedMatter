@@ -67,9 +67,29 @@ noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
         ← congrArg Sigma.fst (layout.vertexEquiv_vertexOfLeg S p)]
       exact (hreach _ _).mp
         (d.pairing.vertexGraph_reachable_partner (externalInsertionVertexOfLeg (E := E)) p)
-    let F := layout.restrictBlock S d hblock
-    have hRound : layout.assembleDiagram S F = d :=
-      layout.assembleDiagram_restrictBlock S d hblock
+    let Q := d.pairing.transport (layout.legEquiv S).symm
+    have hQ (x : Σ B : layout.partition.parts,
+        Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2))) :
+        (Q.partner x).1 = x.1 := by
+      have hx := hblock ((layout.legEquiv S).symm x)
+      simpa only [Q, PairingOn.transport_partner, Equiv.symm_symm,
+        Equiv.apply_symm_apply] using hx
+    let F (B : layout.partition.parts) :
+        ExternalInsertionDiagram ExternalLabel InternalLabel (B.1.card / 2) N
+          (layout.interactionBlock S B) :=
+      { externalLabel := fun i => d.externalLabel (layout.sourceEquiv.symm ⟨B, i⟩)
+        vertexLabel := fun v => d.vertexLabel ((layout.interactionEquiv S).symm ⟨B, v⟩)
+        pairing := Q.sigmaFiberPairing hQ B }
+    have hRound : layout.assembleDiagram S F = d := by
+      apply ExternalInsertionDiagram.ext
+      · funext i
+        exact congrArg d.externalLabel (layout.sourceEquiv.symm_apply_apply i)
+      · funext v
+        exact congrArg d.vertexLabel ((layout.interactionEquiv S).symm_apply_apply v)
+      · change (PairingOn.sigmaCongrRight (Q.sigmaFiberPairing hQ)).transport
+          (layout.legEquiv S) = d.pairing
+        rw [PairingOn.sigmaCongrRight_sigmaFiberPairing]
+        exact (PairingOn.transportEquiv (layout.legEquiv S)).apply_symm_apply d.pairing
     refine ⟨fun B => ⟨F B, ?_⟩, ?_⟩
     · intro u v
       let f := fun w : ExternalInsertionVertex (B.1.card / 2)
