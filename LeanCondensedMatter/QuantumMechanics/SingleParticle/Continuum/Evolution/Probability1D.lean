@@ -5,7 +5,6 @@ import Mathlib.Analysis.Complex.RealDeriv
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Regularity1D
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.LaplacianSymmetry1D
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 set_option linter.style.header false
@@ -55,18 +54,11 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
     HasDerivAt
       (fun τ => wholeSpaceSmearedProbabilityDensity1D test
         (fun x => evolution.propagator τ (ψ : ContinuumL2Wavefunction1D) x))
-      ((inner ℂ (evolution.propagator t (ψ : ContinuumL2Wavefunction1D))
+      ((2 / evolution.hbar) * (inner ℂ
         (l2MultiplicationOperator1D (realLInfMultiplier1D test htest)
-          (-(Complex.I / (evolution.hbar : ℂ)) •
-            continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
-              ⟨evolution.propagator t (ψ : ContinuumL2Wavefunction1D),
-                evolution.preserves_domain t ψ⟩)) +
-        inner ℂ (-(Complex.I / (evolution.hbar : ℂ)) •
-          continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
-            ⟨evolution.propagator t (ψ : ContinuumL2Wavefunction1D),
-              evolution.preserves_domain t ψ⟩)
-          (l2MultiplicationOperator1D (realLInfMultiplier1D test htest)
-            (evolution.propagator t (ψ : ContinuumL2Wavefunction1D)))).re) t := by
+          (evolution.propagator t ψ.val))
+        (continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
+          ⟨evolution.propagator t ψ.val, evolution.preserves_domain t ψ⟩)).im) t := by
   let M := l2MultiplicationOperator1D (realLInfMultiplier1D test htest)
   have hψ := evolution.hasDerivAt_propagator_apply t ψ
   have hM := (M.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t hψ
@@ -85,7 +77,23 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
     (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D))
     (M (evolution.propagator τ (ψ : ContinuumL2Wavefunction1D)))).re) _ t at hreal
   rw [hfun] at hreal
-  exact hreal
+  let u : continuumH2Domain1D :=
+    ⟨evolution.propagator t ψ.val, evolution.preserves_domain t ψ⟩
+  let H := continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
+  let a : ℂ := -(Complex.I / (evolution.hbar : ℂ))
+  have hsym := realL2MultiplicationOperator1D_symmetric test htest u.val (a • H u)
+  change inner ℂ (M u.val) (a • H u) = inner ℂ u.val (M (a • H u)) at hsym
+  change HasDerivAt _ ((inner ℂ u.val (M (a • H u)) +
+    inner ℂ (a • H u) (M u.val)).re) t at hreal
+  refine hreal.congr_deriv ?_
+  rw [← hsym, ← inner_conj_symm (𝕜 := ℂ) (a • H u) (M u.val), inner_smul_right]
+  have ha : a = ((-evolution.hbar⁻¹ : ℝ) : ℂ) * Complex.I := by
+    dsimp only [a]
+    push_cast
+    rw [div_eq_mul_inv]
+    ring
+  rw [ha]
+  simp [Complex.mul_re, Complex.mul_im, div_eq_mul_inv]; ring
 
 private theorem realMultiplier_inner_im
     (f g : ℝ → ℝ)
@@ -164,27 +172,18 @@ theorem localizedSchrodingerHamiltonian_im
       rw [← he]
       exact Complex.reCLM.differentiableAt.comp x h
     exact (hfd.hasDerivAt.ofReal_comp).deriv
-  have hfg : (deriv (fun x => (f x : ℂ))).HasTemperateGrowth := hderiv.symm ▸ hf'
-  have hfgLp : MemLp (deriv (fun x => (f x : ℂ))) ∞ (volume : Measure ℝ) :=
-    hderiv.symm ▸ hf'Lp
   let v : continuumSobolevDomain1D 1 :=
-    ⟨F ψ.val, l2MultiplicationOperator1D_mem_H1 u _ hf hfg hfLp hfgLp⟩
-  have hv : continuumH1Derivative1D v = F' ψ.val + F d := by
-    dsimp only [v, F, F', d]
-    have h := continuumH1Derivative1D_multiplication u _ hf hfg hfLp hfgLp
-    rw [hderiv] at h
-    exact h
+    ⟨F ψ.val, l2MultiplicationOperator1D_mem_H1 u _ _ hderiv hf hf' hfLp hf'Lp⟩
+  have hv : continuumH1Derivative1D v = F' ψ.val + F d :=
+    continuumH1Derivative1D_multiplication u _ _ hderiv hf hf' hfLp hf'Lp
   have hgreen := continuumH2Laplacian1D_inner_eq_neg_inner_derivative v ψ
   change inner ℂ (F ψ.val) (continuumH2Laplacian1D ψ) =
     -inner ℂ (continuumH1Derivative1D v) d at hgreen
   have hdiag : (inner ℂ (F d) d).im = 0 := by
     have h := realL2MultiplicationOperator1D_symmetric f hfLp d d
     change inner ℂ (F d) d = inner ℂ d (F d) at h
-    have hc := inner_conj_symm (𝕜 := ℂ) (F d) d
-    rw [← h] at hc
-    have hi := congrArg Complex.im hc
-    simp at hi
-    linarith
+    rw [h, inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDensity1D]
+    simp
   have hpot := realMultiplier_inner_im f potential hfLp hV ψ.val
   change (inner ℂ (F ψ.val) (V ψ.val)).im = 0 at hpot
   change (inner ℂ (F ψ.val)
@@ -212,26 +211,8 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity
           continuumH2Domain1D_le_H1 (evolution.preserves_domain t ψ)⟩ x)) t := by
   let u : continuumH2Domain1D :=
     ⟨evolution.propagator t ψ.val, evolution.preserves_domain t ψ⟩
-  let F := l2MultiplicationOperator1D (realLInfMultiplier1D f hfLp)
-  let H := continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential
-  let a : ℂ := -(Complex.I / (evolution.hbar : ℂ))
   have h := evolution.hasDerivAt_smearedProbabilityDensity1D t ψ f hfLp
-  change HasDerivAt _ ((inner ℂ u.val (F (a • H u)) +
-    inner ℂ (a • H u) (F u.val)).re) t at h
-  have hsym := realL2MultiplicationOperator1D_symmetric f hfLp u.val (a • H u)
-  change inner ℂ (F u.val) (a • H u) = inner ℂ u.val (F (a • H u)) at hsym
-  have hrate : (inner ℂ u.val (F (a • H u)) + inner ℂ (a • H u) (F u.val)).re =
-      (2 / evolution.hbar) * (inner ℂ (F u.val) (H u)).im := by
-    rw [← hsym, ← inner_conj_symm (𝕜 := ℂ) (a • H u) (F u.val), inner_smul_right]
-    have ha : a = ((-evolution.hbar⁻¹ : ℝ) : ℂ) * Complex.I := by
-      dsimp only [a]
-      push_cast
-      rw [div_eq_mul_inv]
-      ring
-    rw [ha]
-    simp [Complex.mul_re, Complex.mul_im, div_eq_mul_inv]
-    ring
-  rw [hrate, localizedSchrodingerHamiltonian_im κ potential f hpotential hf hf' hfLp hf'Lp] at h
+  rw [localizedSchrodingerHamiltonian_im κ potential f hpotential hf hf' hfLp hf'Lp] at h
   have hcurrent := realMultiplier_inner_current evolution.hbar κ (deriv f) hf'Lp u.val
     (continuumH1Derivative1D ⟨u.val, continuumH2Domain1D_le_H1 u.property⟩)
   rw [← hcurrent]
