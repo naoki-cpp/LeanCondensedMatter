@@ -103,15 +103,12 @@ noncomputable def FamilySlotShuffleTo.castTotalEquiv {size : ι → ℕ} {m n : 
 abbrev FamilySlotShuffle [Fintype ι] (size : ι → ℕ) :=
   FamilySlotShuffleTo size (∑ i, size i)
 
-/-- The unique shuffle of an empty family of slot blocks. -/
-noncomputable def FamilySlotShuffle.nil (size : Fin 0 → ℕ) : FamilySlotShuffle size where
-  slotEquiv := Fintype.equivOfCardEq (by simp)
-  strictMono := fun i => Fin.elim0 i
-
 /-- A shuffle of an empty family is unique. -/
 noncomputable instance FamilySlotShuffle.instUniqueZero (size : Fin 0 → ℕ) :
     Unique (FamilySlotShuffle size) where
-  default := FamilySlotShuffle.nil size
+  default :=
+    { slotEquiv := Fintype.equivOfCardEq (by simp)
+      strictMono := fun i => Fin.elim0 i }
   uniq shuffle := by
     apply FamilySlotShuffleTo.ext
     apply Equiv.ext
