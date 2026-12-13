@@ -134,8 +134,8 @@ theorem exchange_heisenbergTransportFunctional_eq
   simp only [heisenbergTransportFunctional_apply, heisenbergDerivation_apply,
     sub_lie, hloc, sub_zero]
 
-/-- The existing continuum spin-current representation also represents the
-transport of the exchange Hamiltonian. Its smeared current on exact
+/-- The direct continuum spin-transport identity also holds for the
+exchange Hamiltonian. Its smeared current on exact
 differentials is lifted to the full algebraic Fock space by the existing
 linear second quantization. No new spin-current density is introduced. -/
 theorem dGamma_exchangeTransport_eq_spinCurrent
@@ -154,9 +154,8 @@ theorem dGamma_exchangeTransport_eq_spinCurrent
         (SchwartzComponents1D.multiplicationLinear (ι := Fin 2))
         (conventionalCurrent (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
           (schwartzSpinOperatorLinear ℏ component)) (SchwartzKinetic1D.derivative f)) := by
-  rw [exchange_heisenbergTransportFunctional_eq]
-  rw [schwartzSpinTransport_eq_current]
-  rfl
+  simp only [exchange_heisenbergTransportFunctional_eq, schwartzSpinTransport_eq_current,
+    LinearMap.comp_apply]
 
 end
 end QuantumTheory.Models.SpinPumping
