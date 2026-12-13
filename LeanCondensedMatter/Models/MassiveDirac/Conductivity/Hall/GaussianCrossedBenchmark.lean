@@ -185,27 +185,12 @@ theorem adoCrossedXBesselReference_tendsto_benchmark
     (((4 * e ^ 2 / planckConstantFromReduced hbar) *
       (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
         (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)
-  have hpiReal : Real.pi * (1 / Real.pi) = 1 := by
-    field_simp [Real.pi_ne_zero]
-  have hpi : (((Real.pi : ℝ) : ℂ)) * (((1 / Real.pi : ℝ) : ℂ)) = 1 := by
-    exact_mod_cast hpiReal
-  have hfactor :
-      (((Real.pi : ℝ) : ℂ)) * factor * (((1 / Real.pi : ℝ) : ℂ)) =
-        factor := by
-    calc
-      _ = factor * ((((Real.pi : ℝ) : ℂ)) * (((1 / Real.pi : ℝ) : ℂ))) := by ring
-      _ = factor := by rw [hpi]; ring
-  have hlimit :=
+  have hfactor : (Real.pi : ℂ) * factor * ((1 / Real.pi : ℝ) : ℂ) = factor := by
+    rw [mul_right_comm, ← Complex.ofReal_mul, mul_one_div_cancel Real.pi_ne_zero,
+      Complex.ofReal_one, one_mul]
+  simpa only [hfactor] using
     (tendsto_integral_wronskianBesselIntegrand_one_div_pi Y0 Y1 hW).const_mul
-      ((((Real.pi : ℝ) : ℂ)) * factor)
-  change Filter.Tendsto
-    (fun R : ℝ => (((Real.pi : ℝ) : ℂ)) * factor *
-      (∫ r in (0 : ℝ)..R,
-        Complex.besselJ 1 (r : ℂ) ^ 2 *
-          (Complex.besselJ 1 (r : ℂ) * Y0 r -
-            Complex.besselJ 0 (r : ℂ) * Y1 r)))
-    Filter.atTop (nhds factor)
-  simpa only [hfactor] using hlimit
+      ((Real.pi : ℂ) * factor)
 
 
 /-- The finite-radius Ado X **reference** Bessel integral for the
