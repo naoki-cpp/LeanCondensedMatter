@@ -53,14 +53,7 @@ theorem mem_interactionSector_subtype {S : Finset Vertex}
     (v : Vertex) ∈ interactionSector B ↔
       (Sum.inr v : External ⊕ ↥S) ∈ B := by
   rw [mem_interactionSector]
-  constructor
-  · rintro ⟨hv, h⟩
-    have hvEq : (⟨(v : Vertex), hv⟩ : ↥S) = v := Subtype.ext (by rfl)
-    simpa only [hvEq] using h
-  · intro h
-    refine ⟨v.2, ?_⟩
-    have hvEq : (⟨(v : Vertex), v.2⟩ : ↥S) = v := Subtype.ext (by rfl)
-    simpa only [hvEq] using h
+  exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨v.2, h⟩⟩
 
 /-- The interaction sector is contained in the ambient interaction-vertex set. -/
 theorem interactionSector_subset {S : Finset Vertex}
@@ -146,23 +139,7 @@ theorem prod_eq_prod_interactionSectors
           f ⟨v.1, interactionSector_subset
             (B : Finset (External ⊕ ↥S)) v.2⟩ := by
   let e := interactionSectorComponentEquiv G
-  calc
-    (∏ v : ↥S, f v) =
-        ∏ B : G.componentPartition.parts,
-          ∏ v : ↥(interactionSector (B : Finset (External ⊕ ↥S))),
-            f (e.symm ⟨B, v⟩) := by
-      simpa only [Fintype.prod_sigma] using (Equiv.prod_comp e.symm f).symm
-    _ = ∏ B : G.componentPartition.parts,
-        ∏ v : ↥(interactionSector (B : Finset (External ⊕ ↥S))),
-          f ⟨v.1, interactionSector_subset
-            (B : Finset (External ⊕ ↥S)) v.2⟩ := by
-      apply Fintype.prod_congr
-      intro B
-      apply Fintype.prod_congr
-      intro v
-      apply congrArg f
-      apply Subtype.ext
-      exact interactionSectorComponentEquiv_symm_val G ⟨B, v⟩
+  simpa only [Fintype.prod_sigma] using! (Equiv.prod_comp e.symm f).symm
 
 /-- A fixed interaction vertex belongs to the interaction sector of at most one connected
 component. -/
@@ -176,17 +153,10 @@ theorem interactionSector_component_unique
       (C : Finset (External ⊕ ↥S))) :
     B = C := by
   apply Subtype.ext
-  have hB : G.componentBlock (Sum.inr v) =
-      (B : Finset (External ⊕ ↥S)) :=
-    (G.componentBlock_eq_iff_mem B.2 (Sum.inr v)).2
-      ((mem_interactionSector_subtype
-        (B : Finset (External ⊕ ↥S)) v).1 hvB)
-  have hC : G.componentBlock (Sum.inr v) =
-      (C : Finset (External ⊕ ↥S)) :=
-    (G.componentBlock_eq_iff_mem C.2 (Sum.inr v)).2
-      ((mem_interactionSector_subtype
-        (C : Finset (External ⊕ ↥S)) v).1 hvC)
-  exact hB.symm.trans hC
+  rw [← (G.componentBlock_eq_iff_mem B.2 (Sum.inr v)).2
+    ((mem_interactionSector_subtype B.1 v).1 hvB)]
+  exact (G.componentBlock_eq_iff_mem C.2 (Sum.inr v)).2
+    ((mem_interactionSector_subtype C.1 v).1 hvC)
 
 end Common
 end SecondQuantization
