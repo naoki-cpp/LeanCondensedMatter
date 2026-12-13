@@ -56,22 +56,8 @@ weights, including at the zero-length interval. -/
 theorem summable_norm_dysonPropagatorCoeff (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     {t : ℝ} (ht : 0 ≤ t) (lam : ℂ) :
-    Summable (fun n => ‖lam ^ n • dysonPropagatorCoeff energy V t n‖) := by
-  obtain ⟨M, hBound⟩ := Dyson.exists_continuousBoundedInteraction
-    (continuousInteractionPicture energy V) ht
-    (continuous_continuousInteractionPicture energy V)
-    ContinuousLinearMap.norm_id_le
-  have hnorm : Summable (fun n : ℕ =>
-      ‖Dyson.term (continuousInteractionPicture energy V) lam t n‖) :=
-    (Dyson.summable_majorant (‖lam‖ * M) t).of_nonneg_of_le
-      (fun n => norm_nonneg _)
-      (fun n => Dyson.norm_term_le_of_bound hBound.toBoundedInteraction lam n ⟨ht, le_rfl⟩)
-  apply (hnorm.mul_left ‖continuousDiagonalEvolution energy (-t)‖).of_nonneg_of_le
-    (fun n => norm_nonneg _)
-  intro n
-  rw [dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff,
-    ← mul_smul_comm]
-  exact norm_mul_le _ _
+    Summable (fun n => ‖lam ^ n • dysonPropagatorCoeff energy V t n‖) :=
+  (hasSum_dysonPropagatorCoeff energy V ht lam).summable.norm
 
 private theorem hasSum_weightedCauchy
     {f g : ℕ → FiniteContinuousOperator Config} {F G : FiniteContinuousOperator Config}
@@ -126,21 +112,8 @@ theorem hasSum_dysonTwoInsertionTraceCoeff (energy : Config → ℝ)
       (NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam) * B) := by
     simpa only [g, smul_mul_assoc] using
       (hasSum_dysonPropagatorCoeff energy V hb lam).mul_right B
-  have hfNorm : Summable (fun n => ‖lam ^ n • f n‖) := by
-    apply ((summable_norm_dysonPropagatorCoeff energy V ha lam).mul_right ‖A‖).of_nonneg_of_le
-      (fun n => norm_nonneg _)
-    intro n
-    dsimp only [f]
-    rw [← smul_mul_assoc]
-    exact norm_mul_le _ _
-  have hgNorm : Summable (fun n => ‖lam ^ n • g n‖) := by
-    apply ((summable_norm_dysonPropagatorCoeff energy V hb lam).mul_right ‖B‖).of_nonneg_of_le
-      (fun n => norm_nonneg _)
-    intro n
-    dsimp only [g]
-    rw [← smul_mul_assoc]
-    exact norm_mul_le _ _
-  obtain ⟨hfg, hfgNorm⟩ := hasSum_weightedCauchy lam hf hg hfNorm hgNorm
+  obtain ⟨hfg, hfgNorm⟩ :=
+    hasSum_weightedCauchy lam hf hg hf.summable.norm hg.summable.norm
   have hAll := (hasSum_weightedCauchy lam hfg (hasSum_dysonPropagatorCoeff energy V hc lam)
     hfgNorm (summable_norm_dysonPropagatorCoeff energy V hc lam)).1
   let trace : FiniteContinuousOperator Config →L[ℂ] ℂ :=
