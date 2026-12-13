@@ -163,6 +163,36 @@ theorem lineDeriv_smulLeftCLM_one
     SchwartzMap.smulLeftCLM_apply_apply hf', hd, hderiv, smul_eq_mul]
   ring
 
+/-- The bounded multiplier on physical `L²` agrees with distributional multiplication
+when the multiplier is also smooth with temperate growth. -/
+theorem l2ToTemperedDistribution1D_multiplication
+    (f : ℝ → ℂ) (hf : f.HasTemperateGrowth)
+    (hfLp : MemLp f ∞ (volume : Measure ℝ)) (ψ : ContinuumL2Wavefunction1D) :
+    l2ToTemperedDistribution1D (l2MultiplicationOperator1D (hfLp.toLp f) ψ) =
+      TemperedDistribution.smulLeftCLM ℂ f (l2ToTemperedDistribution1D ψ) := by
+  change (↑((hfLp.toLp f) • ψ : ContinuumL2Wavefunction1D) : 𝓢'(ℝ, ℂ)) =
+    TemperedDistribution.smulLeftCLM ℂ f (ψ : 𝓢'(ℝ, ℂ))
+  exact MeasureTheory.Lp.toTemperedDistribution_smul_eq hf hfLp ψ
+
+/-- Localization of an `H¹` state has a distributional weak derivative represented by
+`L²` multiplication operators. This is the product rule on the maximal weak-derivative
+domain, before identifying that domain with the order-one Bessel-potential submodule. -/
+theorem l2ToTemperedDistribution1D_localized_weakDerivative
+    (ψ : continuumSobolevDomain1D 1) (f : ℝ → ℂ)
+    (hf : f.HasTemperateGrowth) (hf' : (deriv f).HasTemperateGrowth)
+    (hfLp : MemLp f ∞ (volume : Measure ℝ))
+    (hf'Lp : MemLp (deriv f) ∞ (volume : Measure ℝ)) :
+    ∂_{(1 : ℝ)} (l2ToTemperedDistribution1D
+      (l2MultiplicationOperator1D (hfLp.toLp f) ψ.val)) =
+      l2ToTemperedDistribution1D
+        (l2MultiplicationOperator1D (hf'Lp.toLp (deriv f)) ψ.val +
+          l2MultiplicationOperator1D (hfLp.toLp f) (continuumH1Derivative1D ψ)) := by
+  rw [l2ToTemperedDistribution1D_multiplication f hf hfLp,
+    lineDeriv_smulLeftCLM_one _ f hf hf', map_add,
+    l2ToTemperedDistribution1D_multiplication (deriv f) hf' hf'Lp,
+    l2ToTemperedDistribution1D_multiplication f hf hfLp,
+    l2ToTemperedDistribution1D_continuumH1Derivative1D]
+
 /-- The first weak derivative of an `H²` wavefunction itself belongs to `H¹`. -/
 theorem continuumH1Derivative1D_mem_H1_of_H2
     (ψ : continuumH2Domain1D) :
