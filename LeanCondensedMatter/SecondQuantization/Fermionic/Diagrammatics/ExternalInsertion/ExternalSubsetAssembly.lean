@@ -111,7 +111,8 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
         (ExternalInsertion.assembleDiagram_externalLabel π heven σ S F B i)
     · intro v
       exact ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B v
-    · apply ExternalInsertion.restrictComponent_pairing_transport_eq π heven σ S d hfull C B hB
+    · refine ExternalInsertion.restrictComponent_pairing_transport_eq π heven σ S d hfull C B hB
+        (F B).pairing (by rw [hsector, hcount]) ?_
       intro i
       exact ExternalInsertion.assembleDiagram_partner π heven σ S F B i
     · intro i
