@@ -80,12 +80,8 @@ private noncomputable def fixedExternalInsertionWickDiagramEquivMixedData
       (Fin n → QuarticVertexLabel Mode) × Pairing (2 * n + E) where
   toFun d := (d.1.vertexLabelSequence, d.1.pairingInMixedOrder externalTime σ)
   invFun x :=
-    ⟨{
-      externalLabel := externalLabel
-      vertexLabel := fun v => x.1 v.1
-      pairing := x.2.transport
-        (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-    }, rfl⟩
+    ⟨ExternalInsertionDiagram.ofData externalLabel (fun v => x.1 v.1)
+      (x.2.transport (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm), rfl⟩
   left_inv d := by
     apply Subtype.ext
     apply ExternalInsertionDiagram.ext
