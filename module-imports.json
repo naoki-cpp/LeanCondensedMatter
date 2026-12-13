@@ -12,7 +12,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.Lattice"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Crystal.Classification",

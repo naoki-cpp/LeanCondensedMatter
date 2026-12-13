@@ -20476,9 +20476,8 @@
       "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII",
       "QuantumTheory.Transport.regularizedStredaIITraceKernel_swap",
-      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_symm",
-      "QuantumTheory.Transport.twoGreenVertexTraceKernel_sameSide_swap",
+      "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs",
       "_private.LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin.0.QuantumTheory.Transport.finiteProjectorTraceDoubleSum"
     ],
     "dependencies": [
@@ -20496,12 +20495,11 @@
       "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature",
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII",
       "QuantumTheory.Transport.regularizedStredaIITraceKernel_swap",
-      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
       "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_symm",
-      "QuantumTheory.Transport.twoGreenVertexTraceKernel_sameSide_swap",
+      "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs",
       "_private.LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin.0.QuantumTheory.Transport.finiteProjectorTraceDoubleSum"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33822,7 +33820,7 @@
       "QuantumTheory.Models.KronigPenney.cellBlochPhase_add_eq_of_mem_reciprocalLattice"
     ],
     "dependencies": [
-      "LeanCondensedMatter.Crystal.blochPhase_eq_one_of_mem_reciprocalLattice"
+      "LeanCondensedMatter.Crystal.mem_reciprocalLattice_iff_blochPhase_eq_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -33896,7 +33894,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -33908,60 +33906,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LeanCondensedMatter.Crystal.blochPhase_add_inv_eq_two_cos",
-      "LeanCondensedMatter.Crystal.blochPhase_eq_one_of_mem_reciprocalLattice"
+      "LeanCondensedMatter.Crystal.blochPhase_add_inv_eq_two_cos"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.blochPhase_add_inv_eq_two_cos",
-      "LeanCondensedMatter.Crystal.blochPhase_eq_one_of_mem_reciprocalLattice"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] {L : Submodule ℤ K} {G R : K},\n  G ∈ Crystal.reciprocalLattice L → R ∈ L → (Crystal.blochPhase G) R = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.blochPhase_eq_one_of_mem_reciprocalLattice",
-    "module": "LeanCondensedMatter.Crystal.Brillouin",
-    "externalAxioms": [],
-    "docString": "A reciprocal-lattice vector has trivial Bloch phase on every real-space lattice vector.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice"
-    ],
-    "dependencies": [
-      "LeanCondensedMatter.Crystal.blochPhase_apply",
-      "LeanCondensedMatter.Crystal.mem_reciprocalLattice"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice"
+      "LeanCondensedMatter.Crystal.blochPhase_add_inv_eq_two_cos"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -34752,7 +34703,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] {L : Submodule ℤ V} {G : V},\n  G ∈ Crystal.reciprocalLattice L ↔ ∀ R ∈ L, ∃ n, inner ℝ G R = 2 * Real.pi * ↑n",
     "standardAxioms": [
       "Classical.choice",
@@ -34760,7 +34711,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -34771,16 +34722,54 @@
     "docString": "Physical membership criterion for the reciprocal lattice. This theorem hides the normalized\npairing and Mathlib's unit `ℤ`-submodule from downstream crystal and Bloch consumers.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.blochPhase_eq_one_of_mem_reciprocalLattice"
-    ],
+    "dependents": [],
     "dependencies": [
       "LeanCondensedMatter.Crystal.reciprocalPairing_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] {L : Submodule ℤ K} {G : K},\n  G ∈ Crystal.reciprocalLattice L ↔ ∀ R ∈ L, (Crystal.blochPhase G) R = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.mem_reciprocalLattice_iff_blochPhase_eq_one",
+    "module": "LeanCondensedMatter.Crystal.Brillouin",
+    "externalAxioms": [],
+    "docString": "The reciprocal lattice consists exactly of wave vectors whose Bloch character\nis trivial on all direct-lattice translations (Ashcroft and Mermin, *Solid State\nPhysics*, Ch. 5, Eq. (5.2)). The equivalence also holds for any integer submodule.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
     "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.blochPhase_eq_one_of_mem_reciprocalLattice"
+      "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -42714,8 +42703,8 @@
       "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_oneParticle_fourierBasis"
     ],
     "dependencies": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization",
-      "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding"
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
+      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42737,7 +42726,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {N : ℕ} [inst : NeZero N] (J : ℝ) (twiceSpin : ℕ),\n  Models.Heisenberg.QuadraticMagnon.excitationHamiltonian J twiceSpin =\n    SecondQuantization.Bosonic.secondQuantization (ZMod.cyclicLaplacian (J * ↑twiceSpin))",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (J : ℝ) (twiceSpin : ℕ),\n  Models.Heisenberg.QuadraticMagnon.excitationHamiltonian J twiceSpin =\n    SecondQuantization.Bosonic.dGamma (ZMod.cyclicLaplacian (J * ↑twiceSpin))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42749,10 +42738,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization",
+    "name": "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
     "module": "LeanCondensedMatter.Models.Heisenberg.QuadraticMagnonFourier",
     "externalAxioms": [],
-    "docString": "The site quadratic operator is the second quantization of the periodic Laplacian.\nAt 2s=1 its one-particle operator is the exact spin ring's one-magnon restriction.",
+    "docString": "The site quadratic operator is the additive second quantization of the periodic Laplacian.\nAt 2s=1 its one-particle operator is the exact spin ring's one-magnon restriction.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -42762,7 +42751,7 @@
     "dependencies": [
       "SecondQuantization.Bosonic.annihilateVector_single",
       "SecondQuantization.Bosonic.createVector_single",
-      "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_basis",
+      "SecondQuantization.Bosonic.dGamma_eq_sum_of_basis",
       "ZMod.cyclicLaplacian_single",
       "_private.LeanCondensedMatter.Models.Heisenberg.QuadraticMagnonFourier.0.Models.Heisenberg.QuadraticMagnon.sum_shift"
     ],
@@ -42807,8 +42796,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization",
-      "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_eigenbasis",
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
+      "SecondQuantization.Bosonic.dGamma_eq_sum_of_eigenbasis",
       "ZMod.cyclicLaplacian_fourierBasis"
     ],
     "crossModuleDirectWrapper": false,
@@ -54929,7 +54918,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h X m : 𝒜) (a : ℂ),\n  QuantumTheory.ConservationLaw.dipoleDerivative ℏ h (X + a • 1) m =\n    QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m +\n      a • (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) m",
     "standardAxioms": [
       "Classical.choice",
@@ -54937,7 +54926,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -54948,15 +54937,19 @@
     "docString": "Changing the position coordinate by a scalar multiple of the identity changes the\ndipole derivative by the corresponding multiple of the total source. Thus the proper-current\noperator need not be origin independent for a nonconserved observable. This is the algebraic\ncounterpart of the zero-average-torque condition in Shi et al. (2006), Eqs. (2)–(5);\nit does not identify operator-level conservation with vanishing average torque.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.ConservationLaw.map_dipoleDerivative_origin_invariant_iff"
+    ],
     "dependencies": [
       "LinearMap.symmetrizedProduct_comm",
       "LinearMap.symmetrizedProduct_one_right"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.ConservationLaw.map_dipoleDerivative_origin_invariant_iff"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55008,7 +55001,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] (ℏ : ℝ) (h X m : 𝒜),\n  QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m =\n    (QuantumTheory.ConservationLaw.conventionalCurrent ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) X)) m +\n      (LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) m)",
     "standardAxioms": [
       "Classical.choice",
@@ -55016,7 +55009,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -55027,18 +55020,14 @@
     "docString": "The dipole derivative equals the transport term plus the symmetrized source moment.\nFor angular momentum the source is torque, and its moment is the torque dipole.\nThis is distinct from the double-commutator localization correction and does not\nassert origin independence or a local source-free balance.",
     "directWrapperTargetModule": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
     "directWrapperOf": "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct",
-    "dependents": [
-      "QuantumTheory.LinearResponse.retardedSusceptibility_properCurrent_eq_add"
-    ],
+    "dependents": [],
     "dependencies": [
       "QuantumTheory.ConservationLaw.heisenbergDerivation_symmetrizedProduct"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.retardedSusceptibility_properCurrent_eq_add"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -55377,6 +55366,46 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {B : Type u_2} [inst_2 : AddCommGroup B]\n  [inst_3 : _root_.Module ℂ B] (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜),\n  (∀ (a : ℝ),\n      L (QuantumTheory.ConservationLaw.dipoleDerivative ℏ h (X + ↑a • 1) m) =\n        L (QuantumTheory.ConservationLaw.dipoleDerivative ℏ h X m)) ↔\n    L ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) m) = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.ConservationLaw.map_dipoleDerivative_origin_invariant_iff",
+    "module": "LeanCondensedMatter.QuantumTheory.ConservationLaw",
+    "externalAxioms": [],
+    "docString": "A fixed linear measurement of the dipole derivative is invariant under every real\ncoordinate shift exactly when it annihilates the source. For angular momentum, this\ntests the torque in that measurement, not vanishing of the torque operator.\nSee Go et al. (https://arxiv.org/abs/2407.00517), Eqs. (3)–(5) and the discussion\nof origin dependence following Eq. (6).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {𝒜 : Type u_1} [inst : Ring 𝒜] [inst_1 : Algebra ℂ 𝒜] {B : Type u_2} [inst_2 : Ring B] [inst_3 : Algebra ℂ B]\n  (L : 𝒜 →ₗ⁅ℂ⁆ B) (ℏ : ℝ) (h A : 𝒜),\n  L ((QuantumTheory.ConservationLaw.heisenbergDerivation ℏ h) A) =\n    (QuantumTheory.ConservationLaw.heisenbergDerivation ℏ (L h)) (L A)",
     "standardAxioms": [
@@ -55427,7 +55456,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -55439,6 +55468,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.LinearResponse.retardedSusceptibility_dipoleDerivative_eq_transport_add_sourceMoment",
       "QuantumTheory.Transport.properCurrentConductivity_eq_add"
     ],
     "dependencies": [
@@ -55447,9 +55477,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.LinearResponse.retardedSusceptibility_dipoleDerivative_eq_transport_add_sourceMoment",
       "QuantumTheory.Transport.properCurrentConductivity_eq_add"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -63902,6 +63933,46 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H) (h X m : A)\n  (t s : ℝ),\n  QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n      (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize\n          ((QuantumTheory.ConservationLaw.conventionalCurrent\n              ((QuantumTheory.ConservationLaw.heisenbergDerivation hbar h) X))\n            m))\n        source t s +\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergDerivation hbar h) m)))\n        source t s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": true,
+    "retainedMention": true,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.retardedSusceptibility_dipoleDerivative_eq_transport_add_sourceMoment",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.CorrectedCurrent",
+    "externalAxioms": [],
+    "docString": "The retarded response of a dipole derivative splits into transport and source-moment\nterms. For spin and orbital displacements these are the conventional current and torque\ndipole, with velocity given by the Heisenberg derivative of position. See Shi et al.\n(https://doi.org/10.1103/PhysRevLett.96.076604), Eq. (5), and Go et al.\n(https://arxiv.org/abs/2407.00517), Eqs. (3)–(5). No local source-free representation\nis assumed or derived. The identity does not include contact variation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) {t s : ℝ},\n  s ≤ t →\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation A B t s =\n      QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B t s",
     "standardAxioms": [
@@ -64147,46 +64218,6 @@
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_linearMixing"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : Type u_2} [inst_3 : Ring A] [inst_4 : Algebra ℂ A] (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (realize : A →ₗ[ℂ] H →L[ℂ] H) (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H) (h X m : A)\n  (t s : ℝ),\n  QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n      (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =\n    QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize ((LinearMap.symmetrizedProduct ((QuantumTheory.ConservationLaw.heisenbergDerivation hbar h) X)) m))\n        source t s +\n      QuantumTheory.LinearResponse.retardedSusceptibility U hbar expectation\n        (realize ((LinearMap.symmetrizedProduct X) ((QuantumTheory.ConservationLaw.heisenbergDerivation hbar h) m)))\n        source t s",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.retardedSusceptibility_properCurrent_eq_add",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.CorrectedCurrent",
-    "externalAxioms": [],
-    "docString": "Dipole-derivative retarded response (the proper-current component when a source-free\nflux representation is available) splits into transport and source-moment contributions\nunder any complex-linear observable realization. For angular momentum the source moment\nis the torque dipole. A supplied velocity representation\nmay be substituted for the Heisenberg derivative of position only after proving\ntheir equality. This identity concerns the retarded kernel, not contact variation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.ConservationLaw.dipoleDerivative_eq_transport_add_sourceMoment"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104804,7 +104835,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  (hamiltonian measuredVertex sourceVertex : H →L[ℂ] H) (energy broadening : ℝ),\n  QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace hamiltonian measuredVertex sourceVertex energy\n      broadening =\n    QuantumTheory.Transport.suppliedGreenStredaSurfacePrimitiveTraceKernel measuredVertex\n      (QuantumTheory.Transport.retardedResolvent hamiltonian energy broadening) sourceVertex\n      (QuantumTheory.Transport.advancedResolvent hamiltonian energy broadening)",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  (hamiltonian measuredVertex sourceVertex : H →L[ℂ] H) (energy broadening : ℝ),\n  QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace hamiltonian measuredVertex sourceVertex energy\n      broadening =\n    QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel measuredVertex\n      (QuantumTheory.Transport.retardedResolvent hamiltonian energy broadening) sourceVertex\n      (QuantumTheory.Transport.advancedResolvent hamiltonian energy broadening)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104819,7 +104850,7 @@
     "name": "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
     "module": "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
     "externalAxioms": [],
-    "docString": "For arbitrary current vertices, the clean regularized Středa surface primitive is exactly the\nsupplied-Green `RA - RR/AA` trace kernel evaluated on the canonical resolvents.",
+    "docString": "For arbitrary current vertices, the clean regularized Středa I primitive is exactly the\nsupplied-Green `RA - RR/AA` trace kernel evaluated on the canonical resolvents.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -104827,7 +104858,7 @@
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders"
     ],
     "dependencies": [
-      "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm"
+      "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -105434,7 +105465,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -105446,17 +105477,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.suppliedGreenStredaSurfacePrimitiveTraceKernel_antisymm"
+      "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_antisymm",
+      "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_symm"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.twoGreenVertexTraceKernel_sameSide_swap"
+      "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.suppliedGreenStredaSurfacePrimitiveTraceKernel_antisymm"
+      "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_antisymm",
+      "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_symm"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -106538,7 +106571,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  (X Y R A : H →L[ℂ] H),\n  (QuantumTheory.Transport.suppliedGreenStredaSurfacePrimitiveTraceKernel X R Y A -\n        QuantumTheory.Transport.suppliedGreenStredaSurfacePrimitiveTraceKernel Y R X A) /\n      2 =\n    (QuantumTheory.Transport.twoGreenVertexTraceKernel X R Y A -\n        QuantumTheory.Transport.twoGreenVertexTraceKernel Y R X A) /\n      2",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  (X Y R A : H →L[ℂ] H),\n  (QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel X R Y A -\n        QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel Y R X A) /\n      2 =\n    (QuantumTheory.Transport.twoGreenVertexTraceKernel X R Y A -\n        QuantumTheory.Transport.twoGreenVertexTraceKernel Y R X A) /\n      2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -106550,7 +106583,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.suppliedGreenStredaSurfacePrimitiveTraceKernel_antisymm",
+    "name": "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_antisymm",
     "module": "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
     "externalAxioms": [],
     "docString": "Antisymmetrizing the conventional I primitive cancels RR and AA exactly,\nleaving the antisymmetric RA trace. This is the overlap part of the Středa\nsplit, not the full antisymmetric response: the conventional II contribution\nmust still be included.",
@@ -106559,6 +106592,47 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.Transport.sameSideVertexTraceRemainder_swap"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  (X Y R A : H →L[ℂ] H),\n  (QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel X R Y A +\n        QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel Y R X A) /\n      2 =\n    -(1 / 2) * QuantumTheory.Transport.twoGreenVertexTraceKernel X (R - A) Y (R - A)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_symm",
+    "module": "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
+    "externalAxioms": [],
+    "docString": "The symmetric projection has the surface form of Bonbien–Manchon Eq. (9).\nThe trace algebra only requires the same two Green operators in both vertex orders.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.sameSideVertexTraceRemainder_swap",
+      "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -107167,26 +107241,28 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  (X Y G : H →L[ℂ] H),\n  QuantumTheory.Transport.twoGreenVertexTraceKernel X G Y G = QuantumTheory.Transport.twoGreenVertexTraceKernel Y G X G",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : FiniteDimensional ℂ H]\n  (X L Y M : H →L[ℂ] H),\n  QuantumTheory.Transport.twoGreenVertexTraceKernel X L Y M = QuantumTheory.Transport.twoGreenVertexTraceKernel Y M X L",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.twoGreenVertexTraceKernel_sameSide_swap",
+    "name": "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs",
     "module": "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
     "externalAxioms": [],
-    "docString": "Equal-side Green traces are invariant under exchange of the measured\nand source vertices by cyclicity, without requiring self-adjoint vertices.",
+    "docString": "Cyclicity exchanges the two vertex–Green pairs. Swapping only the vertices is\ntherefore a symmetry for equal Green operators, not in general for an RA block.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.sameSideVertexTraceRemainder_swap"
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
+      "QuantumTheory.Transport.sameSideVertexTraceRemainder_swap",
+      "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_symm"
     ],
     "dependencies": [
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm"
@@ -107194,9 +107270,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.sameSideVertexTraceRemainder_swap"
+      "QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen",
+      "QuantumTheory.Transport.sameSideVertexTraceRemainder_swap",
+      "QuantumTheory.Transport.suppliedGreenStredaIPrimitiveTraceKernel_symm"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115469,17 +115547,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization",
-      "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding"
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
+      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
+      "SecondQuantization.Bosonic.dGamma_one_basisState"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization",
-      "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding"
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
+      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
+      "SecondQuantization.Bosonic.dGamma_one_basisState"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115771,8 +115851,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.oneParticleEmbedding_injective",
-      "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding"
+      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
+      "SecondQuantization.Bosonic.oneParticleEmbedding_injective"
     ],
     "dependencies": [
       "ScalarExchange.qCommutator_apply",
@@ -115783,8 +115863,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.oneParticleEmbedding_injective",
-      "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding"
+      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
+      "SecondQuantization.Bosonic.oneParticleEmbedding_injective"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -118260,7 +118340,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding"
+      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding"
     ],
     "dependencies": [
       "SecondQuantization.Bosonic.create_fockVacuum"
@@ -118268,7 +118348,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding"
+      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -118292,7 +118372,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -118304,15 +118384,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization"
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
+      "SecondQuantization.Bosonic.dGamma_one_basisState"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization"
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
+      "SecondQuantization.Bosonic.dGamma_one_basisState"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118346,6 +118428,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Bosonic.dGamma_one_basisState",
       "SecondQuantization.Bosonic.numberOperator_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.comm_annihilate_create_basisState"
     ],
@@ -118360,10 +118443,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Bosonic.dGamma_one_basisState",
       "SecondQuantization.Bosonic.numberOperator_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.comm_annihilate_create_basisState"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118476,6 +118560,233 @@
       "SecondQuantization.Bosonic.createVector_fockVacuum"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (T : Module.End ℂ (EuclideanSpace ℂ Mode)),\n  SecondQuantization.Bosonic.dGamma T ∘ₗ SecondQuantization.Bosonic.oneParticleEmbedding =\n    SecondQuantization.Bosonic.oneParticleEmbedding ∘ₗ T",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle",
+    "externalAxioms": [],
+    "docString": "Second quantization restricts to the original operator on embedded one-boson states.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_comp_oneParticleEmbedding"
+    ],
+    "dependencies": [
+      "SecondQuantization.Bosonic.annihilateVector_single",
+      "SecondQuantization.Bosonic.annihilate_oneParticleEmbedding",
+      "SecondQuantization.Bosonic.createVector_fockVacuum",
+      "SecondQuantization.Bosonic.dGamma_eq_sum_of_basis"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_comp_oneParticleEmbedding"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] {ι : Type u_2} [inst_1 : Fintype ι]\n  (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode)) (T : Module.End ℂ (EuclideanSpace ℂ Mode)),\n  SecondQuantization.Bosonic.dGamma T =\n    ∑ q, SecondQuantization.Bosonic.createVector (T (b q)) * SecondQuantization.Bosonic.annihilateVector (b q)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.dGamma_eq_sum_of_basis",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
+    "externalAxioms": [],
+    "docString": "Every finite orthonormal basis gives the same number-conserving quadratic operator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
+      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
+      "SecondQuantization.Bosonic.dGamma_eq_sum_of_eigenbasis",
+      "SecondQuantization.Bosonic.dGamma_one_basisState"
+    ],
+    "dependencies": [
+      "SecondQuantization.Bosonic.dGamma_rankOne"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
+      "SecondQuantization.Bosonic.dGamma_comp_oneParticleEmbedding",
+      "SecondQuantization.Bosonic.dGamma_eq_sum_of_eigenbasis",
+      "SecondQuantization.Bosonic.dGamma_one_basisState"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] {ι : Type u_2} [inst_1 : Fintype ι]\n  (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode)) (T : Module.End ℂ (EuclideanSpace ℂ Mode)) (ε : ι → ℂ),\n  (∀ (q : ι), T (b q) = ε q • b q) →\n    SecondQuantization.Bosonic.dGamma T =\n      ∑ q, ε q • (SecondQuantization.Bosonic.createVector (b q) * SecondQuantization.Bosonic.annihilateVector (b q))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.dGamma_eq_sum_of_eigenbasis",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
+    "externalAxioms": [],
+    "docString": "A complete orthonormal eigenbasis diagonalizes the algebraic quadratic operator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_sum_fourier"
+    ],
+    "dependencies": [
+      "SecondQuantization.Bosonic.dGamma_eq_sum_of_basis"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_sum_fourier"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (n : SecondQuantization.Bosonic.Occupation Mode),\n  (SecondQuantization.Bosonic.dGamma 1) (SecondQuantization.Common.basisState n) =\n    ↑(SecondQuantization.Bosonic.particleNumber n) • SecondQuantization.Common.basisState n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.dGamma_one_basisState",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
+    "externalAxioms": [],
+    "docString": "The additive lift of the identity counts particles on every occupation basis state.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "SecondQuantization.Bosonic.annihilateVector_single",
+      "SecondQuantization.Bosonic.createVector_single",
+      "SecondQuantization.Bosonic.create_annihilate_basisState_same",
+      "SecondQuantization.Bosonic.dGamma_eq_sum_of_basis",
+      "SecondQuantization.Bosonic.particleNumber_eq_sum_univ"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  SecondQuantization.Bosonic.dGamma ↑(((InnerProductSpace.rankOne ℂ) v) w) =\n    SecondQuantization.Bosonic.createVector v * SecondQuantization.Bosonic.annihilateVector w",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": true,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Bosonic.dGamma_rankOne",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
+    "externalAxioms": [],
+    "docString": "A rank-one one-particle operator lifts to its normal-ordered field product.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Bosonic.dGamma_eq_sum_of_basis"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Bosonic.dGamma_eq_sum_of_basis"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -120868,7 +121179,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -120880,6 +121191,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Bosonic.dGamma_one_basisState",
       "SecondQuantization.Bosonic.summable_particleNumber_total_sq_boltzmannWeight"
     ],
     "dependencies": [
@@ -120888,9 +121200,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Bosonic.dGamma_one_basisState",
       "SecondQuantization.Bosonic.summable_particleNumber_total_sq_boltzmannWeight"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -121318,187 +121631,6 @@
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR.0.SecondQuantization.Bosonic.comm_annihilate_create_basisState"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (T : Module.End ℂ (EuclideanSpace ℂ Mode)),\n  SecondQuantization.Bosonic.secondQuantization T ∘ₗ SecondQuantization.Bosonic.oneParticleEmbedding =\n    SecondQuantization.Bosonic.oneParticleEmbedding ∘ₗ T",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.OneParticle",
-    "externalAxioms": [],
-    "docString": "Second quantization restricts to the original operator on embedded one-boson states.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_comp_oneParticleEmbedding"
-    ],
-    "dependencies": [
-      "SecondQuantization.Bosonic.annihilateVector_single",
-      "SecondQuantization.Bosonic.annihilate_oneParticleEmbedding",
-      "SecondQuantization.Bosonic.createVector_fockVacuum",
-      "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_basis"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_comp_oneParticleEmbedding"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] {ι : Type u_2} [inst_1 : Fintype ι]\n  (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode)) (T : Module.End ℂ (EuclideanSpace ℂ Mode)),\n  SecondQuantization.Bosonic.secondQuantization T =\n    ∑ q, SecondQuantization.Bosonic.createVector (T (b q)) * SecondQuantization.Bosonic.annihilateVector (b q)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_basis",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
-    "externalAxioms": [],
-    "docString": "Every finite orthonormal basis gives the same number-conserving quadratic operator.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization",
-      "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding",
-      "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_eigenbasis"
-    ],
-    "dependencies": [
-      "SecondQuantization.Bosonic.secondQuantization_rankOne"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization",
-      "SecondQuantization.Bosonic.secondQuantization_comp_oneParticleEmbedding",
-      "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_eigenbasis"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] {ι : Type u_2} [inst_1 : Fintype ι]\n  (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode)) (T : Module.End ℂ (EuclideanSpace ℂ Mode)) (ε : ι → ℂ),\n  (∀ (q : ι), T (b q) = ε q • b q) →\n    SecondQuantization.Bosonic.secondQuantization T =\n      ∑ q, ε q • (SecondQuantization.Bosonic.createVector (b q) * SecondQuantization.Bosonic.annihilateVector (b q))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_eigenbasis",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
-    "externalAxioms": [],
-    "docString": "A complete orthonormal eigenbasis diagonalizes the algebraic quadratic operator.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_sum_fourier"
-    ],
-    "dependencies": [
-      "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_basis"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_sum_fourier"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  SecondQuantization.Bosonic.secondQuantization ↑(((InnerProductSpace.rankOne ℂ) v) w) =\n    SecondQuantization.Bosonic.createVector v * SecondQuantization.Bosonic.annihilateVector w",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.secondQuantization_rankOne",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FiniteModes",
-    "externalAxioms": [],
-    "docString": "A rank-one one-particle operator lifts to its normal-ordered field product.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_basis"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.secondQuantization_eq_sum_of_basis"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163875,14 +164007,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization",
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
       "Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization",
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma",
       "Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding"
     ],
     "compiledConsumerCount": 2,
@@ -175461,13 +175593,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization"
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_secondQuantization"
+      "Models.Heisenberg.QuadraticMagnon.excitationHamiltonian_eq_dGamma"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
