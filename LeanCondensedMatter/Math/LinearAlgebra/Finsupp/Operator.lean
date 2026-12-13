@@ -37,18 +37,23 @@ noncomputable def blockDiagonalLinear
     {Block Internal : Type*} [Fintype Internal]
     (label : Block × Internal ≃ ι) :
     (Block → Matrix Internal Internal R) →ₗ[R] ((ι →₀ R) →ₗ[R] (ι →₀ R)) :=
-  (Finsupp.lift (ι →₀ R) R ι).toLinearMap.comp
-    { toFun := fun S p => ∑ a : Internal,
-        (Finsupp.lsingle (R := R) (label ((label.symm p).1, a)))
-          (S (label.symm p).1 a (label.symm p).2)
-      map_add' := by
-        intro S T
-        funext p
-        simp [Finset.sum_add_distrib]
-      map_smul' := by
-        intro c S
-        funext p
-        simp [Finset.smul_sum] }
+  { toFun := fun S => Finsupp.lift (ι →₀ R) R ι (fun p => ∑ a : Internal,
+      Finsupp.single (label ((label.symm p).1, a))
+        (S (label.symm p).1 a (label.symm p).2))
+    map_add' := by
+      intro S T
+      classical
+      apply Finsupp.basisSingleOne.ext
+      intro p
+      simp [Finsupp.lift_apply, Finsupp.sum_single_index, Finset.sum_add_distrib,
+        Finsupp.single_add]
+    map_smul' := by
+      intro c S
+      classical
+      apply Finsupp.basisSingleOne.ext
+      intro p
+      simp [Finsupp.lift_apply, Finsupp.sum_single_index, Finset.smul_sum,
+        Finsupp.smul_single] }
 
 /-- A coordinate vector is acted on by its own internal block. -/
 theorem blockDiagonalLinear_single
@@ -87,7 +92,7 @@ theorem blockDiagonalLinear_eq_sum
       have h : label (x, b) ≠ label (x, c) := by
         intro he
         exact hcb (congrArg Prod.snd (label.injective he)).symm
-      simp [matrixUnit, Finsupp.single_apply, h]
+      simp [matrixUnit, h]
     · simp
   · intro y _ hyx
     apply Finset.sum_eq_zero
@@ -97,7 +102,7 @@ theorem blockDiagonalLinear_eq_sum
     have h : label (x, b) ≠ label (y, c) := by
       intro he
       exact hyx (congrArg Prod.fst (label.injective he)).symm
-    simp [matrixUnit, Finsupp.single_apply, h]
+    simp [matrixUnit, h]
   · simp
 
 /-- Every endomorphism of a finite free module is the sum of its matrix units
