@@ -73,8 +73,12 @@ inversion on the partition lattice.
 Status: `proved`.
 
 `Math/Combinatorics/Cumulant/Independence.lean` contains the reusable finite combinatorial independence
-theorems. Under factorization of moments across two disjoint regions, cumulants vanish on finite
-sets that straddle both regions; in particular the cumulant of their nontrivial union is zero.
+theorems. For a fixed partition σ, moment products are invariant under π ↦ π ⊓ σ exactly
+when cumulant products vanish outside the refinements of σ (Zwiernik, *L-cumulants,
+L-cumulant embeddings and algebraic statistics*, Theorem 24 (i) ↔ (iii), specialized to
+the full partition lattice). The proof uses Mathlib’s `IncidenceAlgebra.moebius_inversion_bot`.
+Applying this to the two nonempty intersections of a support with independent regions gives
+vanishing of mixed cumulants, including the cumulant of their nontrivial union.
 
 Physics-specific notions of state or operator independence belong downstream.
 
