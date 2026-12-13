@@ -1,10 +1,11 @@
-import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
 import LeanCondensedMatter.Models.Parabolic2DEG.Green
+import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -15,8 +16,9 @@ set_option linter.style.header false
 
 This module owns the radial/angular reduction and normalization boundary for the parabolic benchmark.
 The finite response keeps `p_max`, `η`, and the momentum-measure normalization explicit. The
-Green-function response factor is not an RA bubble invented locally: it is the canonical finite
-Středa surface primitive `RA - (RR + AA)/2` supplied by `Transport.Streda.RetardedAdvanced`.
+Green-function factor is the conventional Smrčka–Středa I primitive `RA - (RR + AA)/2`
+with the sign for `-f′` (Bonbien–Manchon, [Eqs. (6), (8a), (11)](https://arxiv.org/abs/2005.04678)).
+For these scalar vertices the product is symmetric, so there is no antisymmetric overlap.
 
 The raw finite-cutoff response and the physical conductivity boundary are distinct. The raw response
 contains the explicit momentum-measure normalization; the conductivity tensor additionally receives
@@ -28,8 +30,6 @@ nonzero Hall response.
 -/
 
 namespace QuantumTheory.Models.Parabolic2DEG
-
-open AngularHarmonics
 
 noncomputable section
 
@@ -105,52 +105,23 @@ theorem currentComponent_polar
     simp [radialCurrentScale, currentComponent, velocityComponent, momentumComponent] <;>
     ring
 
-/-- Canonical constant/second-harmonic representation of the product of two Cartesian current
-components on a circle of radius `p`.
-
-For equal directions the constant piece is one half of `(q p / m_eff)²`; the second-cosine
-coefficient distinguishes `xx` from `yy`. For unequal directions the product is purely the mixed
-second harmonic. The common current scale is obtained from `currentComponent`. -/
-def currentProductAngularCoefficients
-    (params : Parameters) (measured source : Fin 2) (p : ℝ) :
-    AngularHarmonicCoefficients ℂ :=
-  let amplitude : ℂ := (((radialCurrentScale params p) ^ 2 : ℝ) : ℂ)
-  if _hEq : measured = source then
-    if _hX : measured = 0 then
-      { constant := amplitude / 2
-        firstCosine := 0
-        firstSine := 0
-        secondCosine := amplitude / 2
-        secondMixed := 0 }
-    else
-      { constant := amplitude / 2
-        firstCosine := 0
-        firstSine := 0
-        secondCosine := -(amplitude / 2)
-        secondMixed := 0 }
-  else
-    { constant := 0
-      firstCosine := 0
-      firstSine := 0
-      secondCosine := 0
-      secondMixed := amplitude }
-
-/-- Full-angle current-product factor owned by the model-level response boundary. -/
+/-- Angular integral of the two physical current components on the momentum circle. -/
 def angularIntegratedCurrentProduct
-    (params : Parameters) (measured source : Fin 2) (p : ℝ) : ℂ :=
-  (2 * Real.pi : ℝ) •
-    (currentProductAngularCoefficients params measured source p).constant
+    (params : Parameters) (measured source : Fin 2) (p : ℝ) : ℝ :=
+  ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+    currentComponent params measured (p * Real.cos θ) (p * Real.sin θ) *
+      currentComponent params source (p * Real.cos θ) (p * Real.sin θ)
 
-/-- The model-level angular reduction is exactly the integral of the canonical harmonic
-representation. -/
-theorem angularIntegratedCurrentProduct_eq_integral
+/-- The unnormalized angular integral is `π (q p / m_eff)² δᵢⱼ`. -/
+theorem angularIntegratedCurrentProduct_eq
     (params : Parameters) (measured source : Fin 2) (p : ℝ) :
     angularIntegratedCurrentProduct params measured source p =
-      ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-        (currentProductAngularCoefficients params measured source p).eval θ := by
-  symm
-  simpa [angularIntegratedCurrentProduct] using
-    (currentProductAngularCoefficients params measured source p).integral_eval
+      if measured = source then Real.pi * radialCurrentScale params p ^ 2 else 0 := by
+  unfold angularIntegratedCurrentProduct
+  simp_rw [currentComponent_polar, mul_mul_mul_comm (radialCurrentScale params p) _
+    (radialCurrentScale params p), intervalIntegral.integral_const_mul]
+  fin_cases measured <;> fin_cases source <;>
+    simp [← sq, mul_comm (Real.cos _) (Real.sin _), integral_cos_sq, integral_sin_sq] <;> ring
 
 /-- Pointwise clean finite-broadening Středa surface kernel using the model's named current and
 Green operators. This is the direct model-to-common-response seam before angular/radial reduction. -/
@@ -162,7 +133,7 @@ noncomputable def stredaSurfacePointKernel
 
 /-- Radial Green-sector weight of the clean Středa surface primitive. Current factors are replaced
 by identities here because their complete angular dependence is owned separately by
-`currentProductAngularCoefficients`. -/
+`angularIntegratedCurrentProduct`. -/
 noncomputable def stredaSurfaceGreenWeight (params : Parameters) (p : ℝ) : ℂ :=
   regularizedStredaSurfacePrimitiveTrace (hamiltonianOperator params p 0)
     (1 : BandHilbert →L[ℂ] BandHilbert) 1 params.chemicalPotential params.broadening
@@ -172,8 +143,32 @@ is the polar Jacobian; current and Green normalizations are each attached at one
 noncomputable def finiteBroadeningRadialKernel
     (params : Parameters) (measured source : Fin 2) (p : ℝ) : ℂ :=
   ((p : ℝ) : ℂ) *
-    angularIntegratedCurrentProduct params measured source p *
+    (angularIntegratedCurrentProduct params measured source p : ℂ) *
       stredaSurfaceGreenWeight params p
+
+/-- The reduced radial kernel integrates the original operator trace, including the polar
+Jacobian. Isotropy is used only to evaluate the Hamiltonian at `(p, 0)`. -/
+theorem finiteBroadeningRadialKernel_eq_integral
+    (params : Parameters) (measured source : Fin 2) (p : ℝ) :
+    finiteBroadeningRadialKernel params measured source p =
+      (p : ℂ) * ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+        stredaSurfacePointKernel params measured source (p * Real.cos θ) (p * Real.sin θ) := by
+  unfold finiteBroadeningRadialKernel angularIntegratedCurrentProduct
+  rw [mul_assoc, ← intervalIntegral.integral_ofReal, ← intervalIntegral.integral_mul_const]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro θ _
+  dsimp only
+  have hradial : hamiltonianOperator params (p * Real.cos θ) (p * Real.sin θ) =
+      hamiltonianOperator params p 0 := by
+    simp [hamiltonianOperator, bandEnergy, mul_pow, ← mul_add, Real.cos_sq_add_sin_sq]
+  unfold stredaSurfacePointKernel stredaSurfaceGreenWeight
+  rw [hradial, regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen,
+    regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen]
+  simp only [suppliedGreenStredaIPrimitiveTraceKernel, sameSideVertexTraceRemainder,
+    twoGreenVertexTraceKernel, currentOperator, smul_mul_assoc, mul_smul_comm,
+    map_smul, smul_eq_mul, Complex.ofReal_mul]
+  ring
 
 /-- Finite-cutoff, finite-broadening ordered response component before the Kubo trace prefactor.
 The explicit momentum-measure normalization is attached exactly once here. -/
@@ -201,18 +196,12 @@ theorem finiteCutoffConductivityTensor_component
     (finiteCutoffConductivityTensor params).component measured source =
       finiteCutoffConductivityComponent params measured source := rfl
 
-/-- The isotropic current product has no constant angular harmonic for unequal directions. -/
-theorem angularIntegratedCurrentProduct_eq_zero_of_ne
-    (params : Parameters) (measured source : Fin 2) (hne : measured ≠ source) (p : ℝ) :
-    angularIntegratedCurrentProduct params measured source p = 0 := by
-  simp [angularIntegratedCurrentProduct, currentProductAngularCoefficients, hne]
-
 /-- Under the explicit off-diagonal hypothesis, the finite isotropic raw response vanishes. -/
 theorem finiteCutoffResponseComponent_eq_zero_of_ne
     (params : Parameters) (measured source : Fin 2) (hne : measured ≠ source) :
     finiteCutoffResponseComponent params measured source = 0 := by
   unfold finiteCutoffResponseComponent finiteBroadeningRadialKernel
-  simp [angularIntegratedCurrentProduct_eq_zero_of_ne params measured source hne]
+  simp [angularIntegratedCurrentProduct_eq, hne]
 
 /-- Under the explicit off-diagonal hypothesis, the normalized conductivity component vanishes. -/
 theorem finiteCutoffConductivityComponent_eq_zero_of_ne
