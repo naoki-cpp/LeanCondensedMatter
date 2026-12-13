@@ -109,7 +109,12 @@ private theorem derivative_position_apply (ψ : Space) :
     simpa using (hasDerivAt_id x).ofReal_comp
   change deriv (fun y : ℝ => (y : ℂ) * ψ y) x =
     ψ x + (x : ℂ) * deriv ψ x
-  simpa only [Pi.mul_apply, one_mul] using (hc.mul (SchwartzMap.hasDerivAt ψ x)).deriv
+  have hmul : ((fun y : ℝ => (y : ℂ)) * (ψ : ℝ → ℂ)) =
+      (fun y : ℝ => (y : ℂ) * ψ y) := by
+    funext y
+    exact Pi.mul_apply _ _ y
+  rw [← hmul]
+  simpa only [one_mul] using (hc.mul (SchwartzMap.hasDerivAt ψ x)).deriv
 
 /-- Velocity is the Heisenberg derivative of position on the common invariant domain. -/
 theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (potential : ℝ → ℂ)
