@@ -101,16 +101,15 @@ theorem regularizedBastinTraceIntegrand_eq_projectorSum
     (J K : H →L[ℂ] H)
     (probeEnergy broadening : ℝ) (hbroadening : broadening ≠ 0) :
     regularizedBastinTraceIntegrand hamiltonian J K probeEnergy broadening =
-      let r := ∑ i, scalarResolventCoefficient
-        (spectralParameter .retarded probeEnergy broadening) (eigenvalue i) • P i
-      let a := ∑ i, scalarResolventCoefficient
-        (spectralParameter .advanced probeEnergy broadening) (eigenvalue i) • P i
+      let r := spectralProjectorResolvent
+        (spectralParameter .retarded probeEnergy broadening) P eigenvalue
+      let a := spectralProjectorResolvent
+        (spectralParameter .advanced probeEnergy broadening) P eigenvalue
       finiteDimensionalOperatorTrace (H := H)
         ((J * r ^ 2 * K - K * a ^ 2 * J) * (r - a)) := by
   have hside (side : SpectralSide) :
       spectralResolvent side hamiltonian probeEnergy broadening =
-        ∑ i, scalarResolventCoefficient
-          (spectralParameter side probeEnergy broadening) (eigenvalue i) • P i := by
+        spectralProjectorResolvent (spectralParameter side probeEnergy broadening) P eigenvalue := by
     simpa only [spectralResolvent, spectralParameter] using
       (resolvent_spectralParameterOfRegulator_eq_sum
         hamiltonian hself P eigenvalue hcomplete haction
