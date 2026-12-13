@@ -308,11 +308,6 @@ theorem PairingOn.ofSplit_reindex
   obtain ⟨x, rfl⟩ := ((Equiv.sumCongr left right).trans e).surjective z
   cases x <;> simp [PairingOn.ofSplit]
 
-/-- An assembled pairing is split by the splitting it was assembled along. -/
-private theorem PairingOn.isSplit_ofSplit (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) :
-    (PairingOn.ofSplit e P Q).IsSplit e := fun i =>
-  ⟨P.partner i, PairingOn.ofSplit_partner_inl e P Q i⟩
-
 end Assemble
 
 section Inverse
@@ -323,24 +318,25 @@ This is the combinatorial content of a binary diagram decomposition: choosing a 
 respects the splitting is the same as choosing one on each part independently. A reindexing of a sum
 over diagrams as a sum over pairs of pieces goes through this equivalence. -/
 noncomputable def PairingOn.splitEquiv (e : α ⊕ β ≃ γ) :
-    {P : PairingOn γ // P.IsSplit e} ≃ PairingOn α × PairingOn β where
-  toFun P := (P.1.splitLeft e P.2, P.1.splitRight e P.2)
-  invFun PQ := ⟨PairingOn.ofSplit e PQ.1 PQ.2, PairingOn.isSplit_ofSplit e PQ.1 PQ.2⟩
-  left_inv P := by
-    apply Subtype.ext
-    refine PairingOn.ext (Equiv.ext fun i => ?_)
-    obtain ⟨x, rfl⟩ := e.surjective i
-    cases x with
-    | inl j => rw [PairingOn.ofSplit_partner_inl, PairingOn.partner_splitLeft e P.2]
-    | inr j => rw [PairingOn.ofSplit_partner_inr, PairingOn.partner_splitRight e P.2]
-  right_inv PQ := by
-    obtain ⟨P, Q⟩ := PQ
-    apply Prod.ext
-    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq _ _
-        (PairingOn.isSplit_ofSplit e P Q) P (PairingOn.ofSplit_partner_inl e P Q)
-    · exact (PairingOn.ofSplit e P Q).restrictAlongInjection_eq _ _
-        (PairingOn.isSplit_inr e (PairingOn.isSplit_ofSplit e P Q)) Q
-        (PairingOn.ofSplit_partner_inr e P Q)
+    {P : PairingOn γ // P.IsSplit e} ≃ PairingOn α × PairingOn β :=
+  let split (P : PairingOn α) (Q : PairingOn β) : (PairingOn.ofSplit e P Q).IsSplit e :=
+    fun i => ⟨P.partner i, PairingOn.ofSplit_partner_inl e P Q i⟩
+  { toFun P := (P.1.splitLeft e P.2, P.1.splitRight e P.2)
+    invFun PQ := ⟨PairingOn.ofSplit e PQ.1 PQ.2, split PQ.1 PQ.2⟩
+    left_inv P := by
+      apply Subtype.ext
+      refine PairingOn.ext (Equiv.ext fun i => ?_)
+      obtain ⟨x, rfl⟩ := e.surjective i
+      cases x with
+      | inl j => rw [PairingOn.ofSplit_partner_inl, PairingOn.partner_splitLeft e P.2]
+      | inr j => rw [PairingOn.ofSplit_partner_inr, PairingOn.partner_splitRight e P.2]
+    right_inv PQ := by
+      obtain ⟨P, Q⟩ := PQ
+      let R := PairingOn.ofSplit e P Q
+      exact Prod.ext
+        (R.restrictAlongInjection_eq _ _ (split P Q) P (PairingOn.ofSplit_partner_inl e P Q))
+        (R.restrictAlongInjection_eq _ _ (PairingOn.isSplit_inr e (split P Q)) Q
+          (PairingOn.ofSplit_partner_inr e P Q)) }
 
 end Inverse
 
