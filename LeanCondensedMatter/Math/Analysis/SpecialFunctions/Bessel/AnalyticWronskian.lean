@@ -350,17 +350,6 @@ theorem besselY0HarmonicTerm_eq_formal (z : ℂ) (n : ℕ) :
   simp only [div_eq_mul_inv, Complex.ofReal_ratCast]
   ring_nf
 
-/-- A real, absolutely convergent second-kind Y₀ correction is
-the termwise sum of the **proved formal** harmonic coefficients. -/
-theorem besselY0HarmonicCorrection_eq_formalTsum (z : ℂ) :
-    besselY0HarmonicCorrection z =
-      ∑' n : ℕ, PowerSeries.coeff n besselFormalH0 *
-        (-(z / 2) ^ 2) ^ n := by
-  unfold besselY0HarmonicCorrection
-  apply tsum_congr
-  intro n
-  exact besselY0HarmonicTerm_eq_formal z n
-
 /-- The coefficientwise evaluation of the formal H₀ series converges
 absolutely at every complex argument, by the already proved concrete
 Y₀ harmonic-term bound. -/
@@ -378,17 +367,6 @@ theorem besselY1HarmonicTerm_eq_formal (z : ℂ) (n : ℕ) :
   simp only [besselY1HarmonicTerm, besselFormalH1, PowerSeries.coeff_mk]
   simp only [div_eq_mul_inv, Complex.ofReal_ratCast]
   ring_nf
-
-/-- The actual absolutely convergent Y₁ correction
-is the precise coefficientwise evaluation of its formal series. -/
-theorem besselY1HarmonicCorrection_eq_formalTsum (z : ℂ) :
-    besselY1HarmonicCorrection z =
-      ∑' n : ℕ, PowerSeries.coeff n besselFormalH1 *
-        (-(z / 2) ^ 2) ^ n := by
-  unfold besselY1HarmonicCorrection
-  apply tsum_congr
-  intro n
-  exact besselY1HarmonicTerm_eq_formal z n
 
 /-- The coefficientwise evaluation of the formal H₁ series also
 converges absolutely at every complex argument. -/
@@ -440,7 +418,8 @@ theorem besselY0Y1_harmonicIdentity (z : ℂ) :
   have hEval : PowerSeries.coefficientSum (1 : ℂ⟦X⟧) x = _ := hFormal.tsum_eq
   rw [PowerSeries.coefficientSum_one] at hEval
   simp only [besselJZero_eq_formalTsum, besselJOne_eq_formalDerivativeTsum,
-    besselY0HarmonicCorrection_eq_formalTsum, besselY1HarmonicCorrection_eq_formalTsum]
+    besselY0HarmonicCorrection, besselY1HarmonicCorrection,
+    besselY0HarmonicTerm_eq_formal, besselY1HarmonicTerm_eq_formal]
   change PowerSeries.coefficientSum besselFormalJ0 x -
       z * ((z / 2) * PowerSeries.coefficientSum (PowerSeries.derivative besselFormalJ0) x) *
         PowerSeries.coefficientSum besselFormalH0 x +
