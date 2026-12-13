@@ -25,17 +25,10 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
     {E n : ℕ} (T : Finset (Fin n))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
     let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
-    let split :=
-      ((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-        (FiniteIndex.evenBlockReindex 2 S order)).trans
-        (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
-        (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-    let mixedSplit :=
-      (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))).trans split
+    let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
     StrictAnti (σ ∘ f) →
     Equiv.Perm.sign
         (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ) *
@@ -45,7 +38,8 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
             if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) =
       Equiv.Perm.sign
         (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))) := by
-  intro S order f localFixed split mixedSplit htime
+  intro S f localFixed mixedSplit htime
+  let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
   let fixedSplit :
       (Fin (2 * (2 * T.card + E)) ⊕ Fin (2 * (2 * S.card))) ≃
         Fin (2 * (2 * n + E)) :=
@@ -76,8 +70,7 @@ theorem externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
         (σ ∘ f) htime)
   have hmixedRight : StrictMono
       (fun j : Fin (2 * (2 * S.card)) => mixedSplit (Sum.inr j)) := by
-    simpa only [mixedSplit, split, Equiv.trans_apply, Equiv.sumCongr_apply,
-      Sum.map_inr, Equiv.refl_apply] using hright0
+    exact hright0
   let localPerm : Equiv.Perm
       (Fin (2 * (2 * T.card + E)) ⊕ Fin (2 * (2 * S.card))) :=
     Equiv.sumCongr localFixed (Equiv.refl _)
