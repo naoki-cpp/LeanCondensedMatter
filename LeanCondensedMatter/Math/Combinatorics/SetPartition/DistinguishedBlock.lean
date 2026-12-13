@@ -56,10 +56,7 @@ def distinguishedBlockEquiv (s : Finset α) (a : α) (ha : a ∈ s) :
     P.avoid (P.part a)⟩
   invFun x := x.2.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp x.1.2.1))
     disjoint_sdiff_self_left (Finset.sdiff_union_of_subset x.1.2.2)
-  left_inv P := by
-    apply Finpartition.ext
-    change insert (P.part a) (P.avoid (P.part a)).parts = P.parts
-    exact insert_part_parts_avoid P ha
+  left_inv P := Finpartition.ext (insert_part_parts_avoid P ha)
   right_inv x := by
     rcases x with ⟨B, Q⟩
     let P := Q.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp B.2.1))
@@ -70,17 +67,6 @@ def distinguishedBlockEquiv (s : Finset α) (a : α) (ha : a ∈ s) :
     change HEq (P.avoid (P.part a)) Q
     rw [hpart]
     exact heq_of_eq (avoid_extend_eq B.2.2 (Finset.singleton_subset_iff.mp B.2.1) Q)
-
-
-private theorem card_parts_distinguishedBlockEquiv_symm
-    {s : Finset α} {a : α} (ha : a ∈ s)
-    (x : Σ B : Set.Icc ({a} : Finset α) s, Finpartition (s \ B.1)) :
-    ((distinguishedBlockEquiv s a ha).symm x).parts.card = x.2.parts.card + 1 := by
-  rcases x with ⟨B, Q⟩
-  change
-    (Q.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp B.2.1))
-      disjoint_sdiff_self_left (Finset.sdiff_union_of_subset B.2.2)).parts.card = Q.parts.card + 1
-  exact card_extend Q B.1 s
 
 /-- Partitions of `s` with `k + 1` blocks are equivalent to a choice of the block containing
 `a` together with a `k`-block partition of its complement. -/
@@ -93,17 +79,16 @@ def partsCardSuccEquiv
   refine (Equiv.subtypeEquiv e (q := fun x => x.2.parts.card = k) ?_).trans {
     toFun := fun x => ⟨x.1.1, ⟨x.1.2, x.2⟩⟩
     invFun := fun x => ⟨⟨x.1, x.2.1⟩, x.2.2⟩
-    left_inv := by
-      rintro ⟨⟨i, b⟩, hb⟩
-      rfl
-    right_inv := by
-      rintro ⟨i, ⟨b, hb⟩⟩
-      rfl
+    left_inv _ := rfl
+    right_inv _ := rfl
   }
   intro P
-  have hcard : P.parts.card = (e P).2.parts.card + 1 := by
-    simpa [e] using card_parts_distinguishedBlockEquiv_symm ha (e P)
-  omega
+  obtain ⟨⟨B, Q⟩, rfl⟩ := e.symm.surjective P
+  rw [e.apply_symm_apply]
+  change (Q.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp B.2.1))
+    disjoint_sdiff_self_left (Finset.sdiff_union_of_subset B.2.2)).parts.card = k + 1 ↔
+      Q.parts.card = k
+  rw [card_extend, Nat.add_right_cancel_iff]
 
 section Monoid
 
@@ -158,10 +143,8 @@ theorem sum_blockContaining_card (s : Finset α) (a : α) (ha : a ∈ s)
       rw [Finset.card_insert_of_notMem (fun haT =>
         Finset.notMem_erase a s ((Finset.mem_powerset.mp hT) haT))]
     _ = _ := by
-      have hcard : s.card - 1 + 1 = s.card := by
-        simpa only [Finset.card_erase_of_mem ha] using Finset.card_erase_add_one ha
       rw [Finset.sum_powerset_apply_card (f := fun n => f (n + 1)),
-        Finset.card_erase_of_mem ha, hcard]
+        Finset.card_erase_add_one ha, Finset.card_erase_of_mem ha]
       simp only [nsmul_eq_mul]
 
 /-- A cardinality-dependent weighted sum over distinguished blocks, with the complement
@@ -189,12 +172,7 @@ private theorem partitionProduct_partsCardSuccEquiv_symm
     partitionProduct m
         ((partsCardSuccEquiv ha k).symm x).1 =
       m x.1.1 * partitionProduct m x.2.1 := by
-  rcases x with ⟨B, Q⟩
-  change
-    partitionProduct m
-      ((distinguishedBlockEquiv s a ha).symm ⟨B, Q.1⟩) =
-        m B.1 * partitionProduct m Q.1
-  exact partitionProduct_distinguishedBlockEquiv_symm m ha ⟨B, Q.1⟩
+  exact partitionProduct_distinguishedBlockEquiv_symm m ha ⟨x.1, x.2.1⟩
 
 /-- Characterization of evaluated partial exponential Bell polynomials by their standard
 recurrence (Comtet, *Advanced Combinatorics*, §3.3). A cardinality-indexed family satisfying
@@ -242,12 +220,8 @@ theorem sum_partitionProduct_partsCard_eq_of_recurrence
           (fun T : Finset α => f T.card) ha k, ← Finset.mul_sum, ← ih]
         symm
         rw [sum_blockContaining_card_mul ha f (fun n => g n k)]
-        have hpos : 0 < s.card := Finset.card_pos.mpr ⟨a, ha⟩
-        let n := s.card - 1
-        have hcard : s.card = n + 1 := by
-          dsimp [n]
-          omega
-        rw [hcard]
+        obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_ne_zero.mpr ⟨a, ha⟩)
+        rw [hn]
         simpa [Nat.add_sub_add_right, mul_assoc] using (hstep n k).symm
 
 
