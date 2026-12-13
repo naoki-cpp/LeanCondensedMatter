@@ -117,7 +117,7 @@ noncomputable def ExternalInsertionWickDiagram.mixedPairingValue {E n : ℕ}
     (ε : Mode → ℝ) (β : ℝ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) : ℂ :=
   vertexPairingEvaluation Common.Statistics.fermion
-    (ExternalInsertionDiagram.vertexDiagramEquiv d).1
+    d.1
     ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).trans
       d.vertexDiagramLegEquiv)
     (externalInsertionMixedTimeOrderedAtomicPairValue ε β
