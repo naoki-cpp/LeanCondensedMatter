@@ -91,31 +91,10 @@ theorem massiveDiracRadialFourier_tendsto_uvFinitePartAt_center
       (continuous_id.mul continuous_const)
   have hf : Continuous f :=
     ((Complex.continuous_ofReal.comp continuous_id).mul hKcont).mul hInvCont
-  have hleft : IntervalIntegrable f volume (0 : ℝ) a :=
-    hf.intervalIntegrable _ _
-  have hsplit (b : ℝ) :
-      (∫ p in (0 : ℝ)..b, f p) =
-        (∫ p in (0 : ℝ)..a, f p) + (∫ p in a..b, f p) :=
-    (intervalIntegral.integral_add_adjacent_intervals hleft
-      (hf.intervalIntegrable a b)).symm
-  have hconst :
-      Filter.Tendsto
-        (fun _ : ℝ => ∫ p in (0 : ℝ)..a, f p)
-        Filter.atTop (nhds (∫ p in (0 : ℝ)..a, f p)) :=
-    tendsto_const_nhds
-  have hsum := hconst.add htail
-  change Filter.Tendsto (fun b : ℝ => ∫ p in (0 : ℝ)..b, f p)
-    Filter.atTop
-    (nhds ((∫ p in (0 : ℝ)..a, f p) +
-      ((-((a : ℂ) * polarFourierFirstCosineAngularKernel (a * c) *
-          ((center - ((v ^ 2 * a ^ 2 : ℝ) : ℂ)))⁻¹) -
-        ∫ p in Set.Ioi a,
-          (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
-            ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
-              ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)) /
-        (Complex.I * (c : ℂ)))))
-  exact hsum.congr' (Filter.Eventually.of_forall fun b => (hsplit b).symm)
-
+  refine (htail.const_add (∫ p in (0 : ℝ)..a, f p)).congr' ?_
+  exact Filter.Eventually.of_forall fun b =>
+    intervalIntegral.integral_add_adjacent_intervals
+      (hf.intervalIntegrable 0 a) (hf.intervalIntegrable a b)
 
 /-- Energy/mass specialization of the center-indexed Fourier finite-part limit. -/
 theorem massiveDiracRadialFourier_tendsto_uvFinitePartAt
@@ -211,21 +190,9 @@ theorem massiveDiracRadialFourierUVCenter_neg
     v (-c) center hv (neg_ne_zero.mpr hc) hcenter
   have hpos := massiveDiracRadialFourier_tendsto_uvValue_center
     v c center hv hc hcenter
-  have heq (b : ℝ) :
-      (∫ p in (0 : ℝ)..b,
-        (p : ℂ) * polarFourierZerothAngularKernel (p * -c) *
-          (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) =
-        (∫ p in (0 : ℝ)..b,
-          (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
-            (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) := by
-    apply intervalIntegral.integral_congr
-    intro p _
-    dsimp only
-    rw [show p * -c = -(p * c) by ring,
-      polarFourierZerothAngularKernel_neg]
-  exact tendsto_nhds_unique
-    (hneg.congr' (Filter.Eventually.of_forall heq))
-    hpos
+  refine tendsto_nhds_unique (hneg.congr' ?_) hpos
+  exact Filter.Eventually.of_forall fun b => by
+    simp only [mul_neg, polarFourierZerothAngularKernel_neg]
 
 open scoped ComplexConjugate
 
@@ -269,25 +236,10 @@ theorem massiveDiracRadialFourierUVCenter_conj
     v c center hv hc hcenter
   have hadv := massiveDiracRadialFourier_tendsto_uvValue_center
     v c (conj center) hv hc hcenterStar
-  have hconj :
-      Filter.Tendsto (fun b : ℝ =>
-        conj (∫ p in (0 : ℝ)..b,
-          (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
-            (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹))
-        Filter.atTop
-        (nhds (conj (massiveDiracRadialFourierUVCenter v c center))) :=
-    (Complex.continuous_conj.tendsto _).comp hret
-  have hpoint (b : ℝ) :
-      conj (∫ p in (0 : ℝ)..b,
-        (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
-          (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) =
-        ∫ p in (0 : ℝ)..b,
-          (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
-            (conj center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹ :=
-    integral_massiveDiracRadialFourierCenter_conj v c b center
+  have hconj := (Complex.continuous_conj.tendsto _).comp hret
   exact tendsto_nhds_unique
-    (hconj.congr' (Filter.Eventually.of_forall hpoint))
-    hadv
+    (hconj.congr' (Filter.Eventually.of_forall fun b =>
+      integral_massiveDiracRadialFourierCenter_conj v c b center)) hadv
 
 end
 
