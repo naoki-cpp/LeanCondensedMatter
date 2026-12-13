@@ -109,6 +109,8 @@ theorem ExternalInsertionDiagram.slotCongr_pairingInMixedOrder_eq_transport
   let B := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ'
   let O := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ
   let O' := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ'
+  simp only [ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.slotCongr,
+    ExternalInsertionDiagram.ofData_pairing, externalInsertionMixedPositionSlotCongr]
   change (d.pairing.transport (L.trans (C.trans L.symm)).symm).transport B =
     (d.pairing.transport A).transport (O.trans (C.trans O'.symm)).symm
   rw [PairingOn.transport_trans, PairingOn.transport_trans]
