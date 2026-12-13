@@ -35,36 +35,10 @@ private theorem sum_choose_mul_stirlingSecond (n k : ℕ) :
             (R := ℕ) (fun i _ => Nat.stirlingSecond i (k + 1)) n
           simp only [Nat.cast_id] at hsplit
           rw [show n + 1 + 1 = n + 2 by omega, hsplit]
-          have hrec :
-              (∑ i ∈ Finset.range (n + 1),
-                n.choose i * Nat.stirlingSecond (i + 1) (k + 1)) =
-                (k + 1) *
-                    (∑ i ∈ Finset.range (n + 1),
-                      n.choose i * Nat.stirlingSecond i (k + 1)) +
-                  ∑ i ∈ Finset.range (n + 1),
-                    n.choose i * Nat.stirlingSecond i k := by
-            simp_rw [Nat.stirlingSecond_succ_succ, mul_add, Finset.sum_add_distrib]
-            rw [Finset.mul_sum]
-            congr 1
-            apply Finset.sum_congr rfl
-            intro i _
-            ring
-          rw [hrec, ih (k + 1), ih k,
-            Nat.stirlingSecond_succ_succ (n + 1) (k + 1)]
+          simp_rw [Nat.stirlingSecond_succ_succ _ k, mul_add, Finset.sum_add_distrib,
+            mul_left_comm _ (k + 1), ← Finset.mul_sum]
+          rw [ih (k + 1), ih k, Nat.stirlingSecond_succ_succ (n + 1) (k + 1)]
           ring
-
-private theorem sum_choose_mul_stirlingSecond_complement (n k : ℕ) :
-    (∑ i ∈ Finset.range (n + 1), n.choose i * Nat.stirlingSecond (n - i) k) =
-      Nat.stirlingSecond (n + 1) (k + 1) := by
-  calc
-    _ = ∑ i ∈ Finset.range (n + 1), n.choose i * Nat.stirlingSecond i k := by
-      rw [← Finset.sum_range_reflect]
-      simp_rw [show n + 1 - 1 = n by omega]
-      apply Finset.sum_congr rfl
-      intro i hi
-      have hin : i ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
-      rw [Nat.choose_symm hin, show n - (n - i) = i by omega]
-    _ = _ := sum_choose_mul_stirlingSecond n k
 
 /-- Finite partitions with exactly `k` blocks are counted by the Stirling number of the second
 kind. -/
@@ -77,8 +51,12 @@ theorem card_partitions_with_card_parts_eq_stirlingSecond (s : Finset α) (k : �
       (R := ℕ) (fun _ => 1) Nat.stirlingSecond Nat.stirlingSecond_zero
       Nat.stirlingSecond_zero_succ Nat.stirlingSecond_succ_zero
       (fun n k => by
-        simpa only [Nat.cast_id, mul_one] using
-          (sum_choose_mul_stirlingSecond_complement n k).symm) s k).symm
+        simp only [Nat.cast_id, mul_one]
+        rw [← sum_choose_mul_stirlingSecond, ← Finset.sum_range_reflect]
+        apply Finset.sum_congr rfl
+        intro i hi
+        have hin := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+        rw [Nat.add_sub_cancel, Nat.choose_symm hin]) s k).symm
 
 /-- A sum of a function of the number of blocks groups by Stirling multiplicities. -/
 theorem sum_partsCard_eq_stirlingSecond {R : Type*} [CommSemiring R]
