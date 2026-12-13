@@ -213,8 +213,14 @@ spherical chart measure with an arbitrary Fermi-surface probability measure.
 proves `sphericalAverage_zonal` for continuous polar-angle profiles,
 `continuousDegreeTwoRate_eq_sphericalAverage` for continuous `W`, and
 `continuousZonalCollisionAtNorth_P2` for the reference incoming north-pole
-direction. The concrete nonconstant kernel `W(μ) = a + cμ²` has the exact
-`quadraticZonal_degreeTwoRate` value `I₂ = a + c/5`.
+direction. At fixed angular profile, `scatteringRatio_zonal_scale` proves
+that rescaling `W` by a nonzero constant preserves `γ`. This is independence
+from the overall strength, not from the shape of the scattering kernel.
+For `W(μ) = a + cμ²`, the two angular integrals give `I₁ = a + c/3` and
+`I₂ = a + c/5`. With nonnegative coefficients and `a + c > 0`,
+`quadraticZonal_scatteringRatio_mem_Icc` gives `3/5 ≤ γ ≤ 1`; pure quadratic
+and constant profiles attain the respective endpoints. The algebraic ratio
+uses Lean's total division; zero rates do not represent finite lifetimes.
 These are genuine continuous angular **integrals**, but they do not prove an
 SO(3)-equivariant collision operator, degree-two eigenfunctions for all
 incoming directions, or a microscopic kinetic closure.
