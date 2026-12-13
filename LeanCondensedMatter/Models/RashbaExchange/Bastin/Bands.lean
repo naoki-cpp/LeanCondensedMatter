@@ -33,10 +33,10 @@ noncomputable def bastinBandPairContribution
     (px py probeEnergy broadening : ℝ) : ℂ :=
   scalarBastinBandPairContribution (bandEnergy params source px py)
     (bandEnergy params target px py) probeEnergy broadening
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
       (bandProjectorOperator params target px py) (currentBoundedOperator params μ px py)
       (bandProjectorOperator params source px py) (currentBoundedOperator params ν px py))
-    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
       (bandProjectorOperator params target px py) (currentBoundedOperator params ν px py)
       (bandProjectorOperator params source px py) (currentBoundedOperator params μ px py))
 
