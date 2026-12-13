@@ -131,19 +131,10 @@ theorem prod_ofFn_dependentBlockOrderIso {α : Type*} [Monoid α] {n total : ℕ
   rw [ofFn_dependentBlockOrderIso e f, List.prod_flatten, List.map_ofFn]
   rfl
 
-/-- Every flat finite index is the block coordinate obtained from its block/local projections. -/
-theorem eq_cast_mul_add_blockEquiv {total n k : ℕ} (h : total = n * k) (p : Fin total) :
-    p = Fin.cast h.symm
-      ⟨(blockEquiv h p).1 * k + (blockEquiv h p).2,
-        blockCoordinate_lt (blockEquiv h p).1 (blockEquiv h p).2⟩ := by
-  apply (blockEquiv h).injective
-  rw [blockEquiv_cast_mul_add, Prod.mk.eta]
-
 private theorem blockEquiv_reconstruct_val {total n k : ℕ} (h : total = n * k)
     (p : Fin total) :
     p.val = (blockEquiv h p).2.val + k * (blockEquiv h p).1.val := by
-  have hp := congrArg Fin.val (eq_cast_mul_add_blockEquiv h p)
-  simpa [Nat.mul_comm, Nat.add_comm] using hp
+  exact congrArg Fin.val ((blockEquiv h).symm_apply_apply p).symm
 
 private theorem local_add_block_mul_lt_of_block_lt {n k : ℕ}
     (i j : Fin n) (a b : Fin k) (hij : i < j) :
