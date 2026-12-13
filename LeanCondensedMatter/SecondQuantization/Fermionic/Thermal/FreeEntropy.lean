@@ -111,9 +111,9 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
     Common.finiteGibbsExpectation_eq_sum] at h
   apply Complex.ofReal_injective
   rw [eigenbasisGibbsEnergyExpectation, tsum_fintype]
-  push_cast [fermiDiracOccupation, Complex.ofReal_exp]
+  push_cast
   simpa [D, Common.matrixCoeff_diagonalOperator, Finsupp.diagonalOperator_apply,
-    Finsupp.single_apply, fermionEnergy_eq_sum, div_eq_mul_inv] using h
+    Finsupp.single_apply, fermionEnergy_eq_sum] using h
 
 /-- The full-occupation-space finite fermionic grand-canonical Gibbs entropy is the
 sum of binary entropies for occupations at the effective energy `ε - μ`.
