@@ -39,8 +39,8 @@ operator realization.
 
 Mathlib's `ExteriorAlgebra.map` is the canonical lift of a one-particle linear map; no parallel
 Fock-map definition is needed. `AlgebraicFock.SecondQuantization` supplies its compatibility
-with `dGamma`: one-particle intertwiners lift to Fock-space intertwiners, and linear equivalences
-give covariance under conjugation. This algebraic transport does not by itself establish a Hilbert
+with `dGamma`: `map_dGamma` lifts one-particle intertwiners, including invertible coordinate
+changes, to Fock-space intertwiners. This algebraic transport does not by itself establish a Hilbert
 isometry or a transformation law for Gibbs density operators.
 
 The diagonal specialization `occupationConjugate_dGamma_eq_diagonalOperator` uses only the
