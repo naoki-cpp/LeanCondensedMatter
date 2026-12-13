@@ -1703,7 +1703,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (h v w : InternalSpace.PauliAxis → ℝ) (s E c d : ℝ),\n  s ^ 2 = 1 →\n    E ≠ 0 →\n      have u := InternalSpace.pauliCombination fun a => ↑(s / E * h a);\n      have V := ↑c • 1 + InternalSpace.pauliCombination fun a => ↑(v a);\n      have W := ↑d • 1 + InternalSpace.pauliCombination fun a => ↑(w a);\n      2 * ((1 / 2) • (1 - u) * V * (1 / 2) • (1 + u) * W).trace.im / (2 * s * E) ^ 2 =\n        -(s *\n              (h InternalSpace.PauliAxis.x *\n                    (v InternalSpace.PauliAxis.y * w InternalSpace.PauliAxis.z -\n                      v InternalSpace.PauliAxis.z * w InternalSpace.PauliAxis.y) +\n                  h InternalSpace.PauliAxis.y *\n                    (v InternalSpace.PauliAxis.z * w InternalSpace.PauliAxis.x -\n                      v InternalSpace.PauliAxis.x * w InternalSpace.PauliAxis.z) +\n                h InternalSpace.PauliAxis.z *\n                  (v InternalSpace.PauliAxis.x * w InternalSpace.PauliAxis.y -\n                    v InternalSpace.PauliAxis.y * w InternalSpace.PauliAxis.x))) /\n          (2 * E ^ 3)",
     "standardAxioms": [
       "Classical.choice",
@@ -1711,7 +1711,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -1722,7 +1722,9 @@
     "docString": "Pointwise two-level Berry weight for real Pauli coefficients. The scalar\nderivative terms drop out. The spectral specialization has `E = |h|` and `s = ±1`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature"
+    ],
     "dependencies": [
       "BerryGeometry.signedInterbandBerryWeight_eq",
       "InternalSpace.dotProduct_pauliAxis",
@@ -1730,8 +1732,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -1898,18 +1902,16 @@
     "directWrapperOf": null,
     "dependents": [
       "BerryGeometry.pauliInterbandBerryWeight_eq",
-      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature"
+      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "BerryGeometry.pauliInterbandBerryWeight_eq",
-      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature"
+      "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -7789,7 +7791,7 @@
     ],
     "dependencies": [
       "Combinatorics.Pairing.firstPair_mem_pairs",
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image",
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map",
       "Combinatorics.orientedCrosses_map_iff"
     ],
     "crossModuleDirectWrapper": false,
@@ -7877,7 +7879,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image",
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.eraseZeroPair_mem_pairs_iff"
     ],
     "dependencies": [
@@ -7887,7 +7889,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image",
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair.0.Combinatorics.Pairing.eraseZeroPair_mem_pairs_iff"
     ],
     "compiledConsumerCount": 2,
@@ -8131,7 +8133,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)),\n  (Combinatorics.PairingOn.pairs pairing).erase pairing.firstPair =\n    Finset.image (⇑pairing.eraseZeroPairEmbedding) (Combinatorics.PairingOn.pairs pairing.eraseZeroPair)",
+    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing (n + 1)),\n  (Combinatorics.PairingOn.pairs pairing).erase pairing.firstPair =\n    Finset.map pairing.eraseZeroPairEmbedding (Combinatorics.PairingOn.pairs pairing.eraseZeroPair)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8143,7 +8145,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "Combinatorics.Pairing.pairs_erase_firstPair_eq_image",
+    "name": "Combinatorics.Pairing.pairs_erase_firstPair_eq_map",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.FirstPair",
     "externalAxioms": [],
     "docString": "The ambient pairs other than the first pair are exactly the embedded smaller pairing's pairs.",
@@ -8330,7 +8332,7 @@
     ],
     "dependencies": [
       "Combinatorics.Pairing.firstPair_mem_pairs",
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image"
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -9191,7 +9193,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image"
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.mem_pairs_iff",
@@ -9200,7 +9202,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image"
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -16621,6 +16623,7 @@
     "directWrapperOf": null,
     "dependents": [
       "ConservationLaw.localizationCorrectionCurrentFlux_smul_one",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current",
       "QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes"
     ],
     "dependencies": [
@@ -16630,9 +16633,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "ConservationLaw.localizationCorrectionCurrentFlux_smul_one",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current",
       "QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -16774,14 +16778,14 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {K : Type u_1} {Test : Type u_2} {OneForm : Type u_3} [inst : Field K] [inst_1 : AddCommMonoid Test]\n  [inst_2 : _root_.Module K Test] [inst_3 : AddCommMonoid OneForm] [inst_4 : _root_.Module K OneForm] {A : Type u_4}\n  [inst_5 : Ring A] [inst_6 : Algebra K A] (L : Test →ₗ[K] A) (m velocity : A) (d : Test →ₗ[K] OneForm)\n  (N : OneForm →ₗ[K] A),\n  L = (ConservationLaw.localizedQuantityFunctional N) velocity ∘ₗ d →\n    (ConservationLaw.localizedQuantityFunctional L) m = ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N ∘ₗ d",
     "standardAxioms": [
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -16792,12 +16796,16 @@
     "docString": "A velocity representation of localizer evolution lifts to the generic nested current flux for\nan arbitrary transported operator `m`; no locality/commutation assumption on `m` is needed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -16831,6 +16839,7 @@
     "dependents": [
       "ConservationLaw.correctedChargeCurrentFlux_eq",
       "ConservationLaw.exists_current_eq_symmetrized_add_correction_add_invisible",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current",
       "QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_add_correction"
     ],
     "dependencies": [],
@@ -16839,9 +16848,10 @@
     "compiledConsumers": [
       "ConservationLaw.correctedChargeCurrentFlux_eq",
       "ConservationLaw.exists_current_eq_symmetrized_add_correction_add_invisible",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current",
       "QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_add_correction"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -25167,7 +25177,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {K : Type u_1} {M : Type u_2} {ι : Type u_3} [inst : CommRing K] [inst_1 : AddCommGroup M]\n  [inst_2 : _root_.Module K M] [inst_3 : Fintype ι] (A : M →ₗ[K] M) (S : Matrix ι ι K),\n  ⁅A.compLeft ι, FiniteComponents.internalOperator S⁆ = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -25186,12 +25196,22 @@
     "docString": "Componentwise endomorphisms Lie-commute with internal matrix operators.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_internalOperator_eq_internal",
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_localization_eq_spatial",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentCurrent_eq_velocity_comp_internalOperator",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_internalOperator_eq_internal",
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_localization_eq_spatial",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentCurrent_eq_velocity_comp_internalOperator",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25716,8 +25736,6 @@
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_componentPartition",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
@@ -25729,14 +25747,12 @@
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.vertexDiagram_componentPartition",
       "SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed",
       "SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31022,7 +31038,6 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.RashbaExchange.rashbaPauliCoefficients_dot_self",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface.0.QuantumTheory.Models.MassiveDirac.upperBandProjectorOverlap_eq"
     ],
@@ -31042,11 +31057,10 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.RashbaExchange.rashbaPauliCoefficients_dot_self",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface.0.QuantumTheory.Models.MassiveDirac.upperBandProjectorOverlap_eq"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -31456,7 +31470,7 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.trace_directionPauli_inPlane_eq"
     ],
@@ -31472,7 +31486,7 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.trace_directionPauli_inPlane_eq"
     ],
@@ -32294,8 +32308,7 @@
     "directWrapperOf": null,
     "dependents": [
       "BerryGeometry.pauliInterbandBerryWeight_eq",
-      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
+      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq"
     ],
     "dependencies": [
       "InternalSpace.dotProduct_pauliAxis",
@@ -32305,10 +32318,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "BerryGeometry.pauliInterbandBerryWeight_eq",
-      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
+      "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33777,7 +33789,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] {L : Submodule ℤ K} (k : K) {G R : K},\n  G ∈ Crystal.reciprocalLattice L → R ∈ L → Crystal.blochPhase (k + G) R = Crystal.blochPhase k R",
+    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] {L : Submodule ℤ K} (k : K) {G R : K},\n  G ∈ Crystal.reciprocalLattice L → R ∈ L → (Crystal.blochPhase (k + G)) R = (Crystal.blochPhase k) R",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33823,7 +33835,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] (k R : K),\n  Crystal.blochPhase k R + (Crystal.blochPhase k R)⁻¹ = ↑(2 * Real.cos (inner ℝ k R))",
+    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] (k R : K),\n  (Crystal.blochPhase k) R + ((Crystal.blochPhase k) R)⁻¹ = ↑(2 * Real.cos (inner ℝ k R))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33844,7 +33856,9 @@
     "dependents": [
       "QuantumTheory.Models.KronigPenney.cellBlochPhase_add_inv_eq_two_cos"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "LeanCondensedMatter.Crystal.blochPhase_apply"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -33865,7 +33879,51 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] {L : Submodule ℤ K} {G R : K},\n  G ∈ Crystal.reciprocalLattice L → R ∈ L → Crystal.blochPhase G R = 1",
+    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] (k R : K),\n  (Crystal.blochPhase k) R = Complex.exp (↑(inner ℝ k R) * Complex.I)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.blochPhase_apply",
+    "module": "LeanCondensedMatter.Crystal.Brillouin",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.blochPhase_add_inv_eq_two_cos",
+      "LeanCondensedMatter.Crystal.blochPhase_eq_one_of_mem_reciprocalLattice"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.blochPhase_add_inv_eq_two_cos",
+      "LeanCondensedMatter.Crystal.blochPhase_eq_one_of_mem_reciprocalLattice"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] {L : Submodule ℤ K} {G R : K},\n  G ∈ Crystal.reciprocalLattice L → R ∈ L → (Crystal.blochPhase G) R = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33887,6 +33945,7 @@
       "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice"
     ],
     "dependencies": [
+      "LeanCondensedMatter.Crystal.blochPhase_apply",
       "LeanCondensedMatter.Crystal.mem_reciprocalLattice"
     ],
     "crossModuleDirectWrapper": false,
@@ -33928,9 +33987,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Crystal.OrbitalBloch.0.LeanCondensedMatter.Crystal.phase_shift"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -33964,7 +34021,7 @@
     "name": "LeanCondensedMatter.Crystal.inner_reciprocalBasis",
     "module": "LeanCondensedMatter.Crystal.Lattice",
     "externalAxioms": [],
-    "docString": "A reciprocal basis satisfies the crystallographic pairing relation\n`bᵢ · aⱼ = 2π δᵢⱼ`.",
+    "docString": "A reciprocal basis satisfies the solid-state-physics pairing relation\n`bᵢ · aⱼ = 2π δᵢⱼ`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -36463,7 +36520,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -36475,6 +36532,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentVelocityLocalizationFlux_eq_comp1D",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityLocalizationFlux_eq_comp1D",
       "QuantumMechanics.SingleParticle.orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative"
     ],
     "dependencies": [
@@ -36483,9 +36542,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentVelocityLocalizationFlux_eq_comp1D",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityLocalizationFlux_eq_comp1D",
       "QuantumMechanics.SingleParticle.orbitalAngularMomentum_symmetrizedLocalization_eq_rotationDerivative"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -36629,7 +36690,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -36641,7 +36702,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearMap.symmetrizedProduct_one_right"
+      "LinearMap.symmetrizedProduct_one_right",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentCurrent_eq_velocity_comp_internalOperator"
     ],
     "dependencies": [
       "LinearMap.symmetrizedProduct_eq_mul_sub_half_lie"
@@ -36649,9 +36711,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearMap.symmetrizedProduct_one_right"
+      "LinearMap.symmetrizedProduct_one_right",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentCurrent_eq_velocity_comp_internalOperator"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Quot.sound",
       "propext"
@@ -49351,7 +49414,136 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial) (internalH : Matrix ι ι ℂ)\n  (f : SchwartzComponents1D.Spatial),\n  (Complex.I / ↑ℏ) •\n      ⁅QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH,\n        SchwartzComponents1D.multiplicationOperator f⁆ =\n    (1 / 2) •\n      (SchwartzComponents1D.multiplicationOperator (SchwartzKinetic1D.derivative f) ∘ₗ\n          QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.velocityOperator ℏ κ +\n        QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.velocityOperator ℏ κ ∘ₗ\n          SchwartzComponents1D.multiplicationOperator (SchwartzKinetic1D.derivative f))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D",
+    "externalAxioms": [],
+    "docString": "The finite-component state localization has the same first-order Heisenberg current identity as the scalar\nSchwartz model, independently of the internal Hamiltonian matrix.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentVelocityLocalizationFlux_eq_comp1D"
+    ],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_localization_eq_spatial",
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentVelocityLocalizationFlux_eq_comp1D"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (κ : ℝ) (potential : SchwartzComponents1D.Spatial) (internalH S : Matrix ι ι ℂ),\n  ⁅QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH,\n      FiniteComponents.internalOperator S⁆ =\n    ⁅FiniteComponents.internalOperator internalH, FiniteComponents.internalOperator S⁆",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_internalOperator_eq_internal",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D",
+    "externalAxioms": [],
+    "docString": "For the full finite-component Hamiltonian, the commutator with any internal operator is entirely\ngenerated by the internal Hamiltonian matrix; scalar spatial dynamics contributes nothing.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "FiniteComponents.lie_compLeft_internalOperator_eq_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (κ : ℝ) (potential : SchwartzComponents1D.Spatial) (internalH : Matrix ι ι ℂ)\n  (f : SchwartzComponents1D.Spatial),\n  ⁅QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH,\n      SchwartzComponents1D.multiplicationOperator f⁆ =\n    ⁅QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.spatialHamiltonian κ potential,\n      SchwartzComponents1D.multiplicationOperator f⁆",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_localization_eq_spatial",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D",
+    "externalAxioms": [],
+    "docString": "The localization commutator of the finite-component state Hamiltonian is unaffected by the internal matrix term.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity"
+    ],
+    "dependencies": [
+      "FiniteComponents.lie_compLeft_internalOperator_eq_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (ℏ κ : ℝ) (potential f : SchwartzKinetic1D.Space),\n  (Complex.I / ↑ℏ) •\n      ⁅QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.schrodingerOperator κ potential,\n        SchwartzKinetic1D.multiplicationOperator f⁆ =\n    (1 / 2) •\n      (SchwartzKinetic1D.multiplicationOperator (SchwartzKinetic1D.derivative f) ∘ₗ\n          QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.velocityOperator ℏ κ +\n        QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.velocityOperator ℏ κ ∘ₗ\n          SchwartzKinetic1D.multiplicationOperator (SchwartzKinetic1D.derivative f))",
     "standardAxioms": [
       "Classical.choice",
@@ -49370,7 +49562,10 @@
     "docString": "Schrödinger localization has the standard first-order Heisenberg current form\n`(i/ℏ)[H,M_f] = 1/2 {M_(D f),v}` on complex Schwartz space.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityLocalizationFlux_eq_comp1D"
+    ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.lie_schrodinger_localization_eq_kinetic",
       "SchwartzKinetic1D.derivative_multiplication_apply",
@@ -49378,8 +49573,11 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityLocalizationFlux_eq_comp1D"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -49422,46 +49620,6 @@
       "QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (q ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ ψx : ℂ),\n      QuantumMechanics.SingleParticle.Continuum.chargeCurrentValue1D q ℏ κ ψ ψx =\n        q * (star ψ * (2 * (Complex.I / ↑ℏ) * -↑κ * ψx)).re",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.chargeCurrentValue1D_eq_velocityExpectation",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D",
-    "externalAxioms": [],
-    "docString": "Pointwise charge current is the charge-scaled real local expectation of the velocity operator.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_velocityExpectation"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -50772,7 +50930,8 @@
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_probabilityCurrentValue1D",
       "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialDerivative1D",
-      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialSecondDerivative1D"
+      "QuantumMechanics.SingleParticle.Continuum.hasDerivAt_schwartzSpatialSecondDerivative1D",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -53219,39 +53378,37 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ ψx : ℂ),\n      QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ ψ ψx =\n        (star ψ * (2 * (Complex.I / ↑ℏ) * -↑κ * ψx)).re",
+    "statement": "∀ (ℏ κ : ℝ) (ψ ψx : ℂ),\n  QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D ℏ κ ψ ψx =\n    (star ψ * (2 * (Complex.I / ↑ℏ) * -↑κ * ψx)).re",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_velocityExpectation",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
     "externalAxioms": [],
     "docString": "The pointwise Schrödinger probability current is the real local expectation of the velocity\noperator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.chargeCurrentValue1D_eq_velocityExpectation",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
+      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
     ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_coordinates",
-      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D.0.QuantumMechanics.SingleParticle.Continuum.velocityScalar_eq"
+      "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D.0.QuantumMechanics.SingleParticle.Continuum.velocityScalar_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.chargeCurrentValue1D_eq_velocityExpectation",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
+      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53719,7 +53876,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -53738,7 +53897,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (q ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ : SchwartzMap ℝ ℂ),\n      QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D q ℏ κ ψ =\n        q • QuantumMechanics.SingleParticle.Continuum.schwartzVelocityExpectationCurrent1D ℏ κ ψ",
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (ℏ κ : ℝ) (Q : Matrix ι ι ℂ),\n  (QuantumTheory.ConservationLaw.conventionalCurrent\n        (QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.velocityOperator ℏ κ))\n      (FiniteComponents.internalOperator Q) =\n    QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.velocityOperator ℏ κ ∘ₗ\n      FiniteComponents.internalOperator Q",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53750,20 +53909,110 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D_eq_velocityExpectation",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D",
+    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzComponentCurrent_eq_velocity_comp_internalOperator",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
     "externalAxioms": [],
-    "docString": "The bundled Schwartz charge current is the charge-scaled local expectation density of the\nvelocity operator.",
+    "docString": "For this separable Hamiltonian the conventional current of an internal matrix simplifies\nto the ordinary velocity–observable product.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
+      "FiniteComponents.lie_compLeft_internalOperator_eq_zero",
+      "LinearMap.symmetrizedProduct_eq_mul_of_commutes"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial) (internalH Q : Matrix ι ι ℂ),\n  QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ\n      (QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH)\n      SchwartzComponents1D.multiplicationLinear (FiniteComponents.internalOperator Q) =\n    (ConservationLaw.localizedQuantityFunctional SchwartzComponents1D.multiplicationLinear)\n        ((QuantumTheory.ConservationLaw.conventionalCurrent\n            (QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.velocityOperator ℏ κ))\n          (FiniteComponents.internalOperator Q)) ∘ₗ\n      SchwartzKinetic1D.derivative",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
+    "externalAxioms": [],
+    "docString": "The conventional current represents the transport of an arbitrary constant internal matrix.\nThe scalar localizer commutes with the internal action, while the Hamiltonian need not.\nThis is a transport identity, not a source-free conservation claim.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "ConservationLaw.localizationCorrectionCurrentFlux_eq_zero_of_commutes",
+      "ConservationLaw.nestedSymmetrizedCurrentFlux_eq_comp",
+      "ConservationLaw.nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction",
+      "FiniteComponents.lie_compLeft_internalOperator_eq_zero",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentVelocityLocalizationFlux_eq_comp1D"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial) (internalH : Matrix ι ι ℂ),\n  QuantumTheory.ConservationLaw.heisenbergDerivation ℏ\n        (QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH) ∘ₗ\n      SchwartzComponents1D.multiplicationLinear =\n    (ConservationLaw.localizedQuantityFunctional SchwartzComponents1D.multiplicationLinear)\n        (QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.velocityOperator ℏ κ) ∘ₗ\n      SchwartzKinetic1D.derivative",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzComponentVelocityLocalizationFlux_eq_comp1D",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
+    "externalAxioms": [],
+    "docString": "The componentwise velocity-generated flux is a differential current for the finite-component Schrödinger\nlocalization transport.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current"
+    ],
+    "dependencies": [
+      "LinearMap.symmetrizedProduct_apply",
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53823,7 +54072,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -53835,99 +54084,20 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (ℏ κ : ℝ),\n  ℏ ≠ 0 →\n    ∀ (ψ : SchwartzMap ℝ ℂ),\n      QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D ℏ κ ψ =\n        QuantumMechanics.SingleParticle.Continuum.schwartzVelocityExpectationCurrent1D ℏ κ ψ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D",
-    "externalAxioms": [],
-    "docString": "The bundled Schwartz probability current equals the local expectation density of the velocity\noperator.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D_eq_velocityExpectation"
+      "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D_apply"
     ],
     "dependencies": [
       "QuantumMechanics.SingleParticle.Continuum.probabilityCurrentValue1D_eq_velocityExpectation",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityExpectationCurrent1D_apply"
+      "QuantumMechanics.SingleParticle.Continuum.schwartzRealInnerProductDensity1D_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D_eq_velocityExpectation"
+      "QuantumMechanics.SingleParticle.Continuum.deriv_schwartzProbabilityCurrent1D",
+      "QuantumMechanics.SingleParticle.Continuum.schwartzChargeCurrent1D_apply"
     ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (ψ χ : SchwartzMap ℝ ℂ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrentPairing1D ψ χ) x =\n    QuantumMechanics.SingleParticle.Continuum.probabilityCurrentPairingValue (ψ x) (χ x)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrentPairing1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53955,19 +54125,19 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumMechanics.SingleParticle.Continuum.schwartzRealInnerProductDensity1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityExpectationCurrent1D_apply"
+      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityExpectationCurrent1D_apply"
+      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_apply"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -54059,8 +54229,48 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ (ℏ κ : ℝ) (potential : SchwartzKinetic1D.Space) (m : SchwartzKinetic1D.Space →ₗ[ℂ] SchwartzKinetic1D.Space),\n  (∀ (f : SchwartzKinetic1D.Space), ⁅SchwartzKinetic1D.multiplicationLinear f, m⁆ = 0) →\n    QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ\n        (QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.schrodingerOperator κ potential)\n        SchwartzKinetic1D.multiplicationLinear m =\n      (ConservationLaw.localizedQuantityFunctional SchwartzKinetic1D.multiplicationLinear)\n          ((QuantumTheory.ConservationLaw.conventionalCurrent\n              (QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.velocityOperator ℏ κ))\n            m) ∘ₗ\n        SchwartzKinetic1D.derivative",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzTransport_eq_current_of_commutes",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
+    "externalAxioms": [],
+    "docString": "The conventional current represents the localized Schrödinger transport of any operator\ncommuting with the scalar multiplication localizers. This identifies the transport term,\nnot the full evolution of a nonconserved quantity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityLocalizationFlux_eq_comp1D"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
-    "statement": "∀ (ℏ κ : ℝ) (ψ : SchwartzMap ℝ ℂ) (x : ℝ),\n  (QuantumMechanics.SingleParticle.Continuum.schwartzVelocityExpectationCurrent1D ℏ κ ψ) x =\n    (star (ψ x) * ((QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.velocityOperator ℏ κ) ψ) x).re",
+    "statement": "∀ (ℏ κ : ℝ) (potential : SchwartzKinetic1D.Space),\n  QuantumTheory.ConservationLaw.heisenbergDerivation ℏ\n        (QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.schrodingerOperator κ potential) ∘ₗ\n      SchwartzKinetic1D.multiplicationLinear =\n    (ConservationLaw.localizedQuantityFunctional SchwartzKinetic1D.multiplicationLinear)\n        (QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.velocityOperator ℏ κ) ∘ₗ\n      SchwartzKinetic1D.derivative",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -54068,26 +54278,27 @@
     ],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": true,
-    "simpLemma": true,
+    "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityExpectationCurrent1D_apply",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D",
+    "name": "QuantumMechanics.SingleParticle.Continuum.schwartzVelocityLocalizationFlux_eq_comp1D",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
     "externalAxioms": [],
-    "docString": null,
+    "docString": "The velocity-generated localization flux is a differential current for the concrete Schwartz\nSchrödinger localization transport.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
+      "QuantumMechanics.SingleParticle.Continuum.schwartzTransport_eq_current_of_commutes"
     ],
     "dependencies": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzRealInnerProductDensity1D_apply"
+      "LinearMap.symmetrizedProduct_apply",
+      "QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D.heisenberg_localization_eq_symmetrized_velocity"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumMechanics.SingleParticle.Continuum.schwartzProbabilityCurrent1D_eq_velocityExpectation"
+      "QuantumMechanics.SingleParticle.Continuum.schwartzTransport_eq_current_of_commutes"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -91018,14 +91229,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.RashbaExchange.trace_bandProjector"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.RashbaExchange.trace_bandProjector"
     ],
     "compiledConsumerCount": 2,
@@ -92120,8 +92331,10 @@
       "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
     ],
     "dependencies": [
-      "BerryGeometry.signedInterbandBerryWeight_eq",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
+      "BerryGeometry.pauliInterbandBerryWeight_eq",
+      "InternalSpace.pauliCombination_eq_components",
+      "QuantumTheory.Models.RashbaExchange.bandProjector_eq_pauliCombination",
+      "QuantumTheory.TwoBand.bandSign_oppositeBand",
       "QuantumTheory.TwoBand.bandSign_sq",
       "QuantumTheory.TwoBand.shiftedEnergy_sub_oppositeBand"
     ],
@@ -92129,56 +92342,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ≠ 0 →\n    Algebra.projectorBlockTrace Matrix.trace\n        (QuantumTheory.Models.RashbaExchange.bandProjector params band.oppositeBand px py)\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params 0 px py)\n        (QuantumTheory.Models.RashbaExchange.bandProjector params band px py)\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params 1 px py) =\n      -↑(params.rashbaVelocity ^ 4 * px * py / QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ^ 2) -\n        ↑(band.bandSign * params.exchangeSplitting * params.rashbaVelocity ^ 2 /\n              QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py) *\n          Complex.I",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Interband",
-    "externalAxioms": [],
-    "docString": "Exact x-y interband velocity trace.  The terms proportional to `p_i/m_eff I` cancel once the\nprojectors are nondegenerate, leaving only the Rashba/exchange Pauli geometry.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature"
-    ],
-    "dependencies": [
-      "InternalSpace.dotProduct_pauliAxis",
-      "InternalSpace.pauliCombination_eq_components",
-      "InternalSpace.trace_oppositePauliProjectors",
-      "QuantumTheory.Models.RashbaExchange.bandProjector_eq_pauliCombination",
-      "QuantumTheory.Models.RashbaExchange.rashbaPauliCoefficients_dot_self",
-      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq",
-      "QuantumTheory.TwoBand.bandSign_oppositeBand"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -92655,7 +92818,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -92667,7 +92830,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.RashbaExchange.spinHamiltonian_mul_self"
     ],
     "dependencies": [
@@ -92676,10 +92838,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.RashbaExchange.spinHamiltonian_mul_self"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93096,7 +93257,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ^ 2 =\n    QuantumTheory.Models.RashbaExchange.spinOrbitEnergySq params px py",
     "standardAxioms": [
       "Classical.choice",
@@ -93104,7 +93265,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -93115,16 +93276,12 @@
     "docString": "Squaring the positive spin-orbit energy recovers its defining polynomial.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -106977,7 +107134,7 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
       "QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.TwoBand.shiftedEnergy_sub_oppositeBand",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_radialInterbandPoleIntegrand"
     ],
@@ -106990,7 +107147,7 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.targetCenteredInterbandSpectatorCurrentFactor_radial_eq",
       "QuantumTheory.Models.RashbaExchange.berryCurvature_oppositeBand",
-      "QuantumTheory.Models.RashbaExchange.forceMatrixTraceNumerator_xy_eq",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.TwoBand.shiftedEnergy_sub_oppositeBand",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_radialInterbandPoleIntegrand"
     ],
@@ -121039,7 +121196,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] {ι : Type u_2} [inst_1 : Fintype ι]\n  (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode)) (T : Module.End ℂ (EuclideanSpace ℂ Mode)),\n  SecondQuantization.Bosonic.secondQuantization T =\n    ∑ q, SecondQuantization.Bosonic.createVector (T (b q)) ∘ₗ SecondQuantization.Bosonic.annihilateVector (b q)",
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] {ι : Type u_2} [inst_1 : Fintype ι]\n  (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode)) (T : Module.End ℂ (EuclideanSpace ℂ Mode)),\n  SecondQuantization.Bosonic.secondQuantization T =\n    ∑ q, SecondQuantization.Bosonic.createVector (T (b q)) * SecondQuantization.Bosonic.annihilateVector (b q)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -121087,7 +121244,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] {ι : Type u_2} [inst_1 : Fintype ι]\n  (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode)) (T : Module.End ℂ (EuclideanSpace ℂ Mode)) (ε : ι → ℂ),\n  (∀ (q : ι), T (b q) = ε q • b q) →\n    SecondQuantization.Bosonic.secondQuantization T =\n      ∑ q, ε q • SecondQuantization.Bosonic.createVector (b q) ∘ₗ SecondQuantization.Bosonic.annihilateVector (b q)",
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] {ι : Type u_2} [inst_1 : Fintype ι]\n  (b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ Mode)) (T : Module.End ℂ (EuclideanSpace ℂ Mode)) (ε : ι → ℂ),\n  (∀ (q : ι), T (b q) = ε q • b q) →\n    SecondQuantization.Bosonic.secondQuantization T =\n      ∑ q, ε q • (SecondQuantization.Bosonic.createVector (b q) * SecondQuantization.Bosonic.annihilateVector (b q))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -121131,7 +121288,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  SecondQuantization.Bosonic.secondQuantization ↑(((InnerProductSpace.rankOne ℂ) v) w) =\n    SecondQuantization.Bosonic.createVector v ∘ₗ SecondQuantization.Bosonic.annihilateVector w",
+    "statement": "∀ {Mode : Type u_1} [inst : Fintype Mode] (v w : EuclideanSpace ℂ Mode),\n  SecondQuantization.Bosonic.secondQuantization ↑(((InnerProductSpace.rankOne ℂ) v) w) =\n    SecondQuantization.Bosonic.createVector v * SecondQuantization.Bosonic.annihilateVector w",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123110,18 +123267,16 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123202,7 +123357,6 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
@@ -123213,11 +123367,10 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft",
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123299,7 +123452,6 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft"
     ],
     "dependencies": [],
@@ -123310,10 +123462,9 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123348,18 +123499,16 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123425,50 +123574,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {E N : ℕ}, Function.Injective fun layout => layout.vertexPartition Finset.univ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "At full interaction support, the ordinary vertex partition retains\nthe entire prescribed external partition and interaction assignment.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Finpartition.eq_of_part_eq_on",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.sourceEquiv_fst",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_external",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexEquiv_interaction",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_part_toLeft"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {E N : ℕ} (layout : SecondQuantization.Common.ExternalInsertionBlockLayout E N) (S : Finset (Fin N))\n  (v : SecondQuantization.Common.ExternalInsertionVertex E S),\n  ((layout.vertexPartition S).part v).toLeft = ↑((layout.vertexEquiv S) v).fst",
     "standardAxioms": [
@@ -123477,7 +123582,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -123489,8 +123594,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram"
     ],
     "dependencies": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.mem_vertexPartition_part",
@@ -123500,10 +123604,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.vertexPartition_injective"
+      "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -124445,51 +124548,6 @@
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph),\n  (d.externalBlockLayout hVac).vertexPartition Finset.univ = d.vertexGraph.componentPartition",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "Extracting the actual component assignment does not change the ordinary\npartition of all vertices.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Finpartition.eq_of_part_eq_on",
-      "SecondQuantization.Common.ExternalInsertionBlockLayout.mem_vertexPartition_part",
-      "SimpleGraph.componentBlock_eq_iff_reachable",
-      "SimpleGraph.componentBlock_mem_componentPartition",
-      "SimpleGraph.mem_componentBlock",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -126643,7 +126701,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -126655,8 +126713,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber",
-      "SecondQuantization.Fermionic.sum_connected_orderedDysonAmplitude_eq_factorial_mul"
+      "SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber"
     ],
     "dependencies": [
       "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_singleton"
@@ -126664,10 +126721,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber",
-      "SecondQuantization.Fermionic.sum_connected_orderedDysonAmplitude_eq_factorial_mul"
+      "SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -131755,8 +131811,7 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.0.SecondQuantization.Common.toLeft_mem_externalComponentPartition_parts",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.0.SecondQuantization.Common.toLeft_mem_externalComponentPartition_parts"
     ],
     "dependencies": [
       "SecondQuantization.Common.mem_externalComponentPartition_part",
@@ -131768,10 +131823,9 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentExternalSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.externalComponentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.0.SecondQuantization.Common.toLeft_mem_externalComponentPartition_parts",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents.0.SecondQuantization.Common.toLeft_mem_externalComponentPartition_parts"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -141347,18 +141401,16 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.ExternalInsertionBlockLayout.assembleConnectedBlocks_orderedSum_eq_subsetTimes",
-      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
+      "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -153809,7 +153861,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ) (n : ℕ)\n  (anchor : Fin (2 * K)),\n  SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient ε β g labels times n =\n    ∑ d,\n      if\n          SecondQuantization.Common.externalComponentPartition\n              (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) =\n            ⊤ then\n        (↑↑d).dysonAmplitude ε β g times\n      else 0",
     "standardAxioms": [
       "Classical.choice",
@@ -153817,7 +153869,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -153828,18 +153880,14 @@
     "docString": "For any nonempty family of external insertions, the **actual**\nfixed-label connected Dyson coefficient is exactly the top external-partition\nfiber of the vacuum-free diagram sum.\n\nNo quotient by vacuum diagrams or formal cumulant inversion is used here:\nconnectivity is identified with the genuine graph-induced external partition\nof each Wick pairing.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.sum_connected_orderedDysonAmplitude_eq_factorial_mul"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.sum_connected_orderedDysonAmplitude_eq_factorial_mul"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160780,48 +160828,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {K n : ℕ},\n  0 < K →\n    ∀ (ε : Mode → ℝ) (β : ℝ),\n      0 ≤ β →\n        ∀ (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n          (labels : Fin (2 * K) → SecondQuantization.Common.FieldLabel Mode) (times : Fin (2 * K) → ℝ),\n          (∑ d,\n              if\n                  SecondQuantization.Common.AllExternalVerticesConnected\n                    (SecondQuantization.Common.ExternalInsertionDiagram.vertexGraph ↑↑d) then\n                ∑ order, (↑↑d).orderedDysonAmplitude ε β g times order\n              else 0) =\n            ↑n.factorial * SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient ε β g labels times n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.sum_connected_orderedDysonAmplitude_eq_factorial_mul",
-    "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetCoefficient",
-    "externalAxioms": [],
-    "docString": "Summing every labelled interaction order in a nonempty connected external\nsector gives the interaction factorial times the canonical connected Dyson\ncoefficient. This is the top-partition case of the general labelled-order\nnormalization; it requires no block layout or owner shuffle.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top",
-      "SecondQuantization.Fermionic.connectedExternalInsertionDysonCoefficient_eq_topPartitionFiber",
-      "SecondQuantization.Fermionic.sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {E n : ℕ} (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ)\n  (externalLabel : Fin (2 * E) → SecondQuantization.Common.FieldLabel Mode) (externalTime : Fin (2 * E) → ℝ)\n  (σ : Fin n → ℝ),\n  ∑ d, (↑d).fixedTimeAmplitude ε β g externalTime σ =\n    SecondQuantization.Fermionic.externalInsertionMixedAtomicOrderSign externalTime σ *\n      ∑ q,\n        (∏ i, g (q i)) *\n          SecondQuantization.Common.finiteGibbsExpectation (SecondQuantization.Fermionic.fermionEnergy ε) β\n            (List.ofFn fun p =>\n                SecondQuantization.Fermionic.timedFieldOperator ε\n                  (SecondQuantization.Common.externalInsertionMixedTimeOrderedAtomicFieldFamily externalLabel\n                    externalTime q σ p)).prod",
     "standardAxioms": [
@@ -160969,7 +160975,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -160981,7 +160987,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.sum_connected_orderedDysonAmplitude_eq_factorial_mul",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
     "dependencies": [
@@ -160991,10 +160996,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.sum_connected_orderedDysonAmplitude_eq_factorial_mul",
       "SecondQuantization.Fermionic.sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162561,7 +162565,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {V : Type u_1} [inst : DecidableEq V] [inst_1 : Fintype V] (G : SimpleGraph V) (v w : V),\n  G.componentBlock v = G.componentBlock w ↔ G.Reachable v w",
     "standardAxioms": [
       "Classical.choice",
@@ -162569,7 +162573,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -162580,9 +162584,7 @@
     "docString": "Two component blocks are equal exactly when their base vertices are reachable.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
-    ],
+    "dependents": [],
     "dependencies": [
       "SimpleGraph.componentBlock_eq_of_reachable",
       "SimpleGraph.mem_componentBlock",
@@ -162590,10 +162592,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162678,7 +162678,6 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_vertexLabel_heq",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentBlock_slotSplitVacuumVertex_mem_vacuumComponentParts",
@@ -162690,8 +162689,7 @@
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -162702,7 +162700,6 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_vertexLabel_heq",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externalComponentPartition_block_card_even",
       "SecondQuantization.Common.allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton",
       "SecondQuantization.Common.componentBlock_slotSplitVacuumVertex_mem_vacuumComponentParts",
@@ -162714,10 +162711,9 @@
       "SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected",
       "SimpleGraph.mem_componentBlockOn",
       "SimpleGraph.reachable_finTwo_of_even_left_components",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionBlockLayout.componentDiagramLeg_eq_blockLeg"
     ],
-    "compiledConsumerCount": 19,
+    "compiledConsumerCount": 17,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162841,7 +162837,6 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vacuumLeg_mem_right",
@@ -162869,7 +162864,6 @@
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_componentInteractionSector_external",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_legInComponent_iff_legEquiv_fst",
       "SecondQuantization.Common.ExternalInsertionBlockLayout.componentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition",
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vacuumLeg_mem_right",
@@ -162888,7 +162882,7 @@
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock"
     ],
-    "compiledConsumerCount": 23,
+    "compiledConsumerCount": 22,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164228,48 +164222,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "LeanCondensedMatter.Crystal.latticePointGroup.exists_gauss_reduced_basis"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] (k x y : V),\n  Crystal.blochPhase k (y - x) = Crystal.blochPhase k y * Crystal.blochPhase k (-x)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Crystal.OrbitalBloch.0.LeanCondensedMatter.Crystal.phase_shift",
-    "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.cellFourier_comp_orbitalHopping"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.cellFourier_comp_orbitalHopping"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -166801,7 +166753,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image"
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map"
     ],
     "dependencies": [
       "Combinatorics.Pairing.eraseZeroOrderIso_partner",
@@ -166810,7 +166762,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image"
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -166895,7 +166847,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image"
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map"
     ],
     "dependencies": [
       "Combinatorics.Pairing.firstPair_mem_pairs",
@@ -166906,7 +166858,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.pairs_erase_firstPair_eq_image"
+      "Combinatorics.Pairing.pairs_erase_firstPair_eq_map"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -181232,8 +181184,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D.0.QuantumMechanics.SingleParticle.Continuum.velocityScalar_eq",
-    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D",
+    "name": "_private.LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D.0.QuantumMechanics.SingleParticle.Continuum.velocityScalar_eq",
+    "module": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
     "externalAxioms": [],
     "docString": null,
     "directWrapperTargetModule": null,
@@ -184529,52 +184481,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertionBlockLayout.assembleDiagram_restrictComponent_heq_local"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E N : ℕ} {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (d : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N Finset.univ)\n  (hVac : SecondQuantization.Common.HasNoVacuumComponent d.vertexGraph)\n  (v : SecondQuantization.Common.ExternalInsertionVertex E Finset.univ),\n  (((d.externalBlockLayout hVac).vertexEquiv Finset.univ) v).fst =\n    (SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks d.vertexGraph hVac)\n      ⟨d.vertexGraph.componentBlock v, ⋯⟩",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity.0.SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexOwner",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "The layout's vertex coordinate is the actual graph component, reindexed\nby its external support.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
-    ],
-    "dependencies": [
-      "SecondQuantization.Common.externalComponentPartition_part_eq_toLeft_componentBlock",
-      "SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks_apply",
-      "SimpleGraph.componentBlock_mem_componentPartition"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.ExternalInsertionDiagram.externalBlockLayout_vertexPartition"
     ],
     "compiledConsumerCount": 1,
     "axioms": [

@@ -12,7 +12,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.Lattice"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Crystal.Classification",
@@ -3359,10 +3359,10 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/CurrentRepresentation1D.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D"
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Electromagnetic1D",
@@ -3393,15 +3393,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/OperatorCurrentBridge1D.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D"
-      ],
-      "externalImportCount": 3
-    },
-    {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Scalar1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/Scalar1D.lean",
       "imports": [
@@ -3422,23 +3413,11 @@
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/SchwartzCurrent1D.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D",
         "LeanCondensedMatter.QuantumTheory.ConservationLaw"
       ],
       "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzSpinCurrent1D",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity/SchwartzSpinCurrent1D.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzTwoLevelSchrodinger1D",
-        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
-        "LeanCondensedMatter.QuantumTheory.SpinHalf"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Smeared1D",
@@ -3471,9 +3450,10 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Continuity.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.CurrentRepresentation1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.ElectromagneticWeak1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.FiniteDimensional",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.OperatorCurrentBridge1D",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.TotalProbability1D"
       ],
       "externalImportCount": 0
@@ -3651,23 +3631,22 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D",
+      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/SchwartzComponentSchrodinger1D.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
+        "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D",
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/SchwartzSchrodinger1D.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D"
       ],
       "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzTwoLevelSchrodinger1D",
-      "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/SchwartzTwoLevelSchrodinger1D.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents",
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
-        "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D",
-        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D"
-      ],
-      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum",
