@@ -50,15 +50,10 @@ theorem norm_finiteLadderVertex_sub_resummedLadderVertex_le
     exact (ladder.le_opNorm _).trans (mul_le_mul_of_nonneg_right hq (norm_nonneg _))
   have hfixed : Function.IsFixedPt step (resummedLadderVertex ladder hinvertible bareVertex) :=
     (resummedLadderVertex_fixedPoint ladder hinvertible bareVertex).symm
-  have hiter : finiteLadderVertex ladder bareVertex n = step^[n + 1] 0 := by
-    induction n with
-    | zero => simp [finiteLadderVertex, step]
-    | succ n ih =>
-      rw [Function.iterate_succ_apply' step (n + 1) 0, finiteLadderVertex]
-      exact congrArg step ih
   have hdist := hc.toLipschitzWith.dist_iterate_succ_le_geometric 0 (n + 1)
   rw [Function.iterate_succ_apply' step (n + 1) 0] at hdist
-  rw [hiter, ← dist_eq_norm]
+  change ‖step^[n + 1] 0 - resummedLadderVertex ladder hinvertible bareVertex‖ ≤ _
+  rw [← dist_eq_norm]
   refine (hc.dist_le_of_fixedPoint _ hfixed).trans ?_
   refine (div_le_div_of_nonneg_right hdist hc.one_sub_K_pos.le).trans_eq ?_
   simp only [step, map_zero, add_zero, dist_zero_left, show (K : ℝ) = q from rfl]

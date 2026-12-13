@@ -123,7 +123,8 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
         freeLeft * (truncated - dressed) * freeRight := by
     change freeLeft * ladder vertex * freeRight -
       freeLeft * (dressed - vertex) * freeRight = _
-    simp only [truncated, finiteLadderVertex]
+    simp only [truncated, finiteLadderVertex, Function.iterate_succ_apply',
+      Function.iterate_zero_apply, map_zero, add_zero]
     noncomm_ring
   have htailSandwich :
       ‖firstRung - freeLeft * (dressed - vertex) * freeRight‖ ≤

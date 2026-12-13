@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
+import Mathlib.Logic.Function.Iterate
 
 set_option linter.style.header false
 
@@ -65,9 +66,8 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 exact algebraic update `Γ ↦ J + L(Γ)`. -/
 noncomputable def finiteLadderVertex
     (ladder : V →L[ℂ] V)
-    (bareVertex : V) : ℕ → V
-  | 0 => bareVertex
-  | n + 1 => bareVertex + ladder (finiteLadderVertex ladder bareVertex n)
+    (bareVertex : V) (n : ℕ) : V :=
+  (fun v : V => bareVertex + ladder v)^[n + 1] 0
 
 /-- Resummed ladder vertex when the shifted ladder endomorphism `I - L` is a unit. -/
 noncomputable def resummedLadderVertex
