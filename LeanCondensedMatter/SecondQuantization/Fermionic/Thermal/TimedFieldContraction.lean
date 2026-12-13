@@ -26,7 +26,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 /-- The finite Gibbs contraction of any two bare ladder fields follows directly from
 the statistics-independent two-point CAR/KMS identity. The exchange coefficient
 also covers the vanishing same-kind and unequal-mode contractions. -/
-theorem grandCanonicalFiniteGibbsExpectation_pair
+private theorem grandCanonicalFiniteGibbsExpectation_pair_eq_ratio
     (ε : Mode → ℝ) (β μ : ℝ) (C D : Common.FieldLabel Mode) :
     Common.finiteGibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
@@ -70,7 +70,7 @@ theorem grandCanonicalFiniteGibbsExpectation_create_comp_annihilate
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         ((create j).comp (annihilate i)) =
       if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
-  have h := grandCanonicalFiniteGibbsExpectation_pair ε β μ
+  have h := grandCanonicalFiniteGibbsExpectation_pair_eq_ratio ε β μ
     (.creation j) (.annihilation i)
   by_cases hij : i = j
   · subst j
@@ -111,6 +111,34 @@ theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
     exact eq_sub_of_add_eq hmean
   · simp only [ite_eq_right hij, Common.finiteGibbsExpectation, map_zero, add_zero] at hmean
     simpa only [ite_eq_right hij, Common.finiteGibbsExpectation] using hmean
+
+/-- The finite free Gibbs two-point function is the common statistics-indexed
+pair kernel. The two mixed cases are the number mean and its CAR complement. -/
+theorem grandCanonicalFiniteGibbsExpectation_pair
+    (ε : Mode → ℝ) (β μ : ℝ) (C D : Common.FieldLabel Mode) :
+    Common.finiteGibbsExpectation
+        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
+        ((bareExternalFieldOperator C).comp (bareExternalFieldOperator D)) =
+      Common.freeThermalPairValue .fermion (fun i => ε i - μ) β C D := by
+  cases C with
+  | annihilation i =>
+      cases D with
+      | annihilation j =>
+          simpa [Common.freeThermalPairValue, Common.FieldLabel.exchangeValue] using
+            grandCanonicalFiniteGibbsExpectation_pair_eq_ratio ε β μ
+              (.annihilation i) (.annihilation j)
+      | creation j =>
+          simpa [bareExternalFieldOperator, Common.freeThermalPairValue, sub_eq_add_neg] using
+            grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i j
+  | creation i =>
+      cases D with
+      | annihilation j =>
+          simpa [bareExternalFieldOperator, Common.freeThermalPairValue, eq_comm] using
+            grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ j i
+      | creation j =>
+          simpa [Common.freeThermalPairValue, Common.FieldLabel.exchangeValue] using
+            grandCanonicalFiniteGibbsExpectation_pair_eq_ratio ε β μ
+              (.creation i) (.creation j)
 
 /-- Grand-canonical two-point contraction with physical-time fields at ε and Gibbs weights
 at ε - μ. -/
