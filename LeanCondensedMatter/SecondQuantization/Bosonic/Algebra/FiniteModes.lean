@@ -88,24 +88,9 @@ theorem dGamma_rankOne (v w : EuclideanSpace ℂ Mode) :
     simp [EuclideanSpace.inner_single_right, mul_comm]
   change (∑ i, ∑ j,
     ((InnerProductSpace.rankOne ℂ v w).toLinearMap (EuclideanSpace.single j 1) i) •
-      (create i).comp (annihilate j)) =
-    (∑ i, v i • create i).comp (∑ j, star (w j) • annihilate j)
-  simp_rw [hc]
-  apply LinearMap.ext
-  intro ψ
-  apply Finsupp.ext
-  intro n
-  suffices h :
-      (∑ i, ∑ j, (v i * star (w j)) * ((create i) ((annihilate j) ψ)) n) =
-        ∑ j, ∑ i, star (w j) * (v i * ((create i) ((annihilate j) ψ)) n) by
-    simpa [LinearMap.sum_apply, LinearMap.comp_apply, map_sum, map_smul,
-      Finset.sum_apply, Finset.mul_sum] using h
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
+      (create i * annihilate j)) =
+    (∑ i, v i • create i) * (∑ j, star (w j) • annihilate j)
+  simp_rw [hc, Finset.sum_mul, Finset.mul_sum, smul_mul_assoc, mul_smul_comm, smul_smul]
 
 /-- Every finite orthonormal basis gives the same number-conserving quadratic operator. -/
 theorem dGamma_eq_sum_of_basis {ι : Type*} [Fintype ι]
