@@ -30,13 +30,10 @@ noncomputable def externalInsertionMixedSlotLegSplitting
       Fin (2 * (2 * ((Finset.univ : Finset (Fin n)) \ T).card)) ≃
         Fin (2 * (2 * n + E)) :=
   let S := (Finset.univ : Finset (Fin n)) \ T
-  let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
   let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
     (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
   (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))).trans
-    (((Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-      (FiniteIndex.evenBlockReindex 2 S order)).trans
-      (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))).trans
+    ((externalInsertionOrderedSlotLegSplitting (E := E) T).trans
       (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm)
 
 /-- The increasing vertex order of the vacuum complement gives the exact
@@ -56,13 +53,11 @@ theorem externalInsertionSlotLegSplitting_right_orderedMixedPosition
   intro S order splitting
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   change (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)
-      ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-        (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-          (Sum.inr ((FiniteIndex.evenBlockFinsetEquiv 2 S).symm
-            (order (FiniteIndex.evenBlockEquiv 2 S.card p).1,
-              (FiniteIndex.evenBlockEquiv 2 S.card p).2))))) = _
-  rw [Equiv.apply_symm_apply, externalInsertionSlotLegSplitting_right_interaction,
+    ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
+      (externalInsertionOrderedSlotLegSplitting (E := E) T (Sum.inr p))) = _
+  rw [Equiv.apply_symm_apply, externalInsertionOrderedSlotLegSplitting_right,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
+  rfl
 
 /-- If the standalone vacuum-only mixed ordering preserves the flattened quartic-leg
 order, its embedding into the full mixed-time family also preserves that order.
@@ -124,7 +119,8 @@ theorem externalInsertionMixedSlotLegSplitting_left
   intro f
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   symm
-  simp only [externalInsertionMixedSlotLegSplitting, Equiv.trans_apply,
+  simp only [externalInsertionMixedSlotLegSplitting, externalInsertionOrderedSlotLegSplitting,
+    Equiv.trans_apply,
     Equiv.sumCongr_apply, Sum.map_inl, Equiv.refl_apply, Equiv.apply_symm_apply]
   let leg := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f) p
   have hcast := congrArg Equiv.symm (externalInsertionLegCongr_standardize (E := E) T)

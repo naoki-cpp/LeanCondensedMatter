@@ -328,8 +328,8 @@ connectivity, and fiber sums consume this structure without ordering dependencie
 standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
 `SlotSplit.ExternalSupportFiber` owns the support-fiber equivalence and its shuffle-indexed sums.
 The graph-sum isomorphism describes the component correspondence without a separate vacuum-component API.
-`Common.Diagrammatics.ExternalInsertion.Factorization.FixedSlotSplitOrder` owns the fixed-order
-monotonicity of support/vacuum leg embeddings and the even inter-sector inversion count.
+The increasing vacuum enumeration and fixed-order monotonicity laws belong to `SlotLegSplitting`.
+The even inter-sector inversion count follows from the general finite even-fiber sum lemma.
 `Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder` owns the corresponding
 canonical mixed-time leg splitting, local-order preservation, and ordered vacuum pairing coherence used by
 fermionic shuffle integrals.
