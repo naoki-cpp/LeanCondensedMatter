@@ -255,21 +255,6 @@ noncomputable def finiteCutoffContinuumBornSelfEnergy
   finiteCutoffContinuumBornSelfEnergyOfRegulator
     v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
 
-/-- The arbitrary-regulator continuum Born self-energy contains only scalar and `σ_z` channels. -/
-private theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_eq
-    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ)
-    (hregulator : regulator ≠ 0) :
-    finiteCutoffContinuumBornSelfEnergyOfRegulator
-        v m probeEnergy regulator disorderStrength hbar pMax =
-      finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator .scalar
-          v m probeEnergy regulator disorderStrength hbar pMax • 1 +
-        finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator .z
-          v m probeEnergy regulator disorderStrength hbar pMax • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
-  rw [finiteCutoffContinuumBornSelfEnergyOfRegulator,
-    finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
-      v m probeEnergy regulator pMax hregulator]
-  simp [finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator, smul_add, smul_smul]
-
 /-- Physical-side channel decomposition, retained because it is consumed by downstream transport
 calculations. -/
 theorem finiteCutoffContinuumBornSelfEnergy_eq
@@ -281,25 +266,10 @@ theorem finiteCutoffContinuumBornSelfEnergy_eq
           side v m probeEnergy broadening disorderStrength hbar pMax • 1 +
         finiteCutoffContinuumBornSelfEnergyCoefficient .z
           side v m probeEnergy broadening disorderStrength hbar pMax • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
-  simpa [finiteCutoffContinuumBornSelfEnergy,
-    finiteCutoffContinuumBornSelfEnergyCoefficient,
-    finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator] using
-    finiteCutoffContinuumBornSelfEnergyOfRegulator_eq
-      v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
-      (side.regulator_ne_zero hbroadening)
-
-/-- Adjointing the arbitrary-regulator continuum Born self-energy reverses the regulator. -/
-private theorem star_finiteCutoffContinuumBornSelfEnergyOfRegulator
-    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ)
-    (hregulator : regulator ≠ 0) :
-    star (finiteCutoffContinuumBornSelfEnergyOfRegulator
-      v m probeEnergy regulator disorderStrength hbar pMax) =
-      finiteCutoffContinuumBornSelfEnergyOfRegulator
-        v m probeEnergy (-regulator) disorderStrength hbar pMax := by
-  unfold finiteCutoffContinuumBornSelfEnergyOfRegulator
-  rw [star_smul, star_finiteCutoffContinuumBornGreenIntegralOfRegulator
-    v m probeEnergy regulator pMax hregulator]
-  simp
+  unfold finiteCutoffContinuumBornSelfEnergy finiteCutoffContinuumBornSelfEnergyOfRegulator
+  rw [finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
+    v m probeEnergy _ pMax (side.regulator_ne_zero hbroadening), smul_add, smul_smul, smul_smul]
+  rfl
 
 /-- Physical-side adjunction, retained for downstream Born-Dyson consumers. -/
 theorem star_finiteCutoffContinuumBornSelfEnergy
@@ -310,10 +280,10 @@ theorem star_finiteCutoffContinuumBornSelfEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax) =
       finiteCutoffContinuumBornSelfEnergy
         side.opposite v m probeEnergy broadening disorderStrength hbar pMax := by
-  simpa [finiteCutoffContinuumBornSelfEnergy] using
-    star_finiteCutoffContinuumBornSelfEnergyOfRegulator
-      v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
-      (side.regulator_ne_zero hbroadening)
+  unfold finiteCutoffContinuumBornSelfEnergy finiteCutoffContinuumBornSelfEnergyOfRegulator
+  rw [star_smul, star_finiteCutoffContinuumBornGreenIntegralOfRegulator
+    v m probeEnergy _ pMax (side.regulator_ne_zero hbroadening)]
+  simp
 
 
 /-- Explicit full-angle reduction produces exactly the factor `2π` in the finite radial
