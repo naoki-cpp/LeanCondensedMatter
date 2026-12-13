@@ -92,10 +92,10 @@ theorem schwartzComponentVelocityLocalizationFlux_eq_comp1D
     {ι : Type*} [Fintype ι] (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial)
     (internalH : Matrix ι ι ℂ) :
     ((heisenbergDerivation ℏ (SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH)).comp
-        SchwartzComponents1D.multiplicationLinear) =
+        (SchwartzComponents1D.multiplicationLinear (ι := ι))) =
       (_root_.ConservationLaw.localizedQuantityFunctional
-        SchwartzComponents1D.multiplicationLinear
-        (SchwartzComponentSchrodinger1D.velocityOperator ℏ κ)).comp SchwartzKinetic1D.derivative := by
+        (SchwartzComponents1D.multiplicationLinear (ι := ι))
+        (SchwartzComponentSchrodinger1D.velocityOperator (ι := ι) ℏ κ)).comp SchwartzKinetic1D.derivative := by
   apply LinearMap.ext
   intro f
   simp only [LinearMap.comp_apply, heisenbergDerivation_apply,
@@ -108,7 +108,7 @@ theorem schwartzComponentVelocityLocalizationFlux_eq_comp1D
       ℏ κ potential internalH f)
   have hmul (g : SchwartzComponents1D.Spatial) :
       SchwartzComponents1D.multiplicationLinear (ι := ι) g =
-        SchwartzComponents1D.multiplicationOperator g := rfl
+        SchwartzComponents1D.multiplicationOperator (ι := ι) g := rfl
   simpa [heisenbergScale, _root_.LinearMap.symmetrizedProduct_apply, hmul] using h
 
 /-- The conventional current represents the transport of an arbitrary constant internal matrix.
@@ -119,11 +119,11 @@ theorem schwartzComponentTransport_eq_current
     (internalH Q : Matrix ι ι ℂ) :
     heisenbergTransportFunctional ℏ
         (SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH)
-        SchwartzComponents1D.multiplicationLinear
+        (SchwartzComponents1D.multiplicationLinear (ι := ι))
         (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q) =
       (_root_.ConservationLaw.localizedQuantityFunctional
-        SchwartzComponents1D.multiplicationLinear
-        (conventionalCurrent (SchwartzComponentSchrodinger1D.velocityOperator ℏ κ)
+        (SchwartzComponents1D.multiplicationLinear (ι := ι))
+        (conventionalCurrent (SchwartzComponentSchrodinger1D.velocityOperator (ι := ι) ℏ κ)
           (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q))).comp
             SchwartzKinetic1D.derivative := by
   have hcomm (α : SchwartzComponents1D.Spatial) :
@@ -142,9 +142,9 @@ theorem schwartzComponentTransport_eq_current
 to the ordinary velocity–observable product. -/
 theorem schwartzComponentCurrent_eq_velocity_comp_internalOperator
     {ι : Type*} [Fintype ι] (ℏ κ : ℝ) (Q : Matrix ι ι ℂ) :
-    conventionalCurrent (SchwartzComponentSchrodinger1D.velocityOperator ℏ κ)
+    conventionalCurrent (SchwartzComponentSchrodinger1D.velocityOperator (ι := ι) ℏ κ)
         (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q) =
-      (SchwartzComponentSchrodinger1D.velocityOperator ℏ κ).comp
+      (SchwartzComponentSchrodinger1D.velocityOperator (ι := ι) ℏ κ).comp
         (FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial) Q) := by
   apply _root_.LinearMap.symmetrizedProduct_eq_mul_of_commutes
   change _ * _ = _ * _
