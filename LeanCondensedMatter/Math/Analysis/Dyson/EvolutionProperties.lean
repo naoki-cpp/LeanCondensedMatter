@@ -36,22 +36,6 @@ theorem hasDerivAt_constantExponential (K : A) (lam : ℂ) (τ : ℝ) :
   simpa only [smul_neg, smul_assoc, neg_mul, smul_mul_assoc] using
     (hasDerivAt_exp_smul_const' (-(lam • K)) τ)
 
-/-- The constant exponential candidate is continuous in time. -/
-theorem continuous_constantExponential (K : A) (lam : ℂ) :
-    Continuous (constantExponential K lam) := by
-  rw [continuous_iff_continuousAt]
-  intro τ
-  exact (hasDerivAt_constantExponential K lam τ).continuousAt
-
-/-- The constant exponential candidate satisfies the constant-generator Volterra equation. -/
-theorem constantExponential_eq_one_sub_integral (K : A) (lam : ℂ) (τ : ℝ) :
-    constantExponential K lam τ =
-      1 - lam • ∫ σ in (0 : ℝ)..τ, K * constantExponential K lam σ := by
-  exact eq_one_sub_integral_of_hasDerivAt
-    (V := fun _ : ℝ => K) (U := constantExponential K lam)
-    continuous_const lam (by simp [constantExponential])
-    (hasDerivAt_constantExponential K lam) τ
-
 /-- On nonnegative time, the Dyson evolution for a constant interaction is the corresponding
 Banach-algebra exponential. -/
 theorem evolution_const_eq_exp_of_nonneg (K : A) (lam : ℂ) {τ : ℝ}
@@ -65,13 +49,15 @@ theorem evolution_const_eq_exp_of_nonneg (K : A) (lam : ℂ) {τ : ℝ}
             bound_nonneg := norm_nonneg K
             interaction_norm_le := fun _ _ => le_rfl }
         interaction_continuous := continuous_const }
+  have hderiv := hasDerivAt_constantExponential K lam
   have hEq := eqOn_evolution_of_volterra_of_bound
     (V := fun _ : ℝ => K) (U := constantExponential K lam)
     hτ hBound lam
-    (continuous_constantExponential K lam).continuousOn
-    (fun t _ => by
-      simpa only using constantExponential_eq_one_sub_integral K lam t)
-  simpa only [constantExponential] using (hEq ⟨hτ, le_rfl⟩).symm
+    (fun t _ => (hderiv t).continuousAt.continuousWithinAt)
+    (fun t _ => eq_one_sub_integral_of_hasDerivAt
+      (V := fun _ : ℝ => K) (U := constantExponential K lam)
+      continuous_const lam (by simp [constantExponential]) hderiv t)
+  exact (hEq ⟨hτ, le_rfl⟩).symm
 
 end
 end Dyson
