@@ -2,7 +2,6 @@ import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -54,14 +53,8 @@ theorem hasDerivAt_radialStateCount_of_inverseSlope
     (hradius : HasDerivAt radius slope⁻¹ μ) :
     HasDerivAt (fun E => radialStateCount d coefficient (radius E))
       (radialDensityOfStates d coefficient (radius μ) slope) μ := by
-  have h : HasDerivAt (fun E => coefficient * radius E ^ d)
-      (coefficient * ((d : ℝ) * radius μ ^ (d - 1) * slope⁻¹)) μ :=
-    (hradius.pow d).const_mul coefficient
-  have heq : coefficient * ((d : ℝ) * radius μ ^ (d - 1) * slope⁻¹) =
-      radialDensityOfStates d coefficient (radius μ) slope := by
-    rw [radialDensityOfStates, abs_of_pos hslope, div_eq_mul_inv]
-  rw [heq] at h
-  exact h
+  rw [radialDensityOfStates, abs_of_pos hslope, div_eq_mul_inv]
+  exact (hradius.pow d).const_mul coefficient
 
 /-! ## Two-dimensional physical momentum -/
 
@@ -213,13 +206,7 @@ theorem circleGain_firstHarmonic
   have h := circleCollision_firstHarmonic W hW hsym a b φ
   rw [circleCollision_eq_gain_sub _ _ hW hf,
     circleTransportRate_eq_mean_sub_cos W hW] at h
-  calc
-    _ = -(AngularHarmonics.circleMean W -
-          AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ)) *
-          (a * Real.cos φ + b * Real.sin φ) +
-        AngularHarmonics.circleMean W * (a * Real.cos φ + b * Real.sin φ) := by
-          linarith only [h]
-    _ = _ := by ring
+  linarith only [h]
 
 /-- The driven stationary linearized Boltzmann equation on the first
 angular harmonic of an isotropic Fermi circle. The physical collision
