@@ -2,7 +2,7 @@ import LeanCondensedMatter.Crystal.Brillouin
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -306,9 +306,10 @@ theorem allowedBand_or_forbiddenGap
 /-- Local data for a nondegenerate finite-model band edge.
 
 The edge lies in the finite energy and Bloch-coordinate domains, and the local branch satisfies
-the Bloch dispersion relation on a neighborhood of the edge. Local differentiability assumptions
-are explicit; the curvature identity itself is not a field and is derived below by differentiating
-the Bloch relation twice. -/
+the Bloch dispersion relation on a neighborhood of the edge (Marsiglio & Pavelich,
+Sci. Rep. 7 (2017), Eq. (1) and the above-barrier continuation immediately below it).
+For a nonzero period, stationarity and the stated differentiability hypotheses force both
+the band-edge condition `|Δ| = 1` and nondegeneracy by differentiating this relation twice. -/
 structure BandEdgeData (params : Parameters) where
   /-- Local band-energy branch as a function of the one-dimensional Bloch coordinate. -/
   branchEnergy : ℝ → ℝ
@@ -338,9 +339,24 @@ structure BandEdgeData (params : Parameters) where
     HasDerivAt (discriminant params) discriminantSlope energy
   discriminantDerivativeDifferentiable :
     DifferentiableAt ℝ (fun e => deriv (discriminant params) e) energy
-  discriminantSlope_ne_zero : discriminantSlope ≠ 0
-  phaseCurvatureDenominator_ne_zero :
-    params.period ^ 2 * Real.cos (blochCoordinate * params.period) ≠ 0
+  period_ne_zero : params.period ≠ 0
+
+private theorem cosine_derivative (period k : ℝ) :
+    HasDerivAt (fun q => Real.cos (q * period)) (-Real.sin (k * period) * period) k := by
+  simpa using ((hasDerivAt_id k).mul_const period).cos
+
+/-- A stationary branch of the Bloch relation saturates the allowed-band inequality. -/
+theorem BandEdgeData.abs_discriminant_eq_one
+    {params : Parameters} (edge : BandEdgeData params) :
+    |discriminant params edge.energy| = 1 := by
+  have hd := edge.discriminantDerivative
+  rw [← edge.energy_eq] at hd
+  have hs := (cosine_derivative params.period edge.blochCoordinate).unique
+    ((hd.comp edge.blochCoordinate edge.stationary).congr_of_eventuallyEq
+      edge.bloch_relation.symm)
+  rw [mul_zero, mul_eq_zero_iff_right edge.period_ne_zero, neg_eq_zero] at hs
+  rw [← edge.energy_eq, edge.bloch_relation.eq_of_nhds]
+  rcases Real.sin_eq_zero_iff_cos_eq.mp hs with h | h <;> simp [h]
 
 private theorem BandEdgeData.composite_second_derivative
     {params : Parameters} (edge : BandEdgeData params) :
@@ -382,62 +398,44 @@ private theorem cosine_second_derivative (period k : ℝ) :
     HasDerivAt
       (fun x => deriv (fun q => Real.cos (q * period)) x)
       (-(period ^ 2 * Real.cos (k * period))) k := by
-  have hfirst :
-      (fun x => deriv (fun q => Real.cos (q * period)) x) =ᶠ[𝓝 k]
-        (fun x => -Real.sin (x * period) * period) := by
-    filter_upwards [] with x
-    have hlin : HasDerivAt (fun q => q * period) period x := by
-      simpa using (hasDerivAt_id x).mul_const period
-    simpa [Function.comp_def] using
-      ((Real.hasDerivAt_cos (x * period)).comp x hlin).deriv
   have hlin : HasDerivAt (fun q => q * period) period k := by
     simpa using (hasDerivAt_id k).mul_const period
-  have hsin :
-      HasDerivAt (fun x => Real.sin (x * period))
-        (Real.cos (k * period) * period) k := by
-    simpa [Function.comp_def] using
-      (Real.hasDerivAt_sin (k * period)).comp k hlin
-  have hrhs :
-      HasDerivAt (fun x => -Real.sin (x * period) * period)
-        (-(period ^ 2 * Real.cos (k * period))) k := by
-    convert hsin.neg.mul_const period using 1 ; ring
-  exact hrhs.congr_of_eventuallyEq hfirst
+  have hfirst : deriv (fun q => Real.cos (q * period)) =
+      fun x => -Real.sin (x * period) * period :=
+    funext fun x => (cosine_derivative period x).deriv
+  rw [hfirst]
+  convert hlin.sin.neg.mul_const period using 1
+  ring
 
 /-- The second-order Bloch dispersion identity follows from the local Bloch relation and the
 explicit differentiability assumptions. -/
 theorem BandEdgeData.discriminantSlope_mul_curvature
     {params : Parameters} (edge : BandEdgeData params) :
     edge.discriminantSlope * edge.curvature =
-      -(params.period ^ 2 * Real.cos (edge.blochCoordinate * params.period)) := by
-  have hsecond := edge.bloch_relation.iteratedDeriv_eq 2
-  have hleft := edge.composite_second_derivative.deriv
-  have hright := (cosine_second_derivative params.period edge.blochCoordinate).deriv
-  calc
-    edge.discriminantSlope * edge.curvature =
-        deriv (fun k => deriv (fun q => discriminant params (edge.branchEnergy q)) k)
-          edge.blochCoordinate := hleft.symm
-    _ = iteratedDeriv 2 (fun q => discriminant params (edge.branchEnergy q))
-          edge.blochCoordinate := by
-        rw [show (2 : ℕ) = 1 + 1 by norm_num, iteratedDeriv_succ',
-          show (1 : ℕ) = 0 + 1 by norm_num, iteratedDeriv_succ', iteratedDeriv_zero]
-    _ = iteratedDeriv 2 (fun q => Real.cos (q * params.period))
-          edge.blochCoordinate := hsecond
-    _ = deriv (fun k => deriv (fun q => Real.cos (q * params.period)) k)
-          edge.blochCoordinate := by
-        rw [show (2 : ℕ) = 1 + 1 by norm_num, iteratedDeriv_succ',
-          show (1 : ℕ) = 0 + 1 by norm_num, iteratedDeriv_succ', iteratedDeriv_zero]
-    _ = -(params.period ^ 2 * Real.cos (edge.blochCoordinate * params.period)) := hright
+      -(params.period ^ 2 * Real.cos (edge.blochCoordinate * params.period)) :=
+  edge.composite_second_derivative.unique
+    ((cosine_second_derivative params.period edge.blochCoordinate).congr_of_eventuallyEq
+      edge.bloch_relation.deriv)
 
-/-- Nonzero phase curvature and nonzero discriminant slope force the band curvature to be
-nonzero. -/
+private theorem BandEdgeData.discriminantSlope_mul_curvature_ne_zero
+    {params : Parameters} (edge : BandEdgeData params) :
+    edge.discriminantSlope * edge.curvature ≠ 0 := by
+  rw [edge.discriminantSlope_mul_curvature, neg_ne_zero]
+  refine mul_ne_zero (pow_ne_zero 2 edge.period_ne_zero) (abs_ne_zero.mp ?_)
+  rw [← edge.bloch_relation.eq_of_nhds, edge.energy_eq, edge.abs_discriminant_eq_one]
+  exact one_ne_zero
+
+/-- The discriminant has nonzero slope at a smooth stationary band edge. -/
+theorem BandEdgeData.discriminantSlope_ne_zero
+    {params : Parameters} (edge : BandEdgeData params) :
+    edge.discriminantSlope ≠ 0 :=
+  left_ne_zero_of_mul edge.discriminantSlope_mul_curvature_ne_zero
+
+/-- Smooth stationary band edges have nonzero curvature. -/
 theorem BandEdgeData.curvature_ne_zero
     {params : Parameters} (edge : BandEdgeData params) :
-    edge.curvature ≠ 0 := by
-  intro hcurvature
-  have hidentity := edge.discriminantSlope_mul_curvature
-  rw [hcurvature, mul_zero] at hidentity
-  apply edge.phaseCurvatureDenominator_ne_zero
-  linarith
+    edge.curvature ≠ 0 :=
+  right_ne_zero_of_mul edge.discriminantSlope_mul_curvature_ne_zero
 
 /-- Band-edge curvature obtained from the finite Bloch discriminant relation. -/
 theorem BandEdgeData.curvature_eq
@@ -455,15 +453,13 @@ def effectiveMass (params : Parameters) (edge : BandEdgeData params) : ℝ :=
 /-- Finite-model effective-mass identity at a nondegenerate stationary band edge:
 `m* = -ℏ² Δ'(E₀) / (a² cos(k₀ a))`.
 
-All differentiability, stationary-point, and nonzero-denominator assumptions are carried explicitly
-by `BandEdgeData`; no infinite-period or thermodynamic statement is used. -/
+Nonvanishing of the denominator follows from stationarity for a nonzero period. -/
 theorem BandEdgeData.effectiveMass_eq
     {params : Parameters} (edge : BandEdgeData params) :
     effectiveMass params edge =
       -(params.hbar ^ 2 * edge.discriminantSlope) /
         (params.period ^ 2 * Real.cos (edge.blochCoordinate * params.period)) := by
-  rw [effectiveMass, edge.curvature_eq]
-  field_simp [edge.discriminantSlope_ne_zero, edge.phaseCurvatureDenominator_ne_zero]
+  rw [effectiveMass, edge.curvature_eq, div_div_eq_mul_div, div_neg, neg_div]
 
 end
 
