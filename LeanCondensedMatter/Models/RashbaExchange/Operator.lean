@@ -21,13 +21,13 @@ noncomputable section
 /-- Bounded-operator realization of the model Hamiltonian. -/
 noncomputable def hamiltonianOperator (params : HamiltonianParameters) (px py : ℝ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-  Matrix.toEuclideanCLM (hamiltonian params px py)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (hamiltonian params px py)
 
 /-- Bounded-operator realization of the matrix velocity operator. -/
 noncomputable def velocityBoundedOperator
     (params : HamiltonianParameters) (direction : Fin 2) (px py : ℝ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-  Matrix.toEuclideanCLM (velocityOperator params direction px py)
+  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (velocityOperator params direction px py)
 
 /-- The explicit Rashba-exchange Hamiltonian matrix is Hermitian for real model parameters. -/
 theorem hamiltonian_isHermitian (params : HamiltonianParameters) (px py : ℝ) :
