@@ -67,17 +67,6 @@ def finiteCutoffBornDysonRadialScalarGridKernel
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
     polarFourierZerothAngularKernel (p * radius / hbar)
 
-/-- Exactly the regulated scalar Green-generator integrand, before integration. -/
-theorem finiteCutoffBornDysonRadialScalarGridKernel_eq
-    (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) :
-    finiteCutoffBornDysonRadialScalarGridKernel
-      side v m probeEnergy broadening disorderStrength hbar pMax radius p =
-      (p : ℂ) *
-        (finiteCutoffContinuumBornDysonDenominator
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-        polarFourierZerothAngularKernel (p * radius / hbar) := rfl
-
 /-- A finite `count`-point quadrature for the actual cutoff-regulated radial
 scalar Green generator, including the physical `d²p/(2πℏ)²` normalization.
 The Born cutoff, radial upper bound, and grid endpoints are all `pMax`. -/
