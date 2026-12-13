@@ -172,23 +172,21 @@ theorem ExternalInsertion.restrictComponent_pairing_transport_eq
       (finCongr (congrArg (fun k : ℕ => 2 * k) hcards)).symm = P := by
   classical
   let k := finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-  have hinj : Function.Injective (d.componentDiagramLeg C) :=
-    fun _ _ h => (d.componentBlockLegEquiv C).symm.injective (Subtype.ext h)
+  have hm : StrictMono (fun i => d.componentDiagramLeg C (k.symm i)) :=
+    (d.componentLegShuffle.strictMono C).comp (fun _ _ hij => hij)
   have hleg (i : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
       d.componentDiagramLeg C (k.symm i) =
         (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ := by
-    have hleg (i : Fin (2 * (2 * S.card + E))) :
+    have hmem (i : Fin (2 * (2 * S.card + E))) :
         d.legInComponent C.1 i ↔ ((ExternalInsertion.legEquiv π heven σ) S i).1 = B := by
       rw [d.legInComponent_iff_vertex_mem C.2 i,
         (ExternalInsertion.mem_component_iff_vertexOwner π heven σ) S d hpart C B hB,
         (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
-    have hm : StrictMono (fun i => d.componentDiagramLeg C (k.symm i)) :=
-      (d.componentLegShuffle.strictMono C).comp (fun _ _ hij => hij)
     apply congrFun (StrictMono.eq_of_fin_range_subset hm
       (ExternalInsertion.blockLegEmbedding_strictMono π heven σ S B) ?_) i
     intro j
     let l := (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, j⟩
-    have hl : d.legInComponent C.1 l := (hleg l).2 (by
+    have hl : d.legInComponent C.1 l := (hmem l).2 (by
       dsimp only [l]
       rw [Equiv.apply_symm_apply])
     refine ⟨k (d.componentBlockLegEquiv C ⟨l, hl⟩), ?_⟩
@@ -197,11 +195,10 @@ theorem ExternalInsertion.restrictComponent_pairing_transport_eq
   apply PairingOn.ext
   apply Equiv.ext
   intro i
-  rw [PairingOn.transport_partner, Equiv.symm_symm]
-  apply k.symm.injective
-  rw [Equiv.symm_apply_apply]
-  apply hinj
-  rw [d.componentDiagramLeg_restrictComponent_pairing_partner, hleg, hleg]
+  apply hm.injective
+  dsimp only
+  rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply,
+    d.componentDiagramLeg_restrictComponent_pairing_partner, hleg, hleg]
   exact hpartner i
 
 end
