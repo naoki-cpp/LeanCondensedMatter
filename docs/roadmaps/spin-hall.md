@@ -507,8 +507,9 @@ conductivity result.
 For η > 0, `tendsto_adiabaticFrequencyPhase_mul_of_bounded` removes
 the upper boundary exp((iω−η)T)K(T) using only a uniform norm bound,
 not decay of the commutator itself. For bounded free dynamics the
-existing adiabatic integrability and continuous Heisenberg evolution
-yield `adiabaticLagIntegrable_commutator_of_pos`.
+continuous observable orbits give an integrable damped causal kernel on
+the whole line (`adiabaticIntegrable_of_bounded_pos`).
+`AdiabaticIntegrable.lag` restricts it to the positive-lag commutator.
 
 The generic `ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement`
 combines the finite-time contact cancellation, observation-time convergence
