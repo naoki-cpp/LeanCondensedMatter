@@ -41,17 +41,17 @@ private theorem sum_shift {A : Type*} [AddCommMonoid A] (f : ZMod N → A) :
       right_inv := by intro i; simp }
   exact Equiv.sum_comp e f
 
-/-- The site quadratic operator is the second quantization of the periodic Laplacian.
+/-- The site quadratic operator is the additive second quantization of the periodic Laplacian.
 At 2s=1 its one-particle operator is the exact spin ring's one-magnon restriction. -/
-theorem excitationHamiltonian_eq_secondQuantization (J : ℝ) (twiceSpin : ℕ) :
+theorem excitationHamiltonian_eq_dGamma (J : ℝ) (twiceSpin : ℕ) :
     excitationHamiltonian (N := N) J twiceSpin =
-      secondQuantization (ZMod.cyclicLaplacian (J * twiceSpin)) := by
+      dGamma (ZMod.cyclicLaplacian (J * twiceSpin)) := by
   classical
   have hn := sum_shift (N := N) (fun i => numberOperator i)
   have hh : (∑ i : ZMod N, (create (i - 1)).comp (annihilate i)) =
       ∑ i : ZMod N, (create i).comp (annihilate (i + 1)) := by
     simpa using (sum_shift (N := N) (fun i => (create (i - 1)).comp (annihilate i))).symm
-  rw [secondQuantization_eq_sum_of_basis (EuclideanSpace.basisFun (ZMod N) ℂ)]
+  rw [dGamma_eq_sum_of_basis (EuclideanSpace.basisFun (ZMod N) ℂ)]
   simp_rw [EuclideanSpace.basisFun_apply, ZMod.cyclicLaplacian_single,
     map_smul, map_add, map_sub, createVector_single, annihilateVector_single,
     Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.add_comp, LinearMap.sub_comp]
@@ -70,8 +70,8 @@ theorem excitationHamiltonian_eq_sum_fourier (J : ℝ) (twiceSpin : ℕ) :
     excitationHamiltonian (N := N) J twiceSpin =
       ∑ q : ZMod N, (ZMod.cyclicLaplacianEigenvalue (J * twiceSpin) q : ℂ) •
         (createVector (ZMod.fourierBasis q)).comp (annihilateVector (ZMod.fourierBasis q)) := by
-  rw [excitationHamiltonian_eq_secondQuantization]
-  exact secondQuantization_eq_sum_of_eigenbasis ZMod.fourierBasis _ _
+  rw [excitationHamiltonian_eq_dGamma]
+  exact dGamma_eq_sum_of_eigenbasis ZMod.fourierBasis _ _
     (ZMod.cyclicLaplacian_fourierBasis (J * twiceSpin))
 
 /-- The quadratic ring acts on embedded one-boson amplitudes by its cyclic Laplacian.
@@ -79,8 +79,8 @@ At twiceSpin = 1 this is the same amplitude operator as the exact spin-1/2 one-m
 theorem excitationHamiltonian_comp_oneParticleEmbedding (J : ℝ) (twiceSpin : ℕ) :
     (excitationHamiltonian (N := N) J twiceSpin).comp oneParticleEmbedding =
       oneParticleEmbedding.comp (ZMod.cyclicLaplacian (J * twiceSpin)) := by
-  rw [excitationHamiltonian_eq_secondQuantization]
-  exact secondQuantization_comp_oneParticleEmbedding _
+  rw [excitationHamiltonian_eq_dGamma]
+  exact dGamma_comp_oneParticleEmbedding _
 
 /-- Embedded Fourier amplitudes are actual one-boson eigenstates of the quadratic ring. -/
 theorem excitationHamiltonian_oneParticle_fourierBasis (J : ℝ) (twiceSpin : ℕ) (q : ZMod N) :

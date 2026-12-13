@@ -146,7 +146,7 @@ algebras on both domains, including their linear combinations and products.
 The state correspondence is complex-linear; no completed Fock-space isometry or
 adjoint-compatibility theorem is claimed.
 
-[AlgebraRestriction](../../LeanCondensedMatter/Math/Algebra/Restriction.lean)
+[SubalgebraRestriction](../../LeanCondensedMatter/Math/Algebra/SubalgebraRestriction.lean)
 restricts endomorphism subalgebras preserving the physical sector. Configuration
 and occupation coordinates use canonical equivalences, not a separate oscillator representation.
 
@@ -178,10 +178,13 @@ space, including every finite-occupation sector, not an exact spin-Hamiltonian i
 defines creation linear in a finite one-particle vector and annihilation conjugate-linear
 in that vector. Their mixed commutator is the one-particle inner product times identity;
 the same-type commutators vanish. Thus the normalized Fourier fields preserve CCR.
-Creation and number-conserving second quantization are bundled complex-linear maps;
-annihilation remains conjugate-linear in its one-particle vector. The canonical
-rank-one computation lifts the one-particle operator |v><w| to creation in v composed
-with annihilation in w. Its complete-orthonormal-basis expansion is shared by the
+Creation and additive second quantization (`Bosonic.dGamma`) are bundled complex-linear maps;
+annihilation remains conjugate-linear in its one-particle vector.
+The distinction from the tensor-power lift Γ is visible on the identity:
+`dGamma_one_basisState` gives the total particle count, not the identity action
+([Dereziński, §§5.2 and 5.5](https://arxiv.org/abs/math-ph/0511030)).
+The canonical rank-one computation lifts the one-particle operator |v><w| to creation
+in v composed with annihilation in w. Its complete-orthonormal-basis expansion is shared by the
 one-boson restriction and the cyclic ring identification; those consumers do not
 unfold the defining double matrix sum. The construction reuses the canonical rank-one operator and Fourier eigenbasis;
 no separate matrix-unit representation or completed Fock-space unitary is needed.
@@ -189,7 +192,7 @@ no separate matrix-unit representation or completed Fock-space unitary is needed
 defines the injective linear map from finite one-particle amplitudes to algebraic Fock
 vectors supported on configurations with total particle number one. It agrees with
 creation of the amplitude from the vacuum. The theorem
-`secondQuantization_comp_oneParticleEmbedding` proves dΓ(T) U = U T for every finite
+`dGamma_comp_oneParticleEmbedding` proves dΓ(T) U = U T for every finite
 one-particle endomorphism T. The Mathlib survey reuses the canonical Euclidean basis,
 linear-map extensionality, and `Finsupp.supported`; the oscillator action uses existing CCR.
 `excitationHamiltonian_comp_oneParticleEmbedding` specializes this identity to the
