@@ -82,9 +82,10 @@ noncomputable def ExternalInsertion.connectedBlockFamilyEquivFiber
     let F (B : π.parts) :
         ExternalInsertionDiagram ExternalLabel InternalLabel (B.1.card / 2) N
           (ExternalInsertion.interactionBlock σ S B) :=
-      { externalLabel := fun i => d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)
-        vertexLabel := fun v => d.vertexLabel ((ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩)
-        pairing := (d.restrictComponent (C B)).pairing.transport (k B).symm }
+      ExternalInsertionDiagram.ofData
+        (fun i => d.externalLabel ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩))
+        (fun v => d.vertexLabel ((ExternalInsertion.interactionEquiv σ S).symm ⟨B, v⟩))
+        ((d.restrictComponent (C B)).pairing.transport (k B).symm)
     have hpartner (B : π.parts)
         (p : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
         d.pairing.partner ((ExternalInsertion.legEquiv π heven σ S).symm ⟨B, p⟩) =
