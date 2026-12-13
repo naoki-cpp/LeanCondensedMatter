@@ -241,21 +241,21 @@ theorem ExternalInsertion.restrictComponent_heq_of_coordinates
     let k : Fin (2 * (2 * T.card + d.externalPairCount C)) ≃
         Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2)) :=
       finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
+    have hinj : Function.Injective (d.componentDiagramLeg C) :=
+      fun _ _ h => (d.componentBlockLegEquiv C).symm.injective (Subtype.ext h)
+    have hleg (i : Fin (2 * (2 * (ExternalInsertion.interactionBlock σ S B).card + B.1.card / 2))) :
+        d.componentDiagramLeg C (k.symm i) =
+          (ExternalInsertion.legEquiv π heven σ S).symm ⟨B, i⟩ :=
+      ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hpart C B hB
+        (congrArg (fun k : ℕ => 2 * k) hcards) i
     apply PairingOn.ext
     apply Equiv.ext
     intro i
+    rw [PairingOn.transport_partner, Equiv.symm_symm]
     apply k.symm.injective
-    apply (d.componentBlockLegEquiv C).symm.injective
-    apply Subtype.ext
-    change d.componentDiagramLeg C (k.symm
-      (((d.restrictComponent C).pairing.transport k.symm).partner i)) =
-      d.componentDiagramLeg C (k.symm (F.pairing.partner i))
-    rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply,
-      d.componentDiagramLeg_restrictComponent_pairing_partner,
-      ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hpart C B hB
-        (congrArg (fun k : ℕ => 2 * k) hcards) i,
-      ExternalInsertion.componentDiagramLeg_eq_blockLeg π heven σ S d hpart C B hB
-        (congrArg (fun k : ℕ => 2 * k) hcards) (F.pairing.partner i)]
+    rw [Equiv.symm_apply_apply]
+    apply hinj
+    rw [d.componentDiagramLeg_restrictComponent_pairing_partner, hleg, hleg]
     exact hpartner i
   have hpairHeq : HEq (d.restrictComponent C).pairing F.pairing :=
     Combinatorics.Pairing.heq_of_finCongr_transport hcards _ _ hpair
