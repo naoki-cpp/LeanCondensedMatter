@@ -54,9 +54,9 @@ private theorem exchangeOneBodyLinear_apply
         QuantumTheory.SpinHalf.spinMatrix (2 * Jex) (m x) a b •
           Finsupp.matrixUnit (spinfulSite x a) (spinfulSite x b) := rfl
 
+omit [LinearOrder Site] in
 /-- A site-local exchange field commutes with any spatial coordinate operator:
 both internal spin modes at a site have the same coordinate. -/
-omit [LinearOrder Site] in
 theorem exchangeOneBodyLinear_lie_position_eq_zero
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
@@ -67,7 +67,7 @@ theorem exchangeOneBodyLinear_lie_position_eq_zero
   let d : SpinfulSite Site → ℂ := fun i => (direction (geometry (ofLex i).1) : ℂ)
   change ⁅exchangeOneBodyLinear Jex m, Finsupp.diagonalOperator d⁆ = 0
   have hunit (x : Site) (a b : Fin 2) :
-      ⁅Finsupp.matrixUnit (spinfulSite x a) (spinfulSite x b),
+      ⁅Finsupp.matrixUnit (R := ℂ) (spinfulSite x a) (spinfulSite x b),
         Finsupp.diagonalOperator d⁆ = 0 := by
     apply Finsupp.basisSingleOne.ext
     intro j
@@ -87,11 +87,11 @@ theorem exchangeOneBodyLinear_lie_position_eq_zero
   rw [exchangeOneBodyLinear_apply]
   simp only [sum_lie, smul_lie, hunit, smul_zero, Finset.sum_const_zero]
 
+omit [LinearOrder Site] in
 /-- The conventional spin-current vertex derived from position and the full
 one-body exchange Hamiltonian is independent of the local exchange field.
 The result applies before the bounded one-body Fock lift; it does not identify
 a velocity vertex with the spin flux across a chosen interface. -/
-omit [LinearOrder Site] in
 theorem conventionalCurrent_exchange_eq_kinetic
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
