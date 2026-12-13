@@ -274,8 +274,8 @@ theorem tendsto_twoModeFockHallKuboResponse_re
     (A 0 1 * B 1 0 - B 0 1 * A 1 0).im /
       ((energy 0 - energy 1) ^ 2 + (hbar * eta) ^ 2)
   have hden : ContinuousAt (fun eta : ℝ =>
-      (energy 0 - energy 1) ^ 2 + (hbar * eta) ^ 2) 0 := by
-    fun_prop
+      (energy 0 - energy 1) ^ 2 + (hbar * eta) ^ 2) 0 :=
+    (continuous_const.add ((continuous_const.mul continuous_id).pow 2)).continuousAt
   have hden0 : (energy 0 - energy 1) ^ 2 + (hbar * (0 : ℝ)) ^ 2 ≠ 0 := by
     simpa only [mul_zero, zero_pow (by decide : 2 ≠ 0), add_zero] using pow_ne_zero 2 hgap
   have hcont : ContinuousAt F 0 :=
