@@ -281,7 +281,7 @@ theorem eigenspace_totalNumberOperator_eq_exteriorPower (n : ℕ) :
     change (j : ℂ) = (k : ℂ) at h
     exact_mod_cast h
   have hE : iSupIndep E :=
-    (totalNumberOperator 𝓗₁).eigenspaces_iSupIndep.comp hcast
+    (Module.End.eigenspaces_iSupIndep (totalNumberOperator 𝓗₁)).comp hcast
   have hG : iSup G = ⊤ :=
     (DirectSum.Decomposition.isInternal G).submodule_iSup_eq_top
   have h : G = E := (hE.le_iff_eq_of_iSup_eq_top hG).mp
