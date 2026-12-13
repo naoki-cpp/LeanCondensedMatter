@@ -109,15 +109,16 @@ theorem ResponseChannel.causalResponse_symmetry
       expectation (heisenbergEvolution U t channel.observableVariation)
   rw [expectation_heisenbergEvolution_symmetry U Φ hU expectation hω
     channel.observableVariation t]
-  congr 1
-  apply intervalIntegral.integral_congr
-  intro s hs
-  change (f s : ℂ) *
-      retardedSusceptibility U hbar expectation (Φ channel.measured) (Φ channel.source) t s =
-    (f s : ℂ) *
-      retardedSusceptibility U hbar expectation channel.measured channel.source t s
-  rw [retardedSusceptibility_symmetry U Φ hU hbar expectation hω
-    channel.measured channel.source t s]
+  exact congrArg
+    (fun z : ℂ => z + expectation (heisenbergEvolution U t channel.observableVariation))
+    (intervalIntegral.integral_congr (a := 0) (b := t)
+      (f := fun s => (f s : ℂ) *
+        retardedSusceptibility U hbar expectation (Φ channel.measured) (Φ channel.source) t s)
+      (g := fun s => (f s : ℂ) *
+        retardedSusceptibility U hbar expectation channel.measured channel.source t s)
+      (fun s _ => congrArg (fun z : ℂ => (f s : ℂ) * z)
+        (retardedSusceptibility_symmetry U Φ hU hbar expectation hω
+          channel.measured channel.source t s)))
 
 
 /-- Microscopic unitary symmetry transports a retarded Kubo kernel along
