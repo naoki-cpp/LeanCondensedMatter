@@ -220,12 +220,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LinearPMap.resolventApproximationEvolution_apply_hasDerivAt` — vectorwise bounded-generator
   differential equation for the named resolvent approximation, forming the strong-evolution bridge
   used by the Stone construction.
-- `QuantumMechanics.SingleParticle.Continuum.inner_l2MultiplicationOperator1D_eq_integral` —
-  continuum-quantum-mechanics expectation-value formula identifying a named multiplication-operator
-  matrix element with its pointwise Lebesgue integral.
-- `QuantumMechanics.SingleParticle.Continuum.realLInfMultiplier1D_coeFn` — continuum-vocabulary
-  normalization theorem exposing the almost-everywhere representative of a bounded real multiplier;
-  it is the bridge used by the probability-density layer.
+- `L2Multiplication.inner_multiplicationOperator_eq_integral` —
+  measure-independent expectation-value formula identifying bounded multiplication matrix
+  elements with their pointwise integral; continuum specialization uses Lebesgue measure.
 - `QuantumTheory.zeroTemperatureOccupation_eq_one_of_isFilledBand` — canonical
   physical endpoint that every state of a filled band has unit zero-temperature occupation.
 - `SecondQuantization.Common.ExternalInsertionDiagram.legInComponent_iff_vertex_mem` — semantic normalization

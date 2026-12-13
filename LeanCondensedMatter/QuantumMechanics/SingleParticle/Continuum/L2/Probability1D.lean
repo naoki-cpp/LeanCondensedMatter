@@ -84,11 +84,11 @@ theorem inner_realTestMultiplicationOperator1D_eq_wholeSpaceSmearedProbabilityDe
     (ψ : ContinuumL2Wavefunction1D) :
     inner ℂ ψ (l2MultiplicationOperator1D (realLInfMultiplier1D test htest) ψ) =
       (wholeSpaceSmearedProbabilityDensity1D test (fun x => ψ x) : ℂ) := by
-  rw [inner_l2MultiplicationOperator1D_eq_integral]
+  rw [L2Multiplication.inner_multiplicationOperator_eq_integral]
   unfold wholeSpaceSmearedProbabilityDensity1D
   rw [← integral_complex_ofReal]
   apply integral_congr_ae
-  filter_upwards [realLInfMultiplier1D_coeFn test htest] with x hx
+  filter_upwards [htest.coeFn_toLp] with x hx
   rw [hx]
   simpa using inner_real_mul_self_eq_probabilityDensityValue (test x) (ψ x)
 

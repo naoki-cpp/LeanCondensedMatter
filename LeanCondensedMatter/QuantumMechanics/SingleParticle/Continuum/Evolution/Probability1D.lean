@@ -125,20 +125,6 @@ private theorem realMultiplier_inner_im
       rw [hz, mul_zero, mul_zero]
     _ = 0 := by simp
 
-private theorem realMultiplier_inner_current
-    (ℏ κ : ℝ) (f : ℝ → ℝ)
-    (hf : MemLp (fun x => (f x : ℂ)) ∞ (volume : Measure ℝ))
-    (u w : ContinuumL2Wavefunction1D) :
-    (2 * κ / ℏ) * (inner ℂ
-      (l2MultiplicationOperator1D (realLInfMultiplier1D f hf) u) w).im =
-        ∫ x, f x * probabilityCurrentValue1D ℏ κ (u x) (w x) := by
-  rw [L2Multiplication.inner_realMultiplicationOperator_im, ← integral_const_mul]
-  apply integral_congr_ae
-  filter_upwards with x
-  simp only [probabilityCurrentValue1D, probabilityCurrentPairingValue, RCLike.inner_apply,
-    Complex.star_def, mul_comm (w x)]
-  ring
-
 /-- The imaginary part of the localized Hamiltonian form is its kinetic flux.
 The potential and the diagonal gradient term are real, even for a merely bounded
 real potential. -/
@@ -209,10 +195,17 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity
     ⟨evolution.propagator t ψ.val, evolution.preserves_domain t ψ⟩
   have h := evolution.hasDerivAt_smearedProbabilityDensity1D t ψ f hfLp
   rw [localizedSchrodingerHamiltonian_im κ potential f hpotential hf hf' hfLp hf'Lp] at h
-  have hcurrent := realMultiplier_inner_current evolution.hbar κ (deriv f) hf'Lp u.val
-    (continuumH1Derivative1D ⟨u.val, continuumH2Domain1D_le_H1 u.property⟩)
-  rw [← hcurrent]
-  exact h.congr_deriv (by ring)
+  rw [L2Multiplication.inner_realMultiplicationOperator_im] at h
+  refine h.congr_deriv ?_
+  change (2 / evolution.hbar) * (κ * ∫ x, deriv f x *
+    (inner ℂ (u.val x)
+      (continuumH1Derivative1D ⟨u.val, continuumH2Domain1D_le_H1 u.property⟩ x)).im) = _
+  rw [← mul_assoc, ← integral_const_mul]
+  apply integral_congr_ae
+  filter_upwards with x
+  simp only [probabilityCurrentValue1D, probabilityCurrentPairingValue, RCLike.inner_apply,
+    Complex.star_def, mul_comm (continuumH1Derivative1D _ x)]
+  ring
 
 end
 end Continuum
