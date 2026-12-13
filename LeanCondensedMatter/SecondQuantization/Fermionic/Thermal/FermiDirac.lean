@@ -87,23 +87,6 @@ private theorem fermiDiracDerivativeProfile_neg (x : ℝ) :
   field_simp [hx.ne', hs, hi]
   ring
 
-private theorem fermiDiracDerivativeProfile_le_exp_neg_norm (x : ℝ) :
-    fermiDiracDerivativeProfile x ≤ Real.exp (-‖x‖) := by
-  have hpos (y : ℝ) : fermiDiracDerivativeProfile y ≤ Real.exp (-y) := by
-    rw [fermiDiracDerivativeProfile, Real.exp_neg]
-    have hy := Real.exp_pos y
-    calc
-      _ ≤ Real.exp y / (Real.exp y) ^ 2 := by
-        apply div_le_div_of_nonneg_left hy.le (by positivity)
-        exact pow_le_pow_left₀ hy.le (by linarith) 2
-      _ = _ := by field_simp [hy.ne']
-  rw [Real.norm_eq_abs]
-  rcases le_total 0 x with hx | hx
-  · rw [abs_of_nonneg hx]
-    exact hpos x
-  · rw [abs_of_nonpos hx, ← fermiDiracDerivativeProfile_neg x]
-    exact hpos (-x)
-
 private theorem fermiDiracDerivativeProfile_decay :
     Tendsto (fun x : ℝ => ‖x‖ * fermiDiracDerivativeProfile x)
       (cobounded ℝ) (𝓝 0) := by
@@ -112,10 +95,15 @@ private theorem fermiDiracDerivativeProfile_decay :
     simpa only [pow_one, Function.comp_def] using
       (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
         (tendsto_norm_cobounded_atTop (E := ℝ))
-  exact squeeze_zero
+  refine squeeze_zero
     (fun x => mul_nonneg (norm_nonneg x) (fermiDiracDerivativeProfile_nonneg x))
-    (fun x => mul_le_mul_of_nonneg_left
-      (fermiDiracDerivativeProfile_le_exp_neg_norm x) (norm_nonneg x)) ht
+    (fun x => mul_le_mul_of_nonneg_left ?_ (norm_nonneg x)) ht
+  have heven : fermiDiracDerivativeProfile ‖x‖ = fermiDiracDerivativeProfile x := by
+    rw [Real.norm_eq_abs]
+    rcases abs_choice x with h | h <;> simp only [h, fermiDiracDerivativeProfile_neg]
+  rw [← heven, fermiDiracDerivativeProfile, Real.exp_neg]
+  field_simp
+  exact pow_le_pow_left₀ (Real.exp_pos _).le (le_add_of_nonneg_right zero_le_one) 2
 
 /-- At fixed chemical potential the negative derivative of the Fermi occupation
 localizes at that energy as inverse temperature tends to infinity.
