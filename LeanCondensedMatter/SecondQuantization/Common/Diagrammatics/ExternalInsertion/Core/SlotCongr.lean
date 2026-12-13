@@ -99,10 +99,9 @@ theorem externalInsertionVertexOfLeg_externalInsertionLegCongr (e : ↥T ≃ ↥
 /-- **Transport an external-insertion diagram along a relabeling of its interaction vertices.** -/
 noncomputable def ExternalInsertionDiagram.slotCongr (e : ↥T ≃ ↥U)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E M U where
-  externalLabel := d.externalLabel
-  vertexLabel v := d.vertexLabel (e.symm v)
-  pairing := d.pairing.transport (externalInsertionLegCongr (E := E) e).symm
+    ExternalInsertionDiagram ExternalLabel InternalLabel E M U :=
+  ExternalInsertionDiagram.ofData d.externalLabel (fun v => d.vertexLabel (e.symm v))
+    (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm)
 
 @[simp]
 theorem ExternalInsertionDiagram.slotCongr_externalLabel (e : ↥T ≃ ↥U)
