@@ -64,7 +64,7 @@ theorem distribution_laplacian_eq_lineDeriv_one_twice
       (fun x : ℝ => (inner ℝ x (1 : ℝ) : ℂ)) =
       fun x : ℝ => Complex.ofReal (‖x‖ ^ 2) := by
     funext x
-    simp [RCLike.inner_apply, Real.norm_eq_abs, sq_abs, pow_two]
+    simp [RCLike.inner_apply, Real.norm_eq_abs, pow_two]
   rw [hsymbol]
   have hc : (2 * (Real.pi : ℂ) * Complex.I) *
       (2 * (Real.pi : ℂ) * Complex.I) = ((-((2 * Real.pi) ^ 2) : ℝ) : ℂ) := by
@@ -100,31 +100,38 @@ theorem mem_continuumSobolevDomain1D_one_iff (ψ : ContinuumL2Wavefunction1D) :
       have h := hΔ.smul ((((2 * Real.pi) ^ 2 : ℝ)⁻¹ : ℝ) : ℂ)
       exact hψ.sub h
     change TemperedDistribution.MemSobolev 1 2 (l2ToTemperedDistribution1D ψ)
-    simpa using (TemperedDistribution.memSobolev_besselPotential_iff.mp hB)
+    have h := (TemperedDistribution.memSobolev_besselPotential_iff
+      (s := (-1 : ℝ)) (r := (2 : ℝ)) (p := 2)
+      (f := l2ToTemperedDistribution1D ψ)).mp hB
+    rwa [show (2 : ℝ) + (-1) = 1 by norm_num] at h
 
 /-- A bounded smooth multiplier with bounded derivative preserves the first Sobolev domain. -/
 theorem l2MultiplicationOperator1D_mem_H1
-    (ψ : continuumSobolevDomain1D 1) (f : ℝ → ℂ)
-    (hf : f.HasTemperateGrowth) (hf' : (deriv f).HasTemperateGrowth)
+    (ψ : continuumSobolevDomain1D 1) (f g : ℝ → ℂ)
+    (hfg : deriv f = g)
+    (hf : f.HasTemperateGrowth) (hg : g.HasTemperateGrowth)
     (hfLp : MemLp f ∞ (volume : Measure ℝ))
-    (hf'Lp : MemLp (deriv f) ∞ (volume : Measure ℝ)) :
-    l2MultiplicationOperator1D (hfLp.toLp f) ψ.val ∈ continuumSobolevDomain1D 1 :=
-  (mem_continuumSobolevDomain1D_one_iff _).mpr
-    ⟨_, (l2ToTemperedDistribution1D_localized_weakDerivative ψ f hf hf' hfLp hf'Lp).symm⟩
+    (hgLp : MemLp g ∞ (volume : Measure ℝ)) :
+    l2MultiplicationOperator1D (hfLp.toLp f) ψ.val ∈ continuumSobolevDomain1D 1 := by
+  subst g
+  exact (mem_continuumSobolevDomain1D_one_iff _).mpr
+    ⟨_, (l2ToTemperedDistribution1D_localized_weakDerivative ψ f hf hg hfLp hgLp).symm⟩
 
 /-- The product rule for the canonical Hilbert-space weak derivative. -/
 theorem continuumH1Derivative1D_multiplication
-    (ψ : continuumSobolevDomain1D 1) (f : ℝ → ℂ)
-    (hf : f.HasTemperateGrowth) (hf' : (deriv f).HasTemperateGrowth)
+    (ψ : continuumSobolevDomain1D 1) (f g : ℝ → ℂ)
+    (hfg : deriv f = g)
+    (hf : f.HasTemperateGrowth) (hg : g.HasTemperateGrowth)
     (hfLp : MemLp f ∞ (volume : Measure ℝ))
-    (hf'Lp : MemLp (deriv f) ∞ (volume : Measure ℝ)) :
+    (hgLp : MemLp g ∞ (volume : Measure ℝ)) :
     continuumH1Derivative1D ⟨l2MultiplicationOperator1D (hfLp.toLp f) ψ.val,
-        l2MultiplicationOperator1D_mem_H1 ψ f hf hf' hfLp hf'Lp⟩ =
-      l2MultiplicationOperator1D (hf'Lp.toLp (deriv f)) ψ.val +
+        l2MultiplicationOperator1D_mem_H1 ψ f g hfg hf hg hfLp hgLp⟩ =
+      l2MultiplicationOperator1D (hgLp.toLp g) ψ.val +
         l2MultiplicationOperator1D (hfLp.toLp f) (continuumH1Derivative1D ψ) := by
+  subst g
   apply l2ToTemperedDistribution1D_injective
   rw [l2ToTemperedDistribution1D_continuumH1Derivative1D]
-  exact l2ToTemperedDistribution1D_localized_weakDerivative ψ f hf hf' hfLp hf'Lp
+  exact l2ToTemperedDistribution1D_localized_weakDerivative ψ f hf hg hfLp hgLp
 
 /-- If an `L²` wavefunction has an `L²` distributional Laplacian, then it belongs to `H²`. -/
 theorem continuumMaximalLaplacianDomain1D_le_continuumH2Domain1D :
