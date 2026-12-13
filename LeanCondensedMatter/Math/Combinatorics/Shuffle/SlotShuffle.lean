@@ -290,68 +290,28 @@ theorem rightSlot_consRight_succ {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) 
     (consRight σ).slotEquiv (.inr j.succ) = Fin.cast (by lia) (σ.slotEquiv (.inr j)).succ := by
   exact rightSlot_rightEquiv_succ σ j
 
-private theorem consLeft_injective {m n : ℕ} :
-    Function.Injective (consLeft (m := m) (n := n)) := by
-  intro σ τ h
-  apply SlotShuffle.ext
-  apply Equiv.ext
-  intro x
-  cases x with
-  | inl i =>
-      have hv := congrArg (fun s : SlotShuffle (m + 1) n =>
-        (s.slotEquiv (.inl i.succ)).val) h
-      simp only [leftSlot_consLeft_succ, Fin.val_cast, Fin.val_succ] at hv
-      exact Fin.ext (Nat.add_right_cancel hv)
-  | inr j =>
-      have hv := congrArg (fun s : SlotShuffle (m + 1) n =>
-        (s.slotEquiv (.inr j)).val) h
-      simp only [rightSlot_consLeft, Fin.val_cast, Fin.val_succ] at hv
-      exact Fin.ext (Nat.add_right_cancel hv)
-
-private theorem consRight_injective {m n : ℕ} :
-    Function.Injective (consRight (m := m) (n := n)) := by
-  intro σ τ h
-  apply SlotShuffle.ext
-  apply Equiv.ext
-  intro x
-  cases x with
-  | inl i =>
-      have hv := congrArg (fun s : SlotShuffle m (n + 1) =>
-        (s.slotEquiv (.inl i)).val) h
-      simp only [leftSlot_consRight, Fin.val_cast, Fin.val_succ] at hv
-      exact Fin.ext (Nat.add_right_cancel hv)
-  | inr j =>
-      have hv := congrArg (fun s : SlotShuffle m (n + 1) =>
-        (s.slotEquiv (.inr j.succ)).val) h
-      simp only [rightSlot_consRight_succ, Fin.val_cast, Fin.val_succ] at hv
-      exact Fin.ext (Nat.add_right_cancel hv)
-
-private theorem consLeft_ne_consRight {m n : ℕ}
-    (σ : SlotShuffle m (n + 1)) (τ : SlotShuffle (m + 1) n) :
-    consLeft σ ≠ consRight τ := by
-  intro h
-  have hv := congrArg (fun s : SlotShuffle (m + 1) (n + 1) =>
-    (s.slotEquiv (.inl 0)).val) h
-  simp only [leftSlot_consLeft_zero, leftSlot_consRight, Fin.val_zero, Fin.val_cast,
-    Fin.val_succ] at hv
-  omega
-
 /-- A shuffle with both families nonempty is determined by its outermost slot and tail. -/
 noncomputable def outerEquiv (m n : ℕ) :
     SlotShuffle m (n + 1) ⊕ SlotShuffle (m + 1) n ≃ SlotShuffle (m + 1) (n + 1) :=
   Equiv.ofBijective (Sum.elim consLeft consRight) <| by
     apply (Fintype.bijective_iff_injective_and_card _).2
     constructor
-    · intro x y h
-      cases x with
-      | inl σ =>
-          cases y with
-          | inl τ => exact congrArg Sum.inl (consLeft_injective h)
-          | inr τ => exact False.elim (consLeft_ne_consRight σ τ h)
-      | inr σ =>
-          cases y with
-          | inl τ => exact False.elim (consLeft_ne_consRight τ σ h.symm)
-          | inr τ => exact congrArg Sum.inr (consRight_injective h)
+    · refine Sum.elim_injective.mpr ⟨?_, ?_, ?_⟩
+      · intro σ τ h
+        apply SlotShuffle.ext
+        apply Equiv.ext
+        rintro (i | j)
+        · simpa using congrArg (fun s : SlotShuffle (m + 1) (n + 1) => s.slotEquiv (.inl i.succ)) h
+        · simpa using congrArg (fun s : SlotShuffle (m + 1) (n + 1) => s.slotEquiv (.inr j)) h
+      · intro σ τ h
+        apply SlotShuffle.ext
+        apply Equiv.ext
+        rintro (i | j)
+        · simpa using congrArg (fun s : SlotShuffle (m + 1) (n + 1) => s.slotEquiv (.inl i)) h
+        · simpa using congrArg (fun s : SlotShuffle (m + 1) (n + 1) => s.slotEquiv (.inr j.succ)) h
+      · intro σ τ h
+        have hzero := congrArg (fun s : SlotShuffle (m + 1) (n + 1) => (s.slotEquiv (.inl 0)).val) h
+        simp at hzero
     · rw [Fintype.card_sum, card_eq_choose, card_eq_choose, card_eq_choose]
       simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
         (Nat.choose_succ_succ' (m + n + 1) m).symm
