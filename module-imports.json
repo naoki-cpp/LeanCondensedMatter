@@ -2280,7 +2280,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Damping",
         "LeanCondensedMatter.QuantumTheory.ScatteringRate"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop",
@@ -3024,7 +3024,7 @@
         "LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering",
         "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
@@ -3033,7 +3033,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors",
         "LeanCondensedMatter.QuantumTheory.AngularMomentum"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",

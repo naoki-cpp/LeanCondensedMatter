@@ -8271,50 +8271,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing n) (τ : Equiv.Perm (Fin (2 * n))),\n  (∀ (k : Fin n), pairing.partner (Combinatorics.blockPair τ k).1 = (Combinatorics.blockPair τ k).2) →\n    pairing.PresentsPairs τ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": true,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": true,
-    "retainedMention": true,
-    "projectAxioms": [],
-    "name": "Combinatorics.Pairing.presentsPairs_of_partner_blockPair",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
-    "externalAxioms": [],
-    "docString": "**Criterion for presenting a pairing.** A permutation presents a pairing as soon as each of its\ntwo-element blocks carries a pair of partners. No enumeration has to be supplied: the blocks are\ndisjoint and there are as many of them as there are pairs, so they exhaust the pairs.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
-    ],
-    "dependencies": [
-      "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {n : ℕ} {M : Type u_1} [inst : CommMonoid M] (pairing : Combinatorics.Pairing (n + 1))\n  (f : Fin (2 * (n + 1)) × Fin (2 * (n + 1)) → M),\n  ∏ pr ∈ Combinatorics.PairingOn.pairs pairing, f pr =\n    f pairing.firstPair *\n      ∏ pr ∈ Combinatorics.PairingOn.pairs pairing.eraseZeroPair,\n        f (↑(pairing.eraseZeroOrderIso pr.1), ↑(pairing.eraseZeroOrderIso pr.2))",
     "standardAxioms": [
       "Classical.choice",
@@ -8360,7 +8316,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing n) (τ : Equiv.Perm (Fin (2 * n))),\n  pairing.PresentsPairs τ →\n    Equiv.Perm.sign τ =\n      ((-1) ^ ∑ k, if (Combinatorics.blockPair τ k).2 < (Combinatorics.blockPair τ k).1 then 1 else 0) *\n        (-1) ^ Combinatorics.PairingOn.crossingCount pairing",
+    "statement": "∀ {n : ℕ} (pairing : Combinatorics.Pairing n) (τ : Equiv.Perm (Fin (2 * n))),\n  (∀ (k : Fin n), pairing.partner (Combinatorics.blockPair τ k).1 = (Combinatorics.blockPair τ k).2) →\n    Equiv.Perm.sign τ =\n      ((-1) ^ ∑ k, if (Combinatorics.blockPair τ k).2 < (Combinatorics.blockPair τ k).1 then 1 else 0) *\n        (-1) ^ Combinatorics.PairingOn.crossingCount pairing",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -8372,16 +8328,17 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Combinatorics.Pairing.sign_eq_of_presentsPairs",
+    "name": "Combinatorics.Pairing.sign_eq_of_partner_blockPair",
     "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign",
     "externalAxioms": [],
-    "docString": "**Sign under presentation.** If a permutation's two-element blocks carry the normalized pairs of\n`pairing`, each in either endpoint order, its sign is `-1` to the number of reversed blocks times\n`-1` to `pairing`'s crossing count.",
+    "docString": "A permutation that lists partners in consecutive two-element blocks has the Pfaffian\nmatching sign times one minus sign per reversed block. The permutation already enumerates all\nendpoints, so no separate enumeration of the normalized pairs is required.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.neg_one_pow_crossingCount_eq_of_sidePairing"
     ],
     "dependencies": [
+      "Combinatorics.PairingOn.normalizedPairEquivOfEndpointEquiv_pair_eq_or_swap",
       "Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount",
       "_private.LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Sign.0.Combinatorics.sign_eq_pow_blockInversions"
     ],
@@ -9662,7 +9619,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.presentsPairs_of_partner_blockPair",
+      "Combinatorics.Pairing.sign_eq_of_partner_blockPair",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePair_eq"
     ],
     "dependencies": [
@@ -9671,7 +9628,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.presentsPairs_of_partner_blockPair",
+      "Combinatorics.Pairing.sign_eq_of_partner_blockPair",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePair_eq"
     ],
     "compiledConsumerCount": 2,
@@ -11350,7 +11307,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.sign_eq_of_presentsPairs"
+      "Combinatorics.Pairing.sign_eq_of_partner_blockPair"
     ],
     "dependencies": [
       "Combinatorics.PairingOn.pairEndpointInversionCount_modEq_crossesIndicator",
@@ -11360,7 +11317,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.sign_eq_of_presentsPairs"
+      "Combinatorics.Pairing.sign_eq_of_partner_blockPair"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -57027,17 +56984,64 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.AdiabaticIntegrable.lag",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.AdiabaticIntegrable.lag",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))} {hbar : ℝ} {expectation : NormalizedFunctional (H →L[ℂ] H)}\n  {A B : H →L[ℂ] H} {ω η : ℝ},\n  QuantumTheory.LinearResponse.AdiabaticIntegrable U hbar expectation A B ω η →\n    QuantumTheory.LinearResponse.AdiabaticLagIntegrable\n      (fun τ => QuantumTheory.LinearResponse.commutatorSusceptibility U hbar expectation A B τ 0) ω η",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.AdiabaticIntegrable.lag",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
+    "externalAxioms": [],
+    "docString": "Restrict an integrable causal susceptibility to the positive-lag commutator.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.AdiabaticIntegrable.integrable",
+      "QuantumTheory.LinearResponse.retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -57845,7 +57849,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary (QuantumTheory.LinearResponse.freePropagatorGroup system) expectation →\n    ∀ (ω η : ℝ),\n      0 < η →\n        QuantumTheory.LinearResponse.HasInfiniteObservationTimeLimit\n          (channel.finiteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n            expectation ω η)\n          (channel.infiniteTimeAdiabaticResponse (QuantumTheory.LinearResponse.freePropagatorGroup system) system.hbar\n            expectation ω η)",
     "standardAxioms": [
       "Classical.choice",
@@ -57853,7 +57857,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -57864,17 +57868,20 @@
     "docString": "For a bounded free system the lag kernel is automatically measurable, so\nstationarity and positive switching rate alone give the observation-time limit\nfor any response channel. A fixed scalar normalization preserves this limit.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
+    ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
-      "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_timeDifference",
-      "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
-      "QuantumTheory.LinearResponse.measurable_retardedTimeDifferenceKernel"
+      "QuantumTheory.LinearResponse.AdiabaticIntegrable.lag",
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -57908,8 +57915,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
-      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_eq_stationaryLag",
@@ -57918,8 +57925,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
-      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -57935,7 +57942,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ)\n  (expectation : NormalizedFunctional (H →L[ℂ] H)),\n  QuantumTheory.LinearResponse.IsStationary U expectation →\n    ∀ (ω η : ℝ),\n      0 < η →\n        Measurable\n            (QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation channel.measured\n              channel.source) →\n          QuantumTheory.LinearResponse.HasInfiniteObservationTimeLimit\n            (channel.finiteTimeAdiabaticResponse U hbar expectation ω η)\n            (channel.infiniteTimeAdiabaticResponse U hbar expectation ω η)",
     "standardAxioms": [
       "Classical.choice",
@@ -57943,7 +57950,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -57954,21 +57961,16 @@
     "docString": "A measurable scalar channel kernel is integrable at positive switching rate, giving the\nobservation-time limit in a stationary state. Rate removal and volume limits remain separate.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos"
-    ],
+    "dependents": [],
     "dependencies": [
-      "QuantumTheory.LinearResponse.AdiabaticIntegrable.integrable",
+      "QuantumTheory.LinearResponse.AdiabaticIntegrable.lag",
       "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary",
-      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_pos",
-      "QuantumTheory.LinearResponse.retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg"
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -58005,8 +58007,9 @@
       "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.AdiabaticIntegrable.lag",
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
       "QuantumTheory.LinearResponse.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform",
       "QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform_commutator_eq_susceptibility",
       "QuantumTheory.LinearResponse.norm_commutatorSusceptibility_le",
@@ -58469,6 +58472,55 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω η : ℝ),\n  0 < η →\n    QuantumTheory.LinearResponse.AdiabaticIntegrable (QuantumTheory.LinearResponse.freePropagatorGroup system)\n      system.hbar expectation A B ω η",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
+    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
+    "externalAxioms": [],
+    "docString": "At positive switching rate, bounded free dynamics give an integrable\nwhole-line retarded integrand, without a separate measurability hypothesis.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
+    ],
+    "dependencies": [
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_pos",
+      "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_timeDifference",
+      "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
+      "QuantumTheory.LinearResponse.measurable_retardedTimeDifferenceKernel"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
+      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω η : ℝ),\n  0 < η →\n    Measurable (QuantumTheory.LinearResponse.retardedTimeDifferenceKernel U hbar expectation A B) →\n      QuantumTheory.LinearResponse.AdiabaticIntegrable U hbar expectation A B ω η",
     "standardAxioms": [
       "Classical.choice",
@@ -58489,7 +58541,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits",
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator"
     ],
@@ -58502,60 +58554,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits",
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator"
     ],
     "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (system : QuantumTheory.LinearResponse.BoundedFreeSystem H) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  (A B : H →L[ℂ] H) (ω η : ℝ),\n  0 < η →\n    QuantumTheory.LinearResponse.AdiabaticLagIntegrable\n      (fun τ =>\n        QuantumTheory.LinearResponse.commutatorSusceptibility (QuantumTheory.LinearResponse.freePropagatorGroup system)\n          system.hbar expectation A B τ 0)\n      ω η",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
-    "externalAxioms": [],
-    "docString": "For bounded free dynamics, every commutator lag kernel is automatically\nintegrable at positive switching rate.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.AdiabaticIntegrable.integrable",
-      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_pos",
-      "QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_timeDifference",
-      "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
-      "QuantumTheory.LinearResponse.measurable_retardedTimeDifferenceKernel",
-      "QuantumTheory.LinearResponse.retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59156,8 +59159,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_of_displacement",
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits"
     ],
     "dependencies": [
@@ -59167,11 +59169,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_of_displacement",
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -59252,8 +59253,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_of_displacement",
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits",
       "QuantumTheory.LinearResponse.integrableOn_backwardHeisenbergLaplaceIntegrand",
       "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
@@ -59269,8 +59269,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_of_displacement",
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits",
       "QuantumTheory.LinearResponse.integrableOn_backwardHeisenbergLaplaceIntegrand",
       "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
@@ -59278,7 +59277,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -62988,8 +62987,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits",
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator"
     ],
@@ -62997,12 +62995,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.adiabaticIntegrable_of_bounded_pos",
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits",
       "SecondQuantization.Common.adiabaticIntegrable_grandCanonicalGibbsDensityOperator"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -64157,8 +64154,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.AdiabaticIntegrable.lag",
       "QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform_commutator_eq_susceptibility",
       "QuantumTheory.LinearResponse.norm_retardedTimeDifferenceKernel_le",
       "QuantumTheory.LinearResponse.retardedTimeDifferenceKernel_eigenbasis_eq_timeDomainSeries_of_nonneg"
@@ -64167,13 +64163,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos",
-      "QuantumTheory.LinearResponse.adiabaticLagIntegrable_commutator_of_pos",
+      "QuantumTheory.LinearResponse.AdiabaticIntegrable.lag",
       "QuantumTheory.LinearResponse.infiniteTimeAdiabaticTransform_commutator_eq_susceptibility",
       "QuantumTheory.LinearResponse.norm_retardedTimeDifferenceKernel_le",
       "QuantumTheory.LinearResponse.retardedTimeDifferenceKernel_eigenbasis_eq_timeDomainSeries_of_nonneg"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69553,8 +69548,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight",
+      "QuantumTheory.Models.MassiveDirac.one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient",
       "QuantumTheory.Transport.circleTransportRate_eq_mean_sub_cos"
     ],
     "crossModuleDirectWrapper": false,
@@ -69662,14 +69658,14 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      fermiEnergy ≠ 0 →\n        QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy\n            disorderStrength hbar =\n          disorderStrength / (2 * hbar ^ 3 * v ^ 2) * (fermiEnergy + m ^ 2 / fermiEnergy)",
+    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy disorderStrength\n      hbar =\n    disorderStrength / (2 * hbar ^ 3 * v ^ 2) * (fermiEnergy + m ^ 2 / fermiEnergy)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -69681,60 +69677,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_ne_zero",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_div_singleParticleRate"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_ne_zero",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_div_singleParticleRate"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      fermiEnergy ≠ 0 →\n        QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy\n            disorderStrength hbar =\n          QuantumTheory.Models.MassiveDirac.continuumBornUpperBandFermiCircleRatePrefactor v fermiEnergy\n              disorderStrength hbar *\n            QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight v m fermiEnergy",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
-    "externalAxioms": [],
-    "docString": "The microscopic single-particle rate factorizes into the common Fermi-circle prefactor and the\nunweighted projector-overlap average whenever the algebraic denominators are nonzero.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69749,7 +69700,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      disorderStrength ≠ 0 →\n        fermiEnergy ≠ 0 →\n          QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy\n              disorderStrength hbar ≠\n            0",
+    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  fermiEnergy ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy\n        disorderStrength hbar =\n      QuantumTheory.Models.MassiveDirac.continuumBornUpperBandFermiCircleRatePrefactor v fermiEnergy disorderStrength\n          hbar *\n        QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight v m fermiEnergy",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69761,22 +69712,23 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_ne_zero",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.SingleParticleRate",
+    "name": "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
     "externalAxioms": [],
-    "docString": "The Born single-particle scattering rate is nonzero whenever its algebraic prefactors and Fermi\nenergy are nonzero.",
+    "docString": "The microscopic single-particle rate factorizes into the common Fermi-circle prefactor and the\nunweighted projector-overlap average.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -69834,7 +69786,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      disorderStrength ≠ 0 →\n        fermiEnergy ≠ 0 →\n          QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength\n              hbar =\n            2 * (fermiEnergy ^ 2 + m ^ 2) / (fermiEnergy ^ 2 + 3 * m ^ 2) *\n              QuantumTheory.lifetimeOfDamping hbar\n                (QuantumTheory.Models.MassiveDirac.continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength\n                  hbar)",
+    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  fermiEnergy ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar =\n      2 * (fermiEnergy ^ 2 + m ^ 2) / (fermiEnergy ^ 2 + 3 * m ^ 2) *\n        QuantumTheory.lifetimeOfDamping hbar\n          (QuantumTheory.Models.MassiveDirac.continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69849,15 +69801,14 @@
     "name": "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
     "externalAxioms": [],
-    "docString": "The transport lifetime differs from the single-particle lifetime by the reciprocal angular\nfactor whenever the common Born prefactors and Fermi energy are nonzero.",
+    "docString": "Transport lifetime as a vertex factor times the single-particle lifetime.\nOnly the angular weight is cancelled, never the common scattering rate.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime_eq_weakDisorderCurrentRungFactor_mul_singleParticleLifetime"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_ne_zero",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_div_singleParticleRate"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -69879,7 +69830,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      disorderStrength ≠ 0 →\n        fermiEnergy ≠ 0 →\n          QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength\n              hbar =\n            (1 -\n                  QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                    m fermiEnergy)⁻¹ *\n              QuantumTheory.lifetimeOfDamping hbar\n                (QuantumTheory.Models.MassiveDirac.continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength\n                  hbar)",
+    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  fermiEnergy ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar =\n      (1 -\n            QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m\n              fermiEnergy)⁻¹ *\n        QuantumTheory.lifetimeOfDamping hbar\n          (QuantumTheory.Models.MassiveDirac.continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69965,7 +69916,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  v ≠ 0 →\n    hbar ≠ 0 →\n      disorderStrength ≠ 0 →\n        fermiEnergy ≠ 0 →\n          QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate v m fermiEnergy\n                disorderStrength hbar /\n              QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy\n                disorderStrength hbar =\n            (fermiEnergy ^ 2 + 3 * m ^ 2) / (2 * (fermiEnergy ^ 2 + m ^ 2))",
+    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ),\n  fermiEnergy ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength\n        hbar =\n      (fermiEnergy ^ 2 + 3 * m ^ 2) / (2 * (fermiEnergy ^ 2 + m ^ 2)) *\n        QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy\n          disorderStrength hbar",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69977,18 +69928,19 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_div_singleParticleRate",
+    "name": "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
     "externalAxioms": [],
-    "docString": "The transport rate relative to the single-particle rate is fixed entirely by the massive-Dirac\nFermi-circle angular structure whenever the common rate prefactors and Fermi energy are nonzero.",
+    "docString": "The rate comparison in multiplicative form, without dividing by a scattering rate.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -70029,7 +69981,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_div_singleParticleRate",
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_pos",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq"
     ],
@@ -70039,11 +69990,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_div_singleParticleRate",
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_pos",
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -80009,8 +79959,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
     ],
     "dependencies": [
       "AngularHarmonics.circleMean_affineCosine",
@@ -80019,8 +79970,102 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (v m fermiEnergy : ℝ),\n  0 < QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight v m fermiEnergy",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
+    "externalAxioms": [],
+    "docString": "The dimensionless loss weight stays positive even when the common rate vanishes.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (v m fermiEnergy : ℝ),\n  fermiEnergy ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight v m fermiEnergy /\n        QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight v m fermiEnergy =\n      (fermiEnergy ^ 2 + 3 * m ^ 2) / (2 * (fermiEnergy ^ 2 + m ^ 2))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
+    "externalAxioms": [],
+    "docString": "The ratio of the two dimensionless collision weights, independent of the common\nrate prefactor. Its reciprocal dresses the projected current in the metallic regime.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -80056,8 +80101,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
     ],
     "dependencies": [
       "AngularHarmonics.circleMean_mul_affineCosine",
@@ -80066,8 +80111,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq"
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq",
+      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -82278,6 +82323,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
       "QuantumTheory.Models.MassiveDirac.inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero"
@@ -82286,11 +82332,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
       "QuantumTheory.Models.MassiveDirac.inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -88974,27 +89021,29 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_degreeTwoRate",
     "module": "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
     "externalAxioms": [],
-    "docString": "Exact Legendre `l=2` rate for a nonconstant continuous scattering\ncross-section `W(μ)=a+cμ²`.",
+    "docString": "Exact Legendre `l=2` rate for the continuous scattering\ncross-section `W(μ)=a+cμ²`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_degreeTwoRate_pos"
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_degreeTwoRate_pos",
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_scatteringRatio_mem_Icc"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_degreeTwoRate_pos"
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_degreeTwoRate_pos",
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_scatteringRatio_mem_Icc"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89048,8 +89097,92 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": false,
+    "statement": "∀ (a c : ℝ),\n  QuantumTheory.Models.OrbitalRelaxation.continuousMomentumRate\n      (QuantumTheory.Models.OrbitalRelaxation.quadraticZonalKernel a c) =\n    a + c / 3",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_momentumRate",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
+    "externalAxioms": [],
+    "docString": "The degree-one transport rate samples a different angular moment\nthan the degree-two rate, even for an inversion-symmetric profile.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_scatteringRatio_mem_Icc"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_scatteringRatio_mem_Icc"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": true,
-    "statement": "∀ (I₁ I₂ : ℝ), I₁ ≠ 0 → I₂ ≠ 0 → QuantumTheory.Models.OrbitalRelaxation.scatteringRatio I₁ I₂ = I₂ / I₁",
+    "statement": "∀ (a c : ℝ),\n  0 ≤ a →\n    0 ≤ c →\n      0 < a + c →\n        QuantumTheory.Models.OrbitalRelaxation.scatteringRatio\n            (QuantumTheory.Models.OrbitalRelaxation.continuousMomentumRate\n              (QuantumTheory.Models.OrbitalRelaxation.quadraticZonalKernel a c))\n            (QuantumTheory.Models.OrbitalRelaxation.continuousDegreeTwoRate\n              (QuantumTheory.Models.OrbitalRelaxation.quadraticZonalKernel a c)) ∈\n          Set.Icc (3 / 5) 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_scatteringRatio_mem_Icc",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
+    "externalAxioms": [],
+    "docString": "For nonnegative coefficients, the pure quadratic and constant profiles\ngive the lower and upper bounds, respectively, on `τₘ / τ₂`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_degreeTwoRate",
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_momentumRate",
+      "QuantumTheory.Models.OrbitalRelaxation.scatteringRatio_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (I₁ I₂ : ℝ), QuantumTheory.Models.OrbitalRelaxation.scatteringRatio I₁ I₂ = I₂ / I₁",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89064,11 +89197,57 @@
     "name": "QuantumTheory.Models.OrbitalRelaxation.scatteringRatio_eq",
     "module": "LeanCondensedMatter.Models.OrbitalRelaxation.Finite",
     "externalAxioms": [],
-    "docString": null,
+    "docString": "Algebraic orientation of the time ratio. The identity uses total division;\ninterpreting the times as finite physical lifetimes requires positive rates.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_scatteringRatio_mem_Icc",
+      "QuantumTheory.Models.OrbitalRelaxation.scatteringRatio_zonal_scale"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.quadraticZonal_scatteringRatio_mem_Icc",
+      "QuantumTheory.Models.OrbitalRelaxation.scatteringRatio_zonal_scale"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (W : ℝ → ℝ) {s : ℝ},\n  s ≠ 0 →\n    QuantumTheory.Models.OrbitalRelaxation.scatteringRatio\n        (QuantumTheory.Models.OrbitalRelaxation.continuousMomentumRate fun μ => s * W μ)\n        (QuantumTheory.Models.OrbitalRelaxation.continuousDegreeTwoRate fun μ => s * W μ) =\n      QuantumTheory.Models.OrbitalRelaxation.scatteringRatio\n        (QuantumTheory.Models.OrbitalRelaxation.continuousMomentumRate W)\n        (QuantumTheory.Models.OrbitalRelaxation.continuousDegreeTwoRate W)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.scatteringRatio_zonal_scale",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.ContinuousZonalScattering",
+    "externalAxioms": [],
+    "docString": "For the angular-rate interpretation of the factor in Sohn, Lee & Lee,\nPRL 132, 246301 (2024), Eq. (4), the ratio is independent of scattering\nstrength at fixed profile. Physical kernels use positive scaling and rates;\nthe algebraic identity only needs a nonzero scale.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.Models.OrbitalRelaxation.scatteringRatio_eq"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -122642,7 +122821,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_restrictComponent_heq_local",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
@@ -122657,10 +122835,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.assembleDiagram_restrictComponent_heq_local",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122723,7 +122900,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) {ExternalLabel : Type u_1} {InternalLabel : Type u_2}\n  (S : Finset (Fin N))\n  (F :\n    (B : ↥π.parts) →\n      SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel ((↑B).card / 2) N\n        (SecondQuantization.Common.ExternalInsertion.interactionBlock σ S B)),\n  (∀ (B : ↥π.parts), (F B).vertexGraph.Preconnected) →\n    SecondQuantization.Common.HasNoVacuumComponent\n      (SecondQuantization.Common.ExternalInsertion.assembleDiagram π heven σ S F).vertexGraph",
+    "statement": "∀ {E N : ℕ} (π : Finpartition Finset.univ) (heven : ∀ (B : ↥π.parts), Even (↑B).card) {size : ↥π.parts → ℕ}\n  (σ : Combinatorics.FamilySlotShuffleTo size N) (S : Finset (Fin N))\n  (G : SimpleGraph (SecondQuantization.Common.ExternalInsertionVertex E S)),\n  G.componentPartition = SecondQuantization.Common.ExternalInsertion.vertexPartition π heven σ S →\n    SecondQuantization.Common.HasNoVacuumComponent G",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122735,22 +122912,18 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
+    "name": "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_of_partition_eq",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
     "externalAxioms": [],
-    "docString": "Connected local blocks also ensure that no internal-only vacuum\ncomponent survives the assembly. Each prescribed partition part is\nnonempty and therefore supplies an external vertex reachable from all\nits assigned interaction vertices.",
+    "docString": "The prescribed full partition already rules out vacuum components.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
     ],
     "dependencies": [
-      "SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertion.mem_vertexPartition_part",
-      "SecondQuantization.Common.ExternalInsertion.sourceEquiv_fst",
-      "SecondQuantization.Common.ExternalInsertion.vertexEquiv_external",
-      "SecondQuantization.Common.ExternalInsertion.vertexEquiv_interaction",
-      "SimpleGraph.mem_componentBlock"
+      "SecondQuantization.Common.ExternalInsertion.vertexPartition_part_toLeft",
+      "SecondQuantization.Common.hasNoVacuumComponent_iff_forall_component_meetsExternal"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -123015,7 +123188,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.mem_component_iff_vertexOwner",
       "SecondQuantization.Common.ExternalInsertion.vertexPartition_part_toLeft"
     ],
@@ -123024,11 +123196,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.mem_component_iff_vertexOwner",
       "SecondQuantization.Common.ExternalInsertion.vertexPartition_part_toLeft"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123063,7 +123234,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.vertexPartition_part_toLeft"
     ],
     "dependencies": [],
@@ -123071,10 +123241,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.vertexPartition_part_toLeft"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123153,7 +123322,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.vertexEquiv_vertexOfLeg",
       "SecondQuantization.Common.ExternalInsertion.vertexPartition_part_toLeft"
     ],
@@ -123162,11 +123330,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.vertexEquiv_vertexOfLeg",
       "SecondQuantization.Common.ExternalInsertion.vertexPartition_part_toLeft"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123201,7 +123368,6 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.componentInteractionSector_eq",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.vertexEquiv_vertexOfLeg"
     ],
     "dependencies": [],
@@ -123209,10 +123375,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.componentInteractionSector_eq",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.vertexEquiv_vertexOfLeg"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -123298,6 +123463,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
+      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_of_partition_eq",
       "SecondQuantization.Common.ExternalInsertion.mem_component_iff_vertexOwner"
     ],
     "dependencies": [
@@ -123309,9 +123475,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
+      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_of_partition_eq",
       "SecondQuantization.Common.ExternalInsertion.mem_component_iff_vertexOwner"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -125539,48 +125706,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E₁ E₂ n : ℕ} {S₁ S₂ : Finset (Fin n)},\n  E₁ = E₂ →\n    S₁ = S₂ →\n      ∀ (p : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁)\n        (q : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E₂ n S₂),\n        p ≍ q →\n          SecondQuantization.Common.ExternalInsertionDiagram.slotCongr (Combinatorics.standardSlotEquiv S₁) p ≍\n            SecondQuantization.Common.ExternalInsertionDiagram.slotCongr (Combinatorics.standardSlotEquiv S₂) q",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Common.ExternalInsertionDiagram.standardSlotCongr_heq",
-    "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.BlockConnectivity",
-    "externalAxioms": [],
-    "docString": "Canonical increasing interaction-slot standardization respects\nheterogeneous equality of diagrams with equal external-pair counts and interaction supports.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -136208,7 +136333,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -136220,6 +136345,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_of_partition_eq",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_vacuumComponentParts_eq_empty"
     ],
     "dependencies": [
@@ -136230,9 +136356,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_of_partition_eq",
       "SecondQuantization.Common.hasNoVacuumComponent_iff_vacuumComponentParts_eq_empty"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144916,12 +145043,11 @@
       "SecondQuantization.Common.ExternalInsertion.componentInteractionSector_eq",
       "SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertion.externalComponentPartition_eq",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertionDiagram.standardSlotCongr_heq",
+      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_of_partition_eq",
       "SecondQuantization.Common.vacuumFreeComponentsEquivExternalBlocks_apply",
       "SecondQuantization.Fermionic.ExternalInsertionWickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals",
       "SecondQuantization.Fermionic.externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_of_heq"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq_of_heq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -162446,7 +162572,6 @@
     "dependents": [
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vacuumLeg_mem_right",
@@ -162471,7 +162596,6 @@
     "compiledConsumers": [
       "Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected",
       "SecondQuantization.Common.ExternalInsertion.componentPartition_assembleDiagram",
-      "SecondQuantization.Common.ExternalInsertion.hasNoVacuumComponent_assembleDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.externallySupportedInteractionPart_ofSlotSplit",
       "SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram",
       "SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vacuumLeg_mem_right",
@@ -162490,7 +162614,7 @@
       "SimpleGraph.reachable_finTwo_of_even_left_components",
       "SimpleGraph.self_mem_componentBlock"
     ],
-    "compiledConsumerCount": 20,
+    "compiledConsumerCount": 19,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -166678,7 +166802,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.Pairing.sign_eq_of_presentsPairs"
+      "Combinatorics.Pairing.sign_eq_of_partner_blockPair"
     ],
     "dependencies": [
       "Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne",
@@ -166690,7 +166814,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.Pairing.sign_eq_of_presentsPairs"
+      "Combinatorics.Pairing.sign_eq_of_partner_blockPair"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -169414,8 +169538,7 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.pairingWeight_sidePairing"
     ],
     "dependencies": [
-      "Combinatorics.Pairing.presentsPairs_of_partner_blockPair",
-      "Combinatorics.Pairing.sign_eq_of_presentsPairs",
+      "Combinatorics.Pairing.sign_eq_of_partner_blockPair",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.blockPair_sideListingPerm",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge.0.Combinatorics.sidePairing_partner_inl"
     ],
@@ -187385,7 +187508,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {p q m k : ℕ}\n  (d₁ : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode p m)\n  (d₂ : SecondQuantization.Fermionic.ExternalInsertionWickDiagram Mode q k) (t₁ : Fin (2 * p) → ℝ)\n  (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ) (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ),\n  p = q →\n    m = k →\n      d₁ ≍ d₂ →\n        t₁ ≍ t₂ → ∑ order, d₁.orderedDysonAmplitude ε β g t₁ order = ∑ order, d₂.orderedDysonAmplitude ε β g t₂ order",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {p q n : ℕ} {S T : Finset (Fin n)}\n  (d₁ :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) p n S)\n  (d₂ :\n    SecondQuantization.Common.ExternalInsertionDiagram (SecondQuantization.Common.FieldLabel Mode)\n      (SecondQuantization.Common.QuarticVertexLabel Mode) q n T)\n  (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ) (ε : Mode → ℝ) (β : ℝ)\n  (g : SecondQuantization.Common.QuarticVertexLabel Mode → ℂ),\n  p = q →\n    S = T →\n      d₁ ≍ d₂ →\n        t₁ ≍ t₂ →\n          ∑ order,\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude\n                (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr (Combinatorics.standardSlotEquiv S) d₁) ε\n                β g t₁ order =\n            ∑ order,\n              SecondQuantization.Fermionic.ExternalInsertionWickDiagram.orderedDysonAmplitude\n                (SecondQuantization.Common.ExternalInsertionDiagram.slotCongr (Combinatorics.standardSlotEquiv T) d₂) ε\n                β g t₂ order",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -187397,7 +187520,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_eq_of_heq",
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly.0.SecondQuantization.Fermionic.sum_orderedDysonAmplitude_slotCongr_eq_of_heq",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly",
     "externalAxioms": [],
     "docString": null,
