@@ -69,17 +69,7 @@ private theorem relativeBlockInversionCount_add_swap_mod_two
   classical
   rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
   unfold relativeBlockInversionCount
-  have hswap :
-      (∑ p : Fin (size j), ∑ q : Fin (size i),
-        if σ.slotEquiv ⟨j, p⟩ < σ.slotEquiv ⟨i, q⟩ then
-          if τ.slotEquiv ⟨i, q⟩ < τ.slotEquiv ⟨j, p⟩ then 1 else 0
-        else 0) =
-      ∑ p : Fin (size i), ∑ q : Fin (size j),
-        if σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, p⟩ then
-          if τ.slotEquiv ⟨i, p⟩ < τ.slotEquiv ⟨j, q⟩ then 1 else 0
-        else 0 := by
-    rw [Finset.sum_comm]
-  rw [hswap]
+  conv_lhs => rhs; rw [Finset.sum_comm]
   simp_rw [← Finset.sum_add_distrib]
   refine Nat.ModEq.sum ?_
   intro p _
@@ -96,15 +86,16 @@ private theorem relativeBlockInversionCount_add_swap_mod_two
     rcases lt_or_gt_of_ne hτne with hτ | hτ <;>
     simp [hσ, hτ, asymm hσ, asymm hτ, Nat.ModEq]
 
-
-private theorem sum_relativeBlockInversionCount_mod_two
+theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
     {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total)
     (blockOrder : ι ≃ Fin (Fintype.card ι)) :
-    Nat.ModEq 2
-      (∑ i : ι, ∑ j : ι, relativeBlockInversionCount σ.slotEquiv τ.slotEquiv i j)
-      (σ.orderedBlockInversionCount blockOrder +
-        τ.orderedBlockInversionCount blockOrder) := by
+    Equiv.Perm.sign (σ.ambientRelabel τ) =
+      (-1 : ℤˣ) ^
+        (σ.orderedBlockInversionCount blockOrder +
+          τ.orderedBlockInversionCount blockOrder) := by
+  rw [FamilySlotShuffleTo.ambientRelabel, sign_relative_eq_pow_relativeBlockInversionCount]
+  refine pow_eq_pow_of_modEq (n := 2) ?_ (by decide)
   classical
   let rel := relativeBlockInversionCount σ.slotEquiv τ.slotEquiv
   let selected := fun i j : ι =>
@@ -142,18 +133,6 @@ private theorem sum_relativeBlockInversionCount_mod_two
       simp [selected, hlt]
   rw [hselected] at hsum
   exact hsum
-
-theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
-    {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total)
-    (blockOrder : ι ≃ Fin (Fintype.card ι)) :
-    Equiv.Perm.sign (σ.ambientRelabel τ) =
-      (-1 : ℤˣ) ^
-        (σ.orderedBlockInversionCount blockOrder +
-          τ.orderedBlockInversionCount blockOrder) := by
-  rw [FamilySlotShuffleTo.ambientRelabel, sign_relative_eq_pow_relativeBlockInversionCount]
-  exact pow_eq_pow_of_modEq (n := 2)
-    (sum_relativeBlockInversionCount_mod_two σ τ blockOrder) (by decide)
 
 private def binaryBlockTagEquiv (m n : ℕ) :
     (Σ b : Bool, Fin (if b then n else m)) ≃ Fin m ⊕ Fin n where
