@@ -125,7 +125,8 @@ theorem l2ToTemperedDistribution1D_continuumH1Derivative1D
       ((((LineDeriv.lineDerivOpCLM ℂ 𝓢'(ℝ, ℂ) (1 : ℝ)).toLinearMap.comp
         (l2ToTemperedDistribution1D.toLinearMap.comp (continuumSobolevDomain1D 1).subtype)).codRestrict
           l2ToTemperedDistribution1D.toLinearMap.range _) ψ)) = _
-  rw [LinearEquiv.ofInjective_symm_apply] <;> rfl
+  rw [LinearEquiv.ofInjective_symm_apply]
+  rfl
 
 private theorem continuumH2Laplacian_memSobolev_zero (ψ : continuumH2Domain1D) :
     TemperedDistribution.MemSobolev 0 2
