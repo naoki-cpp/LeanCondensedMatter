@@ -69,34 +69,24 @@ theorem externalInsertionSlotLegSplitting_right_interaction
         (Sum.inr (⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩, l)) := by
   simp [externalInsertionSlotLegSplitting]
 
-/-- The fixed slot split with the vacuum complement enumerated in increasing vertex order. -/
-noncomputable def externalInsertionOrderedSlotLegSplitting
-    {E N : ℕ} (T : Finset (Fin N)) :
-    Fin (2 * (2 * T.card + E)) ⊕
-      Fin (2 * (2 * ((Finset.univ : Finset (Fin N)) \ T).card)) ≃
-        Fin (2 * (2 * (Finset.univ : Finset (Fin N)).card + E)) :=
-  let S := (Finset.univ : Finset (Fin N)) \ T
-  (Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E))))
-    (FiniteIndex.evenBlockReindex 2 S (S.orderIsoOfFin rfl).toEquiv)).trans
-    (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T))
-
 /-- The ordered right coordinate represents its ambient quartic interaction leg. -/
-theorem externalInsertionOrderedSlotLegSplitting_right
+theorem externalInsertionSlotLegSplitting_orderedRight_apply
     {E N : ℕ} (T : Finset (Fin N))
     (p : Fin (2 * (2 * ((Finset.univ : Finset (Fin N)) \ T).card))) :
     let S := (Finset.univ : Finset (Fin N)) \ T
     let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
-    externalInsertionOrderedSlotLegSplitting (E := E) T (Sum.inr p) =
+    externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p) =
       externalInsertionInteractionLeg (E := E)
         (⟨(order (FiniteIndex.evenBlockEquiv 2 S.card p).1).1, Finset.mem_univ _⟩ :
           ↥(Finset.univ : Finset (Fin N))) (FiniteIndex.evenBlockEquiv 2 S.card p).2 := by
   intro S order
-  change externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-    (Sum.inr ((FiniteIndex.evenBlockFinsetEquiv 2 S).symm
-      (order (FiniteIndex.evenBlockEquiv 2 S.card p).1,
-        (FiniteIndex.evenBlockEquiv 2 S.card p).2))) = _
-  exact externalInsertionSlotLegSplitting_right_interaction
-    (E := E) (Finset.subset_univ T) _ _
+  calc
+    _ = externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
+        (Sum.inr ((FiniteIndex.evenBlockFinsetEquiv 2 S).symm
+          ((FiniteIndex.evenBlockFinsetEquiv 2 S) p))) := by
+      rw [Equiv.symm_apply_apply]
+    _ = _ := externalInsertionSlotLegSplitting_right_interaction
+      (E := E) (Finset.subset_univ T) _ _
 
 /-- The external-support side of the canonical fixed slot splitting preserves the
 flattened order: external legs stay first, and the increasing support vertices retain
@@ -120,15 +110,13 @@ into the ambient fixed-order external-insertion leg array. -/
 theorem externalInsertionSlotLegSplitting_orderedRight_strictMono
     {E N : ℕ} (T : Finset (Fin N)) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     StrictMono (fun p : Fin (2 * (2 * S.card)) =>
-      externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inr (FiniteIndex.evenBlockReindex 2 S order p))) := by
-  intro S order p q hpq
-  change externalInsertionOrderedSlotLegSplitting (E := E) T (Sum.inr p) <
-    externalInsertionOrderedSlotLegSplitting (E := E) T (Sum.inr q)
-  rw [externalInsertionOrderedSlotLegSplitting_right (E := E) T p,
-    externalInsertionOrderedSlotLegSplitting_right (E := E) T q,
+      externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p)) := by
+  intro S p q hpq
+  change externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p) <
+    externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr q)
+  rw [externalInsertionSlotLegSplitting_orderedRight_apply (E := E) T p,
+    externalInsertionSlotLegSplitting_orderedRight_apply (E := E) T q,
     externalInsertionInteractionLeg_lt_iff]
   have hlex := (FiniteIndex.blockEquiv_lt_iff
     (show 2 * (2 * S.card) = S.card * 4 by omega) p q).mp hpq

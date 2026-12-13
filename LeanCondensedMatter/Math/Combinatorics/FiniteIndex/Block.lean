@@ -233,17 +233,11 @@ def evenBlockFamily {α : Type*} (r : ℕ) {n : ℕ}
     (f : Fin n → Fin (2 * r) → α) : Fin (2 * (r * n)) → α :=
   fun p => f (evenBlockEquiv r n p).1 (evenBlockEquiv r n p).2
 
-/-- Flatten blocks over an arbitrary finite set, using its chosen finite enumeration. -/
-noncomputable def evenBlockFinsetEquiv {α : Type*} (r : ℕ) (S : Finset α) :
+/-- Flatten fixed-width blocks over a finite ordered set in increasing vertex order. -/
+noncomputable def evenBlockFinsetEquiv {α : Type*} [LinearOrder α] (r : ℕ) (S : Finset α) :
     Fin (2 * (r * S.card)) ≃ ↥S × Fin (2 * r) :=
-  (evenBlockEquiv r S.card).trans (((finCongr (Fintype.card_coe S)).symm.trans
-    (Fintype.equivFin (↥S)).symm).prodCongr (Equiv.refl (Fin (2 * r))))
-
-/-- Reindex the blocks by a given enumeration of the finite set. -/
-noncomputable def evenBlockReindex {α : Type*} (r : ℕ) (S : Finset α) {k : ℕ}
-    (order : Fin k ≃ ↥S) : Fin (2 * (r * k)) ≃ Fin (2 * (r * S.card)) :=
-  (evenBlockEquiv r k).trans
-    ((order.prodCongr (Equiv.refl (Fin (2 * r)))).trans (evenBlockFinsetEquiv r S).symm)
+  (evenBlockEquiv r S.card).trans
+    ((S.orderIsoOfFin rfl).toEquiv.prodCongr (Equiv.refl (Fin (2 * r))))
 
 end FiniteIndex
 end Combinatorics

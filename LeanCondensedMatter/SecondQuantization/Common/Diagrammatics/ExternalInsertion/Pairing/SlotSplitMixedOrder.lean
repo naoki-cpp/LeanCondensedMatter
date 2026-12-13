@@ -33,7 +33,7 @@ noncomputable def externalInsertionMixedSlotLegSplitting
   let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
     (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
   (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))).trans
-    ((externalInsertionOrderedSlotLegSplitting (E := E) T).trans
+    ((externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)).trans
       (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm)
 
 /-- The increasing vertex order of the vacuum complement gives the exact
@@ -54,8 +54,8 @@ theorem externalInsertionSlotLegSplitting_right_orderedMixedPosition
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   change (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)
     ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-      (externalInsertionOrderedSlotLegSplitting (E := E) T (Sum.inr p))) = _
-  rw [Equiv.apply_symm_apply, externalInsertionOrderedSlotLegSplitting_right,
+      (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p))) = _
+  rw [Equiv.apply_symm_apply, externalInsertionSlotLegSplitting_orderedRight_apply,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
   rfl
 
@@ -119,8 +119,7 @@ theorem externalInsertionMixedSlotLegSplitting_left
   intro f
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   symm
-  simp only [externalInsertionMixedSlotLegSplitting, externalInsertionOrderedSlotLegSplitting,
-    Equiv.trans_apply,
+  simp only [externalInsertionMixedSlotLegSplitting, Equiv.trans_apply,
     Equiv.sumCongr_apply, Sum.map_inl, Equiv.refl_apply, Equiv.apply_symm_apply]
   let leg := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f) p
   have hcast := congrArg Equiv.symm (externalInsertionLegCongr_standardize (E := E) T)
@@ -170,25 +169,21 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
   intro S order localFixed mixedSplit e depSplit
   let slot := externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
   let fixed := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
-  let right := e.symm.trans (FiniteIndex.evenBlockReindex 2 S order)
   let unflatten := (FiniteIndex.evenBlockFinsetEquiv 2 S).trans
     (Equiv.sigmaEquivProd ↥S (Fin 4)).symm
   let ordered := VertexDiagram.orderedLegEquiv
     (Leg := fun _ : InternalLabel => Fin 4) vac.vertexLabel order
-  have hr : right.trans unflatten = ordered := by
+  have hr : e.symm.trans unflatten = ordered := by
     apply Equiv.ext
     intro z
-    suffices h :
-        ((FiniteIndex.evenBlockFinsetEquiv 2 (Finset.univ \ T))
-          ((FiniteIndex.evenBlockFinsetEquiv 2 S).symm (order (ofLex z).1, (ofLex z).2))).1 =
-            order (ofLex z).1 ∧
-        ((FiniteIndex.evenBlockFinsetEquiv 2 (Finset.univ \ T))
-          ((FiniteIndex.evenBlockFinsetEquiv 2 S).symm (order (ofLex z).1, (ofLex z).2))).2 =
-            (ofLex z).2 by
-      simpa [right, e, FiniteIndex.evenBlockLexEquiv, FiniteIndex.evenBlockReindex, VertexDiagram.orderedLegEquiv, unflatten, ordered] using h
-    have hz := (FiniteIndex.evenBlockFinsetEquiv 2 S).apply_symm_apply
-      (order (ofLex z).1, (ofLex z).2)
-    exact ⟨congrArg Prod.fst hz, congrArg Prod.snd hz⟩
+    have hz : FiniteIndex.evenBlockEquiv 2 S.card (e.symm z) =
+        ((ofLex z).1, (ofLex z).2) :=
+      congrArg (fun p : Lex (Σ _ : Fin S.card, Fin 4) => (p.1, p.2))
+        (e.apply_symm_apply z)
+    change (⟨order (FiniteIndex.evenBlockEquiv 2 S.card (e.symm z)).1,
+      (FiniteIndex.evenBlockEquiv 2 S.card (e.symm z)).2⟩ : Σ _ : ↥S, Fin 4) =
+        ⟨order (ofLex z).1, (ofLex z).2⟩
+    rw [hz]
   let ambient := (externalInsertionDependentSlotLegSplitting (E := E) (Finset.subset_univ T)).trans fixed.symm
   have hs : depSplit = (Equiv.sumCongr localFixed ordered).trans ambient := by
     apply Equiv.ext
@@ -196,9 +191,9 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
     cases z with
     | inl i => rfl
     | inr j =>
-      have hj : ordered j = unflatten (right j) :=
+      have hj : ordered j = unflatten (e.symm j) :=
         (congrArg (fun f => f j) hr).symm
-      change fixed.symm (slot (Sum.inr (right j))) =
+      change fixed.symm (slot (Sum.inr (e.symm j))) =
         fixed.symm (slot (Sum.inr (unflatten.symm (ordered j))))
       rw [hj, Equiv.symm_apply_apply]
   simp only [ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.ofSlotSplit_pairing]
