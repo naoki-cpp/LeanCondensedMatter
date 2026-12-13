@@ -2,7 +2,9 @@ module
 
 public import LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D
 import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
@@ -16,7 +18,11 @@ set_option linter.style.header false
 The one-particle Hamiltonian `H = -κ D² + M_V`, velocity `v = -2iκD/ℏ`, and
 Heisenberg localization/current identities specialize the generic Schwartz multiplication
 and differential algebra. These are linear endomorphism identities on Schwartz space,
-not claims about unbounded operators on `L²`.
+not claims about unbounded operators on `L²`. The potential is a smooth function whose
+derivatives have polynomial growth (`Function.HasTemperateGrowth`), the usual
+Schwartz multiplier class; it need not decay. Position is multiplication by the
+coordinate, and the velocity agrees with its Heisenberg derivative. See Teschl,
+*Mathematical Methods in Quantum Mechanics*, §8.1, for position and momentum operators.
 -/
 
 namespace QuantumMechanics
@@ -33,43 +39,90 @@ noncomputable section
 @[expose] noncomputable def kineticOperator (κ : ℝ) : Space →ₗ[ℂ] Space :=
   (-(κ : ℂ)) • derivative.comp derivative
 
-/-- Multiplication-potential Schrödinger operator `-κ D² + M_V` on Schwartz space. -/
-@[expose] noncomputable def schrodingerOperator (κ : ℝ) (potential : Space) : Space →ₗ[ℂ] Space :=
-  kineticOperator κ + multiplicationOperator potential
+/-- Schrödinger operator with a temperate-growth multiplication potential.
+The explicit growth hypothesis ensures multiplication preserves Schwartz space. -/
+@[expose] noncomputable def schrodingerOperator (κ : ℝ) (potential : ℝ → ℂ)
+    (hpotential : potential.HasTemperateGrowth) : Space →ₗ[ℂ] Space :=
+  kineticOperator κ +
+    (SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℂ ℂ).flip hpotential).toLinearMap
+
+/-- Position on the common invariant Schwartz domain: multiplication by the coordinate. -/
+@[expose] noncomputable def positionOperator : Space →ₗ[ℂ] Space :=
+  (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ))).toLinearMap
+
+/-- The position operator acts pointwise by coordinate multiplication. -/
+theorem positionOperator_apply (ψ : Space) (x : ℝ) :
+    positionOperator ψ x = (x : ℂ) * ψ x := by
+  change SchwartzMap.smulLeftCLM ℂ (fun y : ℝ => (y : ℂ)) ψ x = _
+  rw [SchwartzMap.smulLeftCLM_apply_apply (by fun_prop)]
+  rfl
 
 /-- Velocity associated with `H = -κ D² + V`, namely `v = -2 i κ D / ℏ`. -/
 @[expose] noncomputable def velocityOperator (ℏ κ : ℝ) : Space →ₗ[ℂ] Space :=
   ((2 : ℂ) * (Complex.I / (ℏ : ℂ)) * (-(κ : ℂ))) • derivative
 
 
-/-- The local multiplication potential contributes no localization commutator. -/
+/-- A local multiplication potential commutes with every other multiplication operator.
+Only the kinetic term contributes to the localization commutator. -/
 theorem lie_schrodinger_localization_eq_kinetic
-    (κ : ℝ) (potential f : Space) :
-    ⁅schrodingerOperator κ potential, multiplicationOperator f⁆ =
-      ⁅kineticOperator κ, multiplicationOperator f⁆ := by
-  simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp]
-  rw [schrodingerOperator]
-  ext ψ
-  simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply, map_add]
-  have hcomm' :
-      multiplicationOperator potential (multiplicationOperator f ψ) =
-        multiplicationOperator f (multiplicationOperator potential ψ) := by
+    (κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
+    (M : Space →ₗ[ℂ] Space) (f : ℝ → ℂ)
+    (hM : ∀ ψ x, M ψ x = f x * ψ x) :
+    ⁅schrodingerOperator κ potential hpotential, M⁆ = ⁅kineticOperator κ, M⁆ := by
+  rw [schrodingerOperator, add_lie]
+  have hz :
+      ⁅(SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℂ ℂ).flip hpotential).toLinearMap,
+        M⁆ = 0 := by
+    simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp]
+    apply LinearMap.ext
+    intro ψ
     ext x
-    change potential x * (f x * ψ x) = f x * (potential x * ψ x)
+    change potential x * M ψ x -
+      M ((SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℂ ℂ).flip hpotential) ψ) x = 0
+    simp only [hM]
+    change potential x * (f x * ψ x) - f x * (potential x * ψ x) = 0
     ring
-  rw [hcomm']
-  abel
+  rw [hz, add_zero]
+
+private theorem derivative_position_apply (ψ : Space) :
+    derivative (positionOperator ψ) = ψ + positionOperator (derivative ψ) := by
+  ext x
+  have hpos : (fun y : ℝ => positionOperator ψ y) = fun y => (y : ℂ) * ψ y :=
+    funext (positionOperator_apply ψ)
+  have hd := ((hasDerivAt_id x).ofReal_comp.mul (SchwartzMap.hasDerivAt ψ x)).deriv
+  change deriv (fun y => positionOperator ψ y) x =
+    ψ x + positionOperator (derivative ψ) x
+  rw [hpos, hd, positionOperator_apply]
+  change (1 : ℂ) * ψ x + (x : ℂ) * deriv ψ x = ψ x + (x : ℂ) * deriv ψ x
+  simp
+
+/-- Velocity is the Heisenberg derivative of position on the common invariant domain. -/
+theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (potential : ℝ → ℂ)
+    (hpotential : potential.HasTemperateGrowth) :
+    (Complex.I / (ℏ : ℂ)) • ⁅schrodingerOperator κ potential hpotential,
+      positionOperator⁆ = velocityOperator ℏ κ := by
+  rw [lie_schrodinger_localization_eq_kinetic κ potential hpotential positionOperator
+    (fun x => (x : ℂ)) positionOperator_apply]
+  apply LinearMap.ext
+  intro ψ
+  simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
+    LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
+    kineticOperator, velocityOperator]
+  rw [derivative_position_apply, map_add, derivative_position_apply, map_smul]
+  module
 
 /-- Schrödinger localization has the standard first-order Heisenberg current form
 `(i/ℏ)[H,M_f] = 1/2 {M_(D f),v}` on complex Schwartz space. -/
 theorem heisenberg_localization_eq_symmetrized_velocity
-    (ℏ κ : ℝ) (potential f : Space) :
+    (ℏ κ : ℝ) (potential : ℝ → ℂ) (hpotential : potential.HasTemperateGrowth)
+    (f : Space) :
     (Complex.I / (ℏ : ℂ)) •
-        ⁅schrodingerOperator κ potential, multiplicationOperator f⁆ =
+        ⁅schrodingerOperator κ potential hpotential, multiplicationLinear f⁆ =
       (1 / 2 : ℂ) •
-        ((multiplicationOperator (derivative f)).comp (velocityOperator ℏ κ) +
-          (velocityOperator ℏ κ).comp (multiplicationOperator (derivative f))) := by
-  rw [lie_schrodinger_localization_eq_kinetic]
+        ((multiplicationLinear (derivative f)).comp (velocityOperator ℏ κ) +
+          (velocityOperator ℏ κ).comp (multiplicationLinear (derivative f))) := by
+  rw [lie_schrodinger_localization_eq_kinetic κ potential hpotential
+    (multiplicationLinear f) f (fun _ _ => rfl)]
   apply LinearMap.ext
   intro ψ
   simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
