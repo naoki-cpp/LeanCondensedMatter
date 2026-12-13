@@ -52,6 +52,15 @@ private theorem exchangeCoupling_apply (Jex : ℝ)
         schwartzSpinOperatorLinear (2 * Jex) (SpinHalf.cartesianBasisVector a) :=
   rfl
 
+private theorem sum_mul_commutes {ι A : Type*} [Fintype ι] [Ring A]
+    (X Y : ι → A) (Z : A) (hX : ∀ a, X a * Z = Z * X a)
+    (hY : ∀ a, Y a * Z = Z * Y a) :
+    (∑ a, X a * Y a) * Z = Z * (∑ a, X a * Y a) := by
+  rw [Finset.sum_mul, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro a _
+  rw [mul_assoc, hY a, ← mul_assoc, hX a, mul_assoc]
+
 /-- Scalar localization commutes with a spatially varying exchange matrix.
 This is a multiplication-operator identity on the common continuum domain;
 it does not require constant magnetization or a finite number of modes. -/
@@ -77,19 +86,14 @@ theorem exchangeCoupling_lie_localization_eq_zero
       (SchwartzKinetic1D.multiplicationOperator f)
       (SpinHalf.spinMatrix (2 * Jex) (SpinHalf.cartesianBasisVector a))
     change ⁅M f, S a⁆ = 0 at h
-    exact (sub_eq_zero.mp h).symm
-  rw [exchangeCoupling_apply, LieRing.of_associative_ring_bracket, sub_eq_zero]
+    rw [LieRing.of_associative_ring_bracket, sub_eq_zero] at h
+    exact h.symm
+  rw [exchangeCoupling_apply]
+  rw [LieRing.of_associative_ring_bracket, sub_eq_zero]
   change (∑ a : InternalSpace.PauliAxis, M (m a) * S a) * M f =
     M f * (∑ a : InternalSpace.PauliAxis, M (m a) * S a)
-  rw [Finset.sum_mul, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro a _
-  calc
-    (M (m a) * S a) * M f = M (m a) * (S a * M f) := mul_assoc _ _ _
-    _ = M (m a) * (M f * S a) := by rw [hs]
-    _ = (M (m a) * M f) * S a := (mul_assoc _ _ _).symm
-    _ = (M f * M (m a)) * S a := by rw [hm]
-    _ = M f * (M (m a) * S a) := mul_assoc _ _ _
+  exact sum_mul_commutes (fun a => M (m a)) S (M f)
+    (fun a => hm (m a)) hs
 
 /-- The signed perturbation of (S1) lifts by linearity of the existing
 algebraic second quantization, with no boundedness or dimension hypothesis
@@ -151,22 +155,8 @@ theorem dGamma_exchangeTransport_eq_spinCurrent
         (conventionalCurrent (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
           (schwartzSpinOperatorLinear ℏ component)) (SchwartzKinetic1D.derivative f)) := by
   rw [exchange_heisenbergTransportFunctional_eq]
-  let R := schwartzSpinCurrentRepresentation1D ℏ κ potential internalH component
-  have h := congrArg
-    (fun L : SchwartzComponents1D.Spatial →ₗ[ℂ]
-      (SchwartzSpinorOneParticle1D →ₗ[ℂ] SchwartzSpinorOneParticle1D) => L f)
-    R.property
-  change heisenbergTransportFunctional ℏ
-      (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)
-      (SchwartzComponents1D.multiplicationLinear (ι := Fin 2))
-      (schwartzSpinOperatorLinear ℏ component) f =
-    _root_.ConservationLaw.localizedQuantityFunctional
-      (SchwartzComponents1D.multiplicationLinear (ι := Fin 2)) R.val
-      (SchwartzKinetic1D.derivative f) at h
-  rw [show R.val = conventionalCurrent
-      (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
-      (schwartzSpinOperatorLinear ℏ component) from rfl] at h
-  exact congrArg (dGamma SchwartzSpinorOneParticle1D) h
+  rw [schwartzSpinTransport_eq_current]
+  rfl
 
 end
 end QuantumTheory.Models.SpinPumping
