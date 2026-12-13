@@ -40,15 +40,9 @@ theorem orthonormal_normalized_family {G ι : Type*} [AddCommGroup G] [Fintype G
     RCLike.real_smul_eq_coe_mul]
   apply Finset.sum_congr rfl
   intro j _
-  calc
-    _ = ((Real.sqrt (Fintype.card G) : ℂ)⁻¹ *
-        (Real.sqrt (Fintype.card G) : ℂ)⁻¹) *
-        (χ r j * (starRingEnd ℂ) (χ q j)) := by ring
-    _ = _ := by
-      rw [hscale]
-      change _ = ((Fintype.card G : ℝ) : ℂ)⁻¹ *
-        (χ r j * (starRingEnd ℂ) (χ q j))
-      rw [Complex.ofReal_natCast]
+  rw [mul_mul_mul_comm, hscale]
+  change _ = ((Fintype.card G : ℝ) : ℂ)⁻¹ * (χ r j * (starRingEnd ℂ) (χ q j))
+  rw [Complex.ofReal_natCast]
 
 end AddChar
 
@@ -129,23 +123,16 @@ theorem cyclicLaplacianEigenvalue_zero (w : ℝ) : cyclicLaplacianEigenvalue (N 
 
 variable [NeZero N]
 
-private theorem phase_sum (q : ZMod N) :
-    ZMod.stdAddChar q + ZMod.stdAddChar (-q) =
-      (2 * Real.cos (2 * Real.pi * (q.val / N)) : ℝ) := by
-  rw [AddChar.map_neg_eq_conj, ZMod.stdAddChar_apply,
-    ZMod.toCircle_eq_circleExp, Circle.coe_exp, Complex.exp_mul_I]
-  rw [← Complex.ofReal_cos, ← Complex.ofReal_sin]
-  simp only [map_add, map_mul, Complex.conj_ofReal, Complex.conj_I,
-    Complex.ofReal_mul, Complex.ofReal_ofNat]
-  ring
-
 theorem cyclicLaplacian_fourierMode (w : ℝ) (q : ZMod N) :
     cyclicLaplacian w (ZMod.fourierMode q) =
       (cyclicLaplacianEigenvalue w q : ℂ) • ZMod.fourierMode q := by
   ext j
   change (w : ℂ) * (2 * ZMod.fourierMode q j - ZMod.fourierMode q (j - 1) -
     ZMod.fourierMode q (j + 1)) = _
-  have hp := phase_sum q
+  have hp : ZMod.stdAddChar q + ZMod.stdAddChar (-q) =
+      (2 * Real.cos (2 * Real.pi * (q.val / N)) : ℝ) := by
+    rw [AddChar.map_neg_eq_conj, Complex.add_conj, ZMod.stdAddChar_apply,
+      ZMod.toCircle_eq_circleExp, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
   simp only [ZMod.fourierMode, PiLp.toLp_apply, PiLp.smul_apply, smul_eq_mul,
     mul_add, mul_one, sub_eq_add_neg, AddChar.map_add_eq_mul,
     mul_neg]
