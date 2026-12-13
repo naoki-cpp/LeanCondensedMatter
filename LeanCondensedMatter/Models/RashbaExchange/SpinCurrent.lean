@@ -15,10 +15,14 @@ A measured conventional spin current is the anticommutator
 `J_i^(S(n)) = {v_i, S(n)}/2`, and the electric source is the signed charge vertex
 `q v_j`. The spin direction is an arbitrary real spin-space vector.
 
-For the out-of-plane spin component, the in-plane Rashba velocity term anticommutes
-with `σ_z`. Consequently `J_i^(S_z) = (ℏ_spin/2) (p_i/m_eff) σ_z`.
-At zero momentum the measured current, and hence its exact retarded Kubo response,
-vanish even when the Rashba coupling and exchange splitting are nonzero.
+With the physical momentum and velocity conventions of this model, the
+Rashba term in the conventional current is a scalar matrix. It vanishes
+for z polarization but need not vanish for in-plane polarization. It drops
+out of the retarded commutator for every polarization.
+See E. I. Rashba, Phys. Rev. B 68, 241315(R) (2003), Eqs. (1), (3), (6)
+(https://arxiv.org/abs/cond-mat/0311110). Here the spin includes a factor
+`ℏ_spin/2`, unlike the Pauli matrices in that current tensor. The
+momentum-independent exchange splitting does not modify the velocity.
 
 This is a **single momentum-sector**, finite-dimensional response with a fixed measured
 observable and no explicit source-dependent contact term. It is not a finite spinful
@@ -32,47 +36,40 @@ open QuantumTheory.LinearResponse
 
 noncomputable section
 
-/-- The Rashba spin-orbit term cancels from the conventional out-of-plane spin current:
-`{v_i, S_z}/2 = (ℏ_spin/2)(p_i/m_eff) σ_z`.
-This is an operator identity, not an assumption about the response. -/
-theorem conventionalSpinCurrentMatrix_z_eq
+/-- The conventional current splits into a drift term and a central Rashba term.
+The latter is proportional to the flow component of `ẑ × n`. -/
+theorem conventionalSpinCurrentMatrix_eq
     (params : HamiltonianParameters) (direction : Fin 2)
-    (px py spinScale : ℝ) :
+    (px py spinScale : ℝ) (n : SpinHalf.SpinSpace) :
     ConservationLaw.conventionalCurrent
-        (velocityOperator params direction px py)
-        (QuantumTheory.SpinHalf.spinMatrix spinScale
-          (QuantumTheory.SpinHalf.cartesianBasisVector .z)) =
-      (((spinScale / 2 : ℝ) : ℂ) *
-        (((if direction = 0 then px else py) / params.effectiveMass : ℝ) : ℂ)) •
-        InternalSpace.pauliZ := by
+        (velocityOperator params direction px py) (SpinHalf.spinMatrix spinScale n) =
+      (((if direction = 0 then px else py) / params.effectiveMass : ℝ) : ℂ) •
+        SpinHalf.spinMatrix spinScale n +
+      ((spinScale / 2 * params.rashbaVelocity *
+        (if direction = 0 then -n 1 else n 0) : ℝ) : ℂ) • (1 : InternalSpace.PauliMatrix) := by
+  have hs : SpinHalf.spinMatrix spinScale n = ((spinScale / 2 : ℝ) : ℂ) •
+      ((n 0 : ℂ) • InternalSpace.pauliX + (n 1 : ℂ) • InternalSpace.pauliY +
+        (n 2 : ℂ) • InternalSpace.pauliZ) := by
+    simp only [SpinHalf.spinMatrix, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
+      LinearMap.smul_apply, InternalSpace.pauliCombination_eq_components]
+    rfl
+  rw [hs]
   fin_cases direction <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [ConservationLaw.conventionalCurrent, LinearMap.symmetrizedProduct_eq,
-      QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector,
-      velocityOperator, InternalSpace.pauliBasis,
-      InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ,
-      smul_eq_mul] <;>
-    ring
-
-/-- At the momentum origin, the conventional z-polarized spin current vanishes
-for either in-plane flow direction and arbitrary Rashba/exchange parameters. -/
-theorem conventionalSpinCurrentMatrix_z_origin
-    (params : HamiltonianParameters) (direction : Fin 2) (spinScale : ℝ) :
-    ConservationLaw.conventionalCurrent
-      (velocityOperator params direction 0 0)
-      (QuantumTheory.SpinHalf.spinMatrix spinScale
-        (QuantumTheory.SpinHalf.cartesianBasisVector .z)) = 0 := by
-  rw [conventionalSpinCurrentMatrix_z_eq]
-  simp
+      velocityOperator, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ,
+      smul_eq_mul] <;> ring_nf
+  all_goals simp only [Complex.I_sq]
+  all_goals ring
 
 /-- The actual clean two-level Rashba Hamiltonian with its positive time scale. -/
 noncomputable def rashbaPointFreeSystem
-    (params : Parameters) (px py : ℝ) (hparams : params.IsRegular) :
+    (params : Parameters) (px py : ℝ) (hhbar : 0 < params.hbar) :
     BoundedFreeSystem (EuclideanSpace ℂ (Fin 2)) where
   hamiltonian := ⟨hamiltonianOperator params px py,
     hamiltonianOperator_isSelfAdjoint params px py⟩
   hbar := params.hbar
-  hbar_pos := hparams.hbar_pos
+  hbar_pos := hhbar
 
 /-- Finite two-level spin-current / charge-source cross-response channel.
 The source is the charge-current vertex `q v_j`; the measured current is
@@ -89,39 +86,30 @@ noncomputable def rashbaSpinChargePointChannel
       (QuantumTheory.SpinHalf.spinMatrix spinScale component)))
     (currentBoundedOperator params source px py)
 
-/-- At the momentum origin the channel's measured z-spin current is zero,
-although the charge source can retain a nonzero Rashba vertex. -/
-theorem rashbaSpinChargePointChannel_z_origin_measured
-    (params : Parameters) (spinScale : ℝ) (measured source : Fin 2) :
-    (rashbaSpinChargePointChannel params spinScale
-      (QuantumTheory.SpinHalf.cartesianBasisVector .z)
-      measured source 0 0).measured = 0 := by
-  change (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
-    (ConservationLaw.conventionalCurrent
-      (velocityOperator params measured 0 0)
-      (QuantumTheory.SpinHalf.spinMatrix spinScale
-        (QuantumTheory.SpinHalf.cartesianBasisVector .z))) = 0
-  rw [conventionalSpinCurrentMatrix_z_origin]
-  simp
-
-/-- A model-specific finite Kubo selection rule: the retarded z-spin / charge
-response at the Rashba momentum origin is exactly zero for every normalized
-expectation, positive ℏ, source direction, and pair of times. -/
-theorem rashbaSpinChargePointChannel_z_origin_retardedKernel
-    (params : Parameters) (hparams : params.IsRegular)
-    (spinScale : ℝ) (measured source : Fin 2)
+/-- Only the drift part of the measured current contributes to the retarded
+kernel. In particular, the kernel vanishes whenever the momentum component
+along the measured flow is zero, even for a nonzero scalar spin current. -/
+theorem rashbaSpinChargePointChannel_retardedKernel_eq
+    (params : Parameters) (hhbar : 0 < params.hbar)
+    (spinScale : ℝ) (n : SpinHalf.SpinSpace) (measured source : Fin 2) (px py : ℝ)
     (expectation : NormalizedFunctional (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)))
     (t s : ℝ) :
-    (rashbaSpinChargePointChannel params spinScale
-      (QuantumTheory.SpinHalf.cartesianBasisVector .z)
-      measured source 0 0).retardedKernel
-      (freePropagatorGroup (rashbaPointFreeSystem params 0 0 hparams))
-      params.hbar expectation t s = 0 := by
-  simp only [ResponseChannel.retardedKernel,
-    rashbaSpinChargePointChannel_z_origin_measured]
+    (rashbaSpinChargePointChannel params spinScale n measured source px py).retardedKernel
+      (freePropagatorGroup (rashbaPointFreeSystem params px py hhbar))
+      params.hbar expectation t s =
+    (((if measured = 0 then px else py) / params.effectiveMass : ℝ) : ℂ) *
+      retardedSusceptibility (freePropagatorGroup (rashbaPointFreeSystem params px py hhbar))
+        params.hbar expectation
+        ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (SpinHalf.spinMatrix spinScale n))
+        (currentBoundedOperator params source px py) t s := by
+  simp only [ResponseChannel.retardedKernel, rashbaSpinChargePointChannel,
+    ResponseChannel.fixed, conventionalSpinCurrentMatrix_eq, map_add, map_smul, map_one]
   by_cases h : s ≤ t
-  · simp [retardedSusceptibility, commutatorSusceptibility,
-      LieRing.of_associative_ring_bracket, h]
+  · simp only [retardedSusceptibility, commutatorSusceptibility, ite_eq_left h,
+      map_add, map_smul, map_one,
+      LieRing.of_associative_ring_bracket, add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+      one_mul, mul_one, add_sub_add_right_eq_sub, ← smul_sub, smul_eq_mul]
+    ring
   · simp [retardedSusceptibility, h]
 
 end
