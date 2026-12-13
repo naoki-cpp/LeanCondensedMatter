@@ -118,15 +118,6 @@ theorem externalInsertionMixedAtomicOrderSign_twoPoint
   · simp [h, twoPointExternalOrderSign, Common.Statistics.zetaInt]
   · simp [h, twoPointExternalOrderSign]
 
-/-- The two physical mixed vertex products coincide, including at equal times.
-Both definitions use the same event operators and the same stable order. -/
-theorem mixedTimeOrderedVertexComp_eq_externalInsertion
-    {n : ℕ} (ε : Mode → ℝ) (i j : Mode) (τ τ' : ℝ)
-    (q : Fin n → QuarticVertexLabel Mode) (σ : Fin n → ℝ) :
-    mixedTimeOrderedVertexComp ε i j τ τ' q σ =
-      externalInsertionMixedTimeOrderedVertexComp (E := 1) ε
-        (Common.twoPointExternalLabels i j) (twoPointExternalTimes τ τ') q σ := rfl
-
 /-- The external-field factor relating physical-H evolution to evolution at the
 effective grand-canonical dispersion ε − μ. -/
 noncomputable def twoPointChemicalPotentialFactor (μ τ τ' : ℝ) : ℂ :=
@@ -156,30 +147,23 @@ theorem mixedTimeOrderedVertexComp_eq_shiftedDispersion
     mixedTimeOrderedVertexComp ε i j τ τ' q σ =
       twoPointChemicalPotentialFactor μ τ τ' •
         mixedTimeOrderedVertexComp (fun k => ε k - μ) i j τ τ' q σ := by
-  rw [mixedTimeOrderedVertexComp_eq_externalInsertion,
-    externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion,
-    externalFieldFamilyChemicalPotentialFactor_twoPoint,
-    ← mixedTimeOrderedVertexComp_eq_externalInsertion]
+  unfold mixedTimeOrderedVertexComp
+  rw [externalInsertionMixedTimeOrderedVertexComp_eq_shiftedDispersion,
+    externalFieldFamilyChemicalPotentialFactor_twoPoint]
 
-theorem mixedTimeOrderedVertexComp_zero_of_gt (ε : Mode → ℝ) (i j : Mode)
-    (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ' < τ) :
-    mixedTimeOrderedVertexComp ε i j τ τ' q σ = timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ' := by
+/-- With no interaction vertices, stable ordering agrees with the two-field
+product away from equal times, where the latter instead averages both orders. -/
+theorem mixedTimeOrderedVertexComp_zero_of_ne (ε : Mode → ℝ) (i j : Mode)
+    (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ ≠ τ') :
+    mixedTimeOrderedVertexComp ε i j τ τ' q σ =
+      timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ' := by
   rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
-    externalFieldOperator_creation, Common.timeOrderedProduct_of_gt _ _ _ h, mixedTimeOrderedVertexComp,
+    externalFieldOperator_creation, mixedTimeOrderedVertexComp,
     externalInsertionMixedTimeOrderedVertexComp, externalInsertionMixedAtomicOrderSign_twoPoint,
     orderedExternalInsertionTimedEvents_two_zero]
-  simp [twoPointExternalOrderSign, not_lt_of_ge h.le, externalInsertionTimedEventOperator,
-    Module.End.mul_eq_comp, Module.End.one_eq_id]
-
-theorem mixedTimeOrderedVertexComp_zero_of_lt (ε : Mode → ℝ) (i j : Mode)
-    (q : Fin 0 → QuarticVertexLabel Mode) (σ : Fin 0 → ℝ) {τ τ' : ℝ} (h : τ < τ') :
-    mixedTimeOrderedVertexComp ε i j τ τ' q σ = timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ' := by
-  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
-    externalFieldOperator_creation, Common.timeOrderedProduct_of_lt _ _ _ h, mixedTimeOrderedVertexComp,
-    externalInsertionMixedTimeOrderedVertexComp, externalInsertionMixedAtomicOrderSign_twoPoint,
-    orderedExternalInsertionTimedEvents_two_zero]
-  simp [twoPointExternalOrderSign, h, externalInsertionTimedEventOperator,
-    Module.End.mul_eq_comp, Module.End.one_eq_id]
+  rcases lt_or_gt_of_ne h with ht | ht <;>
+    simp [Common.timeOrderedProduct, twoPointExternalOrderSign, ht, not_lt_of_ge ht.le,
+      externalInsertionTimedEventOperator, Module.End.mul_eq_comp, Module.End.one_eq_id]
 
 end Fermionic
 end SecondQuantization
