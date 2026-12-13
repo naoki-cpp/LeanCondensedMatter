@@ -41,24 +41,6 @@ private theorem strictOrderSignature_eq_iff
     rcases p with ⟨a, b⟩
     simpa [strictOrderSignature] using h a b
 
-/-- A mixed family contains fixed external events and variable interaction times. -/
-private theorem continuous_sumEventTime {External : Type*} {n : ℕ}
-    (externalTime : External → ℝ) (event : External ⊕ Fin n) :
-    Continuous (fun σ : Fin n → ℝ => Sum.elim externalTime σ event) := by
-  cases event with
-  | inl _ => exact continuous_const
-  | inr v => exact continuous_apply v
-
-private theorem measurable_strictOrderSignature
-    {Event X : Type*} [Fintype Event] [MeasurableSpace X]
-    (time : X → Event → ℝ)
-    (htime : ∀ a : Event, Measurable (fun x : X => time x a)) :
-    Measurable (strictOrderSignature time) := by
-  rw [measurable_finset_iff_measurable_set, measurable_set_iff]
-  rintro ⟨a, b⟩
-  apply measurable_to_prop
-  simpa [strictOrderSignature] using measurableSet_lt (htime a) (htime b)
-
 /-!
 ## Arbitrary even external insertions
 
@@ -97,12 +79,16 @@ private theorem measurable_externalInsertionOrderSignature {E n : ℕ}
     (externalTime : Fin (2 * E) → ℝ) :
     Measurable (externalInsertionOrderSignature externalTime :
       (Fin n → ℝ) → ExternalInsertionOrderSignature E n) := by
-  exact measurable_strictOrderSignature
-    (fun σ event => externalInsertionTimedEventTime externalTime σ event)
-    (fun event => by
-      convert (continuous_sumEventTime externalTime event).measurable using 1
-      funext σ
-      cases event <;> rfl)
+  have htime (a : ExternalInsertionTimedEvent E n) :
+      Measurable (fun σ : Fin n → ℝ => externalInsertionTimedEventTime externalTime σ a) := by
+    cases a with
+    | inl _ => exact measurable_const
+    | inr v => exact measurable_pi_apply v
+  rw [measurable_finset_iff_measurable_set, measurable_set_iff]
+  rintro ⟨a, b⟩
+  apply measurable_to_prop
+  simpa [externalInsertionOrderSignature, strictOrderSignature] using
+    measurableSet_lt (htime a) (htime b)
 
 /-- The standard-to-mixed atomic-position permutation depends only on the finite
 external-insertion order signature, including equal-time rank tie breaking. -/
