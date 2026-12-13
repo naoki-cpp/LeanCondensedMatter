@@ -118,7 +118,7 @@ noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
 
 /-- A physical layout whose owner of each ambient vertex is prescribed
 by the block of the corresponding shuffled local slot. -/
-noncomputable def ExternalInsertionBlockLayout.ofFamilyShuffle
+noncomputable abbrev ExternalInsertionBlockLayout.ofFamilyShuffle
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ}
@@ -204,7 +204,6 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffle
           change (v.1.1.vertexGraph.componentPartition.part (Sum.inl i)).toLeft = _
           rw [v.2, (L z).vertexPartition_part_toLeft,
             (L z).vertexEquiv_external, (L z).sourceEquiv_fst]
-          rfl
         let p : P := ⟨v.1, hp⟩
         have ho : owner p = (L z).interactionOwner := by
           funext i
