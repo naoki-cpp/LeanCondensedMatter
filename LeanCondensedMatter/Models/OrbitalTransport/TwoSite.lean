@@ -259,10 +259,6 @@ theorem orbitalDipoleDerivative_eq :
 /-- The one-particle Hilbert realization of the two real orbitals at two sites. -/
 abbrev OneParticleSpace := EuclideanSpace ℂ (Fin 4)
 
-private noncomputable def matrixOperator :
-    OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace) :=
-  Matrix.toEuclideanCLM
-
 /-- Spinless time reversal is coordinatewise complex conjugation in the
 real-orbital basis. -/
 private noncomputable def timeReversal : OneParticleSpace ≃ₗᵢ⋆[ℂ] OneParticleSpace where
@@ -299,7 +295,7 @@ private noncomputable def timeReversal : OneParticleSpace ≃ₗᵢ⋆[ℂ] OneP
 conjugation (not adjunction). -/
 private theorem conjugate_matrixOperator (A B : OrbitalMatrix)
     (h : ∀ i j, star (A i j) = B i j) :
-    timeReversal.conjugateOperator (matrixOperator A) = matrixOperator B := by
+    timeReversal.conjugateOperator (Matrix.toEuclideanCLM A) = Matrix.toEuclideanCLM B := by
   apply ContinuousLinearMap.ext
   intro x
   apply PiLp.ext
@@ -311,8 +307,9 @@ private theorem conjugate_matrixOperator (A B : OrbitalMatrix)
   rw [star_mul, star_star, h i j, mul_comm]
 
 private noncomputable def system (Δ t : ℝ) : BoundedFreeSystem OneParticleSpace where
-  hamiltonian := ⟨matrixOperator (hamiltonian Δ t), by
-    apply IsSelfAdjoint.map matrixOperator
+  hamiltonian := ⟨Matrix.toEuclideanCLM (hamiltonian Δ t), by
+    apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
+        OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
     apply Matrix.IsHermitian.isSelfAdjoint
     apply Matrix.IsHermitian.ext
     intro i j
@@ -323,22 +320,24 @@ private noncomputable def system (Δ t : ℝ) : BoundedFreeSystem OneParticleSpa
 private theorem hamiltonian_reverse (Δ t : ℝ) :
     timeReversal.conjugateOperator (system Δ t).hamiltonian.1 =
       (system Δ t).hamiltonian.1 := by
-  change timeReversal.conjugateOperator (matrixOperator (hamiltonian Δ t)) = _
+  change timeReversal.conjugateOperator (Matrix.toEuclideanCLM (hamiltonian Δ t)) = _
   apply conjugate_matrixOperator
   intro i j
   fin_cases i <;> fin_cases j <;> simp [hamiltonian, crystalField, hopping]
 
 private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace :=
   if i = 0 then
-    ⟨matrixOperator chargeProjectorZero, by
-      apply IsSelfAdjoint.map matrixOperator
+    ⟨Matrix.toEuclideanCLM chargeProjectorZero, by
+      apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
+        OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
       apply Matrix.IsHermitian.isSelfAdjoint
       apply Matrix.IsHermitian.ext
       intro a b
       fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]⟩
   else
-    ⟨matrixOperator (localOrbitalMoment 0), by
-      apply IsSelfAdjoint.map matrixOperator
+    ⟨Matrix.toEuclideanCLM (localOrbitalMoment 0), by
+      apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
+        OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
       apply Matrix.IsHermitian.isSelfAdjoint
       apply Matrix.IsHermitian.ext
       intro a b
@@ -349,14 +348,14 @@ private theorem displacement_reverse (i : Fin 2) :
     timeReversal.conjugateOperator (displacement i).1 =
       Complex.ofReal (if i = 0 then (1 : ℝ) else -1) • (displacement i).1 := by
   fin_cases i
-  · have h : timeReversal.conjugateOperator (matrixOperator chargeProjectorZero) =
-        matrixOperator chargeProjectorZero := by
+  · have h : timeReversal.conjugateOperator (Matrix.toEuclideanCLM chargeProjectorZero) =
+        Matrix.toEuclideanCLM chargeProjectorZero := by
       apply conjugate_matrixOperator
       intro a b
       fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]
     simpa [displacement] using h
-  · have h : timeReversal.conjugateOperator (matrixOperator (localOrbitalMoment 0)) =
-        matrixOperator (-(localOrbitalMoment 0)) := by
+  · have h : timeReversal.conjugateOperator (Matrix.toEuclideanCLM (localOrbitalMoment 0)) =
+        Matrix.toEuclideanCLM (-(localOrbitalMoment 0)) := by
       apply conjugate_matrixOperator
       intro a b
       fin_cases a <;> fin_cases b <;> simp [localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
