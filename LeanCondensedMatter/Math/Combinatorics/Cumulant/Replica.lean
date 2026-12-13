@@ -66,7 +66,8 @@ theorem replicaPolynomial_eval_nat_eq_sum_labelings
 
 /-- Summing products of moments over outer partitions with `k` blocks can be reindexed by the
 underlying fine partition.  The multiplicity of a fine partition is the Stirling number counting
-its `k`-block coarsenings. -/
+its `k`-block coarsenings: the upper interval is the partition lattice on the fine blocks
+(Zwiernik, arXiv:1011.1722, condition (C3), pp. 21–22, for the full partition lattice). -/
 theorem sum_partitionProduct_momentFromCumulant_partsCard_eq
     (κ : Finset α → R) (S : Finset α) (k : ℕ) :
     (∑ σ : {σ : Finpartition S // σ.parts.card = k},
@@ -74,37 +75,22 @@ theorem sum_partitionProduct_momentFromCumulant_partsCard_eq
       ∑ ρ : Finpartition S,
         (Nat.stirlingSecond ρ.parts.card k : R) * partitionProduct κ ρ := by
   classical
-  rw [← Finset.sum_subtype
-    (Finset.univ.filter (fun σ : Finpartition S => σ.parts.card = k))
-    (fun σ => by simp) (partitionProduct (momentFromCumulant κ))]
   have hIic (σ : Finpartition S) :
-      (∑ ρ ∈ Finset.Iic σ, partitionProduct κ ρ) =
+      partitionProduct (momentFromCumulant κ) σ =
         ∑ ρ : Finpartition S, if ρ ≤ σ then partitionProduct κ ρ else 0 := by
-    rw [← Finset.sum_filter]
-    apply Finset.sum_congr _ (fun _ _ => rfl)
-    ext ρ
-    simp
-  simp_rw [← sum_Iic_partitionProduct_eq κ, hIic]
+    simpa only [Finset.mem_Iic, sum_Iic_partitionProduct_eq] using
+      (Finset.sum_ite_mem_eq (Finset.Iic σ) (partitionProduct κ)).symm
+  simp_rw [hIic]
   rw [Finset.sum_comm]
   apply Fintype.sum_congr
   intro ρ
-  rw [← Finset.sum_filter]
-  have hf :
-      ((Finset.univ.filter (fun σ : Finpartition S => σ.parts.card = k)).filter
-        (fun σ => ρ ≤ σ)) = (Finset.Ici ρ).filter (fun σ => σ.parts.card = k) := by
-    ext σ
-    simp [and_comm]
-  rw [hf, Finset.sum_filter,
-    Finset.sum_subtype (Finset.Ici ρ)
-      (fun σ => (Finset.mem_Ici : σ ∈ Finset.Ici ρ ↔ ρ ≤ σ))
-      (fun σ => if σ.parts.card = k then partitionProduct κ ρ else 0),
-    ← Finset.sum_filter,
-    Finset.sum_subtype
-      (p := fun σ : {σ : Finpartition S // ρ ≤ σ} => σ.1.parts.card = k)
-      (F := inferInstance)
-      (Finset.univ.filter (fun σ : {σ : Finpartition S // ρ ≤ σ} => σ.1.parts.card = k))
-      (fun σ => by simp) (fun _ => partitionProduct κ ρ)]
-  simp [card_coarsenings_with_card_parts_eq_stirlingSecond, nsmul_eq_mul]
+  -- Keep the outer partition indexed by its block count and count just the fiber above ρ.
+  let e : {σ : {σ : Finpartition S // σ.parts.card = k} // ρ ≤ σ.1} ≃
+      {σ : {σ : Finpartition S // ρ ≤ σ} // σ.1.parts.card = k} :=
+    ⟨fun σ => ⟨⟨σ.1.1, σ.2⟩, σ.1.2⟩, fun σ => ⟨⟨σ.1.1, σ.2⟩, σ.1.2⟩,
+      fun _ => rfl, fun _ => rfl⟩
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, ← Fintype.card_subtype,
+    Fintype.card_congr e, card_coarsenings_with_card_parts_eq_stirlingSecond]
 
 
 section Ring
