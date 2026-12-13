@@ -241,29 +241,6 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
   exact congrArg (fun z : ℂ => (leftKernel i j * rightKernel k l) * z)
     (connected_four_fields_eq_green_product ε β μ i j k l h)
 
-
-omit [LinearOrder Mode] [Fintype Mode] in
-private theorem ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
-    (β μ : ℝ) (i : Mode) :
-    (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) =
-      (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)⁻¹ := by
-  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion, Int.cast_neg,
-    Int.cast_one, sub_neg_eq_add, Complex.ofReal_inv, Complex.ofReal_add,
-    Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
-
-omit [LinearOrder Mode] [Fintype Mode] in
-private theorem one_sub_ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
-    (β μ : ℝ) (i : Mode) :
-    1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) =
-      Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) /
-        (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1) := by
-  rw [ofReal_fermiDiracOccupation_shifted]
-  have hn : Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1 ≠ 0 := by
-    simpa [Complex.ofReal_mul, add_comm] using
-      Complex.one_add_exp_ofReal_ne_zero (β * (ε i - μ))
-  apply (eq_div_iff hn).2
-  rw [sub_mul, one_mul, inv_mul_cancel₀ hn, add_sub_cancel_right]
-
 private theorem neg_diagonal_green_product (ε : Mode → ℝ) (β μ : ℝ)
     (i j : Mode) {τ : ℝ} (hτ : 0 < τ) :
     -(grandCanonicalFreeGreenFunction ε β μ j j τ 0 *
@@ -338,8 +315,16 @@ private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ :
     congr 1
     push_cast
     ring
-  rw [one_sub_ofReal_fermiDiracOccupation_shifted]
-  simp only [ofReal_fermiDiracOccupation_shifted]
+  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion, Int.cast_neg,
+    Int.cast_one, sub_neg_eq_add, Complex.ofReal_inv, Complex.ofReal_add,
+    Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
+  have hj : 1 - (q j + 1)⁻¹ = q j / (q j + 1) := by
+    apply (eq_div_iff (hq j)).2
+    rw [sub_mul, one_mul, inv_mul_cancel₀ (hq j), add_sub_cancel_right]
+  change (q i + 1)⁻¹ * (1 - (q j + 1)⁻¹) *
+      (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) =
+      (q j + 1)⁻¹ - (q i + 1)⁻¹
+  rw [hj]
   change (q i + 1)⁻¹ * (q j / (q j + 1)) *
       (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) =
       (q j + 1)⁻¹ - (q i + 1)⁻¹
