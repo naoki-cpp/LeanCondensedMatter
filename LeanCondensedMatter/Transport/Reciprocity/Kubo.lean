@@ -363,17 +363,35 @@ theorem conductivityFamily_reverse
   change (c * _ + c * _) * _ = c * ((_ + _) * _)
   ring
 
-/-- Ordinary unsigned Onsager reciprocity is the special case in which all
-selected observables have odd parity, including the charge-current family. -/
-theorem conductivityFamily_isOnsagerReciprocal
+/-- Under signed Onsager–Casimir exchange, the *unsigned* tensor law holds
+exactly when every nonzero response couples observables of equal parity.
+This includes both all-odd charge currents and all-even families. Signed
+reciprocity alone permits a nonzero opposite-parity coefficient: its reversed
+transpose has the opposite sign. Compare the spin/charge signs of Jacquod et al.,
+Phys. Rev. B 86, 155118 (2012), Table IV. -/
+theorem conductivityFamily_isOnsagerReciprocal_iff
     (hcontact : ∀ m i j, data.timeReversal.conjugateOperator (contact m i j).1 =
       ((data.parity i * data.parity j : ℝ) : ℂ) • (contact (data.reverse m) j i).1)
-    (volume : PositiveVolume) (omega eta duration : ℝ)
-    (hodd : ∀ i, data.parity i = -1) :
-    ConductivityTensor.IsOnsagerReciprocal
-      (data.conductivityFamily contact volume omega eta duration) data.reverse := by
-  intro m i j
-  simpa [hodd i, hodd j] using data.conductivityFamily_reverse contact hcontact volume omega eta duration m i j
+    (volume : PositiveVolume) (omega eta duration : ℝ) :
+    let σ := data.conductivityFamily contact volume omega eta duration
+    ConductivityTensor.IsOnsagerReciprocal σ data.reverse ↔
+      ∀ m i j, (σ m).component i j ≠ 0 → data.parity i = data.parity j := by
+  intro σ
+  have hsign (i j : d) :
+      ((data.parity i * data.parity j : ℝ) : ℂ) = 1 ↔ data.parity i = data.parity j := by
+    rw [Complex.ofReal_eq_one]
+    rcases data.parity_sign j with hj | hj <;> simp [hj, neg_eq_iff_eq_neg]
+  have hsigned := data.conductivityFamily_reverse contact hcontact volume omega eta duration
+  constructor
+  · intro h m i j hne
+    have heq := hsigned m i j
+    rw [← h m i j] at heq
+    exact (hsign i j).mp ((mul_eq_right₀ hne).mp heq.symm)
+  · intro h m i j
+    rw [hsigned m i j, mul_left_eq_self₀, hsign]
+    by_cases hz : (σ (data.reverse m)).component j i = 0
+    · exact Or.inr hz
+    · exact Or.inl (h _ j i hz).symm
 
 end KuboTimeReversalData
 
