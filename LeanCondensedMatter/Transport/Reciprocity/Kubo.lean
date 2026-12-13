@@ -34,15 +34,6 @@ noncomputable section
 
 namespace KuboTimeReversalData
 
-/-- Self-adjointness is preserved by free Heisenberg evolution. -/
-private theorem star_evolved_of_selfAdjoint
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (sys : BoundedFreeSystem H) (A : H →L[ℂ] H)
-    (hA : IsSelfAdjoint A) (t : ℝ) :
-    star (heisenbergEvolution (freePropagatorGroup sys) t A) =
-      heisenbergEvolution (freePropagatorGroup sys) t A := by
-  rw [← map_star, ContinuousLinearMap.star_eq_adjoint, hA.adjoint_eq]
-
 variable {M d H : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 variable [CompleteSpace H] [FiniteDimensional ℂ H]
@@ -54,20 +45,7 @@ theorem transform_schrodingerGenerator (m : M) :
       -(schrodingerGenerator (data.system (data.reverse m))) := by
   simp only [schrodingerGenerator, data.timeReversal.conjugateOperator.map_smulₛₗ,
     data.hamiltonian_reverse, data.system_hbar]
-  have hcoeff :
-      (starRingEnd ℂ) (-(Complex.I / (data.hbar : ℂ))) =
-        Complex.I / (data.hbar : ℂ) := by
-    change star (-(Complex.I / (data.hbar : ℂ))) =
-      Complex.I / (data.hbar : ℂ)
-    rw [star_neg, star_div₀]
-    simp only [RCLike.star_def, Complex.conj_I, Complex.conj_ofReal]
-    ring
-  rw [hcoeff]
-  change (Complex.I / (data.hbar : ℂ)) •
-      (data.system (data.reverse m)).hamiltonian.1 =
-    -(-(Complex.I / (data.hbar : ℂ)) •
-      (data.system (data.reverse m)).hamiltonian.1)
-  rw [neg_smul, neg_neg]
+  simp [neg_div, neg_smul]
 
 /-- Hamiltonian covariance induces negative-time covariance of the
 free Schrödinger propagator. -/
@@ -115,17 +93,13 @@ theorem correlation_reverse (m : M) (t : ℝ)
     rw [data.timeReversal.conjugateOperator_mul, data.transform_heisenbergEvolution, hTA, hTB]
     simp only [U, c, map_smul, smul_mul_assoc, mul_smul_comm, smul_smul, Complex.ofReal_mul]
     rw [mul_comm (q : ℂ) (p : ℂ)]
-  have hAstar : star (heisenbergEvolution U (-t) A') =
-      heisenbergEvolution U (-t) A' :=
-    star_evolved_of_selfAdjoint _ A' hA (-t)
-  have hBstar : star B' = B' := by
-    rw [ContinuousLinearMap.star_eq_adjoint, hB.adjoint_eq]
   have hstar :
       star ((data.density (data.reverse m)).expectation
           (heisenbergEvolution U (-t) A' * B')) =
         (data.density (data.reverse m)).expectation
           (B' * heisenbergEvolution U (-t) A') := by
-    rw [← (data.density (data.reverse m)).expectation_star, star_mul, hBstar, hAstar]
+    rw [← (data.density (data.reverse m)).expectation_star, star_mul, hB.star_eq,
+      ← map_star, hA.star_eq]
   have hshift :
       (data.density (data.reverse m)).expectation
           (B' * heisenbergEvolution U (-t) A') =
@@ -171,22 +145,15 @@ theorem observable_commutator_reverse (m : M) (i j : d) (t : ℝ) :
     data.correlation_reverse m t A B Ap Bp (data.parity i) (data.parity j)
       (data.observable (data.reverse m) i).2 (data.observable (data.reverse m) j).2
       (data.observable_reverse m i) (data.observable_reverse m j)
-  have hBst : star B = B := by
-    rw [ContinuousLinearMap.star_eq_adjoint, (data.observable m j).2.adjoint_eq]
-  have hApst : star Ap = Ap := by
-    rw [ContinuousLinearMap.star_eq_adjoint, (data.observable (data.reverse m) i).2.adjoint_eq]
   have hsecond :
       (data.density m).expectation (B * heisenbergEvolution U t A) =
         c * (data.density (data.reverse m)).expectation
           (Ap * heisenbergEvolution Up t Bp) := by
     have h := congrArg star hfirst
-    have hAst : star (heisenbergEvolution U t A) = heisenbergEvolution U t A :=
-      star_evolved_of_selfAdjoint (data.system m) A (data.observable m i).2 t
-    have hBpst : star (heisenbergEvolution Up t Bp) = heisenbergEvolution Up t Bp :=
-      star_evolved_of_selfAdjoint (data.system (data.reverse m)) Bp
-        (data.observable (data.reverse m) j).2 t
-    simp only [star_mul, ← DensityOperator.expectation_star, hBst, hApst, hc,
-      hAst, hBpst] at h
+    simp only [A, B, Ap, Bp, star_mul, ← DensityOperator.expectation_star, ← map_star, hc,
+      (data.observable m i).2.star_eq, (data.observable m j).2.star_eq,
+      (data.observable (data.reverse m) i).2.star_eq,
+      (data.observable (data.reverse m) j).2.star_eq] at h
     exact h.trans (mul_comm _ _)
   rw [map_sub, map_sub, hfirst, hsecond]
   change c * _ - c * _ = c * (_ - _)
@@ -298,11 +265,9 @@ theorem contact_expectation_reverse
       ((data.parity i * data.parity j : ℝ) : ℂ) *
         (data.density (data.reverse m)).expectation
           ((contact (data.reverse m) j i).1) := by
-  have hself : star ((contact m i j).1) = (contact m i j).1 := by
-    rw [ContinuousLinearMap.star_eq_adjoint, (contact m i j).2.adjoint_eq]
   calc
     _ = star ((data.density m).expectation ((contact m i j).1)) := by
-      rw [← (data.density m).expectation_star, hself]
+      rw [← (data.density m).expectation_star, (contact m i j).2.star_eq]
     _ = (data.density (data.reverse m)).expectation
           (data.timeReversal.conjugateOperator ((contact m i j).1)) :=
       (data.expectation_reverse m _).symm
