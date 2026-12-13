@@ -34,12 +34,12 @@ At a fixed spectral parameter the Green and self-energy dissipativity conditions
 for algebraic fixed points. Neither is built into the algebraic solution type. In particular, the
 positive broadening and inverse identities alone do not select the retarded branch.
 Alt, Erdős and Krüger, *The Dyson equation with linear self-energy: spectral bands, edges and
-cusps*, Documenta Math. 25 (2020), §2, doi:10.4171/dm/780, use the convention `m = -G` and
+cusps*, Documenta Math. 25 (2020), Eq. (1.1), doi:10.4171/dm/780, use the convention `m = -G` and
 select the solution by its imaginary part. Their Stieltjes-transform representation is not proved
 here; neither the sign alone nor the fixed-point equation identifies an approximation to the exact
 microscopic time evolution.
-At fixed positive broadening a sufficiently small second-moment norm gives a dissipative
-fixed point by contraction from zero self-energy. For centered disorder every dissipative
+At fixed positive broadening a sufficiently small second-moment norm gives a unique
+dissipative fixed point by contraction from zero self-energy. For centered disorder every dissipative
 fixed point differs from the exact averaged resolvent by the cubic Born remainder plus a
 fourth-order bound. Neither assertion is uniform as broadening tends to zero; no continuum,
 thermodynamic or transport limit is asserted.
@@ -384,14 +384,14 @@ end FiniteSCBASolution
 
 /-- Starting with zero self-energy, the SCBA update acts on the closed set of dissipative
 self-energies. For a sufficiently small second-moment norm at fixed positive broadening,
-the Banach fixed-point theorem constructs a solution; its Green spectral sign is derived
-from the dissipative inverse and is not an independent field of the solution type. -/
-theorem exists_dissipative_scbaSolution_of_contracting
+the Banach fixed-point theorem selects the unique solution with dissipative retarded Green
+operator. Uniqueness does not extend here to algebraic solutions without the sign condition. -/
+theorem existsUnique_dissipative_scbaSolution_of_contracting
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
     (energy broadening : ℝ) (hη : 0 < broadening)
     (hsmall : ‖ensemble.secondMoment‖ *
       |SpectralSide.retarded.regulator broadening|⁻¹ ^ 2 < 1) :
-    ∃ solution : FiniteSCBASolution ensemble energy broadening,
+    ∃! solution : FiniteSCBASolution ensemble energy broadening,
       ∀ ψ : H, SpectralSide.retarded.regulator broadening *
         (inner ℂ ψ (solution.retardedGreen ψ)).im ≤ 0 := by
   let γ := SpectralSide.retarded.regulator broadening
@@ -450,8 +450,23 @@ theorem exists_dissipative_scbaSolution_of_contracting
     exact (congrArg Subtype.val hfixed).symm
   let solution : FiniteSCBASolution ensemble energy broadening :=
     ⟨hη, sigma.1, G sigma, heq, hleft sigma, hright sigma⟩
-  refine ⟨solution, ?_⟩
-  exact (solution.green_dissipative_iff_selfEnergy_dissipative .retarded).mpr sigma.2
+  refine ⟨solution, ?_, ?_⟩
+  · exact (solution.green_dissipative_iff_selfEnergy_dissipative .retarded).mpr sigma.2
+  intro other hdiss
+  let tau : D := ⟨other.retardedSelfEnergy,
+    (other.green_dissipative_iff_selfEnergy_dissipative .retarded).mp hdiss⟩
+  have hG : other.retardedGreen = G tau :=
+    left_inv_eq_right_inv other.green_mul_retardedShift (hleft tau)
+  have htau : step tau = tau := by
+    apply Subtype.ext
+    change ensemble.secondMoment (G tau) = other.retardedSelfEnergy
+    rw [← hG, other.retardedSelfEnergy_eq_secondMoment]
+  have heqD : tau = sigma := hc.fixedPoint_unique' htau hfixed
+  have hself : other.retardedSelfEnergy = sigma.1 := congrArg Subtype.val heqD
+  have hgreen : other.retardedGreen = G sigma := hG.trans (congrArg G heqD)
+  cases other
+  rw [FiniteSCBASolution.mk.injEq]
+  exact ⟨hself, hgreen⟩
 
 end FiniteDisorderEnsemble
 
