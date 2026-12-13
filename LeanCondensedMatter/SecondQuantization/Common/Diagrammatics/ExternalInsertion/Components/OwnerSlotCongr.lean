@@ -17,18 +17,6 @@ namespace Common
 
 variable {E N : ℕ}
 
-/-- A physical layout whose owner of each ambient vertex is prescribed
-by the block of the corresponding shuffled local slot. -/
-noncomputable def ExternalInsertionBlockLayout.ofFamilyShuffle
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ}
-    (σ : Combinatorics.FamilySlotShuffleTo size N) :
-    ExternalInsertionBlockLayout E N where
-  partition := π
-  evenBlocks := heven
-  interactionOwner v := (σ.slotEquiv.symm v).1
-
 /-- The actual physical fixed-external-partition Wick-diagram fiber,
 restricted to one realized interaction-size vector, is in exact
 bijection with a physical owner shuffle and a connected family on its
@@ -55,8 +43,7 @@ noncomputable def ExternalInsertionBlockLayout.fixedPartitionPhysicalFixedSizeEq
     (InternalLabel := InternalLabel) π heven
   let assoc := Equiv.sigmaAssoc
     (fun s : π.parts → ℕ => fun τ : Combinatorics.FamilySlotShuffleTo s N =>
-      (((ExternalInsertionBlockLayout.fixedPartitionSizeShuffleEquiv
-          (E := E) (N := N) π heven).symm ⟨s, τ⟩).1).ConnectedBlockFamily
+      (ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).ConnectedBlockFamily
         (ExternalLabel := ExternalLabel) (InternalLabel := InternalLabel))
   exact (Equiv.subtypeEquiv (e.trans assoc)
     (q := fun p => p.1 = size) (fun _ => Iff.rfl)).trans
