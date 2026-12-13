@@ -105,10 +105,7 @@ theorem tendsto_inPlaneLadderAction
   have h : Continuous (fun x : InPlaneCoefficientVector × InPlaneCoefficientVector =>
       inPlaneLadderAction x.1 x.2) :=
     (continuous_inPlaneIsotropicMatrix.comp continuous_fst).matrix_mulVec continuous_snd
-  have hpair : Tendsto (fun a => (rung a, coefficients a)) l
-      (nhds (rung₀, coefficients₀)) := hrung.prodMk_nhds hcoefficients
-  have hcomp := (h.tendsto (rung₀, coefficients₀)).comp hpair
-  simpa only [Function.comp_def] using hcomp
+  simpa only [Function.comp_def] using (h.tendsto (rung₀, coefficients₀)).comp (hrung.prodMk_nhds hcoefficients)
 
 /-- Integrating the in-plane ladder action against a fixed coefficient vector amounts to
 integrating its rung vector. Integrability and the integral identity share the same hypotheses. -/
@@ -205,13 +202,10 @@ theorem tendsto_inPlaneLadderSolvedVector
   have hcoord := tendsto_pi_nhds.mp hrung
   have hOne : Tendsto (fun _ : ι => (1 : ℂ)) l (nhds 1) := tendsto_const_nhds
   have hdetLimit := tendsto_inPlaneLadderDeterminant hrung
-  rw [tendsto_pi_nhds]
-  intro output
+  refine tendsto_pi_nhds.mpr fun output => ?_
   fin_cases output
-  · simpa [inPlaneLadderSolvedVector, inPlaneCoefficientVector, div_eq_mul_inv] using
-      (hOne.sub (hcoord 0)).mul (hdetLimit.inv₀ hdet)
-  · simpa [inPlaneLadderSolvedVector, inPlaneCoefficientVector, div_eq_mul_inv] using
-      (hcoord 1).mul (hdetLimit.inv₀ hdet)
+  · exact (hOne.sub (hcoord 0)).div hdetLimit hdet
+  · exact (hcoord 1).div hdetLimit hdet
 
 /-- The explicit coefficient vector solves the two-component ladder fixed-point equation. -/
 theorem inPlaneLadderSolvedVector_fixedPoint
@@ -219,14 +213,11 @@ theorem inPlaneLadderSolvedVector_fixedPoint
     inPlaneLadderSolvedVector rung =
       inPlaneLadderBareXSource + inPlaneLadderAction rung (inPlaneLadderSolvedVector rung) := by
   funext direction
-  fin_cases direction
-  · simp [inPlaneLadderBareXSource, inPlaneCoefficientVector, inPlaneLadderAction_apply_x]
+  fin_cases direction <;>
+    simp [inPlaneLadderBareXSource, inPlaneCoefficientVector] <;>
     field_simp [hdet]
-    unfold inPlaneLadderDeterminant
-    ring
-  · simp [inPlaneLadderBareXSource, inPlaneCoefficientVector, inPlaneLadderAction_apply_y]
-    field_simp [hdet]
-    ring
+  · unfold inPlaneLadderDeterminant; ring
+  · ring
 
 /-- The explicit two-component solution is the generic algebraically resummed ladder vertex. -/
 theorem inPlaneLadderSolvedVector_eq_resummedLadderVertex
@@ -235,10 +226,8 @@ theorem inPlaneLadderSolvedVector_eq_resummedLadderVertex
       resummedLadderVertex
         (inPlaneLadderCLM rung) hunit
         inPlaneLadderBareXSource := by
-  exact eq_resummedLadderVertex_of_fixedPoint
-    (inPlaneLadderCLM rung) hunit
-    inPlaneLadderBareXSource (inPlaneLadderSolvedVector rung)
-    (by simpa only [inPlaneLadderCLM_apply] using inPlaneLadderSolvedVector_fixedPoint rung ((inPlaneLadderShift_isUnit_iff rung).mp hunit))
+  exact eq_resummedLadderVertex_of_fixedPoint _ hunit _ _
+    (inPlaneLadderSolvedVector_fixedPoint rung ((inPlaneLadderShift_isUnit_iff rung).mp hunit))
 
 /-- With no transverse rung mixing, the vector solution reduces to the scalar ladder factor in the
 longitudinal component and zero in the transverse component. -/
