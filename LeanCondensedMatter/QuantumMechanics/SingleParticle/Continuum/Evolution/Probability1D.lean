@@ -91,7 +91,7 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_smearedProbabilityDensity1D
   rw [← hsym, Complex.add_re]
   have hre : (inner ℂ (a • H u) (M u.val)).re =
       (inner ℂ (M u.val) (a • H u)).re :=
-    inner_re_symm _ _
+    inner_re_symm (𝕜 := ℂ) (a • H u) (M u.val)
   rw [hre, inner_smul_right]
   have ha : a = ((-evolution.hbar⁻¹ : ℝ) : ℂ) * Complex.I := by
     dsimp only [a]
@@ -118,8 +118,12 @@ private theorem realMultiplier_inner_im
         hg.coeFn_toLp] with x hu hg'
       change f x * (inner ℂ (u x)
         ((realLInfMultiplier1D g hg • u : ContinuumL2Wavefunction1D) x)).im = 0
+      change ((realLInfMultiplier1D g hg • u : ContinuumL2Wavefunction1D) x) =
+        realLInfMultiplier1D g hg x * u x at hu
+      change realLInfMultiplier1D g hg x = (g x : ℂ) at hg'
       rw [hu, hg']
-      rw [show (g x : ℂ) * u x = (g x : ℂ) • u x from rfl, inner_smul_right]
+      change f x * (inner ℂ (u x) ((g x : ℂ) • u x)).im = 0
+      rw [inner_smul_right]
       simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
       have hz : (inner ℂ (u x) (u x)).im = 0 := inner_self_im (𝕜 := ℂ) _
       rw [hz, mul_zero, mul_zero]
@@ -194,8 +198,13 @@ theorem ContinuumSchrodingerEvolution1D.hasDerivAt_weak_continuity
   let u : continuumH2Domain1D :=
     ⟨evolution.propagator t ψ.val, evolution.preserves_domain t ψ⟩
   have h := evolution.hasDerivAt_smearedProbabilityDensity1D t ψ f hfLp
-  rw [localizedSchrodingerHamiltonian_im κ potential f hpotential hf hf' hfLp hf'Lp] at h
-  rw [L2Multiplication.inner_realMultiplicationOperator_im] at h
+  change HasDerivAt _ ((2 / evolution.hbar) * (inner ℂ
+    (l2MultiplicationOperator1D (realLInfMultiplier1D f hfLp) u.val)
+    (continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential u)).im) t at h
+  rw [localizedSchrodingerHamiltonian_im κ potential f hpotential hf hf' hfLp hf'Lp u] at h
+  rw [L2Multiplication.inner_realMultiplicationOperator_im (volume : Measure ℝ)
+    (deriv f) hf'Lp u.val
+    (continuumH1Derivative1D ⟨u.val, continuumH2Domain1D_le_H1 u.property⟩)] at h
   refine h.congr_deriv ?_
   change (2 / evolution.hbar) * (κ * ∫ x, deriv f x *
     (inner ℂ (u.val x)
