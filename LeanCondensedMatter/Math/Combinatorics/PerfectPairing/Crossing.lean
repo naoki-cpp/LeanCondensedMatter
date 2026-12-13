@@ -66,28 +66,14 @@ theorem PairingOn.crossingCount_eq_sum_orientedCrosses {α : Type*} [Fintype α]
     pairing.crossingCount =
       ∑ x : pairing.NormalizedPair × pairing.NormalizedPair,
         if OrientedCrosses x.1.1 x.2.1 then 1 else 0 := by
-  classical
-  calc
-    pairing.crossingCount =
-        ∑ x ∈ pairing.pairs.product pairing.pairs,
-          if OrientedCrosses x.1 x.2 then 1 else 0 := by
-      simpa [PairingOn.crossingCount] using
-        (Finset.sum_boole (R := ℕ)
-          (fun x : (α × α) × (α × α) =>
-            OrientedCrosses x.1 x.2) (pairing.pairs.product pairing.pairs)).symm
-    _ = ∑ p ∈ pairing.pairs, ∑ q ∈ pairing.pairs,
-          if OrientedCrosses p q then 1 else 0 := by
-      exact Finset.sum_product' pairing.pairs pairing.pairs
-        (fun p q => if OrientedCrosses p q then (1 : ℕ) else 0)
-    _ = ∑ p : pairing.NormalizedPair, ∑ q ∈ pairing.pairs,
-          if OrientedCrosses p.1 q then 1 else 0 :=
-      Finset.sum_subtype pairing.pairs (fun _ => Iff.rfl)
-        (fun p => ∑ q ∈ pairing.pairs, if OrientedCrosses p q then (1 : ℕ) else 0)
-    _ = _ := by
-      rw [Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      exact Finset.sum_subtype pairing.pairs (fun _ => Iff.rfl)
-        (fun q => if OrientedCrosses p.1 q then (1 : ℕ) else 0)
+  rw [Fintype.sum_prod_type]
+  refine
+    (Finset.sum_boole (R := ℕ) (fun x : (α × α) × (α × α) => OrientedCrosses x.1 x.2)
+      (pairing.pairs ×ˢ pairing.pairs)).symm.trans ?_
+  rw [Finset.sum_product, Finset.sum_subtype pairing.pairs (fun _ => Iff.rfl)]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  exact Finset.sum_subtype pairing.pairs (fun _ => Iff.rfl)
+    (fun q => if OrientedCrosses p.1 q then (1 : ℕ) else 0)
 
 /-- Any equivalence presenting the normalized pairs reindexes the crossing count. -/
 theorem PairingOn.crossingCount_eq_sum_sum_orientedCrosses_of_equiv
