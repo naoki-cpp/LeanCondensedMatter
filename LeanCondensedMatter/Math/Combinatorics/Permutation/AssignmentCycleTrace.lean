@@ -157,26 +157,22 @@ noncomputable local instance assignmentTraceFullCycleFintype {m : ℕ} :
     Fintype {σ : Equiv.Perm (Fin m) // σ.IsCycleOn (Set.univ : Set (Fin m))} :=
   Fintype.ofFinite _
 
-private theorem fullCycle_isConj_finRotate_add_two {n : ℕ}
-    (σ : {σ : Equiv.Perm (Fin (n + 2)) // σ.IsCycleOn (Set.univ : Set (Fin (n + 2)))}) :
-    IsConj σ.1 (finRotate (n + 2)) := by
-  rw [Equiv.Perm.isConj_iff_cycleType_eq,
-    (Equiv.Perm.isCycleOn_univ_iff_cycleType_eq_singleton_card σ.1).1 σ.2,
-    cycleType_finRotate]
-  simp
-
-private theorem cycleAssignmentKernelSum_fullCycle_add_two [CommSemiring R] [DecidableEq ι]
+private theorem cycleAssignmentKernelSum_fullCycle [CommSemiring R] [DecidableEq ι]
     (K : Matrix ι ι R) {n : ℕ}
-    (σ : {σ : Equiv.Perm (Fin (n + 2)) // σ.IsCycleOn (Set.univ : Set (Fin (n + 2)))}) :
-    cycleAssignmentKernelSum K σ.1 = Matrix.trace (K ^ (n + 2)) := by
-  obtain ⟨e, he⟩ := (_root_.isConj_iff).1 (fullCycle_isConj_finRotate_add_two σ)
-  calc
-    cycleAssignmentKernelSum K σ.1 =
-        cycleAssignmentKernelSum K (e * σ.1 * e⁻¹) :=
-      (cycleAssignmentKernelSum_conj K e σ.1).symm
-    _ = cycleAssignmentKernelSum K (finRotate (n + 2)) := by rw [he]
-    _ = Matrix.trace (K ^ (n + 2)) := by
-      simpa only [Nat.add_assoc] using cycleAssignmentKernelSum_finRotate_eq_trace K (n + 1)
+    (σ : {σ : Equiv.Perm (Fin (n + 1)) // σ.IsCycleOn (Set.univ : Set (Fin (n + 1)))}) :
+    cycleAssignmentKernelSum K σ.1 = Matrix.trace (K ^ (n + 1)) := by
+  have h : IsConj σ.1 (finRotate (n + 1)) := by
+    cases n with
+    | zero =>
+      have hσ := @Subsingleton.elim (Equiv.Perm (Fin 1)) _ σ.1 (finRotate 1)
+      rw [hσ]
+    | succ n =>
+      rw [Equiv.Perm.isConj_iff_cycleType_eq,
+        (Equiv.Perm.isCycleOn_univ_iff_cycleType_eq_singleton_card σ.1).1 σ.2,
+        cycleType_finRotate]
+      simp
+  obtain ⟨e, he⟩ := (_root_.isConj_iff).1 h
+  rw [← cycleAssignmentKernelSum_conj K e σ.1, he, cycleAssignmentKernelSum_finRotate_eq_trace]
 
 private noncomputable def fullCycleEquivCycleTypeAddTwo (n : ℕ) :
     {σ : Equiv.Perm (Fin (n + 2)) // σ.IsCycleOn (Set.univ : Set (Fin (n + 2)))} ≃
@@ -195,13 +191,6 @@ private theorem fullCycle_card_add_two (n : ℕ) :
   simpa using
     (Equiv.Perm.card_of_cycleType_singleton (α := Fin (n + 2)) (n := n + 2)
       (by omega) (by simp))
-
-private theorem cycleAssignmentKernelSum_fullCycle_one [CommSemiring R] [DecidableEq ι]
-    (K : Matrix ι ι R)
-    (σ : {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))}) :
-    cycleAssignmentKernelSum K σ.1 = Matrix.trace (K ^ 1) := by
-  rw [show σ.1 = finRotate 1 from Subsingleton.elim _ _]
-  simpa using cycleAssignmentKernelSum_finRotate_eq_trace K 0
 
 private theorem fullCycle_card_one :
     Fintype.card {σ : Equiv.Perm (Fin 1) // σ.IsCycleOn (Set.univ : Set (Fin 1))} = 1 := by
@@ -233,15 +222,11 @@ private theorem assignmentSingleCycleContributionOne_eq_factorial_mul_trace [Com
   cases m with
   | zero => omega
   | succ m =>
+      rw [assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum K _ hm]
+      simp_rw [cycleAssignmentKernelSum_fullCycle]
       cases m with
-      | zero =>
-          rw [assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum K _ (by omega)]
-          simp_rw [cycleAssignmentKernelSum_fullCycle_one]
-          simp [fullCycle_card_one]
-      | succ n =>
-          rw [assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum K _ (by omega)]
-          simp_rw [cycleAssignmentKernelSum_fullCycle_add_two]
-          simp [fullCycle_card_add_two]
+      | zero => simp [fullCycle_card_one]
+      | succ n => simp [fullCycle_card_add_two]
 
 /-- Summing the connected single-cycle contribution over all physical-index assignments gives
 `ζ^(m-1) (m-1)! tr(K^m)` for positive label count `m`. This is the public trace bridge; the raw
