@@ -77,6 +77,7 @@ theorem ExternalInsertionBlockLayout.sourceEquiv_fst
       layout.partition.part e := by
   rfl
 
+open Classical in
 /-- The ordinary partition of all vertices prescribed by the external blocks
 and their interaction fibers. The partition is independent of the labels and pairings. -/
 noncomputable def ExternalInsertionBlockLayout.vertexPartition
