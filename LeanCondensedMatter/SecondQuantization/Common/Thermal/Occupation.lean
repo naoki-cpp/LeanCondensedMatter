@@ -100,7 +100,13 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
             -(s.zetaInt : ℂ) * (q - (s.zetaInt : ℂ)) / q := by
           apply (eq_div_iff hq).2
           rw [sub_mul, inv_mul_cancel₀ hq]
-          cases s <;> (simp; ring)
+          cases s with
+          | boson =>
+            simp only [Statistics.zetaInt_boson, Int.cast_one]
+            ring
+          | fermion =>
+            simp only [Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
+            ring
         simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, freeThermalPairValue,
           ite_true, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
           Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
