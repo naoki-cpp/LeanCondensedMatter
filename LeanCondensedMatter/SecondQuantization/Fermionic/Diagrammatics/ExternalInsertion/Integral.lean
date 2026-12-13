@@ -156,5 +156,67 @@ theorem ExternalInsertionWickDiagram.dysonAmplitude_eq_slotCongr_orderedDysonAmp
       d.orderedDysonAmplitude_slotCongr e ε β hβ g externalTime
         ((Finset.univ : Finset (Fin n)).orderIsoOfFin rfl).toEquiv
 
+open Classical in
+/-- Averaging all labelled interaction orders in a finite family closed
+under interaction-slot relabeling multiplies the canonical diagram sum
+by the interaction factorial. The external labels remain fixed. -/
+theorem sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
+    {K n : ℕ} {D : Type*} [Fintype D]
+    (diagram : D → ExternalInsertionWickDiagram Mode K n)
+    (relabel : (↥(Finset.univ : Finset (Fin n)) ≃
+      ↥(Finset.univ : Finset (Fin n))) → D ≃ D)
+    (hrelabel : ∀ e d, diagram (relabel e d) = (diagram d).slotCongr e)
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
+    (g : QuarticVertexLabel Mode → ℂ)
+    (labels : Fin (2 * K) → Common.FieldLabel Mode)
+    (times : Fin (2 * K) → ℝ) :
+    (∑ d : D, if (diagram d).externalLabel = labels then
+        ∑ order, (diagram d).orderedDysonAmplitude ε β g times order
+      else 0) =
+      (n.factorial : ℂ) *
+        ∑ d : D, if (diagram d).externalLabel = labels then
+          (diagram d).dysonAmplitude ε β g times else 0 := by
+  classical
+  let S : Finset (Fin n) := Finset.univ
+  let canonical : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
+  let A (d : D) (order : Fin S.card ≃ ↥S) : ℂ :=
+    if (diagram d).externalLabel = labels then
+      (diagram d).orderedDysonAmplitude ε β g times order else 0
+  let C (d : D) : ℂ :=
+    if (diagram d).externalLabel = labels then
+      (diagram d).dysonAmplitude ε β g times else 0
+  have horder (order : Fin S.card ≃ ↥S) :
+      (∑ d : D, C d) = ∑ d : D, A d order := by
+    let e := canonical.symm.trans order
+    have he : canonical.trans e = order := by ext i; simp [e]
+    refine Fintype.sum_equiv (relabel e) C (fun d => A d order) ?_
+    intro d
+    dsimp only [C, A]
+    rw [hrelabel, ExternalInsertionDiagram.slotCongr_externalLabel]
+    have hamplitude := (diagram d).dysonAmplitude_eq_slotCongr_orderedDysonAmplitude
+      e ε β hβ g times
+    change _ = ExternalInsertionWickDiagram.orderedDysonAmplitude ((diagram d).slotCongr e)
+      ε β g times (canonical.trans e) at hamplitude
+    rw [he] at hamplitude
+    exact if_congr Iff.rfl hamplitude rfl
+  have hcard : Fintype.card (Fin S.card ≃ ↥S) = n.factorial := by
+    rw [Fintype.card_equiv canonical, Fintype.card_fin]
+    simp [S]
+  calc
+    _ = ∑ d : D, ∑ order : Fin S.card ≃ ↥S, A d order := by
+      apply Finset.sum_congr rfl
+      intro d _
+      by_cases hl : (diagram d).externalLabel = labels
+      · simp only [A, hl, ite_true]
+        apply Finset.sum_congr
+        · ext order
+          exact ⟨fun _ => Finset.mem_univ order, fun _ => Finset.mem_univ order⟩
+        · intro order _; rfl
+      · simp [A, hl]
+    _ = _ := by
+      rw [Finset.sum_comm]
+      simp_rw [← horder]
+      rw [Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul]
+
 end Fermionic
 end SecondQuantization
