@@ -142,7 +142,7 @@ theorem integral_polarPauliOperator_inPlane_eq
     _ = ∫ θ in (0 : ℝ)..(2 * Real.pi), L (H.eval θ) := by
       apply intervalIntegral.integral_congr
       intro θ _
-      change _ = Matrix.toEuclideanCLM (H.eval θ)
+      change _ = (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (H.eval θ)
       simp only [polarPauliOperator, inPlanePauliVertexOperator_eq_matrixOperator, ← map_mul]
       rw [polarPauliMatrix_inPlane_sandwich_eq_harmonics]
     _ = L ((2 * Real.pi : ℝ) • H.constant) := by
