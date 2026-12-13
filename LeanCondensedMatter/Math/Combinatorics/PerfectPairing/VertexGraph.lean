@@ -71,11 +71,11 @@ noncomputable def PairingOn.vertexGraphTransportIso
   toEquiv := f
   map_rel_iff' := by
     intro a b
-    exact (P.transport e.symm).vertexGraph_adj_iff_of_leg_inclusion P vertex' vertex
+    exact ((P.transport e.symm).vertexGraph_adj_iff_of_leg_inclusion P vertex' vertex
       f f.injective e h
       (fun i => by simp only [PairingOn.transport_partner, Equiv.symm_symm,
         Equiv.symm_apply_apply])
-      (fun p _ _ => e.surjective p) a b |>.symm
+      (fun p _ _ => e.surjective p) a b).symm
 
 /-- The vertex graph of the disjoint sum of two pairings is the disjoint graph sum
 when incidence is given by the sum of the two incidence maps. -/
@@ -146,24 +146,16 @@ noncomputable def PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
           e.symm ⟨c, (P c).partner p⟩ := by
       rw [PairingOn.transport_partner, Equiv.apply_symm_apply,
         PairingOn.sigmaCongrRight_partner]
-    constructor
-    · rintro ⟨hne, leg, hsrc, htar⟩
-      obtain ⟨⟨c, p⟩, rfl⟩ := e.symm.surjective leg
-      rw [hv] at hsrc
-      have hs := f.symm.injective hsrc
-      have hcb : c = b := congrArg Sigma.fst hs
-      subst c
-      rw [hp, hv] at htar
-      exact ⟨fun h => hne (congrArg (fun w => f.symm ⟨b, w⟩) h), p,
-        eq_of_heq (Sigma.mk.inj_iff.mp hs).2,
-        eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective htar)).2⟩
-    · rintro ⟨hne, p, hsrc, htar⟩
-      refine ⟨fun h => hne (eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2),
-        e.symm ⟨b, p⟩, ?_, ?_⟩
-      · rw [hv, hsrc]
-        rfl
-      · rw [hp, hv, htar]
-        rfl
+    exact (((PairingOn.sigmaCongrRight P).transport e).vertexGraph_adj_iff_of_leg_inclusion
+      (P b) vertex (localVertex b) (fun w => f.symm ⟨b, w⟩)
+      (fun _ _ h => eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2)
+      (fun p => e.symm ⟨b, p⟩) (hv b) (hp b)
+      (fun leg u h => by
+        obtain ⟨⟨c, p⟩, rfl⟩ := e.symm.surjective leg
+        rw [hv] at h
+        have hcb : c = b := congrArg Sigma.fst (f.symm.injective h)
+        subst c
+        exact ⟨p, rfl⟩) u v).symm
 
 /-- The two incident vertices of a paired leg lie in the same connected component of the pairing
 vertex graph. -/
