@@ -31,7 +31,7 @@ open QuantumTheory.LinearResponse QuantumTheory.Transport
 noncomputable section
 
 /-- Full finite-dimensional fermionic Fock space of the two-site dimer. -/
-abbrev TwoSiteHilbertFock := FiniteLatticeHilbertFock TwoSite
+abbrev TwoSiteHilbertFock := Common.FiniteHilbertFock (Occupation TwoSite)
 
 /-- The dimer hopping amplitudes form a Hermitian one-particle matrix. -/
 theorem twoSiteDimerHopping_hasHermitianAmplitudes (t : ℂ) :

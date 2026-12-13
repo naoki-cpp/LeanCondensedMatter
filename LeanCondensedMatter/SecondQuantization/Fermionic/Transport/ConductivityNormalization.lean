@@ -43,7 +43,7 @@ theorem boundedChargeResponseData_eq_properCurrent
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) :
     ({ measured := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured
        source := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source
-       observableVariation := boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source } : ResponseChannel (FiniteLatticeHilbertFock Site)) =
+       observableVariation := boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source } : ResponseChannel (Common.FiniteHilbertFock (Occupation Site))) =
       ResponseChannel.ofDisplacement hbar (boundedHoppingHamiltonian K)
         (boundedOneBodyOperator ((q : ℂ) • SiteGeometry.directionalPosition geometry measured))
         (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) 1 := by
@@ -78,7 +78,7 @@ theorem boundedChargeResponseData_eq_properCurrent
     simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hc]
   unfold ResponseChannel.ofDisplacement
   simp only [Complex.ofReal_one, one_smul]
-  exact congrArg₂ (fun J C : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site =>
+  exact congrArg₂ (fun J C : Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) =>
     ResponseChannel.mk J (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) C) hJ hC
 
 /-- A finite affine site symmetry preserving the hopping amplitudes constrains
@@ -91,7 +91,7 @@ limit is taken. -/
 theorem finiteTimeGeometricConductivity_linearMixing
     {I : Type*} [Fintype I]
     (volume : PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (geometry : Site → E) (direction : I → E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
@@ -168,7 +168,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
     [LinearOrder X.Site] [Fintype X.Site]
     (g : X.pointGroup (V := V)) (b : OrthonormalBasis I ℝ V)
     (volume : PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock X.Site))
+    (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation X.Site)))
     (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
     (hLift : ∃ s : X.symmetryGroup,

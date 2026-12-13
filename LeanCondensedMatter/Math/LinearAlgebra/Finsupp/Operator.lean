@@ -29,22 +29,53 @@ variable {R ι : Type*} [CommSemiring R]
 noncomputable abbrev matrixUnit (i j : ι) : (ι →₀ R) →ₗ[R] (ι →₀ R) :=
   (Finsupp.lsingle i).comp (Finsupp.lapply j)
 
-/-- Assemble site-dependent internal matrices using the canonical matrix units.
-The labels are supplied by the caller (for a block-diagonal representation,
-distinct site/internal labels must denote distinct modes). This linear construction
-does not select spin, orbital, or any particular internal dimension. -/
-noncomputable def siteMatrixLinear
-    {Site Internal : Type*} [Fintype Site] [Fintype Internal]
-    (label : Site → Internal → ι) :
-    (Site → Matrix Internal Internal R) →ₗ[R] ((ι →₀ R) →ₗ[R] (ι →₀ R)) where
-  toFun S := ∑ x : Site, ∑ a : Internal, ∑ b : Internal,
-    S x a b • matrixUnit (label x a) (label x b)
-  map_add' := by
-    intro S T
-    simp [add_smul, Finset.sum_add_distrib]
-  map_smul' := by
-    intro c S
-    simp [Finset.smul_sum, smul_smul, smul_eq_mul]
+/-- Block-diagonal action on an arbitrary family of finite internal spaces.
+The equivalence identifies each mode with its block and internal label.
+Only the internal index is finite: every basis vector is sent to a finite sum
+inside its own block, so no finiteness or geometry of the block index is needed. -/
+noncomputable def blockDiagonalLinear
+    {Block Internal : Type*} [Fintype Internal]
+    (label : Block × Internal ≃ ι) :
+    (Block → Matrix Internal Internal R) →ₗ[R] ((ι →₀ R) →ₗ[R] (ι →₀ R)) :=
+  (Finsupp.llift (ι →₀ R) R R ι).toLinearMap.comp
+    (LinearMap.pi fun p : ι => ∑ a : Internal,
+      (Finsupp.lsingle (R := R) (label ((label.symm p).1, a))).comp
+        ((Matrix.entryLinearMap R R a (label.symm p).2).comp
+          (LinearMap.proj (R := R) (label.symm p).1)))
+
+/-- A coordinate vector is acted on by its own internal block. -/
+theorem blockDiagonalLinear_single
+    {Block Internal : Type*} [Fintype Internal]
+    (label : Block × Internal ≃ ι) (S : Block → Matrix Internal Internal R)
+    (x : Block) (b : Internal) :
+    blockDiagonalLinear label S (Finsupp.single (label (x, b)) 1) =
+      ∑ a : Internal, Finsupp.single (label (x, a)) (S x a b) := by
+  simp [blockDiagonalLinear, Finsupp.sum_single_index, LinearMap.sum_apply]
+
+/-- Matrix entries of the block-diagonal action, also for infinitely many blocks. -/
+theorem blockDiagonalLinear_entry
+    {Block Internal : Type*} [Fintype Internal] [DecidableEq Block]
+    (label : Block × Internal ≃ ι) (S : Block → Matrix Internal Internal R)
+    (x y : Block) (a b : Internal) :
+    blockDiagonalLinear label S (Finsupp.single (label (y, b)) 1) (label (x, a)) =
+      if x = y then S y a b else 0 := by
+  classical
+  rw [blockDiagonalLinear_single, Finsupp.finsetSum_apply]
+  by_cases h : x = y
+  · subst y
+    rw [ite_eq_left rfl, Finset.sum_eq_single a]
+    · simp
+    · intro c _ hca
+      apply Finsupp.single_eq_of_ne
+      intro he
+      exact hca (congrArg Prod.snd (label.injective he)).symm
+    · simp
+  · rw [ite_eq_right h]
+    apply Finset.sum_eq_zero
+    intro c _
+    apply Finsupp.single_eq_of_ne
+    intro he
+    exact h (congrArg Prod.fst (label.injective he))
 
 /-- Every endomorphism of a finite free module is the sum of its matrix units
 weighted by its coordinate entries. -/

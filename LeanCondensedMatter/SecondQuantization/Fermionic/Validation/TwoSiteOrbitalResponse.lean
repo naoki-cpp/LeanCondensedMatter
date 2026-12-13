@@ -35,7 +35,7 @@ open scoped BigOperators
 noncomputable section
 
 /-- Full finite fermionic Fock space for four spinless orbital modes. -/
-abbrev OrbitalFock := FiniteLatticeHilbertFock (Fin 4)
+abbrev OrbitalFock := Common.FiniteHilbertFock (Occupation (Fin 4))
 
 /-- Four-state one-body matrices are represented by the existing finite-Fock
 second-quantization Lie homomorphism, using canonical matrix units. -/

@@ -176,11 +176,8 @@ reciprocity, and bulk/device limits require additional model-specific hypotheses
 2×2 Hamiltonian and velocity blocks in the one-particle space on a **finite momentum
 grid with two spin modes per sampled momentum**, then constructs the finite fermionic
 Fock Hamiltonian **directly** via `boundedOneBodyOperator`, without a
-fictitious real-space hopping adapter. The shared finite-Fock
-`SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` proves self-adjointness
-for Hermitian coefficient matrices with arbitrary mode assignments; summing these blocks is used by
-`boundedFiniteMomentumBlockOneBody_selfAdjoint` and
-`finiteRashbaMomentumFockHamiltonian_selfAdjoint`. The related
+fictitious real-space hopping adapter. The block-diagonal coordinate entries and `AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix`
+give `finiteRashbaMomentumFockHamiltonian_selfAdjoint` directly from Hermitian momentum blocks. The related
 `SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` also replaces the
 older, repeated proof in `Validation.TwoSiteOrbitalResponse`.
 Its mixed response channel uses the bounded lift of the symmetric velocity/spin product
@@ -334,7 +331,7 @@ separate milestones. Contact terms retain the existing Peierls convention.
 `Models.RashbaExchange.RealSpaceHopping` takes an arbitrary finite spatial
 site type, its coordinate map into the plane, a directed bond table
 `Site → Site → Option (ℝ × ℝ)`, and real onsite energies and exchange
-splittings. The existing `SpinfulLattice.spinfulGeometry` assigns both spin
+splittings. The existing `SpinfulModes.spinfulGeometry` assigns both spin
 modes the same position. For target minus source displacement d, the
 bond block `rashbaBondBlock` is
 

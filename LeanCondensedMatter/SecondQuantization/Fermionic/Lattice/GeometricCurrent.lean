@@ -65,7 +65,7 @@ variable [LinearOrder Site] [Fintype Site]
 /-- Spatial charge current as a real-linear map of the measurement direction. -/
 noncomputable def boundedDirectionalCurrent
     (geometry : Site → E) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
-    (E →ₗ[ℝ] ℝ) →ₗ[ℝ] (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
+    (E →ₗ[ℝ] ℝ) →ₗ[ℝ] (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) :=
   ((QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
     (boundedOneBodyOperator (Site := Site)).toLinearMap).restrictScalars ℝ).comp
     ((LieAlgebra.ad ℝ _ K).comp (SiteGeometry.directionalPosition geometry))
@@ -109,7 +109,7 @@ directions, obtained from the double position commutator. -/
 noncomputable def boundedMixedDirectionalContact
     (geometry : Site → E) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     (E →ₗ[ℝ] ℝ) →ₗ[ℝ] (E →ₗ[ℝ] ℝ) →ₗ[ℝ]
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
+      (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) :=
   let ad := (LieAlgebra.ad ℝ ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))).toLinearMap
   ((ad.compl₁₂ ((ad K).comp (SiteGeometry.directionalPosition geometry))
     (SiteGeometry.directionalPosition geometry)).flip).compr₂
@@ -160,8 +160,8 @@ theorem boundedDirectionalCurrent_siteCovariance
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (e : Equiv.Perm Site)
     (L : E →ₗ[ℝ] E) (a : E)
     (hposition : ∀ x, geometry (e x) = L (geometry x) + a)
-    (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
+    (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
+      (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
@@ -185,8 +185,8 @@ theorem boundedMixedDirectionalContact_siteCovariance
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (e : Equiv.Perm Site)
     (L : E →ₗ[ℝ] E) (a : E)
     (hposition : ∀ x, geometry (e x) = L (geometry x) + a)
-    (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
+    (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
+      (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y))) :
@@ -247,7 +247,7 @@ before the bounded one-body realization. The source is an exact coordinate diffe
 noncomputable def boundedDirectionalPeierlsHamiltonian
     (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (A : ℂ) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
+    Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
   boundedOneBodyOperator
     (K.peierlsDiagonalHamiltonian (fun x => (direction (geometry x) : ℂ)) ℏ q A)
 
@@ -267,7 +267,7 @@ source couples along another direction. -/
 noncomputable def boundedMixedDirectionalPeierlsCurrent
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (A : ℂ) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
+    Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
   boundedDirectionalCurrent geometry ℏ q
     (K.peierlsDiagonalHamiltonian (fun x => (source (geometry x) : ℂ)) ℏ q A) measured
 

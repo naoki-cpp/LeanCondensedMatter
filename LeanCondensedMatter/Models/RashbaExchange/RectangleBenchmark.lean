@@ -17,8 +17,8 @@ spin `σ_z / 2` as in the reference. No bulk or DC limit is taken.
 
 namespace QuantumTheory.Models.RashbaExchange
 
-open QuantumTheory.SpinfulLattice QuantumTheory.LinearResponse
-open SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice SecondQuantization.Fermionic.Transport
+open QuantumTheory.SpinfulModes QuantumTheory.LinearResponse
+open SecondQuantization SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice SecondQuantization.Fermionic.Transport
 open SecondQuantization.Fermionic.AlgebraicFock (finiteSecondQuantization
   finiteSecondQuantization_ofAlgebraic)
 
@@ -32,7 +32,7 @@ namespace RectangleBenchmark
 abbrev Site := RectangularSite 2 3
 
 /-- One-particle Hilbert space including the two spin modes at each spatial site. -/
-abbrev OneParticleSpace := EuclideanSpace ℂ (SpinfulSite Site)
+abbrev OneParticleSpace := EuclideanSpace ℂ (SpinfulMode Site)
 
 /-- Center the open rectangle at (1/2, 1). -/
 def geometry : Site → (ℝ × ℝ) := fun x => (((ofLex x).1.val : ℝ) - 1 / 2, ((ofLex x).2.val : ℝ) - 1)
@@ -41,7 +41,7 @@ def geometry : Site → (ℝ × ℝ) := fun x => (((ofLex x).1.val : ℝ) - 1 / 
 def params : HamiltonianParameters := ⟨1 / 2, 1, 1 / 2⟩
 
 /-- The actual finite Hermitian hopping used in both Hilbert-space realizations. -/
-def hopping : (SpinfulSite Site →₀ ℂ) →ₗ[ℂ] (SpinfulSite Site →₀ ℂ) :=
+def hopping : (SpinfulMode Site →₀ ℂ) →ₗ[ℂ] (SpinfulMode Site →₀ ℂ) :=
   realSpaceRashbaHopping geometry (rectangularRashbaBonds params 1 1)
     (fun _ => 4) (fun _ => 1 / 2)
 
@@ -86,8 +86,8 @@ def conductivityYX : ℂ :=
   QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
     ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
-      (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
-      (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional (7 / 10) (1 / 5))
+      (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation (SpinfulMode Site)))
+      (oneParticleFockState (Site := SpinfulMode Site) ψ)).toNormalizedFunctional (7 / 10) (1 / 5))
 
 /-- The same physical benchmark splits into the one-body conventional spin
 current and torque dipole, each with its own source-induced contact.
@@ -97,7 +97,7 @@ theorem conductivityYX_eq_conventional_add_torque :
     let m := spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z)
     let B := QuantumTheory.PeierlsPhase.peierlsCoupling 1 1 •
       ⁅hopping, SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.fst ℝ ℝ ℝ)⁆
-    let F := boundedOneBodyOperator (Site := SpinfulSite Site)
+    let F := boundedOneBodyOperator (Site := SpinfulMode Site)
     let many := finiteHoppingFreeSystem hopping hopping_isSelfAdjoint 1 (by norm_num)
     let data := EnergyEigenbasisLehmannData.ofSingleOccupied system occupied
     let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
@@ -107,12 +107,12 @@ theorem conductivityYX_eq_conventional_add_torque :
       (ConservationLaw.heisenbergDerivation 1 k X) m)
     let P := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
       X (ConservationLaw.heisenbergDerivation 1 k m))
-    let σ := fun channel : ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Site)) =>
+    let σ := fun channel : ResponseChannel (Common.FiniteHilbertFock (Occupation (SpinfulMode Site))) =>
       QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
         ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1
-          (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
-            (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional (7 / 10) (1 / 5))
+          (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation (SpinfulMode Site)))
+            (oneParticleFockState (Site := SpinfulMode Site) ψ)).toNormalizedFunctional (7 / 10) (1 / 5))
     conductivityYX =
       σ { measured := J hopping, source := F B, observableVariation := J (-B) } +
       σ { measured := P hopping, source := F B, observableVariation := P (-B) } := by
@@ -122,8 +122,8 @@ theorem conductivityYX_eq_conventional_add_torque :
     F.map_smul _ _
   have h := QuantumTheory.Transport.properCurrentConductivity_eq_add
     ⟨6, by norm_num⟩ many
-    (QuantumTheory.pure (H := FiniteLatticeHilbertFock (SpinfulSite Site))
-        (oneParticleFockState (Site := SpinfulSite Site) ψ)).toNormalizedFunctional
+    (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation (SpinfulMode Site)))
+        (oneParticleFockState (Site := SpinfulMode Site) ψ)).toNormalizedFunctional
     F hopping X m B rfl (7 / 10) (1 / 5) (by norm_num)
   have hhbar : many.hbar = 1 := rfl
   change σ (ResponseChannel.ofDisplacement 1 many.hamiltonian.1
@@ -160,7 +160,7 @@ theorem conductivityYX_eq_finiteLehmannTable :
   have hB : finiteSecondQuantization B = boundedDirectionalCurrent
       (spinfulGeometry geometry) 1 1 hopping (LinearMap.fst ℝ ℝ ℝ) := by
     exact (finiteSecondQuantization_ofAlgebraic _).trans
-      (map_smul (boundedOneBodyOperator (Site := SpinfulSite Site)) _ _)
+      (map_smul (boundedOneBodyOperator (Site := SpinfulMode Site)) _ _)
   have hoccupied : data.probability occupied = 1 := by
     simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied]
   have h := displacementConductivity_oneParticleFock_eq_finiteLehmannTable

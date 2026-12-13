@@ -45,13 +45,13 @@ variable {Site : Type*} [LinearOrder Site] [Fintype Site]
 /-- Bounded Peierls-dependent current family on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedPeierlsBondCurrent (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
+    Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
   boundedOneBodyOperator (K.peierlsBondCurrentOperator ℏ q x y A)
 
 /-- Bounded contact operator on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedBondContact (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
+    Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
   boundedOneBodyOperator (K.oneParticleBondContact ℏ q x y)
 
 /-- The bond-level diamagnetic identity survives the canonical bounded one-body realization. -/
@@ -85,8 +85,8 @@ units carries the oriented bond current to the relabeled bond, provided the hopp
 amplitudes are invariant. No independent bond-current covariance is assumed. -/
 theorem boundedBondCurrent_siteCovariance
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (e : Equiv.Perm Site)
-    (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
+    (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
+      (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
@@ -99,8 +99,8 @@ theorem boundedBondCurrent_siteCovariance
 hopping orientations, without assuming the contact transformation separately. -/
 theorem boundedBondContact_siteCovariance
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (e : Equiv.Perm Site)
-    (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
+    (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
+      (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
     (hK : ∀ x y, K.amplitude (e x) (e y) = K.amplitude x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
