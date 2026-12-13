@@ -402,38 +402,32 @@ theorem ExternalInsertionDiagram.restrictComponent_preconnected
       rw [d.componentDiagramLeg_interaction, externalInsertionVertexOfLeg_interactionLeg,
         externalInsertionVertexOfLeg_interactionLeg]
       rfl
-  let lift (p : {i : Fin (2 * (2 * S.card + E)) //
-      externalInsertionVertexOfLeg i ∈ (↑B.1 : Set (ExternalInsertionVertex E S))}) :=
-    d.componentBlockLegEquiv B ⟨p.1, (d.legInComponent_iff_vertex_mem B.2 p.1).2 p.2⟩
-  have hlift (p : {i : Fin (2 * (2 * S.card + E)) //
-      externalInsertionVertexOfLeg i ∈ (↑B.1 : Set (ExternalInsertionVertex E S))}) :
-      d.componentDiagramLeg B (lift p) = p.1 :=
-    congrArg Subtype.val ((d.componentBlockLegEquiv B).symm_apply_apply _)
-  let hom : SimpleGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S)) d.vertexGraph →g
-      (d.restrictComponent B).vertexGraph :=
-    d.pairing.vertexGraphInduceHom (d.restrictComponent B).pairing
-      externalInsertionVertexOfLeg externalInsertionVertexOfLeg _ vEquiv.symm
-      vEquiv.symm.injective lift
-      (fun p => by
-        apply vEquiv.injective
-        apply Subtype.ext
-        rw [hv, hlift, Equiv.apply_symm_apply])
-      (fun p hp => by
-        apply (d.componentBlockLegEquiv B).symm.injective
-        apply Subtype.ext
-        change d.componentDiagramLeg B ((d.restrictComponent B).pairing.partner (lift p)) =
-          d.componentDiagramLeg B (lift ⟨d.pairing.partner p.1, hp⟩)
-        rw [d.componentDiagramLeg_restrictComponent_pairing_partner, hlift, hlift])
+  let iso : (d.restrictComponent B).vertexGraph ≃g
+      SimpleGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S)) d.vertexGraph :=
+    { toEquiv := vEquiv
+      map_rel_iff' := by
+        intro u v
+        exact (d.pairing.vertexGraph_adj_iff_of_leg_inclusion
+          (d.restrictComponent B).pairing externalInsertionVertexOfLeg externalInsertionVertexOfLeg
+          (fun x => (vEquiv x).1)
+          (fun _ _ h => vEquiv.injective (Subtype.ext h))
+          (d.componentDiagramLeg B) (fun i => (hv i).symm)
+          (fun i => (d.componentDiagramLeg_restrictComponent_pairing_partner B i).symm)
+          (fun p x hp => by
+            have hm : externalInsertionVertexOfLeg p ∈ B.1 := by
+              rw [hp]
+              exact (vEquiv x).2
+            let l := (⟨p, (d.legInComponent_iff_vertex_mem B.2 p).2 hm⟩ :
+              {i // d.legInComponent B.1 i})
+            exact ⟨d.componentBlockLegEquiv B l,
+              congrArg Subtype.val ((d.componentBlockLegEquiv B).symm_apply_apply l)⟩)
+          u v).symm }
   obtain ⟨w, _, hw⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
   have hc : (SimpleGraph.induce (↑B.1 : Set (ExternalInsertionVertex E S))
       d.vertexGraph).Connected := by
     rw [← hw]
     exact d.vertexGraph.connected_induce_componentBlock w
-  intro u v
-  have h := (hc.preconnected (vEquiv u) (vEquiv v)).map hom
-  change (d.restrictComponent B).vertexGraph.Reachable
-    (vEquiv.symm (vEquiv u)) (vEquiv.symm (vEquiv v)) at h
-  simpa only [Equiv.symm_apply_apply] using h
+  exact iso.preconnected_iff.mpr hc.preconnected
 
 /-- The component-local leg embeddings, taken over every connected component, form the canonical
 order-preserving family shuffle onto the full ambient flattened-leg enumeration. -/

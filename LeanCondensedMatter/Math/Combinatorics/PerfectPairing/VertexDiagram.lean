@@ -393,28 +393,13 @@ theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
         ⟨u.1, d.vertexGraph.componentPartitionOn.le hB u.2⟩
         ⟨v.1, d.vertexGraph.componentPartitionOn.le hB v.2⟩ := by
   let h := d.vertexGraph.componentPartitionOn.le hB
-  let f : ↥B → ↥S := fun x => ⟨x.1, h x.2⟩
-  have hf : Function.Injective f := fun _ _ he => Subtype.ext (congrArg (fun x : ↥S => x.1) he)
-  change (d.restrictComponent hB).vertexGraph.Adj u v ↔ d.vertexGraph.Adj (f u) (f v)
-  constructor
-  · rintro ⟨hne, p, hp, hq⟩
-    refine ⟨fun he => hne (hf he), d.includeLeg h p, congrArg f hp, ?_⟩
-    rw [d.restrictComponent_partner hB]
-    exact congrArg f hq
-  · rintro ⟨hne, p, hp, hq⟩
-    have hpB : p.1.1 ∈ B := by
-      rw [hp]
-      exact u.2
-    let q : Σ x : ↥B, Leg ((d.restrictComponent hB).vertexLabel x) :=
-      ⟨⟨p.1.1, hpB⟩, p.2⟩
-    have he : d.includeLeg h q = p := by cases p; rfl
-    refine ⟨fun huv => hne (congrArg f huv), q, ?_, ?_⟩
-    · apply hf
-      exact (congrArg Sigma.fst he).trans hp
-    · apply hf
-      change (d.includeLeg h ((d.restrictComponent hB).pairing.partner q)).1 = f v
-      rw [← d.restrictComponent_partner hB, he]
-      exact hq
+  exact d.pairing.vertexGraph_adj_iff_of_leg_inclusion (d.restrictComponent hB).pairing
+    Sigma.fst Sigma.fst (fun x => ⟨x.1, h x.2⟩)
+    (fun _ _ he => Subtype.ext (congrArg (fun x : ↥S => x.1) he))
+    (d.includeLeg h) (fun _ => rfl) (d.restrictComponent_partner hB)
+    (fun p x hp => by
+      have hpB : p.1.1 ∈ B := by rw [hp]; exact x.2
+      exact ⟨⟨⟨p.1.1, hpB⟩, p.2⟩, by cases p; rfl⟩) u v
 
 /-- Restriction to a connected-component block is connected. This applies
 also to an isolated zero-leg vertex. -/
