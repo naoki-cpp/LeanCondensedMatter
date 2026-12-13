@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
@@ -46,8 +47,12 @@ theorem norm_targetCenteredZeroTemperatureInterbandBastinPairIntegral_radial_le
   exact norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
     (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
     radius broadening (radialInterbandSpectatorUniformBound e v m radius)
-    (currentBandBlockTrace 0 1 (oppositeBand band) band e v m p 0)
-    (currentBandBlockTrace 1 0 (oppositeBand band) band e v m p 0)
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator band v m p 0) (currentOperator 0 e v)
+      (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 1 e v))
+    (Algebra.projectorBlockTrace ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (bandProjectorOperator band v m p 0) (currentOperator 1 e v)
+      (bandProjectorOperator (oppositeBand band) v m p 0) (currentOperator 0 e v))
     (fun offset => (zeroTemperatureOccupation fermiEnergy
       (bandEnergy band v m p 0 + offset) : ℂ))
     hradiusPos.le hbroadening (radialInterbandSpectatorUniformBound_nonneg e v m radius)
