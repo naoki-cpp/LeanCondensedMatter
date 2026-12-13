@@ -79,33 +79,13 @@ theorem massiveDiracRadialFourierUVCenter_scale_velocity
     exact div_ne_zero hcenter (pow_ne_zero 2 hv)
   have hvel := massiveDiracRadialFourier_tendsto_uvValue_center
     v c center hv hc hcenter
-  have hunit :
-      Filter.Tendsto
-        (fun b : ℝ => ∫ p in (0 : ℝ)..b,
-          (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
-            (center / (v : ℂ) ^ 2 - ((p ^ 2 : ℝ) : ℂ))⁻¹)
-        Filter.atTop
-        (nhds (massiveDiracRadialFourierUVCenter
-          1 c (center / (v : ℂ) ^ 2))) := by
-    simpa only [one_pow, one_mul] using
-      (massiveDiracRadialFourier_tendsto_uvValue_center
-        (1 : ℝ) c (center / (v : ℂ) ^ 2)
-        (by norm_num) hc hcenter')
-  have hscaled :=
-    hunit.const_mul (((v : ℂ) ^ 2)⁻¹)
-  have heq (b : ℝ) :
-      (∫ p in (0 : ℝ)..b,
-        (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
-          (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) =
-      ((v : ℂ) ^ 2)⁻¹ *
-        (∫ p in (0 : ℝ)..b,
-          (p : ℂ) * polarFourierZerothAngularKernel (p * c) *
-            (center / (v : ℂ) ^ 2 - ((p ^ 2 : ℝ) : ℂ))⁻¹) := by
-    simpa only [polarFourierZerothAngularKernel_eq_besselJ] using
-      (massiveDiracRadialBesselJ_integral_scale_velocity
-        v c b center hv)
-  exact tendsto_nhds_unique
-    hvel (hscaled.congr' (Filter.Eventually.of_forall fun b => (heq b).symm))
+  have hunit := massiveDiracRadialFourier_tendsto_uvValue_center
+    1 c (center / (v : ℂ) ^ 2) one_ne_zero hc hcenter'
+  apply tendsto_nhds_unique hvel
+  refine (hunit.const_mul (((v : ℂ) ^ 2)⁻¹)).congr' (Filter.Eventually.of_forall ?_)
+  intro b
+  simpa only [one_pow, one_mul, polarFourierZerothAngularKernel_eq_besselJ] using
+    (massiveDiracRadialBesselJ_integral_scale_velocity v c b center hv).symm
 
 end
 
@@ -223,27 +203,14 @@ theorem massiveDiracUpperHalfPlaneHankelTransform_of_unitVelocity
   refine ⟨hv, ?_⟩
   intro radius center hr him
   have hcenter : center ≠ 0 := by
-    intro heq
-    have hzero := congrArg Complex.im heq
-    simp only [Complex.zero_im] at hzero
-    exact (ne_of_gt him) hzero
+    rintro rfl
+    exact lt_irrefl _ him
   have hnormalized : 0 < (center / (v : ℂ) ^ 2).im := by
     rw [massiveDiracRadial_center_div_velocity_sq_im]
     exact div_pos him (sq_pos_of_ne_zero hv)
-  calc
-    massiveDiracRadialFourierUVCenter v radius center =
-        ((v : ℂ) ^ 2)⁻¹ *
-          massiveDiracRadialFourierUVCenter 1 radius
-            (center / (v : ℂ) ^ 2) :=
-      massiveDiracRadialFourierUVCenter_scale_velocity
-        v radius center hv (ne_of_gt hr) (ne_of_gt him)
-    _ = ((v : ℂ) ^ 2)⁻¹ *
-          massiveDiracRadialOutgoingHankelCandidate 1 radius
-            (center / (v : ℂ) ^ 2) := by
-      rw [hunit.2 radius (center / (v : ℂ) ^ 2) hr hnormalized]
-    _ = massiveDiracRadialOutgoingHankelCandidate v radius center :=
-      (massiveDiracRadialOutgoingHankelCandidate_scale_velocity
-        v radius center hv hcenter).symm
+  rw [massiveDiracRadialFourierUVCenter_scale_velocity v radius center hv hr.ne' him.ne',
+    massiveDiracRadialOutgoingHankelCandidate_scale_velocity v radius center hv hcenter,
+    hunit.2 radius (center / (v : ℂ) ^ 2) hr hnormalized]
 
 end
 
