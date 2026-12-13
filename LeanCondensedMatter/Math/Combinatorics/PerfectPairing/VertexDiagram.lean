@@ -395,7 +395,7 @@ theorem restrictComponent_adj_iff (d : VertexDiagram Leg S) {B : Finset α}
   let h := d.vertexGraph.componentPartitionOn.le hB
   exact d.pairing.vertexGraph_adj_iff_of_leg_inclusion (d.restrictComponent hB).pairing
     Sigma.fst Sigma.fst (fun x => ⟨x.1, h x.2⟩)
-    (fun _ _ he => Subtype.ext (congrArg Subtype.val he))
+    (fun _ _ he => Subtype.ext (congrArg (fun x : ↥S => x.1) he))
     (d.includeLeg h) (fun _ => rfl) (d.restrictComponent_partner hB)
     (fun p x hp => by
       have hpB : p.1.1 ∈ B := by rw [hp]; exact x.2
