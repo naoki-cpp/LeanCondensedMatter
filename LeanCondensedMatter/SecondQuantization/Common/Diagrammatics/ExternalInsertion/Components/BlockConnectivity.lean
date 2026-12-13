@@ -275,23 +275,5 @@ theorem ExternalInsertion.assembleDiagram_restrictComponent_heq_local
 
 end
 
-/-- Canonical increasing interaction-slot standardization respects
-heterogeneous equality of diagrams with equal external-pair counts and interaction supports. -/
-theorem ExternalInsertionDiagram.standardSlotCongr_heq
-    {ExternalLabel InternalLabel : Type*} {E₁ E₂ n : ℕ}
-    {S₁ S₂ : Finset (Fin n)}
-    (hE : E₁ = E₂) (hS : S₁ = S₂)
-    (p : ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁)
-    (q : ExternalInsertionDiagram ExternalLabel InternalLabel E₂ n S₂)
-    (hp : HEq p q) :
-    HEq (p.slotCongr (Combinatorics.standardSlotEquiv S₁))
-      (q.slotCongr (Combinatorics.standardSlotEquiv S₂)) := by
-  cases hE
-  cases hS
-  exact heq_of_eq (congrArg
-    (fun d : ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁ =>
-      d.slotCongr (Combinatorics.standardSlotEquiv S₁)) (eq_of_heq hp))
-
-
 end Common
 end SecondQuantization
