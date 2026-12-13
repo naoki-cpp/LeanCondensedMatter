@@ -243,7 +243,7 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
     _ = ∑ z : Y, localWeight z.2.1 z.2.2 := by
       refine Fintype.sum_equiv (e.trans f) _ _ (fun d => ?_)
       have hd := congrArg (fun z => z.1.1) (e.symm_apply_apply d)
-      change (L (e d).1.2).assembleDiagram Finset.univ
+      change ExternalInsertion.assembleDiagram π heven (e d).1.2 Finset.univ
         (fun B => ((e d).2 B).1) = d.1.1 at hd
       change weight d = localWeight (e d).1.2 (e d).2
       let τ := (e d).1.2
