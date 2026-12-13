@@ -3323,6 +3323,16 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.SpinPumping",
+      "sourceFile": "LeanCondensedMatter/Models/SpinPumping.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D",
+        "LeanCondensedMatter.QuantumTheory.SpinHalf",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Models",
       "sourceFile": "LeanCondensedMatter/Models.lean",
       "imports": [
@@ -3340,7 +3350,8 @@
         "LeanCondensedMatter.Models.OrbitalTransport.Finite",
         "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
         "LeanCondensedMatter.Models.Parabolic2DEG",
-        "LeanCondensedMatter.Models.RashbaExchange"
+        "LeanCondensedMatter.Models.RashbaExchange",
+        "LeanCondensedMatter.Models.SpinPumping"
       ],
       "externalImportCount": 0
     },

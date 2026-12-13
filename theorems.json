@@ -6968,7 +6968,11 @@
   {
     "terminal": false,
     "statement": "∀ {n k : ℕ} (i : Fin n) (j : Fin k), ↑i * k + ↑j < n * k",
-    "standardAxioms": [],
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "soleCompiledConsumerPrivate": false,
     "singleCompiledConsumer": false,
     "simpLemma": false,
@@ -6995,7 +6999,11 @@
       "_private.LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block.0.Combinatorics.FiniteIndex.blockEquiv_reconstruct_val"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
     "replacementCandidateCount": 0,
@@ -25200,7 +25208,8 @@
       "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_internalOperator_eq_internal",
       "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_localization_eq_spatial",
       "QuantumMechanics.SingleParticle.Continuum.schwartzComponentCurrent_eq_velocity_comp_internalOperator",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current"
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current",
+      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -25209,9 +25218,10 @@
       "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_internalOperator_eq_internal",
       "QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.lie_hamiltonian_localization_eq_spatial",
       "QuantumMechanics.SingleParticle.Continuum.schwartzComponentCurrent_eq_velocity_comp_internalOperator",
-      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current"
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current",
+      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34787,7 +34797,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] (R : D → ↥L) (T : D → Matrix A A ℂ) (rev : Equiv.Perm D),\n  (∀ (d : D), R (rev d) = -R d) →\n    (∀ (d : D) (a b : A), T (rev d) a b = star (T d b a)) → ∀ (k : V), (Crystal.periodicBlochMatrix R T k).IsHermitian",
+    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] (R : D → ↥L) (T : D → Matrix A A ℂ) (rev : Equiv.Perm D),\n  (∀ (d : D), R (rev d) = -R d) →\n    (∀ (d : D), T (rev d) = (T d).conjTranspose) → ∀ (k : V), (Crystal.periodicBlochMatrix R T k).IsHermitian",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -53937,7 +53947,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {ι : Type u_1} [inst : Fintype ι] (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial) (internalH Q : Matrix ι ι ℂ),\n  QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ\n      (QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH)\n      SchwartzComponents1D.multiplicationLinear (FiniteComponents.internalOperator Q) =\n    (ConservationLaw.localizedQuantityFunctional SchwartzComponents1D.multiplicationLinear)\n        ((QuantumTheory.ConservationLaw.conventionalCurrent\n            (QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.velocityOperator ℏ κ))\n          (FiniteComponents.internalOperator Q)) ∘ₗ\n      SchwartzKinetic1D.derivative",
     "standardAxioms": [
       "Classical.choice",
@@ -53945,7 +53955,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -53956,7 +53966,9 @@
     "docString": "The conventional current represents the transport of an arbitrary constant internal matrix.\nThe scalar localizer commutes with the internal action, while the Hamiltonian need not.\nThis is a transport identity, not a source-free conservation claim.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent"
+    ],
     "dependencies": [
       "ConservationLaw.localizationCorrectionCurrentFlux_eq_zero_of_commutes",
       "ConservationLaw.nestedSymmetrizedCurrentFlux_eq_comp",
@@ -53966,8 +53978,10 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -93581,6 +93595,175 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (kinetic : SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2)) (Jex : ℝ)\n  (m₀ δm : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial) (c : ℂ),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) (m₀ + c • δm)) =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n        (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m₀) -\n      c •\n        SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n          ((QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) δm)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.SpinPumping.dGamma_exchangeHamiltonian_add_smul",
+    "module": "LeanCondensedMatter.Models.SpinPumping",
+    "externalAxioms": [],
+    "docString": "The signed perturbation of (S1) lifts by linearity of the existing\nalgebraic second quantization, with no boundedness or dimension hypothesis\non its one-particle domain. No separate Fock Hamiltonian wrapper is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (ℏ κ Jex : ℝ) (potential : SchwartzComponents1D.Spatial) (internalH : InternalSpace.PauliMatrix)\n  (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial) (component : QuantumTheory.SpinHalf.SpinSpace)\n  (f : SchwartzComponents1D.Spatial),\n  SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      ((QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ\n          (QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.hamiltonian κ potential internalH -\n            (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m)\n          SchwartzComponents1D.multiplicationLinear\n          (FiniteComponents.internalOperator ((QuantumTheory.SpinHalf.spinMatrix ℏ) component)))\n        f) =\n    SecondQuantization.Fermionic.AlgebraicFock.dGamma (SchwartzComponents1D.State (Fin 2))\n      (((ConservationLaw.localizedQuantityFunctional SchwartzComponents1D.multiplicationLinear)\n          ((QuantumTheory.ConservationLaw.conventionalCurrent\n              (QuantumMechanics.SingleParticle.Continuum.SchwartzComponentSchrodinger1D.velocityOperator ℏ κ))\n            (FiniteComponents.internalOperator ((QuantumTheory.SpinHalf.spinMatrix ℏ) component))))\n        (SchwartzKinetic1D.derivative f))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent",
+    "module": "LeanCondensedMatter.Models.SpinPumping",
+    "externalAxioms": [],
+    "docString": "The direct continuum spin-transport identity also holds for the\nexchange Hamiltonian. Its smeared current on exact\ndifferentials is lifted to the full algebraic Fock space by the existing\nlinear second quantization. No new spin-current density is introduced.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumMechanics.SingleParticle.Continuum.schwartzComponentTransport_eq_current",
+      "QuantumTheory.Models.SpinPumping.exchange_heisenbergTransportFunctional_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (Jex : ℝ) (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial) (f : SchwartzComponents1D.Spatial),\n  ⁅(QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m, SchwartzComponents1D.multiplicationOperator f⁆ = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero",
+    "module": "LeanCondensedMatter.Models.SpinPumping",
+    "externalAxioms": [],
+    "docString": "Scalar localization commutes with a spatially varying exchange matrix.\nThis is a multiplication-operator identity on the common continuum domain;\nit does not require constant magnetization or a finite number of modes.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.SpinPumping.exchange_heisenbergTransportFunctional_eq"
+    ],
+    "dependencies": [
+      "FiniteComponents.lie_compLeft_internalOperator_eq_zero",
+      "_private.LeanCondensedMatter.Models.SpinPumping.0.QuantumTheory.Models.SpinPumping.exchangeCoupling_apply",
+      "_private.LeanCondensedMatter.Models.SpinPumping.0.QuantumTheory.Models.SpinPumping.sum_mul_commutes"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.SpinPumping.exchange_heisenbergTransportFunctional_eq"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (kinetic : SchwartzComponents1D.State (Fin 2) →ₗ[ℂ] SchwartzComponents1D.State (Fin 2)) (ℏ Jex : ℝ)\n  (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial) (component : QuantumTheory.SpinHalf.SpinSpace),\n  QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ\n      (kinetic - (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m) SchwartzComponents1D.multiplicationLinear\n      (FiniteComponents.internalOperator ((QuantumTheory.SpinHalf.spinMatrix ℏ) component)) =\n    QuantumTheory.ConservationLaw.heisenbergTransportFunctional ℏ kinetic SchwartzComponents1D.multiplicationLinear\n      (FiniteComponents.internalOperator ((QuantumTheory.SpinHalf.spinMatrix ℏ) component))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.SpinPumping.exchange_heisenbergTransportFunctional_eq",
+    "module": "LeanCondensedMatter.Models.SpinPumping",
+    "externalAxioms": [],
+    "docString": "The intrinsic localized transport, not the entire spin evolution,\nis unchanged by the local exchange field. The exchange torque may remain.\nThe result applies to arbitrary kinetic operators on the common domain.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -181158,6 +181341,90 @@
       "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDisplacement_eq"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (Jex : ℝ) (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial),\n  (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m =\n    ∑ a,\n      SchwartzComponents1D.multiplicationOperator (m a) *\n        FiniteComponents.internalOperator\n          ((QuantumTheory.SpinHalf.spinMatrix (2 * Jex)) (QuantumTheory.SpinHalf.cartesianBasisVector a))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.SpinPumping.0.QuantumTheory.Models.SpinPumping.exchangeCoupling_apply",
+    "module": "LeanCondensedMatter.Models.SpinPumping",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {ι : Type u_1} {A : Type u_2} [inst : Fintype ι] [inst_1 : Ring A] (X Y : ι → A) (Z : A),\n  (∀ (a : ι), X a * Z = Z * X a) → (∀ (a : ι), Y a * Z = Z * Y a) → (∑ a, X a * Y a) * Z = Z * ∑ a, X a * Y a",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.SpinPumping.0.QuantumTheory.Models.SpinPumping.sum_mul_commutes",
+    "module": "LeanCondensedMatter.Models.SpinPumping",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
