@@ -116,16 +116,9 @@ theorem isQuarterTurnInvariant_iff_isPlanarIsotropic
   constructor
   · intro h
     dsimp [IsQuarterTurnInvariant] at h
-    have h00 : conductivity.component 1 1 = conductivity.component 0 0 := by
-      simpa [Fin.sum_univ_two] using h 0 0
-    have h01 : -conductivity.component 1 0 = conductivity.component 0 1 := by
-      simpa [Fin.sum_univ_two] using h 0 1
     constructor
-    · exact h00
-    · calc
-        conductivity.component 1 0 =
-            -(-conductivity.component 1 0) := by ring
-        _ = -conductivity.component 0 1 := by rw [h01]
+    · simpa [Fin.sum_univ_two] using h 0 0
+    · simpa [Fin.sum_univ_two] using (h 1 0).symm
   · rintro ⟨hdiag, hoffdiag⟩
     dsimp [IsQuarterTurnInvariant]
     intro i j
@@ -139,9 +132,7 @@ theorem symmetricComponent_zero_one_eq_zero_of_isQuarterTurnInvariant
     (h : conductivity.IsQuarterTurnInvariant) :
     conductivity.symmetricComponent 0 1 = 0 := by
   have hiso := (isQuarterTurnInvariant_iff_isPlanarIsotropic conductivity).mp h
-  change (conductivity.component 0 1 + conductivity.component 1 0) / 2 = 0
-  rw [hiso.2]
-  ring
+  simp [symmetricComponent, hiso.2]
 
 /-- Quarter-turn symmetry makes the two in-plane longitudinal
 conductivities equal, independently of the Hall part. -/
@@ -176,9 +167,8 @@ theorem symmetricComponent_reverse {M : Type*}
     (m : M) (i j : ι) :
     (conductivity m).symmetricComponent i j =
       (conductivity (reverse m)).symmetricComponent i j := by
-  unfold symmetricComponent
-  rw [hreciprocal m i j, hreciprocal m j i]
-  ring
+  simpa only [symmetricComponent, hreciprocal m i j, hreciprocal m j i] using
+    symmetricComponent_swap (conductivity (reverse m)) i j
 
 /-- Conditional Onsager reciprocity makes Hall conductivity odd under reversal. -/
 theorem hallComponent_reverse {M : Type*}
@@ -187,9 +177,8 @@ theorem hallComponent_reverse {M : Type*}
     (m : M) (i j : ι) :
     (conductivity m).hallComponent i j =
       -(conductivity (reverse m)).hallComponent i j := by
-  unfold hallComponent
-  rw [hreciprocal m i j, hreciprocal m j i]
-  ring
+  simpa only [hallComponent, hreciprocal m i j, hreciprocal m j i] using
+    hallComponent_swap (conductivity (reverse m)) i j
 
 /-- A diagonal (longitudinal) conductivity is even under Onsager reversal. -/
 theorem longitudinal_reverse {M : Type*}
