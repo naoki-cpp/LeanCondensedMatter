@@ -154,44 +154,33 @@ theorem sphericalAverage_evenQuarticPolynomial (r a b c d e f : ℝ) :
 /-- The normalized spherical fourth moment of any Cartesian coordinate is `r⁴/5`. -/
 theorem sphericalAverage_coordinate_four (i : Fin 3) (r : ℝ) :
     sphericalAverage r (fun k => k i ^ 4) = r ^ 4 / 5 := by
-  fin_cases i
-  · convert sphericalAverage_evenQuarticPolynomial r 1 0 0 0 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 1 0 0 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 1 0 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-
+  have h0 := sphericalAverage_evenQuarticPolynomial r 1 0 0 0 0 0
+  have h1 := sphericalAverage_evenQuarticPolynomial r 0 1 0 0 0 0
+  have h2 := sphericalAverage_evenQuarticPolynomial r 0 0 1 0 0 0
+  unfold evenQuarticPolynomial at h0 h1 h2
+  fin_cases i <;> simp_all
 
 /-- The normalized mixed spherical fourth moment for distinct coordinates is `r⁴/15`. -/
 theorem sphericalAverage_coordinate_sq_mul_coordinate_sq (i j : Fin 3)
     (hij : i ≠ j) (r : ℝ) :
     sphericalAverage r (fun k => k i ^ 2 * k j ^ 2) = r ^ 4 / 15 := by
+  have h01 := sphericalAverage_evenQuarticPolynomial r 0 0 0 1 0 0
+  have h02 := sphericalAverage_evenQuarticPolynomial r 0 0 0 0 1 0
+  have h12 := sphericalAverage_evenQuarticPolynomial r 0 0 0 0 0 1
+  unfold evenQuarticPolynomial at h01 h02 h12
+  simp only [zero_mul, one_mul, add_zero, zero_add, mul_zero, mul_one] at h01 h02 h12
   fin_cases i <;> fin_cases j
   · exact (hij rfl).elim
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 1 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 0 1 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 1 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]; ring
-    · ring
+  · exact h01
+  · exact h02
+  · conv_lhs => arg 2; ext k; rw [mul_comm]
+    exact h01
   · exact (hij rfl).elim
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 0 0 1 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 0 1 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]; ring
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 0 0 1 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]; ring
-    · ring
+  · exact h12
+  · conv_lhs => arg 2; ext k; rw [mul_comm]
+    exact h02
+  · conv_lhs => arg 2; ext k; rw [mul_comm]
+    exact h12
   · exact (hij rfl).elim
-
 
 end SphericalMoments
