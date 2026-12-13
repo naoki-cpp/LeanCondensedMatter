@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
-import LeanCondensedMatter.QuantumTheory.SpinfulLattice
+import LeanCondensedMatter.QuantumTheory.SpinfulModes
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
@@ -13,7 +13,7 @@ set_option linter.style.header false
 
 A finite index set supplies explicitly selected physical two-momenta. At each momentum the
 one-particle Hamiltonian and in-plane velocity are the actual Rashba-exchange Pauli matrices.
-Their block-diagonal direct sum acts on `SpinfulSite Grid`, whose mode type includes the spin
+Their block-diagonal direct sum acts on `SpinfulMode Grid`, whose mode type includes the spin
 index. The canonical bounded one-body second-quantization lift produces full-Fock operators;
 the measured conventional spin current is the bounded lift of the symmetrized velocity/spin product
 and the electric source is the bounded lift of the signed charge velocity `q v_j`.
@@ -28,27 +28,19 @@ proper/torque-dipole current.
 
 namespace QuantumTheory.Models.RashbaExchange
 
-open QuantumTheory.SpinfulLattice
+open QuantumTheory.SpinfulModes
 open QuantumTheory.LinearResponse
-open SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice
+open SecondQuantization SecondQuantization.Fermionic SecondQuantization.Fermionic.Lattice
 
 noncomputable section
 
 variable {Grid : Type*} [LinearOrder Grid] [Fintype Grid]
 
-/-- Direct sum of arbitrary internal 2×2 matrices over a finite momentum grid. The
-operator is diagonal in the momentum label, but not necessarily in the spin index. -/
-noncomputable def finiteMomentumBlockOneBody
-    (blocks : Grid → InternalSpace.PauliMatrix) :
-    (SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ) :=
-  ∑ k : Grid, ∑ a : Fin 2, ∑ b : Fin 2,
-    blocks k a b • Finsupp.matrixUnit (spinfulSite k a) (spinfulSite k b)
-
 /-- A finite grid of clean Rashba-exchange Hamiltonian blocks. -/
 noncomputable def finiteRashbaMomentumHamiltonian
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ) :
-    (SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ) :=
-  finiteMomentumBlockOneBody (fun k =>
+    (SpinfulMode Grid →₀ ℂ) →ₗ[ℂ] (SpinfulMode Grid →₀ ℂ) :=
+  Finsupp.blockDiagonalLinear (toLex : Grid × Fin 2 ≃ SpinfulMode Grid) (fun k =>
     hamiltonian params (momentum k).1 (momentum k).2)
 
 /-- Directional velocity obtained from the momentum derivative of the Rashba Hamiltonian,
@@ -56,36 +48,37 @@ with exactly the same finite momentum blocks as the Hamiltonian. -/
 noncomputable def finiteRashbaMomentumVelocity
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ)
     (direction : Fin 2) :
-    (SpinfulSite Grid →₀ ℂ) →ₗ[ℂ] (SpinfulSite Grid →₀ ℂ) :=
-  finiteMomentumBlockOneBody (fun k =>
+    (SpinfulMode Grid →₀ ℂ) →ₗ[ℂ] (SpinfulMode Grid →₀ ℂ) :=
+  Finsupp.blockDiagonalLinear (toLex : Grid × Fin 2 ≃ SpinfulMode Grid) (fun k =>
     velocityOperator params direction (momentum k).1 (momentum k).2)
 
 /-- The canonical finite-Hilbert second quantization of block-diagonal
 one-particle matrices expands into the same bounded matrix units. -/
 theorem boundedFiniteMomentumBlockOneBody_eq_sum
     (blocks : Grid → InternalSpace.PauliMatrix) :
-    boundedOneBodyOperator (finiteMomentumBlockOneBody blocks) =
+    boundedOneBodyOperator (Finsupp.blockDiagonalLinear (toLex : Grid × Fin 2 ≃ SpinfulMode Grid) blocks) =
       ∑ k : Grid, ∑ a : Fin 2, ∑ b : Fin 2,
-        blocks k a b • boundedOneBodyOperator (Finsupp.matrixUnit (spinfulSite k a) (spinfulSite k b)) := by
-  simp only [finiteMomentumBlockOneBody, map_sum, map_smul]
+        blocks k a b • boundedOneBodyOperator (Finsupp.matrixUnit (spinfulMode k a) (spinfulMode k b)) := by
+  rw [Finsupp.blockDiagonalLinear_eq_sum]
+  simp only [map_sum, map_smul, spinfulMode]
 
 /-- Hermitian momentum blocks yield a self-adjoint full-Fock observable
 by the shared bounded matrix-unit theorem. -/
 theorem boundedFiniteMomentumBlockOneBody_selfAdjoint
     (blocks : Grid → InternalSpace.PauliMatrix)
     (hblocks : ∀ k, (blocks k).IsHermitian) :
-    IsSelfAdjoint (boundedOneBodyOperator (finiteMomentumBlockOneBody blocks)) := by
+    IsSelfAdjoint (boundedOneBodyOperator (Finsupp.blockDiagonalLinear (toLex : Grid × Fin 2 ≃ SpinfulMode Grid) blocks)) := by
   rw [boundedFiniteMomentumBlockOneBody_eq_sum]
   apply isSelfAdjoint_sum
   intro k _
-  exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit (spinfulSite k) (blocks k) (hblocks k)
+  exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit (spinfulMode k) (blocks k) (hblocks k)
 
 /-- The full-Fock Rashba Hamiltonian is the direct second quantization of
 its sampled one-body Hamiltonian; no artificial hopping representation is needed. -/
 noncomputable def finiteRashbaMomentumFockHamiltonian
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ) :
-    FiniteLatticeHilbertFock (SpinfulSite Grid) →L[ℂ]
-      FiniteLatticeHilbertFock (SpinfulSite Grid) :=
+    Common.FiniteHilbertFock (Occupation (SpinfulMode Grid)) →L[ℂ]
+      Common.FiniteHilbertFock (Occupation (SpinfulMode Grid)) :=
   boundedOneBodyOperator (finiteRashbaMomentumHamiltonian params momentum)
 
 /-- The sampled Rashba Hamiltonian is self-adjoint on the entire finite
@@ -105,9 +98,9 @@ noncomputable def finiteRashbaMomentumSpinChargeChannel
     (spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
     (measured source : Fin 2) (charge : ℂ)
     (observableVariation :
-      FiniteLatticeHilbertFock (SpinfulSite Grid) →L[ℂ]
-        FiniteLatticeHilbertFock (SpinfulSite Grid)) :
-    ResponseChannel (FiniteLatticeHilbertFock (SpinfulSite Grid)) where
+      Common.FiniteHilbertFock (Occupation (SpinfulMode Grid)) →L[ℂ]
+        Common.FiniteHilbertFock (Occupation (SpinfulMode Grid))) :
+    ResponseChannel (Common.FiniteHilbertFock (Occupation (SpinfulMode Grid))) where
   measured :=
     boundedOneBodyOperator (ConservationLaw.conventionalCurrent
       (finiteRashbaMomentumVelocity params momentum measured)
@@ -122,7 +115,7 @@ using the proved self-adjointness of each momentum block. -/
 noncomputable def finiteRashbaMomentumFreeSystem
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ)
     (hbar : ℝ) (hhbar : 0 < hbar) :
-    BoundedFreeSystem (FiniteLatticeHilbertFock (SpinfulSite Grid)) where
+    BoundedFreeSystem (Common.FiniteHilbertFock (Occupation (SpinfulMode Grid))) where
   hamiltonian := ⟨finiteRashbaMomentumFockHamiltonian params momentum,
     finiteRashbaMomentumFockHamiltonian_selfAdjoint params momentum⟩
   hbar := hbar

@@ -82,7 +82,7 @@ fermionic bounded/Fock transports remain downstream.
 The algebraic one-particle space, matrix units, bond operators and finite-incident
 continuity identity are ordinary free-module linear algebra in `Math.LinearAlgebra.Finsupp`.
 `Math.Geometry.Lattice.Discrete` supplies only the coordinate-dependent position operator. The paired site/internal
-index and finite one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulLattice`.
+index and algebraic one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulModes`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
 

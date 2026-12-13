@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model
-import LeanCondensedMatter.QuantumTheory.SpinfulLattice
+import LeanCondensedMatter.QuantumTheory.SpinfulModes
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 
 set_option linter.style.header false
@@ -28,7 +28,7 @@ geometries nor a periodic-boundary position operator is asserted.
 
 namespace QuantumTheory.Models.RashbaExchange
 
-open QuantumTheory.SpinfulLattice
+open QuantumTheory.SpinfulModes
 open SecondQuantization.Fermionic.Lattice
 
 noncomputable section
@@ -47,7 +47,7 @@ so that adding the adjoint restores the full onsite energy. -/
 def realSpaceRashbaForwardAmplitude [DecidableEq Site]
     (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ) (x y : SpinfulSite Site) : ℂ :=
+    (onsite exchange : Site → ℝ) (x y : SpinfulMode Site) : ℂ :=
   let u := (ofLex x).1
   let v := (ofLex y).1
   let a := (ofLex x).2
@@ -66,7 +66,7 @@ def realSpaceRashbaForwardAmplitude [DecidableEq Site]
 def realSpaceRashbaAmplitude [DecidableEq Site]
     (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ) (x y : SpinfulSite Site) : ℂ :=
+    (onsite exchange : Site → ℝ) (x y : SpinfulMode Site) : ℂ :=
   realSpaceRashbaForwardAmplitude geometry bond onsite exchange x y +
     star (realSpaceRashbaForwardAmplitude geometry bond onsite exchange y x)
 
@@ -74,7 +74,7 @@ def realSpaceRashbaAmplitude [DecidableEq Site]
 theorem star_realSpaceRashbaAmplitude [DecidableEq Site]
     (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ) (x y : SpinfulSite Site) :
+    (onsite exchange : Site → ℝ) (x y : SpinfulMode Site) :
     star (realSpaceRashbaAmplitude geometry bond onsite exchange x y) =
       realSpaceRashbaAmplitude geometry bond onsite exchange y x := by
   simp only [realSpaceRashbaAmplitude, star_add, star_star, add_comm]
@@ -84,7 +84,7 @@ actual amplitude table. The corresponding geometry is `spinfulGeometry geometry`
 noncomputable def realSpaceRashbaHopping [Fintype Site] [DecidableEq Site]
     (geometry : Site → (ℝ × ℝ))
     (bond : Site → Site → Option (ℝ × ℝ))
-    (onsite exchange : Site → ℝ) : (SpinfulSite Site →₀ ℂ) →ₗ[ℂ] (SpinfulSite Site →₀ ℂ) :=
+    (onsite exchange : Site → ℝ) : (SpinfulMode Site →₀ ℂ) →ₗ[ℂ] (SpinfulMode Site →₀ ℂ) :=
   LinearMap.ofFiniteAmplitudes (realSpaceRashbaAmplitude geometry bond onsite exchange)
 
 /-- Hermitian amplitudes for arbitrary finite planar geometry. -/
@@ -133,7 +133,7 @@ geometry-independent construction. Physical applications take positive
 mass, spacing and ℏ. -/
 noncomputable def rectangularRashbaHopping (nx ny : ℕ)
     (params : HamiltonianParameters) (hbar spacing : ℝ) :
-    (SpinfulSite (RectangularSite nx ny) →₀ ℂ) →ₗ[ℂ] (SpinfulSite (RectangularSite nx ny) →₀ ℂ) :=
+    (SpinfulMode (RectangularSite nx ny) →₀ ℂ) →ₗ[ℂ] (SpinfulMode (RectangularSite nx ny) →₀ ℂ) :=
   realSpaceRashbaHopping (rectangularGeometry nx ny spacing)
     (rectangularRashbaBonds params hbar spacing)
     (fun _ => 2 * hbar ^ 2 / (params.effectiveMass * spacing ^ 2))

@@ -36,11 +36,6 @@ open scoped BigOperators
 
 noncomputable section
 
-/-- The finite-dimensional Hilbert realization of the full fermionic Fock space on a site type. The
-finiteness assumption is introduced by the bounded transport, not by this type abbreviation. -/
-abbrev FiniteLatticeHilbertFock (Site : Type*) :=
-  Common.FiniteHilbertFock (Occupation Site)
-
 variable {Site : Type*} [LinearOrder Site]
 
 section FiniteLattice
@@ -49,19 +44,19 @@ variable [Fintype Site]
 
 /-- Bounded many-particle hopping Hamiltonian on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedHoppingHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
+    Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
   boundedOneBodyOperator K
 
 /-- Bounded oriented bond-current observable on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedBondCurrent (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (x y : Site) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
+    Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
   boundedOneBodyOperator (K.oneParticleBondCurrent ℏ q x y)
 
 /-- Bounded Peierls-coupled link Hamiltonian on the finite-lattice Hilbert Fock space. -/
 noncomputable def boundedPeierlsBondHamiltonian (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) (A : ℂ) :
-    FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site :=
+    Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) :=
   boundedOneBodyOperator (K.peierlsBondHamiltonian ℏ q x y A)
 
 /-- The Peierls derivative/current equivalence survives the finite-dimensional bounded transport. -/
@@ -114,8 +109,8 @@ theorem boundedHoppingHamiltonian_eq_sum_matrixUnit (K : (Site →₀ ℂ) →�
 finite fermionic hopping Hamiltonian, not only its one-particle matrix. -/
 theorem boundedHoppingHamiltonian_siteCovariance
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (p : Equiv.Perm Site)
-    (Φ : (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) →ₗ[ℂ]
-      (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site))
+    (Φ : (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) →ₗ[ℂ]
+      (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)))
     (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
     (hUnit : ∀ x y, Φ (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
       boundedOneBodyOperator (Finsupp.matrixUnit (p x) (p y))) :
@@ -135,7 +130,7 @@ the existing exterior lift of the coordinate-basis isometry, so fermionic
 ordering signs are included rather than replaced by a bare occupation permutation. -/
 theorem exists_unitary_sitePermutation
     (p : Equiv.Perm Site) :
-    ∃ W : FiniteLatticeHilbertFock Site ≃ₗᵢ[ℂ] FiniteLatticeHilbertFock Site,
+    ∃ W : Common.FiniteHilbertFock (Occupation Site) ≃ₗᵢ[ℂ] Common.FiniteHilbertFock (Occupation Site),
       ∀ x y : Site, W.conjStarAlgEquiv (boundedOneBodyOperator (Finsupp.matrixUnit x y)) =
         boundedOneBodyOperator (Finsupp.matrixUnit (p x) (p y)) := by
   let b₀ : Module.Basis Site ℂ (Site →₀ ℂ) := Finsupp.basisSingleOne

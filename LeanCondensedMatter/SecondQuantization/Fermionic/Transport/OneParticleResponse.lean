@@ -34,7 +34,7 @@ noncomputable def finiteHoppingFreeSystem
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (hK : IsSelfAdjoint (boundedHoppingHamiltonian K))
     (hbar : ℝ) (hhbar : 0 < hbar) :
-    BoundedFreeSystem (FiniteLatticeHilbertFock Site) where
+    BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)) where
   hamiltonian := ⟨boundedHoppingHamiltonian K, hK⟩
   hbar := hbar
   hbar_pos := hhbar
@@ -68,7 +68,7 @@ noncomputable def finiteHoppingOneParticleFreeSystem
 
 /-- The physical one-electron state in the actual finite lattice Fock space. -/
 def oneParticleFockState (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1)) :
-    ↥(Metric.sphere (0 : FiniteLatticeHilbertFock Site) 1) :=
+    ↥(Metric.sphere (0 : Common.FiniteHilbertFock (Occupation Site)) 1) :=
   ⟨AlgebraicFock.finiteHilbertOneParticleEmbedding
       (Common.finiteHilbertOrthonormalBasis (Config := Site)) ψ.1,
     by simpa only [Metric.mem_sphere, dist_zero_right, LinearIsometry.norm_map] using
@@ -77,12 +77,12 @@ def oneParticleFockState (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1
 /-- A one-body energy eigenvector lifts to a stationary pure Fock state. -/
 theorem isStationary_oneParticleFockState
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
-    (many : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
     (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1)) (energy : ℝ)
     (hψ : one.hamiltonian.1 ψ.1 = (energy : ℂ) • ψ.1) :
     IsStationary (freePropagatorGroup many)
-      (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site)
+      (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
         (oneParticleFockState (Site := Site) ψ)).toNormalizedFunctional := by
   apply isStationary_pure_of_eigenvector many _ energy
   let j := AlgebraicFock.finiteHilbertOneParticleEmbedding
@@ -94,7 +94,7 @@ theorem isStationary_oneParticleFockState
 is the second quantization of the original one-body evolution. -/
 theorem finiteSecondQuantization_heisenbergEvolution
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
-    (many : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
     (hhbar : many.hbar = one.hbar)
     (A : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) (t : ℝ) :
@@ -123,21 +123,21 @@ kernel identity and hence a transform identity, without an eigenbasis,
 stationarity, or a positive-rate assumption on the totalized integral. -/
 theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
-    (many : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
     (hhbar : many.hbar = one.hbar)
     (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1))
     (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site)
     (ω η : ℝ) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
-      (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site)
+      (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
         (oneParticleFockState (Site := Site) ψ)).toNormalizedFunctional
       (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar
         (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).toNormalizedFunctional A B ω η := by
   let ψmany := oneParticleFockState (Site := Site) ψ
-  let ρmany : NormalizedFunctional (FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site) :=
-    (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site) ψmany).toNormalizedFunctional
+  let ρmany : NormalizedFunctional (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) :=
+    (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site)) ψmany).toNormalizedFunctional
   let ρone : NormalizedFunctional (EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) :=
     (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).toNormalizedFunctional
   change adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
@@ -145,7 +145,7 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar ρone A B ω η
   have hexpect (C : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site) :
       ρmany (finiteSecondQuantization (Mode := Site) C) = ρone C := by
-    change (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site) ψmany).expectation
+    change (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site)) ψmany).expectation
         (finiteSecondQuantization (Mode := Site) C) =
       (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation C
     rw [DensityOperator.expectation_pure ψmany, DensityOperator.expectation_pure ψ]
@@ -170,7 +170,7 @@ one-particle probability ansatz on the many-body space. -/
 theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannTable
     {ι : Type*} [Fintype ι]
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
-    (many : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
     (hhbar : many.hbar = one.hbar)
     (data : EnergyEigenbasisLehmannData one ι) (occupied : ι)
@@ -181,7 +181,7 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
-      (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site)
+      (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
         (oneParticleFockState (Site := Site) ψ)).toNormalizedFunctional
       (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
       finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data A B) := by
@@ -200,7 +200,7 @@ theorem displacementConductivity_oneParticleFock_eq_finiteLehmannTable
     {ι : Type*} [Fintype ι]
     (volume : QuantumTheory.Transport.PositiveVolume)
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
-    (many : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
     (hhbar : many.hbar = one.hbar)
     (data : EnergyEigenbasisLehmannData one ι) (occupied : ι)
@@ -215,7 +215,7 @@ theorem displacementConductivity_oneParticleFock_eq_finiteLehmannTable
         (ResponseChannel.ofDisplacement many.hbar many.hamiltonian.1
           (finiteSecondQuantization D) (finiteSecondQuantization B) 1)
         (freePropagatorGroup many) many.hbar
-        (QuantumTheory.pure (H := FiniteLatticeHilbertFock Site)
+        (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
           (oneParticleFockState (Site := Site) ψ)).toNormalizedFunctional ω η) =
       -finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
         (volume.volume : ℂ) := by

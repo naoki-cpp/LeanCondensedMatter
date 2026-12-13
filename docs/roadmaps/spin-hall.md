@@ -334,7 +334,7 @@ separate milestones. Contact terms retain the existing Peierls convention.
 `Models.RashbaExchange.RealSpaceHopping` takes an arbitrary finite spatial
 site type, its coordinate map into the plane, a directed bond table
 `Site → Site → Option (ℝ × ℝ)`, and real onsite energies and exchange
-splittings. The existing `SpinfulLattice.spinfulGeometry` assigns both spin
+splittings. The existing `SpinfulModes.spinfulGeometry` assigns both spin
 modes the same position. For target minus source displacement d, the
 bond block `rashbaBondBlock` is
 
