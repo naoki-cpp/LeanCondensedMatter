@@ -27,10 +27,6 @@ abbrev Space := SchwartzMap ℝ ℂ
 @[expose] noncomputable def derivative : Space →ₗ[ℂ] Space :=
   (SchwartzMap.derivCLM ℂ ℂ).toLinearMap
 
-/-- Multiplication by a fixed complex Schwartz function. -/
-@[expose] noncomputable def multiplicationOperator (f : Space) : Space →ₗ[ℂ] Space :=
-  (SchwartzMap.pairing (ContinuousLinearMap.mul ℂ ℂ) f).toLinearMap
-
 /-- The multiplication operator depends complex-linearly on its Schwartz multiplier. -/
 @[expose] noncomputable def multiplicationLinear : Space →ₗ[ℂ] (Space →ₗ[ℂ] Space) :=
   (ContinuousLinearMap.coeLM ℂ).comp
@@ -38,9 +34,9 @@ abbrev Space := SchwartzMap ℝ ℂ
 
 /-- Differentiation obeys the product rule on Schwartz multiplication. -/
 theorem derivative_multiplication_apply (f ψ : Space) :
-    derivative (multiplicationOperator f ψ) =
-      multiplicationOperator (derivative f) ψ +
-        multiplicationOperator f (derivative ψ) := by
+    derivative (multiplicationLinear f ψ) =
+      multiplicationLinear (derivative f) ψ +
+        multiplicationLinear f (derivative ψ) := by
   ext x
   change deriv (fun y : ℝ => f y * ψ y) x =
     deriv f x * ψ x + f x * deriv ψ x
@@ -48,10 +44,10 @@ theorem derivative_multiplication_apply (f ψ : Space) :
 
 /-- The second derivative of a product, bundled entirely in Schwartz space. -/
 theorem secondDerivative_multiplication_apply (f ψ : Space) :
-    derivative (derivative (multiplicationOperator f ψ)) =
-      multiplicationOperator (derivative (derivative f)) ψ +
-        (2 : ℂ) • multiplicationOperator (derivative f) (derivative ψ) +
-        multiplicationOperator f (derivative (derivative ψ)) := by
+    derivative (derivative (multiplicationLinear f ψ)) =
+      multiplicationLinear (derivative (derivative f)) ψ +
+        (2 : ℂ) • multiplicationLinear (derivative f) (derivative ψ) +
+        multiplicationLinear f (derivative (derivative ψ)) := by
   rw [derivative_multiplication_apply]
   rw [map_add]
   rw [derivative_multiplication_apply, derivative_multiplication_apply]
@@ -72,10 +68,6 @@ abbrev Spatial := SchwartzKinetic1D.Space
 abbrev State (ι : Type*) := ι → Spatial
 
 variable {ι : Type*}
-
-/-- Componentwise multiplication by a scalar Schwartz localizer. -/
-@[expose] noncomputable def multiplicationOperator (f : Spatial) : State ι →ₗ[ℂ] State ι :=
-  (SchwartzKinetic1D.multiplicationOperator f).compLeft ι
 
 /-- Multiplication localizers depend complex-linearly on the scalar Schwartz test function. -/
 @[expose] noncomputable def multiplicationLinear : Spatial →ₗ[ℂ] (State ι →ₗ[ℂ] State ι) :=
