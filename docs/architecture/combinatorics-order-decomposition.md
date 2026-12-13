@@ -61,12 +61,12 @@ block-permutation sign. This agrees with the graded Koszul rule for blocks of pa
 but the implemented sign is the ordinary permutation sign on individual slots, not a general
 graded Koszul sign with arbitrary degrees.
 
-## Binary ambient slots and recursive presentations
+## Binary ambient slots and outer-slot decomposition
 
 `Combinatorics.Shuffle.SlotShuffle` owns order-preserving interleavings of two slot families, their left
 and right position sets, complement enumeration, and uniqueness from the left position set.
 `slotShuffleLeftSlotSetEquiv` constructs its inverse by increasing enumeration of the left set
-and its complement, independently of recursive binary shuffles and their cardinality.
+and its complement.
 The left-slot subsets use Mathlib's `Set.powersetCard`; the ambient binomial-cardinality theorem
 follows from this direct equivalence and `Set.powersetCard.card`.
 
@@ -78,13 +78,10 @@ the partition lattice or on shuffles; consumers import the module directly.
 `Combinatorics.Order.Finite` owns the increasing enumeration and canonical finite-slot
 standardization laws used by the shuffle and diagrammatic layers. No dependent recursion that removes the first slot is needed.
 
-`Shuffle.BinaryShuffleSlots` owns the adapter from recursive binary shuffles to ambient slot shuffles:
-the slot coordinates, monotonicity, injectivity, the equivalence of presentations, and finite-sum
-transport. The finite instance for recursive binary shuffles is obtained by injection into the ambient slot
-equivalences, without a separate recursive enumeration. The equivalence uses the independent ambient cardinality result. `Shuffle.FamilySlotShuffleDecomposition` consumes the ambient
-module directly. The ordered-simplex product proof uses recursive binary shuffles internally only
-to split the ordinary ordered-simplex integral by its outermost slot. The integrand is attached to the
-ambient `SlotShuffle`; there is no separate recursive shuffle integral.
+`SlotShuffle.consLeft` and `SlotShuffle.consRight` adjoin the outermost slot directly to the
+ambient equivalence. Their injectivity and disjoint images, together with the binomial cardinality,
+give `SlotShuffle.outerEquiv` and the corresponding finite-sum decomposition. Ordered-simplex
+products use this decomposition directly, with no second shuffle type or recursive integral definition.
 
 ## Component crossing parity and family shuffles
 
