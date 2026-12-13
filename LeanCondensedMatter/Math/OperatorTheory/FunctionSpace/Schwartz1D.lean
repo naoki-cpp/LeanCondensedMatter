@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 public import LeanCondensedMatter.Math.LinearAlgebra.FiniteComponents
-import Mathlib.Tactic.Module
 
 public section
 
@@ -41,18 +40,6 @@ theorem derivative_multiplication_apply (f ψ : Space) :
   change deriv (fun y : ℝ => f y * ψ y) x =
     deriv f x * ψ x + f x * deriv ψ x
   exact ((SchwartzMap.hasDerivAt f x).mul (SchwartzMap.hasDerivAt ψ x)).deriv
-
-/-- The second derivative of a product, bundled entirely in Schwartz space. -/
-theorem secondDerivative_multiplication_apply (f ψ : Space) :
-    derivative (derivative (multiplicationLinear f ψ)) =
-      multiplicationLinear (derivative (derivative f)) ψ +
-        (2 : ℂ) • multiplicationLinear (derivative f) (derivative ψ) +
-        multiplicationLinear f (derivative (derivative ψ)) := by
-  rw [derivative_multiplication_apply]
-  rw [map_add]
-  rw [derivative_multiplication_apply, derivative_multiplication_apply]
-  module
-
 
 end
 end SchwartzKinetic1D
