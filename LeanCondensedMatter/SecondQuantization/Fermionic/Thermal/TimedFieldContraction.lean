@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
@@ -19,12 +20,6 @@ namespace Fermionic
 
 open Combinatorics
 open Common
-
-/-- The closed real occupation factor for a free fermion mode, with energy measured
-relative to the chemical potential. Its identification with the Gibbs mean of the
-number operator is `grandCanonicalFiniteGibbsExpectation_create_comp_annihilate`. -/
-noncomputable def fermiDiracOccupation {Mode : Type*} (ε : Mode → ℝ) (β : ℝ) (i : Mode) : ℝ :=
-  (Real.exp (β * ε i) + 1)⁻¹
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
@@ -74,13 +69,13 @@ theorem grandCanonicalFiniteGibbsExpectation_create_comp_annihilate
     Common.finiteGibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         ((create j).comp (annihilate i)) =
-      if i = j then (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) else 0 := by
+      if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
   have h := grandCanonicalFiniteGibbsExpectation_pair ε β μ
     (.creation j) (.annihilation i)
   by_cases hij : i = j
   · subst j
     simpa [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
-      fermiDiracOccupation, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_one,
+      Common.thermalOccupation, Complex.ofReal_inv, Complex.ofReal_add, Complex.ofReal_one,
       Complex.ofReal_exp, Complex.ofReal_mul, one_div, mul_comm, add_comm] using h
   · simpa [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
       hij, Ne.symm hij] using h
@@ -92,7 +87,7 @@ theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
     Common.finiteGibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         ((annihilate i).comp (create j)) =
-      if i = j then 1 - (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) else 0 := by
+      if i = j then 1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
   have hcar := anticomm_annihilate_create i j
   simp only [ScalarExchange.qCommutator_eq, neg_one_smul, sub_neg_eq_add,
     Module.End.mul_eq_comp] at hcar
@@ -112,10 +107,10 @@ theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
   rw [hocc] at hmean
   by_cases hij : i = j
   · simp only [ite_eq_left hij, Common.finiteGibbsExpectation_id] at hmean
-    rw [if_pos hij]
+    rw [ite_eq_left hij]
     exact eq_sub_of_add_eq hmean
   · simp only [ite_eq_right hij, Common.finiteGibbsExpectation, map_zero, add_zero] at hmean
-    simpa only [if_neg hij, Common.finiteGibbsExpectation] using hmean
+    simpa only [ite_eq_right hij, Common.finiteGibbsExpectation] using hmean
 
 /-- Grand-canonical two-point contraction with physical-time fields at ε and Gibbs weights
 at ε - μ. -/
