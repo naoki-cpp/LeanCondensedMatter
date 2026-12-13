@@ -30,183 +30,189 @@ namespace Common
 
 open Combinatorics
 
-/-- Independent assembly data: every external block has even cardinality,
-and each interaction vertex is assigned to exactly one external block.
-This covers precisely the vacuum-free block layouts needed for the
-nonempty-even external-source moment formula. -/
-structure ExternalInsertionBlockLayout (E N : ℕ) where
-  /-- Prescribed partition of all external fermion slots. -/
-  partition : Finpartition (Finset.univ : Finset (Fin (2 * E)))
-  /-- Physical pairing parity: each external block contains an even number of legs. -/
-  evenBlocks : ∀ B : partition.parts, Even (B : Finset (Fin (2 * E))).card
-  /-- Assignment of ambient interaction vertices to external partition blocks. -/
-  interactionOwner : Fin N → partition.parts
-
 variable {E N : ℕ}
 
 /-- The interaction vertices assigned to a particular external block. -/
-noncomputable def ExternalInsertionBlockLayout.interactionBlock
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (B : layout.partition.parts) : Finset (Fin N) := by
+noncomputable def ExternalInsertion.interactionBlock
+    {ι : Type*} {size : ι → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (B : ι) : Finset (Fin N) := by
   classical
-  exact S.filter (fun v => layout.interactionOwner v = B)
+  exact S.filter (fun v => (σ.slotEquiv.symm v).1 = B)
 
 /-- Canonical increasing external source slots, grouped by a partition into
 independent even-sized blocks. -/
-noncomputable def ExternalInsertionBlockLayout.sourceEquiv
-    (layout : ExternalInsertionBlockLayout E N) :
+noncomputable def ExternalInsertion.sourceEquiv
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card) :
     Fin (2 * E) ≃
-      Σ B : layout.partition.parts,
+      Σ B : π.parts,
         Fin (2 * ((B : Finset (Fin (2 * E))).card / 2)) := by
   classical
   refine ((Equiv.subtypeUnivEquiv
     (fun e : Fin (2 * E) => Finset.mem_univ e)).symm.trans
-      layout.partition.equivSigmaParts).trans ?_
+      π.equivSigmaParts).trans ?_
   exact Equiv.sigmaCongrRight (fun B =>
     ((B.1.orderIsoOfFin
-      (Nat.two_mul_div_two_of_even (layout.evenBlocks B)).symm).symm).toEquiv)
+      (Nat.two_mul_div_two_of_even (heven B)).symm).symm).toEquiv)
 
 /-- The inverse block source equivalence is the canonical increasing
 enumeration of the partition block. In particular, component restriction
 does not introduce an additional permutation of the fermionic source legs. -/
-theorem ExternalInsertionBlockLayout.sourceEquiv_symm_apply
-    (layout : ExternalInsertionBlockLayout E N)
-    (B : layout.partition.parts)
+theorem ExternalInsertion.sourceEquiv_symm_apply
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    (B : π.parts)
     (i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) :
-    layout.sourceEquiv.symm ⟨B, i⟩ =
+    (ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩ =
       ((B.1.orderIsoOfFin
-        (Nat.two_mul_div_two_of_even (layout.evenBlocks B)).symm) i).1 := by
+        (Nat.two_mul_div_two_of_even (heven B)).symm) i).1 := by
   rfl
 
 /-- Any assignment of interaction vertices to external blocks partitions
 the interaction sector exactly, including empty local interaction sectors. -/
-noncomputable def ExternalInsertionBlockLayout.interactionEquiv
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
-    ↥S ≃ Σ B : layout.partition.parts, ↥(layout.interactionBlock S B) := by
+noncomputable def ExternalInsertion.interactionEquiv
+    {ι : Type*} {size : ι → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
+    ↥S ≃ Σ B : ι, ↥((ExternalInsertion.interactionBlock σ) S B) := by
   classical
   exact Combinatorics.equivSigmaSubfinsets S
-    (fun v => layout.interactionOwner v.1) (layout.interactionBlock S)
+    (fun v => (σ.slotEquiv.symm v.1).1) ((ExternalInsertion.interactionBlock σ) S)
     (fun _ _ hv => (Finset.mem_filter.mp hv).1)
     (fun B v => by
-      simp only [ExternalInsertionBlockLayout.interactionBlock, Finset.mem_filter, v.2, true_and])
+      simp only [ExternalInsertion.interactionBlock, Finset.mem_filter, v.2, true_and])
 
 /-- A **concrete** equivalence between the full flattened legs and the
 disjoint union of each independently specified external block's flattened
 legs. Both external-slot order and interaction-vertex identity are retained. -/
-noncomputable def ExternalInsertionBlockLayout.legEquiv
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
+noncomputable def ExternalInsertion.legEquiv
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
     Fin (2 * (2 * S.card + E)) ≃
-      Σ B : layout.partition.parts,
-        Fin (2 * (2 * (layout.interactionBlock S B).card +
+      Σ B : π.parts,
+        Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card +
           ((B : Finset (Fin (2 * E))).card / 2))) := by
   classical
-  let eExt := layout.sourceEquiv
+  let eExt := (ExternalInsertion.sourceEquiv π heven)
   let eInt : (↥S × Fin 4) ≃
-      Σ B : layout.partition.parts,
-        ↥(layout.interactionBlock S B) × Fin 4 :=
-    ((layout.interactionEquiv S).prodCongr (Equiv.refl (Fin 4))).trans
+      Σ B : π.parts,
+        ↥((ExternalInsertion.interactionBlock σ) S B) × Fin 4 :=
+    (((ExternalInsertion.interactionEquiv σ) S).prodCongr (Equiv.refl (Fin 4))).trans
       (Equiv.sigmaProdDistrib
-        (fun B : layout.partition.parts => ↥(layout.interactionBlock S B)) (Fin 4))
+        (fun B : π.parts => ↥((ExternalInsertion.interactionBlock σ) S B)) (Fin 4))
   let eSum := Equiv.sumCongr eExt eInt
-  let eSigma : ((Σ B : layout.partition.parts,
+  let eSigma : ((Σ B : π.parts,
         Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) ⊕
-      (Σ B : layout.partition.parts,
-        ↥(layout.interactionBlock S B) × Fin 4)) ≃
-      Σ B : layout.partition.parts,
+      (Σ B : π.parts,
+        ↥((ExternalInsertion.interactionBlock σ) S B) × Fin 4)) ≃
+      Σ B : π.parts,
         Fin (2 * ((B : Finset (Fin (2 * E))).card / 2)) ⊕
-          (↥(layout.interactionBlock S B) × Fin 4) := (Equiv.sigmaSumDistrib _ _).symm
+          (↥((ExternalInsertion.interactionBlock σ) S B) × Fin 4) := (Equiv.sigmaSumDistrib _ _).symm
   exact ((externalInsertionLegEquiv E S).trans eSum).trans <|
     eSigma.trans (Equiv.sigmaCongrRight (fun B =>
       (externalInsertionLegEquiv
         ((B : Finset (Fin (2 * E))).card / 2)
-        (layout.interactionBlock S B)).symm))
+        ((ExternalInsertion.interactionBlock σ) S B)).symm))
 
 /-- The exact vertex analogue of `legEquiv`. Both source insertions
 and ambient interaction vertices are assigned to the same independent
 external block as their incident legs. -/
-noncomputable def ExternalInsertionBlockLayout.vertexEquiv
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
+noncomputable def ExternalInsertion.vertexEquiv
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
     ExternalInsertionVertex E S ≃
-      Σ B : layout.partition.parts,
+      Σ B : π.parts,
         ExternalInsertionVertex
-          ((B : Finset (Fin (2 * E))).card / 2) (layout.interactionBlock S B) :=
-  (Equiv.sumCongr layout.sourceEquiv (layout.interactionEquiv S)).trans
+          ((B : Finset (Fin (2 * E))).card / 2) ((ExternalInsertion.interactionBlock σ) S B) :=
+  (Equiv.sumCongr (ExternalInsertion.sourceEquiv π heven) ((ExternalInsertion.interactionEquiv σ) S)).trans
     (Equiv.sigmaSumDistrib _ _).symm
 
 @[simp]
-theorem ExternalInsertionBlockLayout.vertexEquiv_external
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+theorem ExternalInsertion.vertexEquiv_external
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
     (e : Fin (2 * E)) :
-    layout.vertexEquiv S (Sum.inl e) =
-      ⟨(layout.sourceEquiv e).1, Sum.inl (layout.sourceEquiv e).2⟩ := by
+    (ExternalInsertion.vertexEquiv π heven σ) S (Sum.inl e) =
+      ⟨((ExternalInsertion.sourceEquiv π heven) e).1, Sum.inl ((ExternalInsertion.sourceEquiv π heven) e).2⟩ := by
   rfl
 
 @[simp]
-theorem ExternalInsertionBlockLayout.vertexEquiv_interaction
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+theorem ExternalInsertion.vertexEquiv_interaction
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
     (v : ↥S) :
-    layout.vertexEquiv S (Sum.inr v) =
-      ⟨(layout.interactionEquiv S v).1,
-        Sum.inr (layout.interactionEquiv S v).2⟩ := by
+    (ExternalInsertion.vertexEquiv π heven σ) S (Sum.inr v) =
+      ⟨((ExternalInsertion.interactionEquiv σ) S v).1,
+        Sum.inr ((ExternalInsertion.interactionEquiv σ) S v).2⟩ := by
   rfl
 
 /-- The leg equivalence assigns each external insertion to its exact
 source-partition block, retaining its increasing local external slot. -/
 @[simp]
-theorem ExternalInsertionBlockLayout.legEquiv_externalLeg
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+theorem ExternalInsertion.legEquiv_externalLeg
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
     (e : Fin (2 * E)) :
-    layout.legEquiv S (externalInsertionExternalLeg E S e) =
-      ⟨(layout.sourceEquiv e).1,
+    (ExternalInsertion.legEquiv π heven σ) S (externalInsertionExternalLeg E S e) =
+      ⟨((ExternalInsertion.sourceEquiv π heven) e).1,
         externalInsertionExternalLeg
-          ((layout.sourceEquiv e).1.1.card / 2)
-          (layout.interactionBlock S (layout.sourceEquiv e).1)
-          (layout.sourceEquiv e).2⟩ := by
-  simp [ExternalInsertionBlockLayout.legEquiv, externalInsertionExternalLeg,
+          (((ExternalInsertion.sourceEquiv π heven) e).1.1.card / 2)
+          ((ExternalInsertion.interactionBlock σ) S ((ExternalInsertion.sourceEquiv π heven) e).1)
+          ((ExternalInsertion.sourceEquiv π heven) e).2⟩ := by
+  simp [ExternalInsertion.legEquiv, externalInsertionExternalLeg,
     Equiv.sigmaSumDistrib, Sigma.map]
 
 /-- The leg equivalence assigns each quartic leg to its vertex's block,
 without changing the quartic local leg index. -/
 @[simp]
-theorem ExternalInsertionBlockLayout.legEquiv_interactionLeg
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+theorem ExternalInsertion.legEquiv_interactionLeg
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
     (v : ↥S) (i : Fin 4) :
-    layout.legEquiv S (externalInsertionInteractionLeg (E := E) v i) =
-      ⟨(layout.interactionEquiv S v).1,
+    (ExternalInsertion.legEquiv π heven σ) S (externalInsertionInteractionLeg (E := E) v i) =
+      ⟨((ExternalInsertion.interactionEquiv σ) S v).1,
         externalInsertionInteractionLeg
-          (E := ((layout.interactionEquiv S v).1.1.card / 2))
-          (layout.interactionEquiv S v).2 i⟩ := by
-  simp [ExternalInsertionBlockLayout.legEquiv, externalInsertionInteractionLeg,
+          (E := (((ExternalInsertion.interactionEquiv σ) S v).1.1.card / 2))
+          ((ExternalInsertion.interactionEquiv σ) S v).2 i⟩ := by
+  simp [ExternalInsertion.legEquiv, externalInsertionInteractionLeg,
     Equiv.sigmaSumDistrib, Sigma.map]
 
 /-- An independently assigned local external leg is embedded at its
 original ambient source slot, in increasing source-partition order. -/
-theorem ExternalInsertionBlockLayout.legEquiv_symm_externalLeg
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (B : layout.partition.parts)
+theorem ExternalInsertion.legEquiv_symm_externalLeg
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (B : π.parts)
     (i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) :
-    (layout.legEquiv S).symm
+    ((ExternalInsertion.legEquiv π heven σ) S).symm
       ⟨B, externalInsertionExternalLeg
         ((B : Finset (Fin (2 * E))).card / 2)
-        (layout.interactionBlock S B) i⟩ =
-      externalInsertionExternalLeg E S (layout.sourceEquiv.symm ⟨B, i⟩) := by
-  apply (layout.legEquiv S).injective
-  rw [Equiv.apply_symm_apply, layout.legEquiv_externalLeg,
+        ((ExternalInsertion.interactionBlock σ) S B) i⟩ =
+      externalInsertionExternalLeg E S ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩) := by
+  apply ((ExternalInsertion.legEquiv π heven σ) S).injective
+  rw [Equiv.apply_symm_apply, (ExternalInsertion.legEquiv_externalLeg π heven σ),
     Equiv.apply_symm_apply]
 
 /-- An independently assigned local quartic leg is embedded at the
 same physical interaction vertex and with the same four-leg index. -/
-theorem ExternalInsertionBlockLayout.legEquiv_symm_interactionLeg
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (B : layout.partition.parts)
-    (v : ↥(layout.interactionBlock S B)) (i : Fin 4) :
-    (layout.legEquiv S).symm
+theorem ExternalInsertion.legEquiv_symm_interactionLeg
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (B : π.parts)
+    (v : ↥((ExternalInsertion.interactionBlock σ) S B)) (i : Fin 4) :
+    ((ExternalInsertion.legEquiv π heven σ) S).symm
       ⟨B, externalInsertionInteractionLeg
         (E := ((B : Finset (Fin (2 * E))).card / 2)) v i⟩ =
       externalInsertionInteractionLeg (E := E)
-        ((layout.interactionEquiv S).symm ⟨B, v⟩) i := by
-  apply (layout.legEquiv S).injective
-  rw [Equiv.apply_symm_apply, layout.legEquiv_interactionLeg,
+        (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩) i := by
+  apply ((ExternalInsertion.legEquiv π heven σ) S).injective
+  rw [Equiv.apply_symm_apply, (ExternalInsertion.legEquiv_interactionLeg π heven σ),
     Equiv.apply_symm_apply]
 
 /-- Every independent local Wick block embeds its **entire** flattened
@@ -214,37 +220,41 @@ fermion-leg sequence in strictly increasing ambient order. This is
 stronger than preserving source insertion order alone: it preserves
 the relative order of all quartic legs, including blocks without
 interaction vertices. -/
-theorem ExternalInsertionBlockLayout.blockLegEmbedding_strictMono
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (B : layout.partition.parts) :
-    StrictMono (fun p : Fin (2 * (2 * (layout.interactionBlock S B).card +
+theorem ExternalInsertion.blockLegEmbedding_strictMono
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (B : π.parts) :
+    StrictMono (fun p : Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card +
         ((B : Finset (Fin (2 * E))).card / 2))) =>
-      (layout.legEquiv S).symm ⟨B, p⟩) := by
+      ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, p⟩) := by
   classical
-  let T := layout.interactionBlock S B
+  let T := (ExternalInsertion.interactionBlock σ) S B
   have hTS : T ⊆ S := fun _ hv => (Finset.mem_filter.mp hv).1
   refine externalInsertionLegMap_strictMono hTS
-    (fun p => (layout.legEquiv S).symm ⟨B, p⟩)
-    (fun e => layout.sourceEquiv.symm ⟨B, e⟩) ?_ ?_ ?_
+    (fun p => ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, p⟩)
+    (fun e => (ExternalInsertion.sourceEquiv π heven).symm ⟨B, e⟩) ?_ ?_ ?_
   · intro e f hef
-    change layout.sourceEquiv.symm ⟨B, e⟩ < layout.sourceEquiv.symm ⟨B, f⟩
-    rw [layout.sourceEquiv_symm_apply B e, layout.sourceEquiv_symm_apply B f]
+    change (ExternalInsertion.sourceEquiv π heven).symm ⟨B, e⟩ < (ExternalInsertion.sourceEquiv π heven).symm ⟨B, f⟩
+    rw [(ExternalInsertion.sourceEquiv_symm_apply π heven) B e, (ExternalInsertion.sourceEquiv_symm_apply π heven) B f]
     exact (B.1.orderIsoOfFin
-      (Nat.two_mul_div_two_of_even (layout.evenBlocks B)).symm).strictMono hef
-  · exact layout.legEquiv_symm_externalLeg S B
+      (Nat.two_mul_div_two_of_even (heven B)).symm).strictMono hef
+  · exact (ExternalInsertion.legEquiv_symm_externalLeg π heven σ) S B
   · intro v l
-    rw [layout.legEquiv_symm_interactionLeg S B v l]
+    rw [(ExternalInsertion.legEquiv_symm_interactionLeg π heven σ) S B v l]
     congr 1
 
 /-- A leg and its incident vertex have exactly the same independent
 external-block owner. More strongly, the vertex inside that block is
 preserved by the two canonical equivalences. -/
-theorem ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+theorem ExternalInsertion.vertexEquiv_vertexOfLeg
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
     (leg : Fin (2 * (2 * S.card + E))) :
-    layout.vertexEquiv S (externalInsertionVertexOfLeg leg) =
-      ⟨(layout.legEquiv S leg).1,
-        externalInsertionVertexOfLeg (layout.legEquiv S leg).2⟩ := by
+    (ExternalInsertion.vertexEquiv π heven σ) S (externalInsertionVertexOfLeg leg) =
+      ⟨((ExternalInsertion.legEquiv π heven σ) S leg).1,
+        externalInsertionVertexOfLeg ((ExternalInsertion.legEquiv π heven σ) S leg).2⟩ := by
   classical
   cases hleg : externalInsertionLegEquiv E S leg with
   | inl e =>
@@ -252,7 +262,7 @@ theorem ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg
       apply (externalInsertionLegEquiv E S).injective
       simpa [externalInsertionExternalLeg] using hleg
     rw [heq]
-    rw [layout.legEquiv_externalLeg]
+    rw [(ExternalInsertion.legEquiv_externalLeg π heven σ)]
     simp
   | inr p =>
     obtain ⟨v, i⟩ := p
@@ -260,145 +270,158 @@ theorem ExternalInsertionBlockLayout.vertexEquiv_vertexOfLeg
       apply (externalInsertionLegEquiv E S).injective
       simpa [externalInsertionInteractionLeg] using hleg
     rw [heq]
-    rw [layout.legEquiv_interactionLeg]
+    rw [(ExternalInsertion.legEquiv_interactionLeg π heven σ)]
     simp
 
 /-- The block selected by the increasing source-slot equivalence is
 precisely the part of the prescribed partition containing that source. -/
 @[simp]
-theorem ExternalInsertionBlockLayout.sourceEquiv_fst
-    (layout : ExternalInsertionBlockLayout E N) (e : Fin (2 * E)) :
-    ((layout.sourceEquiv e).1 : Finset (Fin (2 * E))) =
-      layout.partition.part e := by
+theorem ExternalInsertion.sourceEquiv_fst
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card) (e : Fin (2 * E)) :
+    (((ExternalInsertion.sourceEquiv π heven) e).1 : Finset (Fin (2 * E))) =
+      π.part e := by
   rfl
 
 open Classical in
 /-- The ordinary partition of all vertices prescribed by the external blocks
 and their interaction fibers. The partition is independent of the labels and pairings. -/
-noncomputable def ExternalInsertionBlockLayout.vertexPartition
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
+noncomputable def ExternalInsertion.vertexPartition
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
     Finpartition (Finset.univ : Finset (ExternalInsertionVertex E S)) :=
   Finpartition.ofSetoid {
-    r := fun v w => (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1
+    r := fun v w => ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = ((ExternalInsertion.vertexEquiv π heven σ) S w).1
     iseqv := ⟨fun _ => rfl, fun h => h.symm, fun h k => h.trans k⟩
   }
 
 /-- The prescribed partition is the fiber partition of the vertex coordinates. -/
-theorem ExternalInsertionBlockLayout.mem_vertexPartition_part
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+theorem ExternalInsertion.mem_vertexPartition_part
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
     (v w : ExternalInsertionVertex E S) :
-    w ∈ (layout.vertexPartition S).part v ↔
-      (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
+    w ∈ ((ExternalInsertion.vertexPartition π heven σ) S).part v ↔
+      ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = ((ExternalInsertion.vertexEquiv π heven σ) S w).1 := by
   classical
-  unfold ExternalInsertionBlockLayout.vertexPartition
+  unfold ExternalInsertion.vertexPartition
   rw [Finpartition.mem_part_ofSetoid_iff_rel]
   rfl
 
 /-- The external projection of a prescribed full vertex block is exactly
 the external partition block containing the same vertex. -/
-theorem ExternalInsertionBlockLayout.vertexPartition_part_toLeft
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
+theorem ExternalInsertion.vertexPartition_part_toLeft
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
     (v : ExternalInsertionVertex E S) :
-    ((layout.vertexPartition S).part v).toLeft =
-      ((layout.vertexEquiv S v).1 : Finset (Fin (2 * E))) := by
+    (((ExternalInsertion.vertexPartition π heven σ) S).part v).toLeft =
+      (((ExternalInsertion.vertexEquiv π heven σ) S v).1 : Finset (Fin (2 * E))) := by
   classical
   ext e
-  rw [Finset.mem_toLeft, layout.mem_vertexPartition_part,
-    layout.vertexEquiv_external]
-  change (layout.vertexEquiv S v).1 = (layout.sourceEquiv e).1 ↔ _
-  rw [eq_comm, Subtype.ext_iff, layout.sourceEquiv_fst]
-  exact layout.partition.part_eq_iff_mem (layout.vertexEquiv S v).1.2
+  rw [Finset.mem_toLeft, (ExternalInsertion.mem_vertexPartition_part π heven σ),
+    (ExternalInsertion.vertexEquiv_external π heven σ)]
+  change ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = ((ExternalInsertion.sourceEquiv π heven) e).1 ↔ _
+  rw [eq_comm, Subtype.ext_iff, (ExternalInsertion.sourceEquiv_fst π heven)]
+  exact π.part_eq_iff_mem ((ExternalInsertion.vertexEquiv π heven σ) S v).1.2
 
 /-- Each prescribed full vertex part is identified by its external sector. -/
-noncomputable def ExternalInsertionBlockLayout.vertexPartitionEquiv
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N)) :
-    (layout.vertexPartition S).parts ≃ layout.partition.parts := by
+noncomputable def ExternalInsertion.vertexPartitionEquiv
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
+    ((ExternalInsertion.vertexPartition π heven σ) S).parts ≃ π.parts := by
   classical
-  let π := layout.vertexPartition S
-  have hm (C : π.parts) : C.1.toLeft ∈ layout.partition.parts := by
+  let π := (ExternalInsertion.vertexPartition π heven σ) S
+  have hm (C : π.parts) : C.1.toLeft ∈ π.parts := by
     obtain ⟨v, _, hv⟩ := π.part_surjOn C.2
-    rw [← hv, layout.vertexPartition_part_toLeft]
-    exact (layout.vertexEquiv S v).1.2
+    rw [← hv, (ExternalInsertion.vertexPartition_part_toLeft π heven σ)]
+    exact ((ExternalInsertion.vertexEquiv π heven σ) S v).1.2
   refine Equiv.ofBijective (fun C : π.parts => ⟨C.1.toLeft, hm C⟩) ⟨?_, ?_⟩
   · intro C D h
     obtain ⟨v, _, hC⟩ := π.part_surjOn C.2
     obtain ⟨w, _, hD⟩ := π.part_surjOn D.2
-    have he : (layout.vertexEquiv S v).1 = (layout.vertexEquiv S w).1 := by
+    have he : ((ExternalInsertion.vertexEquiv π heven σ) S v).1 = ((ExternalInsertion.vertexEquiv π heven σ) S w).1 := by
       apply Subtype.ext
-      rw [← layout.vertexPartition_part_toLeft S v,
-        ← layout.vertexPartition_part_toLeft S w, hC, hD]
+      rw [← (ExternalInsertion.vertexPartition_part_toLeft π heven σ) S v,
+        ← (ExternalInsertion.vertexPartition_part_toLeft π heven σ) S w, hC, hD]
       exact congrArg Subtype.val h
     apply Subtype.ext
     rw [← hC]
     apply (π.part_eq_iff_mem D.2).2
-    rw [← hD, layout.mem_vertexPartition_part]
+    rw [← hD, (ExternalInsertion.mem_vertexPartition_part π heven σ)]
     exact he.symm
   · intro B
-    obtain ⟨e, _, he⟩ := layout.partition.part_surjOn B.2
+    obtain ⟨e, _, he⟩ := π.part_surjOn B.2
     refine ⟨⟨π.part (Sum.inl e), π.part_mem.2 (Finset.mem_univ _)⟩, Subtype.ext ?_⟩
     change (π.part (Sum.inl e)).toLeft = B.1
-    rw [layout.vertexPartition_part_toLeft, layout.vertexEquiv_external,
-      layout.sourceEquiv_fst, he]
+    rw [(ExternalInsertion.vertexPartition_part_toLeft π heven σ), (ExternalInsertion.vertexEquiv_external π heven σ),
+      (ExternalInsertion.sourceEquiv_fst π heven), he]
 
 @[simp]
-theorem ExternalInsertionBlockLayout.vertexPartitionEquiv_apply
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (C : (layout.vertexPartition S).parts) :
-    ((layout.vertexPartitionEquiv S C : layout.partition.parts) :
+theorem ExternalInsertion.vertexPartitionEquiv_apply
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (C : ((ExternalInsertion.vertexPartition π heven σ) S).parts) :
+    (((ExternalInsertion.vertexPartitionEquiv π heven σ) S C : π.parts) :
       Finset (Fin (2 * E))) = C.1.toLeft := rfl
 
 /-- Assemble intrinsic component diagrams on the actual finite vertex
 partition, retaining the original flattened coordinate identity. -/
-private noncomputable def ExternalInsertionBlockLayout.assembleNative
+private noncomputable def ExternalInsertion.assembleNative
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B)) :
+        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B)) :
     {D : ExternalVertexDiagram ExternalLabel InternalLabel (fun _ => Fin 4) E S //
       D = ExternalInsertionDiagram.vertexDiagramEquiv ({ externalLabel := fun i =>
-        (F (layout.sourceEquiv i).1).externalLabel (layout.sourceEquiv i).2
+        (F ((ExternalInsertion.sourceEquiv π heven) i).1).externalLabel ((ExternalInsertion.sourceEquiv π heven) i).2
       vertexLabel := fun v =>
-        (F (layout.interactionEquiv S v).1).vertexLabel (layout.interactionEquiv S v).2
+        (F ((ExternalInsertion.interactionEquiv σ) S v).1).vertexLabel ((ExternalInsertion.interactionEquiv σ) S v).2
       pairing := (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
-        (layout.legEquiv S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) ∧
+        ((ExternalInsertion.legEquiv π heven σ) S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) ∧
       ((∀ B, (F B).vertexGraph.Preconnected) →
-        D.1.vertexGraph.componentPartitionOn = layout.vertexPartition S)} := by
+        D.1.vertexGraph.componentPartitionOn = (ExternalInsertion.vertexPartition π heven σ) S)} := by
   let a (i : Fin (2 * E)) :=
-    (F (layout.sourceEquiv i).1).externalLabel (layout.sourceEquiv i).2
+    (F ((ExternalInsertion.sourceEquiv π heven) i).1).externalLabel ((ExternalInsertion.sourceEquiv π heven) i).2
   let q (v : ↥S) :=
-    (F (layout.interactionEquiv S v).1).vertexLabel (layout.interactionEquiv S v).2
+    (F ((ExternalInsertion.interactionEquiv σ) S v).1).vertexLabel ((ExternalInsertion.interactionEquiv σ) S v).2
   let labels := externalInsertionCombinedLabel a q
   let j := ((externalInsertionLegEquiv E S).trans
     (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (Equiv.sigmaEquivProd ↥S (Fin 4)).symm)).trans
     (externalInsertionCombinedLegEquiv (fun _ => Fin 4) a q)
-  let π := layout.vertexPartition S
-  let r := layout.vertexPartitionEquiv S
-  let L (B : layout.partition.parts) :=
-    Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2))
-  let k : (Σ C : π.parts, L (r C)) ≃ Σ B : layout.partition.parts, L B :=
+  let π := (ExternalInsertion.vertexPartition π heven σ) S
+  let r := (ExternalInsertion.vertexPartitionEquiv π heven σ) S
+  let L (B : π.parts) :=
+    Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card + B.1.card / 2))
+  let k : (Σ C : π.parts, L (r C)) ≃ Σ B : π.parts, L B :=
     Equiv.sigmaCongrLeft (β := L) r
-  let e := (j.symm.trans (layout.legEquiv S)).trans k.symm
+  let e := (j.symm.trans ((ExternalInsertion.legEquiv π heven σ) S)).trans k.symm
   let d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
     ⟨a, q, (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
-      (layout.legEquiv S)⟩
+      ((ExternalInsertion.legEquiv π heven σ) S)⟩
   have h (p : Σ v : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
       Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
         (labels v)) :
       (e p).1 = (π.equivSigmaParts p.1).1 := by
     apply r.injective
-    have hr : r (e p).1 = (layout.legEquiv S (j.symm p)).1 :=
-      congrArg Sigma.fst (k.apply_symm_apply (layout.legEquiv S (j.symm p)))
+    have hr : r (e p).1 = ((ExternalInsertion.legEquiv π heven σ) S (j.symm p)).1 :=
+      congrArg Sigma.fst (k.apply_symm_apply ((ExternalInsertion.legEquiv π heven σ) S (j.symm p)))
     rw [hr]
     apply Subtype.ext
-    rw [layout.vertexPartitionEquiv_apply]
-    change ((layout.legEquiv S (j.symm p)).1 : Finset (Fin (2 * E))) =
+    rw [(ExternalInsertion.vertexPartitionEquiv_apply π heven σ)]
+    change (((ExternalInsertion.legEquiv π heven σ) S (j.symm p)).1 : Finset (Fin (2 * E))) =
       (π.part p.1.1).toLeft
-    rw [layout.vertexPartition_part_toLeft]
+    rw [(ExternalInsertion.vertexPartition_part_toLeft π heven σ)]
     have hv := d.vertexDiagramLegEquiv_vertex (j.symm p)
     change (j (j.symm p)).1.1 = externalInsertionVertexOfLeg (j.symm p) at hv
     rw [Equiv.apply_symm_apply] at hv
-    rw [hv, layout.vertexEquiv_vertexOfLeg]
+    rw [hv, (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
   let G := VertexDiagram.coordinateComponentFamily π labels
     (fun C => (F (r C)).pairing) e h
   have hP : PairingOn.sigmaCongrRight (fun C : π.parts => (F (r C)).pairing) =
@@ -409,7 +432,7 @@ private noncomputable def ExternalInsertionBlockLayout.assembleNative
     change Sigma.mk C ((F (r C)).pairing.partner p) =
       k.symm ⟨r C, (F (r C)).pairing.partner p⟩
     exact (k.symm_apply_apply ⟨C, (F (r C)).pairing.partner p⟩).symm
-  have he : e.trans k = j.symm.trans (layout.legEquiv S) := by
+  have he : e.trans k = j.symm.trans ((ExternalInsertion.legEquiv π heven σ) S) := by
     ext p
     exact k.apply_symm_apply _
   have hpair : (PairingOn.sigmaCongrRight (fun C : π.parts => (F (r C)).pairing)).transport e =
@@ -427,22 +450,22 @@ private noncomputable def ExternalInsertionBlockLayout.assembleNative
     exact (ExternalInsertionDiagram.vertexDiagramEquiv d).2
   · refine ⟨Subtype.ext hD, ?_⟩
     intro hconnected
-    let V (B : layout.partition.parts) :=
-      ExternalInsertionVertex (B.1.card / 2) (layout.interactionBlock S B)
-    let kv : (Σ C : π.parts, V (r C)) ≃ Σ B : layout.partition.parts, V B :=
+    let V (B : π.parts) :=
+      ExternalInsertionVertex (B.1.card / 2) ((ExternalInsertion.interactionBlock σ) S B)
+    let kv : (Σ C : π.parts, V (r C)) ≃ Σ B : π.parts, V B :=
       Equiv.sigmaCongrLeft (β := V) r
     let v := ((Equiv.subtypeUnivEquiv
       (fun x : ExternalInsertionVertex E S => Finset.mem_univ x)).trans
-        (layout.vertexEquiv S)).trans kv.symm
+        ((ExternalInsertion.vertexEquiv π heven σ) S)).trans kv.symm
     have hv (x : ↥(Finset.univ : Finset (ExternalInsertionVertex E S))) :
         (v x).1 = (π.equivSigmaParts x).1 := by
       apply r.injective
-      have hr : r (v x).1 = (layout.vertexEquiv S x.1).1 :=
-        congrArg Sigma.fst (kv.apply_symm_apply (layout.vertexEquiv S x.1))
+      have hr : r (v x).1 = ((ExternalInsertion.vertexEquiv π heven σ) S x.1).1 :=
+        congrArg Sigma.fst (kv.apply_symm_apply ((ExternalInsertion.vertexEquiv π heven σ) S x.1))
       rw [hr]
       apply Subtype.ext
-      rw [layout.vertexPartitionEquiv_apply]
-      exact (layout.vertexPartition_part_toLeft S x.1).symm
+      rw [(ExternalInsertion.vertexPartitionEquiv_apply π heven σ)]
+      exact ((ExternalInsertion.vertexPartition_part_toLeft π heven σ) S x.1).symm
     have hi (p : Σ x : ↥(Finset.univ : Finset (ExternalInsertionVertex E S)),
         Sum.elim (fun _ : ExternalLabel => PUnit) (fun _ : InternalLabel => Fin 4)
           (labels x)) :
@@ -451,13 +474,13 @@ private noncomputable def ExternalInsertionBlockLayout.assembleNative
       have hp := d.vertexDiagramLegEquiv_vertex (j.symm p)
       change (j (j.symm p)).1.1 = externalInsertionVertexOfLeg (j.symm p) at hp
       rw [Equiv.apply_symm_apply] at hp
-      have hk : k (e p) = layout.legEquiv S (j.symm p) :=
+      have hk : k (e p) = (ExternalInsertion.legEquiv π heven σ) S (j.symm p) :=
         k.apply_symm_apply _
-      have hh := congrArg (fun x : Σ B : layout.partition.parts, L B =>
-        (⟨x.1, externalInsertionVertexOfLeg x.2⟩ : Σ B : layout.partition.parts, V B)) hk
-      change layout.vertexEquiv S p.1.1 =
+      have hh := congrArg (fun x : Σ B : π.parts, L B =>
+        (⟨x.1, externalInsertionVertexOfLeg x.2⟩ : Σ B : π.parts, V B)) hk
+      change (ExternalInsertion.vertexEquiv π heven σ) S p.1.1 =
         ⟨r (e p).1, externalInsertionVertexOfLeg (e p).2⟩
-      rw [hp, layout.vertexEquiv_vertexOfLeg]
+      rw [hp, (ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ)]
       exact hh.symm
     exact VertexDiagram.componentPartition_reassemble π G
       (VertexDiagram.coordinateComponentFamily_isConnected π labels
@@ -465,80 +488,90 @@ private noncomputable def ExternalInsertionBlockLayout.assembleNative
         (fun _ => externalInsertionVertexOfLeg) hi (fun C => hconnected (r C)))
 
 /-- Reassemble local diagrams using ordinary vertex-diagram reassembly. -/
-noncomputable def ExternalInsertionBlockLayout.assembleDiagram
+noncomputable def ExternalInsertion.assembleDiagram
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B)) :
+        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B)) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertionDiagram.vertexDiagramEquiv.symm (layout.assembleNative S F).1
+  ExternalInsertionDiagram.vertexDiagramEquiv.symm ((ExternalInsertion.assembleNative π heven σ) S F).1
 
 /-- Native reassembly retains the original flattened coordinate formula. -/
-theorem ExternalInsertionBlockLayout.assembleDiagram_eq
+theorem ExternalInsertion.assembleDiagram_eq
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B)) :
-    layout.assembleDiagram S F = ({ externalLabel := fun i =>
-        (F (layout.sourceEquiv i).1).externalLabel (layout.sourceEquiv i).2
+        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B)) :
+    (ExternalInsertion.assembleDiagram π heven σ) S F = ({ externalLabel := fun i =>
+        (F ((ExternalInsertion.sourceEquiv π heven) i).1).externalLabel ((ExternalInsertion.sourceEquiv π heven) i).2
       vertexLabel := fun v =>
-        (F (layout.interactionEquiv S v).1).vertexLabel (layout.interactionEquiv S v).2
+        (F ((ExternalInsertion.interactionEquiv σ) S v).1).vertexLabel ((ExternalInsertion.interactionEquiv σ) S v).2
       pairing := (PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
-        (layout.legEquiv S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) := by
-  unfold ExternalInsertionBlockLayout.assembleDiagram
-  rw [(layout.assembleNative S F).2.1, Equiv.symm_apply_apply]
+        ((ExternalInsertion.legEquiv π heven σ) S) } : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) := by
+  unfold ExternalInsertion.assembleDiagram
+  rw [((ExternalInsertion.assembleNative π heven σ) S F).2.1, Equiv.symm_apply_apply]
 
 /-- Connected reassembly recovers the prescribed partition by the native
 vertex-diagram component decomposition theorem. -/
-theorem ExternalInsertionBlockLayout.componentPartition_assembleDiagram
+theorem ExternalInsertion.componentPartition_assembleDiagram
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
+        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
     (hconnected : ∀ B, (F B).vertexGraph.Preconnected) :
-    (layout.assembleDiagram S F).vertexGraph.componentPartition =
-      layout.vertexPartition S := by
-  rw [← (layout.assembleDiagram S F).vertexDiagram_componentPartition]
-  unfold ExternalInsertionBlockLayout.assembleDiagram
+    ((ExternalInsertion.assembleDiagram π heven σ) S F).vertexGraph.componentPartition =
+      (ExternalInsertion.vertexPartition π heven σ) S := by
+  rw [← ((ExternalInsertion.assembleDiagram π heven σ) S F).vertexDiagram_componentPartition]
+  unfold ExternalInsertion.assembleDiagram
   rw [Equiv.apply_symm_apply]
-  exact (layout.assembleNative S F).2.2 hconnected
+  exact ((ExternalInsertion.assembleNative π heven σ) S F).2.2 hconnected
 
 /-- The assembled external field labels are exactly the independently
 specified block labels in their canonical increasing source order. -/
 @[simp]
-theorem ExternalInsertionBlockLayout.assembleDiagram_externalLabel
+theorem ExternalInsertion.assembleDiagram_externalLabel
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    (B : layout.partition.parts)
+        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
+    (B : π.parts)
     (i : Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) :
-    (layout.assembleDiagram S F).externalLabel
-        (layout.sourceEquiv.symm ⟨B, i⟩) = (F B).externalLabel i := by
-  rw [layout.assembleDiagram_eq]
-  change (F (layout.sourceEquiv (layout.sourceEquiv.symm ⟨B, i⟩)).1).externalLabel
-    (layout.sourceEquiv (layout.sourceEquiv.symm ⟨B, i⟩)).2 = _
+    ((ExternalInsertion.assembleDiagram π heven σ) S F).externalLabel
+        ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩) = (F B).externalLabel i := by
+  rw [(ExternalInsertion.assembleDiagram_eq π heven σ)]
+  change (F ((ExternalInsertion.sourceEquiv π heven) ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)).1).externalLabel
+    ((ExternalInsertion.sourceEquiv π heven) ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩)).2 = _
   rw [Equiv.apply_symm_apply]
 
 /-- The assembled interaction labels are exactly the independently
 specified block labels, at their original ambient interaction vertices. -/
 @[simp]
-theorem ExternalInsertionBlockLayout.assembleDiagram_vertexLabel
+theorem ExternalInsertion.assembleDiagram_vertexLabel
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    (B : layout.partition.parts) (v : ↥(layout.interactionBlock S B)) :
-    (layout.assembleDiagram S F).vertexLabel
-        ((layout.interactionEquiv S).symm ⟨B, v⟩) = (F B).vertexLabel v := by
-  rw [layout.assembleDiagram_eq]
-  change (F ((layout.interactionEquiv S) ((layout.interactionEquiv S).symm ⟨B, v⟩)).1).vertexLabel
-    ((layout.interactionEquiv S) ((layout.interactionEquiv S).symm ⟨B, v⟩)).2 = _
+        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
+    (B : π.parts) (v : ↥((ExternalInsertion.interactionBlock σ) S B)) :
+    ((ExternalInsertion.assembleDiagram π heven σ) S F).vertexLabel
+        (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩) = (F B).vertexLabel v := by
+  rw [(ExternalInsertion.assembleDiagram_eq π heven σ)]
+  change (F (((ExternalInsertion.interactionEquiv σ) S) (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩)).1).vertexLabel
+    (((ExternalInsertion.interactionEquiv σ) S) (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩)).2 = _
   rw [Equiv.apply_symm_apply]
 
 /-- An assembled pairing stays in the specified external block on both
@@ -546,19 +579,21 @@ ends of every pair, and its within-block partner is the original local
 pairing partner. This is the independent-block counterpart of the
 component-restriction partner theorem. -/
 @[simp]
-theorem ExternalInsertionBlockLayout.assembleDiagram_partner
+theorem ExternalInsertion.assembleDiagram_partner
     {ExternalLabel InternalLabel : Type*}
-    (layout : ExternalInsertionBlockLayout E N) (S : Finset (Fin N))
-    (F : ∀ B : layout.partition.parts,
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
-        ((B : Finset (Fin (2 * E))).card / 2) N (layout.interactionBlock S B))
-    (B : layout.partition.parts)
-    (i : Fin (2 * (2 * (layout.interactionBlock S B).card +
+        ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
+    (B : π.parts)
+    (i : Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card +
       ((B : Finset (Fin (2 * E))).card / 2)))) :
-    (layout.assembleDiagram S F).pairing.partner
-        ((layout.legEquiv S).symm ⟨B, i⟩) =
-      (layout.legEquiv S).symm ⟨B, (F B).pairing.partner i⟩ := by
-  rw [layout.assembleDiagram_eq]
+    ((ExternalInsertion.assembleDiagram π heven σ) S F).pairing.partner
+        (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, i⟩) =
+      ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, (F B).pairing.partner i⟩ := by
+  rw [(ExternalInsertion.assembleDiagram_eq π heven σ)]
   simp
 
 end Common
