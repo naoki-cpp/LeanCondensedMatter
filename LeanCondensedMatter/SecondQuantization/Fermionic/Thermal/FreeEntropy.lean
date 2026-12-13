@@ -31,14 +31,18 @@ private theorem fermiDiracOccupation_eq_exp_neg_div
     (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
     Common.thermalOccupation .fermion ε β i =
       Real.exp (-β * ε i) / (1 + Real.exp (-β * ε i)) := by
-  rw [Common.thermalOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
+  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
+    Int.cast_neg, Int.cast_one, sub_neg_eq_add]
+  rw [show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
   field_simp [Real.exp_ne_zero]
 
 private theorem one_sub_fermiDiracOccupation_eq_inv_one_add_exp_neg
     (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
     1 - Common.thermalOccupation .fermion ε β i =
       (1 + Real.exp (-β * ε i))⁻¹ := by
-  rw [Common.thermalOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
+  simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
+    Int.cast_neg, Int.cast_one, sub_neg_eq_add]
+  rw [show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
   field_simp [Real.exp_ne_zero]
   ring
 
