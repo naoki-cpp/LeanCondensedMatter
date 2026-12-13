@@ -191,11 +191,7 @@ theorem weightedCumulantFromMoment_eq_sub_properPartitions
   classical
   unfold weightedCumulantFromMoment
   rw [WellFounded.fix_eq]
-  simp only [hS, ite_false]
-  congr 1
-  exact Finset.sum_congr rfl fun π _ =>
-    congrArg (fun z : R => w S π.1 * z)
-      (Finset.prod_coe_sort π.1.parts (weightedCumulantFromMoment w M))
+  simp only [hS, ite_false, partitionProduct, Finset.prod_coe_sort]
 
 /-- Reconstruction recovers every nonempty input value. At empty support it gives the
 empty-partition coefficient, regardless of the input's empty value. -/
@@ -207,17 +203,12 @@ theorem weightedPartitionSum_weightedCumulantFromMoment
     weightedPartitionSum w (weightedCumulantFromMoment w M) S =
       if S = ∅ then w S ⊤ else M S := by
   classical
-  let κ := weightedCumulantFromMoment w M
   by_cases hS : S = ∅
   · subst S
     simp
-  · rw [ite_eq_right hS]
-    have hrec := weightedCumulantFromMoment_eq_sub_properPartitions w M S hS
-    change κ S = M S -
-      ∑ π : {π : Finpartition S // π ≠ ⊤},
-        w S π.1 * partitionProduct κ π.1 at hrec
-    rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS (hTop S hS)]
-    rw [hrec, add_comm, sub_add_cancel]
+  · rw [ite_eq_right hS,
+      weightedPartitionSum_eq_sum_proper_add_top w _ S hS (hTop S hS),
+      weightedCumulantFromMoment_eq_sub_properPartitions w M S hS, add_comm, sub_add_cancel]
 
 /-- Nonempty moment identities uniquely determine the zero-empty recursive inverse. -/
 theorem weightedCumulantFromMoment_eq_of_moment_eq
