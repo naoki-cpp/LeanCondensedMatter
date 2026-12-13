@@ -141,52 +141,53 @@ theorem grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue
     (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
     (C D : FreeThermalField Mode) :
     (C.kmsFactor (fun i => ε i - μ) β / (C.kmsFactor (fun i => ε i - μ) β - 1)) * FieldLabel.exchangeValue .boson C D =
-      freeThermalPairValue (fun i => ε i - μ) β C D := by
-  have hnonunit (i : Mode) :
-      Complex.exp ((-(ε i - μ) * β : ℝ) : ℂ) ≠ 1 := by
+      Common.freeThermalPairValue .boson (fun i => ε i - μ) β C D := by
+  have hden (i : Mode) :
+      Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) - 1 ≠ 0 := by
+    apply sub_ne_zero.mpr
     intro heq
     have hre := Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm)
-    have hzero : -(ε i - μ) * β = 0 := by simpa using hre
-    nlinarith [hpos i]
+    exact (ne_of_gt (hpos i)) (by simpa using hre)
   cases C with
   | annihilation i =>
       cases D with
-      | annihilation j => simp [FieldLabel.exchangeValue, freeThermalPairValue]
+      | annihilation j => simp [FieldLabel.exchangeValue, Common.freeThermalPairValue]
       | creation j =>
           by_cases hij : i = j
           · subst j
-            simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue,
-              freeThermalPairValue, ite_true, mul_one]
-            rw [show (β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
-              -((-(ε i - μ) * β : ℝ) : ℂ) by push_cast; ring, Complex.exp_neg]
-            let q := Complex.exp ((-(ε i - μ) * β : ℝ) : ℂ)
-            change q⁻¹ / (q⁻¹ - 1) = (1 - q)⁻¹
-            have hq : q ≠ 0 := Complex.exp_ne_zero _
-            have hq1 : q ≠ 1 := hnonunit i
-            have hqi : q⁻¹ - 1 ≠ 0 := by
-              intro h
-              apply hq1
-              calc
-                q = (q⁻¹)⁻¹ := (inv_inv q).symm
-                _ = 1 := by rw [sub_eq_zero.mp h, inv_one]
-            field_simp [hq, hqi, sub_ne_zero.mpr (Ne.symm hq1)]
-          · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
+            simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, Common.freeThermalPairValue,
+              Statistics.zetaInt_boson, Int.cast_one, ite_true, mul_one, one_mul,
+              thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
+              Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_one]
+            field_simp [hden i]
+            ring
+          · simp [FieldLabel.exchangeValue, Common.freeThermalPairValue, hij]
   | creation i =>
       cases D with
-      | creation j => simp [FieldLabel.exchangeValue, freeThermalPairValue]
+      | creation j => simp [FieldLabel.exchangeValue, Common.freeThermalPairValue]
       | annihilation j =>
           by_cases hij : i = j
           · subst j
-            simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue,
-              freeThermalPairValue, ite_true]
+            simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, Common.freeThermalPairValue,
+              ite_true, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
+              Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_one]
             rw [show -(β : ℂ) * ((ε i - μ : ℝ) : ℂ) =
-              ((-(ε i - μ) * β : ℝ) : ℂ) by push_cast; ring]
-            let q := Complex.exp ((-(ε i - μ) * β : ℝ) : ℂ)
-            change q / (q - 1) * (-1) = q * (1 - q)⁻¹
-            have hq1 : q ≠ 1 := hnonunit i
-            field_simp [sub_ne_zero.mpr hq1, sub_ne_zero.mpr (Ne.symm hq1)]
+              -((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) by ring, Complex.exp_neg]
+            let q := Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ))
+            change q⁻¹ / (q⁻¹ - 1) * (-1) = (q - 1)⁻¹
+            have hq : q ≠ 0 := Complex.exp_ne_zero _
+            have hq1 : q - 1 ≠ 0 := hden i
+            have hqi : q⁻¹ - 1 ≠ 0 := by
+              intro h
+              apply hq1
+              rw [show q = 1 by
+                calc
+                  q = (q⁻¹)⁻¹ := (inv_inv q).symm
+                  _ = 1 := by rw [sub_eq_zero.mp h, inv_one]]
+              simp
+            field_simp [hq, hq1, hqi]
             ring
-          · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
+          · simp [FieldLabel.exchangeValue, Common.freeThermalPairValue, hij]
 
 end FreeThermalField
 
