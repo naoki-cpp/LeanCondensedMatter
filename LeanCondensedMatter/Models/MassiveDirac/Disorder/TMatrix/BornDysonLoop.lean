@@ -51,32 +51,6 @@ theorem finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral
       side v m probeEnergy broadening disorderStrength hbar pMax 0 i j
 
-private theorem finiteCutoffContinuumBornDysonScalarCoefficient_zero_disorder
-    (side : SpectralSide)
-    (v m px py probeEnergy broadening hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonScalarCoefficient
-        side v m px py probeEnergy broadening 0 hbar pMax =
-      pauliGreenScalarCoefficient side v m px py probeEnergy broadening := by
-  unfold finiteCutoffContinuumBornDysonScalarCoefficient
-    finiteCutoffContinuumBornEffectiveEnergy
-    pauliGreenScalarCoefficient pauliGreenScalarCoefficientOfRegulator
-  rw [finiteCutoffContinuumBornDysonDenominator_zero_disorder]
-  simp [finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder,
-    pauliGreenDenominator, spectralParameter]
-
-private theorem finiteCutoffContinuumBornDysonPauliCoefficient_z_zero_disorder
-    (side : SpectralSide)
-    (v m px py probeEnergy broadening hbar pMax : ℝ) :
-    finiteCutoffContinuumBornDysonPauliCoefficient
-        .z side v m px py probeEnergy broadening 0 hbar pMax =
-      pauliGreenPauliCoefficient .z side v m px py probeEnergy broadening := by
-  unfold finiteCutoffContinuumBornDysonPauliCoefficient
-    finiteCutoffContinuumBornEffectiveMass
-    pauliGreenPauliCoefficient pauliGreenPauliCoefficientOfRegulator
-  rw [finiteCutoffContinuumBornDysonDenominator_zero_disorder]
-  simp [finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder,
-    pauliGreenDenominator, InternalSpace.pauliAxisComponent]
-
 private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius
     (side : SpectralSide)
     (v m probeEnergy broadening hbar pMax p : ℝ) (i j : Fin 2) :
@@ -91,10 +65,13 @@ private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disord
     simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialPauliData,
       polarFourierZerothAngularKernel_zero, polarFourierFirstCosineAngularKernel_zero,
-      finiteCutoffContinuumBornDysonScalarCoefficient_zero_disorder,
-      finiteCutoffContinuumBornDysonPauliCoefficient_z_zero_disorder,
+      finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
+      finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass,
+      finiteCutoffContinuumBornDysonDenominator_zero_disorder,
+      finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder,
       continuumBornRadialIntegrandOfRegulator,
-      pauliGreenScalarCoefficient, pauliGreenPauliCoefficient,
+      pauliGreenScalarCoefficientOfRegulator, pauliGreenPauliCoefficientOfRegulator,
+      InternalSpace.pauliAxisComponent, spectralParameter, pauliGreenDenominator,
       InternalSpace.pauliZ] <;>
     ring
 
