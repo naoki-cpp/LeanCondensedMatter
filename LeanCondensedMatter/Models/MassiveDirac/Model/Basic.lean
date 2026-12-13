@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.QuantumTheory.TwoBand
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -136,16 +135,9 @@ theorem energy_nonneg (v m px py : ℝ) :
 /-- The massive-Dirac energy is bounded below by the mass magnitude uniformly in momentum. -/
 theorem abs_mass_le_energy (v m px py : ℝ) :
     |m| ≤ energy v m px py := by
-  have hkin : 0 ≤ v ^ 2 * (px ^ 2 + py ^ 2) := by
-    positivity
-  have hsq : |m| ^ 2 ≤ energy v m px py ^ 2 := by
-    rw [energy_sq]
-    unfold energySq
-    rw [sq_abs]
-    linarith
-  have hm : 0 ≤ |m| := abs_nonneg m
-  have hE := energy_nonneg v m px py
-  nlinarith
+  apply Real.le_sqrt_of_sq_le
+  rw [sq_abs]
+  exact le_add_of_nonneg_left (by positivity)
 
 /-- Any nonzero Dirac mass keeps the model uniformly away from the Dirac degeneracy. -/
 theorem energy_pos_of_mass_ne_zero (v m px py : ℝ) (hm : m ≠ 0) :
@@ -184,27 +176,22 @@ theorem berryCurvature_lower (v m px py : ℝ) :
       (m * v ^ 2) / (2 * energy v m px py ^ 3) := by
   simp [berryCurvature]
 
-
 /-- Reversing the Dirac mass leaves the positive dispersion unchanged. -/
 theorem energy_neg_mass (v m px py : ℝ) :
     energy v (-m) px py = energy v m px py := by
-  unfold energy energySq
-  congr 1
-  ring
+  simp [energy, energySq]
 
 /-- The upper- and lower-band Berry curvatures are opposite. -/
 theorem berryCurvature_oppositeBand (band : TwoBand) (v m px py : ℝ) :
     berryCurvature (oppositeBand band) v m px py =
       -berryCurvature band v m px py := by
-  simp only [berryCurvature, bandSign_oppositeBand]
-  ring
+  simp [berryCurvature, bandSign_oppositeBand, neg_div]
 
 /-- Reversing the time-reversal-breaking mass reverses the Berry curvature. -/
 theorem berryCurvature_neg_mass (band : TwoBand) (v m px py : ℝ) :
     berryCurvature band v (-m) px py =
       -berryCurvature band v m px py := by
-  simp only [berryCurvature, energy_neg_mass]
-  ring
+  simp [berryCurvature, energy_neg_mass, neg_div]
 
 /-- Removing the mass gives zero algebraic Berry curvature. -/
 theorem berryCurvature_massless (band : TwoBand) (v px py : ℝ) :
