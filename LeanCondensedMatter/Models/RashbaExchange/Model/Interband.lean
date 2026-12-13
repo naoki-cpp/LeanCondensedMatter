@@ -73,7 +73,7 @@ theorem forceMatrixBerryCurvature_eq_berryCurvature
       InternalSpace.pauliCombination (fun a => (w a : ℂ)) =
         velocityOperator params 1 px py := by
     simp [w, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent,
-      velocityOperator, Complex.real_smul]
+      velocityOperator]
   have hcurv := BerryGeometry.pauliInterbandBerryWeight_eq h v w
     (bandSign band) (spinOrbitEnergy params px py)
     (px / params.effectiveMass) (py / params.effectiveMass) (bandSign_sq band) hE
