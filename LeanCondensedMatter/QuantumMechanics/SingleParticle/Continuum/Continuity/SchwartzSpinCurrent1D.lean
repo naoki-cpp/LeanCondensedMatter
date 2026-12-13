@@ -51,25 +51,6 @@ noncomputable def schwartzSpinOperatorLinear
   ((FiniteComponents.internalOperatorLinear (M := SchwartzComponents1D.Spatial) (ι := Fin 2)).restrictScalars ℝ).comp
     (QuantumTheory.SpinHalf.spinMatrix ℏ)
 
-/-- With velocity fixed, the one-particle symmetrized spin-current density is real-linear in the
-spin-space component vector. -/
-noncomputable def schwartzSpinCurrentDensityLinear1D
-    (ℏ κ : ℝ) :
-    QuantumTheory.SpinHalf.SpinSpace →ₗ[ℝ]
-      (SchwartzSpinorOneParticle1D →ₗ[ℂ] SchwartzSpinorOneParticle1D) :=
-  ((_root_.LinearMap.symmetrizedProduct (K := ℂ)
-      (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)).restrictScalars ℝ).comp
-    (schwartzSpinOperatorLinear ℏ)
-
-@[simp]
-theorem schwartzSpinCurrentDensityLinear1D_apply
-    (ℏ κ : ℝ) (spinComponent : QuantumTheory.SpinHalf.SpinSpace) :
-    schwartzSpinCurrentDensityLinear1D ℏ κ spinComponent =
-      _root_.LinearMap.symmetrizedProduct (K := ℂ)
-        (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
-        (schwartzSpinOperatorLinear ℏ spinComponent) :=
-  rfl
-
 /-- The componentwise velocity-generated flux is a differential current for the spinor Schrödinger
 localization transport. -/
 theorem schwartzSpinorVelocityLocalizationFlux_eq_comp1D
@@ -95,42 +76,33 @@ theorem schwartzSpinorVelocityLocalizationFlux_eq_comp1D
         SchwartzComponents1D.multiplicationOperator g := rfl
   simpa [heisenbergScale, _root_.LinearMap.symmetrizedProduct_apply, hmul] using h
 
-/-- The symmetrized velocity-current representation of spin transport on the Schwartz model. -/
-noncomputable def schwartzSpinCurrentRepresentation1D
+/-- Local spin transport is represented by the conventional velocity/spin current.
+The spatial multiplier commutes with the spin operator, so the general
+localization correction vanishes. State the transport identity directly,
+without a separate proof-carrying current-density object. -/
+theorem schwartzSpinTransport_eq_current
     (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial)
     (internalH : InternalSpace.PauliMatrix) (spinComponent : QuantumTheory.SpinHalf.SpinSpace) :
-    _root_.ConservationLaw.LocalCurrentDensityRepresentation
-      SchwartzKinetic1D.derivative
-      (heisenbergTransportFunctional ℏ
+    heisenbergTransportFunctional ℏ
         (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)
         SchwartzComponents1D.multiplicationLinear
-        (schwartzSpinOperatorLinear ℏ spinComponent))
+        (schwartzSpinOperatorLinear ℏ spinComponent) =
       (_root_.ConservationLaw.localizedQuantityFunctional
-        SchwartzComponents1D.multiplicationLinear) :=
-  _root_.ConservationLaw.symmetrizedVelocityCurrentRepresentation
-    ((heisenbergDerivation ℏ (SchwartzTwoLevelSchrodinger1D.hamiltonian κ potential internalH)).comp SchwartzComponents1D.multiplicationLinear)
-    (schwartzSpinOperatorLinear ℏ spinComponent)
-    (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
-    SchwartzKinetic1D.derivative
-    SchwartzComponents1D.multiplicationLinear
-    (schwartzSpinorVelocityLocalizationFlux_eq_comp1D
-      ℏ κ potential internalH)
-    (fun α => by
-      change
-        ⁅(SchwartzKinetic1D.multiplicationOperator α).compLeft (Fin 2),
-          FiniteComponents.internalOperator (M := SchwartzComponents1D.Spatial)
-            (QuantumTheory.SpinHalf.spinMatrix ℏ spinComponent)⁆ = 0
-      exact FiniteComponents.lie_compLeft_internalOperator_eq_zero
-        (SchwartzKinetic1D.multiplicationOperator α)
-        (QuantumTheory.SpinHalf.spinMatrix ℏ spinComponent))
-
-@[simp]
-theorem schwartzSpinCurrentRepresentation1D_currentDensity
-    (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial)
-    (internalH : InternalSpace.PauliMatrix) (spinComponent : QuantumTheory.SpinHalf.SpinSpace) :
-    (schwartzSpinCurrentRepresentation1D ℏ κ potential internalH spinComponent).val =
-      schwartzSpinCurrentDensityLinear1D ℏ κ spinComponent :=
-  rfl
+        SchwartzComponents1D.multiplicationLinear
+        (conventionalCurrent (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ)
+          (schwartzSpinOperatorLinear ℏ spinComponent))).comp SchwartzKinetic1D.derivative := by
+  have hcomm (α : SchwartzComponents1D.Spatial) :
+      ⁅SchwartzComponents1D.multiplicationLinear (ι := Fin 2) α,
+        schwartzSpinOperatorLinear ℏ spinComponent⁆ = 0 :=
+    FiniteComponents.lie_compLeft_internalOperator_eq_zero
+      (SchwartzKinetic1D.multiplicationOperator α)
+      (QuantumTheory.SpinHalf.spinMatrix ℏ spinComponent)
+  unfold heisenbergTransportFunctional
+  rw [_root_.ConservationLaw.nestedSymmetrizedCurrentFlux_eq_comp _ _ _ _ _
+      (schwartzSpinorVelocityLocalizationFlux_eq_comp1D ℏ κ potential internalH),
+    _root_.ConservationLaw.nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
+    _root_.ConservationLaw.localizationCorrectionCurrentFlux_eq_zero_of_commutes _ _ _ hcomm,
+    add_zero]
 
 /-- The symmetrized spin current simplifies from `1/2 {v,S(n)}` to `v S(n)`. -/
 theorem symmetrizedSpinCurrent_eq_velocity_comp_spin
@@ -150,17 +122,6 @@ theorem symmetrizedSpinCurrent_eq_velocity_comp_spin
   exact FiniteComponents.lie_compLeft_internalOperator_eq_zero
     (SchwartzSchrodinger1D.velocityOperator ℏ κ)
     (QuantumTheory.SpinHalf.spinMatrix ℏ spinComponent)
-
-/-- The current density stored in the local representation is exactly `v S(n)`. -/
-theorem schwartzSpinCurrentRepresentation1D_currentDensity_eq_velocity_comp_spin
-    (ℏ κ : ℝ) (potential : SchwartzComponents1D.Spatial)
-    (internalH : InternalSpace.PauliMatrix) (spinComponent : QuantumTheory.SpinHalf.SpinSpace) :
-    (schwartzSpinCurrentRepresentation1D ℏ κ potential internalH spinComponent).val =
-      (SchwartzTwoLevelSchrodinger1D.velocityOperator ℏ κ).comp
-        (schwartzSpinOperatorLinear ℏ spinComponent) := by
-  rw [schwartzSpinCurrentRepresentation1D_currentDensity,
-    schwartzSpinCurrentDensityLinear1D_apply]
-  exact symmetrizedSpinCurrent_eq_velocity_comp_spin ℏ κ spinComponent
 
 /-- The canonical localized spin source/torque is generated only by the internal Hamiltonian
 commutator `[H_internal,S(n)]`. -/
