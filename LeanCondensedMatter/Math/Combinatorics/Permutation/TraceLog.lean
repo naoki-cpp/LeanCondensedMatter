@@ -101,38 +101,18 @@ theorem smul_permutationConnectedCycleSeries_eq_neg_traceLog
   rw [PowerSeries.coeff_smul, map_neg]
   change ζ * PowerSeries.coeff m (permutationConnectedCycleSeries ζ K) =
     -PowerSeries.coeff m (formalTraceLogOneSubSeries ζ K)
-  by_cases hm : m = 0
-  · subst m
-    rw [PowerSeries.coeff_zero_eq_constantCoeff,
-      constantCoeff_permutationConnectedCycleSeries,
-      constantCoeff_formalTraceLogOneSubSeries]
-    simp
-  · obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
-    rw [coeff_permutationConnectedCycleSeries_of_pos ζ K (n + 1) (by omega)]
-    have htrace :
-        PowerSeries.coeff (n + 1) (formalTraceLogOneSubSeries ζ K) =
-          -(ζ ^ (n + 1) * Matrix.trace (K ^ (n + 1)) / ((n + 1 : ℕ) : ℂ)) := by
-      rw [coeff_formalTraceLogOneSubSeries, PowerSeries.coeff_log,
-        ite_eq_right (Nat.succ_ne_zero n)]
-      change (-ζ) ^ (n + 1) *
-          (((-1 : ℚ) ^ ((n + 1) + 1) / ((n + 1 : ℕ) : ℚ) : ℚ) : ℂ) *
-          Matrix.trace (K ^ (n + 1)) = _
-      rw [Rat.cast_div, Rat.cast_pow, Rat.cast_neg, Rat.cast_one, Rat.cast_natCast]
-      calc
-        (-ζ) ^ (n + 1) *
-              ((-1 : ℂ) ^ ((n + 1) + 1) / ((n + 1 : ℕ) : ℂ)) *
-              Matrix.trace (K ^ (n + 1)) =
-            ((-ζ) ^ (n + 1) * (-1 : ℂ) ^ ((n + 1) + 1)) *
-              Matrix.trace (K ^ (n + 1)) / ((n + 1 : ℕ) : ℂ) := by
-          ring
-        _ = (-ζ ^ (n + 1)) * Matrix.trace (K ^ (n + 1)) / ((n + 1 : ℕ) : ℂ) := by
-          rw [pow_succ (-1 : ℂ), ← mul_assoc, ← mul_pow]
-          simp
-        _ = -(ζ ^ (n + 1) * Matrix.trace (K ^ (n + 1)) / ((n + 1 : ℕ) : ℂ)) := by
-          ring
-    rw [htrace]
-    simp only [Nat.succ_sub_one]
-    rw [pow_succ]
+  cases m with
+  | zero => simp [PowerSeries.coeff_zero_eq_constantCoeff]
+  | succ n =>
+    rw [coeff_permutationConnectedCycleSeries_of_pos ζ K _ (Nat.succ_pos n),
+      coeff_formalTraceLogOneSubSeries, PowerSeries.coeff_log,
+      ite_eq_right (Nat.succ_ne_zero n)]
+    change _ = -((-ζ) ^ (n + 1) *
+      (((-1 : ℚ) ^ ((n + 1) + 1) / ((n + 1 : ℕ) : ℚ) : ℚ) : ℂ) * Matrix.trace (K ^ (n + 1)))
+    rw [Rat.cast_div, Rat.cast_pow, Rat.cast_neg, Rat.cast_one, Rat.cast_natCast,
+      ← mul_div_assoc ((-ζ) ^ (n + 1)), pow_succ (-1 : ℂ),
+      ← mul_assoc ((-ζ) ^ (n + 1)), ← mul_pow]
+    simp only [neg_mul_neg, mul_one, Nat.succ_sub_one, pow_succ]
     ring
 
 /-- For a diagonal kernel and nonzero exchange weight, the connected-cycle series is the scaled sum
@@ -152,18 +132,7 @@ theorem permutationConnectedCycleSeries_diagonal_eq_neg_inv_smul_sum_log
     intro i _
     rw [mul_pow]
     ring
-  have hscaled :=
-    smul_permutationConnectedCycleSeries_eq_neg_traceLog ζ (Matrix.diagonal w)
-  rw [htrace] at hscaled
-  calc
-    permutationConnectedCycleSeries ζ (Matrix.diagonal w) =
-        ζ⁻¹ • (ζ • permutationConnectedCycleSeries ζ (Matrix.diagonal w)) := by
-      simp [smul_smul, hζ]
-    _ = ζ⁻¹ • (-∑ i : ι,
-        PowerSeries.rescale (-ζ * w i) (PowerSeries.log ℂ)) := by
-      rw [hscaled]
-    _ = (-ζ⁻¹) • ∑ i : ι,
-        PowerSeries.rescale (-ζ * w i) (PowerSeries.log ℂ) := by
-      simp
+  rw [neg_smul, ← smul_neg, eq_inv_smul_iff₀ hζ,
+    smul_permutationConnectedCycleSeries_eq_neg_traceLog, htrace]
 
 end Combinatorics
