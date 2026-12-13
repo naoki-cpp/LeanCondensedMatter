@@ -138,8 +138,8 @@ theorem AheScalingParameters.zeroBroadeningPair_sxx
       params.normalizedComplexConductivity
         ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
           params.e params.v params.m params.fermiEnergy params.disorderStrength params.hbar
-          params.pMax).component 0 0) := by
-  simp [AheScalingParameters.zeroBroadeningPair]
+          params.pMax).component 0 0) :=
+  rfl
 
 /-- At the stored disorder strength, the zero-broadening Hall scaling coordinate is the normalized
 ordered `xy` boundary. -/
@@ -149,9 +149,8 @@ theorem AheScalingParameters.zeroBroadeningPair_sxy
       params.normalizedComplexConductivity
         (finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
           params.e params.v params.m params.fermiEnergy params.disorderStrength params.hbar
-          params.pMax) := by
-  simpa only [AheScalingParameters.zeroBroadeningPair] using
-    AheScalingParameters.zeroBroadeningPairAtDisorder_sxy params params.disorderStrength
+          params.pMax) :=
+  params.zeroBroadeningPairAtDisorder_sxy params.disorderStrength
 
 /-- The scaling point supplies the common fixed-cutoff Born-Dyson boundary domain. -/
 private def AheScalingParameters.toBornRegime
@@ -178,11 +177,7 @@ theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxx_broadening_zero
       params.e
       params.toBornRegime
       hrenorm hdet
-  have hnormalized :=
-    h.const_mul
-      (((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ))
-  simpa [AheScalingParameters.normalizedComplexConductivity,
-    AheScalingParameters.toBornRegime, FixedCutoffMetallicBornRegime.ofScalarBoundaryData] using hnormalized
+  exact h.const_mul ((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)
 
 /-- At fixed positive disorder, the normalized Hall coordinate converges to the Hall projection of
 the zero-broadening tensor boundary. -/
@@ -202,15 +197,9 @@ theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxy_broadening_zero
       params.e
       params.toBornRegime
       hrenorm hdet
-  have hnormalized :=
-    h.const_mul
-      (((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ))
-  simpa [AheScalingParameters.finiteBroadeningPair_sxy,
-    AheScalingParameters.zeroBroadeningPair_sxy,
-    AheScalingParameters.normalizedComplexConductivity,
-    finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary,
-    AheScalingParameters.toBornRegime, FixedCutoffMetallicBornRegime.ofScalarBoundaryData]
-    using hnormalized
+  simp only [AheScalingParameters.finiteBroadeningPair_sxy,
+    AheScalingParameters.zeroBroadeningPair_sxy]
+  exact h.const_mul ((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)
 
 /-- The normalized Hall coordinate inherits the existing sequential zero-broadening then
 weak-disorder non-crossing limit. No finite-broadening skew contribution is introduced here. -/
@@ -228,12 +217,7 @@ theorem AheScalingParameters.tendsto_zeroBroadeningPairAtDisorder_sxy_disorder_z
     FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
       params.e params.v params.m params.fermiEnergy params.hbar params.pMax
       params.velocity_ne_zero params.hbar_pos params.metallic params.cutoff_shell
-  have hnormalized :=
-    h.const_mul
-      (((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ))
-  simpa [AheScalingParameters.zeroBroadeningPairAtDisorder,
-    AheScalingParameters.normalizedPairOfTensor,
-    AheScalingParameters.normalizedComplexConductivity] using hnormalized
+  exact h.const_mul ((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)
 
 end
 
