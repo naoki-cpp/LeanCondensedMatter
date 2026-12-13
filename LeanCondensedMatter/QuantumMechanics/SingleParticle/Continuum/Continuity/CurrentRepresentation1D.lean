@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D
-import Mathlib.Tactic.FieldSimp
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D
+import Mathlib.Tactic.FieldSimp
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
@@ -87,8 +87,7 @@ theorem schwartzChargeCurrent1D_apply
     schwartzChargeCurrent1D q ℏ κ ψ x =
       chargeCurrentValue1D q ℏ κ (ψ x) (schwartzSpatialDerivative1D ψ x) := by
   change q * schwartzProbabilityCurrent1D ℏ κ ψ x = _
-  rw [schwartzProbabilityCurrent1D_apply]
-  rfl
+  exact congrArg (fun j : ℝ => q * j) (schwartzProbabilityCurrent1D_apply ℏ κ ψ x)
 
 /-- Zeroth-order local pairing `j, α ↦ ∫ α(x) j(x) dx` for real Schwartz current densities. -/
 noncomputable def schwartzLocalCurrentPairing1D :
@@ -111,6 +110,8 @@ theorem deriv_schwartzProbabilityCurrent1D
     deriv (schwartzProbabilityCurrent1D ℏ κ ψ) x =
       probabilityCurrentDivergenceValue1D ℏ κ (ψ x)
         (schwartzSpatialSecondDerivative1D ψ x) := by
+  change deriv (fun y => schwartzProbabilityCurrent1D ℏ κ ψ y) x = _
+  simp_rw [schwartzProbabilityCurrent1D_apply]
   exact (hasDerivAt_probabilityCurrentValue1D ℏ κ
     (hasDerivAt_schwartzSpatialDerivative1D ψ x)
     (hasDerivAt_schwartzSpatialSecondDerivative1D ψ x)).deriv
