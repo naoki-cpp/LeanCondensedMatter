@@ -206,26 +206,6 @@ private theorem tendsto_completedFreeModeTruncationNormalizationRatio
       completedFreeModeTruncatedPartitionFunction ε β μ) atTop (𝓝 (1 : ℝ))
   simpa only [div_self hZne] using hconst.div hZ hZne
 
-/-- A truncated Gibbs probability is the retained full Gibbs probability multiplied by the finite
-normalization correction. -/
-private theorem completedFreeModeTruncatedGibbsProbability_eq_ratio_mul
-    (ε : Mode → ℝ) (β μ : ℝ) (hsum : EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (S : Finset Mode) (n : Occupation Mode) :
-    completedFreeModeTruncatedGibbsProbability ε β μ S n =
-      completedFreeModeTruncationNormalizationRatio ε β μ S *
-        (if n ⊆ S then eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n else 0) := by
-  have hZne : eigenbasisPartitionFunction (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β ≠ 0 :=
-    ne_of_gt (eigenbasisPartitionFunction_pos (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum)
-  have hZSne : completedFreeModeTruncatedPartitionFunction ε β μ S ≠ 0 :=
-    ne_of_gt (completedFreeModeTruncatedPartitionFunction_pos ε β μ S)
-  by_cases h : n ⊆ S
-  · simp [completedFreeModeTruncatedGibbsProbability, completedFreeModeTruncatedWeight,
-      completedFreeModeTruncationNormalizationRatio, eigenbasisGibbsProbability, h]
-    field_simp [hZne, hZSne]
-  · simp [completedFreeModeTruncatedGibbsProbability, completedFreeModeTruncatedWeight,
-      completedFreeModeTruncationNormalizationRatio, h]
-
 /-- The part of the full Gibbs expectation retained by a finite mode set, before finite-volume
 renormalization. -/
 private noncomputable def completedFreeModeRetainedExpectation
@@ -296,15 +276,18 @@ private theorem completedFreeModeTruncatedGibbsDensityOperator_expectation_eq_ra
   rw [← tsum_mul_left]
   apply tsum_congr
   intro n
-  have hp := completedFreeModeTruncatedGibbsProbability_eq_ratio_mul ε β μ hsum S n
-  have hpC :
-      (completedFreeModeTruncatedGibbsProbability ε β μ S n : ℂ) =
-        (completedFreeModeTruncationNormalizationRatio ε β μ S : ℂ) *
-          (if n ⊆ S then (eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n : ℂ) else 0) := by
-    rw [hp]
-    by_cases h : n ⊆ S <;> simp [h]
-  rw [hpC]
-  by_cases h : n ⊆ S <;> simp [h, mul_assoc]
+  by_cases h : n ⊆ S
+  · have hZne := ne_of_gt (eigenbasisPartitionFunction_pos
+      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum)
+    have hZSne := ne_of_gt (completedFreeModeTruncatedPartitionFunction_pos ε β μ S)
+    have hp : completedFreeModeTruncatedGibbsProbability ε β μ S n =
+        completedFreeModeTruncationNormalizationRatio ε β μ S *
+          eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n := by
+      simp [completedFreeModeTruncatedGibbsProbability, completedFreeModeTruncatedWeight,
+        completedFreeModeTruncationNormalizationRatio, eigenbasisGibbsProbability, h]
+      field_simp [hZne, hZSne]
+    simp [h, hp, mul_assoc]
+  · simp [h, completedFreeModeTruncatedGibbsProbability, completedFreeModeTruncatedWeight]
 
 /-- Finite-mode completed Gibbs states converge weakly against every bounded operator. -/
 theorem tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation
