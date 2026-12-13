@@ -185,21 +185,21 @@ theorem current_isHermitian (direction : Fin 2) (e v : ℝ) :
 bounded operator. -/
 theorem hamiltonianOperator_isSelfAdjoint (v m px py : ℝ) :
     IsSelfAdjoint (hamiltonianOperator v m px py) := by
-  simpa [hamiltonianOperator, Matrix.toEuclideanCLM] using
+  simpa [hamiltonianOperator] using
     (hamiltonian_isHermitian v m px py).isSelfAdjoint.map
       (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
 
 /-- The direction-indexed velocity operator is self-adjoint. -/
 theorem velocityOperator_isSelfAdjoint (direction : Fin 2) (v : ℝ) :
     IsSelfAdjoint (velocityOperator direction v) := by
-  simpa [velocityOperator, Matrix.toEuclideanCLM] using
+  simpa [velocityOperator] using
     (velocity_isHermitian direction v).isSelfAdjoint.map
       (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
 
 /-- The direction-indexed current operator is self-adjoint. -/
 theorem currentOperator_isSelfAdjoint (direction : Fin 2) (e v : ℝ) :
     IsSelfAdjoint (currentOperator direction e v) := by
-  simpa [currentOperator, Matrix.toEuclideanCLM] using
+  simpa [currentOperator] using
     (current_isHermitian direction e v).isSelfAdjoint.map
       (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
 
