@@ -275,9 +275,9 @@ theorem ExternalInsertionBlockLayout.sum_orderedSums_eq_prod_standardized
 
 
 open Classical in
-/-- Full-order sums over the actual fixed-size fiber. The count of owner
+/-- Sum over the connected families of a given size. The count of owner
 assignments cancels the product of local factorials. -/
-theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct
+theorem ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
     {n : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
@@ -287,15 +287,16 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : QuarticVertexLabel Mode → ℂ)
     (times : Fin (2 * E) → ℝ) :
-    (∑ d : {d : {d : {d : ExternalInsertionWickDiagram Mode E n //
-          HasNoVacuumComponent d.vertexGraph} //
-          externalComponentPartition d.1.vertexGraph = π} //
-        ((ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
-          (E := E) (N := n) (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode) π heven) d).1.1 = size},
-       if d.1.1.1.externalLabel = labels then
-         ∑ order, d.1.1.1.orderedDysonAmplitude ε β g times order
-       else 0) =
+    (∑ τ : Combinatorics.FamilySlotShuffleTo size n,
+      ∑ F : (ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).ConnectedBlockFamily
+          (ExternalLabel := Common.FieldLabel Mode)
+          (InternalLabel := QuarticVertexLabel Mode),
+        let d : ExternalInsertionWickDiagram Mode E n :=
+          (ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ).assembleDiagram
+            Finset.univ (fun B => (F B).1)
+        if d.externalLabel = labels then
+          ∑ order, d.orderedDysonAmplitude ε β g times order
+        else 0) =
       (n.factorial : ℂ) * (externalPartitionSourceSign π *
         ∏ B : π.parts,
           ∑ d : {d : ExternalInsertionWickDiagram Mode
@@ -308,9 +309,6 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
                 (B : Finset (Fin (2 * E))) (heven B))
             else 0) := by
   classical
-  let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalFixedSizeEquiv
-    (E := E) (N := n) (ExternalLabel := Common.FieldLabel Mode)
-    (InternalLabel := QuarticVertexLabel Mode) π heven size
   let L (τ : Combinatorics.FamilySlotShuffleTo size n) :=
     ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ
   let S : Finset (Fin n) := Finset.univ
@@ -357,8 +355,11 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
         apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
         apply Finset.prod_congr rfl
         intro B _
-        rw [show ((L τ).interactionBlock S B).card = size B from
-          ExternalInsertionBlockLayout.ofFamilyShuffle_interactionBlock_card π heven τ B]
+        have hsize : ((L τ).interactionBlock S B).card = size B := by
+          have h := τ.card_ownerFiber B
+          rw [Fintype.card_subtype] at h
+          exact h
+        rw [hsize]
         exact sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
           (fun d : {d : ExternalInsertionWickDiagram Mode (B.1.card / 2) (size B) //
             d.vertexGraph.Preconnected} => d.1)
@@ -375,39 +376,21 @@ theorem ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factor
     simp only [Combinatorics.FamilyOrdersOf, Fintype.card_prod, Fintype.card_pi,
       Fintype.card_perm, Fintype.card_fin] at h
     exact (mul_comm _ _).trans h.symm
-  calc
-    _ = ∑ τ : Combinatorics.FamilySlotShuffleTo size n,
-          ∑ F : (L τ).ConnectedBlockFamily
-              (ExternalLabel := Common.FieldLabel Mode)
-              (InternalLabel := QuarticVertexLabel Mode),
-            if ((L τ).assembleDiagram S (fun B => (F B).1)).externalLabel = labels then
-              ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
-                  ((L τ).assembleDiagram S (fun B => (F B).1)) ε β g times order
-            else 0 := by
-          let weight (z : Σ τ : Combinatorics.FamilySlotShuffleTo size n,
-              (L τ).ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
-                (InternalLabel := QuarticVertexLabel Mode)) : ℂ :=
-            if ((L z.1).assembleDiagram S (fun B => (z.2 B).1)).externalLabel = labels then
-              ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
-                ((L z.1).assembleDiagram S (fun B => (z.2 B).1)) ε β g times order
-            else 0
-          calc
-            _ = ∑ z, weight z := by
-              refine Fintype.sum_equiv e _ weight (fun d => ?_)
-              have hd := congrArg (fun z => z.1.1.1) (e.symm_apply_apply d)
-              change (L (e d).1).assembleDiagram S (fun B => ((e d).2 B).1) = d.1.1.1 at hd
-              dsimp only [weight]
-              rw [hd]
-            _ = _ := Fintype.sum_sigma weight
-    _ = _ := by
-      simp_rw [hlocal]
-      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.prod_mul_distrib]
-      have hc : (Fintype.card (Combinatorics.FamilySlotShuffleTo size n) : ℂ) *
-          ∏ B : π.parts, ((size B).factorial : ℂ) = (n.factorial : ℂ) := by
-        exact_mod_cast hcard
-      change _ = (n.factorial : ℂ) * (externalPartitionSourceSign π * ∏ B, W B)
-      rw [← hc]
-      ring
+  change (∑ τ : Combinatorics.FamilySlotShuffleTo size n,
+    ∑ F : (L τ).ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+        (InternalLabel := QuarticVertexLabel Mode),
+      if ((L τ).assembleDiagram S (fun B => (F B).1)).externalLabel = labels then
+        ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+          ((L τ).assembleDiagram S (fun B => (F B).1)) ε β g times order
+      else 0) = _
+  simp_rw [hlocal]
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Finset.prod_mul_distrib]
+  have hc : (Fintype.card (Combinatorics.FamilySlotShuffleTo size n) : ℂ) *
+      ∏ B : π.parts, ((size B).factorial : ℂ) = (n.factorial : ℂ) := by
+    exact_mod_cast hcard
+  change _ = (n.factorial : ℂ) * (externalPartitionSourceSign π * ∏ B, W B)
+  rw [← hc]
+  ring
 
 end Fermionic
 end SecondQuantization
