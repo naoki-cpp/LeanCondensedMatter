@@ -420,24 +420,5 @@ noncomputable def ExternalInsertionDiagram.vertexDiagramGraphIso {S : Finset (Fi
       (Equiv.subtypeUnivEquiv fun x : ExternalInsertionVertex E S => Finset.mem_univ x).symm
       (fun i => Subtype.ext (d.vertexDiagramLegEquiv_vertex i))).map_rel_iff'
 
-/-- Both graph descriptions have the same connected-component partition on
-the original finite vertex set. -/
-theorem ExternalInsertionDiagram.vertexDiagram_componentPartition {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    (ExternalInsertionDiagram.vertexDiagramEquiv d).1.vertexGraph.componentPartitionOn =
-      d.vertexGraph.componentPartition := by
-  let D := (ExternalInsertionDiagram.vertexDiagramEquiv d).1
-  let φ := d.vertexDiagramGraphIso
-  apply Finpartition.eq_of_part_eq_on
-  intro v hv
-  change D.vertexGraph.componentBlockOn ⟨v, hv⟩ = d.vertexGraph.componentBlock v
-  ext x
-  rw [D.vertexGraph.mem_componentBlockOn, d.vertexGraph.mem_componentBlock]
-  constructor
-  · rintro ⟨hx, hreach⟩
-    exact (SimpleGraph.Iso.reachable_iff (φ := φ) (u := x) (v := v)).mp hreach
-  · intro hreach
-    exact ⟨Finset.mem_univ _, (SimpleGraph.Iso.reachable_iff (φ := φ) (u := x) (v := v)).mpr hreach⟩
-
 end Common
 end SecondQuantization
