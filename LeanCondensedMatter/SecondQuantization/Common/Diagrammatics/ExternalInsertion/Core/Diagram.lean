@@ -389,23 +389,5 @@ def ExternalInsertionDiagram.IsOneParticleIrreducible {S : Finset (Fin N)}
   S.Nonempty ∧ d.pairing.IsBridgeFreeOn (externalInsertionVertexOfLeg (E := E))
     (fun v => ∃ w : ↥S, v = Sum.inr w)
 
-/-- Two dependent external-insertion diagrams are the same diagram
-after equality of their external sizes and interaction supports, provided
-their three original fields are equal in the heterogeneous sense. -/
-theorem ExternalInsertionDiagram.heq_of_fields
-    {ExternalLabel InternalLabel : Type*} {E₁ E₂ n : ℕ}
-    {S₁ S₂ : Finset (Fin n)}
-    (hE : E₁ = E₂) (hS : S₁ = S₂)
-    (p : ExternalInsertionDiagram ExternalLabel InternalLabel E₁ n S₁)
-    (q : ExternalInsertionDiagram ExternalLabel InternalLabel E₂ n S₂)
-    (he : HEq p.externalLabel q.externalLabel)
-    (hv : HEq p.vertexLabel q.vertexLabel)
-    (hp : HEq p.pairing q.pairing) :
-    HEq p q := by
-  cases hE
-  cases hS
-  exact heq_of_eq (ExternalInsertionDiagram.ext
-    (eq_of_heq he) (eq_of_heq hv) (eq_of_heq hp))
-
 end Common
 end SecondQuantization

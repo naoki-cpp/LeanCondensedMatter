@@ -24,21 +24,32 @@ open scoped BigOperators
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {E : ℕ}
 
--- Transport the actual component before standardizing its interaction slots.
-private theorem sum_orderedDysonAmplitude_slotCongr_eq_of_heq {p q n : ℕ}
+-- Compare ordinary fields after identifying the finite indices, before standardization.
+private theorem sum_orderedDysonAmplitude_slotCongr_eq {p q n : ℕ}
     {S T : Finset (Fin n)}
     (d₁ : ExternalInsertionDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode) p n S)
     (d₂ : ExternalInsertionDiagram (Common.FieldLabel Mode) (QuarticVertexLabel Mode) q n T)
     (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    (hp : p = q) (hST : S = T) (hd : HEq d₁ d₂) (ht : HEq t₁ t₂) :
+    (hp : p = q) (hST : S = T)
+    (he : ∀ i, d₁.externalLabel ((finCongr (congrArg (fun k : ℕ => 2 * k) hp)).symm i) =
+      d₂.externalLabel i)
+    (hv : ∀ v : ↥T, d₁.vertexLabel ⟨v.1, hST.symm ▸ v.2⟩ = d₂.vertexLabel v)
+    (hpair : d₁.pairing.transport
+      (finCongr (congrArg (fun k : ℕ => 2 * k)
+        (show 2 * S.card + p = 2 * T.card + q by rw [hp, hST]))).symm = d₂.pairing)
+    (ht : ∀ i, t₁ ((finCongr (congrArg (fun k : ℕ => 2 * k) hp)).symm i) = t₂ i) :
     (∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
       (d₁.slotCongr (Combinatorics.standardSlotEquiv S)) ε β g t₁ order) =
       ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
         (d₂.slotCongr (Combinatorics.standardSlotEquiv T)) ε β g t₂ order := by
+  have hcards : 2 * S.card + p = 2 * T.card + q := by rw [hp, hST]
+  rw [← Combinatorics.Pairing.cast_eq_transport hcards d₁.pairing] at hpair
   subst q
   subst T
-  rw [eq_of_heq hd, eq_of_heq ht]
+  have hd : d₁ = d₂ :=
+    ExternalInsertionDiagram.ext (funext he) (funext hv) hpair
+  rw [hd, show t₁ = t₂ from funext ht]
 
 /-- The full global order sum factors into local full-order sums and the external Koszul sign. -/
 theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
@@ -91,22 +102,23 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
       (ExternalInsertion.componentInteractionSector_eq π heven σ) S d hfull C B hB
     have hcount : d.externalPairCount C = B.1.card / 2 :=
       congrArg (fun t : Finset (Fin (2 * E)) => t.card / 2) hB
-    have hd : HEq (d.restrictComponent C) (F B) := by
-      refine ExternalInsertion.restrictComponent_heq_of_coordinates π heven σ S d hfull C B hB
-        (F B) ?_ ?_ ?_
-      · intro i
-        exact ExternalInsertion.assembleDiagram_externalLabel π heven σ S F B i
-      · intro v
-        exact ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B v
-      · intro i
-        dsimp only [d]
-        apply ExternalInsertion.assembleDiagram_partner
-    exact sum_orderedDysonAmplitude_slotCongr_eq_of_heq
+    refine sum_orderedDysonAmplitude_slotCongr_eq
       (d.restrictComponent C) (F B)
       (d.componentExternalTime externalTime C)
       (fun i => externalTime ((ExternalInsertion.sourceEquiv π heven).symm ⟨B, i⟩))
-      ε β g hcount hsector hd
-      (ExternalInsertion.componentExternalFamily_heq π heven S d C B hB externalTime)
+      ε β g hcount hsector ?_ ?_ ?_ ?_
+    · intro i
+      exact (ExternalInsertion.componentExternalFamily_eq π heven S d C B hB d.externalLabel i).trans
+        (ExternalInsertion.assembleDiagram_externalLabel π heven σ S F B i)
+    · intro v
+      exact ExternalInsertion.assembleDiagram_vertexLabel π heven σ S F B v
+    · refine ExternalInsertion.restrictComponent_pairing_transport_eq π heven σ S d hfull C B hB
+        (F B).pairing (by rw [hsector, hcount]) ?_
+      intro i
+      dsimp only [d]
+      apply ExternalInsertion.assembleDiagram_partner
+    · intro i
+      exact ExternalInsertion.componentExternalFamily_eq π heven S d C B hB externalTime i
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
   change (∑ order, d.orderedDysonAmplitude ε β g externalTime order) = _
   rw [d.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
