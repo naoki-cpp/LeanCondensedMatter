@@ -31,25 +31,26 @@ variable [AddCommGroup OneForm] [Module ℂ OneForm]
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 variable (realize : A →ₗ[ℂ] (H →L[ℂ] H))
 
-/-- Dipole-derivative retarded response (the proper-current component when a source-free
-flux representation is available) splits into transport and source-moment contributions
-under any complex-linear observable realization. For angular momentum the source moment
-is the torque dipole. A supplied velocity representation
-may be substituted for the Heisenberg derivative of position only after proving
-their equality. This identity concerns the retarded kernel, not contact variation. -/
-theorem retardedSusceptibility_properCurrent_eq_add
+/-- The retarded response of a dipole derivative splits into transport and source-moment
+terms. For spin and orbital displacements these are the conventional current and torque
+dipole, with velocity given by the Heisenberg derivative of position. See Shi et al.
+(https://doi.org/10.1103/PhysRevLett.96.076604), Eq. (5), and Go et al.
+(https://arxiv.org/abs/2407.00517), Eqs. (3)–(5). No local source-free representation
+is assumed or derived. The identity does not include contact variation. -/
+theorem retardedSusceptibility_dipoleDerivative_eq_transport_add_sourceMoment
     (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
     (h X m : A) (t s : ℝ) :
     retardedSusceptibility U hbar expectation
       (realize (QuantumTheory.ConservationLaw.dipoleDerivative hbar h X m)) source t s =
       retardedSusceptibility U hbar expectation
-        (realize (LinearMap.symmetrizedProduct (K := ℂ)
+        (realize (QuantumTheory.ConservationLaw.conventionalCurrent
           (QuantumTheory.ConservationLaw.heisenbergDerivation hbar h X) m)) source t s +
       retardedSusceptibility U hbar expectation
         (realize (LinearMap.symmetrizedProduct (K := ℂ) X
-          (QuantumTheory.ConservationLaw.heisenbergDerivation hbar h m))) source t s := by
-  rw [QuantumTheory.ConservationLaw.dipoleDerivative_eq_transport_add_sourceMoment, map_add]
-  exact ((retardedSusceptibilityBilinearMap U hbar expectation t s).flip source).map_add _ _
+          (QuantumTheory.ConservationLaw.heisenbergDerivation hbar h m))) source t s :=
+  QuantumTheory.ConservationLaw.map_heisenbergDerivation_symmetrizedProduct
+    (((retardedSusceptibilityBilinearMap U hbar expectation t s).flip source).comp realize)
+    hbar h X m
 
 /-- Retarded response of a realized flux, linear in the test object. -/
 def fluxRetardedResponse
