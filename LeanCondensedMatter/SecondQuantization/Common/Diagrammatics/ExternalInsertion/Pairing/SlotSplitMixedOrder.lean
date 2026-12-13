@@ -71,7 +71,6 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
     {E N : ℕ} (T : Finset (Fin N))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin N := fun i => (S.orderIsoOfFin rfl i).1
     let splitting := externalInsertionMixedSlotLegSplitting T externalTime σ
     let localPosition : Fin (2 * (2 * S.card)) → Fin (2 * (2 * S.card)) :=
@@ -83,7 +82,7 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
               (FiniteIndex.evenBlockEquiv 2 S.card q).2))
     StrictMono localPosition →
       StrictMono (fun q : Fin (2 * (2 * S.card)) => splitting (Sum.inr q)) := by
-  intro S order f splitting localPosition hlocal
+  intro S f splitting localPosition hlocal
   have hzero :
       externalTime ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
         (Fin.elim0 : Fin 0 → ℝ) := Subsingleton.elim _ _
@@ -228,8 +227,10 @@ theorem externalInsertionLeftMixedPosition_split_strictMono
     StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
       externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inl p)) := by
   intro a b hab
-  rw [externalInsertionMixedSlotLegSplitting_left,
-    externalInsertionMixedSlotLegSplitting_left]
+  change externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inl a) <
+    externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inl b)
+  rw [externalInsertionMixedSlotLegSplitting_left T externalTime σ a,
+    externalInsertionMixedSlotLegSplitting_left T externalTime σ b]
   exact externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
     (fExternal := fun e => e)
     (fInteraction := fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)
