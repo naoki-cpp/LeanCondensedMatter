@@ -52,18 +52,14 @@ theorem fermionSign_insertOccupation_of_lt {i k : Mode} {n : Occupation Mode}
 theorem fermionSign_insertOccupation_of_not_lt {i k : Mode} {n : Occupation Mode}
     (h : ¬k < i) :
     fermionSign i (insertOccupation k n) = fermionSign i n := by
-  have hfilter : (insertOccupation k n).filter (· < i) = n.filter (· < i) := by
-    rw [insertOccupation, Finset.filter_insert, ite_eq_right h]
-  rw [fermionSign, fermionSign, hfilter]
+  rw [fermionSign, insertOccupation, Finset.filter_insert, ite_eq_right h, fermionSign]
 
 /-- Removing a mode not before `i` leaves the fermionic sign at `i` unchanged. -/
 theorem fermionSign_removeOccupation_of_not_lt {i k : Mode} {n : Occupation Mode}
     (h : ¬k < i) :
     fermionSign i (removeOccupation k n) = fermionSign i n := by
-  have hfilter : (removeOccupation k n).filter (· < i) = n.filter (· < i) := by
-    rw [removeOccupation, Finset.filter_erase, Finset.erase_eq_of_notMem]
-    exact fun hmem => h (Finset.mem_filter.1 hmem).2
-  rw [fermionSign, fermionSign, hfilter]
+  rw [fermionSign, removeOccupation, Finset.filter_erase, Finset.erase_eq_of_notMem, fermionSign]
+  exact fun hmem => h (Finset.mem_filter.1 hmem).2
 
 theorem fermionSign_sq (i : Mode) (n : Occupation Mode) :
     fermionSign i n * fermionSign i n = 1 := by
@@ -180,10 +176,9 @@ with sign `1` (no modes precede an empty occupation). -/
 theorem create_fockVacuum (i : Mode) :
     create i (basisState (vacuum : Occupation Mode)) =
       basisState ({i} : Occupation Mode) := by
-  have hnotmem : i ∉ (vacuum : Occupation Mode) := Finset.notMem_empty i
-  rw [create_basisState_of_not_mem hnotmem, fermionSign_vacuum, Int.cast_one,
-    one_smul, insertOccupation, vacuum]
-  congr 1
+  rw [create_basisState_of_not_mem (n := vacuum) (Finset.notMem_empty i), fermionSign_vacuum,
+    Int.cast_one, one_smul]
+  rfl
 
 /-- Creation and annihilation have conjugate-transpose occupation coefficients, for arbitrary modes. -/
 theorem star_matrixCoeff_create_eq_matrixCoeff_annihilate
@@ -261,18 +256,12 @@ theorem carriesFermionParity_create_add_annihilate (i : Mode) :
     Finsupp.CarriesShift
       (fun n : Occupation Mode => ((particleNumber n : ℤ) : ZMod 2))
       (create i + annihilate i) 1 := by
-  have hcreate : Finsupp.CarriesShift
-      (fun n : Occupation Mode => ((particleNumber n : ℤ) : ZMod 2))
-      (create i) 1 := by
-    simpa [Function.comp_def] using
+  apply Finsupp.CarriesShift.add
+  · simpa [Function.comp_def] using
       (carriesParticleNumberCharge_create i).map (Int.castAddHom (ZMod 2))
-  have hannihilate : Finsupp.CarriesShift
-      (fun n : Occupation Mode => ((particleNumber n : ℤ) : ZMod 2))
-      (annihilate i) 1 := by
-    have hneg : ((-1 : ℤ) : ZMod 2) = 1 := by decide
+  · have hneg : ((-1 : ℤ) : ZMod 2) = 1 := by decide
     simpa [Function.comp_def, hneg] using
       (carriesParticleNumberCharge_annihilate i).map (Int.castAddHom (ZMod 2))
-  exact hcreate.add hannihilate
 
 end Fermionic
 end SecondQuantization
