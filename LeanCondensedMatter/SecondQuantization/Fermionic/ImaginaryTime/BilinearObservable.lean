@@ -156,15 +156,7 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_four_fields
   congr 1
   simp_rw [Finset.sum_mul]
   simp_rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro k _
-  apply Finset.sum_congr rfl
-  intro l _
-  ring
+  simp only [mul_assoc, mul_left_comm, mul_comm]
 
 /-- The imaginary-time insertion is the free evolution of the second-quantized
 one-particle operator in any finite ordered basis. No self-adjointness of the
