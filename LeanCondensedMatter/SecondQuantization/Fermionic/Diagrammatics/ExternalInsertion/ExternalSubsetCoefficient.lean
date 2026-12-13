@@ -207,35 +207,57 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
   let e := ExternalInsertionBlockLayout.fixedPartitionPhysicalSizeShuffleEquiv
     (E := K) (N := n) (ExternalLabel := Common.FieldLabel Mode)
     (InternalLabel := QuarticVertexLabel Mode) π heven
-  let sizeOf : P → π.parts → ℕ := fun d => (e d).1.1
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
+  let L {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n) :=
+    ExternalInsertionBlockLayout.ofFamilyShuffle π heven τ
+  let family {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n) :=
+    (L τ).ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+      (InternalLabel := QuarticVertexLabel Mode)
+  let Y := Σ s : ↥sizes, Σ τ : Combinatorics.FamilySlotShuffleTo s.1 n, family τ
+  let f : (Σ z : (Σ s : π.parts → ℕ, Combinatorics.FamilySlotShuffleTo s n),
+      family z.2) ≃ Y :=
+    { toFun := fun z =>
+        ⟨⟨z.1.1, Finset.mem_piAntidiag.mpr
+          ⟨Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mp ⟨z.1.2⟩,
+            fun _ _ => Finset.mem_univ _⟩⟩, z.1.2, z.2⟩
+      invFun := fun z => ⟨⟨z.1.1, z.2.1⟩, z.2.2⟩
+      left_inv := by rintro ⟨⟨s, τ⟩, F⟩; rfl
+      right_inv := by rintro ⟨⟨s, hs⟩, τ, F⟩; rfl }
   let amplitude : X → ℂ := fun d => ∑ order, d.orderedDysonAmplitude ε β g times order
   let w : V → ℂ := fun d => if d.1.externalLabel = labels then amplitude d.1 else 0
   let weight : P → ℂ := fun d => w d.1
-  have hmem (d : P) : sizeOf d ∈ sizes := by
-    exact Finset.mem_piAntidiag.mpr
-      ⟨Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mp ⟨(e d).1.2⟩,
-        fun _ _ => Finset.mem_univ _⟩
+  let localWeight {s : π.parts → ℕ} (τ : Combinatorics.FamilySlotShuffleTo s n)
+      (F : family τ) : ℂ :=
+    let d : X := (L τ).assembleDiagram Finset.univ (fun B => (F B).1)
+    if d.externalLabel = labels then amplitude d else 0
   calc
     _ = ∑ d : P, weight d := by
       rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels amplitude]
       change (∑ d : V, if Q d then w d else 0) = ∑ d : P, weight d
       rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
-    _ = ∑ size ∈ sizes,
-          ∑ d : {d : P // sizeOf d = size}, weight d.1 := by
-      rw [(Finset.sum_fiberwise_of_maps_to
-        (s := (Finset.univ : Finset P)) (t := sizes) (g := sizeOf)
-        (fun d _ => hmem d) weight).symm]
+    _ = ∑ z : Y, localWeight z.2.1 z.2.2 := by
+      refine Fintype.sum_equiv (e.trans f) _ _ (fun d => ?_)
+      have hd := congrArg (fun z => z.1.1) (e.symm_apply_apply d)
+      change (L (e d).1.2).assembleDiagram Finset.univ
+        (fun B => ((e d).2 B).1) = d.1.1 at hd
+      change weight d = localWeight (e d).1.2 (e d).2
+      dsimp only [weight, w, localWeight]
+      rw [hd]
+    _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
+          ∑ F : family τ, localWeight τ F := by
+      rw [Fintype.sum_sigma]
       apply Finset.sum_congr rfl
-      intro size _
-      rw [← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
+      intro s _
+      exact Fintype.sum_sigma (fun z : Σ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
+        family τ => localWeight z.1 z.2)
     _ = _ := by
+      rw [Finset.sum_coe_sort]
       apply Finset.sum_congr rfl
-      intro size hs
+      intro s hs
       obtain ⟨σ⟩ :=
         Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mpr
           (Finset.mem_piAntidiag.mp hs).1
-      exact ExternalInsertionBlockLayout.sum_physicalFixedSizeOrderedDyson_eq_factorial_mul_signedProduct
+      exact ExternalInsertionBlockLayout.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
         π heven σ labels ε β hβ g times
 
 /-- Fully external-connected, vacuum-free Dyson coefficient using the actual
