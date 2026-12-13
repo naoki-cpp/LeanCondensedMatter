@@ -321,13 +321,6 @@ private noncomputable def finiteRangeApprox {ι : Type*} (d : HilbertBasis ι �
     (T : H →L[ℂ] H) (s : Finset ι) : H →L[ℂ] H :=
   ∑ i ∈ s, InnerProductSpace.rankOne ℂ (d i) ((ContinuousLinearMap.adjoint T) (d i))
 
-private theorem inner_finiteRangeApprox_apply {ι : Type*} [DecidableEq ι]
-    (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H) (s : Finset ι) (x : H) (j : ι) :
-    inner ℂ (d j) ((finiteRangeApprox d T s) x) =
-      if j ∈ s then inner ℂ (d j) (T x) else 0 := by
-  simp [finiteRangeApprox, InnerProductSpace.rankOne_apply, inner_sum, inner_smul_right,
-    orthonormal_iff_ite.mp d.orthonormal, ContinuousLinearMap.adjoint_inner_left]
-
 private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι ℂ H)
     {T : H →L[ℂ] H} (hd : Summable (fun i => ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2))
     (s : Finset ι) :
@@ -343,11 +336,10 @@ private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι 
   change ‖y‖ ^ 2 ≤ tail * ‖x‖ ^ 2
   have hentry (i : ι) : inner ℂ (d i) y =
       if i ∈ s then 0 else inner ℂ ((ContinuousLinearMap.adjoint T) (d i)) x := by
-    dsimp only [y]
-    rw [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply]
-    split_ifs with hi
-    · exact sub_self _
-    · rw [sub_zero, ContinuousLinearMap.adjoint_inner_left]
+    by_cases hi : i ∈ s <;>
+      simp [y, sub_apply, inner_sub_right, finiteRangeApprox, InnerProductSpace.rankOne_apply,
+        inner_sum, inner_smul_right, orthonormal_iff_ite.mp d.orthonormal,
+        ContinuousLinearMap.adjoint_inner_left, hi]
   have hzero : ∑ i ∈ s, ‖(inner ℂ (d i) y : ℂ)‖ ^ 2 = 0 :=
     Finset.sum_eq_zero fun i hi => by rw [hentry, ite_eq_left hi, norm_zero, zero_pow (by decide)]
   have htail := s.hasSum_iff_compl.mp (d.hasSum_norm_sq_inner y)
