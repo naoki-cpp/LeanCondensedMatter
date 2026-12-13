@@ -167,28 +167,7 @@ theorem idxOf_flatMap_block_lt_uniform
     intro heq
     subst other
     exact hzOutside hzOther
-  have hidxNe : events.idxOf event ≠ events.idxOf other := by
-    intro heq
-    exact heventNe ((List.idxOf_inj hEvent).mp heq)
-  by_cases hlt : events.idxOf event < events.idxOf other
-  · have hxz : (events.flatMap f).idxOf x < (events.flatMap f).idxOf z :=
-      idxOf_flatMap_lt_of_idxOf_lt f events event other x z
-        hNodup hEvent hOther hx hzOther hlt
-    have hyz : (events.flatMap f).idxOf y < (events.flatMap f).idxOf z :=
-      idxOf_flatMap_lt_of_idxOf_lt f events event other y z
-        hNodup hEvent hOther hy hzOther hlt
-    simp [hxz, hyz]
-  · have hgt : events.idxOf other < events.idxOf event := by omega
-    have hzx : (events.flatMap f).idxOf z < (events.flatMap f).idxOf x :=
-      idxOf_flatMap_lt_of_idxOf_lt f events other event z x
-        hNodup hOther hEvent hzOther hx hgt
-    have hzy : (events.flatMap f).idxOf z < (events.flatMap f).idxOf y :=
-      idxOf_flatMap_lt_of_idxOf_lt f events other event z y
-        hNodup hOther hEvent hzOther hy hgt
-    have hxz : ¬ (events.flatMap f).idxOf x < (events.flatMap f).idxOf z :=
-      by omega
-    have hyz : ¬ (events.flatMap f).idxOf y < (events.flatMap f).idxOf z :=
-      by omega
-    simp [hxz, hyz]
+  rw [idxOf_flatMap_lt_iff_idxOf_lt f events event other x z hNodup hEvent hOther hx hzOther heventNe,
+      idxOf_flatMap_lt_iff_idxOf_lt f events event other y z hNodup hEvent hOther hy hzOther heventNe]
 
 end List
