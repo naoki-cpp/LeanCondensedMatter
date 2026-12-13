@@ -67,15 +67,10 @@ private theorem continuumBornPauliGreenOperator_polar_eq
           side v m p 0 probeEnergy disorderStrength hbar)
         (continuumBornPauliGreenPauliCoefficient .z
           side v m p 0 probeEnergy disorderStrength hbar) θ := by
-  have htrig : Real.cos θ ^ 2 + Real.sin θ ^ 2 = 1 := by
-    nlinarith [Real.sin_sq_add_cos_sq θ]
   have hradial :
       (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 = p ^ 2 + 0 ^ 2 := by
-    calc
-      (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 =
-          p ^ 2 * (Real.cos θ ^ 2 + Real.sin θ ^ 2) := by ring
-      _ = p ^ 2 := by rw [htrig]; ring
-      _ = p ^ 2 + 0 ^ 2 := by ring
+    rw [mul_pow, mul_pow, ← mul_add, add_comm (Real.cos θ ^ 2), Real.sin_sq_add_cos_sq]
+    simp
   have hden :
       continuumBornPauliGreenDenominator side v m
           (p * Real.cos θ) (p * Real.sin θ) probeEnergy disorderStrength hbar =
@@ -175,20 +170,6 @@ private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverse
     ring_nf
     simp [hI]
 
-/-- Closed real-denominator form of either in-plane angular coefficient. -/
-private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_closed
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) :
-    continuumBornRetardedAdvancedPauliXAngularCoefficient
-        v m p probeEnergy disorderStrength hbar output =
-      (continuumBornRetardedAdvancedPauliXAngularNumerator output
-          v m probeEnergy disorderStrength hbar : ℂ) *
-        (continuumBornRADenominatorProduct
-          v m p probeEnergy disorderStrength hbar : ℂ)⁻¹ := by
-  rw [continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverseFactors]
-  rw [← continuumBornPauliGreenDenominator_retarded_mul_advanced_radial_eq]
-  simp [mul_inv_rev]
-  ring
-
 /-- Radial Green-product integrand in the selected output direction after angular reduction,
 including only the polar Jacobian `p dp`. -/
 def continuumBornRetardedAdvancedPauliXRadialIntegrand
@@ -206,32 +187,9 @@ private theorem continuumBornRetardedAdvancedPauliXRadialIntegrand_eq_closed
         (continuumBornRADenominatorProduct
           v m p probeEnergy disorderStrength hbar : ℂ)⁻¹ := by
   rw [continuumBornRetardedAdvancedPauliXRadialIntegrand,
-    continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_closed]
-  push_cast
-  ring
-
-/-- Full continuum radial current-rung integrand in the selected output direction, including the
-external disorder line and physical momentum measure but not the radial integral. -/
-private def continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrand
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) : ℂ :=
-  (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) *
-    continuumBornRetardedAdvancedPauliXRadialIntegrand output
-      v m p probeEnergy disorderStrength hbar
-
-/-- Closed real-denominator form of the direction-indexed full radial current-rung integrand. -/
-private theorem continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrand_eq_closed
-    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) :
-    continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrand output
-        v m p probeEnergy disorderStrength hbar =
-      ((weightedMomentumMeasurePrefactor disorderStrength hbar * p *
-          continuumBornRetardedAdvancedPauliXAngularNumerator output
-            v m probeEnergy disorderStrength hbar : ℝ) : ℂ) *
-        (continuumBornRADenominatorProduct
-          v m p probeEnergy disorderStrength hbar : ℂ)⁻¹ := by
-  rw [continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrand,
-    continuumBornRetardedAdvancedPauliXRadialIntegrand_eq_closed]
-  push_cast
-  ring
+    continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverseFactors,
+    ← continuumBornPauliGreenDenominator_retarded_mul_advanced_radial_eq]
+  simp [mul_inv_rev, mul_assoc, mul_comm, mul_left_comm]
 
 /-- Real-valued form of the normalized radial current-rung integrand in either output direction. -/
 def continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
@@ -241,6 +199,18 @@ def continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
       v m probeEnergy disorderStrength hbar *
     (continuumBornRADenominatorProduct
       v m p probeEnergy disorderStrength hbar)⁻¹
+
+/-- The real normalized integrand agrees with the weighted complex Green-product kernel. -/
+private theorem continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrand_eq_closed
+    (output : Fin 2) (v m p probeEnergy disorderStrength hbar : ℝ) :
+    (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) *
+        continuumBornRetardedAdvancedPauliXRadialIntegrand output
+          v m p probeEnergy disorderStrength hbar =
+      (continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal output
+        v m p probeEnergy disorderStrength hbar : ℂ) := by
+  rw [continuumBornRetardedAdvancedPauliXRadialIntegrand_eq_closed,
+    continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal]
+  simp [mul_assoc]
 
 /-- Finite-cutoff radial Green-product coefficient in the selected in-plane output direction. -/
 noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient
