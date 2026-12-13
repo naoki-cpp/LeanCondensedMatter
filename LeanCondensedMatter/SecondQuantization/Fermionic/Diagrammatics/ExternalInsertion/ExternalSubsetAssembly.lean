@@ -32,10 +32,10 @@ private theorem sum_orderedDysonAmplitude_slotCongr_eq_of_heq {p q n : ℕ}
     (t₁ : Fin (2 * p) → ℝ) (t₂ : Fin (2 * q) → ℝ)
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     (hp : p = q) (hST : S = T) (hd : HEq d₁ d₂) (ht : HEq t₁ t₂) :
-    (∑ order, (d₁.slotCongr (Combinatorics.standardSlotEquiv S)).orderedDysonAmplitude
-      ε β g t₁ order) =
-      ∑ order, (d₂.slotCongr (Combinatorics.standardSlotEquiv T)).orderedDysonAmplitude
-        ε β g t₂ order := by
+    (∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+      (d₁.slotCongr (Combinatorics.standardSlotEquiv S)) ε β g t₁ order) =
+      ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+        (d₂.slotCongr (Combinatorics.standardSlotEquiv T)) ε β g t₂ order := by
   subst q
   subst T
   rw [eq_of_heq hd, eq_of_heq ht]
