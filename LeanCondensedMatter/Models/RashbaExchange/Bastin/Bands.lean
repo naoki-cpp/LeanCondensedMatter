@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Resolvent.Spectral
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.InterbandPole
@@ -56,8 +57,12 @@ noncomputable def projectorBastinTraceIntegrandFor
     (bastinOperatorKernelFromPropagators
       (currentBoundedOperator params μ px py)
       (currentBoundedOperator params ν px py)
-      (projectorResolvent (spectralParameter .retarded probeEnergy broadening) params px py)
-      (projectorResolvent (spectralParameter .advanced probeEnergy broadening) params px py))
+      (spectralProjectorResolvent (spectralParameter .retarded probeEnergy broadening)
+        (fun band => bandProjectorOperator params band px py)
+        (fun band => bandEnergy params band px py))
+      (spectralProjectorResolvent (spectralParameter .advanced probeEnergy broadening)
+        (fun band => bandProjectorOperator params band px py)
+        (fun band => bandEnergy params band px py)))
 
 /-- Exact ordered source/target band-pair expansion for arbitrary current directions. -/
 theorem projectorBastinTraceIntegrandFor_eq_band_sum
@@ -68,7 +73,7 @@ theorem projectorBastinTraceIntegrandFor_eq_band_sum
         bastinBandPairContribution params μ ν source target
           px py probeEnergy broadening := by
   unfold projectorBastinTraceIntegrandFor bastinOperatorKernelFromPropagators
-    projectorResolvent
+    spectralProjectorResolvent
   simpa only [bastinBandPairContribution, scalarBastinBandPairContribution, currentBandBlockTrace,
     scalarSpectralDifferenceCoefficient] using
     (finiteProjectorBastinTrace_eq_band_sum
@@ -120,7 +125,7 @@ theorem regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrandFor
         probeEnergy broadening =
       projectorBastinTraceIntegrandFor params μ ν px py probeEnergy broadening := by
   simpa only [projectorBastinTraceIntegrandFor, bastinOperatorKernelFromPropagators,
-    projectorResolvent] using
+    spectralProjectorResolvent] using
     (QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_projectorSum
       (hamiltonianOperator params px py) (hamiltonianOperator_isSelfAdjoint params px py)
       (fun band : TwoBand => bandProjectorOperator params band px py)
