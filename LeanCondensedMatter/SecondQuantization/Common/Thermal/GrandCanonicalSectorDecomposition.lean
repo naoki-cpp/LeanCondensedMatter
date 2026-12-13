@@ -140,22 +140,9 @@ theorem grandCanonicalPartitionFunction_eq_tsum_sector
     grandCanonicalPartitionFunction (Config := Config) ε β μ =
       ∑' N : ℕ, Real.exp (β * μ * (N : ℝ)) *
         canonicalPartitionFunction (Config := Config) ε β N := by
-  have hfull : Summable
-      (eigenbasisBoltzmannWeight (grandCanonicalEnergy (Config := Config) ε μ) β) :=
-    eigenbasisBoltzmannWeight_summable _ _ hsum
-  calc
-    grandCanonicalPartitionFunction (Config := Config) ε β μ =
-        ∑' c : Config, eigenbasisBoltzmannWeight
-          (grandCanonicalEnergy ε μ) β c := rfl
-    _ = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N,
-          eigenbasisBoltzmannWeight (grandCanonicalEnergy ε μ) β n.val :=
-      (hfull.hasSum.tsum_fiberwise
-        (particleNumber (Mode := Mode) (Config := Config))).tsum_eq.symm
-    _ = ∑' N : ℕ, Real.exp (β * μ * (N : ℝ)) *
-          canonicalPartitionFunction (Config := Config) ε β N := by
-      apply tsum_congr
-      intro N
-      exact grandCanonicalBoltzmannWeight_tsum_sector (Config := Config) ε β μ N
+  exact ((eigenbasisBoltzmannWeight_summable _ _ hsum).hasSum.tsum_fiberwise
+    (particleNumber (Mode := Mode) (Config := Config))).tsum_eq.symm.trans
+      (tsum_congr (grandCanonicalBoltzmannWeight_tsum_sector (Config := Config) ε β μ))
 
 /-- The probability of a sharp-number sector is the sum of grand-canonical
 occupation probabilities in that sector, including when it is empty.
@@ -166,21 +153,9 @@ theorem grandCanonicalSectorProbability_eq_tsum
     grandCanonicalSectorProbability (Config := Config) ε β μ N =
       ∑' n : ParticleNumberSector Mode Config N,
         eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val := by
-  let Z := grandCanonicalPartitionFunction (Config := Config) ε β μ
-  have hweighted := grandCanonicalBoltzmannWeight_tsum_sector (Config := Config) ε β μ N
-  calc
-    grandCanonicalSectorProbability (Config := Config) ε β μ N =
-        Z⁻¹ * (Real.exp (β * μ * (N : ℝ)) *
-          canonicalPartitionFunction (Config := Config) ε β N) := by
-      simp only [grandCanonicalSectorProbability, Z, div_eq_mul_inv]
-      ring
-    _ = Z⁻¹ * (∑' n : ParticleNumberSector Mode Config N,
-          eigenbasisBoltzmannWeight (grandCanonicalEnergy ε μ) β n.val) := by
-      rw [hweighted]
-    _ = ∑' n : ParticleNumberSector Mode Config N,
-          eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val := by
-      rw [← tsum_mul_left]
-      rfl
+  rw [grandCanonicalSectorProbability, ← grandCanonicalBoltzmannWeight_tsum_sector,
+    div_eq_inv_mul, ← tsum_mul_left]
+  rfl
 
 /-- Absolute integrability of the grand-canonical particle-number spectral series.
 Normalizability of the Gibbs state alone does not guarantee a finite first moment. -/
@@ -259,7 +234,7 @@ theorem grandCanonicalSectorProbability_tsum_eq_one
     (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β) :
     (∑' N : ℕ, grandCanonicalSectorProbability (Config := Config) ε β μ N) = 1 := by
-  letI : Nonempty Config := ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config)⟩
+  let : Nonempty Config := ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config)⟩
   have h := hasSum_eigenbasisGibbsProbability _ _ hsum
   simpa only [one_mul] using
     (hasSum_grandCanonicalObservable_mul_sectorProbability (Config := Config)
