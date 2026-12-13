@@ -42,13 +42,10 @@ theorem createVector_fockVacuum (v : EuclideanSpace ℂ Mode) :
 @[simp]
 theorem annihilate_oneParticleEmbedding (i : Mode) (v : EuclideanSpace ℂ Mode) :
     annihilate i (oneParticleEmbedding v) = v i • (basisState (vacuum : Occupation Mode)) := by
-  have hsingle (j : Mode) :
-      annihilate i (basisState (singleOccupation j)) =
-        if i = j then (basisState (vacuum : Occupation Mode)) else 0 := by
-    have h := LinearMap.congr_fun (comm_annihilate_create i j) (basisState (vacuum : Occupation Mode))
-    by_cases hij : i = j <;>
-      simpa [hij, ScalarExchange.qCommutator_apply] using h
-  simp [oneParticleEmbedding, map_sum, map_smul, hsingle, smul_ite, -Finsupp.smul_single]
+  simpa [ScalarExchange.qCommutator_apply, createVector_fockVacuum,
+    EuclideanSpace.inner_single_left] using
+    LinearMap.congr_fun (comm_annihilateVector_createVector (EuclideanSpace.single i 1) v)
+      (basisState (vacuum : Occupation Mode))
 
 /-- Distinct one-particle amplitudes define distinct algebraic one-boson states. -/
 theorem oneParticleEmbedding_injective :
@@ -62,10 +59,8 @@ theorem oneParticleEmbedding_injective :
 theorem oneParticleEmbedding_mem_supported (v : EuclideanSpace ℂ Mode) :
     oneParticleEmbedding v ∈
       Finsupp.supported ℂ ℂ {n : Occupation Mode | particleNumber n = 1} := by
-  apply Submodule.sum_mem
-  intro i _
-  apply Submodule.smul_mem
-  exact Finsupp.single_mem_supported ℂ 1 (particleNumber_singleOccupation i)
+  exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _
+    (Finsupp.single_mem_supported ℂ 1 (particleNumber_singleOccupation i))
 
 /-- Second quantization restricts to the original operator on embedded one-boson states. -/
 theorem dGamma_comp_oneParticleEmbedding
