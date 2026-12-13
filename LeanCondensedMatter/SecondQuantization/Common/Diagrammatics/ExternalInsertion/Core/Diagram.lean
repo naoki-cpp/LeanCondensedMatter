@@ -380,8 +380,7 @@ noncomputable def ExternalInsertionDiagram.vertexDiagramGraphIso {S : Finset (Fi
     Sigma.fst externalInsertionVertexOfLeg
     (Equiv.subtypeUnivEquiv (fun v => Finset.mem_univ v))
     (fun p => by
-      rw [← d.vertexDiagramLegEquiv_vertex, Equiv.apply_symm_apply]
-      rfl)
+      rw [← d.vertexDiagramLegEquiv_vertex, Equiv.apply_symm_apply] <;> rfl)
 
 /-- A proper 1PI diagram has at least one interaction vertex and is irreducible
 under cuts of pairs internal to the interaction sector. -/
