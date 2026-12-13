@@ -72,8 +72,7 @@ theorem distribution_laplacian_eq_lineDeriv_one_twice
     calc
       _ = (2 * (Real.pi : ℂ)) ^ 2 * (Complex.I * Complex.I) := by ring
       _ = _ := by rw [Complex.I_mul_I]; ring
-  rw [hc]
-  rfl
+  rw [← Complex.coe_smul (-((2 * Real.pi) ^ 2)), hc]
 
 /-- Maximal first-derivative regularity: an `L²` distribution with an `L²` first
 derivative has Sobolev order one. Apply the Bessel operator of order two at order minus
