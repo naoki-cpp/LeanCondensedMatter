@@ -289,45 +289,6 @@ theorem ExternalInsertion.vertexPartition_part_toLeft (S : Finset (Fin N))
   rw [eq_comm, Subtype.ext_iff, (ExternalInsertion.sourceEquiv_fst π heven)]
   exact π.part_eq_iff_mem ((ExternalInsertion.vertexEquiv π heven σ) S v).1.2
 
-/-- Each prescribed full vertex part is identified by its external sector. -/
-noncomputable def ExternalInsertion.vertexPartitionEquiv (S : Finset (Fin N)) :
-    ((ExternalInsertion.vertexPartition π heven σ) S).parts ≃ π.parts := by
-  classical
-  let ρ := ExternalInsertion.vertexPartition π heven σ S
-  have hm (C : ρ.parts) : C.1.toLeft ∈ π.parts := by
-    obtain ⟨v, _, hv⟩ := ρ.part_surjOn C.2
-    rw [← hv, ExternalInsertion.vertexPartition_part_toLeft π heven σ]
-    exact (ExternalInsertion.vertexEquiv π heven σ S v).1.2
-  refine Equiv.ofBijective (fun C : ρ.parts => ⟨C.1.toLeft, hm C⟩) ⟨?_, ?_⟩
-  · intro C D h
-    obtain ⟨v, _, hC⟩ := ρ.part_surjOn C.2
-    obtain ⟨w, _, hD⟩ := ρ.part_surjOn D.2
-    have he : (ExternalInsertion.vertexEquiv π heven σ S v).1 =
-        (ExternalInsertion.vertexEquiv π heven σ S w).1 := by
-      apply Subtype.ext
-      rw [← ExternalInsertion.vertexPartition_part_toLeft π heven σ S v,
-        ← ExternalInsertion.vertexPartition_part_toLeft π heven σ S w, hC, hD]
-      exact congrArg Subtype.val h
-    apply Subtype.ext
-    rw [← hC]
-    apply (ρ.part_eq_iff_mem D.2).2
-    rw [← hD, ExternalInsertion.mem_vertexPartition_part π heven σ]
-    exact he.symm
-  · intro B
-    obtain ⟨e, _, he⟩ := π.part_surjOn B.2
-    have hm' : ρ.part (Sum.inl e) ∈ ρ.parts := ρ.part_mem.2 (Finset.mem_univ _)
-    refine ⟨⟨ρ.part (Sum.inl e), hm'⟩, Subtype.ext ?_⟩
-    change (ρ.part (Sum.inl e)).toLeft = B.1
-    rw [ExternalInsertion.vertexPartition_part_toLeft π heven σ,
-      ExternalInsertion.vertexEquiv_external π heven σ,
-      ExternalInsertion.sourceEquiv_fst π heven, he]
-
-@[simp]
-theorem ExternalInsertion.vertexPartitionEquiv_apply (S : Finset (Fin N))
-    (C : ((ExternalInsertion.vertexPartition π heven σ) S).parts) :
-    (((ExternalInsertion.vertexPartitionEquiv π heven σ) S C : π.parts) :
-      Finset (Fin (2 * E))) = C.1.toLeft := rfl
-
 /-- Assemble the labelled diagrams using the disjoint union of their pairings
 in the canonical leg coordinates. -/
 noncomputable def ExternalInsertion.assembleDiagram
