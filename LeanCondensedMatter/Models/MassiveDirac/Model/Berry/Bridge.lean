@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import Mathlib.Tactic.FieldSimp
@@ -35,7 +36,9 @@ open ContinuousLinearMap
 generic Hamiltonian-derivative matrix elements. -/
 theorem forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
     (μ ν : Fin 2) (band : TwoBand) (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
-    forceMatrixTraceNumerator μ ν band v m px py =
+    Algebra.projectorBlockTrace Matrix.trace
+      (bandProjector (oppositeBand band) v m px py) (velocity μ v)
+      (bandProjector band v m px py) (velocity ν v) =
       (pointwiseEigenbasisData v m px py hE).hamiltonianDerivativeMatrixElement
           μ (oppositeBand band) band *
         (pointwiseEigenbasisData v m px py hE).hamiltonianDerivativeMatrixElement
@@ -44,12 +47,14 @@ theorem forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
   let opposite := data.eigenbasis (oppositeBand band)
   let current := data.eigenbasis band
   have htrace :
-      forceMatrixTraceNumerator μ ν band v m px py =
+      Algebra.projectorBlockTrace Matrix.trace
+        (bandProjector (oppositeBand band) v m px py) (velocity μ v)
+        (bandProjector band v m px py) (velocity ν v) =
         finiteDimensionalOperatorTrace
           (bandProjectorOperator (oppositeBand band) v m px py * velocityOperator μ v *
             bandProjectorOperator band v m px py * velocityOperator ν v) := by
     symm
-    simpa [forceMatrixTraceNumerator, bandProjectorOperator, velocityOperator, matrixOperator] using
+    simpa [Algebra.projectorBlockTrace, bandProjectorOperator, velocityOperator, matrixOperator] using
       finiteDimensionalOperatorTrace_toEuclideanCLM
         (bandProjector (oppositeBand band) v m px py * velocity μ v *
           bandProjector band v m px py * velocity ν v)
@@ -70,7 +75,9 @@ theorem forceMatrixTraceNumerator_eq_hamiltonianDerivativeMatrixElements
 /-- The real two-band force-matrix Berry-curvature expression obtained from the Hall component of
 the generic formula `2 Im(Fˣ_mn Fʸ_nm)/(E_n-E_m)²` after using that the energy denominator is real. -/
 def forceMatrixBerryCurvature (band : TwoBand) (v m px py : ℝ) : ℝ :=
-  2 * (forceMatrixTraceNumerator 0 1 band v m px py).im /
+  2 * (Algebra.projectorBlockTrace Matrix.trace
+    (bandProjector (oppositeBand band) v m px py) (velocity 0 v)
+    (bandProjector band v m px py) (velocity 1 v)).im /
     interbandEnergyGap band v m px py ^ 2
 
 /-- The generic pointwise Berry curvature in the physical x-y directions is exactly the
