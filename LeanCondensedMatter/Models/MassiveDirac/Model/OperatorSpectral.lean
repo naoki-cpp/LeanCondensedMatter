@@ -47,23 +47,6 @@ theorem bandProjectorOperator_ne_zero (band : TwoBand) (v m px py : ℝ) :
     finiteDimensionalOperatorTrace_toEuclideanCLM, trace_bandProjector, map_zero,
     one_ne_zero] at htrace
 
-/-- Ordered current band block `Tr(P_target j_μ P_source j_ν)` in the bounded-operator model. -/
-noncomputable def currentBandBlockTrace
-    (μ ν : Fin 2) (source target : TwoBand) (e v m px py : ℝ) : ℂ :=
-  finiteDimensionalOperatorTrace
-    (bandProjectorOperator target v m px py * currentOperator μ e v *
-      bandProjectorOperator source v m px py * currentOperator ν e v)
-
-/-- Reversing the current order exchanges the source and target band labels. -/
-theorem currentBandBlockTrace_swap
-    (μ ν : Fin 2) (source target : TwoBand) (e v m px py : ℝ) :
-    currentBandBlockTrace ν μ source target e v m px py =
-      currentBandBlockTrace μ ν target source e v m px py := by
-  simpa only [currentBandBlockTrace, mul_assoc] using
-    (finiteDimensionalOperatorTrace_mul_comm
-      (bandProjectorOperator target v m px py * currentOperator ν e v)
-      (bandProjectorOperator source v m px py * currentOperator μ e v))
-
 /-- The bounded-operator projectors inherit the complete orthogonal family
 from the matrix realization under the algebra equivalence. -/
 theorem bandProjectorOperator_completeOrthogonalIdempotents
