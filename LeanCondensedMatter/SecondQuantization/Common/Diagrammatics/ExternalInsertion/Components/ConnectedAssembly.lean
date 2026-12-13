@@ -138,6 +138,7 @@ noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
         Equiv.symm_apply_apply] at h
       simpa only [F, PairingOn.transport_partner, Equiv.apply_symm_apply] using h
     have hRound : layout.assembleDiagram S F = d := by
+      rw [layout.assembleDiagram_eq]
       apply ExternalInsertionDiagram.ext
       · funext i
         exact congrArg d.externalLabel (layout.sourceEquiv.symm_apply_apply i)
@@ -147,7 +148,10 @@ noncomputable def ExternalInsertionBlockLayout.connectedBlockFamilyEquivFiber
         apply Equiv.ext
         intro p
         obtain ⟨⟨B, i⟩, rfl⟩ := (layout.legEquiv S).symm.surjective p
-        rw [layout.assembleDiagram_partner]
+        change ((PairingOn.sigmaCongrRight (fun B => (F B).pairing)).transport
+          (layout.legEquiv S)).partner ((layout.legEquiv S).symm ⟨B, i⟩) = _
+        rw [PairingOn.transport_partner, Equiv.apply_symm_apply,
+          PairingOn.sigmaCongrRight_partner]
         exact (hpartner B i).symm
     refine ⟨fun B => ⟨F B, ?_⟩, ?_⟩
     · have hvertex (p : Fin (2 * (2 * (layout.interactionBlock S B).card + B.1.card / 2))) :
