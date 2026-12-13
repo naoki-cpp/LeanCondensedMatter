@@ -87,14 +87,9 @@ theorem continuousZonalCollisionAtNorth_P2 (W : ℝ → ℝ) :
       -continuousDegreeTwoRate W := by
   unfold continuousZonalCollisionAtNorth continuousDegreeTwoRate
   have hp : legendreP2 1 = 1 := by norm_num [legendreP2]
-  rw [hp]
-  have hpoint (μ : ℝ) :
-      W μ * (legendreP2 μ - 1) =
-        -(W μ * (1 - legendreP2 μ)) := by ring
-  simp_rw [hpoint]
+  simp_rw [hp, ← neg_sub (1 : ℝ) (legendreP2 _), mul_neg]
   unfold polarCosineAverage
-  rw [intervalIntegral.integral_neg]
-  ring
+  rw [intervalIntegral.integral_neg, neg_div]
 
 /-- The same degree-two loss rate is a genuine continuous spherical-coordinate
 integral, rather than the six-direction cubature. -/
@@ -102,14 +97,8 @@ theorem continuousDegreeTwoRate_eq_sphericalAverage (W : ℝ → ℝ)
     (hW : Continuous W) :
     continuousDegreeTwoRate W =
       sphericalAverage 1 (fun q => W (q 2) * (1 - legendreP2 (q 2))) := by
-  have hP : Continuous legendreP2 := by
-    change Continuous (fun μ : ℝ => (3 * μ ^ 2 - 1) / 2)
-    fun_prop
-  unfold continuousDegreeTwoRate
-  symm
-  exact sphericalAverage_zonal
-    (fun μ : ℝ => W μ * (1 - legendreP2 μ))
-    (hW.mul (continuous_const.sub hP))
+  exact (sphericalAverage_zonal (fun μ => W μ * (1 - legendreP2 μ))
+    (by unfold legendreP2; fun_prop)).symm
 
 /-- For the angular-rate interpretation of the factor in Sohn, Lee & Lee,
 PRL 132, 246301 (2024), Eq. (4), the ratio is independent of scattering
