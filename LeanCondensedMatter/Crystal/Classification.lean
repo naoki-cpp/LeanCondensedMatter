@@ -50,50 +50,24 @@ private theorem conjugate_constVAdd_eq_constVAdd_linearPart
       exact g.toRealAffineIsometryEquiv.map_vadd (g⁻¹ x) v
     _ = g.toRealAffineIsometryEquiv.linearIsometryEquiv v +ᵥ x := by simp
 
-/-- The linear part of a configuration symmetry preserves every translation symmetry. -/
-theorem symmetryLinearPart_mem_translationSubgroup (X : AtomicConfiguration E Species)
-    (g : X.symmetryGroup) {v : V} (hv : v ∈ X.translationSubgroup (V := V)) :
-    X.symmetryLinearPartHom (V := V) g v ∈ X.translationSubgroup (V := V) := by
-  rw [mem_translationSubgroup]
-  change (IsometryEquiv.constVAdd
-      (((g : E ≃ᵢ E).toRealAffineIsometryEquiv.linearIsometryEquiv) v) : E ≃ᵢ E) ∈
-    X.symmetryGroup
-  rw [← conjugate_constVAdd_eq_constVAdd_linearPart (V := V) (g := (g : E ≃ᵢ E)) v]
-  exact X.symmetryGroup.mul_mem
-    (X.symmetryGroup.mul_mem g.property (mem_translationSubgroup.mp hv))
-    (X.symmetryGroup.inv_mem g.property)
-
-/-- A symmetry linear part preserves the translation subgroup in both directions. -/
-theorem symmetryLinearPart_mem_translationSubgroup_iff (X : AtomicConfiguration E Species)
-    (g : X.symmetryGroup) (v : V) :
-    X.symmetryLinearPartHom (V := V) g v ∈ X.translationSubgroup (V := V) ↔
-      v ∈ X.translationSubgroup (V := V) := by
-  constructor
-  · intro hv
-    have h := X.symmetryLinearPart_mem_translationSubgroup (V := V) (g := g⁻¹) hv
-    simpa using h
-  · exact X.symmetryLinearPart_mem_translationSubgroup (V := V) g
-
-/-- Every crystallographic point-group element preserves the translation lattice. -/
-theorem pointGroup_mem_translationSubgroup_iff (X : AtomicConfiguration E Species)
-    (g : X.pointGroup (V := V)) (v : V) :
-    (g : V ≃ₗᵢ[ℝ] V) v ∈ X.translationSubgroup (V := V) ↔
-      v ∈ X.translationSubgroup (V := V) := by
-  rcases g.property with ⟨s, hs⟩
-  have h := X.symmetryLinearPart_mem_translationSubgroup_iff (V := V) s v
-  simpa [hs] using h
-
 /-- A configuration point group is a subgroup of the intrinsic symmetry group of
 its derived translation lattice. The reverse inclusion need not hold: a species-labeled
-motif can break lattice rotations or reflections. -/
+motif can break lattice rotations or reflections.
+
+Conjugating a translation by an affine symmetry with linear part `W` takes its
+vector `t` to `W t`, as in [International Tables for Crystallography, Vol. A,
+§1.3.3.1](https://it.iucr.org/Ac/ch1o3v0001/). This does not require periodicity. -/
 theorem pointGroup_le_latticePointGroup (X : AtomicConfiguration E Species) :
     X.pointGroup (V := V) ≤
       latticePointGroup (V := V)
         (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) := by
-  intro g hg
+  rintro _ ⟨g, rfl⟩
   apply mem_latticePointGroup.mpr
   intro v
-  exact X.pointGroup_mem_translationSubgroup_iff (V := V) ⟨g, hg⟩ v
+  have h := Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer g.property)
+    (IsometryEquiv.constVAdd v : E ≃ᵢ E)
+  rw [conjugate_constVAdd_eq_constVAdd_linearPart] at h
+  exact h.symm
 
 /-- The integral representation of the point group on the translation lattice. -/
 def pointGroupLatticeRepresentation (X : AtomicConfiguration E Species) :
