@@ -22,7 +22,7 @@
         "LeanCondensedMatter.Crystal.PointGroup",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
       ],
-      "externalImportCount": 10
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Crystal.Lattice",

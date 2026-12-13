@@ -33040,53 +33040,8 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] (X : Crystal.AtomicConfiguration E Species),\n  X.Periodic → Function.Injective ⇑X.pointGroupLatticeRepresentation",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation_injective",
-    "module": "LeanCondensedMatter.Crystal.Classification",
-    "externalAxioms": [],
-    "docString": "For a full periodic configuration, the point-group action on the translation lattice is\nfaithful.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupMatrixRepresentation_injective"
-    ],
-    "dependencies": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_le_latticePointGroup",
-      "LeanCondensedMatter.Crystal.latticePointGroup.representation_injective"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupMatrixRepresentation_injective"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": true,
-    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] (X : Crystal.AtomicConfiguration E Species),\n  X.Periodic →\n    ∀ {ι : Type u_4} [inst_4 : Fintype ι] [inst_5 : DecidableEq ι]\n      (b : Module.Basis ι ℤ ↥(AddSubgroup.toIntSubmodule X.translationSubgroup)),\n      Function.Injective ⇑(X.pointGroupMatrixRepresentation b)",
+    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : NormedSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] (X : Crystal.AtomicConfiguration E Species),\n  X.Periodic → Function.Injective ⇑X.pointGroupLatticeRepresentation",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33098,15 +33053,16 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupMatrixRepresentation_injective",
+    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation_injective",
     "module": "LeanCondensedMatter.Crystal.Classification",
     "externalAxioms": [],
-    "docString": "For a periodic configuration, the matrix representation is faithful in any chosen\nintegral lattice basis.",
+    "docString": "For a full periodic configuration, the point-group action on the translation lattice is\nfaithful.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation_injective"
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_le_latticePointGroup",
+      "LeanCondensedMatter.Crystal.latticePointGroup.representation_injective"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -33146,58 +33102,14 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one",
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one",
-      "Matrix.sq_eq_one_of_mul_transpose_eq_one_det_neg_one"
+      "Matrix.sq_eq_one_of_mul_transpose_eq_one_det_neg_one",
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] (X : Crystal.AtomicConfiguration E Species)\n  (g : ↥X.pointGroup) (o : OrthonormalBasis (Fin 2) ℝ V), (LinearMap.trace ℝ V) ↑(↑g).toLinearEquiv = 2 → g = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_eq_one_of_trace_eq_two",
-    "module": "LeanCondensedMatter.Crystal.Classification",
-    "externalAxioms": [],
-    "docString": "In two Euclidean dimensions a point-group element of trace two is the identity.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.linearIsometryEquiv_eq_one_of_trace_eq_card"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33304,50 +33216,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] {ι : Type u_4} [inst_4 : Fintype ι] [inst_5 : DecidableEq ι]\n  (X : Crystal.AtomicConfiguration E Species) (g : ↥X.pointGroup) (b : Module.Basis ι ℝ V) (n : ℕ),\n  (LinearMap.toMatrix b b) ↑(↑g).toLinearEquiv ^ n = 1 → g ^ n = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one",
-    "module": "LeanCondensedMatter.Crystal.Classification",
-    "externalAxioms": [],
-    "docString": "A power identity for the matrix of a point-group linear part transfers to the\npoint-group element itself in any finite basis. This is independent of crystallographic periodicity.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] [FiniteDimensional ℝ V]\n  (X : Crystal.AtomicConfiguration E Species),\n  X.Periodic →\n    ∀ (g : ↥X.pointGroup) (b : Module.Basis (Fin 2) ℤ ↥(AddSubgroup.toIntSubmodule X.translationSubgroup))\n      (o : OrthonormalBasis (Fin 2) ℝ V),\n      LinearMap.det ↑(↑g).toLinearEquiv = 1 → g = 1 ∨ g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 4 = 1 ∨ g ^ 6 = 1",
     "standardAxioms": [
       "Classical.choice",
@@ -33371,61 +33239,17 @@
     ],
     "dependencies": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.exists_int_trace_pointGroup_bounded",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_eq_one_of_trace_eq_two",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_sq_eq_one_of_trace_eq_neg_two",
       "Matrix.pow_four_eq_one_of_trace_zero_det_one",
       "Matrix.pow_six_eq_one_of_trace_one_det_one",
-      "Matrix.pow_three_eq_one_of_trace_neg_one_det_one"
+      "Matrix.pow_three_eq_one_of_trace_neg_one_det_one",
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_eq_one_of_trace_eq_two",
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one",
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_sq_eq_one_of_trace_eq_neg_two"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] (X : Crystal.AtomicConfiguration E Species)\n  (g : ↥X.pointGroup) (o : OrthonormalBasis (Fin 2) ℝ V), (LinearMap.trace ℝ V) ↑(↑g).toLinearEquiv = -2 → g ^ 2 = 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_sq_eq_one_of_trace_eq_neg_two",
-    "module": "LeanCondensedMatter.Crystal.Classification",
-    "externalAxioms": [],
-    "docString": "A planar point-group isometry of trace minus two is the half-turn, by\napplying the maximal-trace result to its negative.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.linearIsometryEquiv_eq_one_of_trace_eq_card"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -33862,84 +33686,6 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
-    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] (R : D → ↥L) (T : D → Matrix A A ℂ) (rev : Equiv.Perm D),\n  (∀ (d : D), R (rev d) = -R d) →\n    (∀ (d : D) (a b : A), T (rev d) a b = star (T d b a)) → ∀ (k : V), (Crystal.blochMatrix R T k).IsHermitian",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.blochMatrix_isHermitian",
-    "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] (R : D → ↥L) (T : D → Matrix A A ℂ) (k : V) {G : V},\n  G ∈ Crystal.reciprocalLattice L → Crystal.blochMatrix R T (k + G) = Crystal.blochMatrix R T k",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.blochMatrix_periodic",
-    "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
     "terminal": false,
     "statement": "∀ {K : Type u_1} [inst : NormedAddCommGroup K] [inst_1 : InnerProductSpace ℝ K] {L : Submodule ℤ K} (k : K) {G R : K},\n  G ∈ Crystal.reciprocalLattice L → R ∈ L → Crystal.blochPhase (k + G) R = Crystal.blochPhase k R",
     "standardAxioms": [
@@ -33960,7 +33706,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LeanCondensedMatter.Crystal.blochMatrix_periodic",
+      "LeanCondensedMatter.Crystal.periodicBlochMatrix_periodic",
       "QuantumTheory.Models.KronigPenney.cellBlochPhase_add_eq_of_mem_reciprocalLattice"
     ],
     "dependencies": [
@@ -33969,7 +33715,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.blochMatrix_periodic",
+      "LeanCondensedMatter.Crystal.periodicBlochMatrix_periodic",
       "QuantumTheory.Models.KronigPenney.cellBlochPhase_add_eq_of_mem_reciprocalLattice"
     ],
     "compiledConsumerCount": 2,
@@ -34073,7 +33819,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] [inst_3 : Fintype A] [inst_4 : DecidableEq A] (R : D → ↥L)\n  (T : D → Matrix A A ℂ) (k : V) (ψ : ↥L × A →₀ ℂ),\n  (Crystal.cellFourier L A k) ((Crystal.orbitalHopping R T) ψ) =\n    (Crystal.blochMatrix R T k).mulVec ((Crystal.cellFourier L A k) ψ)",
+    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] [inst_3 : Fintype A] [inst_4 : DecidableEq A] (R : D → ↥L)\n  (T : D → Matrix A A ℂ) (k : V),\n  Crystal.cellFourier L A k ∘ₗ Crystal.orbitalHopping R T =\n    (Crystal.periodicBlochMatrix R T k).mulVecLin ∘ₗ Crystal.cellFourier L A k",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34085,10 +33831,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "LeanCondensedMatter.Crystal.cellFourier_orbitalHopping",
+    "name": "LeanCondensedMatter.Crystal.cellFourier_comp_orbitalHopping",
     "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
     "externalAxioms": [],
-    "docString": null,
+    "docString": "Fourier evaluation intertwines the real-space hopping with the periodic Bloch matrix.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -34880,6 +34626,84 @@
       "LeanCondensedMatter.Crystal.blochPhase_eq_one_of_mem_reciprocalLattice"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] (R : D → ↥L) (T : D → Matrix A A ℂ) (rev : Equiv.Perm D),\n  (∀ (d : D), R (rev d) = -R d) →\n    (∀ (d : D) (a b : A), T (rev d) a b = star (T d b a)) → ∀ (k : V), (Crystal.periodicBlochMatrix R T k).IsHermitian",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.periodicBlochMatrix_isHermitian",
+    "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {V : Type u_1} {D : Type u_2} {A : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  {L : Submodule ℤ V} [inst_2 : Fintype D] (R : D → ↥L) (T : D → Matrix A A ℂ) (k : V) {G : V},\n  G ∈ Crystal.reciprocalLattice L → Crystal.periodicBlochMatrix R T (k + G) = Crystal.periodicBlochMatrix R T k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LeanCondensedMatter.Crystal.periodicBlochMatrix_periodic",
+    "module": "LeanCondensedMatter.Crystal.OrbitalBloch",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "LeanCondensedMatter.Crystal.blochPhase_add_eq_of_mem_reciprocalLattice"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164251,17 +164075,149 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_eq_one_of_trace_eq_two",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_sq_eq_one_of_trace_eq_neg_two"
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_eq_one_of_trace_eq_two",
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_sq_eq_one_of_trace_eq_neg_two"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_eq_one_of_trace_eq_two",
-      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_sq_eq_one_of_trace_eq_neg_two"
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_eq_one_of_trace_eq_two",
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_sq_eq_one_of_trace_eq_neg_two"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] (X : Crystal.AtomicConfiguration E Species)\n  (g : ↥X.pointGroup) (o : OrthonormalBasis (Fin 2) ℝ V), (LinearMap.trace ℝ V) ↑(↑g).toLinearEquiv = 2 → g = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_eq_one_of_trace_eq_two",
+    "module": "LeanCondensedMatter.Crystal.Classification",
+    "externalAxioms": [],
+    "docString": "In two Euclidean dimensions a point-group element of trace two is the identity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.linearIsometryEquiv_eq_one_of_trace_eq_card"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] {ι : Type u_4} [inst_4 : Fintype ι] [inst_5 : DecidableEq ι]\n  (X : Crystal.AtomicConfiguration E Species) (g : ↥X.pointGroup) (b : Module.Basis ι ℝ V) (n : ℕ),\n  (LinearMap.toMatrix b b) ↑(↑g).toLinearEquiv ^ n = 1 → g ^ n = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one",
+    "module": "LeanCondensedMatter.Crystal.Classification",
+    "externalAxioms": [],
+    "docString": "A power identity for the matrix of a point-group linear part transfers to the\npoint-group element itself in any finite basis. This is independent of crystallographic periodicity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction",
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction",
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {V : Type u_1} {E : Type u_2} {Species : Type u_3} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V]\n  [inst_2 : MetricSpace E] [inst_3 : NormedAddTorsor V E] (X : Crystal.AtomicConfiguration E Species)\n  (g : ↥X.pointGroup) (o : OrthonormalBasis (Fin 2) ℝ V), (LinearMap.trace ℝ V) ↑(↑g).toLinearEquiv = -2 → g ^ 2 = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_sq_eq_one_of_trace_eq_neg_two",
+    "module": "LeanCondensedMatter.Crystal.Classification",
+    "externalAxioms": [],
+    "docString": "A planar point-group isometry of trace minus two is the half-turn, by\napplying the maximal-trace result to its negative.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Crystal.Classification.0.LeanCondensedMatter.Crystal.AtomicConfiguration.linearIsometryEquiv_eq_one_of_trace_eq_card"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -164423,13 +164379,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LeanCondensedMatter.Crystal.cellFourier_orbitalHopping"
+      "LeanCondensedMatter.Crystal.cellFourier_comp_orbitalHopping"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.cellFourier_orbitalHopping"
+      "LeanCondensedMatter.Crystal.cellFourier_comp_orbitalHopping"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
