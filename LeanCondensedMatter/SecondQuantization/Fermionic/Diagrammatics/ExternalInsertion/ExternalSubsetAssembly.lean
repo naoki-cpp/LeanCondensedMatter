@@ -133,9 +133,8 @@ theorem ExternalInsertion.sum_componentFamiliesOrderedDyson_eq_factorial_mul_sig
     (times : Fin (2 * E) → ℝ) :
     (∑ τ : Combinatorics.FamilySlotShuffleTo size n,
       externalPartitionSourceSign π *
-        ∑ F : (ExternalInsertion.ConnectedBlockFamily π τ)
-          (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode),
+        ∑ F : ExternalInsertion.ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+          (InternalLabel := QuarticVertexLabel Mode) π τ,
         ∏ B : π.parts,
           if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
             ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
@@ -166,9 +165,8 @@ theorem ExternalInsertion.sum_componentFamiliesOrderedDyson_eq_factorial_mul_sig
       else 0
   have hlocal (τ : Combinatorics.FamilySlotShuffleTo size n) :
       (externalPartitionSourceSign π *
-        ∑ F : (ExternalInsertion.ConnectedBlockFamily π τ)
-          (ExternalLabel := Common.FieldLabel Mode)
-          (InternalLabel := QuarticVertexLabel Mode),
+        ∑ F : ExternalInsertion.ConnectedBlockFamily (ExternalLabel := Common.FieldLabel Mode)
+          (InternalLabel := QuarticVertexLabel Mode) π τ,
         ∏ B : π.parts,
           if (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B) then
             ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
