@@ -624,6 +624,49 @@ theorem reassemble_coordinateComponentFamily (π : Finpartition S)
     Sigma.mk B ((P B).partner (componentCoordinateEquiv π q e h B x))
   rw [PairingOn.transport_partner, Equiv.apply_symm_apply]
 
+/-- The native local pairing graph is isomorphic to the original local
+coordinate graph whenever the incident vertex is preserved. -/
+theorem coordinateComponentFamily_isConnected (π : Finpartition S)
+    (q : ↥S → Label) {L V : π.parts → Type*} (P : ∀ B, PairingOn (L B))
+    (e : (Σ v : ↥S, Leg (q v)) ≃ Σ B : π.parts, L B)
+    (h : ∀ p, (e p).1 = (π.equivSigmaParts p.1).1)
+    (v : ↥S ≃ Σ B : π.parts, V B)
+    (hv : ∀ x, (v x).1 = (π.equivSigmaParts x).1)
+    (incidence : ∀ B, L B → V B)
+    (hi : ∀ p, v p.1 = ⟨(e p).1, incidence (e p).1 (e p).2⟩)
+    (hc : ∀ B, ((P B).vertexGraph (incidence B)).Preconnected) :
+    ∀ B, (coordinateComponentFamily π q P e h B).IsConnected := by
+  intro B
+  let F := coordinateComponentFamily π q P e h B
+  let k := componentCoordinateEquiv π q e h B
+  let r : ↥(B : Finset α) ≃ V B :=
+    (Equiv.sigmaSubtype B).symm.trans
+      ((π.equivSigmaParts.symm.trans v).subtypeEquiv (fun x => by
+        change x.1 = B ↔ (v (π.equivSigmaParts.symm x)).1 = B
+        rw [hv, Equiv.apply_symm_apply])).trans
+      (Equiv.sigmaSubtype B)
+  have hr (x : ↥(B : Finset α)) : v (π.equivSigmaParts.symm ⟨B, x⟩) = ⟨B, r x⟩ := by
+    let y : {x : Σ C : π.parts, V C // x.1 = B} :=
+      ⟨v (π.equivSigmaParts.symm ⟨B, x⟩), by rw [hv, Equiv.apply_symm_apply]⟩
+    exact (congrArg Subtype.val ((Equiv.sigmaSubtype B).symm_apply_apply y)).symm
+  have hk (p : Σ x : ↥(B : Finset α), Leg (F.vertexLabel x)) :
+      incidence B (k p) = r p.1 := by
+    have hp := hi (componentCoordinates π q ⟨B, p⟩)
+    rw [componentCoordinateEquiv_apply π q e h B p] at hp
+    change v (π.equivSigmaParts.symm ⟨B, p.1⟩) = _ at hp
+    rw [hr] at hp
+    exact eq_of_heq (Sigma.mk.inj_iff.mp hp.symm).2
+  let iso : F.vertexGraph ≃g (P B).vertexGraph (incidence B) := by
+    change ((P B).transport k).vertexGraph Sigma.fst ≃g _
+    have hi' := ((P B).transport k).vertexGraphTransportIso k Sigma.fst
+      (incidence B) r hk
+    rw [PairingOn.transport_symm_transport] at hi'
+    exact hi'
+  refine ⟨?_, π.nonempty_of_mem_parts B.2⟩
+  intro u w
+  exact (SimpleGraph.Iso.reachable_iff (φ := iso) (u := u) (v := w)).mp
+    (hc B (iso u) (iso w))
+
 /-- Reassembly of a diagram's own component restrictions recovers the diagram. -/
 theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
     reassemble d.vertexGraph.componentPartitionOn
