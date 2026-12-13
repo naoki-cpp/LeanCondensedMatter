@@ -400,7 +400,10 @@ normalization explicit. `Model` owns only the clean Hamiltonian and velocity;
 `Green` owns the finite-response parameter bundle (using `Transport.Core.FiniteResponseParameters`),
 cutoff data, and finite-broadening scalar/operator resolvents; and `Response` owns
 charge-current vertices together with the finite conductivity calculation. The pointwise response consumes the
-common finite-broadening Středa surface kernel `RA - (RR + AA)/2` through these operators. The reduced
+common finite-broadening Středa I kernel `RA - (RR + AA)/2` through these operators.
+`finiteBroadeningRadialKernel_eq_integral` identifies the radial kernel with the angular integral of
+this trace times the polar Jacobian. Mathlib’s sine and cosine integrals evaluate the real current
+product to `π (q p / m_eff)² δᵢⱼ`; no independent table of harmonic coefficients is needed. The reduced
 finite-cutoff response remains a response-level object until the named `ℏ/(2π)` Kubo trace
 prefactor is attached; only then is it exposed through `Core.ConductivityTensor`. No thermodynamic,
 cutoff-removal, or zero-broadening limit is part of this benchmark.
