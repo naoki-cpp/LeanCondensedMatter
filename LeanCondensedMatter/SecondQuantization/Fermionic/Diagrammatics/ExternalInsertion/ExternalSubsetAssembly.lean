@@ -43,7 +43,8 @@ private theorem sum_orderedDysonAmplitude_slotCongr_eq {p q n : ℕ}
       (d₁.slotCongr (Combinatorics.standardSlotEquiv S)) ε β g t₁ order) =
       ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
         (d₂.slotCongr (Combinatorics.standardSlotEquiv T)) ε β g t₂ order := by
-  rw [← Combinatorics.Pairing.cast_eq_transport] at hpair
+  have hcards : 2 * S.card + p = 2 * T.card + q := by rw [hp, hST]
+  rw [← Combinatorics.Pairing.cast_eq_transport hcards d₁.pairing] at hpair
   subst q
   subst T
   have hd : d₁ = d₂ :=
@@ -114,7 +115,8 @@ theorem ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
     · refine ExternalInsertion.restrictComponent_pairing_transport_eq π heven σ S d hfull C B hB
         (F B).pairing (by rw [hsector, hcount]) ?_
       intro i
-      exact ExternalInsertion.assembleDiagram_partner π heven σ S F B i
+      dsimp only [d]
+      apply ExternalInsertion.assembleDiagram_partner
     · intro i
       exact ExternalInsertion.componentExternalFamily_eq π heven S d C B hB externalTime i
   let blockOrder := Fintype.equivFin d.vertexGraph.componentPartition.parts
