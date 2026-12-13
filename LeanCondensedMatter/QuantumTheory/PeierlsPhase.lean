@@ -31,7 +31,9 @@ theorem peierlsPhase_zero (c : ℂ) : peierlsPhase c 0 = 1 := by
 /-- The scalar derivative applies at every source and to either signed orientation. -/
 theorem hasDerivAt_peierlsPhase (c A : ℂ) :
     HasDerivAt (peierlsPhase c) (-c * peierlsPhase c A) A := by
-  simpa [peierlsPhase, mul_comm] using (hasDerivAt_const_mul (x := A) (-c)).cexp
+  change HasDerivAt (fun z : ℂ => Complex.exp (-c * z))
+    (-c * Complex.exp (-c * A)) A
+  simpa only [mul_comm] using (hasDerivAt_const_mul (x := A) (-c)).cexp
 
 end PeierlsPhase
 end QuantumTheory
