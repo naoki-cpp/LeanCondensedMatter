@@ -257,27 +257,11 @@ theorem ExternalInsertion.restrictComponent_heq_of_coordinates
     apply hinj
     rw [d.componentDiagramLeg_restrictComponent_pairing_partner, hleg, hleg]
     exact hpartner i
-  have hpairHeq : HEq (d.restrictComponent C).pairing F.pairing :=
-    Combinatorics.Pairing.heq_of_finCongr_transport hcards _ _ hpair
-  have hsrc' : HEq (d.restrictComponent C).externalLabel F.externalLabel := by
-    exact ((ExternalInsertion.componentExternalFamily_heq π heven) S d C B hB
-      d.externalLabel).trans (heq_of_eq (funext
-        hsrc))
-  have hvertex' : HEq (d.restrictComponent C).vertexLabel F.vertexLabel := by
-    apply HEq.symm
-    refine heq_subtypeFunctions_of_finset_eq
-      F.vertexLabel (d.restrictComponent C).vertexLabel hsector.symm ?_
-    intro v
-    have hidx :
-        (((ExternalInsertion.interactionEquiv σ) S).symm ⟨B, v⟩ : ↥S) =
-          ⟨v.1, (Finset.mem_filter.mp v.2).1⟩ := by
-      apply Subtype.ext
-      rfl
-    have hlabel := hvertex v
-    rw [hidx] at hlabel
-    exact hlabel.symm
-  exact ExternalInsertionDiagram.heq_of_fields hcount hsector
-    (d.restrictComponent C) F hsrc' hvertex' hpairHeq
+  refine ExternalInsertionDiagram.heq_of_fields hcount hsector (d.restrictComponent C) F
+    ((ExternalInsertion.componentExternalFamily_heq π heven S d C B hB d.externalLabel).trans
+      (heq_of_eq (funext hsrc))) ?_ (Combinatorics.Pairing.heq_of_finCongr_transport hcards _ _ hpair)
+  exact (heq_subtypeFunctions_of_finset_eq F.vertexLabel (d.restrictComponent C).vertexLabel
+    hsector.symm (fun v => (hvertex v).symm)).symm
 
 
 end
