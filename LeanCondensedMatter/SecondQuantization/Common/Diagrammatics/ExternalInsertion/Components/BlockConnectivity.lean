@@ -19,14 +19,17 @@ open Combinatorics
 
 variable {E N : ℕ}
 
+section
+
+variable (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
+    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
+    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N)
+
 /-- Independent assembly of preconnected local diagrams has exactly the
 prescribed external connected-component partition. This is a statement
 about actual assembled pairings, not a postulated partition of diagrams. -/
 theorem ExternalInsertion.externalComponentPartition_assembleDiagram
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
@@ -43,10 +46,7 @@ theorem ExternalInsertion.externalComponentPartition_assembleDiagram
 /-- Membership in an actual component is determined by its external block
 whenever the full graph partition agrees with the prescribed partition. -/
 theorem ExternalInsertion.mem_component_iff_vertexOwner
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (hpart : d.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven σ) S)
     (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
@@ -63,10 +63,7 @@ theorem ExternalInsertion.mem_component_iff_vertexOwner
 /-- The actual interaction sector is the fiber belonging to the component's
 external block. This statement needs no choice of an external anchor. -/
 theorem ExternalInsertion.componentInteractionSector_eq
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (hpart : d.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven σ) S)
     (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
@@ -83,10 +80,7 @@ theorem ExternalInsertion.componentInteractionSector_eq
 /-- Canonical increasing leg coordinates agree on an actual component
 and its prescribed block, independently of how the diagram was constructed. -/
 private theorem ExternalInsertion.componentDiagramLeg_eq_blockLeg
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (hpart : d.vertexGraph.componentPartition = (ExternalInsertion.vertexPartition π heven σ) S)
     (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
@@ -139,10 +133,7 @@ component survives the assembly. Each prescribed partition part is
 nonempty and therefore supplies an external vertex reachable from all
 its assigned interaction vertices. -/
 theorem ExternalInsertion.hasNoVacuumComponent_assembleDiagram
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
@@ -173,10 +164,7 @@ This is the essential inverse-information statement for arbitrary external
 partitions, separate from the remaining proof that connected local diagrams
 produce exactly the prescribed graph component partition. -/
 theorem ExternalInsertion.assembleDiagram_injective
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N)) :
     Function.Injective ((ExternalInsertion.assembleDiagram π heven σ) (ExternalLabel := ExternalLabel)
       (InternalLabel := InternalLabel) S) := by
   intro F G h
@@ -199,10 +187,7 @@ theorem ExternalInsertion.assembleDiagram_injective
 when every local block carries the induced increasing-order restriction
 of those labels. No relative ordering of the numerical times is used. -/
 theorem ExternalInsertion.assembleDiagram_externalLabel_eq_iff
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
@@ -228,9 +213,7 @@ theorem ExternalInsertion.assembleDiagram_externalLabel_eq_iff
 /-- The restriction of any external-slot family agrees with the canonical
 increasing order of the component's external block. -/
 theorem ExternalInsertion.componentExternalFamily_heq
-    {ExternalLabel InternalLabel Value : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card) (S : Finset (Fin N))
+    {ExternalLabel InternalLabel Value : Type*} (S : Finset (Fin N))
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
     (C : d.vertexGraph.componentPartition.parts) (B : π.parts)
     (hB : C.1.toLeft = B.1) (f : Fin (2 * E) → Value) :
@@ -243,10 +226,7 @@ theorem ExternalInsertion.componentExternalFamily_heq
 /-- The actual restriction of an assembled diagram recovers the local diagram
 on its component's external block, without choosing a distinguished vertex. -/
 theorem ExternalInsertion.assembleDiagram_restrictComponent_heq_local
-    {ExternalLabel InternalLabel : Type*}
-    (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
-    (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N))
+    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N))
     (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
         ((B : Finset (Fin (2 * E))).card / 2) N ((ExternalInsertion.interactionBlock σ) S B))
@@ -309,6 +289,8 @@ theorem ExternalInsertion.assembleDiagram_restrictComponent_heq_local
     exact hlabel.symm
   exact ExternalInsertionDiagram.heq_of_fields hcount hsector
     (d.restrictComponent C) (F B) hsrc hvertex hpairHeq
+
+end
 
 /-- Canonical increasing interaction-slot standardization respects
 heterogeneous equality of diagrams with equal external-pair counts and interaction supports. -/
