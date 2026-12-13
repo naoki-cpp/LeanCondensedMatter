@@ -136,7 +136,7 @@ theorem matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disord
     (side : SpectralSide)
     (v m probeEnergy broadening hbar pMax : ℝ)
     (hbroadening : broadening ≠ 0) :
-    Matrix.toEuclideanCLM
+    (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
         (finiteCutoffContinuumBornDysonGreenLoopMatrix
           side v m probeEnergy broadening 0 hbar pMax) =
       (((fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ)) •
@@ -160,7 +160,7 @@ theorem ScalarImpurityParameters.quadraticCleanLoopSelfEnergy_eq_finiteCutoffCon
     (hbroadening : broadening ≠ 0)
     (hdisorder : disorderStrength = params.impurityDensity * params.impurityStrength ^ 2) :
     ((((params.impurityDensity * params.impurityStrength ^ 2 : ℝ) : ℂ))) •
-        Matrix.toEuclideanCLM
+        (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
           (finiteCutoffContinuumBornDysonGreenLoopMatrix
             side v m probeEnergy broadening 0 hbar pMax) =
       finiteCutoffContinuumBornSelfEnergyOfRegulator
