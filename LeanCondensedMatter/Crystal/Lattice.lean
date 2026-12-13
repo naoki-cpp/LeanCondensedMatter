@@ -74,19 +74,11 @@ theorem mem_reciprocalLattice {L : Submodule ℤ V} {G : V} :
       ∀ R ∈ L, ∃ n : ℤ, inner ℝ G R = (2 * Real.pi) * (n : ℝ) := by
   change (∀ R ∈ L, reciprocalPairing G R ∈ (1 : Submodule ℤ ℝ)) ↔ _
   have hpi : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero (by norm_num) Real.pi_ne_zero
-  constructor
-  · intro h R hR
-    obtain ⟨n, hn⟩ := Submodule.mem_one.mp (h R hR)
-    change (n : ℝ) = reciprocalPairing G R at hn
-    rw [reciprocalPairing_apply] at hn
-    exact ⟨n, (inv_mul_eq_iff_eq_mul₀ hpi).mp hn.symm⟩
-  · intro h R hR
-    obtain ⟨n, hn⟩ := h R hR
-    apply Submodule.mem_one.mpr
-    refine ⟨n, ?_⟩
-    change (n : ℝ) = reciprocalPairing G R
-    rw [reciprocalPairing_apply]
-    exact ((inv_mul_eq_iff_eq_mul₀ hpi).mpr hn).symm
+  refine forall_congr' fun R => forall_congr' fun _ => ?_
+  rw [Submodule.mem_one]
+  refine exists_congr fun n => ?_
+  change (n : ℝ) = reciprocalPairing G R ↔ _
+  rw [reciprocalPairing_apply, eq_comm, inv_mul_eq_iff_eq_mul₀ hpi]
 
 /-- The physical reciprocal basis associated with a finite real basis. It is Mathlib's dual basis
 for the normalized reciprocal pairing, so the `2π` convention is inherited from
@@ -103,19 +95,11 @@ theorem inner_reciprocalBasis {ι : Type*} [Finite ι] [DecidableEq ι]
     (b : Module.Basis ι ℝ V) (i j : ι) :
     inner ℝ (reciprocalBasis b i) (b j) =
       if i = j then 2 * Real.pi else 0 := by
-  have hpair :
-      reciprocalPairing (reciprocalBasis b i) (b j) = if j = i then 1 else 0 := by
-    simpa [reciprocalBasis] using
-      (LinearMap.BilinForm.apply_dualBasis_left
-        (B := reciprocalPairing (V := V))
-        (reciprocalPairing_nondegenerate (V := V)) b i j)
   have hpi : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero (by norm_num) Real.pi_ne_zero
-  calc
-    inner ℝ (reciprocalBasis b i) (b j) =
-        (2 * Real.pi) * reciprocalPairing (reciprocalBasis b i) (b j) := by
-      exact (inv_mul_eq_iff_eq_mul₀ hpi).mp (reciprocalPairing_apply _ _).symm
-    _ = (2 * Real.pi) * (if j = i then 1 else 0) := by rw [hpair]
-    _ = if i = j then 2 * Real.pi else 0 := by simp [eq_comm]
+  have h := LinearMap.BilinForm.apply_dualBasis_left
+    (B := reciprocalPairing (V := V)) (reciprocalPairing_nondegenerate (V := V)) b i j
+  rw [reciprocalPairing_apply, inv_mul_eq_iff_eq_mul₀ hpi] at h
+  simpa [reciprocalBasis, eq_comm] using h
 
 /-- If a real-space lattice is the `ℤ`-span of a finite real basis, its physical reciprocal lattice
 is the `ℤ`-span of the corresponding reciprocal basis. -/
@@ -134,7 +118,7 @@ noncomputable instance instDiscreteTopologyReciprocalLattice
     [FiniteDimensional ℝ V] (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] :
     DiscreteTopology (reciprocalLattice L) := by
   let b := Module.Free.chooseBasis ℤ L
-  letI : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
+  let : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
   rw [← b.ofZLatticeBasis_span ℝ, reciprocalLattice_span_of_basis (b.ofZLatticeBasis ℝ L)]
   infer_instance
 
@@ -144,7 +128,7 @@ noncomputable instance instIsZLatticeReciprocalLattice
     IsZLattice ℝ (reciprocalLattice L) := by
   constructor
   let b := Module.Free.chooseBasis ℤ L
-  letI : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
+  let : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
   rw [← b.ofZLatticeBasis_span ℝ, reciprocalLattice_span_of_basis (b.ofZLatticeBasis ℝ L)]
   exact ZSpan.span_top (reciprocalBasis (b.ofZLatticeBasis ℝ L))
 
@@ -155,7 +139,7 @@ theorem reciprocalLattice_reciprocalLattice
     [FiniteDimensional ℝ V] (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] :
     reciprocalLattice (reciprocalLattice L) = L := by
   let b := Module.Free.chooseBasis ℤ L
-  letI : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
+  let : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
   rw [← b.ofZLatticeBasis_span ℝ]
   exact LinearMap.BilinForm.dualSubmodule_dualSubmodule_of_basis
     (B := reciprocalPairing (V := V)) (R := ℤ)
