@@ -132,24 +132,28 @@ Its fixed-broadening continuity follows from the canonical resolvents; full-line
 integrability remains explicit. No simultaneous zero-broadening
 limit or uniform-in-broadening estimate follows from this statement.
 
-### Exchange-driven spin-current response
+### Continuum exchange-driven spin-current response
 
-`SecondQuantization.Fermionic.Transport.SpinPumping` realizes the exchange
-coupling of Chen–Zhang supplement (S1)
-on a finite spinful lattice. The spatial exchange field is a function of
-site into the existing real spin space, and the one-body source is assembled
-from local `spinMatrix (2 * Jex)` blocks. The bounded Fock lift is real-linear
-and self-adjoint. The reference Hamiltonian uses the negative of this source;
-evaluating it on `m₀ + f(t) δm` gives exactly the existing
-`sourceCoupledPerturbation` independently of the measured observable.
-`exchangeOneBodyLinear_lie_position_eq_zero` shows that the site-local
-exchange field commutes with spatial position, since both internal spin
-modes at each site share the same coordinate. The common upstream
-`QuantumTheory.ConservationLaw.conventionalCurrent` vertex is therefore
-independent of the exchange field (`conventionalCurrent_exchange_eq_kinetic`)
-when velocity is defined by the position commutator. For spin pumping use
-`ResponseChannel.fixed` with the bounded one-body lift of this current as the
-measured vertex and the exchange source as the perturbation. No additional
-current or response-channel definition is needed.
-The local continuum current density, interface-resolved flux and microscopic
-reduction to the metallic RA expression of (S8)–(S9) require separate results.
+`Models.SpinPumping` combines the existing one-dimensional Schwartz spinor
+domain with the basis-independent fermionic algebraic Fock lift. In the
+continuous coordinate normal to the layers, the exchange vertex of
+Chen–Zhang supplement (S1) is the sum of scalar multiplication by the
+magnetization components times the corresponding `spinMatrix (2 * Jex)`
+realization. Its negative enters the Hamiltonian. Complex Schwartz
+profiles are used for linearity; physical magnetization is real.
+The finite sum runs over three internal spin components, not spatial sites.
+
+The signed time-dependent exchange perturbation follows by linearity of
+`AlgebraicFock.dGammaLinear`. The exchange multiplier commutes with scalar
+spatial localization even when its magnetization varies with position.
+The intrinsic localized spin transport therefore agrees with that of the
+reference Hamiltonian, while the exchange torque need not vanish.
+The existing `schwartzSpinCurrentRepresentation1D` represents that transport;
+its pairing with the differentiated test function is lifted by `dGamma`
+without introducing a new spin-current definition.
+
+The model works on a common invariant algebraic domain without a finite
+mode cutoff. It does not establish self-adjoint closures on the completed
+Hilbert Fock space, the discontinuous step exchange potential of the
+paper, the transverse continuum momentum integral, or the infinite-volume
+thermal response and metallic RA reduction (S8)–(S9).
