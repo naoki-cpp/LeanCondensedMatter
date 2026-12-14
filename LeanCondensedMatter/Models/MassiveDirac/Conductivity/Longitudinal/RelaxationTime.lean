@@ -2,9 +2,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import LeanCondensedMatter.Transport.Analysis.RelaxationTime
 import LeanCondensedMatter.Transport.Analysis.FermiSurface
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -34,6 +31,8 @@ longitudinal intraband weight is supported on the Fermi surface, the finite benc
 σxx^RTA = e^2 D_F <v_x^2>_FS τ_tr.
 ```
 
+The Fermi velocity and closed benchmark reduce to Ado et al., arXiv:1710.09354, Eqs. (17)
+and (22) in their units `ℏ = v = 1`, with `τ_tr` supplied rather than derived from disorder.
 No self-energy, single-particle lifetime, vertex correction, or exact clean DC conductivity is
 identified with `τ_tr` in this module.  A finite-temperature extension must replace the sharp
 Fermi-surface factor by the appropriate energy integral weighted by the occupation derivative.
@@ -66,37 +65,13 @@ theorem upperBandFermiSurfaceDensityOfStates_eq
     (hmF : |m| < fermiEnergy) :
     upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy =
       fermiEnergy / (2 * Real.pi * hbar ^ 2 * v ^ 2) := by
-  have hfermiPos : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
-  have hplus : 0 < fermiEnergy + |m| :=
-    add_pos_of_pos_of_nonneg hfermiPos (abs_nonneg m)
-  have hprod : 0 < (fermiEnergy - |m|) * (fermiEnergy + |m|) :=
-    mul_pos (sub_pos.mpr hmF) hplus
-  have hgap : 0 < fermiEnergy ^ 2 - m ^ 2 := by
-    rw [← sq_abs m]
-    nlinarith
-  have hpFSq : 0 < metallicFermiRadius v m fermiEnergy ^ 2 := by
-    rw [metallicFermiRadius_sq v m fermiEnergy hmF.le]
-    exact div_pos hgap (sq_pos_of_ne_zero hv)
-  have hpFne : metallicFermiRadius v m fermiEnergy ≠ 0 := by
-    intro hzero
-    rw [hzero] at hpFSq
-    norm_num at hpFSq
-  have hpFpos : 0 < metallicFermiRadius v m fermiEnergy :=
-    lt_of_le_of_ne (metallicFermiRadius_nonneg v m fermiEnergy) (Ne.symm hpFne)
-  have hderivpos :
-      0 < radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy) := by
-    unfold radialEnergyDerivative
-    rw [energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
-    exact div_pos (mul_pos (sq_pos_of_ne_zero hv) hpFpos) hfermiPos
-  have hfermiNe : fermiEnergy ≠ 0 := ne_of_gt hfermiPos
-  have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-  unfold upperBandFermiSurfaceDensityOfStates
-  rw [radialDensityOfStates2D_eq]
+  have hF := (abs_nonneg m).trans_lt hmF
+  have hp := metallicFermiRadius_pos v m fermiEnergy hv hmF
+  rw [upperBandFermiSurfaceDensityOfStates, radialDensityOfStates2D_eq,
+    radialEnergyDerivative, energy_metallicFermiRadius v m fermiEnergy hv hmF.le,
+    abs_of_pos (div_pos (mul_pos (sq_pos_of_ne_zero hv) hp) hF)]
   unfold momentumMeasurePrefactor
-  rw [abs_of_pos hderivpos]
-  unfold radialEnergyDerivative
-  rw [energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
-  field_simp [hhbar, hv, hpFne, hfermiNe, hpi]
+  field_simp [hhbar, hv, hp.ne', hF.ne', Real.pi_ne_zero]
 
 /-- Zero-temperature Fermi-surface relaxation-time-approximation benchmark for the longitudinal
 electrical conductivity.
@@ -125,13 +100,11 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_eq
         e hbar v m fermiEnergy transportLifetime =
       e ^ 2 * transportLifetime.lifetime * (fermiEnergy ^ 2 - m ^ 2) /
         (4 * Real.pi * hbar ^ 2 * fermiEnergy) := by
-  have hfermiPos : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
-  have hfermiNe : fermiEnergy ≠ 0 := ne_of_gt hfermiPos
+  have hfermiNe := ((abs_nonneg m).trans_lt hmF).ne'
   unfold zeroTemperatureRelaxationTimeLongitudinalConductivity fermiSurfaceRelaxationTimeConductivity
   rw [upperBandFermiSurfaceDensityOfStates_eq hbar v m fermiEnergy hhbar hv hmF,
     isotropicFermiSurfaceMeanSquareVelocityX_eq v m fermiEnergy hv hmF.le hfermiNe]
-  have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-  field_simp [hhbar, hv, hfermiNe, hpi]
+  field_simp [hhbar, hv, hfermiNe, Real.pi_ne_zero]
   ring
 
 /-- With nonzero charge and nonzero `ℏ`, the finite zero-temperature RTA longitudinal conductivity
@@ -145,11 +118,9 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_pos
       e hbar v m fermiEnergy transportLifetime := by
   apply fermiSurfaceRelaxationTimeConductivity_pos
   · exact he
-  · rw [upperBandFermiSurfaceDensityOfStates_eq hbar v m fermiEnergy hhbar hv hmF]
-    have hfermiPos : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
-    exact div_pos hfermiPos
-      (mul_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)
-        (sq_pos_of_ne_zero hhbar)) (sq_pos_of_ne_zero hv))
+  · exact radialDensityOfStates2D_pos hbar _ _ hhbar
+      (metallicFermiRadius_pos v m fermiEnergy hv hmF)
+      (sq_pos_iff.mp (radialEnergyDerivative_sq_metallicFermiRadius_pos v m fermiEnergy hv hmF))
   · exact isotropicFermiSurfaceMeanSquareVelocityX_pos v m fermiEnergy hv hmF
 
 end
