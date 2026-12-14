@@ -1,7 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -47,8 +45,8 @@ structure FiniteConductivityTable (ι : Type*) where
 
 /-- Evaluate finite electrical conductivity from a scalar Lehmann table and contact value.
 
-The conversion from vector-potential response to current-density/electric-field response uses the
-canonical positive-volume normalization. -/
+For `J = -∂H/∂A`, the contact is `⟨-∂²H/∂A²⟩` (Benfatto et al.,
+arXiv:cond-mat/0407443, Eqs. (2.8)–(2.11)). The table does not impose this coupling. -/
 noncomputable def finiteConductivityTableValue
     {ι : Type*} [Fintype ι]
     (volume : PositiveVolume)
@@ -56,15 +54,14 @@ noncomputable def finiteConductivityTableValue
   (finiteLehmannTableResponse hbar omega eta table.lehmann + table.contact) *
     finiteVolumeConductivityNormalization volume omega eta
 
-/-- Exact finite Kubo–Greenwood subtraction formula, with the possible uncancelled
-static response displayed separately. The first sum has one unshifted energy
-difference and one causal shifted difference, not two independently broadened
-single-particle Green functions. The only zero-gap condition is that occupations
-agree within each degenerate eigenspace.
+/-- Static subtraction gives a Kubo–Greenwood-type term plus a static residual.
+The sum pairs an unshifted gap with a causal shifted gap, not two independently
+broadened Green functions. Equal occupations at equal energies remove zero-gap
+transitions; no intraband derivative is taken (compare Calderín et al.,
+arXiv:1707.08437, Eq. (2) and §2.2.1).
 
-If the static paramagnetic response and contact cancel, the last term vanishes.
-Such cancellation must be established from the physical source/observable coupling;
-it is not an assumption of this identity. No thermodynamic or DC limit is taken. -/
+Cancellation of the static Lehmann response against the contact requires a separate
+argument for the chosen coupling. No thermodynamic or DC limit is taken. -/
 theorem finiteConductivityTableValue_eq_subtractedLehmann
     {ι : Type*} [Fintype ι]
     (volume : PositiveVolume) (hbar ω η : ℝ) (table : FiniteConductivityTable ι)
@@ -82,40 +79,12 @@ theorem finiteConductivityTableValue_eq_subtractedLehmann
         (volume.volume : ℂ) +
       (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact) *
         finiteVolumeConductivityNormalization volume ω η := by
-  let q := adiabaticElectricFieldFactor ω η
-  let K (mn : ι × ι) : ℂ :=
-    Complex.I * (hbar : ℂ) *
-      ((table.lehmann.probability mn.2 - table.lehmann.probability mn.1 : ℝ) : ℂ) *
-      table.lehmann.matrixA mn.1 mn.2 * table.lehmann.matrixB mn.2 mn.1 /
-      ((((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ)) *
-        (((table.lehmann.energy mn.1 - table.lehmann.energy mn.2 : ℝ) : ℂ) +
-          (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))
-  have hsub : finiteLehmannTableResponse hbar ω η table.lehmann -
-      finiteLehmannTableResponse hbar 0 0 table.lehmann = q * ∑ mn, K mn := by
-    simpa only [q, K, adiabaticElectricFieldFactor] using
-      finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη hdeg
-  have hV : (volume.volume : ℂ) ≠ 0 := by exact_mod_cast volume.volume_pos.ne'
-  have hq : q ≠ 0 := by
-    intro hz
-    exact finiteVolumeConductivityDenominator_ne_zero volume ω η (Or.inr hη.ne')
-      (by change (volume.volume : ℂ) * q = 0; rw [hz, mul_zero])
-  change (finiteLehmannTableResponse hbar ω η table.lehmann + table.contact) *
-    finiteVolumeConductivityNormalization volume ω η =
-    (∑ mn, K mn) / (volume.volume : ℂ) +
-      (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact) *
-        finiteVolumeConductivityNormalization volume ω η
-  have heq : finiteLehmannTableResponse hbar ω η table.lehmann =
-      q * (∑ mn, K mn) + finiteLehmannTableResponse hbar 0 0 table.lehmann := by
-    rw [← hsub]
-    ring
-  rw [heq]
-  change (q * (∑ mn, K mn) + finiteLehmannTableResponse hbar 0 0 table.lehmann +
-    table.contact) * ((volume.volume : ℂ) * q)⁻¹ =
-      (∑ mn, K mn) / (volume.volume : ℂ) +
-        (finiteLehmannTableResponse hbar 0 0 table.lehmann + table.contact) *
-          ((volume.volume : ℂ) * q)⁻¹
-  field_simp [hV, hq]
-  ring
+  have hq := (mul_ne_zero_iff.mp
+    (finiteVolumeConductivityDenominator_ne_zero volume ω η (Or.inr hη.ne'))).2
+  rw [finiteConductivityTableValue, sub_eq_iff_eq_add.mp
+    (finiteLehmannTableResponse_sub_static hbar ω η table.lehmann hhbar hη hdeg),
+    ← adiabaticElectricFieldFactor, add_assoc, add_mul, finiteVolumeConductivityNormalization,
+    ← div_eq_mul_inv, mul_comm (adiabaticElectricFieldFactor ω η), mul_div_mul_right _ _ hq]
 
 end
 end Transport
