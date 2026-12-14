@@ -9,6 +9,7 @@ import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -258,17 +259,8 @@ abbrev OneParticleSpace := EuclideanSpace ℂ (Fin 4)
 real-orbital basis. -/
 private noncomputable def timeReversal : OneParticleSpace ≃ₗᵢ⋆[ℂ] OneParticleSpace where
   toLinearEquiv :=
-    { toFun := fun x => WithLp.toLp 2 (fun i => star (x i))
-      invFun := fun x => WithLp.toLp 2 (fun i => star (x i))
-      left_inv := fun x => PiLp.ext fun i => star_star (x i)
-      right_inv := fun x => PiLp.ext fun i => star_star (x i)
-      map_add' := fun x y => PiLp.ext fun i => star_add (x i) (y i)
-      map_smul' := by
-        intro c x
-        apply PiLp.ext
-        intro i
-        change star (c * x i) = star c * star (x i)
-        rw [star_mul, mul_comm] }
+    let e := WithLp.linearEquiv 2 ℂ (Fin 4 → ℂ)
+    (e.trans (starLinearEquiv ℂ)).trans e.symm
   norm_map' := by
     intro x
     change ‖(WithLp.toLp 2 (fun i => star (x i)) : OneParticleSpace)‖ = ‖x‖
@@ -328,10 +320,8 @@ private theorem displacement_reverse (i : Fin 2) :
   fin_cases i <;> fin_cases a <;> fin_cases b <;>
     simp [displacementMatrix, chargeProjectorZero, localOrbitalMoment_entries]
 
-/-- Stationarity and antiunitary invariance of the finite Gibbs density
-follow from the energy eigenvector identities, including degeneracies.
-Keep the Hilbert space abstract here to avoid unfolding the concrete
-coordinate representation during the spectral proof. -/
+/-- Both symmetries follow from the real Gibbs exponential; antiunitary
+conjugation fixes the real inverse temperature and normalization. -/
 private theorem gibbsState_invariant
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
     [Nontrivial K] [FiniteDimensional ℂ K]
@@ -339,45 +329,12 @@ private theorem gibbsState_invariant
     (hT : Θ.conjugateOperator H.1 = H.1) (β : ℝ) :
     Commute H.1 (gibbsState H β).op ∧
       Θ.conjugateOperator (gibbsState H β).op = (gibbsState H β).op := by
-  let ρ := gibbsState H β
-  let b := H.2.isSymmetric.eigenvectorBasis rfl
-  let E := H.2.isSymmetric.eigenvalues rfl
-  have hE (i : Fin (Module.finrank ℂ K)) :
-      H.1 (b i) = (E i : ℂ) • b i :=
-    H.2.isSymmetric.apply_eigenvectorBasis rfl i
-  let c (i : Fin (Module.finrank ℂ K)) : ℂ :=
-    (((gibbsPartitionFunction H β)⁻¹ : ℝ) • (Real.exp (-β * E i) : ℂ))
-  have hc (i : Fin (Module.finrank ℂ K)) : (starRingEnd ℂ) (c i) = c i := by
-    dsimp only [c]
-    rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_eq_mul, map_mul]
-    exact congrArg₂ (fun a b : ℂ => a * b)
-      (Complex.conj_ofReal _) (Complex.conj_ofReal _)
-  have hρ (i : Fin (Module.finrank ℂ K)) :
-      ρ.op (b i) = c i • b i :=
-    gibbsState_apply_eigenvector H β (hE i)
+  rw [gibbsState_op, gibbsOp, cfc_comp_const_mul (-β) Real.exp H.1 (ha := H.2),
+    CFC.real_exp_eq_normedSpace_exp (IsSelfAdjoint.smul (show IsSelfAdjoint (-β) from rfl) H.2)]
   constructor
-  · change H.1 * ρ.op = ρ.op * H.1
-    rw [← ContinuousLinearMap.coe_inj]
-    apply b.toBasis.ext
-    intro i
-    change H.1 (ρ.op (b i)) = ρ.op (H.1 (b i))
-    simp only [hρ i, hE i, map_smul, smul_smul]
-    rw [mul_comm]
-  · change Θ.conjugateOperator ρ.op = ρ.op
-    rw [← ContinuousLinearMap.coe_inj]
-    apply b.toBasis.ext
-    intro i
-    change Θ (ρ.op (Θ.symm (b i))) = ρ.op (b i)
-    have hH := congrArg (fun A : K →L[ℂ] K => A (b i)) hT
-    change Θ (H.1 (Θ.symm (b i))) = H.1 (b i) at hH
-    have he : H.1 (Θ.symm (b i)) = (E i : ℂ) • Θ.symm (b i) := by
-      apply Θ.injective
-      rw [hH, hE i, map_smulₛₗ, Θ.apply_symm_apply]
-      rw [show (starRingEnd ℂ) (E i : ℂ) = (E i : ℂ) from Complex.conj_ofReal _]
-    have hp : ρ.op (Θ.symm (b i)) = c i • Θ.symm (b i) :=
-      gibbsState_apply_eigenvector H β he
-    rw [hp, map_smulₛₗ,
-      Θ.apply_symm_apply, hc i, hρ i]
+  · exact ((Commute.refl H.1).smul_right (-β)).exp_right.smul_right _
+  · simp only [RCLike.real_smul_eq_coe_smul (K := ℂ), Θ.conjugateOperator.map_smulₛₗ,
+      Θ.conjugateOperator_exp, RCLike.conj_ofReal, hT]
 
 /-- Microscopic Onsager data of the explicit two-site orbital Hamiltonian
 in its finite Gibbs state, with charge and orbital displacement indices. -/
@@ -405,9 +362,10 @@ noncomputable def reciprocityData (Δ t β : ℝ) :
 for the two-site Gibbs model obey the negative exchange law. Coordinate one
 is site zero; the measured orbital current is the derivative of its local
 orbital moment, which equals the symmetric position/orbital displacement.
-Both channels include the source-induced contact. This is a longitudinal
-two-site test of reciprocity, not a transverse orbital Hall coefficient or
-a nonvanishing mixed-response result. -/
+Both channels include the source-induced contact. The sign is the one for
+global conjugate responses in Go et al., arXiv:2407.00517, Eqs. (4), (7)–(8).
+This is a longitudinal two-site test of reciprocity, not a transverse
+orbital Hall coefficient or a nonvanishing mixed-response result. -/
 theorem orbitalChargeForceResponse_eq_neg_reverse
     (Δ t β : ℝ) (volume : PositiveVolume) (ω η : ℝ) (hη : 0 < η) :
     let data := reciprocityData Δ t β
