@@ -40,7 +40,7 @@ body {
 a { color: inherit; text-decoration: none; }
 button, input, select { font: 400 14px/1.5 var(--ui-font); }
 .graph-controls, .site-header nav, .brand small, .graph-toolbar, .module-breadcrumb,
-.overview-summary, .module-direct-count, .detail-eyebrow, .detail-panel h3,
+.overview-summary, .detail-eyebrow, .detail-panel h3,
 .math-presentation h4, .badges, .detail-actions, .lean-source summary,
 .definition-body summary, .math-fallback-note, .statement-symbols { font-family: var(--ui-font); }
 code, pre { font-family: var(--code-font); font-variant-ligatures: none; }
@@ -500,25 +500,6 @@ select:disabled {
   background: var(--surface-soft);
 }
 
-.overview-section { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
-.overview-section-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.overview-section h3 { margin: 0; font: 600 1.125rem/1.4 var(--heading-font); color: var(--text); }
-.declaration-card {
-  width: 100%;
-  padding: 15px;
-  color: var(--text);
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-}
-.declaration-card:hover {
-  border-color: var(--line-strong);
-  background: var(--hover);
-}
-.declaration-card strong { display: block; overflow-wrap: anywhere; font: 500 13px/1.55 var(--code-font); }
-.declaration-card small { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.45; }
-.declaration-list { display: grid; gap: 8px; }
 
 .graph-scroll {
   position: relative;

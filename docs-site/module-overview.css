@@ -45,19 +45,6 @@
 }
 .module-header-description[hidden] { display: none; }
 
-.module-direct-count {
-  font-variant-numeric: tabular-nums;
-  min-width: 28px;
-  padding: 4px 8px;
-  color: var(--muted);
-  font-size: 11px;
-  text-align: center;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-}
-
-.module-declaration-card strong { font-size: 13px; }
-
 .control-help {
   display: block;
   margin-top: 6px;
@@ -139,6 +126,8 @@
   display: grid;
   width: max-content;
   max-width: 31%;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #101c1a, 0 0 4px #101c1a;
   padding: 3px;
   color: inherit;
   background: transparent;
