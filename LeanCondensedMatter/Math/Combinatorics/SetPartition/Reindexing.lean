@@ -26,17 +26,10 @@ theorem parts_card_eq_one_iff_parts_eq_singleton {α : Type*} [DecidableEq α]
 /-- A finite partition is determined by the part containing each element of its support. -/
 theorem eq_of_part_eq_on {α : Type*} [DecidableEq α] {s : Finset α}
     (π σ : Finpartition s) (h : ∀ x ∈ s, π.part x = σ.part x) : π = σ := by
-  classical
-  apply Finpartition.ext
-  apply Finset.Subset.antisymm
-  · intro B hB
-    obtain ⟨x, hx, he⟩ := π.part_surjOn hB
-    rw [← he, h x hx]
-    exact σ.part_mem.2 hx
-  · intro B hB
-    obtain ⟨x, hx, he⟩ := σ.part_surjOn hB
-    rw [← he, ← h x hx]
-    exact π.part_mem.2 hx
+  have image (P : Finpartition s) : P.part '' (s : Set α) = P.parts :=
+    P.part_surjOn.image_eq_of_mapsTo fun _ hx => P.part_mem.mpr hx
+  exact Finpartition.ext (Finset.coe_injective <|
+    (image π).symm.trans ((Set.EqOn.image_eq (fun {x} hx => h x hx)).trans (image σ)))
 
 /-- Families indexed by the parts of equal partitions agree heterogeneously
 when their values agree at every common part. -/
