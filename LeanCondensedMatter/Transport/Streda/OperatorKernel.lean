@@ -76,55 +76,6 @@ noncomputable def regularizedStredaSurfacePrimitiveOperatorDerivative
     smrckaStredaSurfaceFactorDerivative
       hamiltonian current₁ current₂ energy broadening
 
-/-- Shared real-energy derivatives for the two physical resolvent branches. -/
-private theorem hasDerivAt_retardedAdvancedResolvents_energy
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (energy broadening : ℝ) (hbroadening : 0 < broadening) :
-    HasDerivAt (fun x : ℝ => retardedResolvent hamiltonian x broadening)
-      (-(retardedResolvent hamiltonian energy broadening) ^ 2) energy ∧
-    HasDerivAt (fun x : ℝ => advancedResolvent hamiltonian x broadening)
-      (-(advancedResolvent hamiltonian energy broadening) ^ 2) energy := by
-  constructor
-  · simpa [retardedResolvent] using
-      hasDerivAt_resolvent_spectralParameterOfRegulator_energy
-        hamiltonian hself energy broadening (ne_of_gt hbroadening)
-  · simpa [advancedResolvent] using
-      hasDerivAt_resolvent_spectralParameterOfRegulator_energy
-        hamiltonian hself energy (-broadening) (neg_ne_zero.mpr (ne_of_gt hbroadening))
-
-/-- Product differentiation of the standard Smrčka–Středa surface factor. -/
-private theorem hasDerivAt_smrckaStredaSurfaceFactor
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (current₁ current₂ : H →L[ℂ] H)
-    (energy broadening : ℝ) (hbroadening : 0 < broadening) :
-    HasDerivAt
-      (fun x : ℝ =>
-        smrckaStredaSurfaceFactor hamiltonian current₁ current₂ x broadening)
-      (smrckaStredaSurfaceFactorDerivative
-        hamiltonian current₁ current₂ energy broadening)
-      energy := by
-  obtain ⟨hretarded, hadvanced⟩ :=
-    hasDerivAt_retardedAdvancedResolvents_energy
-      hamiltonian hself energy broadening hbroadening
-  have hleftRetarded := (hretarded.const_mul current₁).mul_const current₂
-  have hleftAdvanced := (hadvanced.const_mul current₂).mul_const current₁
-  have hleft := hleftRetarded.sub hleftAdvanced
-  have hdifference := hretarded.sub hadvanced
-  change HasDerivAt
-    (((fun x : ℝ =>
-        current₁ * retardedResolvent hamiltonian x broadening * current₂) -
-      fun x : ℝ =>
-        current₂ * advancedResolvent hamiltonian x broadening * current₁) *
-      fun x : ℝ => retardedAdvancedResolventDifference hamiltonian x broadening)
-    ((current₁ * (-(retardedResolvent hamiltonian energy broadening) ^ 2) * current₂ -
-        current₂ * (-(advancedResolvent hamiltonian energy broadening) ^ 2) * current₁) *
-        retardedAdvancedResolventDifference hamiltonian energy broadening +
-      (current₁ * retardedResolvent hamiltonian energy broadening * current₂ -
-        current₂ * advancedResolvent hamiltonian energy broadening * current₁) *
-        retardedAdvancedResolventDifferenceDerivative hamiltonian energy broadening)
-    energy
-  exact hleft.mul hdifference
-
 /-- The scaled surface primitive has the explicitly stored derivative. -/
 theorem hasDerivAt_regularizedStredaSurfacePrimitiveOperator
     (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
@@ -136,17 +87,19 @@ theorem hasDerivAt_regularizedStredaSurfacePrimitiveOperator
       (regularizedStredaSurfacePrimitiveOperatorDerivative
         hamiltonian current₁ current₂ energy broadening)
       energy := by
-  change HasDerivAt
-    ((-(1 / 2 : ℂ)) • fun x : ℝ =>
-      smrckaStredaSurfaceFactor hamiltonian current₁ current₂ x broadening)
-    ((-(1 / 2 : ℂ)) •
-      smrckaStredaSurfaceFactorDerivative
-        hamiltonian current₁ current₂ energy broadening)
-    energy
-  exact
-    (hasDerivAt_smrckaStredaSurfaceFactor
-      hamiltonian hself current₁ current₂ energy broadening hbroadening).const_smul
-      (-(1 / 2 : ℂ))
+  have hretarded := hasDerivAt_resolvent_spectralParameterOfRegulator_energy
+    hamiltonian hself energy broadening hbroadening.ne'
+  have hadvanced := hasDerivAt_resolvent_spectralParameterOfRegulator_energy
+    hamiltonian hself energy (-broadening) (neg_ne_zero.mpr hbroadening.ne')
+  have hvertex := ((hretarded.const_mul current₁).mul_const current₂).sub
+    ((hadvanced.const_mul current₂).mul_const current₁)
+  simpa only [regularizedStredaSurfacePrimitiveOperator,
+    regularizedStredaSurfacePrimitiveOperatorDerivative, smrckaStredaSurfaceFactor,
+    smrckaStredaSurfaceFactorDerivative, retardedAdvancedResolventDifference,
+    retardedAdvancedResolventDifferenceDerivative, retardedResolvent, advancedResolvent,
+    spectralResolvent_retarded_ofRegulator, spectralResolvent_advanced_ofRegulator,
+    Pi.smul_def, Pi.mul_def, Pi.sub_def] using
+      (hvertex.mul (hretarded.sub hadvanced)).const_smul (-(1 / 2 : ℂ))
 
 /-- Shared energy continuity of the retarded and advanced resolvents. -/
 private theorem continuous_retardedAdvancedResolvents_energy
@@ -161,19 +114,6 @@ private theorem continuous_retardedAdvancedResolvents_energy
   · simpa [advancedResolvent] using
       continuous_resolvent_spectralParameterOfRegulator_energy
         hamiltonian hself (-broadening) (neg_ne_zero.mpr (ne_of_gt hbroadening))
-
-private theorem continuous_retardedAdvancedResolventDifference_energy
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (broadening : ℝ) (hbroadening : 0 < broadening) :
-    Continuous (fun energy : ℝ =>
-      retardedAdvancedResolventDifference hamiltonian energy broadening) := by
-  unfold retardedAdvancedResolventDifference
-  change Continuous
-    ((fun energy : ℝ => retardedResolvent hamiltonian energy broadening) -
-      fun energy : ℝ => advancedResolvent hamiltonian energy broadening)
-  obtain ⟨hretarded, hadvanced⟩ :=
-    continuous_retardedAdvancedResolvents_energy hamiltonian hself broadening hbroadening
-  exact hretarded.sub hadvanced
 
 /-- Shared continuity of the derivative-bearing vertex factor in the Středa surface
 primitive and the Bastin operator kernel. -/
@@ -190,18 +130,17 @@ private theorem continuous_stredaVertexDerivativeFactor_energy
     ((continuous_const.mul (hretarded.pow 2).neg).mul continuous_const).sub
       ((continuous_const.mul (hadvanced.pow 2).neg).mul continuous_const)
 
-private theorem continuous_smrckaStredaSurfaceFactorDerivative_energy
+/-- At fixed positive broadening, the exact surface-primitive derivative is continuous in energy. -/
+theorem continuous_regularizedStredaSurfacePrimitiveOperatorDerivative_energy
     (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
     (current₁ current₂ : H →L[ℂ] H)
     (broadening : ℝ) (hbroadening : 0 < broadening) :
     Continuous (fun energy : ℝ =>
-      smrckaStredaSurfaceFactorDerivative
+      regularizedStredaSurfacePrimitiveOperatorDerivative
         hamiltonian current₁ current₂ energy broadening) := by
   obtain ⟨hretarded, hadvanced⟩ :=
     continuous_retardedAdvancedResolvents_energy hamiltonian hself broadening hbroadening
-  have hdifference :=
-    continuous_retardedAdvancedResolventDifference_energy
-      hamiltonian hself broadening hbroadening
+  have hdifference := hretarded.sub hadvanced
   have hdifferenceDerivative := (hretarded.pow 2).neg.sub ((hadvanced.pow 2).neg)
   have hleftDerivative :=
     continuous_stredaVertexDerivativeFactor_energy
@@ -213,22 +152,8 @@ private theorem continuous_smrckaStredaSurfaceFactorDerivative_energy
     exact
       ((continuous_const.mul hretarded).mul continuous_const).sub
         ((continuous_const.mul hadvanced).mul continuous_const)
-  unfold smrckaStredaSurfaceFactorDerivative
-  exact (hleftDerivative.mul hdifference).add (hleft.mul hdifferenceDerivative)
-
-/-- At fixed positive broadening, the exact surface-primitive derivative is continuous in energy. -/
-theorem continuous_regularizedStredaSurfacePrimitiveOperatorDerivative_energy
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (current₁ current₂ : H →L[ℂ] H)
-    (broadening : ℝ) (hbroadening : 0 < broadening) :
-    Continuous (fun energy : ℝ =>
-      regularizedStredaSurfacePrimitiveOperatorDerivative
-        hamiltonian current₁ current₂ energy broadening) := by
-  unfold regularizedStredaSurfacePrimitiveOperatorDerivative
-  exact
-    (continuous_smrckaStredaSurfaceFactorDerivative_energy
-      hamiltonian hself current₁ current₂ broadening hbroadening).const_smul
-      (-(1 / 2 : ℂ))
+  exact ((hleftDerivative.mul hdifference).add (hleft.mul hdifferenceDerivative)).const_smul
+    (-(1 / 2 : ℂ))
 
 /-- Canonical static Kubo–Bastin operator integrand at fixed finite broadening, with the overall
 physical prefactor omitted. The Green-function conductivity kernel is sourced to Bastin et al.,
@@ -264,14 +189,13 @@ theorem continuous_regularizedBastinOperatorIntegrand_energy
     Continuous (fun energy : ℝ =>
       regularizedBastinOperatorIntegrand
         hamiltonian current₁ current₂ energy broadening) := by
-  have hdifference :=
-    continuous_retardedAdvancedResolventDifference_energy
-      hamiltonian hself broadening hbroadening
+  obtain ⟨hretarded, hadvanced⟩ :=
+    continuous_retardedAdvancedResolvents_energy hamiltonian hself broadening hbroadening
   have hleftDerivative :=
     continuous_stredaVertexDerivativeFactor_energy
       hamiltonian hself current₁ current₂ broadening hbroadening
   unfold regularizedBastinOperatorIntegrand
-  exact (hleftDerivative.mul hdifference).neg
+  exact (hleftDerivative.mul (hretarded.sub hadvanced)).neg
 
 end
 
