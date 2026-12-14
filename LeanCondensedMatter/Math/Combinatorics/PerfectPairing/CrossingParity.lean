@@ -76,13 +76,9 @@ theorem PairingOn.pairEndpointInversionCount_modEq_crossesIndicator
     Nat.ModEq 2 (pairEndpointInversionCount p.1 q.1)
       (if Crosses p.1 q.1 then 1 else 0) := by
   have h := pairing.pairEndpoint_ne_of_normalizedPair_ne p q hne
-  refine (pairEndpointInversionCount_mod_two_eq_crossesIndicator p.1 q.1
+  exact (pairEndpointInversionCount_mod_two_eq_crossesIndicator p.1 q.1
     (pairing.pairs_normalized p.2) (pairing.pairs_normalized q.2)
-    ?_ ?_ ?_ ?_).trans (by split_ifs <;> decide)
-  · simpa only [pairEndpointAt_zero] using h 0 0
-  · simpa only [pairEndpointAt_zero, pairEndpointAt_one] using h 0 1
-  · simpa only [pairEndpointAt_zero, pairEndpointAt_one] using h 1 0
-  · simpa only [pairEndpointAt_one] using h 1 1
+    (h 0 0) (h 0 1) (h 1 0) (h 1 1)).trans (by split_ifs <;> decide)
 
 /-- Geometric crossings between disjoint families of normalized pairs have the parity of the
 inversions between their endpoint positions. Each local pair may be presented in either endpoint
@@ -324,22 +320,14 @@ theorem PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter [Fintype ι]
     pairing.crossingCount =
       (∑ B : ι, (localPairing B).crossingCount) +
         pairing.interComponentCrossingCount e := by
-  calc
-    pairing.crossingCount =
-        (∑ B : ι, pairing.orientedComponentCrossingCount e B B) +
-          pairing.interComponentCrossingCount e := by
-      classical
-      rw [pairing.crossingCount_eq_sum_orientedComponentCrossingCount e]
-      exact finset_sum_sum_eq_sum_diag_add_sum_offDiag Finset.univ
-        (pairing.orientedComponentCrossingCount e)
-    _ = (∑ B : ι, (localPairing B).crossingCount) +
-        pairing.interComponentCrossingCount e := by
-      congr 1
-      apply Finset.sum_congr rfl
-      intro B _
-      rw [PairingOn.orientedComponentCrossingCount, Fintype.sum_prod_type]
-      exact (localPairing B).sum_sum_orientedCrosses_map_eq_crossingCount (position B) (hmono B)
-        (fun p => (e ⟨B, p⟩).1) (Equiv.refl _) (hpair B)
+  classical
+  rw [pairing.crossingCount_eq_sum_orientedComponentCrossingCount e,
+    finset_sum_sum_eq_sum_diag_add_sum_offDiag Finset.univ
+      (pairing.orientedComponentCrossingCount e)]
+  refine congrArg (· + pairing.interComponentCrossingCount e) (Finset.sum_congr rfl fun B _ => ?_)
+  rw [PairingOn.orientedComponentCrossingCount, Fintype.sum_prod_type]
+  exact (localPairing B).sum_sum_orientedCrosses_map_eq_crossingCount (position B) (hmono B)
+    (fun p => (e ⟨B, p⟩).1) (Equiv.refl _) (hpair B)
 
 /-- For an order-preserving component-pair decomposition, even local vertex fibers
 with uniform relative order across distinct components imply additive crossing parity.
