@@ -83,8 +83,7 @@ theorem particleNumberSector_nonempty_iff_card [Fintype Mode] (N : ℕ) :
     rw [particleNumber_eq_card] at hn
     exact hn ▸ Finset.card_le_univ n
   · intro h
-    have hu : N ≤ (Finset.univ : Finset Mode).card := by simpa using h
-    obtain ⟨n, _, hn⟩ := Finset.exists_subset_card_eq hu
+    obtain ⟨n, _, hn⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset Mode)) h
     exact ⟨⟨n, (particleNumber_eq_card n).trans hn⟩⟩
 
 /-- The occupation-basis representation of algebraic fermionic Fock space: the free `ℂ`-vector
@@ -138,16 +137,11 @@ theorem toggleOccupation_of_not_mem {i : Mode} {n : Occupation Mode} (h : i ∉ 
 @[simp]
 theorem toggleOccupation_involutive (i : Mode) :
     Function.Involutive (toggleOccupation i) := by
-  intro n
-  change (n ∆ {i}) ∆ {i} = n
-  exact symmDiff_symmDiff_cancel_right ({i} : Occupation Mode) n
+  exact symmDiff_symmDiff_cancel_right ({i} : Occupation Mode)
 
 /-- Toggling one mode is an equivalence of the full occupation basis. -/
-def toggleOccupationEquiv (i : Mode) : Occupation Mode ≃ Occupation Mode where
-  toFun := toggleOccupation i
-  invFun := toggleOccupation i
-  left_inv := toggleOccupation_involutive i
-  right_inv := toggleOccupation_involutive i
+def toggleOccupationEquiv (i : Mode) : Occupation Mode ≃ Occupation Mode :=
+  (toggleOccupation_involutive i).toPerm (toggleOccupation i)
 
 @[simp]
 theorem toggleOccupationEquiv_apply (i : Mode) (n : Occupation Mode) :
