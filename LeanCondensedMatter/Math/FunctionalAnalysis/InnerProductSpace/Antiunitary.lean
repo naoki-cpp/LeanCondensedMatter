@@ -1,37 +1,25 @@
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.Tactic.Ring
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Operator.LinearIsometry
 
 set_option linter.style.header false
 
 /-!
-# Conjugate-linear isometric equivalences
+# Conjugate-linear isometries
+
+Here an antiunitary is a surjective conjugate-linear (antilinear) isometry over ℂ.
+A conjugation is an antiunitary involution. Polarization needs neither surjectivity nor `Θ² = 1`.
 -/
 
-namespace LinearIsometryEquiv
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-
-/-- A conjugate-linear isometry conjugates the complex inner product. -/
-theorem inner_map_star (e : H ≃ₗᵢ⋆[ℂ] H) (x y : H) :
-    inner ℂ (e x) (e y) = star (inner ℂ x y) := by
-  have hI : e (Complex.I • y) = -Complex.I • e y := by
-    rw [map_smulₛₗ]
-    simp
-  have hp : e x + Complex.I • e y = e (x - Complex.I • y) := by simp [map_sub, hI, neg_smul]
-  have hm : e x - Complex.I • e y = e (x + Complex.I • y) := by simp [map_add, hI, sub_eq_add_neg, neg_smul]
-  apply Complex.ext
-  · change RCLike.re (inner ℂ (e x) (e y)) = RCLike.re (inner ℂ x y)
-    rw [re_inner_eq_norm_add_mul_self_sub_norm_sub_mul_self_div_four (𝕜 := ℂ),
-      re_inner_eq_norm_add_mul_self_sub_norm_sub_mul_self_div_four (𝕜 := ℂ)]
-    simp only [← map_add, ← map_sub, norm_map]
-  · change RCLike.im (inner ℂ (e x) (e y)) = -RCLike.im (inner ℂ x y)
-    rw [im_inner_eq_norm_sub_i_smul_mul_self_sub_norm_add_i_smul_mul_self_div_four (𝕜 := ℂ),
-      im_inner_eq_norm_sub_i_smul_mul_self_sub_norm_add_i_smul_mul_self_div_four (𝕜 := ℂ)]
-    change (‖e x - Complex.I • e y‖ * ‖e x - Complex.I • e y‖ -
-      ‖e x + Complex.I • e y‖ * ‖e x + Complex.I • e y‖) / 4 =
-      -((‖x - Complex.I • y‖ * ‖x - Complex.I • y‖ -
-        ‖x + Complex.I • y‖ * ‖x + Complex.I • y‖) / 4)
-    simp only [hp, hm, norm_map]
-    ring
-
-end LinearIsometryEquiv
+/-- A conjugate-linear isometry conjugates the inner product, without surjectivity. -/
+theorem SemilinearIsometryClass.inner_map_map_eq_star
+    {𝕜 H K F : Type*} [RCLike 𝕜] [SeminormedAddCommGroup H] [InnerProductSpace 𝕜 H]
+    [SeminormedAddCommGroup K] [InnerProductSpace 𝕜 K] [FunLike F H K]
+    [SemilinearIsometryClass F (starRingEnd 𝕜) H K] (e : F) (x y : H) :
+    inner 𝕜 (e x) (e y) = star (inner 𝕜 x y) := by
+  have hre (z : H) : RCLike.re (inner 𝕜 (e x) (e z)) = RCLike.re (inner 𝕜 x z) := by
+    simp only [re_inner_eq_norm_add_mul_self_sub_norm_sub_mul_self_div_four,
+      ← map_add, ← map_sub, norm_map]
+  rw [RCLike.star_def]
+  refine RCLike.ext (by rw [RCLike.conj_re]; exact hre y) ?_
+  simpa only [map_smulₛₗ, RCLike.conj_I, inner_smul_right, neg_mul, map_neg,
+    RCLike.I_mul_re, neg_neg, RCLike.conj_im] using hre ((RCLike.I : 𝕜) • y)
