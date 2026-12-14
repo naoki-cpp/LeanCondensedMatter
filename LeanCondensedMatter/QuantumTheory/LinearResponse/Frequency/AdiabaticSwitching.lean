@@ -78,34 +78,27 @@ theorem adiabaticSineSource_at_observation (ω η T : ℝ) :
     adiabaticSineSource ω η T T = 0 := by
   simp [adiabaticSineSource]
 
+variable (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H)
+
 /-- The switched oscillatory integrand `exp ((i ω - η) τ) χᴿ_AB(τ)`. -/
-noncomputable def adiabaticFrequencySusceptibilityIntegrand
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) (ω η τ : ℝ) : ℂ :=
+noncomputable def adiabaticFrequencySusceptibilityIntegrand (ω η τ : ℝ) : ℂ :=
   adiabaticFrequencyPhase ω η τ *
     retardedTimeDifferenceKernel U hbar expectation A B τ
 
 @[simp]
-theorem adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) (ω η : ℝ) {τ : ℝ} (hτ : τ < 0) :
+theorem adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg (ω η : ℝ) {τ : ℝ} (hτ : τ < 0) :
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ = 0 := by
-  simp [adiabaticFrequencySusceptibilityIntegrand,
-    retardedTimeDifferenceKernel_eq_zero_of_neg U hbar expectation A B hτ]
+  simp [adiabaticFrequencySusceptibilityIntegrand, hτ]
 
 @[simp]
-theorem adiabaticFrequencySusceptibilityIntegrand_zero_frequency
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) (η τ : ℝ) :
+theorem adiabaticFrequencySusceptibilityIntegrand_zero_frequency (η τ : ℝ) :
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η τ =
       Complex.exp (-(η : ℂ) * (τ : ℂ)) *
         retardedTimeDifferenceKernel U hbar expectation A B τ := by
   simp [adiabaticFrequencySusceptibilityIntegrand]
 
 /-- Explicit assumptions for a physically adiabatic fixed-rate transform. -/
-def AdiabaticIntegrable
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) (ω η : ℝ) : Prop :=
+def AdiabaticIntegrable (ω η : ℝ) : Prop :=
   0 < η ∧ MeasureTheory.Integrable
     (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)
 
@@ -119,24 +112,18 @@ theorem AdiabaticIntegrable.integrable
   hInt.2
 
 /-- A zero switching rate is not an adiabatic rate. -/
-theorem not_adiabaticIntegrable_zero_rate
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) (ω : ℝ) :
+theorem not_adiabaticIntegrable_zero_rate (ω : ℝ) :
     ¬ AdiabaticIntegrable U hbar expectation A B ω 0 := by
   simp [AdiabaticIntegrable]
 
 /-- Totalized Fourier–Laplace susceptibility, including the unswitched case at zero rate.
 Theorems using adiabatic convergence carry `AdiabaticIntegrable` explicitly. -/
-noncomputable def adiabaticFrequencyDomainSusceptibility
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) (ω η : ℝ) : ℂ :=
+noncomputable def adiabaticFrequencyDomainSusceptibility (ω η : ℝ) : ℂ :=
   ∫ τ : ℝ,
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η τ
 
 /-- At zero frequency, only the exponential damping remains. -/
-theorem adiabaticFrequencyDomainSusceptibility_zero_frequency
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) (η : ℝ) :
+theorem adiabaticFrequencyDomainSusceptibility_zero_frequency (η : ℝ) :
     adiabaticFrequencyDomainSusceptibility U hbar expectation A B 0 η =
       ∫ τ : ℝ,
         Complex.exp (-(η : ℂ) * (τ : ℂ)) *
