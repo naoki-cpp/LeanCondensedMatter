@@ -306,11 +306,11 @@ theorem bondOperator_eq_projected (K : (Site →₀ R) →ₗ[R] (Site →₀ R)
       K.amplitude a b • Finsupp.single a (v b)
     have hs : Finsupp.single b (v b) = (v b) • Finsupp.single b (1 : R) := by
       ext z
-      by_cases hz : b = z <;> simp [Finsupp.single_apply, hz]
+      by_cases hz : b = z <;> simp [hz]
     rw [hs, map_smul]
     ext z
     by_cases hz : a = z <;>
-      simp [Finsupp.single_apply, Finsupp.smul_apply, smul_eq_mul, hz, mul_comm]
+      simp [Finsupp.smul_apply, smul_eq_mul, hz, mul_comm]
   simp only [bondOperator, h]
 
 /-- Reversing the bond orientation negates the one-particle bond operator. -/

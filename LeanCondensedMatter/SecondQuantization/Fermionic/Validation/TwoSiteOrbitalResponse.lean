@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.Models.OrbitalTransport.TwoSite
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Tactic.NormNum
@@ -12,8 +11,8 @@ set_option linter.style.header false
 # Bounded fermionic Kubo response for the two-site internal-orbital model
 
 The four one-particle basis labels are (0,p_x), (0,p_y), (1,p_x), (1,p_y).
-Every finite matrix is realized through the canonical bounded second-quantized
-matrix units on the *full* 16-dimensional fermionic Fock space.
+Each finite matrix is converted by `LinearMap.ofFiniteAmplitudes` and lifted by
+`boundedOneBodyOperator` on the full 16-dimensional fermionic Fock space.
 
 The Hamiltonian is the second quantization of the explicit two-site orbital
 Hamiltonian, rather than an unrelated free propagator. A measured orbital bond
@@ -28,6 +27,7 @@ and geometry normalizations.
 namespace SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse
 
 open _root_.SecondQuantization.Fermionic.Lattice
+open _root_.SecondQuantization.Fermionic.Transport
 open QuantumTheory.LinearResponse
 open QuantumTheory.Models.OrbitalTransport.TwoSite
 open scoped BigOperators
@@ -37,64 +37,28 @@ noncomputable section
 /-- Full finite fermionic Fock space for four spinless orbital modes. -/
 abbrev OrbitalFock := Common.FiniteHilbertFock (Occupation (Fin 4))
 
-/-- Four-state one-body matrices are represented by the existing finite-Fock
-second-quantization Lie homomorphism, using canonical matrix units. -/
-noncomputable def boundedOrbitalMatrix (A : OrbitalMatrix) :
-    OrbitalFock →L[ℂ] OrbitalFock :=
-  boundedOneBodyOperator
-    (∑ i : Fin 4, ∑ j : Fin 4, A i j • Finsupp.matrixUnit i j)
-
-/-- Recover the former matrix-unit expansion directly from linearity of
-the canonical one-body second quantization. -/
-theorem boundedOrbitalMatrix_eq_sum (A : OrbitalMatrix) :
-    boundedOrbitalMatrix A =
-      ∑ i : Fin 4, ∑ j : Fin 4, A i j • boundedOneBodyOperator (Finsupp.matrixUnit i j) := by
-  simp only [boundedOrbitalMatrix, map_sum, map_smul]
-
-/-- Orbital matrix realization preserves sign reversal. -/
-theorem boundedOrbitalMatrix_neg (A : OrbitalMatrix) :
-    boundedOrbitalMatrix (-A) = -boundedOrbitalMatrix A := by
-  rw [boundedOrbitalMatrix_eq_sum, boundedOrbitalMatrix_eq_sum]
-  simp [Finset.sum_neg_distrib, neg_smul]
-
-/-- A Hermitian four-state matrix gives a self-adjoint Fock observable.
-This is an instance of the shared finite-Fock Hermitian matrix-unit lift. -/
-theorem boundedOrbitalMatrix_selfAdjoint (A : OrbitalMatrix)
-    (hA : A.IsHermitian) :
-    IsSelfAdjoint (boundedOrbitalMatrix A) := by
-  rw [boundedOrbitalMatrix_eq_sum]
-  exact isSelfAdjoint_sum_boundedOneBodyMatrixUnit id A hA
-
-/-- Bounded Fock Hamiltonian of the same finite orbital model. -/
-noncomputable def boundedOrbitalHamiltonian (Δ hoppingStrength : ℝ) :
-    OrbitalFock →L[ℂ] OrbitalFock :=
-  boundedOrbitalMatrix (hamiltonian Δ hoppingStrength)
-
-/-- Canonical finite free dynamics with the model's Hamiltonian and ℏ=1. -/
+/-- Canonical finite free dynamics of the same orbital Hamiltonian with ℏ=1. -/
 noncomputable def orbitalFreeSystem (Δ hoppingStrength : ℝ) :
-    BoundedFreeSystem OrbitalFock where
-  hamiltonian := ⟨boundedOrbitalHamiltonian Δ hoppingStrength,
-    boundedOrbitalMatrix_selfAdjoint _ (hamiltonian_isHermitian Δ hoppingStrength)⟩
-  hbar := 1
-  hbar_pos := by norm_num
-
-/-- Second-quantized orbital flux from site zero to one. -/
-noncomputable def boundedOrbitalBondFlux (hoppingStrength : ℝ) :
-    OrbitalFock →L[ℂ] OrbitalFock :=
-  boundedOrbitalMatrix (outgoingBondFlux hoppingStrength 0)
+    BoundedFreeSystem OrbitalFock :=
+  finiteHoppingFreeSystem (LinearMap.ofFiniteAmplitudes (hamiltonian Δ hoppingStrength))
+    (isSelfAdjoint_boundedHoppingHamiltonian _ (by
+      intro i j
+      simpa only [LinearMap.ofFiniteAmplitudes_apply, Matrix.conjTranspose_apply] using
+        congrArg (fun A : OrbitalMatrix => A j i)
+          (hamiltonian_isHermitian Δ hoppingStrength).star_eq)) 1 (by norm_num)
 
 /-- Reversing the bond reverses its bounded orbital current. -/
 theorem boundedOrbitalBondFlux_reverse (hoppingStrength : ℝ) :
-    boundedOrbitalMatrix (outgoingBondFlux hoppingStrength 1) =
-      -boundedOrbitalBondFlux hoppingStrength := by
-  rw [outgoingBondFlux_reverse, boundedOrbitalMatrix_neg]
-  rfl
-
-/-- Bounded charge-current source coupled to an external vector-potential-like
-parameter; any physical charge or lattice-spacing factors remain explicit. -/
-noncomputable def boundedChargeBondSource (hoppingStrength : ℝ) :
-    OrbitalFock →L[ℂ] OrbitalFock :=
-  boundedOrbitalMatrix (chargeBondSource hoppingStrength)
+    boundedOneBodyOperator (LinearMap.ofFiniteAmplitudes (outgoingBondFlux hoppingStrength 1)) =
+      -boundedOneBodyOperator (LinearMap.ofFiniteAmplitudes (outgoingBondFlux hoppingStrength 0)) := by
+  rw [outgoingBondFlux_reverse, ← map_neg]
+  congr 1
+  apply Finsupp.basisSingleOne.ext
+  intro j
+  ext i
+  change (LinearMap.ofFiniteAmplitudes (-outgoingBondFlux hoppingStrength 0)).amplitude i j =
+    -(LinearMap.ofFiniteAmplitudes (outgoingBondFlux hoppingStrength 0)).amplitude i j
+  simp only [LinearMap.ofFiniteAmplitudes_apply, Matrix.neg_apply]
 
 /-- A concrete mixed orbital-flux / charge-source causal response channel.
 Its fixed measured observable has no explicit source/contact variation by
@@ -102,8 +66,8 @@ construction; a Peierls-dependent measured orbital flux requires another channel
 noncomputable def orbitalChargeResponseChannel (hoppingStrength : ℝ) :
     ResponseChannel OrbitalFock :=
   ResponseChannel.fixed
-    (boundedOrbitalBondFlux hoppingStrength)
-    (boundedChargeBondSource hoppingStrength)
+    (boundedOneBodyOperator (LinearMap.ofFiniteAmplitudes (outgoingBondFlux hoppingStrength 0)))
+    (boundedOneBodyOperator (LinearMap.ofFiniteAmplitudes (chargeBondSource hoppingStrength)))
 
 end
 end SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse

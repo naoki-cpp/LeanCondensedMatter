@@ -177,9 +177,8 @@ reciprocity, and bulk/device limits require additional model-specific hypotheses
 grid with two spin modes per sampled momentum**, then constructs the finite fermionic
 Fock Hamiltonian **directly** via `boundedOneBodyOperator`, without a
 fictitious real-space hopping adapter. The block-diagonal coordinate entries and `AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix`
-give `finiteRashbaMomentumFockHamiltonian_selfAdjoint` directly from Hermitian momentum blocks. The related
-`SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` also replaces the
-older, repeated proof in `Validation.TwoSiteOrbitalResponse`.
+give `finiteRashbaMomentumFockHamiltonian_selfAdjoint` directly from Hermitian momentum blocks. `Validation.TwoSiteOrbitalResponse` uses `LinearMap.ofFiniteAmplitudes` and the shared
+finite hopping Hamiltonian self-adjointness and response construction directly.
 Its mixed response channel uses the bounded lift of the symmetric velocity/spin product
 and a signed charge velocity source `dΓ(q v_j)`. An observable-variation/contact operator is an
 explicit input rather than implicitly set to zero. The finite-grid retarded Kubo
