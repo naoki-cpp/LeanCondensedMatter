@@ -130,7 +130,8 @@ theorem orderedSimplexIntegral_cut_eq (n k : ℕ) {c β : ℝ}
       rw [hlow]
       cases k with
       | zero =>
-          simp only [ite_eq_left (rfl : (0 : ℕ) = 0), orderedSimplexCutIntegral]
+          change orderedSimplexIntegral (n + 1) c f + (∫ t in c..β, G t) =
+            orderedSimplexIntegral (n + 1) c f
           have hhigh : (∫ t in c..β, G t) = 0 := by
             calc
               _ = ∫ t in c..β, (0 : ℂ) := by
