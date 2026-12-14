@@ -3,7 +3,7 @@
 The proved endpoints include finite-mode fermionic formal and analytic log-partition
 identities, the finite-mode fermionic arbitrary-external signed moment and connected source
 cumulant series (including the normalized two-point specialization), and a finite-mode bosonic
-**coefficientwise formal** quartic Dyson linked-cluster theorem with explicit
+**coefficientwise formal** even-leg Dyson linked-cluster theorem with explicit
 Gibbs-summability conditions. None establishes a thermodynamic limit or an analytic
 higher-point generating-functional identity.
 
@@ -21,7 +21,11 @@ identifies
 n! [λⁿ] log(normalized Dyson partition series)
 ```
 
-with the sum of connected `n`-vertex quartic Wick-diagram amplitudes.
+with the sum of connected `n`-vertex Wick-diagram amplitudes. The finite label family has
+label-dependent widths `width : Label → ℕ` with `2 ∣ width a` for every label;
+quartic interactions are a specialization. The formal fermionic theorem permits arbitrary
+real `β` and complex couplings `g`. Even leg count is not a number-conservation or
+self-adjointness hypothesis.
 
 The statistics-independent formal core has two kernel-checked routes. The inversion route is
 `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution`; the independent replica route is
@@ -50,11 +54,15 @@ or vertex-moment adapter is needed.
 
 ## Analytic log-partition theorem
 
-For finite fermionic mode sets,
+For finite fermionic mode sets with `0 ≤ β`,
 
 ```text
 Z(λ) = Tr(exp(-β(H₀ + λV))).
 ```
+
+The coupling `λ` is complex and the same finite even-leg interaction family is allowed.
+Self-adjointness of `V` is not required for the analytic identity; a physical Hamiltonian
+interpretation at real coupling requires the appropriate Hermiticity separately.
 
 The analytic Dyson theory identifies the formal coefficients with the Taylor expansion of `Z` and
 proves
@@ -109,8 +117,11 @@ The bosonic physical Dyson connected theorem uses the same normalized finite-set
 `MultiplicativeWeight` machinery directly. The Dyson-to-diagram expansion and series-to-object-moment identity are in
 `Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing`, with the physical endpoint in
 `Bosonic.Diagrammatics.LinkedCluster`. Both statistics use the shared vacuum amplitude and
-component factorization in `Common.Diagrammatics.VertexDysonAmplitude`. Its finite-mode quartic Dyson coefficients are Gibbs-summable at
-every fixed perturbation order through finite thermal-field expansions. Statistics
+component factorization in `Common.Diagrammatics.VertexDysonAmplitude`. It requires even leg
+counts, continuous vertex time factors and measurable locally bounded ordered pairing evaluations.
+The finite-mode bosonic Dyson coefficients for finite label support are Gibbs-summable at every
+fixed perturbation order under `0 < β * (ε i - μ)` for every mode. The connected logarithm allows
+label-dependent even widths and arbitrary real `μ`, including order zero. Statistics
 enter only in concrete moment realizations, pairing weights, and amplitudes. This does not yet give a
 genuine analytic bosonic partition function: the missing step is all-order interacting convergence
 on the infinite occupation space. No source-functional wrapper is part of the current zero-source
@@ -173,14 +184,13 @@ Koszul-signed partition sum of connected Dyson series, including the empty and o
 The arbitrary-external cumulant endpoint
 (`externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`) uses the physical signed
 moment identity and weighted moment reconstruction/injectivity to select diagrams in which
-**all** external insertions are connected. Both assume `0 ≤ β` and are kernel-checked on
-`main` (#5074, #5095).
+**all** external insertions are connected. Both assume `0 ≤ β`.
 
 For precisely two external insertions, the general construction already proves
 `vacuumFreeExternalInsertionDysonSeries_eq_connected_two` and the corresponding
 source-cumulant identity without a sign restriction on `β`. The mature two-point
 `partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries`
-now follows from the general vacuum factorization for arbitrary real `μ`, `0 ≤ β` (#5287). The diagrammatic core uses
+follows from the general vacuum factorization for arbitrary real `μ`, `0 ≤ β`. The diagrammatic core uses
 `ξ = ε - μ`; the physical-H two-point amplitudes have the external factor
 `exp (μ (τ' - τ))`, while the number-conserving quartic interaction-picture
 vertices are invariant under the uniform shift. The vacuum series uses `ξ`.

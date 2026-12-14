@@ -258,12 +258,13 @@ use these equivalences while retaining their separate leg and pairing representa
 Finite-partition sums of ordered-simplex integrals are owned by
 `Math.Analysis.OrderedSimplex.FamilyShuffle`. Its factorization theorem requires local
 measurable boundedness and equality of assembled integrands with shuffled local products.
-Fermionic and Bosonic quartic amplitude proofs supply their own integrands and consume that theorem;
-local-order-fixed external-insertion shuffle sums use `FamilyShuffle` directly.
-Bosonic `Quartic.Thermal.Amplitude` owns scalar thermal pairing values and amplitudes,
-including their fixed-order and total time-integrated Dyson amplitudes. Factorization consumes these primitive definitions directly.
-`DysonExpansion.Pairing` owns the concrete Gibbs expectation and Dyson-to-pairing expansion
-bridges. The Moment consumer imports that bridge explicitly for its physical Gibbs coefficient.
+`Common.Diagrammatics.VertexDysonAmplitude` owns the integrated amplitude and its component
+factorization for label-dependent even leg counts. The theorem assumes continuous vertex time
+factors and measurable locally bounded ordered pairing evaluations. The fermionic and bosonic
+realizations supply their own integrands; local-order-fixed external-insertion shuffle sums use
+`FamilyShuffle` directly. `Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing` owns the concrete
+bosonic thermal amplitude and Gibbs coefficient-to-pairing expansion, consuming the shared
+amplitude directly.
 Fermionic modules should call those results directly instead of exposing parameter-substitution or
 proof-routing wrappers.
 
@@ -396,7 +397,7 @@ the external-support connectivity layer; the two-point specialization uses the s
 Fermionic two-point amplitudes and series use the arbitrary-external insertion layer directly.
 The two-point 1PI selection uses the Common external-insertion predicate directly.
 
-The Common imaginary-time quartic sequence is the ordered product of evolved vertex operators.
+The Common imaginary-time vertex sequence is the ordered product of evolved vertex operators.
 Its zero and successor equations remain available to recursive consumers; the fermionic flattened
 leg product reaches the sequence through the Common row-major product theorem and vertex evolution.
 ## Linked-cluster ownership

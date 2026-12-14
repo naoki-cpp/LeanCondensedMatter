@@ -306,8 +306,8 @@ type alone therefore cannot justify omitting occupation-space summability
 hypotheses.
 
 The fixed-`N` canonical and explicit-`μ` grand-canonical state constructions are
-available. The finite-mode **bosonic coefficientwise formal** quartic Dyson
-linked-cluster theorem already accepts `μ` under `0 < β * (ε i - μ)`.
+available. The finite-mode **bosonic coefficientwise formal** Dyson linked-cluster theorem
+allows label-dependent even vertex widths and arbitrary real `μ` under `0 < β * (ε i - μ)`.
 It does not establish an analytic interacting partition function. Sharp-sector
 dynamical/KMS questions, interacting convergence, and infinite-volume limits
 remain separate targets.
