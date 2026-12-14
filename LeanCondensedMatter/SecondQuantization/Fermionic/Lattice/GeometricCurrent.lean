@@ -49,18 +49,6 @@ noncomputable section
 variable {Site E : Type*}
 variable [AddCommGroup E] [Module ℝ E]
 
-/-- Under affine site relabeling the translation cancels from each displacement.
-The transformed directional functional is a pullback by the linear part. -/
-private theorem bondCoordinate_comp_sitePermutation
-    (geometry : Site → E) (e : Equiv.Perm Site)
-    (L : E →ₗ[ℝ] E) (a : E)
-    (hposition : ∀ x, geometry (e x) = L (geometry x) + a)
-    (direction : E →ₗ[ℝ] ℝ) (x y : Site) :
-    SiteGeometry.bondCoordinate geometry (direction.comp L) x y =
-      SiteGeometry.bondCoordinate geometry direction (e x) (e y) := by
-  simp [SiteGeometry.bondCoordinate,
-    LinearMap.comp_apply, hposition, map_sub]
-
 variable [LinearOrder Site] [Fintype Site]
 
 /-- Spatial charge current as a real-linear map of the measurement direction. -/
@@ -151,8 +139,7 @@ theorem boundedDirectionalCurrent_siteCovariance
     (fun x y => (SiteGeometry.bondCoordinate geometry (direction.comp L) x y : ℂ))
     (fun x y => (SiteGeometry.bondCoordinate geometry direction x y : ℂ))
     (boundedBondCurrent_siteCovariance K ℏ q e Φ hK hUnit)
-    (fun x y => congrArg (fun r : ℝ => (r : ℂ))
-      (bondCoordinate_comp_sitePermutation geometry e L a hposition direction x y))
+    (fun x y => by rw [SiteGeometry.bondCoordinate_comp_of_affine hposition])
 
 /-- The mixed Peierls contact transforms by the pullback in both directions.
 Both geometric weights are transported by the same site permutation, while
@@ -178,8 +165,7 @@ theorem boundedMixedDirectionalContact_siteCovariance
     (fun x y => (SiteGeometry.bondCoordinate geometry measured x y : ℂ) *
       (SiteGeometry.bondCoordinate geometry source x y : ℂ))
     (boundedBondContact_siteCovariance K ℏ q e Φ hK hUnit)
-    (fun x y => by rw [bondCoordinate_comp_sitePermutation geometry e L a hposition measured x y,
-      bondCoordinate_comp_sitePermutation geometry e L a hposition source x y])
+    (fun x y => by simp only [SiteGeometry.bondCoordinate_comp_of_affine hposition])
 
 /-- Hermitian hopping and real physical parameters make every geometric current component
 self-adjoint. -/
