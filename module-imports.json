@@ -22,7 +22,7 @@
         "LeanCondensedMatter.Crystal.PointGroup",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
       ],
-      "externalImportCount": 9
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Crystal.Lattice",
@@ -36,7 +36,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.PointGroup"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
@@ -225,7 +225,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Dyson.Volterra"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.Series",
@@ -1220,10 +1220,8 @@
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PlanarGram",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/Matrix/PlanarGram.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly"
-      ],
-      "externalImportCount": 10
+      "imports": [],
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra",
@@ -1609,7 +1607,7 @@
       "name": "LeanCondensedMatter.Math.RingTheory.Idempotents.Involution",
       "sourceFile": "LeanCondensedMatter/Math/RingTheory/Idempotents/Involution.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
@@ -1999,7 +1997,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingDecomposition",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/NonCrossingDecomposition.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant"
       ],
@@ -2009,10 +2007,14 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingMechanismClassification",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/NonCrossingMechanismClassification.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingDecomposition",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningProvenance",
+        "LeanCondensedMatter.QuantumTheory.PlanckConstant",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
+        "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
+        "LeanCondensedMatter.Transport.Streda.ConductivityNormalization"
       ],
       "externalImportCount": 3
     },
@@ -3047,7 +3049,7 @@
         "LeanCondensedMatter.Math.Geometry.FiniteAngularKernel",
         "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments",
@@ -4159,7 +4161,7 @@
         "LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
@@ -4379,7 +4381,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.ScatteringRate",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/ScatteringRate.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.SpinHalf.Finite",
@@ -6208,7 +6210,6 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations"
       ],
       "externalImportCount": 1
@@ -6630,7 +6631,7 @@
       "name": "LeanCondensedMatter.Transport.Core.ConductivityTensor",
       "sourceFile": "LeanCondensedMatter/Transport/Core/ConductivityTensor.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Core.FiniteResponseParameters",
@@ -7052,6 +7053,7 @@
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
         "LeanCondensedMatter.Transport.Resolvent.Spectral",
+        "LeanCondensedMatter.Transport.Streda.OperatorKernel",
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
       ],
       "externalImportCount": 0
@@ -7119,6 +7121,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Resolvent.Spectral",
         "LeanCondensedMatter.Transport.Spectral.Eigenbasis",
+        "LeanCondensedMatter.Transport.Streda.OperatorKernel",
         "LeanCondensedMatter.Transport.Streda.TraceKernel",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
