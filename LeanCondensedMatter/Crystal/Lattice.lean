@@ -74,11 +74,9 @@ theorem mem_reciprocalLattice {L : Submodule ℤ V} {G : V} :
       ∀ R ∈ L, ∃ n : ℤ, inner ℝ G R = (2 * Real.pi) * (n : ℝ) := by
   change (∀ R ∈ L, reciprocalPairing G R ∈ (1 : Submodule ℤ ℝ)) ↔ _
   have hpi : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero (by norm_num) Real.pi_ne_zero
-  refine forall_congr' fun R => forall_congr' fun _ => ?_
-  rw [Submodule.mem_one]
-  refine exists_congr fun n => ?_
-  change (n : ℝ) = reciprocalPairing G R ↔ _
-  rw [reciprocalPairing_apply, eq_comm, inv_mul_eq_iff_eq_mul₀ hpi]
+  simp only [Submodule.mem_one, reciprocalPairing_apply,
+    eq_comm (b := (2 * Real.pi)⁻¹ * _), inv_mul_eq_iff_eq_mul₀ hpi]
+  rfl
 
 /-- The physical reciprocal basis associated with a finite real basis. It is Mathlib's dual basis
 for the normalized reciprocal pairing, so the `2π` convention is inherited from
@@ -118,7 +116,6 @@ noncomputable instance instDiscreteTopologyReciprocalLattice
     [FiniteDimensional ℝ V] (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] :
     DiscreteTopology (reciprocalLattice L) := by
   let b := Module.Free.chooseBasis ℤ L
-  let : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
   rw [← b.ofZLatticeBasis_span ℝ, reciprocalLattice_span_of_basis (b.ofZLatticeBasis ℝ L)]
   infer_instance
 
@@ -128,7 +125,6 @@ noncomputable instance instIsZLatticeReciprocalLattice
     IsZLattice ℝ (reciprocalLattice L) := by
   constructor
   let b := Module.Free.chooseBasis ℤ L
-  let : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
   rw [← b.ofZLatticeBasis_span ℝ, reciprocalLattice_span_of_basis (b.ofZLatticeBasis ℝ L)]
   exact ZSpan.span_top (reciprocalBasis (b.ofZLatticeBasis ℝ L))
 
@@ -139,7 +135,6 @@ theorem reciprocalLattice_reciprocalLattice
     [FiniteDimensional ℝ V] (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] :
     reciprocalLattice (reciprocalLattice L) = L := by
   let b := Module.Free.chooseBasis ℤ L
-  let : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
   rw [← b.ofZLatticeBasis_span ℝ]
   exact LinearMap.BilinForm.dualSubmodule_dualSubmodule_of_basis
     (B := reciprocalPairing (V := V)) (R := ℤ)
