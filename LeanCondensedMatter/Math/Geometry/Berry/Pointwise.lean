@@ -507,27 +507,17 @@ omit [CompleteSpace H] in
 /-- The projector curvature expression is antisymmetric in the derivative arguments. -/
 theorem projectorCurvatureComplex_swap (P X Y : H →L[ℂ] H) :
     projectorCurvatureComplex P Y X = -projectorCurvatureComplex P X Y := by
-  have h : P * (Y * X - X * Y) = -(P * (X * Y - Y * X)) := by noncomm_ring
-  simp [projectorCurvatureComplex, h]
+  rw [projectorCurvatureComplex, projectorCurvatureComplex, ← neg_sub, mul_neg, map_neg, mul_neg]
 
 /-- The trace expression is real for self-adjoint arguments. Idempotence is not
 required for this algebraic identity. -/
 theorem projectorCurvatureComplex_isSelfAdjoint (P X Y : H →L[ℂ] H)
     (hP : IsSelfAdjoint P) (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y) :
     IsSelfAdjoint (projectorCurvatureComplex P X Y) := by
-  let C := X * Y - Y * X
-  have hC : star C = -C := by
-    dsimp [C]
-    rw [star_sub, star_mul, star_mul, hX, hY]
-    noncomm_ring
-  have htrace :
-      star (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H) (P * C)) =
-        -ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H) (P * C) := by
-    rw [← ContinuousLinearMap.finiteDimensionalOperatorTrace_star, star_mul, hC, hP,
-      neg_mul, map_neg, ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm C P]
-  change star (Complex.I * ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H) (P * C)) =
-    Complex.I * ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H) (P * C)
-  rw [star_mul, htrace]
+  unfold IsSelfAdjoint projectorCurvatureComplex
+  rw [star_mul, ← ContinuousLinearMap.finiteDimensionalOperatorTrace_star, star_mul, hP,
+    star_sub, star_mul, star_mul, hX, hY, ← neg_sub, neg_mul, map_neg,
+    ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm _ P]
   simp [mul_comm]
 
 /-- The projector expression on a rank-one orthogonal projector and its differentiated
@@ -557,11 +547,8 @@ theorem rankOneProjectorCurvature_eq
       ContinuousLinearMap.finiteDimensionalOperatorTrace
           (InnerProductSpace.rankOne ℂ φ φ * T) =
         inner ℂ φ (T φ) := by
-    rw [show
-        InnerProductSpace.rankOne ℂ φ φ * T =
-          InnerProductSpace.rankOne ℂ φ (T.adjoint φ) by
-      simp [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp]]
-    simp [ContinuousLinearMap.finiteDimensionalOperatorTrace_apply,
+    simp only [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp,
+      ContinuousLinearMap.finiteDimensionalOperatorTrace_apply,
       InnerProductSpace.trace_rankOne, ContinuousLinearMap.adjoint_inner_left]
   have hcommApply :
       (U * V - V * U) φ =
@@ -574,19 +561,8 @@ theorem rankOneProjectorCurvature_eq
       (InnerProductSpace.rankOne ℂ φ φ * (U * V - V * U)) =
     ((-2 * (inner ℂ du dv).im : ℝ) : ℂ)
   rw [htrace, hcommApply, inner_smul_right, hinner, mul_one]
-  have him :
-      -(inner ℂ dv du).im = (inner ℂ du dv).im := by
-    have h := congrArg Complex.im (inner_conj_symm (𝕜 := ℂ) du dv)
-    simpa only [Complex.conj_im] using h
-  have hre :
-      (inner ℂ dv du).re = (inner ℂ du dv).re := by
-    have h := congrArg Complex.re (inner_conj_symm (𝕜 := ℂ) du dv)
-    simpa only [Complex.conj_re] using h
-  apply Complex.ext
-  · simp [Complex.mul_re]
-    linarith
-  · simp [Complex.mul_im]
-    linarith
+  rw [← inner_conj_symm (𝕜 := ℂ) dv du, Complex.sub_conj, mul_left_comm,
+    Complex.I_mul_I, mul_neg_one, neg_mul, Complex.ofReal_neg]
 
 end Projector
 
