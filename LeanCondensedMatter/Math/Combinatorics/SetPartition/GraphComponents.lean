@@ -25,16 +25,16 @@ theorem reachable_sup_edge_of_reachable
     (hab : G.Reachable a b) {u v : V}
     (h : (G ⊔ SimpleGraph.edge a b).Reachable u v) :
     G.Reachable u v := by
-  have hle : (G ⊔ SimpleGraph.edge a b).Adj ≤ Relation.ReflTransGen G.Adj := by
-    intro x y hxy
-    rw [← G.reachable_eq_reflTransGen]
+  obtain ⟨p⟩ := h
+  induction p with
+  | nil => rfl
+  | @cons x y _ hxy _ ih =>
+    refine Reachable.trans ?_ ih
     rcases (SimpleGraph.sup_adj G (SimpleGraph.edge a b) x y).1 hxy with hG | hEdge
     · exact hG.reachable
     · rcases ((SimpleGraph.edge_adj a b x y).1 hEdge).1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact hab
       · exact hab.symm
-  rw [reachable_iff_reflTransGen] at h ⊢
-  exact Relation.reflTransGen_closed hle u v h
 
 /-- A path in a subgraph can avoid an edge when both endpoints of the path
 are disconnected from one endpoint of that edge after its deletion in the
@@ -67,11 +67,10 @@ theorem reachable_iff_same_fiber
     (a b : V) :
     G.Reachable a b ↔ (e a).1 = (e b).1 := by
   constructor
-  · intro h
-    simpa only [Relation.reflTransGen_eq_self] using
-      (Relation.ReflTransGen.lift (p := Eq)
-        (fun x => (e x).1) hAdj a b
-        ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h))
+  · rintro ⟨p⟩
+    induction p with
+    | nil => rfl
+    | cons h _ ih => exact (hAdj _ _ h).trans ih
   · intro h
     obtain ⟨⟨i, u⟩, rfl⟩ := e.symm.surjective a
     obtain ⟨⟨j, v⟩, rfl⟩ := e.symm.surjective b
@@ -87,36 +86,26 @@ theorem reachable_of_closed_image
     (hreflect : ∀ a b, H.Adj (f a) (f b) → G.Adj a b)
     (hclosed : ∀ a z, H.Adj (f a) z → ∃ b, z = f b)
     {u v : V} (h : H.Reachable (f u) (f v)) : G.Reachable u v := by
-  have lift : ∀ {z : W}, Relation.ReflTransGen H.Adj (f u) z →
-      ∃ w, z = f w ∧ G.Reachable u w := by
-    intro z hz
-    induction hz with
-    | refl => exact ⟨u, rfl, SimpleGraph.Reachable.refl u⟩
-    | @tail a c _ hadj ih =>
-        obtain ⟨w, rfl, hw⟩ := ih
-        obtain ⟨w', rfl⟩ := hclosed w c hadj
-        exact ⟨w', rfl, hw.trans (SimpleGraph.Adj.reachable (hreflect w w' hadj))⟩
-  obtain ⟨w, he, hw⟩ := lift ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h)
-  exact (hf he).symm ▸ hw
+  obtain ⟨p⟩ := h
+  generalize hx : f u = x, hy : f v = y at p
+  induction p generalizing u v with
+  | nil => rw [hf (hx.trans hy.symm)]
+  | @cons _ z _ haz _ ih =>
+    subst_vars
+    obtain ⟨w, rfl⟩ := hclosed u z haz
+    exact (hreflect u w haz).reachable.trans (ih rfl rfl)
 
 /-- Reachability between right-side vertices of a graph sum is exactly reachability
 inside the right summand. -/
 theorem reachable_sum_inr_iff
     {W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) (x y : W) :
     (G ⊕g H).Reachable (Sum.inr x) (Sum.inr y) ↔ H.Reachable x y := by
-  classical
-  constructor
-  · intro h
-    refine reachable_of_closed_image (G := H) (H := G ⊕g H)
-      Sum.inr (fun _ _ he => Sum.inr.inj he)
-      (fun _ _ ha => SimpleGraph.sum_adj_inr.1 ha) ?_ h
-    intro a z ha
-    cases z with
-    | inl b =>
-        exact False.elim (SimpleGraph.not_adj_sum_inl_inr b a ((G ⊕g H).adj_symm ha))
-    | inr b => exact ⟨b, rfl⟩
-  · intro hreach
-    exact hreach.map SimpleGraph.Embedding.sumInr.toHom
+  refine ⟨reachable_of_closed_image (G := H) (H := G ⊕g H)
+    Sum.inr (fun _ _ he => Sum.inr.inj he) (fun _ _ ha => SimpleGraph.sum_adj_inr.1 ha) ?_,
+    fun hr => hr.map SimpleGraph.Embedding.sumInr.toHom⟩
+  rintro a (b | b) ha
+  · exact False.elim (SimpleGraph.not_adj_sum_inl_inr b a ha.symm)
+  · exact ⟨b, rfl⟩
 
 /-- Reachability between left-side vertices of a graph sum is exactly reachability
 inside the left summand. -/
