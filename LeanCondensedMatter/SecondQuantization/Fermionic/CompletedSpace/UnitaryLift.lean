@@ -269,46 +269,31 @@ theorem completedFockUnitary_joint_continuous {X : Type*} [TopologicalSpace X]
   · intro t
     exact (completedFockUnitary (e t)).isometry.lipschitzWith
 
-/-- The fermionic Fock lift of a supplied one-parameter unitary group, in the bounded-operator
-unitary type used by the general linear-response API. -/
-def completedFockUnitaryGroup
-    (U : Multiplicative ℝ →* unitary (Common.CompletedFock Mode →L[ℂ] Common.CompletedFock Mode)) :
-    Multiplicative ℝ →* unitary (CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) where
-  toFun t := Unitary.linearIsometryEquiv.symm
-    (completedFockUnitary (Unitary.linearIsometryEquiv (U t)))
-  map_one' := by
-    refine Subtype.ext (ContinuousLinearMap.ext fun x => ?_)
-    change completedFockUnitary (Unitary.linearIsometryEquiv (U 1)) x = x
-    simp only [map_one]
-    exact completedFockUnitary_refl x
-  map_mul' t s := by
-    refine Subtype.ext (ContinuousLinearMap.ext fun x => ?_)
-    change completedFockUnitary (Unitary.linearIsometryEquiv (U (t * s))) x =
-      completedFockUnitary (Unitary.linearIsometryEquiv (U t))
-        (completedFockUnitary (Unitary.linearIsometryEquiv (U s)) x)
-    simp only [map_mul]
-    exact completedFockUnitary_trans (Unitary.linearIsometryEquiv (U s))
-      (Unitary.linearIsometryEquiv (U t)) x
+/-- Lift a unitary group representation to completed fermionic Fock space.
+The source group need not be abelian or parametrized by time. -/
+def completedFockUnitaryGroup {G : Type*} [Group G]
+    (U : G →* unitary (Common.CompletedFock Mode →L[ℂ] Common.CompletedFock Mode)) :
+    G →* unitary (CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) :=
+  let Γ : (Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode) →*
+      (CompletedFockSpace Mode ≃ₗᵢ[ℂ] CompletedFockSpace Mode) :=
+    { toFun := completedFockUnitary
+      map_one' := LinearIsometryEquiv.ext completedFockUnitary_refl
+      map_mul' := fun e f => LinearIsometryEquiv.ext (completedFockUnitary_trans f e) }
+  Unitary.linearIsometryEquiv.symm.toMonoidHom.comp
+    (Γ.comp (Unitary.linearIsometryEquiv.toMonoidHom.comp U))
 
-/-- Strong continuity of the one-particle group supplies the strong-continuity hypothesis
-required by the general density linear-response theorems on completed Fock space. -/
-theorem completedFockUnitaryGroup_apply_continuous
-    (U : Multiplicative ℝ →* unitary (Common.CompletedFock Mode →L[ℂ] Common.CompletedFock Mode))
-    (hU : ∀ v, Continuous (fun t : ℝ =>
-      (U (Multiplicative.ofAdd t) : Common.CompletedFock Mode →L[ℂ] Common.CompletedFock Mode) v))
-    (x : CompletedFockSpace Mode) :
-    Continuous (fun t : ℝ =>
-      (completedFockUnitaryGroup U (Multiplicative.ofAdd t) :
-        CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) x) := by
-  have he : ∀ v, Continuous (fun t : ℝ =>
-      Unitary.linearIsometryEquiv (U (Multiplicative.ofAdd t)) v) := hU
-  change Continuous (fun t : ℝ =>
-    completedFockUnitary (Unitary.linearIsometryEquiv (U (Multiplicative.ofAdd t))) x)
-  have hpair : Continuous (fun t : ℝ => (x, t)) :=
-    continuous_const.prodMk continuous_id
-  have h := (completedFockUnitary_joint_continuous
-    (fun t : ℝ => Unitary.linearIsometryEquiv (U (Multiplicative.ofAdd t))) he).comp hpair
-  simpa only [Function.comp_def] using h
+/-- Strong continuity passes to the Fock representation without operator-norm continuity. -/
+theorem completedFockUnitaryGroup_apply_continuous {G : Type*} [Group G] [TopologicalSpace G]
+    (U : G →* unitary (Common.CompletedFock Mode →L[ℂ] Common.CompletedFock Mode))
+    (hU : ∀ v, Continuous (fun g => (U g : Common.CompletedFock Mode →L[ℂ]
+      Common.CompletedFock Mode) v)) (x : CompletedFockSpace Mode) :
+    Continuous (fun g => (completedFockUnitaryGroup U g :
+      CompletedFockSpace Mode →L[ℂ] CompletedFockSpace Mode) x) := by
+  let e (g : G) := Unitary.linearIsometryEquiv (U g)
+  change Continuous (fun g => completedFockUnitary (e g) x)
+  have hp : Continuous (fun g : G => (x, g)) := continuous_const.prodMk continuous_id
+  have he : ∀ v, Continuous (fun g => e g v) := hU
+  simpa only [Function.comp_def] using (completedFockUnitary_joint_continuous e he).comp hp
 
 end
 end SecondQuantization.Fermionic

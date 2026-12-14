@@ -44,9 +44,12 @@ It fixes the vacuum, intertwines the creation fields, and respects identity and 
 to joint continuity of its Fock action. On the dense exterior realization this follows by creation
 and addition; Mathlib's dense-continuity theorem extends it to all vectors using the common
 Lipschitz constant one. No operator-norm continuity is assumed.
-`completedFockUnitaryGroup` packages a supplied one-parameter unitary group in the bounded-operator
-unitary type used by linear response. `completedFockUnitaryGroup_apply_continuous` supplies the
-orbit-continuity hypothesis of
+`completedFockUnitaryGroup` lifts any unitary representation of a group, preserving the order
+of multiplication even for noncommuting elements. This uses the multiplicative lift
+`Γ(UV) = Γ(U)Γ(V)`, not the additive generator `dΓ`; see [Dereziński, Theorem 13(1)
+and §5.5](https://arxiv.org/pdf/math-ph/0511030#page=19).
+`completedFockUnitaryGroup_apply_continuous` transfers continuity of each orbit. For
+`G = Multiplicative ℝ` it supplies the orbit-continuity hypothesis of
 `QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density` directly;
 the density, its diagonal realization, and bounded observables remain explicit inputs to that
 general theorem. For an unbounded self-adjoint one-particle generator, the existing
