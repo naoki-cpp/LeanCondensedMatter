@@ -39,11 +39,11 @@ The finite-spin representation uses Mathlib's `EuclideanSpace`, coordinate permu
 through `LinearIsometryEquiv.piLpCongrLeft`, `LinearMap.isometryOfInner`, and the existing
 symmetric/positive operator APIs. The representation therefore uses canonical finite
 function Hilbert spaces rather than introducing a custom inner product or tensor API.
-The spectrum proofs reuse `ZMod.stdAddChar`, its primitive-character sum, and
-`basisOfOrthonormalOfCardEqFinrank` to construct the normalized Fourier basis in
-[FiniteCyclic](../../LeanCondensedMatter/Math/Analysis/Fourier/FiniteCyclic.lean).
-With pinned Mathlib v4.35.0, the shared operator and spectrum reuse cyclic characters and the finite
-Fourier basis; no spin representation is imported by their mathematical owner.
+[FiniteCyclic](../../LeanCondensedMatter/Math/Analysis/Fourier/FiniteCyclic.lean) uses
+primitivity of `ZMod.stdAddChar` to index distinct orthogonal characters and
+`basisOfOrthonormalOfCardEqFinrank` for completeness. The eigenvalue is
+`w |χ(q) − 1|²`, so strict positivity for `w > 0` and `q ≠ 0` follows from
+injectivity of the standard character. No spin representation enters the proof.
 The small-wavevector limit uses Mathlib's continuous `Real.sinc` and the double-angle
 identity. No custom Fourier transform, inner product, or differentiation theory is needed.
 
