@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
-import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.FieldProduct
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
@@ -10,22 +9,13 @@ set_option linter.style.header false
 /-!
 # Imaginary-time evolution under the free Hamiltonian
 
-The free imaginary-time evolution is realized as a basis-diagonal algebraic operator for
-`H₀ = freeHamiltonian ε`. The diagonal density-density interaction Hamiltonian is invariant under
-this evolution; creation and annihilation carry opposite energy shifts.
+On `OccupationFock Mode`, the diagonal free Hamiltonian gives each basis vector
+the factor `exp(τ E(n))`, with `E(n) = fermionEnergy ε n`. Creation and annihilation
+carry shifts `+εᵢ` and `-εᵢ` respectively. This construction is algebraic; it does
+not assert a bounded operator exponential on completed Fock space.
 
-This file defines the scalar action of free evolution directly on each basis vector:
-`Complex.exp (τ * E(n)) • |n⟩`, where `E(n) := fermionEnergy ε n`. This is an algebraic,
-basis-diagonal realization, not an analytic operator exponential: `FockSpace Mode` has
-no topology or Hilbert completion in this development. The construction does not require an
-operator-norm limit, but that is because no operator exponential is being constructed here. This
-diagonal definition is specific to a *diagonal* Hamiltonian; it does not extend to a general
-`H = H₀ + V` (that is exactly why the interaction picture and Dyson series are needed for anything
-beyond the free theory).
-
-Generic semigroup, inverse, zero-time laws for the diagonal and Heisenberg evolutions are owned
-by `SecondQuantization.Common.ImaginaryTime.DiagonalEvolution`. Fixed energy-shift eigenoperator
-laws are owned by `SecondQuantization.Common.ImaginaryTime.EnergyShift`.
+The algebraic evolution and energy-shift laws are defined in
+`SecondQuantization.Common.ImaginaryTime.DiagonalEvolution`.
 -/
 
 namespace SecondQuantization

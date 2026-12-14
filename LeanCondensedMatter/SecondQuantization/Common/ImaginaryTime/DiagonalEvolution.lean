@@ -166,26 +166,12 @@ theorem heisenbergEvolve_diagonalOperator (energy : Config → ℝ) (τ : ℝ) (
   simp only [matrixCoeff_heisenbergEvolve, matrixCoeff_diagonalOperator]
   by_cases h : m = n <;> simp [h]
 
-/-! ## The KMS-type commutation relation, for an operator with a known eigenvalue shift -/
-
-/-- **The KMS-type relation**: if a linear map `C` picks up an exponential eigenvalue-shift factor
-`e^{qτ}` under `heisenbergEvolve` (as every `create`/`annihilate` operator does, with `q` the
-eigenvalue shift `∓ε_i`), then `e^{τH₀}` and `C` satisfy `e^{τH₀} C = e^{qτ} C e^{τH₀}` — the exact
-statistics-agnostic algebraic ingredient the finite-temperature Bloch–de Dominicis theorem's
-KMS-rotation step needs (`ĉ_α e^{-βĤ} = e^{-βξ_α} e^{-βĤ} ĉ_α` in the project's physics reference
-notes, `quantum-statistical-mechanics.tex`'s "product-of-KMS-state-and-ladder-op"), obtained purely
-by rearranging the already-proved semigroup law and mutual inversion
-(`diagonalEvolution_neg_comp`) — no new physical input beyond the eigenvalue-shift hypothesis
-`hC`, and in particular no dependence on the concrete occupation-state type or exchange statistics.
-Both `Fermionic.imaginaryTimeEvolve_annihilate`/`_create` and
-`Bosonic.imaginaryTimeEvolve_annihilate`/`_create` supply exactly this hypothesis (with
-`q := -ε i`/`q := ε i` respectively), so this single `Common/` lemma gives the KMS relation for
-`create`/`annihilate` in both statistics at once. -/
-theorem diagonalEvolution_comp_eq_smul_comp_diagonalEvolution
-    (energy : Config → ℝ) (τ q : ℝ) (C : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (hC : heisenbergEvolve energy τ C = Complex.exp ((q * τ : ℝ) : ℂ) • C) :
-    diagonalEvolution energy τ * C =
-      Complex.exp ((q * τ : ℝ) : ℂ) • (C * diagonalEvolution energy τ) := by
+/-- An eigenoperator of conjugation intertwines the diagonal evolution up to the same
+scalar. No thermal interpretation or exchange statistics are required. -/
+theorem diagonalEvolution_mul_of_heisenbergEvolve_eq_smul
+    {energy : Config → ℝ} {τ : ℝ} {C : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config}
+    {z : ℂ} (hC : heisenbergEvolve energy τ C = z • C) :
+    diagonalEvolution energy τ * C = z • (C * diagonalEvolution energy τ) := by
   have h := congrArg (fun f => f * diagonalEvolution energy τ) hC
   simpa only [heisenbergEvolve_eq_comp, mul_assoc, diagonalEvolution_neg_comp,
     mul_one, smul_mul_assoc] using h
@@ -261,11 +247,7 @@ theorem heisenbergEvolve_eq_smul_of_carriesShift
   rw [map_smul, matrixCoeffLinear_apply]
   by_cases hmn : matrixCoeff A m n = 0
   · simp [hmn]
-  · have hshift := hA m n hmn
-    have hdiff : energy m - energy n = q := by linarith
-    rw [hdiff]
-    push_cast
-    simp [smul_eq_mul]
+  · rw [hA m n hmn, add_sub_cancel_left, Complex.ofReal_mul, smul_eq_mul]
 
 /-- Real support-shift eigenoperators satisfy the corresponding KMS-type commutation relation with
 the diagonal evolution. -/
@@ -274,11 +256,9 @@ theorem diagonalEvolution_comp_of_carriesShift
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (hA : Finsupp.CarriesShift energy A q) :
     diagonalEvolution energy τ * A =
-      Complex.exp ((τ : ℂ) * (q : ℂ)) • (A * diagonalEvolution energy τ) := by
-  have hevol := heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA
-  simpa only [Complex.ofReal_mul, mul_comm (q : ℂ) (τ : ℂ)] using
-    diagonalEvolution_comp_eq_smul_comp_diagonalEvolution energy τ q A
-      (by simpa only [Complex.ofReal_mul, mul_comm (q : ℂ) (τ : ℂ)] using hevol)
+      Complex.exp ((τ : ℂ) * (q : ℂ)) • (A * diagonalEvolution energy τ) :=
+  diagonalEvolution_mul_of_heisenbergEvolve_eq_smul
+    (heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA)
 
 end Common
 end SecondQuantization

@@ -19,12 +19,8 @@ This module contains the bosonic imaginary-time layer:
 All constructions are algebraic. No operator exponential, Hilbert-space completion, positivity
 assumption on the dispersion, or convergence theorem is used.
 
-Generic semigroup, inverse, zero-time, and composition laws for diagonal/Heisenberg evolution are
-owned by `SecondQuantization.Common.ImaginaryTime.DiagonalEvolution`. Fixed energy-shift
-eigenoperator laws are owned by `SecondQuantization.Common.ImaginaryTime.EnergyShift`. Generic
-interaction-picture matrix-coefficient, continuity, and interval-integrability facts are owned by
-`SecondQuantization.Common.ImaginaryTime.InteractionPicture`; Bosonic keeps only the physical
-`freeEigenvalue` specialization and statistics-specific operator statements.
+The algebraic evolution and energy-shift laws are defined in
+`SecondQuantization.Common.ImaginaryTime.DiagonalEvolution`.
 -/
 
 namespace SecondQuantization
