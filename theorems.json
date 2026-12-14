@@ -102143,7 +102143,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.scalarImpurityTMatrix_sub_bare"
+      "QuantumTheory.Transport.scalarImpurityTMatrix_fixedPoint"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -103536,48 +103536,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : Ring R] [inst_1 : Algebra ℂ R] (strength : ℂ) (greenLoop : R)\n  (hinvertible : IsUnit (1 - strength • greenLoop)),\n  (1 - strength • greenLoop) * QuantumTheory.Transport.scalarImpurityTMatrix strength greenLoop hinvertible =\n    strength • 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.scalarImpurityShift_mul_tMatrix",
-    "module": "LeanCondensedMatter.Transport.Disorder.TMatrix",
-    "externalAxioms": [],
-    "docString": "The shifted T-matrix reproduces the bare scalar potential.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.scalarImpurityTMatrix_fixedPoint"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.scalarImpurityTMatrix_fixedPoint"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : Ring R] [inst_1 : Algebra ℂ R] (strength : ℂ) (greenLoop : R)\n  (hinvertible : IsUnit (1 - strength • greenLoop)),\n  QuantumTheory.Transport.scalarImpurityTMatrix strength greenLoop hinvertible =\n    strength • 1 + strength • (greenLoop * QuantumTheory.Transport.scalarImpurityTMatrix strength greenLoop hinvertible)",
     "standardAxioms": [
       "Classical.choice",
@@ -103597,55 +103555,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.scalarImpurityTMatrix_sub_bare"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.scalarImpurityShift_mul_tMatrix"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.scalarImpurityTMatrix_sub_bare"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : Ring R] [inst_1 : Algebra ℂ R] (strength : ℂ) (greenLoop : R)\n  (hinvertible : IsUnit (1 - strength • greenLoop)),\n  QuantumTheory.Transport.scalarImpurityTMatrix strength greenLoop hinvertible - strength • 1 =\n    strength • (greenLoop * QuantumTheory.Transport.scalarImpurityTMatrix strength greenLoop hinvertible)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.scalarImpurityTMatrix_sub_bare",
-    "module": "LeanCondensedMatter.Transport.Disorder.TMatrix",
-    "externalAxioms": [],
-    "docString": "The exact correction beyond the bare impurity is `T - vI = vGT`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
       "QuantumTheory.Transport.norm_scalarImpurityTMatrix_sub_bare_le"
     ],
-    "dependencies": [
-      "QuantumTheory.Transport.scalarImpurityTMatrix_fixedPoint"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
