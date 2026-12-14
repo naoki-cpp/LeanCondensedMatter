@@ -48,12 +48,13 @@ theorem finiteTimeAdiabaticTransform_zero_time
     finiteTimeAdiabaticTransform kernel ω η 0 = 0 := by
   simp [finiteTimeAdiabaticTransform]
 
-/-- Integration by parts for a continuously differentiable lag kernel. The
-equal-time term cancels the lower endpoint, leaving the finite-time boundary
-and the phase derivative. No infinite observation-time limit is taken. -/
+/-- Integration by parts needs only a derivative within the observation window and
+its interval integrability. The equal-time term cancels the lower endpoint, not
+the upper boundary. No observation-time limit is taken. -/
 theorem finiteTimeAdiabaticTransform_derivative_add_initial
     (K K' : ℝ → ℂ) (ω η T : ℝ)
-    (hK : ∀ t, HasDerivAt K (K' t) t) (hK' : Continuous K') :
+    (hK : ∀ t ∈ Set.uIcc 0 T, HasDerivWithinAt K (K' t) (Set.uIcc 0 T) t)
+    (hK' : IntervalIntegrable K' MeasureTheory.volume 0 T) :
     finiteTimeAdiabaticTransform K' ω η T + K 0 =
       adiabaticFrequencyPhase ω η T * K T -
         (Complex.I * (ω : ℂ) - (η : ℂ)) *
@@ -61,31 +62,16 @@ theorem finiteTimeAdiabaticTransform_derivative_add_initial
   let z := Complex.I * (ω : ℂ) - (η : ℂ)
   let P := adiabaticFrequencyPhase ω η
   have hP (t : ℝ) : HasDerivAt P (z * P t) t := by
-    have hz : HasDerivAt (fun s : ℝ => z * (s : ℂ)) z t := by
-      have hcast : HasDerivAt (fun s : ℝ => (s : ℂ)) 1 t :=
-        (hasDerivAt_id (x := t)).ofReal_comp
-      simpa only [mul_one] using hcast.const_mul z
     rw [mul_comm z (P t)]
-    exact hz.cexp
-  have hPc : Continuous P := continuous_iff_continuousAt.mpr
-    fun t => (hP t).continuousAt
-  have hKc : Continuous K := continuous_iff_continuousAt.mpr
-    fun t => (hK t).continuousAt
-  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
-    (a := (0 : ℝ)) (b := T) hPc.continuousOn hKc.continuousOn
-    (fun t _ => hP t) (fun t _ => hK t)
-    ((continuous_const.mul hPc).intervalIntegrable 0 T)
-    (hK'.intervalIntegrable 0 T)
-  change (∫ t in (0 : ℝ)..T, P t * K' t) =
-    P T * K T - P 0 * K 0 -
-      ∫ t in (0 : ℝ)..T, (z * P t) * K t at hparts
-  simp only [mul_assoc, intervalIntegral.integral_const_mul] at hparts
-  have hzero : P 0 = 1 := adiabaticFrequencyPhase_zero_time ω η
-  rw [hzero, one_mul] at hparts
-  change (∫ t in (0 : ℝ)..T, P t * K' t) + K 0 =
-    P T * K T - z * ∫ t in (0 : ℝ)..T, P t * K t
-  rw [hparts]
-  abel
+    simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one, mul_one] using!
+      ((Complex.ofRealCLM.hasDerivAt (x := t)).const_mul z).cexp
+  have hPc : Continuous P := continuous_iff_continuousAt.mpr fun t => (hP t).continuousAt
+  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivWithinAt
+    (fun t _ => (hP t).hasDerivWithinAt) hK
+    ((continuous_const.mul hPc).intervalIntegrable 0 T) hK'
+  rw [← eq_sub_iff_add_eq, sub_right_comm]
+  simpa only [finiteTimeAdiabaticTransform, P, adiabaticFrequencyPhase_zero_time, one_mul,
+    mul_assoc, intervalIntegral.integral_const_mul] using hparts
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -237,7 +223,8 @@ theorem finiteTimeAdiabaticResponse_of_displacement
     exact heq
   rw [channel.finiteTimeAdiabaticResponse_eq_stationaryLag U system.hbar
     expectation hstationary ω η hT, hcontact]
-  exact finiteTimeAdiabaticTransform_derivative_add_initial K K' ω η T hK hK'
+  exact finiteTimeAdiabaticTransform_derivative_add_initial K K' ω η T
+    (fun t _ => (hK t).hasDerivWithinAt) (hK'.intervalIntegrable 0 T)
 
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H))
 variable (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H))
