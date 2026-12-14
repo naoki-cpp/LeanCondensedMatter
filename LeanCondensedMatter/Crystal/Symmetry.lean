@@ -82,11 +82,9 @@ theorem coe_smul_site (X : AtomicConfiguration E Species) (g : X.symmetryGroup) 
 @[simp]
 theorem species_smul (X : AtomicConfiguration E Species) (g : X.symmetryGroup) (x : X.Site) :
     X.species (g • x) = X.species x := by
-  have hx : (x : E) ∈ X.sitesOfSpecies (X.species x) := ⟨x.property, rfl⟩
-  have hgx : (g : E ≃ᵢ E) x ∈ X.sitesOfSpecies (X.species x) := by
-    rw [← (mem_symmetryGroup.mp g.property) (X.species x)]
-    exact ⟨x, hx, rfl⟩
-  obtain ⟨_, hs⟩ := hgx
+  obtain ⟨_, hs⟩ := Set.mapsTo_iff_image_subset.mpr
+    ((mem_symmetryGroup.mp g.property) (X.species x)).subset
+    (show (x : E) ∈ X.sitesOfSpecies (X.species x) from ⟨x.property, rfl⟩)
   exact hs
 
 /-- Sites in the same symmetry orbit have the same species label. -/

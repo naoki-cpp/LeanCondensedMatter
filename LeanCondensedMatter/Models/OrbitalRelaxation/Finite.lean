@@ -44,15 +44,12 @@ def orbitalHamiltonian (c₁ c₂ : ℝ) (k : Fin 3 → ℝ) : OrbitalMatrix :=
 theorem orbitalHamiltonian_transpose (c₁ c₂ : ℝ) (k : Fin 3 → ℝ) :
     (orbitalHamiltonian c₁ c₂ k).transpose = orbitalHamiltonian c₁ c₂ k := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [orbitalHamiltonian, Matrix.transpose_apply]
+  fin_cases i <;> fin_cases j <;> rfl
 
 theorem orbitalHamiltonian_neg (c₁ c₂ : ℝ) (k : Fin 3 → ℝ) :
     orbitalHamiltonian c₁ c₂ (-k) = orbitalHamiltonian c₁ c₂ k := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [orbitalHamiltonian, Pi.neg_apply]
- 
+  simp [orbitalHamiltonian]
+
 /-- Quartic double-commutator coefficient for the selected Cartesian
 orbital polarization. The two transverse indices are taken cyclically;
 the coefficients retain the crystal anisotropy of `orbitalHamiltonian`. -/

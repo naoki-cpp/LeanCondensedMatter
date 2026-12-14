@@ -8,13 +8,8 @@ import Mathlib.Algebra.Module.ZLattice.Basic
 import Mathlib.Algebra.Module.Submodule.Map
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.Analysis.InnerProductSpace.Trace
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Data.Set.Finite.Lemmas
-import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
 # Gram matrices and lattice point-group automorphisms
@@ -23,7 +18,7 @@ Lattice point-group elements are characterized by Gram-preserving integral autom
 For a full Euclidean lattice with primitive basis and metric tensor `G`, the
 arithmetic holohedry is the subgroup of `GL(n, ℤ)` satisfying `Aᵀ G A = G`.
 See the IUCr Subcommittee report on nomenclature of n-dimensional crystallography,
-Part II, Acta Cryst. A58 (2002),
+Part II, Acta Cryst. A58 (2002), Definitions 5, 7 and 10,
 [DOI:10.1107/S010876730201379X](https://doi.org/10.1107/S010876730201379X).
 Use the intrinsic isometry subgroup, its integral representation and Mathlib's
 basis-dependent matrix API rather than a separate group of coordinate matrices.
@@ -37,16 +32,23 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
 noncomputable section
 
-/-- Changing a finite family of vectors by real matrix coefficients transforms its
-Gram matrix by congruence. This helper stays private to the lattice-metric proof. -/
-private theorem gram_matrix_congruence
-    {ι : Type*} [Fintype ι]
-    (v : ι → V) (A : Matrix ι ι ℝ) :
-    Matrix.gram ℝ (fun j => ∑ i, A i j • v i) =
-      A.transpose * Matrix.gram ℝ v * A := by
+/-- The Gram matrix of the images of basis vectors transforms by congruence.
+The integral map need not be invertible or preserve the metric. -/
+private theorem gram_integral_image
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (L : Submodule ℤ V) (b : Module.Basis ι ℤ L) (f : L →ₗ[ℤ] L) :
+    let A := (LinearMap.toMatrix b b f).map (Int.cast : ℤ → ℝ)
+    Matrix.gram ℝ (fun i => (f (b i) : V)) =
+      A.transpose * Matrix.gram ℝ (fun i => (b i : V)) * A := by
+  intro A
+  let v : ι → V := fun i => b i
+  have hcol (j : ι) : ∑ i, A i j • v i = (f (b j) : V) := by
+    simpa only [A, v, Matrix.map_apply, LinearMap.toMatrix_apply, Submodule.coe_sum,
+      Submodule.coe_smul, Int.cast_smul_eq_zsmul] using
+      congrArg (fun x : L => (x : V)) (b.sum_repr (f (b j)))
   ext i j
-  rw [Matrix.mul_assoc]
-  simpa [Matrix.gram_apply, Matrix.mul_apply, Matrix.transpose_apply,
+  rw [Matrix.gram_apply, ← hcol i, ← hcol j, Matrix.mul_assoc]
+  simpa [v, Matrix.gram_apply, Matrix.mul_apply, Matrix.transpose_apply,
     Matrix.mulVec, dotProduct] using
     (Matrix.star_dotProduct_gram_mulVec v (fun k => A k i) (fun k => A k j)).symm
 
@@ -60,9 +62,6 @@ theorem gram_restrict
     Matrix.gram ℝ (fun i => (((restrict L g) (b i) : L) : V)) =
       Matrix.gram ℝ (fun i => ((b i : L) : V)) := by
   ext i j
-  change inner ℝ ((g : V ≃ₗᵢ[ℝ] V) ((b i : L) : V))
-    ((g : V ≃ₗᵢ[ℝ] V) ((b j : L) : V)) =
-      inner ℝ ((b i : L) : V) ((b j : L) : V)
   exact LinearIsometryEquiv.inner_map_map (g : V ≃ₗᵢ[ℝ] V) _ _
 
 /-- The integral-coordinate action of a lattice isometry preserves its basis Gram
@@ -74,21 +73,8 @@ theorem gram_congruence
     let A : Matrix ι ι ℤ :=
       LinearMap.toMatrix b b (latticePointGroup.restrict L g).toLinearMap
     let G : Matrix ι ι ℝ := Matrix.gram ℝ (fun i => ((b i : L) : V))
-    (A.map (Int.cast : ℤ → ℝ)).transpose * G * (A.map (Int.cast : ℤ → ℝ)) = G := by
-  classical
-  let A : Matrix ι ι ℤ :=
-    LinearMap.toMatrix b b (restrict L g).toLinearMap
-  let Ar : Matrix ι ι ℝ := A.map (Int.cast : ℤ → ℝ)
-  let v : ι → V := fun i => ((b i : L) : V)
-  have hcomb (j : ι) :
-      ∑ i, Ar i j • v i = ((restrict L g (b j) : L) : V) := by
-    have h := congrArg (fun x : L => (x : V)) (b.sum_repr (restrict L g (b j)))
-    simpa only [Ar, A, v, Matrix.map_apply, LinearMap.toMatrix_apply, LinearEquiv.coe_coe,
-      Submodule.coe_sum, Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
-  change Ar.transpose * Matrix.gram ℝ v * Ar = Matrix.gram ℝ v
-  rw [← gram_matrix_congruence]
-  simp_rw [hcomb]
-  exact gram_restrict L b g
+    (A.map (Int.cast : ℤ → ℝ)).transpose * G * (A.map (Int.cast : ℤ → ℝ)) = G :=
+  (gram_integral_image L b (restrict L g).toLinearMap).symm.trans (gram_restrict L b g)
 
 /-- A real-linear automorphism that preserves a full basis Gram matrix is
 an isometry. If it also preserves lattice membership, it belongs to the
@@ -113,9 +99,7 @@ def ofBasisGramPreservingLinearEquiv
   have hInner (x y : V) :
       inner ℝ (f x) (f y) = inner ℝ x y :=
     congrArg (fun B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ => B x y) hForm
-  refine ⟨f.isometryOfInner hInner, mem_latticePointGroup.mpr ?_⟩
-  intro x
-  simpa only [LinearEquiv.coe_isometryOfInner] using hL x
+  exact ⟨f.isometryOfInner hInner, mem_latticePointGroup.mpr hL⟩
 
 /-- Extend an integral-linear automorphism of a full lattice to an ambient
 real-linear automorphism by using the real bases induced by its source and image
@@ -134,13 +118,9 @@ theorem extendIntegralLinearEquiv_apply_basis [FiniteDimensional ℝ V]
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (b : Module.Basis ι ℤ L) (e : L ≃ₗ[ℤ] L) (i : ι) :
     extendIntegralLinearEquiv L b e ((b i : L) : V) = ((e (b i) : L) : V) := by
-  calc
-    _ = extendIntegralLinearEquiv L b e (b.ofZLatticeBasis ℝ L i) :=
-      congrArg (extendIntegralLinearEquiv L b e) (b.ofZLatticeBasis_apply ℝ L i).symm
-    _ = _ := by
-      unfold extendIntegralLinearEquiv
-      rw [Module.Basis.equiv_apply, Equiv.refl_apply, Module.Basis.ofZLatticeBasis_apply,
-        Module.Basis.map_apply]
+  simpa only [extendIntegralLinearEquiv, Module.Basis.ofZLatticeBasis_apply,
+    Module.Basis.map_apply, Equiv.refl_apply] using
+    (b.ofZLatticeBasis ℝ L).equiv_apply i ((b.map e).ofZLatticeBasis ℝ L) (Equiv.refl ι)
 
 /-- An integral-linear lattice automorphism extends to an ambient real-linear
 automorphism that preserves lattice membership in both directions. -/
@@ -149,26 +129,13 @@ theorem extendIntegralLinearEquiv_mem_iff [FiniteDimensional ℝ V]
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (b : Module.Basis ι ℤ L) (e : L ≃ₗ[ℤ] L) (x : V) :
     extendIntegralLinearEquiv L b e x ∈ L ↔ x ∈ L := by
-  let rb : Module.Basis ι ℝ V := b.ofZLatticeBasis ℝ L
-  let rb' : Module.Basis ι ℝ V := (b.map e).ofZLatticeBasis ℝ L
-  let f : V ≃ₗ[ℤ] V := (extendIntegralLinearEquiv L b e).restrictScalars ℤ
-  have hFun : (fun i : ι => (f : V →ₗ[ℤ] V) (rb i)) = (rb' : ι → V) := by
-    funext i
-    change extendIntegralLinearEquiv L b e (rb i) = rb' i
-    simpa only [rb, rb', Module.Basis.ofZLatticeBasis_apply, Module.Basis.map_apply] using
-      extendIntegralLinearEquiv_apply_basis L b e i
+  let f := (extendIntegralLinearEquiv L b e).restrictScalars ℤ
   have hmap : L.map (f : V →ₗ[ℤ] V) = L := by
-    calc
-      _ = (Submodule.span ℤ (Set.range rb)).map (f : V →ₗ[ℤ] V) :=
-        congrArg (fun p : Submodule ℤ V => p.map (f : V →ₗ[ℤ] V))
-          (b.ofZLatticeBasis_span ℝ).symm
-      _ = Submodule.span ℤ (Set.range rb') := by
-        rw [Submodule.map_span, ← Set.range_comp', hFun]
-      _ = L := (b.map e).ofZLatticeBasis_span ℝ
-  change f x ∈ L ↔ x ∈ L
-  calc
-    _ ↔ f x ∈ L.map (f : V →ₗ[ℤ] V) := by rw [hmap]
-    _ ↔ _ := by rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
+    simpa only [f, extendIntegralLinearEquiv, Module.Basis.map_equiv, Equiv.refl_symm,
+      Module.Basis.reindex_refl, Module.Basis.ofZLatticeBasis_span] using
+      ZSpan.map (b.ofZLatticeBasis ℝ L) (extendIntegralLinearEquiv L b e)
+  have h := Submodule.mem_map_equiv L (e := f) (x := f x)
+  rwa [hmap, LinearEquiv.symm_apply_apply] at h
 
 /-- Every integral-linear automorphism of a full lattice preserving the
 Gram matrix of its integral basis determines an intrinsic lattice-point-group
@@ -200,16 +167,8 @@ theorem restrict_ofIntegralLinearEquivGramPreserving [FiniteDimensional ℝ V]
     (hGram :
       Matrix.gram ℝ (fun i => ((e (b i) : L) : V)) =
         Matrix.gram ℝ (fun i => ((b i : L) : V))) :
-    restrict L (ofIntegralLinearEquivGramPreserving L b e hGram) = e := by
-  have hLin :
-      (restrict L (ofIntegralLinearEquivGramPreserving L b e hGram)).toLinearMap =
-        e.toLinearMap := by
-    apply b.ext
-    intro i
-    apply Subtype.ext
-    change extendIntegralLinearEquiv L b e ((b i : L) : V) = ((e (b i) : L) : V)
-    exact extendIntegralLinearEquiv_apply_basis L b e i
-  exact LinearEquiv.ext (fun x => LinearMap.congr_fun hLin x)
+    restrict L (ofIntegralLinearEquivGramPreserving L b e hGram) = e :=
+  b.ext' fun i => Subtype.ext (extendIntegralLinearEquiv_apply_basis L b e i)
 
 /-- Extending the restriction of an intrinsic lattice isometry back to the
 ambient real vector space recovers the original isometry. Together with
@@ -257,26 +216,9 @@ theorem mem_representation_range_toLin_iff_gram_congruence [FiniteDimensional �
       (let G := Matrix.gram ℝ (fun i => ((b i : L) : V))
        ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)).transpose * G *
          ((A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)) = G) := by
-  classical
-  let e : L ≃ₗ[ℤ] L := (Matrix.GeneralLinearGroup.toLin' b A).toLinearEquiv
-  let Ar : Matrix ι ι ℝ := (A : Matrix ι ι ℤ).map (Int.cast : ℤ → ℝ)
-  let v : ι → V := fun i => ((b i : L) : V)
-  have hBasis (j : ι) :
-      e (b j) = ∑ i, (A : Matrix ι ι ℤ) i j • b i := by
-    change (Matrix.GeneralLinearGroup.toLin' b A).toLinearEquiv (b j) = _
-    rw [Matrix.GeneralLinearGroup.toLin'_apply]
-    simp only [Module.Basis.repr_self, Finsupp.single_eq_pi_single,
-      Matrix.mulVec_single_one, Matrix.col_apply, Fintype.linearCombination_apply]
-  have hImage (j : ι) :
-      ((e (b j) : L) : V) = ∑ i, Ar i j • v i := by
-    have h := congrArg (fun x : L => (x : V)) (hBasis j)
-    simpa only [v, Ar, Matrix.map_apply, Submodule.coe_sum,
-      Submodule.coe_smul, Int.cast_smul_eq_zsmul] using h
   rw [mem_representation_range_iff_gram L b]
-  change Matrix.gram ℝ (fun j => ((e (b j) : L) : V)) = Matrix.gram ℝ v ↔
-    Ar.transpose * Matrix.gram ℝ v * Ar = Matrix.gram ℝ v
-  simp_rw [hImage]
-  rw [gram_matrix_congruence]
+  change Matrix.gram ℝ (fun i => (Matrix.toLin b b (A : Matrix ι ι ℤ) (b i) : V)) = _ ↔ _
+  rw [gram_integral_image, LinearMap.toMatrix_toLin]
 
 end
 

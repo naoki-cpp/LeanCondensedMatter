@@ -141,22 +141,6 @@ noncomputable def finiteKuboBastinCommonEnergyChannelResponse
       system data interpolation channel.measured channel.source omega eta energy) +
     eigenbasisNormalizedFunctional system data channel.observableVariation
 
-/-- The generalized occupation-resolved channel response equals its common-energy-kernel
-representation. -/
-theorem finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy
-    (system : BoundedFreeSystem H)
-    (data : EnergyEigenbasisLehmannData system ι)
-    (interpolation : EigenbasisOccupationInterpolation system data)
-    (channel : ResponseChannel H)
-    (omega eta : ℝ) :
-    finiteKuboBastinOccupationResolvedChannelResponse
-        system data interpolation channel omega eta =
-      finiteKuboBastinCommonEnergyChannelResponse
-        system data interpolation channel omega eta := by
-  rw [finiteKuboBastinOccupationResolvedChannelResponse_eq_vertexSum]
-  unfold finiteKuboBastinCommonEnergyChannelResponse
-  rw [integral_finiteKuboBastinCommonVertexEnergyKernel]
-
 theorem finiteKuboBastinSpectralChannelResponse_eq_commonEnergy
     (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι)
@@ -166,15 +150,10 @@ theorem finiteKuboBastinSpectralChannelResponse_eq_commonEnergy
     finiteKuboBastinSpectralChannelResponse system data channel omega eta =
       finiteKuboBastinCommonEnergyChannelResponse
         system data interpolation channel omega eta := by
-  calc
-    _ = finiteKuboBastinOccupationResolvedChannelResponse
-        system data interpolation channel omega eta :=
-      finiteKuboBastinSpectralChannelResponse_eq_occupationResolved
-        system data interpolation channel omega eta
-    _ = finiteKuboBastinCommonEnergyChannelResponse
-        system data interpolation channel omega eta :=
-      finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy
-        system data interpolation channel omega eta
+  unfold finiteKuboBastinCommonEnergyChannelResponse
+  rw [finiteKuboBastinSpectralChannelResponse_eq_occupationResolved system data interpolation,
+    finiteKuboBastinOccupationResolvedChannelResponse_eq_vertexSum,
+    integral_finiteKuboBastinCommonVertexEnergyKernel]
 
 end
 end Transport

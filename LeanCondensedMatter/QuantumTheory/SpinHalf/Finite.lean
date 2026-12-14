@@ -120,20 +120,18 @@ theorem exchange_oneMagnonKet (i j k : Site) :
   ext l
   simp [exchangeConfiguration, oneDown, Pi.single_apply, Equiv.swap_apply_eq_iff]
 
-private def oneMagnonLinear : EuclideanSpace ℂ Site →ₗ[ℂ] LocalizedSpin.State 1 Site where
-  toFun ψ := ∑ i, ψ i • oneMagnonKet i
-  map_add' ψ φ := by simp [add_smul, Finset.sum_add_distrib]
-  map_smul' a ψ := by simp [Finset.smul_sum, smul_smul]
-
 /-- The isometric embedding of one-spin-deviation amplitudes into the full spin space. -/
 def oneMagnonEmbedding : EuclideanSpace ℂ Site →ₗᵢ[ℂ] LocalizedSpin.State 1 Site :=
-  oneMagnonLinear.isometryOfInner fun ψ φ => by
-    simp [oneMagnonLinear, sum_inner, inner_sum, inner_smul_left, inner_smul_right,
-      oneMagnonKet, PiLp.single_apply,
-      oneDown_injective.eq_iff, PiLp.inner_apply, RCLike.inner_apply, mul_comm]
+  let b := EuclideanSpace.basisFun Site ℂ
+  (b.toBasis.constr ℂ oneMagnonKet).isometryOfOrthonormal (v := b.toBasis)
+    (by rw [OrthonormalBasis.coe_toBasis]; exact b.orthonormal) (by
+      rw [show (b.toBasis.constr ℂ oneMagnonKet) ∘ b.toBasis = oneMagnonKet from
+        funext (b.toBasis.constr_basis ℂ oneMagnonKet)]
+      exact EuclideanSpace.orthonormal_single.comp oneDown oneDown_injective)
 
 theorem oneMagnonEmbedding_apply (ψ : EuclideanSpace ℂ Site) :
-    oneMagnonEmbedding ψ = ∑ i, ψ i • oneMagnonKet i := rfl
+    oneMagnonEmbedding ψ = ∑ i, ψ i • oneMagnonKet i := by
+  simp [oneMagnonEmbedding, Module.Basis.constr_apply_fintype]
 
 end
 end QuantumTheory.SpinHalf

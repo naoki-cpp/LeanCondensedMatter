@@ -84,21 +84,21 @@ theorem fluxRetardedResponse_eq_symmetrized_add_correction
   ext f
   simp only [fluxRetardedResponse, LinearMap.comp_apply, LinearMap.add_apply, map_add]
 
-/-- Commuting localizers have no localization-correction response. -/
+/-- Commutation on exact differentials removes the nesting correction, not the torque
+dipole (Go et al., https://arxiv.org/abs/2407.00517, Eq. (5) and text after Eq. (12)). -/
 theorem fluxRetardedResponse_eq_symmetrized_of_commutes
     (expectation : NormalizedFunctional (H →L[ℂ] H)) (source : H →L[ℂ] H)
     (d : Test →ₗ[ℂ] OneForm) (Φ : Test →ₗ[ℂ] A)
     (velocity m : A) (N : OneForm →ₗ[ℂ] A)
     (hΦ : Φ = (_root_.ConservationLaw.nestedSymmetrizedCurrentFlux velocity m N).comp d)
-    (hcomm : ∀ α, ⁅N α, m⁆ = 0) (t s : ℝ) :
+    (hcomm : ∀ f, ⁅N (d f), m⁆ = 0) (t s : ℝ) :
     fluxRetardedResponse U hbar realize expectation source Φ t s =
       (fluxRetardedResponse U hbar realize expectation source
         (_root_.ConservationLaw.symmetrizedCurrentFlux velocity m N) t s).comp d := by
   rw [fluxRetardedResponse_eq_symmetrized_add_correction
-    U hbar realize expectation source d Φ velocity m N hΦ t s,
-    _root_.ConservationLaw.localizationCorrectionCurrentFlux_eq_zero_of_commutes
-      velocity m N hcomm]
-  simp [fluxRetardedResponse]
+    U hbar realize expectation source d Φ velocity m N hΦ t s]
+  ext f
+  simp [fluxRetardedResponse, hcomm]
 
 /-- Scalar transported quantities have no localization-correction response. -/
 theorem fluxRetardedResponse_eq_symmetrized_smul_one
@@ -109,11 +109,9 @@ theorem fluxRetardedResponse_eq_symmetrized_smul_one
     (t s : ℝ) :
     fluxRetardedResponse U hbar realize expectation source Φ t s =
       (fluxRetardedResponse U hbar realize expectation source
-        (_root_.ConservationLaw.symmetrizedCurrentFlux velocity (q • 1) N) t s).comp d := by
-  rw [fluxRetardedResponse_eq_symmetrized_add_correction
-    U hbar realize expectation source d Φ velocity (q • 1) N hΦ t s,
-    _root_.ConservationLaw.localizationCorrectionCurrentFlux_smul_one]
-  simp [fluxRetardedResponse]
+        (_root_.ConservationLaw.symmetrizedCurrentFlux velocity (q • 1) N) t s).comp d :=
+  fluxRetardedResponse_eq_symmetrized_of_commutes U hbar realize expectation source d Φ
+    velocity (q • 1) N hΦ (by simp [LieRing.of_associative_ring_bracket]) t s
 
 end
 end LinearResponse

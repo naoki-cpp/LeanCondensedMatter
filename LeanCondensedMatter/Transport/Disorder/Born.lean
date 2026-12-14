@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Disorder.Resolvent
-import Mathlib.Tactic.NoncommRing
+import Mathlib.Tactic.NthRewrite
 
 set_option linter.style.header false
 
@@ -30,7 +30,8 @@ namespace FiniteDisorderEnsemble
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
 /-- First-Born self-energy at an arbitrary signed regulator: the exact finite second moment applied
-to the corresponding clean Green operator. -/
+to the corresponding clean Green operator. For centered disorder this supplies the quadratic
+term in the averaged series (Piraud, Pezzé and Sanchez-Palencia, arXiv:1211.5872, Eqs. (3), (5)). -/
 noncomputable def bornSelfEnergyOfRegulator
     (energy regulator : ℝ) : H →L[ℂ] H :=
   ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator)
@@ -98,62 +99,25 @@ theorem averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered
     fun ω => ensemble.configurationGreenOfRegulator energy regulator ω
   let remainder : Ω → H →L[ℂ] H :=
     fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
-  have hpoint (ω : Ω) :
-      G ω = G₀ + G₀ * V ω * G₀ +
-        G₀ * (V ω * G₀ * V ω) * G₀ + remainder ω := by
-    have h2 := ensemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left
+  have hpoint : G = (fun _ => G₀) + (fun ω => G₀ * V ω * G₀) +
+      (fun ω => G₀ * (V ω * G₀ * V ω) * G₀) + remainder := by
+    funext ω
+    have h₂ := ensemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left
       energy regulator hregulator ω
     have hr := (ensemble.configurationGreenOfRegulator_isSelfEnergy
       energy regulator hregulator ω).rightDyson
-    change G ω = G₀ + G₀ * V ω * G₀ + G₀ * V ω * G₀ * V ω * G ω at h2
-    change G ω = G₀ + G ω * V ω * G₀ at hr
-    calc
-      G ω = G₀ + G₀ * V ω * G₀ + G₀ * V ω * G₀ * V ω * G ω := h2
-      _ = G₀ + G₀ * V ω * G₀ +
-          G₀ * V ω * G₀ * V ω * (G₀ + G ω * V ω * G₀) := by nth_rw 1 [hr]
-      _ = G₀ + G₀ * V ω * G₀ +
-          G₀ * (V ω * G₀ * V ω) * G₀ + remainder ω := by
-        dsimp only [remainder]
-        noncomm_ring
-  have hmean : ensemble.average V = 0 := by
-    exact hcentered
+    dsimp only [Pi.add_apply, G, G₀, V, remainder]
+    nth_rw 1 [h₂, hr]
+    simp only [mul_add, mul_assoc, add_assoc]
   have hfactor (term : Ω → H →L[ℂ] H) :
-      ensemble.average (fun ω => G₀ * term ω * G₀) =
-        G₀ * ensemble.average term * G₀ := by
-    simpa [FiniteDisorderEnsemble.average, LinearMap.finiteWeightedAverage] using
-      (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
-        ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) G₀ G₀).toLinearMap
-        term).symm
-  have hlinear : ensemble.average (fun ω => G₀ * V ω * G₀) = 0 := by
-    rw [hfactor V, hmean]
-    simp
-  have hborn :
-      ensemble.average (fun ω => V ω * G₀ * V ω) =
-        ensemble.bornSelfEnergyOfRegulator energy regulator := by
-    simpa only [G₀, V, bornSelfEnergyOfRegulator] using
-      (ensemble.secondMoment_eq_average
-        (ensemble.freeGreenOfRegulator energy regulator)).symm
-  have haverage :
-      ensemble.average G = G₀ +
-        G₀ * ensemble.bornSelfEnergyOfRegulator energy regulator * G₀ +
-        ensemble.average remainder := by
-    calc
-      ensemble.average G =
-          ensemble.average (fun ω =>
-            G₀ + G₀ * V ω * G₀ +
-              G₀ * (V ω * G₀ * V ω) * G₀ + remainder ω) := by
-        apply congrArg ensemble.average
-        funext ω
-        exact hpoint ω
-      _ = G₀ + G₀ * ensemble.bornSelfEnergyOfRegulator energy regulator * G₀ +
-          ensemble.average remainder := by
-        change ensemble.average
-          ((fun _ : Ω => G₀) + (fun ω => G₀ * V ω * G₀) +
-            (fun ω => G₀ * (V ω * G₀ * V ω) * G₀) + remainder) = _
-        rw [map_add, map_add, map_add, ensemble.average_const, hlinear,
-          hfactor (fun ω => V ω * G₀ * V ω), hborn]
-        simp
-  exact haverage
+      ensemble.average (fun ω => G₀ * term ω * G₀) = G₀ * ensemble.average term * G₀ :=
+    (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
+      ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) G₀ G₀).toLinearMap term).symm
+  have hmean : ensemble.average V = 0 := hcentered
+  change ensemble.average G = G₀ +
+    G₀ * ensemble.secondMoment G₀ * G₀ + ensemble.average remainder
+  rw [hpoint, map_add, map_add, map_add, ensemble.average_const, hfactor V,
+    hmean, mul_zero, zero_mul, add_zero, hfactor, ensemble.secondMoment_eq_average]
 
 end FiniteDisorderEnsemble
 

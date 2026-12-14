@@ -159,28 +159,9 @@ theorem resummedLadderVertex_charge_ward_consistency
       solution.green .retarded * dressed * solution.green .advanced =
         solution.green .retarded * charge -
           charge * solution.green .advanced := by
-    rw [← hshift]
-    calc
-      solution.green .retarded *
-          (charge *
-              ensemble.scbaShift .advanced energy broadening
-                (solution.selfEnergy .advanced) -
-            ensemble.scbaShift .retarded energy broadening
-                (solution.selfEnergy .retarded) * charge) *
-          solution.green .advanced =
-        solution.green .retarded * charge *
-            (ensemble.scbaShift .advanced energy broadening
-              (solution.selfEnergy .advanced) * solution.green .advanced) -
-          (solution.green .retarded *
-            ensemble.scbaShift .retarded energy broadening
-              (solution.selfEnergy .retarded)) *
-            charge * solution.green .advanced := by
-              noncomm_ring
-      _ = solution.green .retarded * charge -
-          charge * solution.green .advanced := by
-            rw [solution.shift_mul_green .advanced,
-              solution.green_mul_shift .retarded]
-            simp
+    rw [← hshift, mul_sub, sub_mul, ← mul_assoc, mul_assoc _ _ (solution.green .advanced),
+      solution.shift_mul_green .advanced, mul_one, ← mul_assoc,
+      solution.green_mul_shift .retarded, one_mul]
   have hfixed : dressed = bare + ladder dressed := by
     change dressed = bare +
       ensemble.secondMoment

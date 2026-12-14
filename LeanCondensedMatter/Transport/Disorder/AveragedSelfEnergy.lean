@@ -99,10 +99,6 @@ private theorem averagedGreenOfRegulator_antilipschitz
       0 ≤ ensemble.probability ξ *
         ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2 :=
     mul_nonneg (ensemble.probability_nonneg ξ) (sq_nonneg _)
-  have hsumNonneg :
-      0 ≤ ∑ ξ, ensemble.probability ξ *
-        ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2 :=
-    Finset.sum_nonneg fun ξ _ => hterm_nonneg ξ
   have htermLe :
       ensemble.probability ω * ‖green v‖ ^ 2 ≤
         ∑ ξ, ensemble.probability ξ *
@@ -112,7 +108,9 @@ private theorem averagedGreenOfRegulator_antilipschitz
     (norm_inner_le_norm _ _)
   dsimp only [averaged] at hsumLe
   rw [ensemble.im_inner_self_averagedGreenOfRegulator_apply energy regulator hregulator,
-    abs_mul, abs_neg, abs_of_nonneg hsumNonneg, mul_comm ‖v‖] at hsumLe
+    abs_mul, abs_neg, mul_comm ‖v‖] at hsumLe
+  have hsingle := (mul_le_mul_of_nonneg_left
+    (htermLe.trans (le_abs_self _)) (abs_nonneg regulator)).trans hsumLe
   have hcore :
       |regulator| * ensemble.probability ω * ‖v‖ ^ 2 ≤
         ‖shift‖ ^ 2 * (‖averaged v‖ * ‖v‖) := by
@@ -122,24 +120,16 @@ private theorem averagedGreenOfRegulator_antilipschitz
         mul_le_mul_of_nonneg_left hvSqLe hdenomPos.le
       _ = ‖shift‖ ^ 2 *
             (|regulator| * (ensemble.probability ω * ‖green v‖ ^ 2)) := by ring
-      _ ≤ ‖shift‖ ^ 2 *
-            (|regulator| *
-              ∑ ξ, ensemble.probability ξ *
-                ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left htermLe (abs_nonneg _)) (sq_nonneg _)
       _ ≤ ‖shift‖ ^ 2 * (‖averaged v‖ * ‖v‖) :=
-        mul_le_mul_of_nonneg_left hsumLe (sq_nonneg _)
+        mul_le_mul_of_nonneg_left hsingle (sq_nonneg _)
   have hcancel :
       (|regulator| * ensemble.probability ω) * ‖v‖ ≤
         ‖shift‖ ^ 2 * ‖averaged v‖ := by
     apply (mul_le_mul_iff_right₀ hvnormPos).mp
     simpa [pow_two, mul_assoc, mul_left_comm, mul_comm] using hcore
-  calc
-    ‖v‖ ≤ (‖shift‖ ^ 2 * ‖averaged v‖) /
-        (|regulator| * ensemble.probability ω) :=
-      (le_div_iff₀ hdenomPos).2 (by simpa [mul_comm] using hcancel)
-    _ = Kreal * ‖averaged v‖ := by dsimp [Kreal]; ring
+  dsimp only [Kreal]
+  rw [div_mul_eq_mul_div]
+  exact (le_div_iff₀ hdenomPos).2 (by rw [mul_comm]; exact hcancel)
 
 /-- At any nonzero signed regulator the exact averaged Green operator is a unit in arbitrary
 Hilbert-space dimension. -/

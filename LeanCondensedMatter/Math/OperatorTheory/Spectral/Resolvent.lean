@@ -77,15 +77,11 @@ theorem resolvent_apply_eigenvector
     (hz : z ∉ spectrum ℂ operator) (hshift : z - eigenvalue ≠ 0)
     (hv : operator v = eigenvalue • v) :
     resolvent operator z v = (z - eigenvalue)⁻¹ • v := by
-  have hres := spectrum.notMem_iff.mp hz
-  have hGS : resolvent operator z * (algebraMap ℂ (H →L[ℂ] H) z - operator) = 1 := by
-    rw [spectrum.resolvent_eq hres]
-    exact hres.val_inv_mul
   apply (eq_inv_smul_iff₀ hshift).mpr
   rw [← map_smul, sub_smul, ← hv]
   change (resolvent operator z * (algebraMap ℂ (H →L[ℂ] H) z - operator)) v = v
-  rw [hGS]
-  rfl
+  exact congrArg (fun T : H →L[ℂ] H => T v)
+    (Ring.inverse_mul_cancel _ (spectrum.notMem_iff.mp hz))
 
 variable [CompleteSpace H]
 
@@ -247,8 +243,7 @@ theorem im_inner_self_resolvent_apply
   have hres : z ∈ resolventSet ℂ operator :=
     spectrum.notMem_iff.mp (not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero operator hself z hz)
   have hG : (algebraMap ℂ (H →L[ℂ] H) z - operator - 0) * resolvent operator z = 1 := by
-    rw [sub_zero, spectrum.resolvent_eq hres]
-    exact hres.mul_val_inv
+    simpa only [sub_zero, resolvent] using Ring.mul_inverse_cancel _ hres
   simpa only [zero_apply, inner_zero_right, Complex.zero_im, zero_sub, neg_mul] using
     im_inner_self_rightInverse_apply operator 0 (resolvent operator z) hself z hG v
 

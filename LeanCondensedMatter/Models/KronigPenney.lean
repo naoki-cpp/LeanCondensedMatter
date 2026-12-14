@@ -241,32 +241,23 @@ def AllowedBandEnergy (params : Parameters) (energy : ℝ) : Prop :=
   inEnergyDomain params energy ∧ |discriminant params energy| ≤ 1
 
 /-- For positive lattice period, the discriminant criterion is exactly existence of a Bloch
-coordinate in the chosen first-Brillouin representative. -/
+coordinate in the chosen first-Brillouin representative. The arccos witness has `0 ≤ kℓ ≤ π`,
+so it also respects the half-open zone in [Marsiglio and Pavelich](https://arxiv.org/abs/1706.09437),
+Eq. (13), despite our closed interval. -/
 theorem allowedBandEnergy_iff_exists_bloch
     (params : Parameters) (hperiod : 0 < params.period) {energy : ℝ} :
     AllowedBandEnergy params energy ↔
       inEnergyDomain params energy ∧
         ∃ k, inBlochDomain params k ∧ BlochCondition params energy k := by
-  constructor
-  · rintro ⟨henergy, hallowed⟩
-    obtain ⟨hlower, hupper⟩ := abs_le.mp hallowed
-    let k := Real.arccos (discriminant params energy) / params.period
-    refine ⟨henergy, k, ?_, ?_⟩
-    · constructor
-      · have hk_nonneg : 0 ≤ k := by
-          exact div_nonneg (Real.arccos_nonneg _) hperiod.le
-        have hleft_nonpos : -Real.pi / params.period ≤ 0 := by
-          exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr Real.pi_pos.le)
-            hperiod.le
-        exact hleft_nonpos.trans hk_nonneg
-      · exact div_le_div_of_nonneg_right (Real.arccos_le_pi _) hperiod.le
-    · unfold BlochCondition k
-      have hperiod_ne : params.period ≠ 0 := ne_of_gt hperiod
-      rw [div_mul_cancel₀ _ hperiod_ne]
-      exact (Real.cos_arccos hlower hupper).symm
-  · rintro ⟨henergy, k, _hk, hbloch⟩
-    refine ⟨henergy, ?_⟩
-    rw [hbloch]
+  refine and_congr_right fun _ => ⟨fun h => ?_, ?_⟩
+  · obtain ⟨hlower, hupper⟩ := abs_le.mp h
+    refine ⟨Real.arccos (discriminant params energy) / params.period, ⟨?_, ?_⟩, ?_⟩
+    · exact div_le_div_of_nonneg_right
+        ((neg_nonpos.mpr Real.pi_pos.le).trans (Real.arccos_nonneg _)) hperiod.le
+    · exact div_le_div_of_nonneg_right (Real.arccos_le_pi _) hperiod.le
+    · rw [BlochCondition, div_mul_cancel₀ _ hperiod.ne', Real.cos_arccos hlower hupper]
+  · rintro ⟨k, _, hk⟩
+    rw [hk]
     exact Real.abs_cos_le_one _
 
 /-- An energy in the finite model lies in a forbidden gap exactly when the normalized

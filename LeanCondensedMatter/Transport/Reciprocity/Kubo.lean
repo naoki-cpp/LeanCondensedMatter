@@ -2,6 +2,8 @@ import LeanCondensedMatter.Transport.Reciprocity.Data
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
+import Mathlib.Analysis.Calculus.Deriv.Inverse
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Ring
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -359,6 +361,50 @@ theorem conductivityFamily_isOnsagerReciprocal_iff
     by_cases hz : (σ (data.reverse m)).component j i = 0
     · exact Or.inr hz
     · exact Or.inl (h _ j i hz).symm
+
+open scoped Topology in
+/-- A nonzero equal-time current commutator forces a nonzero Hall projection for all
+sufficiently short positive observation windows. The lag kernel at zero is the Kubo
+commutator of Panhans–Ortmann (arXiv:2104.08608, Eqs. 2–3), written with the measured
+operator first. The finite-window conclusion follows by differentiation in the upper
+endpoint: a time-independent contact cannot cancel this slope. No DC limit is taken. -/
+theorem eventually_hallComponent_ne_zero
+    (volume : PositiveVolume) (ω η : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0)
+    (m : M) (i j : d)
+    (hcomm : (data.density m).expectation
+      ⁅(data.observable m i).1, (data.observable m j).1⁆ ≠ 0) :
+    ∀ᶠ T in 𝓝[>] (0 : ℝ), (data.conductivityFamily contact volume ω η T m).hallComponent i j ≠ 0 := by
+  let K := fun a b t => commutatorSusceptibility
+    (freePropagatorGroup (data.system m)) (data.system m).hbar
+    (data.density m).toNormalizedFunctional (data.observable m a).1 (data.observable m b).1 t 0
+  let N := finiteVolumeConductivityNormalization volume ω η
+  have hd (a b : d) : HasDerivAt
+      (fun T => (data.conductivityFamily contact volume ω η T m).component a b)
+      (K a b 0 * N) 0 := by
+    have hc : Continuous (K a b) :=
+      continuous_commutatorSusceptibility_timeDifference _ _ _ _ _
+        (continuous_heisenbergEvolution (data.system m) _)
+    have hp : Continuous (adiabaticFrequencyPhase ω η) := by
+      unfold adiabaticFrequencyPhase
+      fun_prop
+    have h := ((hp.mul hc).integral_hasStrictDerivAt 0 0).hasDerivAt
+    simp only [Pi.mul_apply, adiabaticFrequencyPhase_zero_time, one_mul] at h
+    exact (h.add_const ((data.density m).expectation (contact m a b).1)).mul_const N
+  have hK : K i j 0 ≠ 0 := by
+    simp only [K, commutatorSusceptibility, heisenbergEvolution_zero,
+      DensityOperator.toNormalizedFunctional_apply]
+    exact mul_ne_zero (div_ne_zero Complex.I_ne_zero
+      (Complex.ofReal_ne_zero.mpr (data.system m).hbar_pos.ne')) hcomm
+  have hswap : K j i 0 = -K i j 0 := by
+    simp only [K, commutatorSusceptibility, heisenbergEvolution_zero,
+      DensityOperator.toNormalizedFunctional_apply]
+    rw [← mul_neg, ← map_neg, lie_skew]
+  have hslope : (K i j 0 * N - K j i 0 * N) / 2 ≠ 0 := by
+    rw [hswap, neg_mul, sub_neg_eq_add, ← two_mul, mul_div_cancel_left₀ _ two_ne_zero]
+    exact mul_ne_zero hK (inv_ne_zero (finiteVolumeConductivityDenominator_ne_zero volume ω η hrate))
+  have h := ((hd i j).sub (hd j i)).div_const 2
+  exact (h.eventually_ne (c := 0) hslope).filter_mono
+    (nhdsWithin_mono _ (fun _ ht => ne_of_gt ht))
 
 end KuboTimeReversalData
 

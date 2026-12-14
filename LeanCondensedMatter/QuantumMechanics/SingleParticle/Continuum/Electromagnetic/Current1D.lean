@@ -65,10 +65,8 @@ theorem electromagneticProbabilityCurrentValue1D_zero_vectorPotential
     q ℏ mass 0 ψ ψx hℏ hmass]
   rw [probabilityCurrentValue1D_eq_coordinates]
   simp only [mul_zero, zero_mul, sub_zero]
-  have hcoeff :
-      ℏ / mass = 2 * (ℏ ^ 2 / (2 * mass)) / ℏ := by
-    field_simp [hℏ, hmass]
-  rw [hcoeff]
+  congr 1
+  field_simp [hℏ, hmass]
 
 /-- Electromagnetic charge current obtained by multiplying the gauge-covariant probability current
 by the particle charge. -/
@@ -110,10 +108,9 @@ theorem electromagneticChargeCurrentValue1D_gauge_invariant
         (phase *
           (ψx + Complex.I *
             (gaugeConnectionCoefficientValue1D q ℏ gaugeDerivative : ℂ) * ψ)) =
-      electromagneticChargeCurrentValue1D q ℏ mass vectorPotential ψ ψx := by
-  unfold electromagneticChargeCurrentValue1D
-  rw [electromagneticProbabilityCurrentValue1D_gauge_invariant
-      q ℏ mass vectorPotential gaugeDerivative phase ψ ψx hℏ hphase]
+      electromagneticChargeCurrentValue1D q ℏ mass vectorPotential ψ ψx :=
+  congrArg (q * ·) (electromagneticProbabilityCurrentValue1D_gauge_invariant
+    q ℏ mass vectorPotential gaugeDerivative phase ψ ψx hℏ hphase)
 
 end
 end Continuum

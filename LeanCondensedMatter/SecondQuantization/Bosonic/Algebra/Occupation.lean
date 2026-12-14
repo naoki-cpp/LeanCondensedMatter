@@ -1,6 +1,6 @@
 import Mathlib.Data.Finsupp.Basic
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finsupp.Order
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 
@@ -61,32 +61,15 @@ theorem particleNumber_add (m n : Occupation Mode) :
   simp only [particleNumber_eq_finsupp_sum]
   exact Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
 
-section FiniteMode
-
-variable [Fintype Mode]
-
 /-- On a finite mode type, the total particle number is the sum of the mode occupations. -/
-theorem particleNumber_eq_sum_univ (n : Occupation Mode) :
-    particleNumber n = ∑ i, n i := by
-  rw [particleNumber_eq_finsupp_sum]
-  simp only [Finsupp.sum]
-  apply Finset.sum_subset (Finset.subset_univ _)
-  intro i _ hi
-  simp only [Finsupp.mem_support_iff, not_not] at hi
-  simp [hi]
-
-end FiniteMode
+theorem particleNumber_eq_sum_univ [Fintype Mode] (n : Occupation Mode) :
+    particleNumber n = ∑ i, n i :=
+  n.sum_fintype (fun _ k => k) (fun _ => rfl)
 
 /-- Every mode occupation is bounded by the total particle number. -/
 theorem occupation_le_particleNumber (n : Occupation Mode) (i : Mode) :
-    n i ≤ particleNumber n := by
-  classical
-  rw [particleNumber_eq_finsupp_sum, Finsupp.sum]
-  by_cases hi : i ∈ n.support
-  · exact Finset.single_le_sum (fun j _ => Nat.zero_le (n j)) hi
-  · have hi0 : n i = 0 := by
-      simpa only [Finsupp.mem_support_iff, not_not] using hi
-    simp [hi0]
+    n i ≤ particleNumber n :=
+  n.single_eval_le_sum (g := id) rfl (fun k => Nat.zero_le k) i
 
 /-- For finitely many modes, the bosonic fixed-particle-number occupation sector is
 finite, even though the full bosonic occupation space is infinite. -/
