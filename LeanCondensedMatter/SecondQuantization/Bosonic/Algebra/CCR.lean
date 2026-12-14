@@ -55,7 +55,7 @@ theorem comm_annihilate_annihilate (i j : Mode) :
   rw [annihilate_basisState_eq, map_smul, annihilate_basisState_eq,
     annihilate_basisState_eq, map_smul, annihilate_basisState_eq,
     removeOccupation_apply_ne hij, removeOccupation_apply_ne hij.symm,
-    smul_smul, smul_smul, removeOccupation_comm hij, mul_comm, sub_self]
+    smul_smul, smul_smul, removeOccupation_comm i j, mul_comm, sub_self]
 
 /-! ## `[a_i, a_j†] = δ_ij` -/
 
