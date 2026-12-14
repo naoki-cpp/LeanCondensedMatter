@@ -1,4 +1,5 @@
 import Mathlib.Tactic.Module
+import LeanCondensedMatter.Models.SpinPumping.Interface
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
@@ -17,9 +18,10 @@ components is not a spatial discretization.
 
 The smooth exchange profiles are Schwartz functions, complexified for
 linearity (physical magnetization profiles are real). The proofs concern
-operators preserving this common domain, not self-adjoint closures,
-discontinuous half-space potentials, or finite-temperature dynamics on
-an infinite-volume Hilbert Fock space.
+operators preserving this common domain, not self-adjoint closures or
+finite-temperature dynamics on an infinite-volume Hilbert Fock space.
+The separate collinear step-interface realization uses the Sobolev domain
+in `Models.SpinPumping.Interface`.
 -/
 
 namespace QuantumTheory.Models.SpinPumping
