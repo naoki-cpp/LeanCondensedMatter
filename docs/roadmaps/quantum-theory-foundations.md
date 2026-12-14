@@ -105,7 +105,7 @@ physical pure states.
 membership and canonical complex trace `1`; compact self-adjoint spectral data are derived. `QuantumTheory.IsPureDensity ρ` expresses existence of a normalized representative through
 `QuantumTheory.pure`. The API includes:
 
-- the rank-one embedding `QuantumTheory.pure`;
+- the phase-invariant map `QuantumTheory.pure` from unit vectors to rank-one projectors;
 - equivalence between equality of normalized rank-one density operators and unit-modulus global-phase
   equivalence of their representatives;
 - density-state expectations with exact diagonal formulas for rank-one states;

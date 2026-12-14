@@ -7,7 +7,7 @@ the current Lean APIs. Module ownership is described in the track roadmaps and a
 
 ### Pure states and observables
 
-- A normalized pure-state representative is `Metric.sphere (0 : H) 1` in a complex Hilbert space.
+- A normalized pure-state representative belongs to `Metric.sphere (0 : H) 1` in a complex Hilbert space.
 - Physical states are `QuantumTheory.DensityOperator H`; `QuantumTheory.IsPureDensity ρ`
   asserts that the state equals `QuantumTheory.pure ψ` for some normalized representative `ψ`.
 - An observable is a bounded self-adjoint operator `QuantumTheory.Observable H`.
@@ -38,8 +38,10 @@ The model is dimension-independent. Purity is the lossless real trace `Tr(ρ²)`
 `QuantumTheory.isPureDensity_iff_purity_eq_one`; in finite dimensions,
 `DensityOperator.expectation_op` together with `DensityOperator.expectation_eq_linearMap_trace` identifies the ordinary matrix trace `Tr(ρ²)` with the same dimension-independent purity API.
 
-`QuantumTheory.pure` embeds a normalized state-vector representative as the rank-one projector
-`|ψ⟩⟨ψ|`. This is not purification of a mixed state on an enlarged Hilbert space.
+`QuantumTheory.pure` maps a unit vector to the rank-one projector `|ψ⟩⟨ψ|`. It is the **ray**, not
+its representative, that corresponds one-to-one to a pure density operator
+([Simon et al., §II, Eqs. (2.1)–(2.3)](https://arxiv.org/pdf/0808.0779#page=2)).
+This is not purification of a mixed state on a larger Hilbert space.
 
 ### Measurements
 
