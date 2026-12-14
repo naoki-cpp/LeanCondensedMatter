@@ -50,26 +50,6 @@ This is private because sign transport is only an implementation device for the 
 private noncomputable def exchangeUnitWeight {R : Type*} [CommSemiring R] (ζ : R) (u : ℤˣ) : R :=
   if u = 1 then 1 else ζ
 
-private theorem exchangeUnitWeight_mul {R : Type*} [CommSemiring R] (ζ : R) (hζ : ζ * ζ = 1)
-    (u v : ℤˣ) :
-    exchangeUnitWeight ζ (u * v) = exchangeUnitWeight ζ u * exchangeUnitWeight ζ v := by
-  rcases Int.units_eq_one_or u with rfl | rfl <;>
-    rcases Int.units_eq_one_or v with rfl | rfl <;>
-    simp [exchangeUnitWeight, hζ]
-
-private noncomputable def exchangeUnitWeightHom {R : Type*} [CommSemiring R]
-    (ζ : R) (hζ : ζ * ζ = 1) : ℤˣ →* R where
-  toFun := exchangeUnitWeight ζ
-  map_one' := by simp [exchangeUnitWeight]
-  map_mul' := exchangeUnitWeight_mul ζ hζ
-
-private theorem exchangeUnitWeight_neg_one_pow {R : Type*} [CommSemiring R]
-    (ζ : R) (hζ : ζ * ζ = 1) (k : ℕ) :
-    exchangeUnitWeight ζ ((-1 : ℤˣ) ^ k) = ζ ^ k := by
-  change exchangeUnitWeightHom ζ hζ ((-1 : ℤˣ) ^ k) = ζ ^ k
-  rw [map_pow]
-  simp [exchangeUnitWeightHom, exchangeUnitWeight]
-
 /-! ## Private pairing ↔ permutation implementation -/
 
 private def sidePairing (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) : Pairing m :=
@@ -194,10 +174,18 @@ private theorem pairingWeight_sidePairing {R : Type*} [CommSemiring R]
     (ζ : R) (hζ : ζ * ζ = 1) (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
     ζ ^ (sidePairing e σ).crossingCount =
       sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ζ ^ (transpositionGenerators (Fin m)).wordLength σ := by
-  rw [← exchangeUnitWeight_neg_one_pow ζ hζ, neg_one_pow_crossingCount_eq_of_sidePairing,
-    exchangeUnitWeight_mul ζ hζ, exchangeUnitWeight_mul ζ hζ,
-    exchangeUnitWeight_neg_one_pow ζ hζ, Equiv.Perm.sign_of_cycleType σ,
-    exchangeUnitWeight_neg_one_pow ζ hζ]
+  let weight : ℤˣ →* R := {
+    toFun := exchangeUnitWeight ζ
+    map_one' := by simp [exchangeUnitWeight]
+    map_mul' := by
+      intro u v
+      rcases Int.units_eq_one_or u with rfl | rfl <;>
+        rcases Int.units_eq_one_or v with rfl | rfl <;>
+        simp [exchangeUnitWeight, hζ] }
+  have hneg : weight (-1) = ζ := by simp [weight, exchangeUnitWeight]
+  have hsign := congrArg weight (neg_one_pow_crossingCount_eq_of_sidePairing e σ)
+  rw [Equiv.Perm.sign_of_cycleType σ, map_mul, map_mul, map_pow, map_pow, map_pow, hneg] at hsign
+  refine hsign.trans ?_
   exact congrArg (sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ·)
     (pow_eq_pow_of_modEq (n := 2) (transposition_wordLength_mod_two σ) (by simpa only [pow_two] using hζ))
 
