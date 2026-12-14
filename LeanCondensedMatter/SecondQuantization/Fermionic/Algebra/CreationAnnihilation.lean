@@ -54,13 +54,6 @@ theorem fermionSign_insertOccupation_of_not_lt {i k : Mode} {n : Occupation Mode
     fermionSign i (insertOccupation k n) = fermionSign i n := by
   rw [fermionSign, insertOccupation, Finset.filter_insert, ite_eq_right h, fermionSign]
 
-/-- Removing a mode not before `i` leaves the fermionic sign at `i` unchanged. -/
-theorem fermionSign_removeOccupation_of_not_lt {i k : Mode} {n : Occupation Mode}
-    (h : ¬k < i) :
-    fermionSign i (removeOccupation k n) = fermionSign i n := by
-  rw [fermionSign, removeOccupation, Finset.filter_erase, Finset.erase_eq_of_notMem, fermionSign]
-  exact fun hmem => h (Finset.mem_filter.1 hmem).2
-
 theorem fermionSign_sq (i : Mode) (n : Occupation Mode) :
     fermionSign i n * fermionSign i n = 1 := by
   rw [fermionSign, ← pow_add, ← two_mul, pow_mul]

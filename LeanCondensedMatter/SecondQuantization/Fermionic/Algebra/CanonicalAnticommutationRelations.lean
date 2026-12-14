@@ -105,13 +105,9 @@ theorem create_comp_annihilate_eq_numberOperator (i : Mode) :
   change create i (annihilate i (basisState n)) = numberOperator i (basisState n)
   rw [numberOperator_basisState]
   by_cases hi : i ∈ n
-  · rw [ite_eq_left hi]
-    have hnotmem : i ∉ removeOccupation i n := Finset.notMem_erase i n
-    have heq : insertOccupation i (removeOccupation i n) = n := by
-      rw [insertOccupation, removeOccupation, Finset.insert_erase hi]
-    rw [annihilate_basisState_of_mem hi, map_smul, create_basisState_of_not_mem hnotmem,
-      fermionSign_removeOccupation_of_not_lt (lt_irrefl i), heq, smul_smul,
-      fermionSign_sq_complex, one_smul]
+  · have h := LinearMap.congr_fun (anticomm_create_annihilate i i) (basisState n)
+    simpa only [ScalarExchange.qCommutator_apply, create_basisState_of_mem hi,
+      map_zero, smul_zero, sub_zero, ↓reduceIte, LinearMap.id_apply, hi] using h
   · rw [ite_eq_right hi, annihilate_basisState_of_not_mem hi, map_zero]
 
 /-! ## Total particle number -/
