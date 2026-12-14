@@ -241,24 +241,6 @@ private theorem componentOrderedLegEquiv_strictMono [∀ a, LinearOrder (Leg a)]
     exact fun _ _ h => h
   exact fun C i => hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle C i)
 
-/-- The ordered leg equivalence agrees with component inclusion in the original
-vertex coordinates. -/
-private theorem orderedLegEquiv_componentOrderedLegEquiv (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (B : d.vertexGraph.componentPartitionOn.parts)
-    (p : Lex (Σ i : Fin (B : Finset α).card,
-      Leg ((d.restrictComponent B.2).vertexLabel (orders B i)))) :
-    orderedLegEquiv (Leg := Leg) d.vertexLabel
-        (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
-        (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
-      d.includeLeg (d.vertexGraph.componentPartitionOn.le B.2)
-        (orderedLegEquiv (Leg := Leg) (d.restrictComponent B.2).vertexLabel (orders B) p) := by
-  obtain ⟨i, l⟩ := p
-  apply Sigma.ext
-  · exact Finpartition.assembleOrder_apply_slot _ orders shuffle B i
-  · exact cast_heq _ _
-
 /-- Local and global ordered pairing partners intertwine under the dependent
 leg equivalence. -/
 private theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDiagram Leg S)
@@ -274,11 +256,16 @@ private theorem orderedDataEquiv_partner_componentOrderedLegEquiv (d : VertexDia
   let eG := orderedLegEquiv (Leg := Leg) d.vertexLabel
     (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)
   let eB := orderedLegEquiv (Leg := Leg) (d.restrictComponent B.2).vertexLabel (orders B)
+  have hleg (q : Lex (Σ i : Fin (B : Finset α).card,
+      Leg ((d.restrictComponent B.2).vertexLabel (orders B i)))) :
+      eG (d.componentOrderedLegEquiv orders shuffle ⟨B, q⟩) =
+        d.includeLeg (d.vertexGraph.componentPartitionOn.le B.2) (eB q) := by
+    obtain ⟨i, l⟩ := q
+    exact Sigma.ext (Finpartition.assembleOrder_apply_slot _ orders shuffle B i) (cast_heq _ _)
   change (d.pairing.transport eG).partner (d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩) =
     d.componentOrderedLegEquiv orders shuffle ⟨B, ((d.restrictComponent B.2).pairing.transport eB).partner p⟩
   apply eG.injective
-  simpa only [eG, eB, PairingOn.transport_partner, Equiv.apply_symm_apply,
-    d.orderedLegEquiv_componentOrderedLegEquiv] using
+  simpa only [PairingOn.transport_partner, Equiv.apply_symm_apply, hleg] using
     d.restrictComponent_partner B.2 (eB p)
 
 /-- Decompose normalized ordered pairs into the corresponding component-local pairs. -/
@@ -309,29 +296,6 @@ theorem componentOrderedPairEquiv_apply [∀ a, Fintype (Leg a)]
     (d.orderedDataEquiv_partner_componentOrderedLegEquiv orders shuffle)
     (d.componentOrderedLegEquiv_strictMono orders shuffle) B pr
 
-/-- Across distinct components, the order of legs is determined by the shuffled vertex slots. -/
-private theorem componentOrderedLegEquiv_lt_iff_slot_lt_of_ne
-    [∀ a, LinearOrder (Leg a)] (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle)
-    (B C : d.vertexGraph.componentPartitionOn.parts) (hBC : B ≠ C)
-    (p : Lex (Σ i : Fin (B : Finset α).card,
-      Leg ((d.restrictComponent B.2).vertexLabel (orders B i))))
-    (q : Lex (Σ i : Fin (C : Finset α).card,
-      Leg ((d.restrictComponent C.2).vertexLabel (orders C i)))) :
-    d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩ <
-        d.componentOrderedLegEquiv orders shuffle ⟨C, q⟩ ↔
-      shuffle.slotEquiv ⟨B, (ofLex p).1⟩ < shuffle.slotEquiv ⟨C, (ofLex q).1⟩ := by
-  have hne : shuffle.slotEquiv ⟨B, (ofLex p).1⟩ ≠
-      shuffle.slotEquiv ⟨C, (ofLex q).1⟩ :=
-    fun h => hBC (congrArg Sigma.fst (shuffle.slotEquiv.injective h))
-  rw [Sigma.Lex.lt_def]
-  change (shuffle.slotEquiv ⟨B, (ofLex p).1⟩ <
-      shuffle.slotEquiv ⟨C, (ofLex q).1⟩ ∨
-    ∃ h : shuffle.slotEquiv ⟨B, (ofLex p).1⟩ =
-      shuffle.slotEquiv ⟨C, (ofLex q).1⟩, _) ↔ _
-  simp [hne]
-
 /-- Every even local leg fiber contributes zero inter-component crossing parity.
 The global ordered pairing therefore has the parity of its component pairings. -/
 theorem orderedData_crossingCount_mod_two_eq_sum_components
@@ -361,8 +325,14 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
     (fun B => ofLex) ?_
     (fun B i => heven ((d.restrictComponent B.2).vertexLabel (orders B i)))
   intro B C hBC p q r hqr
-  rw [d.componentOrderedLegEquiv_lt_iff_slot_lt_of_ne orders shuffle C B hBC.symm q p,
-    d.componentOrderedLegEquiv_lt_iff_slot_lt_of_ne orders shuffle C B hBC.symm r p, hqr]
+  have hlt (x : Lex (Σ i : Fin (C : Finset α).card,
+      Leg ((d.restrictComponent C.2).vertexLabel (orders C i)))) :
+      d.componentOrderedLegEquiv orders shuffle ⟨C, x⟩ <
+          d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩ ↔
+        shuffle.slotEquiv ⟨C, (ofLex x).1⟩ < shuffle.slotEquiv ⟨B, (ofLex p).1⟩ := by
+    rw [Sigma.Lex.lt_def]
+    exact or_iff_left fun ⟨h, _⟩ => hBC (congrArg Sigma.fst (shuffle.slotEquiv.injective h.symm))
+  rw [hlt q, hlt r, hqr]
 
 /-- Restriction to a component preserves and reflects adjacency under
 the inclusion of its vertices. -/
