@@ -18,28 +18,19 @@ namespace InternalSpace
 
 noncomputable section
 
-/-- Diagonal spinor representative of an in-plane rotation through `angle`. -/
+/-- The phase representative `diag(1, exp(iθ))` of a rotation about the third axis.
+It differs from the determinant-one spinor by a global phase `exp(iθ/2)`,
+which cancels in conjugation. -/
 def inPlaneSpinRotation (angle : ℝ) : PauliMatrix :=
-  Matrix.diagonal ![1, (Real.cos angle : ℂ) + Complex.I * (Real.sin angle : ℂ)]
-
-private theorem inPlaneSpinRotation_phases_mul (angle : ℝ) :
-    ((Real.cos angle : ℂ) + Complex.I * (Real.sin angle : ℂ)) *
-      ((Real.cos angle : ℂ) - Complex.I * (Real.sin angle : ℂ)) = 1 := by
-  calc
-    _ = Complex.exp ((angle : ℂ) * Complex.I) *
-        Complex.exp (-(angle : ℂ) * Complex.I) := by
-      rw [mul_comm Complex.I (Real.sin angle : ℂ)]
-      simp only [Complex.ofReal_cos, Complex.ofReal_sin, Complex.cos_add_sin_I,
-        Complex.cos_sub_sin_I]
-    _ = 1 := by rw [← Complex.exp_add, neg_mul, add_neg_cancel, Complex.exp_zero]
+  Matrix.diagonal ![1, Complex.exp ((angle : ℂ) * Complex.I)]
 
 /-- The spinor rotations are mutual inverses. -/
 theorem inPlaneSpinRotation_mul_inverse (angle : ℝ) :
     inPlaneSpinRotation angle * inPlaneSpinRotation (-angle) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [inPlaneSpinRotation]
-  simpa [sub_eq_add_neg] using inPlaneSpinRotation_phases_mul angle
+  unfold inPlaneSpinRotation
+  rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_eq_one]
+  funext i
+  fin_cases i <;> simp [← Complex.exp_add, neg_mul]
 
 /-- Entrywise conjugation by the diagonal in-plane spinor multiplies each
 matrix entry by the corresponding left and right spinor phases.
@@ -68,21 +59,19 @@ theorem inPlaneSpinRotation_pauliBasis (axis : PauliAxis) (angle : ℝ) :
         ((Real.cos angle : ℂ) • pauliX + (Real.sin angle : ℂ) • pauliY)
         (-(Real.sin angle : ℂ) • pauliX + (Real.cos angle : ℂ) • pauliY)
         pauliZ := by
-  cases axis <;> simp only [pauliBasis, pauliAxisComponent]
-  case z =>
-    ext i j
-    by_cases hij : i = j
-    · subst j
-      exact inPlaneSpinRotation_conjugate_diagonal angle pauliZ i
-    · rw [inPlaneSpinRotation_conjugate_apply]
-      have hz : pauliZ i j = 0 := by
-        fin_cases i <;> fin_cases j <;> simp_all [pauliZ]
-      rw [hz, mul_zero, zero_mul]
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    rw [inPlaneSpinRotation_conjugate_diagonal]
+    cases axis <;> fin_cases i <;> simp [pauliAxisComponent, pauliBasis, pauliX, pauliY]
+  rw [inPlaneSpinRotation_conjugate_apply]
+  simp only [inPlaneSpinRotation, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+  fin_cases i <;> fin_cases j <;> try contradiction
   all_goals
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [inPlaneSpinRotation, pauliX, pauliY, smul_eq_mul] <;>
-      ring_nf <;> simp only [Complex.I_sq] <;> ring
+    cases axis <;> simp [pauliAxisComponent, pauliBasis, pauliX, pauliY, pauliZ, smul_eq_mul]
+    ring_nf
+    simp only [Complex.I_sq]
+    ring
 
 /-- Polar Pauli matrix with a single radial in-plane coefficient. -/
 def polarPauliMatrix (a b d : ℂ) (θ : ℝ) : PauliMatrix :=
