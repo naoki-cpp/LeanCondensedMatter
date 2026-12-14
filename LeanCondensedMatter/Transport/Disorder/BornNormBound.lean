@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Born
-import Mathlib.Tactic.GCongr
+import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -17,8 +17,10 @@ centered Born expansion is bounded by the *third absolute impurity norm moment*:
     ≤ |γ|⁻⁴ E[‖Vω‖³].
 ```
 
-This bound does not require small impurity potentials or convergence of a diagrammatic series,
-but is not uniform as `γ → 0`. In particular, it is not an AHE/DC transport limit.
+Use the resolvent identity of Piraud et al. (arXiv:1211.5872, Eq. (2)) without assuming
+convergence of the series in Eq. (3). The remainder retains an exact configuration
+resolvent, so vanishing odd impurity moments need not make it zero. This estimate
+requires no smallness assumption and is not uniform as `γ → 0`.
 -/
 
 namespace QuantumTheory.Transport
@@ -59,37 +61,27 @@ theorem norm_exactBornRemainder_le_thirdNormMoment
     fun ω => ensemble.configurationGreenOfRegulator energy regulator ω
   let remainder : Ω → H →L[ℂ] H :=
     fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
-  have hfree : ‖G₀‖ ≤ B := by
-    exact norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
-      energy regulator hregulator
-  have hconfig (ω : Ω) : ‖G ω‖ ≤ B := by
-    exact norm_resolvent_spectralParameterOfRegulator_le
-      (ensemble.configurationHamiltonian ω).1
-      (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
+  have hfree : ‖G₀‖ ≤ B :=
+    norm_resolvent_spectralParameterOfRegulator_le
+      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator
   have hpoint (ω : Ω) : ‖remainder ω‖ ≤ B ^ 4 * ‖V ω‖ ^ 3 := by
+    have hconfig : ‖G ω‖ ≤ B :=
+      norm_resolvent_spectralParameterOfRegulator_le
+        (ensemble.configurationHamiltonian ω).1
+        (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
+    have hleft : ‖G₀ * V ω‖ ≤ B * ‖V ω‖ := norm_mul_le_of_le hfree le_rfl
+    have hright : ‖V ω * G₀‖ ≤ ‖V ω‖ * B := norm_mul_le_of_le le_rfl hfree
     calc
-      ‖remainder ω‖ ≤
-          ‖G₀‖ * ‖V ω‖ * ‖G₀‖ * ‖V ω‖ * ‖G ω‖ * ‖V ω‖ * ‖G₀‖ := by
-            change ‖G₀ * V ω * G₀ * V ω * G ω * V ω * G₀‖ ≤ _
-            simpa only [List.prod_cons, List.prod_nil, List.map_cons, List.map_nil,
-              mul_one, mul_assoc] using
-              (List.norm_prod_le' (l := [G₀, V ω, G₀, V ω, G ω, V ω, G₀]) (by simp))
-      _ ≤ B * ‖V ω‖ * B * ‖V ω‖ * B * ‖V ω‖ * B := by
-        gcongr
-        exact hconfig ω
+      ‖remainder ω‖ = ‖(G₀ * V ω) * (G₀ * V ω) * G ω * (V ω * G₀)‖ := by
+        simp only [remainder, mul_assoc]
+      _ ≤ (B * ‖V ω‖) * (B * ‖V ω‖) * B * (‖V ω‖ * B) :=
+        norm_mul_le_of_le (norm_mul_le_of_le (norm_mul_le_of_le hleft hleft) hconfig) hright
       _ = B ^ 4 * ‖V ω‖ ^ 3 := by ring
-  change ‖ensemble.average remainder‖ ≤ B ^ 4 *
-    (∑ ω, ensemble.probability ω * ‖V ω‖ ^ 3)
-  calc
-    ‖ensemble.average remainder‖ ≤ ∑ ω, ensemble.probability ω * (B ^ 4 * ‖V ω‖ ^ 3) :=
-      LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
-        ensemble.probability_nonneg remainder _ hpoint
-    _ = B ^ 4 * (∑ ω, ensemble.probability ω * ‖V ω‖ ^ 3) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro ω _
-      ring
+  refine (LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
+    ensemble.probability_nonneg remainder _ hpoint).trans_eq ?_
+  unfold impurityThirdNormMoment
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun ω _ => mul_left_comm _ _ _
 
 /-- The exact quenched Green operator is within the third norm moment of its centered
 second-order Born approximation at every nonzero signed regulator. -/
