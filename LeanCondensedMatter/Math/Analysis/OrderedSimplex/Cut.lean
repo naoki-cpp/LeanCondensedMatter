@@ -36,7 +36,7 @@ private theorem aboveCutCount_le {n : ℕ} (c : ℝ) (σ : Fin n → ℝ) :
 private theorem aboveCutCount_eq_zero {n : ℕ} {c : ℝ} {σ : Fin n → ℝ}
     (h : ∀ i, σ i ≤ c) : orderedSimplexAboveCutCount c σ = 0 := by
   unfold orderedSimplexAboveCutCount
-  exact Finset.sum_eq_zero fun i _ => if_neg (not_lt_of_ge (h i))
+  exact Finset.sum_eq_zero fun i _ => by simp [not_lt_of_ge (h i)]
 
 private theorem aboveCutCount_cons {n : ℕ} (c t : ℝ) (σ : Fin n → ℝ) :
     orderedSimplexAboveCutCount c (Fin.cons t σ) =
@@ -64,9 +64,10 @@ private theorem measurableLocallyBounded_cut {n : ℕ} {f : (Fin n → ℝ) → 
   obtain ⟨C, hC, hb⟩ := hf.2 R hR
   refine ⟨C, hC, ?_⟩
   intro σ hσ
-  split_ifs
-  · exact hb σ hσ
-  · simpa using hC
+  change ‖if orderedSimplexAboveCutCount c σ = k then f σ else 0‖ ≤ C
+  by_cases hcount : orderedSimplexAboveCutCount c σ = k
+  · simpa [hcount] using hb σ hσ
+  · simpa [hcount] using hC
 
 /-- Integrate the first `k` latest coordinates above the cut `c`, and the
 remaining coordinates below it. Impossible counts contribute zero. This
@@ -129,7 +130,7 @@ theorem orderedSimplexIntegral_cut_eq (n k : ℕ) {c β : ℝ}
       rw [hlow]
       cases k with
       | zero =>
-          simp only [if_pos rfl, orderedSimplexCutIntegral]
+          simp only [ite_eq_left (rfl : (0 : ℕ) = 0), orderedSimplexCutIntegral]
           have hhigh : (∫ t in c..β, G t) = 0 := by
             calc
               _ = ∫ t in c..β, (0 : ℂ) := by
@@ -145,7 +146,7 @@ theorem orderedSimplexIntegral_cut_eq (n k : ℕ) {c β : ℝ}
               _ = 0 := by simp
           rw [hhigh, add_zero]
       | succ k =>
-          simp only [Nat.succ_ne_zero, if_false, zero_add, orderedSimplexCutIntegral]
+          simp only [Nat.succ_ne_zero, ite_false, zero_add, orderedSimplexCutIntegral]
           apply integral_congr_Ioo_of_le hcb
           intro t ht
           dsimp only [G, F]
@@ -201,8 +202,8 @@ theorem orderedSimplexIntegral_eq_sum_cut_of_eq (n : ℕ) {c β : ℝ}
   apply orderedSimplexIntegral_congr_of_strictAnti n β (hc.trans hcb)
   intro σ hanti hbound
   by_cases hcount : orderedSimplexAboveCutCount c σ = k
-  · simpa only [hcount, if_pos rfl] using h σ hanti hbound
-  · simp only [hcount, if_false]
+  · simpa [hcount] using h σ hanti hbound
+  · simp [hcount]
 
 end
 end intervalIntegral
