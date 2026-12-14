@@ -84,10 +84,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
       ρ = gibbsState hamiltonian β := by
   constructor
   · intro hfree
-    let σ := gibbsState hamiltonian β
     let d := eigenvectorFamily ρ.isTraceClass.isCompact
-    let h := fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a)
-    let Z := gibbsPartitionFunction hamiltonian β
     obtain ⟨hqsum, hpq, hpeierls⟩ :=
       (vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β).2.2 (by
         field_simp [hβ] at hfree
@@ -105,44 +102,18 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
           (exp_neg_beta_energy_le_gibbs_diagonal hamiltonian β v hv)
       · rw [htrace.traceNorm_eq_realTrace hpos]
         exact hqsum
-    have henergyEigen : ∀ a,
-        (hamiltonian.1 : H →ₗ[ℂ] H) (d a) = (h a : ℂ) • d a := by
-      intro a
-      apply (gibbs_peierls_bogoliubov_eq_iff_eigenvector
-        hamiltonian.1 hamiltonian.2 β hβ (d a) (hd_orth.1 a)).mp
-      have heqComplex :
-          (Real.exp (-β * h a) : ℂ) =
-            inner ℂ (gibbsOp hamiltonian β (d a)) (d a) := by
-        rw [← coe_diagonalExpectationValue
-          (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a)]
-        exact_mod_cast hpeierls a
-      simpa [h, gibbsOp] using heqComplex
-    have honFamily : ∀ a, ρ.op (d a) = σ.op (d a) := by
-      intro a
-      have hρ := apply_eigenvectorFamily ρ.isTraceClass.isCompact a
-      have hσ := gibbsState_apply_eigenvector hamiltonian β (henergyEigen a)
-      have hcoeffReal : a.1.1 = Z⁻¹ * Real.exp (-β * h a) := by
-        dsimp only [h, d, Z]
-        rw [hpq a, hpeierls a]
-        ring
-      have hcoeffComplex :
-          (a.1.1 : ℂ) = ((Z⁻¹ : ℝ) • (Real.exp (-β * h a) : ℂ)) := by
-        rw [Complex.real_smul]
-        exact_mod_cast hcoeffReal
-      calc
-        ρ.op (d a) = (a.1.1 : ℂ) • d a := hρ
-        _ = (((Z⁻¹ : ℝ) • (Real.exp (-β * h a) : ℂ)) • d a) := by
-          rw [hcoeffComplex]
-        _ = σ.op (d a) := by
-          simpa [σ, Z] using hσ.symm
-    have hspan_top : Submodule.span ℂ (Set.range d) = ⊤ :=
-      Submodule.orthogonal_eq_bot_iff.mp hcomplete
+    -- The saturating eigenfamily spans H, so compare the normalized weights on it.
     apply DensityOperator.ext
-    apply ContinuousLinearMap.ext_on
-      (Submodule.dense_iff_topologicalClosure_eq_top.mpr
-        (show (Submodule.span ℂ (Set.range d)).topologicalClosure = ⊤ from by simp [hspan_top]))
-    rintro _ ⟨a, rfl⟩
-    exact honFamily a
+    apply ContinuousLinearMap.coe_injective
+    apply LinearMap.ext_on_range (Submodule.orthogonal_eq_bot_iff.mp hcomplete)
+    intro a
+    have hdiag := congrArg Complex.ofReal (hpeierls a)
+    rw [coe_diagonalExpectationValue] at hdiag
+    have hE := (gibbs_peierls_bogoliubov_eq_iff_eigenvector
+      hamiltonian.1 hamiltonian.2 β hβ (d a) (hd_orth.1 a)).mp hdiag
+    refine (apply_eigenvectorFamily ρ.isTraceClass.isCompact a).trans
+      (Eq.trans ?_ (gibbsState_apply_eigenvector hamiltonian β hE).symm)
+    rw [hpq a, ← hpeierls a, div_eq_inv_mul, Complex.ofReal_mul, Complex.real_smul]
   · intro hρ
     rw [hρ]
     exact gibbsState_helmholtzFreeEnergy_eq hamiltonian β hβ
