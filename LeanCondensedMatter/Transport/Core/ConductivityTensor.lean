@@ -1,6 +1,5 @@
 import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -50,7 +49,6 @@ theorem hallComponent_self
     conductivity.hallComponent i i = 0 := by
   simp [hallComponent]
 
-
 /-- Symmetric component of the completed physical conductivity tensor. This is distinct from
 the symmetric part of a resistivity tensor, which is obtained only after tensor inversion. -/
 noncomputable def symmetricComponent
@@ -69,8 +67,7 @@ theorem hallComponent_swap
     (conductivity : ConductivityTensor ι) (i j : ι) :
     conductivity.hallComponent j i =
       -conductivity.hallComponent i j := by
-  unfold hallComponent
-  ring
+  rw [hallComponent, hallComponent, ← neg_div, neg_sub]
 
 /-- Longitudinal conductivity lies entirely in the symmetric projection. -/
 @[simp]
@@ -88,42 +85,30 @@ theorem component_eq_symmetricComponent_add_hallComponent
   unfold symmetricComponent hallComponent
   ring
 
-/-- A two-dimensional conductivity tensor invariant under planar rotations: its diagonal
-entries agree and its off-diagonal entries are opposite. This is a property of the
-completed conductivity, not an assumption about its microscopic response representation. -/
+/-- Planar isotropy under proper rotations permits a Hall term. Compare the in-plane block
+of the 4/m class in Seemann et al., arXiv:1507.04947, Eq. (43) and Table V. Neither a
+reflection nor time-reversal symmetry is imposed. -/
 def IsPlanarIsotropic (conductivity : ConductivityTensor (Fin 2)) : Prop :=
   conductivity.component 1 1 = conductivity.component 0 0 ∧
     conductivity.component 1 0 = -conductivity.component 0 1
 
 /-- The completed planar conductivity is invariant under the quarter-turn
 `R = [[0,-1],[1,0]]` acting on both its measured and source directions.
-The finite component sum is the `(R σ Rᵀ)ᵢⱼ = σᵢⱼ` condition, spelled out
-without converting the existing function-valued tensor to a new matrix type.
-This is a spatial-symmetry constraint, not a microscopic Kubo hypothesis or
-an assertion that the Hall component vanishes. -/
+This is `R σ Rᵀ = σ`; the inverse rotation in the index convention of Eq. (43)
+gives the same constraint because `Rᵀ = -R` for this planar quarter-turn. -/
 def IsQuarterTurnInvariant (conductivity : ConductivityTensor (Fin 2)) : Prop :=
   let R : Matrix (Fin 2) (Fin 2) ℂ := !![0, -1; 1, 0]
   ∀ i j : Fin 2,
     (∑ k : Fin 2, ∑ l : Fin 2,
       R i k * conductivity.component k l * R j l) = conductivity.component i j
 
-/-- Quarter-turn invariance is exactly the existing planar isotropy condition:
+/-- Quarter-turn invariance is exactly the planar isotropy condition:
 equal longitudinal components and antisymmetric off-diagonal components.
 The antisymmetric Hall response is permitted by this proper rotation. -/
 theorem isQuarterTurnInvariant_iff_isPlanarIsotropic
     (conductivity : ConductivityTensor (Fin 2)) :
     conductivity.IsQuarterTurnInvariant ↔ conductivity.IsPlanarIsotropic := by
-  constructor
-  · intro h
-    dsimp [IsQuarterTurnInvariant] at h
-    constructor
-    · simpa [Fin.sum_univ_two] using h 0 0
-    · simpa [Fin.sum_univ_two] using (h 1 0).symm
-  · rintro ⟨hdiag, hoffdiag⟩
-    dsimp [IsQuarterTurnInvariant]
-    intro i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Fin.sum_univ_two, hdiag, hoffdiag]
+  simp +contextual [IsQuarterTurnInvariant, IsPlanarIsotropic, Fin.sum_univ_two, neg_eq_iff_eq_neg]
 
 /-- Quarter-turn symmetry forces the symmetric xy conductivity to vanish,
 even though it does not force the full xy (Hall) component to vanish. -/
@@ -140,7 +125,6 @@ theorem longitudinal_zero_eq_one_of_isQuarterTurnInvariant
     (conductivity : ConductivityTensor (Fin 2))
     (h : conductivity.IsQuarterTurnInvariant) :
     conductivity.longitudinal 0 = conductivity.longitudinal 1 := by
-  change conductivity.component 0 0 = conductivity.component 1 1
   exact ((isQuarterTurnInvariant_iff_isPlanarIsotropic conductivity).mp h).1.symm
 
 /-- For a planar-isotropic tensor, the Hall projection equals the ordered xy component. -/
