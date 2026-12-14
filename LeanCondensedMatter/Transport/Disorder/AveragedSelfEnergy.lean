@@ -79,13 +79,9 @@ private theorem averagedGreenOfRegulator_antilipschitz
   have hdenomPos : 0 < |regulator| * ensemble.probability ω :=
     mul_pos (abs_pos.mpr hregulator) hprobability
   let Kreal : ℝ := ‖shift‖ ^ 2 / (|regulator| * ensemble.probability ω)
-  have hKnonneg : 0 ≤ Kreal := by
-    dsimp [Kreal]
-    exact div_nonneg (sq_nonneg _) hdenomPos.le
-  let K : NNReal := ⟨Kreal, hKnonneg⟩
-  refine ⟨K, ContinuousLinearMap.antilipschitz_of_bound averaged ?_⟩
+  refine ⟨⟨Kreal, div_nonneg (sq_nonneg _) hdenomPos.le⟩,
+    ContinuousLinearMap.antilipschitz_of_bound averaged ?_⟩
   intro v
-  change ‖v‖ ≤ (K : ℝ) * ‖averaged v‖
   change ‖v‖ ≤ Kreal * ‖averaged v‖
   by_cases hv : v = 0
   · simp [hv]
@@ -95,19 +91,10 @@ private theorem averagedGreenOfRegulator_antilipschitz
       spectralShift_mul_resolvent_spectralParameterOfRegulator
         (ensemble.configurationHamiltonian ω).1
         (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
-  have hshiftApply : shift (green v) = v := by
-    have h := congrArg (fun operator : H →L[ℂ] H => operator v) hleft
-    simpa using h
-  have hvLe : ‖v‖ ≤ ‖shift‖ * ‖green v‖ := by
-    calc
-      ‖v‖ = ‖shift (green v)‖ := by rw [hshiftApply]
-      _ ≤ ‖shift‖ * ‖green v‖ := ContinuousLinearMap.le_opNorm shift (green v)
-  have hvSqLe : ‖v‖ ^ 2 ≤ ‖shift‖ ^ 2 * ‖green v‖ ^ 2 := by
-    calc
-      _ ≤ (‖shift‖ * ‖green v‖) ^ 2 :=
-        (sq_le_sq₀ (norm_nonneg v)
-          (mul_nonneg (norm_nonneg shift) (norm_nonneg (green v)))).2 hvLe
-      _ = _ := by ring
+  have hvLe := shift.le_opNorm (green v)
+  rw [← mul_apply_eq_comp, hleft, one_apply_eq_self] at hvLe
+  have hvSqLe := pow_le_pow_left₀ (norm_nonneg v) hvLe 2
+  rw [mul_pow] at hvSqLe
   have hterm_nonneg (ξ : Ω) :
       0 ≤ ensemble.probability ξ *
         ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2 :=
@@ -120,34 +107,12 @@ private theorem averagedGreenOfRegulator_antilipschitz
       ensemble.probability ω * ‖green v‖ ^ 2 ≤
         ∑ ξ, ensemble.probability ξ *
           ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2 := by
-    simpa [green] using
-      (Finset.single_le_sum (fun ξ _ => hterm_nonneg ξ) (by simp) :
-        ensemble.probability ω *
-            ‖ensemble.configurationGreenOfRegulator energy regulator ω v‖ ^ 2 ≤ _)
-  have himAbs :
-      |(inner ℂ v (averaged v)).im| =
-        |regulator| *
-          ∑ ξ, ensemble.probability ξ *
-            ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2 := by
-    rw [show (inner ℂ v (averaged v)).im =
-        -regulator *
-          ∑ ξ, ensemble.probability ξ *
-            ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2 by
-      simpa [averaged] using
-        ensemble.im_inner_self_averagedGreenOfRegulator_apply
-          energy regulator hregulator v]
-    rw [abs_mul, abs_neg, abs_of_nonneg hsumNonneg]
-  have himLe :
-      |(inner ℂ v (averaged v)).im| ≤ ‖averaged v‖ * ‖v‖ := by
-    rw [mul_comm]
-    exact (Complex.abs_im_le_norm _).trans (norm_inner_le_norm _ _)
-  have hsumLe :
-      |regulator| *
-          ∑ ξ, ensemble.probability ξ *
-            ‖ensemble.configurationGreenOfRegulator energy regulator ξ v‖ ^ 2 ≤
-        ‖averaged v‖ * ‖v‖ := by
-    rw [← himAbs]
-    exact himLe
+    exact Finset.single_le_sum (fun ξ _ => hterm_nonneg ξ) (Finset.mem_univ ω)
+  have hsumLe := (Complex.abs_im_le_norm (inner ℂ v (averaged v))).trans
+    (norm_inner_le_norm _ _)
+  dsimp only [averaged] at hsumLe
+  rw [ensemble.im_inner_self_averagedGreenOfRegulator_apply energy regulator hregulator,
+    abs_mul, abs_neg, abs_of_nonneg hsumNonneg, mul_comm ‖v‖] at hsumLe
   have hcore :
       |regulator| * ensemble.probability ω * ‖v‖ ^ 2 ≤
         ‖shift‖ ^ 2 * (‖averaged v‖ * ‖v‖) := by
@@ -204,32 +169,13 @@ theorem isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator
         (ensemble.averagedGreenOfRegulator energy regulator)
         selfEnergy ↔
       selfEnergy = ensemble.exactSelfEnergyOfRegulator energy regulator hregulator := by
-  let hunit : IsUnit (ensemble.averagedGreenOfRegulator energy regulator) :=
-    ensemble.averagedGreenOfRegulator_isUnit energy regulator hregulator
-  let averagedInverse : H →L[ℂ] H := ↑(hunit.unit⁻¹)
-  let freeInverse : H →L[ℂ] H :=
-    algebraMap ℂ (H →L[ℂ] H) (spectralParameterOfRegulator energy regulator) -
-      ensemble.baseHamiltonian.1
-  change
-    IsSelfEnergy
-        (ensemble.freeGreenOfRegulator energy regulator)
-        (ensemble.averagedGreenOfRegulator energy regulator)
-        selfEnergy ↔
-      selfEnergy = freeInverse - averagedInverse
-  refine IsSelfEnergy.iff_eq_inverse_sub_inverse
-    (freeGreen := ensemble.freeGreenOfRegulator energy regulator)
-    (dressedGreen := ensemble.averagedGreenOfRegulator energy regulator)
-    (selfEnergy := selfEnergy)
-    (freeInverse := freeInverse)
-    (dressedInverse := averagedInverse) ?_ ?_ ?_ ?_
-  · simpa [freeInverse, FiniteDisorderEnsemble.freeGreenOfRegulator] using
-      spectralShift_mul_resolvent_spectralParameterOfRegulator
-        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator
-  · simpa [freeInverse, FiniteDisorderEnsemble.freeGreenOfRegulator] using
-      resolvent_spectralParameterOfRegulator_mul_spectralShift
-        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator
-  · simpa [averagedInverse] using hunit.val_inv_mul
-  · simpa [averagedInverse] using hunit.mul_val_inv
+  have hunit := ensemble.averagedGreenOfRegulator_isUnit energy regulator hregulator
+  exact IsSelfEnergy.iff_eq_inverse_sub_inverse
+    (spectralShift_mul_resolvent_spectralParameterOfRegulator
+      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator)
+    (resolvent_spectralParameterOfRegulator_mul_spectralShift
+      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator)
+    hunit.val_inv_mul hunit.mul_val_inv
 
 /-- The canonical exact finite-disorder self-energy satisfies the exact two-sided Dyson relation at
 any nonzero signed regulator. -/
@@ -239,10 +185,8 @@ theorem exactSelfEnergyOfRegulator_isSelfEnergy
       (ensemble.freeGreenOfRegulator energy regulator)
       (ensemble.averagedGreenOfRegulator energy regulator)
       (ensemble.exactSelfEnergyOfRegulator energy regulator hregulator) := by
-  apply (ensemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator
-    energy regulator hregulator
-    (ensemble.exactSelfEnergyOfRegulator energy regulator hregulator)).2
-  rfl
+  exact (ensemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator
+    energy regulator hregulator _).2 rfl
 
 end FiniteDisorderEnsemble
 
