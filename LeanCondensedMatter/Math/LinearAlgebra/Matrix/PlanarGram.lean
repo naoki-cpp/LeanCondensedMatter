@@ -89,16 +89,8 @@ theorem gram_basisSwap_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     (hSymm : G 0 1 = G 1 0) :
     (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0];
       A.transpose * G * A = G) ↔ G 0 0 = G 1 1 := by
-  constructor
-  · intro hInv
-    dsimp at hInv
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using
-      congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv.symm
-  · intro hDiag
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
+  rw [← Matrix.ext_iff]
+  simp [Fin.forall_fin_two, Matrix.mul_apply, Fin.sum_univ_two, ← hSymm, eq_comm (a := G 1 1)]
 
 /-- For an integral reflection fixing the first primitive vector,
 Gram preservation forces twice the off-diagonal coefficient to be an
@@ -171,18 +163,10 @@ theorem gram_shiftedConventionalCell_diagonal_iff
      S.transpose * G * S =
        !![G 0 0, 0; 0, 4 * G 1 1 - G 0 0]) ↔
       2 * G 0 1 = G 0 0 := by
-  constructor
-  · intro h
-    dsimp at h
-    have h01 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
-    linarith
-  · intro hEdge
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
+  rw [← Matrix.ext_iff]
+  simp only [Fin.forall_fin_two]
+  constructor <;> intro h <;> split_ands <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm] at h ⊢ <;> linarith
 
 /-- A determinant-minus-one integral Gram symmetry fixing the first vector of
 a Gauss-reduced basis has shear coefficient between minus one and one.
@@ -226,18 +210,10 @@ theorem gram_sumDiff_diagonal_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
      S.transpose * G * S =
        !![2 * (G 0 0 + G 0 1), 0;
           0, 2 * (G 0 0 - G 0 1)]) ↔ G 0 0 = G 1 1 := by
-  constructor
-  · intro h
-    dsimp at h
-    have h01 := congrArg
-      (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
-    linarith
-  · intro hDiag
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two] <;> linarith
+  rw [← Matrix.ext_iff]
+  simp only [Fin.forall_fin_two]
+  constructor <;> intro h <;> split_ands <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm] at h ⊢ <;> linarith
 
 end
 

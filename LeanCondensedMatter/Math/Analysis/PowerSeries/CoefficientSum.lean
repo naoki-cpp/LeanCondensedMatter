@@ -84,33 +84,22 @@ theorem coefficientSum_C_mul (f : R⟦X⟧) (x c : R) :
 theorem hasSum_coefficientSum_X_mul (f : R⟦X⟧) (x : R) {a : R}
     (hf : HasSum (fun n : ℕ => PowerSeries.coeff n f * x ^ n) a) :
     HasSum (fun n : ℕ => PowerSeries.coeff n (PowerSeries.X * f) * x ^ n) (x * a) := by
-  let g : ℕ → R := fun n => PowerSeries.coeff n (PowerSeries.X * f) * x ^ n
-  have hshift : HasSum (fun n : ℕ => g (n + 1)) (a * x) := by
-    simpa only [g, PowerSeries.coeff_succ_X_mul, pow_succ, ← mul_assoc] using hf.mul_right x
-  have hfull : HasSum g (a * x + ∑ n ∈ Finset.range 1, g n) :=
-    (hasSum_nat_add_iff (f := g) 1).mp hshift
-  have hzero : g 0 = 0 := by
-    simp only [g, PowerSeries.coeff_zero_X_mul, zero_mul]
-  rw [Finset.sum_range_one, hzero, add_zero, mul_comm a x] at hfull
-  exact hfull
+  rw [← hasSum_nat_add_iff' 1, mul_comm x a]
+  simpa only [Finset.sum_range_one, PowerSeries.coeff_zero_X_mul, zero_mul, sub_zero,
+    PowerSeries.coeff_succ_X_mul, pow_succ, ← mul_assoc] using hf.mul_right x
 
 /-- Multiplication by X commutes with the total coefficientwise sum: its zero constant
 coefficient permits an unconditional shift of the series. -/
 theorem coefficientSum_X_mul (f : R⟦X⟧) (x : R) :
     coefficientSum (PowerSeries.X * f) x = x * coefficientSum f x := by
-  have hshift :
-      (∑' n : ℕ, PowerSeries.coeff (n + 1) (PowerSeries.X * f) * x ^ (n + 1)) =
-        ∑' n : ℕ, PowerSeries.coeff n (PowerSeries.X * f) * x ^ n := by
-    apply Nat.succ_injective.tsum_eq
-      (f := fun n : ℕ => PowerSeries.coeff n (PowerSeries.X * f) * x ^ n)
-    intro n hn
-    cases n with
-    | zero => exact (hn (by simp only [PowerSeries.coeff_zero_X_mul, zero_mul])).elim
-    | succ n => exact ⟨n, rfl⟩
   unfold coefficientSum
-  rw [← hshift]
-  simp_rw [PowerSeries.coeff_succ_X_mul, pow_succ, ← mul_assoc]
-  rw [tsum_mul_right, mul_comm]
+  rw [← Nat.succ_injective.tsum_eq
+    (f := fun n : ℕ => PowerSeries.coeff n (PowerSeries.X * f) * x ^ n) ?_]
+  · simp_rw [PowerSeries.coeff_succ_X_mul, pow_succ, ← mul_assoc]
+    rw [tsum_mul_right, mul_comm]
+  · rintro (_ | n) hn
+    · exact (hn (by simp)).elim
+    · exact ⟨n, rfl⟩
 
 /-- The unit formal power series evaluates to one. -/
 theorem coefficientSum_one (x : R) :
