@@ -92,7 +92,7 @@ This Cartesian labeling does not identify the crystal orbital fiber or the paper
 ### Missing orbital-to-band bridge
 
 The [atomic orbital roadmap](atomic-orbitals.md) specifies the local basis.
-The finite-range Bloch transform is available. Deriving this particular
+The finite-support algebraic Fourier intertwining theorem for finite-range hopping is available. It does not provide a unitary Fourier transform or a direct-integral decomposition of a completed Hilbert space. Deriving this particular
 `H(k)` still requires the following inputs and proofs.
 
 1. An explicitly labeled local orbital fiber (`d_xy`, `d_yz`, `d_zx`) at each
@@ -241,13 +241,13 @@ spin-1 orbital module proves matrix and conditional-rate identities, but does
 not supply a Keldysh lesser Green function, a model-specific Born self-energy,
 or the multipolar kinetic closure.
 `Crystal.AtomicConfiguration` supplies site/species geometry;
-`Crystal.Brillouin` supplies the Bloch phase; use Mathlib's additive quotient for the Brillouin quotient.
+`Crystal.Brillouin` supplies the angular-wave-vector Bloch character; use Mathlib's additive quotient for the Brillouin quotient. No Brillouin-cell geometry or completed Fourier decomposition is supplied by that phase theorem.
 `Crystal.OrbitalBloch` defines `periodicBlochMatrix` in the cell convention,
 proves reciprocal periodicity and Hermiticity under reverse adjoint pairing,
 and gives the linear-map intertwining theorem `cellFourier_comp_orbitalHopping`
 on finite-support states. For [position-embedded phases](https://arxiv.org/pdf/2106.03595#page=8),
 `embeddedBlochEntry_add` proves the shift factor `exp(i G · (δ_b − δ_a))` entrywise.
-A separate embedded matrix, the local `t₂g` basis and physical `l = 2` compression remain open.
+The finite-support Fourier evaluation uses `exp(-i k·x)` and the hopping symbol uses `exp(+i k·R)` for a term moving a ket from cell `x` to `x - R`. An embedded matrix and its unitary covariance, completed Fourier/Plancherel theory, the local `t₂g` basis and physical `l = 2` compression remain separate tasks. The entrywise shift identity alone does not identify Berry connections or band observables.
 
 The explicit six-direction cubic scattering benchmark in
 [`Models/OrbitalRelaxation/OctahedralScattering.lean`](../../LeanCondensedMatter/Models/OrbitalRelaxation/OctahedralScattering.lean)
