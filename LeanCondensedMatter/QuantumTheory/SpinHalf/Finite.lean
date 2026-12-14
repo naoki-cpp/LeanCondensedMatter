@@ -1,7 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.QuantumTheory.LocalizedSpin
 import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -71,16 +70,12 @@ theorem spinDot_eq_exchange (hbar : ℝ) (i j : Site) (hij : i ≠ j) :
     spinDot hbar i j = ((hbar : ℂ) ^ 2 / 4) •
       (2 • (exchange i j).toLinearMap - LinearMap.id) := by
   ext ψ c
-  have hswap : c ∘ Equiv.swap i j = Function.update (Function.update c j (c i)) i (c j) :=
-    Equiv.comp_swap_eq_update i j c
+  have hswap := Equiv.comp_swap_eq_update i j c
   have hui := Function.update_eq_self i c
   have huj := Function.update_eq_self j c
-  generalize hci : c i = si
-  generalize hcj : c j = sj
-  fin_cases si <;> fin_cases sj
+  have spin_cases : ∀ s : Fin 2, s = 0 ∨ s = 1 := by decide
+  rcases spin_cases (c i) with hci | hci <;> rcases spin_cases (c j) with hcj | hcj
   all_goals
-    first | change c i = 0 at hci | change c i = 1 at hci
-    first | change c j = 0 at hcj | change c j = 1 at hcj
     simp only [hci, hcj] at hui huj hswap
     simp [spinDot, atSite, exchange_apply, InternalSpace.pauliX, InternalSpace.pauliY,
       InternalSpace.pauliZ, Fin.sum_univ_two, hij.symm, hci, hcj,
@@ -94,10 +89,8 @@ def polarized : LocalizedSpin.State 1 Site := EuclideanSpace.single (fun _ => 0)
 
 theorem norm_polarized : ‖polarized (Site := Site)‖ = 1 := by simp [polarized]
 
-theorem exchange_polarized (i j : Site) : exchange i j polarized = polarized := by
-  change LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ _ (EuclideanSpace.single _ _) = _
-  rw [LinearIsometryEquiv.piLpCongrLeft_single]
-  rfl
+theorem exchange_polarized (i j : Site) : exchange i j polarized = polarized :=
+  EuclideanSpace.piLpCongrLeft_single (exchangeConfiguration i j) (fun _ => 0) (1 : ℂ)
 
 /-- The configuration with just site `i` reversed from the polarized reference. -/
 def oneDown (i : Site) : LocalizedSpin.Configuration 1 Site := Pi.single i 1
@@ -114,8 +107,8 @@ def oneMagnonKet (i : Site) : LocalizedSpin.State 1 Site := EuclideanSpace.singl
 
 theorem exchange_oneMagnonKet (i j k : Site) :
     exchange i j (oneMagnonKet k) = oneMagnonKet (Equiv.swap i j k) := by
-  change LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ _ (EuclideanSpace.single _ _) = _
-  rw [LinearIsometryEquiv.piLpCongrLeft_single]
+  unfold exchange oneMagnonKet
+  rw [EuclideanSpace.piLpCongrLeft_single]
   congr 1
   ext l
   simp [exchangeConfiguration, oneDown, Pi.single_apply, Equiv.swap_apply_eq_iff]
@@ -125,9 +118,8 @@ def oneMagnonEmbedding : EuclideanSpace ℂ Site →ₗᵢ[ℂ] LocalizedSpin.St
   let b := EuclideanSpace.basisFun Site ℂ
   (b.toBasis.constr ℂ oneMagnonKet).isometryOfOrthonormal (v := b.toBasis)
     (by rw [OrthonormalBasis.coe_toBasis]; exact b.orthonormal) (by
-      rw [show (b.toBasis.constr ℂ oneMagnonKet) ∘ b.toBasis = oneMagnonKet from
-        funext (b.toBasis.constr_basis ℂ oneMagnonKet)]
-      exact EuclideanSpace.orthonormal_single.comp oneDown oneDown_injective)
+      simpa only [Function.comp_def, Module.Basis.constr_basis, oneMagnonKet] using
+        EuclideanSpace.orthonormal_single.comp oneDown oneDown_injective)
 
 theorem oneMagnonEmbedding_apply (ψ : EuclideanSpace ℂ Site) :
     oneMagnonEmbedding ψ = ∑ i, ψ i • oneMagnonKet i := by
