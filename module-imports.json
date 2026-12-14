@@ -85,7 +85,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.Symmetry"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Crystal",

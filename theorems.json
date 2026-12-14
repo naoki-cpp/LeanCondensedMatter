@@ -59176,7 +59176,6 @@
       "QuantumTheory.LinearResponse.finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_limits"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.hasAdiabaticRemovalLimit_lehmannTerm",
       "QuantumTheory.LinearResponse.hasStaticLimit_lehmannTerm",
       "QuantumTheory.LinearResponse.hasStaticLimit_lehmannTerm_zero_rate",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Limits.0.QuantumTheory.LinearResponse.eventually_hasAdiabaticRemovalLimit_finset_frequencyTerm"
@@ -59604,10 +59603,10 @@
       "Quot.sound",
       "propext"
     ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "soleCompiledConsumerPrivate": true,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "retainedNeedsReview": false,
+    "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.LinearResponse.hasAdiabaticRemovalLimit_lehmannTerm",
@@ -59617,7 +59616,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.finset_frequencyTerm_has_both_local_iterated_limits",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Limits.0.QuantumTheory.LinearResponse.eventually_hasAdiabaticRemovalLimit_finset_frequencyTerm"
     ],
     "dependencies": [
@@ -59627,10 +59625,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.finset_frequencyTerm_has_both_local_iterated_limits",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Limits.0.QuantumTheory.LinearResponse.eventually_hasAdiabaticRemovalLimit_finset_frequencyTerm"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
