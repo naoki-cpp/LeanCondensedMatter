@@ -719,7 +719,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.inner_completedCreateField_vacuum` — Identifies the vacuum-created one-particle sector isometrically by recovering the full complex inner product.
 - `SecondQuantization.Fermionic.lie_totalNumberOperator_annihilate` — Exposes the negative unit charge of annihilation as a total-number commutator for operator calculations.
 - `SecondQuantization.Fermionic.lie_totalNumberOperator_create` — Exposes the positive unit charge of creation as a total-number commutator for operator calculations.
-- `SecondQuantization.Fermionic.norm_completedCreateField_le` — Bounds the operator norm of a completed creation field by the one-particle norm independently of support size.
+- `SecondQuantization.Fermionic.norm_completedCreateField` — Identifies the completed creation-field norm with the one-particle norm, attained on the vacuum independently of support size.
 - `SecondQuantization.Fermionic.tendsto_completedModeTruncation` — Establishes strong convergence along the directed net of finite mode sets without requiring a countable exhaustion.
 
 - `Combinatorics.FamilySlotShuffleTo.ambientRelabel_owner` — Identifies the owner of an ambient slot after passing between two family shuffles.
