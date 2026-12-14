@@ -73,24 +73,11 @@ theorem finiteGibbsExpectation_peel_indexed (energy : Config → ℝ) (β q1 : �
     have h := tsumTrace_diagonalEvolution_comp_peel energy β q1 ζ C1 l hC1
       hcomm Summable.of_finite Summable.of_finite
     simp only [tsumTrace_eq_traceFock] at h
-    have hZ := traceFock_diagonalEvolution_ne_zero energy β
-    have hne' : (1 : ℂ) - ζ ^ l.length * Complex.exp ((β * q1 : ℝ) : ℂ) ≠ 0 := by
-      rwa [mul_comm β q1]
-    simp only [finiteGibbsExpectation_eq_trace_div]
-    field_simp [hZ, hne']
-    linear_combination (norm := ring_nf) h
+    apply (eq_div_iff hne).2
+    rw [finiteGibbsExpectation_eq_trace_div, finiteGibbsExpectation_eq_trace_div,
+      mul_comm, ← mul_div_assoc, h]
   rw [hpeel]
-  apply congrArg (fun x : ℂ =>
-    x / (1 - ζ ^ l.length * Complex.exp ((q1 * β : ℝ) : ℂ)))
-  change (finiteGibbsExpectationLinearMap energy β)
-    (ScalarExchange.peelSum Prod.fst Prod.snd ζ l) = _
-  rw [ScalarExchange.peelSum, map_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  simpa only [finiteGibbsExpectation, smul_smul, smul_eq_mul, mul_assoc] using
-    (finiteGibbsExpectationLinearMap energy β).map_smul
-      (ζ ^ (j : ℕ) * (l[(j : ℕ)]'j.isLt).2)
-      (List.prod ((l.eraseIdx j).map Prod.fst))
+  simp only [finiteGibbsExpectation, ScalarExchange.peelSum, map_sum, map_smul, smul_eq_mul]
 
 /-- The genuine normalized 4-point Bloch–de Dominicis expansion. -/
 theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ)
@@ -112,9 +99,7 @@ theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ
           finiteGibbsExpectation energy β (C2 * C4) +
         finiteGibbsExpectation energy β (C1 * C4) *
           finiteGibbsExpectation energy β (C2 * C3) := by
-  have hζ3 : ζ ^ 3 = ζ := by
-    have h32 : ζ ^ 3 = ζ ^ 2 * ζ := by ring
-    rw [h32, hζ2, one_mul]
+  have hζ3 : ζ ^ 3 = ζ := by rw [pow_succ, hζ2, one_mul]
   have h4 :
     finiteGibbsExpectation energy β (C1 * (C2 * (C3 * C4))) =
       (c12 * finiteGibbsExpectation energy β (C3 * C4) +
@@ -136,13 +121,9 @@ theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ
       List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
       add_assoc] using hpeel
   rw [hζ3, hζ2] at h4
-  have h12 := finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q1 ζ c12 C1 C2 hC1
-    hcomm12 hne
-  have h13 := finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q1 ζ c13 C1 C3 hC1
-    hcomm13 hne
-  have h14 := finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q1 ζ c14 C1 C4 hC1
-    hcomm14 hne
-  rw [h4, h12, h13, h14]
+  have pair := fun c B h =>
+    finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q1 ζ c C1 B hC1 h hne
+  rw [h4, pair c12 C2 hcomm12, pair c13 C3 hcomm13, pair c14 C4 hcomm14]
   field_simp
 
 end
