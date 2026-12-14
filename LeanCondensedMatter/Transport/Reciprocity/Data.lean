@@ -15,10 +15,10 @@ no same-label pairing of energy eigenvectors. The induced action on
 observables can be involutive even if the antiunitary on state vectors
 has square minus the identity.
 
-The ordinary finite trace gives the physical equilibrium expectation.
-Kubo reciprocity is derived from antiunitary conjugation of correlations,
-stationarity of the density matrix, and Hermiticity of the observables.
-No DC, infinite-time, or thermodynamic limit is claimed.
+The ordinary finite trace gives the equilibrium expectation. These data
+impose no observation-time or DC limit. The Kubo results distinguish
+finite-time conductivity with an independent contact from infinite-time
+displacement response at positive switching rate.
 -/
 
 namespace QuantumTheory.Transport

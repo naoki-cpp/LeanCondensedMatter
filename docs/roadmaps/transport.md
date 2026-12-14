@@ -69,9 +69,16 @@ The existing displacement-response integration-by-parts identity cancels the
 contact boundary and yields signed reciprocity at positive switching rate and
 infinite observation time. No independent contact covariance is needed in this
 case. Symmetric position/spin or position/orbital displacement gives the proper
-current. The displacement parity product fixes the sign; model-specific
-realizations of the force and displacement are still required. The finite-time restriction
-applies to the family with independent contacts, not to this displacement theorem.
+current. In the spin/charge convention of
+[Shi et al., Eqs. (5), (7)–(8)](https://arxiv.org/pdf/cond-mat/0503505#page=2),
+spin displacement is odd and charge displacement is even. At a control fixed by
+time reversal, the spin-current response to an electric field is therefore
+the **negative transpose** of the charge-current response to the conjugate spin
+force. This sign concerns displacement derivatives, not a conventional spin
+current chosen independently of its force. Model-specific identifications are
+still required. The two-site theorem `orbitalChargeForceResponse_eq_neg_reverse`
+tests the same parity product, not a transverse Hall coefficient.
+
 The `OperatorAlgebra.Conjugation.Antiunitary` module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
 a Mathlib conjugate-linear isometric equivalence and proves the algebraic,
 and finite-dimensional exponential transformation laws without imposing a
