@@ -250,7 +250,6 @@ using a zero-consumer signal as grounds for changing its retention.
   reassembly for arbitrary dependent leg types; the quartic equivalence is transported from the general
   component decomposition.
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentDiagramLeg_restrictComponent_pairing_partner` — Component-local pairing partners intertwine with ambient partners through the canonical leg inclusion.
-- `SecondQuantization.Common.ExternalInsertionDiagram.externalBearingDiagram_partner` — Partner-map compatibility of the canonical external-bearing restriction and ambient pairing, for arbitrary external arity and without mutual external connectivity.
 - `SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport` — finite-order
   support/reachability theorem for Dyson coefficients, independently useful beyond the continuity
   proof that currently retains it.
@@ -533,7 +532,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create` — orthonormal-basis adjointness of the finite-Hilbert realizations of creation and annihilation, a substantive operator-theoretic endpoint used by the isometry construction.
 - `SecondQuantization.Common.externalInsertionLegCongr_externalLeg` — Interaction-slot relabeling fixes each external leg.
 - `SecondQuantization.Common.externalInsertionLegCongr_interactionLeg` — Interaction-slot relabeling preserves the local leg number.
-- `SecondQuantization.Common.supportSlotVertexEquiv_inl` — Canonical evaluation of the general slot-splitting vertex equivalence on the external-bearing side.
 
 - `SecondQuantization.Common.externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal` — Reassembled mixed pairing equals the split pairing of the external sector and the ordered vacuum sector for arbitrary external arity; this retains the pairing transport identity without a chamber restriction.
 - `SecondQuantization.Common.externalInsertionSlotLegSplitting_right_orderedMixedPosition` — Identifies the ambient mixed position of each ordered vacuum leg for arbitrary external arity.
@@ -576,8 +574,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `PolarRadialKernels.integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second` — Integrated first-harmonic recurrence for arbitrary radial weights, retaining the zero-argument case and finite cutoff without dividing by the Fourier argument.
 - `QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature` — Model-level identification of the isolated, unweighted ordered interband pole integral limit with the Berry-curvature coefficient under the explicit nondegeneracy and window hypotheses; not a full conductivity limit.
 - `QuantumTheory.im_inner_self_resolvent_apply` — Imaginary-part identity for the resolvent quadratic form of a bounded self-adjoint operator at any nonreal spectral parameter; the signed regulator and finite disorder ensemble are downstream applications.
-- `SecondQuantization.Common.externalInsertionSlotLegSplitting_left_strictMono` — Order preservation of the canonical external-support inclusion into the flattened fixed-order slot array; needed independently of any chosen pairing or sign.
-- `SecondQuantization.Common.externalInsertionSlotLegSplitting_orderedRight_strictMono` — Order preservation of the canonically enumerated vacuum-sector inclusion into the flattened ambient slot array; complements the external-support inclusion.
 
 - `Algebra.mul_sum_inv_smul_eq_one_of_diagonal_action` — Constructs a right inverse from a complete diagonal action in a semiring without requiring subtraction or spectral theory.
 - `Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action` — Provides a finite algebraic resolvent expansion for transport without orthogonality or topology.

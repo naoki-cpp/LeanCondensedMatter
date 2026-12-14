@@ -88,44 +88,6 @@ theorem externalInsertionSlotLegSplitting_orderedRight_apply
     _ = _ := externalInsertionSlotLegSplitting_right_interaction
       (E := E) (Finset.subset_univ T) _ _
 
-/-- The external-support side of the canonical fixed slot splitting preserves the
-flattened order: external legs stay first, and the increasing support vertices retain
-the order of their four local legs. -/
-theorem externalInsertionSlotLegSplitting_left_strictMono
-    {E N : ℕ} (T : Finset (Fin N)) :
-    StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
-      externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inl p)) := by
-  refine externalInsertionLegMap_strictMono
-    (E := E) (E' := E) (T := T) (S := (Finset.univ : Finset (Fin N)))
-    (Finset.subset_univ T) _ id (fun _ _ h => h) ?_ ?_
-  · intro e
-    exact externalInsertionSlotLegSplitting_external (E := E) (Finset.subset_univ T) e
-  · intro v l
-    exact externalInsertionSlotLegSplitting_left_interaction (E := E)
-      (Finset.subset_univ T) v l
-
-/-- The canonically ordered vacuum-sector legs retain their flat order when inserted
-into the ambient fixed-order external-insertion leg array. -/
-theorem externalInsertionSlotLegSplitting_orderedRight_strictMono
-    {E N : ℕ} (T : Finset (Fin N)) :
-    let S := (Finset.univ : Finset (Fin N)) \ T
-    StrictMono (fun p : Fin (2 * (2 * S.card)) =>
-      externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p)) := by
-  intro S p q hpq
-  change externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p) <
-    externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr q)
-  rw [externalInsertionSlotLegSplitting_orderedRight_apply (E := E) T p,
-    externalInsertionSlotLegSplitting_orderedRight_apply (E := E) T q,
-    externalInsertionInteractionLeg_lt_iff]
-  have hlex := (FiniteIndex.blockEquiv_lt_iff
-    (show 2 * (2 * S.card) = S.card * 4 by omega) p q).mp hpq
-  rcases hlex with hv | ⟨h, hl⟩
-  · exact Or.inl ((S.orderIsoOfFin rfl).strictMono hv)
-  · refine Or.inr ⟨?_, hl⟩
-    apply Subtype.ext
-    exact congrArg (fun i => ((S.orderIsoOfFin rfl) i).1) h
-
 /-- The slot split with the vacuum legs indexed by their incident vertices.
 The external sector retains its existing atomic coordinates. -/
 noncomputable def externalInsertionDependentSlotLegSplitting
@@ -136,25 +98,6 @@ noncomputable def externalInsertionDependentSlotLegSplitting
       (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).symm)).trans
     (externalInsertionSlotLegSplitting (E := E) h)
 
-universe u
-
-/-- A binary leg family is a disjoint sum of its two native leg types. -/
-private def slotSplitLegTag (α β : Type u) :
-    (Σ b : Bool, if b then β else α) ≃ α ⊕ β where
-  toFun
-    | ⟨false, i⟩ => Sum.inl i
-    | ⟨true, i⟩ => Sum.inr i
-  invFun
-    | Sum.inl i => ⟨false, i⟩
-    | Sum.inr i => ⟨true, i⟩
-  left_inv := by rintro ⟨b, i⟩; cases b <;> rfl
-  right_inv := by rintro (i | i) <;> rfl
-
-private def slotSplitPairings {α β : Type u} (P : PairingOn α) (Q : PairingOn β) :
-    ∀ b : Bool, PairingOn (if b then β else α)
-  | false => P
-  | true => Q
-
 /-- Reconstruct an external-insertion diagram from an external-bearing piece and a quartic
 complementary piece. -/
 noncomputable def ExternalInsertionDiagram.ofSlotSplit
@@ -162,13 +105,11 @@ noncomputable def ExternalInsertionDiagram.ofSlotSplit
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertion.assembleFamily
-    ((externalInsertionDependentSlotLegSplitting (E := E) h).symm.trans
-      (slotSplitLegTag _ _).symm)
-    ext.externalLabel
+  ExternalInsertionDiagram.ofData ext.externalLabel
     (fun v => if hv : (v : Fin N) ∈ T then ext.vertexLabel ⟨v, hv⟩
       else vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩)
-    (slotSplitPairings ext.pairing vac.pairing)
+    (PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E) h)
+      ext.pairing vac.pairing)
 
 /-- Reassembly retains the external labels of the external-bearing piece. -/
 @[simp]
@@ -186,20 +127,8 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairing
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =
       PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E) h)
-        ext.pairing vac.pairing := by
-  simp only [ExternalInsertionDiagram.ofSlotSplit, ExternalInsertion.assembleFamily,
-    ExternalInsertionDiagram.ofData_pairing]
-  apply PairingOn.ext
-  apply Equiv.ext
-  intro p
-  obtain ⟨x, rfl⟩ := (externalInsertionDependentSlotLegSplitting (E := E) h).surjective p
-  cases x with
-  | inl i =>
-      rw [PairingOn.ofSplit_partner_inl, PairingOn.transport_partner]
-      simp [slotSplitLegTag, slotSplitPairings]
-  | inr i =>
-      rw [PairingOn.ofSplit_partner_inr, PairingOn.transport_partner]
-      simp [slotSplitLegTag, slotSplitPairings]
+        ext.pairing vac.pairing :=
+  ExternalInsertionDiagram.ofData_pairing _ _ _
 
 
 theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem
