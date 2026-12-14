@@ -1,8 +1,8 @@
 import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import LeanCondensedMatter.Math.Geometry.SiteCoordinates
 import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 set_option linter.style.header false
 
@@ -66,49 +66,31 @@ theorem lie_position_momentum_of_translationCovariance
     (hcov : ∀ (t : ℝ) (ψ : D), X (U t ψ) =
       U t (X ψ) + ((t : ℂ) * (c : ℂ)) • U t ψ) :
     ⁅X, P⁆ = (Complex.I * (ℏ : ℂ) * (c : ℂ)) • LinearMap.id := by
-  let k : ℂ := -(Complex.I / (ℏ : ℂ))
-  have hn : (ℏ : ℂ) ≠ 0 := by exact_mod_cast hℏ
-  have hk : (Complex.I * (ℏ : ℂ)) * k = 1 := by
-    dsimp only [k]
-    field_simp
-    simp [Complex.I_sq]
   have hinner (φ ψ : D) :
       HasDerivAt (fun t : ℝ => inner ℂ (j φ) (j (U t ψ)))
-        (k * inner ℂ (j φ) (j (P ψ))) 0 := by
+        ((-(Complex.I / (ℏ : ℂ))) • inner ℂ (j φ) (j (P ψ))) 0 := by
     have hd := (hasDerivAt_const (0 : ℝ) (j φ)).inner ℂ (hP ψ)
-    simpa only [inner_smul_right, inner_zero_left, add_zero] using hd
+    simpa only [inner_smul_right, inner_zero_left, add_zero, smul_eq_mul] using hd
   apply LinearMap.ext
   intro ψ
   change X (P ψ) - P (X ψ) = (Complex.I * (ℏ : ℂ) * (c : ℂ)) • ψ
   let z := X (P ψ) - P (X ψ) - (Complex.I * (ℏ : ℂ) * (c : ℂ)) • ψ
   have hz (φ : D) : inner ℂ (j φ) (j z) = 0 := by
-    have hfun :
-        (fun t : ℝ => inner ℂ (j (X φ)) (j (U t ψ))) =
-          (fun t : ℝ => inner ℂ (j φ) (j (U t (X ψ))) +
-            (t * c) • inner ℂ (j φ) (j (U t ψ))) := by
+    have hcovWeak :
+        (fun t : ℝ => inner ℂ (j (X φ)) (j (U t ψ))) -
+          (fun t : ℝ => inner ℂ (j φ) (j (U t (X ψ)))) =
+        (fun t : ℝ => t * c) • (fun t => inner ℂ (j φ) (j (U t ψ))) := by
       funext t
-      rw [hsym, hcov, map_add, map_smul, inner_add_right, inner_smul_right,
-        Complex.real_smul, Complex.ofReal_mul]
-    have hproduct : HasDerivAt
-        (fun t : ℝ => (t * c) • inner ℂ (j φ) (j (U t ψ)))
-        ((c : ℂ) * inner ℂ (j φ) (j ψ)) 0 := by
-      have ht : HasDerivAt (fun t : ℝ => t * c) c 0 := by
-        simpa only [id_eq, one_mul] using (hasDerivAt_id (0 : ℝ)).mul_const c
-      have hd := ht.smul (hinner φ ψ)
-      change HasDerivAt (fun t : ℝ => (t * c) • inner ℂ (j φ) (j (U t ψ))) _ 0 at hd
-      simpa [hzero, Complex.real_smul] using hd
-    have hl := hinner (X φ) ψ
-    rw [hfun] at hl
-    have he := hl.unique ((hinner φ (X ψ)).add hproduct)
-    rw [hsym φ (P ψ)] at he
-    have he' := congrArg (fun a : ℂ => (Complex.I * (ℏ : ℂ)) * a) he
-    change (Complex.I * (ℏ : ℂ)) * (k * inner ℂ (j φ) (j (X (P ψ)))) =
-      (Complex.I * (ℏ : ℂ)) * (k * inner ℂ (j φ) (j (P (X ψ))) +
-        (c : ℂ) * inner ℂ (j φ) (j ψ)) at he'
-    simp only [mul_add, ← mul_assoc, hk, one_mul] at he'
-    simp only [z, map_sub, map_smul, inner_sub_right, inner_smul_right]
-    rw [he']
-    ring
+      change _ = (t * c) • inner ℂ (j φ) (j (U t ψ))
+      rw [Pi.sub_apply, hsym, hcov, map_add, map_smul, inner_add_right,
+        inner_smul_right, add_sub_cancel_left, Complex.real_smul, Complex.ofReal_mul]
+    have hweak := (hinner (X φ) ψ).sub (hinner φ (X ψ))
+    rw [hcovWeak, hsym, ← smul_sub] at hweak
+    have hscaled := smul_deriv_eq_of_schrodingerDerivative ℏ hℏ hweak
+    rw [(((hasDerivAt_id' (0 : ℝ)).mul_const c).smul (hinner φ ψ)).deriv] at hscaled
+    simp only [z, map_sub, map_smul, inner_sub_right, inner_smul_right, sub_eq_zero]
+    simpa only [zero_mul, zero_smul, zero_add, one_mul, hzero, Complex.real_smul,
+      smul_eq_mul, mul_assoc] using hscaled.symm
   have hzero' : j z = 0 := inner_self_eq_zero.mp (hz z)
   have hz' : z = 0 := hj (by rw [map_zero]; exact hzero')
   exact sub_eq_zero.mp hz'
