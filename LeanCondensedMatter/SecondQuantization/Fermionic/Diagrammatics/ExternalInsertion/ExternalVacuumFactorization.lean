@@ -493,25 +493,29 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
 times. The vacuum sector is an ordinary external-insertion amplitude with E = 0. -/
 theorem externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    {E n : ℕ} (T : Finset (Fin n))
+    {E n m k : ℕ} (T : Finset (Fin n))
+    (hm : T.card = m)
+    (hk : ((Finset.univ : Finset (Fin n)) \ T).card = k)
     (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
     (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
-    let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
-    let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
-    let e := standardSlotEquiv T
+    let order : Fin k ≃ ↥S := (S.orderIsoOfFin hk).toEquiv
+    let f : Fin k → Fin n := fun i => (S.orderIsoOfFin hk i).1
+    let fT : Fin m → Fin n := fun i => (T.orderIsoOfFin hm i).1
+    let e := standardSlotEquivOfCardEq T hm
     let d : ExternalInsertionWickDiagram Mode E n :=
       ExternalInsertionDiagram.assembleExternalVacuum (Finset.subset_univ T) ext vac
-    let dVac : ExternalInsertionWickDiagram Mode 0 S.card :=
+    let dVac : ExternalInsertionWickDiagram Mode 0 k :=
       ExternalInsertionWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
     d.dysonFixedTimeAmplitude ε β g externalTime σ =
       ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
         (ext.slotCongr e) ε β g externalTime (σ ∘ fT) *
       dVac.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
+  cases hm
+  cases hk
   intro S order f fT e d dVac
   let dExt : ExternalInsertionWickDiagram Mode E T.card := ext.slotCongr e
   have hpair : d.mixedPairingValue ε β externalTime σ =
