@@ -136,6 +136,125 @@ noncomputable def externalInsertionDependentSlotLegSplitting
       (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).symm)).trans
     (externalInsertionSlotLegSplitting (E := E) h)
 
+/-! The binary support/complement decomposition uses the same family assembly as the
+general component construction. The vacuum block is an external-insertion diagram with zero
+external pairs. -/
+
+private def slotSplitSourceEquiv (E : ℕ) :
+    Fin (2 * E) ≃ Σ b : Bool, Fin (2 * (if b then 0 else E)) where
+  toFun e := ⟨false, e⟩
+  invFun
+    | ⟨false, e⟩ => e
+    | ⟨true, e⟩ => e.elim0
+  left_inv _ := rfl
+  right_inv := by
+    rintro ⟨b, e⟩
+    cases b
+    · rfl
+    · exact e.elim0
+
+private def slotSplitInteractionTag (S T : Finset (Fin N)) :
+    (Σ b : Bool, ↥(if b then S \ T else T)) ≃ ↥T ⊕ ↥(S \ T) where
+  toFun
+    | ⟨false, v⟩ => Sum.inl v
+    | ⟨true, v⟩ => Sum.inr v
+  invFun
+    | Sum.inl v => ⟨false, v⟩
+    | Sum.inr v => ⟨true, v⟩
+  left_inv := by rintro ⟨b, v⟩; cases b <;> rfl
+  right_inv := by rintro (v | v) <;> rfl
+
+private noncomputable def slotSplitInteractionEquiv
+    {S T : Finset (Fin N)} (h : T ⊆ S) :
+    ↥S ≃ Σ b : Bool, ↥(if b then S \ T else T) :=
+  (subsetSumSdiffEquiv h).symm.trans (slotSplitInteractionTag S T).symm
+
+private theorem slotSplitInteractionEquiv_left {S T : Finset (Fin N)} (h : T ⊆ S)
+    (v : ↥T) :
+    slotSplitInteractionEquiv h ⟨v.1, h v.2⟩ = ⟨false, v⟩ := by
+  rw [← subsetSumSdiffEquiv_inl_apply h v]
+  simp only [slotSplitInteractionEquiv, Equiv.trans_apply, Equiv.symm_apply_apply]
+  rfl
+
+private theorem slotSplitInteractionEquiv_right {S T : Finset (Fin N)} (h : T ⊆ S)
+    (v : ↥(S \ T)) :
+    slotSplitInteractionEquiv h ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ = ⟨true, v⟩ := by
+  rw [← subsetSumSdiffEquiv_inr_apply h v]
+  simp only [slotSplitInteractionEquiv, Equiv.trans_apply, Equiv.symm_apply_apply]
+  rfl
+
+/-- The quartic leg coordinates of a diagram with no external insertions. -/
+private noncomputable def slotSplitVacuumLegEquiv (U : Finset (Fin N)) :
+    Fin (2 * (2 * U.card + 0)) ≃ Σ _ : ↥U, Fin 4 :=
+  (externalInsertionLegEquiv 0 U).trans {
+    toFun := fun x => match x with
+      | Sum.inl e => e.elim0
+      | Sum.inr p => ⟨p.1, p.2⟩
+    invFun := fun p => Sum.inr (p.1, p.2)
+    left_inv := by
+      rintro (e | ⟨v, l⟩)
+      · exact e.elim0
+      · rfl
+    right_inv := by rintro ⟨v, l⟩; rfl }
+
+private noncomputable def slotSplitFamily
+    {S T : Finset (Fin N)}
+    (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
+    (vac : VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
+    ∀ b : Bool, ExternalInsertionDiagram ExternalLabel InternalLabel
+      (if b then 0 else E) N (if b then S \ T else T)
+  | false => ext
+  | true => ExternalInsertionDiagram.ofData Fin.elim0 vac.vertexLabel
+      (vac.pairing.transport (slotSplitVacuumLegEquiv (S \ T)))
+
+private noncomputable def slotSplitFamilyLegEquiv
+    {S T : Finset (Fin N)} (h : T ⊆ S) :
+    Fin (2 * (2 * S.card + E)) ≃
+      Σ b : Bool, Fin (2 * (2 * (if b then S \ T else T).card + (if b then 0 else E))) :=
+  ExternalInsertion.familyLegEquiv (slotSplitSourceEquiv E) (slotSplitInteractionEquiv h)
+
+private theorem slotSplitFamilyLegEquiv_left
+    {S T : Finset (Fin N)} (h : T ⊆ S) (i : Fin (2 * (2 * T.card + E))) :
+    slotSplitFamilyLegEquiv (E := E) h
+        (externalInsertionDependentSlotLegSplitting (E := E) h (Sum.inl i)) =
+      ⟨false, i⟩ := by
+  obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective i
+  cases x with
+  | inl e =>
+      change slotSplitFamilyLegEquiv (E := E) h
+        (externalInsertionSlotLegSplitting (E := E) h
+          (Sum.inl ((externalInsertionLegEquiv E T).symm (Sum.inl e)))) = _
+      rw [externalInsertionSlotLegSplitting_external]
+      change ExternalInsertion.familyLegEquiv (slotSplitSourceEquiv E) (slotSplitInteractionEquiv h)
+        (externalInsertionExternalLeg E S e) = _
+      rw [ExternalInsertion.familyLegEquiv_externalLeg]
+      rfl
+  | inr p =>
+      obtain ⟨v, l⟩ := p
+      change slotSplitFamilyLegEquiv (E := E) h
+        (externalInsertionSlotLegSplitting (E := E) h
+          (Sum.inl ((externalInsertionLegEquiv E T).symm (Sum.inr (v, l))))) = _
+      rw [externalInsertionSlotLegSplitting_left_interaction]
+      change ExternalInsertion.familyLegEquiv (slotSplitSourceEquiv E) (slotSplitInteractionEquiv h)
+        (externalInsertionInteractionLeg (E := E) (⟨v.1, h v.2⟩ : ↥S) l) = _
+      rw [ExternalInsertion.familyLegEquiv_interactionLeg, slotSplitInteractionEquiv_left]
+      rfl
+
+private theorem slotSplitFamilyLegEquiv_right
+    {S T : Finset (Fin N)} (h : T ⊆ S) (i : Σ _ : ↥(S \ T), Fin 4) :
+    slotSplitFamilyLegEquiv (E := E) h
+        (externalInsertionDependentSlotLegSplitting (E := E) h (Sum.inr i)) =
+      ⟨true, (slotSplitVacuumLegEquiv (S \ T)).symm i⟩ := by
+  obtain ⟨v, l⟩ := i
+  change slotSplitFamilyLegEquiv (E := E) h
+    (externalInsertionSlotLegSplitting (E := E) h
+      (Sum.inr ((FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).symm (v, l)))) = _
+  rw [externalInsertionSlotLegSplitting_right_interaction]
+  change ExternalInsertion.familyLegEquiv (slotSplitSourceEquiv E) (slotSplitInteractionEquiv h)
+    (externalInsertionInteractionLeg (E := E) (⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ : ↥S) l) = _
+  rw [ExternalInsertion.familyLegEquiv_interactionLeg, slotSplitInteractionEquiv_right]
+  rfl
+
 /-- Reconstruct an external-insertion diagram from an external-bearing piece and a quartic
 complementary piece. -/
 noncomputable def ExternalInsertionDiagram.ofSlotSplit
@@ -143,11 +262,8 @@ noncomputable def ExternalInsertionDiagram.ofSlotSplit
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertionDiagram.ofData ext.externalLabel
-    (fun v => if hv : (v : Fin N) ∈ T then ext.vertexLabel ⟨v, hv⟩
-      else vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩)
-    (PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E) h)
-      ext.pairing vac.pairing)
+  ExternalInsertion.assembleFamily (slotSplitSourceEquiv E) (slotSplitInteractionEquiv h)
+    (slotSplitFamily ext vac)
 
 /-- Reassembly retains the external labels of the external-bearing piece. -/
 @[simp]
@@ -166,7 +282,26 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairing
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =
       PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E) h)
         ext.pairing vac.pairing := by
-  simp only [ExternalInsertionDiagram.ofSlotSplit, ExternalInsertionDiagram.ofData_pairing]
+  let e := slotSplitFamilyLegEquiv (E := E) h
+  let split := externalInsertionDependentSlotLegSplitting (E := E) h
+  apply PairingOn.ext
+  apply Equiv.ext
+  intro p
+  obtain ⟨x, rfl⟩ := split.surjective p
+  change e.symm ((PairingOn.sigmaCongrRight (fun b => (slotSplitFamily ext vac b).pairing)).partner
+    (e (split x))) = (PairingOn.ofSplit split ext.pairing vac.pairing).partner (split x)
+  cases x with
+  | inl i =>
+      rw [slotSplitFamilyLegEquiv_left, PairingOn.sigmaCongrRight_partner, PairingOn.ofSplit_partner_inl]
+      apply e.injective
+      rw [Equiv.apply_symm_apply, slotSplitFamilyLegEquiv_left]
+      rfl
+  | inr i =>
+      rw [slotSplitFamilyLegEquiv_right, PairingOn.sigmaCongrRight_partner, PairingOn.ofSplit_partner_inr]
+      apply e.injective
+      rw [Equiv.apply_symm_apply, slotSplitFamilyLegEquiv_right]
+      simp only [slotSplitFamily, ExternalInsertionDiagram.ofData_pairing,
+        PairingOn.transport_partner, Equiv.apply_symm_apply]
 
 theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
@@ -174,7 +309,13 @@ theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∈ T) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexLabel v =
-      ext.vertexLabel ⟨v, hv⟩ := dite_eq_left hv
+      ext.vertexLabel ⟨v, hv⟩ := by
+  change (slotSplitFamily ext vac (slotSplitInteractionEquiv h v).1).vertexLabel
+    (slotSplitInteractionEquiv h v).2 = _
+  have hv' : slotSplitInteractionEquiv h v = ⟨false, ⟨v.1, hv⟩⟩ :=
+    slotSplitInteractionEquiv_left h ⟨v.1, hv⟩
+  rw [hv']
+  rfl
 
 theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
@@ -182,7 +323,14 @@ theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∉ T) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexLabel v =
-      vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ := dite_eq_right hv
+      vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ := by
+  change (slotSplitFamily ext vac (slotSplitInteractionEquiv h v).1).vertexLabel
+    (slotSplitInteractionEquiv h v).2 = _
+  have hv' : slotSplitInteractionEquiv h v =
+      ⟨true, ⟨v.1, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩⟩ :=
+    slotSplitInteractionEquiv_right h ⟨v.1, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩
+  rw [hv']
+  rfl
 
 
 /-- Reassembling disjoint external-support and vacuum diagrams multiplies their local
@@ -254,7 +402,7 @@ theorem ExternalInsertionDiagram.ofSlotSplit_slotSplit
   · by_cases hv : (v : Fin N) ∈ T
     · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem h _ _ v hv
     · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem h _ _ v hv
-  · simp only [ExternalInsertionDiagram.ofSlotSplit, ExternalInsertionDiagram.slotSplitExternal,
+  · simp only [ExternalInsertionDiagram.ofSlotSplit_pairing, ExternalInsertionDiagram.slotSplitExternal,
       ExternalInsertionDiagram.slotSplitVacuum, ExternalInsertionDiagram.ofData_pairing]
     exact congrArg Subtype.val ((PairingOn.splitEquiv
       (externalInsertionDependentSlotLegSplitting (E := E) h)).symm_apply_apply ⟨d.pairing, hd⟩)
