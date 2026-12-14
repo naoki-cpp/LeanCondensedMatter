@@ -275,7 +275,13 @@ theorem heisenbergSourceFunctional_apply
 
 /-- Heisenberg evolution of a symmetrically localized quantity gives the intrinsic balance
 law as soon as its transport functional depends only on differential test data.  No extension of
-that transport to arbitrary one-form-like data is chosen here. -/
+that transport to arbitrary one-form-like data is chosen here.
+
+Given representations of both transport and torque through `d`, apply
+`FluxBalanceLaw.totalCurrentRepresentation` to this balance for the weak form of
+`J + Pτ` (Shi et al., https://arxiv.org/abs/cond-mat/0503505, Eqs. (1)–(4)).
+This assumes the torque representation; it does not derive a unique local dipole
+density from vanishing bulk-average torque. -/
 noncomputable def heisenbergIntrinsicSymmetricLocalizationBalanceLaw
     (ℏ : ℝ) (h : 𝒜)
     (M : Test →ₗ[ℂ] 𝒜)
@@ -303,23 +309,6 @@ theorem dipoleDerivative_eq_current
         (_root_.ConservationLaw.localizedQuantityFunctional M m))) (f : Test) :
     dipoleDerivative ℏ h (M f) m = R.val (d f) :=
   congrArg (fun L : Test →ₗ[ℂ] 𝒜 => L f) R.property
-
-/-- If transport and source both have differential representations, their sum
-represents the full evolution. This is the generic flux-balance construction
-specialized to symmetric quantum localization. -/
-theorem heisenbergLocalizedEvolution_eq_flux_add_torqueFlux
-    (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜)
-    (d : Test →ₗ[ℂ] OneForm) (J P : OneForm →ₗ[ℂ] 𝒜)
-    (hJ : heisenbergTransportFunctional ℏ h M m = J.comp d)
-    (hP : heisenbergSourceFunctional ℏ h M m = P.comp d) :
-    (heisenbergDerivation ℏ h).comp
-        (_root_.ConservationLaw.localizedQuantityFunctional M m) =
-      (J + P).comp d := by
-  have htransport : Function.FactorsThrough (heisenbergTransportFunctional ℏ h M m) d := by
-    rw [hJ]
-    exact fun f g hfg => congrArg J hfg
-  let B := heisenbergIntrinsicSymmetricLocalizationBalanceLaw ℏ h M m d htransport
-  exact (B.totalCurrentRepresentation ⟨J, hJ⟩ ⟨P, hP⟩).property
 
 end LocalizedTransport
 
