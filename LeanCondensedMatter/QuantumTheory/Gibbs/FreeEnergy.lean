@@ -23,11 +23,10 @@ open scoped ComplexOrder
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- The real trace of a finite-dimensional Gibbs operator is strictly positive. -/
-theorem realTrace_gibbsOp_pos [Nontrivial H] [FiniteDimensional ℂ H]
+theorem gibbsPartitionFunction_pos [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) :
-    0 < (gibbsOp_isTraceClass hamiltonian β).realTrace
-      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint := by
-  let htrace := gibbsOp_isTraceClass hamiltonian β
+    0 < gibbsPartitionFunction hamiltonian β := by
+  let htrace := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
   exact htrace.realTrace_pos (gibbsOp_isPositive hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
 
 /-- Peierls–Bogoliubov in lossless diagonal-expectation form against a unit vector. -/
@@ -50,8 +49,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
     let h := fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a)
     let q := fun a => diagonalExpectationValue (gibbsOp hamiltonian β)
       (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a)
-    let Z := (gibbsOp_isTraceClass hamiltonian β).realTrace
-      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
+    let Z := gibbsPartitionFunction hamiltonian β
     vonNeumannEntropy ρ ≠ ⊤ ∧
       (vonNeumannEntropy ρ).toReal ≤ β * hamiltonian.measurementExpectation ρ + Real.log Z ∧
       ((vonNeumannEntropy ρ).toReal = β * hamiltonian.measurementExpectation ρ + Real.log Z →
@@ -65,14 +63,12 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   set q : EigenvectorIndex ρ.op → ℝ := fun a =>
     diagonalExpectationValue (gibbsOp hamiltonian β)
       (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a) with hq_def
-  set Z : ℝ := (gibbsOp_isTraceClass hamiltonian β).realTrace
-    (gibbsOp_isPositive hamiltonian β).isSelfAdjoint with hZ_def
-  have hZpos : 0 < Z := realTrace_gibbsOp_pos hamiltonian β
+  set Z : ℝ := gibbsPartitionFunction hamiltonian β with hZ_def
+  have hZpos : 0 < Z := gibbsPartitionFunction_pos hamiltonian β
   have hd_orth : Orthonormal ℂ d :=
     orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
   have hd_unit : ∀ a, ‖d a‖ = 1 := hd_orth.1
-  let hGibbs : IsTraceClass (gibbsOp hamiltonian β) :=
-    gibbsOp_isTraceClass hamiltonian β
+  let hGibbs := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
   have hstep1 : ∀ a, Real.exp (-β * h a) ≤ q a := fun a => by
     simpa [hh_def, hq_def] using
       exp_neg_beta_energy_le_gibbs_diagonal hamiltonian β (d a) (hd_unit a)
@@ -87,7 +83,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
     have hbound := hGibbs.sum_diagonalExpectationValue_le_traceNorm
       (gibbsOp_isPositive hamiltonian β) hd_orth
     rw [hGibbs.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β)] at hbound
-    simpa [Z, hq_def] using hbound
+    simpa [Z, gibbsPartitionFunction, hq_def] using hbound
   obtain ⟨hnML_summable, hfinal⟩ :=
     Real.summable_negMulLog_and_tsum_le_gibbs
       p q h β Z (fun a => eigenvalue_nonneg_of_isPositive ρ.pos a)
@@ -121,8 +117,7 @@ theorem helmholtzFreeEnergy_ge_and_entropy_ne_top [Nontrivial H] [FiniteDimensio
     (ρ : DensityOperator H) (hamiltonian : Observable H)
     (β : ℝ) (hβ : 0 < β) :
     vonNeumannEntropy ρ ≠ ⊤ ∧
-      -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) ≤
+      -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) ≤
         hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal := by
   obtain ⟨hEntropyNeTop, hfinal, _⟩ :=
     vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β
