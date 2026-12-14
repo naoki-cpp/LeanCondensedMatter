@@ -76,13 +76,9 @@ theorem Pairing.pairs_erase_firstPair_eq_map {n : ℕ} (pairing : Pairing (n + 1
       ⟨pairing.firstPair, pairing.firstPair_mem_pairs⟩ (fun h => hne (congrArg Subtype.val h))
     have h1 : p.1 ∈ deletedPositions (2 * n) (pairing.partner 0) :=
       Finset.mem_erase.mpr ⟨h 0 1, Finset.mem_erase.mpr ⟨h 0 0, Finset.mem_univ _⟩⟩
-    have hfirst : ∃ i, e i = p.1 := by
-      refine ⟨pairing.eraseZeroOrderIso.symm ⟨p.1, h1⟩, ?_⟩
-      change (↑(pairing.eraseZeroOrderIso (pairing.eraseZeroOrderIso.symm ⟨p.1, h1⟩)) :
-        Fin (2 * (n + 1))) = p.1
-      simp
+    obtain ⟨i, hi⟩ := pairing.eraseZeroOrderIso.surjective ⟨p.1, h1⟩
     obtain ⟨q, hq⟩ := pairing.eraseZeroPair.exists_normalizedPairEmbedding_eq_of_firstEndpoint
-      pairing e he ⟨p, hp⟩ hfirst
+      pairing e he ⟨p, hp⟩ ⟨i, congrArg Subtype.val hi⟩
     exact ⟨q.1, q.2, congrArg Subtype.val hq⟩
   · rintro ⟨pr, hpr, rfl⟩
     refine ⟨?_, (pairing.eraseZeroPair.mem_pairs_map_iff pairing e he pr.1 pr.2).2 hpr⟩
@@ -123,9 +119,7 @@ theorem Pairing.insertFirstPair_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 
   have h := pairing.isSplit_firstPair
   change PairingOn.ofSplit e boolPairing (pairing.splitRight e h) = pairing
   have hleft : pairing.splitLeft e h = boolPairing := by
-    apply PairingOn.ext
-    apply Equiv.ext
-    intro b
+    refine PairingOn.ext (Equiv.ext fun b => ?_)
     cases b <;> exact Bool.eq_not_of_ne ((pairing.splitLeft e h).partner_ne _)
   rw [← hleft]
   exact congrArg Subtype.val ((PairingOn.splitEquiv e).symm_apply_apply ⟨pairing, h⟩)
