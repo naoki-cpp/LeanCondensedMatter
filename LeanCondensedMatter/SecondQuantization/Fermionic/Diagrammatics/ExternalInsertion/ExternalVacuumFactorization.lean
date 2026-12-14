@@ -130,7 +130,9 @@ private theorem externalInsertionMixedSupportLegEquiv_inversions_mod_two
   intro x y h
   obtain ⟨⟨w, k⟩, rfl⟩ := e.surjective x
   obtain ⟨⟨w', l⟩, rfl⟩ := e.surjective y
-  simp only [Equiv.trans_apply, Equiv.symm_apply_apply] at h
+  change (ofLex (e.symm (e (toLex ⟨w, k⟩)))).1 =
+    (ofLex (e.symm (e (toLex ⟨w', l⟩)))).1 at h
+  rw [e.symm_apply_apply, e.symm_apply_apply] at h
   change w = w' at h
   subst w'
   let v := ((S.orderIsoOfFin rfl).toEquiv w).1
@@ -468,8 +470,8 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
     exact hm
   have hpairing : d.pairingInMixedOrder externalTime σ =
       PairingOn.ofSplit mixedSplit localPairing rightPairing := by
-    rw [externalInsertionAssembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExternal
-      T ext vac externalTime σ]
+    exact externalInsertionAssembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExternal
+      T ext vac externalTime σ
   have heven := externalInsertionMixedSupportLegEquiv_inversions_mod_two T externalTime σ
   have h := PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
     (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num) mixedSplit localPairing rightPairing
