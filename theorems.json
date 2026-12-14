@@ -53902,9 +53902,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.ConservationLaw.map_heisenbergDerivation",
@@ -53914,15 +53914,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.properCurrentConductivity_eq_add"
+      "QuantumTheory.Transport.properCurrentConductivity_eq_add",
+      "SecondQuantization.Fermionic.Transport.boundedChargeResponseData_eq_properCurrent"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.properCurrentConductivity_eq_add"
+      "QuantumTheory.Transport.properCurrentConductivity_eq_add",
+      "SecondQuantization.Fermionic.Transport.boundedChargeResponseData_eq_properCurrent"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -122833,7 +122835,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =\n    Combinatorics.PairingOn.ofSplit (SecondQuantization.Common.externalInsertionDependentSlotLegSplitting h) ext.pairing\n      vac.pairing",
+    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)\n  (ext : SecondQuantization.Common.ExternalInsertionDiagram ExternalLabel InternalLabel E N T)\n  (vac : Combinatorics.VertexDiagram (fun x => Fin 4) (S \\ T)),\n  (SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =\n    Combinatorics.PairingOn.ofSplit (SecondQuantization.Common.externalInsertionSlotLegSplitting h) ext.pairing\n      vac.pairing",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130978,7 +130980,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (p : Fin (2 * (2 * (S \\ T).card))),\n  (SecondQuantization.Common.externalInsertionSlotLegSplitting h) (Sum.inr p) =\n    SecondQuantization.Common.externalInsertionInteractionLeg\n      ⟨↑((Combinatorics.FiniteIndex.evenBlockFinsetEquiv 2 (S \\ T)) p).1, ⋯⟩\n      ((Combinatorics.FiniteIndex.evenBlockFinsetEquiv 2 (S \\ T)) p).2",
+    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (v : ↥(S \\ T)) (l : Fin 4),\n  (SecondQuantization.Common.externalInsertionSlotLegSplitting h) (Sum.inr ⟨v, l⟩) =\n    SecondQuantization.Common.externalInsertionInteractionLeg ⟨↑v, ⋯⟩ l",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -130993,7 +130995,7 @@
     "name": "SecondQuantization.Common.externalInsertionSlotLegSplitting_right_interaction",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition",
     "externalAxioms": [],
-    "docString": "A right quartic leg lands on the ambient interaction leg with the same vertex\nand local index, using the increasing enumeration of the complement.",
+    "docString": "A right quartic leg lands on the ambient leg with the same vertex and local index.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -144169,7 +144171,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.ConservationLaw.map_heisenbergDerivation"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -176339,7 +176343,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : (_ : ↥(S \\ T)) × Fin 4),\n  SecondQuantization.Common.externalInsertionVertexOfLeg\n      ((SecondQuantization.Common.externalInsertionDependentSlotLegSplitting h) (Sum.inr i)) =\n    (SecondQuantization.Common.supportSlotVertexEquiv✝ h) (Sum.inr i.fst)",
+    "statement": "∀ {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S) (i : (_ : ↥(S \\ T)) × Fin 4),\n  SecondQuantization.Common.externalInsertionVertexOfLeg\n      ((SecondQuantization.Common.externalInsertionSlotLegSplitting h) (Sum.inr i)) =\n    (SecondQuantization.Common.supportSlotVertexEquiv✝ h) (Sum.inr i.fst)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",

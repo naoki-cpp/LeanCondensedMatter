@@ -4326,6 +4326,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
         "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
+        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.QuantumTheory.PeierlsPhase"
       ],
