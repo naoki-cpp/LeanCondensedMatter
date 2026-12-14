@@ -51,11 +51,9 @@ noncomputable def legendreP2 (μ : ℝ) : ℝ := (3 * μ ^ 2 - 1) / 2
 
 private theorem octahedral_sum_kernel (W : ℝ → ℝ) (p : Fin 6) :
     ∑ q, octahedralKernel W p q = W 1 + W (-1) + 4 * W 0 := by
-  have h := signedAxis_total_moment W (octahedralIndex p)
-  rw [← Equiv.sum_comp octahedralIndex
-    (fun q => W (signedAxisCosine (octahedralIndex p) q))] at h
-  norm_num at h
-  exact h
+  simpa only [octahedralKernel, octahedralCosine, ← Equiv.sum_comp octahedralIndex,
+    Fintype.card_fin, Nat.cast_ofNat,
+    show (2 : ℝ) * 3 - 2 = 4 by norm_num] using signedAxis_total_moment W (octahedralIndex p)
 
 /-- The octahedral dot-product kernel automatically satisfies the moments
 needed for first and diagonal second angular modes. Only the three sampled
@@ -76,19 +74,15 @@ noncomputable def octahedralMoments (W : ℝ → ℝ)
   total_moment := octahedral_sum_kernel W
   first_moment := by
     intro p i
-    have h := signedAxis_first_moment W (octahedralIndex p) i
-    rw [← Equiv.sum_comp octahedralIndex
-      (fun q => W (signedAxisCosine (octahedralIndex p) q) * signedAxisDirection q i)] at h
-    exact h
+    simpa only [octahedralKernel, octahedralCosine, octahedralDirection,
+      ← Equiv.sum_comp octahedralIndex] using
+      signedAxis_first_moment W (octahedralIndex p) i
   second_moment := by
     intro p i j
-    have h := signedAxis_second_moment W (octahedralIndex p) i j
-    rw [← Equiv.sum_comp octahedralIndex (fun q =>
-      W (signedAxisCosine (octahedralIndex p) q) *
-        (signedAxisDirection q i * signedAxisDirection q j))] at h
-    unfold octahedralKernel octahedralCosine octahedralDirection
-    rw [h]
-    ring
+    rw [show (W 1 + W (-1) + 4 * W 0 - (W 1 + W (-1) - 2 * W 0)) / 3 = 2 * W 0 by ring]
+    simpa only [octahedralKernel, octahedralCosine, octahedralDirection,
+      ← Equiv.sum_comp octahedralIndex] using
+      signedAxis_second_moment W (octahedralIndex p) i j
 
 /-- The degree-one (momentum) collision eigenvalue, explicitly derived
 from the scattering kernel at backward and orthogonal scattering angles. -/
