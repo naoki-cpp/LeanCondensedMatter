@@ -326,9 +326,10 @@ diagram restriction/reassembly, and their inverse laws. External-support decompo
 connectivity, and fiber sums consume this structure without ordering dependencies.
 `Core.SlotCongr` owns vacuum-free and fixed-partition relabeling and increasing slot
 standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
-`SlotSplit.ExternalSupportFiber` owns the support-fiber equivalence and its shuffle-indexed sums.
+`SlotSplit.VacuumDecomposition` owns external-support connectivity, the support-fiber equivalence,
+and its shuffle-indexed sums.
 The graph-sum isomorphism describes the component correspondence without a separate vacuum-component API.
-The increasing vacuum enumeration and fixed-order monotonicity laws belong to `SlotLegSplitting`.
+The increasing vacuum enumeration belongs to `SlotLegSplitting`.
 The even inter-sector inversion count follows from the general finite even-fiber sum lemma.
 `Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder` owns the corresponding
 canonical mixed-time leg splitting, local-order preservation, and ordered vacuum pairing coherence used by

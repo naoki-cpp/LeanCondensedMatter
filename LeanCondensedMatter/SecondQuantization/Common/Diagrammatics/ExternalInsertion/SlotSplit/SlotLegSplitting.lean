@@ -88,44 +88,6 @@ theorem externalInsertionSlotLegSplitting_orderedRight_apply
     _ = _ := externalInsertionSlotLegSplitting_right_interaction
       (E := E) (Finset.subset_univ T) _ _
 
-/-- The external-support side of the canonical fixed slot splitting preserves the
-flattened order: external legs stay first, and the increasing support vertices retain
-the order of their four local legs. -/
-theorem externalInsertionSlotLegSplitting_left_strictMono
-    {E N : ℕ} (T : Finset (Fin N)) :
-    StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
-      externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
-        (Sum.inl p)) := by
-  refine externalInsertionLegMap_strictMono
-    (E := E) (E' := E) (T := T) (S := (Finset.univ : Finset (Fin N)))
-    (Finset.subset_univ T) _ id (fun _ _ h => h) ?_ ?_
-  · intro e
-    exact externalInsertionSlotLegSplitting_external (E := E) (Finset.subset_univ T) e
-  · intro v l
-    exact externalInsertionSlotLegSplitting_left_interaction (E := E)
-      (Finset.subset_univ T) v l
-
-/-- The canonically ordered vacuum-sector legs retain their flat order when inserted
-into the ambient fixed-order external-insertion leg array. -/
-theorem externalInsertionSlotLegSplitting_orderedRight_strictMono
-    {E N : ℕ} (T : Finset (Fin N)) :
-    let S := (Finset.univ : Finset (Fin N)) \ T
-    StrictMono (fun p : Fin (2 * (2 * S.card)) =>
-      externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p)) := by
-  intro S p q hpq
-  change externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p) <
-    externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr q)
-  rw [externalInsertionSlotLegSplitting_orderedRight_apply (E := E) T p,
-    externalInsertionSlotLegSplitting_orderedRight_apply (E := E) T q,
-    externalInsertionInteractionLeg_lt_iff]
-  have hlex := (FiniteIndex.blockEquiv_lt_iff
-    (show 2 * (2 * S.card) = S.card * 4 by omega) p q).mp hpq
-  rcases hlex with hv | ⟨h, hl⟩
-  · exact Or.inl ((S.orderIsoOfFin rfl).strictMono hv)
-  · refine Or.inr ⟨?_, hl⟩
-    apply Subtype.ext
-    exact congrArg (fun i => ((S.orderIsoOfFin rfl) i).1) h
-
 /-- The slot split with the vacuum legs indexed by their incident vertices.
 The external sector retains its existing atomic coordinates. -/
 noncomputable def externalInsertionDependentSlotLegSplitting
