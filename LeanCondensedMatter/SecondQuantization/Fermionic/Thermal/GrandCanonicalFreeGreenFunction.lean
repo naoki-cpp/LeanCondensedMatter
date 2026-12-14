@@ -325,7 +325,8 @@ private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
   intro j _
   unfold g
   rw [intervalIntegral.integral_const_mul,
-    QuantumTheory.LinearResponse.integral_matsubara_mode β ν (d i j) hν hphase]
+    QuantumTheory.LinearResponse.integral_matsubara_mode β ν (d i j) hphase,
+    ite_eq_right hν, zero_mul, add_zero]
   change w i j * ((Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) /
       ((d i j : ℂ) + Complex.I * (ν : ℂ))) =
       ((Common.thermalOccupation .fermion (fun k => ε k - μ) β j -
