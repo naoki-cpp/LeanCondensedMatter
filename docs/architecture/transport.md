@@ -236,7 +236,7 @@ derivative with the evaluation of a differential representation of that evolutio
 The general `dipoleDerivative_eq_transport_add_sourceMoment` names the two terms
 by their role in the symmetric-product Heisenberg derivative. The source moment
 is the torque dipole when the transported observable is angular momentum.
-`properCurrentConductivity_eq_add` carries both terms, including contact variations,
+`properCurrentConductivity_eq_transport_add_sourceMoment` carries both terms, including contact variations,
 through any matching complex Lie realization at positive switching rate. Neither
 identity alone establishes an origin-independent or locally conserved current.
 `dipoleDerivative_add_smul_one` makes the origin dependence explicit: shifting
@@ -256,9 +256,11 @@ The abstract factorization in `FluxBalanceLaw.absorbSource` does not by itself
 supply those continuum boundary conditions.
 
 `QuantumTheory.LinearResponse.Response.CorrectedCurrent`
-owns `fluxRetardedResponse` and the corrected-current response laws for an arbitrary linear realization
-into bounded observables. The bounded fermionic one-body lift is one instance of this realization;
-the laws only identify the current on exact differentials, not arbitrary global currents.
+separates the proper-current response from the localized flux response.
+The latter applies `fluxRetardedResponse` to exact differentials. Its correction
+`[v,[N(df),m]]/4` is a change in symmetrization order, not the torque dipole
+`{X,δ_H(m)}/2` of [Go et al., Eqs. (1), (3)–(5)](https://arxiv.org/abs/2407.00517).
+Both identities allow an arbitrary linear realization into bounded observables.
 
 The finite-dimensional Gibbs covariance theorem
 `finiteTimeGibbsConductivity_linearMixing` derives dynamical and state invariance

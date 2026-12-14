@@ -12,6 +12,6 @@ set_option linter.style.header false
 # Bounded response formulas
 
 Kubo response, source coupling, retarded and density susceptibilities, observable variation,
-response channels, corrected-current response, and symmetry identities.
+response channels, localized flux and proper current response, and symmetry identities.
 Dynamics, frequency and Lehmann APIs are included in `QuantumTheory.LinearResponse`.
 -/
