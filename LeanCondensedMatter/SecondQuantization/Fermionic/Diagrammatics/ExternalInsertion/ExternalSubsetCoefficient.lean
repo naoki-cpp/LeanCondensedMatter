@@ -255,7 +255,8 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
       have hfactor : U = externalPartitionSourceSign π * ∏ B : π.parts, A B :=
         ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
           π heven τ (fun B => (F B).1) (fun B => (F B).2) ε β g times
-      rw [hfactor, Fintype.prod_ite_zero (p := L) (f := A), ← hlabels, mul_ite, mul_zero]
+      rw [hfactor, Fintype.prod_ite_zero (p := L) (f := A), mul_ite, mul_zero]
+      exact if_congr hlabels rfl rfl
     _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
           ∑ F : family τ, localWeight τ F := by
       rw [Fintype.sum_sigma]
