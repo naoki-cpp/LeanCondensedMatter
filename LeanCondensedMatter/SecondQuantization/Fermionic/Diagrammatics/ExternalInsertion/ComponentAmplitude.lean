@@ -163,15 +163,10 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       have hInteractionTime :
           σ ∘ fInteraction = d.componentInteractionTime σ B := rfl
       have h :=
-        externalInsertionMixedTimeOrderedAtomicPairValue_map ε β fExternal fInteraction
-          d.externalLabel externalTime d.vertexLabelSequence σ
-          (externalInsertionMixedTimeOrderedAtomicLegEquiv
-            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) a)
-          (externalInsertionMixedTimeOrderedAtomicLegEquiv
-            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) b)
+        externalInsertionMixedTimeOrderedAtomicPairValue_map
+          (E₁ := d.externalPairCount B) ε β fExternal fInteraction
+          d.externalLabel externalTime d.vertexLabelSequence σ a b
       rw [hExternalLabel, hExternalTime, hVertexLabel, hInteractionTime] at h
-      simp only [externalInsertionMixedTimeOrderedAtomicLegPosition,
-        Equiv.symm_apply_apply] at h
       exact h)
 
 end Fermionic

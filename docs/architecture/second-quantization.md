@@ -321,21 +321,15 @@ order for later sign-sensitive constructions. `ExternalInsertionDiagram.restrict
 combines that external-sector ordering with the extracted interaction sector and the
 partner-invariant restricted pairing to produce a standalone external-insertion diagram for any
 connected component.
-`Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition` owns the timeless
-slot partition in dependent vacuum-leg coordinates, diagram reassembly, external-support connectivity,
-and support-fiber equivalence and sums. The inverse proofs and graph-sum isomorphism are
-internal to the decomposition.
+`Common.Diagrammatics.ExternalInsertion.Components.SupportFiber` owns the external-support fiber equivalence, its complementary vertex/leg coordinates,
+and finite sums. Restriction, inverse proofs, and the graph-sum isomorphism are internal to the fiber.
 `Core.SlotCongr` owns vacuum-free and fixed-partition relabeling and increasing slot
 standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
-The even inter-sector inversion count follows from the general finite even-fiber sum lemma.
-`Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder` owns the corresponding
-canonical mixed-time leg splitting by reindexing the dependent split in lexicographic vacuum-leg
-coordinates, local-order preservation, and ordered vacuum pairing coherence used by fermionic
-shuffle integrals.
-It also owns support-side mixed-position embeddings and reassembly after local pairing reindexing.
-Support mixed-to-fixed coordinates use the inverse of the standalone standard-to-mixed permutation.
-The event-block order makes the support/vacuum inversion count even; the mixed atomic sign depends
-only on external times. No separate fixed/mixed binary sign calculation is needed.
+The fermionic amplitude factorization reindexes both sectors into their standalone mixed-time
+positions. The vacuum factor is a zero-external Wick diagram; the ordered vacuum integrand is
+recovered at the coefficient-comparison boundary. Its proof uses the general even-fiber sum lemma,
+order-preserving mixed-position embeddings, and `PairingOn.ofSplit_reindex`.
+The mixed atomic sign depends only on external times.
 
 `Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData` owns the consecutive
 interaction-slot representation of each component (`componentOrderedDiagram`), its local times,
@@ -392,13 +386,12 @@ residual `PairingOn.interComponentCrossingCount` exchange weight when factoring 
 component contributions. A vacuum component has no external legs, so Common also reindexes its
 surviving legs as ordinary quartic legs and exposes the induced four-leg `VertexDiagram`.
 
-Ordered vacuum legs and mixed pairing transport now belong to the general external-insertion
-`Pairing.SlotSplitMixedOrder` module. Its ordered-vacuum split identity handles arbitrary
-external arity, while `PairingOn.ofSplitNormalizedPairEquiv` and the general
-`componentMixedPairEquiv` provide normalized pair decomposition. Strict local order is only
-needed for orientation-sensitive embeddings and crossing comparisons, not for the split
-pairing identity itself. The graph-sum geometry and vacuum-component correspondence are also owned by the general
-external-support connectivity layer; the two-point specialization uses the same data at `E = 1`.
+The general `PairingOn.ofSplitNormalizedPairEquiv` and `componentMixedPairEquiv` provide
+normalized pair decomposition. The private ordered-vacuum pairing transport in
+`Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` handles arbitrary
+external arity; strict local order is only needed for orientation-sensitive embeddings and
+crossing comparisons. The graph-sum geometry and vacuum-component correspondence belong to
+the external-support connectivity layer; the two-point specialization uses the same data at `E = 1`.
 
 Fermionic two-point amplitudes and series use the arbitrary-external insertion layer directly.
 The two-point 1PI selection uses the Common external-insertion predicate directly.

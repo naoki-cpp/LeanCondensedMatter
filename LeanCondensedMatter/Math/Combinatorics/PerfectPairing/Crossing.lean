@@ -165,6 +165,21 @@ theorem PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
   simp only [PairingOn.evaluation]
   rw [source.crossingCount_eq_of_partnerEquiv_strictMono target e hpartner hmono, hprod]
 
+/-- Transport along the inverse of an increasing equivalence preserves the
+crossing-weighted evaluation, with the kernel pulled back along the equivalence. -/
+theorem PairingOn.evaluation_pow_crossingCount_transport_eq_of_strictMono
+    {R α β : Type*} [CommMonoid R] [Fintype α] [LinearOrder α]
+    [Fintype β] [LinearOrder β]
+    (ζ : R) (P : PairingOn α) (e : α ≃ β) (hmono : StrictMono e)
+    (value : β → β → R) :
+    (P.transport e.symm).evaluation (ζ ^ (P.transport e.symm).crossingCount) value =
+      P.evaluation (ζ ^ P.crossingCount) (fun a b => value (e a) (e b)) := by
+  symm
+  apply P.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
+    ζ (P.transport e.symm) e _ hmono value
+  intro p
+  rw [PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
+
 /-- The number of pairs crossing `firstPair`. -/
 def Pairing.crossingsWithFirstPair {n : ℕ} (pairing : Pairing (n + 1)) : ℕ :=
   (pairing.pairs.filter fun p => OrientedCrosses pairing.firstPair p).card
