@@ -55,16 +55,10 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
-    let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
-        (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
-    let localPairing : Pairing (2 * T.card + E) := ext.pairing.transport localFixed
     let d : ExternalInsertionWickDiagram Mode E n :=
       ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
     let kernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
       d.externalLabel externalTime d.vertexLabelSequence σ
-    let leftKernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
-      ext.externalLabel externalTime
-      (fun v => ext.vertexLabel (T.orderIsoOfFin rfl v)) (σ ∘ fT)
     StrictAnti (σ ∘ f) →
       (d.pairingInMixedOrder externalTime σ).evaluation
           ((d.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
@@ -73,7 +67,13 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
           ε β externalTime (σ ∘ fT) *
         orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
           (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) := by
-  intro S order f fT localFixed localPairing d kernel leftKernel htime
+  intro S order f fT d kernel htime
+  let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
+      (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
+  let localPairing : Pairing (2 * T.card + E) := ext.pairing.transport localFixed
+  let leftKernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
+    ext.externalLabel externalTime
+    (fun v => ext.vertexLabel (T.orderIsoOfFin rfl v)) (σ ∘ fT)
   let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
   have hleftMono :
       StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
