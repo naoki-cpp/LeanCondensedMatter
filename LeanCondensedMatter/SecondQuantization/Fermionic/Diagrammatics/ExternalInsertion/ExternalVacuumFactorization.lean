@@ -80,7 +80,7 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
         mixedSplit (Sum.inl p)) :=
     externalInsertionLeftMixedPosition_split_strictMono T externalTime σ
   have hrightMono :
-      StrictMono (fun q : Fin (2 * (2 * S.card)) =>
+      StrictMono (fun q : Lex (Σ _ : Fin S.card, Fin 4) =>
         mixedSplit (Sum.inr q)) :=
     externalInsertionSlotLegSplitting_right_strictMono_of_localOrder T externalTime σ
       (externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti
@@ -117,25 +117,17 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
     rw [hpos, hpos] at hmap
     exact hmap
   let R := Lex (Σ _ : Fin S.card, Fin 4)
-  let e : Fin (2 * (2 * S.card)) ≃ R := FiniteIndex.evenBlockLexEquiv 2 S.card
-  have he : StrictMono e := FiniteIndex.evenBlockLexEquiv_strictMono 2 S.card
   let x := VertexDiagram.orderedDataEquiv order vac
   let rightKernel : R → R → ℂ := fun a b =>
     grandCanonicalTimedFieldPairContraction ε β 0
       ⟨σ (f a.1), Common.quarticLocalLeg (x.1 a.1) a.2⟩
       ⟨σ (f b.1), Common.quarticLocalLeg (x.1 b.1) b.2⟩
-  let depSplit := (Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E)))) e.symm).trans mixedSplit
-  have hmono : StrictMono (fun j : R => depSplit (Sum.inr j)) := by
-    intro a b hab
-    apply hrightMono
-    apply he.lt_iff_lt.mp
-    simpa only [Equiv.apply_symm_apply] using hab
   have hright : ∀ pr : x.2.NormalizedPair,
-      kernel (depSplit (Sum.inr pr.1.1))
-        (depSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
+      kernel (mixedSplit (Sum.inr pr.1.1))
+        (mixedSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
     intro pr
-    change kernel (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inr (e.symm pr.1.1)))
-      (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inr (e.symm pr.1.2))) = _
+    change kernel (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inr pr.1.1))
+      (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inr pr.1.2)) = _
     rw [externalInsertionSlotLegSplitting_right_orderedMixedPosition,
       externalInsertionSlotLegSplitting_right_orderedMixedPosition]
     have hvertices :
@@ -146,12 +138,8 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
       exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem
         (Finset.subset_univ T) ext vac
         ⟨w.1, Finset.mem_univ _⟩ (Finset.mem_sdiff.mp w.2).2
-    have hcoord (z : R) : FiniteIndex.evenBlockEquiv 2 S.card (e.symm z) = (z.1, z.2) := by
-      have hz := e.apply_symm_apply z
-      exact congrArg (fun p : R => (p.1, p.2)) hz
     change externalInsertionMixedTimeOrderedAtomicPairValue ε β
       d.externalLabel externalTime d.vertexLabelSequence σ _ _ = _
-    rw [hcoord, hcoord]
     simp only [externalInsertionMixedTimeOrderedAtomicPairValue,
       externalInsertionMixedTimeOrderedAtomicFieldFamily,
       externalInsertionMixedTimeOrderedAtomicLegEquiv_position, rightKernel]
@@ -162,22 +150,15 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
     rfl
   have hpairing :
       d.pairingInMixedOrder externalTime σ =
-        PairingOn.ofSplit depSplit localPairing x.2 :=
+        PairingOn.ofSplit mixedSplit localPairing x.2 :=
     externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
       T ext vac externalTime σ
   rw [hpairing]
   have h := PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
-    (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num) depSplit localPairing x.2 kernel leftKernel rightKernel
-    hleftMono hmono hleft hright
-  have hinversions (i : Fin (2 * (2 * T.card + E))) :
-      (∑ j : R, if depSplit (Sum.inr j) < depSplit (Sum.inl i) then 1 else 0 : ℕ) =
-        ∑ j : Fin (2 * (2 * S.card)),
-          if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0 := by
-    exact Equiv.sum_comp e.symm (fun j : Fin (2 * (2 * S.card)) =>
-      if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then (1 : ℕ) else 0)
-  simp_rw [hinversions] at h
+    (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num) mixedSplit localPairing x.2 kernel leftKernel rightKernel
+    hleftMono hrightMono hleft hright
   have heven := externalInsertionMixedSlotLegSplitting_inversions_mod_two T externalTime σ
-  change (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : Fin (2 * (2 * S.card)),
+  change (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : R,
     if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) % 2 = 0 at heven
   rw [Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq Common.Statistics.fermion
     (b := 0) heven, pow_zero, one_mul] at h
@@ -198,7 +179,7 @@ open Combinatorics
 /-- The external-support Dyson factor in a slot split is precisely the Dyson
 amplitude of the canonical standalone diagram on its consecutive support slots.
 Its local fermionic sign uses only the support permutation. -/
-theorem externalInsertionSupport_dysonFactor_eq_standardizedAmplitude
+private theorem externalInsertionSupport_dysonFactor_eq_standardizedAmplitude
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {E n : ℕ} (T : Finset (Fin n))
     (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)

@@ -23,17 +23,17 @@ variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
 
 /-- Canonical mixed-time leg equivalence for an external support and its ordered quartic
 complement. The left coordinate is the standalone mixed-time position; the right coordinate
-is the increasing fixed quartic-leg index. -/
+is the lexicographic vertex/local-leg coordinate. -/
 noncomputable def externalInsertionMixedSlotLegSplitting
     {E n : ℕ} (T : Finset (Fin n))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     Fin (2 * (2 * T.card + E)) ⊕
-      Fin (2 * (2 * ((Finset.univ : Finset (Fin n)) \ T).card)) ≃
+      Lex (Σ _ : Fin ((Finset.univ : Finset (Fin n)) \ T).card, Fin 4) ≃
         Fin (2 * (2 * n + E)) :=
   let S := (Finset.univ : Finset (Fin n)) \ T
   let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
     (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
-  (Equiv.sumCongr localFixed (Equiv.refl (Fin (2 * (2 * S.card))))).trans
+  (Equiv.sumCongr localFixed (FiniteIndex.evenBlockLexEquiv 2 S.card).symm).trans
     ((externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)).trans
       (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm)
 
@@ -42,22 +42,30 @@ ambient mixed-time position of every ordered quartic vacuum leg. -/
 theorem externalInsertionSlotLegSplitting_right_orderedMixedPosition
     {E N : ℕ} (T : Finset (Fin N))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ)
-    (p : Fin (2 * (2 * ((Finset.univ : Finset (Fin N)) \ T).card))) :
+    (p : Lex (Σ _ : Fin ((Finset.univ : Finset (Fin N)) \ T).card, Fin 4)) :
     let S := (Finset.univ : Finset (Fin N)) \ T
     let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
     let splitting := externalInsertionMixedSlotLegSplitting T externalTime σ
     splitting (Sum.inr p) =
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
         (Sum.inr
-          (⟨(order (FiniteIndex.evenBlockEquiv 2 S.card p).1).1, Finset.mem_univ _⟩,
-            (FiniteIndex.evenBlockEquiv 2 S.card p).2)) := by
+          (⟨(order p.1).1, Finset.mem_univ _⟩, p.2)) := by
   intro S order splitting
+  let e := FiniteIndex.evenBlockLexEquiv 2 S.card
+  have hp : FiniteIndex.evenBlockEquiv 2 S.card (e.symm p) = (p.1, p.2) :=
+    congrArg (fun z : Lex (Σ _ : Fin S.card, Fin 4) => (z.1, z.2))
+      (e.apply_symm_apply p)
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   change (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)
     ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
-      (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p))) = _
+      (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
+        (Sum.inr (e.symm p)))) = _
   rw [Equiv.apply_symm_apply, externalInsertionSlotLegSplitting_right_interaction,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
+  change externalInsertionInteractionLeg (E := E)
+    (⟨(order (FiniteIndex.evenBlockEquiv 2 S.card (e.symm p)).1).1, Finset.mem_univ _⟩)
+    (FiniteIndex.evenBlockEquiv 2 S.card (e.symm p)).2 = _
+  rw [hp]
   rfl
 
 /-- Every vacuum event contributes an even number of inter-sector inversions,
@@ -67,42 +75,43 @@ theorem externalInsertionMixedSlotLegSplitting_inversions_mod_two
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
     let split := externalInsertionMixedSlotLegSplitting T externalTime σ
-    (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : Fin (2 * (2 * S.card)),
+    (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : Lex (Σ _ : Fin S.card, Fin 4),
       if split (Sum.inr j) < split (Sum.inl i) then 1 else 0) % 2 = 0 := by
   classical
   intro S split
   apply Nat.mod_eq_zero_of_dvd
   refine Finset.dvd_sum fun i _ => ?_
-  rw [← Equiv.sum_comp (FiniteIndex.evenBlockEquiv 2 S.card).symm]
   refine Fintype.dvd_sum_equiv_sigma_of_dvd_card
-    (Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm _ ?_ (fun _ => by decide)
-  rintro ⟨w, k⟩ ⟨w', l⟩ heq
-  change w = w' at heq
-  subst w'
-  let v := ((S.orderIsoOfFin rfl).toEquiv w).1
+    (ofLex : Lex (Σ _ : Fin S.card, Fin 4) ≃ (Σ _ : Fin S.card, Fin 4))
+    _ ?_ (fun _ => by decide)
+  intro x y h
+  change x.1 = y.1 at h
+  let v := ((S.orderIsoOfFin rfl).toEquiv x.1).1
   let atomic := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ
   let a := atomic (split (Sum.inl i))
-  have hpos (q : Fin 4) :
-      split (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, q))) =
-        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (Sum.inr (⟨v, Finset.mem_univ v⟩, q)) := by
-    simpa only [split, S, v, Equiv.apply_symm_apply] using
-      (externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ
-        ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, q)))
+  have hx := externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ x
+  have hy := externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ y
+  change split (Sum.inr x) = externalInsertionMixedTimeOrderedAtomicLegPosition
+    externalTime σ (Sum.inr (⟨v, Finset.mem_univ v⟩, x.2)) at hx
+  change split (Sum.inr y) = externalInsertionMixedTimeOrderedAtomicLegPosition
+    externalTime σ (Sum.inr (⟨((S.orderIsoOfFin rfl).toEquiv y.1).1, Finset.mem_univ _⟩, y.2)) at hy
+  rw [← h] at hy
   have ha : externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a =
       split (Sum.inl i) := atomic.symm_apply_apply _
-  have hne (q : Fin 4) : a ≠ Sum.inr (⟨v, Finset.mem_univ v⟩, q) := by
-    intro h
-    have hp := congrArg (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ) h
-    rw [ha, ← hpos q] at hp
+  have hne (k : Fin 4) : a ≠ Sum.inr (⟨v, Finset.mem_univ v⟩, k) := by
+    intro hEq
+    let q : Lex (Σ _ : Fin S.card, Fin 4) := toLex ⟨x.1, k⟩
+    have hp := congrArg (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ) hEq
+    have hpos : split (Sum.inr q) = externalInsertionMixedTimeOrderedAtomicLegPosition
+        externalTime σ (Sum.inr (⟨v, Finset.mem_univ v⟩, k)) :=
+      externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ q
+    rw [ha, ← hpos] at hp
     cases split.injective hp
-  change (if split (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, k))) <
-      split (Sum.inl i) then (1 : ℕ) else 0) =
-    (if split (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, l))) <
-      split (Sum.inl i) then 1 else 0)
-  rw [hpos k, hpos l, ← ha]
+  change (if split (Sum.inr x) < split (Sum.inl i) then (1 : ℕ) else 0) =
+    (if split (Sum.inr y) < split (Sum.inl i) then 1 else 0)
+  rw [hx, hy, ← ha]
   simp only [externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
-    externalTime σ v a hne k l]
+    externalTime σ v a hne x.2 y.2]
 
 /-- If the standalone vacuum-only mixed ordering preserves the flattened quartic-leg
 order, its embedding into the full mixed-time family also preserves that order.
@@ -121,8 +130,10 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
             (⟨(FiniteIndex.evenBlockEquiv 2 S.card q).1, Finset.mem_univ _⟩,
               (FiniteIndex.evenBlockEquiv 2 S.card q).2))
     StrictMono localPosition →
-      StrictMono (fun q : Fin (2 * (2 * S.card)) => splitting (Sum.inr q)) := by
+      StrictMono (fun q : Lex (Σ _ : Fin S.card, Fin 4) => splitting (Sum.inr q)) := by
   intro S f splitting localPosition hlocal
+  let e := FiniteIndex.evenBlockLexEquiv 2 S.card
+  have he : StrictMono e := FiniteIndex.evenBlockLexEquiv_strictMono 2 S.card
   have hzero :
       externalTime ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
         (Fin.elim0 : Fin 0 → ℝ) := Subsingleton.elim _ _
@@ -135,7 +146,7 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
       (S.orderIsoOfFin rfl).strictMono externalTime σ
   simp only [hzero, Nat.add_zero] at hembed
   have hposition (q : Fin (2 * (2 * S.card))) :
-      splitting (Sum.inr q) =
+      splitting (Sum.inr (e q)) =
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
           (orderedExternalInsertionLegMap
             (Fin.elim0 : Fin 0 → Fin (2 * E)) f
@@ -143,11 +154,17 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
               (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) (localPosition q))) := by
     rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_position]
     exact externalInsertionSlotLegSplitting_right_orderedMixedPosition
-      T externalTime σ q
+      T externalTime σ (e q)
   intro p q hpq
+  have hflat : e.symm p < e.symm q := by
+    apply he.lt_iff_lt.mp
+    simpa only [Equiv.apply_symm_apply] using hpq
+  have hp := hposition (e.symm p)
+  have hq := hposition (e.symm q)
+  rw [Equiv.apply_symm_apply] at hp hq
   change splitting (Sum.inr p) < splitting (Sum.inr q)
-  rw [hposition p, hposition q]
-  exact hembed (hlocal hpq)
+  rw [hp, hq]
+  exact hembed (hlocal hflat)
 
 /-- The left coordinate of the mixed split is the canonical embedding of the
 standalone mixed-time leg. -/
@@ -203,15 +220,12 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
     let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
     let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
-    let e : Fin (2 * (2 * S.card)) ≃ Lex (Σ _ : Fin S.card, Fin 4) :=
-      FiniteIndex.evenBlockLexEquiv 2 S.card
-    let depSplit :=
-      (Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E)))) e.symm).trans mixedSplit
     (ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac).pairingInMixedOrder
         externalTime σ =
-      PairingOn.ofSplit depSplit (ext.pairing.transport localFixed)
+      PairingOn.ofSplit mixedSplit (ext.pairing.transport localFixed)
         (VertexDiagram.orderedDataEquiv order vac).2 := by
-  intro S order localFixed mixedSplit e depSplit
+  intro S order localFixed mixedSplit
+  let e := FiniteIndex.evenBlockLexEquiv 2 S.card
   let slot := externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T)
   let fixed := externalInsertionMixedTimeAmbientPositionEquiv externalTime σ
   let unflatten := (FiniteIndex.evenBlockFinsetEquiv 2 S).trans
@@ -230,7 +244,7 @@ theorem externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExterna
         ⟨order (ofLex z).1, (ofLex z).2⟩
     rw [hz]
   let ambient := (externalInsertionDependentSlotLegSplitting (E := E) (Finset.subset_univ T)).trans fixed.symm
-  have hs : depSplit = (Equiv.sumCongr localFixed ordered).trans ambient := by
+  have hs : mixedSplit = (Equiv.sumCongr localFixed ordered).trans ambient := by
     apply Equiv.ext
     intro z
     cases z with

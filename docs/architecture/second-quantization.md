@@ -329,7 +329,8 @@ internal to the decomposition.
 standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
 The even inter-sector inversion count follows from the general finite even-fiber sum lemma.
 `Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder` owns the corresponding
-canonical mixed-time leg splitting, local-order preservation, and ordered vacuum pairing coherence used by
+canonical mixed-time leg splitting in lexicographic vacuum-leg coordinates, local-order preservation,
+and ordered vacuum pairing coherence used by
 fermionic shuffle integrals.
 It also owns support-side mixed-position embeddings and reassembly after local pairing reindexing.
 Support mixed-to-fixed coordinates use the inverse of the standalone standard-to-mixed permutation.
