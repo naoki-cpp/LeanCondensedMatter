@@ -275,60 +275,20 @@ theorem finiteTimeAdiabaticResponse_linearMixing
       (({ measured := measured i, source := source j,
           observableVariation := variation i j } : ResponseChannel H).finiteTimeAdiabaticResponse
         U hbar expectation ω η T) := by
-  classical
-  let K : I → J → ℝ → ℂ := fun k l s =>
-    adiabaticFrequencyPhase ω η (T - s) *
-      retardedSusceptibility U hbar expectation (measured k) (source l) T s
-  let C : I → J → ℂ := fun k l =>
-    expectation (heisenbergEvolution U T (variation k l))
-  have hIntegral :
-      (∫ s in (0 : ℝ)..T, ∑ k : I, ∑ l : J,
-        (R i k * S j l) * K k l s) =
-        ∑ k : I, ∑ l : J,
-          (R i k * S j l) * (∫ s in (0 : ℝ)..T, K k l s) := by
-    have hProd :
-        (∫ s in (0 : ℝ)..T, ∑ p : I × J,
-          (R i p.1 * S j p.2) * K p.1 p.2 s) =
-          ∑ p : I × J,
-            (R i p.1 * S j p.2) * (∫ s in (0 : ℝ)..T, K p.1 p.2 s) := by
-      rw [intervalIntegral.integral_finsetSum
-        (by intro p hp; exact (hIntegrable p.1 p.2).const_mul _)]
-      simp only [intervalIntegral.integral_const_mul]
-    simpa only [Fintype.sum_prod_type] using hProd
-  have hPointwise (s : ℝ) :
-      (∑ k : I, ∑ l : J, (R i k * S j l) * K k l s) = K i j s := by
-    dsimp only [K]
-    calc
-      _ = adiabaticFrequencyPhase ω η (T - s) *
-          (∑ k : I, ∑ l : J, (R i k * S j l) *
-            retardedSusceptibility U hbar expectation (measured k) (source l) T s) := by
-        simp only [Finset.mul_sum, mul_left_comm (adiabaticFrequencyPhase ω η (T - s))]
-      _ = _ := by
-        rw [retardedSusceptibility_linearMixing U Φ measured source R S
-          hU hbar expectation hω hMeasured hSource i j T s]
-  have hIntegralEq :
-      (∑ k : I, ∑ l : J,
-        (R i k * S j l) * (∫ s in (0 : ℝ)..T, K k l s)) =
-        ∫ s in (0 : ℝ)..T, K i j s := by
-    rw [← hIntegral]
-    apply intervalIntegral.integral_congr
-    intro s hs
-    exact hPointwise s
-  have hContact :
-      (∑ k : I, ∑ l : J, (R i k * S j l) * C k l) = C i j := by
-    exact expectation_heisenbergEvolution_linearMixing U Φ
-      variation R S hU expectation hω hVariation i j T
-  change
-    (∑ k : I, ∑ l : J, (R i k * S j l) *
-      ((∫ s in (0 : ℝ)..T, K k l s) + C k l)) =
-      (∫ s in (0 : ℝ)..T, K i j s) + C i j
-  calc
-    _ = (∑ k : I, ∑ l : J,
-          (R i k * S j l) * (∫ s in (0 : ℝ)..T, K k l s)) +
-        (∑ k : I, ∑ l : J, (R i k * S j l) * C k l) := by
-          simp_rw [mul_add]
-          simp only [Finset.sum_add_distrib]
-    _ = _ := by rw [hIntegralEq, hContact]
+  simp only [finiteTimeAdiabaticResponse, retardedKernel, contactExpectation, mul_add,
+    Finset.sum_add_distrib]
+  refine congrArg₂ (· + ·) ?_ (expectation_heisenbergEvolution_linearMixing U Φ
+    variation R S hU expectation hω hVariation i j T)
+  have hsum := intervalIntegral.integral_finsetSum (s := Finset.univ)
+    (fun (p : I × J) _ => (hIntegrable p.1 p.2).const_mul (R i p.1 * S j p.2))
+  simp only [Fintype.sum_prod_type, intervalIntegral.integral_const_mul] at hsum
+  rw [← hsum]
+  apply intervalIntegral.integral_congr
+  intro s _
+  simpa only [Finset.mul_sum, mul_left_comm (adiabaticFrequencyPhase ω η (T - s))] using
+    congrArg (adiabaticFrequencyPhase ω η (T - s) * ·)
+      (retardedSusceptibility_linearMixing U Φ measured source R S hU hbar expectation hω
+        hMeasured hSource i j T s)
 
 /-- The complete finite-time Kubo response is an intertwiner between independent
 input-field and output-coordinate representations, with no restriction to
