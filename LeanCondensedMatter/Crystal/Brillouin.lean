@@ -5,6 +5,7 @@ Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.Lattice
 import Mathlib.Algebra.Group.AddChar
+import Mathlib.Analysis.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.Complex.Trigonometric
@@ -22,21 +23,20 @@ Use Mathlib's additive quotient directly; no Voronoi-cell construction is assert
 ordinary set integrals and `MeasureTheory.IsAddFundamentalDomain.setIntegral_eq` from
 `Mathlib.MeasureTheory.Group.FundamentalDomain`; no additional wrappers are needed.
 
-This file provides the Bloch-phase bridge implied by the `2π` reciprocal-lattice convention
-from `Crystal.Lattice`.
+The positive translation phase and reciprocal shifts follow the first factor in
+[Queiroz and Stern, Eq. (5)](https://arxiv.org/pdf/1712.09316#page=2).
 -/
 
 namespace LeanCondensedMatter.Crystal
 
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℝ K]
 
-/-- The Bloch phase for a fixed wave vector is the additive character of
-real-space translations, with the physical convention `exp (i k · R)`. -/
-noncomputable def blochPhase (k : K) : AddChar K ℂ where
-  toFun R := Complex.exp ((inner ℝ k R : ℂ) * Complex.I)
-  map_zero_eq_one' := by simp
-  map_add_eq_mul' x y := by
-    simp [inner_add_right, add_mul, Complex.exp_add]
+/-- The Bloch character `exp (i k · R)` is multiplicative under addition in either argument.
+The angular wave vector already includes the `2π` normalization of the reciprocal lattice. -/
+noncomputable def blochPhase : K →+ AddChar K ℂ :=
+  let χ := Circle.coeHom.compAddChar Real.probChar
+  AddMonoidHom.mk' (fun k => χ.compAddMonoidHom (innerₗ K k).toAddMonoidHom) fun k q =>
+    AddChar.ext _ _ fun R => by simp [AddChar.map_add_eq_mul]
 
 theorem blochPhase_apply (k R : K) :
     blochPhase k R = Complex.exp ((inner ℝ k R : ℂ) * Complex.I) := rfl
@@ -66,8 +66,6 @@ theorem blochPhase_add_eq_of_mem_reciprocalLattice
     {L : Submodule ℤ K} (k : K) {G R : K}
     (hG : G ∈ reciprocalLattice L) (hR : R ∈ L) :
     blochPhase (k + G) R = blochPhase k R := by
-  have h := mem_reciprocalLattice_iff_blochPhase_eq_one.mp hG R hR
-  rw [blochPhase_apply] at h
-  simp only [blochPhase_apply, inner_add_left, Complex.ofReal_add, add_mul, Complex.exp_add, h, mul_one]
+  rw [map_add, AddChar.add_apply, mem_reciprocalLattice_iff_blochPhase_eq_one.mp hG R hR, mul_one]
 
 end LeanCondensedMatter.Crystal

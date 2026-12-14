@@ -245,8 +245,9 @@ or the multipolar kinetic closure.
 `Crystal.OrbitalBloch` defines `periodicBlochMatrix` in the cell convention,
 proves reciprocal periodicity and Hermiticity under reverse adjoint pairing,
 and gives the linear-map intertwining theorem `cellFourier_comp_orbitalHopping`
-on finite-support states. Intracell orbital embedding and the corresponding
-position-embedded Bloch matrix are not included. The local `t₂g` basis and physical `l = 2` compression remain open.
+on finite-support states. For [position-embedded phases](https://arxiv.org/pdf/2106.03595#page=8),
+`embeddedBlochEntry_add` proves the shift factor `exp(i G · (δ_b − δ_a))` entrywise.
+A separate embedded matrix, the local `t₂g` basis and physical `l = 2` compression remain open.
 
 The explicit six-direction cubic scattering benchmark in
 [`Models/OrbitalRelaxation/OctahedralScattering.lean`](../../LeanCondensedMatter/Models/OrbitalRelaxation/OctahedralScattering.lean)
