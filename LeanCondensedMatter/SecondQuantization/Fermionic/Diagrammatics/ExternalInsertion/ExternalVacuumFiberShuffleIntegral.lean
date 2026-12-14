@@ -5,6 +5,7 @@ import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 
@@ -90,14 +91,8 @@ private theorem externalSupportDysonFactor_orderIsoOfFin
     (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E N T)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
-    let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
-      (T.orderIsoOfFin rfl).toEquiv.symm.trans
-        (Equiv.subtypeUnivEquiv
-          (fun i : Fin T.card => Finset.mem_univ i)).symm
-    let e' : ↥T ≃ ↥(Finset.univ : Finset (Fin m)) :=
-      (T.orderIsoOfFin h).toEquiv.symm.trans
-        (Equiv.subtypeUnivEquiv
-          (fun i : Fin m => Finset.mem_univ i)).symm
+    let e := standardSlotEquiv T
+    let e' := standardSlotEquivOfCardEq T h
     ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (ext.slotCongr e) ε β g externalTime
       (fun i => σ ((T.orderIsoOfFin rfl i).1)) =
       ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (ext.slotCongr e') ε β g externalTime
@@ -115,10 +110,7 @@ theorem externalInsertionSupportDysonFactor_eq_shuffleStandardizedData
         HasNoVacuumComponent d.vertexGraph})
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin (m + k) → ℝ) :
     let T := shuffle.leftSlots
-    let e : ↥T ≃ ↥(Finset.univ : Finset (Fin T.card)) :=
-      (T.orderIsoOfFin rfl).toEquiv.symm.trans
-        (Equiv.subtypeUnivEquiv
-          (fun i : Fin T.card => Finset.mem_univ i)).symm
+    let e := standardSlotEquiv T
     let f : Fin T.card → Fin (m + k) :=
       fun i => (T.orderIsoOfFin rfl i).1
     ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (ext.1.slotCongr e) ε β g externalTime (σ ∘ f) =
