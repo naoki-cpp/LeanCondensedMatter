@@ -86,9 +86,14 @@ codomain:
 
 1. the source expression is intrinsically real by construction;
 2. a self-adjointness or reality proof supports lossless transport;
-3. a stronger ordered type such as `NNReal` or `ENNReal` captures the physical invariant directly.
+3. a stronger ordered type such as `NNReal` or `ENNReal` captures the physical invariant directly;
+4. the physical quantity is explicitly a real or imaginary component of a genuinely complex
+   expression, such as a dissipative response component, rather than a claim that the whole
+   expression is real.
 
-If none applies, the public API should remain complex-valued rather than discard information.
+An ordered codomain alone is not a justification: its invariant must be established by the
+construction or a proof. If none applies, the public API should remain complex-valued rather
+than discard information.
 
 Durable semantic guarantees should live in the Lean API. Use the compiled semantic-boundary and
 architecture audits as focused refactor tools rather than freezing one historical declaration or

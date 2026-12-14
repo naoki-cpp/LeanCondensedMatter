@@ -112,7 +112,8 @@ membership and canonical complex trace `1`; compact self-adjoint spectral data a
 - preservation of the pure-density predicate under density evolution and exact agreement with
   representative evolution;
 - normalized complex and lossless real observable expectations;
-- positivity, reality, contractivity, and countable Hilbert-basis formulas;
+- positivity, reality, contractivity, and summability-controlled Hilbert-basis formulas
+  without a countability hypothesis on the basis index;
 - finite-dimensional matrix-trace specializations;
 - trace purity `Tr(ρ²)` with spectral representation, `0 ≤ purity ρ ≤ 1`, `purity (pure ψ) = 1`, and the dimension-independent
   characterization `IsPureDensity ρ ↔ purity ρ = 1`;
@@ -123,13 +124,14 @@ not require an additional finite-dimensional assumption. An explicit one-dimensi
 is not needed for this characterization and should be added only if it has independent downstream
 use. A projective/ray presentation remains optional rather than the storage type.
 
-## Discrete POVMs and Born probabilities
+## Measurable POVMs, PVMs and Born probabilities
 
 Status: general measurable POVM/PVM framework with countable strongly normalized effect-family constructors.
 
-`POVM H M` uses scalar diagonal measures to express countable additivity. Born probabilities have canonical
-nonnegative `NNReal` values, are summable with total probability `1`, and are packaged as
-`bornPMF P ρ : PMF M`. The real-valued compatibility view is derived from the same probability rather
+`POVM H M` uses scalar diagonal measures to express countable additivity. Each measurable event
+has a canonical nonnegative `NNReal` Born probability. For countable outcomes with measurable
+singletons, the singleton probabilities are summable with total probability `1` and are packaged
+as `bornPMF P ρ : PMF M`. The real-valued view is derived from the same probability rather
 than by taking an arbitrary complex real part.
 
 For finite outcomes, `POVM.measurementExpectation` defines the Born-weighted mean of a real
@@ -171,8 +173,8 @@ postulate.
 
 ## Gibbs states and Helmholtz free energy
 
-Status: `proved` for bounded Hamiltonians in finite dimension; countable pure-point Gibbs states
-use explicit summability hypotheses.
+Status: `proved` for bounded Hamiltonians in finite dimension; pure-point Gibbs states
+use a nonempty basis with explicit summability hypotheses rather than a countability typeclass.
 
 The Gibbs layer provides `gibbsOp`, normalized Gibbs states, energy expectation, common-eigenbasis
 formulas, the Helmholtz free-energy lower bound, the Gibbs entropy identity, attainment of the bound,
@@ -208,4 +210,5 @@ functional-calculus bridge.
 - construct heat operators from general semibounded unbounded self-adjoint Hamiltonians
   and relate them to normalized Gibbs density states;
 - reuse the canonical density expectation throughout completed Fock/KMS and response layers;
-- add continuous-outcome measurement theory after a measure-theoretic operator-valued API is fixed.
+- extend the existing measurable-outcome POVM/PVM and bounded spectral-resolution theory to
+  measurement instruments, state updates, and unbounded spectral resolutions.
