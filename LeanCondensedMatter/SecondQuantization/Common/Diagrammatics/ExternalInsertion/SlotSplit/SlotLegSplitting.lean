@@ -136,25 +136,6 @@ noncomputable def externalInsertionDependentSlotLegSplitting
       (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).symm)).trans
     (externalInsertionSlotLegSplitting (E := E) h)
 
-universe u
-
-/-- A binary leg family is a disjoint sum of its two native leg types. -/
-private def slotSplitLegTag (α β : Type u) :
-    (Σ b : Bool, if b then β else α) ≃ α ⊕ β where
-  toFun
-    | ⟨false, i⟩ => Sum.inl i
-    | ⟨true, i⟩ => Sum.inr i
-  invFun
-    | Sum.inl i => ⟨false, i⟩
-    | Sum.inr i => ⟨true, i⟩
-  left_inv := by rintro ⟨b, i⟩; cases b <;> rfl
-  right_inv := by rintro (i | i) <;> rfl
-
-private def slotSplitPairings {α β : Type u} (P : PairingOn α) (Q : PairingOn β) :
-    ∀ b : Bool, PairingOn (if b then β else α)
-  | false => P
-  | true => Q
-
 /-- Reconstruct an external-insertion diagram from an external-bearing piece and a quartic
 complementary piece. -/
 noncomputable def ExternalInsertionDiagram.ofSlotSplit
@@ -162,13 +143,11 @@ noncomputable def ExternalInsertionDiagram.ofSlotSplit
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertion.assembleFamily
-    ((externalInsertionDependentSlotLegSplitting (E := E) h).symm.trans
-      (slotSplitLegTag _ _).symm)
-    ext.externalLabel
+  ExternalInsertionDiagram.ofData ext.externalLabel
     (fun v => if hv : (v : Fin N) ∈ T then ext.vertexLabel ⟨v, hv⟩
       else vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩)
-    (slotSplitPairings ext.pairing vac.pairing)
+    (PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E) h)
+      ext.pairing vac.pairing)
 
 /-- Reassembly retains the external labels of the external-bearing piece. -/
 @[simp]
@@ -186,20 +165,8 @@ theorem ExternalInsertionDiagram.ofSlotSplit_pairing
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     (ExternalInsertionDiagram.ofSlotSplit h ext vac).pairing =
       PairingOn.ofSplit (externalInsertionDependentSlotLegSplitting (E := E) h)
-        ext.pairing vac.pairing := by
-  simp only [ExternalInsertionDiagram.ofSlotSplit, ExternalInsertion.assembleFamily,
-    ExternalInsertionDiagram.ofData_pairing]
-  apply PairingOn.ext
-  apply Equiv.ext
-  intro p
-  obtain ⟨x, rfl⟩ := (externalInsertionDependentSlotLegSplitting (E := E) h).surjective p
-  cases x with
-  | inl i =>
-      rw [PairingOn.ofSplit_partner_inl, PairingOn.transport_partner]
-      simp [slotSplitLegTag, slotSplitPairings]
-  | inr i =>
-      rw [PairingOn.ofSplit_partner_inr, PairingOn.transport_partner]
-      simp [slotSplitLegTag, slotSplitPairings]
+        ext.pairing vac.pairing :=
+  ExternalInsertionDiagram.ofData_pairing _ _ _
 
 
 theorem ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem
