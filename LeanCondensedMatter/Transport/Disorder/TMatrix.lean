@@ -29,15 +29,6 @@ noncomputable def scalarImpurityTMatrix
     (hinvertible : IsUnit (1 - strength • greenLoop)) : R :=
   strength • (↑(hinvertible.unit⁻¹) : R)
 
-/-- The shifted T-matrix reproduces the bare scalar potential. -/
-theorem scalarImpurityShift_mul_tMatrix
-    (strength : ℂ) (greenLoop : R)
-    (hinvertible : IsUnit (1 - strength • greenLoop)) :
-    (1 - strength • greenLoop) *
-      scalarImpurityTMatrix strength greenLoop hinvertible = strength • (1 : R) := by
-  unfold scalarImpurityTMatrix
-  rw [mul_smul_comm, hinvertible.mul_val_inv]
-
 /-- Exact Lippmann–Schwinger equation `T = vI + vGT`; invertibility alone suffices. -/
 theorem scalarImpurityTMatrix_fixedPoint
     (strength : ℂ) (greenLoop : R)
@@ -45,17 +36,9 @@ theorem scalarImpurityTMatrix_fixedPoint
     scalarImpurityTMatrix strength greenLoop hinvertible =
       strength • (1 : R) +
         strength • (greenLoop * scalarImpurityTMatrix strength greenLoop hinvertible) := by
-  have h := scalarImpurityShift_mul_tMatrix strength greenLoop hinvertible
-  simp only [sub_mul, one_mul, smul_mul_assoc] at h
-  exact (sub_eq_iff_eq_add).mp h
-
-/-- The exact correction beyond the bare impurity is `T - vI = vGT`. -/
-theorem scalarImpurityTMatrix_sub_bare
-    (strength : ℂ) (greenLoop : R)
-    (hinvertible : IsUnit (1 - strength • greenLoop)) :
-    scalarImpurityTMatrix strength greenLoop hinvertible - strength • (1 : R) =
-      strength • (greenLoop * scalarImpurityTMatrix strength greenLoop hinvertible) := by
-  exact sub_eq_iff_eq_add'.mpr (scalarImpurityTMatrix_fixedPoint strength greenLoop hinvertible)
+  apply sub_eq_iff_eq_add.mp
+  rw [← smul_mul_assoc, ← one_sub_mul, scalarImpurityTMatrix, mul_smul_comm,
+    hinvertible.mul_val_inv]
 
 end
 
@@ -70,7 +53,8 @@ theorem norm_scalarImpurityTMatrix_sub_bare_le
     (hinvertible : IsUnit (1 - strength • greenLoop)) :
     ‖scalarImpurityTMatrix strength greenLoop hinvertible - strength • (1 : R)‖ ≤
       ‖strength‖ ^ 2 * ‖greenLoop‖ * ‖(↑(hinvertible.unit⁻¹) : R)‖ := by
-  rw [scalarImpurityTMatrix_sub_bare, norm_smul]
+  rw [sub_eq_iff_eq_add'.mpr (scalarImpurityTMatrix_fixedPoint strength greenLoop hinvertible),
+    norm_smul]
   calc
     ‖strength‖ * ‖greenLoop * scalarImpurityTMatrix strength greenLoop hinvertible‖ ≤
         ‖strength‖ * (‖greenLoop‖ * ‖scalarImpurityTMatrix strength greenLoop hinvertible‖) :=
