@@ -40,6 +40,12 @@ These layers are physics-independent.
 wrapper. General trace-class membership is based on summability of the nonnegative Hilbert-basis
 diagonal of `CFC.abs T`.
 
+For bounded `T`, `ContinuousLinearMap.exists_polarPartialIsometry` gives a contraction
+`U` with `U U† U = U`, `U |T| = T` and `U† T = |T|`. The construction uses Mathlib's
+isometric extension and orthogonal projection onto the closure of the range of `|T|`.
+This is the bounded-operator case of [Nayak, Corollary 2.2](https://arxiv.org/pdf/1707.04378#page=5);
+the public statement does not assert uniqueness or identify the final projection.
+
 Basis independence is reduced to the existing Hilbert--Schmidt layer: the diagonal term
 `⟨eᵢ, |T| eᵢ⟩` equals `‖CFC.sqrt (CFC.abs T) eᵢ‖²`. Accordingly,
 `ContinuousLinearMap.IsTraceClass T` is owned by Hilbert--Schmidt membership of
