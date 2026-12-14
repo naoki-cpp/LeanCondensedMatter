@@ -13,9 +13,9 @@ oriented bond current of the same Hermitian hopping model at `ℏ = q = 1`, whil
 first Peierls-source derivative of that current family.
 
 The resulting operators provide a finite tight-binding model to which the canonical pointwise
-Kubo–Bastin/Středa identity applies directly. Current-orientation reversal is recorded here, while
-simultaneous current-sign reversal is provided by the general Středa operator-kernel API. No disorder
-average, numerical approximation, or limiting procedure is used.
+Kubo–Bastin/Středa identity applies directly. Bond reversal follows from `boundedBondCurrent_swap`;
+simultaneous current-sign reversal follows from the Středa operator-kernel API. No disorder average,
+numerical approximation, or limiting procedure is used.
 
 Zero-hopping and zero-charge specializations are also checked here as finite-operator identities.
 -/
@@ -82,12 +82,6 @@ theorem twoSiteDimerCurrent_selfAdjoint (t : ℂ) :
     IsSelfAdjoint (twoSiteDimerCurrent t) := by
   simpa only [twoSiteDimerCurrent, Complex.ofReal_one] using isSelfAdjoint_boundedBondCurrent_ofReal
     (twoSiteDimerHopping t) (twoSiteDimerHopping_hasHermitianAmplitudes t) 1 1 0 1
-
-/-- Reversing the oriented dimer bond negates its bounded current. -/
-theorem twoSiteDimerCurrent_reverse (t : ℂ) :
-    boundedBondCurrent (1 : ℂ) (1 : ℂ) (twoSiteDimerHopping t) 1 0 =
-      -twoSiteDimerCurrent t :=
-  boundedBondCurrent_swap 1 1 (twoSiteDimerHopping t) 0 1
 
 /-! ## Zero-hopping and zero-charge checks
 
