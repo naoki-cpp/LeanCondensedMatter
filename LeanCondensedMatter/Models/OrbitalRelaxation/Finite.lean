@@ -132,22 +132,11 @@ theorem orbitalRate_nonneg (axis : Fin 3) (ℏ τ₂ c₁ c₂ r : ℝ)
   rw [orbitalRate_eq]
   positivity
 
-/-- Momentum and degree-two scattering times are reciprocals of distinct
-positive collision eigenvalues. -/
-noncomputable def momentumTime (I₁ : ℝ) : ℝ := I₁⁻¹
-
-/-- Relaxation time of the degree-two angular collision mode. -/
-noncomputable def degreeTwoTime (I₂ : ℝ) : ℝ := momentumTime I₂
-
-/-- Ratio of the momentum and degree-two scattering times. -/
-noncomputable def scatteringRatio (I₁ I₂ : ℝ) : ℝ :=
-  momentumTime I₁ / degreeTwoTime I₂
-
-/-- Algebraic orientation of the time ratio. The identity uses total division;
-interpreting the times as finite physical lifetimes requires positive rates. -/
-theorem scatteringRatio_eq (I₁ I₂ : ℝ) :
-    scatteringRatio I₁ I₂ = I₂ / I₁ :=
-  inv_div_inv I₁ I₂
+/-- Angular loss-rate ratio `I₂ / I₁` for the degree-two and momentum modes.
+For positive rates this model represents the dimensionless `γₒ` of Sohn,
+Lee & Lee, Eq. (4), by `τₘ / τ₂`, not by an orbital relaxation rate.
+Zero rates use total division and do not define finite scattering times. -/
+noncomputable def angularRateRatio (I₁ I₂ : ℝ) : ℝ := I₂ / I₁
 
 /-! ## Assumed spherical t₂g realization -/
 

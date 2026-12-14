@@ -16,8 +16,8 @@ Their dot products are in `{-1, 0, 1}`. Exact finite sums establish the
 zeroth-, first-, and second-moment equations of `AngularKernelMoments`
 *without assuming* those equations.
 
-The quadrupole relaxation rate can then be computed both as an eigenvalue
-of the collision operator and as a finite Legendre-weighted angular sum.
+The gain-minus-loss operator acts by `-I₂` on nonzero quadrupole modes.
+The loss rate `I₂` is a finite Legendre-weighted angular sum.
 This is a discrete cubic grid, not the continuous SO(3)-invariant
 sphere integral. In particular the off-diagonal quadrupoles vanish
 identically on this grid, while the diagonal quadrupoles are nonzero.
@@ -84,7 +84,7 @@ noncomputable def octahedralMoments (W : ℝ → ℝ)
       ← Equiv.sum_comp octahedralIndex] using
       signedAxis_second_moment W (octahedralIndex p) i j
 
-/-- The degree-one (momentum) collision eigenvalue, explicitly derived
+/-- The momentum loss rate `I₁` (collision eigenvalue `-I₁`), derived
 from the scattering kernel at backward and orthogonal scattering angles. -/
 theorem octahedral_momentumRate (W : ℝ → ℝ)
     (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0) :
@@ -93,7 +93,7 @@ theorem octahedral_momentumRate (W : ℝ → ℝ)
   simp [AngularKernelMoments.momentumRate, octahedralMoments]
   ring
 
-/-- The degree-two collision eigenvalue depends only on the orthogonal
+/-- The quadrupole loss rate `I₂` depends only on the orthogonal
 scattering channel in this six-direction model. -/
 theorem octahedral_degreeTwoRate (W : ℝ → ℝ)
     (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0) :
@@ -102,7 +102,7 @@ theorem octahedral_degreeTwoRate (W : ℝ → ℝ)
   simp [AngularKernelMoments.degreeTwoRate, octahedralMoments]
   ring
 
-/-- The finite collision eigenvalue is exactly the Legendre-weighted
+/-- The quadrupole loss rate is exactly the Legendre-weighted
 angular loss sum. This does not identify the finite sum with a continuous
 angular integral over the sphere. -/
 theorem octahedral_degreeTwoRate_eq_legendre (W : ℝ → ℝ)
@@ -117,8 +117,7 @@ theorem octahedral_degreeTwoRate_eq_legendre (W : ℝ → ℝ)
   norm_num [legendreP2]
   ring
 
-/-- The analogous finite transport-weighted sum equals the linear
-angular-mode relaxation eigenvalue. -/
+/-- The finite transport-weighted sum equals the momentum loss rate `I₁`. -/
 theorem octahedral_momentumRate_eq_transport (W : ℝ → ℝ)
     (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0)
     (p : Fin 6) :
@@ -146,7 +145,7 @@ theorem octahedral_degreeTwoRate_pos (W : ℝ → ℝ)
   positivity
 
 /-- With the collision moments constructed from `W`, the conditional
-quasistationary kinetics has the expected `I₂ = 6 W(0)` timescale.
+quasistationary kinetics uses the mode time `τ₂ = (6 W(0))⁻¹`.
 The closure hypothesis itself is not derived from this scattering kernel. -/
 theorem octahedral_polarization_eq_exp (W : ℝ → ℝ)
     (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0)
@@ -158,6 +157,5 @@ theorem octahedral_polarization_eq_exp (W : ℝ → ℝ)
       closure.polarization 0 *
         Real.exp (-(orbitalRate axis ℏ ((6 * W 0)⁻¹) c₁ c₂ r * t)) := by
   rw [closure.polarization_eq_exp, octahedral_degreeTwoRate]
-  rfl
 
 end QuantumTheory.Models.OrbitalRelaxation
