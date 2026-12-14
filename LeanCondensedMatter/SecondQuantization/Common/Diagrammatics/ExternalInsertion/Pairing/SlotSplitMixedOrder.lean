@@ -121,8 +121,8 @@ theorem externalInsertionMixedSlotLegSplitting_inversions_mod_two
   by_cases hp : externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
       (Sum.inr (⟨v, Finset.mem_univ v⟩, x.2)) <
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a
-  · exact (if_pos hp).trans (if_pos (hlt.mp hp)).symm
-  · exact (if_neg hp).trans (if_neg (fun hq => hp (hlt.mpr hq))).symm
+  · exact (ite_eq_left hp).trans (ite_eq_left (hlt.mp hp)).symm
+  · exact (ite_eq_right hp).trans (ite_eq_right (fun hq => hp (hlt.mpr hq))).symm
 
 /-- If the standalone vacuum-only mixed ordering preserves the flattened quartic-leg
 order, its embedding into the full mixed-time family also preserves that order.
