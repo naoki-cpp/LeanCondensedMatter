@@ -1,3 +1,4 @@
+import { renderGuide } from "./research-guide.js";
 import { DEFINITION_KINDS } from "./declaration-model.js";
 import { MAP_NODE_COLORS } from "./graph-style.js";
 import { createMapNavigation } from "./map-navigation.js";
@@ -33,6 +34,13 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, overviewHea
   let width = defaultWidth;
   const section = element("section", "research-map explorer-map-theme explorer-map-frame");
   const { header, heading, status: declarationCount } = createMapHeader(rootName);
+  const guide = element("section", "research-guide");
+  let guideTitle;
+  const jump = button("Research guide ↓", () => {
+    guideTitle.focus({ preventScroll: true });
+    guideTitle.scrollIntoView({ block: "start" });
+  }, "guide-jump");
+  header.append(jump);
   const controlsSlot = element("div", "map-controls-slot");
   heading.id = "research-map-title";
   section.setAttribute("aria-labelledby", heading.id);
@@ -304,6 +312,12 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, overviewHea
     parentControl.setAttribute("aria-label", backLabel);
     parentControl.title = region ? backLabel : "Already at the whole map";
     populatePicker(region);
+    guideTitle = renderGuide(guide, region?.module ?? hierarchy.root, (path) => {
+      browseMap(path);
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+    }, (name) => openPoint(scene.point(name), true));
+    jump.hidden = guide.hidden;
   }
 
   function publishSelection() {
@@ -549,7 +563,7 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, overviewHea
     draw();
   }
   return {
-    element: section,
+    element: section, guide,
     mount() {
       resize();
       if (typeof ResizeObserver === "function") {

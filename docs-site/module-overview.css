@@ -169,3 +169,66 @@
   color: #c0d3c9;
   font: 400 .85rem/1.5 var(--ui-font);
 }
+
+.research-guide {
+  max-width: 1140px;
+  margin: clamp(36px, 6vw, 80px) auto;
+  padding-inline: clamp(4px, 2vw, 24px);
+  font: 400 1rem/1.6 var(--ui-font);
+  overflow-wrap: anywhere;
+}
+.research-guide h2 {
+  margin: 0 0 1em;
+  font: 600 clamp(2rem, 4vw, 3.3rem)/1.1 var(--heading-font);
+  letter-spacing: -.035em;
+  text-align: center;
+}
+.guide-results, .guide-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 32px;
+  margin-bottom: 52px;
+}
+.guide-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.guide-results article, .guide-columns section {
+  border-top: 2px solid var(--text);
+  padding-top: 14px;
+  min-width: 0;
+}
+.guide-results article { display: flex; flex-direction: column; align-items: start; }
+.research-guide h3 { margin: 0 0 12px; font: 600 1.5rem/1.18 var(--heading-font); }
+.research-guide p { margin: 0 0 18px; color: var(--muted); }
+.research-guide small { color: var(--muted); font: 400 .88rem/1.5 var(--ui-font); }
+.guide-results small { font: 500 .76rem/1.5 var(--code-font); color: var(--cyan); margin-bottom: 16px; }
+.research-guide button, .guide-jump {
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  margin-top: auto;
+  font: 600 .94rem/1.4 var(--ui-font);
+  color: var(--cyan);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.guide-jump { color: var(--map-ink); padding: 0; margin: 0 0 12px; }
+.guide-jump:hover, .guide-results button:hover { text-decoration: underline; }
+.guide-columns button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.guide-columns button:hover strong { text-decoration: underline; }
+.guide-columns span { color: var(--muted); font-weight: 400; font-size: .8rem; }
+.guide-columns small {
+  grid-column: 1 / -1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.guide-examples { border-top: 2px solid var(--text); padding-top: 14px; }
+.guide-examples a { display: block; padding: 10px 0; border-top: 1px solid var(--line); color: var(--cyan); }
+.guide-examples a:hover { text-decoration: underline; }

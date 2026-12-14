@@ -119,7 +119,7 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
     const map = renderResearchMap(onOpenDeclaration, updateMapHeader,
       [breadcrumb, header], visibleTree, selectedName, moduleName, onMapStateChange);
     return {
-      nodes: [map.element],
+      nodes: [map.element, map.guide],
       mount: map.mount,
       dispose() {
         descriptionRequest += 1;
