@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 
@@ -16,6 +18,18 @@ namespace QuantumTheory
 open ContinuousLinearMap
 
 variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- A bounded heat operator is trace class if the scaled energies eventually dominate
+`p log n` with `p > 1`. The basis and heat action are supplied, not inferred from
+compactness. Each basis vector contributes one term even at degenerate energies. -/
+theorem isTraceClass_heat_of_eventually_log_le
+    (K : H →L[ℂ] H) (b : HilbertBasis ℕ ℂ H) (E : ℕ → ℝ) (β : ℝ)
+    (happly : ∀ n, K (b n) = (eigenbasisBoltzmannWeight E β n : ℂ) • b n)
+    {p : ℝ} (hp : 1 < p) (h : ∀ᶠ n : ℕ in Filter.atTop, p * Real.log (n : ℝ) ≤ β * E n) :
+    IsTraceClass K := by
+  apply (isTraceClass_iff_summable_diagonal_weights b _ happly).2
+  simp only [Complex.norm_real]
+  exact eigenbasisGibbsSummable_of_eventually_log_le E β hp h
 
 /-- If supplied trace-class heat data act diagonally by the Boltzmann weights, their canonical
 complex trace is the pure-point partition function embedded in `ℂ`. -/
