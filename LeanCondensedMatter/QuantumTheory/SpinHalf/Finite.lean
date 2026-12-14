@@ -2,7 +2,6 @@ import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.QuantumTheory.LocalizedSpin
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -31,11 +30,8 @@ def atSite (A : InternalSpace.PauliMatrix) (i : Site) : LocalizedSpin.State 1 Si
   map_smul' a ψ := by ext c; simp; ring
 
 /-- Exchange the spin labels at two sites. -/
-def exchangeConfiguration (i j : Site) : Equiv.Perm (LocalizedSpin.Configuration 1 Site) where
-  toFun c := c ∘ Equiv.swap i j
-  invFun c := c ∘ Equiv.swap i j
-  left_inv c := by ext k; simp
-  right_inv c := by ext k; simp
+def exchangeConfiguration (i j : Site) : Equiv.Perm (LocalizedSpin.Configuration 1 Site) :=
+  (Equiv.swap i j).arrowCongr (Equiv.refl _)
 
 /-- Unitary exchange of two localized spins. -/
 def exchange (i j : Site) : LocalizedSpin.State 1 Site ≃ₗᵢ[ℂ] LocalizedSpin.State 1 Site :=
@@ -44,13 +40,10 @@ def exchange (i j : Site) : LocalizedSpin.State 1 Site ≃ₗᵢ[ℂ] LocalizedS
 theorem exchange_apply (i j : Site) (ψ : LocalizedSpin.State 1 Site) (c : LocalizedSpin.Configuration 1 Site) :
     exchange i j ψ c = ψ (c ∘ Equiv.swap i j) := rfl
 
-theorem exchange_involutive (i j : Site) : Function.Involutive (exchange i j) := by
-  intro ψ
-  ext c
-  simp only [exchange_apply]
-  apply congrArg ψ
-  funext k
-  simp
+theorem exchange_involutive (i j : Site) : Function.Involutive (exchange i j) :=
+  fun ψ => by
+    ext c
+    exact congrArg ψ (funext fun k => congrArg c (Equiv.swap_apply_self i j k))
 
 theorem exchange_isSymmetric (i j : Site) : (exchange i j).toLinearMap.IsSymmetric := by
   intro ψ φ
@@ -61,11 +54,9 @@ theorem exchange_isSymmetric (i j : Site) : (exchange i j).toLinearMap.IsSymmetr
 theorem id_sub_exchange_isPositive (i j : Site) :
     (LinearMap.id - (exchange i j).toLinearMap).IsPositive := by
   refine ⟨LinearMap.IsSymmetric.id.sub (exchange_isSymmetric i j), fun ψ => ?_⟩
-  have h := re_inner_le_norm (𝕜 := ℂ) (exchange i j ψ) ψ
-  rw [(exchange i j).norm_map] at h
   change 0 ≤ RCLike.re (inner ℂ (ψ - exchange i j ψ) ψ)
-  simp only [inner_sub_left, map_sub, inner_self_eq_norm_sq]
-  nlinarith
+  rw [inner_sub_left, map_sub, sub_nonneg, inner_self_eq_norm_sq]
+  simpa only [(exchange i j).norm_map, sq] using re_inner_le_norm (𝕜 := ℂ) (exchange i j ψ) ψ
 
 /-- Dimensionful Cartesian spin product at two sites. -/
 def spinDot (hbar : ℝ) (i j : Site) : LocalizedSpin.State 1 Site →ₗ[ℂ] LocalizedSpin.State 1 Site :=
