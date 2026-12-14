@@ -110,7 +110,13 @@ theorem externalInsertionMixedSlotLegSplitting_inversions_mod_two
   change (if split (Sum.inr x) < split (Sum.inl i) then (1 : ℕ) else 0) =
     (if split (Sum.inr y) < split (Sum.inl i) then 1 else 0)
   rw [hx, hy, ← ha]
-  simp only [externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
+  change (if externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+      (Sum.inr (⟨v, Finset.mem_univ v⟩, x.2)) <
+      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a then (1 : ℕ) else 0) =
+    (if externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+      (Sum.inr (⟨v, Finset.mem_univ v⟩, y.2)) <
+      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a then 1 else 0)
+  rw [externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
     externalTime σ v a hne x.2 y.2]
 
 /-- If the standalone vacuum-only mixed ordering preserves the flattened quartic-leg
