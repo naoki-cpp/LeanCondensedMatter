@@ -61,14 +61,8 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
         atTop
         (𝓝 (F omega eta)) := by
     intro omega eta hη
-    have hMeas := measurable_retardedTimeDifferenceKernel
-      (freePropagatorGroup system) system.hbar (eigenbasisNormalizedFunctional system data) A B
-      (continuous_commutatorSusceptibility_timeDifference
-        (freePropagatorGroup system) system.hbar (eigenbasisNormalizedFunctional system data) A B
-        (continuous_heisenbergEvolution system A)).measurable
-    have hInt := adiabaticIntegrable_of_pos
-      (freePropagatorGroup system) system.hbar (eigenbasisNormalizedFunctional system data)
-      A B omega eta hη hMeas
+    have hInt := adiabaticIntegrable_of_bounded_pos system
+      (eigenbasisNormalizedFunctional system data) A B omega eta hη
     have hlong := hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform
       (retardedTimeDifferenceKernel (freePropagatorGroup system) system.hbar
         (eigenbasisNormalizedFunctional system data) A B) omega eta hInt.integrable.integrableOn
