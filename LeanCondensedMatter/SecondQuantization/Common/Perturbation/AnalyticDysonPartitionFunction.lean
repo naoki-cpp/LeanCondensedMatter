@@ -1,6 +1,8 @@
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.ContinuousDyson
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExponential
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import Mathlib.Analysis.Analytic.Basic
 import Mathlib.Analysis.Normed.Operator.Mul
 
@@ -114,8 +116,8 @@ theorem hasFPowerSeriesAt_analyticDysonPartitionFunction
       FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using
       hasSum_dysonTraceCoeff_analyticDysonPartitionFunction energy hβ V lam
 
-/-- At zero coupling, the analytic partition function is the canonical finite pure-point
-partition function for any inverse temperature. -/
+/-- At zero coupling, the analytic partition function is the free partition function `Z₀`
+for any real inverse temperature. -/
 @[simp]
 theorem analyticDysonPartitionFunction_zero
     (energy : Config → ℝ) (β : ℝ)
@@ -124,10 +126,9 @@ theorem analyticDysonPartitionFunction_zero
       (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) := by
   unfold analyticDysonPartitionFunction continuousInteractingHamiltonian
   simp only [zero_smul, add_zero]
-  rw [← continuousDiagonalEvolution_eq_exp energy (-β)]
-  rw [continuousDiagonalEvolution, finiteDimensionalOperatorTrace_finiteContinuousOperator,
-    traceFock_diagonalEvolution_eq_weightSum]
-  exact (coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight energy β).symm
+  rw [← continuousDiagonalEvolution_eq_exp energy (-β), continuousDiagonalEvolution,
+    finiteDimensionalOperatorTrace_finiteContinuousOperator,
+    traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
 
 end
 end Common
