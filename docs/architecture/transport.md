@@ -184,12 +184,15 @@ normalization. `Core.ConductivityTensor` is independent of either representation
 ## Response limits
 
 Response limit predicates belong to `LinearResponse.Frequency.LimitOrder`, independently of a spectral
-realization; finite sums use Mathlib's general filter-limit theorem. `Lehmann.Limits` owns transition-family
-nonresonance results; `Lehmann.Eigenbasis.Limits` combines the operator specialization and physical
-three-stage limits. Finite-window convergence is owned by `Frequency.InfiniteTime`. Zero switching
-rate is evaluation of the same transition `frequencyTerm` at rate zero, not a second scalar value.
-Positive-rate regulator removal, two-sided static limits, and observation-time-first order remain
-distinct explicit conditions.
+realization. At nonzero ℏ, `Lehmann.Limits` characterizes when both local orders of `ω → 0` and
+`η → 0⁺` yield the algebraic static value of a finite sum. All zero-gap terms share the denominator
+`η − iω`, so their weights must sum to zero, not necessarily vanish individually. Necessity uses
+the ordinary frequency neighborhood, which includes `ω = 0`. Gibbs occupations give termwise
+cancellation by the commutator weights in [Watzenböck et al., Eqs. (9)–(11)](https://arxiv.org/pdf/2112.02903#page=6).
+This criterion is not a statement about the connected Matsubara covariance.
+`Lehmann.Eigenbasis.Limits` proves the same equivalence for finite eigenbasis response after the
+observation-time limit at positive rate, using `Frequency.InfiniteTime`. Evaluating `frequencyTerm`
+at zero rate alone does not establish a boundary limit.
 
 ## Stationary channel response
 
@@ -291,7 +294,8 @@ to the resulting tensor constraint. A proper rotation does not forbid Hall respo
 `FiniteConductivityTable.finiteConductivityTableValue_eq_subtractedLehmann` proves the
 exact finite spectral subtraction at positive switching rate. The normalized physical
 channel theorem in `FiniteConductivityTable.Eigenbasis` uses the existing Lehmann response
-and its actual contact. Occupations must agree within degenerate eigenspaces. The static
+and its actual contact. This subtraction assumes equal occupations within degenerate
+eigenspaces, a stronger condition than cancellation of the total zero-gap weight. The static
 residual is `χ(0,0) + ⟨C⟩`, where the zero-rate value is the algebraic Lehmann evaluation,
 not an unsubtracted time integral. The conventional subtracted Kubo–Greenwood term has
 one unshifted energy gap and one shifted gap. A static contact cancellation requires
