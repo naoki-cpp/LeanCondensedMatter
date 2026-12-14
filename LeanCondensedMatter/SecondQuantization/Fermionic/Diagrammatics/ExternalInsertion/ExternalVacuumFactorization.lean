@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 
@@ -178,8 +179,8 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
   have heven := externalInsertionMixedSlotLegSplitting_inversions_mod_two T externalTime σ
   change (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : Fin (2 * (2 * S.card)),
     if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) % 2 = 0 at heven
-  rw [pow_eq_pow_of_modEq (n := 2) heven (show (Common.Statistics.fermion.zetaInt : ℂ) ^ 2 = 1 by norm_num),
-    pow_zero, one_mul] at h
+  rw [Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq Common.Statistics.fermion
+    (b := 0) heven, pow_zero, one_mul] at h
   exact h
 
 end Fermionic
@@ -304,7 +305,6 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
     exact congrArg (fun z : ℂ => localSign * z)
       (externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_strictAnti
         ε β T ext vac externalTime σ htime)
-
   have hweight :
       (-1 : ℂ) ^ n * d.vertexWeight g =
         ((-1 : ℂ) ^ T.card * ext.vertexWeight g) *
