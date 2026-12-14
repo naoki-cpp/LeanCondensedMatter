@@ -98,21 +98,23 @@ private theorem externalInsertionMixedSupportLegEquiv_right
             (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) p)) := by
   intro S f
   let order := (S.orderIsoOfFin rfl).toEquiv
-  let a := externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
-    (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) p
-  let q := (orderedQuarticVacuumLegEquiv S.card).symm a
+  let e := orderedQuarticVacuumMixedPositionEquiv (σ ∘ f)
+  obtain ⟨q, rfl⟩ := e.surjective p
+  have hleg : externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
+      (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) (e q) =
+        orderedQuarticVacuumLegEquiv S.card q :=
+    externalInsertionMixedTimeOrderedAtomicLegEquiv_position
+      (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) (orderedQuarticVacuumLegEquiv S.card q)
+  rw [hleg]
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   change (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)
     ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
       (externalInsertionSupportLegEquiv (E := E) (Finset.subset_univ T)
-        (Sum.inr ⟨order q.1, q.2⟩))) = _
-  rw [Equiv.apply_symm_apply, externalInsertionSupportLegEquiv_right_interaction,
+        (Sum.inr ⟨order (e.symm (e q)).1, (e.symm (e q)).2⟩))) = _
+  rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply,
+    externalInsertionSupportLegEquiv_right_interaction,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
-  exact congrArg
-    (fun leg : OrderedExternalInsertionLeg 0 S.card =>
-      (externalInsertionLegEquiv E (Finset.univ : Finset (Fin N))).symm
-        (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E)) f leg))
-    ((orderedQuarticVacuumLegEquiv S.card).apply_symm_apply a)
+  rfl
 
 /-- Every vacuum event contributes an even number of inter-sector inversions,
 regardless of the times or order of the other events. -/
