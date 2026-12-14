@@ -322,16 +322,16 @@ combines that external-sector ordering with the extracted interaction sector and
 partner-invariant restricted pairing to produce a standalone external-insertion diagram for any
 connected component.
 `Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition` owns the timeless
-slot partition, increasing vacuum enumeration, diagram reassembly, external-support connectivity,
+slot partition in dependent vacuum-leg coordinates, diagram reassembly, external-support connectivity,
 and support-fiber equivalence and sums. The inverse proofs and graph-sum isomorphism are
 internal to the decomposition.
 `Core.SlotCongr` owns vacuum-free and fixed-partition relabeling and increasing slot
 standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
 The even inter-sector inversion count follows from the general finite even-fiber sum lemma.
 `Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder` owns the corresponding
-canonical mixed-time leg splitting in lexicographic vacuum-leg coordinates, local-order preservation,
-and ordered vacuum pairing coherence used by
-fermionic shuffle integrals.
+canonical mixed-time leg splitting by reindexing the dependent split in lexicographic vacuum-leg
+coordinates, local-order preservation, and ordered vacuum pairing coherence used by fermionic
+shuffle integrals.
 It also owns support-side mixed-position embeddings and reassembly after local pairing reindexing.
 Support mixed-to-fixed coordinates use the inverse of the standalone standard-to-mixed permutation.
 The event-block order makes the support/vacuum inversion count even; the mixed atomic sign depends
