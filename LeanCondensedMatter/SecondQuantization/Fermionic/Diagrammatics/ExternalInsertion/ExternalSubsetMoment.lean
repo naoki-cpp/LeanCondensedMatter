@@ -693,19 +693,16 @@ theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
     grandCanonicalExternalSubsetConnectedDiagramSeries_univ (by decide : 0 < 1),
     externalFieldFamilyChemicalPotentialFactor_twoPoint]
 
-/-- Select proper 1PI diagrams directly using the two-external-leg specialization. The amplitude is the general external-insertion amplitude, not an amputated
-self-energy. -/
-noncomputable def oneParticleIrreducibleTwoPointDysonCoefficient (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) : ℂ := by
+/-- Two-point Dyson series restricted to one-particle irreducible diagrams.
+The Wick amplitudes retain both external propagators: this is not the self-energy. -/
+noncomputable def unamputatedOneParticleIrreducibleTwoPointDysonSeries
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ := by
   classical
-  exact ∑ d : FixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j),
-    if ExternalInsertionDiagram.IsOneParticleIrreducible d.1 then
-      d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
-
-/-- The unamputated 1PI two-point series. -/
-noncomputable def oneParticleIrreducibleTwoPointDysonSeries (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
-  PowerSeries.mk (oneParticleIrreducibleTwoPointDysonCoefficient ε β g i j τ τ')
+  exact PowerSeries.mk fun n =>
+    ∑ d : FixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j),
+      if ExternalInsertionDiagram.IsOneParticleIrreducible d.1 then
+        d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
 
 end Fermionic
 end SecondQuantization
