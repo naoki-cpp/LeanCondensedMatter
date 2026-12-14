@@ -371,11 +371,7 @@ theorem nonrealResolvent_apply_operator
   have h := nonrealResolvent_shift_apply A hA z hz x
   rw [(nonrealResolvent A hA z hz).map_sub,
     (nonrealResolvent A hA z hz).map_smul] at h
-  calc
-    nonrealResolvent A hA z hz (A x) =
-        z • nonrealResolvent A hA z hz (x : H) -
-          (z • nonrealResolvent A hA z hz (x : H) - nonrealResolvent A hA z hz (A x)) := by abel
-    _ = _ := by rw [h]
+  simpa only [sub_sub_cancel] using congrArg (z • nonrealResolvent A hA z hz (x : H) - ·) h
 
 /-- Pointwise resolvent identity for the convention `R(z) = (z-A)⁻¹`. -/
 theorem nonrealResolvent_sub_nonrealResolvent_apply
@@ -408,24 +404,11 @@ theorem nonrealResolvent_commute
   by_cases hzw : z = w
   · subst w
     rfl
-  · have h₁ := nonrealResolvent_sub_nonrealResolvent_apply A hA z w hz hw y
-    have h₂ := nonrealResolvent_sub_nonrealResolvent_apply A hA w z hw hz y
-    have hscaled :
-        (w - z) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
-          (w - z) • nonrealResolvent A hA w hw (nonrealResolvent A hA z hz y) := by
-      calc
-        (w - z) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
-            nonrealResolvent A hA z hz y - nonrealResolvent A hA w hw y := h₁.symm
-        _ = -(nonrealResolvent A hA w hw y - nonrealResolvent A hA z hz y) := by
-          module
-        _ = -((z - w) • nonrealResolvent A hA w hw
-              (nonrealResolvent A hA z hz y)) := by rw [h₂]
-        _ = (w - z) • nonrealResolvent A hA w hw
-              (nonrealResolvent A hA z hz y) := by
-          module
-    have hne : w - z ≠ 0 := sub_ne_zero.mpr (Ne.symm hzw)
-    have hcancel := congrArg (fun v : H => (w - z)⁻¹ • v) hscaled
-    simpa [smul_smul, hne] using hcancel
+  · apply smul_right_injective H (sub_ne_zero.mpr (Ne.symm hzw))
+    change (w - z) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
+      (w - z) • nonrealResolvent A hA w hw (nonrealResolvent A hA z hz y)
+    rw [← nonrealResolvent_sub_nonrealResolvent_apply, ← neg_sub z w, neg_smul,
+      ← nonrealResolvent_sub_nonrealResolvent_apply, neg_sub]
 
 private theorem star_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) : (star z).im ≠ 0 := by
   simpa using neg_ne_zero.mpr hz
@@ -492,23 +475,11 @@ private theorem cayleyTransform_conj_comp
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
     cayleyTransform A hA (star z) (star_im_ne_zero hz) *
         cayleyTransform A hA z hz = 1 := by
-  apply ContinuousLinearMap.ext
-  intro y
-  let u : A.domain := nonrealShiftInverseDomain A hA z hz y
-  have hy : z • (u : H) - A u = y := by
-    exact shiftDomainMap_nonrealShiftInverseDomain A hA z hz y
-  calc
-    (cayleyTransform A hA (star z) (star_im_ne_zero hz) *
-        cayleyTransform A hA z hz) y =
-        cayleyTransform A hA (star z) (star_im_ne_zero hz)
-          (star z • (u : H) - A u) := by
-            rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, ← hy]
-            rw [cayleyTransform_shift_apply]
-    _ = star (star z) • (u : H) - A u := by
-      rw [cayleyTransform_shift_apply]
-    _ = z • (u : H) - A u := by simp
-    _ = y := hy
-    _ = (1 : H →L[ℂ] H) y := by rfl
+  ext y
+  obtain ⟨u, rfl⟩ := (isSelfAdjoint_shiftDomainMap_bijective hA hz).surjective y
+  change cayleyTransform A hA (star z) (star_im_ne_zero hz)
+    (cayleyTransform A hA z hz (z • (u : H) - A u)) = z • (u : H) - A u
+  rw [cayleyTransform_shift_apply, cayleyTransform_shift_apply, star_star]
 
 /-- The Cayley transform at a nonreal spectral parameter is unitary. -/
 theorem cayleyTransform_mem_unitary
