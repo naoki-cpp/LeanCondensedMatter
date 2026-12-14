@@ -348,8 +348,9 @@ theorem ExternalInsertion.assembleDiagram_partner
     ((ExternalInsertion.assembleDiagram π heven σ) S F).pairing.partner
         (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, i⟩) =
       ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, (F B).pairing.partner i⟩ := by
-  exact ExternalInsertion.assembleFamily_partner
-    (ExternalInsertion.legEquiv π heven σ S) _ _ (fun C => (F C).pairing) B i
+  simp only [ExternalInsertion.assembleDiagram, ExternalInsertion.assembleFamily,
+    ExternalInsertionDiagram.ofData_pairing, PairingOn.transport_partner,
+    Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
 
 end
 

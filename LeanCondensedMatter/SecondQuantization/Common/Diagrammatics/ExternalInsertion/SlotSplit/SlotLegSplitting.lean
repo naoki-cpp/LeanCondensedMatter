@@ -136,8 +136,10 @@ noncomputable def externalInsertionDependentSlotLegSplitting
       (FiniteIndex.evenBlockFinsetEquiv 2 (S \ T)).symm)).trans
     (externalInsertionSlotLegSplitting (E := E) h)
 
+universe u
+
 /-- A binary leg family is a disjoint sum of its two native leg types. -/
-private def slotSplitLegTag (α β : Type*) :
+private def slotSplitLegTag (α β : Type u) :
     (Σ b : Bool, if b then β else α) ≃ α ⊕ β where
   toFun
     | ⟨false, i⟩ => Sum.inl i
@@ -148,7 +150,7 @@ private def slotSplitLegTag (α β : Type*) :
   left_inv := by rintro ⟨b, i⟩; cases b <;> rfl
   right_inv := by rintro (i | i) <;> rfl
 
-private def slotSplitPairings {α β : Type*} (P : PairingOn α) (Q : PairingOn β) :
+private def slotSplitPairings {α β : Type u} (P : PairingOn α) (Q : PairingOn β) :
     ∀ b : Bool, PairingOn (if b then β else α)
   | false => P
   | true => Q
