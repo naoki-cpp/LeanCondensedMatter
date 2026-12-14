@@ -1,6 +1,8 @@
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Disorder.Resolvent
+import LeanCondensedMatter.Transport.Resolvent.Basic
 import Mathlib.Tactic.NthRewrite
 
 set_option linter.style.header false
@@ -29,9 +31,9 @@ namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-/-- First-Born self-energy at an arbitrary signed regulator: the exact finite second moment applied
-to the corresponding clean Green operator. For centered disorder this supplies the quadratic
-term in the averaged series (Piraud, Pezzé and Sanchez-Palencia, arXiv:1211.5872, Eqs. (3), (5)). -/
+/-- First-Born self-energy `E[V G₀ V]` (Piraud, Pezzé and Sanchez-Palencia,
+arXiv:1211.5872, Eq. (38)), with the clean resolvent at signed regulator `γ`.
+Centering makes this the leading self-energy term, not a self-consistent closure. -/
 noncomputable def bornSelfEnergyOfRegulator
     (energy regulator : ℝ) : H →L[ℂ] H :=
   ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator)
@@ -43,31 +45,20 @@ theorem bornSelfEnergyOfRegulator_dissipative
   unfold bornSelfEnergyOfRegulator
   apply ensemble.secondMoment_dissipative
   intro v
-  have h := QuantumTheory.signed_im_inner_rightInverse_nonpos
-    ensemble.baseHamiltonian.1 0 (ensemble.freeGreenOfRegulator energy regulator)
-    ensemble.baseHamiltonian.2 (spectralParameterOfRegulator energy regulator) (by simp)
-    (by
-      rw [sub_zero]
-      exact spectralShift_mul_resolvent_spectralParameterOfRegulator
-        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator) v
-  simpa only [spectralParameterOfRegulator_im] using h
+  unfold freeGreenOfRegulator
+  rw [QuantumTheory.im_inner_self_resolvent_apply _ ensemble.baseHamiltonian.2 _
+    (by simpa only [spectralParameterOfRegulator_im] using hregulator),
+    spectralParameterOfRegulator_im, ← mul_assoc, mul_neg, neg_mul]
+  exact neg_nonpos.mpr (mul_nonneg (mul_self_nonneg _) (sq_nonneg _))
 
 /-- Adjointing the first-Born self-energy reverses the signed regulator. -/
 theorem star_bornSelfEnergyOfRegulator
     (energy regulator : ℝ) :
     star (ensemble.bornSelfEnergyOfRegulator energy regulator) =
       ensemble.bornSelfEnergyOfRegulator energy (-regulator) := by
-  unfold bornSelfEnergyOfRegulator
-  calc
-    star (ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator)) =
-        ensemble.secondMoment (star (ensemble.freeGreenOfRegulator energy regulator)) :=
-      (ensemble.secondMoment_star
-        (ensemble.freeGreenOfRegulator energy regulator)).symm
-    _ = ensemble.secondMoment (ensemble.freeGreenOfRegulator energy (-regulator)) := by
-      apply congrArg ensemble.secondMoment
-      unfold freeGreenOfRegulator
-      exact star_resolvent_spectralParameterOfRegulator
-        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator
+  unfold bornSelfEnergyOfRegulator freeGreenOfRegulator
+  rw [← ensemble.secondMoment_star,
+    star_resolvent_spectralParameterOfRegulator _ ensemble.baseHamiltonian.2]
 
 /-- Exact finite-ensemble third-order remainder of the centered Born expansion.
 
