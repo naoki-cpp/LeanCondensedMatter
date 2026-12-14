@@ -162,91 +162,49 @@ theorem exists_int_trace_pointGroup_bounded
   rw [hz] at hlo hhi
   exact ⟨z, by exact_mod_cast hlo, by exact_mod_cast hhi, hz⟩
 
-
-/-- A linear isometric equivalence with maximal trace fixes an orthonormal basis
-pointwise, hence is the identity. This is independent of any crystal or lattice. -/
-private theorem linearIsometryEquiv_eq_one_of_trace_eq_card
-    {ι : Type*} [Fintype ι] (f : V ≃ₗᵢ[ℝ] V)
-    (o : OrthonormalBasis ι ℝ V)
-    (htrace : LinearMap.trace ℝ V f.toLinearEquiv.toLinearMap = (Fintype.card ι : ℝ)) :
-    f = 1 := by
-  have hupper (i : ι) : inner ℝ (o i) (f (o i)) ≤ 1 := by
+/-- Equality in the sum of the unit-vector inner product bounds forces two
+isometries to agree on the basis. Comparing with the identity and its negative
+handles both endpoints of the planar trace interval. -/
+private theorem eq_of_sum_inner_eq_card
+    {ι : Type*} [Fintype ι] (o : OrthonormalBasis ι ℝ V) {f g : V ≃ₗᵢ[ℝ] V}
+    (hsum : ∑ i, inner ℝ (g (o i)) (f (o i)) = (Fintype.card ι : ℝ)) :
+    f = g := by
+  have hupper (i : ι) : inner ℝ (g (o i)) (f (o i)) ≤ 1 := by
     apply (le_abs_self _).trans
-    simpa using abs_real_inner_le_norm (o i) (f (o i))
-  have hsum : (∑ i, inner ℝ (o i) (f (o i))) = ∑ _i : ι, (1 : ℝ) := by
-    simpa [LinearMap.trace_eq_sum_inner _ o] using htrace
-  have heq (i : ι) : inner ℝ (o i) (f (o i)) = 1 :=
-    (Finset.sum_eq_sum_iff_of_le (fun j _ => hupper j)).mp hsum i (Finset.mem_univ i)
-  have hfixed (i : ι) : f (o i) = o i :=
-    ((inner_eq_one_iff_of_norm_eq_one (o.norm_eq_one i)
-      (by simpa using f.norm_map (o i))).mp (heq i)).symm
-  have hlinear : f.toLinearEquiv.toLinearMap = LinearMap.id := by
-    apply o.toBasis.ext
-    intro i
-    simpa only [OrthonormalBasis.coe_toBasis, LinearEquiv.coe_coe,
-      LinearIsometryEquiv.coe_toLinearEquiv, LinearMap.id_apply] using hfixed i
-  apply LinearIsometryEquiv.ext
-  intro x
-  exact LinearMap.congr_fun hlinear x
+    simpa using abs_real_inner_le_norm (g (o i)) (f (o i))
+  have heq : ∑ i, inner ℝ (g (o i)) (f (o i)) = ∑ _i : ι, (1 : ℝ) := by
+    simpa using hsum
+  apply o.toBasis.ext_linearIsometryEquiv
+  intro i
+  have hi := (Finset.sum_eq_sum_iff_of_le (fun j _ => hupper j)).mp heq i (Finset.mem_univ i)
+  exact ((inner_eq_one_iff_of_norm_eq_one
+    ((g.norm_map _).trans (o.norm_eq_one i)) ((f.norm_map _).trans (o.norm_eq_one i))).mp hi).symm
 
-/-- A planar point-group isometry of trace minus two is the half-turn, by
-applying the maximal-trace result to its negative. -/
-private theorem pointGroup_sq_eq_one_of_trace_eq_neg_two
-    (X : AtomicConfiguration E Species) (g : X.pointGroup (V := V))
-    (o : OrthonormalBasis (Fin 2) ℝ V)
-    (htrace : LinearMap.trace ℝ V
-      (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = -2) :
-    g ^ 2 = 1 := by
-  let f : V ≃ₗᵢ[ℝ] V := LinearIsometryEquiv.neg ℝ * (g : V ≃ₗᵢ[ℝ] V)
-  have hf : f.toLinearEquiv.toLinearMap =
-      -(g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap := by
-    ext x
-    rfl
-  have hpos : LinearMap.trace ℝ V f.toLinearEquiv.toLinearMap =
-      (Fintype.card (Fin 2) : ℝ) := by
-    rw [hf, map_neg, htrace]
-    norm_num
-  have heq := linearIsometryEquiv_eq_one_of_trace_eq_card f o hpos
-  have hneg (x : V) : (g : V ≃ₗᵢ[ℝ] V) x = -x := by
-    have hx := DFunLike.congr_fun heq x
-    change -((g : V ≃ₗᵢ[ℝ] V) x) = x at hx
-    simpa using congrArg Neg.neg hx
-  apply Subtype.ext
-  apply LinearIsometryEquiv.ext
-  intro x
-  change (g : V ≃ₗᵢ[ℝ] V) ((g : V ≃ₗᵢ[ℝ] V) x) = x
-  rw [hneg ((g : V ≃ₗᵢ[ℝ] V) x), hneg x, neg_neg]
-
-
-/-- A power identity for the matrix of a point-group linear part transfers to the
-point-group element itself in any finite basis. This is independent of crystallographic periodicity. -/
-private theorem pointGroup_pow_eq_one_of_toMatrix_pow_eq_one
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (X : AtomicConfiguration E Species) (g : X.pointGroup (V := V))
-    (b : Module.Basis ι ℝ V) (n : ℕ)
+/-- A matrix power identity transfers to any subgroup of linear isometries:
+the group power and the endomorphism power act by the same iterate. -/
+private theorem pow_eq_one_of_toMatrix_pow_eq_one
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ V)
+    {G : Subgroup (V ≃ₗᵢ[ℝ] V)} {g : G} {n : ℕ}
     (h : (LinearMap.toMatrix b b
       (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap) ^ n = 1) :
     g ^ n = 1 := by
-  let φ : X.pointGroup (V := V) →* (V →ₗ[ℝ] V) :=
-    { toFun := fun k => (k : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  have hT : φ g ^ n = 1 := by
-    apply (LinearMap.toMatrix b b).injective
-    rw [← LinearMap.toMatrix_pow, LinearMap.toMatrix_one]
-    exact h
-  have heq : φ (g ^ n) = φ 1 := by
-    rw [map_pow, map_one, hT]
+  rw [LinearMap.toMatrix_pow, ← LinearMap.toMatrix_one b] at h
+  have hpow := (LinearMap.toMatrix b b).injective h
   apply Subtype.ext
   apply LinearIsometryEquiv.ext
   intro x
-  exact LinearMap.congr_fun heq x
+  have hiter := hom_coe_pow (fun k : G => ⇑(k : V ≃ₗᵢ[ℝ] V))
+    rfl (fun _ _ => rfl) g n
+  rw [hiter]
+  exact (pow_apply_eq_iterate (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap n x).symm.trans
+    (LinearMap.congr_fun hpow x)
 
 /-- For a rank-two periodic crystal, every orientation-preserving point-group element
 has an allowed crystallographic rotation power: one, two, three, four, or six.
 
-The determinant-one assumption is stated explicitly in terms of the real linear part;
-reflection/determinant-minus-one elements are handled separately. -/
+For the five rotation traces in [International Tables for Crystallography, Vol. A,
+§1.3.3.1](https://it.iucr.org/Ac/ch1o3v0001/sec1o3o3/), this statement gives power
+identities rather than minimal orders. Reflections are handled separately. -/
 theorem pointGroup_rotation_power_of_det_one
     [FiniteDimensional ℝ V]
     (X : AtomicConfiguration E Species) (hX : X.Periodic (V := V))
@@ -265,19 +223,25 @@ theorem pointGroup_rotation_power_of_det_one
   have hcases : z = -2 ∨ z = -1 ∨ z = 0 ∨ z = 1 ∨ z = 2 := by omega
   rcases hcases with hz | hz | hz | hz | hz
   · right; left
-    exact X.pointGroup_sq_eq_one_of_trace_eq_neg_two g o (by simpa [hz] using htrace)
+    have hhalf : (g : V ≃ₗᵢ[ℝ] V) = LinearIsometryEquiv.neg ℝ := by
+      apply eq_of_sum_inner_eq_card o
+      simpa [LinearMap.trace_eq_sum_inner _ o, hz] using congrArg Neg.neg htrace
+    apply Subtype.ext
+    rw [Subgroup.coe_pow, Subgroup.coe_one, sq, hhalf]
+    exact LinearIsometryEquiv.ext fun x => neg_neg x
   · right; right; left
-    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 3
+    exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
       (M.pow_three_eq_one_of_trace_neg_one_det_one (by simpa [hz] using htraceM) hdetM)
   · right; right; right; left
-    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 4
+    exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
       (M.pow_four_eq_one_of_trace_zero_det_one (by simpa [hz] using htraceM) hdetM)
   · right; right; right; right
-    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 6
+    exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
       (M.pow_six_eq_one_of_trace_one_det_one (by simpa [hz] using htraceM) hdetM)
   · left
     apply Subtype.ext
-    exact linearIsometryEquiv_eq_one_of_trace_eq_card _ o (by simpa [hz] using htrace)
+    apply eq_of_sum_inner_eq_card o
+    simpa [LinearMap.trace_eq_sum_inner _ o, hz] using htrace
 
 
 /-- The planar crystallographic restriction: every point-group element of a rank-two
@@ -310,7 +274,7 @@ theorem pointGroup_crystallographic_restriction
     change LinearMap.det T = 1
     exact hdetM.symm.trans hplus
   · right; left
-    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 2
+    exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
       (M.sq_eq_one_of_mul_transpose_eq_one_det_neg_one horth hminus)
 
 
