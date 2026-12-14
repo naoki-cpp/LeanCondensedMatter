@@ -286,32 +286,20 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
       pairing.vertexGraphWithoutPair vertexOfLeg cut ⊔
         SimpleGraph.edge (vertexOfLeg cut)
           (vertexOfLeg (pairing.partner cut)) := by
-  ext v w
-  simp only [SimpleGraph.sup_adj]
-  constructor
-  · rintro ⟨hne, leg, hv, hw⟩
+  refine le_antisymm ?_ (sup_le (pairing.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut)
+    ((SimpleGraph.edge_le_iff _).mpr ?_))
+  · rintro v w ⟨hne, leg, rfl, rfl⟩
+    rw [SimpleGraph.sup_adj, SimpleGraph.edge_adj]
     by_cases hleg : leg = cut
-    · right
-      subst leg
-      exact (SimpleGraph.edge_adj _ _ _ _).2
-        ⟨Or.inl ⟨hv.symm, hw.symm⟩, hne⟩
-    · by_cases hpartner : pairing.partner leg = cut
-      · right
-        have hlegEq : leg = pairing.partner cut :=
-          pairing.partner_involutive.eq_iff.mp hpartner
-        exact (SimpleGraph.edge_adj _ _ _ _).2
-          ⟨Or.inr ⟨hv.symm.trans (congrArg vertexOfLeg hlegEq),
-            hw.symm.trans (congrArg vertexOfLeg hpartner)⟩, hne⟩
-      · left
-        exact ⟨hne, leg, hleg, hpartner, hv, hw⟩
-  · rintro (hremaining | hedge)
-    · exact pairing.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut hremaining
-    · obtain ⟨hh, hne⟩ := (SimpleGraph.edge_adj _ _ _ _).1 hedge
-      rcases hh with ⟨hv, hw⟩ | ⟨hv, hw⟩
-      · exact ⟨hne, cut, hv.symm, hw.symm⟩
-      · refine ⟨hne, pairing.partner cut, hv.symm, ?_⟩
-        rw [pairing.partner_involutive cut]
-        exact hw.symm
+    · subst leg
+      exact Or.inr ⟨Or.inl ⟨rfl, rfl⟩, hne⟩
+    by_cases hp : pairing.partner leg = cut
+    · subst cut
+      exact Or.inr ⟨Or.inr ⟨by rw [pairing.partner_partner], rfl⟩, hne⟩
+    exact Or.inl ⟨hne, leg, hleg, hp, rfl, rfl⟩
+  · by_cases h : vertexOfLeg cut = vertexOfLeg (pairing.partner cut)
+    · exact Or.inl h
+    · exact Or.inr ⟨h, cut, rfl, rfl⟩
 
 /-- In a preconnected half-edge graph, deleting one edge preserves preconnectedness
 if and only if its endpoints remain reachable. This is the usual non-bridge

@@ -226,7 +226,9 @@ theorem displacement_staticLehmann_add_contact_eq_zero
   filter_upwards [self_mem_nhdsWithin] with η hpos
   have h := ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
     channel system _ (isStationary_eigenbasisNormalizedFunctional system data) D rfl
-    (by simp only [channel, ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul])
+    (by simp only [channel, ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul,
+      QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
+      QuantumTheory.ConservationLaw.heisenbergScale])
     0 η hpos
   rw [ResponseChannel.infiniteTimeAdiabaticResponse,
     infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
