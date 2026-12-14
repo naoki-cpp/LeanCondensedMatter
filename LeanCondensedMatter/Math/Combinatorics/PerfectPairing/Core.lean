@@ -212,17 +212,13 @@ def PairingOn.pairs {α : Type*} [Fintype α] [LinearOrder α] (pairing : Pairin
 theorem PairingOn.mem_pairs_iff {α : Type*} [Fintype α] [LinearOrder α]
     (pairing : PairingOn α) (i j : α) :
     (i, j) ∈ pairing.pairs ↔ i < j ∧ pairing.partner i = j := by
-  simp only [PairingOn.pairs, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+  simp only [PairingOn.pairs, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
+    true_and, Prod.mk.injEq]
   constructor
-  · rintro ⟨k, hk, hpair⟩
-    have hki : k = i := congrArg Prod.fst hpair
-    subst k
-    have hp : pairing.partner i = j := congrArg Prod.snd hpair
-    exact ⟨by simpa [hp] using hk, hp⟩
-  · rintro ⟨hij, hp⟩
-    refine ⟨i, ?_, ?_⟩
-    · simpa [hp] using hij
-    · simp [hp]
+  · rintro ⟨_, h, rfl, rfl⟩
+    exact ⟨h, rfl⟩
+  · rintro ⟨h, rfl⟩
+    exact ⟨i, h, rfl, rfl⟩
 
 /-- If an order embedding intertwines two pairing partner maps, mapping both endpoints preserves and
 reflects normalized pair membership. -/
@@ -319,15 +315,8 @@ noncomputable def PairingOn.pairEndpointEquiv {α : Type*} [Fintype α] [LinearO
       left_inv := ?_
       right_inv := ?_ }
   · rintro ⟨⟨⟨a, b⟩, hab⟩, k⟩
-    have hpair := (pairing.mem_pairs_iff a b).1 hab
-    have hablt : a < b := hpair.1
-    have hpartnera : pairing.partner a = b := hpair.2
-    have hpartnerb : pairing.partner b = a := by
-      rw [← hpartnera, pairing.partner_partner]
-    fin_cases k
-    · simp [inverse, pairEndpointAt, hablt, hpartnera]
-    · have hba : ¬ b < a := not_lt_of_ge (le_of_lt hablt)
-      simp [inverse, pairEndpointAt, hba, hpartnerb]
+    obtain ⟨hlt, rfl⟩ := (pairing.mem_pairs_iff a b).1 hab
+    fin_cases k <;> simp [inverse, pairEndpointAt, hlt, hlt.not_gt]
   · intro i
     by_cases h : i < pairing.partner i <;> simp [inverse, pairEndpointAt, h]
 
