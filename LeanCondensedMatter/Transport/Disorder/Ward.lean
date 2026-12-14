@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.SCBA
+import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Tactic.FieldSimp
 
 set_option linter.style.header false
 
@@ -23,7 +25,8 @@ where `Γ_Q = (I - L_RA)⁻¹ Q` is exactly the generic resummed ladder vertex w
 
 The theorem is conditional on `IsUnit (1 - L_RA)`, exactly as in the generic ladder resummation.
 No nonlinear SCBA existence theorem, electromagnetic Ward--Takahashi identity, conductivity
-formula, crossed-diagram correction, or limiting procedure is asserted here.
+formula or crossed-diagram correction is asserted. The conditional divergence below concerns
+only the homogeneous insertion, not the finite-momentum diffusion pole.
 -/
 
 namespace QuantumTheory
@@ -201,32 +204,44 @@ theorem resummedLadderVertex_charge_ward_consistency
   rw [hunique, hresummed] at hinsertion
   simpa only [mul_smul_comm, smul_mul_assoc] using hinsertion
 
-end FiniteSCBASolution
+open Filter Topology in
+/-- Homogeneous Ward singularity along a supplied family of positive widths. The norm
+of the charge insertion diverges if the norm of the Green-function jump has a positive
+limit. Compare Janiš, arXiv:0901.3057, Eqs. (6)–(7): here the energy separation is
+imaginary, not real, and neither a density of states nor a diffusion constant is inferred. -/
+theorem tendsto_norm_charge_insertion_atTop_of_green_jump
+    {ι : Type*} {l : Filter ι} {η : ι → ℝ}
+    (s : ∀ i, FiniteSCBASolution ensemble energy (η i))
+    (hinv : ∀ i, IsUnit (1 - ensemble.retardedAdvancedLadderCLM
+      ((s i).green .retarded) ((s i).green .advanced)))
+    (hη : Tendsto η l (𝓝 0))
+    {jump : ℝ} (hpos : 0 < jump)
+    (hjump : Tendsto (fun i => ‖(s i).green .retarded - (s i).green .advanced‖)
+      l (𝓝 jump)) :
+    Tendsto (fun i => ‖(s i).green .retarded *
+      resummedLadderVertex (ensemble.retardedAdvancedLadderCLM
+        ((s i).green .retarded) ((s i).green .advanced)) (hinv i) 1 *
+      (s i).green .advanced‖) l atTop := by
+  have hright : Tendsto η l (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.mpr ⟨hη, Eventually.of_forall fun i => (s i).broadening_pos⟩
+  refine ((hjump.div_const 2).pos_mul_atTop (half_pos hpos)
+    hright.inv_tendsto_nhdsGT_zero).congr' (Eventually.of_forall fun i => ?_)
+  have hw := (s i).resummedLadderVertex_charge_ward_consistency
+    1 (ChargeSymmetry.one ensemble) (hinv i)
+  simp only [mul_one, one_mul] at hw
+  have hwidth : spectralParameter .advanced energy (η i) -
+      spectralParameter .retarded energy (η i) = -((2 : ℂ) * η i * Complex.I) := by
+    simp only [spectralParameter_advanced_ofRegulator, spectralParameter_retarded_ofRegulator,
+      spectralParameterOfRegulator, Complex.ofReal_neg]
+    ring
+  rw [← hw, norm_smul, hwidth, norm_neg, norm_mul, norm_mul, Complex.norm_I, mul_one,
+    Complex.norm_real, Real.norm_eq_abs, abs_of_pos (s i).broadening_pos,
+    Complex.norm_two]
+  simp only [Pi.inv_apply]
+  have hne := (s i).broadening_pos.ne'
+  field_simp
 
-/-- Regression for the universal identity-charge specialization of the generic finite Ward bridge.
-This is intentionally an anonymous example rather than a second public Ward theorem. -/
-example {energy broadening : ℝ}
-    {ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)}
-    (solution : FiniteSCBASolution ensemble energy broadening)
-    (hinvertible :
-      IsUnit
-        (1 - ensemble.retardedAdvancedLadderCLM
-          (solution.green .retarded) (solution.green .advanced))) :
-    (spectralParameter .advanced energy broadening -
-        spectralParameter .retarded energy broadening) •
-      (solution.green .retarded *
-        resummedLadderVertex
-          (ensemble.retardedAdvancedLadderCLM
-            (solution.green .retarded) (solution.green .advanced))
-          hinvertible
-          (1 : H →L[ℂ] H) *
-        solution.green .advanced) =
-      solution.green .retarded - solution.green .advanced := by
-  simpa using
-    solution.resummedLadderVertex_charge_ward_consistency
-      (1 : H →L[ℂ] H)
-      (ChargeSymmetry.one ensemble)
-      hinvertible
+end FiniteSCBASolution
 
 end FiniteDisorderEnsemble
 
