@@ -138,11 +138,9 @@ theorem tsumTrace_annihilate_comp (i : Mode)
     unfold f Common.matrixCoeff
     change annihilate i (A (basisState n)) n =
       (A (annihilate i (basisState (createOccupation i n)))) (createOccupation i n)
-    rw [annihilate_apply_coord, annihilate_basisState_of_pos]
-    · rw [removeOccupation_createOccupation, createOccupation_apply_same]
-      simp only [map_smul, Finsupp.smul_apply, smul_eq_mul,
-        Nat.cast_add, Nat.cast_one]
-    · simp [createOccupation_apply_same]
+    rw [annihilate_apply_coord, annihilate_basisState_eq, removeOccupation_createOccupation,
+      createOccupation_apply_same]
+    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, Nat.cast_add, Nat.cast_one]
   refine (tsum_congr hpoint).trans (tsum_createOccupation i f ?_)
   intro n hi
   unfold f Common.matrixCoeff

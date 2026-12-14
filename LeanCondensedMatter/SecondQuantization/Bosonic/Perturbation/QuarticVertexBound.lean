@@ -64,7 +64,7 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
       simpa [n1] using particleNumber_removeOccupation_of_pos h1
     by_cases h2 : n1 (q.annihilationModes 1) = 0
     · simp only [Common.matrixCoeff, quarticVertexOperator_eq_comp, LinearMap.comp_apply]
-      rw [annihilate_basisState_of_pos h1, map_smul]
+      rw [annihilate_basisState_eq, map_smul]
       change ‖(create (q.creationModes 0)
         (create (q.creationModes 1) ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) •
           annihilate (q.annihilationModes 1) (basisState n1)))) n‖ ≤ _
@@ -110,11 +110,11 @@ theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
       have haction : fieldVertexOperator create annihilate quarticLocalLeg q (basisState n) =
           (r : ℂ) • basisState n4 := by
         simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
-        rw [annihilate_basisState_of_pos h1, map_smul]
+        rw [annihilate_basisState_eq, map_smul]
         change create (q.creationModes 0)
           (create (q.creationModes 1) ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) •
             annihilate (q.annihilationModes 1) (basisState n1))) = _
-        rw [annihilate_basisState_of_pos h2]
+        rw [annihilate_basisState_eq]
         simp only [map_smul]
         rw [create_basisState_eq]
         simp only [map_smul]

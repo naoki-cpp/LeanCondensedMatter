@@ -75,7 +75,7 @@ theorem create_annihilate_basisState_same (i : Mode) (n : Occupation Mode) :
   · have hcount := congrArg (fun m : Occupation Mode => m i)
       (createOccupation_removeOccupation_of_pos h)
     rw [createOccupation_apply_same] at hcount
-    rw [annihilate_basisState_of_pos h, map_smul, create_basisState_eq,
+    rw [annihilate_basisState_eq, map_smul, create_basisState_eq,
       createOccupation_removeOccupation_of_pos h, ← Nat.cast_add_one, hcount,
       smul_smul, sqrt_natCast_mul_self]
 
