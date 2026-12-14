@@ -75,11 +75,16 @@ private theorem hasDerivAt_integral_scaled_kernel
   let bound : ℝ → ℝ := fun p => (‖weight p‖ * |p / scale|) * C
   have hderiv (r p : ℝ) :
       HasDerivAt (fun t : ℝ => F t p) (F' r p) r := by
-    have harg : HasDerivAt (fun t : ℝ => p * t / scale) (p / scale) r := by
-      convert (((hasDerivAt_id r).const_mul p).div_const scale) using 1 <;>
-        first | rfl | ring
-    simpa only [F, F', Function.comp_def, Complex.real_smul] using
-      ((hderivK (p * r / scale)).scomp r harg).const_mul (weight p)
+    have harg : HasDerivAt (fun t : ℝ => p * t / scale) (p / scale) r :=
+      (hasDerivAt_const_mul (x := r) p).div_const scale
+    have hchain : HasDerivAt (fun t : ℝ => K (p * t / scale))
+        ((p / scale) • K' (p * r / scale)) r :=
+      HasDerivAt.scomp (𝕜 := ℝ) (𝕜' := ℝ) (F := ℂ)
+        (g₁ := K) (h := fun t : ℝ => p * t / scale) r
+        (hderivK (p * r / scale)) harg
+    rw [Complex.real_smul] at hchain
+    exact HasDerivAt.const_mul (𝕜 := ℝ) (𝔸 := ℂ)
+      (d := fun t : ℝ => K (p * t / scale)) (weight p) hchain
   have hcontArg (r : ℝ) : Continuous (fun p : ℝ => p * r / scale) := by
     fun_prop
   have hcontRatio : Continuous (fun p : ℝ => p / scale) := by fun_prop
