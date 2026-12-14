@@ -39,16 +39,6 @@ noncomputable section
 def spinHamiltonian (params : HamiltonianParameters) (px py : ℝ) : InternalSpace.PauliMatrix :=
   InternalSpace.pauliCombination (rashbaPauliCoefficients params px py)
 
-/-- The Pauli-vector quadratic invariant is exactly the squared spin-orbit energy. -/
-theorem rashbaPauliCoefficients_dot_self
-    (params : HamiltonianParameters) (px py : ℝ) :
-    dotProduct (rashbaPauliCoefficients params px py)
-        (rashbaPauliCoefficients params px py) =
-      ((spinOrbitEnergySq params px py : ℝ) : ℂ) := by
-  rw [InternalSpace.dotProduct_pauliAxis]
-  simp [rashbaPauliCoefficients, spinOrbitEnergySq]
-  ring
-
 /-- Squaring the positive spin-orbit energy recovers its defining polynomial. -/
 theorem spinOrbitEnergy_sq (params : HamiltonianParameters) (px py : ℝ) :
     spinOrbitEnergy params px py ^ 2 = spinOrbitEnergySq params px py :=
@@ -59,7 +49,10 @@ theorem spinHamiltonian_mul_self (params : HamiltonianParameters) (px py : ℝ) 
     spinHamiltonian params px py * spinHamiltonian params px py =
       ((spinOrbitEnergySq params px py : ℝ) : ℂ) •
         (1 : InternalSpace.PauliMatrix) := by
-  rw [spinHamiltonian, InternalSpace.pauliCombination_mul_self, rashbaPauliCoefficients_dot_self]
+  rw [spinHamiltonian, InternalSpace.pauliCombination_mul_self, InternalSpace.dotProduct_pauliAxis]
+  congr 1
+  simp [rashbaPauliCoefficients, spinOrbitEnergySq]
+  ring
 
 /-- Gauge-independent projector onto one Rashba-exchange band. -/
 def bandProjector (params : HamiltonianParameters) (band : TwoBand) (px py : ℝ) :
