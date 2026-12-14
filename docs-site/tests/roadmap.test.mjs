@@ -9,6 +9,8 @@ const data = JSON.parse(readFileSync(new URL("../roadmap.json", import.meta.url)
 
 test("roadmap targets have valid tracks, scoped progress and local detail pages", () => {
   assert.ok(data.targets.length);
+  assert.equal(new Set(data.targets.map(t => t.id)).size, data.targets.length);
+  for (const target of data.targets) assert.match(target.id, /^R\d+$/);
   assert.equal(new Set(data.targets.map(item => item.title)).size, data.targets.length);
   for (const target of data.targets) {
     assert.ok(target.title.trim() && target.areas.length && target.tracks.length && target.milestones.length);

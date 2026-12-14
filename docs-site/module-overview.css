@@ -222,13 +222,16 @@
 
 .roadmap-filters input { flex: 1 1 240px; min-width: 0; }
 .roadmap-targets li { row-gap: 8px; padding-block: 22px; }
-.roadmap-targets li strong { font: 600 1.16rem/1.32 var(--heading-font); }
-.roadmap-targets details { grid-column: 1 / -1; min-width: 0; }
-.roadmap-targets summary { cursor: pointer; color: var(--cyan); font-weight: 600; width: fit-content; }
+.roadmap-targets li { position: relative; }
+.roadmap-targets .target-link { font: 600 1.16rem/1.32 var(--heading-font); color: var(--text); }
+.target-link::after { content: ""; position: absolute; inset: 0; }
+.target-link:focus-visible::after { outline: 2px solid var(--cyan); }
+.roadmap-targets li > span { color: var(--cyan); font-size: .9rem; }
+.target-detail { max-width: 860px; margin: auto; }
+.target-detail h2 { text-align: left; margin: 24px 0 12px; font-size: clamp(1.6rem, 3vw, 2.5rem); }
+.target-detail small { margin-bottom: 16px; }
 .roadmap-targets article {
-  max-height: 60svh;
-  overflow: auto;
-  margin-top: 12px;
+  margin-top: 28px;
   padding: clamp(14px, 3vw, 32px);
   background: var(--surface);
   border-left: 3px solid var(--cyan);

@@ -150,7 +150,7 @@ test("roadmap renders progress scopes, expands results and refreshes filters", (
   globalThis.document = { createElement: tag => new Element(tag) };
   const section = new Element("section");
   const targets = Array.from({ length: 6 }, (_, i) => ({
-    title: "Goal " + i, tracks: [i ? "A" : "B"], areas: ["Math"],
+    id: "R" + i, title: "Goal " + i, tracks: [i ? "A" : "B"], areas: ["Math"],
     milestones: i ? [{ status: "idea" }] : [{ status: "proved", scope: "Finite only" }, { status: "idea", scope: "General case" }],
     details: { path: "docs/roadmaps/example.md#goal", label: "Details" },
   }));
@@ -164,7 +164,7 @@ test("roadmap renders progress scopes, expands results and refreshes filters", (
   status.change();
   assert.equal(section.find("li").length, 1);
   assert.match(section.text(), /Finite only.*General case/);
-  assert.match(section.find("a")[0].href, /example.md#goal$/);
+  assert.equal(section.find("a")[0].href, "?view=roadmap&target=R0");
   track.value = "A";
   track.change();
   assert.equal(section.find("li").length, 0);

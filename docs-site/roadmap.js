@@ -20,37 +20,44 @@ function sourceLink({ path, label }) {
   return link;
 }
 
-function readingPanel(target) {
-  const details = element("details");
-  const summary = element("summary", "Research notes");
-  const body = element("article");
-  details.append(summary, body);
-  details.addEventListener("toggle", async () => {
-    if (!details.open || body.childElementCount) return;
-    body.append(element("p", "Loading notes…"));
-    try {
-      const section = await loadSection(target.details.path);
-      if (!section?.text) throw new Error("Section unavailable");
-      body.replaceChildren(element("h3", section.heading));
-      for (const [index, part] of section.text.split(/^```[^\n]*$/m).entries()) {
-        if (index % 2) {
-          body.append(element("pre", part.trim()));
-          continue;
-        }
-        for (const block of part.trim().split(/\n\s*\n/)) {
-          if (!block) continue;
-          const heading = /^#+ /.test(block);
-          const text = block.replace(/^#+ /, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-            .replaceAll("`", "").replaceAll("**", "");
-          body.append(element(heading ? "h4" : "p", text));
-        }
+function milestones(target) {
+  const progress = element("div");
+  // Preserve all qualifications even when only one milestone matched the filter.
+  for (const step of target.milestones) {
+    const line = element("div");
+    const badge = element("b", step.status);
+    badge.className = "roadmap-" + step.status;
+    line.append(badge);
+    if (step.scope) line.append(element("span", step.scope));
+    progress.append(line);
+  }
+  return progress;
+}
+
+async function readNotes(body, target) {
+  body.append(element("p", "Loading notes…"));
+  try {
+    const section = await loadSection(target.details.path);
+    if (!section?.text) throw new Error("Section unavailable");
+    body.replaceChildren(element("h3", section.heading));
+    for (const [index, part] of section.text.split(/^```[^\n]*$/m).entries()) {
+      if (index % 2) {
+        body.append(element("pre", part.trim()));
+        continue;
       }
-    } catch {
-      body.replaceChildren(element("p", "Notes unavailable. Follow the source link below."));
+      for (const block of part.trim().split(/\n\s*\n/)) {
+        if (!block) continue;
+        const heading = /^#+ /.test(block);
+        const text = block.replace(/^#+ /, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+          .replaceAll("`", "").replaceAll("**", "");
+        body.append(element(heading ? "h4" : "p", text));
+      }
     }
-    body.append(sourceLink(target.details));
-  });
-  return details;
+  } catch {
+    body.replaceChildren(element("p", "Notes unavailable. Follow the source link below."));
+  }
+  body.append(sourceLink(target.details));
+
 }
 
 function selector(label, options) {
@@ -96,19 +103,12 @@ export function renderRoadmap(section, { tracks, statuses, targets }) {
     for (const target of matches.slice(0, expanded ? matches.length : limit)) {
       const row = element("li");
       const name = element("div");
-      name.append(element("strong", target.title),
+      const link = element("a", target.title);
+      link.className = "target-link";
+      link.href = "?view=roadmap&target=" + target.id;
+      name.append(element("small", target.id), link,
         element("small", target.tracks.map(key => tracks[key].name).join(" · ")));
-      const progress = element("div");
-      // Preserve all qualifications even when only one milestone matched the filter.
-      for (const step of target.milestones) {
-        const line = element("div");
-        const badge = element("b", step.status);
-        badge.className = "roadmap-" + step.status;
-        line.append(badge);
-        if (step.scope) line.append(element("span", step.scope));
-        progress.append(line);
-      }
-      row.append(name, progress, sourceLink(target.details), readingPanel(target));
+      row.append(name, milestones(target), element("span", "View details →"));
       list.append(row);
     }
     expand.hidden = matches.length <= limit;
@@ -132,7 +132,65 @@ export function roadmapSection() {
       if (!response.ok) throw new Error("Roadmap unavailable");
       return response.json();
     })
-    .then(data => renderRoadmap(section, data))
+    .then(data => mountRoadmap(section, data))
     .catch(() => section.replaceChildren(sourceLink({ path: "docs/roadmap.md", label: "Read the roadmap on GitHub" })));
   return section;
+}
+
+function mountRoadmap(section, data) {
+  const list = element("div");
+  const detail = element("div");
+  detail.className = "target-detail";
+  const heading = section.parentElement.querySelector("h2");
+  renderRoadmap(list, data);
+  section.replaceChildren(list, detail);
+
+  function route() {
+    const id = new URLSearchParams(location.search).get("target");
+    const target = data.targets.find(item => item.id === id);
+    list.hidden = heading.hidden = Boolean(id);
+    detail.hidden = !id;
+    document.title = (target ? target.id + " · " : "") + "Roadmap · LeanCondensedMatter";
+    if (!id) {
+      const previous = history.state?.roadmap;
+      if (previous) {
+        list.querySelector(`a[href$="target=${previous.id}"]`)?.focus({ preventScroll: true });
+        window.scrollTo(0, previous.y);
+      }
+      return;
+    }
+    const back = element("a", "← Roadmap");
+    back.href = "?view=roadmap";
+    if (history.state?.fromRoadmap) back.addEventListener("click", event => {
+      if (modified(event)) return;
+      event.preventDefault();
+      history.back();
+    });
+    const title = element("h2", target?.title ?? "Target not found");
+    title.tabIndex = -1;
+    detail.replaceChildren(back, title);
+    if (target) {
+      const notes = element("article");
+      detail.append(element("small", [id, ...target.tracks.map(key => data.tracks[key].name)].join(" · ")),
+        milestones(target), notes);
+      readNotes(notes, target);
+    }
+    title.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  function modified(event) {
+    return event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0;
+  }
+  list.addEventListener("click", event => {
+    const link = event.target.closest(".target-link");
+    if (!link || modified(event)) return;
+    event.preventDefault();
+    const id = new URL(link.href).searchParams.get("target");
+    history.replaceState({ roadmap: { id, y: window.scrollY } }, "", location.href);
+    history.pushState({ fromRoadmap: true }, "", link.href);
+    route();
+  });
+  window.addEventListener("popstate", route);
+  route();
 }

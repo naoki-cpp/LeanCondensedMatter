@@ -28,6 +28,7 @@
   },
   "targets": [
     {
+      "id": "R001",
       "title": "Atomic orbitals, rotations and cubic crystal fields",
       "tracks": [
         "A",
@@ -50,6 +51,7 @@
       }
     },
     {
+      "id": "R002",
       "title": "Minimal bounded axiomatic quantum theory",
       "tracks": [
         "A"
@@ -68,6 +70,7 @@
       }
     },
     {
+      "id": "R003",
       "title": "Exact finite-spin spectrum and algebraic Holstein–Primakoff/quadratic-magnon constructions",
       "tracks": [
         "A",
@@ -90,6 +93,7 @@
       }
     },
     {
+      "id": "R004",
       "title": "Free-magnon interactions, macroscopic magnetic response, and dipolar-exchange film modes",
       "tracks": [
         "A",
@@ -112,6 +116,7 @@
       }
     },
     {
+      "id": "R005",
       "title": "Canonical density operators and expectations",
       "tracks": [
         "A",
@@ -131,6 +136,7 @@
       }
     },
     {
+      "id": "R006",
       "title": "Canonical purity, bounds, pure-state value, and finite-dimensional trace formula",
       "tracks": [
         "A",
@@ -150,6 +156,7 @@
       }
     },
     {
+      "id": "R007",
       "title": "Maximal-purity rank-one characterization",
       "tracks": [
         "A",
@@ -169,6 +176,7 @@
       }
     },
     {
+      "id": "R008",
       "title": "Countable discrete POVMs and Born normalization",
       "tracks": [
         "A"
@@ -188,6 +196,7 @@
       }
     },
     {
+      "id": "R009",
       "title": "Von Neumann entropy with finite-dimensional specialization",
       "tracks": [
         "A",
@@ -207,6 +216,7 @@
       }
     },
     {
+      "id": "R010",
       "title": "Finite free-fermion Gibbs entropy and Fermi–Dirac binary decomposition",
       "tracks": [
         "A",
@@ -226,6 +236,7 @@
       }
     },
     {
+      "id": "R011",
       "title": "Bounded Gibbs state, free-energy bound, Gibbs entropy identity, and minimizer uniqueness",
       "tracks": [
         "A",
@@ -246,6 +257,7 @@
       }
     },
     {
+      "id": "R012",
       "title": "Infinite-dimensional pure-point Gibbs density under Boltzmann summability",
       "tracks": [
         "A",
@@ -265,6 +277,7 @@
       }
     },
     {
+      "id": "R013",
       "title": "General Gibbs theory for non-pure-point unbounded Hamiltonians",
       "tracks": [
         "A",
@@ -285,6 +298,7 @@
       }
     },
     {
+      "id": "R014",
       "title": "Partition-lattice refinement and Möbius factorization",
       "tracks": [
         "B"
@@ -303,6 +317,7 @@
       }
     },
     {
+      "id": "R015",
       "title": "Explicit partition-lattice Möbius formula",
       "tracks": [
         "B"
@@ -321,6 +336,7 @@
       }
     },
     {
+      "id": "R016",
       "title": "Moment–cumulant inversion",
       "tracks": [
         "B"
@@ -339,6 +355,7 @@
       }
     },
     {
+      "id": "R017",
       "title": "Cumulants vanish across independence",
       "tracks": [
         "B"
@@ -357,6 +374,7 @@
       }
     },
     {
+      "id": "R018",
       "title": "Formal-log coefficient / finite-set cumulant bridge",
       "tracks": [
         "B"
@@ -375,6 +393,7 @@
       }
     },
     {
+      "id": "R019",
       "title": "Independent replica-method formal linked-cluster proof",
       "tracks": [
         "B",
@@ -396,6 +415,7 @@
       }
     },
     {
+      "id": "R020",
       "title": "Finite-mode fermionic arbitrary-external signed moments and connected source cumulants (formal Dyson series, 0 ≤ β, arbitrary real μ)",
       "tracks": [
         "B",
@@ -415,6 +435,7 @@
       }
     },
     {
+      "id": "R021",
       "title": "Analytic higher-point generating-functional realization beyond formal Dyson series",
       "tracks": [
         "B",
@@ -434,6 +455,7 @@
       }
     },
     {
+      "id": "R022",
       "title": "Compact self-adjoint spectral decomposition",
       "tracks": [
         "C"
@@ -452,6 +474,7 @@
       }
     },
     {
+      "id": "R023",
       "title": "Spectral trace-class theory and trace identities",
       "tracks": [
         "C"
@@ -470,6 +493,7 @@
       }
     },
     {
+      "id": "R024",
       "title": "Hilbert–Schmidt basic, inner-product, and trace infrastructure",
       "tracks": [
         "C"
@@ -488,6 +512,7 @@
       }
     },
     {
+      "id": "R025",
       "title": "Countable diagonal infinite-dimensional Fredholm determinant",
       "tracks": [
         "C"
@@ -506,6 +531,7 @@
       }
     },
     {
+      "id": "R026",
       "title": "General non-self-adjoint trace-class ideal",
       "tracks": [
         "C"
@@ -529,6 +555,7 @@
       }
     },
     {
+      "id": "R027",
       "title": "General Fredholm determinant",
       "tracks": [
         "C"
@@ -547,6 +574,7 @@
       }
     },
     {
+      "id": "R028",
       "title": "Generic bounded Dyson–Volterra theory",
       "tracks": [
         "C",
@@ -566,6 +594,7 @@
       }
     },
     {
+      "id": "R029",
       "title": "Finite-volume Kubo–Bastin and regularized Středa response chain",
       "tracks": [
         "A",
@@ -587,6 +616,7 @@
       }
     },
     {
+      "id": "R030",
       "title": "Exact finite-disorder averaged Green invertibility and canonical exact self-energy at nonzero broadening",
       "tracks": [
         "C",
@@ -606,6 +636,7 @@
       }
     },
     {
+      "id": "R031",
       "title": "Physical conductivity bridge from response-level Středa data with explicit normalization and limits",
       "tracks": [
         "E"
@@ -624,6 +655,7 @@
       }
     },
     {
+      "id": "R032",
       "title": "Trace-per-unit-volume / thermodynamic-limit transport",
       "tracks": [
         "C",
@@ -643,6 +675,7 @@
       }
     },
     {
+      "id": "R033",
       "title": "Spin Hall response: Rashba model, proper current, disorder vertices, and inverse reciprocity",
       "tracks": [
         "E"
@@ -662,6 +695,7 @@
       }
     },
     {
+      "id": "R034",
       "title": "Orbital relaxation: orbital-to-band bridge, perturbative spin-1 benchmark, multipolar disorder crossover, then spin-orbit extension",
       "tracks": [
         "A",
@@ -693,6 +727,7 @@
       }
     },
     {
+      "id": "R035",
       "title": "Generic algebraic second-quantization evolution and local-operator layer",
       "tracks": [
         "D"
@@ -711,6 +746,7 @@
       }
     },
     {
+      "id": "R036",
       "title": "Finite-mode fermionic thermal, Dyson, and partition-function linked-cluster line",
       "tracks": [
         "D"
@@ -729,6 +765,7 @@
       }
     },
     {
+      "id": "R037",
       "title": "Finite-mode fermionic two-point linked-cluster theorem with external legs",
       "tracks": [
         "D"
@@ -747,6 +784,7 @@
       }
     },
     {
+      "id": "R038",
       "title": "Finite-temperature Bloch–de Dominicis pairing recursion and finite Gibbs instance",
       "tracks": [
         "A",
@@ -766,6 +804,7 @@
       }
     },
     {
+      "id": "R039",
       "title": "Bosonic algebraic CCR and thermal pairing identities",
       "tracks": [
         "D"
@@ -785,6 +824,7 @@
       }
     },
     {
+      "id": "R040",
       "title": "Completed free bosonic Fock/domain and Gibbs theory",
       "tracks": [
         "C",
@@ -805,6 +845,7 @@
       }
     },
     {
+      "id": "R041",
       "title": "Bosonic finite-order quartic Dyson formal linked-cluster theorem",
       "tracks": [
         "D"
@@ -824,6 +865,7 @@
       }
     },
     {
+      "id": "R042",
       "title": "Completed fermionic free Fock/domain and thermal theory",
       "tracks": [
         "C",
@@ -844,6 +886,7 @@
       }
     },
     {
+      "id": "R043",
       "title": "Bosonic interacting analytic Dyson theory, completed interacting-Hamiltonian control, and thermodynamic limits",
       "tracks": [
         "C",
@@ -863,6 +906,7 @@
       }
     },
     {
+      "id": "R044",
       "title": "Analytic higher time-ordered correlation functions and source derivatives beyond the finite-mode formal external-insertion theory",
       "tracks": [
         "D"
