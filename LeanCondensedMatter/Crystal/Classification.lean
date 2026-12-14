@@ -91,24 +91,21 @@ theorem finite_pointGroup [FiniteDimensional ℝ V] (X : AtomicConfiguration E S
 
 /-- The trace of a crystallographic point-group action is integral.
 
-A basis of the discrete translation lattice extends to a real basis of the ambient vector
-space. In this basis every diagonal coefficient of the point-group linear part is an integer.
-Trace integrality holds in every finite rank; its planar specialization is the arithmetic input
-to the crystallographic restriction. -/
+The trace is basis independent. Choose a translation-lattice basis internally to compute
+it over ℤ, then extend scalars to ℝ. This works in arbitrary finite rank; see
+[International Tables A §1.3.3.1](https://it.iucr.org/Ac/ch1o3v0001/sec1o3o3o1/)
+for integrality and the planar rotation traces. -/
 theorem exists_int_trace_pointGroup [FiniteDimensional ℝ V]
-    {ι : Type*} [Finite ι]
     (X : AtomicConfiguration E Species)
-    (hX : X.Periodic (V := V)) (g : X.pointGroup (V := V))
-    (b : Module.Basis ι ℤ
-      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V)))) :
+    (hX : X.Periodic (V := V)) (g : X.pointGroup (V := V)) :
     ∃ z : ℤ, LinearMap.trace ℝ V
       (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = (z : ℝ) := by
   classical
-  letI : Fintype ι := Fintype.ofFinite ι
   let L : Submodule ℤ V :=
     AddSubgroup.toIntSubmodule (X.translationVectors (V := V))
   letI : DiscreteTopology L := hX.discreteTranslations
   letI : IsZLattice ℝ L := hX.isZLattice
+  let b := Module.Free.chooseBasis ℤ L
   let W : L ≃ₗ[ℤ] L := X.pointGroupLatticeRepresentation (V := V) g
   refine ⟨LinearMap.trace ℤ L W.toLinearMap, ?_⟩
   rw [LinearMap.trace_eq_matrix_trace ℝ (b.ofZLatticeBasis ℝ L),
@@ -150,12 +147,10 @@ theorem exists_int_trace_pointGroup_bounded
     [FiniteDimensional ℝ V]
     (X : AtomicConfiguration E Species)
     (hX : X.Periodic (V := V)) (g : X.pointGroup (V := V))
-    (b : Module.Basis (Fin 2) ℤ
-      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V))))
     (o : OrthonormalBasis (Fin 2) ℝ V) :
     ∃ z : ℤ, -2 ≤ z ∧ z ≤ 2 ∧
       LinearMap.trace ℝ V (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = (z : ℝ) := by
-  obtain ⟨z, hz⟩ := X.exists_int_trace_pointGroup hX g b
+  obtain ⟨z, hz⟩ := X.exists_int_trace_pointGroup hX g
   obtain ⟨hlo, hhi⟩ := X.pointGroup_trace_bounds g o
   rw [hz] at hlo hhi
   exact ⟨z, by exact_mod_cast hlo, by exact_mod_cast hhi, hz⟩
@@ -207,15 +202,13 @@ theorem pointGroup_rotation_power_of_det_one
     [FiniteDimensional ℝ V]
     (X : AtomicConfiguration E Species) (hX : X.Periodic (V := V))
     (g : X.pointGroup (V := V))
-    (b : Module.Basis (Fin 2) ℤ
-      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V))))
     (o : OrthonormalBasis (Fin 2) ℝ V)
     (hdet : LinearMap.det (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = 1) :
     g = 1 ∨ g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 4 = 1 ∨ g ^ 6 = 1 := by
   let T : V →ₗ[ℝ] V := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
   let M : Matrix (Fin 2) (Fin 2) ℝ := LinearMap.toMatrix o.toBasis o.toBasis T
   have hdetM : M.det = 1 := (LinearMap.det_toMatrix o.toBasis T).trans hdet
-  obtain ⟨z, hlo, hhi, htrace⟩ := X.exists_int_trace_pointGroup_bounded hX g b o
+  obtain ⟨z, hlo, hhi, htrace⟩ := X.exists_int_trace_pointGroup_bounded hX g o
   have htraceM : M.trace = (z : ℝ) :=
     (LinearMap.trace_eq_matrix_trace ℝ o.toBasis T).symm.trans htrace
   have hcases : z = -2 ∨ z = -1 ∨ z = 0 ∨ z = 1 ∨ z = 2 := by omega
@@ -249,8 +242,6 @@ theorem pointGroup_crystallographic_restriction
     [FiniteDimensional ℝ V]
     (X : AtomicConfiguration E Species) (hX : X.Periodic (V := V))
     (g : X.pointGroup (V := V))
-    (b : Module.Basis (Fin 2) ℤ
-      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V))))
     (o : OrthonormalBasis (Fin 2) ℝ V) :
     orderOf g ∈ ({1, 2, 3, 4, 6} : Finset ℕ) := by
   -- The allowed orders are closed under taking divisors, so a power witness suffices.
@@ -263,7 +254,7 @@ theorem pointGroup_crystallographic_restriction
   rw [star_trivial, ← sq, sq_eq_one_iff] at hdet
   rcases hdet with h | h
   · rw [LinearMap.det_toMatrix] at h
-    exact X.pointGroup_rotation_power_of_det_one hX g b o h
+    exact X.pointGroup_rotation_power_of_det_one hX g o h
   · right; left
     exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
       (Matrix.sq_eq_one_of_mul_transpose_eq_one_det_neg_one _
