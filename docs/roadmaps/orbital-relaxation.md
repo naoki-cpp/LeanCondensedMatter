@@ -33,16 +33,19 @@ For a nonnegative rotationally invariant elastic-scattering kernel `W`, define
 
 ```text
 Iₗ = (1/2) ∫_{-1}^{1} W(u) (1 - Pₗ(u)) du,
-τₘ = 1/I₁,       τ₂ = 1/I₂,       γ = τₘ/τ₂ = I₂/I₁.
+τₘ = 1/I₁,       τ₂ = 1/I₂,       γₒ = τₘ/τ₂ = I₂/I₁.
 ```
 
-Integrability and `I₁,I₂ > 0` are explicit hypotheses. The degree-two
-angular component of `Hₒₘ` is the relevant collision mode. The first physical
-endpoint is the conditional orbital rate
+Here `τₘ` is the momentum scattering time and `τ₂` the degree-two angular
+relaxation time (`τ*` in the supplement's orbital calculation). Neither is
+the orbital polarization decay time `τₒ`. The Lean definition `angularRateRatio`
+uses the loss rates directly. Its interpretation as the dimensionless factor
+`γₒ` of Sohn et al., Eq. (4), uses this scattering model, integrability and
+`I₁,I₂ > 0`. The conditional orbital rate at fixed radius is
 
 ```text
 Γₒ(k) = (2 k⁴ / (15 ℏ²)) (2 c₁² + 3 c₂²) τ₂
-      = (2 k⁴ / (15 ℏ² γ)) (2 c₁² + 3 c₂²) τₘ,
+      = (2 k⁴ / (15 ℏ² γₒ)) (2 c₁² + 3 c₂²) τₘ,
 ```
 
 with `ℏ > 0`, fixed `|k|`, and the stated perturbative closure. The exact matrix and continuous spherical-angular coefficient are
@@ -213,12 +216,12 @@ spherical chart measure with an arbitrary Fermi-surface probability measure.
 proves `sphericalAverage_zonal` for continuous polar-angle profiles,
 `continuousDegreeTwoRate_eq_sphericalAverage` for continuous `W`, and
 `continuousZonalCollisionAtNorth_P2` for the reference incoming north-pole
-direction. At fixed angular profile, `scatteringRatio_zonal_scale` proves
-that rescaling `W` by a nonzero constant preserves `γ`. This is independence
+direction. At fixed angular profile, `angularRateRatio_zonal_scale` proves
+that rescaling `W` by a nonzero constant preserves `γₒ`. This is independence
 from the overall strength, not from the shape of the scattering kernel.
 For `W(μ) = a + cμ²`, the two angular integrals give `I₁ = a + c/3` and
 `I₂ = a + c/5`. With nonnegative coefficients and `a + c > 0`,
-`quadraticZonal_scatteringRatio_mem_Icc` gives `3/5 ≤ γ ≤ 1`; pure quadratic
+`quadraticZonal_angularRateRatio_mem_Icc` gives `3/5 ≤ γₒ ≤ 1`; pure quadratic
 and constant profiles attain the respective endpoints. The algebraic ratio
 uses Lean's total division; zero rates do not represent finite lifetimes.
 These are genuine continuous angular **integrals**, but they do not prove an

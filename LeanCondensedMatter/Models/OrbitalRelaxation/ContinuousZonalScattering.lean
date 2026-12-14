@@ -104,11 +104,11 @@ theorem continuousDegreeTwoRate_eq_sphericalAverage (W : ℝ → ℝ)
 PRL 132, 246301 (2024), Eq. (4), the ratio is independent of scattering
 strength at fixed profile. Physical kernels use positive scaling and rates;
 the algebraic identity only needs a nonzero scale. -/
-theorem scatteringRatio_zonal_scale (W : ℝ → ℝ) {s : ℝ} (hs : s ≠ 0) :
-    scatteringRatio (continuousMomentumRate (fun μ => s * W μ))
+theorem angularRateRatio_zonal_scale (W : ℝ → ℝ) {s : ℝ} (hs : s ≠ 0) :
+    angularRateRatio (continuousMomentumRate (fun μ => s * W μ))
       (continuousDegreeTwoRate (fun μ => s * W μ)) =
-    scatteringRatio (continuousMomentumRate W) (continuousDegreeTwoRate W) := by
-  simp only [scatteringRatio_eq, continuousMomentumRate, continuousDegreeTwoRate,
+    angularRateRatio (continuousMomentumRate W) (continuousDegreeTwoRate W) := by
+  simp only [angularRateRatio, continuousMomentumRate, continuousDegreeTwoRate,
     polarCosineAverage, mul_assoc, intervalIntegral.integral_const_mul, mul_div_assoc s _ 2]
   exact mul_div_mul_left _ _ hs
 
@@ -162,12 +162,12 @@ theorem quadraticZonal_degreeTwoRate_pos (a c : ℝ)
 
 /-- For nonnegative coefficients, the pure quadratic and constant profiles
 give the lower and upper bounds, respectively, on `τₘ / τ₂`. -/
-theorem quadraticZonal_scatteringRatio_mem_Icc (a c : ℝ)
+theorem quadraticZonal_angularRateRatio_mem_Icc (a c : ℝ)
     (ha : 0 ≤ a) (hc : 0 ≤ c) (h : 0 < a + c) :
-    scatteringRatio (continuousMomentumRate (quadraticZonalKernel a c))
+    angularRateRatio (continuousMomentumRate (quadraticZonalKernel a c))
       (continuousDegreeTwoRate (quadraticZonalKernel a c)) ∈ Set.Icc (3 / 5 : ℝ) 1 := by
   have h₁ : 0 < a + c / 3 := by linarith
-  rw [scatteringRatio_eq, quadraticZonal_momentumRate, quadraticZonal_degreeTwoRate,
+  rw [angularRateRatio, quadraticZonal_momentumRate, quadraticZonal_degreeTwoRate,
     Set.mem_Icc, le_div_iff₀ h₁, div_le_iff₀ h₁]
   constructor <;> linarith
 

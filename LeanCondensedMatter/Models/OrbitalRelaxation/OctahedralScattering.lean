@@ -158,6 +158,5 @@ theorem octahedral_polarization_eq_exp (W : ℝ → ℝ)
       closure.polarization 0 *
         Real.exp (-(orbitalRate axis ℏ ((6 * W 0)⁻¹) c₁ c₂ r * t)) := by
   rw [closure.polarization_eq_exp, octahedral_degreeTwoRate]
-  rfl
 
 end QuantumTheory.Models.OrbitalRelaxation
