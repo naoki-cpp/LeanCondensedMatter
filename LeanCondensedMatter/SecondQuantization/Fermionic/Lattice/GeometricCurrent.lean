@@ -78,30 +78,13 @@ theorem boundedDirectionalCurrent_eq_bondSum
     boundedDirectionalCurrent geometry ℏ q K direction =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
         (SiteGeometry.bondCoordinate geometry direction x y : ℂ) • boundedBondCurrent ℏ q K x y := by
-  let f : Site → ℂ := fun x => (direction (geometry x) : ℂ)
-  let B := K.oneParticleChargeFluxBalance ℏ q
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
-  have hbal : (Complex.I / ℏ) • ⁅K, q • Finsupp.diagonalOperator f⁆ =
-      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        (f y - f x) • K.oneParticleBondCurrent ℏ q x y := by
-    calc
-      _ = B.transport f + B.source f :=
-        congrArg (fun L : (Site → ℂ) →ₗ[ℂ] ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) =>
-          L f) B.balance
-      _ = _ := by
-        change ConservationLaw.pairFlux (K.oneParticleBondCurrent ℏ q)
-          (ConservationLaw.pairDifference f) + 0 = _
-        simp only [add_zero, ConservationLaw.pairFlux_apply, ConservationLaw.pairDifference,
-          LinearMap.pi_apply, LinearMap.sub_apply, LinearMap.proj_apply]
-  have h := congrArg D hbal
-  simp only [lie_smul, smul_smul, map_smul, map_sum] at h
-  have hc : (Complex.I / ℏ) * q = QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q := by
-    unfold QuantumTheory.PeierlsPhase.peierlsCoupling
-    ring
-  rw [hc] at h
+  have h := congrArg D (K.oneParticleTestCurrent_eq_bondSum
+    (fun x => (direction (geometry x) : ℂ)) ℏ q)
+  simp only [map_smul, map_sum, ← Complex.ofReal_sub] at h
   change QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
-    D ⁅K, Finsupp.diagonalOperator f⁆ = _
-  simpa only [f, ← Complex.ofReal_sub, SiteGeometry.bondCoordinate, map_sub, D, LieHom.coe_toLinearMap,
+    D ⁅K, Finsupp.diagonalOperator (fun x => (direction (geometry x) : ℂ))⁆ = _
+  simpa only [SiteGeometry.bondCoordinate, map_sub, D, LieHom.coe_toLinearMap,
     boundedBondCurrent] using h
 
 /-- Mixed geometric contact as a real-bilinear map of measured and source
@@ -143,13 +126,7 @@ theorem boundedMixedDirectionalContact_swap
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     boundedMixedDirectionalContact geometry ℏ q K measured source =
       boundedMixedDirectionalContact geometry ℏ q K source measured := by
-  simp only [boundedMixedDirectionalContact_eq_bondSum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  apply Finset.sum_congr rfl
-  intro y _
-  rw [mul_comm]
+  simp only [boundedMixedDirectionalContact_eq_bondSum, mul_comm]
 
 
 /-- A hopping-preserving affine permutation transports the physical directional
@@ -212,28 +189,18 @@ theorem isSelfAdjoint_boundedDirectionalCurrent
     (ℏ q : ℝ) :
     IsSelfAdjoint
       (boundedDirectionalCurrent geometry (ℏ : ℂ) (q : ℂ) K direction) := by
-  have hJ : ∀ x y : Site,
-      star (boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y) =
-        boundedBondCurrent (ℏ : ℂ) (q : ℂ) K x y :=
-    fun x y => (isSelfAdjoint_boundedBondCurrent_ofReal K hK ℏ q x y).star_eq
-  rw [isSelfAdjoint_iff, boundedDirectionalCurrent_eq_bondSum]
-  rw [star_smul]
-  have hhalf : star ((2 : ℂ)⁻¹) = (2 : ℂ)⁻¹ := by norm_num
-  rw [hhalf]
-  congr 1
-  rw [star_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [star_sum]
-  apply Finset.sum_congr rfl
-  intro y _
-  rw [star_smul, hJ x y]
-  have hw :
-      star (SiteGeometry.bondCoordinate geometry direction x y : ℂ) =
-        (SiteGeometry.bondCoordinate geometry direction x y : ℂ) := by
-    simp
-  rw [hw]
-
+  rw [boundedDirectionalCurrent_eq_bondSum]
+  apply IsSelfAdjoint.smul
+  · rw [isSelfAdjoint_iff]
+    norm_num
+  · apply isSelfAdjoint_sum
+    intro x _
+    apply isSelfAdjoint_sum
+    intro y _
+    apply IsSelfAdjoint.smul
+    · rw [isSelfAdjoint_iff]
+      simp
+    · exact isSelfAdjoint_boundedBondCurrent_ofReal K hK ℏ q x y
 
 /-! ## Uniform geometric Peierls families
 
