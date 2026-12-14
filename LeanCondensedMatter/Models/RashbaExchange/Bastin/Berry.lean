@@ -87,14 +87,15 @@ theorem interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
   rw [mul_div_assoc] at hband hopp
   linarith only [hband, hopp]
 
-/-- Bastin operator integrand with canonical Green operators replaced by exact projector
-resolvents. -/
+/-- Ordered-current kernel of Bonbien–Manchon, Eq. (5) (arXiv:2005.04678), with
+projector resolvents at fixed broadening. Exchanging the two directions is a
+separate operation, not part of the definition of the x-y entry. -/
 noncomputable def projectorBastinOperatorIntegrand
-    (params : Parameters) (px py probeEnergy broadening : ℝ) :
+    (params : Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ) :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
   bastinOperatorKernelFromPropagators
-    (currentBoundedOperator params 0 px py)
-    (currentBoundedOperator params 1 px py)
+    (currentBoundedOperator params μ px py)
+    (currentBoundedOperator params ν px py)
     (spectralProjectorResolvent (spectralParameter .retarded probeEnergy broadening)
         (fun band => bandProjectorOperator params band px py)
         (fun band => bandEnergy params band px py))
@@ -104,22 +105,22 @@ noncomputable def projectorBastinOperatorIntegrand
 
 /-- Ordinary trace of the projector-expanded Bastin kernel. -/
 noncomputable def projectorBastinTraceIntegrand
-    (params : Parameters) (px py probeEnergy broadening : ℝ) : ℂ :=
+    (params : Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ) : ℂ :=
   finiteDimensionalOperatorTrace
-    (projectorBastinOperatorIntegrand params px py probeEnergy broadening)
+    (projectorBastinOperatorIntegrand params μ ν px py probeEnergy broadening)
 
 /-- At nonzero broadening and away from the band degeneracy, the generic Bastin trace is exactly the
 projector-expanded Rashba-exchange expression. -/
 theorem regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
-    (params : Parameters) (px py probeEnergy broadening : ℝ)
+    (params : Parameters) (μ ν : Fin 2) (px py probeEnergy broadening : ℝ)
     (hE : spinOrbitEnergy params px py ≠ 0)
     (hbroadening : broadening ≠ 0) :
     regularizedBastinTraceIntegrand
         (hamiltonianOperator params px py)
-        (currentBoundedOperator params 0 px py)
-        (currentBoundedOperator params 1 px py)
+        (currentBoundedOperator params μ px py)
+        (currentBoundedOperator params ν px py)
         probeEnergy broadening =
-      projectorBastinTraceIntegrand params px py probeEnergy broadening := by
+      projectorBastinTraceIntegrand params μ ν px py probeEnergy broadening := by
   simpa only [projectorBastinTraceIntegrand,
     projectorBastinOperatorIntegrand, bastinOperatorKernelFromPropagators,
     spectralProjectorResolvent] using
@@ -129,7 +130,7 @@ theorem regularizedBastinTraceIntegrand_eq_projectorBastinTraceIntegrand
       (fun band : TwoBand => bandEnergy params band px py)
       (bandProjectorOperator_completeOrthogonalIdempotents params px py hE).complete
       (fun band : TwoBand => hamiltonianOperator_mul_bandProjectorOperator params band px py hE)
-      (currentBoundedOperator params 0 px py) (currentBoundedOperator params 1 px py)
+      (currentBoundedOperator params μ px py) (currentBoundedOperator params ν px py)
       probeEnergy broadening hbroadening)
 
 end

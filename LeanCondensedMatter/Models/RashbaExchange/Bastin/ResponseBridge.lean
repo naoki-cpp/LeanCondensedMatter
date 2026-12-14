@@ -54,19 +54,14 @@ theorem cleanBastinPointResponse_eq_integral_diagonal_add_interband
     cleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy occupation =
       ∫ probeEnergy in lowerEnergy..upperEnergy,
         occupation probeEnergy *
-          ((∑ band : TwoBand,
-            bastinBandPairContribution params μ ν band band
-              px py probeEnergy params.broadening) +
-           (∑ band : TwoBand,
-            bastinBandPairContribution params μ ν band (oppositeBand band)
-              px py probeEnergy params.broadening)) := by
+          (diagonalBastinTraceContribution params μ ν px py probeEnergy params.broadening +
+           interbandBastinTraceContribution params μ ν px py probeEnergy params.broadening) := by
   unfold cleanBastinPointResponse regularizedTracedBastinEnergyIntegral
   apply intervalIntegral.integral_congr
   intro probeEnergy _
-  dsimp only
-  rw [regularizedBastinTraceIntegrand_eq_band_sum
-    params μ ν px py probeEnergy params.broadening hE hbroadening]
-  rw [sum_band_pair_eq_diagonal_add_opposite]
+  exact congrArg (occupation probeEnergy * ·)
+    (regularizedBastinTraceIntegrand_eq_diagonal_add_interband
+      params μ ν px py probeEnergy params.broadening hE hbroadening)
 
 /-- The antisymmetric clean Bastin response is exactly the difference of
 the two direction-ordered finite-window band-pair integrals. -/
