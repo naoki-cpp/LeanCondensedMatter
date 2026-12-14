@@ -395,21 +395,12 @@ theorem finiteHilbertMap_apply_of_basis
     (hf : e.toLinearEquiv.toLinearMap.comp j = j.comp f) (x : AlgebraicFock V) :
     finiteHilbertMap b b e (finiteHilbertEquiv b₀ x) =
       finiteHilbertEquiv b₀ (ExteriorAlgebra.map f x) := by
-  calc
-    _ = finiteHilbertMap b b e
-        (finiteHilbertEquiv b.toBasis (ExteriorAlgebra.map j x)) := by
-          rw [finiteHilbertEquiv_map_of_basis b₀ b.toBasis j hj]
-    _ = finiteHilbertEquiv b.toBasis
-        (ExteriorAlgebra.map e.toLinearEquiv.toLinearMap (ExteriorAlgebra.map j x)) :=
-          finiteHilbertMap_apply b b e _
-    _ = finiteHilbertEquiv b.toBasis
-        (ExteriorAlgebra.map j (ExteriorAlgebra.map f x)) := by
-          have h := congrArg
-            (fun L : V →ₗ[ℂ] H => finiteHilbertEquiv b.toBasis (ExteriorAlgebra.map L x)) hf
-          rw [← ExteriorAlgebra.map_comp_map j e.toLinearEquiv.toLinearMap,
-            ← ExteriorAlgebra.map_comp_map f j] at h
-          simpa only [AlgHom.comp_apply] using h
-    _ = _ := finiteHilbertEquiv_map_of_basis b₀ b.toBasis j hj _
+  rw [← finiteHilbertEquiv_map_of_basis b₀ b.toBasis j hj x, finiteHilbertMap_apply,
+    ← finiteHilbertEquiv_map_of_basis b₀ b.toBasis j hj (ExteriorAlgebra.map f x)]
+  have h := congrArg (fun L : V →ₗ[ℂ] H => ExteriorAlgebra.map L x) hf
+  rw [← ExteriorAlgebra.map_comp_map j e.toLinearEquiv.toLinearMap,
+    ← ExteriorAlgebra.map_comp_map f j] at h
+  exact congrArg (finiteHilbertEquiv b.toBasis) h
 
 /-- Conjugating a finite-Hilbert second quantization by the exterior unitary
 implements the corresponding one-particle intertwiner in algebraic coordinates.
@@ -425,17 +416,13 @@ theorem finiteHilbertMap_conj_dGamma_of_basis
         (finiteHilbertOperatorAlgEquiv b₀ (dGamma V T)) =
       finiteHilbertOperatorAlgEquiv b₀ (dGamma V S) := by
   let W := finiteHilbertMap b b e
-  change W.conjStarAlgEquiv (finiteHilbertOperatorAlgEquiv b₀ (dGamma V T)) =
-    finiteHilbertOperatorAlgEquiv b₀ (dGamma V S)
-  have hMap (v : AlgebraicFock V) :
-      W (finiteHilbertEquiv b₀ v) = finiteHilbertEquiv b₀ (ExteriorAlgebra.map f v) :=
-    finiteHilbertMap_apply_of_basis b₀ b j hj e f hf v
+  have hMap := finiteHilbertMap_apply_of_basis b₀ b j hj e f hf
   apply ContinuousLinearMap.ext
   intro v
   obtain ⟨z, hz⟩ := (finiteHilbertEquiv b₀).surjective (W.symm v)
   have hv : v = W (finiteHilbertEquiv b₀ z) := by
     rw [hz, W.apply_symm_apply]
-  rw [hv, LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, W.symm_apply_apply,
+  rw [hv, LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, LinearIsometryEquiv.symm_apply_apply,
     finiteHilbertOperator_apply, hMap, hMap, finiteHilbertOperator_apply]
   exact congrArg (finiteHilbertEquiv b₀) (map_dGamma f T S hTS z)
 
