@@ -424,7 +424,6 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
         (mixedSplit (Sum.inl pr.1.2)) = leftKernel pr.1.1 pr.1.2 := by
     intro pr
     rw [hleftPosition pr.1.1, hleftPosition pr.1.2]
-    have hlabel : d.externalLabel = ext.externalLabel := rfl
     have hvertices :
         d.vertexLabelSequence ∘ fT =
           (fun v => ext.vertexLabel (T.orderIsoOfFin rfl v)) := by
@@ -437,16 +436,11 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
         d.externalLabel ∘ (fun e : Fin (2 * E) => e) = ext.externalLabel := rfl
     have hTimeComp :
         externalTime ∘ (fun e : Fin (2 * E) => e) = externalTime := rfl
-    let leg := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ fT)
     have hmap :=
-      externalInsertionMixedTimeOrderedAtomicPairValue_map
+      externalInsertionMixedTimeOrderedAtomicPairValue_map (E₁ := E)
         ε β (fun e : Fin (2 * E) => e) fT
-        d.externalLabel externalTime d.vertexLabelSequence σ (leg pr.1.1) (leg pr.1.2)
-    rw [hLabelComp, hTimeComp, hvertices, hlabel] at hmap
-    have hpos (p : Fin (2 * (2 * T.card + E))) :
-        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime (σ ∘ fT) (leg p) = p :=
-      leg.symm_apply_apply p
-    rw [hpos, hpos] at hmap
+        d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2
+    rw [hLabelComp, hTimeComp, hvertices] at hmap
     exact hmap
   have hright : ∀ pr : rightPairing.NormalizedPair,
       kernel (mixedSplit (Sum.inr pr.1.1))
@@ -461,16 +455,10 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
         ⟨w.1, Finset.mem_univ _⟩ (Finset.mem_sdiff.mp w.2).2
     have hlabel : d.externalLabel ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
         dVac.externalLabel := Subsingleton.elim _ _
-    let leg := externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
-      (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
-    have hm := externalInsertionMixedTimeOrderedAtomicPairValue_map ε β
+    have hm := externalInsertionMixedTimeOrderedAtomicPairValue_map (E₁ := 0) ε β
       (Fin.elim0 : Fin 0 → Fin (2 * E)) f
-      d.externalLabel externalTime d.vertexLabelSequence σ (leg pr.1.1) (leg pr.1.2)
+      d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2
     rw [hlabel, htime, hvertices] at hm
-    have hpos (p : R) :
-        externalInsertionMixedTimeOrderedAtomicLegPosition (E := 0) (Fin.elim0 : Fin 0 → ℝ)
-          (σ ∘ f) (leg p) = p := leg.symm_apply_apply p
-    rw [hpos, hpos] at hm
     exact hm
   have hpairing : d.pairingInMixedOrder externalTime σ =
       PairingOn.ofSplit mixedSplit localPairing rightPairing := by
