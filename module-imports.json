@@ -6701,9 +6701,10 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Transport.Disorder.TraceNormBound"
+        "LeanCondensedMatter.Transport.Disorder.TraceBridge",
+        "LeanCondensedMatter.Transport.Disorder.TwoGreen"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Dynamics",
@@ -7006,7 +7007,7 @@
       "name": "LeanCondensedMatter.Transport.Resolvent.SelfEnergy",
       "sourceFile": "LeanCondensedMatter/Transport/Resolvent/SelfEnergy.lean",
       "imports": [],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Resolvent.Spectral",
