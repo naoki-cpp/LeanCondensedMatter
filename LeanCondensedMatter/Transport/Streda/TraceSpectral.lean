@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 import LeanCondensedMatter.Transport.Spectral.Eigenbasis
+import LeanCondensedMatter.Transport.Streda.OperatorKernel
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Transport.Resolvent.Spectral
 
@@ -78,18 +79,6 @@ noncomputable def regularizedBastinSpectralTraceSum
             inner ℂ (data.basis m) (current₂ (data.basis n)) *
             inner ℂ (data.basis n) (current₁ (data.basis m)))
 
-/-- The canonical Bastin operator integrand in a form with all noncommutative signs expanded. -/
-private theorem regularizedBastinOperatorIntegrand_eq_expanded
-    (current₁ current₂ : H →L[ℂ] H) (energy broadening : ℝ) :
-    regularizedBastinOperatorIntegrand
-        system.hamiltonian.1 current₁ current₂ energy broadening =
-      current₁ * (retardedResolvent system.hamiltonian.1 energy broadening) ^ 2 * current₂ *
-          retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening -
-        current₂ * (advancedResolvent system.hamiltonian.1 energy broadening) ^ 2 * current₁ *
-          retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening := by
-  unfold regularizedBastinOperatorIntegrand
-  noncomm_ring
-
 variable [FiniteDimensional ℂ H]
 
 /-- Finite eigenbasis spectral expansion of the canonical ordinary-trace Bastin integrand. -/
@@ -107,9 +96,7 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   unfold regularizedBastinSpectralTraceSum
   apply Finset.sum_congr rfl
   intro m _
-  rw [regularizedBastinOperatorIntegrand_eq_expanded
-    system current₁ current₂ energy broadening]
-  rw [sub_apply, inner_sub_right]
+  rw [regularizedBastinOperatorIntegrand_eq_squared_resolvents, sub_mul, sub_apply, inner_sub_right]
   have hside (side : SpectralSide) (n : ι) :
       spectralResolvent side system.hamiltonian.1 energy broadening (data.basis n) =
         scalarResolventCoefficient (spectralParameter side energy broadening) (data.energy n) • data.basis n := by
