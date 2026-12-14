@@ -2,7 +2,7 @@ import LeanCondensedMatter.Crystal.Brillouin
 import Mathlib.LinearAlgebra.Finsupp.LSum
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Tactic
+import Mathlib.LinearAlgebra.Matrix.ToLin
 
 set_option linter.style.header false
 
@@ -34,8 +34,7 @@ def periodicBlochMatrix (R : D → L) (T : D → Matrix A A ℂ) (k : V) : Matri
 theorem periodicBlochMatrix_periodic (R : D → L) (T : D → Matrix A A ℂ)
     (k : V) {G : V} (hG : G ∈ reciprocalLattice L) :
     periodicBlochMatrix R T (k + G) = periodicBlochMatrix R T k := by
-  exact Finset.sum_congr rfl fun d _ => congrArg (fun z : ℂ => z • T d)
-    (blochPhase_add_eq_of_mem_reciprocalLattice k hG (R d).property)
+  simp [periodicBlochMatrix, mem_reciprocalLattice_iff_blochPhase_eq_one.mp hG]
 
 theorem periodicBlochMatrix_isHermitian (R : D → L) (T : D → Matrix A A ℂ)
     (rev : Equiv.Perm D) (hR : ∀ d, R (rev d) = -R d)
@@ -51,8 +50,7 @@ theorem embeddedBlochEntry_add (R : D → L) (T : D → Matrix A A ℂ) (δ : A 
     (k : V) {G : V} (hG : G ∈ reciprocalLattice L) (a b : A) :
     blochPhase (k + G) (δ b - δ a) * periodicBlochMatrix R T (k + G) a b =
       blochPhase G (δ b - δ a) * (blochPhase k (δ b - δ a) * periodicBlochMatrix R T k a b) := by
-  rw [periodicBlochMatrix_periodic R T k hG, add_comm k G]
-  simp [blochPhase_apply, inner_add_left, add_mul, Complex.exp_add, mul_assoc]
+  rw [periodicBlochMatrix_periodic R T k hG, add_comm k G, map_add, AddChar.add_apply, mul_assoc]
 
 variable [Fintype A]
 
