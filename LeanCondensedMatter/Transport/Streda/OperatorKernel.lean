@@ -168,6 +168,19 @@ noncomputable def regularizedBastinOperatorIntegrand
     retardedAdvancedResolventDifference hamiltonian energy broadening)
 
 omit [CompleteSpace H] in
+/-- Squared-resolvent form of Bonbien–Manchon (arXiv:2005.04678, Eq. (5)).
+The two derivative signs cancel the overall minus; the advanced term has
+the reversed current order. This algebraic identity takes no regulator limit. -/
+theorem regularizedBastinOperatorIntegrand_eq_squared_resolvents
+    (hamiltonian X Y : H →L[ℂ] H) (energy broadening : ℝ) :
+    regularizedBastinOperatorIntegrand hamiltonian X Y energy broadening =
+      (X * (retardedResolvent hamiltonian energy broadening) ^ 2 * Y -
+        Y * (advancedResolvent hamiltonian energy broadening) ^ 2 * X) *
+      retardedAdvancedResolventDifference hamiltonian energy broadening := by
+  simp only [regularizedBastinOperatorIntegrand, mul_neg, neg_mul, neg_sub_neg]
+  rw [← neg_mul, neg_sub]
+
+omit [CompleteSpace H] in
 /-- Simultaneously reversing both current vertices leaves the canonical Bastin operator
 integrand unchanged. -/
 theorem regularizedBastinOperatorIntegrand_neg_neg
