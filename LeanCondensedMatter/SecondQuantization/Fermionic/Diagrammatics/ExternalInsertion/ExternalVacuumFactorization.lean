@@ -108,7 +108,10 @@ private theorem externalInsertionMixedSupportLegEquiv_right
         (Sum.inr ⟨order q.1, q.2⟩))) = _
   rw [Equiv.apply_symm_apply, externalInsertionSupportLegEquiv_right_interaction,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
-  cases a with
+  dsimp only [q, a]
+  generalize (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
+    (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) p) = leg
+  cases leg with
   | inl e => exact e.elim0
   | inr v => rfl
 
@@ -458,8 +461,9 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
   have hpairing : d.pairingInMixedOrder externalTime σ =
       PairingOn.ofSplit mixedSplit localPairing rightPairing := by
     change d.pairingInMixedOrder externalTime σ = PairingOn.ofSplit mixedSplit localPairing
-      ((ExternalInsertionWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac))
-        .pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f))
+      (ExternalInsertionDiagram.pairingInMixedOrder
+        (ExternalInsertionWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac))
+        (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f))
     rw [orderedQuarticVacuum_pairingInMixedOrder]
     exact externalInsertionAssembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExternal
       T ext vac externalTime σ
