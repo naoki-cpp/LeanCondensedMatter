@@ -33,14 +33,15 @@ namespace BlochDeDominicis
 open Combinatorics
 
 /-- Convert an indexed exchange/peel sum to the first-pair sum when the Gibbs/KMS
-ratio times the bare exchange coefficient equals the normalized two-point contraction.
+ratio times the bare exchange coefficient equals the normalized two-point contraction
+at each tail position (Gaudin, Nucl. Phys. 15 (1960), Eqs. (2)–(3)).
 This is purely a finite-index/scalar identity: CAR/CCR, trace cyclicity, and analytic
 summability remain the responsibility of the concrete state. -/
 theorem indexedPeel_sum_eq_firstPair {Operator : Type*}
     (ζ ratio : ℂ) (exchange pair : Operator → ℂ)
     (expectation : List Operator → ℂ) {m : ℕ}
     (tail : Fin (m + 1) → Operator)
-    (hpair : ∀ D, ratio * exchange D = pair D) :
+    (hpair : ∀ j, ratio * exchange (tail j) = pair (tail j)) :
     ratio * ∑ j : Fin (List.ofFn tail).length,
       (ζ ^ (j : ℕ) * exchange ((List.ofFn tail)[(j : ℕ)]'j.isLt)) *
         expectation ((List.ofFn tail).eraseIdx j) =
@@ -50,8 +51,7 @@ theorem indexedPeel_sum_eq_firstPair {Operator : Type*}
     (fun i D rest => ratio * ((ζ ^ i * exchange D) * expectation rest))]
   apply Finset.sum_congr rfl
   intro j _
-  rw [← hpair (tail j)]
-  ring
+  rw [← hpair j, ← mul_assoc, mul_left_comm ratio]
 
 /-- The minimal normalized expectation/first-pair recurrence contract used by the Bloch–de
 Dominicis induction, independent of the statistical ensemble. -/
