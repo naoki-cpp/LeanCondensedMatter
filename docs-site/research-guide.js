@@ -1,3 +1,5 @@
+import { roadmapSection } from "./roadmap.js";
+
 // Only display editorial summaries when the corresponding theorem is in the
 // filtered catalog and the same axiom check as the map counts succeeds.
 const results = [
@@ -77,7 +79,7 @@ function action(label, callback) {
 export function renderGuide(guide, node, browse, select, openMap) {
   const { highlights, references } = readingGuide(node);
   guide.replaceChildren();
-  const title = element("h2", node.parent ? node.name.replace(/([a-z])([A-Z])/g, "$1 $2") : "Research Guide");
+  const title = element("h2", node.parent ? node.name.replace(/([a-z])([A-Z])/g, "$1 $2") : "Research Guide & Roadmap");
   title.id = "guide-title";
   if (node.parent) {
     const trail = element("nav");
@@ -93,7 +95,7 @@ export function renderGuide(guide, node, browse, select, openMap) {
   title.tabIndex = -1;
   const introduction = element("p", node.parent
     ? topics.get(node.path) ?? `Explore the ${node.visibleCounts.total.toLocaleString("en")} declarations in ${node.path}.`
-    : "Start with a physics question, read its formal statement in Lean, or explore the results and definitions behind each research area.");
+    : "Start with a physics question, read its formal statement in Lean, or follow the roadmap from open questions to proved results.");
   introduction.className = "guide-intro";
   guide.append(title, introduction);
   if (node.parent) {
@@ -113,6 +115,7 @@ export function renderGuide(guide, node, browse, select, openMap) {
     }
     guide.append(grid);
   }
+  guide.append(roadmapSection(node.path));
   const columns = element("div");
   columns.className = "guide-columns";
   const children = [...node.children.values()].sort((a, b) => a.name.localeCompare(b.name));

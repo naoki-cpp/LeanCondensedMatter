@@ -1,3 +1,4 @@
+import { roadmapSection } from "./roadmap.js";
 import { renderGuide } from "./research-guide.js";
 import { searchCatalog } from "./catalog-search.js";
 import { buildGraphScene } from "./graph-layout.js";
@@ -824,7 +825,7 @@ function updateNavigation() {
   const other = guide ? ui.explorerLink : ui.guideLink;
   current.setAttribute("aria-current", "page");
   other.removeAttribute("aria-current");
-  document.title = guide ? "Research Guide · LeanCondensedMatter" : "LeanCondensedMatter Explorer";
+  document.title = guide ? "Research Guide & Roadmap · LeanCondensedMatter" : "LeanCondensedMatter Explorer";
 }
 
 let guideTree;
@@ -1089,5 +1090,12 @@ main().catch((error) => {
   console.error(error);
   ui.graphStatus.textContent = "Failed to load declaration graph.";
   const message = element("p", "error-message", error instanceof Error ? error.message : String(error));
-  ui.detail.replaceChildren(message);
+  if (new URLSearchParams(location.search).get("view") === "guide" && !state.theoremCatalog.length) {
+    state.page = "guide";
+    updateNavigation();
+    composition.show("guide");
+    const title = element("h2", "", "Research Guide & Roadmap");
+    title.id = "guide-title";
+    ui.guide.replaceChildren(title, element("p", "", "The declaration catalog is unavailable. The project roadmap is still available below."), roadmapSection(""));
+  } else ui.detail.replaceChildren(message);
 });

@@ -1,3 +1,4 @@
+import { renderRoadmap } from "../roadmap.js";
 import { readingGuide, renderGuide } from "../research-guide.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -34,7 +35,8 @@ class Element {
   append(...children) { this.children.push(...children); }
   prepend(...children) { this.children.unshift(...children); }
   replaceChildren(...children) { this.children = children; }
-  setAttribute() {}
+  setAttribute(key, value) { this[key] = value; }
+  getAttribute(key) { return this[key]; }
   addEventListener(event, callback) { this[event] = callback; }
   text() { return this.textContent + this.children.map((child) => child.text?.() ?? child).join(" "); }
   find(tag) { return this.children.flatMap((child) => typeof child === "object"
@@ -178,4 +180,28 @@ test("guide only links checked results and routes to the selected module and the
   assert.equal(guide.find("a").length, 1);
   renderGuide(guide, createDeclarationVisibility([]).mapHierarchy().root, () => {}, () => {});
   assert.equal(guide.hidden, true);
+});
+
+test("roadmap renders progress scopes, expands results and refreshes both filters", () => {
+  globalThis.document = { createElement: tag => new Element(tag) };
+  const section = new Element("section");
+  const targets = Array.from({ length: 6 }, (_, i) => ({
+    title: "Goal " + i, tracks: [i ? "A" : "B"], areas: ["Math"],
+    milestones: i ? [{ status: "idea" }] : [{ status: "proved", scope: "Finite only" }, { status: "idea", scope: "General case" }],
+    details: { path: "docs/roadmaps/example.md#goal", label: "Details" },
+  }));
+  renderRoadmap(section, { tracks: { A: { name: "Alpha" }, B: { name: "Beta" } },
+    statuses: { idea: "Planned", proved: "Done" }, targets }, "Math");
+  assert.equal(section.find("li").length, 5);
+  section.find("button")[0].click();
+  assert.equal(section.find("li").length, 6);
+  const [track, status] = section.find("select");
+  status.value = "proved";
+  status.change();
+  assert.equal(section.find("li").length, 1);
+  assert.match(section.text(), /Finite only.*General case/);
+  assert.match(section.find("a")[0].href, /example.md#goal$/);
+  track.value = "A";
+  track.change();
+  assert.equal(section.find("li").length, 0);
 });
