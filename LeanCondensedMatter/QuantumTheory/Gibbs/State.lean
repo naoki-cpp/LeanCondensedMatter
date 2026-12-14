@@ -76,25 +76,25 @@ theorem gibbsOp_ne_zero [Nontrivial H] (hamiltonian : Observable H) (β : ℝ) :
   change (gibbsOpUnit hamiltonian β : H →L[ℂ] H) ≠ 0
   exact Units.ne_zero _
 
-/-- A finite-dimensional Gibbs operator is trace class. -/
-theorem gibbsOp_isTraceClass [FiniteDimensional ℂ H]
-    (hamiltonian : Observable H) (β : ℝ) : IsTraceClass (gibbsOp hamiltonian β) :=
-  isTraceClass_of_finiteDimensional _
+/-- The finite-dimensional partition function `Z = Tr exp(-βH)`. -/
+noncomputable def gibbsPartitionFunction [FiniteDimensional ℂ H]
+    (hamiltonian : Observable H) (β : ℝ) : ℝ :=
+  (isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)).realTrace
+    (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
 
 /-- The normalized bounded-Hamiltonian Gibbs density operator. -/
 noncomputable def gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) : DensityOperator H :=
   DensityOperator.normalizePositive
     (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β)
-    (gibbsOp_isTraceClass hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
+    (isTraceClass_of_finiteDimensional _) (gibbsOp_ne_zero hamiltonian β)
 
 @[simp]
 theorem gibbsState_op [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) :
     (gibbsState hamiltonian β).op =
-      ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)⁻¹ • gibbsOp hamiltonian β := by
-  rw [gibbsState, DensityOperator.normalizePositive_op]
+      (gibbsPartitionFunction hamiltonian β)⁻¹ • gibbsOp hamiltonian β := by
+  rfl
 
 /-- The normalized Gibbs density operator is fixed by every complex
 star-algebra symmetry fixing the Hamiltonian. The scalar normalization is
@@ -113,8 +113,7 @@ theorem gibbsState_apply_eigenvector [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) {v : H} {E : ℝ}
     (hv : (hamiltonian.1 : H →ₗ[ℂ] H) v = (E : ℂ) • v) :
     (gibbsState hamiltonian β).op v =
-      ((((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint)⁻¹ : ℝ) •
+      (((gibbsPartitionFunction hamiltonian β)⁻¹ : ℝ) •
         (Real.exp (-β * E) : ℂ)) • v := by
   rw [gibbsState_op hamiltonian β, smul_apply, gibbsOp_apply_eigenvector hamiltonian β hv]
   exact (smul_assoc _ _ _).symm

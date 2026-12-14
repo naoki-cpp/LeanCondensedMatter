@@ -24,8 +24,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     vonNeumannEntropy (gibbsState hamiltonian β) ≠ ⊤ ∧
       (vonNeumannEntropy (gibbsState hamiltonian β)).toReal =
         β * hamiltonian.measurementExpectation (gibbsState hamiltonian β) +
-          Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
-            (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) := by
+          Real.log (gibbsPartitionFunction hamiltonian β) := by
   classical
   let E : Fin (Module.finrank ℂ H) → ℝ :=
     hamiltonian.2.isSymmetric.eigenvalues rfl
@@ -40,7 +39,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     ⟨⟨0, Module.finrank_pos (R := ℂ) (M := H)⟩⟩
   let hsum := eigenbasisGibbsSummable_of_finite E β
   simp only [gibbsState_eq_eigenbasisGibbsDensityOperator hamiltonian β bE.toHilbertBasis E hsum hEbE,
-    realTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
+    gibbsPartitionFunction_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
   have h := vonNeumannEntropy_eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum
     (by exact Summable.of_finite)
   have hmean := (DensityOperator.hasSum_real_expectation_common_eigenbasis
@@ -58,8 +57,7 @@ theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ 
     hamiltonian.measurementExpectation (gibbsState hamiltonian β) -
         (1 / β) * (vonNeumannEntropy
           (gibbsState hamiltonian β)).toReal =
-      -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) := by
+      -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) := by
   rw [(vonNeumannEntropy_gibbsState hamiltonian β).2]
   field_simp [hβ]
   ring
@@ -82,16 +80,14 @@ normalized Gibbs state. -/
 theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (hamiltonian : Observable H) (β : ℝ) (hβ : β ≠ 0) :
     hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal =
-        -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
-          (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) ↔
+        -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) ↔
       ρ = gibbsState hamiltonian β := by
   constructor
   · intro hfree
     let σ := gibbsState hamiltonian β
     let d := eigenvectorFamily ρ.isTraceClass.isCompact
     let h := fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a)
-    let Z := (gibbsOp_isTraceClass hamiltonian β).realTrace
-      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
+    let Z := gibbsPartitionFunction hamiltonian β
     obtain ⟨hqsum, hpq, hpeierls⟩ :=
       (vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β).2.2 (by
         field_simp [hβ] at hfree
@@ -100,7 +96,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
       orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
     have hcomplete : (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
       -- Strict positivity turns trace saturation into completeness of the eigenfamily.
-      have htrace := gibbsOp_isTraceClass hamiltonian β
+      have htrace := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
       have hpos := gibbsOp_isPositive hamiltonian β
       apply htrace.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
         hpos hd_orth
