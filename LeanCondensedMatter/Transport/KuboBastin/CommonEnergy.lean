@@ -67,19 +67,12 @@ theorem integral_eigenbasisKuboBastinCommonVertexTransitionIntegrand
       system data interpolation measured source omega eta mn energy) =
       eigenbasisKuboBastinOccupationResolvedVertexTerm
         system data interpolation measured source omega eta mn := by
-  let factor := eigenbasisKuboBastinVertexTransitionFactor
-    system data measured source omega eta mn
-  have hint : IntervalIntegrable ((-factor) • interpolation.occupationDerivative)
-      volume (data.energy mn.2) (data.energy mn.1) :=
-    (interpolation.occupationDerivative_intervalIntegrable mn.1 mn.2).smul (-factor)
   unfold eigenbasisKuboBastinCommonVertexTransitionIntegrand
-  rw [integral_orientedIntervalIntegrand _ _ _ hint]
-  change (∫ energy in data.energy mn.2..data.energy mn.1,
-      (-factor) • interpolation.occupationDerivative energy) = _
-  rw [intervalIntegral.integral_smul]
-  unfold eigenbasisKuboBastinOccupationResolvedVertexTerm
-  simp only [smul_eq_mul]
-  ring
+    eigenbasisKuboBastinOccupationResolvedVertexTerm
+  rw [integral_orientedIntervalIntegrand _ _ _
+    ((interpolation.occupationDerivative_intervalIntegrable mn.1 mn.2).smul _)]
+  simp only [Pi.smul_apply, smul_eq_mul]
+  rw [intervalIntegral.integral_const_mul, neg_mul, neg_mul, mul_comm]
 
 variable [Fintype ι]
 
