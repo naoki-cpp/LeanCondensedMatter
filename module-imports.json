@@ -44,7 +44,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.PointGroup"
       ],
-      "externalImportCount": 12
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Crystal.OrbitalBloch",
@@ -2283,10 +2283,10 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.ScalarImpurity",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/TMatrix/ScalarImpurity.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
+        "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
         "LeanCondensedMatter.Transport.Disorder.TMatrix"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
@@ -3096,7 +3096,7 @@
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.Parabolic2DEG",
@@ -7032,7 +7032,9 @@
     {
       "name": "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean",
-      "imports": [],
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.ScatteringRate"
+      ],
       "externalImportCount": 1
     },
     {
