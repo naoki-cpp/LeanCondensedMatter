@@ -32,8 +32,9 @@ open MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
 
-/-- The two isotropic Pauli channels that survive angular reduction of the scalar-disorder Born
-self-energy: the identity/scalar channel and the `σ_z` channel. -/
+/-- The two isotropic Pauli channels that survive angular reduction of the momentum-independent scalar
+disorder: `I` and `σ_z`. For correlated disorder the vector channel can survive; see Ado et al.,
+arXiv:1710.09354, Eqs. (4)–(6), where the extra term is proportional to `α₁`. -/
 inductive BornSelfEnergyChannel where
   | scalar
   | z
@@ -58,11 +59,8 @@ regulator, including the `p dp` Jacobian. -/
 noncomputable def continuumBornRadialIntegrandOfRegulator
     (channel : BornSelfEnergyChannel)
     (v m probeEnergy regulator p : ℝ) : ℂ :=
-  match channel with
-  | .scalar =>
-      (p : ℂ) * pauliGreenScalarCoefficientOfRegulator v m p 0 probeEnergy regulator
-  | .z =>
-      (p : ℂ) * pauliGreenPauliCoefficientOfRegulator .z v m p 0 probeEnergy regulator
+  (p : ℂ) * ((pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator)⁻¹ *
+    bornSelfEnergyChannelWeightOfRegulator channel m probeEnergy regulator)
 
 /-- Operator-valued radial Green kernel at an arbitrary signed regulator before continuum disorder
 and measure prefactors are applied. -/
@@ -83,7 +81,8 @@ private theorem continuumBornRadialGreenKernelOfRegulator_eq
   funext p
   rw [continuumBornRadialGreenKernelOfRegulator,
     inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels]
-  simp [continuumBornRadialIntegrandOfRegulator, smul_add, smul_smul]
+  rw [smul_add, smul_smul, smul_smul]
+  rfl
 
 private theorem star_continuumBornRadialGreenKernelOfRegulator
     (v m probeEnergy regulator p : ℝ) (hregulator : regulator ≠ 0) :
@@ -99,17 +98,9 @@ theorem continuous_continuumBornRadialIntegrandOfRegulator
     (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     Continuous (continuumBornRadialIntegrandOfRegulator
       channel v m probeEnergy regulator) := by
-  have hcommon (coeff : ℂ) :
-      Continuous (fun p : ℝ => (p : ℂ) *
-        ((pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator)⁻¹ * coeff)) :=
-    (Complex.continuous_ofReal.comp continuous_id).mul
-      ((continuous_inv_pauliGreenDenominatorOfRegulator_radial
-        v m probeEnergy regulator hregulator).mul continuous_const)
-  cases channel with
-  | scalar =>
-      exact hcommon (spectralParameterOfRegulator probeEnergy regulator)
-  | z =>
-      exact hcommon (m : ℂ)
+  exact (Complex.continuous_ofReal.comp continuous_id).mul
+    ((continuous_inv_pauliGreenDenominatorOfRegulator_radial
+      v m probeEnergy regulator hregulator).mul continuous_const)
 
 /-- The operator-valued radial Born Green kernel is continuous away from zero regulator. -/
 theorem continuous_continuumBornRadialGreenKernelOfRegulator

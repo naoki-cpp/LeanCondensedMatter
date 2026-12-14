@@ -69,8 +69,7 @@ private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disord
       finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass,
       finiteCutoffContinuumBornDysonDenominator_zero_disorder,
       finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder,
-      continuumBornRadialIntegrandOfRegulator,
-      pauliGreenScalarCoefficientOfRegulator, pauliGreenPauliCoefficientOfRegulator,
+      continuumBornRadialIntegrandOfRegulator, bornSelfEnergyChannelWeightOfRegulator,
       InternalSpace.pauliAxisComponent, spectralParameter, pauliGreenDenominator,
       InternalSpace.pauliZ] <;>
     ring
