@@ -298,9 +298,10 @@ thermodynamic/DC limit.
   `-s_b Δ α_R²/(2 |d|³)` when the spin-orbit energy **does not vanish**.
 - **Isotropic parabolic 2DEG**
   ([source](../../LeanCondensedMatter/Models/Parabolic2DEG/Response.lean)).
-  `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_hallComponent_eq_zero_of_ne`
-  shows the finite-cutoff isotropic model's off-diagonal Hall projection is
-  zero for unequal Cartesian directions.
+  `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_hallComponent_eq_zero`
+  follows from scalar current exchange, not planar rotation symmetry alone.
+  `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_component_eq_ite`
+  gives the stronger `σᵢⱼ = σₓₓ δᵢⱼ` after full-angle integration at fixed cutoff and broadening.
   The [model-independent normalization](../../LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean)
   `QuantumTheory.Transport.lifetimeOfDamping_mul_lorentzianNumerator`
   needs only `η ≠ 0`. If `η` is a physical half-width and `ℏ > 0`, the lifetime in
