@@ -10,9 +10,8 @@ set_option linter.style.header false
 The normalized Fourier annihilation mode uses the negative exponent, as in
 Liu–Xiong–Wang, arXiv:2509.26607v1, below (7). Applying their bond formula (6)
 to a ring, not a square lattice, gives 4Js(1 − cos k) for Jz = J⊥ = 2J and h = Dz = 0.
-The coefficient is the bond-once energy with exchange J(2s), rather than the
-directed-neighbor coefficient of the source. Source: Stancil-Prabhakar,
-Section 2.7.1, equations (2.157)-(2.166).
+Each physical ring bond (N ≥ 3) contributes both hopping directions once,
+with coefficient J(2s). The algebraic sum also allows shorter cycles.
 These are identities of endomorphisms of unrestricted algebraic Fock space.
 -/
 
@@ -40,23 +39,16 @@ theorem excitationHamiltonian_eq_dGamma (J : ℝ) (twiceSpin : ℕ) :
     excitationHamiltonian (N := N) J twiceSpin =
       dGamma (ZMod.cyclicLaplacian (J * twiceSpin)) := by
   classical
-  have hn : (∑ i : ZMod N, numberOperator (i + 1)) = ∑ i : ZMod N, numberOperator i :=
-    Equiv.sum_comp (Equiv.addRight (1 : ZMod N)) numberOperator
-  have hh : (∑ i : ZMod N, (create (i - 1)).comp (annihilate i)) =
-      ∑ i : ZMod N, (create i).comp (annihilate (i + 1)) := by
-    simpa using (Equiv.sum_comp (Equiv.addRight (1 : ZMod N))
-      (fun i => (create (i - 1)).comp (annihilate i))).symm
+  have hshift := (Equiv.sum_comp (Equiv.addRight (1 : ZMod N))
+    (fun i => numberOperator i - (create (i - 1)).comp (annihilate i))).symm
+  simp [numberOperator, Module.End.mul_eq_comp, Finset.sum_sub_distrib] at hshift
   rw [dGamma_eq_sum_of_basis (EuclideanSpace.basisFun (ZMod N) ℂ)]
   simp_rw [EuclideanSpace.basisFun_apply, ZMod.cyclicLaplacian_single,
     map_smul, map_add, map_sub, createVector_single, annihilateVector_single,
     Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.add_comp, LinearMap.sub_comp]
   push_cast
-  have hnumber (i : ZMod N) :
-      (create i).comp (annihilate i) = numberOperator i := rfl
-  simp only [hnumber]
-  simp only [excitationHamiltonian, excitationBond, smul_sub, smul_add,
-    Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.smul_sum]
-  rw [hn, hh]
+  simp only [excitationHamiltonian, excitationBond, numberOperator, Module.End.mul_eq_comp,
+    ← Finset.smul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib, hshift]
   module
 
 /-- Complete finite Fourier diagonalization of the quadratic excitation operator.
