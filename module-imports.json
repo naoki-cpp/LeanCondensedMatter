@@ -6780,7 +6780,7 @@
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.SCBA",
