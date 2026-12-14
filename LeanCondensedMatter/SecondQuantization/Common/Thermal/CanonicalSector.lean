@@ -9,7 +9,7 @@ set_option linter.style.header false
 
 The canonical ensemble at sharp particle number `N` is built on the Hilbert space
 `ℓ²(ParticleNumberSector Mode Config N, ℂ)`. This construction depends only on the
-statistics-independent occupation number and free occupation energy.
+statistics-independent occupation number and noninteracting configuration energy.
 
 Normalization reuses `QuantumTheory.eigenbasisGibbsDensityOperator`. A sector need
 not be nonempty, and even a nonempty sector can have infinitely many configurations:

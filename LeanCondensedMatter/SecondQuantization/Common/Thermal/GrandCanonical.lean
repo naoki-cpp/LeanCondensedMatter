@@ -146,10 +146,9 @@ theorem grandCanonicalGibbsSummable_shift_iff
       EigenbasisGibbsSummable (grandCanonicalEnergy (Config := Config) ε μ) β := by
   rw [grandCanonicalEnergy_shift_eq]
 
-/-- Simultaneously shifting all single-particle energies and chemical
-potential leaves the *normalized density operator* unchanged, not merely its
-free energy. This holds on the full occupation Fock space for arbitrary
-mode types under the usual grand-canonical summability hypothesis. -/
+/-- Shifting the one-particle energies and the chemical potential by the same constant
+preserves the normalized density operator on the full occupation Fock space whenever the
+grand-canonical weights are summable. -/
 theorem grandCanonicalGibbsDensityOperator_shift_invariant
     (ε : Mode → ℝ) (β μ C : ℝ)
     (hsum : EigenbasisGibbsSummable

@@ -9,7 +9,7 @@ set_option linter.style.header false
 `OccupationBasis` captures the statistics-independent structure shared by fermionic and bosonic
 occupation descriptions: a vacuum configuration, a per-mode occupation number, its finite support,
 vanishing vacuum occupation, and extensionality from the occupation data. These data define the
-common total `particleNumber` grading and free occupation energy.
+common total `particleNumber` grading and noninteracting configuration energy.
 
 The concrete configuration types remain distinct. Fermions use finite subsets of modes with
 occupations in `{0, 1}`, while bosons use finitely supported `ℕ`-valued occupations. Each
@@ -58,14 +58,15 @@ statistics-independent; choosing a canonical Gibbs state is a separate thermal c
 abbrev ParticleNumberSector (Mode Config : Type*) [OccupationBasis Mode Config] (N : ℕ) :=
   {n : Config // particleNumber (Mode := Mode) n = N}
 
-/-- Free energy of a finite-support occupation configuration with one-particle energies `ε`.
-The sum is over occupied modes, so `Mode` need not be finite. -/
+/-- Noninteracting configuration energy `E(n) = ∑ᵢ nᵢ εᵢ` (UCSD Physics 210A, §5.2.1,
+Eqs. (5.1)–(5.4)). This is a Hamiltonian eigenvalue, not the Helmholtz free energy.
+Only occupied modes enter the sum, so `Mode` need not be finite. -/
 noncomputable def occupationEnergy {Mode Config : Type*} [OccupationBasis Mode Config]
     (ε : Mode → ℝ) (n : Config) : ℝ :=
   (OccupationBasis.support (Mode := Mode) (Config := Config) n).sum
     (fun i => (OccupationBasis.occupation (Mode := Mode) (Config := Config) n i : ℝ) * ε i)
 
-/-- The vacuum has zero free occupation energy. -/
+/-- The vacuum has zero configuration energy. -/
 @[simp]
 theorem occupationEnergy_vacuum {Mode Config : Type*} [OccupationBasis Mode Config]
     (ε : Mode → ℝ) :
@@ -74,18 +75,14 @@ theorem occupationEnergy_vacuum {Mode Config : Type*} [OccupationBasis Mode Conf
   classical
   simp [occupationEnergy, OccupationBasis.occupation_vacuum]
 
-/-- Shifting every free one-particle energy by `-μ` subtracts `μ` times the
-occupation number from the many-particle energy. -/
+/-- Shifting each one-particle energy by `-μ` subtracts `μ` times the total
+particle number from the configuration energy. -/
 theorem occupationEnergy_sub_const {Mode Config : Type*} [OccupationBasis Mode Config]
     (ε : Mode → ℝ) (μ : ℝ) (n : Config) :
     occupationEnergy (fun i => ε i - μ) n =
       occupationEnergy ε n - μ * (particleNumber (Mode := Mode) n : ℝ) := by
-  simp only [occupationEnergy, particleNumber]
-  simp_rw [mul_sub]
-  rw [Finset.sum_sub_distrib]
-  congr 1
-  rw [← Finset.sum_mul, Nat.cast_sum]
-  exact mul_comm _ _
+  simp only [occupationEnergy, particleNumber, mul_sub, Finset.sum_sub_distrib]
+  rw [← Finset.sum_mul, Nat.cast_sum, mul_comm μ]
 
 /-- Adding a common one-particle energy offset shifts the occupation energy
 by that offset times the total particle number. -/
@@ -93,15 +90,7 @@ theorem occupationEnergy_add_const {Mode Config : Type*} [OccupationBasis Mode C
     (ε : Mode → ℝ) (C : ℝ) (n : Config) :
     occupationEnergy (fun i => ε i + C) n =
       occupationEnergy ε n + C * (particleNumber (Mode := Mode) n : ℝ) := by
-  calc
-    occupationEnergy (fun i => ε i + C) n =
-        occupationEnergy (fun i => ε i - (-C)) n := by
-          simp only [sub_eq_add_neg, neg_neg]
-    _ = occupationEnergy ε n - (-C) * (particleNumber (Mode := Mode) n : ℝ) :=
-      occupationEnergy_sub_const ε (-C) n
-    _ = occupationEnergy ε n + C * (particleNumber (Mode := Mode) n : ℝ) := by
-      simp only [sub_eq_add_neg, neg_mul, neg_neg]
-
+  simpa only [sub_neg_eq_add, neg_mul] using occupationEnergy_sub_const ε (-C) n
 
 end Common
 end SecondQuantization
