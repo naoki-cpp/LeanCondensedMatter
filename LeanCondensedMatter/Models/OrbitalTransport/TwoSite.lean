@@ -235,12 +235,10 @@ theorem outgoingBondFlux_zero_eq_conventionalCurrent (t : ℝ) :
       (localOrbitalMoment 0 + localOrbitalMoment 1) := by
   unfold outgoingBondFlux conventionalCurrent chargeBondSource
   conv_lhs => rw [← orbitalDisplacement_eq]
-  have h := outgoingBondFlux_reverse t
-  unfold outgoingBondFlux at h
-  rw [neg_neg, neg_eq_iff_eq_neg] at h
-  rw [heisenbergDerivation_symmetrizedProduct,
-    map_add (heisenbergDerivation 1 (hopping t)), h, add_neg_cancel,
-    map_zero, add_zero, map_neg, LinearMap.neg_apply]
+  have h : heisenbergDerivation 1 (hopping t) (localOrbitalMoment 0 + localOrbitalMoment 1) = 0 := by
+    rw [heisenbergDerivation_apply, LieRing.of_associative_ring_bracket,
+      hopping_commutes_totalOrbital, sub_self, smul_zero]
+  rw [heisenbergDerivation_symmetrizedProduct, h, map_zero, add_zero, map_neg, LinearMap.neg_apply]
 
 /-- The coordinate is one at site zero and zero at site one, so the
 orbital dipole derivative is the onsite torque minus the outgoing current.
