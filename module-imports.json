@@ -336,7 +336,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Inequalities/Gibbs.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Inequalities.PeierlsBogoliubov",
