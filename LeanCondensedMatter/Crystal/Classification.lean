@@ -111,26 +111,13 @@ theorem exists_int_trace_pointGroup [FiniteDimensional ℝ V]
     AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))
   letI : DiscreteTopology L := hX.discreteTranslations
   letI : IsZLattice ℝ L := hX.isZLattice
-  let rb : Module.Basis ι ℝ V := b.ofZLatticeBasis ℝ L
-  let T : V →ₗ[ℝ] V := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
-  let z : ℤ := ∑ i : ι, (b.repr (X.pointGroupLatticeRepresentation (V := V) g (b i))) i
-  refine ⟨z, ?_⟩
-  change LinearMap.trace ℝ V T = (z : ℝ)
-  rw [LinearMap.trace_eq_matrix_trace ℝ rb T]
-  simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply]
-  rw [show (z : ℝ) =
-    ∑ i : ι, ((b.repr (X.pointGroupLatticeRepresentation (V := V) g (b i))) i : ℝ) by
-      simp [z]]
-  apply Finset.sum_congr rfl
-  intro i _
-  have hi : T (rb i) =
-      ((X.pointGroupLatticeRepresentation (V := V) g (b i) : L) : V) := by
-    change T (rb i) = (g : V ≃ₗᵢ[ℝ] V) (b i)
-    simp only [T, rb, Module.Basis.ofZLatticeBasis_apply,
-      LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv]
-  rw [hi]
-  exact b.ofZLatticeBasis_repr_apply ℝ L
-    (X.pointGroupLatticeRepresentation (V := V) g (b i)) i
+  let W : L ≃ₗ[ℤ] L := X.pointGroupLatticeRepresentation (V := V) g
+  refine ⟨LinearMap.trace ℤ L W.toLinearMap, ?_⟩
+  rw [LinearMap.trace_eq_matrix_trace ℝ (b.ofZLatticeBasis ℝ L),
+    LinearMap.trace_eq_matrix_trace ℤ b]
+  simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply, Int.cast_sum,
+    Module.Basis.ofZLatticeBasis_apply]
+  exact Finset.sum_congr rfl fun i _ => b.ofZLatticeBasis_repr_apply ℝ L (W (b i)) i
 
 
 end
