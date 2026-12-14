@@ -49,8 +49,8 @@ variable {κ : Type*}
 directions.
 
 All directions share the same Hamiltonian, eigenbasis, and spectrum. The differentiated eigenpair
-and orthonormality identities are stored directionwise. No self-adjointness assumption is imposed
-on the Hamiltonian derivatives here; results that need it state it separately. -/
+and orthonormality identities imply Hermiticity of the force matrix; no independent assumption on
+Hamiltonian derivatives is stored. -/
 structure PointwiseEigenbasisData (κ ι H : Type*) [Fintype ι]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] where
   /-- Hamiltonian at the chosen parameter point. -/
@@ -203,35 +203,9 @@ noncomputable def ofSimpleSpectrum
     by_cases hmn : m = n
     · subst m
       simp
-    · have henergy : energy m ≠ energy n := fun h => hmn (energy_injective h)
-      have hgapMN : ((energy n : ℂ) - (energy m : ℂ)) ≠ 0 := by
-        exact_mod_cast sub_ne_zero.mpr henergy.symm
-      have hgapNM : ((energy m : ℂ) - (energy n : ℂ)) ≠ 0 := by
-        exact_mod_cast sub_ne_zero.mpr henergy
-      have hstar :
-          (starRingEnd ℂ)
-              (inner ℂ (eigenbasis n) (hamiltonianDerivative μ (eigenbasis m))) =
-            inner ℂ (eigenbasis m) (hamiltonianDerivative μ (eigenbasis n)) := by
-        calc
-          (starRingEnd ℂ)
-              (inner ℂ (eigenbasis n) (hamiltonianDerivative μ (eigenbasis m))) =
-              inner ℂ (hamiltonianDerivative μ (eigenbasis m)) (eigenbasis n) := by
-                simp [inner_conj_symm]
-          _ = inner ℂ (eigenbasis m) (hamiltonianDerivative μ (eigenbasis n)) := by
-            exact (hamiltonianDerivative_selfAdjoint μ).isSymmetric.apply_clm _ _
-      have hnm : n ≠ m := fun h => hmn h.symm
-      simp only [ite_eq_right hnm, ite_eq_right hmn]
-      have hstarDiv :
-          (starRingEnd ℂ)
-              (inner ℂ (eigenbasis n) (hamiltonianDerivative μ (eigenbasis m)) /
-                (((energy m - energy n : ℝ) : ℂ))) =
-            inner ℂ (eigenbasis m) (hamiltonianDerivative μ (eigenbasis n)) /
-              (((energy m - energy n : ℝ) : ℂ)) := by
-        simp [hstar]
-      rw [hstarDiv]
-      push_cast
-      field_simp [hgapMN, hgapNM]
-      ring
+    · rw [ite_eq_right (fun h => hmn h.symm), ite_eq_right hmn, map_div₀, inner_conj_symm,
+        (hamiltonianDerivative_selfAdjoint μ).isSymmetric.apply_clm, Complex.conj_ofReal,
+        ← neg_sub (energy n), Complex.ofReal_neg, div_neg_eq_neg_div, neg_add_cancel]
 
 variable (data : PointwiseEigenbasisData κ ι H)
 
@@ -287,34 +261,43 @@ theorem hellmannFeynman (μ : κ) (n : ι) :
   unfold hamiltonianDerivativeMatrixElement
   linear_combination -h
 
-/-- First-order nondegenerate perturbation formula for the off-diagonal eigenvector derivative in parameter direction `μ`.
-
-The nondegeneracy needed for division by the level spacing is an explicit theorem hypothesis rather
-than a global restriction on `PointwiseEigenbasisData`. -/
-theorem inner_eigenvectorDerivative_eq_div (μ : κ) {m n : ι} (hmn : m ≠ n)
-    (henergy : data.energy m ≠ data.energy n) :
-    inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative μ n) =
-      data.hamiltonianDerivativeMatrixElement μ m n /
-        (((data.energy n - data.energy m : ℝ) : ℂ)) := by
+/-- Project the differentiated eigenpair before dividing by a gap. This identity
+also holds for distinct labels in a degenerate eigenspace, provided the given
+derivatives satisfy the pointwise equations. -/
+private theorem hamiltonianDerivativeMatrixElement_eq_mul_gap (μ : κ) {m n : ι} (hmn : m ≠ n) :
+    data.hamiltonianDerivativeMatrixElement μ m n =
+      inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative μ n) *
+        ((data.energy n - data.energy m : ℝ) : ℂ) := by
   have h := congrArg (fun x : H => inner ℂ (data.eigenbasis m) x)
     (data.differentiatedEigenpair μ n)
   simp only [inner_add_right, inner_smul_right] at h
   rw [data.inner_hamiltonian_right m, data.eigenbasis.inner_eq_zero hmn] at h
   simp only [mul_zero, zero_add] at h
-  have hgap : (((data.energy n - data.energy m : ℝ) : ℂ)) ≠ 0 := by
-    exact_mod_cast sub_ne_zero.mpr henergy.symm
-  apply (eq_div_iff hgap).2
   unfold hamiltonianDerivativeMatrixElement
   push_cast
-  linear_combination -h
+  linear_combination h
+
+/-- First-order nondegenerate perturbation formula for the off-diagonal eigenvector derivative in parameter direction `μ`.
+
+The nondegeneracy needed for division by the level spacing is an explicit theorem hypothesis rather
+than a global restriction on `PointwiseEigenbasisData`. -/
+theorem inner_eigenvectorDerivative_eq_div (μ : κ) {m n : ι}
+    (henergy : data.energy m ≠ data.energy n) :
+    inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative μ n) =
+      data.hamiltonianDerivativeMatrixElement μ m n /
+        (((data.energy n - data.energy m : ℝ) : ℂ)) := by
+  have hgap : ((data.energy n - data.energy m : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast sub_ne_zero.mpr henergy.symm
+  have hmn : m ≠ n := fun h => henergy (congrArg data.energy h)
+  exact (eq_div_iff hgap).mpr (data.hamiltonianDerivativeMatrixElement_eq_mul_gap μ hmn).symm
 
 /-- Off-diagonal Berry connection from the differentiated eigenpair equation. -/
-theorem berryConnection_offDiagonal_eq (μ : κ) {m n : ι} (hmn : m ≠ n)
+theorem berryConnection_offDiagonal_eq (μ : κ) {m n : ι}
     (henergy : data.energy m ≠ data.energy n) :
     data.berryConnection μ m n =
       Complex.I * data.hamiltonianDerivativeMatrixElement μ m n /
         (((data.energy n - data.energy m : ℝ) : ℂ)) := by
-  rw [berryConnection, data.inner_eigenvectorDerivative_eq_div μ hmn henergy]
+  rw [berryConnection, data.inner_eigenvectorDerivative_eq_div μ henergy]
   ring
 
 end PointwiseEigenbasisData
@@ -377,11 +360,10 @@ The pointwise Berry curvature convention is
 Ω_n^{μν} = -2 Im ⟪∂_μ φ_n, ∂_ν φ_n⟫.
 ```
 
-For self-adjoint Hamiltonian derivatives and a nondegenerate band `n`, completeness plus the
-first-order eigenvector perturbation formula give the finite-band force-matrix representation. Self-adjointness of the
-Hamiltonian derivatives is kept as an explicit curvature-side hypothesis rather than strengthening
-the shared pointwise spectral-data owner. No global gauge choice, parameter-space topology,
-transport response, or disorder is introduced here.
+For a nondegenerate band, completeness and the first-order perturbation formula give
+the finite-band force-matrix representation (Xiao, Chang and Niu, §I.B.2, Eq. (1.13)).
+In the pointwise model the Hermiticity needed to reverse band indices already follows
+from the differentiated eigenpair and orthonormality identities.
 -/
 
 namespace BerryGeometry
@@ -396,18 +378,20 @@ namespace PointwiseEigenbasisData
 
 variable (data : PointwiseEigenbasisData κ ι H)
 
-/-- Self-adjointness of `∂_μ H` makes its band matrix Hermitian. -/
-theorem star_hamiltonianDerivativeMatrixElement
-    (μ : κ) (hself : IsSelfAdjoint (data.hamiltonianDerivative μ)) (m n : ι) :
+/-- The force matrix is Hermitian: diagonal entries are real energy derivatives,
+while off the diagonal the gap and eigenvector overlap both change sign under
+conjugate transposition. No gap or separate derivative symmetry is needed. -/
+theorem star_hamiltonianDerivativeMatrixElement (μ : κ) (m n : ι) :
     (starRingEnd ℂ) (data.hamiltonianDerivativeMatrixElement μ m n) =
       data.hamiltonianDerivativeMatrixElement μ n m := by
-  calc
-    (starRingEnd ℂ) (data.hamiltonianDerivativeMatrixElement μ m n) =
-        inner ℂ (data.hamiltonianDerivative μ (data.eigenbasis n)) (data.eigenbasis m) := by
-      simp [hamiltonianDerivativeMatrixElement, inner_conj_symm]
-    _ = inner ℂ (data.eigenbasis n) (data.hamiltonianDerivative μ (data.eigenbasis m)) := by
-      exact hself.isSymmetric.apply_clm _ _
-    _ = data.hamiltonianDerivativeMatrixElement μ n m := rfl
+  by_cases hmn : m = n
+  · subst m
+    rw [← data.hellmannFeynman, Complex.conj_ofReal]
+  rw [data.hamiltonianDerivativeMatrixElement_eq_mul_gap μ hmn,
+    data.hamiltonianDerivativeMatrixElement_eq_mul_gap μ (fun h => hmn h.symm),
+    map_mul, inner_conj_symm, Complex.conj_ofReal,
+    eq_neg_of_add_eq_zero_left (data.differentiatedOrthonormality μ n m),
+    ← neg_sub (data.energy m), Complex.ofReal_neg, neg_mul_neg]
 
 /-- Pointwise Berry curvature from two eigenvector derivatives. -/
 noncomputable def berryCurvature (μ ν : κ) (n : ι) : ℝ :=
@@ -458,13 +442,11 @@ theorem sum_berryCurvature_eq_zero (μ ν : κ) :
 nondegenerate band.
 
 This is the finite-dimensional pointwise formula needed by the clean anomalous-Hall consumer.
-Self-adjointness of all directional Hamiltonian derivatives is an explicit hypothesis.
 In Berry (1984), doi:10.1098/rspa.1984.0023, Eqs. (8)–(10), the phase is the negative flux
 of the field in Eq. (10). Reversing the band indices conjugates the numerator, so the
 oriented curvature component here has a positive prefactor. -/
 theorem berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements [DecidableEq ι]
     (μ ν : κ) (n : ι)
-    (hself : ∀ ρ, IsSelfAdjoint (data.hamiltonianDerivative ρ))
     (hnondegenerate : ∀ m, m ≠ n → data.energy m ≠ data.energy n) :
     data.berryCurvature μ ν n =
       ∑ m : ι, if m = n then 0 else
@@ -483,9 +465,9 @@ theorem berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements [DecidableEq �
     linarith [data.curvatureInnerTerm_swap μ ν n n]
   · rw [ite_eq_right hmn]
     rw [neg_mul, ← mul_neg, ← Complex.conj_im, map_mul, inner_conj_symm,
-      data.inner_eigenvectorDerivative_eq_div μ hmn (hnondegenerate m hmn),
-      data.inner_eigenvectorDerivative_eq_div ν hmn (hnondegenerate m hmn),
-      map_div₀, Complex.conj_ofReal, data.star_hamiltonianDerivativeMatrixElement ν (hself ν),
+      data.inner_eigenvectorDerivative_eq_div μ (hnondegenerate m hmn),
+      data.inner_eigenvectorDerivative_eq_div ν (hnondegenerate m hmn),
+      map_div₀, Complex.conj_ofReal, data.star_hamiltonianDerivativeMatrixElement ν,
       div_mul_div_comm, ← Complex.ofReal_mul, Complex.div_ofReal_im, ← pow_two,
       ← mul_div_assoc]
 
