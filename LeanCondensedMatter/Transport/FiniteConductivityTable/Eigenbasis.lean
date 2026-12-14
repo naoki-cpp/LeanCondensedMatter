@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.FiniteConductivityTable
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.TimeDomain
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
@@ -89,18 +90,9 @@ theorem displacementConductivity_eq
         system.hbar expectation D B ω η / (volume.volume : ℂ) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
     _ system expectation hstationary D rfl
-    (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul,
-      QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
-      QuantumTheory.ConservationLaw.heisenbergScale]) ω η hη]
-  change finiteVolumeConductivityFromVectorPotential volume ω η
-    (-(Complex.I * (ω : ℂ) - (η : ℂ)) *
-      adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system)
-        system.hbar expectation D B ω η) = _
-  have hz : Complex.I * (ω : ℂ) - (η : ℂ) = adiabaticElectricFieldFactor ω η := by
-    rw [adiabaticElectricFieldFactor, sub_eq_add_neg, add_comm]
-  rw [hz]
-  exact finiteVolumeConductivityFromVectorPotential_neg_factor
-    volume ω η (Or.inr (ne_of_gt hη)) _
+    (by simp [ResponseChannel.ofDisplacement, ConservationLaw.heisenbergScale]) ω η hη,
+    sub_eq_add_neg, add_comm (Complex.I * (ω : ℂ)), ← adiabaticElectricFieldFactor]
+  exact finiteVolumeConductivityFromVectorPotential_neg_factor volume ω η (Or.inr hη.ne') _
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -161,59 +153,61 @@ theorem displacementConductivity_eq_finiteLehmannTable
     finiteLehmannTableResponse_ofEigenbasis,
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hη]
 
-open Filter Topology in
-/-- Static contact cancellation for the current obtained by differentiating a bounded
-displacement. This is the finite-system analogue of Benfatto et al.,
-arXiv:cond-mat/0407443, Eq. (2.20), with the contact included with its response sign.
-Equal occupations at equal energies ensure regularity of the displacement susceptibility.
-We take only the switching rate to zero at fixed zero frequency; this is neither a
-momentum limit nor a claim about arbitrary current vertices or the DC conductivity. -/
+/-- For a bounded displacement the algebraic static Lehmann terms sum to
+the zero-gap displacement weights minus the contact. The equal-time sign
+follows the `−F B` coupling of Panhans–Ortmann (arXiv:2104.08608, Eqs. 2–3).
+This spectral identity needs no minimum gap or switching limit. -/
+theorem hasSum_displacement_staticLehmann
+    (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
+    (D B : H →L[ℂ] H) :
+    let channel := ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1
+    HasSum (fun mn => (eigenbasisTransitionData system data channel.measured B mn).frequencyTerm 0 0)
+      ((∑' mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2},
+        (eigenbasisTransitionData system data D B mn.1).weight) -
+        eigenbasisNormalizedFunctional system data channel.observableVariation) := by
+  intro channel
+  have hs := Summable.of_norm (summable_norm_eigenbasisTransitionWeight system data D B)
+  have hc : eigenbasisNormalizedFunctional system data channel.observableVariation =
+      ∑' mn, (eigenbasisTransitionData system data D B mn).weight := by
+    simpa [-eigenbasisNormalizedFunctional_apply, channel, ResponseChannel.ofDisplacement,
+      ConservationLaw.heisenbergScale, neg_lie, lie_skew D B, smul_eq_mul,
+      commutatorSusceptibility, heisenbergEvolution_zero,
+      eigenbasisTimeDomainSeries, eigenbasisTimeDomainTerm, LehmannTransitionData.timeTerm] using
+      commutatorSusceptibility_eigenbasis_eq_timeDomainSeries system data D B 0
+  rw [hc, tsum_subtype _ (fun mn => (eigenbasisTransitionData system data D B mn).weight)]
+  refine ((hs.indicator _).hasSum.sub hs.hasSum).congr_fun ?_
+  intro mn
+  simp only [Set.indicator_apply, Set.mem_ofPred_eq, eigenbasisTransitionData,
+    orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ system.hbar_pos.ne',
+    Complex.ofReal_zero, mul_zero, add_zero, orderedLehmannTransitionData_weight]
+  by_cases he : data.energy mn.1 = data.energy mn.2
+  · simp [he]
+  have h := (system.hamiltonian.2.isSymmetric (data.basis mn.1) (D (data.basis mn.2))).symm
+  simp only [ContinuousLinearMap.coe_coe] at h
+  simp only [ite_eq_right he, zero_sub, channel, ResponseChannel.ofDisplacement,
+    ConservationLaw.heisenbergDerivation_apply, ConservationLaw.heisenbergScale,
+    LieRing.of_associative_ring_bracket, smul_apply, sub_apply, mul_apply_eq_comp,
+    inner_smul_right, inner_sub_right, h, data.hamiltonian_apply_basis, map_smul,
+    inner_smul_left, Complex.conj_ofReal, orderedLehmannTransitionWeight]
+  rw [div_eq_iff (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he))]
+  push_cast
+  ring
+
+/-- Equal populations within each eigenspace cancel the static contact.
+Compare the distinct momentum limit in Benfatto et al. (arXiv:cond-mat/0407443, Eq. 2.20). -/
 theorem displacement_staticLehmann_add_contact_eq_zero
-    [Finite ι] (system : BoundedFreeSystem H)
-    (data : EnergyEigenbasisLehmannData system ι)
+    (system : BoundedFreeSystem H) (data : EnergyEigenbasisLehmannData system ι)
     (D B : H →L[ℂ] H)
     (hdeg : ∀ m n, data.energy m = data.energy n →
       data.probability m = data.probability n) :
     let channel := ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1
     eigenbasisLehmannSeries system data channel.measured B 0 0 +
       eigenbasisNormalizedFunctional system data channel.observableVariation = 0 := by
-  intro channel
-  let := Fintype.ofFinite ι
-  have hη : Tendsto (fun η : ℝ => (η : ℂ)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    simpa using (Complex.continuous_ofReal.continuousWithinAt
-      (s := Set.Ioi 0) (x := 0)).tendsto
-  have hlimit (A : H →L[ℂ] H) :
-      Tendsto (eigenbasisLehmannSeries system data A B 0) (𝓝[>] (0 : ℝ))
-        (𝓝 (eigenbasisLehmannSeries system data A B 0 0)) := by
-    have hreg := analyticAt_finiteLehmannTableComplexEnergyResponse
-      (finiteLehmannTableOfEigenbasis system data A B) 0 (by
-        simp only [add_zero, ne_eq, Complex.ofReal_eq_zero, sub_eq_zero]
-        exact fun m n => or_not_of_imp (hdeg m n))
-    have hz := (hη.const_mul (system.hbar : ℂ)).const_mul Complex.I
-    simp only [mul_zero] at hz
-    change Tendsto (fun η => eigenbasisLehmannSeries system data A B 0 η) _ _
-    simpa only [← finiteLehmannTableResponse_ofEigenbasis,
-      finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ system.hbar_pos.ne',
-      Complex.ofReal_zero, mul_zero, zero_add, Function.comp_def] using
-      hreg.continuousAt.tendsto.comp hz
-  have hr := hη.mul (hlimit D)
-  rw [zero_mul] at hr
-  refine tendsto_nhds_unique_of_eventuallyEq
-    ((hlimit channel.measured).add tendsto_const_nhds)
-    hr ?_
-  filter_upwards [self_mem_nhdsWithin] with η hpos
-  have h := ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
-    channel system _ (isStationary_eigenbasisNormalizedFunctional system data) D rfl
-    (by simp only [channel, ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul,
-      QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
-      QuantumTheory.ConservationLaw.heisenbergScale])
-    0 η hpos
-  rw [ResponseChannel.infiniteTimeAdiabaticResponse,
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
-    adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hpos,
-    adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hpos,
-    Complex.ofReal_zero, mul_zero, zero_sub, neg_neg] at h
-  exact h
+  have hw (mn : {mn : ι × ι | data.energy mn.1 = data.energy mn.2}) :
+      (eigenbasisTransitionData system data D B mn.1).weight = 0 := by
+    simp [eigenbasisTransitionData, hdeg _ _ mn.2]
+  simpa only [eigenbasisLehmannSeries, hw, tsum_zero] using
+    eq_sub_iff_add_eq.mp (hasSum_displacement_staticLehmann system data D B).tsum_eq
 
 /-- The finite-eigenbasis conductivity splits into a Kubo–Greenwood-type sum
 and a static residual including the actual contact. Equal probabilities on degenerate
