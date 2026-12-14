@@ -41,39 +41,26 @@ private theorem sameCycle_permCongr_iff {β : Type*} (e : α ≃ β) (σ : Equiv
   rw [← hpow]
   simp [Equiv.permCongr_apply]
 
-private theorem sigmaCongrRight_zpow_fst {ι : Type*} {β : ι → Type*}
-    (c : ∀ i, Equiv.Perm (β i)) (z : ℤ) (x : Σ i, β i) :
-    (((Equiv.Perm.sigmaCongrRight c) ^ z) x).1 = x.1 := by
-  have hpow :
-      Equiv.Perm.sigmaCongrRight (c ^ z) = (Equiv.Perm.sigmaCongrRight c) ^ z := by
-    simpa using map_zpow (Equiv.Perm.sigmaCongrRightHom β) c z
-  rw [← hpow]
-  rfl
-
 private theorem sameCycle_sigmaCongrRight_iff_fst_eq {ι : Type*} {β : ι → Type*}
     (c : ∀ i, {σ : Equiv.Perm (β i) // σ.IsCycleOn Set.univ})
     (x y : Σ i, β i) :
     (Equiv.Perm.sigmaCongrRight (fun i => (c i).1)).SameCycle x y ↔ x.1 = y.1 := by
+  let f := fun i => (c i).1
+  have hpow (z : ℤ) : (Equiv.Perm.sigmaCongrRight f) ^ z =
+      Equiv.Perm.sigmaCongrRight (f ^ z) := by
+    simpa using (map_zpow (Equiv.Perm.sigmaCongrRightHom β) f z).symm
   constructor
   · rintro ⟨z, hz⟩
-    calc
-      x.1 = (((Equiv.Perm.sigmaCongrRight (fun i => (c i).1)) ^ z) x).1 :=
-        (sigmaCongrRight_zpow_fst (fun i => (c i).1) z x).symm
-      _ = y.1 := congrArg Sigma.fst hz
-  · rcases x with ⟨i, x⟩
+    rw [← hz, hpow]
+    rfl
+  · rintro hij
+    rcases x with ⟨i, x⟩
     rcases y with ⟨j, y⟩
-    intro hij
     cases hij
-    have hsame : (c i).1.SameCycle x y := (c i).2.2 (by simp) (by simp)
-    rcases hsame with ⟨z, hz⟩
+    obtain ⟨z, hz⟩ := (c i).2.2 (Set.mem_univ x) (Set.mem_univ y)
     refine ⟨z, ?_⟩
-    have hpow :
-        Equiv.Perm.sigmaCongrRight ((fun i => (c i).1) ^ z) =
-          (Equiv.Perm.sigmaCongrRight fun i => (c i).1) ^ z := by
-      simpa using map_zpow (Equiv.Perm.sigmaCongrRightHom β) (fun i => (c i).1) z
-    rw [← hpow]
-    change (⟨i, ((c i).1 ^ z) x⟩ : Σ i, β i) = ⟨i, y⟩
-    simp [hz]
+    rw [hpow]
+    exact congrArg (Sigma.mk i) hz
 
 variable [DecidableEq α] [Fintype α]
 
@@ -205,25 +192,16 @@ private theorem assemble_sameCycle_iff {S : Finset α} (π : Finpartition S)
   simpa [assemblePermutation, xs, ys] using
     hext.trans (assembleSubtype_sameCycle_iff π c xs ys)
 
-private theorem assemble_part_eq {S : Finset α} (π : Finpartition S)
-    (c : ∀ B : π.parts, SingleOrbitPerm B.1) {x : α} (hx : x ∈ S) :
-    (orbitFinpartitionOn S (assemblePermutation π c).1).part x = π.part x := by
-  ext y
-  rw [mem_part_orbitFinpartitionOn_iff]
-  constructor
-  · rintro ⟨_, hy, hxy⟩
-    have hp := (assemble_sameCycle_iff π c hx hy).1 hxy
-    have hymem : y ∈ π.part y := π.mem_part hy
-    rwa [← hp] at hymem
-  · intro hyPart
-    have hy : y ∈ S := π.part_subset x hyPart
-    refine ⟨hx, hy, (assemble_sameCycle_iff π c hx hy).2 ?_⟩
-    exact (π.part_eq_of_mem (π.part_mem.2 hx) hyPart).symm
-
 private theorem orbitFinpartitionOn_assemble {S : Finset α} (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) :
     orbitFinpartitionOn S (assemblePermutation π c).1 = π := by
-  exact Finpartition.eq_of_part_eq_on _ _ (fun _ hx => assemble_part_eq π c hx)
+  refine Finpartition.eq_of_part_eq_on _ _ fun x hx => ?_
+  ext y
+  rw [mem_part_orbitFinpartitionOn_iff]
+  by_cases hy : y ∈ S
+  · rw [assemble_sameCycle_iff π c hx hy, π.mem_part_iff_part_eq_part hy hx]
+    simp [hx, hy, eq_comm]
+  · simp [hy, show y ∉ π.part x from fun h => hy (π.part_subset x h)]
 
 private theorem assemblePermutation_apply_mem {S : Finset α} (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) {x : α} (hx : x ∈ S) :
