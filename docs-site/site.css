@@ -79,6 +79,7 @@ p { text-wrap: pretty; }
 .brand small { color: var(--muted); font-size: 12px; }
 
 .site-header nav { display: flex; gap: 18px; align-items: center; font-size: 13px; color: var(--muted); }
+.site-header .github-link { display: grid; place-items: center; min-width: 32px; min-height: 32px; }
 .site-header nav a[aria-current="page"] {
   font-weight: 600;
   color: var(--text);
