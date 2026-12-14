@@ -31,8 +31,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
-
 open QuantumTheory QuantumTheory.Transport
 
 variable {Ω : Type*} [Fintype Ω]
@@ -41,7 +39,8 @@ variable {v m px py : ℝ}
 /-- Exact finite scalar-disorder specialization of the massive-Dirac model at one momentum.
 
 `impurityPotential_eq` says that disorder is scalar only in the two-component Dirac internal
-space. Spatial and momentum correlations are not represented by this finite model. -/
+space, as in Ado et al. (arXiv:1710.09354, Eqs. (1)–(2)). Their spatial correlator and
+Gaussian law are not assumed here. -/
 structure FiniteScalarDisorderModel (Ω : Type*) [Fintype Ω]
     (v m px py : ℝ) where
   /-- Canonical exact finite disorder ensemble. -/
@@ -65,15 +64,6 @@ bounded complex-linear operators. -/
 noncomputable def secondMomentStrength : ℂ :=
   model.ensemble.scalarSecondMomentStrength model.amplitude
 
-/-- The canonical exact finite second-moment action becomes scalar multiplication when every
-impurity potential is scalar in the Dirac internal space. -/
-theorem secondMoment_eq_strength_smul
-    (kernel : DiracHilbert →L[ℂ] DiracHilbert) :
-    model.ensemble.secondMoment kernel =
-      model.secondMomentStrength • kernel := by
-  exact model.ensemble.secondMoment_eq_scalarSecondMomentStrength_smul
-    model.amplitude model.impurityPotential_eq kernel
-
 /-- Massive-Dirac scalar-disorder first-Born self-energy at an arbitrary signed regulator. This is
 the exact finite second moment applied to the corresponding clean propagator, not an exact
 disorder-averaged self-energy. -/
@@ -84,9 +74,10 @@ theorem bornSelfEnergyOfRegulator_eq_strength_smul
         resolvent (hamiltonianOperator v m px py)
           (spectralParameterOfRegulator energy regulator) := by
   unfold FiniteDisorderEnsemble.bornSelfEnergyOfRegulator
-  rw [model.secondMoment_eq_strength_smul]
-  unfold FiniteDisorderEnsemble.freeGreenOfRegulator
-  rw [model.baseHamiltonian_eq]
+  rw [model.ensemble.secondMoment_eq_scalarSecondMomentStrength_smul_id
+    model.amplitude model.impurityPotential_eq, smul_apply,
+    ContinuousLinearMap.id_apply, FiniteDisorderEnsemble.freeGreenOfRegulator,
+    model.baseHamiltonian_eq, secondMomentStrength]
 
 end FiniteScalarDisorderModel
 
