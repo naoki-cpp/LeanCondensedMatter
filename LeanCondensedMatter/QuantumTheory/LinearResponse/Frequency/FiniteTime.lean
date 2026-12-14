@@ -181,28 +181,18 @@ theorem finiteTimeAdiabaticResponse_eq_stationaryLag
   rw [finiteTimeAdiabaticResponse, contactExpectation,
     hstationary T channel.observableVariation]
   apply congrArg (fun z : ℂ => z + expectation channel.observableVariation)
-  let g : ℝ → ℂ := fun τ => adiabaticFrequencyPhase ω η τ *
-    commutatorSusceptibility U hbar
-      expectation channel.measured channel.source τ 0
-  change (∫ s in (0 : ℝ)..T, adiabaticFrequencyPhase ω η (T - s) *
-      retardedSusceptibility U hbar
-        expectation channel.measured channel.source T s) =
-    ∫ τ in (0 : ℝ)..T, g τ
-  calc
-    _ = ∫ s in (0 : ℝ)..T, g (T - s) := by
-      apply intervalIntegral.integral_congr
-      intro s hs
-      have hsIcc : s ∈ Set.Icc (0 : ℝ) T := by
-        simpa [Set.uIcc_of_le hT] using hs
-      change adiabaticFrequencyPhase ω η (T - s) *
-        retardedSusceptibility U hbar
-          expectation channel.measured channel.source T s =
-          g (T - s)
-      rw [retardedSusceptibility_eq_timeDifference_of_stationary
-        U hbar
-        expectation hstationary channel.measured channel.source T s]
-      simp [g, sub_nonneg.mpr hsIcc.2]
-    _ = ∫ τ in (0 : ℝ)..T, g τ := by simp
+  let g := fun τ => adiabaticFrequencyPhase ω η τ *
+    commutatorSusceptibility U hbar expectation channel.measured channel.source τ 0
+  refine Eq.trans (b := ∫ s in (0 : ℝ)..T, g (T - s)) ?_ ?_
+  · apply intervalIntegral.integral_congr
+    intro s hs
+    rw [Set.uIcc_of_le hT] at hs
+    simp only [retardedKernel, retardedSusceptibility_eq_commutatorSusceptibility_of_le
+      U hbar expectation channel.measured channel.source hs.2,
+      commutatorSusceptibility_eq_timeDifference_of_stationary U hbar expectation
+        hstationary channel.measured channel.source T s, g]
+  · rw [intervalIntegral.integral_comp_sub_left, sub_self, sub_zero]
+    rfl
 
 /-- For a fixed displacement D, the channel measuring its time derivative
 has an explicit source variation (i/ℏ)[-B,D]. In a stationary state, its
