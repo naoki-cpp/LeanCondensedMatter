@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.Parabolic2DEG.Model
 import LeanCondensedMatter.Transport.Core.FiniteResponseParameters
-import LeanCondensedMatter.Transport.Resolvent.Spectral
+import LeanCondensedMatter.Transport.Resolvent.Basic
 import Mathlib.Tactic.FunProp
 
 set_option linter.style.header false
@@ -66,21 +66,10 @@ theorem greenOperator_eq_greenScalar_smul_id
     (hbroadening : params.broadening ≠ 0) :
     greenOperator side params px py =
       greenScalar side params px py • (1 : BandHilbert →L[ℂ] BandHilbert) := by
-  apply ContinuousLinearMap.ext
-  intro ψ
-  have heigen :
-      hamiltonianOperator params px py ψ =
-        (((bandEnergy params px py : ℝ) : ℂ)) • ψ := by
-    simp [hamiltonianOperator]
-  simpa [greenOperator, spectralResolvent, spectralParameter,
-    greenScalar, greenDenominator] using
-    (resolvent_spectralParameterOfRegulator_apply_eigenvector
-      (hamiltonianOperator params px py)
-      (hamiltonianOperator_isSelfAdjoint params px py)
-      heigen
-      params.chemicalPotential
-      (side.regulator params.broadening)
-      (side.regulator_ne_zero hbroadening))
+  have hunit := isUnit_iff_ne_zero.mpr (greenDenominator_ne_zero side params px py hbroadening)
+  simpa only [greenOperator, spectralResolvent, resolvent, hamiltonianOperator, greenScalar,
+    greenDenominator, Ring.inverse_eq_inv, map_sub, Algebra.algebraMap_eq_smul_one] using
+    (hunit.map_ringInverse (algebraMap ℂ (BandHilbert →L[ℂ] BandHilbert))).symm
 
 /-- The radial scalar Green function is continuous at every finite nonzero broadening. -/
 theorem continuous_greenScalar_radial
