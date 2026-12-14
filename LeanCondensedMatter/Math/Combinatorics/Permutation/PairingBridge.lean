@@ -19,8 +19,9 @@ feed the generic cumulant machinery.
 For `ζ = -1` in a commutative ring, the crossing sign is the usual Pfaffian matching sign;
 for `ζ = 1`, the pairing sum is unsigned. The bipartite reduction is the combinatorial
 content of the Pfaffian-to-determinant and matching-to-permanent identities, with the
-ordering-dependent factor retained for an arbitrary side splitting. See G. Rote,
-*Determinants and Pfaffians: Algebraic and Combinatorial Approaches*.
+ordering-dependent factor retained for an arbitrary side splitting. For grouped sides
+the Pfaffian sign is `(-1)^(m(m-1)/2)` (Mizusaki, Oi & Shimizu, arXiv:1711.00369,
+Eq. (A8)); interleaving the two sides in matching order instead gives unit sign.
 Only the pairing-to-permutation bridge is parity-sensitive and assumes `ζ * ζ = 1`. Determinant and
 permanent are deliberately not owned here; consumers that need those standard matrix invariants may
 specialize the generic permutation sum locally.
@@ -207,35 +208,6 @@ private theorem exists_mem_pairs_inl_inl_of_not_isBipartite (e : SideSplitting m
       · exact ⟨i, i', (P.mem_pairs_iff _ _).2 ⟨hlt, hpartner⟩⟩
       · exact ⟨i', i, (P.mem_pairs_iff _ _).2 ⟨hgt, by rw [← hpartner, P.partner_partner]⟩⟩
 
-private theorem sum_pairings_eq_sum_perm_of_inl_vanishing {R : Type*} [CommSemiring R]
-    (e : SideSplitting m) (w : Pairing m → R)
-    (pv : Fin (2 * m) → Fin (2 * m) → R)
-    (hpv : ∀ i i' : Fin m, pv (e (Sum.inl i)) (e (Sum.inl i')) = 0) :
-    (∑ P : Pairing m, w P * ∏ pr ∈ P.pairs, pv pr.1 pr.2) =
-      ∑ σ : Equiv.Perm (Fin m),
-        w (sidePairing e σ) * ∏ i : Fin m, pv (sidePair e σ i).1 (sidePair e σ i).2 := by
-  classical
-  have hzero : ∀ P ∈ (Finset.univ : Finset (Pairing m)),
-      P ∉ Finset.univ.filter (fun P : Pairing m => P.IsBipartite e) →
-        w P * ∏ pr ∈ P.pairs, pv pr.1 pr.2 = 0 := by
-    intro P _ hP
-    obtain ⟨i, j, hij⟩ := exists_mem_pairs_inl_inl_of_not_isBipartite e (P := P)
-      (by simpa using hP)
-    rw [Finset.prod_eq_zero hij (hpv i j), mul_zero]
-  rw [← Finset.sum_subset (Finset.filter_subset _ _) hzero,
-    Finset.sum_subtype (p := fun P : Pairing m => P.IsBipartite e)
-      (Finset.univ.filter fun P : Pairing m => P.IsBipartite e)
-      (fun _ => by simp) (fun P => w P * ∏ pr ∈ P.pairs, pv pr.1 pr.2),
-    ← Equiv.sum_comp (sidePairingEquiv e)
-      (fun P : {P : Pairing m // P.IsBipartite e} =>
-        w P.1 * ∏ pr ∈ P.1.pairs, pv pr.1 pr.2)]
-  change (∑ σ : Equiv.Perm (Fin m),
-    w (sidePairing e σ) * ∏ pr ∈ (sidePairing e σ).pairs, pv pr.1 pr.2) = _
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv
-    (sidePairEquiv e σ) pv (fun i => pv (sidePair e σ i).1 (sidePair e σ i).2)
-    (fun _ => rfl)]
-
 /-- The side-oriented pair-value matrix for exchange scalar `ζ`. -/
 noncomputable def exchangeMatrix {R : Type*} [CommSemiring R]
     (ζ : R) (e : SideSplitting m) (pv : Fin (2 * m) → Fin (2 * m) → R) :
@@ -260,14 +232,15 @@ private theorem pow_sideReversedCount_mul_prod_sidePair {R : Type*} [CommSemirin
     fun h => by simpa using e.injective h) with h | h <;>
     simp [sidePair_eq, exchangeMatrix, h, asymm h]
 
-/-- **Generic exchange-statistics reduction.** If the pair value vanishes on two left-side
-positions, the crossing-weighted pairing sum reduces to the cycle-weighted permutation sum of the
-side-oriented matrix, up to the factor fixed by the side splitting. The involutive hypothesis is
-needed only to identify crossing parity with permutation cycle parity. -/
+/-- **Generic exchange-statistics reduction.** Only increasing pairs of left-side
+positions need vanish: diagonal and reversed entries are never sampled. The side splitting
+fixes a global factor, while the matrix absorbs local reversals. The involutive weight
+identifies crossing parity with permutation cycle parity. -/
 theorem pairingSum_eq_permutationSum_of_inl_vanishing {R : Type*} [CommSemiring R]
     (ζ : R) (hζ : ζ * ζ = 1) (e : SideSplitting m)
     (pv : Fin (2 * m) → Fin (2 * m) → R)
-    (hpv : ∀ i i' : Fin m, pv (e (Sum.inl i)) (e (Sum.inl i')) = 0) :
+    (hpv : ∀ i j : Fin m, e (Sum.inl i) < e (Sum.inl j) →
+      pv (e (Sum.inl i)) (e (Sum.inl j)) = 0) :
     pairingSum ζ pv =
       sideSplittingWeight ζ e *
         permutationSum ζ (exchangeMatrix ζ e pv) Finset.univ := by
@@ -275,11 +248,22 @@ theorem pairingSum_eq_permutationSum_of_inl_vanishing {R : Type*} [CommSemiring 
   change pairingSum ζ pv =
     sideSplittingWeight ζ e *
       permutationSum ζ (fun i j => exchangeMatrix ζ e pv i j) Finset.univ
-  rw [pairingSum]
+  rw [pairingSum, permutationSum_univ_eq_sum_perm, Finset.mul_sum]
   simp only [PairingOn.evaluation]
-  rw [sum_pairings_eq_sum_perm_of_inl_vanishing e _ pv hpv,
-    permutationSum_univ_eq_sum_perm, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun σ _ => ?_
+  symm
+  refine Fintype.sum_of_injective (sidePairing e)
+    (Subtype.val_injective.comp (sidePairingEquiv e).injective) _ _ ?_ ?_
+  · intro P hP
+    have h : ¬ P.IsBipartite e := by
+      intro hb
+      obtain ⟨σ, hσ⟩ := (sidePairingEquiv e).surjective ⟨P, hb⟩
+      exact hP ⟨σ, congrArg Subtype.val hσ⟩
+    obtain ⟨i, j, hij⟩ := exists_mem_pairs_inl_inl_of_not_isBipartite e h
+    rw [Finset.prod_eq_zero hij (hpv i j (P.pairs_normalized hij)), mul_zero]
+  intro σ
+  rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv
+    (sidePairEquiv e σ) pv (fun i => pv (sidePair e σ i).1 (sidePair e σ i).2)
+    (fun _ => rfl)]
   rw [pairingWeight_sidePairing ζ hζ e σ]
   rw [← pow_sideReversedCount_mul_prod_sidePair ζ e pv σ]
   ring
