@@ -42,6 +42,10 @@ Architecture notes describe subsystem ownership and dependencies. The
 
 ## Research targets and status
 
+Edit targets, tracks, and milestone scopes in [roadmap.json](../docs-site/roadmap.json).
+The Roadmap page reads it directly. Run `node scripts/render-roadmap.mjs` to refresh
+the Markdown index. Use separate milestones for proved and open parts of a target.
+
 Start with the [repository roadmap](roadmap.md) for status definitions
 and cross-track targets. Follow these topic documents for details.
 

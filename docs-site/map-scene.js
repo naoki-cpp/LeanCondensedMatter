@@ -68,7 +68,7 @@ export function createMapScene(hierarchy, width, height) {
     let nearest = null;
     let best = 10;
     for (const point of candidates) {
-      if (point.region !== active) continue;
+      if (active !== undefined && point.region !== active) continue;
       const [px, py] = pointOnScreen(point);
       const distance = Math.hypot(x - px, y - py);
       if (distance < best) { best = distance; nearest = point; }
@@ -96,7 +96,9 @@ export function createMapScene(hierarchy, width, height) {
         labels, points: visiblePoints, screen, pointOnScreen,
         bundles: bundlesFor(active?.module ?? hierarchy.root),
         hoverPoint(x, y) {
-          return regionAt(x, y) ? null : pointAt(x, y, pointOnScreen, visiblePoints, active);
+          const region = regionAt(x, y);
+          return region ? pointAt(x, y, pointOnScreen, region.points)
+            : pointAt(x, y, pointOnScreen, visiblePoints, active);
         },
         target(x, y) {
           const region = regionAt(x, y);

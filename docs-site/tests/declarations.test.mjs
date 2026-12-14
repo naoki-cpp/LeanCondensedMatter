@@ -1,3 +1,4 @@
+import { renderRoadmap } from "../roadmap.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { declarationAllowed, declarationCounts } from "../declaration-model.js";
@@ -33,7 +34,8 @@ class Element {
   append(...children) { this.children.push(...children); }
   prepend(...children) { this.children.unshift(...children); }
   replaceChildren(...children) { this.children = children; }
-  setAttribute() {}
+  setAttribute(key, value) { this[key] = value; }
+  getAttribute(key) { return this[key]; }
   addEventListener(event, callback) { this[event] = callback; }
   text() { return this.textContent + this.children.map((child) => child.text?.() ?? child).join(" "); }
   find(tag) { return this.children.flatMap((child) => typeof child === "object"
@@ -142,4 +144,28 @@ test("map filters points and picker while preserving the total dependency count"
   assert.deepEqual(picker.find("option").map(({ value }) => value), ["", "generated", "result"]);
   assert.match(overview.text(), /Theorems 2.*Total 2.*Generated 1/);
   assert.match(overview.text(), /0 definitions · 0 proved theorems · 1 theorem without axiom data/);
+});
+
+test("roadmap renders progress scopes, expands results and refreshes filters", () => {
+  globalThis.document = { createElement: tag => new Element(tag) };
+  const section = new Element("section");
+  const targets = Array.from({ length: 6 }, (_, i) => ({
+    id: "R" + i, title: "Goal " + i, tracks: [i ? "A" : "B"], areas: ["Math"],
+    milestones: i ? [{ status: "idea" }] : [{ status: "proved", scope: "Finite only" }, { status: "idea", scope: "General case" }],
+    details: { path: "docs/roadmaps/example.md#goal", label: "Details" },
+  }));
+  renderRoadmap(section, { tracks: { A: { name: "Alpha" }, B: { name: "Beta" } },
+    statuses: { idea: "Planned", proved: "Done" }, targets });
+  assert.equal(section.find("li").length, 5);
+  section.find("button")[0].click();
+  assert.equal(section.find("li").length, 6);
+  const [track, status] = section.find("select");
+  status.value = "proved";
+  status.change();
+  assert.equal(section.find("li").length, 1);
+  assert.match(section.text(), /Finite only.*General case/);
+  assert.equal(section.find("a")[0].href, "?view=roadmap&target=R0");
+  track.value = "A";
+  track.change();
+  assert.equal(section.find("li").length, 0);
 });
