@@ -1,9 +1,9 @@
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 import Mathlib.MeasureTheory.Integral.PeakFunction
 import Mathlib.Analysis.Normed.Field.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Tactic.FieldSimp
 
@@ -38,14 +38,18 @@ theorem timeIntegral_of_ne_zero (frequency time : ℝ) (hfrequency : frequency �
 theorem timeIntegral_zero (time : ℝ) : timeIntegral 0 time = (time : ℂ) := by
   simp [timeIntegral]
 
-/-- The nonresonant squared integral is the familiar finite-time sine kernel. -/
-theorem norm_timeIntegral_sq (frequency time : ℝ) (hfrequency : frequency ≠ 0) :
-    ‖timeIntegral frequency time‖ ^ 2 =
-      4 * Real.sin (frequency * time / 2) ^ 2 / frequency ^ 2 := by
+/-- The finite-time sinc kernel is regular at resonance, including zero elapsed time. -/
+theorem norm_timeIntegral_sq (frequency time : ℝ) :
+    ‖timeIntegral frequency time‖ ^ 2 = time ^ 2 * Real.sinc (frequency * time / 2) ^ 2 := by
+  by_cases hfrequency : frequency = 0
+  · simp [hfrequency, timeIntegral_zero]
+  have hs (x : ℝ) : x * Real.sinc x = Real.sin x := by
+    simpa [Real.sinc_eq_dslope] using sub_smul_dslope Real.sin 0 x
   rw [timeIntegral_of_ne_zero frequency time hfrequency]
   simp only [norm_div, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
     Complex.norm_exp_I_mul_ofReal_sub_one, Real.norm_eq_abs, div_pow, mul_pow, sq_abs]
-  ring
+  rw [← hs]
+  field_simp
 
 end
 end OscillatoryIntegral
@@ -83,7 +87,8 @@ theorem spectralProfile_decay :
     · subst x
       simp
     · have hn := norm_pos_iff.mpr hx
-      rw [spectralProfile, norm_timeIntegral_sq x 1 hx, mul_one, norm_inv,
+      rw [spectralProfile, norm_timeIntegral_sq, mul_one,
+        Real.sinc_of_ne_zero (div_ne_zero hx two_ne_zero), div_pow, div_pow, norm_inv,
         ← sq_abs x, ← Real.norm_eq_abs]
       field_simp
       linarith [Real.sin_sq_le_one (x / 2)]
