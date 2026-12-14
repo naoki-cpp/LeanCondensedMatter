@@ -38,7 +38,7 @@ Canonical ownership is feature-based:
 
 - `QuantumTheory/Postulates.lean` defines density states, bounded observables, the Born trace probability,
   and unitary conjugation of states; it imports only mathematical foundations;
-- `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one embedding, expectation, purity predicates and formulas,
+- `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one projectors, expectation, purity predicates and formulas,
   diagonal formulas, and finite-dimensional specializations;
 - `Math/OperatorTheory/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
   projection identities for bounded self-adjoint operators, independently of quantum states;
@@ -76,10 +76,10 @@ The density operator is the physical state. A normalized vector is a computation
 the diagonal matrix element. Reality for self-adjoint operators follows from the general reality theorem.
 There is no separate vector-state or pure-state expectation API.
 
-The density layer proves that `pure ψ` is invariant under a unit-modulus global phase, and that
-two normalized representatives give the same density operator exactly when they differ by such a
-phase. Purity is expressed by `IsPureDensity`, not a separate state type.
-Unitary density evolution preserves purity and commutes with the rank-one embedding
+Two unit vectors define the same density operator exactly when they differ by a global phase.
+Mathlib's `InnerProductSpace.exists_of_rankOne_eq_rankOne` gives proportionality; normalization
+forces the scalar to have unit modulus. Purity is expressed by `IsPureDensity`, not a separate state type.
+Unitary density evolution preserves purity and commutes with the map from unit vectors to rank-one projectors
 (`unitaryConjugate_pure` and `IsPureDensity.unitaryConjugate`), independently of the
 Hamiltonian generating the unitary.
 

@@ -15,7 +15,7 @@ open ContinuousLinearMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- A normalized pure state defines its rank-one density operator. -/
+/-- A unit vector represents its ray by the rank-one orthogonal projector `|ψ⟩⟨ψ|`. -/
 noncomputable def pure (ψ : ↥(Metric.sphere (0 : H) 1)) : DensityOperator H where
   op := InnerProductSpace.rankOne ℂ ψ.1 ψ.1
   pos := InnerProductSpace.isPositive_rankOne_self ψ.1
@@ -36,16 +36,12 @@ theorem isPureDensity_pure (ψ : ↥(Metric.sphere (0 : H) 1)) : IsPureDensity (
 /-- The rank-one density operator is invariant under multiplication of its representative by a
 unit-modulus global phase. -/
 theorem pure_smul_of_norm_eq_one (ψ : ↥(Metric.sphere (0 : H) 1)) {c : ℂ} (hc : ‖c‖ = 1) :
-    pure ⟨c • ψ.1, by simpa [norm_smul, hc]⟩ = pure ψ := by
+    pure ⟨c • ψ.1, by simp [norm_smul, hc]⟩ = pure ψ := by
   apply DensityOperator.ext
   change InnerProductSpace.rankOne ℂ (c • ψ.1) (c • ψ.1) =
     InnerProductSpace.rankOne ℂ ψ.1 ψ.1
-  have hunit : (starRingEnd ℂ) c * c = 1 := by
-    rw [Complex.conj_mul', hc]
-    norm_num
-  ext x
-  simp only [InnerProductSpace.rankOne_apply, inner_smul_left, smul_smul]
-  rw [mul_assoc, mul_comm (inner ℂ ψ.1 x) c, ← mul_assoc, hunit, one_mul]
+  rw [map_smulₛₗ, map_smul, _root_.smul_apply, smul_smul, Complex.conj_mul', hc]
+  simp
 
 /-- Two normalized vector representatives define the same rank-one density operator exactly when
 they differ by a unit-modulus global phase. -/
@@ -53,23 +49,13 @@ theorem pure_eq_iff_exists_phase (ψ φ : ↥(Metric.sphere (0 : H) 1)) :
     pure ψ = pure φ ↔ ∃ c : ℂ, ‖c‖ = 1 ∧ φ.1 = c • ψ.1 := by
   constructor
   · intro h
-    have hop := congrArg (fun ρ : DensityOperator H => ρ.op) h
-    change InnerProductSpace.rankOne ℂ ψ.1 ψ.1 =
-      InnerProductSpace.rankOne ℂ φ.1 φ.1 at hop
-    have hvec := congrArg (fun T : H →L[ℂ] H => T φ.1) hop
-    have hφ : inner ℂ φ.1 φ.1 = 1 := by
-      simp [inner_self_eq_norm_sq_to_K, norm_eq_of_mem_sphere φ]
-    simp only [InnerProductSpace.rankOne_apply, hφ, one_smul] at hvec
-    refine ⟨inner ℂ ψ.1 φ.1, ?_, hvec.symm⟩
-    have hnorm := congrArg norm hvec
-    simpa [norm_smul, norm_eq_of_mem_sphere ψ, norm_eq_of_mem_sphere φ] using hnorm
+    have hφ := ne_zero_of_mem_unit_sphere φ
+    obtain ⟨c, _, _, _, hc, _⟩ := InnerProductSpace.exists_of_rankOne_eq_rankOne hφ hφ
+      (show InnerProductSpace.rankOne ℂ φ.1 φ.1 = InnerProductSpace.rankOne ℂ ψ.1 ψ.1 from
+        congrArg DensityOperator.op h.symm)
+    exact ⟨c, by simpa [norm_smul, norm_eq_of_mem_sphere] using congrArg norm hc.symm, hc⟩
   · rintro ⟨c, hc, hφ⟩
-    have hstate :
-        φ = (⟨c • ψ.1, by simpa [norm_smul, hc]⟩ : ↥(Metric.sphere (0 : H) 1)) := by
-      apply Subtype.ext
-      exact hφ
-    rw [hstate]
-    exact (pure_smul_of_norm_eq_one ψ hc).symm
+    exact (pure_smul_of_norm_eq_one ψ hc).symm.trans (congrArg pure (Subtype.ext hφ.symm))
 
 /-- Unitary conjugation transports the normalized representative of a pure state. -/
 @[simp]
