@@ -265,7 +265,7 @@ These are future analysis targets rather than gaps to be hidden by compatibility
 ## Matrix characteristic polynomials and interval support
 
 - `Math/LinearAlgebra/Matrix/FinTwoCharpoly` already uses Mathlib's `Matrix.charpoly_fin_two` and `Matrix.aeval_self_charpoly` for the crystallographic finite-order identities. Keep the specialized conclusions used by the crystal classification; the fourth-power step can use a squared negative identity directly.
-- `Math/Analysis/Calculus/CompactSupportInterval` uses `Function.support_mul_subset_left` and `tsupport_deriv_subset` rather than reconstructing pointwise support arguments. The oriented full-line indicator construction and its integral laws are no longer complex-specific. Equality of total integrals does not itself imply integrability.
+- `Math/Analysis/Calculus/CompactSupportInterval` transfers strict cutoffs to `intervalIntegral.integral_indicator` via `Iio_ae_eq_Iic` for singleton-null measures. For any pairing with `B 0 y = 0`, support inclusion in `Ioc` suffices for `intervalIntegral.integral_eq_integral_of_support_subset`. The oriented full-line indicator construction and its integral laws are no longer complex-specific. Equality of total integrals does not itself imply integrability.
 
 ## Finite Fourier character orthogonality
 
