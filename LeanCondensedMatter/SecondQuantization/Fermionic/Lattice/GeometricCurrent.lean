@@ -113,8 +113,9 @@ theorem boundedMixedDirectionalContact_eq_bondSum
     (fun x => (source (geometry x) : ℂ)) ℏ q)
   simp only [map_smul, map_sum, ← Complex.ofReal_sub] at h
   let c := QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q
-  change D (c • ⁅-(c • ⁅K, SiteGeometry.directionalPosition geometry source⁆),
-    SiteGeometry.directionalPosition geometry measured⁆) = _
+  change D (c • ⁅-(c • ⁅K, Finsupp.diagonalOperator
+    (fun x => (source (geometry x) : ℂ))⁆),
+    Finsupp.diagonalOperator (fun x => (measured (geometry x) : ℂ))⁆) = _
   simp only [neg_lie, smul_lie, smul_neg, map_neg, map_smul, smul_smul]
   simpa only [c, pow_two, neg_smul, SiteGeometry.bondCoordinate, map_sub,
     D, LieHom.coe_toLinearMap, boundedBondContact] using h
