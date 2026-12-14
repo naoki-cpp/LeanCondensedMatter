@@ -1,8 +1,7 @@
-import Mathlib.Analysis.Fourier.ZMod
 import Mathlib.Analysis.Fourier.FiniteAbelian.Orthogonality
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -30,19 +29,14 @@ theorem orthonormal_normalized_family {G ι : Type*} [AddCommGroup G] [Fintype G
   have h := AddChar.wInner_cWeight_eq_boole (χ q) (χ r)
   simp only [hχ.eq_iff] at h
   rw [← h]
-  have hsq : (Real.sqrt (Fintype.card G) : ℂ) ^ 2 = Fintype.card G := by
-    exact_mod_cast Real.sq_sqrt (Nat.cast_nonneg (Fintype.card G))
-  have hscale : (Real.sqrt (Fintype.card G) : ℂ)⁻¹ *
-      (Real.sqrt (Fintype.card G) : ℂ)⁻¹ = (Fintype.card G : ℂ)⁻¹ := by
-    rw [← pow_two, inv_pow, hsq]
   simp only [PiLp.inner_apply, RCLike.wInner, RCLike.cWeight, Function.const_apply,
     RCLike.inner_apply, map_mul, map_inv₀, Complex.conj_ofReal,
     RCLike.real_smul_eq_coe_mul]
   apply Finset.sum_congr rfl
   intro j _
-  rw [mul_mul_mul_comm, hscale]
-  change _ = ((Fintype.card G : ℝ) : ℂ)⁻¹ * (χ r j * (starRingEnd ℂ) (χ q j))
-  rw [Complex.ofReal_natCast]
+  rw [mul_mul_mul_comm, ← pow_two, inv_pow, ← Complex.ofReal_pow,
+    Real.sq_sqrt (Nat.cast_nonneg _)]
+  rfl
 
 end AddChar
 
@@ -56,14 +50,10 @@ def fourierMode (q : ZMod N) : EuclideanSpace ℂ (ZMod N) :=
   WithLp.toLp 2 fun j => (Real.sqrt N : ℂ)⁻¹ * stdAddChar (q * j)
 
 theorem orthonormal_fourierMode : Orthonormal ℂ (fourierMode (N := N)) := by
-  have hχ : Function.Injective (fun q : ZMod N => stdAddChar.mulShift q) := by
-    intro q r h
-    apply injective_stdAddChar
-    simpa only [AddChar.mulShift_apply, mul_one] using
-      congrArg (fun ψ : AddChar (ZMod N) ℂ => ψ 1) h
   unfold fourierMode
   simpa only [ZMod.card, AddChar.mulShift_apply] using
-    AddChar.orthonormal_normalized_family (fun q : ZMod N => stdAddChar.mulShift q) hχ
+    AddChar.orthonormal_normalized_family (fun q : ZMod N => stdAddChar.mulShift q)
+      (AddChar.to_mulShift_inj_of_isPrimitive (isPrimitive_stdAddChar N))
 
 /-- The normalized Fourier modes as a complete orthonormal basis. -/
 def fourierBasis : OrthonormalBasis (ZMod N) ℂ (EuclideanSpace ℂ (ZMod N)) :=
@@ -123,22 +113,25 @@ theorem cyclicLaplacianEigenvalue_zero (w : ℝ) : cyclicLaplacianEigenvalue (N 
 
 variable [NeZero N]
 
+private theorem cyclicLaplacianEigenvalue_eq_normSq (w : ℝ) (q : ZMod N) :
+    cyclicLaplacianEigenvalue w q = w * Complex.normSq (stdAddChar q - 1) := by
+  rw [cyclicLaplacianEigenvalue, Complex.normSq_sub, Complex.normSq_eq_norm_sq,
+    AddChar.norm_apply, Complex.normSq_one, map_one, mul_one, stdAddChar_apply,
+    toCircle_eq_circleExp, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
+  ring
+
 theorem cyclicLaplacian_fourierMode (w : ℝ) (q : ZMod N) :
     cyclicLaplacian w (ZMod.fourierMode q) =
       (cyclicLaplacianEigenvalue w q : ℂ) • ZMod.fourierMode q := by
   ext j
-  change (w : ℂ) * (2 * ZMod.fourierMode q j - ZMod.fourierMode q (j - 1) -
-    ZMod.fourierMode q (j + 1)) = _
-  have hp : ZMod.stdAddChar q + ZMod.stdAddChar (-q) =
-      (2 * Real.cos (2 * Real.pi * (q.val / N)) : ℝ) := by
-    rw [AddChar.map_neg_eq_conj, Complex.add_conj, ZMod.stdAddChar_apply,
-      ZMod.toCircle_eq_circleExp, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
-  simp only [ZMod.fourierMode, PiLp.toLp_apply, PiLp.smul_apply, smul_eq_mul,
-    mul_add, mul_one, sub_eq_add_neg, AddChar.map_add_eq_mul,
-    mul_neg]
-  simp only [cyclicLaplacianEigenvalue, Complex.ofReal_mul, Complex.ofReal_sub,
-    Complex.ofReal_ofNat, Complex.ofReal_one] at *
-  linear_combination -(w : ℂ) * (Real.sqrt N : ℂ)⁻¹ * ZMod.stdAddChar (q * j) * hp
+  rw [cyclicLaplacianEigenvalue_eq_normSq, Complex.ofReal_mul,
+    Complex.normSq_eq_conj_mul_self, map_sub, map_one, ← AddChar.map_neg_eq_conj,
+    sub_mul, mul_sub (stdAddChar (-q)), ← AddChar.map_add_eq_mul, neg_add_cancel,
+    AddChar.map_zero_eq_one]
+  simp only [cyclicLaplacian, LinearMap.coe_mk, AddHom.coe_mk, fourierMode,
+    PiLp.toLp_apply, PiLp.smul_apply, smul_eq_mul, sub_eq_add_neg, mul_add, mul_one,
+    mul_neg, AddChar.map_add_eq_mul]
+  ring
 
 /-- The complete normalized Fourier basis diagonalizes the weighted cyclic Laplacian. -/
 theorem cyclicLaplacian_fourierBasis (w : ℝ) (q : ZMod N) :
@@ -148,20 +141,9 @@ theorem cyclicLaplacian_fourierBasis (w : ℝ) (q : ZMod N) :
 
 theorem cyclicLaplacianEigenvalue_pos (w : ℝ) (hw : 0 < w) (q : ZMod N) (hq : q ≠ 0) :
     0 < cyclicLaplacianEigenvalue w q := by
-  have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
-  have hqv : (0 : ℝ) < q.val := by
-    exact_mod_cast Nat.pos_of_ne_zero ((ZMod.val_eq_zero q).not.mpr hq)
-  have hqN : (q.val : ℝ) < N := by exact_mod_cast q.val_lt
-  have ht : 0 < 2 * Real.pi * (q.val / N) := by positivity
-  have hlt : 2 * Real.pi * (q.val / N) < 2 * Real.pi := by
-    have := (div_lt_one hN).mpr hqN
-    nlinarith [Real.pi_pos]
-  have hc : Real.cos (2 * Real.pi * (q.val / N)) ≠ 1 := by
-    intro heq
-    exact ht.ne' ((Real.cos_eq_one_iff_of_lt_of_lt (by nlinarith [Real.pi_pos]) hlt).mp heq)
-  unfold cyclicLaplacianEigenvalue
-  exact mul_pos (mul_pos (by norm_num) hw)
-    (sub_pos.mpr (lt_of_le_of_ne (Real.cos_le_one _) hc))
+  rw [cyclicLaplacianEigenvalue_eq_normSq]
+  refine mul_pos hw (Complex.normSq_pos.mpr (sub_ne_zero.mpr ?_))
+  simpa only [AddChar.map_zero_eq_one] using injective_stdAddChar.ne hq
 
 end
 end ZMod
