@@ -127,7 +127,9 @@ theorem circleCollision_eq_neg_source_iff_gain_fixedPoint
   constructor <;> intro h <;> linarith
 
 /-- First-harmonic transport loss rate of a differential scattering kernel
-with respect to the normalized full-circle measure. -/
+with respect to the normalized full-circle measure. For the massive Dirac
+example, `W = α Δ` and the rate carries a further factor `2π ε`
+(Ado et al., arXiv:1710.09354, Eq. (20)). -/
 def circleTransportRate (W : ℝ → ℝ) : ℝ :=
   AngularHarmonics.circleMean (fun θ => W θ * (1 - Real.cos θ))
 
@@ -138,12 +140,8 @@ theorem circleTransportRate_eq_mean_sub_cos (W : ℝ → ℝ) (hW : Continuous W
       AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ) := by
   unfold circleTransportRate AngularHarmonics.circleMean
   simp_rw [mul_sub, mul_one]
-  have h₁ : IntervalIntegrable W volume 0 (2 * Real.pi) :=
-    hW.intervalIntegrable _ _
-  have h₂ : IntervalIntegrable (fun θ => W θ * Real.cos θ) volume 0 (2 * Real.pi) :=
-    (hW.mul Real.continuous_cos).intervalIntegrable _ _
-  rw [intervalIntegral.integral_sub h₁ h₂]
-  ring
+  rw [intervalIntegral.integral_sub (g := fun θ => W θ * Real.cos θ)
+    (hW.intervalIntegrable _ _) ((hW.mul Real.continuous_cos).intervalIntegrable _ _), sub_div]
 
 /-- Nonnegative differential scattering weights give a nonnegative rate. -/
 theorem circleTransportRate_nonneg (W : ℝ → ℝ)
@@ -155,6 +153,35 @@ theorem circleTransportRate_nonneg (W : ℝ → ℝ)
       mul_nonneg (hW θ hθ) (sub_nonneg.mpr (Real.cos_le_one θ))))
     (by positivity)
 
+/-- The unnormalized gain action on the first harmonic has eigenvalue
+equal to the first cosine moment. Only for nonzero total scattering weight
+does the ratio to that weight give a normalized gain eigenvalue. -/
+theorem circleGain_firstHarmonic
+    (W : ℝ → ℝ) (hW : Continuous W)
+    (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ) (a b φ : ℝ) :
+    circleGain W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
+      AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ) *
+        (a * Real.cos φ + b * Real.sin φ) := by
+  have hsin : (∫ θ in (0 : ℝ)..(2 * Real.pi), W θ * Real.sin θ) = 0 := by
+    apply AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg
+    intro θ
+    simp only [hsym θ, Real.sin_two_pi_sub, mul_neg]
+  let F := a * Real.cos φ + b * Real.sin φ
+  let G := b * Real.cos φ - a * Real.sin φ
+  have hpoint (θ : ℝ) :
+      W θ * (a * Real.cos (φ + θ) + b * Real.sin (φ + θ)) =
+        F * (W θ * Real.cos θ) + G * (W θ * Real.sin θ) := by
+    simp only [F, G, Real.cos_add, Real.sin_add]
+    ring
+  unfold circleGain AngularHarmonics.circleMean
+  simp_rw [hpoint]
+  rw [intervalIntegral.integral_add (f := fun θ => F * (W θ * Real.cos θ))
+    (g := fun θ => G * (W θ * Real.sin θ))
+    (Continuous.intervalIntegrable (by fun_prop) _ _) (Continuous.intervalIntegrable (by fun_prop) _ _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, hsin]
+  unfold F
+  ring
+
 /-- For a reflection-symmetric differential scattering kernel, every first
 angular harmonic is an eigenmode of the collision operator with eigenvalue
 minus the transport rate. This derives the current-relaxing factor
@@ -163,50 +190,9 @@ theorem circleCollision_firstHarmonic (W : ℝ → ℝ) (hW : Continuous W)
     (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ) (a b φ : ℝ) :
     circleCollision W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
       -circleTransportRate W * (a * Real.cos φ + b * Real.sin φ) := by
-  have hsin : (∫ θ in (0 : ℝ)..(2 * Real.pi), W θ * Real.sin θ) = 0 := by
-    apply AngularHarmonics.integral_fullPeriod_eq_zero_of_reflection_neg
-    intro θ
-    change W (2 * Real.pi - θ) * Real.sin (2 * Real.pi - θ) =
-      -(W θ * Real.sin θ)
-    rw [hsym θ, Real.sin_two_pi_sub, mul_neg]
-  let F : ℝ := a * Real.cos φ + b * Real.sin φ
-  let G : ℝ := b * Real.cos φ - a * Real.sin φ
-  have hpoint (θ : ℝ) :
-      W θ * ((a * Real.cos (φ + θ) + b * Real.sin (φ + θ)) - F) =
-        (-F) * (W θ * (1 - Real.cos θ)) + G * (W θ * Real.sin θ) := by
-    dsimp only [F, G]
-    rw [Real.cos_add, Real.sin_add]
-    ring
-  have h1 : IntervalIntegrable (fun θ => (-F) * (W θ * (1 - Real.cos θ)))
-      volume 0 (2 * Real.pi) :=
-    (continuous_const.mul (hW.mul (continuous_const.sub Real.continuous_cos))).intervalIntegrable _ _
-  have h2 : IntervalIntegrable (fun θ => G * (W θ * Real.sin θ))
-      volume 0 (2 * Real.pi) :=
-    (continuous_const.mul (hW.mul Real.continuous_sin)).intervalIntegrable _ _
-  change AngularHarmonics.circleMean
-      (fun θ => W θ * ((a * Real.cos (φ + θ) + b * Real.sin (φ + θ)) - F)) =
-    -circleTransportRate W * F
-  unfold circleTransportRate AngularHarmonics.circleMean
-  simp_rw [hpoint]
-  rw [intervalIntegral.integral_add h1 h2, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul, hsin]
+  rw [circleCollision_eq_gain_sub W _ hW (by fun_prop), circleGain_firstHarmonic W hW hsym,
+    circleTransportRate_eq_mean_sub_cos W hW]
   ring
-
-/-- The unnormalized gain action on the first harmonic has eigenvalue
-equal to the first cosine moment. Dividing by the total scattering weight
-gives the normalized ladder eigenvalue. -/
-theorem circleGain_firstHarmonic
-    (W : ℝ → ℝ) (hW : Continuous W)
-    (hsym : ∀ θ, W (2 * Real.pi - θ) = W θ) (a b φ : ℝ) :
-    circleGain W (fun θ => a * Real.cos θ + b * Real.sin θ) φ =
-      AngularHarmonics.circleMean (fun θ => W θ * Real.cos θ) *
-        (a * Real.cos φ + b * Real.sin φ) := by
-  have hf : Continuous (fun θ : ℝ => a * Real.cos θ + b * Real.sin θ) :=
-    (continuous_const.mul Real.continuous_cos).add (continuous_const.mul Real.continuous_sin)
-  have h := circleCollision_firstHarmonic W hW hsym a b φ
-  rw [circleCollision_eq_gain_sub _ _ hW hf,
-    circleTransportRate_eq_mean_sub_cos W hW] at h
-  linarith only [h]
 
 /-- The driven stationary linearized Boltzmann equation on the first
 angular harmonic of an isotropic Fermi circle. The physical collision
