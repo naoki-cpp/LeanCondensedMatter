@@ -134,14 +134,11 @@ theorem mul_secondMoment_of_commutes
     (hcommute : ∀ ω, Commute (ensemble.impurityPotential ω).1 left) :
     left * ensemble.secondMoment kernel =
       ensemble.secondMoment (left * kernel) := by
-  rw [ensemble.secondMoment_eq_average, ensemble.secondMoment_eq_average]
-  let v := fun ω => (ensemble.impurityPotential ω).1
-  calc
-    _ = ensemble.average (fun ω => left * (v ω * kernel * v ω)) :=
-      LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
-        (LinearMap.mul ℂ (H →L[ℂ] H) left) (fun ω => v ω * kernel * v ω)
-    _ = _ := congrArg ensemble.average (funext fun ω => by
-      simpa only [mul_assoc] using congrArg (fun a => a * kernel * v ω) (hcommute ω).eq.symm)
+  apply star_injective
+  rw [star_mul, ← secondMoment_star, ← secondMoment_star, star_mul]
+  apply ensemble.secondMoment_mul_of_commutes
+  intro ω
+  simpa only [(ensemble.impurityPotential ω).2.star_eq] using (hcommute ω).star_star
 
 /-- Exact centered-disorder property `E[Vω] = 0`. The second moment is computed canonically and is
 not stored as additional data. -/
