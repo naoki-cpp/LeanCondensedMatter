@@ -68,12 +68,9 @@ not just the individual basis states. -/
 theorem eigenspace_totalNumberOperator (N : ℕ) :
     Module.End.eigenspace (totalNumberOperator (Mode := Mode)) (N : ℂ) =
       LinearMap.range (Finsupp.fiberProjection (R := ℂ)
-        (fun n : Occupation Mode => particleNumber n) N) := by
-  exact Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection
-    (fun n : Occupation Mode => particleNumber n) (fun k : ℕ => (k : ℂ))
-    (fun {m k} h => by
-      change (m : ℂ) = (k : ℂ) at h
-      exact_mod_cast h) N
+        (fun n : Occupation Mode => particleNumber n) N) :=
+  Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection
+    particleNumber (fun k : ℕ => (k : ℂ)) Nat.cast_injective N
 
 /-- **The free Hamiltonian's real occupation energy**, `E(n) := Σᵢ∈n ε(i)`.
 This is the canonical eigenvalue function shared by the algebraic Hamiltonian, imaginary-time
@@ -107,11 +104,9 @@ theorem fermionEnergy_insertOccupation_of_not_mem {ε : Mode → ℝ} {i : Mode}
 theorem fermionEnergy_removeOccupation_of_mem {ε : Mode → ℝ} {i : Mode}
     {n : Occupation Mode} (h : i ∈ n) :
     fermionEnergy ε (removeOccupation i n) = fermionEnergy ε n - ε i := by
-  rw [fermionEnergy_eq_sum, fermionEnergy_eq_sum]
-  unfold removeOccupation
-  have hsum : ε i + ∑ x ∈ n.erase i, ε x = ∑ x ∈ n, ε x :=
-    Finset.add_sum_erase n ε h
-  exact eq_sub_iff_add_eq.mpr (by simpa [add_comm] using hsum)
+  apply eq_sub_iff_add_eq.mpr
+  rw [← fermionEnergy_insertOccupation_of_not_mem (by simp [removeOccupation])]
+  simp [insertOccupation, removeOccupation, Finset.insert_erase h]
 
 end OccupationUpdate
 
