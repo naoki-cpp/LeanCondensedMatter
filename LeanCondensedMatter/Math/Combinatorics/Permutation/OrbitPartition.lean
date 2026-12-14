@@ -131,27 +131,19 @@ private theorem cycleType_sub_eq_sum_orbitFinpartition (σ : Perm α) :
       · intro c hc
         rfl
     _ = ∑ B ∈ P.parts, (B.card - 1) := by
-      apply Finset.sum_subset (Finset.filter_subset _ _)
-      intro B hB hn
-      have hle : B.card ≤ 1 :=
-        Nat.le_of_not_gt (fun h => hn (Finset.mem_filter.mpr ⟨hB, h⟩))
-      omega
+      exact Finset.sum_subset (Finset.filter_subset _ _) fun B hB hn =>
+        Nat.sub_eq_zero_of_le (not_lt.mp fun h => hn (Finset.mem_filter.mpr ⟨hB, h⟩))
 
 private theorem cycleType_sub_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
     σ.cycleType.sum - σ.cycleType.card =
       Fintype.card α - (orbitFinpartition σ).parts.card := by
   classical
   let P := orbitFinpartition σ
-  calc
-    σ.cycleType.sum - σ.cycleType.card = ∑ B ∈ P.parts, (B.card - 1) :=
-      cycleType_sub_eq_sum_orbitFinpartition σ
-    _ = (∑ B ∈ P.parts, B.card) - ∑ _B ∈ P.parts, (1 : ℕ) :=
-      Finset.sum_tsub_distrib P.parts
-        (f := fun B => B.card) (g := fun _ => 1)
-        (fun B hB => Finset.one_le_card.mpr (P.nonempty_of_mem_parts hB))
-    _ = Fintype.card α - P.parts.card := by
-      rw [P.sum_card_parts]
-      simp
+  rw [cycleType_sub_eq_sum_orbitFinpartition,
+    Finset.sum_tsub_distrib P.parts (f := fun B => B.card) (g := fun _ => 1)
+      (fun B hB => Finset.one_le_card.mpr (P.nonempty_of_mem_parts hB)),
+    P.sum_card_parts]
+  simp [P]
 
 /-- All transpositions generate the finite symmetric group. The word length
 is Mathlib's ordinary group word length, not a second project-local definition. -/
@@ -159,20 +151,18 @@ def transpositionGenerators (α : Type*) [DecidableEq α] [Fintype α] :
     Group.Generators (Perm α) {σ : Perm α // σ.IsSwap} :=
   Group.Generators.ofSet Equiv.Perm.closure_isSwap
 
-private theorem wordLength_swap_le (a b : α) (hab : a ≠ b) :
-    (transpositionGenerators α).wordLength (Equiv.swap a b) ≤ 1 := by
-  apply ((transpositionGenerators α).wordLength_le_iff (Equiv.swap a b)).mpr
-  refine ⟨[(⟨Equiv.swap a b, ⟨a, b, hab, rfl⟩⟩, true)], by simp, ?_⟩
-  simp [transpositionGenerators]
-
 private theorem wordLength_cycle_le (σ : Perm α) (hσ : σ.IsCycle) :
     (transpositionGenerators α).wordLength σ ≤ σ.support.card - 1 := by
   obtain ⟨x, hxmem⟩ := hσ.nonempty_support
   have hx := Equiv.Perm.mem_support.mp hxmem
+  have hs : (transpositionGenerators α).wordLength (Equiv.swap x (σ x)) ≤ 1 := by
+    apply ((transpositionGenerators α).wordLength_le_iff _).mpr
+    exact ⟨[(⟨Equiv.swap x (σ x), ⟨x, σ x, hx.symm, rfl⟩⟩, true)],
+      le_rfl, by simp [transpositionGenerators]⟩
   by_cases hxx : σ (σ x) = x
   · have he := hσ.eq_swap_of_apply_apply_eq_self hx hxx
     rw [he, Equiv.Perm.card_support_swap hx.symm]
-    exact wordLength_swap_le x (σ x) hx.symm
+    exact hs
   · let τ := Equiv.swap x (σ x) * σ
     have hτ : τ.IsCycle := hσ.swap_mul hx hxx
     have hcard : τ.support.card + 1 = σ.support.card := by
@@ -183,7 +173,6 @@ private theorem wordLength_cycle_le (σ : Perm α) (hσ : σ.IsCycle) :
     have hmul := (transpositionGenerators α).wordLength_mul_le (Equiv.swap x (σ x)) τ
     have he : Equiv.swap x (σ x) * τ = σ := by simp [τ, ← mul_assoc]
     rw [he] at hmul
-    have hs := wordLength_swap_le x (σ x) hx.symm
     have hpos := hτ.two_le_card_support
     omega
 termination_by σ.support.card
