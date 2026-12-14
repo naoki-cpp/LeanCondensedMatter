@@ -1,6 +1,6 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
 
@@ -14,8 +14,8 @@ at the explicit grand-canonical energy `K(n) = E(n) - μ N(n)`, not a fixed-`N`
 canonical state or a new fermion-specific density constructor.
 The generic identity `S = β ⟨K⟩ + log Ξ`, together with the finite fermionic
 product factorization, reduces entropy to independent binary mode entropies.
-The finite one-body expectation is evaluated using the explicit-`μ` grand-canonical
-Gibbs state and finite-coordinate second quantization.
+The mode probabilities are the diagonal number-projector means. Each occupied
+mode contributes once to the energy, without any one-body coordinate transport.
 -/
 
 namespace SecondQuantization
@@ -74,30 +74,21 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
       ∑ i, ε i * Common.thermalOccupation .fermion ε β i := by
   let : LinearOrder Mode :=
     LinearOrder.lift' (Fintype.equivFin Mode) (Fintype.equivFin Mode).injective
-  let D := Finsupp.diagonalOperator (fun i => (ε i : ℂ))
-  have h := finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization ε β 0
-    (Common.finiteHilbertOperatorAlgEquiv D)
-  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε 0 =
-      fermionEnergy (fun i => ε i - 0) := by
-    funext n
-    exact Common.grandCanonicalEnergy_eq_shifted ε 0 n
-  rw [hE] at h
-  simp only [sub_zero] at h
-  rw [AlgebraicFock.finiteSecondQuantization_ofAlgebraic] at h
-  simp only [AlgEquiv.symm_apply_apply] at h
-  change Common.finiteGibbsExpectation (fermionEnergy ε) β
-    (AlgebraicFock.occupationConjugate
-      (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
-      (AlgebraicFock.dGamma ((Mode →₀ ℂ)) D)) = _ at h
-  rw [AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator
-    Finsupp.basisSingleOne D (fun i => (ε i : ℂ))
-    (fun i => Finsupp.diagonalOperator_single _ i),
-    Common.finiteGibbsExpectation_eq_sum] at h
-  apply Complex.ofReal_injective
+  have hmode (i : Mode) :
+      (∑ n : Occupation Mode, if i ∈ n then eigenbasisGibbsProbability (fermionEnergy ε) β n
+        else 0) = Common.thermalOccupation .fermion ε β i := by
+    apply Complex.ofReal_injective
+    have h := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β 0 i i
+    rw [← Module.End.mul_eq_comp, create_comp_annihilate_eq_numberOperator,
+      Common.finiteGibbsExpectation_eq_sum, funext (Common.grandCanonicalEnergy_eq_shifted
+        (Config := Occupation Mode) ε 0)] at h
+    simpa [apply_ite Complex.ofReal, numberOperator,
+      Common.matrixCoeff_diagonalOperator, mul_ite] using! h
   rw [eigenbasisGibbsEnergyExpectation, tsum_fintype]
-  push_cast
-  simpa [D, Common.matrixCoeff_diagonalOperator, Finsupp.diagonalOperator_apply,
-    Finsupp.single_apply, fermionEnergy_eq_sum] using h
+  simp_rw [← hmode, Finset.mul_sum]
+  rw [Finset.sum_comm (s := Finset.univ (α := Mode))]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  simp [fermionEnergy_eq_sum, mul_ite, ← Finset.sum_mul, mul_comm]
 
 /-- The full-occupation-space finite fermionic grand-canonical Gibbs entropy is the
 sum of binary entropies for occupations at the effective energy `ε - μ`.

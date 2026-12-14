@@ -182,17 +182,16 @@ bubble, not in a single charged line. See [Sasagawa and Tanaka, Eqs. (4), (14)�
 and (25)](https://arxiv.org/pdf/1105.1423#page=3), translated to `τ = it`.
 The one-body endpoint `finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization`
 instead takes explicit `μ` and evaluates the generic eigenbasis Gibbs state at
-`Common.grandCanonicalEnergy ε μ`. Its finite mean-energy consumer passes `μ = 0`
-explicitly. The binary-entropy endpoint likewise uses the generic finite Gibbs state
-at explicit chemical potential. The full-Fock partition function is
+`Common.grandCanonicalEnergy ε μ`. The full-Fock partition function is
 `Common.grandCanonicalPartitionFunction ε β μ`; the finite fermionic product theorem
 also accepts explicit `μ`.
 
-`Fermionic.Thermal.FreeEntropy` uses the full-occupation grand-canonical one-body
-expectation, not a sharp-number canonical expectation, to derive finite mean-energy
-and one-mode occupations. The binary-entropy formula specializes the generic
-pure-point Gibbs entropy identity. These are thermodynamic
-consequences of the same density state, not a separate probability-state construction.
+`Fermionic.Thermal.FreeEntropy` evaluates the occupation probabilities directly
+from the diagonal contractions `⟨cᵢ† cᵢ⟩`. The mean-energy lemma uses `μ = 0` for
+its supplied dispersion; the grand-canonical entropy theorem applies it to
+`ξᵢ = εᵢ − μ` to obtain `⟨H − μN⟩`. The binary-entropy formula specializes the
+generic pure-point Gibbs entropy identity on the full occupation space, not a
+fixed-number sector.
 
 `Fermionic.Thermal.BoltzmannSummability` owns the **arbitrary-mode** fermionic theorem
 that one-particle Gibbs summability at the effective dispersion `ε - μ` implies
