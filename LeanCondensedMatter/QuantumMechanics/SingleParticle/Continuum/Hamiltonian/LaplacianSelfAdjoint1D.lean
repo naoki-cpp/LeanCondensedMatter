@@ -67,34 +67,6 @@ private theorem l2ToTemperedDistribution1D_apply_eq_inner_schwartzConj1D
   rw [hx]
   simp [schwartzConj1D_apply, RCLike.inner_apply, mul_comm]
 
-private theorem distributionalLaplacian_eq_of_schwartz_inner
-    (u w : ContinuumL2Wavefunction1D)
-    (hcore : ∀ g : SchwartzMap ℝ ℂ,
-      inner ℂ ((schwartzConj1D g).toLp 2 (volume : Measure ℝ)) w =
-        inner ℂ ((Δ (schwartzConj1D g)).toLp 2 (volume : Measure ℝ)) u) :
-    l2ToTemperedDistribution1D w = Δ (l2ToTemperedDistribution1D u) := by
-  ext1 g
-  rw [TemperedDistribution.laplacian_apply_apply,
-    l2ToTemperedDistribution1D_apply_eq_inner_schwartzConj1D,
-    l2ToTemperedDistribution1D_apply_eq_inner_schwartzConj1D,
-    ← laplacian_schwartzConj1D]
-  exact hcore g
-
-private theorem adjoint_inner_schwartz
-    (u : continuumH2LaplacianPMap1D.adjoint.domain) (g : SchwartzMap ℝ ℂ) :
-    inner ℂ ((schwartzConj1D g).toLp 2 (volume : Measure ℝ))
-        (continuumH2LaplacianPMap1D.adjoint u) =
-      inner ℂ ((Δ (schwartzConj1D g)).toLp 2 (volume : Measure ℝ))
-        (u : ContinuumL2Wavefunction1D) := by
-  let f := schwartzConj1D g
-  let gCore : continuumH2LaplacianPMap1D.domain :=
-    ⟨f.toLp 2 (volume : Measure ℝ), schwartz_toLp_mem_continuumH2Domain1D f⟩
-  have hvalue : continuumH2LaplacianPMap1D gCore = (Δ f).toLp 2 (volume : Measure ℝ) :=
-    continuumH2Laplacian1D_schwartz_toLp f
-  rw [← hvalue]
-  exact ((LinearPMap.adjoint_isFormalAdjoint (T := continuumH2LaplacianPMap1D)
-    continuumH2Domain1D_dense).symm gCore u).symm
-
 /-- Every vector in the adjoint domain of the free `H²` Laplacian already belongs to `H²`. -/
 theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
     continuumH2LaplacianPMap1D.adjoint.domain ≤ continuumH2Domain1D := by
@@ -102,8 +74,20 @@ theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
   let uAdj : continuumH2LaplacianPMap1D.adjoint.domain := ⟨u, hu⟩
   let w : ContinuumL2Wavefunction1D := continuumH2LaplacianPMap1D.adjoint uAdj
   apply continuumMaximalLaplacianDomain1D_le_continuumH2Domain1D
-  exact (mem_continuumMaximalLaplacianDomain1D_iff u).mpr
-    ⟨w, distributionalLaplacian_eq_of_schwartz_inner u w (adjoint_inner_schwartz uAdj)⟩
+  refine (mem_continuumMaximalLaplacianDomain1D_iff u).mpr ⟨w, ?_⟩
+  ext1 g
+  rw [TemperedDistribution.laplacian_apply_apply,
+    l2ToTemperedDistribution1D_apply_eq_inner_schwartzConj1D,
+    l2ToTemperedDistribution1D_apply_eq_inner_schwartzConj1D,
+    ← laplacian_schwartzConj1D]
+  let f := schwartzConj1D g
+  let gCore : continuumH2LaplacianPMap1D.domain :=
+    ⟨f.toLp 2 (volume : Measure ℝ), schwartz_toLp_mem_continuumH2Domain1D f⟩
+  have hvalue : continuumH2LaplacianPMap1D gCore = (Δ f).toLp 2 (volume : Measure ℝ) :=
+    continuumH2Laplacian1D_schwartz_toLp f
+  rw [← hvalue]
+  exact ((LinearPMap.adjoint_isFormalAdjoint (T := continuumH2LaplacianPMap1D)
+    continuumH2Domain1D_dense).symm gCore uAdj).symm
 
 /-- The free distributional Laplacian on `H²(ℝ)` is self-adjoint on physical `L²(ℝ, ℂ)`. -/
 theorem continuumH2LaplacianPMap1D_isSelfAdjoint :
