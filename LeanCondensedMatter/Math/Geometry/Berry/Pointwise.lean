@@ -424,18 +424,35 @@ theorem berryCurvature_swap (μ ν : κ) (n : ι) :
   rw [him]
   ring
 
-/-- The band-diagonal completeness term has zero imaginary part. It therefore does not contribute
-to Berry curvature. -/
-private theorem diagonal_innerProduct_im_eq_zero (μ ν : κ) (n : ι) :
-    (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis n) *
-      inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ν n)).im = 0 := by
-  have hre (ρ : κ) :
-      (inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ρ n)).re = 0 := by
-    simpa [berryConnection, Complex.mul_im] using
-      data.berryConnection_diagonal_im_eq_zero ρ n
-  have hμ : (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis n)).re = 0 := by
-    exact (inner_re_symm (𝕜 := ℂ) (data.eigenvectorDerivative μ n) (data.eigenbasis n)).trans (hre μ)
-  simp [Complex.mul_im, hμ, hre ν]
+/-- Exchanging the two bands conjugates the completeness term, so its imaginary
+part changes sign. This uses differentiated orthonormality, not energy denominators. -/
+private theorem curvatureInnerTerm_swap (μ ν : κ) (n m : ι) :
+    (inner ℂ (data.eigenvectorDerivative μ n) (data.eigenbasis m) *
+      inner ℂ (data.eigenbasis m) (data.eigenvectorDerivative ν n)).im =
+    -(inner ℂ (data.eigenvectorDerivative μ m) (data.eigenbasis n) *
+      inner ℂ (data.eigenbasis n) (data.eigenvectorDerivative ν m)).im := by
+  rw [← Complex.conj_im, map_mul, inner_conj_symm, inner_conj_symm,
+    eq_neg_of_add_eq_zero_left (data.differentiatedOrthonormality μ n m),
+    eq_neg_of_add_eq_zero_right (data.differentiatedOrthonormality ν m n), neg_mul_neg]
+
+/-- Local Berry-curvature sum rule (Xiao, Chang and Niu, arXiv:0907.2021, Eq. (1.14)).
+The sum is over the complete frame, not just occupied bands. No gap is needed
+once compatible pointwise derivative data are given. -/
+theorem sum_berryCurvature_eq_zero (μ ν : κ) :
+    ∑ n : ι, data.berryCurvature μ ν n = 0 := by
+  have h : ∑ n : ι, data.berryCurvature μ ν n = -∑ n : ι, data.berryCurvature μ ν n := by
+    have expand (n : ι) := data.eigenbasis.sum_inner_mul_inner
+      (data.eigenvectorDerivative μ n) (data.eigenvectorDerivative ν n)
+    simp_rw [berryCurvature, ← expand, Complex.im_sum, Finset.mul_sum]
+    conv_lhs => rw [Finset.sum_comm]
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro n _
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro m _
+    rw [data.curvatureInnerTerm_swap μ ν m n, mul_neg]
+  linarith
 
 /-- Force/Hamiltonian-derivative matrix-element representation of Berry curvature for a
 nondegenerate band.
@@ -463,8 +480,7 @@ theorem berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements [DecidableEq �
   by_cases hmn : m = n
   · subst m
     rw [ite_eq_left rfl]
-    rw [data.diagonal_innerProduct_im_eq_zero]
-    ring
+    linarith [data.curvatureInnerTerm_swap μ ν n n]
   · rw [ite_eq_right hmn]
     rw [neg_mul, ← mul_neg, ← Complex.conj_im, map_mul, inner_conj_symm,
       data.inner_eigenvectorDerivative_eq_div μ hmn (hnondegenerate m hmn),
