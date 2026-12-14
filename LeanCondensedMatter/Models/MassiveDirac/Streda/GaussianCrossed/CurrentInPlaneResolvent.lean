@@ -69,10 +69,8 @@ private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
     (Complex.continuous_ofReal.mul
       (continuous_polarFourierZerothAngularKernel.comp (by fun_prop)))]
   apply congrArg₂ (fun a b : ℂ => a - b)
-  · apply intervalIntegral.integral_congr
-    intro p _
-    ring
-  · apply intervalIntegral.integral_congr
+  all_goals
+    apply intervalIntegral.integral_congr
     intro p _
     ring
 
@@ -229,17 +227,12 @@ private theorem integral_cubic_resolvent_difference
       (2 * (p : ℂ) * K p * ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (R p - A p)) =
       2 * (v : ℂ) ^ 2 * factor * measure *
         ∫ p in (0 : ℝ)..b, (p : ℂ) ^ 3 * K p * (R p - A p) := by
-  calc
-    _ = measure * ∫ p in (0 : ℝ)..b,
-        (2 * (v : ℂ) ^ 2 * factor) * ((p : ℂ) ^ 3 * K p * (R p - A p)) := by
-      apply congrArg (fun z : ℂ => measure * z)
-      apply intervalIntegral.integral_congr
-      intro p _
-      change (2 * (p : ℂ) * K p * ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (R p - A p) =
-        (2 * (v : ℂ) ^ 2 * factor) * ((p : ℂ) ^ 3 * K p * (R p - A p))
-      push_cast
-      ring
-    _ = _ := by rw [intervalIntegral.integral_const_mul]; ring
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  dsimp only
+  push_cast
+  ring
 
 /-- Combine two scalar Hessian moment identities with a current difference. -/
 private theorem current_gap_eq_hessian_of_moments
@@ -396,20 +389,13 @@ private theorem integral_radial_cubic_weight
       2 * (p : ℂ) * (K p * ((D p)⁻¹ * (((v * p : ℝ) : ℂ) ^ 2) * factor))) =
       (2 * measure * (v : ℂ) ^ 2 * factor) *
         ∫ p in (0 : ℝ)..b, (p : ℂ) ^ 3 * K p * (d p)⁻¹ := by
-  calc
-    _ = measure * ∫ p in (0 : ℝ)..b,
-        (2 * (v : ℂ) ^ 2 * factor) * ((p : ℂ) ^ 3 * K p * (d p)⁻¹) := by
-      apply congrArg (fun z : ℂ => measure * z)
-      apply intervalIntegral.integral_congr
-      intro p _
-      change 2 * (p : ℂ) * (K p * ((D p)⁻¹ * (((v * p : ℝ) : ℂ) ^ 2) * factor)) =
-        (2 * (v : ℂ) ^ 2 * factor) * ((p : ℂ) ^ 3 * K p * (d p)⁻¹)
-      rw [hD p]
-      push_cast
-      ring
-    _ = _ := by
-      rw [intervalIntegral.integral_const_mul]
-      ring
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  dsimp only
+  rw [hD p]
+  push_cast
+  ring
 
 /-- The *physical* finite-broadening Gaussian-crossed K2 current is a
 nonconstant Bessel-weighted **real Lorentzian radial integral**. The
