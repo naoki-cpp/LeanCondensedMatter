@@ -12,6 +12,8 @@ import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.Analysis.Normed.Affine.MazurUlam
 import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.LinearAlgebra.Span.Basic
+import Mathlib.RingTheory.Finiteness.Defs
 
 /-!
 # Point groups of atomic configurations
@@ -80,15 +82,12 @@ theorem representation_injective (L : Submodule ℤ V)
     (hspan : Submodule.span ℝ (L : Set V) = ⊤) :
     Function.Injective (representation L) := by
   intro g h hgh
-  have heq : (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap =
-      (h : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap := by
-    apply LinearMap.ext_on hspan
-    intro x hx
-    exact congrArg Subtype.val (DFunLike.congr_fun hgh (⟨x, hx⟩ : L))
   apply Subtype.ext
-  apply LinearIsometryEquiv.ext
-  intro x
-  exact LinearMap.congr_fun heq x
+  apply LinearIsometryEquiv.toLinearEquiv_injective
+  apply LinearEquiv.toLinearMap_injective
+  apply LinearMap.ext_on hspan
+  intro x hx
+  exact congrArg Subtype.val (DFunLike.congr_fun hgh (⟨x, hx⟩ : L))
 
 /-- The point group of a spanning integral submodule is isomorphic to the
 image of its integral representation, without choosing a basis. -/
@@ -102,39 +101,26 @@ has only finitely many vectors of bounded norm. -/
 theorem finite_lattice_vectors_norm_le [FiniteDimensional ℝ V]
     (L : Submodule ℤ V) [DiscreteTopology L] (R : ℝ) :
     {x : L | ‖x‖ ≤ R}.Finite := by
-  have hClosed : IsClosed (L : Set V) := by
-    change IsClosed ((L.toAddSubgroup : AddSubgroup V) : Set V)
-    infer_instance
-  letI : ProperSpace L := ProperSpace.of_isClosed hClosed
-  have hCompact : IsCompact (Metric.closedBall (0 : L) R) :=
-    isCompact_closedBall (0 : L) R
-  have hFinite := hCompact.finite_of_discrete
-  simpa only [Metric.closedBall, Set.mem_ofPred_eq, dist_zero_right] using hFinite
+  let _ : ProperSpace L :=
+    ProperSpace.of_isClosed (s := (L.toAddSubgroup : Set V)) inferInstance
+  simpa only [Metric.closedBall, Set.mem_ofPred_eq, dist_zero_right] using
+    (isCompact_closedBall (0 : L) R).finite_of_discrete
 
-/-- The point group of a full discrete lattice is finite. An isometry is
-determined by the images of the finitely many basis vectors, each lying in
-a finite bounded subset of the lattice. This argument is independent of rank. -/
+/-- A full discrete lattice has finite point group. Each isometry is determined by
+the images of finitely many generators, each confined to a finite set by its norm. -/
 theorem finite [FiniteDimensional ℝ V]
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] :
     Finite (latticePointGroup L) := by
-  classical
-  letI : Module.Finite ℤ L := ZLattice.module_finite ℝ L
-  letI : Module.Free ℤ L := ZLattice.module_free ℝ L
-  let b := Module.Free.chooseBasis ℤ L
-  letI : Finite (Module.Free.ChooseBasisIndex ℤ L) := Module.Finite.finite_basis b
-  letI (i : Module.Free.ChooseBasisIndex ℤ L) : Finite {x : L // ‖x‖ ≤ ‖b i‖} :=
-    Set.finite_coe_iff.mpr (finite_lattice_vectors_norm_le L ‖b i‖)
-  let f : latticePointGroup L → (i : Module.Free.ChooseBasisIndex ℤ L) →
-      {x : L // ‖x‖ ≤ ‖b i‖} :=
-    fun g i => ⟨restrict L g (b i), by
-      change ‖(g : V ≃ₗᵢ[ℝ] V) (↑(b i) : V)‖ ≤ ‖(↑(b i) : V)‖
-      rw [(g : V ≃ₗᵢ[ℝ] V).norm_map]⟩
+  obtain ⟨n, v, hv⟩ := (ZLattice.module_finite ℝ L).exists_fin
+  let finiteImages (i : Fin n) : Finite {x : L // ‖x‖ ≤ ‖v i‖} :=
+    Set.finite_coe_iff.mpr (finite_lattice_vectors_norm_le L ‖v i‖)
+  let f (g : latticePointGroup L) (i : Fin n) : {x : L // ‖x‖ ≤ ‖v i‖} :=
+    ⟨representation L g (v i), ((g : V ≃ₗᵢ[ℝ] V).norm_map (v i)).le⟩
   apply Finite.of_injective f
   intro g h hgh
   apply representation_injective L (IsZLattice.span_top (K := ℝ) (L := L))
-  apply b.ext'
-  intro i
-  exact congrArg Subtype.val (congrFun hgh i)
+  apply LinearEquiv.toLinearMap_injective
+  exact LinearMap.ext_on_range hv fun i => congrArg Subtype.val (congrFun hgh i)
 
 end latticePointGroup
 
