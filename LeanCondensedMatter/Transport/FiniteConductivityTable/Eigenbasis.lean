@@ -52,9 +52,9 @@ theorem finiteConductivityTableValue_ofEigenbasis
   rw [finiteLehmannTableResponse_ofEigenbasis]
 
 /-- At positive switching rate the normalized infinite-observation-time response
-of any channel in a finite eigenbasis state is exactly its scalar conductivity
-table evaluation (the finite Kubo–Greenwood representation).
-No current realization or particle statistics enters the identity. -/
+of any channel in a finite eigenbasis state is the Lehmann response plus the
+explicit contact, with the same normalization. No static subtraction or
+current realization is required. -/
 theorem infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable
     [Fintype ι]
     (volume : PositiveVolume)
@@ -178,7 +178,7 @@ theorem displacement_staticLehmann_add_contact_eq_zero
     eigenbasisLehmannSeries system data channel.measured B 0 0 +
       eigenbasisNormalizedFunctional system data channel.observableVariation = 0 := by
   intro channel
-  letI := Fintype.ofFinite ι
+  let := Fintype.ofFinite ι
   have hη : Tendsto (fun η : ℝ => (η : ℂ)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
     simpa using (Complex.continuous_ofReal.continuousWithinAt
       (s := Set.Ioi 0) (x := 0)).tendsto
@@ -187,13 +187,8 @@ theorem displacement_staticLehmann_add_contact_eq_zero
         (𝓝 (eigenbasisLehmannSeries system data A B 0 0)) := by
     have hreg := analyticAt_finiteLehmannTableComplexEnergyResponse
       (finiteLehmannTableOfEigenbasis system data A B) 0 (by
-        intro m n
-        by_cases h : data.energy m = data.energy n
-        · exact Or.inl (hdeg m n h)
-        · right
-          rw [add_zero]
-          change ((data.energy m - data.energy n : ℝ) : ℂ) ≠ 0
-          exact_mod_cast sub_ne_zero.mpr h)
+        simp only [add_zero, ne_eq, Complex.ofReal_eq_zero, sub_eq_zero]
+        exact fun m n => or_not_of_imp (hdeg m n))
     have hz := (hη.const_mul (system.hbar : ℂ)).const_mul Complex.I
     simp only [mul_zero] at hz
     change Tendsto (fun η => eigenbasisLehmannSeries system data A B 0 η) _ _
@@ -220,10 +215,9 @@ theorem displacement_staticLehmann_add_contact_eq_zero
     Complex.ofReal_zero, mul_zero, zero_sub, neg_neg] at h
   exact h
 
-/-- The physical finite-eigenbasis channel conductivity admits the exact static-subtracted
-Lehmann representation. The leftover static response, including the actual contact, is
-kept explicit. Equal probabilities on degenerate energy levels suffice; no trace-level
-Bastin identity or Ward identity is assumed. -/
+/-- The finite-eigenbasis conductivity splits into a Kubo–Greenwood-type sum
+and a static residual including the actual contact. Equal probabilities on degenerate
+energy levels suffice; no trace-level Bastin identity or Ward identity is assumed. -/
 theorem infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann
     [Fintype ι] (volume : PositiveVolume) (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι)
@@ -245,15 +239,10 @@ theorem infiniteTimeAdiabaticResponse_conductivity_eq_subtractedLehmann
       (eigenbasisLehmannSeries system data channel.measured channel.source 0 0 +
         eigenbasisNormalizedFunctional system data channel.observableVariation) *
         finiteVolumeConductivityNormalization volume ω η := by
-  rw [infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable volume system data channel ω η hη]
-  rw [finiteConductivityTableValue_eq_subtractedLehmann volume system.hbar ω η
-    (finiteConductivityTableOfEigenbasis system data channel) system.hbar_pos hη hdeg]
-  change _ + (finiteLehmannTableResponse system.hbar 0 0
-      (finiteLehmannTableOfEigenbasis system data channel.measured channel.source) +
-        eigenbasisNormalizedFunctional system data channel.observableVariation) *
-      finiteVolumeConductivityNormalization volume ω η = _
-  rw [finiteLehmannTableResponse_ofEigenbasis]
-  simp only [finiteConductivityTableOfEigenbasis, finiteLehmannTableOfEigenbasis]
+  rw [infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable volume system data channel ω η hη,
+    ← finiteLehmannTableResponse_ofEigenbasis]
+  exact finiteConductivityTableValue_eq_subtractedLehmann volume system.hbar ω η
+    (finiteConductivityTableOfEigenbasis system data channel) system.hbar_pos hη hdeg
 
 end
 end QuantumTheory.Transport
