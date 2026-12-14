@@ -55,9 +55,7 @@ theorem currentOperator_eq_charge_smul_velocityOperator
     (params : Parameters) (direction : Fin 2) (px py : ℝ) :
     currentOperator params direction px py =
       (((params.signedCharge : ℝ) : ℂ)) • velocityOperator params direction px py := by
-  unfold currentOperator velocityOperator currentComponent
-  push_cast
-  module
+  simp only [currentOperator, velocityOperator, currentComponent, Complex.ofReal_mul, mul_smul]
 
 /-- For a uniform vector potential in direction `i`, the current vertex is
 `−∂ H(p − q A eᵢ) / ∂A` at zero field, with signed charge `q`. This is the one-band
@@ -93,9 +91,7 @@ theorem UsesCanonicalMomentumMeasure.mul_two_pi_eq_fullAngleMomentumMeasurePrefa
     {params : Parameters} (hmeasure : UsesCanonicalMomentumMeasure params) :
     params.momentumMeasureNormalization * (2 * Real.pi) =
       fullAngleMomentumMeasurePrefactor params.hbar := by
-  rw [hmeasure]
-  unfold fullAngleMomentumMeasurePrefactor
-  ring
+  rw [hmeasure, mul_comm, fullAngleMomentumMeasurePrefactor]
 
 /-- Radial current scale before angular projection, routed through the model's named current
 component rather than reconstructing the charge/velocity normalization in the response layer. -/
@@ -106,8 +102,7 @@ def radialCurrentScale (params : Parameters) (p : ℝ) : ℝ :=
 theorem radialCurrentScale_eq (params : Parameters) (p : ℝ) :
     radialCurrentScale params p =
       params.signedCharge * p / params.effectiveMass := by
-  simp [radialCurrentScale, currentComponent, velocityComponent, momentumComponent]
-  ring
+  simp [radialCurrentScale, currentComponent, velocityComponent, momentumComponent, mul_div_assoc]
 
 /-- On a polar momentum circle, every Cartesian current component is the named radial current scale
 times the corresponding sine/cosine factor. This pins the angular reduction to the model current
@@ -216,8 +211,7 @@ theorem finiteCutoffConductivityTensor_component
 theorem finiteCutoffResponseComponent_eq_zero_of_ne
     (params : Parameters) (measured source : Fin 2) (hne : measured ≠ source) :
     finiteCutoffResponseComponent params measured source = 0 := by
-  unfold finiteCutoffResponseComponent finiteBroadeningRadialKernel
-  simp [angularIntegratedCurrentProduct_eq, hne]
+  simp [finiteCutoffResponseComponent, finiteBroadeningRadialKernel, angularIntegratedCurrentProduct_eq, hne]
 
 /-- Under the explicit off-diagonal hypothesis, the normalized conductivity component vanishes. -/
 theorem finiteCutoffConductivityComponent_eq_zero_of_ne
@@ -231,8 +225,7 @@ vanishes. -/
 theorem finiteCutoffConductivityTensor_hallComponent_eq_zero_of_ne
     (params : Parameters) (i j : Fin 2) (hne : i ≠ j) :
     (finiteCutoffConductivityTensor params).hallComponent i j = 0 := by
-  rw [ConductivityTensor.hallComponent]
-  simp [finiteCutoffConductivityComponent_eq_zero_of_ne params i j hne,
+  simp [ConductivityTensor.hallComponent, finiteCutoffConductivityComponent_eq_zero_of_ne params i j hne,
     finiteCutoffConductivityComponent_eq_zero_of_ne params j i (Ne.symm hne)]
 
 /-- Finite broadening interpreted as a transport lifetime through the linewidth convention
