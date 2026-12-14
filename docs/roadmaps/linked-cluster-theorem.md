@@ -26,10 +26,8 @@ with the sum of connected `n`-vertex quartic Wick-diagram amplitudes.
 The statistics-independent formal core has two kernel-checked routes. The inversion route is
 `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution`; the independent replica route is
 `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica`. The replica theorem
-takes a unit-constant formal power series, a multiplicative connected decomposition, and equality
-of the bundled factorial-normalized moment function with the normalized object moment, then
-identifies the formal-log coefficient with the connected contribution using only the forward moment
-decomposition.
+uses only the forward moment decomposition and gives the result for nonempty support. The
+inversion theorem also covers empty support, where the connected contribution is zero.
 The canonical fermionic theorem consumes this replica route; its model-specific obligation is the
 Dyson-moment/Wick-diagram identification, packaged once as
 `dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment` in
@@ -96,9 +94,12 @@ Thus the analogous higher-point quotient is not generally a connected correlatio
 
 Both generic endpoints consume the same pointwise moment identity:
 `PowerSeries.egfCoeff Z S.card = W.objectMoment S` for every finite set `S`, with `Z` of
-constant coefficient one. The inversion route extracts connected data by finite-set cumulant
-inversion, while the replica route uses the forward coefficient identity directly. Both routes identify the
-same formal-log coefficient with the connected-object contribution.
+constant coefficient one. For `n = S.card`, these exponential generating function (EGF)
+coefficients are `mₙ = n! [Xⁿ] Z`. The connected contribution is `κₙ = n! [Xⁿ] log Z`, not
+the ordinary coefficient of the logarithm. The inversion route uses classical cumulants
+over all set partitions via `Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment`; the replica
+route uses the forward identity directly. See [Arizmendi et al.](https://arxiv.org/pdf/1408.2977#page=6),
+(2.3), (2.10) and item (1) after (2.12).
 
 `Finpartition.IsIndependentAcross` and the associated cumulant-vanishing results apply to
 moment functions over a commutative ring; no choice of quantum ensemble or Wick/Gaussian property
@@ -141,10 +142,11 @@ contribution from the coefficient linear in `N`. Replica colourings give the com
 interpretation of the factor `N^(number of blocks)`.
 
 On the formal-power-series side, `PowerSeries.replicaCoeffPolynomial` is the fixed-order
-replica-count polynomial. Its evaluation at a natural replica number reproduces the corresponding
-factorial-normalized coefficient of a power, and
-`PowerSeries.replicaCoeffPolynomial_coeff_one` identifies its linear replica coefficient with the
-same-order coefficient of `logOf`.
+replica-count polynomial. At order `m`, evaluation at a natural replica count `N` gives
+`PowerSeries.egfCoeff (Z ^ N) m`. The coefficient linear in the replica count is
+`PowerSeries.egfCoeff (logOf Z) m` by `PowerSeries.replicaCoeffPolynomial_coeff_one`.
+This is the fixed-order polynomial analogue of [White, §3, (33)–(34)](https://arxiv.org/pdf/1507.02167#page=17);
+no analytic continuation in `N` is required.
 
 `Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial` identifies the power-series and
 finite-set replica polynomials under the forward moment hypothesis, and
