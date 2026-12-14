@@ -169,10 +169,13 @@ and does not constitute a fixed-number canonical state.
 `grandCanonicalTimedFieldPairContraction ε β μ` uses the generic finite Gibbs functional
 at effective dispersion `ε - μ` with physical imaginary-time fields at `ε`. Existing
 diagrammatic consumers explicitly choose `μ = 0` at these endpoints.
-The finite `Fermionic.grandCanonicalFreeGreenFunction ε β μ` instead uses the generic
-`Common.finiteGibbsExpectation` at `Common.grandCanonicalEnergy ε μ`;
-its imaginary-time field evolution uses physical energies `ε`, while its
-Fermi–Dirac factors depend on `ε - μ`.
+In `Fermionic.grandCanonicalFreeGreenFunction ε β μ`, **grand-canonical** describes the
+state, not the generator of imaginary-time translations. The free propagator is
+`G₀ᴴ(Δτ) = exp(−μ Δτ) G₀ᴷ(Δτ)`, where `K = H − μN` and `Δτ = τ − τ′`.
+For `−β < Δτ < 0`, antiperiodicity of `G₀ᴷ` means that
+`G₀ᴴ(Δτ + β) = −exp(−βμ) G₀ᴴ(Δτ)`. The two factors cancel in a neutral
+bubble, not in a single charged line. See [Sasagawa and Tanaka, Eqs. (4), (14)–(15)
+and (25)](https://arxiv.org/pdf/1105.1423#page=3), translated to `τ = it`.
 The one-body endpoint `finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization`
 instead takes explicit `μ` and evaluates the generic eigenbasis Gibbs state at
 `Common.grandCanonicalEnergy ε μ`. Its finite mean-energy consumer passes `μ = 0`
