@@ -28,33 +28,24 @@ def createVector : EuclideanSpace ℂ Mode →ₗ[ℂ] Module.End ℂ (FockSpace
   map_smul' c v := by simp [Finset.smul_sum, smul_smul]
 
 /-- Annihilation in a one-particle vector, conjugate-linear in that vector. -/
-def annihilateVector (v : EuclideanSpace ℂ Mode) : Module.End ℂ (FockSpace Mode) :=
-  ∑ i, star (v i) • annihilate i
+def annihilateVector : EuclideanSpace ℂ Mode →ₗ⋆[ℂ] Module.End ℂ (FockSpace Mode) where
+  toFun v := ∑ i, star (v i) • annihilate i
+  map_add' v w := by simp [add_smul, Finset.sum_add_distrib]
+  map_smul' c v := by simp [Finset.smul_sum, smul_smul]
 
 theorem comm_annihilateVector_createVector (v w : EuclideanSpace ℂ Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (annihilateVector v) (createVector w) =
       inner ℂ v w • LinearMap.id := by
-  classical
-  change ScalarExchange.qCommutator (1 : ℂ)
-    (∑ i, star (v i) • annihilate i) (∑ j, w j • create j) = _
-  simp_rw [LinearMap.map_sum₂, map_sum]
-  simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_annihilate_create]
-  simp [PiLp.inner_apply, RCLike.inner_apply, mul_comm, Finset.sum_smul]
+  simp [annihilateVector, createVector, smul_smul, comm_annihilate_create,
+    PiLp.inner_apply, RCLike.inner_apply, Finset.sum_smul]
 
 theorem comm_createVector_createVector (v w : EuclideanSpace ℂ Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (createVector v) (createVector w) = 0 := by
-  change ScalarExchange.qCommutator (1 : ℂ)
-    (∑ i, v i • create i) (∑ j, w j • create j) = 0
-  simp_rw [LinearMap.map_sum₂, map_sum]
-  simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_create_create]
-  simp
+  simp [createVector, comm_create_create]
 
 theorem comm_annihilateVector_annihilateVector (v w : EuclideanSpace ℂ Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (annihilateVector v) (annihilateVector w) = 0 := by
-  rw [annihilateVector, annihilateVector]
-  simp_rw [LinearMap.map_sum₂, map_sum]
-  simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_annihilate_annihilate]
-  simp
+  simp [annihilateVector, comm_annihilate_annihilate]
 
 /-- Additive second quantization `dΓ(T) = ∑ᵢⱼ Tᵢⱼ aᵢ† aⱼ` on algebraic Fock space.
 This is not the multiplicative lift `Γ(T)` acting by tensor powers. -/
