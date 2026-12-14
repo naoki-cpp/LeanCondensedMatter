@@ -77,21 +77,13 @@ theorem preconnected_iff_hasNoVacuumComponent_and_allExternalVerticesConnected
   · intro h
     exact ⟨hasNoVacuumComponent_of_preconnected G h, fun _ _ => h _ _⟩
   · rintro ⟨hVacuum, hExternal⟩
+    have cover : ∀ x : External ⊕ Internal, ∃ a : External, G.Reachable (Sum.inl a) x
+      | .inl a => ⟨a, .refl _⟩
+      | .inr v => hVacuum v
     intro x y
-    cases x with
-    | inl a =>
-        cases y with
-        | inl b => exact hExternal a b
-        | inr v =>
-            obtain ⟨b, hb⟩ := hVacuum v
-            exact (hExternal a b).trans hb
-    | inr v =>
-        obtain ⟨a, ha⟩ := hVacuum v
-        cases y with
-        | inl b => exact ha.symm.trans (hExternal a b)
-        | inr w =>
-            obtain ⟨b, hb⟩ := hVacuum w
-            exact ha.symm.trans ((hExternal a b).trans hb)
+    obtain ⟨a, ha⟩ := cover x
+    obtain ⟨b, hb⟩ := cover y
+    exact ha.symm.trans ((hExternal a b).trans hb)
 
 /-- External connectivity alone can be expressed using any distinguished
 external vertex as an anchor, without reference to vacuum components. -/
@@ -120,15 +112,8 @@ theorem pairing_isSplit_of_externalComponent
   intro i
   let leg := split (Sum.inl i)
   have hmeet := (hleft leg).1 ⟨i, rfl⟩
-  have hblock :
-      (P.vertexGraph vertex).componentBlock (vertex leg) =
-        (P.vertexGraph vertex).componentBlock (vertex (P.partner leg)) :=
-    P.vertexGraph_componentBlock_partner vertex leg
-  have hpartner : ComponentMeetsExternal
-      ((P.vertexGraph vertex).componentBlock (vertex (P.partner leg))) := by
-    rw [← hblock]
-    exact hmeet
-  obtain ⟨j, hj⟩ := (hleft (P.partner leg)).2 hpartner
+  rw [P.vertexGraph_componentBlock_partner vertex leg] at hmeet
+  obtain ⟨j, hj⟩ := (hleft (P.partner leg)).2 hmeet
   exact ⟨j, hj.symm⟩
 
 section SupportedInteraction
@@ -269,42 +254,23 @@ theorem allExternalVerticesConnected_iff_externalComponentPartition_parts_eq_sin
       (externalComponentPartition G).parts =
         {(Finset.univ : Finset External)} := by
   classical
-  let a : External := Classical.choice inferInstance
+  have hmem (a : External) := (externalComponentPartition G).part_mem.2 (Finset.mem_univ a)
   constructor
   · intro h
-    have hPart : (externalComponentPartition G).part a =
-        (Finset.univ : Finset External) := by
+    have hpart (a : External) : (externalComponentPartition G).part a = Finset.univ := by
       ext b
-      simp only [Finset.mem_univ, iff_true]
-      exact (mem_externalComponentPartition_part G a b).2 (h a b)
-    ext B
-    constructor
-    · intro hB
-      obtain ⟨b, -, hb⟩ :=
-        (externalComponentPartition G).part_surjOn hB
-      apply Finset.mem_singleton.mpr
-      rw [← hb]
-      ext e
-      simp only [Finset.mem_univ, iff_true]
-      exact (mem_externalComponentPartition_part G b e).2 (h b e)
-    · intro hB
-      have hEq : B = (Finset.univ : Finset External) :=
-        Finset.mem_singleton.mp hB
-      rw [hEq.trans hPart.symm]
-      exact (externalComponentPartition G).part_mem.2 (Finset.mem_univ a)
+      simp only [mem_externalComponentPartition_part, Finset.mem_univ, iff_true]
+      exact h a b
+    apply Finset.eq_singleton_iff_unique_mem.2
+    refine ⟨?_, fun B hB => ?_⟩
+    · let a : External := Classical.choice inferInstance
+      simpa only [hpart] using hmem a
+    · obtain ⟨b, -, rfl⟩ := (externalComponentPartition G).part_surjOn hB
+      exact hpart b
   · intro h a b
-    have hPart :
-        (externalComponentPartition G).part a =
-          (Finset.univ : Finset External) := by
-      have hMem :
-          (externalComponentPartition G).part a ∈
-            (externalComponentPartition G).parts :=
-        (externalComponentPartition G).part_mem.2 (Finset.mem_univ a)
-      rw [h] at hMem
-      exact Finset.mem_singleton.mp hMem
-    apply (mem_externalComponentPartition_part G a b).1
-    rw [hPart]
-    exact Finset.mem_univ b
+    have ha := hmem a
+    rw [h, Finset.mem_singleton] at ha
+    exact (mem_externalComponentPartition_part G a b).1 (ha.symm ▸ Finset.mem_univ b)
 
 /-- A nonempty external sector is mutually connected precisely when its
 external-component partition has one block. This is the graph-level

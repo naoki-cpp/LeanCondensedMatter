@@ -893,6 +893,54 @@ private theorem externalInsertionMixedEventShuffle_slotEquiv {E n : ℕ}
   apply atomic.injective
   rw [Equiv.apply_symm_apply, ← he, Equiv.symm_apply_apply]
 
+private theorem externalInsertionMixedEventShuffle_position
+    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (a : ExternalInsertionTimedEvent E n) (p : Fin (externalInsertionEventBlockSize E n a)) :
+    (externalInsertionMixedEventShuffle externalTime σ).slotEquiv ⟨a, p⟩ =
+      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+        (externalInsertionEventBlockLegEquiv E n ⟨a, p⟩) := by
+  rw [externalInsertionMixedEventShuffle_slotEquiv]
+  rfl
+
+private theorem externalInsertionMixedEventShuffle_compare
+    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (a b : ExternalInsertionTimedEvent E n) (hab : a ≠ b)
+    (p : Fin (externalInsertionEventBlockSize E n a))
+    (q : Fin (externalInsertionEventBlockSize E n b)) :
+    (externalInsertionMixedEventShuffle externalTime σ).slotEquiv ⟨a, p⟩ <
+      (externalInsertionMixedEventShuffle externalTime σ).slotEquiv ⟨b, q⟩ ↔
+      (externalInsertionMixedEventOrder externalTime σ).symm a <
+        (externalInsertionMixedEventOrder externalTime σ).symm b :=
+  externalInsertionEventShuffleOfOrder_lt_iff
+    (externalInsertionEventBlockSize E n)
+    (externalInsertionMixedEventOrder externalTime σ) _ a b hab p q
+
+/-- Relative mixed positions of distinct events do not depend on their
+local atomic leg indices. -/
+theorem externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
+    {E n : ℕ} (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (v : Fin n) (a : OrderedExternalInsertionLeg E n)
+    (hne : ∀ l : Fin 4, a ≠ Sum.inr (⟨v, Finset.mem_univ v⟩, l))
+    (k l : Fin 4) :
+    (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+      (Sum.inr (⟨v, Finset.mem_univ v⟩, k)) <
+        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a) ↔
+    (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+      (Sum.inr (⟨v, Finset.mem_univ v⟩, l)) <
+        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a) := by
+  obtain ⟨⟨event, p⟩, rfl⟩ := (externalInsertionEventBlockLegEquiv E n).surjective a
+  have hne' : (Sum.inr v : ExternalInsertionTimedEvent E n) ≠ event := by
+    intro h
+    subst event
+    exact hne p rfl
+  have h₁ := externalInsertionMixedEventShuffle_compare externalTime σ
+    (Sum.inr v) event hne' k p
+  have h₂ := externalInsertionMixedEventShuffle_compare externalTime σ
+    (Sum.inr v) event hne' l p
+  rw [externalInsertionMixedEventShuffle_position,
+    externalInsertionMixedEventShuffle_position] at h₁ h₂
+  exact h₁.trans h₂.symm
+
 /-- The full mixed atomic permutation has the sign of the inversions among
 the one-legged external events alone. Interactions contribute four consecutive
 legs each, so every inversion involving an interaction block is even. This

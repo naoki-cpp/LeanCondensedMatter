@@ -22,14 +22,12 @@ orbits. Differentiability is an explicit hypothesis; the totalized derivative
 does not itself establish the existence of a physical generator.
 
 The scaled derivative identities are imported from `InfinitesimalGenerator`;
-the commutator follows directly from bilinearity of the Lie bracket.
+the commutator follows directly from bilinearity of matrix multiplication.
 -/
 
 namespace QuantumTheory
 
 section Cartesian
-
-attribute [local instance 100] LieRing.ofAssociativeRing
 
 open scoped Matrix
 
@@ -47,10 +45,7 @@ theorem crossProduct_matrix_commutator {R : Type*} [CommRing R] (a b : Fin 3 →
       LinearMap.toMatrix' (crossProduct b) * LinearMap.toMatrix' (crossProduct a) =
         LinearMap.toMatrix' (crossProduct (crossProduct a b)) := by
   rw [← LinearMap.toMatrix'_mul, ← LinearMap.toMatrix'_mul, ← map_sub]
-  apply congrArg (fun F : (Fin 3 → R) →ₗ[R] Fin 3 → R => LinearMap.toMatrix' F)
-  apply LinearMap.ext
-  intro v
-  exact (cross_cross a b v).symm
+  exact congrArg LinearMap.toMatrix' (LinearMap.ext fun v => (cross_cross a b v).symm)
 
 /-- Skewness of the cross-product action, independent of the choice of axis. -/
 theorem crossProduct_matrix_transpose {R : Type*} [CommRing R] (a : Fin 3 → R) :
@@ -162,13 +157,9 @@ theorem cartesianAngularMomentum_commutator (ℏ : ℝ) (axis : Fin 3) :
     cartesianAngularMomentum ℏ axis * cartesianAngularMomentum ℏ (axis + 1) -
       cartesianAngularMomentum ℏ (axis + 1) * cartesianAngularMomentum ℏ axis =
         (Complex.I * (ℏ : ℂ)) • cartesianAngularMomentum ℏ (axis + 2) := by
-  let G := cartesianRotationGenerator (R := ℂ)
-  have h : ⁅G axis, G (axis + 1)⁆ = G (axis + 2) :=
-    cartesianRotationGenerator_commutator axis
-  change ⁅(Complex.I * (ℏ : ℂ)) • G axis,
-    (Complex.I * (ℏ : ℂ)) • G (axis + 1)⁆ =
-      (Complex.I * (ℏ : ℂ)) • ((Complex.I * (ℏ : ℂ)) • G (axis + 2))
-  rw [smul_lie, lie_smul, h]
+  unfold cartesianAngularMomentum
+  rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul,
+    ← smul_sub, ← smul_sub, cartesianRotationGenerator_commutator]
 
 /-- The dimensionless orbital observable on the real p_x,p_y plane is
 the restriction of the full-angle vector rotation, not the spinor generator
@@ -188,9 +179,7 @@ theorem planarOrbitalMatrix_eq_rotationGenerator (i j : Fin 2) :
     planarOrbitalMatrix i j =
       (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun t => cartesianRotation 2 t i.castSucc j.castSucc) 0 := by
   rw [← cartesianAngularMomentum_eq_rotationGenerator]
-  change Complex.I * cartesianRotationGenerator (R := ℂ) 2 i.castSucc j.castSucc =
-    (Complex.I * ((1 : ℝ) : ℂ)) * cartesianRotationGenerator (R := ℂ) 2 i.castSucc j.castSucc
-  simp
+  simp [planarOrbitalMatrix, cartesianAngularMomentum]
 
 /-! ## Quadrupolar directions of the Cartesian three-orbital representation
 

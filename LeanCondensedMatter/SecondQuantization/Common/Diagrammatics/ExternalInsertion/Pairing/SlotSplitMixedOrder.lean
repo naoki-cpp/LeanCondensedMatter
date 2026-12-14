@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInser
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 
 set_option linter.style.header false
 
@@ -58,6 +59,50 @@ theorem externalInsertionSlotLegSplitting_right_orderedMixedPosition
   rw [Equiv.apply_symm_apply, externalInsertionSlotLegSplitting_orderedRight_apply,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
   rfl
+
+/-- Every vacuum event contributes an even number of inter-sector inversions,
+regardless of the times or order of the other events. -/
+theorem externalInsertionMixedSlotLegSplitting_inversions_mod_two
+    {E n : ℕ} (T : Finset (Fin n))
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    let S := (Finset.univ : Finset (Fin n)) \ T
+    let split := externalInsertionMixedSlotLegSplitting T externalTime σ
+    (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : Fin (2 * (2 * S.card)),
+      if split (Sum.inr j) < split (Sum.inl i) then 1 else 0) % 2 = 0 := by
+  classical
+  intro S split
+  apply Nat.mod_eq_zero_of_dvd
+  refine Finset.dvd_sum fun i _ => ?_
+  rw [← Equiv.sum_comp (FiniteIndex.evenBlockEquiv 2 S.card).symm]
+  refine Fintype.dvd_sum_equiv_sigma_of_dvd_card
+    (Equiv.sigmaEquivProd (Fin S.card) (Fin 4)).symm _ ?_ (fun _ => by decide)
+  rintro ⟨w, k⟩ ⟨w', l⟩ heq
+  change w = w' at heq
+  subst w'
+  let v := ((S.orderIsoOfFin rfl).toEquiv w).1
+  let atomic := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ
+  let a := atomic (split (Sum.inl i))
+  have hpos (q : Fin 4) :
+      split (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, q))) =
+        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+          (Sum.inr (⟨v, Finset.mem_univ v⟩, q)) := by
+    simpa only [split, S, v, Equiv.apply_symm_apply] using
+      (externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ
+        ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, q)))
+  have ha : externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a =
+      split (Sum.inl i) := atomic.symm_apply_apply _
+  have hne (q : Fin 4) : a ≠ Sum.inr (⟨v, Finset.mem_univ v⟩, q) := by
+    intro h
+    have hp := congrArg (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ) h
+    rw [ha, ← hpos q] at hp
+    cases split.injective hp
+  change (if split (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, k))) <
+      split (Sum.inl i) then (1 : ℕ) else 0) =
+    (if split (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, l))) <
+      split (Sum.inl i) then 1 else 0)
+  rw [hpos k, hpos l, ← ha]
+  simp only [externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
+    externalTime σ v a hne k l]
 
 /-- If the standalone vacuum-only mixed ordering preserves the flattened quartic-leg
 order, its embedding into the full mixed-time family also preserves that order.

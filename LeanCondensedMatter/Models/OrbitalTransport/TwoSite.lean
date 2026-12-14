@@ -262,21 +262,9 @@ private noncomputable def timeReversal : OneParticleSpace ≃ₗᵢ⋆[ℂ] OneP
   toLinearEquiv :=
     { toFun := fun x => WithLp.toLp 2 (fun i => star (x i))
       invFun := fun x => WithLp.toLp 2 (fun i => star (x i))
-      left_inv := by
-        intro x
-        apply PiLp.ext
-        intro i
-        exact star_star (x i)
-      right_inv := by
-        intro x
-        apply PiLp.ext
-        intro i
-        exact star_star (x i)
-      map_add' := by
-        intro x y
-        apply PiLp.ext
-        intro i
-        exact star_add (x i) (y i)
+      left_inv := fun x => PiLp.ext fun i => star_star (x i)
+      right_inv := fun x => PiLp.ext fun i => star_star (x i)
+      map_add' := fun x y => PiLp.ext fun i => star_add (x i) (y i)
       map_smul' := by
         intro c x
         apply PiLp.ext
@@ -319,42 +307,28 @@ private theorem hamiltonian_reverse (Δ t : ℝ) :
   intro i j
   fin_cases i <;> fin_cases j <;> simp [hamiltonian, crystalField, hopping]
 
+private def displacementMatrix (i : Fin 2) : OrbitalMatrix :=
+  if i = 0 then chargeProjectorZero else localOrbitalMoment 0
+
 private noncomputable def displacement (i : Fin 2) : Observable OneParticleSpace :=
-  if i = 0 then
-    ⟨(Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) chargeProjectorZero, by
-      apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
-        OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
-      apply Matrix.IsHermitian.isSelfAdjoint
-      apply Matrix.IsHermitian.ext
-      intro a b
-      fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]⟩
-  else
-    ⟨(Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (localOrbitalMoment 0), by
-      apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
-        OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
-      apply Matrix.IsHermitian.isSelfAdjoint
-      apply Matrix.IsHermitian.ext
-      intro a b
-      fin_cases a <;> fin_cases b <;> simp [localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
-      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY, InternalSpace.pauliY]⟩
+  ⟨(Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (displacementMatrix i), by
+    apply IsSelfAdjoint.map (Matrix.toEuclideanCLM :
+      OrbitalMatrix ≃⋆ₐ[ℂ] (OneParticleSpace →L[ℂ] OneParticleSpace))
+    apply Matrix.IsHermitian.isSelfAdjoint
+    apply Matrix.IsHermitian.ext
+    intro a b
+    fin_cases i <;> fin_cases a <;> fin_cases b <;>
+      simp [displacementMatrix, chargeProjectorZero, localOrbitalMoment_entries]⟩
 
 private theorem displacement_reverse (i : Fin 2) :
     timeReversal.conjugateOperator (displacement i).1 =
       Complex.ofReal (if i = 0 then (1 : ℝ) else -1) • (displacement i).1 := by
-  fin_cases i
-  · have h : timeReversal.conjugateOperator ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) chargeProjectorZero) =
-        (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) chargeProjectorZero := by
-      apply conjugate_matrixOperator
-      intro a b
-      fin_cases a <;> fin_cases b <;> simp [chargeProjectorZero]
-    simpa [displacement] using h
-  · have h : timeReversal.conjugateOperator ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (localOrbitalMoment 0)) =
-        (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℂ)) (-(localOrbitalMoment 0)) := by
-      apply conjugate_matrixOperator
-      intro a b
-      fin_cases a <;> fin_cases b <;> simp [localOrbitalMoment_apply, siteOrbitalBasis, finProdFinEquiv,
-      Fin.divNat, Fin.modNat, QuantumTheory.planarOrbitalMatrix_eq_pauliY, InternalSpace.pauliY]
-    simpa [displacement] using h
+  unfold displacement
+  rw [← map_smul]
+  apply conjugate_matrixOperator
+  intro a b
+  fin_cases i <;> fin_cases a <;> fin_cases b <;>
+    simp [displacementMatrix, chargeProjectorZero, localOrbitalMoment_entries]
 
 /-- Stationarity and antiunitary invariance of the finite Gibbs density
 follow from the energy eigenvector identities, including degeneracies.

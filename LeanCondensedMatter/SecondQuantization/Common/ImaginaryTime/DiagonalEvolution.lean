@@ -154,15 +154,9 @@ theorem matrixCoeff_heisenbergEvolve (energy : Config → ℝ) (τ : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (m n : Config) :
     matrixCoeff (heisenbergEvolve energy τ A) m n =
       Complex.exp ((τ * (energy m - energy n) : ℝ) : ℂ) * matrixCoeff A m n := by
-  rw [heisenbergEvolve_eq_comp, matrixCoeff]
-  change ((Finsupp.diagonalOperator (fun c : Config => Complex.exp ((τ * energy c : ℝ) : ℂ)) *
-    (A * Finsupp.diagonalOperator (fun c : Config => Complex.exp (((-τ) * energy c : ℝ) : ℂ)))) :
-      (Config →₀ ℂ) →ₗ[ℂ] (Config →₀ ℂ)) (Finsupp.single n 1) m =
-    Complex.exp ((τ * (energy m - energy n) : ℝ) : ℂ) * A (Finsupp.single n 1) m
-  rw [Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply, ← Complex.exp_add]
-  congr 2
-  push_cast
-  ring
+  simp only [heisenbergEvolve_eq_comp, matrixCoeff, basisState, diagonalEvolution,
+    Finsupp.diagonalOperator_mul_mul_diagonalOperator_single_apply, ← Complex.exp_add,
+    ← Complex.ofReal_add, neg_mul, ← sub_eq_add_neg, mul_sub]
 
 /-- Every basis-diagonal operator is fixed by diagonal Heisenberg evolution. -/
 theorem heisenbergEvolve_diagonalOperator (energy : Config → ℝ) (τ : ℝ) (a : Config → ℂ) :
@@ -281,12 +275,10 @@ theorem diagonalEvolution_comp_of_carriesShift
     (hA : Finsupp.CarriesShift energy A q) :
     diagonalEvolution energy τ * A =
       Complex.exp ((τ : ℂ) * (q : ℂ)) • (A * diagonalEvolution energy τ) := by
-  have hevol :
-      heisenbergEvolve energy τ A = Complex.exp ((q * τ : ℝ) : ℂ) • A := by
-    have h := heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA
-    simpa [mul_comm] using h
-  have hcomp := diagonalEvolution_comp_eq_smul_comp_diagonalEvolution energy τ q A hevol
-  simpa [mul_comm] using hcomp
+  have hevol := heisenbergEvolve_eq_smul_of_carriesShift energy q τ A hA
+  simpa only [Complex.ofReal_mul, mul_comm (q : ℂ) (τ : ℂ)] using
+    diagonalEvolution_comp_eq_smul_comp_diagonalEvolution energy τ q A
+      (by simpa only [Complex.ofReal_mul, mul_comm (q : ℂ) (τ : ℂ)] using hevol)
 
 end Common
 end SecondQuantization
