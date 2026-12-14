@@ -23,8 +23,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
-
 open Filter QuantumTheory.Transport
 
 /-- Complex-valued conductivity normalization used before zero-broadening or other reality
@@ -67,11 +65,6 @@ def AheScalingParameters.zeroBroadeningPairAtDisorder
   params.normalizedPairOfTensor
     (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
       params.e params.v params.m params.fermiEnergy disorderStrength params.hbar params.pMax)
-
-/-- Zero-broadening normalized pair at the positive disorder strength stored in `params`. -/
-def AheScalingParameters.zeroBroadeningPair
-    (params : AheScalingParameters) : AheScalingPair :=
-  params.zeroBroadeningPairAtDisorder params.disorderStrength
 
 /-- The finite-broadening longitudinal scaling coordinate is the normalized ordered `xx`
 conductivity component. -/
@@ -129,29 +122,6 @@ theorem AheScalingParameters.zeroBroadeningPairAtDisorder_sxy
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary])]
   rfl
 
-/-- At the stored disorder strength, the zero-broadening longitudinal scaling coordinate is the
-normalized ordered `xx` boundary component. -/
-@[simp]
-theorem AheScalingParameters.zeroBroadeningPair_sxx
-    (params : AheScalingParameters) :
-    params.zeroBroadeningPair.sxx =
-      params.normalizedComplexConductivity
-        ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
-          params.e params.v params.m params.fermiEnergy params.disorderStrength params.hbar
-          params.pMax).component 0 0) :=
-  rfl
-
-/-- At the stored disorder strength, the zero-broadening Hall scaling coordinate is the normalized
-ordered `xy` boundary. -/
-theorem AheScalingParameters.zeroBroadeningPair_sxy
-    (params : AheScalingParameters) :
-    params.zeroBroadeningPair.sxy =
-      params.normalizedComplexConductivity
-        (finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
-          params.e params.v params.m params.fermiEnergy params.disorderStrength params.hbar
-          params.pMax) :=
-  params.zeroBroadeningPairAtDisorder_sxy params.disorderStrength
-
 /-- The scaling point supplies the common fixed-cutoff Born-Dyson boundary domain. -/
 private def AheScalingParameters.toBornRegime
     (params : AheScalingParameters) : FixedCutoffMetallicBornRegime :=
@@ -170,7 +140,7 @@ theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxx_broadening_zero
     Tendsto
       (fun broadening : ℝ => (params.finiteBroadeningPair broadening).sxx)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds params.zeroBroadeningPair.sxx) := by
+      (nhds (params.zeroBroadeningPairAtDisorder params.disorderStrength).sxx) := by
   have h :=
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
       (0 : Fin 2) (0 : Fin 2)
@@ -190,7 +160,7 @@ theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxy_broadening_zero
     Tendsto
       (fun broadening : ℝ => (params.finiteBroadeningPair broadening).sxy)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds params.zeroBroadeningPair.sxy) := by
+      (nhds (params.zeroBroadeningPairAtDisorder params.disorderStrength).sxy) := by
   have h :=
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
       (0 : Fin 2) (1 : Fin 2)
@@ -198,7 +168,7 @@ theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxy_broadening_zero
       params.toBornRegime
       hrenorm hdet
   simp only [AheScalingParameters.finiteBroadeningPair_sxy,
-    AheScalingParameters.zeroBroadeningPair_sxy]
+    AheScalingParameters.zeroBroadeningPairAtDisorder_sxy]
   exact h.const_mul ((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)
 
 /-- The normalized Hall coordinate inherits the existing sequential zero-broadening then
