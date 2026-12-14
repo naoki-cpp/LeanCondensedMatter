@@ -63,15 +63,15 @@ expressions from an explicitly invariant one-particle subspace. More generally, 
 it does not prove that the chosen subspace is an operator core, identify a maximal Fock domain,
 or identify the closure with a self-adjoint second-quantized generator.
 
-`completedFockHamiltonianOn` packages this action as a complex-linear partial operator with
-domain the realized image of `AlgebraicFock D`. If an exterior expression realizes to zero, its
-`dΓ(T)` image also realizes to zero by uniqueness of the lifted Stone derivative. Mathlib's
-kernel quotient and range equivalence therefore descend the algebraic action to actual Fock
-vectors without choosing a representative. Every vector in this partial domain has derivative
-`-i Hψ`. `completedExterior_map_denseRange` transfers density of a one-particle realization to its
-finite exterior realization, so `completedFockHamiltonianOn_dense_domain` gives a dense domain
-whenever `D` is dense. `completedFockHamiltonianOn_isFormalAdjoint` proves symmetry by
-differentiating preservation of the inner product under the lifted unitary group. Density and
+`completedFockHamiltonianOn` restricts the lifted unitary group's strong generator to
+the realized image of `AlgebraicFock D`. The same domain inclusion gives the derivative
+`-i Hψ` at zero and symmetry (`completedFockHamiltonianOn_isFormalAdjoint`), even when
+`D` is not dense. Uniqueness of the derivative identifies the action on each realized
+expression with `dΓ(T)`, independently of its representative. Compare [Dereziński,
+§5.2, Eq. (35) and §5.5](https://arxiv.org/pdf/math-ph/0511030#page=19) with `h = -t A`;
+the restriction is not an identification of the full generator domain.
+`completedExterior_map_denseRange` gives `completedFockHamiltonianOn_dense_domain`
+when the one-particle subspace is dense. Under that extra hypothesis, density and
 symmetry allow Mathlib's `LinearPMap.IsFormalAdjoint.le_adjoint` and `adjoint_isClosed` to supply
 a closed adjoint extension. Identification of the closure as self-adjoint, maximal-domain
 identification and the operator-core property remain separate obligations.
