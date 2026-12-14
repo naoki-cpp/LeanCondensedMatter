@@ -130,27 +130,17 @@ theorem diagonalCoeff_evolve_annihilate_comp_create
     (ε : Mode → ℝ) (τ : ℝ) (i j : Mode) (n : Occupation Mode) :
     Common.matrixCoeff ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create j)) n n =
       if i = j then Complex.exp (-(τ : ℂ) * (ε i : ℂ)) * ((n i : ℂ) + 1) else 0 := by
+  rw [imaginaryTimeEvolve_annihilate]
   by_cases hij : i = j
   · subst j
-    rw [ite_eq_left rfl]
-    change ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create i)) (basisState n) n = _
-    rw [LinearMap.comp_apply, imaginaryTimeEvolve_annihilate,
-      LinearMap.smul_apply, annihilate_create_basisState_same, smul_smul, basisState]
-    simp
+    rw [ite_eq_left rfl, Common.matrixCoeff, LinearMap.comp_apply, LinearMap.smul_apply,
+      annihilate_create_basisState_same, smul_smul]
+    simp [basisState]
   · rw [ite_eq_right hij]
-    change ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create j)) (basisState n) n = 0
-    rw [LinearMap.comp_apply, imaginaryTimeEvolve_annihilate,
-      LinearMap.smul_apply, create_basisState_eq, map_smul, Finsupp.smul_apply, smul_eq_mul]
-    change Complex.exp (-(τ : ℂ) * (ε i : ℂ)) *
-      ((Real.sqrt (n j + 1 : ℝ) : ℂ) *
-        Common.matrixCoeff (annihilate i) n (createOccupation j n)) = 0
-    rw [matrixCoeff_annihilate]
-    have hne : n ≠ removeOccupation i (createOccupation j n) := by
-      intro h
-      have hj := congrArg (fun x : Occupation Mode => x j) h
-      rw [removeOccupation_apply_ne (Ne.symm hij), createOccupation_apply_same] at hj
-      omega
-    rw [ite_eq_right hne, mul_zero, mul_zero]
+    -- Grade by occupation of j, not physical energy: ε i and ε j may coincide.
+    let p : Mode → ℝ := fun k => if k = j then 1 else 0
+    exact (((carriesEnergyShift_annihilate p i).smul _).comp
+      (carriesEnergyShift_create p j)).diagonal_eq_zero (by simp [p, hij]) n
 
 /-- Move an annihilation operator through the free diagonal evolution. -/
 theorem imaginaryTimeEvolveFree_comp_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
