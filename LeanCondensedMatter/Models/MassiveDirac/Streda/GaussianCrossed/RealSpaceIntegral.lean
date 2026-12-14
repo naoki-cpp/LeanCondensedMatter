@@ -61,23 +61,16 @@ private theorem intervalIntegral_im_eq_zero_of_forall
   · rw [intervalIntegral.integral_undef hf]
     simp
 
-/-- Finite-radius polar integral of a complex field over two-dimensional real space. The Jacobian
-`ρ` is explicit and there is no momentum-space normalization factor in this position-space measure. -/
-private noncomputable def finiteRadiusPolarRealSpaceIntegral
-    (rMax : ℝ) (field : (Fin 2 → ℝ) → ℂ) : ℂ :=
-  ∫ radius in (0 : ℝ)..rMax,
-    ∫ angle in (0 : ℝ)..(2 * Real.pi),
-      ((radius : ℂ) * field (polarPoint2D radius angle))
-
 /-- Finite-radius integral of the model-specific finite-cutoff finite-`η` Gaussian crossed trace
 kernel. This is the regulated real-space integral underlying Ado et al. Eq. (13), before the two
 crossed disorder correlators and the physical conductivity normalization are attached. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
     (diagram : GaussianCrossedDiagram)
     (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) : ℂ :=
-  finiteRadiusPolarRealSpaceIntegral rMax
-    (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-      diagram v m probeEnergy broadening disorderStrength hbar pMax)
+  ∫ radius in (0 : ℝ)..rMax,
+    ∫ angle in (0 : ℝ)..(2 * Real.pi),
+      (radius : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+        diagram v m probeEnergy broadening disorderStrength hbar pMax (polarPoint2D radius angle)
 
 /-- Bilinear angular projection for the Cartesian `xy` response under a planar
 rotation. The constant angular coefficient is the antisymmetric part of the
@@ -509,24 +502,15 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
     gaussianCrossedAngularTensorCoefficients
       (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
         diagram v m probeEnergy broadening disorderStrength hbar pMax radius)
-  have hangle (radius angle : ℝ) :
-      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-          diagram v m probeEnergy broadening disorderStrength hbar pMax
-          (polarPoint2D radius angle) = (coefficients radius).eval angle := by
-    rw [hrotation radius angle]
-    exact (gaussianCrossedAngularTensorCoefficients_eval
-      (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-        diagram v m probeEnergy broadening disorderStrength hbar pMax radius) angle).symm
   unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-    finiteRadiusPolarRealSpaceIntegral
-  simp_rw [hangle]
+  simp_rw [hrotation, ← gaussianCrossedAngularTensorCoefficients_eval]
   simpa only [coefficients, gaussianCrossedAngularTensorCoefficients] using
     (AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval
       0 rMax (fun radius => (radius : ℂ)) coefficients)
 
 /-- The regulated Gaussian X/Psi real-space integral reduces unconditionally to
 the antisymmetric radial source-pair tensor once the finite-broadening
-integrability assumptions are supplied. This discharges the former
+integrability assumptions are supplied. This discharges the
 model-specific angular-rotation hypothesis using the proved Green/current
 SO(2) covariance, without taking any regulator limit. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated
@@ -556,7 +540,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
     (finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
       .psi v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
   unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-    finiteRadiusPolarRealSpaceIntegral
   apply intervalIntegral_im_eq_zero_of_forall
   intro radius
   apply intervalIntegral_im_eq_zero_of_forall
