@@ -32,7 +32,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- A nonzero uniform lower bound on the absolute imaginary quadratic form
 gives an inverse Lipschitz bound. -/
-private theorem antilipschitz_of_abs_im_inner_lower
+theorem antilipschitz_of_abs_im_inner_lower
     (A : H →L[ℂ] H) (c : ℝ) (hc : 0 < c)
     (hA : ∀ ψ : H, c * ‖ψ‖ ^ 2 ≤ |(inner ℂ ψ (A ψ)).im|) :
     AntilipschitzWith ⟨c⁻¹, inv_nonneg.mpr hc.le⟩ A := by
