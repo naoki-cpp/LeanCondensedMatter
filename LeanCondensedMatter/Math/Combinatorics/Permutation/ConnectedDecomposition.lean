@@ -283,45 +283,20 @@ private noncomputable def permutationConnectedDecomposition
 
 /-! ## Arbitrary-ζ multiplicative permutation weight -/
 
-private theorem orbitPart_subset_of_supported {S : Finset α} (σ : SupportedPerm S)
-    {x : α} (hx : x ∈ S) : (orbitFinpartition σ.1).part x ⊆ S := by
-  intro y hy
-  have hsame : σ.1.SameCycle x y :=
-    (mem_part_orbitFinpartition_iff σ.1 x y).1 hy
-  by_cases hfix : σ.1 x = x
-  · have hxy : x = y := hsame.eq_of_left hfix
-    exact hxy ▸ hx
-  · have hxSupp : x ∈ σ.1.support := Equiv.Perm.mem_support.mpr hfix
-    have hySupp : y ∈ σ.1.support := (hsame.mem_support_iff).1 hxSupp
-    exact σ.2 hySupp
-
 private theorem orbitBlock_inter_card_sub_one_eq {S : Finset α} (σ : SupportedPerm S)
     (B : (orbitFinpartition σ.1).parts) :
     (B.1 ∩ S).card - 1 = B.1.card - 1 := by
-  obtain ⟨x, hxB⟩ := (orbitFinpartition σ.1).nonempty_of_mem_parts B.2
-  by_cases hxS : x ∈ S
-  · have hpart : (orbitFinpartition σ.1).part x = B.1 :=
-      (orbitFinpartition σ.1).part_eq_of_mem B.2 hxB
-    have hsub : B.1 ⊆ S := by
-      rw [← hpart]
-      exact orbitPart_subset_of_supported σ hxS
-    rw [Finset.inter_eq_left.mpr hsub]
-  · have hfix : σ.1 x = x := σ.apply_eq_self_of_not_mem hxS
-    have hpart : (orbitFinpartition σ.1).part x = B.1 :=
-      (orbitFinpartition σ.1).part_eq_of_mem B.2 hxB
-    have hsingle : B.1 = {x} := by
-      ext y
-      constructor
-      · intro hy
-        have hsame : σ.1.SameCycle x y := by
-          apply (mem_part_orbitFinpartition_iff σ.1 x y).1
-          rw [hpart]
-          exact hy
-        exact Finset.mem_singleton.mpr (hsame.eq_of_left hfix).symm
-      · intro hy
-        have hyx : y = x := Finset.mem_singleton.mp hy
-        simpa [hyx] using hxB
-    simp [hsingle, hxS]
+  by_cases hsub : B.1 ⊆ S
+  · rw [Finset.inter_eq_left.mpr hsub]
+  obtain ⟨x, hxB, hxS⟩ := Finset.not_subset.mp hsub
+  have hpart := (orbitFinpartition σ.1).part_eq_of_mem B.2 hxB
+  have hsingle : B.1 = {x} := by
+    ext y
+    rw [Finset.mem_singleton]
+    refine ⟨fun hy => ?_, fun h => h.symm ▸ hxB⟩
+    have hsame := (mem_part_orbitFinpartition_iff σ.1 x y).mp (hpart.symm ▸ hy)
+    exact (hsame.eq_of_left (σ.apply_eq_self_of_not_mem hxS)).symm
+  simp [hsingle, hxS]
 
 private theorem supported_wordLength_eq_sum_orbitFinpartitionOn {S : Finset α}
     (σ : SupportedPerm S) :
