@@ -146,34 +146,22 @@ variable [MetricSpace E] [NormedAddTorsor V E]
 
 noncomputable section
 
-private def symmetryAffineIsometryHom (X : AtomicConfiguration E Species) :
-    X.symmetryGroup →* (E ≃ᵃⁱ[ℝ] E) where
-  toFun g := (g : E ≃ᵢ E).toRealAffineIsometryEquiv
-  map_one' := by
-    ext x
-    rfl
-  map_mul' g h := by
-    ext x
-    rfl
-
-private def affineIsometryLinearPartHom :
-    (E ≃ᵃⁱ[ℝ] E) →* (V ≃ₗᵢ[ℝ] V) where
-  toFun e := e.linearIsometryEquiv
-  map_one' := by
-    ext v
-    rfl
-  map_mul' e f := by
-    ext v
-    rfl
-
 /-- The linear isometry carried by each species-preserving configuration symmetry. -/
 def symmetryLinearPartHom (X : AtomicConfiguration E Species) :
-    X.symmetryGroup →* (V ≃ₗᵢ[ℝ] V) :=
-  (affineIsometryLinearPartHom (V := V) (E := E)).comp
-    (symmetryAffineIsometryHom (V := V) X)
+    X.symmetryGroup →* (V ≃ₗᵢ[ℝ] V) where
+  toFun g := (g : E ≃ᵢ E).toRealAffineIsometryEquiv.linearIsometryEquiv
+  map_one' := by
+    have h : (1 : E ≃ᵢ E).toRealAffineIsometryEquiv = (1 : E ≃ᵃⁱ[ℝ] E) :=
+      AffineIsometryEquiv.ext fun _ => rfl
+    exact congrArg AffineIsometryEquiv.linearIsometryEquiv h
+  map_mul' g h := by
+    have hcomp : ((g * h : X.symmetryGroup) : E ≃ᵢ E).toRealAffineIsometryEquiv =
+        (g : E ≃ᵢ E).toRealAffineIsometryEquiv * (h : E ≃ᵢ E).toRealAffineIsometryEquiv :=
+      AffineIsometryEquiv.ext fun _ => rfl
+    exact congrArg AffineIsometryEquiv.linearIsometryEquiv hcomp
 
-/-- The crystallographic point group, realized canonically as the image of the linear-part
-homomorphism. -/
+/-- The point group as the image of the linear-part homomorphism. This definition does not
+require a discrete, cocompact symmetry group. -/
 def pointGroup (X : AtomicConfiguration E Species) : Subgroup (V ≃ₗᵢ[ℝ] V) :=
   (X.symmetryLinearPartHom (V := V)).range
 
@@ -184,16 +172,10 @@ theorem translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom
   apply le_antisymm
   · rintro g ⟨v, rfl⟩
     rw [MonoidHom.mem_ker]
-    change AffineIsometryEquiv.linearIsometryEquiv
-        ((IsometryEquiv.constVAdd (v.toAdd : V) : E ≃ᵢ E).toRealAffineIsometryEquiv) =
-      (1 : V ≃ₗᵢ[ℝ] V)
-    have hAffine :
-        (IsometryEquiv.constVAdd (v.toAdd : V) : E ≃ᵢ E).toRealAffineIsometryEquiv =
-          AffineIsometryEquiv.constVAdd ℝ E (v.toAdd : V) := by
-      ext x
-      rfl
-    rw [hAffine]
-    rfl
+    have hAffine : (IsometryEquiv.constVAdd (v.toAdd : V) : E ≃ᵢ E).toRealAffineIsometryEquiv =
+        AffineIsometryEquiv.constVAdd ℝ E (v.toAdd : V) :=
+      AffineIsometryEquiv.ext fun _ => rfl
+    exact congrArg AffineIsometryEquiv.linearIsometryEquiv hAffine
   · intro g hg
     rw [MonoidHom.mem_ker] at hg
     change ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).linearIsometryEquiv = 1 at hg
@@ -204,20 +186,10 @@ theorem translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom
       MonoidHom.mem_ker.mpr hlinear
     rw [← AffineEquiv.constVAddHom_range_eq_ker_linearHom] at hker
     obtain ⟨w, hw⟩ := hker
-    let v : V := w.toAdd
-    have hv : ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv =
-        AffineEquiv.constVAdd ℝ E v := hw.symm
-    have hisometry : (g : E ≃ᵢ E) = IsometryEquiv.constVAdd v := by
-      ext x
-      have hx := congrArg (fun e : E ≃ᵃ[ℝ] E => e x) hv
-      simpa using hx
-    have hv_mem : v ∈ X.translationSubgroup (V := V) := by
-      rw [mem_translationSubgroup]
-      rw [← hisometry]
-      exact g.property
-    refine ⟨Multiplicative.ofAdd ⟨v, hv_mem⟩, ?_⟩
-    apply Subtype.ext
-    exact hisometry.symm
+    have he : (IsometryEquiv.constVAdd w.toAdd : E ≃ᵢ E) = g :=
+      IsometryEquiv.ext fun x => DFunLike.congr_fun hw x
+    have hv : w.toAdd ∈ X.translationSubgroup := mem_translationSubgroup.mpr (he ▸ g.property)
+    exact ⟨Multiplicative.ofAdd ⟨w.toAdd, hv⟩, Subtype.ext he⟩
 
 /-- The pure-translation subgroup is normal in the full species-preserving symmetry group. -/
 instance translationSymmetrySubgroup_normal (X : AtomicConfiguration E Species) :
