@@ -25,12 +25,13 @@ Massive Dirac owns the concrete Born self-energy, Fermi projector, metallic/cuto
 and angular overlap calculations. It supplies its damping to the common rate/lifetime laws.
 Transport lifetime and single-particle lifetime remain distinct quantities.
 
-## Static eigenstate reduction
+## Eigenstate reduction
 
-The free phase law in `Dynamics.Eigenstate` requires neither a complete basis nor
-an equilibrium probability distribution. For a static bounded perturbation and
-ΔE = E_f − E_i, the first Dyson matrix element in the interaction picture is
-−(i/ℏ) V_fi times the integral of exp(i ΔE s/ℏ) from 0 to t.
+`inner_timeDependentPropagatorFirstVariation_of_eigenvectors` uses two free eigenvector
+equations and interval integrability of the interaction-picture perturbation. For
+ΔE = E_f − E_i the first variation is −(i/ℏ) ∫₀ᵗ exp(i ΔE s/ℏ) V_fi(s) ds
+([Kruczenski, QMII §9.2, Eq. (9.28)](https://web.ics.purdue.edu/~markru/courses/QMII/qmii_lecv0c.pdf#page=65)).
+For a static bounded perturbation, continuity supplies integrability and V_fi factors out.
 `OscillatoryIntegral.norm_timeIntegral_sq` uses Mathlib’s unnormalized `Real.sinc`,
 so `norm_staticTransitionFirstVariation_sq` gives a single finite-time kernel:
 
