@@ -4164,7 +4164,7 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Response/CorrectedCurrent.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.ConservationLaw",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
       ],
       "externalImportCount": 0
     },
