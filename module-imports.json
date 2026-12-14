@@ -69,7 +69,7 @@
         "LeanCondensedMatter.Crystal.Translation",
         "LeanCondensedMatter.Math.LinearAlgebra.AffineSpace.Translation"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Crystal.Symmetry",
@@ -6070,6 +6070,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
+        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr",
         "LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition",
@@ -6793,7 +6794,7 @@
         "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.TMatrix",
