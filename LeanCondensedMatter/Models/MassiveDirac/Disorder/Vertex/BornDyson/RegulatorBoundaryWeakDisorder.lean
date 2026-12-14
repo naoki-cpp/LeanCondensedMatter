@@ -24,8 +24,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
-
 open Filter MeasureTheory QuantumTheory.Transport
 open scoped Interval
 
@@ -75,11 +73,6 @@ private theorem boundaryRAProduct_eq
     unfold finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
     push_cast
     ring
-  have hD0im : D0.im = boundaryRAWidth
-      v m probeEnergy disorderStrength hbar pMax := by
-    dsimp [D0]
-    exact boundaryRetardedDenominator_im_eq_width
-      v m probeEnergy disorderStrength hbar pMax hvelocity hhbar
   have hstar : star D = finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       .advanced v m p probeEnergy disorderStrength hbar pMax := by
     dsimp [D]
@@ -92,31 +85,11 @@ private theorem boundaryRAProduct_eq
   rw [show D * star D = (Complex.normSq D : ℂ) by simpa using Complex.mul_conj D,
     hradial, Complex.normSq_apply]
   simp only [Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im,
-    sub_zero, hD0im]
-  dsimp [D0, boundaryRACenter]
+    sub_zero, D0, boundaryRetardedDenominator_im_eq_width
+      v m probeEnergy disorderStrength hbar pMax hvelocity hhbar]
+  dsimp [boundaryRACenter]
   push_cast
   ring
-
-/-- Transfer a scaled reciprocal kernel to a real interval integral. -/
-private theorem intervalIntegral_mul_inv_ofReal
-    (s t b : ℝ) (D : ℝ → ℂ) (d : ℝ → ℝ)
-    (hD : ∀ p, D p = (d p : ℂ)) :
-    (∫ p in (0 : ℝ)..b, (s : ℂ) * (p : ℂ) * (t : ℂ) * (D p)⁻¹) =
-      (((t * s) * (∫ p in (0 : ℝ)..b, p / d p) : ℝ) : ℂ) := by
-  calc
-    _ = ∫ p in (0 : ℝ)..b, (((t * s) * (p / d p) : ℝ) : ℂ) := by
-      apply intervalIntegral.integral_congr
-      intro p _
-      change (s : ℂ) * (p : ℂ) * (t : ℂ) * (D p)⁻¹ =
-        (((t * s) * (p / d p) : ℝ) : ℂ)
-      rw [hD p]
-      push_cast
-      simp only [div_eq_mul_inv]
-      ring
-    _ = Complex.ofReal (∫ p in (0 : ℝ)..b, (t * s) * (p / d p)) :=
-      RCLike.intervalIntegral_ofReal (𝕜 := ℂ) (μ := volume)
-        (f := fun p : ℝ => (t * s) * (p / d p)) (a := 0) (b := b)
-    _ = _ := by rw [intervalIntegral.integral_const_mul]
 
 private theorem currentRungBoundary_eq_lorentzianIntegral
     (output : Fin 2)
@@ -131,16 +104,13 @@ private theorem currentRungBoundary_eq_lorentzianIntegral
             p / ((boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
               boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2)) : ℝ) : ℂ) := by
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral]
-  exact congrArg (fun z : ℂ =>
-    finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
-      output 0 v m probeEnergy disorderStrength hbar pMax * z)
-    (intervalIntegral_mul_inv_ofReal
-      (weightedMomentumMeasurePrefactor disorderStrength hbar) (2 * Real.pi) pMax
-      (fun p => finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
-        v m p probeEnergy disorderStrength hbar pMax)
-      (fun p => (boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
-        boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2)
-      (fun p => boundaryRAProduct_eq v m p probeEnergy disorderStrength hbar pMax hvelocity hhbar))
+  congr 1
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_ofReal]
+  apply intervalIntegral.integral_congr
+  intro p _
+  simp only [boundaryRAProduct_eq v m p probeEnergy disorderStrength hbar pMax hvelocity hhbar,
+    Complex.ofReal_mul, Complex.ofReal_inv, div_eq_mul_inv]
+  ring
 
 /-- The physical retarded Born-Dyson spectral shell has a **positive**
 imaginary width approaching zero from above, and a real center converging
@@ -166,9 +136,6 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
       (nhdsWithin 0 (Set.Ioi 0)) ∧
     ∀ᶠ W in l, 0 < (D0 W).re ∧ (D0 W).re < v ^ 2 * pMax ^ 2 := by
   dsimp only
-  let D0 : ℝ → ℂ := fun W =>
-    finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-      .retarded v m 0 probeEnergy W hbar pMax
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let Q := fun disorderStrength : ℝ =>
     probeEnergy ^ 2 + m ^ 2 -
@@ -178,9 +145,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
     boundaryRACenter v m probeEnergy disorderStrength hbar pMax
   let width := fun disorderStrength : ℝ =>
     boundaryRAWidth v m probeEnergy disorderStrength hbar pMax
-  have hl : l ≤ nhds 0 := by
-    dsimp [l, nhdsWithin]
-    exact inf_le_left
+  have hl : l ≤ nhds 0 := inf_le_left
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hgap : 0 < probeEnergy ^ 2 - m ^ 2 := by
     rw [← sq_abs m]
@@ -228,26 +193,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zer
       finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary,
       pow_two, Complex.mul_re]
-  have hcenterPhysical :
-      Tendsto (fun W => (D0 W).re) l (nhds (probeEnergy ^ 2 - m ^ 2)) := by
-    change Tendsto center l (nhds (probeEnergy ^ 2 - m ^ 2))
-    exact hcenter0
-  have hwidthPhysical :
-      Tendsto (fun W => (D0 W).im) l (nhdsWithin 0 (Set.Ioi 0)) := by
-    have hfun : (fun W => (D0 W).im) = width := by
-      funext W
-      exact boundaryRetardedDenominator_im_eq_width
-        v m probeEnergy W hbar pMax hvelocity hhbar
-    rw [hfun]
-    exact hwidth
-  have hinside :
-      ∀ᶠ W in l, 0 < (D0 W).re ∧ (D0 W).re < v ^ 2 * pMax ^ 2 := by
-    have hinsideCenter :
-        ∀ᶠ W in l, 0 < center W ∧ center W < v ^ 2 * pMax ^ 2 := by
-      simpa only [Set.mem_Ioo] using
-        hcenter0.eventually (Ioo_mem_nhds hgap hcutoff)
-    simpa only [D0, center, boundaryRACenter] using hinsideCenter
-  exact ⟨hcenterPhysical, hwidthPhysical, hinside⟩
+  refine ⟨hcenter0, ?_, hcenter0.eventually (Ioo_mem_nhds hgap hcutoff)⟩
+  simpa only [fun W => boundaryRetardedDenominator_im_eq_width
+      v m probeEnergy W hbar pMax hvelocity hhbar]
+    using hwidth
 
 /-- At fixed cutoff beyond the metallic shell, the canonical zero-broadening source-`x` rung tends
 as one in-plane vector to `(κ, 0)`. -/
@@ -276,9 +225,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     boundaryRAWidth v m probeEnergy disorderStrength hbar pMax
   let scale := fun disorderStrength : ℝ =>
     2 * Real.pi * weightedMomentumMeasurePrefactor disorderStrength hbar
-  have hl : l ≤ nhds 0 := by
-    dsimp [l, nhdsWithin]
-    exact inf_le_left
+  have hl : l ≤ nhds 0 := inf_le_left
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hgap : 0 < probeEnergy ^ 2 - m ^ 2 := by
     rw [← sq_abs m]
@@ -296,20 +243,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   dsimp only at hshell
   have hwidth : Tendsto width l (nhdsWithin 0 (Set.Ioi 0)) := by
-    have hfun : width = (fun W =>
-        (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-          .retarded v m 0 probeEnergy W hbar pMax).im) := by
-      funext W
-      exact (boundaryRetardedDenominator_im_eq_width
-        v m probeEnergy W hbar pMax hvelocity hhbar).symm
-    rw [hfun]
-    exact hshell.2.1
-  have hcenter0 : Tendsto center l (nhds (probeEnergy ^ 2 - m ^ 2)) := by
-    change Tendsto (fun W =>
-      (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-        .retarded v m 0 probeEnergy W hbar pMax).re) l
-        (nhds (probeEnergy ^ 2 - m ^ 2))
-    exact hshell.1
+    simpa only [fun W => boundaryRetardedDenominator_im_eq_width
+      v m probeEnergy W hbar pMax hvelocity hhbar]
+      using hshell.2.1
+  have hcenter0 : Tendsto center l (nhds (probeEnergy ^ 2 - m ^ 2)) := hshell.1
   have hdenNe : 2 * Real.pi * (probeEnergy ^ 2 + m ^ 2) ≠ 0 :=
     mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) (ne_of_gt hsum)
   have hscaleClosed := (tendsto_const_nhds.mul hQ).inv₀ hdenNe
