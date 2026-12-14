@@ -79,45 +79,30 @@ theorem externalInsertionMixedSlotLegSplitting_inversions_mod_two
   refine Fintype.dvd_sum_equiv_sigma_of_dvd_card
     (ofLex : Lex (Σ _ : Fin S.card, Fin 4) ≃ (Σ _ : Fin S.card, Fin 4))
     _ ?_ (fun _ => by decide)
-  intro x y h
-  change x.1 = y.1 at h
-  let v := ((S.orderIsoOfFin rfl).toEquiv x.1).1
+  rintro ⟨w, k⟩ ⟨w', l⟩ h
+  change w = w' at h
+  subst w'
+  let v := ((S.orderIsoOfFin rfl).toEquiv w).1
   let atomic := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ
   let a := atomic (split (Sum.inl i))
-  have hx := externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ x
-  have hy := externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ y
-  change split (Sum.inr x) = externalInsertionMixedTimeOrderedAtomicLegPosition
-    externalTime σ (Sum.inr (⟨v, Finset.mem_univ v⟩, x.2)) at hx
-  change split (Sum.inr y) = externalInsertionMixedTimeOrderedAtomicLegPosition
-    externalTime σ (Sum.inr (⟨((S.orderIsoOfFin rfl).toEquiv y.1).1, Finset.mem_univ _⟩, y.2)) at hy
-  rw [← h] at hy
+  have hpos (q : Fin 4) :
+      split (Sum.inr (toLex ⟨w, q⟩)) =
+        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+          (Sum.inr (⟨v, Finset.mem_univ v⟩, q)) :=
+    externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ
+      (toLex ⟨w, q⟩)
   have ha : externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a =
       split (Sum.inl i) := atomic.symm_apply_apply _
-  have hne (k : Fin 4) : a ≠ Sum.inr (⟨v, Finset.mem_univ v⟩, k) := by
+  have hne (q : Fin 4) : a ≠ Sum.inr (⟨v, Finset.mem_univ v⟩, q) := by
     intro hEq
-    let q : Lex (Σ _ : Fin S.card, Fin 4) := toLex ⟨x.1, k⟩
     have hp := congrArg (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ) hEq
-    have hpos : split (Sum.inr q) = externalInsertionMixedTimeOrderedAtomicLegPosition
-        externalTime σ (Sum.inr (⟨v, Finset.mem_univ v⟩, k)) :=
-      externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ q
-    rw [ha, ← hpos] at hp
+    rw [ha, ← hpos q] at hp
     cases split.injective hp
-  change (if split (Sum.inr x) < split (Sum.inl i) then (1 : ℕ) else 0) =
-    (if split (Sum.inr y) < split (Sum.inl i) then 1 else 0)
-  rw [hx, hy, ← ha]
-  change (if externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-      (Sum.inr (⟨v, Finset.mem_univ v⟩, x.2)) <
-      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a then (1 : ℕ) else 0) =
-    (if externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-      (Sum.inr (⟨v, Finset.mem_univ v⟩, y.2)) <
-      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a then 1 else 0)
-  have hlt := externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
-    externalTime σ v a hne x.2 y.2
-  by_cases hp : externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-      (Sum.inr (⟨v, Finset.mem_univ v⟩, x.2)) <
-      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a
-  · exact (ite_eq_left hp).trans (ite_eq_left (hlt.mp hp)).symm
-  · exact (ite_eq_right hp).trans (ite_eq_right (fun hq => hp (hlt.mpr hq))).symm
+  change (if split (Sum.inr (toLex ⟨w, k⟩)) < split (Sum.inl i) then (1 : ℕ) else 0) =
+    (if split (Sum.inr (toLex ⟨w, l⟩)) < split (Sum.inl i) then 1 else 0)
+  rw [hpos k, hpos l, ← ha]
+  simp only [externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
+    externalTime σ v a hne k l]
 
 /-- If the standalone vacuum-only mixed ordering preserves the flattened quartic-leg
 order, its embedding into the full mixed-time family also preserves that order.
@@ -162,15 +147,11 @@ theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
     exact externalInsertionSlotLegSplitting_right_orderedMixedPosition
       T externalTime σ (e q)
   intro p q hpq
-  have hflat : e.symm p < e.symm q := by
-    apply he.lt_iff_lt.mp
-    simpa only [Equiv.apply_symm_apply] using hpq
-  have hp := hposition (e.symm p)
-  have hq := hposition (e.symm q)
-  rw [Equiv.apply_symm_apply] at hp hq
-  change splitting (Sum.inr p) < splitting (Sum.inr q)
-  rw [hp, hq]
-  exact hembed (hlocal hflat)
+  obtain ⟨p, rfl⟩ := e.surjective p
+  obtain ⟨q, rfl⟩ := e.surjective q
+  change splitting (Sum.inr (e p)) < splitting (Sum.inr (e q))
+  rw [hposition p, hposition q]
+  exact hembed (hlocal (he.lt_iff_lt.mp hpq))
 
 /-- The left coordinate of the mixed split is the canonical embedding of the
 standalone mixed-time leg. -/
