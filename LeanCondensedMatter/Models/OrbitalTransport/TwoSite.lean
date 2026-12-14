@@ -420,12 +420,8 @@ theorem orbitalChargeForceResponse_eq_neg_reverse
     R 1 0 = -R 0 1 := by
   intro data sys R
   have h := data.displacementForceResponse_reverse volume ω η hη () 1 0
-  change R 1 0 = ((data.parity 1 * data.parity 0 : ℝ) : ℂ) * R 0 1 at h
-  have hsign : ((data.parity 1 * data.parity 0 : ℝ) : ℂ) = -1 := by
-    change Complex.ofReal ((-1 : ℝ) * 1) = -1
-    norm_num
-  rw [hsign, neg_one_mul] at h
-  exact h
+  change R 1 0 = Complex.ofReal ((-1 : ℝ) * 1) * R 0 1 at h
+  simpa only [mul_one, Complex.ofReal_neg, Complex.ofReal_one, neg_one_mul] using h
 
 end Reciprocity
 
