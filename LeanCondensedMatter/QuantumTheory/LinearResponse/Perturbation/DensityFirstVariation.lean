@@ -79,11 +79,7 @@ theorem hasDerivAt_perturbedDensityOperator_zero_of_bound
       (fun lam : ℝ => perturbedDensityOperator U hbar ρ V lam t)
       (densityOperatorFirstVariation U hbar ρ V t)
       0 := by
-  have hU : HasDerivAt
-      (fun lam : ℝ => timeDependentInteractionPropagator U hbar V lam t)
-      (timeDependentPropagatorFirstVariation U hbar V t)
-      0 :=
-    hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hM hV ht
+  have hU := hasDerivAt_timeDependentInteractionPropagator_zero_of_bound U hbar hM hV ht
   simpa [perturbedDensityOperator, densityOperatorFirstVariation,
     ContinuousLinearMap.adjointConjugate] using
       ContinuousLinearMap.hasDerivAt_adjointConjugate hU (hasDerivAt_const (x := (0 : ℝ)) ρ.op)
@@ -115,17 +111,10 @@ theorem trace_densityOperatorFirstVariation_comp_right
         (A * timeDependentPropagatorFirstVariation U hbar V t +
           star (timeDependentPropagatorFirstVariation U hbar V t) * A) := by
   let K := timeDependentPropagatorFirstVariation U hbar V t
-  let hX := (ρ.isTraceClass.comp_left K).comp_right A
-  let hY := ρ.isTraceClass.comp_right (star K * A)
-  calc
-    _ = ((ContinuousLinearMap.traceClassSubmodule (H := H)).add_mem hX hY :
-        ContinuousLinearMap.IsTraceClass ((K * ρ.op) * A + ρ.op * (star K * A))).trace := by
-      apply ContinuousLinearMap.IsTraceClass.trace_congr
-      simp only [densityOperatorFirstVariation, add_mul, mul_assoc, K]
-    _ = hX.trace + hY.trace := hX.trace_add hY
-    _ = _ := by
-      rw [map_add, DensityOperator.expectation_apply, DensityOperator.expectation_apply]
-      exact congrArg (fun z : ℂ => z + hY.trace) (ρ.isTraceClass.trace_comp_left_right K A)
+  rw [map_add, DensityOperator.expectation_apply, DensityOperator.expectation_apply,
+    ← ρ.isTraceClass.trace_comp_left_right K A, ← ContinuousLinearMap.IsTraceClass.trace_add]
+  apply ContinuousLinearMap.IsTraceClass.trace_congr
+  simp only [densityOperatorFirstVariation, add_mul, mul_assoc, K]
 
 /-- For a Hermitian perturbation, the trace of the density variation paired with an observable
 equals the expectation of the observable commutator with the first propagator variation. -/
