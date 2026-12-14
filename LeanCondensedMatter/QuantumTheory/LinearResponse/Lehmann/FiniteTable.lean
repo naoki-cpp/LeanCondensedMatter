@@ -1,8 +1,8 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Linear
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -74,10 +74,10 @@ noncomputable def finiteLehmannTableResponse
   ∑ mn : ι × ι,
     (finiteLehmannTableTransitionData hbar table mn).frequencyTerm omega eta
 
-
-/-- The finite Lehmann response as a function of complex energy, independent of the
-choice of units for time. Division is totalized; a value at an actual pole is
-not interpreted as a boundary limit. -/
+/-- Finite Lehmann response at complex energy `z`. Compare Rostami et al.,
+arXiv:2102.04425, Eqs. (5), (7), (39)–(41): our source couples as `−F B`, not
+`+F B`, hence `pₙ − pₘ` over `z + Eₘ − Eₙ`. Division is totalized; evaluation
+at a pole is not a boundary limit. -/
 noncomputable def finiteLehmannTableComplexEnergyResponse
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ) : ℂ :=
   ∑ mn : ι × ι,
@@ -85,7 +85,7 @@ noncomputable def finiteLehmannTableComplexEnergyResponse
       table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
       (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)
 
-/-- The existing fixed-rate evaluation is the complex-energy response at
+/-- The fixed-rate evaluation is the complex-energy response at
 `z = ℏω + iℏη`. No positive-rate assumption is needed for this algebraic identity. -/
 theorem finiteLehmannTableResponse_eq_complexEnergyResponse
     {ι : Type*} [Fintype ι] (hbar ω η : ℝ) (table : FiniteLehmannTable ι)
@@ -115,13 +115,7 @@ theorem analyticAt_finiteLehmannTableComplexEnergyResponse
   rcases hregular mn.1 mn.2 with hp | hd
   · simp only [hp, sub_self, Complex.ofReal_zero, zero_mul, zero_div]
     exact analyticAt_const
-  · have hnum : AnalyticAt ℂ (fun _ : ℂ =>
-        ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
-          table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) z := analyticAt_const
-    have hden : AnalyticAt ℂ (fun x : ℂ =>
-        ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + x) z :=
-      analyticAt_const.fun_add analyticAt_id
-    exact hnum.fun_div hden hd
+  · exact analyticAt_const.fun_div (analyticAt_const.fun_add analyticAt_id) hd
 
 /-- All finite Lehmann response tables are holomorphic on the open upper
 half-plane; no Gibbs or nondegeneracy hypothesis is required. -/
@@ -158,12 +152,8 @@ theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
   · let N : ℂ := ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
       table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
     let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
-    have hden : HasDerivAt (fun x : ℂ => d + x) 1 z := by
-      apply (hasDerivAt_const_add_iff d).2
-      exact hasDerivAt_id z
-    change HasDerivAt (fun x : ℂ => N / (d + x)) (-N / (d + z) ^ 2) z
     simpa only [zero_mul, mul_one, zero_sub] using
-      (hasDerivAt_const z N).fun_div hden hd
+      (hasDerivAt_const z N).fun_div ((hasDerivAt_id' z).const_add d) hd
 
 /-- Static derivative in a finite diagonal ensemble with equal occupations
 at degenerate energies. With time dependence `exp ((η - iω)t)`, the
@@ -181,12 +171,8 @@ theorem deriv_finiteLehmannTableComplexEnergyResponse_zero
           ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) ^ 2) := by
   have hregular : ∀ m n, table.probability m = table.probability n ∨
       ((table.energy m - table.energy n : ℝ) : ℂ) + (0 : ℂ) ≠ 0 := by
-    intro m n
-    by_cases h : table.energy m = table.energy n
-    · exact Or.inl (hdeg m n h)
-    · right
-      rw [add_zero]
-      exact_mod_cast sub_ne_zero.mpr h
+    simp only [add_zero, ne_eq, Complex.ofReal_eq_zero, sub_eq_zero]
+    exact fun m n => or_not_of_imp (hdeg m n)
   simpa only [add_zero] using
     (hasDerivAt_finiteLehmannTableComplexEnergyResponse table 0 hregular).deriv
 
