@@ -97,11 +97,11 @@ private theorem stronglyMeasurable_radialInterbandPoleIntegrand
     radialInterbandCurrentAmplitude interbandEnergyGap bandEnergy energy energySq
   measurability
 
-/-- For positive broadening the radial target-centered Bastin pair is strongly measurable as a
-function of radial momentum. -/
+/-- The radial target-centered Bastin pair is strongly measurable in radial momentum
+for every signed width. -/
 private theorem stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial
     (band : TwoBand) (e v m radius broadening : ℝ)
-    (hm : m ≠ 0) (hradiusPos : 0 < radius) (hbroadening : 0 < broadening) :
+    (hm : m ≠ 0) (hradiusPos : 0 < radius) :
     StronglyMeasurable
       (fun p : ℝ =>
         targetCenteredInterbandBastinPairIntegral
@@ -116,8 +116,7 @@ private theorem stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_rad
             ∂(volume.restrict (Set.Ioc (-radius) radius))) :=
     (stronglyMeasurable_radialInterbandPoleIntegrand
       band e v m broadening hm).integral_prod_right'
-  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
-    band e v m _ 0 radius broadening hbroadening.ne']
+  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral]
   simpa only [interbandBastinPoleIntegral, interbandPoleRegularFactorIntegral,
     targetCenteredInterbandSpectatorCurrentFactor, intervalIntegral.integral_of_le hab] using
     hIntegral.const_mul (-2 * Complex.I : ℂ)
@@ -156,9 +155,9 @@ theorem tendsto_finiteRadialInterbandBastinPairIntegral
   unfold finiteRadialInterbandBastinPairIntegral finiteRadialCleanInterbandBastinPairIntegral
   apply tendsto_integral_filter_of_dominated_convergence
     (fun _ : ℝ => radialInterbandBastinDominatingConstant e v m radius pMax)
-  · filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
+  · filter_upwards with broadening
     have hpair := stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial
-      band e v m radius broadening hm hradiusPos hbroadening
+      band e v m radius broadening hm hradiusPos
     exact (stronglyMeasurable_id.mul
       (Complex.continuous_re.comp_stronglyMeasurable hpair)).aestronglyMeasurable
   · filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
