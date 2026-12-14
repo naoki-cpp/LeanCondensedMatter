@@ -139,13 +139,9 @@ theorem map_dipoleDerivative_origin_invariant_iff
     (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜) :
     (∀ a : ℝ, L (dipoleDerivative ℏ h (X + (a : ℂ) • (1 : 𝒜)) m) =
       L (dipoleDerivative ℏ h X m)) ↔ L (heisenbergDerivation ℏ h m) = 0 := by
-  constructor
-  · intro hshift
-    have hunit := hshift 1
-    rw [Complex.ofReal_one, dipoleDerivative_add_smul_one, one_smul, map_add] at hunit
-    exact add_left_cancel (hunit.trans (add_zero _).symm)
-  · intro hzero a
-    rw [dipoleDerivative_add_smul_one, map_add, map_smul, hzero, smul_zero, add_zero]
+  simp only [dipoleDerivative_add_smul_one, map_add, map_smul, add_eq_left]
+  exact ⟨fun hshift => by simpa only [Complex.ofReal_one, one_smul] using hshift 1,
+    fun hzero a => by rw [hzero, smul_zero]⟩
 
 /-- A linear observable realization preserves the additive decomposition of the
 one-body symmetric-product derivative. No multiplication or Lie-bracket preservation is needed. -/
@@ -233,8 +229,7 @@ theorem heisenbergDerivation_localized_add_sum_bondTransport [Fintype Site]
       ∑ y : Site, finiteBondTransport ℏ h m P x y =
       LinearMap.symmetrizedProduct (K := ℂ) (P x) (heisenbergDerivation ℏ h m) := by
   rw [heisenbergDerivation_symmetrizedProduct,
-    sum_finiteBondTransport_eq_neg_influx ℏ h m P hP x]
-  abel
+    sum_finiteBondTransport_eq_neg_influx ℏ h m P hP x, ← sub_eq_add_neg, add_sub_cancel_left]
 
 end FiniteSites
 
@@ -295,11 +290,7 @@ noncomputable def heisenbergIntrinsicSymmetricLocalizationBalanceLaw
   transport := heisenbergTransportFunctional ℏ h M m
   transport_depends := htransport
   source := heisenbergSourceFunctional ℏ h M m
-  balance := by
-    apply LinearMap.ext
-    intro f
-    exact heisenbergDerivation_symmetrizedProduct ℏ h (M f) m
-
+  balance := LinearMap.ext fun f => heisenbergDerivation_symmetrizedProduct ℏ h (M f) m
 
 /-- The coordinate evaluation of a source-free current representation is the
 dipole derivative, not an independent definition of the current.
