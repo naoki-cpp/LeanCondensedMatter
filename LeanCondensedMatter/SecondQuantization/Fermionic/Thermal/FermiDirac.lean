@@ -1,6 +1,6 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.PeakFunction
 import Mathlib.Tactic.FieldSimp
@@ -50,32 +50,17 @@ theorem fermiDiracDerivativeProfile_nonneg (x : ℝ) :
   unfold fermiDiracDerivativeProfile
   positivity
 
-/-- The derivative profile has unit mass, by exponential substitution and
-the elementary antiderivative of `(1+y)⁻²` on the positive half-line. -/
+/-- The substitution `y = exp x + 1` gives the unit-mass integral of `y⁻²` on `(1, ∞)`. -/
 theorem integral_fermiDiracDerivativeProfile :
     (∫ x : ℝ, fermiDiracDerivativeProfile x) = 1 := by
-  let g (y : ℝ) := -((y + 1)⁻¹)
-  let k (y : ℝ) := ((y + 1) ^ 2)⁻¹
-  have hd (y : ℝ) (hy : y ∈ Set.Ici (0 : ℝ)) : HasDerivAt g (k y) y := by
-    have hne : y + 1 ≠ 0 := by
-      have hy' : 0 ≤ y := hy
-      positivity
-    have h := (((hasDerivAt_id y).add_const 1).inv hne).neg
-    change HasDerivAt g (-(-1 / (y + 1) ^ 2)) y at h
-    simpa only [k, neg_div, neg_neg, one_div] using h
-  have ht : Tendsto g atTop (𝓝 0) := by
-    have h := (tendsto_inv_atTop_zero.comp
-      (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_id)).neg
-    simpa only [Function.comp_apply, id, g, neg_zero] using h
-  have hi := integral_Ioi_of_hasDerivAt_of_nonneg' hd
-    (fun y _ => by unfold k; positivity) ht
-  have hmass : (∫ y in Set.Ioi (0 : ℝ), k y) = 1 := by
-    simpa [g] using hi
-  calc
-    _ = ∫ x : ℝ, Real.exp x • k (Real.exp x) := by
-      rfl
-    _ = ∫ y in Set.Ioi (0 : ℝ), k y := integral_comp_exp k
-    _ = 1 := hmass
+  have shift := (measurePreserving_add_right volume (1 : ℝ)).setIntegral_preimage_emb
+    (Homeomorph.addRight (1 : ℝ)).measurableEmbedding (fun y => (y ^ 2)⁻¹) (Set.Ioi 1)
+  rw [Set.preimage_add_const_Ioi, sub_self] at shift
+  refine (integral_comp_exp (fun y => ((y + 1) ^ 2)⁻¹)).trans (shift.trans ?_)
+  have h := integral_Ioi_rpow_of_lt (a := ((-2 : ℤ) : ℝ)) (by norm_num) zero_lt_one
+  simp only [Real.rpow_intCast, zpow_neg] at h
+  norm_num at h
+  exact h
 
 private theorem fermiDiracDerivativeProfile_neg (x : ℝ) :
     fermiDiracDerivativeProfile (-x) = fermiDiracDerivativeProfile x := by
