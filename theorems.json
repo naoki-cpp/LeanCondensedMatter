@@ -61251,7 +61251,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (β ν d : ℝ),\n  ν ≠ 0 →\n    Complex.exp (Complex.I * ↑ν * ↑β) = 1 →\n      ∫ (τ : ℝ) in 0..β, Complex.exp ((↑d + Complex.I * ↑ν) * ↑τ) = (Complex.exp (↑d * ↑β) - 1) / (↑d + Complex.I * ↑ν)",
+    "statement": "∀ (β ν d : ℝ),\n  Complex.exp (Complex.I * ↑ν * ↑β) = 1 →\n    ∫ (τ : ℝ) in 0..β, Complex.exp ((↑d + Complex.I * ↑ν) * ↑τ) =\n      (Complex.exp (↑d * ↑β) - 1) / (↑d + Complex.I * ↑ν) + (if ν = 0 then ↑β else 0) * if d = 0 then 1 else 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -61266,7 +61266,7 @@
     "name": "QuantumTheory.LinearResponse.integral_matsubara_mode",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
     "externalAxioms": [],
-    "docString": "Integrate an exponential spectral mode at a nonzero bosonic Matsubara energy,\nspecified by its periodic phase.",
+    "docString": "The periodic bosonic transform of a single exponential mode.\nThe constant mode contributes `β` only at zero gap and zero frequency;\nsee Watzenböck et al., arXiv:2112.02903, Eqs. (25), (30)–(31).",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
