@@ -124,7 +124,7 @@ not require an additional finite-dimensional assumption. An explicit one-dimensi
 is not needed for this characterization and should be added only if it has independent downstream
 use. A projective/ray presentation remains optional rather than the storage type.
 
-## Measurable POVMs, PVMs and Born probabilities
+## Discrete POVMs and Born probabilities
 
 Status: general measurable POVM/PVM framework with countable strongly normalized effect-family constructors.
 
@@ -143,6 +143,8 @@ In finite dimension, the spectral theorem constructs a rank-one sharp measuremen
 self-adjoint operator, with eigenvalues as measurement values. Its first moment reconstructs the
 operator; the Born-weighted mean agrees with the analytic trace. Measurable outcome maps push POVMs and PVMs forward, and their Born distributions are the corresponding measure pushforwards. Gibbs energy expectations use the scalar spectral integral, with the finite eigenbasis mean
 as a representation theorem.
+
+## General measurable POVMs and PVMs
 
 General measurable-outcome POVMs and PVMs use scalar diagonal measures to encode weak countable
 additivity. The Born measure is constructed as a spectral mixture and proved to realize the defining
