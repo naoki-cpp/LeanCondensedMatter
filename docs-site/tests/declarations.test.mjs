@@ -171,7 +171,10 @@ test("guide only links checked results and routes to the selected module and the
   guide.find("button").find(button => button.text().startsWith("Read theorem")).click();
   guide.find("button").find(button => button.text().includes("Quantum Theory")).click();
   assert.deepEqual(clicks, [name, "QuantumTheory"]);
-  renderGuide(guide, root([]).children.get("QuantumTheory"), () => {}, () => {});
+  renderGuide(guide, root([]).children.get("QuantumTheory"), path => clicks.push(path), () => {}, path => clicks.push(path));
+  guide.find("button").find(button => button.text().startsWith("Open in Explorer")).click();
+  guide.find("button").find(button => button.text() === "Research Guide").click();
+  assert.deepEqual(clicks.slice(-2), ["QuantumTheory", ""]);
   assert.equal(guide.find("a").length, 1);
   renderGuide(guide, createDeclarationVisibility([]).mapHierarchy().root, () => {}, () => {});
   assert.equal(guide.hidden, true);

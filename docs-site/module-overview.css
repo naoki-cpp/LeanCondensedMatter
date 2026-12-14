@@ -178,7 +178,7 @@
   overflow-wrap: anywhere;
 }
 .research-guide h2 {
-  margin: 0 0 1em;
+  margin: 0 0 .4em;
   font: 600 clamp(2rem, 4vw, 3.3rem)/1.1 var(--heading-font);
   letter-spacing: -.035em;
   text-align: center;
@@ -200,7 +200,7 @@
 .research-guide p { margin: 0 0 18px; color: var(--muted); }
 .research-guide small { color: var(--muted); font: 400 .88rem/1.5 var(--ui-font); }
 .guide-results small { font: 500 .76rem/1.5 var(--code-font); color: var(--cyan); margin-bottom: 16px; }
-.research-guide button, .guide-jump {
+.research-guide button {
   background: none;
   border: 0;
   padding: 8px 0;
@@ -210,8 +210,12 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-.guide-jump { color: var(--map-ink); padding: 0; margin: 0 0 12px; }
-.guide-jump:hover, .guide-results button:hover { text-decoration: underline; }
+.guide-results button:hover { text-decoration: underline; }
+.research-guide .guide-intro { max-width: 58ch; margin: 0 auto 36px; text-align: center; }
+.guide-trail { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; margin-bottom: 16px; }
+.guide-trail button + button::before { content: "/"; color: var(--muted); margin-right: 10px; }
+.research-guide .guide-map-link { display: block; margin: -24px auto 28px; }
+.guide-trail button:hover, .guide-map-link:hover { text-decoration: underline; }
 .guide-columns button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

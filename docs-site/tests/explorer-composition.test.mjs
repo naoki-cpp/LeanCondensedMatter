@@ -27,7 +27,7 @@ function container() {
 test("only the current overview mounts shared controls after asynchronous preparation", async () => {
   globalThis.document = { body: {}, activeElement: {} };
   const ui = Object.fromEntries([
-    "tabs", "controls", "controlsHome", "overviewLink", "moduleImportsLink", "importsPanel",
+    "guide", "tabs", "controls", "controlsHome", "overviewLink", "moduleImportsLink", "importsPanel",
     "declarationsPanel", "appShell", "graphMapControls",
     "graphStatus", "graphToolbar", "backToMap", "overview", "viewport", "searchForm",
   ].map((key) => [key, container()]));
@@ -76,6 +76,12 @@ test("only the current overview mounts shared controls after asynchronous prepar
   assert.equal(ui.overviewLink.tabIndex, 0);
   assert.equal(mounts, 1);
   composition.show("imports", "Example");
+  composition.show("guide");
+  assert.equal(ui.guide.hidden, false);
+  assert.equal(ui.importsPanel.hidden, true);
+  assert.equal(ui.declarationsPanel.hidden, true);
   composition.show("imports", "Another module");
+  assert.equal(ui.guide.hidden, true);
+  assert.equal(ui.importsPanel.hidden, false);
   assert.equal(disposals, 1);
 });

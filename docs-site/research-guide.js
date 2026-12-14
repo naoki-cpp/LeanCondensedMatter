@@ -74,12 +74,33 @@ function action(label, callback) {
   return button;
 }
 
-export function renderGuide(guide, node, browse, select) {
+export function renderGuide(guide, node, browse, select, openMap) {
   const { highlights, references } = readingGuide(node);
   guide.replaceChildren();
-  const title = element("h2", node.parent ? `Inside ${node.name}` : "Research guide");
+  const title = element("h2", node.parent ? node.name.replace(/([a-z])([A-Z])/g, "$1 $2") : "Research Guide");
+  title.id = "guide-title";
+  if (node.parent) {
+    const trail = element("nav");
+    trail.className = "guide-trail";
+    trail.setAttribute("aria-label", "Research Guide hierarchy");
+    const ancestors = [];
+    for (let parent = node.parent; parent; parent = parent.parent) ancestors.unshift(parent);
+    for (const ancestor of ancestors) {
+      trail.append(action(ancestor.parent ? ancestor.name : "Research Guide", () => browse(ancestor.path)));
+    }
+    guide.append(trail);
+  }
   title.tabIndex = -1;
-  guide.append(title);
+  const introduction = element("p", node.parent
+    ? topics.get(node.path) ?? `Explore the ${node.visibleCounts.total.toLocaleString("en")} declarations in ${node.path}.`
+    : "Start with a physics question, read its formal statement in Lean, or explore the results and definitions behind each research area.");
+  introduction.className = "guide-intro";
+  guide.append(title, introduction);
+  if (node.parent) {
+    const mapLink = action("Open in Explorer →", () => openMap(node.path));
+    mapLink.className = "guide-map-link";
+    guide.append(mapLink);
+  }
   if (highlights.length) {
     const grid = element("div");
     grid.className = "guide-results";
@@ -109,7 +130,7 @@ export function renderGuide(guide, node, browse, select) {
   }
   const list = element("section");
   list.append(element("h3", references.length ? "Most referenced here" : "Declarations"));
-  if (references.length) list.append(element("p", "Counts show how many other visible declarations in this section directly depend on each entry."));
+  if (references.length) list.append(element("p", "Counts show how many other declarations in this section directly depend on each entry."));
   const items = references.length ? references : node.entries.slice(0, 5).map(entry => ({ entry }));
   for (const { entry, count } of items) {
     const row = action("", () => select(entry.name));

@@ -36,3 +36,18 @@ test("imports and legacy module URLs retain their routing rules", () => {
   assert.equal(legacy.browse, "LeanCondensedMatter.Example");
   assert.equal(legacy.canonicalize, true);
 });
+
+test("research guide URLs preserve a nested topic and clear graph selection", () => {
+  const settings = { direction: "both", depth: 2, module: "*" };
+  const guide = writeExplorerLocation(origin + "/?view=imports&import-module=Example#Example.result",
+    { ...settings, page: "guide", browse: "Example" });
+  assert.equal(guide.path, "/?view=guide&browse=Example");
+  const route = readExplorerLocation(new URL(guide.path, origin), null, catalog);
+  assert.equal(route.page, "guide");
+  assert.equal(route.browse, "Example");
+  const back = writeExplorerLocation(origin + guide.path, { ...settings, page: "overview", browse: "Example" });
+  assert.equal(back.path, "/?browse=Example");
+  const missing = readExplorerLocation(new URL("/?view=guide&browse=Missing", origin), null, catalog);
+  assert.equal(missing.browse, "LeanCondensedMatter");
+  assert.equal(missing.canonicalize, true);
+});
