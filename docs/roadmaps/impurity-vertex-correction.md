@@ -88,31 +88,30 @@ Q C₂(X) = C₂(Q X).
 For a finite ensemble, pointwise impurity commutation `Vω Q = Q Vω` is proved sufficient to
 construct this interface; it is not required as part of the public Ward assumption.
 
-Combining that equivariance with the supplied SCBA inverse relations and the generic
-retarded-advanced ladder gives, under `IsUnit (1 - L_RA)`,
+Take SCBA solutions for the same ensemble at independent retarded and advanced points
+`zᴿ = Eᴿ + iηᴿ` and `zᴬ = Eᴬ − iηᴬ`, with both widths positive. The canonical second
+moment gives `Σᴿ − Σᴬ = C₂(Ḡᴿ − Ḡᴬ)`. Under `IsUnit (1 - L_RA)`, fixed-point uniqueness
+for the generic ladder then gives
 
 ```text
 Γ_Q = (I - L_RA)⁻¹ Q,
 (zᴬ - zᴿ) • (Ḡᴿ Γ_Q Ḡᴬ) = Ḡᴿ Q - Q Ḡᴬ.
 ```
 
-Thus the Ward theorem uses the generic corrected charge vertex with bare vertex `Q` directly.
-The proof reuses generic ladder fixed-point uniqueness; there is no SCBA-specific ladder
-resummation API. This bounded identity is weaker than a full electromagnetic
-Ward--Takahashi identity; the finite ensemble does not require a finite-dimensional Hilbert space.
+For `Q = I`, the factor `zᴬ − zᴿ` matches `−Δz` in
+[Janiš, Eq. (26a)](https://arxiv.org/pdf/cond-mat/0010044#page=10), with `z₁ = zᴿ`
+and `z₂ = zᴬ`. The insertion here uses the SCBA ladder, not the exact averaged
+two-particle function. This is not a full electromagnetic Ward–Takahashi identity.
 
-`FiniteSCBASolution.tendsto_norm_charge_insertion_atTop_of_green_jump` specializes the identity to
-`Q = I`. At a fixed real energy and each positive width `η`, the Ward identity implies
+`FiniteSCBASolution.tendsto_norm_charge_insertion_atTop_of_green_jump` applies when
+`zᴬ − zᴿ → 0` along a supplied family with invertible ladder shifts. If
+`‖Ḡᴿ Q − Q Ḡᴬ‖` eventually has a strictly positive lower bound, the insertion norm
+diverges. The jump need not have a finite limit. At equal energy and width with
+`Q = I`, the norm is `‖Ḡᴿ − Ḡᴬ‖ / (2η)`.
 
-```text
-‖Ḡᴿ Γ_I Ḡᴬ‖ = ‖Ḡᴿ − Ḡᴬ‖ / (2η).
-```
-
-For a supplied family of SCBA solutions with `η → 0`, ladder invertibility at every width, and
-`‖Ḡᴿ − Ḡᴬ‖ → j > 0`, the insertion norm tends to infinity. The positive jump and solution family
-are hypotheses, not derived facts. The result is homogeneous and uses imaginary energy separation;
-it is not a momentum- or real-frequency-dependent diffusion pole, a density-of-states formula,
-a diffusion constant, or a conductivity limit.
+The homogeneous result does not establish a solution family with this lower bound,
+a density of states, a finite-momentum diffusion pole, or a conductivity limit; compare
+[Janiš, Eqs. (6)–(8)](https://arxiv.org/pdf/0901.3057#page=3).
 
 ## Open work
 - connect a corrected vertex to Kubo--Bastin/Středa conductivity with source, contact, and tensor
