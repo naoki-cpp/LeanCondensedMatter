@@ -21,20 +21,15 @@ variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Comple
 def diagonalDensityOperator (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i)
     (hZ : 0 < ∑' i, a i) : DensityOperator H := by
-  let T := HilbertBasis.diagonalOp b (fun i => (a i : ℂ))
-  let hpos := HilbertBasis.diagonalOp_isPositive b a ha ha_nonneg
-  let htrace := (isTraceClass_iff_summable_diagonal_weights b (fun i => (a i : ℂ))
-    (b.diagonalOp_apply_basis _ (by simpa using ha))).2 (by simpa using ha)
-  have hsum : htrace.realTrace hpos.isSelfAdjoint = ∑' i, a i :=
-    (htrace.hasSum_diagonal_weights hpos.isSelfAdjoint b a
-      (HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha))).tsum_eq.symm
-  have hne : T ≠ 0 := by
-    intro hz
-    have h := htrace.trace_congr ((traceClassSubmodule (H := H)).zero_mem) hz
-    change htrace.trace = traceClassTrace (0 : traceClassSubmodule (H := H)) at h
-    rw [map_zero, ← htrace.coe_realTrace hpos.isSelfAdjoint, hsum] at h
-    exact hZ.ne' (by exact_mod_cast h)
-  exact DensityOperator.normalizePositive T hpos htrace hne
+  let p := Real.normalizedWeight a
+  have hp := Real.summable_norm_normalizedWeight a ha
+  have hpc : Summable fun i => ‖(p i : ℂ)‖ := by simpa only [Complex.norm_real] using hp
+  have hdiag := b.diagonalOp_apply_basis (fun i => (p i : ℂ)) hpc
+  have ht := (isTraceClass_iff_summable_diagonal_weights b _ hdiag).2 hpc
+  refine ⟨_, b.diagonalOp_isPositive p hp (Real.normalizedWeight_nonneg a ha_nonneg), ht, ?_⟩
+  apply (ht.hasSum_complex_diagonal_weights b _ hdiag).unique
+  simpa only [Complex.ofReal_one] using
+    Complex.hasSum_ofReal.mpr (Real.hasSum_normalizedWeight a (Summable.of_norm ha) hZ.ne')
 
 /-- The diagonal expectation series is absolutely summable and has sum equal to the canonical
 complex density-state expectation. -/
@@ -86,16 +81,8 @@ theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι 
     (ha : Summable fun i => ‖a i‖) (ha_nonneg : ∀ i, 0 ≤ a i)
     (hZ : 0 < ∑' i, a i) (i : ι) :
     (diagonalDensityOperator b a ha ha_nonneg hZ).op (b i) =
-      (Real.normalizedWeight a i : ℂ) • b i := by
-  have htrace := (isTraceClass_iff_summable_diagonal_weights b (fun i => (a i : ℂ))
-    (b.diagonalOp_apply_basis _ (by simpa using ha))).2 (by simpa using ha)
-  have hsum := (htrace.hasSum_diagonal_weights
-    (HilbertBasis.diagonalOp_isPositive b a ha ha_nonneg).isSelfAdjoint b a
-    (HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha))).tsum_eq.symm
-  unfold diagonalDensityOperator
-  rw [DensityOperator.normalizePositive_op, smul_apply,
-    HilbertBasis.diagonalOp_apply_basis b _ (by simpa using ha), hsum,
-    RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul]
-  simp [Real.normalizedWeight]
+      (Real.normalizedWeight a i : ℂ) • b i :=
+  b.diagonalOp_apply_basis (fun j => (Real.normalizedWeight a j : ℂ))
+    (by simpa only [Complex.norm_real] using Real.summable_norm_normalizedWeight a ha) i
 
 end QuantumTheory
