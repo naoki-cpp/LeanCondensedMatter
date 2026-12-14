@@ -13,7 +13,8 @@ block recovers the full ordered-simplex integral.
 
 The result uses measurable local boundedness, not continuity across
 the cut. The boundary where a coordinate equals the cut contributes no
-extra term. The construction does not assume a product integrand.
+extra term. Two cuts subdivide the simplex into three intervals using
+cumulative coordinate counts. Neither construction assumes a product integrand.
 -/
 
 namespace intervalIntegral
@@ -205,6 +206,129 @@ theorem orderedSimplexIntegral_eq_sum_cut_of_eq (n : ℕ) {c β : ℝ}
   by_cases hcount : orderedSimplexAboveCutCount c σ = k
   · simpa [hcount] using h σ hanti hbound
   · simp [hcount]
+
+private theorem aboveCutCount_antitone {n : ℕ} {c d : ℝ} (hcd : c ≤ d)
+    (σ : Fin n → ℝ) :
+    orderedSimplexAboveCutCount d σ ≤ orderedSimplexAboveCutCount c σ := by
+  unfold orderedSimplexAboveCutCount
+  apply Finset.sum_le_sum
+  intro i _
+  by_cases hd : d < σ i
+  · simp [hd, hcd.trans_lt hd]
+  · simp [hd]
+
+/-- Integrate `k` coordinates above the upper cut `d`, then `m`
+coordinates between the cuts `c` and `d`, and finally the remaining
+coordinates below `c`. The latest coordinates remain outermost.
+The middle and lower intervals use the existing single-cut integral. -/
+def orderedSimplexTwoCutIntegral :
+    (n k m : ℕ) → ℝ → ℝ → ℝ → ((Fin n → ℝ) → ℂ) → ℂ
+  | n, 0, m, c, d, _, f => orderedSimplexCutIntegral n m c d f
+  | 0, _ + 1, _, _, _, _, _ => 0
+  | n + 1, k + 1, m, c, d, β, f =>
+      ∫ t in d..β, orderedSimplexTwoCutIntegral n k m c d t (fun rest => f (Fin.cons t rest))
+
+private theorem orderedSimplexCutIntegral_lowerMask_eq_twoCut
+    (n k m : ℕ) {c d β : ℝ} (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β)
+    (f : (Fin n → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
+    orderedSimplexCutIntegral n k d β
+      (fun σ => if orderedSimplexAboveCutCount c σ = k + m then f σ else 0) =
+      orderedSimplexTwoCutIntegral n k m c d β f := by
+  induction n generalizing k β with
+  | zero =>
+      cases k <;> cases m <;>
+        simp [orderedSimplexCutIntegral, orderedSimplexTwoCutIntegral, orderedSimplexAboveCutCount]
+  | succ n ih =>
+      cases k with
+      | zero =>
+          simpa [orderedSimplexCutIntegral, orderedSimplexTwoCutIntegral] using
+            orderedSimplexIntegral_cut_eq (n + 1) m hc hcd f hf
+      | succ k =>
+          simp only [orderedSimplexCutIntegral, orderedSimplexTwoCutIntegral]
+          apply integral_congr_Ioo_of_le hdβ
+          intro t ht
+          have hct : c < t := hcd.trans_lt ht.1
+          have hfun : (fun rest : Fin n → ℝ =>
+              if orderedSimplexAboveCutCount c (Fin.cons t rest) = k + 1 + m
+                then f (Fin.cons t rest) else 0) =
+              (fun rest => if orderedSimplexAboveCutCount c rest = k + m
+                then f (Fin.cons t rest) else 0) := by
+            funext rest
+            have hcount : orderedSimplexAboveCutCount c rest + 1 = k + 1 + m ↔
+                orderedSimplexAboveCutCount c rest = k + m := by omega
+            simp only [aboveCutCount_cons, ite_eq_left hct, hcount]
+          rw [hfun]
+          exact ih k ht.1.le _ (hf.finCons t)
+
+/-- Restricting the full simplex to prescribed upper and middle
+cardinalities gives the nested three-interval integral. The two count
+conditions are cumulative; the upper count is `k` and the count above
+the lower cut is `k + m`. -/
+theorem orderedSimplexIntegral_twoCut_eq (n k m : ℕ) {c d β : ℝ}
+    (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β)
+    (f : (Fin n → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
+    orderedSimplexIntegral n β (fun σ =>
+      if orderedSimplexAboveCutCount d σ = k then
+        if orderedSimplexAboveCutCount c σ = k + m then f σ else 0
+      else 0) = orderedSimplexTwoCutIntegral n k m c d β f := by
+  rw [orderedSimplexIntegral_cut_eq n k (hc.trans hcd) hdβ _
+    (measurableLocallyBounded_cut hf c (k + m))]
+  exact orderedSimplexCutIntegral_lowerMask_eq_twoCut n k m hc hcd hdβ f hf
+
+/-- The two fixed cuts decompose the full ordered simplex into its
+three-interval sectors. The upper and middle cardinalities are summed
+independently; infeasible sectors vanish. -/
+theorem orderedSimplexIntegral_eq_sum_twoCut (n : ℕ) {c d β : ℝ}
+    (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β)
+    (f : (Fin n → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
+    orderedSimplexIntegral n β f =
+      ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n + 1),
+        orderedSimplexTwoCutIntegral n k m c d β f := by
+  classical
+  rw [orderedSimplexIntegral_eq_sum_cut n (hc.trans hcd) hdβ f hf]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [← orderedSimplexIntegral_cut_eq n k (hc.trans hcd) hdβ f hf]
+  calc
+    _ = orderedSimplexIntegral n β (fun σ =>
+        ∑ m ∈ Finset.range (n + 1),
+          if orderedSimplexAboveCutCount d σ = k then
+            if orderedSimplexAboveCutCount c σ = k + m then f σ else 0
+          else 0) := by
+      apply orderedSimplexIntegral_congr
+      intro σ
+      by_cases hk : orderedSimplexAboveCutCount d σ = k
+      · have hle : k ≤ orderedSimplexAboveCutCount c σ :=
+          hk ▸ aboveCutCount_antitone hcd σ
+        have hm : orderedSimplexAboveCutCount c σ - k ∈ Finset.range (n + 1) := by
+          apply Finset.mem_range.mpr
+          have hb := aboveCutCount_le c σ
+          omega
+        have hcount (m : ℕ) : orderedSimplexAboveCutCount c σ = k + m ↔
+            m = orderedSimplexAboveCutCount c σ - k := by omega
+        simp [hk, hcount, hm]
+      · simp [hk]
+    _ = _ := by
+      rw [orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
+        (Finset.range (n + 1)) n β _ (fun m _ =>
+          measurableLocallyBounded_cut (measurableLocallyBounded_cut hf c (k + m)) d k)]
+      exact Finset.sum_congr rfl fun m _ =>
+        orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ f hf
+
+/-- A two-cut sector with more upper and middle coordinates than the
+perturbation order is empty. -/
+theorem orderedSimplexTwoCutIntegral_eq_zero_of_lt (n k m : ℕ) {c d β : ℝ}
+    (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β) (h : n < k + m)
+    (f : (Fin n → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
+    orderedSimplexTwoCutIntegral n k m c d β f = 0 := by
+  rw [← orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ f hf,
+    ← orderedSimplexIntegral_zero_fun n β]
+  apply orderedSimplexIntegral_congr
+  intro σ
+  have hne : orderedSimplexAboveCutCount c σ ≠ k + m := by
+    have hb := aboveCutCount_le c σ
+    omega
+  simp [hne]
 
 end
 end intervalIntegral
