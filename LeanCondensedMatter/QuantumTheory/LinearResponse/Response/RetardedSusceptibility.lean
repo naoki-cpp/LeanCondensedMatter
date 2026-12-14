@@ -20,7 +20,8 @@ and
 
 `χᴿ_AB(t,s) = if s ≤ t then χ_AB(t,s) else 0`.
 
-Linearity in the measured observable is packaged here independently of perturbative derivation.
+For `H′ = -F B`, the sign agrees with Panhans–Ortmann (arXiv:2104.08608, Eqs. 1–3)
+after reversing their `[B(0), A(τ)]` commutator. Both operator slots are complex-linear.
 The source response is the causal convolution `∫₀ᵗ f(s) χᴿ_AB(t,s) ds`. Under stationarity, the
 two-time kernel is reduced to a function of the time difference without adding a separate
 correlation-function invariance axiom.
@@ -179,32 +180,16 @@ theorem retardedSusceptibility_eq_timeDifference_of_stationary
 /-- The retarded response kernel is complex-bilinear in the measured and source operators. -/
 noncomputable def retardedSusceptibilityBilinearMap
     (expectation : NormalizedFunctional (H →L[ℂ] H)) (t s : ℝ) :
-    (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) →ₗ[ℂ] ℂ :=
-  LinearMap.mk₂ ℂ (fun A B => retardedSusceptibility U hbar expectation A B t s)
-    (fun A₁ A₂ B => by
-      by_cases h : s ≤ t
-      · simp [retardedSusceptibility, commutatorSusceptibility,
-          LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
-        ring
-      · simp [retardedSusceptibility, h])
-    (fun c A B => by
-      by_cases h : s ≤ t
-      · simp [retardedSusceptibility, commutatorSusceptibility,
-          LieRing.of_associative_ring_bracket, h, smul_eq_mul]
-        ring
-      · simp [retardedSusceptibility, h])
-    (fun A B₁ B₂ => by
-      by_cases h : s ≤ t
-      · simp [retardedSusceptibility, commutatorSusceptibility,
-          LieRing.of_associative_ring_bracket, h, mul_add, add_mul]
-        ring
-      · simp [retardedSusceptibility, h])
-    (fun c A B => by
-      by_cases h : s ≤ t
-      · simp [retardedSusceptibility, commutatorSusceptibility,
-          LieRing.of_associative_ring_bracket, h, smul_eq_mul]
-        ring
-      · simp [retardedSusceptibility, h])
+    (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) →ₗ[ℂ] ℂ := by
+  refine LinearMap.mk₂ ℂ (fun A B => retardedSusceptibility U hbar expectation A B t s)
+    ?_ ?_ ?_ ?_
+  all_goals
+    intros
+    by_cases h : s ≤ t
+    · simp [retardedSusceptibility, commutatorSusceptibility, h,
+        LieRing.of_associative_ring_bracket, mul_add, add_mul, smul_eq_mul]
+      ring
+    · simp [retardedSusceptibility, h]
 
 end
 end LinearResponse
