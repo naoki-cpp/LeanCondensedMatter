@@ -159,34 +159,23 @@ theorem tendsto_width_mul_integral_offShell_zero
   exact norm_width_mul_integral_offShell_le (weight t) (offset t) a b (width t) δ C
     hab hδ hw hs
 
-/-- Elementary retarded-minus-advanced scalar resolvent identity. -/
+/-- For `η > 0`, `Gᴿ − Gᴬ = -2i L_η` uses the `(z − E)⁻¹` convention. The identity is
+algebraic for every signed width: at `η = 0` totalized inverses give zero, not the
+distributional boundary value as `η → 0⁺`. -/
 theorem inv_add_I_sub_inv_sub_I_eq_spectralKernel
-    (offset broadening : ℝ) (hbroadening : broadening ≠ 0) :
+    (offset broadening : ℝ) :
     ((offset : ℂ) + (broadening : ℂ) * Complex.I)⁻¹ -
         ((offset : ℂ) - (broadening : ℂ) * Complex.I)⁻¹ =
       (-2 * Complex.I) * (spectralKernel offset broadening : ℂ) := by
-  have hplus : (offset : ℂ) + (broadening : ℂ) * Complex.I ≠ 0 := by
-    intro h
-    exact hbroadening (by simpa using congrArg Complex.im h)
-  have hminus : (offset : ℂ) - (broadening : ℂ) * Complex.I ≠ 0 := by
-    intro h
-    exact hbroadening (by simpa using congrArg Complex.im h)
-  have hsumReal : broadening ^ 2 + offset ^ 2 ≠ 0 := by
-    nlinarith [sq_pos_of_ne_zero hbroadening]
-  have hsumPow : (broadening : ℂ) ^ 2 + (offset : ℂ) ^ 2 ≠ 0 := by
-    exact_mod_cast hsumReal
-  have hI : Complex.I ^ 2 = (-1 : ℂ) := by
-    rw [pow_two, Complex.I_mul_I]
-  have hI3 : Complex.I ^ 3 = -Complex.I := by
-    calc
-      Complex.I ^ 3 = Complex.I ^ 2 * Complex.I := by ring
-      _ = (-1 : ℂ) * Complex.I := by rw [hI]
-      _ = -Complex.I := by ring
-  unfold spectralKernel
+  have hR : (offset : ℂ) + broadening * Complex.I =
+      ((broadening : ℂ) - Complex.I * offset) * Complex.I := by
+    rw [sub_mul, mul_right_comm Complex.I, Complex.I_mul_I]; ring
+  have hA : (offset : ℂ) - broadening * Complex.I =
+      -(((broadening : ℂ) + Complex.I * offset) * Complex.I) := by
+    rw [add_mul, mul_right_comm Complex.I, Complex.I_mul_I]; ring
+  rw [hR, hA, inv_neg, sub_neg_eq_add, mul_inv, mul_inv, Complex.inv_I,
+    ← add_mul, add_comm, inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
   push_cast
-  field_simp [hplus, hminus, hsumPow]
-  ring_nf
-  rw [hI3]
   ring
 
 /-- Exact finite-interval mass of the Lorentzian kernel. -/

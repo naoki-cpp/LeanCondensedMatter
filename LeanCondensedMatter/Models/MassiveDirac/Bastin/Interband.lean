@@ -95,11 +95,10 @@ noncomputable def targetCenteredInterbandBastinPairIntegral
     bastinBandPairContribution 0 1 (oppositeBand band) band e v m px py
       (bandEnergy band v m px py + offset) broadening
 
-/-- At nonzero broadening, the concrete massive-Dirac pair integral is the generic isolated
+/-- The concrete massive-Dirac pair integral is the generic isolated
 interband Bastin pole integral. -/
 theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
-    (band : TwoBand) (e v m px py radius broadening : ℝ)
-    (hbroadening : broadening ≠ 0) :
+    (band : TwoBand) (e v m px py radius broadening : ℝ) :
     targetCenteredInterbandBastinPairIntegral
         band e v m px py radius broadening =
       interbandBastinPoleIntegral
@@ -121,7 +120,7 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
       (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
         (bandProjectorOperator band v m px py) (currentOperator 1 e v)
         (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
-      (fun _ => 1) hbroadening)
+      (fun _ => 1))
 
 /-! ## Berry-curvature form of the extracted pole -/
 
@@ -139,23 +138,12 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
           band e v m px py radius broadening).re)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-2 * Real.pi * (e ^ 2 * berryCurvature band v m px py))) := by
-  apply tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos
-    (interbandEnergyGap band v m px py)
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-      (bandProjectorOperator band v m px py) (currentOperator 0 e v)
-      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 1 e v))
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
-      (bandProjectorOperator band v m px py) (currentOperator 1 e v)
-      (bandProjectorOperator (oppositeBand band) v m px py) (currentOperator 0 e v))
-    radius (e ^ 2 * berryCurvature band v m px py)
-    (fun broadening => targetCenteredInterbandBastinPairIntegral
-      band e v m px py radius broadening) hradiusPos hradius
-  · intro broadening hbroadening
-    exact targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
-      band e v m px py radius broadening hbroadening.ne'
-  · rw [interbandPoleRegularFactor_zero_im]
-    exact bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
-      band e v m px py hE
+  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral]
+  rw [neg_mul, neg_mul, ← mul_neg,
+    ← bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
+      band e v m px py hE, bastinInterbandBlockDifference,
+    ← interbandPoleRegularFactor_zero_im]
+  exact tendsto_interbandBastinPoleIntegral_re _ _ _ _ hradiusPos hradius
 
 end
 
