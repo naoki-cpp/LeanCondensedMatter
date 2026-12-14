@@ -257,6 +257,10 @@ private theorem orderedSimplexCutIntegral_lowerMask_eq_twoCut
             have hcount : orderedSimplexAboveCutCount c rest + 1 = k + 1 + m ↔
                 orderedSimplexAboveCutCount c rest = k + m := by omega
             simp only [aboveCutCount_cons, ite_eq_left hct, hcount]
+          change orderedSimplexCutIntegral n k d t
+            (fun rest => if orderedSimplexAboveCutCount c (Fin.cons t rest) = k + 1 + m
+              then f (Fin.cons t rest) else 0) =
+            orderedSimplexTwoCutIntegral n k m c d t (fun rest => f (Fin.cons t rest))
           rw [hfun]
           exact ih k ht.1.le _ (hf.finCons t)
 
