@@ -12,7 +12,7 @@ noncomputable section
 namespace QuantumTheory
 
 open MeasureTheory ContinuousLinearMap
-open scoped CompactlySupported ENNReal
+open scoped CompactlySupported
 
 attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
 
@@ -30,15 +30,13 @@ theorem measurementExpectation_spectralOperatorIntegral (A : Observable H)
     (hf : Measurable f) (C : ℝ) (hC : ∀ t, ‖f t‖ ≤ C) :
     let B := ContinuousLinearMap.spectralOperatorIntegral A f
       (fun x => by
-        letI : IsFiniteMeasure (ContinuousLinearMap.vectorSpectralMeasure A x) :=
-          ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure A x
+        letI := ContinuousLinearMap.vectorSpectralMeasure_isFiniteMeasure A x
         exact MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))
     QuantumTheory.measurementExpectation (spectralPVM A).toPOVM ρ f =
       Complex.selfAdjointEquiv ⟨ρ.expectation B.1,
       ρ.expectation_isSelfAdjoint_of_isSymmetric B.2.isSymmetric⟩ :=
   QuantumTheory.measurementExpectation_eq_real_expectation (spectralPVM A).toPOVM ρ f _
-    (MemLp.integrable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
-      (MemLp.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC)))
+    (Integrable.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC))
     (spectralPVM_represents_integral A f _)
 
 /-- Continuous test functions have the functional-calculus trace representation. -/
@@ -46,10 +44,9 @@ theorem integral_spectralMeasure (A : Observable H) (ρ : DensityOperator H)
     (f : C_c(spectrum ℝ A.1, ℝ)) :
     Complex.ofReal (∫ x, f x ∂A.spectralMeasure ρ) =
       ρ.expectation (cfcHom A.2 f.toContinuousMap) := by
-  let B : Observable H := ⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩
-  exact (congrArg Complex.ofReal (QuantumTheory.measurementExpectation_eq_real_expectation (spectralPVM A).toPOVM
-    ρ (fun x => f x) B (f.1.2.integrable_of_hasCompactSupport f.2)
-    (spectralPVM_represents_continuous A f))).trans (Complex.coe_selfAdjointEquiv _)
+  have h := QuantumTheory.measurementExpectation_eq_real_expectation (spectralPVM A).toPOVM ρ
+    (fun x => f x) _ (f.1.2.integrable_of_hasCompactSupport f.2) (spectralPVM_represents_continuous A f)
+  exact (congrArg Complex.ofReal h).trans (Complex.coe_selfAdjointEquiv _)
 
 /-- The physical mean is the general measurement expectation of the spectral coordinate. -/
 def measurementExpectation (A : Observable H) (ρ : DensityOperator H) : ℝ :=
@@ -78,10 +75,9 @@ theorem measurementExpectation_eq_discrete (A : Observable H) (ρ : DensityOpera
     A.measurementExpectation ρ =
       QuantumTheory.measurementExpectation (eigenbasisPVM A).toPOVM ρ (spectralValue A) := by
   change (∫ t, (t : ℝ) ∂A.spectralMeasure ρ) = _
-  rw [← eigenbasisPVM_bornMeasure_map A ρ,
-    integral_map (Measurable.of_discrete (f := spectralPoint A)).aemeasurable
-      continuous_subtype_val.aestronglyMeasurable]
-  rfl
+  rw [← eigenbasisPVM_bornMeasure_map A ρ]
+  exact integral_map_of_stronglyMeasurable Measurable.of_discrete
+    continuous_subtype_val.stronglyMeasurable
 
 end Observable
 
