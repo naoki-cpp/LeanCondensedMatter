@@ -115,9 +115,6 @@ theorem standardSlotEquivOfCardEq_comp_of_strictMono
   exact congrArg (fun iso : ↥T ≃o Fin k => iso.toEquiv.trans
     (Equiv.subtypeUnivEquiv (fun x : Fin k => Finset.mem_univ x)).symm) h
 
-private def finSumRank {m n : ℕ} (event : Fin m ⊕ Fin n) : ℕ :=
-  (finSumFinEquiv event : Fin (m + n)).val
-
 /-- The rank order induced by `finSumFinEquiv` is preserved and reflected by componentwise
 strictly monotone reindexings of a finite sum. -/
 theorem finSumFinEquiv_map_val_le_iff
@@ -129,28 +126,10 @@ theorem finSumFinEquiv_map_val_le_iff
       (finSumFinEquiv (Sum.map f g b) : Fin (m₂ + n₂)).val) ↔
     ((finSumFinEquiv a : Fin (m₁ + n₁)).val ≤
       (finSumFinEquiv b : Fin (m₁ + n₁)).val) := by
-  change finSumRank (Sum.map f g a) ≤ finSumRank (Sum.map f g b) ↔
-    finSumRank a ≤ finSumRank b
-  cases a with
-  | inl a =>
-      cases b with
-      | inl b =>
-          simpa [finSumRank] using hf.le_iff_le
-      | inr b =>
-          have ha := a.isLt
-          have hfa := (f a).isLt
-          simp [finSumRank]
-          omega
-  | inr a =>
-      cases b with
-      | inl b =>
-          have hb := b.isLt
-          have hfb := (f b).isLt
-          simp [finSumRank]
-          omega
-      | inr b =>
-          have h : g a ≤ g b ↔ a ≤ b := hg.le_iff_le
-          simp [finSumRank] at h ⊢
-          omega
+  cases a <;> cases b
+  · simpa using hf.le_iff_le
+  · simp; omega
+  · simp; omega
+  · simpa using hg.le_iff_le
 
 end Combinatorics
