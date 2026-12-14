@@ -23,12 +23,6 @@ theorem sign_relative_equiv_trans {α β : Type*}
   change Equiv.Perm.sign (((fixed.symm.trans localPerm).trans fixed).trans globalPerm) = _
   rw [Equiv.Perm.sign_trans, Equiv.Perm.sign_symm_trans_trans]
 
-private theorem ite_lt_eq_neg_one_pow {m : ℕ} (a b : Fin m) (hab : a ≠ b) :
-    (if a < b then (1 : ℤˣ) else -1) = (-1) ^ (if b < a then 1 else 0) := by
-  rcases lt_or_gt_of_ne hab with h | h
-  · simp [h, asymm h]
-  · simp [h, asymm h]
-
 /-- The inversions of `e.symm.trans f`, grouped by the source blocks of the first and
 second element of each inversion. The first element precedes the second in `e` but
 follows it in `f`. Diagonal terms count within-block inversions. -/
@@ -58,8 +52,8 @@ theorem sign_relative_eq_pow_relativeBlockInversionCount
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [← Finset.prod_pow_eq_pow_sum]
     refine Finset.prod_congr rfl fun j hj => ?_
-    exact ite_lt_eq_neg_one_pow (π i) (π j)
-      (π.injective.ne (ne_of_lt (Finset.mem_Ioi.mp hj)))
+    rcases lt_or_gt_of_ne (π.injective.ne (Finset.mem_Ioi.mp hj).ne) with h | h <;>
+      simp [h, asymm h]
   rw [hsign]
   congr 1
   simp_rw [← Finset.filter_lt_eq_Ioi, Finset.sum_filter]
@@ -82,18 +76,13 @@ theorem sign_relative_eq_pow_orderedFamilyInversions
         (-1 : ℤˣ) ^ (∑ i : Fin m, ∑ j ∈ Finset.Ioi i,
           relativeBlockInversionCount e f i j) := by
   classical
-  let d := relativeBlockInversionCount e f
-  have hsplit (i : Fin m) : (∑ j : Fin m, d i j) =
-      d i i + ∑ j ∈ Finset.Ioi i, d i j := by
-    have hIci : (∑ j ∈ Finset.Ici i, d i j) = ∑ j : Fin m, d i j := by
-      refine Finset.sum_subset (Finset.subset_univ _) ?_
-      intro j _ hj
-      have hji : j < i := lt_of_not_ge (fun hij => hj (Finset.mem_Ici.mpr hij))
-      simp [d, relativeBlockInversionCount, h i j hji]
-    rw [← hIci, Finset.add_sum_Ioi_eq_sum_Ici]
-  rw [sign_relative_eq_pow_relativeBlockInversionCount]
-  change (-1 : ℤˣ) ^ (∑ i : Fin m, ∑ j : Fin m, d i j) = _
-  simp_rw [hsplit, Finset.sum_add_distrib]
-  rw [pow_add]
+  rw [sign_relative_eq_pow_relativeBlockInversionCount, ← pow_add, ← Finset.sum_add_distrib]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.add_sum_Ioi_eq_sum_Ici]
+  symm
+  refine Finset.sum_subset (Finset.subset_univ _) fun j _ hj => ?_
+  have hji : j < i := lt_of_not_ge (fun hij => hj (Finset.mem_Ici.mpr hij))
+  simp [relativeBlockInversionCount, h i j hji]
 
 end Combinatorics

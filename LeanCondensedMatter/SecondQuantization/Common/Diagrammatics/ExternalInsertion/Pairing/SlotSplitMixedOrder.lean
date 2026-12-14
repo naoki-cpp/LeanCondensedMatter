@@ -79,7 +79,7 @@ theorem externalInsertionMixedSlotLegSplitting_inversions_mod_two
   rintro ⟨w, k⟩ ⟨w', l⟩ heq
   change w = w' at heq
   subst w'
-  let v := (S.orderIsoOfFin rfl w).1
+  let v := ((S.orderIsoOfFin rfl).toEquiv w).1
   let atomic := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime σ
   let a := atomic (split (Sum.inl i))
   have hpos (q : Fin 4) :
@@ -101,7 +101,7 @@ theorem externalInsertionMixedSlotLegSplitting_inversions_mod_two
     (if split (Sum.inr ((FiniteIndex.evenBlockEquiv 2 S.card).symm (w, l))) <
       split (Sum.inl i) then 1 else 0)
   rw [hpos k, hpos l, ← ha]
-  rw [externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
+  simp only [externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
     externalTime σ v a hne k l]
 
 /-- If the standalone vacuum-only mixed ordering preserves the flattened quartic-leg

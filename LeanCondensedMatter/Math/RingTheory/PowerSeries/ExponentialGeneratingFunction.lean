@@ -1,6 +1,5 @@
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -20,18 +19,16 @@ namespace PowerSeries
 noncomputable def egfCoeff {R : Type*} [Semiring R] (f : PowerSeries R) (n : ℕ) : R :=
   (n.factorial : R) * coeff n f
 
-variable {R : Type*} [CommSemiring R]
-
-theorem egfCoeff_C_mul (a : R) (f : PowerSeries R) (n : ℕ) :
+theorem egfCoeff_C_mul {R : Type*} [Semiring R] (a : R) (f : PowerSeries R) (n : ℕ) :
     egfCoeff (C a * f) n = a * egfCoeff f n := by
-  rw [egfCoeff, coeff_C_mul, egfCoeff]
-  ring
+  rw [egfCoeff, coeff_C_mul, egfCoeff, ← mul_assoc, (Nat.cast_commute _ a).eq, mul_assoc]
+
+variable {R : Type*} [CommSemiring R]
 
 theorem egfCoeff_derivative (f : PowerSeries R) (n : ℕ) :
     egfCoeff (derivative f) n = egfCoeff f (n + 1) := by
-  simp only [egfCoeff, coeff_derivative, Nat.factorial_succ, Nat.cast_mul,
-    Nat.cast_add, Nat.cast_one]
-  ring
+  rw [egfCoeff, coeff_derivative, egfCoeff, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
+  ac_rfl
 
 theorem egfCoeff_mul (f g : PowerSeries R) (n : ℕ) :
     egfCoeff (f * g) n =
@@ -41,13 +38,9 @@ theorem egfCoeff_mul (f g : PowerSeries R) (n : ℕ) :
     Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k hk
-  have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  have hfac : (n.factorial : R) =
-      (n.choose k : R) * (k.factorial : R) * ((n - k).factorial : R) := by
-    simpa only [Nat.cast_mul] using
-      congrArg (fun m : ℕ => (m : R)) (Nat.choose_mul_factorial_mul_factorial hkn).symm
-  rw [hfac]
-  simp only [egfCoeff]
-  ring
+  have hkn := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  rw [← Nat.choose_mul_factorial_mul_factorial hkn, Nat.cast_mul, Nat.cast_mul,
+    egfCoeff, egfCoeff]
+  ac_rfl
 
 end PowerSeries

@@ -4,7 +4,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.Core
 # Common radial denominator integral for continuum Born self-energy
 
 Factorization of the two isotropic Born self-energy channels through a common scalar radial
-denominator integral, with arbitrary-regulator and physical-side variants.
+denominator integral at the signed regulator selected by the spectral side.
 -/
 
 set_option linter.style.header false
@@ -24,24 +24,6 @@ noncomputable def continuumBornRadialDenominatorIntegrandOfRegulator
   massiveDiracRadialDenominatorKernel v p
     (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ)
 
-/-- Either surviving Born self-energy radial integrand is its channel numerator times the common
-denominator integrand. -/
-private theorem continuumBornRadialIntegrandOfRegulator_eq_weight_mul_denominatorIntegrand
-    (channel : BornSelfEnergyChannel) (v m probeEnergy regulator p : ℝ) :
-    continuumBornRadialIntegrandOfRegulator channel v m probeEnergy regulator p =
-      bornSelfEnergyChannelWeightOfRegulator channel m probeEnergy regulator *
-        continuumBornRadialDenominatorIntegrandOfRegulator
-          v m probeEnergy regulator p := by
-  cases channel <;>
-    simp [continuumBornRadialIntegrandOfRegulator,
-      bornSelfEnergyChannelWeightOfRegulator,
-      continuumBornRadialDenominatorIntegrandOfRegulator,
-      massiveDiracRadialDenominatorKernel, massiveDiracRadialDenominator,
-      pauliGreenScalarCoefficientOfRegulator,
-      pauliGreenPauliCoefficientOfRegulator, pauliGreenDenominatorOfRegulator,
-      energySq, InternalSpace.pauliAxisComponent] <;>
-    ring
-
 /-- Finite-cutoff interval integral of the common radial denominator integrand at an arbitrary
 signed regulator. -/
 noncomputable def finiteCutoffContinuumBornDenominatorIntegralOfRegulator
@@ -56,19 +38,6 @@ noncomputable def finiteCutoffContinuumBornDenominatorIntegral
   finiteCutoffContinuumBornDenominatorIntegralOfRegulator
     v m probeEnergy (side.regulator broadening) pMax
 
-/-- Arbitrary-regulator factorization of either surviving Born self-energy channel. -/
-private theorem finiteCutoffContinuumBornIntegralOfRegulator_eq_weight_mul_denominatorIntegral
-    (channel : BornSelfEnergyChannel) (v m probeEnergy regulator pMax : ℝ) :
-    finiteCutoffContinuumBornIntegralOfRegulator
-        channel v m probeEnergy regulator pMax =
-      bornSelfEnergyChannelWeightOfRegulator channel m probeEnergy regulator *
-        finiteCutoffContinuumBornDenominatorIntegralOfRegulator
-          v m probeEnergy regulator pMax := by
-  unfold finiteCutoffContinuumBornIntegralOfRegulator
-    finiteCutoffContinuumBornDenominatorIntegralOfRegulator
-  simp_rw [continuumBornRadialIntegrandOfRegulator_eq_weight_mul_denominatorIntegrand]
-  rw [intervalIntegral.integral_const_mul]
-
 /-- Physical-side factorization of either surviving Born self-energy channel. -/
 theorem finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral
     (channel : BornSelfEnergyChannel) (side : SpectralSide)
@@ -77,10 +46,21 @@ theorem finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral
       bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
         finiteCutoffContinuumBornDenominatorIntegral
           side v m probeEnergy broadening pMax := by
-  simpa [finiteCutoffContinuumBornIntegral, bornSelfEnergyChannelWeight,
-    finiteCutoffContinuumBornDenominatorIntegral] using
-    finiteCutoffContinuumBornIntegralOfRegulator_eq_weight_mul_denominatorIntegral
-      channel v m probeEnergy (side.regulator broadening) pMax
+  unfold finiteCutoffContinuumBornIntegral finiteCutoffContinuumBornIntegralOfRegulator
+    finiteCutoffContinuumBornDenominatorIntegral
+    finiteCutoffContinuumBornDenominatorIntegralOfRegulator bornSelfEnergyChannelWeight
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  cases channel <;>
+    simp [continuumBornRadialIntegrandOfRegulator,
+      bornSelfEnergyChannelWeightOfRegulator,
+      continuumBornRadialDenominatorIntegrandOfRegulator,
+      massiveDiracRadialDenominatorKernel, massiveDiracRadialDenominator,
+      pauliGreenScalarCoefficientOfRegulator,
+      pauliGreenPauliCoefficientOfRegulator, pauliGreenDenominatorOfRegulator,
+      energySq, InternalSpace.pauliAxisComponent] <;>
+    ring
 
 end
 
