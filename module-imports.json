@@ -6654,18 +6654,22 @@
       "name": "LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/AveragedSelfEnergy.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
+        "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Born",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Born.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Moments",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent"
+        "LeanCondensedMatter.Transport.Disorder.Resolvent",
+        "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
       "externalImportCount": 1
     },
@@ -6691,6 +6695,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.ConnectedLadderNormBound",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/ConnectedLadderNormBound.lean",
       "imports": [
+        "LeanCondensedMatter.Transport.Disorder.FirstRungNormBound",
         "LeanCondensedMatter.Transport.Disorder.LadderNormBound"
       ],
       "externalImportCount": 2
@@ -6734,11 +6739,12 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/FirstRungNormBound.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
+        "LeanCondensedMatter.Transport.Disorder.Moments",
+        "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.TwoGreen"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
@@ -6761,7 +6767,8 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/LadderNormBound.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.FirstRungNormBound"
+        "LeanCondensedMatter.Transport.Disorder.Ladder",
+        "LeanCondensedMatter.Transport.Disorder.Resolvent"
       ],
       "externalImportCount": 4
     },
