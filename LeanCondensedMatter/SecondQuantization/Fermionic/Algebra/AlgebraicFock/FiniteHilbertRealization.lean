@@ -461,17 +461,12 @@ theorem boundedOneBodyMatrixUnit_apply_singleton (x y z : Site) :
     (AlgebraicFock.dGamma _ (Finsupp.matrixUnit x y))
     (AlgebraicFock.finiteHilbertEquiv b (AlgebraicFock.oneParticle _ (b z))) = _
   rw [AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle]
-  by_cases h : z = y
-  · subst z
-    rw [ite_eq_left rfl, ← AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b x]
-    have he : Finsupp.matrixUnit (R := ℂ) x y (b y) = b x := by
-      change Finsupp.single x (Finsupp.single y (1 : ℂ) y) = Finsupp.single x 1
-      rw [Finsupp.single_eq_same]
-    rw [he]
-  · have he : Finsupp.matrixUnit (R := ℂ) x y (b z) = 0 := by
-      change Finsupp.single x (Finsupp.single z (1 : ℂ) y) = 0
-      rw [Finsupp.single_eq_of_ne (Ne.symm h), Finsupp.single_zero]
-    simp only [he, map_zero, ite_eq_right h]
+  change AlgebraicFock.finiteHilbertEquiv b
+    (AlgebraicFock.oneParticle _ (Finsupp.single x (Finsupp.single z (1 : ℂ) y))) = _
+  rw [Finsupp.single_apply]
+  split
+  · exact AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b x
+  · rw [Finsupp.single_zero, map_zero, map_zero]
 
 /-- Taking the Hilbert-space adjoint reverses the oriented one-particle matrix unit. -/
 @[simp]
@@ -491,13 +486,10 @@ theorem isSelfAdjoint_sum_boundedOneBodyMatrixUnit
     (A : Matrix Label Label ℂ) (hA : A.IsHermitian) :
     IsSelfAdjoint
       (∑ i : Label, ∑ j : Label, A i j • boundedOneBodyOperator (Finsupp.matrixUnit (site i) (site j))) := by
-  have hentry (i j : Label) : star (A j i) = A i j := by
-    have h := congrArg (fun B : Matrix Label Label ℂ => B i j) hA.star_eq
-    simpa [Matrix.conjTranspose_apply] using h
   rw [isSelfAdjoint_iff]
   simp only [star_sum, star_smul, star_boundedOneBodyMatrixUnit]
   rw [Finset.sum_comm]
-  simp_rw [hentry]
+  simp_rw [hA.apply]
 
 end
 
