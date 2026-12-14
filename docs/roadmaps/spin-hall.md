@@ -89,13 +89,14 @@ kernel at any polarization, for every normalized expectation and positive
 `ℏ`. The dynamics and source can still depend on the Rashba coupling.
 
 **Scope:** this supplies a physically nontrivial single-sector selection rule,
-not the full finite 2D spinful lattice or momentum-grid mixed Kubo/Lehmann
-calculation requested by R1. The point channel uses the fixed-observable
+not by itself a finite 2D spinful lattice or momentum-grid mixed Kubo/Lehmann
+calculation. The point channel uses the fixed-observable
 convention (zero explicit contact variation); it does not identify the
 conventional current with the proper/torque-dipole current. A nontrivial
-transverse response away from the origin, finite grid assembly, source/contact
-identification, and a local torque-divergence bridge remain outstanding for this momentum-sector construction.
-The distinct finite real-space spin-displacement bridge below does not require a supplied momentum-space position operator.
+transverse response away from the origin, concrete stationary spectral evaluation, physical source/contact
+identification, and a local torque-divergence bridge remain outstanding. The finite momentum-grid
+assembly described below is implemented; the distinct finite real-space spin-displacement bridge
+requires no supplied momentum-space position operator.
 
 ## Open targets
 
@@ -618,9 +619,10 @@ Here j is the isometric degree-one embedding. The equality is for the
 actual full-Fock operators, not a numerical approximation or a
 multiplicativity claim for dΓ. In particular, the single-electron
 commutator kernel may be computed in the original one-particle space.
-The concrete Rashba spectral data, normalized stationary state and
-nonzero finite-frequency conductivity still require exact certification;
-the existing numerical reference alone does not establish them in Lean.
+The degree-one reduction does not itself select or certify a concrete Rashba eigenstate or
+establish nonzero finite-frequency conductivity. The state and ground-energy constructions
+below supply the abstract spectral data and minimal-energy selection; an exact nonvanishing
+certificate connected to the Lean model remains open.
 
 ## Single-electron state and finite one-particle Lehmann response (partial R4)
 
@@ -669,8 +671,8 @@ The contact cancellation and stationarity are inherited from the
 existing theorems; no independent Fock eigenbasis is required.
 
 This is a spectral construction, not an explicit diagonalization of the
-centered open 2 × 3 benchmark. Selecting and certifying its ground state,
-evaluating its nonzero transverse conductivity exactly, and taking the
+centered open 2 × 3 benchmark. The ground-energy selection below establishes minimal energy without an explicit diagonalization.
+Ground-state uniqueness, exact nonvanishing of its transverse conductivity in Lean, and the
 bulk or DC limits remain separate steps.
 
 ## Centered 2 × 3 ground-state benchmark and exact matrix certificate (partial R4)
