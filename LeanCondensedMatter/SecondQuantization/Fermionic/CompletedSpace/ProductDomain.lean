@@ -26,23 +26,16 @@ private theorem freeHamiltonianWeight_toggle_of_mem (ε : Mode → ℝ)
     {i : Mode} {n : Occupation Mode} (h : i ∈ n) :
     freeHamiltonianWeight ε n =
       freeHamiltonianWeight ε (toggleOccupation i n) + (ε i : ℂ) := by
-  rw [toggleOccupation_of_mem h]
-  have hE : fermionEnergy ε n = fermionEnergy ε (removeOccupation i n) + ε i :=
-    (sub_eq_iff_eq_add.mp (fermionEnergy_removeOccupation_of_mem (ε := ε) h).symm)
-  simpa [freeHamiltonianWeight] using congrArg (fun x : ℝ => (x : ℂ)) hE
+  simp only [toggleOccupation_of_mem h, freeHamiltonianWeight,
+    fermionEnergy_removeOccupation_of_mem h, Complex.ofReal_sub, sub_add_cancel]
 
 private theorem freeHamiltonianWeight_toggle_of_not_mem (ε : Mode → ℝ)
     {i : Mode} {n : Occupation Mode} (h : i ∉ n) :
     freeHamiltonianWeight ε n =
       freeHamiltonianWeight ε (toggleOccupation i n) + (-(ε i : ℂ)) := by
-  rw [toggleOccupation_of_not_mem h]
-  have hE := congrArg (fun x : ℝ => (x : ℂ))
-    (fermionEnergy_insertOccupation_of_not_mem (ε := ε) h)
-  simp only [Complex.ofReal_add] at hE
-  change (fermionEnergy ε n : ℂ) =
-    (fermionEnergy ε (insertOccupation i n) : ℂ) + -(ε i : ℂ)
-  rw [hE]
-  ring
+  have hrev := freeHamiltonianWeight_toggle_of_mem ε ((mem_toggleOccupation i n).mpr h)
+  rw [toggleOccupation_involutive i] at hrev
+  rw [hrev, add_neg_cancel_right]
 
 end Toggle
 

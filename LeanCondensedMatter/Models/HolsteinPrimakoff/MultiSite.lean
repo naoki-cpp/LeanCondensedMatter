@@ -85,7 +85,7 @@ theorem commute_of_mem_spinAlgebra (hbar : ℝ) (twiceSpin : ℕ) {i j : Mode} (
     simp only [spinPlus_basisState, spinMinus_basisState, spinZ_basisState, map_smul,
       removeOccupation_apply_ne hij, removeOccupation_apply_ne hij.symm,
       createOccupation_apply_ne hij, createOccupation_apply_ne hij.symm,
-      removeOccupation_comm hij, createOccupation_comm i j,
+      removeOccupation_comm i j, createOccupation_comm i j,
       removeOccupation_createOccupation_of_ne hij,
       removeOccupation_createOccupation_of_ne hij.symm] <;>
     exact smul_comm _ _ _

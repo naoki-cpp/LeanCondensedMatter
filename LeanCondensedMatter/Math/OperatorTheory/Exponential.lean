@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.Tactic.Ring
+import Mathlib.Algebra.GroupWithZero.Units.Basic
 
 set_option linter.style.header false
 
@@ -80,16 +80,11 @@ theorem integral_exp_smul_eq_resolvent {A : Type*} [NormedRing A]
     exact (Algebra.smul_def _ _).symm
   have hnorm (t : ℝ) (ht : 0 ≤ t) :
       ‖F t‖ ≤ C * Real.exp ((ω - z.re) * t) := by
-    rw [hsplit, norm_smul, Complex.norm_exp]
-    have hre : (-z * (t : ℂ)).re = -z.re * t := by
-      simp [Complex.mul_re]
-    rw [hre]
-    calc
-      _ ≤ Real.exp (-z.re * t) * (C * Real.exp (ω * t)) :=
-        mul_le_mul_of_nonneg_left (hbound t ht) (Real.exp_nonneg _)
-      _ = C * Real.exp ((ω - z.re) * t) := by
-        rw [← show -z.re * t + ω * t = (ω - z.re) * t by ring, Real.exp_add]
-        ring
+    have hscale : t • (-z) = -z * (t : ℂ) := by
+      rw [← Complex.coe_smul, smul_eq_mul, mul_comm]
+    have hshift : (-z).re + ω = ω - z.re := by rw [Complex.neg_re, add_comm, sub_eq_add_neg]
+    rw [hsplit, ← hscale, ← hshift]
+    exact norm_exp_smul_le_of_norm_le_exp_mul (-z) _ C ω t (hbound t ht)
   have hcont : Continuous F := continuous_iff_continuousAt.mpr fun t =>
     (hasDerivAt_exp_smul_const' b t).continuousAt
   have hint := integrableOn_of_norm_le_exp_mul F C (ω - z.re) (sub_neg.mpr hz)
@@ -106,24 +101,14 @@ theorem integral_exp_smul_eq_resolvent {A : Type*} [NormedRing A]
     (((ContinuousLinearMap.mul ℝ A).flip b).integrable_comp hint) hlim
   rw [integral_const_mul_of_integrable hint] at hl
   rw [integral_mul_const_of_integrable hint] at hr
+  have hneg : algebraMap ℂ A z - a = -b := by simp [b, neg_sub]
   have hleft : (algebraMap ℂ A z - a) * G = 1 := by
-    rw [show algebraMap ℂ A z - a = -b by simp [b, neg_sub], neg_mul]
-    change -(b * ∫ t : ℝ in Ioi 0, F t) = 1
-    rw [hl]
+    rw [hneg, neg_mul, show b * G = 0 - F 0 from hl]
     simp [F]
   have hright : G * (algebraMap ℂ A z - a) = 1 := by
-    rw [show algebraMap ℂ A z - a = -b by simp [b, neg_sub], mul_neg]
-    change -((∫ t : ℝ in Ioi 0, F t) * b) = 1
-    rw [hr]
+    rw [hneg, mul_neg, show G * b = 0 - F 0 from hr]
     simp [F]
-  have hres : z ∈ resolventSet ℂ a :=
-    ⟨⟨algebraMap ℂ A z - a, G, hleft, hright⟩, rfl⟩
   simp_rw [← hsplit]
-  change G = resolvent a z
-  rw [spectrum.resolvent_eq hres]
-  calc
-    G = (↑(hres.unit⁻¹) : A) * ((algebraMap ℂ A z - a) * G) := by
-      rw [← mul_assoc, hres.val_inv_mul, one_mul]
-    _ = _ := by rw [hleft, mul_one]
+  exact (Ring.inverse_unit (⟨algebraMap ℂ A z - a, G, hleft, hright⟩ : Aˣ)).symm
 
 end NormedSpace

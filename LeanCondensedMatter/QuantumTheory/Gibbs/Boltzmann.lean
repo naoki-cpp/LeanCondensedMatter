@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization
+import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.Complex.Exponential
@@ -61,6 +62,23 @@ combined with a Hilbert basis, a trace-class Gibbs density operator. -/
 def EigenbasisGibbsSummable (E : ι → ℝ) (β : ℝ) : Prop :=
   Summable fun i => ‖eigenbasisBoltzmannWeight E β i‖
 
+
+/-- A sufficient spectral growth bound at a fixed inverse temperature. Enumerate basis
+vectors, not distinct energies, so multiplicities are counted. Only the tail matters:
+the weights there are bounded by a convergent p-series. This proves summability at
+the supplied β, not the all-temperature Gibbs hypothesis (Winter, arXiv:1507.07775,
+p. 7, before Proposition 11). -/
+theorem eigenbasisGibbsSummable_of_eventually_log_le
+    (E : ℕ → ℝ) (β : ℝ) {p : ℝ} (hp : 1 < p)
+    (h : ∀ᶠ n : ℕ in Filter.atTop, p * Real.log (n : ℝ) ≤ β * E n) :
+    EigenbasisGibbsSummable E β := by
+  refine Summable.of_norm_bounded_eventually_nat (Real.summable_one_div_nat_rpow.mpr hp) ?_
+  filter_upwards [h, Filter.eventually_gt_atTop 0] with n hn hn₀
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn₀
+  rw [norm_norm, Real.norm_of_nonneg (eigenbasisBoltzmannWeight_nonneg E β n),
+    eigenbasisBoltzmannWeight, neg_mul, one_div, Real.rpow_def_of_pos hn',
+    ← Real.exp_neg, Real.exp_le_exp, neg_le_neg_iff, mul_comm (Real.log _)]
+  exact hn
 
 /-- A common energy offset preserves absolute Boltzmann summability. -/
 theorem eigenbasisGibbsSummable_add_const (E : ι → ℝ) (β c : ℝ)

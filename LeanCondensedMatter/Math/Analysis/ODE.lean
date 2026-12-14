@@ -7,7 +7,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Normed.MulAction
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -40,27 +40,13 @@ theorem eq_exp_smul_initial_of_hasDerivAt {𝕜 E : Type*} [RCLike 𝕜]
     [IsScalarTower ℝ 𝕜 E] (c : 𝕜) (f : ℝ → E)
     (hf : ∀ t, HasDerivAt f (c • f t) t) (t : ℝ) :
     f t = NormedSpace.exp (t • c) • f 0 := by
-  let g (s : ℝ) := NormedSpace.exp (s • (-c)) • f s
-  have hg (s : ℝ) : HasDerivAt g 0 s := by
-    have hp : HasDerivAt (fun r : ℝ => NormedSpace.exp (r • (-c)))
-        ((-c) * NormedSpace.exp (s • (-c))) s :=
-      hasDerivAt_exp_smul_const' (-c) s
-    have h := hp.smul (hf s)
-    have hz : NormedSpace.exp (s • (-c)) • (c • f s) +
-        ((-c) * NormedSpace.exp (s • (-c))) • f s = 0 := by
-      rw [smul_smul, ← add_smul]
-      have hscalar : NormedSpace.exp (s • (-c)) * c +
-          (-c) * NormedSpace.exp (s • (-c)) = 0 := by ring
-      rw [hscalar, zero_smul]
-    exact h.congr_deriv hz
-  have hconst := is_const_of_deriv_eq_zero
-    (fun s => (hg s).differentiableAt) (fun s => (hg s).deriv) t 0
-  have heq : NormedSpace.exp (-(t • c)) • f t = f 0 := by
-    simpa only [g, smul_neg, zero_smul, neg_zero, NormedSpace.exp_zero, one_smul] using hconst
-  let +nondep : NormedAlgebra ℚ 𝕜 := .restrictScalars ℚ ℝ 𝕜
-  have hunit : NormedSpace.exp (t • c) * NormedSpace.exp (-(t • c)) = 1 := by
-    rw [← NormedSpace.exp_add, add_neg_cancel, NormedSpace.exp_zero]
-  rw [← heq, smul_smul, hunit, one_smul]
+  have heq : f = fun s : ℝ => exp (s • c) • f 0 := by
+    refine ODE_solution_unique_univ (v := fun _ x => c • x) (s := fun _ => Set.univ)
+      (t₀ := 0) (fun _ => (lipschitzWith_smul c).lipschitzOnWith)
+      (fun s => ⟨hf s, Set.mem_univ _⟩) (fun s => ⟨?_, Set.mem_univ _⟩) ?_
+    · simpa only [smul_smul] using (hasDerivAt_exp_smul_const' c s).smul_const (f 0)
+    · simp
+  exact congrFun heq t
 
 /-- The integrated interaction-picture equation for a bounded linear generator.
 Only the transformed source must be integrable on the selected interval. -/

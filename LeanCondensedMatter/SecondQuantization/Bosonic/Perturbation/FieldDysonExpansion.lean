@@ -14,7 +14,7 @@ set_option linter.unusedFintypeInType false
 For a finitely supported bosonic field-vertex interaction, each vertex is an eigenoperator of the free
 imaginary-time evolution. The statistics-independent ordered-simplex expansion is owned by
 `SecondQuantization.Common.Perturbation.DysonExpansion`; this module supplies the bosonic
-free-energy and ladder-evolution specialization.
+specialization to occupation energies and ladder evolution.
 
 The resulting operator identity is proved before any Gibbs expectation is taken, so it does not
 require interchanging an infinite bosonic Gibbs sum with an interval integral.

@@ -1,4 +1,5 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation
@@ -26,8 +27,6 @@ namespace SecondQuantization.Fermionic
 
 open scoped BigOperators
 open AlgebraicFock (finiteSecondQuantization finiteSecondQuantization_ofAlgebraic)
-
-attribute [local instance 100] LieRing.ofAssociativeRing
 
 noncomputable section
 
@@ -71,45 +70,19 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
       ∑ i, ((Common.finiteHilbertOperatorAlgEquiv.symm A) (Finsupp.single i 1)) i *
         (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
   classical
-  let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
-  let hsum := QuantumTheory.eigenbasisGibbsSummable_of_finite E β
-  let ρ := QuantumTheory.eigenbasisGibbsDensityOperator
-    (Common.finiteHilbertBasis (Config := Occupation Mode)) E β hsum
-  let B := (Common.finiteHilbertOperatorAlgEquiv (Config := Mode)).symm A
-  change ρ.expectation (finiteSecondQuantization (Mode := Mode) A) =
-    ∑ i, (B (Finsupp.single i 1)) i *
-      (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ)
-  let D := (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Mode)
-    (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))).toLinearMap.comp
-      (AlgebraicFock.dGammaLinear (Mode →₀ ℂ))
-  have hquant : finiteSecondQuantization A = D B := by
-    change finiteSecondQuantization A =
-      AlgebraicFock.finiteHilbertOperatorAlgEquiv Finsupp.basisSingleOne
-        (AlgebraicFock.dGamma (Mode →₀ ℂ) B)
-    rw [← finiteSecondQuantization_ofAlgebraic, AlgEquiv.apply_symm_apply]
-  rw [hquant]
-  have hB : B = ∑ i, ∑ j, (B (Finsupp.single j 1)) i • Finsupp.matrixUnit i j :=
-    Finsupp.eq_sum_matrixUnit B
-  have hunit (i j : Mode) :
-      ρ.expectation (D (Finsupp.matrixUnit i j)) =
-        if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
-    change ρ.expectation
-      (Common.finiteHilbertOperatorAlgEquiv
-        (AlgebraicFock.occupationConjugate
-          (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
-          (AlgebraicFock.dGamma ((Mode →₀ ℂ)) (Finsupp.matrixUnit i j)))) = _
-    rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit]
-    change Common.finiteGibbsExpectation E β (create i * annihilate j) = _
-    have h := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ j i
-    by_cases hij : i = j
-    · subst j
-      simpa only [E, Module.End.mul_eq_comp, ite_true] using h
-    · simpa only [E, Module.End.mul_eq_comp, ite_eq_right hij, ite_eq_right (Ne.symm hij)] using h
-  conv_lhs => rw [hB]
-  simp only [map_sum, map_smul, hunit, smul_eq_mul]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp [mul_ite]
+  obtain ⟨B, rfl⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective A
+  rw [finiteSecondQuantization_ofAlgebraic, AlgEquiv.symm_apply_apply]
+  change Common.finiteGibbsExpectation
+    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
+    (AlgebraicFock.occupationConjugate
+      (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
+      (AlgebraicFock.dGamma (Mode →₀ ℂ) B)) = _
+  rw [AlgebraicFock.occupationConjugate_dGamma_eq_sum]
+  have h := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ
+  unfold Common.finiteGibbsExpectation at h ⊢
+  simp only [map_sum, map_smul, Module.End.mul_eq_comp, h, smul_eq_mul, mul_ite,
+    mul_zero, Fintype.sum_ite_eq']
+  rfl
 
 end
 end SecondQuantization.Fermionic

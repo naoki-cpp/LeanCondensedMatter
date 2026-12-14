@@ -34,6 +34,17 @@ The sign convention corresponds to `m = -Gᴿ`, `a = H₀`, `S = C₂` in
 argument does not establish the full upper-half-plane result of that setting, nor equality
 with the exact disorder average.
 
+For centered disorder and a supplied solution with the appropriate Green-operator dissipativity
+sign, `norm_averagedGreen_sub_green_le_of_centered` gives the fixed-regulator bound
+
+```text
+‖G_exact − G_SCBA‖ ≤ |γ|⁻⁴ M₃ + 2 |γ|⁻⁵ ‖C₂‖²,
+```
+
+where `M₃` is `ensemble.impurityThirdNormMoment` and `γ` is the signed regulator.
+This bound does not require the contraction hypothesis once the solution and sign condition are
+supplied. It is not uniform as `γ` tends to zero.
+
 ## Ladder boundary
 
 `Transport.Disorder.Ladder` owns the retarded-advanced action
@@ -87,8 +98,21 @@ retarded-advanced ladder gives, under `IsUnit (1 - L_RA)`,
 
 Thus the Ward theorem uses the generic corrected charge vertex with bare vertex `Q` directly.
 The proof reuses generic ladder fixed-point uniqueness; there is no SCBA-specific ladder
-resummation API. This finite bounded identity is weaker than a full electromagnetic
-Ward--Takahashi identity.
+resummation API. This bounded identity is weaker than a full electromagnetic
+Ward--Takahashi identity; the finite ensemble does not require a finite-dimensional Hilbert space.
+
+`FiniteSCBASolution.tendsto_norm_charge_insertion_atTop_of_green_jump` specializes the identity to
+`Q = I`. At a fixed real energy and each positive width `η`, the Ward identity implies
+
+```text
+‖Ḡᴿ Γ_I Ḡᴬ‖ = ‖Ḡᴿ − Ḡᴬ‖ / (2η).
+```
+
+For a supplied family of SCBA solutions with `η → 0`, ladder invertibility at every width, and
+`‖Ḡᴿ − Ḡᴬ‖ → j > 0`, the insertion norm tends to infinity. The positive jump and solution family
+are hypotheses, not derived facts. The result is homogeneous and uses imaginary energy separation;
+it is not a momentum- or real-frequency-dependent diffusion pole, a density-of-states formula,
+a diffusion constant, or a conductivity limit.
 
 ## Open work
 - connect a corrected vertex to Kubo--Bastin/Středa conductivity with source, contact, and tensor
@@ -96,4 +120,5 @@ Ward--Takahashi identity.
 - extend dissipative SCBA well-posedness beyond the contraction regime and justify
   dressed-ladder convergence beyond the finite clean-ladder bound;
 - crossed diagrams, weak localization, skew scattering, and side-jump decompositions;
-- trace-per-unit-volume, thermodynamic, DC, and zero-broadening limits.
+- trace-per-unit-volume, thermodynamic, and conductivity DC/zero-broadening limits; derive the
+  microscopic hypotheses and momentum/frequency dependence needed for a diffuson.

@@ -88,8 +88,6 @@ theorem pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature
       forceMatrixBerryCurvature band v m px py := by
   classical
   let data := pointwiseEigenbasisData v m px py hE
-  have hself : ∀ direction, IsSelfAdjoint (data.hamiltonianDerivative direction) :=
-    fun direction => velocityOperator_isSelfAdjoint direction v
   have hnondegenerate :
       ∀ source, source ≠ band → data.energy source ≠ data.energy band :=
     fun _ hsource => (bandEnergy_injective v m px py hE).ne hsource
@@ -101,7 +99,7 @@ theorem pointwiseBerryCurvature_xy_eq_forceMatrixBerryCurvature
       data.hamiltonianDerivativeMatrixElement 1 band (oppositeBand band)).im /
         interbandEnergyGap band v m px py ^ 2
   rw [data.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements
-    0 1 band hself hnondegenerate, sum_band_eq_add_oppositeBand _ band,
+    0 1 band hnondegenerate, sum_band_eq_add_oppositeBand _ band,
     ite_eq_left (show band = band from rfl), ite_eq_right (ne_oppositeBand band).symm, zero_add]
   rfl
 

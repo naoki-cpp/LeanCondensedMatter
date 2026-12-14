@@ -1,6 +1,4 @@
 import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -21,27 +19,25 @@ namespace QuantumTheory
 
 noncomputable section
 
-/-- Single-particle probability-decay rate associated with a supplied damping half-width. -/
+/-- Single-particle probability-decay rate for a pole half-width, not the transport rate.
+For Γ = ℏ/(2τ_q) see Das Sarma–Hwang, arXiv:1403.4256, p. 13 (discussion of Fig. 11). -/
 def scatteringRateOfDamping (hbar damping : ℝ) : ℝ := 2 * damping / hbar
 
 /-- Reciprocal single-particle rate; interpreted as a finite lifetime for positive inputs. -/
 def lifetimeOfDamping (hbar damping : ℝ) : ℝ := (scatteringRateOfDamping hbar damping)⁻¹
 
-theorem scatteringRateOfDamping_pos {hbar damping : ℝ}
-    (hhbar : 0 < hbar) (hdamping : 0 < damping) :
-    0 < scatteringRateOfDamping hbar damping := by
-  exact div_pos (mul_pos (by positivity) hdamping) hhbar
+theorem scatteringRateOfDamping_pos_iff {hbar damping : ℝ} (hhbar : 0 < hbar) :
+    0 < scatteringRateOfDamping hbar damping ↔ 0 < damping :=
+  (div_pos_iff_of_pos_right hhbar).trans (mul_pos_iff_of_pos_left zero_lt_two)
 
-theorem lifetimeOfDamping_pos {hbar damping : ℝ}
-    (hhbar : 0 < hbar) (hdamping : 0 < damping) :
-    0 < lifetimeOfDamping hbar damping := by
-  exact inv_pos.mpr (scatteringRateOfDamping_pos hhbar hdamping)
+theorem lifetimeOfDamping_pos_iff {hbar damping : ℝ} (hhbar : 0 < hbar) :
+    0 < lifetimeOfDamping hbar damping ↔ 0 < damping :=
+  inv_pos.trans (scatteringRateOfDamping_pos_iff hhbar)
 
 /-- The pole half-width is half of ℏ times the corresponding probability-decay rate. -/
 theorem damping_eq_half_hbar_mul_rate (hbar damping : ℝ) (hhbar : hbar ≠ 0) :
     damping = (hbar / 2) * scatteringRateOfDamping hbar damping := by
-  unfold scatteringRateOfDamping
-  field_simp [hhbar]
+  rw [scatteringRateOfDamping, div_mul_div_cancel₀' hhbar, mul_div_cancel_left₀ _ two_ne_zero]
 
 /-- Equivalent lifetime convention, stated without model-specific nonvanishing assumptions. -/
 theorem damping_eq_hbar_div_two_lifetime (hbar damping : ℝ) (hhbar : hbar ≠ 0) :

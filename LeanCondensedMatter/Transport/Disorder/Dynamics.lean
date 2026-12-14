@@ -468,10 +468,8 @@ theorem hasDerivAt_average_eq_born_add_remainder
   convert hd using 1
   abel
 
-private theorem norm_impurity_lie_le (ω : Ω) (Y : Op) (M B : ℝ)
-    (hM : ‖(ensemble.impurityPotential ω).1‖ ≤ M) (hB : ‖Y‖ ≤ B) :
-    ‖⁅(ensemble.impurityPotential ω).1, Y⁆‖ ≤ 2 * M * B := by
-  let V := (ensemble.impurityPotential ω).1
+private theorem norm_op_lie_le (V Y : Op) (M B : ℝ)
+    (hM : ‖V‖ ≤ M) (hB : ‖Y‖ ≤ B) : ‖⁅V, Y⁆‖ ≤ 2 * M * B := by
   change ‖V * Y - Y * V‖ ≤ _
   calc
     _ ≤ ‖V * Y‖ + ‖Y * V‖ := norm_sub_le _ _
@@ -521,7 +519,7 @@ theorem norm_fluctuation_le_of_common_initial
         ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)‖ ≤ 2 * M * (2 * B) :=
       LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
         ensemble.probability_nonneg ensemble.probability_sum _ _
-        (fun ξ => ensemble.norm_impurity_lie_le ξ _ M (2 * B) (hpotential ξ) (hg ξ s))
+        (fun ξ => norm_op_lie_le _ _ M (2 * B) (hpotential ξ) (hg ξ s))
     rw [show ‖E s (F s)‖ = ‖F s‖ from norm_heisenbergEvolution _ _ _]
     dsimp only [F]
     rw [norm_smul]
@@ -531,7 +529,7 @@ theorem norm_fluctuation_le_of_common_initial
         mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _)
       _ ≤ ‖c‖ * (2 * M * B + 2 * M * (2 * B)) :=
         mul_le_mul_of_nonneg_left
-          (add_le_add (ensemble.norm_impurity_lie_le ω _ M B (hpotential ω)
+          (add_le_add (norm_op_lie_le _ _ M B (hpotential ω)
             (htrajectory s ω)) havg) (norm_nonneg _)
       _ = _ := by ring
   have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
@@ -599,7 +597,7 @@ theorem norm_born_remainder_le
           ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)‖ ≤ 2 * M * D :=
         LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
           ensemble.probability_nonneg ensemble.probability_sum _ _
-          (fun ξ => ensemble.norm_impurity_lie_le ξ _ M D (hpotential ξ) (hg ξ s hs))
+          (fun ξ => norm_op_lie_le _ _ M D (hpotential ξ) (hg ξ s hs))
       rw [show ‖E s (F s)‖ = ‖F s‖ from norm_heisenbergEvolution _ _ _]
       dsimp only [F]
       rw [norm_smul]
@@ -609,7 +607,7 @@ theorem norm_born_remainder_le
           mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _)
         _ ≤ ‖c‖ * (2 * M * D + 2 * M * D) :=
           mul_le_mul_of_nonneg_left
-            (add_le_add (ensemble.norm_impurity_lie_le ω _ M D (hpotential ω)
+            (add_le_add (norm_op_lie_le _ _ M D (hpotential ω)
               (hg ω s hs)) havg) (norm_nonneg _)
         _ = _ := by ring
     change ‖E (-t) (∫ s in (0 : ℝ)..t, E s (F s))‖ ≤ _
@@ -623,7 +621,7 @@ theorem norm_born_remainder_le
         2 * M * ((4 * ‖c‖ * M * D) * |t|) :=
     LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
       ensemble.probability_nonneg ensemble.probability_sum _ _
-      (fun ω => ensemble.norm_impurity_lie_le ω _ M _ (hpotential ω) (hrem ω))
+      (fun ω => norm_op_lie_le _ _ M _ (hpotential ω) (hrem ω))
   rw [norm_smul]
   calc
     _ ≤ ‖c‖ * (2 * M * ((4 * ‖c‖ * M * D) * |t|)) :=
@@ -990,6 +988,57 @@ theorem inner_regularizedBornCollisionIntegral_diag
   push_cast
   ring
 
+/-- Error in the finite gain–loss equation when replacing an input `X` by a
+diagonal observable `A`. For the diagonal part of `X`, the error is controlled
+by the coherence norm. This compares the regulated versions of Culcer, Sekine
+and MacDonald (2017), Eqs. (24) and (27); it neither assumes small coherences
+nor provides uniform control as the switching rate goes to zero. -/
+theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
+    {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
+    (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
+    (A : Observable H) (occupation : ι → ℝ)
+    (hdiag : ∀ i, A.1 (b i) = (occupation i : ℂ) • b i)
+    (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (X : Op) (m : ι) :
+    ‖inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η X (b m)) +
+      ((finiteCollision (ensemble.regularizedBornTransitionRate hbar η b energy)
+        occupation m : ℝ) : ℂ)‖ ≤ 4 * M ^ 2 / (hbar ^ 2 * η) * ‖X - A.1‖ := by
+  let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
+  let V := fun ω => (ensemble.impurityPotential ω).1
+  let W := fun ω => backwardHeisenbergLaplaceTransform system η (V ω)
+  have hw (ω : Ω) : ‖W ω‖ ≤ (1 / η) * M := by
+    refine (norm_integral_le_integral_norm _).trans ?_
+    have he : (∫ t : ℝ in Set.Ioi 0, ‖Complex.exp (-(η : ℂ) * (t : ℂ)) •
+        heisenbergEvolution (freePropagatorGroup system) (-t) (V ω)‖) =
+        (1 / η) * ‖V ω‖ := by
+      simp only [norm_smul, norm_heisenbergEvolution]
+      simp [Complex.norm_exp, -neg_mul,
+        integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
+    exact he.le.trans (mul_le_mul_of_nonneg_left (hpotential ω) (by positivity))
+  have havg : ‖ensemble.average (fun ω => ⁅V ω, ⁅W ω, X - A.1⁆⁆)‖ ≤
+      2 * M * (2 * ((1 / η) * M) * ‖X - A.1‖) :=
+    LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
+      ensemble.probability_nonneg ensemble.probability_sum _ _ (fun ω =>
+        norm_op_lie_le _ _ _ _ (hpotential ω) (norm_op_lie_le _ _ _ _ (hw ω) le_rfl))
+  let K := ensemble.regularizedBornCollisionIntegral hbar hbar_pos η
+  rw [← sub_neg_eq_add, ← ensemble.inner_regularizedBornCollisionIntegral_diag
+    hbar hbar_pos η hη b energy heigen A occupation hdiag m, ← inner_sub_right]
+  change ‖inner ℂ (b m) ((K X - K A.1) (b m))‖ ≤ _
+  refine (norm_inner_le_norm _ _).trans ?_
+  rw [b.orthonormal.norm_eq_one, one_mul]
+  refine ((K X - K A.1).le_opNorm (b m)).trans ?_
+  rw [b.orthonormal.norm_eq_one, mul_one]
+  simp only [K, ensemble.regularizedBornCollisionIntegral_eq_laplaceTransform
+    hbar hbar_pos η hη]
+  rw [neg_sub_neg, ← neg_sub, ← smul_sub, ← smul_sub, ← map_sub]
+  change ‖-(-(Complex.I / (hbar : ℂ)) • (-(Complex.I / (hbar : ℂ)) •
+    ensemble.average (fun ω => ⁅V ω, ⁅W ω, X⁆⁆ - ⁅V ω, ⁅W ω, A.1⁆⁆)))‖ ≤ _
+  simp only [← lie_sub, norm_neg, norm_smul, norm_div, Complex.norm_I, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos hbar_pos]
+  exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left havg
+    (by positivity : 0 ≤ 1 / hbar)) (by positivity : 0 ≤ 1 / hbar)).trans_eq (by ring)
+
 /-- Total diagonal occupation is conserved by the finite-basis Born
 collision operator. This cancellation does not assert dynamical closure
 of the diagonal sector or a continuum kinetic limit. -/
@@ -1143,7 +1192,7 @@ theorem norm_bornScatteringTerm_sub_le
   have heq : F m - F n = F d := funext hF
   rw [heq, norm_smul, norm_smul]
   have hbound (ω : Ω) : ‖F d ω‖ ≤ 2 * M * ((2 * M * D) * |t|) := by
-    apply ensemble.norm_impurity_lie_le ω _ M _ (hpotential ω)
+    apply norm_op_lie_le _ _ M _ (hpotential ω)
     rw [show ‖E (-t) (∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆)‖ =
       ‖∫ s in (0 : ℝ)..t, E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖
       from norm_heisenbergEvolution _ _ _]
@@ -1152,7 +1201,7 @@ theorem norm_bornScatteringTerm_sub_le
       (f := fun s => E s ⁅(ensemble.impurityPotential ω).1, d s⁆) (fun s hs => by
         rw [show ‖E s ⁅(ensemble.impurityPotential ω).1, d s⁆‖ =
           ‖⁅(ensemble.impurityPotential ω).1, d s⁆‖ from norm_heisenbergEvolution _ _ _]
-        exact ensemble.norm_impurity_lie_le ω _ M D (hpotential ω) (hD s hs))
+        exact norm_op_lie_le _ _ M D (hpotential ω) (hD s hs))
   have havg := LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
     ensemble.probability_nonneg ensemble.probability_sum (F d)
     (2 * M * ((2 * M * D) * |t|)) hbound
@@ -1265,7 +1314,7 @@ theorem norm_average_sub_free_backward_le
         ⁅(ensemble.impurityPotential ξ).1, g ξ u⁆)‖ ≤ 2 * M * D :=
       LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
         ensemble.probability_nonneg ensemble.probability_sum _ _
-        (fun ξ => ensemble.norm_impurity_lie_le ξ _ M D (hpotential ξ) (hg ξ))
+        (fun ξ => norm_op_lie_le _ _ M D (hpotential ξ) (hg ξ))
     rw [show ‖E u (F u)‖ = ‖F u‖ from norm_heisenbergEvolution _ _ _]
     dsimp only [F]
     rw [norm_smul]

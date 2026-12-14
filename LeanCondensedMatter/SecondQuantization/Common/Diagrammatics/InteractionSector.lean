@@ -13,8 +13,9 @@ A diagram component is represented as a finite subset of a sum whose right summa
 ambient interaction vertices. This module extracts those interaction vertices back into the ambient
 finite vertex type.
 
-This module owns the diagrammatic interpretation while keeping the filtered ambient-vertex normal
-form used by the existing component APIs.
+Each interaction vertex has one component, but a component consisting only of external
+vertices has empty interaction sector. Factoring commutative vertex weights does not require
+a connected graph or a nonempty interaction sector in every component.
 -/
 
 namespace SecondQuantization
@@ -38,13 +39,8 @@ theorem mem_interactionSector {S : Finset Vertex}
     v ∈ interactionSector B ↔
       ∃ hv : v ∈ S, (Sum.inr ⟨v, hv⟩ : External ⊕ ↥S) ∈ B := by
   classical
-  unfold interactionSector
-  rw [Finset.mem_filter]
-  constructor
-  · rintro ⟨_, hv, hw⟩
-    exact ⟨hv, Finset.mem_toRight.1 hw⟩
-  · rintro ⟨hv, hw⟩
-    exact ⟨hv, hv, Finset.mem_toRight.2 hw⟩
+  simp only [interactionSector, Finset.mem_filter, Finset.mem_toRight]
+  exact ⟨And.right, fun h => ⟨h.choose, h⟩⟩
 
 /-- Membership form for a vertex already carrying its ambient-membership proof. -/
 @[simp]
@@ -99,24 +95,14 @@ theorem interactionSectorComponentEquiv_symm_val
     ((interactionSectorComponentEquiv G).symm x : ↥S).1 = x.2.1 :=
   rfl
 
-/-- Projecting an interaction vertex into the component-indexed
-interaction-sector decomposition recovers exactly its graph connected
-component. The owner is the actual component, not a chosen abstract
-family label. -/
+/-- The sector label is the component containing the interaction vertex. -/
 theorem interactionSectorComponentEquiv_fst
     [DecidableEq External] [Fintype External] [DecidableEq Vertex]
     {S : Finset Vertex} (G : SimpleGraph (External ⊕ ↥S))
     (v : ↥S) :
     ((interactionSectorComponentEquiv G v).1 :
-      G.componentPartition.parts).1 = G.componentBlock (Sum.inr v) := by
-  let C := (interactionSectorComponentEquiv G v).1
-  have hsector :
-      v.1 ∈ interactionSector (C.1 : Finset (External ⊕ ↥S)) :=
-    (interactionSectorComponentEquiv G v).2.2
-  have hmem : (Sum.inr v : External ⊕ ↥S) ∈ C.1 :=
-    (mem_interactionSector_subtype C.1 v).1 hsector
-  change C.1 = G.componentBlock (Sum.inr v)
-  exact ((G.componentBlock_eq_iff_mem C.2 (Sum.inr v)).2 hmem).symm
+      G.componentPartition.parts).1 = G.componentBlock (Sum.inr v) :=
+  rfl
 
 /-- The component interaction sectors exhaust the ambient interaction vertices. -/
 theorem sum_interactionSector_card_eq
@@ -151,12 +137,10 @@ theorem interactionSector_component_unique
       (B : Finset (External ⊕ ↥S)))
     (hvC : (v : Vertex) ∈ interactionSector
       (C : Finset (External ⊕ ↥S))) :
-    B = C := by
-  apply Subtype.ext
-  rw [← (G.componentBlock_eq_iff_mem B.2 (Sum.inr v)).2
-    ((mem_interactionSector_subtype B.1 v).1 hvB)]
-  exact (G.componentBlock_eq_iff_mem C.2 (Sum.inr v)).2
-    ((mem_interactionSector_subtype C.1 v).1 hvC)
+    B = C :=
+  Subtype.ext (G.componentPartition.eq_of_mem_parts B.2 C.2
+    ((mem_interactionSector_subtype B.1 v).1 hvB)
+    ((mem_interactionSector_subtype C.1 v).1 hvC))
 
 end Common
 end SecondQuantization

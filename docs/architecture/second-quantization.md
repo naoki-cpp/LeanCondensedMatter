@@ -258,12 +258,13 @@ use these equivalences while retaining their separate leg and pairing representa
 Finite-partition sums of ordered-simplex integrals are owned by
 `Math.Analysis.OrderedSimplex.FamilyShuffle`. Its factorization theorem requires local
 measurable boundedness and equality of assembled integrands with shuffled local products.
-Fermionic and Bosonic quartic amplitude proofs supply their own integrands and consume that theorem;
-local-order-fixed external-insertion shuffle sums use `FamilyShuffle` directly.
-Bosonic `Quartic.Thermal.Amplitude` owns scalar thermal pairing values and amplitudes,
-including their fixed-order and total time-integrated Dyson amplitudes. Factorization consumes these primitive definitions directly.
-`DysonExpansion.Pairing` owns the concrete Gibbs expectation and Dyson-to-pairing expansion
-bridges. The Moment consumer imports that bridge explicitly for its physical Gibbs coefficient.
+`Common.Diagrammatics.VertexDysonAmplitude` owns the integrated amplitude and its component
+factorization for label-dependent even leg counts. The theorem assumes continuous vertex time
+factors and measurable locally bounded ordered pairing evaluations. The fermionic and bosonic
+realizations supply their own integrands; local-order-fixed external-insertion shuffle sums use
+`FamilyShuffle` directly. `Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing` owns the concrete
+bosonic thermal amplitude and Gibbs coefficient-to-pairing expansion, consuming the shared
+amplitude directly.
 Fermionic modules should call those results directly instead of exposing parameter-substitution or
 proof-routing wrappers.
 
@@ -321,22 +322,15 @@ order for later sign-sensitive constructions. `ExternalInsertionDiagram.restrict
 combines that external-sector ordering with the extracted interaction sector and the
 partner-invariant restricted pairing to produce a standalone external-insertion diagram for any
 connected component.
-`Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting` owns the timeless slot partition,
-diagram restriction/reassembly, and their inverse laws. External-support decomposition,
-connectivity, and fiber sums consume this structure without ordering dependencies.
+`Common.Diagrammatics.ExternalInsertion.Components.SupportFiber` owns the external-support fiber equivalence, its complementary vertex/leg coordinates,
+and finite sums. Restriction, inverse proofs, and the graph-sum isomorphism are internal to the fiber.
 `Core.SlotCongr` owns vacuum-free and fixed-partition relabeling and increasing slot
 standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
-`SlotSplit.ExternalSupportFiber` owns the support-fiber equivalence and its shuffle-indexed sums.
-The graph-sum isomorphism describes the component correspondence without a separate vacuum-component API.
-The increasing vacuum enumeration and fixed-order monotonicity laws belong to `SlotLegSplitting`.
-The even inter-sector inversion count follows from the general finite even-fiber sum lemma.
-`Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder` owns the corresponding
-canonical mixed-time leg splitting, local-order preservation, and ordered vacuum pairing coherence used by
-fermionic shuffle integrals.
-It also owns support-side mixed-position embeddings and reassembly after local pairing reindexing.
-Support mixed-to-fixed coordinates use the inverse of the standalone standard-to-mixed permutation.
-The event-block order makes the support/vacuum inversion count even; the mixed atomic sign depends
-only on external times. No separate fixed/mixed binary sign calculation is needed.
+The fermionic amplitude factorization reindexes both sectors into their standalone mixed-time
+positions. The vacuum factor is a zero-external Wick diagram; the ordered vacuum integrand is
+recovered at the coefficient-comparison boundary. Its proof uses the general even-fiber sum lemma,
+order-preserving mixed-position embeddings, and `PairingOn.ofSplit_reindex`.
+The mixed atomic sign depends only on external times.
 
 `Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData` owns the consecutive
 interaction-slot representation of each component (`componentOrderedDiagram`), its local times,
@@ -393,18 +387,17 @@ residual `PairingOn.interComponentCrossingCount` exchange weight when factoring 
 component contributions. A vacuum component has no external legs, so Common also reindexes its
 surviving legs as ordinary quartic legs and exposes the induced four-leg `VertexDiagram`.
 
-Ordered vacuum legs and mixed pairing transport now belong to the general external-insertion
-`Pairing.SlotSplitMixedOrder` module. Its ordered-vacuum split identity handles arbitrary
-external arity, while `PairingOn.ofSplitNormalizedPairEquiv` and the general
-`componentMixedPairEquiv` provide normalized pair decomposition. Strict local order is only
-needed for orientation-sensitive embeddings and crossing comparisons, not for the split
-pairing identity itself. The graph-sum geometry and vacuum-component correspondence are also owned by the general
-external-support connectivity layer; the two-point specialization uses the same data at `E = 1`.
+The general `PairingOn.ofSplitNormalizedPairEquiv` and `componentMixedPairEquiv` provide
+normalized pair decomposition. The private ordered-vacuum pairing transport in
+`Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` handles arbitrary
+external arity; strict local order is only needed for orientation-sensitive embeddings and
+crossing comparisons. The graph-sum geometry and vacuum-component correspondence belong to
+the external-support connectivity layer; the two-point specialization uses the same data at `E = 1`.
 
 Fermionic two-point amplitudes and series use the arbitrary-external insertion layer directly.
 The two-point 1PI selection uses the Common external-insertion predicate directly.
 
-The Common imaginary-time quartic sequence is the ordered product of evolved vertex operators.
+The Common imaginary-time vertex sequence is the ordered product of evolved vertex operators.
 Its zero and successor equations remain available to recursive consumers; the fermionic flattened
 leg product reaches the sequence through the Common row-major product theorem and vertex evolution.
 ## Linked-cluster ownership

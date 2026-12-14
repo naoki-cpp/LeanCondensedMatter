@@ -105,20 +105,16 @@ theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_ad
   have hfull :
       (∑ i : ι, ∑ j : ι, rel i j) =
         ∑ p ∈ (Finset.univ : Finset ι).offDiag, rel p.1 p.2 := by
-    calc
-      (∑ i : ι, ∑ j : ι, rel i j) =
-          ∑ p ∈ (Finset.univ : Finset ι) ×ˢ Finset.univ, rel p.1 p.2 := by
-        rw [Finset.sum_product]
-      _ = ∑ p ∈ (Finset.univ : Finset ι).offDiag, rel p.1 p.2 := by
-        rw [← Finset.diag_union_offDiag, Finset.sum_union (Finset.disjoint_diag_offDiag _)]
-        simp [rel, relativeBlockInversionCount_self]
+    rw [finset_sum_sum_eq_sum_diag_add_sum_offDiag]
+    simp [rel, relativeBlockInversionCount_self]
   rw [hfull]
   have hsum :=
     finset_sum_offDiag_modEq_of_pair_add_modEq_of_order
       2 (Finset.univ : Finset ι) blockOrder
       (fun _ _ _ _ h => blockOrder.injective h) rel
       (fun i j => σ.blockInversionCount i j + τ.blockInversionCount i j)
-      (fun i _ j _ hij => relativeBlockInversionCount_add_swap_mod_two σ τ i j hij)
+      (fun i _ j _ hij => relativeBlockInversionCount_add_swap_mod_two σ τ i j
+        (fun h => hij.ne (congrArg blockOrder h)))
   change Nat.ModEq 2 (∑ p ∈ (Finset.univ : Finset ι).offDiag, rel p.1 p.2)
     (∑ p ∈ (Finset.univ : Finset ι).offDiag, selected p.1 p.2) at hsum
   have hselected :

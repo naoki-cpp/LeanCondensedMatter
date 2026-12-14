@@ -2,7 +2,7 @@ import LeanCondensedMatter.Crystal.Brillouin
 import Mathlib.LinearAlgebra.Finsupp.LSum
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Tactic
+import Mathlib.LinearAlgebra.Matrix.ToLin
 
 set_option linter.style.header false
 
@@ -34,30 +34,23 @@ def periodicBlochMatrix (R : D → L) (T : D → Matrix A A ℂ) (k : V) : Matri
 theorem periodicBlochMatrix_periodic (R : D → L) (T : D → Matrix A A ℂ)
     (k : V) {G : V} (hG : G ∈ reciprocalLattice L) :
     periodicBlochMatrix R T (k + G) = periodicBlochMatrix R T k := by
-  exact Finset.sum_congr rfl fun d _ => congrArg (fun z : ℂ => z • T d)
-    (blochPhase_add_eq_of_mem_reciprocalLattice k hG (R d).property)
+  simp [periodicBlochMatrix, mem_reciprocalLattice_iff_blochPhase_eq_one.mp hG]
 
 theorem periodicBlochMatrix_isHermitian (R : D → L) (T : D → Matrix A A ℂ)
     (rev : Equiv.Perm D) (hR : ∀ d, R (rev d) = -R d)
     (hT : ∀ d, T (rev d) = (T d).conjTranspose) (k : V) :
     (periodicBlochMatrix R T k).IsHermitian := by
-  change (∑ d, blochPhase k (R d) • T d).conjTranspose =
-    ∑ d, blochPhase k (R d) • T d
+  unfold Matrix.IsHermitian periodicBlochMatrix
   rw [Matrix.conjTranspose_sum]
-  refine Eq.trans ?_ (Equiv.sum_comp rev (fun d => blochPhase k (R d) • T d))
-  apply Finset.sum_congr rfl
-  intro d _
-  rw [Matrix.conjTranspose_smul, hT, hR]
-  congr 1
-  simp [blochPhase_apply, ← Complex.exp_conj, mul_comm]
+  refine Fintype.sum_equiv rev _ _ fun d => ?_
+  simp [Matrix.conjTranspose_smul, hR, hT, blochPhase_apply, ← Complex.exp_conj, mul_comm]
 
 /-- The embedded (basis II) entry picks up the intracell phase under a reciprocal shift. -/
 theorem embeddedBlochEntry_add (R : D → L) (T : D → Matrix A A ℂ) (δ : A → V)
     (k : V) {G : V} (hG : G ∈ reciprocalLattice L) (a b : A) :
     blochPhase (k + G) (δ b - δ a) * periodicBlochMatrix R T (k + G) a b =
       blochPhase G (δ b - δ a) * (blochPhase k (δ b - δ a) * periodicBlochMatrix R T k a b) := by
-  rw [periodicBlochMatrix_periodic R T k hG, add_comm k G]
-  simp [blochPhase_apply, inner_add_left, add_mul, Complex.exp_add, mul_assoc]
+  rw [periodicBlochMatrix_periodic R T k hG, add_comm k G, map_add, AddChar.add_apply, mul_assoc]
 
 variable [Fintype A]
 

@@ -239,36 +239,29 @@ noncomputable def retardedResolvent
     (hamiltonian : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
   spectralResolvent .retarded hamiltonian energy broadening
 
-/-- The retarded resolvent is the upper-half-plane Laplace integral of the bounded
-evolution (time in units of reduced Planck's constant), specialized to the retarded parameter. -/
-theorem retardedResolvent_eq_integral_boundedEvolution
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (energy broadening : ℝ) (hη : 0 < broadening) :
-    retardedResolvent hamiltonian energy broadening =
-      (-Complex.I) • ∫ t : ℝ in Set.Ioi 0,
-        Complex.exp (Complex.I * spectralParameter .retarded energy broadening * (t : ℂ)) •
-          LinearPMap.boundedEvolution hamiltonian t := by
-  exact LinearPMap.resolvent_eq_integral_boundedEvolution hamiltonian hself
-    (spectralParameter .retarded energy broadening) (by
-      simpa [spectralParameter_im] using hη)
-
 /-- Advanced Green operator `((E - iη) I - H)⁻¹`. -/
 noncomputable def advancedResolvent
     (hamiltonian : H →L[ℂ] H) (energy broadening : ℝ) : H →L[ℂ] H :=
   spectralResolvent .advanced hamiltonian energy broadening
 
-/-- The advanced resolvent is the lower-half-plane Laplace integral of the reversed
-bounded evolution (time in units of reduced Planck's constant). -/
-theorem advancedResolvent_eq_integral_boundedEvolution
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
+/-- Fourier–Laplace form of the retarded/advanced Green operator (Bonbien–Manchon,
+arXiv:2202.05379, Eqs. (E1)–(E3)). For `s = side.sign`, physical time is `ℏ s t` with
+`t > 0`: the prefactor is `-i s` and both branches decay as `exp (-η t)`. The broadening
+is strictly positive here; no boundary value is asserted. -/
+theorem spectralResolvent_eq_integral_boundedEvolution
+    (side : SpectralSide) (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
     (energy broadening : ℝ) (hη : 0 < broadening) :
-    advancedResolvent hamiltonian energy broadening =
-      Complex.I • ∫ t : ℝ in Set.Ioi 0,
-        Complex.exp (Complex.I * (-spectralParameter .advanced energy broadening) * (t : ℂ)) •
-          LinearPMap.boundedEvolution hamiltonian (-t) := by
-  exact LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time hamiltonian hself
-    (spectralParameter .advanced energy broadening) (by
-      simpa [spectralParameter_im, SpectralSide.regulator, SpectralSide.sign] using neg_lt_zero.mpr hη)
+    spectralResolvent side hamiltonian energy broadening =
+      (-Complex.I * (side.sign : ℂ)) • ∫ t : ℝ in Set.Ioi 0,
+        Complex.exp (Complex.I * spectralParameter side energy broadening * ↑(side.sign * t)) •
+          LinearPMap.boundedEvolution hamiltonian (side.sign * t) := by
+  cases side with
+  | retarded =>
+    simpa [spectralResolvent] using LinearPMap.resolvent_eq_integral_boundedEvolution
+      hamiltonian hself (spectralParameter .retarded energy broadening) (by simpa using hη)
+  | advanced =>
+    simpa [spectralResolvent] using LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time
+      hamiltonian hself (spectralParameter .advanced energy broadening) (by simpa using hη)
 
 /-- The side-indexed shifted operator multiplied by the canonical spectral resolvent is the
 identity. -/

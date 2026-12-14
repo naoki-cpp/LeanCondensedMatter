@@ -21,7 +21,9 @@ and
 `χᴿ_AB(t,s) = if s ≤ t then χ_AB(t,s) else 0`.
 
 For `H′ = -F B`, the sign agrees with Panhans–Ortmann (arXiv:2104.08608, Eqs. 1–3)
-after reversing their `[B(0), A(τ)]` commutator. Both operator slots are complex-linear.
+after reversing their `[B(0), A(τ)]` commutator. Here the causal extension uses
+`θ(0) = 1`; this endpoint convention is not a separate contact term.
+Both operator slots are complex-linear.
 The source response is the causal convolution `∫₀ᵗ f(s) χᴿ_AB(t,s) ds`. Under stationarity, the
 two-time kernel is reduced to a function of the time difference without adding a separate
 correlation-function invariance axiom.
@@ -65,15 +67,9 @@ theorem continuous_commutatorSusceptibility_timeDifference
   have hcomm : Continuous (fun τ : ℝ =>
       heisenbergEvolution U τ A * B - B * heisenbergEvolution U τ A) :=
     (hA.mul continuous_const).sub (continuous_const.mul hA)
-  have hexpect : Continuous (fun τ : ℝ => expectation
-      (heisenbergEvolution U τ A * B - B * heisenbergEvolution U τ A)) :=
-    expectation.toContinuousLinearMap.continuous.comp hcomm
-  convert
-    ((continuous_const : Continuous (fun _ : ℝ => Complex.I / (hbar : ℂ))).mul hexpect)
-    using 1
-  funext τ
-  simp only [Pi.mul_apply, commutatorSusceptibility, heisenbergEvolution_zero,
+  simp only [commutatorSusceptibility, heisenbergEvolution_zero,
     LieRing.of_associative_ring_bracket]
+  exact (expectation.toContinuousLinearMap.continuous.comp hcomm).const_mul _
 
 /-- Unitary Heisenberg orbits give a uniform operator-norm commutator bound. -/
 theorem norm_lie_heisenbergEvolution_le (A B : H →L[ℂ] H) (t s : ℝ) :
@@ -94,19 +90,10 @@ theorem norm_commutatorSusceptibility_le
     ‖commutatorSusceptibility U hbar expectation A B t s‖ ≤
       ‖Complex.I / (hbar : ℂ)‖ * ‖expectation.toContinuousLinearMap‖ *
         (2 * ‖A‖ * ‖B‖) := by
-  let X : H →L[ℂ] H := ⁅heisenbergEvolution U t A, heisenbergEvolution U s B⁆
-  have hX : ‖X‖ ≤ 2 * ‖A‖ * ‖B‖ := norm_lie_heisenbergEvolution_le U A B t s
-  change ‖(Complex.I / (hbar : ℂ)) * expectation X‖ ≤ _
-  calc
-    _ = ‖Complex.I / (hbar : ℂ)‖ * ‖expectation X‖ := norm_mul _ _
-    _ ≤ ‖Complex.I / (hbar : ℂ)‖ *
-        (‖expectation.toContinuousLinearMap‖ * ‖X‖) :=
-      mul_le_mul_of_nonneg_left (expectation.toContinuousLinearMap.le_opNorm X) (norm_nonneg _)
-    _ ≤ ‖Complex.I / (hbar : ℂ)‖ *
-        (‖expectation.toContinuousLinearMap‖ * (2 * ‖A‖ * ‖B‖)) :=
-      mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left hX (norm_nonneg _)) (norm_nonneg _)
-    _ = _ := (mul_assoc _ _ _).symm
+  rw [commutatorSusceptibility, norm_mul, mul_assoc]
+  exact mul_le_mul_of_nonneg_left
+    (expectation.toContinuousLinearMap.le_opNorm_of_le (norm_lie_heisenbergEvolution_le U A B t s))
+    (norm_nonneg _)
 
 /-- The retarded susceptibility is the commutator susceptibility in the causal region and zero
 when the source time lies after the observation time. -/
@@ -132,10 +119,7 @@ theorem retardedSusceptibility_sameTime_eq_commutatorVariation
     expectation (heisenbergEvolution U t
       (factor • ((Complex.I / (hbar : ℂ)) • ⁅-B, D⁆))) =
       factor * retardedSusceptibility U hbar expectation D B t t := by
-  have hcomm : ⁅-B, D⁆ = ⁅D, B⁆ := by
-    simp only [LieRing.of_associative_ring_bracket, neg_mul, mul_neg]
-    abel
-  rw [hcomm, retardedSusceptibility_eq_commutatorSusceptibility_of_le
+  rw [neg_lie, lie_skew D B, retardedSusceptibility_eq_commutatorSusceptibility_of_le
     U hbar expectation D B (le_refl t), commutatorSusceptibility,
     lie_heisenbergEvolution_eq_relativeTime, sub_self, heisenbergEvolution_zero]
   let L := (heisenbergEvolution U t).toAlgEquiv.toLinearEquiv
@@ -187,8 +171,7 @@ noncomputable def retardedSusceptibilityBilinearMap
     intros
     by_cases h : s ≤ t
     · simp [retardedSusceptibility, commutatorSusceptibility, h,
-        LieRing.of_associative_ring_bracket, mul_add, add_mul, smul_eq_mul]
-      ring
+        add_lie, lie_add, smul_lie, lie_smul, mul_add, add_mul, smul_eq_mul, mul_left_comm]
     · simp [retardedSusceptibility, h]
 
 end

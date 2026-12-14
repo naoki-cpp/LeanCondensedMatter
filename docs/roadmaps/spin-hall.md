@@ -58,7 +58,7 @@ current to a spin current selected by a spin-space component vector `n ∈ ℝ³
 symmetrized spin current built from `1/2 {v, S(n)}`. The spin-1/2 realization is
 `S(n) = ℏ (n · σ) / 2`; Pauli axes are representation coordinates rather than polarization data. This generic channel alone does not claim a conductivity normalization,
 a Rashba Hamiltonian, or equality between spin and charge currents. The
-single-particle corrected-current layer provides an exact algebraic correction,
+single-particle localization layer provides an exact change of symmetrization order,
 and the one-dimensional Schwartz example proves a commuting-localizer special
 case. The model-specific finite Rashba momentum-grid response and the finite real-space
 spin-displacement conductivity and Lehmann representation are also implemented, as detailed below.
@@ -89,13 +89,14 @@ kernel at any polarization, for every normalized expectation and positive
 `ℏ`. The dynamics and source can still depend on the Rashba coupling.
 
 **Scope:** this supplies a physically nontrivial single-sector selection rule,
-not the full finite 2D spinful lattice or momentum-grid mixed Kubo/Lehmann
-calculation requested by R1. The point channel uses the fixed-observable
+not by itself a finite 2D spinful lattice or momentum-grid mixed Kubo/Lehmann
+calculation. The point channel uses the fixed-observable
 convention (zero explicit contact variation); it does not identify the
 conventional current with the proper/torque-dipole current. A nontrivial
-transverse response away from the origin, finite grid assembly, source/contact
-identification, and a local torque-divergence bridge remain outstanding for this momentum-sector construction.
-The distinct finite real-space spin-displacement bridge below does not require a supplied momentum-space position operator.
+transverse response away from the origin, concrete stationary spectral evaluation, physical source/contact
+identification, and a local torque-divergence bridge remain outstanding. The finite momentum-grid
+assembly described below is implemented; the distinct finite real-space spin-displacement bridge
+requires no supplied momentum-space position operator.
 
 ## Open targets
 
@@ -177,9 +178,8 @@ reciprocity, and bulk/device limits require additional model-specific hypotheses
 grid with two spin modes per sampled momentum**, then constructs the finite fermionic
 Fock Hamiltonian **directly** via `boundedOneBodyOperator`, without a
 fictitious real-space hopping adapter. The block-diagonal coordinate entries and `AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix`
-give `finiteRashbaMomentumFockHamiltonian_selfAdjoint` directly from Hermitian momentum blocks. The related
-`SecondQuantization.Fermionic.isSelfAdjoint_sum_boundedOneBodyMatrixUnit` also replaces the
-older, repeated proof in `Validation.TwoSiteOrbitalResponse`.
+give `finiteRashbaMomentumFockHamiltonian_selfAdjoint` directly from Hermitian momentum blocks. `Validation.TwoSiteOrbitalResponse` uses the shared Hilbert-space `finiteSecondQuantization`
+and adjoint identity directly.
 Its mixed response channel uses the bounded lift of the symmetric velocity/spin product
 and a signed charge velocity source `dΓ(q v_j)`. An observable-variation/contact operator is an
 explicit input rather than implicitly set to zero. The finite-grid retarded Kubo
@@ -567,17 +567,19 @@ the displacement observable depends on that choice.
 
 The computed values are approximately
 
-| Component | Proper spin conductivity | Conventional retarded contribution | Torque retarded contribution |
+| Component | Proper spin conductivity | Conventional retarded contribution | Torque-dipole retarded contribution |
 | --- | --- | --- | --- |
 | yx, z spin | 0.005769607 − 0.006146039 i | 0.006481242 − 0.006775255 i | −0.000711635 + 0.000629216 i |
 | xy, z spin | −0.009324397 + 0.010512987 i | −0.009317101 + 0.010542384 i | −0.000007297 − 0.000029397 i |
 
-The separate retarded contributions use the same electric-field
-normalization, not independent full conductivities. The contact expectation
+The torque-dipole column measures `{X_i,τ_z}/2`, not the spin torque `τ_z = δ_H(S_z)`.
+Both retarded contributions use the same electric-field normalization; neither alone is a full conductivity.
+`RectangleBenchmark.conductivityYX_eq_conventional_add_torqueDipole` also
+includes the contact variation of each term. The contact expectation
 is numerically zero at this symmetric geometry and chosen state, but the
 contact operator is included in the direct calculation and checked by
 differentiating the actual Peierls family. The script also checks
-Hermiticity, conventional-plus-torque operator decomposition, the two
+Hermiticity, the conventional-current plus torque-dipole decomposition, the two
 conductivity routes, a nonzero antisymmetrized transverse component,
 and vanishing transverse response when Rashba coupling is set to zero.
 
@@ -617,9 +619,10 @@ Here j is the isometric degree-one embedding. The equality is for the
 actual full-Fock operators, not a numerical approximation or a
 multiplicativity claim for dΓ. In particular, the single-electron
 commutator kernel may be computed in the original one-particle space.
-The concrete Rashba spectral data, normalized stationary state and
-nonzero finite-frequency conductivity still require exact certification;
-the existing numerical reference alone does not establish them in Lean.
+The degree-one reduction does not itself select or certify a concrete Rashba eigenstate or
+establish nonzero finite-frequency conductivity. The state and ground-energy constructions
+below supply the abstract spectral data and minimal-energy selection; an exact nonvanishing
+certificate connected to the Lean model remains open.
 
 ## Single-electron state and finite one-particle Lehmann response (partial R4)
 
@@ -668,8 +671,8 @@ The contact cancellation and stationarity are inherited from the
 existing theorems; no independent Fock eigenbasis is required.
 
 This is a spectral construction, not an explicit diagonalization of the
-centered open 2 × 3 benchmark. Selecting and certifying its ground state,
-evaluating its nonzero transverse conductivity exactly, and taking the
+centered open 2 × 3 benchmark. The ground-energy selection below establishes minimal energy without an explicit diagonalization.
+Ground-state uniqueness, exact nonvanishing of its transverse conductivity in Lean, and the
 bulk or DC limits remain separate steps.
 
 ## Centered 2 × 3 ground-state benchmark and exact matrix certificate (partial R4)

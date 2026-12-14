@@ -409,29 +409,19 @@ private def labelLegEquiv {d e : VertexDiagram Leg S}
   Equiv.sigmaCongrRight fun v => Equiv.cast (congrArg Leg (congrFun h v))
 
 omit [DecidableEq α] in
-private theorem labelLegEquiv_snd {d e : VertexDiagram Leg S}
-    (h : d.vertexLabel = e.vertexLabel) (p : Σ v : ↥S, Leg (d.vertexLabel v)) :
-    HEq (labelLegEquiv h p).2 p.2 :=
-  cast_heq (congrArg Leg (congrFun h p.1)) p.2
-
-omit [DecidableEq α] in
 private theorem eq_of_label_partner {d e : VertexDiagram Leg S}
     (h : d.vertexLabel = e.vertexLabel)
     (hp : ∀ p, labelLegEquiv h (d.pairing.partner p) =
       e.pairing.partner (labelLegEquiv h p)) : d = e := by
-  cases d with
-  | mk q P =>
-    cases e with
-    | mk r Q =>
-      change q = r at h
-      subst r
-      have heq : P = Q := by
-        apply PairingOn.ext
-        apply Equiv.ext
-        intro p
-        simpa [labelLegEquiv, Equiv.cast] using hp p
-      cases heq
-      rfl
+  rcases d with ⟨q, P⟩
+  rcases e with ⟨r, Q⟩
+  change q = r at h
+  subst r
+  apply congrArg (VertexDiagram.mk q)
+  apply PairingOn.ext
+  apply Equiv.ext
+  intro p
+  simpa [labelLegEquiv, Equiv.cast] using hp p
 
 private theorem assemblyLegEquiv_symm_snd (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
@@ -491,7 +481,7 @@ theorem restrictComponent_reassemble (π : Finpartition S)
     apply Sigma.ext
     · rfl
     · exact ((assemblyLegEquiv_symm_snd π F B (labelLegEquiv hlabel p)).trans
-        (labelLegEquiv_snd hlabel p)).symm
+        (cast_heq (congrArg Leg (congrFun hlabel p.1)) p.2)).symm
   apply eq_of_label_partner hlabel
   intro p
   have hp := d.restrictComponent_partner hB p
@@ -516,8 +506,7 @@ noncomputable def componentDecompositionEquiv :
     let d := reassemble π (fun B => (F B).1)
     have hπ : d.vertexGraph.componentPartitionOn = π :=
       componentPartition_reassemble π _ (fun B => (F B).2)
-    apply Sigma.ext hπ
-    apply Finpartition.partFamily_heq_of_eq
+    apply Finpartition.partFamily_sigma_eq_of_eq
       (T := fun B => {e : VertexDiagram Leg B // e.IsConnected}) _ _ hπ
     intro B hBd hBπ
     apply Subtype.ext

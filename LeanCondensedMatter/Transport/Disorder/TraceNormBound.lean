@@ -18,8 +18,9 @@ the difference is at most
 ```
 
 This is a fixed-regulator pointwise scalar trace estimate, NOT a bound against a supplied
-Born/SCBA dressed-vertex approximation. In particular, it does not include same-side RR/AA,
-Fermi-sea, contact, momentum integration, conductivity normalization, or a DC limit.
+Born/SCBA dressed-vertex approximation. The signs can select RA, RR or AA. The bound
+controls one product, not the combination of products in the Fermi-surface term
+(Šipr et al., arXiv:1909.06066, Eq. (2)), the sea term or a DC limit.
 -/
 
 namespace QuantumTheory.Transport
@@ -51,23 +52,14 @@ theorem norm_averagedTwoGreenTrace_sub_meanProduct_le_uniformPotential_sq
       ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) *
         ((2 * (|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖sourceVertex‖ *
           (2 * (|regulatorRight|⁻¹) ^ 2 * potentialBound)) := by
-  let conn := ensemble.connectedTwoGreenInsertionOfRegulators
-    energyLeft regulatorLeft energyRight regulatorRight sourceVertex
-  let trace := ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)
-  let limit := (2 * (|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖sourceVertex‖ *
-    (2 * (|regulatorRight|⁻¹) ^ 2 * potentialBound)
-  have hconn : ‖conn‖ ≤ limit :=
-    ensemble.norm_connectedTwoGreenInsertion_le_uniformPotential_sq
-      energyLeft regulatorLeft energyRight regulatorRight hregLeft hregRight
-      sourceVertex potentialBound hpotential
-  rw [ensemble.averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected]
-  simp only [add_sub_cancel_left]
-  change ‖trace (measuredVertex * conn)‖ ≤
-    ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) * limit
-  exact (ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_mul_le
-    measuredVertex conn).trans
-      (mul_le_mul_of_nonneg_left hconn
-        (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _)))
+  rw [ensemble.averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected,
+    add_sub_cancel_left]
+  exact (ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_mul_le _ _).trans
+    (mul_le_mul_of_nonneg_left
+      (ensemble.norm_connectedTwoGreenInsertion_le_uniformPotential_sq
+        energyLeft regulatorLeft energyRight regulatorRight hregLeft hregRight
+        sourceVertex potentialBound hpotential)
+      (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _)))
 
 end FiniteDisorderEnsemble
 

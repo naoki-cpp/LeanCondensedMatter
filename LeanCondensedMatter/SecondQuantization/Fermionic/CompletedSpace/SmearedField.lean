@@ -32,40 +32,20 @@ private theorem createFieldCore_anticomm (v w : Mode →₀ ℂ) :
       inner ℂ (Common.algebraicToCompleted v) (Common.algebraicToCompleted w) •
         ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
   classical
-  have hscalar : (∑ i ∈ v.support, star (v i) * w i) =
-      inner ℂ (Common.algebraicToCompleted v) (Common.algebraicToCompleted w) := by
-    rw [lp.inner_eq_tsum]
-    change (∑ i ∈ v.support, star (v i) * w i) = ∑' i, inner ℂ (v i) (w i)
-    simp only [RCLike.inner_apply]
-    symm
-    calc
-      _ = ∑ i ∈ v.support, w i * (starRingEnd ℂ) (v i) := by
-        apply tsum_eq_sum
-        intro i hi
-        simp only [Finsupp.notMem_support_iff.mp hi, map_zero, mul_zero]
-      _ = _ := Finset.sum_congr rfl fun i _ => mul_comm _ _
-  have h : ScalarExchange.qCommutator (-1 : ℂ)
-      (∑ i ∈ v.support, star (v i) • completedAnnihilate i)
-      (∑ j ∈ w.support, w j • completedCreate j) =
-      ∑ i ∈ v.support, ∑ j ∈ w.support, (star (v i) * w j) •
-        (if i = j then ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) else 0) := by
-    simp_rw [LinearMap.map_sum₂, map_sum, LinearMap.map_smul₂, map_smul,
-      smul_smul, completedAnticomm_annihilate_create]
-  have hsum : (∑ i ∈ v.support, ∑ j ∈ w.support,
-      (star (v i) * w j) •
-        (if i = j then ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) else 0)) =
-      (∑ i ∈ v.support, star (v i) * w i) •
-        ContinuousLinearMap.id ℂ (CompletedFockSpace Mode) := by
-    rw [Finset.sum_smul]
-    apply Finset.sum_congr rfl
-    intro i _
-    simp only [smul_ite, smul_zero, Finset.sum_ite_eq]
-    by_cases hi : i ∈ w.support
-    · rw [ite_eq_left hi]
-    · rw [ite_eq_right hi, Finsupp.notMem_support_iff.mp hi, mul_zero, zero_smul]
-  rw [hsum, hscalar] at h
-  simpa only [createFieldCore, Finsupp.linearCombination_apply, Finsupp.sum,
-    star_sum, star_smul, star_completedCreate] using h
+  simp only [createFieldCore, Finsupp.linearCombination_apply, Finsupp.sum,
+    star_sum, star_smul, star_completedCreate]
+  simp_rw [LinearMap.map_sum₂, map_sum,
+    LinearMap.map_smul₂, map_smul, smul_smul, completedAnticomm_annihilate_create,
+    smul_ite, smul_zero, Finset.sum_ite_eq]
+  rw [lp.inner_eq_tsum, tsum_eq_sum (s := v.support) (fun i hi => by
+    change inner ℂ (v i) (w i) = 0
+    rw [Finsupp.notMem_support_iff.mp hi, inner_zero_left]), Finset.sum_smul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  change _ = inner ℂ (v i) (w i) • _
+  by_cases hi : i ∈ w.support
+  · rw [ite_eq_left hi, RCLike.inner_apply, mul_comm]
+    rfl
+  · rw [ite_eq_right hi, Finsupp.notMem_support_iff.mp hi, inner_zero_right, zero_smul]
 
 private theorem norm_createFieldCore_le (v : Mode →₀ ℂ) :
     ‖createFieldCore v‖ ≤ ‖Common.algebraicToCompleted v‖ := by
@@ -108,13 +88,6 @@ theorem completedCreateField_algebraicToCompleted (v : Mode →₀ ℂ) :
       ∑ i ∈ v.support, v i • completedCreate i := by
   exact LinearMap.extendOfNorm_eq Common.algebraicToCompleted_denseRange
     ⟨1, fun v => by simpa only [one_mul] using norm_createFieldCore_le v⟩ v
-
-/-- The creation field is bounded by the one-particle Hilbert norm, independently of support size. -/
-theorem norm_completedCreateField_le (v : Common.CompletedFock Mode) :
-    ‖completedCreateField v‖ ≤ ‖v‖ := by
-  simpa only [completedCreateField, one_mul] using LinearMap.norm_extendOfNorm_apply_le
-    (f := createFieldCore) Common.algebraicToCompleted_denseRange 1
-    (fun v => by simpa only [one_mul] using norm_createFieldCore_le v) v
 
 /-- A mode basis vector recovers the original completed creation operator. -/
 @[simp]
@@ -179,6 +152,20 @@ theorem inner_completedCreateField_vacuum (v w : Common.CompletedFock Mode) :
     ← ContinuousLinearMap.star_eq_adjoint, h, inner_smul_right,
     inner_completedBasisState_left]
   simp [completedBasisState]
+
+/-- The fermionic creation field attains its operator norm on the unit vacuum. -/
+theorem norm_completedCreateField (v : Common.CompletedFock Mode) :
+    ‖completedCreateField v‖ = ‖v‖ := by
+  apply le_antisymm
+  · simpa only [completedCreateField, one_mul] using LinearMap.norm_extendOfNorm_apply_le
+      (f := createFieldCore) Common.algebraicToCompleted_denseRange 1
+      (fun v => by simpa only [one_mul] using norm_createFieldCore_le v) v
+  · have hv := (completedCreateField v).le_opNorm (completedBasisState vacuum)
+    have hunit := completedOccupationHilbertBasis.orthonormal.1 (vacuum : Occupation Mode)
+    rw [completedOccupationHilbertBasis_apply] at hunit
+    rw [hunit, mul_one, @norm_eq_sqrt_re_inner ℂ, inner_completedCreateField_vacuum,
+      ← @norm_eq_sqrt_re_inner ℂ] at hv
+    exact hv
 
 end
 

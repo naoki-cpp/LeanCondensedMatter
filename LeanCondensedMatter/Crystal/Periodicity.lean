@@ -11,11 +11,11 @@ import Mathlib.Data.Set.Finite.Range
 /-!
 # Periodicity of atomic configurations
 
-Periodicity is derived from the translation-symmetry subgroup rather than stored as unit-cell data.
+Periodicity is derived from the translation vectors rather than stored as unit-cell data.
 The finite-motif condition is finiteness of the quotient of occupied sites by translation orbits. Finite representatives and
 normal forms follow from the generic additive-action orbit lemmas in
 `Combinatorics.OrbitRepresentatives`.
-Full periodicity additionally requires the translation subgroup, viewed canonically as a
+Full periodicity additionally requires the additive group of these vectors, viewed as a
 `ℤ`-submodule, to be a Mathlib full `ℤ`-lattice.
 -/
 
@@ -34,7 +34,7 @@ variable [AddGroup V] [MetricSpace E] [AddAction V E] [IsIsometricVAdd V E]
 This is the finite-motif condition only. By itself it does not imply periodicity: for example, a
 finite configuration with trivial translation subgroup also satisfies this predicate. -/
 def FiniteModuloTranslations (X : AtomicConfiguration E Species) : Prop :=
-  Finite (AddAction.orbitRel.Quotient (X.translationSubgroup (V := V)) X.Site)
+  Finite (AddAction.orbitRel.Quotient (X.translationVectors (V := V)) X.Site)
 
 end FiniteModuloTranslations
 
@@ -46,18 +46,16 @@ variable [MetricSpace E] [NormedAddTorsor V E]
 /-- A full-dimensional periodic atomic configuration.
 
 The ambient positions form a normed affine torsor for the translation-vector space, so translations
-act freely and the ambient metric agrees with the norm of displacement vectors. The translation
-subgroup is interpreted through Mathlib's canonical equivalence between additive subgroups and
-`ℤ`-submodules. Periodicity requires that this `ℤ`-submodule be a Mathlib full `ℤ`-lattice and have
-only finitely many occupied-site orbits. -/
+act freely and the ambient metric agrees with the norm of displacement vectors. The vectors
+in `translationVectors` must form a full `ℤ`-lattice with finitely many occupied-site orbits. -/
 structure Periodic (X : AtomicConfiguration E Species) : Prop where
   /-- The translation vectors form a discrete subgroup. -/
   discreteTranslations :
-    DiscreteTopology (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))
+    DiscreteTopology (AddSubgroup.toIntSubmodule (X.translationVectors (V := V)))
   /-- The translation vectors form a full `ℤ`-lattice in the translation-vector space. -/
   isZLattice :
     @IsZLattice ℝ inferInstance V inferInstance inferInstance
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) discreteTranslations
+      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V))) discreteTranslations
   /-- There are finitely many occupied-site classes modulo translations. -/
   finiteModuloTranslations : X.FiniteModuloTranslations (V := V)
 

@@ -44,7 +44,7 @@ noncomputable def targetCenteredInterbandBastinPairIntegral
 interband Bastin pole integral. -/
 theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
     (params : Parameters) (band : TwoBand)
-    (px py radius broadening : ℝ) (hbroadening : broadening ≠ 0) :
+    (px py radius broadening : ℝ) :
     targetCenteredInterbandBastinPairIntegral params band px py radius broadening =
       interbandBastinPoleIntegral
         (interbandEnergyGap params band px py)
@@ -66,7 +66,7 @@ theorem targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
       (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
         (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
         (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py))
-      (fun _ => 1) hbroadening)
+      (fun _ => 1))
 
 /-- Pointwise clean fixed-window limit of the *isolated* opposite-source
 Bastin pair. This is the unweighted ordered-pair coefficient `-2π q² Ω_band(p)`,
@@ -85,23 +85,12 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
       (nhds
         (-2 * Real.pi *
           (params.signedCharge ^ 2 * berryCurvature params band px py))) := by
-  apply tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos
-    (interbandEnergyGap params band px py)
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
-      (bandProjectorOperator params band px py) (currentBoundedOperator params 0 px py)
-      (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 1 px py))
-    (Algebra.projectorBlockTrace (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
-      (bandProjectorOperator params band px py) (currentBoundedOperator params 1 px py)
-      (bandProjectorOperator params (oppositeBand band) px py) (currentBoundedOperator params 0 px py))
-    radius (params.signedCharge ^ 2 * berryCurvature params band px py)
-    (fun broadening => targetCenteredInterbandBastinPairIntegral
-      params band px py radius broadening) hradiusPos hradius
-  · intro broadening hbroadening
-    exact targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
-      params band px py radius broadening hbroadening.ne'
-  · rw [interbandPoleRegularFactor_zero_im]
-    exact interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
-      params band px py hE
+  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral]
+  rw [neg_mul, neg_mul, ← mul_neg,
+    ← interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature
+      params band px py hE,
+    ← interbandPoleRegularFactor_zero_im]
+  exact tendsto_interbandBastinPoleIntegral_re _ _ _ _ hradiusPos hradius
 
 end
 

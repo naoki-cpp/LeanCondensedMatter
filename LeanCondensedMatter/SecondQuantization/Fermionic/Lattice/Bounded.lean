@@ -76,9 +76,8 @@ theorem hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero
 theorem boundedBondCurrent_swap (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (x y : Site) :
     boundedBondCurrent ℏ q K y x = -boundedBondCurrent ℏ q K x y := by
-  change boundedOneBodyOperator (peierlsCoupling ℏ q • K.bondOperator y x) =
-    -boundedOneBodyOperator (peierlsCoupling ℏ q • K.bondOperator x y)
-  rw [K.bondOperator_swap x y, smul_neg, map_neg]
+  simp only [boundedBondCurrent, LinearMap.oneParticleBondCurrent_eq_smul_bondOperator,
+    K.bondOperator_swap x y, smul_neg, map_neg]
 
 /-- The existing finite-lattice hopping Hamiltonian is self-adjoint whenever
 its one-particle hopping amplitudes are Hermitian. -/

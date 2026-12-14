@@ -61,6 +61,21 @@ order. A response kernel depends on free dynamics, while the Kubo theorem also d
 perturbations. The scalar Lehmann core remains independent of operator frequency-response proofs.
 Transport realizations and conductivity normalization remain downstream.
 
+For the perturbation `−F(t) B`, `commutatorSusceptibility` at `(τ, 0)` includes the
+prefactor: `f_AB(τ) = (i/ℏ) ⟨[A(τ), B(0)]⟩`. This matches the response function
+in [Panhans and Ortmann, Eqs. (2)–(3)](https://arxiv.org/pdf/2104.08608#page=1)
+after reversing their commutator. It is not the bare `χᶜ` of
+[Watzenböck et al., Eq. (9)](https://arxiv.org/pdf/2112.02903#page=6), who set `ℏ = 1`.
+`retardedTimeDifferenceKernel` multiplies `f_AB` by the indicator of `[0, ∞)`. The point
+`τ = 0` has zero Lebesgue measure, so switching to `(0, ∞)` in the integral does not
+change the result. An explicit observable-variation contact term remains separate.
+
+`FourierLaplaceLagIntegrable` requires only that `exp((iω − η)τ) K(τ)` be Bochner
+integrable on `(0, ∞)`. For the commutator response, `AdiabaticIntegrable` additionally
+requires `η > 0` and uses the retarded extension on the whole line. Mathlib's
+`integrable_indicator_iff` and `integrableOn_Ici_iff_integrableOn_Ioi` handle the support
+and endpoint. The observation-time limit at fixed `η` does not remove the regulator.
+
 The finite complex-energy response in `Lehmann.FiniteTable` is a finite sum of simple
 spectral fractions with real energy gaps. Mathlib's analytic finite sums and quotients
 (`Mathlib.Analysis.Analytic.Constructions`) establish its analyticity on the upper half-plane

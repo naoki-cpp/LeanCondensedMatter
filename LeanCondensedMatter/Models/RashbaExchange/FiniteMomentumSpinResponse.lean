@@ -18,8 +18,8 @@ index. The canonical bounded one-body second-quantization lift produces full-Foc
 the measured conventional spin current is the bounded lift of the symmetrized velocity/spin product
 and the electric source is the bounded lift of the signed charge velocity `q v_j`.
 
-Unlike a real-space Peierls-bond source, the electric source in the momentum representation is
-`q v_j`. The explicit first-order variation of the measured current is supplied independently.
+Use the bare current pair of Grimaldi et al., arXiv:cond-mat/0512210, Eqs. (5)–(6),
+with real signed charge and an independently supplied variation of the measured current.
 The assembled Fock Hamiltonian is self-adjoint because every Rashba block is Hermitian,
 without an additional model-level Hermiticity assumption. This model is finite but does not
 derive a Ward identity, a stationary Gibbs state, a nonzero transverse Kubo value, or the
@@ -76,9 +76,7 @@ theorem finiteRashbaMomentumFockHamiltonian_selfAdjoint
   rw [Finsupp.blockDiagonalLinear_entry, Finsupp.blockDiagonalLinear_entry]
   by_cases h : x = y
   · subst y
-    have he := congrArg (fun M : InternalSpace.PauliMatrix => M b a)
-      (hamiltonian_isHermitian params (momentum x).1 (momentum x).2).star_eq
-    simpa [Matrix.conjTranspose_apply] using he
+    simpa using (hamiltonian_isHermitian params (momentum x).1 (momentum x).2).apply b a
   · simp [h, Ne.symm h]
 
 /-- Finite-momentum spin/charge response channel: conventional spin current
@@ -87,7 +85,7 @@ observable-variation/contact operator. The contact is not silently set to zero. 
 noncomputable def finiteRashbaMomentumSpinChargeChannel
     (params : HamiltonianParameters) (momentum : Grid → ℝ × ℝ)
     (spinScale : ℝ) (component : QuantumTheory.SpinHalf.SpinSpace)
-    (measured source : Fin 2) (charge : ℂ)
+    (measured source : Fin 2) (signedCharge : ℝ)
     (observableVariation :
       Common.FiniteHilbertFock (Occupation (SpinfulMode Grid)) →L[ℂ]
         Common.FiniteHilbertFock (Occupation (SpinfulMode Grid))) :
@@ -98,7 +96,7 @@ noncomputable def finiteRashbaMomentumSpinChargeChannel
       (spinOneBodyLinear spinScale component))
   source :=
     boundedOneBodyOperator
-      (charge • finiteRashbaMomentumVelocity params momentum source)
+      ((signedCharge : ℂ) • finiteRashbaMomentumVelocity params momentum source)
   observableVariation := observableVariation
 
 /-- Bounded free dynamics from the directly second-quantized Rashba Hamiltonian,

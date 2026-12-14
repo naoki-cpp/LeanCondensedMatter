@@ -1,9 +1,10 @@
 # Quantum density-state architecture
 
 This note records the stable density-state, measurement, entropy, and bounded Gibbs-state architecture.
-Lean declarations are authoritative for mathematical semantics; the Python architecture audits enforce
-ownership, dependency, dimension, and selected semantic-safety boundaries without pinning incidental
-proof text.
+Lean declarations determine the implemented statements. Their mathematical and physical
+justification remains a separate question. The Python architecture audits enforce source-level
+import and file contracts; declaration ownership and semantic hypotheses require inspection
+of the Lean statements or focused local compiled audits.
 
 ## Canonical state model
 
@@ -38,7 +39,7 @@ Canonical ownership is feature-based:
 
 - `QuantumTheory/Postulates.lean` defines density states, bounded observables, the Born trace probability,
   and unitary conjugation of states; it imports only mathematical foundations;
-- `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one embedding, expectation, purity predicates and formulas,
+- `QuantumTheory/DensityOperator/` owns derived density-state properties, rank-one projectors, expectation, purity predicates and formulas,
   diagonal formulas, and finite-dimensional specializations;
 - `Math/OperatorTheory/Spectral/` owns scalar spectral measures, cyclic L² integration, and spectral
   projection identities for bounded self-adjoint operators, independently of quantum states;
@@ -76,10 +77,10 @@ The density operator is the physical state. A normalized vector is a computation
 the diagonal matrix element. Reality for self-adjoint operators follows from the general reality theorem.
 There is no separate vector-state or pure-state expectation API.
 
-The density layer proves that `pure ψ` is invariant under a unit-modulus global phase, and that
-two normalized representatives give the same density operator exactly when they differ by such a
-phase. Purity is expressed by `IsPureDensity`, not a separate state type.
-Unitary density evolution preserves purity and commutes with the rank-one embedding
+Two unit vectors define the same density operator exactly when they differ by a global phase.
+Mathlib's `InnerProductSpace.exists_of_rankOne_eq_rankOne` gives proportionality; normalization
+forces the scalar to have unit modulus. Purity is expressed by `IsPureDensity`, not a separate state type.
+Unitary density evolution preserves purity and commutes with the map from unit vectors to rank-one projectors
 (`unitaryConjugate_pure` and `IsPureDensity.unitaryConjugate`), independently of the
 Hamiltonian generating the unitary.
 
@@ -101,11 +102,14 @@ inverse coercion is `Complex.coe_selfAdjointEquiv`. There is no separate real ex
 For a rank-one density operator, the complex and real density-state expectations agree with the
 corresponding vector-state expectations.
 
-The compiled architecture audit checks ownership of the density-state expectation and reality theorems.
+The optional local compiled architecture audit can check ownership of the density-state expectation
+and reality theorems.
 
-## Countable diagonal foundation
+## Arbitrary-index diagonal foundation
 
-The generic diagonal theory is countable rather than finite-dimensional. The canonical trace
+The generic diagonal theory accepts a Hilbert basis indexed by an arbitrary type, without
+`Countable`, `Fintype`, or finite-dimensional hypotheses. Summability of the trace-class
+weights controls the nonzero support; the entire basis need not be countable. The canonical trace
 expectation and its spectral representation are owned by `DensityOperator/Expectation.lean`.
 The diagonal-formula layer derives its `HasSum`, `Summable`, complex `tsum`, and real observable
 `tsum` formulas directly from the general trace-class diagonal series. No density-specific
@@ -116,7 +120,7 @@ assumptions. The density umbrella exports the canonical diagonal formula module.
 
 `DensityOperator/Diagonal.lean` owns the common-eigenbasis `HasSum` theorem for any bounded
 observable. Its sum and convergence corollaries follow directly, independently of Gibbs weights.
-Architecture CI checks ownership of this general theorem.
+Ownership of this theorem can be checked by the local compiled architecture audit.
 
 ## Discrete measurements
 
@@ -126,13 +130,12 @@ into semantic types:
 - `bornProbability P ρ B hB : NNReal` as the probability of a measurable event, including singleton outcomes;
 - `bornPMF P ρ : PMF M` as the normalized countable family.
 
-Architecture CI enforces unique ownership of `bornProbability` and `bornPMF`. It also retains one semantic
-requirement for the Born measure: physical real values flow through
-`diagonalExpectationValue` and must not be defined by directly discarding an imaginary component with
-`.re`.
-
-This is different from a proof snapshot. The check protects a deliberately lossless physical-scalar
-boundary rather than a particular theorem sequence.
+`bornProbability` is defined in `QuantumTheory.Postulates` by the trace of `ρ P(B)` with a
+nonnegativity proof and lossless transport through `Complex.selfAdjointEquiv`.
+`QuantumTheory.POVM.Discrete` defines `bornPMF` for countable outcome types with measurable
+singletons. The diagonal spectral formulas are representations of the Born probability,
+not its definition. Local compiled audits can inspect these bridges; the source CI does not
+freeze their definition bodies or impose a `.re` token rule.
 
 ## Entropy
 
@@ -156,7 +159,10 @@ calculus as `exp (-β hamiltonian)`. The public bounded `gibbsState` API assumes
 directly; compactness, spectral summability, and strictly positive trace are derived internally.
 
 `Gibbs/Boltzmann.lean` owns real energy-level weights, probabilities, mean energy, and the
-Shannon entropy sum independently of Hilbert spaces; `Gibbs/Eigenbasis.lean` constructs density operators from those scalar data.
+Shannon entropy sum independently of Hilbert spaces; `Gibbs/Eigenbasis.lean` constructs density
+operators from those scalar data on a nonempty basis with explicit Boltzmann summability.
+There is no countability typeclass hypothesis on the index; positive summable Boltzmann weights
+nevertheless force their support (here the full basis) to be at most countable.
 It also owns transport between energy bases with the same energy labels: a bounded map carrying
 one basis to the other intertwines the Gibbs density operators, and a linear isometry equivalence
 preserves expectations when observables are pulled back by its inverse. Statistics-specific Fock
@@ -181,9 +187,8 @@ or explicit pure-point spectral data.
 The Hamiltonian energy mean is `hamiltonian.measurementExpectation ρ`, the spectral PVM Born integral
 of a bounded Hamiltonian in a density state, without a finite-dimensional restriction. The generic
 `measurementExpectation_eq_real_expectation` theorem gives the analytic real trace expectation;
-countable pure-point energy series retain their existing scope. Architecture CI protects ownership and
-the countable diagonal foundation, not the exact source expression used to define or prove each
-specialization.
+pure-point energy series require their stated summability hypotheses. Source CI protects the
+import boundaries, while mathematical ownership and scope are assessed from the Lean statements.
 
 ## Finite-dimensional specialization
 
@@ -196,7 +201,7 @@ The guiding rule is:
 ```text
 dimension-independent state/expectation semantics
                 ↓
-countable spectral/diagonal foundation
+summability-controlled spectral/diagonal foundation
                 ↓
 finite-dimensional corollaries where finiteness is genuinely required
 ```

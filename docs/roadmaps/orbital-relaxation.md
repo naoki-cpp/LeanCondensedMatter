@@ -33,16 +33,19 @@ For a nonnegative rotationally invariant elastic-scattering kernel `W`, define
 
 ```text
 Iₗ = (1/2) ∫_{-1}^{1} W(u) (1 - Pₗ(u)) du,
-τₘ = 1/I₁,       τ₂ = 1/I₂,       γ = τₘ/τ₂ = I₂/I₁.
+τₘ = 1/I₁,       τ₂ = 1/I₂,       γₒ = τₘ/τ₂ = I₂/I₁.
 ```
 
-Integrability and `I₁,I₂ > 0` are explicit hypotheses. The degree-two
-angular component of `Hₒₘ` is the relevant collision mode. The first physical
-endpoint is the conditional orbital rate
+Here `τₘ` is the momentum scattering time and `τ₂` the degree-two angular
+relaxation time (`τ*` in the supplement's orbital calculation). Neither is
+the orbital polarization decay time `τₒ`. The Lean definition `angularRateRatio`
+uses the loss rates directly. Its interpretation as the dimensionless factor
+`γₒ` of Sohn et al., Eq. (4), uses this scattering model, integrability and
+`I₁,I₂ > 0`. The conditional orbital rate at fixed radius is
 
 ```text
 Γₒ(k) = (2 k⁴ / (15 ℏ²)) (2 c₁² + 3 c₂²) τ₂
-      = (2 k⁴ / (15 ℏ² γ)) (2 c₁² + 3 c₂²) τₘ,
+      = (2 k⁴ / (15 ℏ² γₒ)) (2 c₁² + 3 c₂²) τₘ,
 ```
 
 with `ℏ > 0`, fixed `|k|`, and the stated perturbative closure. The exact matrix and continuous spherical-angular coefficient are
@@ -89,7 +92,7 @@ This Cartesian labeling does not identify the crystal orbital fiber or the paper
 ### Missing orbital-to-band bridge
 
 The [atomic orbital roadmap](atomic-orbitals.md) specifies the local basis.
-The finite-range Bloch transform is available. Deriving this particular
+The finite-support algebraic Fourier intertwining theorem for finite-range hopping is available. It does not provide a unitary Fourier transform or a direct-integral decomposition of a completed Hilbert space. Deriving this particular
 `H(k)` still requires the following inputs and proofs.
 
 1. An explicitly labeled local orbital fiber (`d_xy`, `d_yz`, `d_zx`) at each
@@ -213,12 +216,12 @@ spherical chart measure with an arbitrary Fermi-surface probability measure.
 proves `sphericalAverage_zonal` for continuous polar-angle profiles,
 `continuousDegreeTwoRate_eq_sphericalAverage` for continuous `W`, and
 `continuousZonalCollisionAtNorth_P2` for the reference incoming north-pole
-direction. At fixed angular profile, `scatteringRatio_zonal_scale` proves
-that rescaling `W` by a nonzero constant preserves `γ`. This is independence
+direction. At fixed angular profile, `angularRateRatio_zonal_scale` proves
+that rescaling `W` by a nonzero constant preserves `γₒ`. This is independence
 from the overall strength, not from the shape of the scattering kernel.
 For `W(μ) = a + cμ²`, the two angular integrals give `I₁ = a + c/3` and
 `I₂ = a + c/5`. With nonnegative coefficients and `a + c > 0`,
-`quadraticZonal_scatteringRatio_mem_Icc` gives `3/5 ≤ γ ≤ 1`; pure quadratic
+`quadraticZonal_angularRateRatio_mem_Icc` gives `3/5 ≤ γₒ ≤ 1`; pure quadratic
 and constant profiles attain the respective endpoints. The algebraic ratio
 uses Lean's total division; zero rates do not represent finite lifetimes.
 These are genuine continuous angular **integrals**, but they do not prove an
@@ -238,12 +241,13 @@ spin-1 orbital module proves matrix and conditional-rate identities, but does
 not supply a Keldysh lesser Green function, a model-specific Born self-energy,
 or the multipolar kinetic closure.
 `Crystal.AtomicConfiguration` supplies site/species geometry;
-`Crystal.Brillouin` supplies the Bloch phase; use Mathlib's additive quotient for the Brillouin quotient.
+`Crystal.Brillouin` supplies the angular-wave-vector Bloch character; use Mathlib's additive quotient for the Brillouin quotient. No Brillouin-cell geometry or completed Fourier decomposition is supplied by that phase theorem.
 `Crystal.OrbitalBloch` defines `periodicBlochMatrix` in the cell convention,
 proves reciprocal periodicity and Hermiticity under reverse adjoint pairing,
 and gives the linear-map intertwining theorem `cellFourier_comp_orbitalHopping`
-on finite-support states. Intracell orbital embedding and the corresponding
-position-embedded Bloch matrix are not included. The local `t₂g` basis and physical `l = 2` compression remain open.
+on finite-support states. For [position-embedded phases](https://arxiv.org/pdf/2106.03595#page=8),
+`embeddedBlochEntry_add` proves the shift factor `exp(i G · (δ_b − δ_a))` entrywise.
+The finite-support Fourier evaluation uses `exp(-i k·x)` and the hopping symbol uses `exp(+i k·R)` for a term moving a ket from cell `x` to `x - R`. An embedded matrix and its unitary covariance, completed Fourier/Plancherel theory, the local `t₂g` basis and physical `l = 2` compression remain separate tasks. The entrywise shift identity alone does not identify Berry connections or band observables.
 
 The explicit six-direction cubic scattering benchmark in
 [`Models/OrbitalRelaxation/OctahedralScattering.lean`](../../LeanCondensedMatter/Models/OrbitalRelaxation/OctahedralScattering.lean)

@@ -45,27 +45,16 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
     integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
       (freePropagatorGroup system) system.hbar
       (eigenbasisNormalizedFunctional system data) A B omega eta]
-  calc
-    (∫ τ : ℝ in Ioi 0,
-        adiabaticFrequencySusceptibilityIntegrand (freePropagatorGroup system) system.hbar
-          (eigenbasisNormalizedFunctional system data) A B omega eta τ) =
-      ∫ τ : ℝ in Ioi 0,
-        ∑' mn : ι × ι,
-          (eigenbasisTransitionData system data A B mn).adiabaticTimeTerm omega eta τ := by
-        apply setIntegral_congr_fun measurableSet_Ioi
-        intro τ hτ
-        rw [adiabaticFrequencySusceptibilityIntegrand]
-        rw [retardedTimeDifferenceKernel_eigenbasis_eq_timeDomainSeries_of_nonneg
-          system data A B (le_of_lt hτ)]
-        rw [eigenbasisTimeDomainSeries]
-        simp only [LehmannTransitionData.adiabaticTimeTerm,
-          adiabaticFrequencyPhase, eigenbasisTimeDomainTerm]
-        rw [tsum_mul_left]
-    _ = eigenbasisLehmannSeries system data A B omega eta := by
-      simpa only [eigenbasisLehmannSeries] using
-        LehmannTransitionData.integral_tsum_adiabaticTimeTerm_Ioi_zero
-          (eigenbasisTransitionData system data A B) omega eta hη
-          (summable_norm_eigenbasisTransitionWeight system data A B)
+  rw [eigenbasisLehmannSeries,
+    ← LehmannTransitionData.integral_tsum_adiabaticTimeTerm_Ioi_zero
+      (eigenbasisTransitionData system data A B) omega eta hη
+      (summable_norm_eigenbasisTransitionWeight system data A B)]
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro τ hτ
+  rw [adiabaticFrequencySusceptibilityIntegrand,
+    retardedTimeDifferenceKernel_eigenbasis_eq_timeDomainSeries_of_nonneg
+      system data A B (le_of_lt hτ), eigenbasisTimeDomainSeries, ← tsum_mul_left]
+  rfl
 
 /-- In finite dimension, the physical susceptibility is the conventional finite double Lehmann
 sum. -/

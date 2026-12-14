@@ -60,11 +60,7 @@ theorem trace_eq_zero_of_mul_transpose_eq_one_det_neg_one
     (M : Matrix (Fin 2) (Fin 2) R)
     (horth : M * Mᵀ = 1) (hdet : M.det = -1) : M.trace = 0 := by
   have hAdj : M.adjugate = -Mᵀ := by
-    calc
-      M.adjugate = M.adjugate * (M * Mᵀ) := by rw [horth, mul_one]
-      _ = -Mᵀ := by
-        rw [← Matrix.mul_assoc, Matrix.adjugate_mul, hdet]
-        simp
+    simpa [horth, Matrix.adjugate_mul, hdet] using (Matrix.mul_assoc M.adjugate M Mᵀ).symm
   have hd : M 1 1 = -M 0 0 := by
     simpa [Matrix.adjugate_fin_two] using
       congrArg (fun N : Matrix (Fin 2) (Fin 2) R => N 0 0) hAdj

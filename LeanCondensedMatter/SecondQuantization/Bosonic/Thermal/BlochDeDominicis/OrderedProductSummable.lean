@@ -118,7 +118,7 @@ private theorem FreeThermalField.orderedProduct_basisState_bound_aux
           · let a : ℝ := Real.sqrt (m i : ℝ)
             refine ⟨c * (a : ℂ), removeOccupation i m, ?_, ?_, ?_⟩
             · simp only [FreeThermalField.orderedProduct_cons, LinearMap.comp_apply, FreeThermalField.operator, Common.FieldLabel.ladderOperator]
-              rw [haction, map_smul, annihilate_basisState_of_pos hi, smul_smul]
+              rw [haction, map_smul, annihilate_basisState_eq, smul_smul]
             · intro j
               simp only [List.length_cons]
               by_cases hji : j = i

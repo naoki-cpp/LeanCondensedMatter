@@ -163,15 +163,10 @@ theorem ExternalInsertionWickDiagram.relativeComponentShuffleSign_mul_mixedPairi
       have hInteractionTime :
           σ ∘ fInteraction = d.componentInteractionTime σ B := rfl
       have h :=
-        externalInsertionMixedTimeOrderedAtomicPairValue_map ε β fExternal fInteraction
-          d.externalLabel externalTime d.vertexLabelSequence σ
-          (externalInsertionMixedTimeOrderedAtomicLegEquiv
-            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) a)
-          (externalInsertionMixedTimeOrderedAtomicLegEquiv
-            (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B) b)
+        externalInsertionMixedTimeOrderedAtomicPairValue_map
+          (E₁ := d.externalPairCount B) ε β fExternal fInteraction
+          d.externalLabel externalTime d.vertexLabelSequence σ a b
       rw [hExternalLabel, hExternalTime, hVertexLabel, hInteractionTime] at h
-      simp only [externalInsertionMixedTimeOrderedAtomicLegPosition,
-        Equiv.symm_apply_apply] at h
       exact h)
 
 end Fermionic
@@ -274,6 +269,31 @@ theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_componentExterna
       intro B _
       ring
 
+/-- At arbitrary time assignments, split the connected-component amplitude product into
+externally supported and vacuum components. The residual fermionic regrouping sign is
+determined entirely by the external sector, even when several components meet it. -/
+theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum
+    {E n : ℕ} (d : ExternalInsertionWickDiagram Mode E n)
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
+    (blockOrder : d.vertexGraph.componentPartition.parts ≃
+      Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
+    let f := fun B : d.vertexGraph.componentPartition.parts =>
+      ExternalInsertionWickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
+        ε β g (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)
+    d.dysonFixedTimeAmplitude ε β g externalTime σ =
+      (componentExternalOrderSign d blockOrder *
+        (externallySupportedComponentParts d.vertexGraph).prod f) *
+        (vacuumComponentParts d.vertexGraph).prod f := by
+  intro f
+  calc
+    _ = componentExternalOrderSign d blockOrder *
+        ∏ B : d.vertexGraph.componentPartition.parts, f B :=
+      d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
+        ε β g externalTime σ blockOrder
+    _ = _ := by
+      rw [prod_componentParts_eq_prod_supported_mul_prod_vacuum d.vertexGraph f, mul_assoc]
+
 /-- If all external vertices belong to a single component, the full Dyson
 amplitude is its standalone amplitude times the standalone amplitudes of
 the vacuum components. This holds at arbitrary time assignments, including
@@ -296,13 +316,15 @@ theorem ExternalInsertionWickDiagram.dysonFixedTimeAmplitude_eq_external_mul_pro
   intro A f
   let order := Fintype.equivFin d.vertexGraph.componentPartition.parts
   calc
-    _ = ∏ B : d.vertexGraph.componentPartition.parts, f B := by
-      rw [d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
-        ε β g externalTime σ order,
-        componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
-          d anchor hconnected order, one_mul]
-    _ = _ := prod_componentParts_eq_external_mul_prod_vacuum
-      d.vertexGraph anchor hconnected f
+    _ = (componentExternalOrderSign d order *
+        (externallySupportedComponentParts d.vertexGraph).prod f) *
+        (vacuumComponentParts d.vertexGraph).prod f :=
+      d.dysonFixedTimeAmplitude_eq_supported_mul_prod_vacuum ε β g externalTime σ order
+    _ = _ := by
+      rw [componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
+        d anchor hconnected order, one_mul,
+        (allExternalVerticesConnected_iff_supportedComponentParts_eq_singleton
+          d.vertexGraph anchor).mp hconnected, Finset.prod_singleton]
 
 end Fermionic
 end SecondQuantization

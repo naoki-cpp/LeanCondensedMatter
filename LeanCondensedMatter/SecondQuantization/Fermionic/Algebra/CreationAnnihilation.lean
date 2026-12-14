@@ -54,13 +54,6 @@ theorem fermionSign_insertOccupation_of_not_lt {i k : Mode} {n : Occupation Mode
     fermionSign i (insertOccupation k n) = fermionSign i n := by
   rw [fermionSign, insertOccupation, Finset.filter_insert, ite_eq_right h, fermionSign]
 
-/-- Removing a mode not before `i` leaves the fermionic sign at `i` unchanged. -/
-theorem fermionSign_removeOccupation_of_not_lt {i k : Mode} {n : Occupation Mode}
-    (h : ¬k < i) :
-    fermionSign i (removeOccupation k n) = fermionSign i n := by
-  rw [fermionSign, removeOccupation, Finset.filter_erase, Finset.erase_eq_of_notMem, fermionSign]
-  exact fun hmem => h (Finset.mem_filter.1 hmem).2
-
 theorem fermionSign_sq (i : Mode) (n : Occupation Mode) :
     fermionSign i n * fermionSign i n = 1 := by
   rw [fermionSign, ← pow_add, ← two_mul, pow_mul]
@@ -186,37 +179,20 @@ theorem star_matrixCoeff_create_eq_matrixCoeff_annihilate
     star (Common.matrixCoeff (create i) n m) =
       Common.matrixCoeff (annihilate i) m n := by
   rw [matrixCoeff_create, matrixCoeff_annihilate]
-  by_cases hm : i ∈ m
-  · by_cases hn : i ∈ n
-    · have hne : m ≠ removeOccupation i n := by
-        intro h
-        have hnot : i ∉ removeOccupation i n := by
-          simp [removeOccupation]
-        rw [← h] at hnot
-        exact hnot hm
-      simp [hm, hne]
-    · simp [hm, hn]
-  · by_cases hn : i ∈ n
-    · by_cases hnm : n = insertOccupation i m
-      · subst n
-        have hremove : removeOccupation i (insertOccupation i m) = m := by
-          simp [removeOccupation, insertOccupation, hm]
-        have hi : i ∈ insertOccupation i m := by
-          simp [insertOccupation]
-        rw [ite_eq_left rfl, ite_eq_right hm, hremove, ite_eq_left rfl,
-          ite_eq_left hi, fermionSign_insertOccupation_of_not_lt (lt_irrefl i)]
-        simp
-      · have hremove : m ≠ removeOccupation i n := by
-          intro hmr
-          apply hnm
-          rw [hmr, insertOccupation, removeOccupation, Finset.insert_erase hn]
-        simp [hnm, hremove]
-    · have hne : n ≠ insertOccupation i m := by
-        intro h
-        have hi : i ∈ insertOccupation i m := Finset.mem_insert_self i m
-        rw [← h] at hi
-        exact hn hi
-      simp [hn, hne]
+  have support : (n = insertOccupation i m ∧ i ∉ m) ↔ (m = removeOccupation i n ∧ i ∈ n) := by
+    constructor
+    · rintro ⟨rfl, hm⟩
+      simp [removeOccupation, insertOccupation, hm]
+    · rintro ⟨rfl, hn⟩
+      simp [insertOccupation, removeOccupation, Finset.insert_erase hn]
+  rw [← ite_not (i ∈ m), ← ite_and, ← ite_and]
+  simp only [← support]
+  split
+  next h =>
+    obtain ⟨rfl, _⟩ := h
+    rw [fermionSign_insertOccupation_of_not_lt (lt_irrefl i)]
+    simp
+  next => exact star_zero _
 
 /-! ## Particle-number charge and fermion parity -/
 

@@ -48,12 +48,13 @@ theorem finiteTimeAdiabaticTransform_zero_time
     finiteTimeAdiabaticTransform kernel ω η 0 = 0 := by
   simp [finiteTimeAdiabaticTransform]
 
-/-- Integration by parts for a continuously differentiable lag kernel. The
-equal-time term cancels the lower endpoint, leaving the finite-time boundary
-and the phase derivative. No infinite observation-time limit is taken. -/
+/-- Integration by parts needs only a derivative within the observation window and
+its interval integrability. The equal-time term cancels the lower endpoint, not
+the upper boundary. No observation-time limit is taken. -/
 theorem finiteTimeAdiabaticTransform_derivative_add_initial
     (K K' : ℝ → ℂ) (ω η T : ℝ)
-    (hK : ∀ t, HasDerivAt K (K' t) t) (hK' : Continuous K') :
+    (hK : ∀ t ∈ Set.uIcc 0 T, HasDerivWithinAt K (K' t) (Set.uIcc 0 T) t)
+    (hK' : IntervalIntegrable K' MeasureTheory.volume 0 T) :
     finiteTimeAdiabaticTransform K' ω η T + K 0 =
       adiabaticFrequencyPhase ω η T * K T -
         (Complex.I * (ω : ℂ) - (η : ℂ)) *
@@ -61,31 +62,16 @@ theorem finiteTimeAdiabaticTransform_derivative_add_initial
   let z := Complex.I * (ω : ℂ) - (η : ℂ)
   let P := adiabaticFrequencyPhase ω η
   have hP (t : ℝ) : HasDerivAt P (z * P t) t := by
-    have hz : HasDerivAt (fun s : ℝ => z * (s : ℂ)) z t := by
-      have hcast : HasDerivAt (fun s : ℝ => (s : ℂ)) 1 t :=
-        (hasDerivAt_id (x := t)).ofReal_comp
-      simpa only [mul_one] using hcast.const_mul z
     rw [mul_comm z (P t)]
-    exact hz.cexp
-  have hPc : Continuous P := continuous_iff_continuousAt.mpr
-    fun t => (hP t).continuousAt
-  have hKc : Continuous K := continuous_iff_continuousAt.mpr
-    fun t => (hK t).continuousAt
-  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
-    (a := (0 : ℝ)) (b := T) hPc.continuousOn hKc.continuousOn
-    (fun t _ => hP t) (fun t _ => hK t)
-    ((continuous_const.mul hPc).intervalIntegrable 0 T)
-    (hK'.intervalIntegrable 0 T)
-  change (∫ t in (0 : ℝ)..T, P t * K' t) =
-    P T * K T - P 0 * K 0 -
-      ∫ t in (0 : ℝ)..T, (z * P t) * K t at hparts
-  simp only [mul_assoc, intervalIntegral.integral_const_mul] at hparts
-  have hzero : P 0 = 1 := adiabaticFrequencyPhase_zero_time ω η
-  rw [hzero, one_mul] at hparts
-  change (∫ t in (0 : ℝ)..T, P t * K' t) + K 0 =
-    P T * K T - z * ∫ t in (0 : ℝ)..T, P t * K t
-  rw [hparts]
-  abel
+    simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one, mul_one] using!
+      ((Complex.ofRealCLM.hasDerivAt (x := t)).const_mul z).cexp
+  have hPc : Continuous P := continuous_iff_continuousAt.mpr fun t => (hP t).continuousAt
+  have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivWithinAt
+    (fun t _ => (hP t).hasDerivWithinAt) hK
+    ((continuous_const.mul hPc).intervalIntegrable 0 T) hK'
+  rw [← eq_sub_iff_add_eq, sub_right_comm]
+  simpa only [finiteTimeAdiabaticTransform, P, adiabaticFrequencyPhase_zero_time, one_mul,
+    mul_assoc, intervalIntegral.integral_const_mul] using hparts
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -181,28 +167,18 @@ theorem finiteTimeAdiabaticResponse_eq_stationaryLag
   rw [finiteTimeAdiabaticResponse, contactExpectation,
     hstationary T channel.observableVariation]
   apply congrArg (fun z : ℂ => z + expectation channel.observableVariation)
-  let g : ℝ → ℂ := fun τ => adiabaticFrequencyPhase ω η τ *
-    commutatorSusceptibility U hbar
-      expectation channel.measured channel.source τ 0
-  change (∫ s in (0 : ℝ)..T, adiabaticFrequencyPhase ω η (T - s) *
-      retardedSusceptibility U hbar
-        expectation channel.measured channel.source T s) =
-    ∫ τ in (0 : ℝ)..T, g τ
-  calc
-    _ = ∫ s in (0 : ℝ)..T, g (T - s) := by
-      apply intervalIntegral.integral_congr
-      intro s hs
-      have hsIcc : s ∈ Set.Icc (0 : ℝ) T := by
-        simpa [Set.uIcc_of_le hT] using hs
-      change adiabaticFrequencyPhase ω η (T - s) *
-        retardedSusceptibility U hbar
-          expectation channel.measured channel.source T s =
-          g (T - s)
-      rw [retardedSusceptibility_eq_timeDifference_of_stationary
-        U hbar
-        expectation hstationary channel.measured channel.source T s]
-      simp [g, sub_nonneg.mpr hsIcc.2]
-    _ = ∫ τ in (0 : ℝ)..T, g τ := by simp
+  let g := fun τ => adiabaticFrequencyPhase ω η τ *
+    commutatorSusceptibility U hbar expectation channel.measured channel.source τ 0
+  refine Eq.trans (b := ∫ s in (0 : ℝ)..T, g (T - s)) ?_ ?_
+  · apply intervalIntegral.integral_congr
+    intro s hs
+    rw [Set.uIcc_of_le hT] at hs
+    simp only [retardedKernel, retardedSusceptibility_eq_commutatorSusceptibility_of_le
+      U hbar expectation channel.measured channel.source hs.2,
+      commutatorSusceptibility_eq_timeDifference_of_stationary U hbar expectation
+        hstationary channel.measured channel.source T s, g]
+  · rw [intervalIntegral.integral_comp_sub_left, sub_self, sub_zero]
+    rfl
 
 /-- For a fixed displacement D, the channel measuring its time derivative
 has an explicit source variation (i/ℏ)[-B,D]. In a stationary state, its
@@ -247,7 +223,8 @@ theorem finiteTimeAdiabaticResponse_of_displacement
     exact heq
   rw [channel.finiteTimeAdiabaticResponse_eq_stationaryLag U system.hbar
     expectation hstationary ω η hT, hcontact]
-  exact finiteTimeAdiabaticTransform_derivative_add_initial K K' ω η T hK hK'
+  exact finiteTimeAdiabaticTransform_derivative_add_initial K K' ω η T
+    (fun t _ => (hK t).hasDerivWithinAt) (hK'.intervalIntegrable 0 T)
 
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H))
 variable (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H))
@@ -285,60 +262,20 @@ theorem finiteTimeAdiabaticResponse_linearMixing
       (({ measured := measured i, source := source j,
           observableVariation := variation i j } : ResponseChannel H).finiteTimeAdiabaticResponse
         U hbar expectation ω η T) := by
-  classical
-  let K : I → J → ℝ → ℂ := fun k l s =>
-    adiabaticFrequencyPhase ω η (T - s) *
-      retardedSusceptibility U hbar expectation (measured k) (source l) T s
-  let C : I → J → ℂ := fun k l =>
-    expectation (heisenbergEvolution U T (variation k l))
-  have hIntegral :
-      (∫ s in (0 : ℝ)..T, ∑ k : I, ∑ l : J,
-        (R i k * S j l) * K k l s) =
-        ∑ k : I, ∑ l : J,
-          (R i k * S j l) * (∫ s in (0 : ℝ)..T, K k l s) := by
-    have hProd :
-        (∫ s in (0 : ℝ)..T, ∑ p : I × J,
-          (R i p.1 * S j p.2) * K p.1 p.2 s) =
-          ∑ p : I × J,
-            (R i p.1 * S j p.2) * (∫ s in (0 : ℝ)..T, K p.1 p.2 s) := by
-      rw [intervalIntegral.integral_finsetSum
-        (by intro p hp; exact (hIntegrable p.1 p.2).const_mul _)]
-      simp only [intervalIntegral.integral_const_mul]
-    simpa only [Fintype.sum_prod_type] using hProd
-  have hPointwise (s : ℝ) :
-      (∑ k : I, ∑ l : J, (R i k * S j l) * K k l s) = K i j s := by
-    dsimp only [K]
-    calc
-      _ = adiabaticFrequencyPhase ω η (T - s) *
-          (∑ k : I, ∑ l : J, (R i k * S j l) *
-            retardedSusceptibility U hbar expectation (measured k) (source l) T s) := by
-        simp only [Finset.mul_sum, mul_left_comm (adiabaticFrequencyPhase ω η (T - s))]
-      _ = _ := by
-        rw [retardedSusceptibility_linearMixing U Φ measured source R S
-          hU hbar expectation hω hMeasured hSource i j T s]
-  have hIntegralEq :
-      (∑ k : I, ∑ l : J,
-        (R i k * S j l) * (∫ s in (0 : ℝ)..T, K k l s)) =
-        ∫ s in (0 : ℝ)..T, K i j s := by
-    rw [← hIntegral]
-    apply intervalIntegral.integral_congr
-    intro s hs
-    exact hPointwise s
-  have hContact :
-      (∑ k : I, ∑ l : J, (R i k * S j l) * C k l) = C i j := by
-    exact expectation_heisenbergEvolution_linearMixing U Φ
-      variation R S hU expectation hω hVariation i j T
-  change
-    (∑ k : I, ∑ l : J, (R i k * S j l) *
-      ((∫ s in (0 : ℝ)..T, K k l s) + C k l)) =
-      (∫ s in (0 : ℝ)..T, K i j s) + C i j
-  calc
-    _ = (∑ k : I, ∑ l : J,
-          (R i k * S j l) * (∫ s in (0 : ℝ)..T, K k l s)) +
-        (∑ k : I, ∑ l : J, (R i k * S j l) * C k l) := by
-          simp_rw [mul_add]
-          simp only [Finset.sum_add_distrib]
-    _ = _ := by rw [hIntegralEq, hContact]
+  simp only [finiteTimeAdiabaticResponse, retardedKernel, contactExpectation, mul_add,
+    Finset.sum_add_distrib]
+  refine congrArg₂ (· + ·) ?_ (expectation_heisenbergEvolution_linearMixing U Φ
+    variation R S hU expectation hω hVariation i j T)
+  have hsum := intervalIntegral.integral_finsetSum (s := Finset.univ)
+    (fun (p : I × J) _ => (hIntegrable p.1 p.2).const_mul (R i p.1 * S j p.2))
+  simp only [Fintype.sum_prod_type, intervalIntegral.integral_const_mul] at hsum
+  rw [← hsum]
+  apply intervalIntegral.integral_congr
+  intro s _
+  simpa only [Finset.mul_sum, mul_left_comm (adiabaticFrequencyPhase ω η (T - s))] using
+    congrArg (adiabaticFrequencyPhase ω η (T - s) * ·)
+      (retardedSusceptibility_linearMixing U Φ measured source R S hU hbar expectation hω
+        hMeasured hSource i j T s)
 
 /-- The complete finite-time Kubo response is an intertwiner between independent
 input-field and output-coordinate representations, with no restriction to

@@ -303,7 +303,7 @@ theorem PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversio
   intro B _ C _ hBC
   change (pairing.orientedComponentCrossingCount e B C + pairing.orientedComponentCrossingCount e C B) % 2 = _
   exact pairing.symmetrizedComponentCrossingCount_mod_two_eq_endpointInversionCount
-    e endpointEquiv position hposition B C hBC
+    e endpointEquiv position hposition B C (fun h => hBC.ne (congrArg blockOrder h))
 
 /-- The crossing count of a pairing assembled from order-preserving local pairings is
 the sum of the local crossing counts and the residual crossings between components.

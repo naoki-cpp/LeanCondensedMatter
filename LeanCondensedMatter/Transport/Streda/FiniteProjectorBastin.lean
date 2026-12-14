@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Transport.Streda.OperatorKernel
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
@@ -116,11 +117,9 @@ theorem regularizedBastinTraceIntegrand_eq_projectorSum
       (resolvent_spectralParameterOfRegulator_eq_sum
         hamiltonian hself P eigenvalue hcomplete haction
         probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening))
-  unfold regularizedBastinTraceIntegrand regularizedBastinOperatorIntegrand
-    retardedAdvancedResolventDifference retardedResolvent advancedResolvent
+  rw [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand_eq_squared_resolvents]
+  unfold retardedAdvancedResolventDifference retardedResolvent advancedResolvent
   rw [hside .retarded, hside .advanced]
-  congr 1
-  noncomm_ring
 
 end
 

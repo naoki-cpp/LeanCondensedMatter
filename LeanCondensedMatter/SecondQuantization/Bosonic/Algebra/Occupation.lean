@@ -1,6 +1,6 @@
 import Mathlib.Data.Finsupp.Basic
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finsupp.Order
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.OccupationBasis
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 
@@ -61,32 +61,15 @@ theorem particleNumber_add (m n : Occupation Mode) :
   simp only [particleNumber_eq_finsupp_sum]
   exact Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
 
-section FiniteMode
-
-variable [Fintype Mode]
-
 /-- On a finite mode type, the total particle number is the sum of the mode occupations. -/
-theorem particleNumber_eq_sum_univ (n : Occupation Mode) :
-    particleNumber n = ∑ i, n i := by
-  rw [particleNumber_eq_finsupp_sum]
-  simp only [Finsupp.sum]
-  apply Finset.sum_subset (Finset.subset_univ _)
-  intro i _ hi
-  simp only [Finsupp.mem_support_iff, not_not] at hi
-  simp [hi]
-
-end FiniteMode
+theorem particleNumber_eq_sum_univ [Fintype Mode] (n : Occupation Mode) :
+    particleNumber n = ∑ i, n i :=
+  n.sum_fintype (fun _ k => k) (fun _ => rfl)
 
 /-- Every mode occupation is bounded by the total particle number. -/
 theorem occupation_le_particleNumber (n : Occupation Mode) (i : Mode) :
-    n i ≤ particleNumber n := by
-  classical
-  rw [particleNumber_eq_finsupp_sum, Finsupp.sum]
-  by_cases hi : i ∈ n.support
-  · exact Finset.single_le_sum (fun j _ => Nat.zero_le (n j)) hi
-  · have hi0 : n i = 0 := by
-      simpa only [Finsupp.mem_support_iff, not_not] using hi
-    simp [hi0]
+    n i ≤ particleNumber n :=
+  n.single_eval_le_sum (g := id) rfl (fun k => Nat.zero_le k) i
 
 /-- For finitely many modes, the bosonic fixed-particle-number occupation sector is
 finite, even though the full bosonic occupation space is infinite. -/
@@ -143,32 +126,24 @@ theorem not_mem_range_createOccupation_of_zero {i : Mode} {n : Occupation Mode}
 
 /-- Remove one particle from mode `i`, with zero left unchanged. -/
 noncomputable def removeOccupation (i : Mode) (n : Occupation Mode) : Occupation Mode :=
-  n.update i (n i - 1)
+  n - singleOccupation i
 
 @[simp]
 theorem removeOccupation_apply_same (i : Mode) (n : Occupation Mode) :
     removeOccupation i n i = n i - 1 := by
-  classical
-  simp [removeOccupation, Finsupp.update_apply]
+  rw [removeOccupation, singleOccupation, Finsupp.tsub_apply, Finsupp.single_eq_same]
 
 theorem removeOccupation_apply_ne {i j : Mode} (h : j ≠ i) (n : Occupation Mode) :
     removeOccupation i n j = n j := by
-  classical
-  simp [removeOccupation, Finsupp.update_apply, h]
+  rw [removeOccupation, singleOccupation, Finsupp.tsub_apply, Finsupp.single_eq_of_ne h, Nat.sub_zero]
 
 theorem createOccupation_removeOccupation_of_pos {i : Mode} {n : Occupation Mode} (h : n i ≠ 0) :
-    createOccupation i (removeOccupation i n) = n := by
-  ext j
-  rcases eq_or_ne j i with rfl | hj
-  · rw [createOccupation_apply_same, removeOccupation_apply_same]; omega
-  · rw [createOccupation_apply_ne hj, removeOccupation_apply_ne hj]
+    createOccupation i (removeOccupation i n) = n :=
+  Finsupp.sub_add_single_one_cancel h
 
 theorem removeOccupation_createOccupation (i : Mode) (n : Occupation Mode) :
-    removeOccupation i (createOccupation i n) = n := by
-  ext j
-  rcases eq_or_ne j i with rfl | hj
-  · rw [removeOccupation_apply_same, createOccupation_apply_same]; omega
-  · rw [removeOccupation_apply_ne hj, createOccupation_apply_ne hj]
+    removeOccupation i (createOccupation i n) = n :=
+  add_tsub_cancel_right n (singleOccupation i)
 
 /-- Adding one particle in a fixed mode is injective on occupation configurations. -/
 theorem createOccupation_injective (i : Mode) :
@@ -186,18 +161,10 @@ theorem createOccupation_comm (i j : Mode) (n : Occupation Mode) :
   simp only [createOccupation]
   exact add_right_comm n (singleOccupation j) (singleOccupation i)
 
-/-- Removing particles in distinct modes commutes. -/
-theorem removeOccupation_comm {i j : Mode} (h : i ≠ j) (n : Occupation Mode) :
-    removeOccupation i (removeOccupation j n) = removeOccupation j (removeOccupation i n) := by
-  ext k
-  rcases eq_or_ne k i with rfl | hki
-  · rw [removeOccupation_apply_same, removeOccupation_apply_ne h,
-      removeOccupation_apply_ne h, removeOccupation_apply_same]
-  · rcases eq_or_ne k j with rfl | hkj
-    · rw [removeOccupation_apply_ne (Ne.symm h), removeOccupation_apply_same,
-        removeOccupation_apply_same, removeOccupation_apply_ne (Ne.symm h)]
-    · rw [removeOccupation_apply_ne hki, removeOccupation_apply_ne hkj,
-        removeOccupation_apply_ne hkj, removeOccupation_apply_ne hki]
+/-- Occupation decrements commute, including repeated removal from a single mode. -/
+theorem removeOccupation_comm (i j : Mode) (n : Occupation Mode) :
+    removeOccupation i (removeOccupation j n) = removeOccupation j (removeOccupation i n) :=
+  tsub_right_comm
 
 /-- Creation and removal in distinct modes commute. -/
 theorem removeOccupation_createOccupation_of_ne {i j : Mode} (h : i ≠ j) (n : Occupation Mode) :
@@ -206,11 +173,8 @@ theorem removeOccupation_createOccupation_of_ne {i j : Mode} (h : i ≠ j) (n : 
   rcases eq_or_ne k i with rfl | hki
   · rw [removeOccupation_apply_same, createOccupation_apply_ne h,
       createOccupation_apply_ne h, removeOccupation_apply_same]
-  · rcases eq_or_ne k j with rfl | hkj
-    · rw [removeOccupation_apply_ne (Ne.symm h), createOccupation_apply_same,
-        createOccupation_apply_same, removeOccupation_apply_ne (Ne.symm h)]
-    · rw [removeOccupation_apply_ne hki, createOccupation_apply_ne hkj,
-        createOccupation_apply_ne hkj, removeOccupation_apply_ne hki]
+  · rw [removeOccupation_apply_ne hki]
+    simp only [createOccupation, Finsupp.add_apply, removeOccupation_apply_ne hki]
 
 end Bosonic
 

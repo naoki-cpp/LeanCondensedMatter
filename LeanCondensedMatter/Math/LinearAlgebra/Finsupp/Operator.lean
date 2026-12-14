@@ -199,22 +199,14 @@ theorem eigenspace_diagonalOperator_eq_range_fiberProjection
   · intro hx
     refine ⟨x, ?_⟩
     ext i
-    change diagonalOperator (fun j => if g j = n then (1 : K) else 0) x i = x i
-    rw [diagonalOperator_apply]
-    by_cases hi : g i = n
-    · rw [ite_eq_left hi, one_mul]
-    · have hc := congrArg (fun y : Config →₀ K => y i) hx
-      change a (g i) * x i = a n * x i at hc
-      have hz : (a (g i) - a n) * x i = 0 := by
-        rw [sub_mul, hc, sub_self]
-      have hxzero := (mul_eq_zero.mp hz).resolve_left
-        (sub_ne_zero.mpr (fun h => hi (ha h)))
-      rw [ite_eq_right hi, zero_mul, hxzero]
+    have hc : a (g i) * x i = a n * x i := congrArg (fun y : Config →₀ K => y i) hx
+    rcases mul_eq_mul_right_iff.mp hc with he | hz
+    · simp [fiberProjection, diagonalOperator_apply, ha he]
+    · simp [fiberProjection, diagonalOperator_apply, hz]
   · rintro ⟨y, rfl⟩
     ext i
-    change a (g i) * ((if g i = n then (1 : K) else 0) * y i) =
-      a n * ((if g i = n then (1 : K) else 0) * y i)
-    by_cases hi : g i = n <;> simp [hi]
+    by_cases hi : g i = n <;>
+      simp [fiberProjection, diagonalOperator_apply, Finsupp.smul_apply, hi]
 
 section CommRing
 
@@ -297,6 +289,29 @@ variable {R Site : Type*} [CommRing R]
 noncomputable def bondOperator (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :
     (Site →₀ R) →ₗ[R] (Site →₀ R) :=
   K.amplitude x y • Finsupp.matrixUnit x y - K.amplitude y x • Finsupp.matrixUnit y x
+
+/-- The coordinate bond operator is the antisymmetric pair of site-projected
+Hamiltonian terms. No finite-site or locality assumption is needed. -/
+theorem bondOperator_eq_projected (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :
+    K.bondOperator x y =
+      Finsupp.matrixUnit x x * K * Finsupp.matrixUnit y y -
+        Finsupp.matrixUnit y y * K * Finsupp.matrixUnit x x := by
+  classical
+  have h (a b : Site) :
+      (Finsupp.matrixUnit a a : (Site →₀ R) →ₗ[R] (Site →₀ R)) * K *
+        Finsupp.matrixUnit b b = K.amplitude a b • Finsupp.matrixUnit a b := by
+    apply LinearMap.ext
+    intro v
+    change Finsupp.single a (K (Finsupp.single b (v b)) a) =
+      K.amplitude a b • Finsupp.single a (v b)
+    have hs : Finsupp.single b (v b) = (v b) • Finsupp.single b (1 : R) := by
+      ext z
+      by_cases hz : b = z <;> simp [hz]
+    rw [hs, map_smul]
+    ext z
+    by_cases hz : a = z <;>
+      simp [Finsupp.smul_apply, smul_eq_mul, hz, mul_comm]
+  simp only [bondOperator, h]
 
 /-- Reversing the bond orientation negates the one-particle bond operator. -/
 theorem bondOperator_swap (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :

@@ -27,6 +27,13 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
+private theorem retardedTimeDifferenceKernel_eq_indicator
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) :
+    retardedTimeDifferenceKernel U hbar expectation A B =
+      (Ici (0 : ℝ)).indicator (fun τ => commutatorSusceptibility U hbar expectation A B τ 0) := by
+  funext τ
+  simp only [indicator, mem_Ici, retardedTimeDifferenceKernel, retardedSusceptibility]
+
 /-- The causal extension of a measurable scalar commutator kernel is measurable. -/
 theorem measurable_retardedTimeDifferenceKernel
     (expectation : NormalizedFunctional (H →L[ℂ] H))
@@ -34,11 +41,8 @@ theorem measurable_retardedTimeDifferenceKernel
     (hcomm : Measurable (fun τ : ℝ =>
       commutatorSusceptibility U hbar expectation A B τ 0)) :
     Measurable (retardedTimeDifferenceKernel U hbar expectation A B) := by
-  change Measurable (fun τ : ℝ =>
-    if τ ∈ Ici (0 : ℝ) then
-      commutatorSusceptibility U hbar expectation A B τ 0
-    else 0)
-  exact Measurable.ite measurableSet_Ici hcomm measurable_const
+  rw [retardedTimeDifferenceKernel_eq_indicator]
+  exact hcomm.indicator measurableSet_Ici
 
 /-- A uniform scalar bound for the causal bounded-operator kernel. -/
 noncomputable def retardedTimeDifferenceKernelNormBound
@@ -54,28 +58,16 @@ theorem norm_retardedTimeDifferenceKernel_le
     (A B : H →L[ℂ] H) (τ : ℝ) :
     ‖retardedTimeDifferenceKernel U hbar expectation A B τ‖ ≤
       retardedTimeDifferenceKernelNormBound hbar expectation A B := by
-  by_cases hτ : τ < 0
-  · rw [retardedTimeDifferenceKernel_eq_zero_of_neg U hbar expectation A B hτ, norm_zero]
-    unfold retardedTimeDifferenceKernelNormBound
-    exact mul_nonneg
-      (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-      (mul_nonneg (mul_nonneg (by norm_num) (norm_nonneg _)) (norm_nonneg _))
-  · have hτnonneg : 0 ≤ τ := le_of_not_gt hτ
-    rw [retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
-      U hbar expectation A B hτnonneg]
-    exact norm_commutatorSusceptibility_le
-      U hbar expectation A B τ 0
+  rw [retardedTimeDifferenceKernel_eq_indicator]
+  exact (norm_indicator_le_norm_self _ _).trans
+    (norm_commutatorSusceptibility_le U hbar expectation A B τ 0)
 
 /-- The exponentially damped complex phase is integrable on every right half-line when `η > 0`. -/
 theorem integrableOn_adiabaticFrequencyPhase_Ioi
     (ω η c : ℝ) (hη : 0 < η) :
-    IntegrableOn (adiabaticFrequencyPhase ω η) (Ioi c) volume := by
-  have hre : (Complex.I * (ω : ℂ) - (η : ℂ)).re < 0 := by
-    simpa using hη
-  change IntegrableOn (fun τ : ℝ =>
-    Complex.exp ((Complex.I * (ω : ℂ) - (η : ℂ)) * (τ : ℂ)))
-      (Ioi c) volume
-  exact integrableOn_exp_mul_complex_Ioi hre c
+    IntegrableOn (adiabaticFrequencyPhase ω η) (Ioi c) volume :=
+  integrableOn_exp_mul_complex_Ioi
+    (a := Complex.I * (ω : ℂ) - (η : ℂ)) (by simpa using hη) c
 
 private theorem adiabaticFrequencySusceptibilityIntegrand_eq_indicator
     (expectation : NormalizedFunctional (H →L[ℂ] H))
@@ -97,25 +89,10 @@ theorem adiabaticIntegrable_of_pos
     (hMeas : Measurable (retardedTimeDifferenceKernel U hbar expectation A B)) :
     AdiabaticIntegrable U hbar expectation A B ω η := by
   refine ⟨hη, ?_⟩
-  let C := retardedTimeDifferenceKernelNormBound hbar expectation A B
-  have hphase : IntegrableOn (adiabaticFrequencyPhase ω η) (Ici 0) volume := by
-    exact (integrableOn_Ici_iff_integrableOn_Ioi (by finiteness)).2
-      (integrableOn_adiabaticFrequencyPhase_Ioi ω η 0 hη)
-  have hkernelMeas : AEStronglyMeasurable
-      (retardedTimeDifferenceKernel U hbar expectation A B)
-      (volume.restrict (Ici 0)) :=
-    hMeas.aestronglyMeasurable
-  have hkernelBound : ∀ᵐ τ ∂volume.restrict (Ici 0),
-      ‖retardedTimeDifferenceKernel U hbar expectation A B τ‖ ≤ C :=
-    Filter.Eventually.of_forall fun τ =>
-      norm_retardedTimeDifferenceKernel_le U hbar expectation A B τ
-  have hintegrand : IntegrableOn
-      (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)
-      (Ici 0) volume := by
-    exact hphase.mul_bdd hkernelMeas hkernelBound
-  have hfull := hintegrand.integrable_indicator measurableSet_Ici
-  rwa [← adiabaticFrequencySusceptibilityIntegrand_eq_indicator U hbar expectation A B ω η]
-    at hfull
+  rw [adiabaticFrequencySusceptibilityIntegrand_eq_indicator,
+    integrable_indicator_iff measurableSet_Ici, integrableOn_Ici_iff_integrableOn_Ioi]
+  exact (integrableOn_adiabaticFrequencyPhase_Ioi ω η 0 hη).mul_bdd hMeas.aestronglyMeasurable
+    (Filter.Eventually.of_forall (norm_retardedTimeDifferenceKernel_le U hbar expectation A B))
 
 /-- Causality reduces the fixed-rate frequency integrand to the open positive half-line. -/
 theorem integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero

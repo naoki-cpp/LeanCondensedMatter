@@ -4,6 +4,7 @@ import LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.RingTheory.Idempotents
 
 /-!
 # Spectral projection-valued measures
@@ -117,34 +118,27 @@ noncomputable def ofOrthonormalBasis (b : OrthonormalBasis M ℂ H) : PVM H M :=
     (fun x => by
       simpa only [InnerProductSpace.rankOne_apply, HilbertBasis.repr_apply_apply,
         OrthonormalBasis.coe_toHilbertBasis] using b.toHilbertBasis.hasSum_repr x)
-    (fun m => by
+    (by
+      classical
+      refine OrthogonalIdempotents.iff_mul_eq.mpr fun m n => ?_
       rw [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
-        b.inner_eq_one, one_smul])
-    (fun m n h => by
-      rw [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
-        b.inner_eq_zero h, zero_smul])
+        b.inner_eq_ite, ite_smul, one_smul, zero_smul]
+      by_cases h : m = n <;> simp [h])
 
 /-- An eigenbasis measurement with its eigenvalues reconstructs the operator. -/
 theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
     (f : M → ℝ) (A : { T : H →L[ℂ] H // IsSelfAdjoint T })
     (hA : ∀ m, A.1 (b m) = (f m : ℂ) • b m) :
     (ofOrthonormalBasis b).toPOVM.firstMoment f = A := by
-  classical
   apply Subtype.ext
   apply ContinuousLinearMap.coe_injective
   apply b.toBasis.ext
   intro m
   change ((ofOrthonormalBasis b).toPOVM.firstMoment f).1 (b m) = A.1 (b m)
-  rw [hA m]
-  have hE (n : M) : (ofOrthonormalBasis b).toPOVM.E n =
-      InnerProductSpace.rankOne ℂ (b n) (b n) :=
-    PVM.ofEffects_E _ _ _ _ _ n
-  simp only [POVM.firstMoment, sum_apply,
-    smul_apply, hE, InnerProductSpace.rankOne_apply]
-  rw [Finset.sum_eq_single_of_mem m (Finset.mem_univ m)]
-  · rw [b.inner_eq_one, one_smul]
-  · intro n _ hn
-    rw [b.inner_eq_zero hn, zero_smul, smul_zero]
+  have hm : (ofOrthonormalBasis b).toPOVM.E m (b m) = b m := by
+    simp [ofOrthonormalBasis, InnerProductSpace.rankOne_apply]
+  simpa only [mul_apply_eq_comp, smul_apply, hm, hA m] using
+    congrArg (fun T : H →L[ℂ] H => T (b m)) ((ofOrthonormalBasis b).firstMoment_mul_effect f m)
 
 end PVM
 

@@ -93,7 +93,7 @@ def conductivityYX : ℂ :=
 /-- The same physical benchmark splits into the one-body conventional spin
 current and torque dipole, each with its own source-induced contact.
 The symmetric product is formed before the Fock lift. -/
-theorem conductivityYX_eq_conventional_add_torque :
+theorem conductivityYX_eq_conventional_add_torqueDipole :
     let X := SiteGeometry.directionalPosition (spinfulGeometry geometry) (LinearMap.snd ℝ ℝ ℝ)
     let m := spinOneBodyLinear (Site := Site) 1 (SpinHalf.cartesianBasisVector .z)
     let B := ConservationLaw.heisenbergDerivation 1 hopping
@@ -104,9 +104,9 @@ theorem conductivityYX_eq_conventional_add_torque :
     let ψ : ↥(Metric.sphere (0 : OneParticleSpace) 1) :=
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
-    let J := fun k => F (ConservationLaw.conventionalCurrent
+    let j := fun k => F (ConservationLaw.conventionalCurrent
       (ConservationLaw.heisenbergDerivation 1 k X) m)
-    let P := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
+    let Pτ := fun k => F (LinearMap.symmetrizedProduct (K := ℂ)
       X (ConservationLaw.heisenbergDerivation 1 k m))
     let σ := fun channel : ResponseChannel (Common.FiniteHilbertFock (Occupation (SpinfulMode Site))) =>
       QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
@@ -115,19 +115,14 @@ theorem conductivityYX_eq_conventional_add_torque :
           (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation (SpinfulMode Site)))
             (oneParticleFockState (Site := SpinfulMode Site) ψ)).toNormalizedFunctional (7 / 10) (1 / 5))
     conductivityYX =
-      σ { measured := J hopping, source := F B, observableVariation := J (-B) } +
-      σ { measured := P hopping, source := F B, observableVariation := P (-B) } := by
-  intro X m B F many data ψ J P σ
-  have h := QuantumTheory.Transport.properCurrentConductivity_eq_add
+      σ { measured := j hopping, source := F B, observableVariation := j (-B) } +
+      σ { measured := Pτ hopping, source := F B, observableVariation := Pτ (-B) } := by
+  intro X m B F many data ψ j Pτ σ
+  exact QuantumTheory.Transport.properCurrentConductivity_eq_transport_add_sourceMoment
     ⟨6, by norm_num⟩ many
     (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation (SpinfulMode Site)))
         (oneParticleFockState (Site := SpinfulMode Site) ψ)).toNormalizedFunctional
     F hopping X m B rfl (7 / 10) (1 / 5) (by norm_num)
-  have hhbar : many.hbar = 1 := rfl
-  change σ (ResponseChannel.ofDisplacement 1 many.hamiltonian.1
-      (F (LinearMap.symmetrizedProduct (K := ℂ) X m))
-      (F B) 1) = _
-  simpa only [hhbar] using h
 
 /-- The actual benchmark conductivity is the one-particle Lehmann response
 of the centered displacement and geometric charge source. -/

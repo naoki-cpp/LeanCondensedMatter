@@ -4,20 +4,13 @@ import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolu
 set_option linter.style.header false
 
 /-!
-# The KMS-type trace rotation, combining trace cyclicity and the KMS-type relation
+# KMS-type trace rotation for a fixed energy shift
 
-The common Bloch–de Dominicis induction uses trace cyclicity together with the KMS-type relation to
-move a ladder operator from the end of an operator product to its front while picking up an
-eigenvalue-dependent weight. This file packages that statistics-independent step by combining
-`Finsupp.tsum_diagonal_comp_comm` with
-`Common.diagonalEvolution_comp_eq_smul_comp_diagonalEvolution`:
-
-`Tr[e^{-βH₀} (A C)] = e^{qβ} Tr[e^{-βH₀} (C A)]`.
-
-This matches the physics reference notes' derivation (`quantum-statistical-mechanics.tex`, the
-`⟨Ĉ₂⋯Ĉ_{2n}Ĉ₁⟩ = w₁⟨Ĉ₁Ĉ₂⋯Ĉ_{2n}⟩` step inside the Bloch–de Dominicis theorem's proof): `A` plays
-the role of `Ĉ₂⋯Ĉ_{2n}`, `C` plays the role of `Ĉ₁`, and `w₁ = e^{qβ}` is `C`'s eigenvalue-shift
-weight (`q = -εᵢ` for `annihilate i`, `q = εᵢ` for `create i`).
+With `D = exp(-βH₀)` and `q = E_out - E_in`, the conjugation eigenvalue gives
+`D C = exp(-βq) C D`. Rotating the rightmost factor in a trace uses the inverse:
+`Tr[D (A C)] = exp(βq) Tr[D (C A)]`. Thus annihilation (`q = -εᵢ`) contributes
+`exp(-βεᵢ)`, and creation (`q = +εᵢ`) contributes `exp(βεᵢ)`. Compare the
+oscillator annihilation step in Schönhammer, arXiv:2008.11005, Eq. (18).
 
 The configuration-general `tsumTrace_diagonalEvolution_comp_rotate` theorem takes the necessary
 double-series summability condition explicitly. In finite configurations it is automatic. The
@@ -42,10 +35,10 @@ theorem tsumTrace_diagonalEvolution_comp_rotate
     Finsupp.tsumTrace (diagonalEvolution energy (-β) * (A * C)) =
       Complex.exp ((q * β : ℝ) : ℂ) •
         Finsupp.tsumTrace (diagonalEvolution energy (-β) * (C * A)) := by
-  have hKMS := diagonalEvolution_comp_eq_smul_comp_diagonalEvolution energy (-β) q C hC
+  have hKMS := diagonalEvolution_mul_of_heisenbergEvolve_eq_smul hC
   have hKMS' : C * diagonalEvolution energy (-β) =
       Complex.exp ((q * β : ℝ) : ℂ) • (diagonalEvolution energy (-β) * C) := by
-    rw [show ((q * β : ℝ) : ℂ) = -((q * -β : ℝ) : ℂ) by push_cast; ring,
+    rw [show ((q * β : ℝ) : ℂ) = -((q * -β : ℝ) : ℂ) by rw [mul_neg, Complex.ofReal_neg, neg_neg],
       Complex.exp_neg]
     exact (eq_inv_smul_iff₀ (Complex.exp_ne_zero _)).2 hKMS.symm
   rw [← mul_assoc, Finsupp.tsum_diagonal_comp_comm _ _ h,

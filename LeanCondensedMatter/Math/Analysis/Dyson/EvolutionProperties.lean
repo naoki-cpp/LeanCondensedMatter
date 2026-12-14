@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Dyson.Volterra
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Algebra.Star.Unitary
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.Deriv.Star
 
@@ -80,86 +81,56 @@ noncomputable section
 
 variable {A : Type*} [CStarAlgebra A]
 
-/-- A Dyson evolution with self-adjoint interaction and skew-adjoint scalar coupling satisfies
-`U(t)† U(t) = 1`. -/
-theorem star_mul_evolution_eq_one_of_star_eq
-    {V : ℝ → A} (hVstar : ∀ s, star (V s) = V s)
+/-- Dyson evolution is unitary when the interaction is self-adjoint on the
+time interval and the scalar coupling is skew-adjoint. The two products
+require separate arguments in a general C⋆-algebra. -/
+theorem evolution_mem_unitary_of_isSelfAdjoint
+    {V : ℝ → A} {β M t : ℝ}
+    (hV : ∀ s ∈ Icc (0 : ℝ) β, IsSelfAdjoint (V s))
     (lam : ℂ) (hlam : star lam = -lam)
-    {β M t : ℝ} (hβ : 0 ≤ β)
     (h : ContinuousBoundedInteraction V β M)
     (ht : t ∈ Icc (0 : ℝ) β) :
-    star (evolution V lam t) * evolution V lam t = 1 := by
-  let U : ℝ → A := fun s => evolution V lam s
-  let q : ℝ → A := fun s => star (U s) * U s - 1
-  have hUcont : ContinuousOn U (Icc (0 : ℝ) β) := by
-    simpa [U] using continuousOn_evolution_of_bound h lam
-  have hqcont : ContinuousOn q (Icc (0 : ℝ) β) := by
-    exact (hUcont.star.mul hUcont).sub continuousOn_const
-  have hqderiv : ∀ s ∈ Ico (0 : ℝ) β,
-      HasDerivWithinAt q 0 (Ici s) s := by
-    intro s hs
-    have hUd : HasDerivWithinAt U (-(lam • (V s * U s))) (Ici s) s :=
-      hasDerivWithinAt_evolution_of_bound hβ h hs lam
-    have hprod := hUd.star.mul hUd
-    have hsub := hprod.sub_const (1 : A)
-    have hzero :
-        star (-(lam • (V s * U s))) * U s +
-            star (U s) * -(lam • (V s * U s)) = 0 := by
-      simp [hlam, hVstar s, star_smul, star_mul, mul_assoc]
-    rw [hzero] at hsub
-    simpa [q] using hsub
-  have hq0 : q 0 = 0 := by
-    simp [q, U, evolution_zero]
-  have hqbound : ∀ s ∈ Ico (0 : ℝ) β,
-      ‖(0 : A)‖ ≤ 0 * ‖q s‖ := by
-    simp
-  have hqzero := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
-    (f := q) (f' := fun _ => (0 : A)) (K := 0)
-    (a := (0 : ℝ)) (b := β) hqcont hqderiv hq0 hqbound
-  have := hqzero t ht
-  simpa [q, U, sub_eq_zero] using this
-
-/-- A Dyson evolution with self-adjoint interaction and skew-adjoint scalar coupling satisfies
-`U(t) U(t)† = 1`. -/
-theorem mul_star_evolution_eq_one_of_star_eq
-    {V : ℝ → A} (hVstar : ∀ s, star (V s) = V s)
-    (lam : ℂ) (hlam : star lam = -lam)
-    {β M t : ℝ} (hβ : 0 ≤ β)
-    (h : ContinuousBoundedInteraction V β M)
-    (ht : t ∈ Icc (0 : ℝ) β) :
-    evolution V lam t * star (evolution V lam t) = 1 := by
-  let U : ℝ → A := fun s => evolution V lam s
-  let q : ℝ → A := fun s => U s * star (U s) - 1
-  let q' : ℝ → A := fun s => lam • (q s * V s - V s * q s)
-  have hUcont : ContinuousOn U (Icc (0 : ℝ) β) := by
-    simpa [U] using continuousOn_evolution_of_bound h lam
-  have hqcont : ContinuousOn q (Icc (0 : ℝ) β) := by
-    exact (hUcont.mul hUcont.star).sub continuousOn_const
+    evolution V lam t ∈ unitary A := by
+  let U := evolution V lam
+  have hUcont : ContinuousOn U (Icc (0 : ℝ) β) :=
+    continuousOn_evolution_of_bound h lam
+  have hUd (s : ℝ) (hs : s ∈ Ico (0 : ℝ) β) :
+      HasDerivWithinAt U (-(lam • (V s * U s))) (Ici s) s :=
+    hasDerivWithinAt_evolution_of_bound (ht.1.trans ht.2) h hs lam
+  have hUstar (s : ℝ) (hs : s ∈ Ico (0 : ℝ) β) :
+      HasDerivWithinAt (fun x => star (U x)) (lam • (star (U s) * V s)) (Ici s) s := by
+    simpa [hlam, (hV s (Ico_subset_Icc_self hs)).star_eq, star_smul, star_mul]
+      using (hUd s hs).star
+  constructor
+  · let q := fun s => star (U s) * U s - 1
+    have hqderiv : ∀ s ∈ Ico (0 : ℝ) β, HasDerivWithinAt q 0 (Ici s) s := by
+      intro s hs
+      simpa [q, mul_assoc] using ((hUstar s hs).mul (hUd s hs)).sub_const (1 : A)
+    have hqzero := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
+      (f := q) (f' := fun _ => (0 : A)) (K := 0) (a := (0 : ℝ)) (b := β)
+      ((hUcont.star.mul hUcont).sub continuousOn_const) hqderiv
+      (by simp [q, U, evolution_zero]) (by simp)
+    simpa [q, U, sub_eq_zero] using hqzero t ht
+  let q := fun s => U s * star (U s) - 1
+  let q' := fun s => lam • (q s * V s - V s * q s)
+  have hqcont : ContinuousOn q (Icc (0 : ℝ) β) :=
+    (hUcont.mul hUcont.star).sub continuousOn_const
   have hqderiv : ∀ s ∈ Ico (0 : ℝ) β,
       HasDerivWithinAt q (q' s) (Ici s) s := by
     intro s hs
-    have hUd : HasDerivWithinAt U (-(lam • (V s * U s))) (Ici s) s :=
-      hasDerivWithinAt_evolution_of_bound hβ h hs lam
-    have hprod := hUd.mul hUd.star
-    have hsub := hprod.sub_const (1 : A)
-    have hstar :
-        star (-(lam • (V s * U s))) = lam • (star (U s) * V s) := by
-      simp [hlam, hVstar s, star_smul, star_mul]
     have hcomm :
         -(lam • (V s * U s)) * star (U s) +
-            U s * star (-(lam • (V s * U s))) = q' s := by
-      rw [hstar]
+            U s * (lam • (star (U s) * V s)) = q' s := by
       simp only [q', q]
       noncomm_ring
       module
-    rw [hcomm] at hsub
-    simpa [q] using hsub
-  have hq0 : q 0 = 0 := by
-    simp [q, U, evolution_zero]
+    rw [← hcomm]
+    exact ((hUd s hs).mul (hUstar s hs)).sub_const (1 : A)
+  have hq0 : q 0 = 0 := by simp [q, U, evolution_zero]
   have hqbound : ∀ s ∈ Ico (0 : ℝ) β,
       ‖q' s‖ ≤ (2 * ‖lam‖ * M) * ‖q s‖ := by
     intro s hs
-    have hsIcc : s ∈ Icc (0 : ℝ) β := ⟨hs.1, hs.2.le⟩
+    have hVs := h.interaction_norm_le s (Ico_subset_Icc_self hs)
     rw [show q' s = lam • (q s * V s - V s * q s) by rfl, norm_smul]
     calc
       ‖lam‖ * ‖q s * V s - V s * q s‖ ≤
@@ -168,30 +139,13 @@ theorem mul_star_evolution_eq_one_of_star_eq
         exact norm_sub_le _ _
       _ ≤ ‖lam‖ * (‖q s‖ * M + M * ‖q s‖) := by
         gcongr
-        · exact (norm_mul_le _ _).trans
-            (mul_le_mul_of_nonneg_left
-              (h.interaction_norm_le s hsIcc) (norm_nonneg _))
-        · exact (norm_mul_le _ _).trans
-            (mul_le_mul_of_nonneg_right
-              (h.interaction_norm_le s hsIcc) (norm_nonneg _))
+        · exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left hVs (norm_nonneg _))
+        · exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right hVs (norm_nonneg _))
       _ = (2 * ‖lam‖ * M) * ‖q s‖ := by ring
   have hqzero := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
     (f := q) (f' := q') (K := 2 * ‖lam‖ * M)
     (a := (0 : ℝ)) (b := β) hqcont hqderiv hq0 hqbound
-  have := hqzero t ht
-  simpa [q, U, sub_eq_zero] using this
-
-/-- The two unitary identities for a self-adjoint Dyson interaction with skew-adjoint coupling. -/
-theorem evolution_unitary_relations_of_star_eq
-    {V : ℝ → A} (hVstar : ∀ s, star (V s) = V s)
-    (lam : ℂ) (hlam : star lam = -lam)
-    {β M t : ℝ} (hβ : 0 ≤ β)
-    (h : ContinuousBoundedInteraction V β M)
-    (ht : t ∈ Icc (0 : ℝ) β) :
-    star (evolution V lam t) * evolution V lam t = 1 ∧
-      evolution V lam t * star (evolution V lam t) = 1 :=
-  ⟨star_mul_evolution_eq_one_of_star_eq hVstar lam hlam hβ h ht,
-    mul_star_evolution_eq_one_of_star_eq hVstar lam hlam hβ h ht⟩
+  simpa [q, U, sub_eq_zero] using hqzero t ht
 
 end
 end Dyson

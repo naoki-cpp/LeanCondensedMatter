@@ -60,7 +60,7 @@ theorem conjugateOperator_trace (A : H →L[ℂ] H) :
   have horth : Orthonormal ℂ (fun i => Θ (b i)) := by
     apply (orthonormal_iff_ite).2
     intro i j
-    rw [Θ.inner_map_star, (orthonormal_iff_ite).1 b.orthonormal i j]
+    rw [SemilinearIsometryClass.inner_map_map_eq_star Θ, (orthonormal_iff_ite).1 b.orthonormal i j]
     split_ifs <;> simp
   have hsp : ⊤ ≤ Submodule.span ℂ (Set.range (fun i => Θ (b i))) := by
     rw [horth.linearIndependent.span_eq_top_of_card_eq_finrank' (by simp)]
@@ -74,7 +74,7 @@ theorem conjugateOperator_trace (A : H →L[ℂ] H) :
       (Θ (A (Θ.symm (Θ (b i))))) =
     (starRingEnd ℂ) (inner ℂ (b i) (A (b i)))
   rw [Θ.symm_apply_apply]
-  exact Θ.inner_map_star (b i) (A (b i))
+  exact SemilinearIsometryClass.inner_map_map_eq_star Θ (b i) (A (b i))
 
 end LinearIsometryEquiv
 

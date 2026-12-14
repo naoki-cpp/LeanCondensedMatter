@@ -89,20 +89,19 @@ theorem externalInsertionMixedTimeOrderedAtomicPairValue_map
     (externalLabel : Fin (2 * E₂) → Common.FieldLabel Mode)
     (externalTime : Fin (2 * E₂) → ℝ)
     (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (a b : OrderedExternalInsertionLeg E₁ m) :
+    (a b : Fin (2 * (2 * m + E₁))) :
+    let localLeg := externalInsertionMixedTimeOrderedAtomicLegEquiv
+      (externalTime ∘ fExternal) (σ ∘ fInteraction)
     externalInsertionMixedTimeOrderedAtomicPairValue ε β
         externalLabel externalTime q σ
         (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap fExternal fInteraction a))
+          (orderedExternalInsertionLegMap fExternal fInteraction (localLeg a)))
         (externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap fExternal fInteraction b)) =
+          (orderedExternalInsertionLegMap fExternal fInteraction (localLeg b))) =
       externalInsertionMixedTimeOrderedAtomicPairValue ε β
         (externalLabel ∘ fExternal) (externalTime ∘ fExternal)
-        (q ∘ fInteraction) (σ ∘ fInteraction)
-        (externalInsertionMixedTimeOrderedAtomicLegPosition
-          (externalTime ∘ fExternal) (σ ∘ fInteraction) a)
-        (externalInsertionMixedTimeOrderedAtomicLegPosition
-          (externalTime ∘ fExternal) (σ ∘ fInteraction) b) := by
+        (q ∘ fInteraction) (σ ∘ fInteraction) a b := by
+  dsimp only
   simp only [externalInsertionMixedTimeOrderedAtomicPairValue,
     externalInsertionMixedTimeOrderedAtomicFieldFamily,
     externalInsertionMixedTimeOrderedAtomicLegEquiv_position,

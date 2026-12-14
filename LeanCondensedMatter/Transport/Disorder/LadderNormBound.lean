@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
-import LeanCondensedMatter.Transport.Disorder.FirstRungNormBound
+import LeanCondensedMatter.Transport.Disorder.Ladder
+import LeanCondensedMatter.Transport.Disorder.Resolvent
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.MetricSpace.Contracting
@@ -101,29 +102,19 @@ theorem norm_secondMoment_le_uniformPotential_sq
   exact mul_le_mul (mul_le_mul_of_nonneg_right hp (norm_nonneg _)) hp
     (norm_nonneg _) (by positivity)
 
-/-- The supplied finite covariance ladder has norm at most
-`M² ‖Gᴸ‖ ‖Gᴿ‖`, without Gaussian or momentum-space assumptions. -/
+/-- The second-moment ladder has norm at most `M² ‖Gᴸ‖ ‖Gᴿ‖`. The raw moment
+is a covariance for centered disorder, but this estimate needs no centering. -/
 theorem norm_retardedAdvancedLadderCLM_le_uniformPotential_sq
     (leftGreen rightGreen : H →L[ℂ] H)
     (potentialBound : ℝ)
     (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
     ‖ensemble.retardedAdvancedLadderCLM leftGreen rightGreen‖ ≤
       potentialBound ^ 2 * ‖leftGreen‖ * ‖rightGreen‖ := by
-  apply ContinuousLinearMap.opNorm_le_bound _
-    (by positivity)
-  intro vertex
-  change ‖ensemble.secondMoment (leftGreen * vertex * rightGreen)‖ ≤
-    (potentialBound ^ 2 * ‖leftGreen‖ * ‖rightGreen‖) * ‖vertex‖
-  calc
-    ‖ensemble.secondMoment (leftGreen * vertex * rightGreen)‖ ≤
-        potentialBound ^ 2 * ‖leftGreen * vertex * rightGreen‖ :=
-      ensemble.norm_secondMoment_le_uniformPotential_sq
-        _ potentialBound hpotential
-    _ ≤ potentialBound ^ 2 *
-        (‖leftGreen‖ * ‖vertex‖ * ‖rightGreen‖) :=
-      mul_le_mul_of_nonneg_left (norm_mul₃_le) (sq_nonneg _)
-    _ = (potentialBound ^ 2 * ‖leftGreen‖ * ‖rightGreen‖) *
-        ‖vertex‖ := by ring
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun vertex => ?_
+  rw [retardedAdvancedLadderCLM_apply]
+  refine (ensemble.norm_secondMoment_le_uniformPotential_sq _ potentialBound hpotential).trans ?_
+  refine (mul_le_mul_of_nonneg_left norm_mul₃_le (sq_nonneg potentialBound)).trans_eq ?_
+  rw [mul_right_comm ‖leftGreen‖, ← mul_assoc, ← mul_assoc]
 
 /-- Explicit microscopic fixed-regulator sufficient bound for small ladder norm.
 The clean resolvents have norms at most the inverse absolute regulators. -/

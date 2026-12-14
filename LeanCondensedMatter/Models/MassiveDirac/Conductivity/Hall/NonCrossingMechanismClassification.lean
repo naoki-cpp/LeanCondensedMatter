@@ -1,9 +1,13 @@
+import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingDecomposition
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
+import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundary
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningProvenance
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -83,8 +87,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenanceCondu
       e v m probeEnergy hbar pMax hvelocity hhbarNe hmetal hcutoff
   let normalization : ℂ := ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ)
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
-  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
-    nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
+  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by positivity
   have hnormalized := hraw.const_smul normalization
   have htarget :
       normalization •
@@ -137,10 +140,8 @@ theorem orderedXYRungSolvedProvenanceConductivityLimit_eq_intrinsic_sideJumpType
           (3 / 4 : ℝ) * sideJumpType : ℝ) : ℂ))
         ((((1 / 4 : ℝ) * sideJumpType + nonCrossingSkewType : ℝ) : ℂ)) := by
   dsimp
-  have hprobeSq : 0 < probeEnergy ^ 2 := sq_pos_of_ne_zero hprobe
-  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
-    nlinarith [sq_nonneg m]
-  rw [intrinsicHallConductivity_eq_ado_eq12a e hbar m probeEnergy hhbar hprobe]
+  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by positivity
+  rw [intrinsicHallConductivity_eq_massiveDirac]
   unfold planckConstantFromReduced
   congr 1 <;> norm_cast <;> field_simp [hhbar, hprobe, hden, Real.pi_ne_zero] <;> ring
 
