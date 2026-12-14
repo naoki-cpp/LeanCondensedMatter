@@ -1,3 +1,4 @@
+import { loadSection } from "./roadmap-source.js";
 const repository = "https://github.com/naoki-cpp/LeanCondensedMatter/";
 
 export function filterTargets(targets, { area, track, status }) {
@@ -17,6 +18,39 @@ function sourceLink({ path, label }) {
   const link = element("a", label + " ↗");
   link.href = repository + (path.endsWith("/") ? "tree/" : "blob/") + "main/" + path;
   return link;
+}
+
+function readingPanel(target) {
+  const details = element("details");
+  const summary = element("summary", "Research notes");
+  const body = element("article");
+  details.append(summary, body);
+  details.addEventListener("toggle", async () => {
+    if (!details.open || body.childElementCount) return;
+    body.append(element("p", "Loading notes…"));
+    try {
+      const section = await loadSection(target.details.path);
+      if (!section?.text) throw new Error("Section unavailable");
+      body.replaceChildren(element("h3", section.heading));
+      for (const [index, part] of section.text.split(/^```[^\n]*$/m).entries()) {
+        if (index % 2) {
+          body.append(element("pre", part.trim()));
+          continue;
+        }
+        for (const block of part.trim().split(/\n\s*\n/)) {
+          if (!block) continue;
+          const heading = /^#+ /.test(block);
+          const text = block.replace(/^#+ /, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+            .replaceAll("`", "").replaceAll("**", "");
+          body.append(element(heading ? "h4" : "p", text));
+        }
+      }
+    } catch {
+      body.replaceChildren(element("p", "Notes unavailable. Follow the source link below."));
+    }
+    body.append(sourceLink(target.details));
+  });
+  return details;
 }
 
 function selector(label, options) {
@@ -39,14 +73,21 @@ export function renderRoadmap(section, { tracks, statuses, targets }) {
   const status = selector("All statuses", Object.keys(statuses).map(key => [key, key]));
   const count = element("span");
   count.setAttribute("role", "status");
-  filters.append(track, status, area, count);
+  const search = element("input");
+  search.type = "search";
+  search.placeholder = "Search research targets…";
+  search.setAttribute("aria-label", "Search research targets");
+  filters.append(search, track, status, area, count);
+  search.addEventListener("input", () => update());
   const description = element("p");
   const list = element("ul");
   const expand = element("button");
   expand.type = "button";
   const limit = 5;
   function update(expanded = false) {
-    const matches = filterTargets(targets, { area: area.value, track: track.value, status: status.value });
+    const query = (search.value ?? "").trim().toLowerCase();
+    const matches = filterTargets(targets, { area: area.value, track: track.value, status: status.value }).filter(target =>
+      [target.title, ...target.milestones.map(step => step.scope ?? "")].join(" ").toLowerCase().includes(query));
     count.textContent = matches.length + (matches.length === 1 ? " target" : " targets");
     description.textContent = [track.value && tracks[track.value].scope,
       status.value && statuses[status.value]].filter(Boolean).join(" · ");
@@ -67,7 +108,7 @@ export function renderRoadmap(section, { tracks, statuses, targets }) {
         if (step.scope) line.append(element("span", step.scope));
         progress.append(line);
       }
-      row.append(name, progress, sourceLink(target.details));
+      row.append(name, progress, sourceLink(target.details), readingPanel(target));
       list.append(row);
     }
     expand.hidden = matches.length <= limit;

@@ -219,3 +219,20 @@
 @media (max-width: 760px) {
   .roadmap-targets li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
+
+.roadmap-filters input { flex: 1 1 240px; min-width: 0; }
+.roadmap-targets li { row-gap: 8px; padding-block: 22px; }
+.roadmap-targets li strong { font: 600 1.16rem/1.32 var(--heading-font); }
+.roadmap-targets details { grid-column: 1 / -1; min-width: 0; }
+.roadmap-targets summary { cursor: pointer; color: var(--cyan); font-weight: 600; width: fit-content; }
+.roadmap-targets article {
+  max-height: 60svh;
+  overflow: auto;
+  margin-top: 12px;
+  padding: clamp(14px, 3vw, 32px);
+  background: var(--surface);
+  border-left: 3px solid var(--cyan);
+}
+.roadmap-targets article > * { max-width: 76ch; margin: 0 auto 1em; display: block; }
+.roadmap-targets article p { color: var(--text); white-space: pre-line; font: 400 1rem/1.7 var(--heading-font); }
+.roadmap-targets article pre { overflow: auto; padding: 12px; background: var(--surface-soft); }

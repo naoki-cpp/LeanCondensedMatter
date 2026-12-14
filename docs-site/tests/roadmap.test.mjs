@@ -1,3 +1,4 @@
+import { readSection, documentPath } from "../roadmap-source.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -36,4 +37,17 @@ test("filtering by one milestone retains qualifications and open work", () => {
   for (const query of [{ track: "D" }, { status: "stated" }, { area: "Crystal" }]) {
     assert.deepEqual(filterTargets([mixed], query), []);
   }
+});
+
+test("every target has readable notes in its linked document or Lean module", () => {
+  for (const { details: { path } } of data.targets) {
+    const source = readFileSync(new URL("../../" + documentPath(path), import.meta.url), "utf8");
+    assert.ok(readSection(source, path)?.text, path);
+  }
+});
+
+test("notes include subsections and exclude the next sibling", () => {
+  const source = "# Main\n## Selected\nA\n### Child\nB\n## Next\nC";
+  assert.equal(readSection(source, "a.md#selected").text, "A\n### Child\nB");
+  assert.equal(readSection(source, "a.md#missing"), null);
 });

@@ -86,7 +86,7 @@
       ],
       "details": {
         "label": "spin waves",
-        "path": "docs/roadmaps/spin-waves.md"
+        "path": "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria"
       }
     },
     {
@@ -108,7 +108,7 @@
       ],
       "details": {
         "label": "spin waves",
-        "path": "docs/roadmaps/spin-waves.md"
+        "path": "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria"
       }
     },
     {
@@ -299,7 +299,7 @@
       ],
       "details": {
         "label": "combinatorics",
-        "path": "docs/roadmaps/combinatorics.md"
+        "path": "docs/roadmaps/combinatorics.md#partition-lattice-möbius-theory"
       }
     },
     {
@@ -317,7 +317,7 @@
       ],
       "details": {
         "label": "combinatorics",
-        "path": "docs/roadmaps/combinatorics.md"
+        "path": "docs/roadmaps/combinatorics.md#partition-lattice-möbius-theory"
       }
     },
     {
@@ -335,7 +335,7 @@
       ],
       "details": {
         "label": "combinatorics",
-        "path": "docs/roadmaps/combinatorics.md"
+        "path": "docs/roadmaps/combinatorics.md#moment--cumulant-inversion"
       }
     },
     {
@@ -353,7 +353,7 @@
       ],
       "details": {
         "label": "combinatorics",
-        "path": "docs/roadmaps/combinatorics.md"
+        "path": "docs/roadmaps/combinatorics.md#cumulants-and-independence"
       }
     },
     {
@@ -448,7 +448,7 @@
       ],
       "details": {
         "label": "operator analysis",
-        "path": "docs/roadmaps/operator-algebra.md"
+        "path": "docs/roadmaps/operator-algebra.md#infinite-sums-and-spectral-analysis"
       }
     },
     {
@@ -466,7 +466,7 @@
       ],
       "details": {
         "label": "operator analysis",
-        "path": "docs/roadmaps/operator-algebra.md"
+        "path": "docs/roadmaps/operator-algebra.md#trace-class"
       }
     },
     {
@@ -484,7 +484,7 @@
       ],
       "details": {
         "label": "operator analysis",
-        "path": "docs/roadmaps/operator-algebra.md"
+        "path": "docs/roadmaps/operator-algebra.md#hilbert--schmidt-operators"
       }
     },
     {
@@ -525,7 +525,7 @@
       ],
       "details": {
         "label": "operator analysis",
-        "path": "docs/roadmaps/operator-algebra.md"
+        "path": "docs/roadmaps/operator-algebra.md#trace-class"
       }
     },
     {
@@ -725,7 +725,7 @@
       ],
       "details": {
         "label": "linked cluster theorem",
-        "path": "docs/roadmaps/linked-cluster-theorem.md"
+        "path": "docs/roadmaps/linked-cluster-theorem.md#formal-log-partition-theorem"
       }
     },
     {
@@ -840,7 +840,7 @@
       ],
       "details": {
         "label": "completed-space boundary",
-        "path": "docs/roadmaps/completed-space-and-infinite-mode.md"
+        "path": "docs/roadmaps/completed-space-and-infinite-mode.md#completed-fermionic-representation"
       }
     },
     {
