@@ -123,60 +123,30 @@ theorem _root_.LinearMap.IsSymmetric.iSup_nonzero_complex_eigenspaces_eq_iSup_no
       (fun z : { z : ℂ // z ≠ 0 } => Module.End.eigenspace S z.1)
       ⟨(μ.1 : ℂ), by exact_mod_cast μ.2⟩
 
-/-- **`eigenvectorFamily`'s span lies inside the orthogonal complement of the kernel.** Each
-eigenvector `eigenvectorFamily hT a` lies in a *nonzero*-eigenvalue eigenspace, which is
-orthogonal to the eigenvalue-`0` eigenspace `ker T` (`IsSymmetric.orthogonalFamily_eigenspaces`),
-so their span is too. The first of the two structural facts combined by
-`orthogonal_closure_span_eigenvectorFamily`. -/
-private theorem span_eigenvectorFamily_le_kernel_orthogonal (hT : IsCompactOperator T)
-    (hT' : T.IsSymmetric) :
-    Submodule.span ℂ (Set.range (eigenvectorFamily hT)) ≤
-      (Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ))ᗮ := by
-  rw [span_eigenvectorFamily hT]
-  refine iSup_le fun μ x hx => ?_
-  rw [Submodule.mem_orthogonal']
-  intro u hu
-  have hne : (μ.1 : ℂ) ≠ 0 := by exact_mod_cast μ.2
-  exact hT'.orthogonalFamily_eigenspaces hne
-    (⟨x, hx⟩ : Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ))
-    (⟨u, hu⟩ : Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ))
-
-/-- **The kernel and `eigenvectorFamily`'s span together are dense.** Their (algebraic) sum
-equals the sum of *all* eigenspaces of `T` (over `ℂ`), which is dense by
-`orthogonalComplement_iSup_eigenspaces_eq_bot` — since a self-adjoint operator's eigenvalues are
-always real, no eigenspace outside `ℝ` (hence outside the kernel-or-nonzero-real split) is ever
-missed. The second of the two structural facts combined by
-`orthogonal_closure_span_eigenvectorFamily`. -/
-private theorem kernel_sup_span_eigenvectorFamily_dense (hT : IsCompactOperator T)
-    (hT' : T.IsSymmetric) :
-    ((Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ)) ⊔
-      Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosure = ⊤ := by
-  rw [span_eigenvectorFamily hT,
-    ← hT'.iSup_nonzero_complex_eigenspaces_eq_iSup_nonzero_real_eigenspaces, iSup_subtype,
-    ← iSup_split_single (fun z : ℂ => Module.End.eigenspace (T : H →ₗ[ℂ] H) z) 0,
-    ← Submodule.orthogonal_orthogonal_eq_closure,
-    orthogonalComplement_iSup_eigenspaces_eq_bot hT hT', Submodule.bot_orthogonal_eq_top]
-
-/-- **The closure of the nonzero-eigenspace part and the kernel are exactly each other's
-orthogonal complements.** The key structural fact enabling the `tsum` reconstruction of `T`,
-combining `span_eigenvectorFamily_le_kernel_orthogonal` (mutual orthogonality) with
-`kernel_sup_span_eigenvectorFamily_dense` (density of their sum). -/
+/-- The nonzero eigenspaces are orthogonal to the kernel and together with it have
+dense span, so the orthogonal complement of their closed span is exactly the kernel. -/
 theorem orthogonal_closure_span_eigenvectorFamily (hT : IsCompactOperator T)
     (hT' : T.IsSymmetric) :
     (Submodule.span ℂ (Set.range (eigenvectorFamily hT))).topologicalClosureᗮ =
       Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ) := by
   rw [Submodule.orthogonal_closure]
-  set E' := Submodule.span ℂ (Set.range (eigenvectorFamily hT))
+  set E' := Submodule.span ℂ (Set.range (eigenvectorFamily hT)) with hE_def
   set G := Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ) with hG_def
   have hGclosed : IsClosed (G : Set H) := by
     rw [hG_def, Module.End.eigenspace_zero]
     exact T.isClosed_ker
   haveI : CompleteSpace G := hGclosed.completeSpace_coe
-  have hGE : G ≤ E'ᗮ := (Submodule.le_orthogonal_orthogonal G).trans
-    (Submodule.orthogonal_le (span_eigenvectorFamily_le_kernel_orthogonal hT hT'))
+  have hGE : G ≤ E'ᗮ := by
+    apply Submodule.IsOrtho.symm
+    rw [Submodule.isOrtho_iff_le, hE_def, span_eigenvectorFamily hT]
+    refine iSup_le fun μ => ?_
+    exact (hT'.orthogonalFamily_eigenspaces.isOrtho
+      (show (μ.1 : ℂ) ≠ 0 by exact_mod_cast μ.2)).le
   have hbot : Gᗮ ⊓ E'ᗮ = ⊥ := by
-    rw [Submodule.inf_orthogonal, ← Submodule.orthogonal_closure,
-      kernel_sup_span_eigenvectorFamily_dense hT hT', Submodule.top_orthogonal_eq_bot]
+    rw [Submodule.inf_orthogonal, hG_def, hE_def, span_eigenvectorFamily hT,
+      ← hT'.iSup_nonzero_complex_eigenspaces_eq_iSup_nonzero_real_eigenspaces, iSup_subtype,
+      ← iSup_split_single (fun z : ℂ => Module.End.eigenspace (T : H →ₗ[ℂ] H) z) 0,
+      orthogonalComplement_iSup_eigenspaces_eq_bot hT hT']
   calc
     E'ᗮ = G ⊔ Gᗮ ⊓ E'ᗮ := (Submodule.sup_orthogonal_inf_of_hasOrthogonalProjection hGE).symm
     _ = G := by rw [hbot, sup_bot_eq]
@@ -196,12 +166,8 @@ theorem hilbertBasis_apply_eq_zero_of_not_mem_eigenvector_range
     refine (Submodule.mem_orthogonal_singleton_iff_inner_left).2 ?_
     rw [← hbj a]
     exact b.orthonormal.2 (fun h => hx ⟨a, h⟩)
-  have hxker :
-      (b x : H) ∈ Module.End.eigenspace (T : H →ₗ[ℂ] H) (0 : ℂ) := by
-    rw [← orthogonal_closure_span_eigenvectorFamily hT hT',
-      Submodule.orthogonal_closure, Submodule.mem_orthogonal]
-    intro y hy
-    exact (Submodule.mem_orthogonal_singleton_iff_inner_left).1 (hspan hy)
+  have hxker := (Submodule.IsOrtho.symm hspan).le (Submodule.mem_span_singleton_self (b x))
+  rw [← Submodule.orthogonal_closure, orthogonal_closure_span_eigenvectorFamily hT hT'] at hxker
   simpa using Module.End.mem_eigenspace_iff.mp hxker
 
 /-- The canonical nonzero eigenvector family extends to a Hilbert basis, with every added
