@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Disorder.FirstRungNormBound
 import LeanCondensedMatter.Transport.Disorder.LadderNormBound
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.GCongr

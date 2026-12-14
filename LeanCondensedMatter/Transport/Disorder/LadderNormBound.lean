@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
-import LeanCondensedMatter.Transport.Disorder.FirstRungNormBound
+import LeanCondensedMatter.Transport.Disorder.Ladder
+import LeanCondensedMatter.Transport.Disorder.Resolvent
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.MetricSpace.Contracting
