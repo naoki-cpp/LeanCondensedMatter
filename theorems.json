@@ -16094,9 +16094,8 @@
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
       "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace",
-      "ContinuousLinearMap.innerHS_comp_right",
-      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt",
-      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization"
+      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.innerHS_eq_adjoint"
     ],
     "dependencies": [
       "ContinuousLinearMap.isHilbertSchmidt_iff_isHilbertSchmidtWrt",
@@ -16110,11 +16109,10 @@
       "ContinuousLinearMap.IsHilbertSchmidt.normSq_pos",
       "ContinuousLinearMap.IsTraceClass.hasSum_abs_diagonalExpectationValue",
       "ContinuousLinearMap.IsTraceClass.hasSum_trace",
-      "ContinuousLinearMap.innerHS_comp_right",
-      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt",
-      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization"
+      "ContinuousLinearMap.summable_norm_inner_left_and_tsum_le_of_factorization",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.innerHS_eq_adjoint"
     ],
-    "compiledConsumerCount": 8,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -19918,9 +19916,8 @@
       "ContinuousLinearMap.IsTraceClass.trace_comp_comm"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
       "ContinuousLinearMap.isHilbertSchmidt_comp_right",
-      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.innerHS_eq_adjoint"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -19957,15 +19954,14 @@
     "name": "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt",
     "module": "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt",
     "externalAxioms": [],
-    "docString": "**`innerHS` is independent of the choice of Hilbert basis.** Applying\n`hasSum_inner_adjoint_apply` with the same basis for both arguments identifies\n`innerHS d S T` with `Σᵢ ⟪T† dᵢ, S† dᵢ⟫`; applying it again with `d` and `f` swapped identifies\nthe latter with `innerHS f S T`.",
+    "docString": "The Hilbert–Schmidt pairing is independent of the choice of Hilbert basis.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.IsTraceClass.hasSum_trace"
     ],
     "dependencies": [
-      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
-      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.innerHS_eq_adjoint"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -33024,7 +33020,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -33036,17 +33032,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.extendIntegralLinearEquiv_mem_iff",
       "LeanCondensedMatter.Crystal.latticePointGroup.restrict_ofIntegralLinearEquivGramPreserving"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.extendIntegralLinearEquiv_mem_iff",
       "LeanCondensedMatter.Crystal.latticePointGroup.restrict_ofIntegralLinearEquivGramPreserving"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -33080,9 +33074,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [
-      "LeanCondensedMatter.Crystal.latticePointGroup.extendIntegralLinearEquiv_apply_basis"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -33213,7 +33205,7 @@
     "dependents": [],
     "dependencies": [
       "LeanCondensedMatter.Crystal.latticePointGroup.gram_restrict",
-      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.Gram.0.LeanCondensedMatter.Crystal.latticePointGroup.gram_matrix_congruence"
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.Gram.0.LeanCondensedMatter.Crystal.latticePointGroup.gram_integral_image"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -33345,7 +33337,7 @@
     "dependents": [],
     "dependencies": [
       "LeanCondensedMatter.Crystal.latticePointGroup.mem_representation_range_iff_gram",
-      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.Gram.0.LeanCondensedMatter.Crystal.latticePointGroup.gram_matrix_congruence"
+      "_private.LeanCondensedMatter.Crystal.LatticePointGroup.Gram.0.LeanCondensedMatter.Crystal.latticePointGroup.gram_integral_image"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42388,10 +42380,15 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "Models.HolsteinPrimakoff.spinMinus_basisState",
+      "Models.HolsteinPrimakoff.spinPlus_basisState",
       "Models.HolsteinPrimakoff.spinZ_basisState",
       "ScalarExchange.qCommutator_apply",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
+      "SecondQuantization.Bosonic.createOccupation_apply_same",
+      "SecondQuantization.Bosonic.createOccupation_removeOccupation_of_pos",
+      "SecondQuantization.Bosonic.removeOccupation_apply_same",
+      "SecondQuantization.Bosonic.removeOccupation_createOccupation",
+      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.ladder_weight_sq"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -42752,12 +42749,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
       "Models.HolsteinPrimakoff.commute_of_mem_spinAlgebra",
       "Models.HolsteinPrimakoff.spinMinus_basisState_of_top",
-      "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
+      "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace"
     ],
     "dependencies": [
       "Models.HolsteinPrimakoff.deviationFactor_basisState",
@@ -42766,14 +42762,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
       "Models.HolsteinPrimakoff.commute_of_mem_spinAlgebra",
       "Models.HolsteinPrimakoff.spinMinus_basisState_of_top",
-      "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
+      "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42899,12 +42894,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
       "Models.HolsteinPrimakoff.commute_of_mem_spinAlgebra",
       "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
-      "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
+      "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace"
     ],
     "dependencies": [
       "Models.HolsteinPrimakoff.deviationFactor_basisState",
@@ -42914,14 +42908,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
       "Models.HolsteinPrimakoff.commute_of_mem_spinAlgebra",
       "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
-      "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
+      "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -42943,7 +42936,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -42955,8 +42948,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState"
+      "Models.HolsteinPrimakoff.comm_spinZ_spinPlus"
     ],
     "dependencies": [
       "Models.HolsteinPrimakoff.spinPlus_basisState"
@@ -42964,10 +42956,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState"
+      "Models.HolsteinPrimakoff.comm_spinZ_spinPlus"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -91787,7 +91778,7 @@
     "name": "QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent",
     "module": "LeanCondensedMatter.Models.SpinPumping",
     "externalAxioms": [],
-    "docString": "The direct continuum spin-transport identity also holds for the\nexchange Hamiltonian. Its smeared current on exact\ndifferentials is lifted to the full algebraic Fock space by the existing\nlinear second quantization. No new spin-current density is introduced.",
+    "docString": "The transport part on exact differentials lifts the conventional\n`{v, S}/2` to algebraic Fock space. It neither identifies that term with\nthe full spin-displacement derivative (Shi et al., arXiv:cond-mat/0503505,\nEqs. (1), (4)–(5)) nor computes the pumped response.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -91830,16 +91821,14 @@
     "name": "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero",
     "module": "LeanCondensedMatter.Models.SpinPumping",
     "externalAxioms": [],
-    "docString": "Scalar localization commutes with a spatially varying exchange matrix.\nThis is a multiplication-operator identity on the common continuum domain;\nit does not require constant magnetization or a finite number of modes.",
+    "docString": "Exchange commutes with scalar localization even for nonuniform profiles.\nIt need not commute with the measured spin: this removes a direct velocity\ncontribution, not the exchange torque.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent"
     ],
     "dependencies": [
-      "FiniteComponents.lie_compLeft_internalOperator_eq_zero",
-      "_private.LeanCondensedMatter.Models.SpinPumping.0.QuantumTheory.Models.SpinPumping.exchangeCoupling_apply",
-      "_private.LeanCondensedMatter.Models.SpinPumping.0.QuantumTheory.Models.SpinPumping.sum_mul_commutes"
+      "FiniteComponents.lie_compLeft_internalOperator_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -93970,7 +93959,6 @@
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_configuration_lie",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
@@ -93982,11 +93970,10 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.average_configuration_lie",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -94501,7 +94488,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -94513,8 +94500,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered"
     ],
     "dependencies": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
@@ -94523,10 +94509,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le"
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -94604,6 +94589,7 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_right",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_sub_free_le"
     ],
     "dependencies": [
@@ -94617,9 +94603,10 @@
       "QuantumTheory.Transport.FiniteDisorderEnsemble.averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_right",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_sub_free_le"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -95800,9 +95787,9 @@
     "dependencies": [
       "LinearMap.map_finiteWeightedSum",
       "LinearMap.norm_sub_finiteWeightedAverage_le_of_forall",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.average_const",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.uniformPotentialBound_nonneg",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_sub_free_le",
+      "QuantumTheory.Transport.IsSelfEnergy.leftDyson",
       "QuantumTheory.Transport.norm_resolvent_spectralParameterOfRegulator_le"
     ],
     "crossModuleDirectWrapper": false,
@@ -95892,6 +95879,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_averagedGreen_sub_free_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_sub_averaged_le"
     ],
     "dependencies": [
@@ -95903,9 +95891,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_averagedGreen_sub_free_le",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_sub_averaged_le"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97115,7 +97104,6 @@
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_firstBornRung_le_cubic",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_secondMoment_le_uniformPotential_sq"
     ],
@@ -97127,11 +97115,10 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_average_sub_free_backward_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_born_remainder_le",
-      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_firstBornRung_le_cubic",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_secondMoment_le_uniformPotential_sq"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97204,6 +97191,7 @@
     "dependents": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.norm_averagedGreen_sub_green_le_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_sub_free_le",
       "QuantumTheory.Transport.IsSelfEnergy.iff_eq_inverse_sub_inverse",
       "QuantumTheory.Transport.IsSelfEnergy.star_closed"
@@ -97214,11 +97202,12 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.FiniteDisorderEnsemble.FiniteSCBASolution.norm_averagedGreen_sub_green_le_of_centered",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left",
+      "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_sub_free_le",
       "QuantumTheory.Transport.IsSelfEnergy.iff_eq_inverse_sub_inverse",
       "QuantumTheory.Transport.IsSelfEnergy.star_closed"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [],
     "definitionallyEquivalentTo": [],
     "replacementCandidates": [],
@@ -115904,6 +115893,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
       "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
@@ -115917,7 +115907,6 @@
       "SecondQuantization.Bosonic.removeOccupation_createOccupation_of_ne",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "SecondQuantization.Bosonic.tsumTrace_create_comp",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCoordinatePullback_mem_completedCreateDomain",
@@ -115929,6 +115918,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinMinus",
       "Models.HolsteinPrimakoff.spinMinus_mem_physicalSubspace",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
@@ -115942,7 +115932,6 @@
       "SecondQuantization.Bosonic.removeOccupation_createOccupation_of_ne",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "SecondQuantization.Bosonic.tsumTrace_create_comp",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCoordinatePullback_mem_completedCreateDomain",
@@ -116094,13 +116083,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "SecondQuantization.Bosonic.completedAnnihilate_basisState",
       "SecondQuantization.Bosonic.completedCreate_apply",
       "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos",
       "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
@@ -116115,13 +116104,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "SecondQuantization.Bosonic.completedAnnihilate_basisState",
       "SecondQuantization.Bosonic.completedCreate_apply",
       "SecondQuantization.Bosonic.completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain",
       "SecondQuantization.Bosonic.create_annihilate_basisState_same",
       "SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos",
       "SecondQuantization.Bosonic.particleNumber_removeOccupation_of_pos",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
@@ -119243,6 +119232,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace",
@@ -119252,7 +119242,6 @@
       "SecondQuantization.Bosonic.removeOccupation_comm",
       "SecondQuantization.Bosonic.removeOccupation_createOccupation",
       "SecondQuantization.Bosonic.removeOccupation_createOccupation_of_ne",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply",
@@ -119262,6 +119251,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "Models.HolsteinPrimakoff.comm_spinZ_spinPlus",
       "Models.HolsteinPrimakoff.spinPlus_basisState",
       "Models.HolsteinPrimakoff.spinPlus_mem_physicalSubspace",
@@ -119271,7 +119261,6 @@
       "SecondQuantization.Bosonic.removeOccupation_comm",
       "SecondQuantization.Bosonic.removeOccupation_createOccupation",
       "SecondQuantization.Bosonic.removeOccupation_createOccupation_of_ne",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic.0.SecondQuantization.Bosonic.completedCreate_adjoint_domain_le_annihilateDomain",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.create_annihilate_apply",
@@ -119358,11 +119347,11 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.createOccupation_injective",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "SecondQuantization.Bosonic.tsumTrace_create_comp",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.ProductDomain.0.SecondQuantization.Bosonic.annihilate_create_apply"
@@ -119376,11 +119365,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus",
       "SecondQuantization.Bosonic.annihilate_create_basisState_same",
       "SecondQuantization.Bosonic.createOccupation_injective",
       "SecondQuantization.Bosonic.tsumTrace_annihilate_comp",
       "SecondQuantization.Bosonic.tsumTrace_create_comp",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.annihilate_apply_coord",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.createOccupationEquivPositive",
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord",
@@ -120245,7 +120234,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Operator : Type u_1} (ζ ratio : ℂ) (exchange pair : Operator → ℂ) (expectation : List Operator → ℂ) {m : ℕ}\n  (tail : Fin (m + 1) → Operator),\n  (∀ (D : Operator), ratio * exchange D = pair D) →\n    ratio * ∑ j, ζ ^ ↑j * exchange (List.ofFn tail)[↑j] * expectation ((List.ofFn tail).eraseIdx ↑j) =\n      ∑ j, ζ ^ ↑j * pair (tail j) * expectation (List.ofFn fun i => tail (j.succAbove i))",
+    "statement": "∀ {Operator : Type u_1} (ζ ratio : ℂ) (exchange pair : Operator → ℂ) (expectation : List Operator → ℂ) {m : ℕ}\n  (tail : Fin (m + 1) → Operator),\n  (∀ (j : Fin (m + 1)), ratio * exchange (tail j) = pair (tail j)) →\n    ratio * ∑ j, ζ ^ ↑j * exchange (List.ofFn tail)[↑j] * expectation ((List.ofFn tail).eraseIdx ↑j) =\n      ∑ j, ζ ^ ↑j * pair (tail j) * expectation (List.ofFn fun i => tail (j.succAbove i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -120260,7 +120249,7 @@
     "name": "SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion",
     "externalAxioms": [],
-    "docString": "Convert an indexed exchange/peel sum to the first-pair sum when the Gibbs/KMS\nratio times the bare exchange coefficient equals the normalized two-point contraction.\nThis is purely a finite-index/scalar identity: CAR/CCR, trace cyclicity, and analytic\nsummability remain the responsibility of the concrete state.",
+    "docString": "Convert an indexed exchange/peel sum to the first-pair sum when the Gibbs/KMS\nratio times the bare exchange coefficient equals the normalized two-point contraction\nat each tail position (Gaudin, Nucl. Phys. 15 (1960), Eqs. (2)–(3)).\nThis is purely a finite-index/scalar identity: CAR/CCR, trace cyclicity, and analytic\nsummability remain the responsibility of the concrete state.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -131961,7 +131950,7 @@
     "name": "SecondQuantization.Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
     "externalAxioms": [],
-    "docString": "**The genuine normalized 2-point Bloch–de Dominicis value**: `⟨C₁Cⱼ⟩ = c₁ⱼ/(1 - ζw₁)`,\ndividing the singleton-tail peel identity `(1 - ζw₁) Tr[e^{-βH₀}(C₁Cⱼ)] = c₁ⱼ Tr[e^{-βH₀}]` through\nby the genuine (nonzero) partition function and by the (assumed nonzero) `1 - ζw₁` factor —\nmatching the physics reference notes' `⟨Ĉ₁Ĉⱼ⟩ = C_{1,j}/(1 - ζw₁)` letter-for-letter rather than\nleaving it as an un-divided trace equation.",
+    "docString": "The normalized contraction in Gaudin (1960), p. 90, following Eq. (2).\nThe scalar bracket is divided by `1 - ζ exp(β q₁)`, with nonzero denominator required.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -132160,7 +132149,7 @@
     "name": "SecondQuantization.Common.finiteGibbsExpectation_four_point",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
     "externalAxioms": [],
-    "docString": "The genuine normalized 4-point Bloch–de Dominicis expansion.",
+    "docString": "Four-point Wick expansion assuming exchange relations only with the first operator.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -160491,7 +160480,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] {ι : Type u_2} [inst_2 : Fintype ι]\n  (v : ι → V) (A : Matrix ι ι ℝ), (Matrix.gram ℝ fun j => ∑ i, A i j • v i) = A.transpose * Matrix.gram ℝ v * A",
+    "statement": "∀ {V : Type u_1} [inst : NormedAddCommGroup V] [inst_1 : InnerProductSpace ℝ V] {ι : Type u_2} [inst_2 : Fintype ι]\n  [inst_3 : DecidableEq ι] (L : Submodule ℤ V) (b : Module.Basis ι ℤ ↥L) (f : ↥L →ₗ[ℤ] ↥L),\n  have A := ((LinearMap.toMatrix b b) f).map Int.cast;\n  (Matrix.gram ℝ fun i => ↑(f (b i))) = (A.transpose * Matrix.gram ℝ fun i => ↑(b i)) * A",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -160503,10 +160492,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.Gram.0.LeanCondensedMatter.Crystal.latticePointGroup.gram_matrix_congruence",
+    "name": "_private.LeanCondensedMatter.Crystal.LatticePointGroup.Gram.0.LeanCondensedMatter.Crystal.latticePointGroup.gram_integral_image",
     "module": "LeanCondensedMatter.Crystal.LatticePointGroup.Gram",
     "externalAxioms": [],
-    "docString": "Changing a finite family of vectors by real matrix coefficients transforms its\nGram matrix by congruence. This helper stays private to the lattice-metric proof.",
+    "docString": "The Gram matrix of the images of basis vectors transforms by congruence.\nThe integral map need not be invertible or preserve the metric.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -166301,8 +166290,7 @@
     "directWrapperOf": null,
     "dependents": [
       "ContinuousLinearMap.hasSum_norm_sq_adjoint_apply",
-      "ContinuousLinearMap.innerHS_comp_right",
-      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt"
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.innerHS_eq_adjoint"
     ],
     "dependencies": [
       "HilbertBasis.hasSum_weighted_norm_sq_inner",
@@ -166312,10 +166300,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "ContinuousLinearMap.hasSum_norm_sq_adjoint_apply",
-      "ContinuousLinearMap.innerHS_comp_right",
-      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt"
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.innerHS_eq_adjoint"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -166360,6 +166347,53 @@
     "compiledConsumers": [
       "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
       "ContinuousLinearMap.isHilbertSchmidt_iff_isHilbertSchmidtWrt"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {ι : Type u_2} {κ : Type u_3} (d : HilbertBasis ι ℂ H) (f : HilbertBasis κ ℂ H) {S T : H →L[ℂ] H},\n  S.IsHilbertSchmidt →\n    T.IsHilbertSchmidt → ContinuousLinearMap.innerHS d S T = ContinuousLinearMap.innerHS f (star T) (star S)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.innerHS_eq_adjoint",
+    "module": "LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt",
+    "externalAxioms": [],
+    "docString": "Taking adjoints reverses the Hilbert–Schmidt pairing, even across different bases.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "ContinuousLinearMap.innerHS_comp_right",
+      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt"
+    ],
+    "dependencies": [
+      "ContinuousLinearMap.IsHilbertSchmidt.hasSum_norm_sq_apply",
+      "_private.LeanCondensedMatter.Math.OperatorAlgebra.Ideals.HilbertSchmidt.0.ContinuousLinearMap.hasSum_inner_adjoint_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "ContinuousLinearMap.innerHS_comp_right",
+      "ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -169136,6 +169170,48 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (hbar : ℝ) (twiceSpin n : ℕ),\n  n ≤ twiceSpin → (↑hbar * ↑√(↑n + 1) * ↑√(↑twiceSpin - ↑n)) ^ 2 = ↑hbar ^ 2 * (↑n + 1) * (↑twiceSpin - ↑n)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.ladder_weight_sq",
+    "module": "LeanCondensedMatter.Models.HolsteinPrimakoff",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Mode : Type u_1} (twiceSpin : ℕ) (i : Mode)\n  (A : SecondQuantization.Bosonic.FockSpace Mode →ₗ[ℂ] SecondQuantization.Bosonic.FockSpace Mode),\n  (∀ (n : SecondQuantization.Bosonic.Occupation Mode),\n      n i ≤ twiceSpin →\n        A (SecondQuantization.Common.basisState n) ∈ Models.HolsteinPrimakoff.physicalSubspace twiceSpin i) →\n    ∀ ψ ∈ Models.HolsteinPrimakoff.physicalSubspace twiceSpin i,\n      A ψ ∈ Models.HolsteinPrimakoff.physicalSubspace twiceSpin i",
     "standardAxioms": [
       "Classical.choice",
@@ -169168,193 +169244,6 @@
       "Models.HolsteinPrimakoff.spinZ_mem_physicalSubspace"
     ],
     "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  n i ≤ twiceSpin →\n    (Models.HolsteinPrimakoff.spinMinus hbar twiceSpin i)\n        ((Models.HolsteinPrimakoff.spinPlus hbar twiceSpin i) (SecondQuantization.Common.basisState n)) =\n      (↑hbar ^ 2 * ↑(n i) * (↑twiceSpin - ↑(n i) + 1)) • SecondQuantization.Common.basisState n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-    "module": "LeanCondensedMatter.Models.HolsteinPrimakoff",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus"
-    ],
-    "dependencies": [
-      "Models.HolsteinPrimakoff.spinMinus_basisState",
-      "Models.HolsteinPrimakoff.spinPlus_basisState",
-      "Models.HolsteinPrimakoff.spinPlus_basisState_of_zero",
-      "SecondQuantization.Bosonic.createOccupation_removeOccupation_of_pos",
-      "SecondQuantization.Bosonic.removeOccupation_apply_same",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.sqrt_deviation_sq",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.sqrt_nat_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) (n : SecondQuantization.Bosonic.Occupation Mode),\n  n i ≤ twiceSpin →\n    (Models.HolsteinPrimakoff.spinPlus hbar twiceSpin i)\n        ((Models.HolsteinPrimakoff.spinMinus hbar twiceSpin i) (SecondQuantization.Common.basisState n)) =\n      (↑hbar ^ 2 * (↑(n i) + 1) * (↑twiceSpin - ↑(n i))) • SecondQuantization.Common.basisState n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState",
-    "module": "LeanCondensedMatter.Models.HolsteinPrimakoff",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus"
-    ],
-    "dependencies": [
-      "Models.HolsteinPrimakoff.spinMinus_basisState",
-      "Models.HolsteinPrimakoff.spinPlus_basisState",
-      "SecondQuantization.Bosonic.createOccupation_apply_same",
-      "SecondQuantization.Bosonic.removeOccupation_createOccupation",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.sqrt_deviation_sq",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.sqrt_nat_sq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Models.HolsteinPrimakoff.comm_spinPlus_spinMinus"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (twiceSpin n : ℕ), n ≤ twiceSpin → ↑√(↑twiceSpin - ↑n) ^ 2 = ↑twiceSpin - ↑n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.sqrt_deviation_sq",
-    "module": "LeanCondensedMatter.Models.HolsteinPrimakoff",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (n : ℕ), ↑√↑n ^ 2 = ↑n",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.sqrt_nat_sq",
-    "module": "LeanCondensedMatter.Models.HolsteinPrimakoff",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinMinus_spinPlus_basisState",
-      "_private.LeanCondensedMatter.Models.HolsteinPrimakoff.0.Models.HolsteinPrimakoff.spinPlus_spinMinus_basisState"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173519,90 +173408,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (Jex : ℝ) (m : InternalSpace.PauliAxis → SchwartzComponents1D.Spatial),\n  (QuantumTheory.Models.SpinPumping.exchangeCoupling Jex) m =\n    ∑ a,\n      SchwartzComponents1D.multiplicationLinear (m a) *\n        FiniteComponents.internalOperator\n          ((QuantumTheory.SpinHalf.spinMatrix (2 * Jex)) (QuantumTheory.SpinHalf.cartesianBasisVector a))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.SpinPumping.0.QuantumTheory.Models.SpinPumping.exchangeCoupling_apply",
-    "module": "LeanCondensedMatter.Models.SpinPumping",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {ι : Type u_1} {A : Type u_2} [inst : Fintype ι] [inst_1 : Ring A] (X Y : ι → A) (Z : A),\n  (∀ (a : ι), X a * Z = Z * X a) → (∀ (a : ι), Y a * Z = Z * Y a) → (∑ a, X a * Y a) * Z = Z * ∑ a, X a * Y a",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.SpinPumping.0.QuantumTheory.Models.SpinPumping.sum_mul_commutes",
-    "module": "LeanCondensedMatter.Models.SpinPumping",
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.SpinPumping.exchangeCoupling_lie_localization_eq_zero"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

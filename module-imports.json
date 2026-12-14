@@ -36,7 +36,7 @@
       "imports": [
         "LeanCondensedMatter.Crystal.PointGroup"
       ],
-      "externalImportCount": 11
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Crystal.LatticePointGroup.PlanarReduction",
@@ -3336,7 +3336,7 @@
         "LeanCondensedMatter.QuantumTheory.SpinHalf",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models",
@@ -6762,7 +6762,7 @@
         "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.Resolvent"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Moments",
