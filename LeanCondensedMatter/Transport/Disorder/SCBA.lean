@@ -2,7 +2,6 @@ import LeanCondensedMatter.Transport.Disorder.BornNormBound
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
 import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -80,6 +79,20 @@ theorem scbaStep_dissipative
       (spectralParameter side energy broadening)
       (by simpa only [spectralParameter_im] using hdiss) hG v)
 
+private theorem norm_green_le_of_scbaShift_mul_eq_one
+    (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
+    {side : SpectralSide} {energy broadening : ℝ} (hγ : side.regulator broadening ≠ 0)
+    {selfEnergy G : H →L[ℂ] H}
+    (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
+    (hG : ensemble.scbaShift side energy broadening selfEnergy * G = 1) :
+    ‖G‖ ≤ |side.regulator broadening|⁻¹ := by
+  simpa only [spectralParameter_im] using
+    (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
+      ensemble.baseHamiltonian.1 selfEnergy G ensemble.baseHamiltonian.2
+      (spectralParameter side energy broadening)
+      (by simpa only [spectralParameter_im] using hγ)
+      (by simpa only [spectralParameter_im] using hdiss) hG)
+
 /-- The SCBA update has Lipschitz bound `‖C₂‖ |γ|⁻²` on dissipative inputs with
 compatible inverse Green operators. In particular it is strictly contractive when this bound
 is less than one. -/
@@ -95,43 +108,20 @@ theorem norm_scbaStep_sub_le
     ‖ensemble.secondMoment G₁ - ensemble.secondMoment G₂‖ ≤
       ‖ensemble.secondMoment‖ * |side.regulator broadening|⁻¹ ^ 2 *
         ‖selfEnergy₁ - selfEnergy₂‖ := by
-  let B := |side.regulator broadening|⁻¹
-  have hB (selfEnergy G : H →L[ℂ] H)
-      (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
-      (hG : ensemble.scbaShift side energy broadening selfEnergy * G = 1) : ‖G‖ ≤ B := by
-    simpa only [B, spectralParameter_im] using
-      (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
-        ensemble.baseHamiltonian.1 selfEnergy G ensemble.baseHamiltonian.2
-        (spectralParameter side energy broadening)
-        (by simpa only [spectralParameter_im] using side.regulator_ne_zero hbroadening)
-        (by simpa only [spectralParameter_im] using hdiss) hG)
+  have hγ := side.regulator_ne_zero hbroadening
+  have hG₁ := ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ hdiss₁ h₁
+  have hG₂ := ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ hdiss₂ h₂
   have hshift : ensemble.scbaShift side energy broadening selfEnergy₂ -
-      ensemble.scbaShift side energy broadening selfEnergy₁ = selfEnergy₁ - selfEnergy₂ := by
-    unfold scbaShift
-    noncomm_ring
+      ensemble.scbaShift side energy broadening selfEnergy₁ = selfEnergy₁ - selfEnergy₂ :=
+    sub_sub_sub_cancel_left _ _ _
   have hdiff : G₁ - G₂ = G₁ * (selfEnergy₁ - selfEnergy₂) * G₂ := by
     rw [← hshift, mul_sub, sub_mul,
       mul_assoc G₁ (ensemble.scbaShift side energy broadening selfEnergy₂) G₂,
       h₂, mul_one, h₁left, one_mul]
-  have hnorm : ‖G₁ - G₂‖ ≤ B ^ 2 * ‖selfEnergy₁ - selfEnergy₂‖ := by
-    rw [hdiff]
-    calc
-      ‖G₁ * (selfEnergy₁ - selfEnergy₂) * G₂‖ ≤ ‖G₁‖ * ‖selfEnergy₁ - selfEnergy₂‖ * ‖G₂‖ :=
-        (norm_mul_le _ _).trans
-          (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-      _ ≤ B * ‖selfEnergy₁ - selfEnergy₂‖ * B := by
-        gcongr
-        · exact hB selfEnergy₁ G₁ hdiss₁ h₁
-        · exact hB selfEnergy₂ G₂ hdiss₂ h₂
-      _ = B ^ 2 * ‖selfEnergy₁ - selfEnergy₂‖ := by ring
-  rw [← ensemble.secondMoment.map_sub]
-  calc
-    ‖ensemble.secondMoment (G₁ - G₂)‖ ≤
-        ‖ensemble.secondMoment‖ * ‖G₁ - G₂‖ :=
-      ensemble.secondMoment.le_opNorm _
-    _ ≤ ‖ensemble.secondMoment‖ * (B ^ 2 * ‖selfEnergy₁ - selfEnergy₂‖) :=
-      mul_le_mul_of_nonneg_left hnorm (norm_nonneg _)
-    _ = _ := by rw [mul_assoc]
+  rw [← ensemble.secondMoment.map_sub, hdiff]
+  exact (ensemble.secondMoment.le_opNorm_of_le
+    (norm_mul_le_of_le (norm_mul_le_of_le hG₁ (le_refl ‖selfEnergy₁ - selfEnergy₂‖)) hG₂)).trans_eq
+    (by ring)
 
 private theorem star_scbaShift_retarded
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
@@ -270,8 +260,7 @@ theorem isSelfEnergy (side : SpectralSide) :
       energy broadening (ne_of_gt solution.broadening_pos)
   · exact solution.shift_mul_green side
   · exact solution.green_mul_shift side
-  · unfold FiniteDisorderEnsemble.scbaShift
-    noncomm_ring
+  · exact (sub_add_cancel _ _).symm
 
 /-- Finite SCBA Ward-consistency identity. The retarded and advanced self-energy difference is the
 canonical exact second-moment action applied to the Green-operator difference. -/
@@ -312,72 +301,38 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
   let C := ensemble.secondMoment
   let P := G₀ + G₀ * C G₀ * G₀
   have hγ : γ ≠ 0 := side.regulator_ne_zero (ne_of_gt solution.broadening_pos)
-  have hB : 0 ≤ B := inv_nonneg.mpr (abs_nonneg _)
   have hfree : ‖G₀‖ ≤ B :=
     norm_resolvent_spectralParameterOfRegulator_le
       ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy γ hγ
-  have hG : ‖G‖ ≤ B := by
-    simpa only [G, B, γ, spectralParameter_im] using
-      (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
-        ensemble.baseHamiltonian.1 (solution.selfEnergy side) G
-        ensemble.baseHamiltonian.2 (spectralParameter side energy broadening)
-        (by simpa only [spectralParameter_im] using hγ)
-        (by simpa only [spectralParameter_im] using
-          (solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)
-        (solution.shift_mul_green side))
-  have hdyson : G = G₀ + G₀ * C G * G := by
+  have hG : ‖G‖ ≤ B :=
+    ensemble.norm_green_le_of_scbaShift_mul_eq_one hγ
+      ((solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)
+      (solution.shift_mul_green side)
+  have hdiff : G - G₀ = G₀ * C G * G := by
+    apply sub_eq_iff_eq_add'.mpr
     have h := (solution.isSelfEnergy side).leftDyson
     rw [solution.selfEnergy_eq_secondMoment side] at h
     exact h
-  have hdiff : G - G₀ = G₀ * C G * G := by
-    nth_rw 1 [hdyson]
-    abel
+  have hinsert {X Y : H →L[ℂ] H} {x y : ℝ} (hx : ‖X‖ ≤ x) (hy : ‖Y‖ ≤ y) :
+      ‖G₀ * C X * Y‖ ≤ B * (‖C‖ * x) * y :=
+    norm_mul_le_of_le (norm_mul_le_of_le hfree (C.le_opNorm_of_le hx)) hy
   have hdiffNorm : ‖G - G₀‖ ≤ B ^ 3 * ‖C‖ := by
     rw [hdiff]
-    calc
-      _ ≤ ‖G₀‖ * (‖C‖ * ‖G‖) * ‖G‖ := by
-        exact (norm_mul₃_le).trans (by gcongr; exact C.le_opNorm G)
-      _ ≤ B * (‖C‖ * B) * B := by gcongr
-      _ = _ := by ring
+    exact (hinsert hG hG).trans_eq (by ring)
   have hrem : G - P =
       G₀ * C (G - G₀) * G + G₀ * C G₀ * (G - G₀) := by
     dsimp only [P]
-    rw [map_sub]
-    calc
-      _ = (G - G₀) - G₀ * C G₀ * G₀ := by abel
-      _ = G₀ * C G * G - G₀ * C G₀ * G₀ := by rw [hdiff]
-      _ = _ := by noncomm_ring
-  have hterm₁ : ‖G₀ * C (G - G₀) * G‖ ≤ B ^ 5 * ‖C‖ ^ 2 := by
-    calc
-      _ ≤ ‖G₀‖ * (‖C‖ * ‖G - G₀‖) * ‖G‖ := by
-        exact (norm_mul₃_le).trans (by gcongr; exact C.le_opNorm _)
-      _ ≤ B * (‖C‖ * (B ^ 3 * ‖C‖)) * B := by gcongr
-      _ = _ := by ring
-  have hterm₂ : ‖G₀ * C G₀ * (G - G₀)‖ ≤ B ^ 5 * ‖C‖ ^ 2 := by
-    calc
-      _ ≤ ‖G₀‖ * (‖C‖ * ‖G₀‖) * ‖G - G₀‖ := by
-        exact (norm_mul₃_le).trans (by gcongr; exact C.le_opNorm _)
-      _ ≤ B * (‖C‖ * B) * (B ^ 3 * ‖C‖) := by gcongr
-      _ = _ := by ring
+    rw [sub_add_eq_sub_sub, map_sub, mul_sub, sub_mul, mul_sub, sub_add_sub_cancel, hdiff]
   have hborn : ‖ensemble.averagedGreenOfRegulator energy γ - P‖ ≤
       B ^ 4 * ensemble.impurityThirdNormMoment :=
     ensemble.norm_averagedGreen_sub_bornSecondOrder_le energy γ hγ hcentered
   have hscba : ‖G - P‖ ≤ 2 * B ^ 5 * ‖C‖ ^ 2 := by
     rw [hrem]
-    calc
-      _ ≤ B ^ 5 * ‖C‖ ^ 2 + B ^ 5 * ‖C‖ ^ 2 :=
-        (norm_add_le _ _).trans (add_le_add hterm₁ hterm₂)
-      _ = _ := by ring
-  change ‖ensemble.averagedGreenOfRegulator energy γ - G‖ ≤
-    B ^ 4 * ensemble.impurityThirdNormMoment + 2 * B ^ 5 * ‖C‖ ^ 2
-  calc
-    _ = ‖(ensemble.averagedGreenOfRegulator energy γ - P) + (P - G)‖ := by
-      congr 1
-      abel
-    _ ≤ ‖ensemble.averagedGreenOfRegulator energy γ - P‖ + ‖G - P‖ := by
-      simpa only [norm_sub_rev P G] using
-        (norm_add_le (ensemble.averagedGreenOfRegulator energy γ - P) (P - G))
-    _ ≤ _ := add_le_add hborn hscba
+    exact ((norm_add_le _ _).trans
+      (add_le_add (hinsert hdiffNorm hG) (hinsert hfree hdiffNorm))).trans_eq (by ring)
+  refine le_trans ?_ (add_le_add hborn hscba)
+  simpa only [dist_eq_norm] using
+    dist_triangle_right (ensemble.averagedGreenOfRegulator energy γ) G P
 
 end FiniteSCBASolution
 
@@ -412,7 +367,7 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
       simp [D]
     rw [heq]
     exact isClosed_iInter hc
-  letI : CompleteSpace D := hclosed.isComplete.completeSpace_coe
+  let _ : CompleteSpace D := hclosed.isComplete.completeSpace_coe
   have hz : z.im ≠ 0 := by
     simpa only [z, spectralParameter_im] using
       SpectralSide.retarded.regulator_ne_zero (ne_of_gt hη)
