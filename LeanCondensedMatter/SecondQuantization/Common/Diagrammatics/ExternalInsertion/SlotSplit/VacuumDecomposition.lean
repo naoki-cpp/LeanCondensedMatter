@@ -31,6 +31,46 @@ open Combinatorics
 
 variable {ExternalLabel InternalLabel : Type*} {E N : ℕ}
 
+section Decompose
+
+variable {S T : Finset (Fin N)}
+
+/-- The external-bearing piece of a diagram whose pairing is split by the chosen interaction slots. -/
+private noncomputable def ExternalInsertionDiagram.slotSplitExternal
+    (h : T ⊆ S)
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (hd : d.pairing.IsSplit (externalInsertionSlotLegSplitting (E := E) h)) :
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N T :=
+  ExternalInsertionDiagram.ofData d.externalLabel (fun v => d.vertexLabel ⟨v.1, h v.2⟩)
+    (d.pairing.splitLeft (externalInsertionDependentSlotLegSplitting (E := E) h) hd)
+
+/-- The complementary vacuum piece as an ordinary quartic diagram. -/
+private noncomputable def ExternalInsertionDiagram.slotSplitVacuum
+    (h : T ⊆ S)
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (hd : d.pairing.IsSplit (externalInsertionSlotLegSplitting (E := E) h)) :
+    Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T) where
+  vertexLabel v := d.vertexLabel ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩
+  pairing := d.pairing.splitRight (externalInsertionDependentSlotLegSplitting (E := E) h) hd
+
+/-- Taking a split diagram apart and reassembling it returns the original diagram. -/
+private theorem ExternalInsertionDiagram.ofSlotSplit_slotSplit
+    (h : T ⊆ S)
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S)
+    (hd : d.pairing.IsSplit (externalInsertionSlotLegSplitting (E := E) h)) :
+    ExternalInsertionDiagram.ofSlotSplit h
+        (d.slotSplitExternal h hd) (d.slotSplitVacuum h hd) = d := by
+  refine ExternalInsertionDiagram.ext rfl (funext fun v => ?_) ?_
+  · by_cases hv : (v : Fin N) ∈ T
+    · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem h _ _ v hv
+    · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem h _ _ v hv
+  · simp only [ExternalInsertionDiagram.ofSlotSplit_pairing, ExternalInsertionDiagram.slotSplitExternal,
+      ExternalInsertionDiagram.slotSplitVacuum, ExternalInsertionDiagram.ofData_pairing]
+    exact congrArg Subtype.val ((PairingOn.splitEquiv
+      (externalInsertionDependentSlotLegSplitting (E := E) h)).symm_apply_apply ⟨d.pairing, hd⟩)
+
+end Decompose
+
 /-- The canonical divide between externally supported interaction slots and the remaining vacuum
 slots is respected by the ambient pairing. -/
 theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart
@@ -330,9 +370,28 @@ noncomputable def ExternalInsertionDiagram.externalSupportFiberEquiv
   right_inv p := by
     obtain ⟨⟨ext, hext⟩, vac⟩ := p
     simp only [Prod.mk.injEq]
+    have hp := (PairingOn.splitEquiv
+      (externalInsertionDependentSlotLegSplitting (E := E) h)).apply_symm_apply
+        (ext.pairing, vac.pairing)
     refine ⟨Subtype.ext ?_, ?_⟩
-    · exact ExternalInsertionDiagram.slotSplitExternal_ofSlotSplit h ext vac _
-    · exact ExternalInsertionDiagram.slotSplitVacuum_ofSlotSplit h ext vac _
+    · refine ExternalInsertionDiagram.ext rfl (funext fun v => ?_) ?_
+      · exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_mem h ext vac
+          ⟨v.1, h v.2⟩ v.2
+      · simp only [ExternalInsertionDiagram.slotSplitExternal,
+          ExternalInsertionDiagram.ofData_pairing, ExternalInsertionDiagram.ofSlotSplit_pairing]
+        exact congrArg Prod.fst hp
+    · have hl : (fun v : ↥(S \ T) =>
+          (ExternalInsertionDiagram.ofSlotSplit h ext vac).vertexLabel
+            ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩) = vac.vertexLabel := by
+        funext v
+        exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem h ext vac
+          ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ (Finset.mem_sdiff.mp v.2).2
+      simp only [ExternalInsertionDiagram.slotSplitVacuum,
+        ExternalInsertionDiagram.ofSlotSplit_pairing]
+      exact congrArg₂ (fun (q : ↥(S \ T) → InternalLabel)
+        (p : PairingOn (Σ _ : ↥(S \ T), Fin 4)) =>
+          (⟨q, p⟩ : VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)))
+        hl (congrArg Prod.snd hp)
 
 
 /-! ## Finite sums over support fibers -/
