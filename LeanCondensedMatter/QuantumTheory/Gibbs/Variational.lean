@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Inequalities.SpectralJensen
 import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
 import LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy
@@ -85,7 +86,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
   constructor
   · intro hfree
     let d := eigenvectorFamily ρ.isTraceClass.isCompact
-    obtain ⟨hqsum, hpq, hpeierls⟩ :=
+    obtain ⟨hqsum, hpq, hjensen⟩ :=
       (vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β).2.2 (by
         field_simp [hβ] at hfree
         linarith)
@@ -99,7 +100,7 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
         hpos hd_orth
       · intro v hv
         exact (Real.exp_pos _).trans_le
-          (exp_neg_beta_energy_le_gibbs_diagonal hamiltonian β v hv)
+          (spectral_jensen_exp_neg_mul hamiltonian.1 hamiltonian.2 β v hv)
       · rw [htrace.traceNorm_eq_realTrace hpos]
         exact hqsum
     -- The saturating eigenfamily spans H, so compare the normalized weights on it.
@@ -107,13 +108,11 @@ theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimension
     apply ContinuousLinearMap.coe_injective
     apply LinearMap.ext_on_range (Submodule.orthogonal_eq_bot_iff.mp hcomplete)
     intro a
-    have hdiag := congrArg Complex.ofReal (hpeierls a)
-    rw [coe_diagonalExpectationValue] at hdiag
-    have hE := (gibbs_peierls_bogoliubov_eq_iff_eigenvector
-      hamiltonian.1 hamiltonian.2 β hβ (d a) (hd_orth.1 a)).mp hdiag
+    have hE := (spectral_jensen_exp_neg_mul_eq_iff_eigenvector
+      hamiltonian.1 hamiltonian.2 β hβ (d a) (hd_orth.1 a)).mp (hjensen a)
     refine (apply_eigenvectorFamily ρ.isTraceClass.isCompact a).trans
       (Eq.trans ?_ (gibbsState_apply_eigenvector hamiltonian β hE).symm)
-    rw [hpq a, ← hpeierls a, div_eq_inv_mul, Complex.ofReal_mul, Complex.real_smul]
+    rw [hpq a, ← hjensen a, div_eq_inv_mul, Complex.ofReal_mul, Complex.real_smul]
   · intro hρ
     rw [hρ]
     exact gibbsState_helmholtzFreeEnergy_eq hamiltonian β hβ
