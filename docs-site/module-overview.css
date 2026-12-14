@@ -239,3 +239,5 @@
 .roadmap-targets article > * { max-width: 76ch; margin: 0 auto 1em; display: block; }
 .roadmap-targets article p { color: var(--text); white-space: pre-line; font: 400 1rem/1.7 var(--heading-font); }
 .roadmap-targets article pre { overflow: auto; padding: 12px; background: var(--surface-soft); }
+
+.roadmap-targets article mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: .4em; }

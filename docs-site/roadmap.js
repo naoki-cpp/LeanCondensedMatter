@@ -1,3 +1,4 @@
+import { mathJaxReady } from "./lean-math.js";
 import { loadSection } from "./roadmap-source.js";
 const repository = "https://github.com/naoki-cpp/LeanCondensedMatter/";
 
@@ -57,7 +58,14 @@ async function readNotes(body, target) {
     body.replaceChildren(element("p", "Notes unavailable. Follow the source link below."));
   }
   body.append(sourceLink(target.details));
-
+  if (!await mathJaxReady || !body.isConnected) return;
+  const original = body.cloneNode(true);
+  try {
+    await window.MathJax.typesetPromise([body]);
+  } catch {
+    window.MathJax.typesetClear?.([body]);
+    body.replaceChildren(...original.childNodes);
+  }
 }
 
 function selector(label, options) {
@@ -148,6 +156,7 @@ function mountRoadmap(section, data) {
   function route() {
     const id = new URLSearchParams(location.search).get("target");
     const target = data.targets.find(item => item.id === id);
+    window.MathJax?.typesetClear?.([detail]);
     list.hidden = heading.hidden = Boolean(id);
     detail.hidden = !id;
     document.title = (target ? target.id + " · " : "") + "Roadmap · LeanCondensedMatter";
