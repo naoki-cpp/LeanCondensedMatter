@@ -364,7 +364,6 @@ using a zero-consumer signal as grounds for changing its retention.
   `{cᵢ, cᵢ} = 0`.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber` — Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.
-- `SecondQuantization.Fermionic.externalInsertionSupport_dysonFactor_eq_standardizedAmplitude` — The local external-support factor is the standalone Dyson amplitude on the consecutive support slots.
 - `SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum` — The full Dyson-signed amplitude factors into the standalone external-support amplitude and the ordered complementary vacuum factor on strictly antitone vacuum chambers.
 - `SecondQuantization.Fermionic.externalInsertionVacuumDysonFactor_eq_shuffleOrderedData` — The complementary vacuum factor agrees with the ordered vacuum data of the support shuffle.
 - `LinearMap.bondOperator_swap` — canonical
