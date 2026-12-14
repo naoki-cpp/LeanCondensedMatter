@@ -71,14 +71,16 @@ noncomputable def continuumBornRadialGreenKernelOfRegulator
   (p : ℂ) • inversionSymmetrizedPauliGreenOperatorOfRegulator
     v m p 0 probeEnergy regulator
 
-/-- Pointwise arbitrary-regulator radial kernel decomposition into the two surviving Pauli channels. -/
+/-- Radial kernel decomposition into the two surviving Pauli channels. -/
 private theorem continuumBornRadialGreenKernelOfRegulator_eq
-    (v m probeEnergy regulator p : ℝ) :
-    continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p =
-      continuumBornRadialIntegrandOfRegulator .scalar
-          v m probeEnergy regulator p • 1 +
-        continuumBornRadialIntegrandOfRegulator .z
-          v m probeEnergy regulator p • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+    (v m probeEnergy regulator : ℝ) :
+    continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator =
+      fun p : ℝ =>
+        continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy regulator p •
+            (1 : DiracHilbert →L[ℂ] DiracHilbert) +
+          continuumBornRadialIntegrandOfRegulator .z v m probeEnergy regulator p •
+            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+  funext p
   rw [continuumBornRadialGreenKernelOfRegulator,
     inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels]
   simp [continuumBornRadialIntegrandOfRegulator, smul_add, smul_smul]
@@ -113,14 +115,7 @@ theorem continuous_continuumBornRadialIntegrandOfRegulator
 theorem continuous_continuumBornRadialGreenKernelOfRegulator
     (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     Continuous (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator) := by
-  rw [show continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator =
-      fun p : ℝ =>
-        continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy regulator p •
-            (1 : DiracHilbert →L[ℂ] DiracHilbert) +
-          continuumBornRadialIntegrandOfRegulator .z v m probeEnergy regulator p •
-            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ by
-    funext p
-    exact continuumBornRadialGreenKernelOfRegulator_eq v m probeEnergy regulator p]
+  rw [continuumBornRadialGreenKernelOfRegulator_eq]
   exact
     ((continuous_continuumBornRadialIntegrandOfRegulator
       .scalar v m probeEnergy regulator hregulator).smul continuous_const).add
@@ -166,16 +161,7 @@ theorem finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
       channel v m probeEnergy regulator hregulator).smul continuous_const).intervalIntegrable
         0 pMax
   unfold finiteCutoffContinuumBornGreenIntegralOfRegulator
-  have hkernel :
-      (fun p : ℝ => continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p) =
-        fun p : ℝ =>
-          continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy regulator p •
-              (1 : DiracHilbert →L[ℂ] DiracHilbert) +
-            continuumBornRadialIntegrandOfRegulator .z v m probeEnergy regulator p •
-              (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
-    funext p
-    exact continuumBornRadialGreenKernelOfRegulator_eq v m probeEnergy regulator p
-  rw [hkernel]
+  rw [continuumBornRadialGreenKernelOfRegulator_eq]
   rw [intervalIntegral.integral_add (hchannelOp .scalar 1)
     (hchannelOp .z ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ))]
   rw [intervalIntegral.integral_smul_const, intervalIntegral.integral_smul_const]
@@ -191,28 +177,11 @@ private theorem star_finiteCutoffContinuumBornGreenIntegralOfRegulator
       (DiracHilbert →L[ℂ] DiracHilbert) →L[ℝ]
         (DiracHilbert →L[ℂ] DiracHilbert) :=
     (starL' ℝ).toContinuousLinearMap
-  have hint :
-      IntervalIntegrable
-        (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator)
-        volume 0 pMax :=
-    (continuous_continuumBornRadialGreenKernelOfRegulator
-      v m probeEnergy regulator hregulator).intervalIntegrable 0 pMax
+  have hint := (continuous_continuumBornRadialGreenKernelOfRegulator
+    v m probeEnergy regulator hregulator).intervalIntegrable (μ := volume) 0 pMax
   unfold finiteCutoffContinuumBornGreenIntegralOfRegulator
-  calc
-    star (∫ p in (0 : ℝ)..pMax,
-        continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p) =
-        ∫ p in (0 : ℝ)..pMax,
-          star (continuumBornRadialGreenKernelOfRegulator
-            v m probeEnergy regulator p) := by
-      symm
-      simpa [adjointL] using
-        (adjointL.intervalIntegral_comp_comm hint)
-    _ = ∫ p in (0 : ℝ)..pMax,
-        continuumBornRadialGreenKernelOfRegulator v m probeEnergy (-regulator) p := by
-      apply intervalIntegral.integral_congr
-      intro p hp
-      exact star_continuumBornRadialGreenKernelOfRegulator
-        v m probeEnergy regulator p hregulator
+  simpa [adjointL, star_continuumBornRadialGreenKernelOfRegulator, hregulator] using
+    (adjointL.intervalIntegral_comp_comm hint).symm
 
 /-- Finite-cutoff coefficient of either surviving Born self-energy channel at arbitrary signed
 regulator. -/
