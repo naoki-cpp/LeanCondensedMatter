@@ -1,7 +1,9 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Factorization.SlotSplitMixedSign
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder
+import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.PairingWeight
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 
@@ -19,8 +21,8 @@ inter-sector signs. Analytic shuffle integrals are proved separately.
 
 ## Standalone Dyson factorization of external support and vacuum components
 
-The mixed atomic ordering sign and inter-sector pairing crossings cancel before
-Dyson signs and vertex couplings are split. The external-support sector first
+Vacuum event blocks have even inter-sector inversion count, and the mixed atomic
+ordering sign depends only on external times. Dyson signs and vertex couplings then split. The external-support sector first
 factors in local mixed-time pairing coordinates; increasing enumeration of
 the supported interaction slots identifies that local factor with a canonical
 standalone external-insertion amplitude. Missing ambient interaction slots
@@ -36,12 +38,12 @@ open Common
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- The actual physical mixed-time pairing evaluation splits into its standalone
-external-support and ordered-vacuum evaluations, up to the fermionic sign of
-the right-before-left inter-sector positions. The external pairing is first
+external-support and ordered-vacuum evaluations without a residual sign.
+The external pairing is first
 transported into its own mixed-time atomic order; the vacuum vertices are in
 a strictly antitone chamber. Neither kernel is assumed symmetric under
 reversal of the pair endpoints. -/
-private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti
+private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_strictAnti
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
     (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
@@ -54,7 +56,6 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
     let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
-    let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
     let localPairing : Pairing (2 * T.card + E) := ext.pairing.transport localFixed
     let d : ExternalInsertionWickDiagram Mode E n :=
       ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
@@ -67,16 +68,12 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
       (d.pairingInMixedOrder externalTime σ).evaluation
           ((d.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
           kernel =
-        (Common.Statistics.fermion.zetaInt : ℂ) ^
-          (∑ i : Fin (2 * (2 * T.card + E)),
-            ∑ j : Fin (2 * (2 * S.card)),
-              if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) *
-          (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
-              leftKernel *
-            orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
-              (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f)) := by
-  intro S order f fT localFixed mixedSplit localPairing d kernel
-    leftKernel htime
+        localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
+          leftKernel *
+        orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
+          (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) := by
+  intro S order f fT localFixed localPairing d kernel leftKernel htime
+  let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
   have hleftMono :
       StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
         mixedSplit (Sum.inl p)) :=
@@ -178,6 +175,11 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     exact Equiv.sum_comp e.symm (fun j : Fin (2 * (2 * S.card)) =>
       if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then (1 : ℕ) else 0)
   simp_rw [hinversions] at h
+  have heven := externalInsertionMixedSlotLegSplitting_inversions_mod_two T externalTime σ
+  change (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : Fin (2 * (2 * S.card)),
+    if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) % 2 = 0 at heven
+  rw [Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq Common.Statistics.fermion
+    (b := 0) heven, pow_zero, one_mul] at h
   exact h
 
 end Fermionic
@@ -295,48 +297,13 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
       externalInsertionMixedAtomicOrderSign externalTime σ *
           d.mixedPairingValue ε β externalTime σ =
         localSign * (localValue * vacuumValue) := by
-    let kernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
-      d.externalLabel externalTime d.vertexLabelSequence σ
-    let leftKernel := localKernel
-    rw [ExternalInsertionWickDiagram.mixedPairingValue_eq]
-    change
-      (((Equiv.Perm.sign
-          (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ) : ℤ) : ℂ)) *
-        (d.pairingInMixedOrder externalTime σ).evaluation
-          ((d.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
-          kernel =
-        ((Equiv.Perm.sign localFixed : ℤ) : ℂ) *
-          (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
-              leftKernel *
-            vacuumValue)
-    let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
-    let inversions : ℕ :=
-      ∑ i : Fin (2 * (2 * T.card + E)),
-        ∑ j : Fin (2 * (2 * S.card)),
-          if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0
-    have hsign :
-        (((Equiv.Perm.sign
-            (externalInsertionStandardToMixedAtomicPositionEquiv externalTime σ) : ℤ) : ℂ)) *
-          (Common.Statistics.fermion.zetaInt : ℂ) ^ inversions =
-        ((Equiv.Perm.sign localFixed : ℤ) : ℂ) := by
-      have hunits :=
-        externalInsertionMixedSplit_global_sign_mul_mixedInversionSign_eq_local
-          T externalTime σ htime
-      have h := congrArg (fun u : ℤˣ => ((u : ℤ) : ℂ)) hunits
-      simpa only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
-        Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
-        Common.Statistics.zetaInt_fermion] using h
-    have hpairingEval :
-        (d.pairingInMixedOrder externalTime σ).evaluation
-            ((d.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
-            kernel =
-          (Common.Statistics.fermion.zetaInt : ℂ) ^ inversions *
-            (localPairing.evaluation (localPairing.weight Common.Statistics.fermion)
-                leftKernel *
-              vacuumValue) :=
-      externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionInversions_mul_of_strictAnti
-        ε β T ext vac externalTime σ htime
-    rw [hpairingEval, ← mul_assoc, hsign]
+    have hs : externalInsertionMixedAtomicOrderSign externalTime σ = localSign := by
+      rw [externalInsertionMixedAtomicOrderSign_eq_of_externalTimes externalTime σ (σ ∘ fT)]
+      simp only [externalInsertionMixedAtomicOrderSign, localSign, localFixed, Equiv.Perm.sign_symm]
+    rw [hs, ExternalInsertionWickDiagram.mixedPairingValue_eq]
+    exact congrArg (fun z : ℂ => localSign * z)
+      (externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_strictAnti
+        ε β T ext vac externalTime σ htime)
   have hweight :
       (-1 : ℂ) ^ n * d.vertexWeight g =
         ((-1 : ℂ) ^ T.card * ext.vertexWeight g) *
