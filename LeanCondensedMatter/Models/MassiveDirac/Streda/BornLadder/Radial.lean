@@ -65,9 +65,8 @@ private theorem trace_directionPauli_inPlane_eq
         (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (InternalSpace.pauliCombination u) := by
     rw [inPlanePauliVertexOperator_eq_matrixOperator]
     simp [InternalSpace.pauliCombination_eq_components, sigmaX, sigmaY, u]
-  rw [hmatrix]
-  rw [← map_smul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM]
-  rw [smul_mul_assoc, Matrix.trace_smul]
+  rw [hmatrix, ← map_smul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM,
+    smul_mul_assoc, Matrix.trace_smul]
   change
     q * Matrix.trace
         (InternalSpace.pauliBasis (inPlanePauliAxis measured) *
@@ -220,24 +219,14 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
       (q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (directionPauli measured))
       (inPlanePauliVertexOperator (q • bare))
       (polarPauliOperator aA bA dA θ)]
-  have hraIntegrable : IntervalIntegrable ra volume 0 (2 * Real.pi) :=
-    hIntegrable aR aA bR bA dR dA (q • dressed)
-  have hrrIntegrable : IntervalIntegrable rr volume 0 (2 * Real.pi) :=
-    hIntegrable aR aR bR bR dR dR (q • bare)
-  have haaIntegrable : IntervalIntegrable aa volume 0 (2 * Real.pi) :=
-    hIntegrable aA aA bA bA dA dA (q • bare)
-  have hra := integral_polarPauli_directionTrace_eq
-    measured q aR aA bR bA dR dA (q • dressed)
-  have hrr := integral_polarPauli_directionTrace_eq
-    measured q aR aR bR bR dR dR (q • bare)
-  have haa := integral_polarPauli_directionTrace_eq
-    measured q aA aA bA bA dA dA (q • bare)
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral
-  rw [hbridge]
-  rw [intervalIntegral.integral_sub hraIntegrable
-    ((hrrIntegrable.add haaIntegrable).const_mul (1 / 2 : ℂ))]
-  rw [intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_add hrrIntegrable haaIntegrable, hra, hrr, haa]
+  have hrr := hIntegrable aR aR bR bR dR dR (q • bare)
+  have haa := hIntegrable aA aA bA bA dA dA (q • bare)
+  rw [hbridge, intervalIntegral.integral_sub (hIntegrable aR aA bR bA dR dA (q • dressed))
+    ((hrr.add haa).const_mul (1 / 2 : ℂ)), intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_add hrr haa]
+  dsimp only [ra, rr, aa, angularTrace]
+  simp only [integral_polarPauli_directionTrace_eq]
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
   dsimp only
   simp only [← inPlaneLadderCLM_apply, map_smul, Pi.smul_apply, smul_eq_mul]
