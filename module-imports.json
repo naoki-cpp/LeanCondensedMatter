@@ -1822,7 +1822,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
@@ -2713,8 +2713,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Scaling.Longitudinal",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Scaling/Longitudinal.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime",
-        "LeanCondensedMatter.Models.MassiveDirac.Scaling.Domain"
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime"
       ],
       "externalImportCount": 0
     },
@@ -3627,7 +3626,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum",
@@ -6749,7 +6748,7 @@
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.Moments"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.LadderNormBound",
