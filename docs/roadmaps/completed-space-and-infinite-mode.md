@@ -185,8 +185,9 @@ energy `E` evolves by the phase `exp(-i t E)`. It follows from the existing stro
 Mathlib's exponential derivative, and derivative-zero constancy using an integrating factor.
 Eigenvector expectation invariance now follows from cancellation of this phase with its conjugate.
 For completed diagonal generators, `completedDiagonalOperator_basisState` supplies the eigenvector
-hypothesis directly. This identifies occupation-basis time evolution without a finite-mode
-assumption; it does not construct the Fock lift of a general unitary mixing one-particle modes.
+hypothesis directly. This identifies occupation-basis time evolution without a finite-mode assumption. It uses diagonal
+Stone dynamics; the general fermionic unitary lift described above is a separate construction.
+Stationarity of a Gibbs density under mode-mixing dynamics would require its own invariance hypothesis.
 
 `Common.Thermal.CompletedResponse` supplies positive-switching-rate integrability of the existing
 adiabatic scalar kernel for this completed Gibbs density under real diagonal Stone dynamics.
