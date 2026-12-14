@@ -20,7 +20,10 @@ test("map labels and hit tests use the same visible child regions", () => {
   assert.ok(frame.labels.includes(left));
   const [x, y] = frame.screen(left.x, left.y);
   assert.equal(frame.target(x, y).region, left);
-  assert.equal(frame.hoverPoint(x, y), null);
+  assert.equal(frame.hoverPoint(x, y), scene.point("left"));
+  const theorem = scene.point("right");
+  assert.equal(frame.hoverPoint(...frame.pointOnScreen(theorem)), theorem);
+  assert.equal(frame.hoverPoint(0, 0), null);
   navigation.open(left, false);
   const leaf = scene.frame(navigation);
   assert.equal(leaf.target(...leaf.pointOnScreen(scene.point("left"))).point.entry.name, "left");
@@ -193,7 +196,7 @@ test("home and nested modules share layout, bundles and hit targets at every zoo
       const pos = nav.screen(region.x, region.y);
       assert.ok(pos.every((v, i) => Math.abs(v - centers[index][i]) < 1e-8));
       assert.equal(nested.target(...pos).region, region);
-      assert.equal(nested.hoverPoint(...pos), null);
+      assert.equal(nested.hoverPoint(...pos), region.points[0]);
     });
     nav.zoom(1 / 1.5, undefined, undefined, false);
     assert.equal(nav.active, null);
