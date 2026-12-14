@@ -87,26 +87,13 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
     externalInsertionSlotLegSplitting_right_strictMono_of_localOrder T externalTime σ
       (externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti
         (σ ∘ f) htime)
-  have hposLeft (p : Fin (2 * (2 * T.card + E))) :
-      mixedSplit (Sum.inl p) =
-        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap (fun e => e) fT
-            (externalInsertionMixedTimeOrderedAtomicLegEquiv
-              externalTime (σ ∘ fT) p)) := by
-    exact externalInsertionMixedSlotLegSplitting_left T externalTime σ p
-  have hposRight (q : Fin (2 * (2 * S.card))) :
-      mixedSplit (Sum.inr q) =
-        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (Sum.inr
-            (⟨(order (FiniteIndex.evenBlockEquiv 2 S.card q).1).1, Finset.mem_univ _⟩,
-              (FiniteIndex.evenBlockEquiv 2 S.card q).2)) := by
-    exact externalInsertionSlotLegSplitting_right_orderedMixedPosition
-      T externalTime σ q
   have hleft : ∀ pr : localPairing.NormalizedPair,
       kernel (mixedSplit (Sum.inl pr.1.1))
         (mixedSplit (Sum.inl pr.1.2)) = leftKernel pr.1.1 pr.1.2 := by
     intro pr
-    rw [hposLeft, hposLeft]
+    change kernel (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inl pr.1.1))
+      (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inl pr.1.2)) = _
+    rw [externalInsertionMixedSlotLegSplitting_left, externalInsertionMixedSlotLegSplitting_left]
     have hlabel : d.externalLabel = ext.externalLabel := rfl
     have hvertices :
         d.vertexLabelSequence ∘ fT =
@@ -149,9 +136,10 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_positionI
       kernel (depSplit (Sum.inr pr.1.1))
         (depSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
     intro pr
-    change kernel (mixedSplit (Sum.inr (e.symm pr.1.1)))
-      (mixedSplit (Sum.inr (e.symm pr.1.2))) = _
-    rw [hposRight, hposRight]
+    change kernel (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inr (e.symm pr.1.1)))
+      (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inr (e.symm pr.1.2))) = _
+    rw [externalInsertionSlotLegSplitting_right_orderedMixedPosition,
+      externalInsertionSlotLegSplitting_right_orderedMixedPosition]
     have hvertices :
         d.vertexLabelSequence ∘ f =
           (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) := by
