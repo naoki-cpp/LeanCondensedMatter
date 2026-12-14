@@ -14,8 +14,9 @@ All products preserve their indicated order; the scalar covariance here is bilin
 The identities require neither normalization nor linearity of those functions; physical
 expectations are a specialization.
 
-The connected product is `⟨A B⟩ω - ⟨A⟩ω ⟨B⟩ω`. Subtracting the product of
-disorder-averaged one-point expectations instead differs by their disorder covariance.
+The subtraction `⟨A B⟩ω - ⟨A⟩ω ⟨B⟩ω` precedes disorder averaging; cf. Efrat–Schwartz,
+arXiv:cond-mat/0212602, Eq. (5). Subtracting the product of disorder-averaged one-point
+expectations instead adds their disorder covariance.
 No Gaussian law, Wick factorization, linked-cluster expansion, or analytic continuation is assumed.
 -/
 
@@ -55,16 +56,9 @@ theorem averagedConnectedCorrelation_eq_connectedCorrelation_sub_disorderCovaria
       connectedCorrelation (fun X : Ω → ℂ => ensemble.average X)
         (fun ω => expectation ω A) (fun ω => expectation ω B) := by
   rw [averagedConnectedCorrelation_eq_average_sub]
-  change
-    ensemble.average (fun ω => expectation ω (A * B)) -
-        ensemble.average (fun ω => expectation ω A * expectation ω B) =
-      (ensemble.average (fun ω => expectation ω (A * B)) -
-        ensemble.average (fun ω => expectation ω A) *
-          ensemble.average (fun ω => expectation ω B)) -
-      (ensemble.average (fun ω => expectation ω A * expectation ω B) -
-        ensemble.average (fun ω => expectation ω A) *
-          ensemble.average (fun ω => expectation ω B))
-  ring
+  unfold connectedCorrelation
+  rw [sub_sub_sub_cancel_right]
+  rfl
 
 /-- A supplied configuration-wise four-leg expansion commutes with finite averaging.
 The expansion is a required hypothesis, not a consequence of the ensemble interface. -/
