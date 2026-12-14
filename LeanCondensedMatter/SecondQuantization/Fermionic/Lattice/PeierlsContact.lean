@@ -91,7 +91,7 @@ theorem boundedBondCurrent_siteCovariance
       boundedOneBodyOperator (Finsupp.matrixUnit (e x) (e y)))
     (x y : Site) :
     Φ (boundedBondCurrent ℏ q K x y) = boundedBondCurrent ℏ q K (e x) (e y) := by
-  simp only [boundedBondCurrent, LinearMap.oneParticleBondCurrent,
+  simp only [boundedBondCurrent, LinearMap.oneParticleBondCurrent_eq_smul_bondOperator,
     LinearMap.bondOperator, map_smul, map_sub, hUnit, hK]
 
 /-- The same matrix-unit relabeling transports the Peierls contact, including both
@@ -115,7 +115,7 @@ theorem boundedBondCurrent_eq_matrixUnit
       peierlsCoupling ℏ q •
         (K.amplitude x y • boundedOneBodyOperator (Finsupp.matrixUnit x y) -
           K.amplitude y x • boundedOneBodyOperator (Finsupp.matrixUnit y x)) := by
-  simp only [boundedBondCurrent, LinearMap.oneParticleBondCurrent, LinearMap.bondOperator,
+  simp only [boundedBondCurrent, LinearMap.oneParticleBondCurrent_eq_smul_bondOperator, LinearMap.bondOperator,
     map_smul, map_sub]
 
 /-- Physical real parameters automatically give a self-adjoint bounded bond current. -/

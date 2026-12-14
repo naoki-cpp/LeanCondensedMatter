@@ -89,7 +89,7 @@ representation and particle statistics. It is a bilinear specialization of the
 symmetric product, not a new algebraic operation or a claim of a source-free
 local continuity equation. For a one-body observable, form this product before
 second quantization. A spin-pumping interface flux may instead require
-`finiteBondTransport` or a regional balance law. -/
+`bondTransport` or a regional balance law. -/
 noncomputable abbrev conventionalCurrent : 𝒜 →ₗ[ℂ] 𝒜 →ₗ[ℂ] 𝒜 :=
   LinearMap.symmetrizedProduct (K := ℂ)
 
@@ -189,29 +189,30 @@ It is a conventional transport term, not the proper current or a unique local
 current density. A physical bond interpretation requires orthogonal self-adjoint
 site projections, a self-adjoint Hamiltonian and observable, and locality of the
 observable with respect to the projections. The algebraic definition needs none
-of these hypotheses. -/
-noncomputable def finiteBondTransport
-    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) : 𝒜 :=
+of these hypotheses. The scalar coefficient is independent of the representation;
+physical time evolution uses `heisenbergScale ℏ`. -/
+noncomputable def bondTransport
+    (c : ℂ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) : 𝒜 :=
   LinearMap.symmetrizedProduct (K := ℂ)
-    (heisenbergScale ℏ • (P x * h * P y - P y * h * P x)) m
+    (c • (P x * h * P y - P y * h * P x)) m
 
 /-- Reversing the bond reverses its transported flux. -/
-theorem finiteBondTransport_swap
-    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) :
-    finiteBondTransport ℏ h m P y x = -finiteBondTransport ℏ h m P x y := by
-  unfold finiteBondTransport
+theorem bondTransport_swap
+    (c : ℂ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) :
+    bondTransport c h m P y x = -bondTransport c h m P x y := by
+  unfold bondTransport
   rw [← neg_sub (P x * h * P y) (P y * h * P x), smul_neg]
   exact ((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m).map_neg _
 
 /-- The sum of outgoing bond terms is the negative of the current influx
 in Go et al. (2020), Appendix F, Eq. (F6), with spin replaced by any observable.
 The partition hypothesis is only an algebraic resolution of the identity. -/
-theorem sum_finiteBondTransport_eq_neg_influx [Fintype Site]
+theorem sum_bondTransport_eq_neg_influx [Fintype Site]
     (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
     (hP : ∑ y : Site, P y = 1) (x : Site) :
-    (∑ y : Site, finiteBondTransport ℏ h m P x y) =
+    (∑ y : Site, bondTransport (heisenbergScale ℏ) h m P x y) =
       -LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h (P x)) m := by
-  unfold finiteBondTransport
+  unfold bondTransport
   simp only [LinearMap.symmetrizedProduct_comm (K := ℂ) _ m, ← map_sum, ← Finset.smul_sum,
     Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hP, mul_one, one_mul,
     heisenbergDerivation_apply, LieRing.of_associative_ring_bracket, ← map_neg, ← smul_neg, neg_sub]
@@ -226,10 +227,10 @@ theorem heisenbergDerivation_localized_add_sum_bondTransport [Fintype Site]
     (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
     (hP : ∑ y : Site, P y = 1) (x : Site) :
     heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) (P x) m) +
-      ∑ y : Site, finiteBondTransport ℏ h m P x y =
+      ∑ y : Site, bondTransport (heisenbergScale ℏ) h m P x y =
       LinearMap.symmetrizedProduct (K := ℂ) (P x) (heisenbergDerivation ℏ h m) := by
   rw [heisenbergDerivation_symmetrizedProduct,
-    sum_finiteBondTransport_eq_neg_influx ℏ h m P hP x, ← sub_eq_add_neg, add_sub_cancel_left]
+    sum_bondTransport_eq_neg_influx ℏ h m P hP x, ← sub_eq_add_neg, add_sub_cancel_left]
 
 end FiniteSites
 

@@ -290,6 +290,30 @@ noncomputable def bondOperator (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (
     (Site →₀ R) →ₗ[R] (Site →₀ R) :=
   K.amplitude x y • Finsupp.matrixUnit x y - K.amplitude y x • Finsupp.matrixUnit y x
 
+/-- The coordinate bond operator is the antisymmetric pair of site-projected
+Hamiltonian terms. No finite-site or locality assumption is needed. -/
+theorem bondOperator_eq_projected (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :
+    K.bondOperator x y =
+      Finsupp.matrixUnit x x * K * Finsupp.matrixUnit y y -
+        Finsupp.matrixUnit y y * K * Finsupp.matrixUnit x x := by
+  classical
+  have h (a b : Site) :
+      (Finsupp.matrixUnit a a : (Site →₀ R) →ₗ[R] (Site →₀ R)) * K *
+        Finsupp.matrixUnit b b = K.amplitude a b • Finsupp.matrixUnit a b := by
+    apply LinearMap.ext
+    intro v
+    change Finsupp.single a (K (Finsupp.single b (v b)) a) =
+      K.amplitude a b • Finsupp.single a (v b)
+    have hs : Finsupp.single b (v b) = (v b) • Finsupp.single b (1 : R) := by
+      ext z
+      by_cases hz : b = z <;> simp [Finsupp.single_apply, hz]
+    rw [hs, map_smul]
+    ext z
+    by_cases hz : a = z <;>
+      simp [Finsupp.single_apply, Finsupp.smul_apply, smul_eq_mul, hz, mul_comm]
+  rw [h x y, h y x]
+  rfl
+
 /-- Reversing the bond orientation negates the one-particle bond operator. -/
 theorem bondOperator_swap (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :
     K.bondOperator y x = -K.bondOperator x y := by

@@ -813,11 +813,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.ConservationLaw.dipoleDerivative_add_smul_one` — Identifies the exact operator shift of the dipole derivative with the displaced total source before applying any measurement.
 - `QuantumTheory.ConservationLaw.dipoleDerivative_eq_current` — Requires a differential current representation to identify the dipole derivative with the current on an exact differential.
 - `QuantumTheory.ConservationLaw.dipoleDerivative_eq_transport_add_sourceMoment` — Names the conventional transport and the source moment of the dipole derivative separately, without assuming local conservation or origin invariance.
-- `QuantumTheory.ConservationLaw.finiteBondTransport_swap` — Expresses bond reversal antisymmetry independently of any completeness or orthogonality assumptions on sites.
+- `QuantumTheory.ConservationLaw.bondTransport_swap` — Expresses bond reversal antisymmetry independently of any completeness or orthogonality assumptions on sites.
 - `QuantumTheory.ConservationLaw.heisenbergDerivation_apply` — Normalizes the Heisenberg generator on an observable to the scaled commutator with the Hamiltonian.
 - `QuantumTheory.ConservationLaw.heisenbergDerivation_localized_add_sum_bondTransport` — Gives the finite-site continuity equation with a localized source, including torque from hopping.
 - `QuantumTheory.ConservationLaw.map_heisenbergDerivation` — Intertwines the Heisenberg generators under Lie homomorphisms without requiring preservation of associative products.
-- `QuantumTheory.ConservationLaw.sum_finiteBondTransport_eq_neg_influx` — Fixes the outgoing sign relative to current influx using only a resolution of the identity.
+- `QuantumTheory.ConservationLaw.sum_bondTransport_eq_neg_influx` — Fixes the outgoing sign relative to current influx using only a resolution of the identity.
 - `QuantumTheory.LinearResponse.adiabaticCosineSource_at_observation` — The cosine quadrature is normalized to unit drive at the observation time.
 - `QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_zero_frequency` — The zero-frequency transform identifies the damped causal integral without assuming a limit as the switching rate vanishes.
 - `QuantumTheory.LinearResponse.adiabaticFrequencyPhase_eq_cosine_add_I_sine` — The complex phase determines both real source quadratures with their relative sign and delayed time argument.
