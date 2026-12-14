@@ -56,13 +56,9 @@ theorem FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero
     (i j : ι) (h : size i = 0 ∨ size j = 0) :
     shuffle.blockInversionCount i j = 0 := by
   classical
-  by_cases hij : i = j
-  · subst j
-    exact shuffle.blockInversionCount_self i
-  · rw [shuffle.blockInversionCount_of_ne hij]
-    rcases h with hi | hj
-    · simp [hi]
-    · simp [hj]
+  rcases h with hi | hj
+  · simp [FamilySlotShuffleTo.blockInversionCount, hi]
+  · simp [FamilySlotShuffleTo.blockInversionCount, hj]
 
 /-- The actual ambient positions occupied by one block of a finite-family
 shuffle. This set is independent of how the block's local slots are named. -/
@@ -109,17 +105,6 @@ theorem FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet
   · rw [σ.blockInversionCount_eq_sum_blockSlotSet hij,
       τ.blockInversionCount_eq_sum_blockSlotSet (e.injective.ne hij),
       hset i, hset j]
-
-/-- Casting the ambient finite slot count preserves the number of
-inversions between any two distinct blocks, since the cast preserves
-the ambient linear order. -/
-theorem FamilySlotShuffleTo.castTotalEquiv_blockInversionCount
-    {size : ι → ℕ} {m n : ℕ}
-    (shuffle : FamilySlotShuffleTo size m) (h : m = n) (i j : ι) :
-    ((FamilySlotShuffleTo.castTotalEquiv h) shuffle).blockInversionCount i j =
-      shuffle.blockInversionCount i j := by
-  cases h
-  rfl
 
 /-- Total inter-block inversion count relative to an explicit ordering of the blocks.
 
@@ -175,11 +160,8 @@ theorem FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount
     (order : ι ≃ Fin (Fintype.card ι)) :
     ((FamilySlotShuffleTo.castTotalEquiv h) shuffle).orderedBlockInversionCount order =
       shuffle.orderedBlockInversionCount order := by
-  classical
-  unfold FamilySlotShuffleTo.orderedBlockInversionCount
-  apply Finset.sum_congr rfl
-  intro p _
-  rw [shuffle.castTotalEquiv_blockInversionCount h p.1 p.2]
+  cases h
+  rfl
 
 /-- Pointwise modular agreement of inter-block inversion counts transports to the total ordered
 inter-block inversion count for the same block order. -/

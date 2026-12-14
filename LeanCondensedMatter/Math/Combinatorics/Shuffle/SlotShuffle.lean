@@ -194,36 +194,6 @@ private def rightEquiv {m n : ℕ} (σ : SlotShuffle m n) :
     ((Equiv.optionCongr ((Equiv.sumComm (Fin n) (Fin m)).trans σ.slotEquiv)).trans
       ((finSuccEquiv (m + n)).symm.trans (finCongr (by omega))))
 
-@[simp]
-private theorem leftSlot_leftEquiv_zero {m n : ℕ} (σ : SlotShuffle m n) :
-    leftEquiv σ (.inl 0) = 0 := by
-  simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
-
-@[simp]
-private theorem leftSlot_leftEquiv_succ {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
-    leftEquiv σ (.inl i.succ) = Fin.cast (by lia) (σ.slotEquiv (.inl i)).succ := by
-  simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
-
-@[simp]
-private theorem rightSlot_leftEquiv {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
-    leftEquiv σ (.inr j) = Fin.cast (by lia) (σ.slotEquiv (.inr j)).succ := by
-  simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
-
-@[simp]
-private theorem leftSlot_rightEquiv {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
-    rightEquiv σ (.inl i) = Fin.cast (by lia) (σ.slotEquiv (.inl i)).succ := by
-  simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
-
-@[simp]
-private theorem rightSlot_rightEquiv_zero {m n : ℕ} (σ : SlotShuffle m n) :
-    rightEquiv σ (.inr 0) = 0 := by
-  simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
-
-@[simp]
-private theorem rightSlot_rightEquiv_succ {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
-    rightEquiv σ (.inr j.succ) = Fin.cast (by lia) (σ.slotEquiv (.inr j)).succ := by
-  simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
-
 /-- Adjoin the outermost left slot to an ambient shuffle. -/
 def consLeft {m n : ℕ} (σ : SlotShuffle m n) : SlotShuffle (m + 1) n where
   slotEquiv := leftEquiv σ
@@ -231,64 +201,56 @@ def consLeft {m n : ℕ} (σ : SlotShuffle m n) : SlotShuffle (m + 1) n where
     rw [← Fin.cons_self_tail (fun i => leftEquiv σ (.inl i)), Fin.strictMono_cons]
     constructor
     · intro j
-      simp only [Fin.tail, leftSlot_leftEquiv_zero, leftSlot_leftEquiv_succ]
-      change 0 < (σ.slotEquiv (.inl j)).val + 1
-      omega
+      simp [Fin.tail, leftEquiv, leftStep, Equiv.sumCongr_apply, Fin.lt_def]
     · intro i j hij
-      simp only [Fin.tail, leftSlot_leftEquiv_succ]
-      exact Fin.cast_strictMono _ (Fin.strictMono_succ (σ.strictMonoLeft hij))
+      simpa [Fin.tail, leftEquiv, leftStep, Equiv.sumCongr_apply] using σ.strictMonoLeft hij
   strictMonoRight := by
     intro i j hij
-    simp only [rightSlot_leftEquiv]
-    exact Fin.cast_strictMono _ (Fin.strictMono_succ (σ.strictMonoRight hij))
+    simpa [leftEquiv, leftStep, Equiv.sumCongr_apply] using σ.strictMonoRight hij
 
 /-- Adjoin the outermost right slot to an ambient shuffle. -/
 def consRight {m n : ℕ} (σ : SlotShuffle m n) : SlotShuffle m (n + 1) where
   slotEquiv := rightEquiv σ
   strictMonoLeft := by
     intro i j hij
-    simp only [leftSlot_rightEquiv]
-    exact Fin.cast_strictMono _ (Fin.strictMono_succ (σ.strictMonoLeft hij))
+    simpa [rightEquiv, leftStep, Equiv.sumCongr_apply] using σ.strictMonoLeft hij
   strictMonoRight := by
     rw [← Fin.cons_self_tail (fun j => rightEquiv σ (.inr j)), Fin.strictMono_cons]
     constructor
     · intro j
-      simp only [Fin.tail, rightSlot_rightEquiv_zero, rightSlot_rightEquiv_succ]
-      change 0 < (σ.slotEquiv (.inr j)).val + 1
-      omega
+      simp [Fin.tail, rightEquiv, leftStep, Equiv.sumCongr_apply]
     · intro i j hij
-      simp only [Fin.tail, rightSlot_rightEquiv_succ]
-      exact Fin.cast_strictMono _ (Fin.strictMono_succ (σ.strictMonoRight hij))
+      simpa [Fin.tail, rightEquiv, leftStep, Equiv.sumCongr_apply] using σ.strictMonoRight hij
 
 @[simp]
 theorem leftSlot_consLeft_zero {m n : ℕ} (σ : SlotShuffle m n) :
     (consLeft σ).slotEquiv (.inl 0) = 0 := by
-  exact leftSlot_leftEquiv_zero σ
+  simp [consLeft, leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem leftSlot_consLeft_succ {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
     (consLeft σ).slotEquiv (.inl i.succ) = Fin.cast (by lia) (σ.slotEquiv (.inl i)).succ := by
-  exact leftSlot_leftEquiv_succ σ i
+  simp [consLeft, leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem rightSlot_consLeft {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
     (consLeft σ).slotEquiv (.inr j) = Fin.cast (by lia) (σ.slotEquiv (.inr j)).succ := by
-  exact rightSlot_leftEquiv σ j
+  simp [consLeft, leftEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem leftSlot_consRight {m n : ℕ} (σ : SlotShuffle m n) (i : Fin m) :
     (consRight σ).slotEquiv (.inl i) = Fin.cast (by lia) (σ.slotEquiv (.inl i)).succ := by
-  exact leftSlot_rightEquiv σ i
+  simp [consRight, rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem rightSlot_consRight_zero {m n : ℕ} (σ : SlotShuffle m n) :
     (consRight σ).slotEquiv (.inr 0) = 0 := by
-  exact rightSlot_rightEquiv_zero σ
+  simp [consRight, rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 @[simp]
 theorem rightSlot_consRight_succ {m n : ℕ} (σ : SlotShuffle m n) (j : Fin n) :
     (consRight σ).slotEquiv (.inr j.succ) = Fin.cast (by lia) (σ.slotEquiv (.inr j)).succ := by
-  exact rightSlot_rightEquiv_succ σ j
+  simp [consRight, rightEquiv, leftStep, Equiv.sumCongr_apply]
 
 /-- A shuffle with both families nonempty is determined by its outermost slot and tail. -/
 noncomputable def outerEquiv (m n : ℕ) :
