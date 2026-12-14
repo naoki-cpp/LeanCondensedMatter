@@ -7,12 +7,11 @@ import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
-/-! # Static perturbations between energy eigenvectors
+/-! # Transitions between energy eigenvectors and static perturbations
 
-The actual operator Dyson variation reduces to the oscillatory phase integral using two
-free eigenvector equations. A single sinc-squared kernel includes the resonant t² growth.
-All statements are at fixed finite time; no golden-rule
-long-time limit or continuum density of states is asserted.
+The first Dyson matrix element keeps the time-dependent perturbation inside its
+phase integral. For a static perturbation a single sinc-squared kernel includes
+resonant t² growth. No long-time or continuum limit is asserted.
 -/
 namespace QuantumTheory.LinearResponse
 open Filter Set
@@ -21,38 +20,29 @@ noncomputable section
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (system : BoundedFreeSystem H)
 
-/-- A static perturbation's first Dyson matrix element is its bare matrix element times
-the finite-time phase integral. No complete basis or state probabilities are needed. -/
-theorem staticTransitionFirstVariation_eq_timeIntegral
+/-- Interaction-picture amplitude (Kruczenski, QMII §9.2, Eq. 9.28). The two eigenvector
+equations fix the phase without a complete eigenbasis or state probabilities. -/
+theorem inner_timeDependentPropagatorFirstVariation_of_eigenvectors
     (initial final : H) (energyInitial energyFinal : ℝ)
     (hinitial : system.hamiltonian.1 initial = (energyInitial : ℂ) • initial)
     (hfinal : system.hamiltonian.1 final = (energyFinal : ℂ) • final)
-    (V : H →L[ℂ] H) (time : ℝ) :
+    (V : ℝ → H →L[ℂ] H) (time : ℝ)
+    (hV : IntervalIntegrable (timeDependentInteractionPerturbation (freePropagatorGroup system) V)
+      MeasureTheory.volume 0 time) :
     inner ℂ final
-        (timeDependentPropagatorFirstVariation (freePropagatorGroup system) system.hbar
-          (fun _ => V) time initial) =
-      (-(Complex.I / (system.hbar : ℂ))) *
-        OscillatoryIntegral.timeIntegral ((energyFinal - energyInitial) / system.hbar) time *
-          inner ℂ final (V initial) := by
-  let matrixElement : (H →L[ℂ] H) →L[ℂ] ℂ :=
-    (innerSL ℂ final).comp (ContinuousLinearMap.apply ℂ H initial)
-  have hint := matrixElement.intervalIntegral_comp_comm
-    ((continuous_heisenbergEvolution system V).intervalIntegrable
-      (μ := MeasureTheory.volume) (a := 0) (b := time))
-  change inner ℂ final ((-(Complex.I / (system.hbar : ℂ))) •
-    ((∫ s in (0 : ℝ)..time,
-      heisenbergEvolution (freePropagatorGroup system) s V) initial)) = _
-  rw [inner_smul_right]
-  change (-(Complex.I / (system.hbar : ℂ))) *
-    matrixElement (∫ s in (0 : ℝ)..time,
-      heisenbergEvolution (freePropagatorGroup system) s V) = _
-  rw [← hint]
-  change _ * (∫ s in (0 : ℝ)..time,
-    inner ℂ final (heisenbergEvolution (freePropagatorGroup system) s V initial)) = _
-  simp_rw [inner_heisenbergEvolution_of_eigenvectors system initial final
-    energyInitial energyFinal hinitial hfinal V, mul_div_right_comm]
-  rw [intervalIntegral.integral_mul_const, ← mul_assoc]
-  rfl
+        (timeDependentPropagatorFirstVariation (freePropagatorGroup system) system.hbar V time initial) =
+      -(Complex.I / (system.hbar : ℂ)) * ∫ s in (0 : ℝ)..time,
+        Complex.exp (Complex.I * ((((energyFinal - energyInitial) / system.hbar) * s : ℝ) : ℂ)) *
+          inner ℂ final (V s initial) := by
+  let L := (innerSL ℂ final).comp (ContinuousLinearMap.apply ℂ H initial)
+  change L (timeDependentPropagatorFirstVariation _ _ _ _) = _
+  rw [timeDependentPropagatorFirstVariation, map_smul, smul_eq_mul, ← L.intervalIntegral_comp_comm hV]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro s _
+  simpa only [mul_div_right_comm] using!
+    inner_heisenbergEvolution_of_eigenvectors system initial final
+      energyInitial energyFinal hinitial hfinal (V s) s
 
 /-- The squared first variation uses the continuous sinc kernel, including at zero gap.
 The identity needs neither normalized states nor a self-adjoint perturbation. -/
@@ -66,8 +56,12 @@ theorem norm_staticTransitionFirstVariation_sq
           (fun _ => V) time initial)‖ ^ 2 =
       (‖inner ℂ final (V initial)‖ ^ 2 / system.hbar ^ 2) *
         (time ^ 2 * Real.sinc (((energyFinal - energyInitial) / system.hbar) * time / 2) ^ 2) := by
-  rw [staticTransitionFirstVariation_eq_timeIntegral system initial final
-    energyInitial energyFinal hinitial hfinal V time]
+  rw [inner_timeDependentPropagatorFirstVariation_of_eigenvectors system initial final
+    energyInitial energyFinal hinitial hfinal (fun _ => V) time
+    ((continuous_heisenbergEvolution system V).intervalIntegrable 0 time),
+    intervalIntegral.integral_mul_const]
+  change ‖_ * (OscillatoryIntegral.timeIntegral ((energyFinal - energyInitial) / system.hbar) time *
+    inner ℂ final (V initial))‖ ^ 2 = _
   simp only [norm_mul, norm_neg, norm_div, Complex.norm_I, Complex.norm_real,
     Real.norm_eq_abs, mul_pow, div_pow, one_pow, sq_abs, OscillatoryIntegral.norm_timeIntegral_sq]
   ring
