@@ -374,10 +374,12 @@ The remaining steps are recorded in [the scattering-theory roadmap](../roadmaps/
 
 ## Scalar-impurity T-matrix ownership
 
-MassiveDirac.Disorder.TMatrix.ScalarImpurity owns the scalar-impurity parameters, unit-guarded
-T-matrix and self-energy algebra, and the quadratic small-strength remainder for a supplied
-2×2 Green loop. The dimension-independent T-matrix norm bound lives in
-Transport.Disorder.TMatrix.
+`Transport.Disorder.TMatrix` owns the single-impurity scattering equation, norm bound and
+quadratic small-strength remainder at a fixed Green loop.
+`MassiveDirac.Disorder.TMatrix.ScalarImpurity` uses the approximation `Σ_T = n_imp T` and
+separates the mean potential `n_imp v_imp I`, the quadratic term `n_imp v_imp² G` and the
+exact residual `n_imp v_imp² G² T`. This specializes [Onoda et al., Eqs. (12)–(13)](https://arxiv.org/pdf/cond-mat/0605580#page=2)
+to a supplied 2×2 loop, without solving the coupled Dyson equation (5).
 
 MassiveDirac.Disorder.TMatrix.BornDysonLoop owns the finite-cutoff Born-Dyson loop at the
 spatial origin, its zero-disorder clean-loop identity, and the Born self-energy coefficient
