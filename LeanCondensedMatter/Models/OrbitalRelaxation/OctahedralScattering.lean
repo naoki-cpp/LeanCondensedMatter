@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.Geometry.FiniteAngularKernel
 import LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure
-import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -11,7 +10,8 @@ set_option linter.style.header false
 # A concrete dot-product scattering kernel on six Cartesian directions
 
 This finite angular-scattering benchmark uses the six unit directions
-`±e₁, ±e₂, ±e₃`, with transition weights `W(p · q)`.
+`±e₁, ±e₂, ±e₃`, indexed by axis and sign, with transition weights `W(p · q)`.
+These are the regular octahedron nodes (Hardin–Sloane, *Spherical Designs*, N = 6).
 Their dot products are in `{-1, 0, 1}`. Exact finite sums establish the
 zeroth-, first-, and second-moment equations of `AngularKernelMoments`
 *without assuming* those equations.
@@ -30,59 +30,36 @@ open FiniteAngularKernel
 
 open scoped BigOperators
 
-private abbrev octahedralIndex : Fin 6 ≃ Fin 3 × Fin 2 :=
-  (finProdFinEquiv : Fin 3 × Fin 2 ≃ Fin 6).symm
-
-/-- The six signed Cartesian unit vectors in three dimensions. -/
-def octahedralDirection (p : Fin 6) : Fin 3 → ℝ :=
-  signedAxisDirection (octahedralIndex p)
-
-/-- The cosine of the scattering angle between two of the six directions. -/
-def octahedralCosine (p q : Fin 6) : ℝ :=
-  signedAxisCosine (octahedralIndex p) (octahedralIndex q)
-
-/-- An isotropic (dot-product) kernel restricted to the six-direction grid.
-No smoothness of the sampled function `W` is required. -/
-def octahedralKernel (W : ℝ → ℝ) (p q : Fin 6) : ℝ :=
-  W (octahedralCosine p q)
-
 /-- Degree-two Legendre polynomial on the cosine of the scattering angle. -/
 noncomputable def legendreP2 (μ : ℝ) : ℝ := (3 * μ ^ 2 - 1) / 2
 
-private theorem octahedral_sum_kernel (W : ℝ → ℝ) (p : Fin 6) :
-    ∑ q, octahedralKernel W p q = W 1 + W (-1) + 4 * W 0 := by
-  simpa only [octahedralKernel, octahedralCosine, ← Equiv.sum_comp octahedralIndex,
-    Fintype.card_fin, Nat.cast_ofNat,
-    show (2 : ℝ) * 3 - 2 = 4 by norm_num] using signedAxis_total_moment W (octahedralIndex p)
+private theorem octahedral_sum_kernel (W : ℝ → ℝ) (p : Fin 3 × Fin 2) :
+    ∑ q, W (signedAxisCosine p q) = W 1 + W (-1) + 4 * W 0 := by
+  simpa only [Fintype.card_fin, Nat.cast_ofNat, show (2 : ℝ) * 3 - 2 = 4 by norm_num]
+    using signedAxis_total_moment W p
 
 /-- The octahedral dot-product kernel automatically satisfies the moments
 needed for first and diagonal second angular modes. Only the three sampled
 values of `W` need to be nonnegative. -/
 noncomputable def octahedralMoments (W : ℝ → ℝ)
     (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0) :
-    AngularKernelMoments (Fin 6) where
-  direction := octahedralDirection
-  unit_direction p := signedAxis_unit (octahedralIndex p)
-  kernel := octahedralKernel W
+    AngularKernelMoments (Fin 3 × Fin 2) where
+  direction := signedAxisDirection
+  unit_direction := signedAxis_unit
+  kernel p q := W (signedAxisCosine p q)
   kernel_nonneg := by
     intro p q
-    simp only [octahedralKernel, octahedralCosine, signedAxisCosine_eq]
+    simp only [signedAxisCosine_eq]
     split_ifs <;> assumption
   totalRate := W 1 + W (-1) + 4 * W 0
   firstCoefficient := W 1 - W (-1)
   secondCoefficient := W 1 + W (-1) - 2 * W 0
   total_moment := octahedral_sum_kernel W
-  first_moment := by
-    intro p i
-    simpa only [octahedralKernel, octahedralCosine, octahedralDirection,
-      ← Equiv.sum_comp octahedralIndex] using
-      signedAxis_first_moment W (octahedralIndex p) i
+  first_moment := signedAxis_first_moment W
   second_moment := by
     intro p i j
     rw [show (W 1 + W (-1) + 4 * W 0 - (W 1 + W (-1) - 2 * W 0)) / 3 = 2 * W 0 by ring]
-    simpa only [octahedralKernel, octahedralCosine, octahedralDirection,
-      ← Equiv.sum_comp octahedralIndex] using
-      signedAxis_second_moment W (octahedralIndex p) i j
+    exact signedAxis_second_moment W p i j
 
 /-- The momentum loss rate `I₁` (collision eigenvalue `-I₁`), derived
 from the scattering kernel at backward and orthogonal scattering angles. -/
@@ -107,34 +84,36 @@ angular loss sum. This does not identify the finite sum with a continuous
 angular integral over the sphere. -/
 theorem octahedral_degreeTwoRate_eq_legendre (W : ℝ → ℝ)
     (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0)
-    (p : Fin 6) :
+    (p : Fin 3 × Fin 2) :
     (octahedralMoments W hplus hminus horth).degreeTwoRate =
-      ∑ q : Fin 6, octahedralKernel W p q *
-        (1 - legendreP2 (octahedralCosine p q)) := by
-  rw [octahedral_degreeTwoRate]
-  change 6 * W 0 = ∑ q, octahedralKernel (fun μ => W μ * (1 - legendreP2 μ)) p q
-  rw [octahedral_sum_kernel]
+      ∑ q : Fin 3 × Fin 2, W (signedAxisCosine p q) *
+        (1 - legendreP2 (signedAxisCosine p q)) := by
+  rw [octahedral_degreeTwoRate, octahedral_sum_kernel (fun μ => W μ * (1 - legendreP2 μ)) p]
   norm_num [legendreP2]
   ring
 
 /-- The finite transport-weighted sum equals the momentum loss rate `I₁`. -/
 theorem octahedral_momentumRate_eq_transport (W : ℝ → ℝ)
     (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0)
-    (p : Fin 6) :
+    (p : Fin 3 × Fin 2) :
     (octahedralMoments W hplus hminus horth).momentumRate =
-      ∑ q : Fin 6, octahedralKernel W p q * (1 - octahedralCosine p q) := by
-  rw [octahedral_momentumRate]
-  change 2 * W (-1) + 4 * W 0 = ∑ q, octahedralKernel (fun μ => W μ * (1 - μ)) p q
-  rw [octahedral_sum_kernel]
+      ∑ q : Fin 3 × Fin 2, W (signedAxisCosine p q) * (1 - signedAxisCosine p q) := by
+  rw [octahedral_momentumRate, octahedral_sum_kernel (fun μ => W μ * (1 - μ)) p]
   norm_num
   ring
 
-/-- A diagonal degree-two mode is nonzero on the octahedral grid. -/
-theorem octahedral_quadrupole_nonzero :
-    ∃ p : Fin 6, quadrupoleMode octahedralDirection 0 0 p ≠ 0 := by
-  refine ⟨0, ?_⟩
-  change (1 : ℝ) * 1 - (if (0 : Fin 3) = 0 then 1 / 3 else 0) ≠ 0
-  norm_num
+/-- On the signed axes, precisely the diagonal Cartesian quadrupoles are visible. -/
+theorem octahedral_quadrupole_nonzero_iff (i j : Fin 3) :
+    (∃ p : Fin 3 × Fin 2, quadrupoleMode signedAxisDirection i j p ≠ 0) ↔ i = j := by
+  constructor
+  · rintro ⟨⟨a, s⟩, h⟩
+    by_contra hij
+    by_cases hi : a = i
+    · subst a
+      simp [quadrupoleMode, signedAxisDirection, hij] at h
+    · simp [quadrupoleMode, signedAxisDirection, hi, hij] at h
+  · rintro rfl
+    exact ⟨(i, 0), by norm_num [quadrupoleMode, signedAxisDirection]⟩
 
 /-- Strictly positive orthogonal scattering gives a positive quadrupole
 relaxation rate, hence a finite positive `τ₂ = (6 W(0))⁻¹`. -/
@@ -149,9 +128,9 @@ quasistationary kinetics uses the mode time `τ₂ = (6 W(0))⁻¹`.
 The closure hypothesis itself is not derived from this scattering kernel. -/
 theorem octahedral_polarization_eq_exp (W : ℝ → ℝ)
     (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 ≤ W 0)
-    {axis : Fin 3} {ℏ c₁ c₂ r : ℝ}
+    {axis i : Fin 3} {ℏ c₁ c₂ r : ℝ}
     (closure : QuasistationaryOrbitalKineticClosure
-      (octahedralMoments W hplus hminus horth) axis 0 0 ℏ c₁ c₂ r)
+      (octahedralMoments W hplus hminus horth) axis i i ℏ c₁ c₂ r)
     (t : ℝ) :
     closure.polarization t =
       closure.polarization 0 *
