@@ -62,24 +62,6 @@ private theorem cycleKernelWeight_finRotate [CommSemiring R] {n : ℕ}
 
 variable [Fintype ι]
 
-private noncomputable def assignmentSingleCycleContributionOne [CommSemiring R]
-    (K : Matrix ι ι R) (m : ℕ) : R :=
-  ∑ x : Fin m → ι,
-    singleCycleContribution (1 : R) (fun a b : Fin m => K (x a) (x b)) Finset.univ
-
-private theorem sum_singleCycleContribution_assignments_eq_pow_mul_assignmentSingleCycleContributionOne
-    [CommSemiring R] (ζ : R) (K : Matrix ι ι R) (m : ℕ) :
-    (∑ x : Fin m → ι,
-      singleCycleContribution ζ (fun a b : Fin m => K (x a) (x b)) Finset.univ) =
-      ζ ^ (m - 1) * assignmentSingleCycleContributionOne K m := by
-  classical
-  rw [assignmentSingleCycleContributionOne, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  simpa only [Finset.card_univ, Fintype.card_fin] using
-    singleCycleContribution_factor_exchangeWeight ζ
-      (fun a b : Fin m => K (x a) (x b)) Finset.univ
-
 private noncomputable def cycleAssignmentKernelSum [CommSemiring R]
     (K : Matrix ι ι R) {m : ℕ} (σ : Equiv.Perm (Fin m)) : R :=
   ∑ x : Fin m → ι, ∏ a : Fin m, K (x a) (x (σ a))
@@ -203,31 +185,6 @@ private theorem fullCycle_card_one :
       uniq := fun σ => Subsingleton.elim σ defaultCycle }
   exact Fintype.card_unique
 
-private theorem assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum [CommSemiring R]
-    (K : Matrix ι ι R) (m : ℕ) (hm : 0 < m) :
-    assignmentSingleCycleContributionOne K m =
-      ∑ σ : {σ : Equiv.Perm (Fin m) // σ.IsCycleOn (Set.univ : Set (Fin m))},
-        cycleAssignmentKernelSum K σ.1 := by
-  classical
-  letI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
-  rw [assignmentSingleCycleContributionOne]
-  simp_rw [singleCycleContribution_univ_eq_sum_isCycleOn, one_pow, one_mul]
-  rw [Finset.sum_comm]
-  rfl
-
-private theorem assignmentSingleCycleContributionOne_eq_factorial_mul_trace [CommSemiring R] [DecidableEq ι]
-    (K : Matrix ι ι R) (m : ℕ) (hm : 0 < m) :
-    assignmentSingleCycleContributionOne K m =
-      (Nat.factorial (m - 1) : R) * Matrix.trace (K ^ m) := by
-  cases m with
-  | zero => omega
-  | succ m =>
-      rw [assignmentSingleCycleContributionOne_eq_sum_cycleAssignmentKernelSum K _ hm]
-      simp_rw [cycleAssignmentKernelSum_fullCycle]
-      cases m with
-      | zero => simp [fullCycle_card_one]
-      | succ n => simp [fullCycle_card_add_two]
-
 /-- Summing the connected single-cycle contribution over all physical-index assignments gives
 `ζ^(m-1) (m-1)! tr(K^m)` for positive label count `m`. This is the public trace bridge; the raw
 assignment-kernel and cycle-enumeration objects remain implementation details. -/
@@ -237,7 +194,17 @@ theorem sum_singleCycleContribution_assignments_eq_factorial_mul_trace
     (∑ x : Fin m → ι,
       singleCycleContribution ζ (fun a b : Fin m => K (x a) (x b)) Finset.univ) =
       ζ ^ (m - 1) * ((Nat.factorial (m - 1) : R) * Matrix.trace (K ^ m)) := by
-  rw [sum_singleCycleContribution_assignments_eq_pow_mul_assignmentSingleCycleContributionOne]
-  rw [assignmentSingleCycleContributionOne_eq_factorial_mul_trace K m hm]
+  classical
+  obtain _ | m := m
+  · omega
+  simp_rw [singleCycleContribution_univ_eq_sum_isCycleOn, Finset.card_univ,
+    Fintype.card_fin, ← Finset.mul_sum]
+  rw [Finset.sum_comm]
+  change _ * (∑ σ : {σ : Equiv.Perm (Fin (m + 1)) //
+    σ.IsCycleOn (Set.univ : Set (Fin (m + 1)))}, cycleAssignmentKernelSum K σ.1) = _
+  simp_rw [cycleAssignmentKernelSum_fullCycle]
+  cases m with
+  | zero => simp [fullCycle_card_one]
+  | succ n => simp [fullCycle_card_add_two]
 
 end Combinatorics
