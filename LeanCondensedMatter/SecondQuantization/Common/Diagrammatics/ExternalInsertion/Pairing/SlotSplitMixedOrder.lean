@@ -120,7 +120,7 @@ theorem externalInsertionMixedSlotLegSplitting_left
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   symm
   simp only [externalInsertionMixedSlotLegSplitting, Equiv.trans_apply,
-    Equiv.sumCongr_apply, Sum.map_inl, Equiv.refl_apply, Equiv.apply_symm_apply]
+    Equiv.sumCongr_apply, Sum.map_inl, Equiv.apply_symm_apply]
   let leg := externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ f) p
   have hcast := congrArg Equiv.symm (externalInsertionLegCongr_standardize (E := E) T)
   have hfixed := congrArg
