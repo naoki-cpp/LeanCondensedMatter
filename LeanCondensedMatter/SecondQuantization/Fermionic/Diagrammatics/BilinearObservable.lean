@@ -224,18 +224,10 @@ theorem bilinearObservableDysonCoefficient_eq_four_fields
       bilinearObservableTimedEventProduct_eq_four_fields, map_sum, map_smul, smul_eq_mul,
       F, w, Fintype.sum_prod_type]
     simp_rw [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro l _
+    iterate 4
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro _ _
     apply Finset.sum_congr rfl
     intro q _
     ring
@@ -315,18 +307,8 @@ theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree
     exact one_ne_zero
   · rw [bilinearObservableDysonSeries_eq_four_fields]
     simp only [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    apply Finset.sum_congr rfl
-    intro k _
-    apply Finset.sum_congr rfl
-    intro l _
-    rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-      (E := 2) ε β μ hβ g (pairedObservableExternalLabels i j k l)
-      (Common.pairedExternalTimes τ τ')]
-    simp only [externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ' i j k l,
+    simp only [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+      (E := 2) ε β μ hβ g, externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ',
       map_one, one_mul, mul_assoc]
 
 
@@ -480,14 +462,9 @@ theorem connectedBilinearObservableDysonSeries_eq_partitionSum
   simp only [normalizedSingleObservableDysonSeries, mul_sub, Finset.sum_sub_distrib]
   congr 1
   simp_rw [Finset.sum_mul, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro k _
-  apply Finset.sum_congr rfl
-  intro l _
+  iterate 4
+    apply Finset.sum_congr rfl
+    intro _ _
   rw [map_mul]
   ring
 
