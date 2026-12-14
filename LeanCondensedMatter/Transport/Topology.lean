@@ -3,7 +3,6 @@ Copyright (c) 2026 Naoki Yano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
-import LeanCondensedMatter.Crystal.Brillouin
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -61,9 +60,8 @@ end PeriodicBlochHamiltonian
 
 /-- A smooth periodic family of orthogonal projectors on the covering momentum space.
 
-The projector property is represented by Mathlib's `IsStarProjection`, which packages
-self-adjointness and idempotence. This is the gauge-invariant global datum consumed by projector
-Berry curvature and Chern integration. -/
+Periodicity here is strict, not just covariance under unitary conjugation. Compare Monaco et al.,
+arXiv:1612.09552, Assumption 4.3 (p. 20); we require smoothness rather than real analyticity. -/
 structure PeriodicBlochProjector (Lstar : Submodule ℤ K) where
   /-- Momentum-dependent orthogonal projector. -/
   projector : K → H →L[ℂ] H
@@ -78,8 +76,8 @@ structure PeriodicBlochProjector (Lstar : Submodule ℤ K) where
 
 The projector is characterized without a global eigenvector gauge: on every Hamiltonian
 eigenvector it acts as the identity below the Fermi level and as zero above it. The separate
-Fermi-gap field excludes the boundary case. This is the first vertical-slice boundary; constructing
-the projector from functional calculus can be added later without changing downstream topology. -/
+Fermi-gap field excludes the boundary case. The projector is supplied, not constructed by
+functional calculus. -/
 structure GappedBlochSystem (Lstar : Submodule ℤ K) [FiniteDimensional ℂ H] where
   /-- Smooth periodic self-adjoint Bloch Hamiltonian. -/
   blochHamiltonian : PeriodicBlochHamiltonian (H := H) Lstar
@@ -124,53 +122,24 @@ theorem fderiv_projector_periodic {Lstar : Submodule ℤ K}
   rw [← fderiv_comp_add_left]
   exact congrArg (fun f : K → H →L[ℂ] H => fderiv ℝ f k) (funext (data.periodic G))
 
-/-- Directional projector derivatives inherit reciprocal-lattice periodicity. -/
-theorem directionalDerivative_periodic {Lstar : Submodule ℤ K}
-    (data : PeriodicBlochProjector (H := H) Lstar)
-    (G : Lstar) (k direction : K) :
-    data.directionalDerivative (G +ᵥ k) direction =
-      data.directionalDerivative k direction := by
-  rw [directionalDerivative, directionalDerivative,
-    data.fderiv_projector_periodic G k]
-
 variable [FiniteDimensional ℂ H]
 
-/-- Scalar projector Berry curvature specialized to a periodic Bloch family. -/
-noncomputable def berryCurvatureComplex {Lstar : Submodule ℤ K}
-    (data : PeriodicBlochProjector (H := H) Lstar) (k u v : K) : ℂ :=
-  BerryGeometry.projectorCurvatureComplex (data.projector k)
-    (data.directionalDerivative k u) (data.directionalDerivative k v)
-
-/-- The complex projector-curvature expression is reciprocal-lattice periodic in momentum. -/
-theorem berryCurvatureComplex_periodic {Lstar : Submodule ℤ K}
-    (data : PeriodicBlochProjector (H := H) Lstar)
-    (G : Lstar) (k u v : K) :
-    data.berryCurvatureComplex (G +ᵥ k) u v =
-      data.berryCurvatureComplex k u v := by
-  rw [berryCurvatureComplex, berryCurvatureComplex,
-    data.periodic G k,
-    data.directionalDerivative_periodic G k u,
-    data.directionalDerivative_periodic G k v]
-
-/-- Bundle the complex curvature with its reality proof from the pointwise trace identity. -/
-private noncomputable def berryCurvatureSelfAdjoint {Lstar : Submodule ℤ K}
-    (data : PeriodicBlochProjector (H := H) Lstar) (k u v : K) : selfAdjoint ℂ :=
-  ⟨data.berryCurvatureComplex k u v,
-    BerryGeometry.projectorCurvatureComplex_isSelfAdjoint _ _ _
-      (data.isStarProjection k).isSelfAdjoint
-      (data.directionalDerivative_isSelfAdjoint k u)
-      (data.directionalDerivative_isSelfAdjoint k v)⟩
-
-/-- Real-valued gauge-invariant projector Berry curvature. -/
+/-- Real-valued gauge-invariant Berry curvature, with the convention
+`i Tr(P [∂ᵤP, ∂ᵥP])` of Mitscherling, Avdoshkin and Moore, arXiv:2412.03637, Eq. (19). -/
 noncomputable def berryCurvature {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar) (k u v : K) : ℝ :=
-  Complex.selfAdjointEquiv (data.berryCurvatureSelfAdjoint k u v)
+  Complex.selfAdjointEquiv ⟨_, BerryGeometry.projectorCurvatureComplex_isSelfAdjoint _ _ _
+    (data.isStarProjection k).isSelfAdjoint
+    (data.directionalDerivative_isSelfAdjoint k u)
+    (data.directionalDerivative_isSelfAdjoint k v)⟩
 
-/-- Coercing the real projector curvature back to `ℂ` recovers the complex trace formula exactly. -/
+/-- Coercing the real curvature back to `ℂ` recovers the pointwise trace formula. -/
 theorem coe_berryCurvature {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar) (k u v : K) :
-    (data.berryCurvature k u v : ℂ) = data.berryCurvatureComplex k u v := by
-  exact Complex.coe_selfAdjointEquiv (data.berryCurvatureSelfAdjoint k u v)
+    (data.berryCurvature k u v : ℂ) =
+      BerryGeometry.projectorCurvatureComplex (data.projector k)
+        (data.directionalDerivative k u) (data.directionalDerivative k v) := by
+  exact Complex.coe_selfAdjointEquiv _
 
 /-- Real projector Berry curvature is antisymmetric in its momentum directions. -/
 theorem berryCurvature_swap {Lstar : Submodule ℤ K}
@@ -186,8 +155,8 @@ theorem berryCurvature_periodic {Lstar : Submodule ℤ K}
     (G : Lstar) (k u v : K) :
     data.berryCurvature (G +ᵥ k) u v = data.berryCurvature k u v := by
   apply Complex.ofReal_injective
-  rw [coe_berryCurvature, coe_berryCurvature,
-    data.berryCurvatureComplex_periodic G k u v]
+  simp only [coe_berryCurvature, directionalDerivative, data.periodic G k,
+    data.fderiv_projector_periodic G k]
 
 /-- For a rank-one band projector with the derivative supplied by a local differentiated
 eigenvector, the gauge-invariant projector curvature agrees exactly with the existing pointwise
@@ -217,7 +186,7 @@ theorem berryCurvature_eq_pointwiseBerryCurvature_of_rankOne
     projectorData.berryCurvature k u v =
       spectralData.berryCurvature u v n := by
   apply Complex.ofReal_injective
-  rw [coe_berryCurvature, berryCurvatureComplex, hprojector, hderiv_u, hderiv_v]
+  rw [coe_berryCurvature, hprojector, hderiv_u, hderiv_v]
   exact BerryGeometry.rankOneProjectorCurvature_eq
     (spectralData.eigenbasis n)
     (spectralData.eigenvectorDerivative u n)
