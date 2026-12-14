@@ -24,29 +24,6 @@ noncomputable section
 
 variable {Config : Type*} [Fintype Config]
 
-@[simp]
-private theorem continuousDiagonalHamiltonian_basis_apply (energy : Config → ℝ) (c : Config) :
-    continuousDiagonalHamiltonian energy (finiteAnalyticBasis c) =
-      (energy c : ℂ) • finiteAnalyticBasis c := by
-  rw [continuousDiagonalHamiltonian, ← finiteAnalyticFockEquiv_basisState,
-    finiteContinuousOperator_equiv_apply, Finsupp.diagonalOperator_single, map_smul]
-
-/-- The Banach-algebra exponential of the free Hamiltonian acts diagonally with the expected
-scalar exponential. -/
-private theorem exp_continuousDiagonalHamiltonian_basis_apply (energy : Config → ℝ)
-    (τ : ℝ) (c : Config) :
-    NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) (finiteAnalyticBasis c) =
-      Complex.exp ((τ * energy c : ℝ) : ℂ) • finiteAnalyticBasis c := by
-  have heigen :
-      (τ • continuousDiagonalHamiltonian energy) (finiteAnalyticBasis c) =
-        ((τ * energy c : ℝ) : ℂ) • finiteAnalyticBasis c := by
-    change (τ : ℂ) • continuousDiagonalHamiltonian energy (finiteAnalyticBasis c) = _
-    rw [continuousDiagonalHamiltonian_basis_apply, smul_smul, Complex.ofReal_mul]
-  rw [Complex.exp_eq_exp_ℂ]
-  exact NormedSpace.exp_apply_of_eigenvector
-    (τ • continuousDiagonalHamiltonian energy) (finiteAnalyticBasis c)
-    (((τ * energy c : ℝ) : ℂ)) heigen
-
 /-- The continuous free evolution is the Banach-algebra exponential of the diagonal
 Hamiltonian. -/
 theorem continuousDiagonalEvolution_eq_exp (energy : Config → ℝ) (τ : ℝ) :
@@ -54,8 +31,13 @@ theorem continuousDiagonalEvolution_eq_exp (energy : Config → ℝ) (τ : ℝ) 
       NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) := by
   apply finiteContinuousOperator_ext_basis
   intro c
-  rw [continuousDiagonalEvolution_basis_apply,
-    exp_continuousDiagonalHamiltonian_basis_apply]
+  rw [continuousDiagonalEvolution_basis_apply, Complex.exp_eq_exp_ℂ]
+  symm
+  apply NormedSpace.exp_apply_of_eigenvector
+  change (τ : ℂ) • continuousDiagonalHamiltonian energy (finiteAnalyticBasis c) = _
+  rw [continuousDiagonalHamiltonian, ← finiteAnalyticFockEquiv_basisState,
+    finiteContinuousOperator_equiv_apply, Finsupp.diagonalOperator_single, map_smul,
+    smul_smul, Complex.ofReal_mul]
 
 /-- The exact operator-exponential candidate for the interaction-picture Dyson evolution. -/
 private noncomputable def dysonExponentialCandidate (energy : Config → ℝ)
@@ -95,27 +77,9 @@ private theorem hasDerivAt_dysonExponentialCandidate_interactionPicture
           NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) =
         -(lam • (continuousInteractionPicture energy V τ *
           dysonExponentialCandidate energy V τ lam)) := by
-    rw [continuousInteractionPicture_mul_dysonExponentialCandidate]
-    calc
-      NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) *
-          (-(lam • finiteContinuousOperatorAlgEquiv V)) *
-          NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) =
-        -(lam • (NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) *
-          finiteContinuousOperatorAlgEquiv V)) *
-          NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) := by
-        rw [mul_neg, mul_smul_comm]
-      _ = -(lam • ((NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) *
-          finiteContinuousOperatorAlgEquiv V) *
-          NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)))) := by
-        rw [neg_mul, smul_mul_assoc]
-      _ = -(lam • (NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) *
-          (finiteContinuousOperatorAlgEquiv V *
-            NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam))))) := by
-        rw [mul_assoc]
-      _ = -(lam • (continuousDiagonalEvolution energy τ *
-          (finiteContinuousOperatorAlgEquiv V *
-            NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam))))) := by
-        rw [continuousDiagonalEvolution_eq_exp]
+    rw [continuousInteractionPicture_mul_dysonExponentialCandidate,
+      continuousDiagonalEvolution_eq_exp, mul_neg, mul_smul_comm, neg_mul, smul_mul_assoc,
+      mul_assoc]
   rw [← hderiv]
   unfold dysonExponentialCandidate
   convert (hasDerivAt_exp_smul_const (continuousDiagonalHamiltonian energy) τ).mul
@@ -125,21 +89,6 @@ private theorem hasDerivAt_dysonExponentialCandidate_interactionPicture
   noncomm_ring
 
 
-/-- The exact operator-exponential candidate satisfies its interaction-picture Volterra equation,
-by the fundamental theorem of calculus. -/
-private theorem dysonExponentialCandidate_eq_one_sub_integral (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) (lam : ℂ) :
-    dysonExponentialCandidate energy V τ lam =
-      1 - lam • ∫ σ in (0 : ℝ)..τ,
-        continuousInteractionPicture energy V σ *
-          dysonExponentialCandidate energy V σ lam := by
-  exact Dyson.eq_one_sub_integral_of_hasDerivAt
-    (V := continuousInteractionPicture energy V)
-    (U := fun t => dysonExponentialCandidate energy V t lam)
-    (continuous_continuousInteractionPicture energy V) lam
-    (by simp [dysonExponentialCandidate])
-    (fun t => hasDerivAt_dysonExponentialCandidate_interactionPicture energy V t lam) τ
-
 /-- For nonnegative imaginary time, the interaction-picture Dyson evolution is the ordered product
 of the free and interacting operator exponentials. -/
 theorem dysonEvolution_eq_ordered_exp (energy : Config → ℝ)
@@ -148,21 +97,18 @@ theorem dysonEvolution_eq_ordered_exp (energy : Config → ℝ)
     Dyson.evolution (continuousInteractionPicture energy V) lam τ =
       NormedSpace.exp (τ • continuousDiagonalHamiltonian energy) *
         NormedSpace.exp (τ • (- continuousInteractingHamiltonian energy V lam)) := by
-  have hUcont : Continuous
-      (fun t : ℝ => dysonExponentialCandidate energy V t lam) := by
-    exact continuous_iff_continuousAt.2 fun t =>
-      (hasDerivAt_dysonExponentialCandidate_interactionPicture
-        energy V t lam).continuousAt
+  have hderiv := fun t => hasDerivAt_dysonExponentialCandidate_interactionPicture energy V t lam
+  have hcont := continuous_continuousInteractionPicture energy V
   obtain ⟨M, hBound⟩ := Dyson.exists_continuousBoundedInteraction
     (continuousInteractionPicture energy V) hτ
-    (continuous_continuousInteractionPicture energy V)
-    ContinuousLinearMap.norm_id_le
+    hcont ContinuousLinearMap.norm_id_le
   have hEq := Dyson.eqOn_evolution_of_volterra_of_bound
     (V := continuousInteractionPicture energy V)
     (U := fun t : ℝ => dysonExponentialCandidate energy V t lam)
     hτ hBound lam
-    hUcont.continuousOn
-    (fun t _ => dysonExponentialCandidate_eq_one_sub_integral energy V t lam)
+    (continuous_iff_continuousAt.2 fun t => (hderiv t).continuousAt).continuousOn
+    (fun t _ => Dyson.eq_one_sub_integral_of_hasDerivAt hcont lam
+      (by simp [dysonExponentialCandidate]) hderiv t)
   simpa [dysonExponentialCandidate] using (hEq ⟨hτ, le_rfl⟩).symm
 
 /-- At the thermal endpoint, left multiplication by the inverse free evolution leaves the
