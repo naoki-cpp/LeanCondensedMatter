@@ -458,21 +458,18 @@ theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
   let F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α) :=
     fun B => d.restrictComponent B.2
   let e := assemblyLegEquiv π F
-  have hlabel : (reassemble π F).vertexLabel = d.vertexLabel := by
-    funext v
-    rfl
   have hleg (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
-      labelLegEquiv hlabel (e.symm ⟨B, p⟩) =
-        d.includeLeg (π.le B.2) p := by
-    apply Sigma.ext
-    · rfl
-    · exact (labelLegEquiv_snd hlabel (e.symm ⟨B, p⟩)).trans
-        (assemblyLegEquiv_symm_snd π F B p)
-  apply eq_of_label_partner hlabel
-  intro p
-  obtain ⟨⟨B, q⟩, rfl⟩ := e.symm.surjective p
-  rw [reassemble_partner, hleg, hleg]
-  exact (d.restrictComponent_partner B.2 q).symm
+      e.symm ⟨B, p⟩ = d.includeLeg (π.le B.2) p :=
+    Sigma.ext rfl (assemblyLegEquiv_symm_snd π F B p)
+  have hp : (reassemble π F).pairing = d.pairing := by
+    apply PairingOn.ext
+    apply Equiv.ext
+    intro p
+    obtain ⟨⟨B, q⟩, rfl⟩ := e.symm.surjective p
+    rw [reassemble_partner, hleg, hleg]
+    exact (d.restrictComponent_partner B.2 q).symm
+  apply equivSigma.injective
+  exact congrArg (Sigma.mk d.vertexLabel) hp
 
 /-- Restriction of a reassembled diagram to an input block recovers that block. -/
 theorem restrictComponent_reassemble (π : Finpartition S)
