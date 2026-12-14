@@ -451,32 +451,30 @@ theorem ExternalInsertion.familyVertexEquiv_vertexOfLeg (leg : Fin (2 * (2 * S.c
       rw [ExternalInsertion.familyLegEquiv_interactionLeg]
       simp [ExternalInsertion.familyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
 
-/-- Assemble an arbitrary family of paired diagrams in its given source and
-interaction coordinates, without assuming that the local diagrams are connected
-or that every block has an external leg. -/
-noncomputable def ExternalInsertion.assembleFamily
-    {ExternalLabel InternalLabel : Type*}
-    (F : ∀ B : ι, ExternalInsertionDiagram ExternalLabel InternalLabel (pairs B) N (slots B)) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertionDiagram.ofData
-    (fun i => (F (source i).1).externalLabel (source i).2)
-    (fun v => (F (interaction v).1).vertexLabel (interaction v).2)
-    ((PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
-      (ExternalInsertion.familyLegEquiv source interaction))
+end Family
 
-/-- The family assembly is closed under the local pairing of every block,
-including blocks without external legs. -/
+/-- Assemble a family of independently paired leg types with labels in ambient
+coordinates. Local leg types need not be flattened external-insertion legs;
+in particular, an ordinary quartic vacuum diagram can be assembled directly. -/
+noncomputable def ExternalInsertion.assembleFamily
+    {ι : Type*} {δ : ι → Type*} {S : Finset (Fin N)}
+    (e : Fin (2 * (2 * S.card + E)) ≃ Σ B : ι, δ B)
+    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
+    (P : ∀ B, PairingOn (δ B)) :
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
+  ExternalInsertionDiagram.ofData a q ((PairingOn.sigmaCongrRight P).transport e)
+
+/-- Assembly preserves the partner within each local leg type. -/
 @[simp]
 theorem ExternalInsertion.assembleFamily_partner
-    {ExternalLabel InternalLabel : Type*}
-    (F : ∀ B : ι, ExternalInsertionDiagram ExternalLabel InternalLabel (pairs B) N (slots B))
-    (B : ι) (i : Fin (2 * (2 * (slots B).card + pairs B))) :
-    (ExternalInsertion.assembleFamily source interaction F).pairing.partner
-        ((ExternalInsertion.familyLegEquiv source interaction).symm ⟨B, i⟩) =
-      (ExternalInsertion.familyLegEquiv source interaction).symm ⟨B, (F B).pairing.partner i⟩ := by
+    {ι : Type*} {δ : ι → Type*} {S : Finset (Fin N)}
+    (e : Fin (2 * (2 * S.card + E)) ≃ Σ B : ι, δ B)
+    (a : Fin (2 * E) → ExternalLabel) (q : ↥S → InternalLabel)
+    (P : ∀ B, PairingOn (δ B)) (B : ι) (i : δ B) :
+    (ExternalInsertion.assembleFamily e a q P).pairing.partner (e.symm ⟨B, i⟩) =
+      e.symm ⟨B, (P B).partner i⟩ := by
   simp [ExternalInsertion.assembleFamily]
 
-end Family
 
 end Common
 end SecondQuantization

@@ -266,8 +266,12 @@ noncomputable def ExternalInsertion.assembleDiagram
       ExternalInsertionDiagram ExternalLabel InternalLabel
         (B.1.card / 2) N (ExternalInsertion.interactionBlock σ S B)) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
-  ExternalInsertion.assembleFamily (ExternalInsertion.sourceEquiv π heven)
-    (ExternalInsertion.interactionEquiv σ S) F
+  ExternalInsertion.assembleFamily (ExternalInsertion.legEquiv π heven σ S)
+    (fun i => (F (ExternalInsertion.sourceEquiv π heven i).1).externalLabel
+      (ExternalInsertion.sourceEquiv π heven i).2)
+    (fun v => (F (ExternalInsertion.interactionEquiv σ S v).1).vertexLabel
+      (ExternalInsertion.interactionEquiv σ S v).2)
+    (fun B => (F B).pairing)
 
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
@@ -345,7 +349,7 @@ theorem ExternalInsertion.assembleDiagram_partner
         (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, i⟩) =
       ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, (F B).pairing.partner i⟩ := by
   exact ExternalInsertion.assembleFamily_partner
-    (ExternalInsertion.sourceEquiv π heven) (ExternalInsertion.interactionEquiv σ S) F B i
+    (ExternalInsertion.legEquiv π heven σ S) _ _ (fun C => (F C).pairing) B i
 
 end
 
