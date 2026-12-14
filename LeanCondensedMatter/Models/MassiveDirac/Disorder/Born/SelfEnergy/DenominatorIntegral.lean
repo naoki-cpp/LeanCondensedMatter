@@ -52,15 +52,10 @@ theorem finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
-  cases channel <;>
-    simp [continuumBornRadialIntegrandOfRegulator,
-      bornSelfEnergyChannelWeightOfRegulator,
-      continuumBornRadialDenominatorIntegrandOfRegulator,
-      massiveDiracRadialDenominatorKernel, massiveDiracRadialDenominator,
-      pauliGreenScalarCoefficientOfRegulator,
-      pauliGreenPauliCoefficientOfRegulator, pauliGreenDenominatorOfRegulator,
-      energySq, InternalSpace.pauliAxisComponent] <;>
-    ring
+  simp [continuumBornRadialIntegrandOfRegulator, continuumBornRadialDenominatorIntegrandOfRegulator,
+    massiveDiracRadialDenominatorKernel, massiveDiracRadialDenominator,
+    pauliGreenDenominatorOfRegulator, energySq]
+  ring
 
 end
 
