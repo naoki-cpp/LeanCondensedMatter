@@ -182,9 +182,22 @@ The bounded-Hamiltonian `gibbsState` API assumes finite dimensionality: an inver
 compact Gibbs exponential of a bounded Hamiltonian forces a finite-dimensional space.
 Separately, `Gibbs/Eigenbasis.lean` already constructs a density state on an
 infinite-dimensional Hilbert space from supplied pure-point energies and summable
-Boltzmann weights, without defining a Hamiltonian operator. Constructing Gibbs
-states from general unbounded (not necessarily pure-point) Hamiltonians still
-requires a domain-aware heat-semigroup or functional-calculus bridge.
+Boltzmann weights, without defining a Hamiltonian operator.
+
+For a supplied Hilbert basis indexed by natural numbers, count each energy once per
+basis vector. At a fixed inverse temperature β, an eventual bound β Eₙ ≥ p log n
+with p > 1 implies summability by Mathlib's `Real.summable_one_div_nat_rpow`.
+Given the diagonal Boltzmann action, `isTraceClass_heat_of_eventually_log_le`
+then yields general trace class; `heatTrace_eq_eigenbasisPartitionFunction_of_basis_action`
+identifies its trace. This addresses one β at a time, not automatically the full
+[Gibbs hypothesis](https://arxiv.org/pdf/1507.07775#page=7) for every β > 0.
+
+The pinned Mathlib compact symmetric spectral theory and the project's
+`Math/OperatorTheory/Spectral/EigenvectorFamily.lean` diagonalize bounded compact
+self-adjoint operators. They do not by themselves supply a Hamiltonian eigenbasis
+from compact resolvent, a growth bound, or the diagonal heat action. General
+unbounded Hamiltonians still require a domain-aware heat-semigroup or
+functional-calculus bridge.
 
 ## Open work
 
