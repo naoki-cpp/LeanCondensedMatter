@@ -20,7 +20,9 @@ set_option linter.style.header false
 This module fixes one finite one-dimensional square-potential benchmark. One cell has a well of
 width `wellWidth` at zero potential followed by a barrier of width `barrierWidth` and height
 `barrierHeight`; their sum is the lattice period. Energies are restricted to a finite closed
-interval lying strictly above the barrier, so both local wave numbers are real.
+interval lying strictly above the barrier, so both local wave numbers are real and positive.
+See [Marsiglio and Pavelich](https://doi.org/10.1038/s41598-017-17223-2), Eq. (1) and the
+above-barrier substitution `κ₂ → i k₂` immediately below it.
 
 Transfer matrices act on the column state `(ψ, ∂ₓψ)` from left to right. With the cell starting at
 the well, the one-cell matrix is therefore `M_barrier * M_well`. The discriminant is explicitly
@@ -104,44 +106,29 @@ def wellWaveNumber (params : Parameters) (energy : ℝ) : ℝ :=
 def barrierWaveNumber (params : Parameters) (energy : ℝ) : ℝ :=
   waveNumber params (barrierPotential params) energy
 
-private theorem waveNumber_pos
-    (params : Parameters) (potential energy : ℝ)
-    (hmass : 0 < params.particleMass) (hhbar : 0 < params.hbar)
-    (henergy : potential < energy) :
-    0 < waveNumber params potential energy := by
-  unfold waveNumber
-  exact div_pos
-    (Real.sqrt_pos.2
-      (mul_pos (mul_pos (by norm_num) hmass) (sub_pos.mpr henergy)))
-    hhbar
+private theorem waveNumber_ne_zero_of_le_barrier
+    (params : Parameters) (hregular : params.IsRegular) {energy : ℝ}
+    (henergy : inEnergyDomain params energy) {potential : ℝ}
+    (hpotential : potential ≤ params.barrierHeight) :
+    waveNumber params potential energy ≠ 0 := by
+  have h := hpotential.trans_lt (hregular.barrier_below_energyMin.trans_le henergy.1)
+  exact (div_pos (Real.sqrt_pos.2
+    (mul_pos (mul_pos (by norm_num) hregular.particleMass_pos) (sub_pos.mpr h)))
+    hregular.hbar_pos).ne'
 
 /-- The well wave number is nonzero throughout the regular finite energy domain. -/
 theorem wellWaveNumber_ne_zero
     (params : Parameters) (hregular : params.IsRegular) {energy : ℝ}
     (henergy : inEnergyDomain params energy) :
-    wellWaveNumber params energy ≠ 0 := by
-  have hbarrier_lt_energy : params.barrierHeight < energy :=
-    lt_of_lt_of_le hregular.barrier_below_energyMin henergy.1
-  have hzero_lt_energy : 0 < energy :=
-    lt_of_le_of_lt hregular.barrierHeight_nonneg hbarrier_lt_energy
-  exact ne_of_gt
-    (by
-      simpa [wellWaveNumber, wellPotential] using
-        waveNumber_pos params 0 energy hregular.particleMass_pos hregular.hbar_pos
-          hzero_lt_energy)
+    wellWaveNumber params energy ≠ 0 :=
+  waveNumber_ne_zero_of_le_barrier params hregular henergy hregular.barrierHeight_nonneg
 
 /-- The barrier wave number is nonzero throughout the regular finite energy domain. -/
 theorem barrierWaveNumber_ne_zero
     (params : Parameters) (hregular : params.IsRegular) {energy : ℝ}
     (henergy : inEnergyDomain params energy) :
-    barrierWaveNumber params energy ≠ 0 := by
-  have hbarrier_lt_energy : params.barrierHeight < energy :=
-    lt_of_lt_of_le hregular.barrier_below_energyMin henergy.1
-  exact ne_of_gt
-    (by
-      simpa [barrierWaveNumber, barrierPotential] using
-        waveNumber_pos params params.barrierHeight energy hregular.particleMass_pos
-          hregular.hbar_pos hbarrier_lt_energy)
+    barrierWaveNumber params energy ≠ 0 :=
+  waveNumber_ne_zero_of_le_barrier params hregular henergy le_rfl
 
 /-- Transfer matrix through a constant-potential region of width `width` with nonzero real wave
 number `q`, acting on `(ψ, ∂ₓψ)`. The totalized formula is defined for every `q`; determinant
@@ -205,14 +192,14 @@ theorem discriminant_eq_closedForm
     discriminant params energy =
       Real.cos (barrierWaveNumber params energy * params.barrierWidth) *
           Real.cos (wellWaveNumber params energy * params.wellWidth) -
-        ((barrierWaveNumber params energy / wellWaveNumber params energy +
-              wellWaveNumber params energy / barrierWaveNumber params energy) / 2) *
+        ((wellWaveNumber params energy ^ 2 + barrierWaveNumber params energy ^ 2) /
+          (2 * wellWaveNumber params energy * barrierWaveNumber params energy)) *
           Real.sin (barrierWaveNumber params energy * params.barrierWidth) *
           Real.sin (wellWaveNumber params energy * params.wellWidth) := by
-  have _hwell := wellWaveNumber_ne_zero params hregular henergy
-  have _hbarrier := barrierWaveNumber_ne_zero params hregular henergy
   simp [discriminant, oneCellTransfer, barrierTransfer, wellTransfer, regionTransfer,
     Matrix.trace_fin_two]
+  field_simp [wellWaveNumber_ne_zero params hregular henergy,
+    barrierWaveNumber_ne_zero params hregular henergy]
   ring
 
 /-- Bloch phase across one real-space period, using the canonical `Crystal.blochPhase`
