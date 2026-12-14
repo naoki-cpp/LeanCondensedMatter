@@ -193,55 +193,6 @@ private theorem ExternalInsertionDiagram.assembleExternalVacuum_restrict
 
 end Decompose
 
-/-- The canonical divide between externally supported interaction slots and the remaining vacuum
-slots is respected by the ambient pairing. -/
-private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    d.pairing.IsSplit
-      (externalInsertionSupportLegEquiv (E := E)
-        (externallySupportedInteractionPart_subset d.vertexGraph)) := by
-  classical
-  let T := (externallySupportedInteractionPart d.vertexGraph)
-  let hT : T ⊆ S := (externallySupportedInteractionPart_subset d.vertexGraph)
-  let split := externalInsertionSupportLegEquiv (E := E) hT
-  have hleft (leg : Fin (2 * (2 * S.card + E))) :
-      (∃ i : Fin (2 * (2 * T.card + E)), split (Sum.inl i) = leg) ↔
-        ComponentMeetsExternal
-          (d.vertexGraph.componentBlock (externalInsertionVertexOfLeg leg)) := by
-    constructor
-    · rintro ⟨i, rfl⟩
-      obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective i
-      dsimp only [split]
-      rcases x with e | ⟨v, l⟩
-      · rw [externalInsertionSupportLegEquiv_external]
-        change ComponentMeetsExternal
-          (d.vertexGraph.componentBlock
-            (externalInsertionVertexOfLeg (externalInsertionExternalLeg E S e)))
-        simpa using
-          (show ComponentMeetsExternal (d.vertexGraph.componentBlock (Sum.inl e)) from
-            ⟨e, d.vertexGraph.self_mem_componentBlock (Sum.inl e)⟩)
-      · rw [externalInsertionSupportLegEquiv_left_interaction]
-        let vS : ↥S := ⟨v.1, hT v.2⟩
-        change ComponentMeetsExternal
-          (d.vertexGraph.componentBlock
-            (externalInsertionVertexOfLeg (externalInsertionInteractionLeg (E := E) vS l)))
-        simpa using (mem_externallySupportedInteractionPart d.vertexGraph vS).1 v.2
-    · obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E S).symm.surjective leg
-      intro hmeet
-      rcases x with e | ⟨v, l⟩
-      · exact ⟨(externalInsertionLegEquiv E T).symm (Sum.inl e),
-          externalInsertionSupportLegEquiv_external hT e⟩
-      · change ComponentMeetsExternal
-          (d.vertexGraph.componentBlock
-            (externalInsertionVertexOfLeg (externalInsertionInteractionLeg (E := E) v l))) at hmeet
-        rw [externalInsertionVertexOfLeg_interactionLeg] at hmeet
-        have hvT : v.1 ∈ T := (mem_externallySupportedInteractionPart d.vertexGraph v).2 hmeet
-        exact ⟨(externalInsertionLegEquiv E T).symm (Sum.inr (⟨v.1, hvT⟩, l)),
-          externalInsertionSupportLegEquiv_left_interaction hT ⟨v.1, hvT⟩ l⟩
-  exact pairing_isSplit_of_externalComponent d.pairing
-    (externalInsertionVertexOfLeg (E := E)) split hleft
-
 variable {S T : Finset (Fin N)}
 
 /-- The external-bearing and vacuum vertex sectors partition the ambient vertices. -/
@@ -293,6 +244,50 @@ private theorem supportVertex_of_right_leg (h : T ⊆ S)
   rw [subsetSumSdiffEquiv_inr_apply, externalInsertionSupportLegEquiv_right_interaction]
   exact externalInsertionVertexOfLeg_interactionLeg (E := E) _ l
 
+/-- The canonical external-support partition is respected by the ambient pairing. -/
+private theorem ExternalInsertionDiagram.pairing_isSplit_externallySupportedInteractionPart
+    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
+    d.pairing.IsSplit
+      (externalInsertionSupportLegEquiv (E := E)
+        (externallySupportedInteractionPart_subset d.vertexGraph)) := by
+  classical
+  let U := externallySupportedInteractionPart d.vertexGraph
+  let hU : U ⊆ S := externallySupportedInteractionPart_subset d.vertexGraph
+  let split := externalInsertionSupportLegEquiv (E := E) hU
+  apply pairing_isSplit_of_externalComponent d.pairing
+    (externalInsertionVertexOfLeg (E := E)) split
+  intro leg
+  obtain ⟨x, rfl⟩ := split.surjective leg
+  rcases x with i | ⟨v, l⟩
+  · constructor
+    · intro _
+      change ComponentMeetsExternal
+        (d.vertexGraph.componentBlock (externalInsertionVertexOfLeg
+          (externalInsertionSupportLegEquiv (E := E) hU (Sum.inl i))))
+      rw [supportVertex_of_left_leg, supportVertexEquiv_inl]
+      cases externalInsertionVertexOfLeg i with
+      | inl e => exact ⟨e, d.vertexGraph.self_mem_componentBlock (Sum.inl e)⟩
+      | inr w =>
+          exact (mem_externallySupportedInteractionPart d.vertexGraph
+            ⟨w.1, hU w.2⟩).1 w.2
+    · intro _
+      exact ⟨i, rfl⟩
+  · constructor
+    · rintro ⟨i, hi⟩
+      cases split.injective hi
+    · intro hmeet
+      exfalso
+      change ComponentMeetsExternal
+        (d.vertexGraph.componentBlock (externalInsertionVertexOfLeg
+          (externalInsertionSupportLegEquiv (E := E) hU (Sum.inr ⟨v, l⟩)))) at hmeet
+      rw [supportVertex_of_right_leg] at hmeet
+      change ComponentMeetsExternal
+        (d.vertexGraph.componentBlock (Sum.inr (subsetSumSdiffEquiv hU (Sum.inr v)))) at hmeet
+      rw [subsetSumSdiffEquiv_inr_apply] at hmeet
+      exact (Finset.mem_sdiff.mp v.2).2
+        ((mem_externallySupportedInteractionPart d.vertexGraph
+          ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩).2 hmeet)
+
 variable (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
@@ -324,69 +319,52 @@ private theorem supportVertex_reachable_iff (x y : ExternalInsertionVertex E T) 
       ((supportVertexGraphIso h ext vac) (Sum.inl y)) ↔ _
   simp only [SimpleGraph.Iso.reachable_iff, SimpleGraph.reachable_sum_inl_iff]
 
-/-- The canonical external-bearing diagram contains no pure-vacuum connected components.
-All components touching distinct external insertions are retained independently. -/
-private theorem ExternalInsertionDiagram.hasNoVacuumComponent_restrictSupport
-    {S : Finset (Fin N)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N S) :
-    HasNoVacuumComponent
-      (d.restrictSupport (externallySupportedInteractionPart_subset d.vertexGraph)
-        d.pairing_isSplit_externallySupportedInteractionPart).vertexGraph := by
-  classical
-  intro v
-  let T := (externallySupportedInteractionPart d.vertexGraph)
-  let h : T ⊆ S := (externallySupportedInteractionPart_subset d.vertexGraph)
-  let ext := d.restrictSupport h d.pairing_isSplit_externallySupportedInteractionPart
-  let vac := d.restrictVacuum h d.pairing_isSplit_externallySupportedInteractionPart
-  let vS : ↥S := ⟨v.1, h v.2⟩
-  obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart d.vertexGraph vS).1 v.2
-  have hreach : d.vertexGraph.Reachable (Sum.inl e) (Sum.inr vS) :=
-    (d.vertexGraph.mem_componentBlock (Sum.inr vS) (Sum.inl e)).1 he
-  refine ⟨e, ?_⟩
-  apply (supportVertex_reachable_iff h ext vac (Sum.inl e) (Sum.inr v)).1
-  rw [show ExternalInsertionDiagram.assembleExternalVacuum h ext vac = d from
-    d.assembleExternalVacuum_restrict h d.pairing_isSplit_externallySupportedInteractionPart]
-  simpa [supportVertexEquiv] using hreach
-
-
-/-- Reassembling a vacuum-free external-bearing diagram with an arbitrary quartic complement
-has exactly the chosen external-support interaction slots. No connectivity between distinct
-external components is assumed. -/
+/-- Assembly preserves exactly the interaction slots of the external piece that
+are connected to external vertices, independently of its vacuum-freeness. -/
 private theorem ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum
     (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
-    (hext : HasNoVacuumComponent ext.vertexGraph) :
-    externallySupportedInteractionPart (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexGraph = T := by
+    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
+    externallySupportedInteractionPart (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexGraph =
+      externallySupportedInteractionPart ext.vertexGraph := by
   classical
   let d := ExternalInsertionDiagram.assembleExternalVacuum h ext vac
-  apply Finset.Subset.antisymm
-  · intro v hv
-    by_contra hvT
+  ext v
+  constructor
+  · intro hv
     have hvS : v ∈ S := (externallySupportedInteractionPart_subset d.vertexGraph) hv
     let vS : ↥S := ⟨v, hvS⟩
-    let w : ↥(S \ T) := ⟨v, Finset.mem_sdiff.mpr ⟨hvS, hvT⟩⟩
     obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart d.vertexGraph vS).1 hv
     have hr : d.vertexGraph.Reachable (Sum.inl e) (Sum.inr vS) :=
       (d.vertexGraph.mem_componentBlock (Sum.inr vS) (Sum.inl e)).1 he
-    apply SimpleGraph.not_reachable_sum_inl_inr
-      (G := ext.vertexGraph) (H := vac.vertexGraph) (Sum.inl e) w
-    apply (SimpleGraph.Iso.reachable_iff
-      (φ := supportVertexGraphIso h ext vac)
-      (u := Sum.inl (Sum.inl e)) (v := Sum.inr w)).mp
-    change d.vertexGraph.Reachable
-      (supportVertexEquiv h (Sum.inl (Sum.inl e)))
-      (supportVertexEquiv h (Sum.inr w))
-    simpa [supportVertexEquiv, vS, w] using hr
-  · intro v hv
-    let vT : ↥T := ⟨v, hv⟩
-    let vS : ↥S := ⟨v, h hv⟩
-    obtain ⟨e, he⟩ := hext vT
+    by_cases hvT : v ∈ T
+    · let vT : ↥T := ⟨v, hvT⟩
+      apply (mem_externallySupportedInteractionPart ext.vertexGraph vT).2
+      refine ⟨e, (ext.vertexGraph.mem_componentBlock (Sum.inr vT) (Sum.inl e)).2 ?_⟩
+      apply (supportVertex_reachable_iff h ext vac (Sum.inl e) (Sum.inr vT)).1
+      simpa [supportVertexEquiv, vS, vT] using hr
+    · let w : ↥(S \ T) := ⟨v, Finset.mem_sdiff.mpr ⟨hvS, hvT⟩⟩
+      exfalso
+      apply SimpleGraph.not_reachable_sum_inl_inr
+        (G := ext.vertexGraph) (H := vac.vertexGraph) (Sum.inl e) w
+      apply (SimpleGraph.Iso.reachable_iff
+        (φ := supportVertexGraphIso h ext vac)
+        (u := Sum.inl (Sum.inl e)) (v := Sum.inr w)).mp
+      change d.vertexGraph.Reachable
+        (supportVertexEquiv h (Sum.inl (Sum.inl e)))
+        (supportVertexEquiv h (Sum.inr w))
+      simpa [supportVertexEquiv, vS, w] using hr
+  · intro hv
+    have hvT := (externallySupportedInteractionPart_subset ext.vertexGraph) hv
+    let vT : ↥T := ⟨v, hvT⟩
+    let vS : ↥S := ⟨v, h hvT⟩
+    obtain ⟨e, he⟩ := (mem_externallySupportedInteractionPart ext.vertexGraph vT).1 hv
     have hr : d.vertexGraph.Reachable (Sum.inl e) (Sum.inr vS) := by
       simpa [d, supportVertexEquiv] using
-        (supportVertex_reachable_iff h ext vac (Sum.inl e) (Sum.inr vT)).2 he
-    apply (mem_externallySupportedInteractionPart d.vertexGraph vS).2
-    exact ⟨e, (d.vertexGraph.mem_componentBlock (Sum.inr vS) (Sum.inl e)).2 hr⟩
+        (supportVertex_reachable_iff h ext vac (Sum.inl e) (Sum.inr vT)).2
+          ((ext.vertexGraph.mem_componentBlock (Sum.inr vT) (Sum.inl e)).1 he)
+    exact (mem_externallySupportedInteractionPart d.vertexGraph vS).2
+      ⟨e, (d.vertexGraph.mem_componentBlock (Sum.inr vS) (Sum.inl e)).2 hr⟩
 
 end Common
 end SecondQuantization
@@ -424,15 +402,19 @@ noncomputable def ExternalInsertionDiagram.externalSupportFiberEquiv
     (⟨d.1.restrictSupport h
         (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2),
       by
-        obtain ⟨diagram, hd⟩ := d
-        subst hd
-        exact diagram.hasNoVacuumComponent_restrictSupport⟩,
+        apply (hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq _).2
+        rw [← ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum h
+          (d.1.restrictSupport h (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2))
+          (d.1.restrictVacuum h (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2)),
+          d.1.assembleExternalVacuum_restrict]
+        exact d.2⟩,
       d.1.restrictVacuum h
         (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2))
   invFun p :=
     ⟨ExternalInsertionDiagram.assembleExternalVacuum h p.1.1 p.2,
-      ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum
-        h p.1.1 p.2 p.1.2⟩
+      (ExternalInsertionDiagram.externallySupportedInteractionPart_assembleExternalVacuum
+        h p.1.1 p.2).trans
+        ((hasNoVacuumComponent_iff_externallySupportedInteractionPart_eq _).1 p.1.2)⟩
   left_inv d :=
     Subtype.ext (ExternalInsertionDiagram.assembleExternalVacuum_restrict h d.1
       (ExternalInsertionDiagram.pairing_isSplit_of_support_eq h d.2))
