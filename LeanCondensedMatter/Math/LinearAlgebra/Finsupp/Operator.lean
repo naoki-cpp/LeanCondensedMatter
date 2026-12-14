@@ -199,22 +199,14 @@ theorem eigenspace_diagonalOperator_eq_range_fiberProjection
   · intro hx
     refine ⟨x, ?_⟩
     ext i
-    change diagonalOperator (fun j => if g j = n then (1 : K) else 0) x i = x i
-    rw [diagonalOperator_apply]
-    by_cases hi : g i = n
-    · rw [ite_eq_left hi, one_mul]
-    · have hc := congrArg (fun y : Config →₀ K => y i) hx
-      change a (g i) * x i = a n * x i at hc
-      have hz : (a (g i) - a n) * x i = 0 := by
-        rw [sub_mul, hc, sub_self]
-      have hxzero := (mul_eq_zero.mp hz).resolve_left
-        (sub_ne_zero.mpr (fun h => hi (ha h)))
-      rw [ite_eq_right hi, zero_mul, hxzero]
+    have hc : a (g i) * x i = a n * x i := congrArg (fun y : Config →₀ K => y i) hx
+    rcases mul_eq_mul_right_iff.mp hc with he | hz
+    · simp [fiberProjection, diagonalOperator_apply, ha he]
+    · simp [fiberProjection, diagonalOperator_apply, hz]
   · rintro ⟨y, rfl⟩
     ext i
-    change a (g i) * ((if g i = n then (1 : K) else 0) * y i) =
-      a n * ((if g i = n then (1 : K) else 0) * y i)
-    by_cases hi : g i = n <;> simp [hi]
+    by_cases hi : g i = n <;>
+      simp [fiberProjection, diagonalOperator_apply, Finsupp.smul_apply, hi]
 
 section CommRing
 
