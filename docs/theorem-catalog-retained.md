@@ -823,7 +823,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.curvature_eq` — Expresses band curvature directly in terms of the discriminant slope and Bloch phase, independently of effective mass.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.curvature_ne_zero` — Rules out a flat smooth stationary edge under the local Bloch relation and nonzero period.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.discriminantSlope_ne_zero` — Provides the nonzero discriminant derivative required to divide the band-edge identity without an extra regularity hypothesis.
-- `QuantumTheory.Models.KronigPenney.oneCellTransfer_det` — Establishes unimodularity of a full well–barrier cell from nonzero wave numbers alone, without a regular energy-domain witness.
+- `QuantumTheory.Models.KronigPenney.oneCellTransfer_det` — Establishes unimodularity of a full well–barrier cell even at zero wave number, without a regular energy-domain witness.
 - `QuantumTheory.Models.KronigPenney.regionTransfer_det` — Gives the determinant invariant of a single constant-potential segment, independent of cell geometry.
 - `QuantumTheory.Models.MassiveDirac.AheScalingParameters.finiteBroadeningPair_sxx` — Canonical simp rule for the normalized longitudinal coordinate of the finite-regulator tensor.
 - `QuantumTheory.Models.MassiveDirac.AheScalingParameters.finiteBroadeningPair_sxy` — Rotational closure identifies the finite-regulator Hall projection with ordered xy, fixing the orientation of the measured coordinate.
