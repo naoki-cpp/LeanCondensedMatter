@@ -96,31 +96,17 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
       · subst j
         let q := Complex.exp ((β : ℂ) * (ε i : ℂ))
         have hq : q ≠ 0 := Complex.exp_ne_zero _
-        have he : q⁻¹ - (s.zetaInt : ℂ) =
-            -(s.zetaInt : ℂ) * (q - (s.zetaInt : ℂ)) / q := by
-          apply (eq_div_iff hq).2
-          rw [sub_mul, inv_mul_cancel₀ hq]
-          cases s with
-          | boson =>
-            simp only [Statistics.zetaInt_boson, Int.cast_one]
-            ring
-          | fermion =>
-            simp only [Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one]
-            ring
         simp only [FieldLabel.kmsFactor, FieldLabel.exchangeValue, freeThermalPairValue,
           ite_true, thermalOccupation, Complex.ofReal_inv, Complex.ofReal_sub,
           Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_intCast]
-        rw [show -(β : ℂ) * (ε i : ℂ) = -((β : ℂ) * (ε i : ℂ)) by ring,
-          Complex.exp_neg]
+        rw [neg_mul, Complex.exp_neg]
         change q⁻¹ / (q⁻¹ - (s.zetaInt : ℂ)) * _ =
           (q - (s.zetaInt : ℂ))⁻¹
-        rw [he, div_div_eq_mul_div, inv_mul_cancel₀ hq, one_div]
+        rw [← mul_div_mul_right _ _ hq, sub_mul, inv_mul_cancel₀ hq, one_div]
         cases s with
-        | boson =>
-          simp only [Statistics.zetaInt_boson, Int.cast_one, neg_mul, one_mul,
-            neg_sub, mul_neg, mul_one]
-          rw [show 1 - q = -(q - 1) by ring, inv_neg, neg_neg]
-        | fermion => simp
+        | boson => simp only [Statistics.zetaInt_boson, Int.cast_one, one_mul, mul_neg,
+            mul_one, ← inv_neg, neg_sub]
+        | fermion => simp [add_comm]
       · simp [FieldLabel.exchangeValue, freeThermalPairValue, hij]
 
 end
