@@ -116,11 +116,10 @@ theorem spinPlus_mem_physicalSubspace (hbar : ℝ) (twiceSpin : ℕ) (i j : Mode
   apply Submodule.smul_mem
   apply Finsupp.single_mem_supported
   change removeOccupation i n j ≤ twiceSpin
-  by_cases hji : j = i
-  · subst j
-    simp only [removeOccupation_apply_same]
-    omega
-  · simpa only [removeOccupation_apply_ne hji] using hn
+  rcases eq_or_ne j i with rfl | hji
+  · rw [removeOccupation_apply_same]
+    exact (Nat.sub_le _ _).trans hn
+  · rwa [removeOccupation_apply_ne hji]
 
 /-- Local spin lowering preserves every site's cap, vanishing at its own upper endpoint. -/
 theorem spinMinus_mem_physicalSubspace (hbar : ℝ) (twiceSpin : ℕ) (i j : Mode)
@@ -128,22 +127,17 @@ theorem spinMinus_mem_physicalSubspace (hbar : ℝ) (twiceSpin : ℕ) (i j : Mod
     spinMinus hbar twiceSpin i ψ ∈ physicalSubspace twiceSpin j := by
   apply preserves_physicalSubspace twiceSpin j _ _ ψ hψ
   intro n hn
-  by_cases hji : j = i
-  · subst j
-    by_cases ht : n i = twiceSpin
-    · rw [spinMinus_basisState_of_top hbar twiceSpin i n ht]
-      exact Submodule.zero_mem _
-    · rw [spinMinus_basisState]
-      apply Submodule.smul_mem
-      apply Finsupp.single_mem_supported
-      change createOccupation i n i ≤ twiceSpin
-      simp only [createOccupation_apply_same]
-      omega
-  · rw [spinMinus_basisState]
-    apply Submodule.smul_mem
-    apply Finsupp.single_mem_supported
-    change createOccupation i n j ≤ twiceSpin
-    simpa only [createOccupation_apply_ne hji] using hn
+  by_cases ht : n i = twiceSpin
+  · rw [spinMinus_basisState_of_top hbar twiceSpin i n ht]
+    exact Submodule.zero_mem _
+  rw [spinMinus_basisState]
+  apply Submodule.smul_mem
+  apply Finsupp.single_mem_supported
+  change createOccupation i n j ≤ twiceSpin
+  rcases eq_or_ne j i with rfl | hji
+  · rw [createOccupation_apply_same]
+    exact Nat.succ_le_of_lt (lt_of_le_of_ne hn ht)
+  · rwa [createOccupation_apply_ne hji]
 
 /-- The longitudinal spin component preserves the occupation cap at every site. -/
 theorem spinZ_mem_physicalSubspace (hbar : ℝ) (twiceSpin : ℕ) (i j : Mode)
