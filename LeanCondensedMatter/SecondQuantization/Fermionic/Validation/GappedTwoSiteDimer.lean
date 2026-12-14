@@ -95,24 +95,6 @@ theorem twoSiteGappedBenchmark_excited_eigenvector :
   norm_num
   module
 
-private theorem twoSiteGappedBenchmark_current_apply_excited :
-    twoSiteDimerCurrent 1 twoSiteGappedBenchmarkExcitedState =
-      Complex.I • twoSiteGappedBenchmarkGroundState := by
-  rw [twoSiteGappedBenchmarkExcitedState, map_add, map_smul,
-    twoSiteDimerCurrent_one_apply_site_zero,
-    twoSiteDimerCurrent_one_apply_site_one,
-    twoSiteGappedBenchmarkGroundState]
-  module
-
-private theorem twoSiteGappedBenchmark_current_apply_ground :
-    twoSiteDimerCurrent 1 twoSiteGappedBenchmarkGroundState =
-      (-Complex.I) • twoSiteGappedBenchmarkExcitedState := by
-  rw [twoSiteGappedBenchmarkGroundState, map_sub, map_smul,
-    twoSiteDimerCurrent_one_apply_site_zero,
-    twoSiteDimerCurrent_one_apply_site_one,
-    twoSiteGappedBenchmarkExcitedState]
-  module
-
 private theorem inner_twoSiteDimerSiteState (i j : TwoSite) :
     inner ℂ (twoSiteDimerSiteState i) (twoSiteDimerSiteState j) =
       if i = j then 1 else 0 := by
@@ -122,20 +104,6 @@ private theorem inner_twoSiteDimerSiteState (i j : TwoSite) :
       (Common.finiteHilbertOrthonormalBasis
         (Config := Occupation TwoSite)).orthonormal
       ({i} : Occupation TwoSite) ({j} : Occupation TwoSite))
-
-/-- The normalized ground-state contact expectation is exactly `-4/5`, derived from the concrete
-Peierls contact rather than inserted independently. -/
-theorem twoSiteGappedBenchmark_contactExpectation :
-    inner ℂ twoSiteGappedBenchmarkGroundState
-        (twoSiteDimerContact 1 twoSiteGappedBenchmarkGroundState) /
-      inner ℂ twoSiteGappedBenchmarkGroundState twoSiteGappedBenchmarkGroundState =
-        (-4 : ℂ) / 5 := by
-  rw [twoSiteDimerContact_one_eq_hamiltonian, twoSiteGappedBenchmarkGroundState,
-    map_sub, map_smul, twoSiteDimerHamiltonian_one_apply_site_zero,
-    twoSiteDimerHamiltonian_one_apply_site_one]
-  simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
-    inner_twoSiteDimerSiteState]
-  norm_num [starRingEnd_apply]
 
 /-- Exact scalar Lehmann data for the gapped benchmark in its two-state energy basis. -/
 def twoSiteGappedBenchmarkLehmannTable : FiniteLehmannTable (Fin 2) where
@@ -157,10 +125,13 @@ theorem twoSiteGappedBenchmarkTable_current_zero_one_from_operator :
         (twoSiteDimerCurrent 1 twoSiteGappedBenchmarkExcitedState) / 5 =
       twoSiteGappedBenchmarkLehmannTable.matrixA 0 1 := by
   change _ = twoSiteDimerEnergyBasisCurrent 0 1
-  rw [twoSiteGappedBenchmark_current_apply_excited, twoSiteDimerEnergyBasisCurrent_zero_one]
-  simp only [twoSiteGappedBenchmarkGroundState, inner_sub_left, inner_sub_right,
+  rw [twoSiteDimerEnergyBasisCurrent_zero_one, twoSiteGappedBenchmarkGroundState,
+    twoSiteGappedBenchmarkExcitedState, map_add, map_smul,
+    twoSiteDimerCurrent_one_apply_site_zero, twoSiteDimerCurrent_one_apply_site_one]
+  simp only [inner_sub_left, inner_add_right,
     inner_smul_left, inner_smul_right, inner_twoSiteDimerSiteState]
   norm_num [starRingEnd_apply]
+  ring
 
 /-- The reverse table entry `J₊₋ = -i` is likewise the normalized operator matrix element. -/
 theorem twoSiteGappedBenchmarkTable_current_one_zero_from_operator :
@@ -168,8 +139,10 @@ theorem twoSiteGappedBenchmarkTable_current_one_zero_from_operator :
         (twoSiteDimerCurrent 1 twoSiteGappedBenchmarkGroundState) / 5 =
       twoSiteGappedBenchmarkLehmannTable.matrixA 1 0 := by
   change _ = twoSiteDimerEnergyBasisCurrent 1 0
-  rw [twoSiteGappedBenchmark_current_apply_ground, twoSiteDimerEnergyBasisCurrent_one_zero]
-  simp only [twoSiteGappedBenchmarkExcitedState, inner_add_left, inner_add_right,
+  rw [twoSiteDimerEnergyBasisCurrent_one_zero, twoSiteGappedBenchmarkGroundState,
+    twoSiteGappedBenchmarkExcitedState, map_sub, map_smul,
+    twoSiteDimerCurrent_one_apply_site_zero, twoSiteDimerCurrent_one_apply_site_one]
+  simp only [inner_add_left, inner_sub_right,
     inner_smul_left, inner_smul_right, inner_twoSiteDimerSiteState]
   norm_num [starRingEnd_apply]
   ring
@@ -179,8 +152,14 @@ theorem twoSiteGappedBenchmarkTable_contact_from_operator :
     inner ℂ twoSiteGappedBenchmarkGroundState
         (twoSiteDimerContact 1 twoSiteGappedBenchmarkGroundState) /
       inner ℂ twoSiteGappedBenchmarkGroundState twoSiteGappedBenchmarkGroundState =
-        twoSiteGappedBenchmarkConductivityTable.contact :=
-  twoSiteGappedBenchmark_contactExpectation
+        twoSiteGappedBenchmarkConductivityTable.contact := by
+  change _ = (-4 : ℂ) / 5
+  rw [twoSiteDimerContact_one_eq_hamiltonian, twoSiteGappedBenchmarkGroundState,
+    map_sub, map_smul, twoSiteDimerHamiltonian_one_apply_site_zero,
+    twoSiteDimerHamiltonian_one_apply_site_one]
+  simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+    inner_twoSiteDimerSiteState]
+  norm_num [starRingEnd_apply]
 
 /-- Direct two-level Lehmann evaluation at the exact fixed-rate benchmark point. -/
 theorem twoSiteGappedBenchmark_lehmannResponse_zero_one :
