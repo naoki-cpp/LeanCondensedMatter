@@ -371,7 +371,7 @@ private theorem supportSlotVertex_of_right_leg (h : T ⊆ S)
       (Sum.inr (subsetSumSdiffEquiv h (Sum.inr v)) : ExternalInsertionVertex E S)
   rw [subsetSumSdiffEquiv_inr_apply, externalInsertionSlotLegSplitting_right_interaction,
     Equiv.apply_symm_apply]
-  simp [externalInsertionVertexOfLeg]
+  exact externalInsertionVertexOfLeg_interactionLeg (E := E) _ l
 
 variable (h : T ⊆ S)
     (ext : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
