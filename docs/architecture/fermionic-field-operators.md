@@ -141,7 +141,7 @@ sum_y J_xy = -Φ_x
 δ(A_x) + sum_y J_xy = T_x.
 ```
 
-The third identity is `sum_finiteBondTransport_eq_neg_influx`; the last is the
+The third identity is `sum_bondTransport_eq_neg_influx`; the last is the
 algebraic extension of Eq. (F3). The minus sign is necessary because the paper uses influx
 whereas the bond convention here is outgoing. Antisymmetry is exact, but does not
 establish uniqueness among divergence-equivalent bond fields.
