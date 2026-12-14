@@ -3,17 +3,13 @@ Copyright (c) 2026 Naoki Yano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
-import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
-import Mathlib.Algebra.Module.Submodule.Map
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.Trace
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Data.Set.Finite.Lemmas
 
 /-!
 # Planar Gram matrix constraints
@@ -25,8 +21,8 @@ See Bright, Cooper and Kurlin, [*Geographic style maps for two-dimensional latti
 Acta Cryst. A79 (2023), Definition 2.1 and §3](https://doi.org/10.1107/S2053273322010075).
 The signed Gauss region allows either sign of the cross term; orthogonality is a boundary
 condition only after identifying the sign or choosing a non-acute/non-obtuse representative.
-The reflection obstruction applies to arbitrary integral symmetries of determinant minus one;
-it does not classify the full stabilizer up to integral conjugacy.
+The reflection criterion detects whether an integral symmetry of determinant minus one
+exists; it does not classify the full stabilizer up to integral conjugacy.
 -/
 
 namespace Matrix
@@ -40,18 +36,15 @@ theorem gram_shearReflection_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     (hSymm : G 0 1 = G 1 0) (k : ℝ) :
     (let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, k; 0, -1];
       A.transpose * G * A = G) ↔ 2 * G 0 1 = k * G 0 0 := by
+  rw [← Matrix.ext_iff]
+  simp only [Fin.forall_fin_two]
   constructor
-  · intro hInv
-    dsimp at hInv
-    have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h01
+  · rintro ⟨⟨_, h⟩, _⟩
+    simp [Matrix.mul_apply, Fin.sum_univ_two] at h
     linarith
-  · intro hOff
-    have hk := congrArg (fun z : ℝ => k * z) hOff
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm] <;> nlinarith [hk]
+  · intro h
+    have hk := congrArg (fun z : ℝ => k * z) h
+    split_ands <;> simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm] <;> linarith
 
 /-- The companion matrix of `X² - k X + 1` preserves a symmetric planar
 form exactly when the diagonal entries agree and twice the cross term is
@@ -62,25 +55,17 @@ theorem gram_companion_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     (let A : Matrix (Fin 2) (Fin 2) ℝ := !![0, -1; 1, k];
       A.transpose * G * A = G) ↔
       G 0 0 = G 1 1 ∧ 2 * G 0 1 = k * G 0 0 := by
+  rw [← Matrix.ext_iff]
+  simp only [Fin.forall_fin_two]
   constructor
-  · intro hInv
-    dsimp at hInv
-    have h00 : G 1 1 = G 0 0 := by
-      simpa [Matrix.mul_apply, Fin.sum_univ_two] using
-        congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
-    have h01 : -G 1 0 + G 1 1 * k = G 0 1 := by
-      simpa [Matrix.mul_apply, Fin.sum_univ_two] using
-        congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) hInv
-    refine ⟨h00.symm, ?_⟩
-    rw [h00, ← hSymm] at h01
+  · rintro ⟨⟨hDiag, h⟩, _⟩
+    have hd : G 1 1 = G 0 0 := by simpa [Matrix.mul_apply, Fin.sum_univ_two] using hDiag
+    refine ⟨hd.symm, ?_⟩
+    simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm, hd] at h
     linarith
   · rintro ⟨hDiag, hOff⟩
     have hk := congrArg (fun z : ℝ => k * z) hOff
-    dsimp
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm, ← hDiag] <;>
-      nlinarith [hk]
+    split_ands <;> simp [Matrix.mul_apply, Fin.sum_univ_two, ← hSymm, ← hDiag] <;> linarith
 
 /-- Swapping two primitive basis vectors preserves a symmetric Gram matrix
 exactly when they have equal squared lengths. This is the rhombic primitive-basis
@@ -201,11 +186,9 @@ private theorem reduced_norm_sq_gt_of_snd_ne_zero {a b c : ℝ}
     a < a * (x : ℝ) ^ 2 + 2 * b * x * y + c * (y : ℝ) ^ 2 := by
   -- Integrality upgrades positivity to a unit lower bound; strictness comes from c > a.
   have hi : 0 < x ^ 2 + y ^ 2 - |x * y| := by
-    rcases le_total 0 (x * y) with h | h
-    · rw [abs_of_nonneg h]
-      nlinarith [sq_nonneg (x - y), sq_nonneg x, sq_pos_of_ne_zero hy]
-    · rw [abs_of_nonpos h]
-      nlinarith [sq_nonneg (x + y), sq_nonneg x, sq_pos_of_ne_zero hy]
+    rw [abs_mul]
+    nlinarith only [sq_nonneg (|x| - |y|), sq_abs x, sq_abs y,
+      sq_nonneg x, sq_pos_of_ne_zero hy]
   have h : 1 ≤ (x : ℝ) ^ 2 + (y : ℝ) ^ 2 - |(x : ℝ) * y| := by
     exact_mod_cast Int.add_one_le_of_lt hi
   have hxy := neg_abs_le (2 * b * ((x : ℝ) * y))
@@ -215,42 +198,54 @@ private theorem reduced_norm_sq_gt_of_snd_ne_zero {a b c : ℝ}
     mul_le_mul_of_nonneg_right hb (abs_nonneg ((x : ℝ) * y)),
     mul_lt_mul_of_pos_right hac (sq_pos_of_ne_zero hy')]
 
-/-- A determinant-minus-one integral symmetry of a Gauss-reduced planar Gram
-matrix forces a reflection wall. For unequal lengths only the first axis can
-contain a shortest vector, so the symmetry fixes the first vector up to sign.
-Compare Kurlin, *Mathematics of 2-dimensional lattices*, Lemma 3.3
+/-- A Gauss-reduced planar Gram matrix admits an integral reflection exactly
+when the basis is orthogonal, its lengths agree, or size reduction is tight.
+For unequal lengths a shortest vector lies on the first axis, fixed up to sign.
+Compare Kurlin, *Mathematics of 2-dimensional lattices*, Lemma 3.3(a–b)
 (https://arxiv.org/abs/2201.05150): after choosing the obtuse sign, the ordered
 conorms are `|b|, a - |b|, c - |b|` for entries `a, b, c` of the reduced form. -/
-theorem gram_reduced_reflection_wall
-    (G : Matrix (Fin 2) (Fin 2) ℝ) (A : Matrix (Fin 2) (Fin 2) ℤ)
+theorem exists_gram_reduced_reflection_iff (G : Matrix (Fin 2) (Fin 2) ℝ)
     (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0)
-    (hDiag : G 0 0 ≤ G 1 1) (hOff : 2 * |G 0 1| ≤ G 0 0)
-    (hDet : A.det = -1)
-    (hInv : (A.map (Int.cast : ℤ → ℝ)).transpose * G *
-      (A.map (Int.cast : ℤ → ℝ)) = G) :
-    G 0 1 = 0 ∨ G 0 0 = G 1 1 ∨ 2 * |G 0 1| = G 0 0 := by
-  rcases hDiag.eq_or_lt with h | h
-  · exact Or.inr (Or.inl h)
-  have h10 : A 1 0 = 0 := by
-    by_contra hy
-    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply, ← hSymm] at h00
-    linarith only [h00, reduced_norm_sq_gt_of_snd_ne_zero hPos h hOff (A 0 0) (A 1 0) hy]
-  have hu : IsUnit (A 0 0 * A 1 1) := by
-    simpa [det_fin_two, h10] using (show IsUnit A.det by rw [hDet]; simp)
-  obtain ⟨k, ⟨hk₁, hk₂⟩, he⟩ : ∃ k : ℤ, (-1 ≤ k ∧ k ≤ 1) ∧
-      2 * G 0 1 = (k : ℝ) * G 0 0 := by
-    rcases Int.isUnit_iff.mp (isUnit_of_mul_isUnit_left hu) with hx | hx
-    · exact ⟨_, gram_reduced_fixedFirst_reflection_bound G A hPos hOff ⟨hx, h10⟩ hDet hInv⟩
-    · refine ⟨_, gram_reduced_fixedFirst_reflection_bound G (-A) hPos hOff
-        (by simp [hx, h10]) (by simp [det_neg, hDet]) ?_⟩
-      rw [Matrix.map_neg _ Int.cast_neg, transpose_neg, Matrix.neg_mul, Matrix.neg_mul,
-        Matrix.mul_neg, neg_neg, hInv]
-  have hk : k = -1 ∨ k = 0 ∨ k = 1 := by omega
-  rcases hk with hk | hk | hk <;> subst k <;> norm_num at he
-  · right; right; rw [abs_of_nonpos (by linarith)]; linarith
-  · exact Or.inl he
-  · right; right; rw [abs_of_nonneg (by linarith)]; exact he
+    (hDiag : G 0 0 ≤ G 1 1) (hOff : 2 * |G 0 1| ≤ G 0 0) :
+    (∃ A : Matrix (Fin 2) (Fin 2) ℤ, A.det = -1 ∧
+      (A.map (Int.cast : ℤ → ℝ)).transpose * G * (A.map (Int.cast : ℤ → ℝ)) = G) ↔
+      G 0 1 = 0 ∨ G 0 0 = G 1 1 ∨ 2 * |G 0 1| = G 0 0 := by
+  constructor
+  · rintro ⟨A, hDet, hInv⟩
+    rcases hDiag.eq_or_lt with h | h
+    · exact Or.inr (Or.inl h)
+    have h10 : A 1 0 = 0 := by
+      by_contra hy
+      have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
+      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply, ← hSymm] at h00
+      linarith only [h00, reduced_norm_sq_gt_of_snd_ne_zero hPos h hOff (A 0 0) (A 1 0) hy]
+    have hu : IsUnit (A 0 0 * A 1 1) := by
+      simpa [det_fin_two, h10] using (show IsUnit A.det by rw [hDet]; simp)
+    obtain ⟨k, ⟨hk₁, hk₂⟩, he⟩ : ∃ k : ℤ, (-1 ≤ k ∧ k ≤ 1) ∧
+        2 * G 0 1 = (k : ℝ) * G 0 0 := by
+      rcases Int.isUnit_iff.mp (isUnit_of_mul_isUnit_left hu) with hx | hx
+      · exact ⟨_, gram_reduced_fixedFirst_reflection_bound G A hPos hOff ⟨hx, h10⟩ hDet hInv⟩
+      · refine ⟨_, gram_reduced_fixedFirst_reflection_bound G (-A) hPos hOff
+          (by simp [hx, h10]) (by simp [det_neg, hDet]) ?_⟩
+        rw [Matrix.map_neg _ Int.cast_neg, transpose_neg, Matrix.neg_mul, Matrix.neg_mul,
+          Matrix.mul_neg, neg_neg, hInv]
+    have hk : k = -1 ∨ k = 0 ∨ k = 1 := by omega
+    rcases hk with hk | hk | hk <;> subst k <;> norm_num at he
+    · right; right; rw [abs_of_nonpos (by linarith)]; linarith
+    · exact Or.inl he
+    · right; right; rw [abs_of_nonneg (by linarith)]; exact he
+  have hmap (a b c d : ℤ) :
+      (!![a, b; c, d].map (Int.cast : ℤ → ℝ)) = !![(a : ℝ), b; c, d] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  rintro (h | h | h)
+  · refine ⟨!![1, 0; 0, -1], by simp [det_fin_two], ?_⟩
+    simpa [hmap] using (gram_shearReflection_iff G hSymm 0).mpr (by simp [h])
+  · refine ⟨!![0, 1; 1, 0], by simp [det_fin_two], ?_⟩
+    simpa [hmap] using (gram_basisSwap_iff G hSymm).mpr h
+  · rcases (gram_shearReflection_either_iff G hSymm hPos).mpr h with h | h
+    · exact ⟨!![1, 1; 0, -1], by simp [det_fin_two], by simpa [hmap] using h⟩
+    · exact ⟨!![1, -1; 0, -1], by simp [det_fin_two], by simpa [hmap] using h⟩
 
 /-- The sum and difference of two primitive lattice vectors form an orthogonal
 conventional cell exactly when the vectors have equal squared lengths.
