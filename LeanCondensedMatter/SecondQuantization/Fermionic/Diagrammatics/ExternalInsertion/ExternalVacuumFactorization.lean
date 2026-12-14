@@ -56,7 +56,6 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
     let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
         (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
-    let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
     let localPairing : Pairing (2 * T.card + E) := ext.pairing.transport localFixed
     let d : ExternalInsertionWickDiagram Mode E n :=
       ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
@@ -73,8 +72,8 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
           leftKernel *
         orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
           (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) := by
-  intro S order f fT localFixed mixedSplit localPairing d kernel
-    leftKernel htime
+  intro S order f fT localFixed localPairing d kernel leftKernel htime
+  let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
   have hleftMono :
       StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
         mixedSplit (Sum.inl p)) :=
