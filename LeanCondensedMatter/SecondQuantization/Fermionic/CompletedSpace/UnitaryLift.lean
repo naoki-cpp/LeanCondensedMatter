@@ -109,22 +109,17 @@ private theorem completedExterior_denseRange :
         rw [map_smul, completedExterior_create, hx, completedCreateField_basisState,
           completedCreate_basisState_of_not_mem hi, smul_smul]
         simp only [fermionPhase, fermionSign_sq_complex, one_smul, insertOccupation]
-  choose p hp using hbasis
-  let L := Finsupp.linearCombination ℂ p
-  have heq : completedExterior.comp L =
-      Common.algebraicToCompleted (Config := Occupation Mode) := by
-    apply Common.linearMap_ext_basisState
-    intro n
-    change completedExterior (L (Common.basisState n)) =
-      Common.algebraicToCompleted (Common.basisState n)
-    rw [Common.algebraicToCompleted_basisState]
-    simpa [L, Common.basisState, completedBasisState] using hp n
-  have hsubset : Set.range (Common.algebraicToCompleted (Config := Occupation Mode)) ⊆
-      Set.range (completedExterior (Mode := Mode)) := by
-    rintro _ ⟨x, rfl⟩
-    exact ⟨L x, congrArg (fun f : OccupationFock Mode →ₗ[ℂ] CompletedFockSpace Mode => f x) heq⟩
   intro x
-  exact closure_mono hsubset (Common.algebraicToCompleted_denseRange x)
+  apply closure_mono _ (Common.algebraicToCompleted_denseRange x)
+  rintro _ ⟨y, rfl⟩
+  change Common.algebraicToCompleted y ∈ LinearMap.range completedExterior
+  induction y using Finsupp.induction_linear with
+  | zero => rw [map_zero]; exact Submodule.zero_mem _
+  | add _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
+  | single n a =>
+      rw [show Finsupp.single n a = a • Common.basisState n by
+        simp [Common.basisState], map_smul, Common.algebraicToCompleted_basisState]
+      exact Submodule.smul_mem _ _ (hbasis n)
 
 private def exteriorUnitary (e : Common.CompletedFock Mode ≃ₗᵢ[ℂ] Common.CompletedFock Mode) :
     AlgebraicFock (Common.CompletedFock Mode) ≃ₗ[ℂ]
@@ -282,16 +277,12 @@ def completedFockUnitaryGroup
   toFun t := Unitary.linearIsometryEquiv.symm
     (completedFockUnitary (Unitary.linearIsometryEquiv (U t)))
   map_one' := by
-    apply Subtype.ext
-    apply ContinuousLinearMap.ext
-    intro x
+    refine Subtype.ext (ContinuousLinearMap.ext fun x => ?_)
     change completedFockUnitary (Unitary.linearIsometryEquiv (U 1)) x = x
     simp only [map_one]
     exact completedFockUnitary_refl x
   map_mul' t s := by
-    apply Subtype.ext
-    apply ContinuousLinearMap.ext
-    intro x
+    refine Subtype.ext (ContinuousLinearMap.ext fun x => ?_)
     change completedFockUnitary (Unitary.linearIsometryEquiv (U (t * s))) x =
       completedFockUnitary (Unitary.linearIsometryEquiv (U t))
         (completedFockUnitary (Unitary.linearIsometryEquiv (U s)) x)
