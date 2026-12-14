@@ -335,8 +335,8 @@ canonical mixed-time leg splitting, local-order preservation, and ordered vacuum
 fermionic shuffle integrals.
 It also owns support-side mixed-position embeddings and reassembly after local pairing reindexing.
 Support mixed-to-fixed coordinates use the inverse of the standalone standard-to-mixed permutation.
-`Factorization.SlotSplitMixedSign` owns the permutation sign cancellation on explicitly ordered
-vacuum chambers, independently of diagram labels, thermal kernels, and particle statistics.
+The event-block order makes the support/vacuum inversion count even; the mixed atomic sign depends
+only on external times. No separate fixed/mixed binary sign calculation is needed.
 
 `Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData` owns the consecutive
 interaction-slot representation of each component (`componentOrderedDiagram`), its local times,
