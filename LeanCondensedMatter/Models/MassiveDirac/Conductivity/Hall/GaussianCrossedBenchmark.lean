@@ -72,9 +72,7 @@ theorem adoEq18SkewBenchmark_eq_nonCrossingSkew_add_crossedTarget
         (4 * e ^ 2 / planckConstantFromReduced hbar) *
           (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) := by
-  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
-    have hsq : 0 < probeEnergy ^ 2 := sq_pos_of_ne_zero hprobe
-    nlinarith [sq_nonneg m]
+  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by positivity
   field_simp [hprobe, hden]
   ring
 
@@ -167,24 +165,16 @@ physical bridge theorems are separate obligations. -/
 theorem adoCrossedXBesselReference_tendsto_benchmark
     (Y0 Y1 : ℝ → ℂ) (hW : RealWronskianCondition Y0 Y1)
     (e hbar m probeEnergy : ℝ) :
+    let factor : ℂ := ↑((4 * e ^ 2 / planckConstantFromReduced hbar) *
+      (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ)
     Filter.Tendsto
-      (fun R : ℝ =>
-        (((Real.pi : ℝ) : ℂ)) *
-          (((4 * e ^ 2 / planckConstantFromReduced hbar) *
-            (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
-              (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) *
+      (fun R : ℝ => (Real.pi : ℂ) * factor *
           (∫ r in (0 : ℝ)..R,
             Complex.besselJ 1 (r : ℂ) ^ 2 *
               (Complex.besselJ 1 (r : ℂ) * Y0 r -
                 Complex.besselJ 0 (r : ℂ) * Y1 r)))
-      Filter.atTop (nhds
-        ((((4 * e ^ 2 / planckConstantFromReduced hbar) *
-            (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
-              (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))) := by
-  let factor : ℂ :=
-    (((4 * e ^ 2 / planckConstantFromReduced hbar) *
-      (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
-        (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)
+      Filter.atTop (nhds factor) := by
+  intro factor
   have hfactor : (Real.pi : ℂ) * factor * ((1 / Real.pi : ℝ) : ℂ) = factor := by
     rw [mul_right_comm, ← Complex.ofReal_mul, mul_one_div_cancel Real.pi_ne_zero,
       Complex.ofReal_one, one_mul]
@@ -208,9 +198,7 @@ theorem adoCrossedXConcreteBesselReference_integral_eq_endpoints (R : ℝ) :
         ((1 - (Complex.besselJ 0 (R : ℂ) ^ 2 +
             Complex.besselJ 1 (R : ℂ) ^ 2)) / 2) := by
   exact integral_wronskianBesselIntegrand_eq_endpoints
-    (fun r : ℝ => besselY0Series (r : ℂ))
-    (fun r : ℝ => besselY1Series (r : ℂ))
-    realWronskianCondition_concreteSeries R
+    _ _ realWronskianCondition_concreteSeries R
 
 /-- The Ado crossed-X **reference** Eq. (17) benchmark for Mathlib J
 and the concrete convergent Y₀/Y₁ series. Their analytic Wronskian supplies
@@ -222,24 +210,17 @@ Identifying the two requires a separate theorem on the current block and
 UV/real-space cutoff, broadening, and disorder limits. -/
 theorem adoCrossedXConcreteBesselReference_tendsto_benchmark
     (e hbar m probeEnergy : ℝ) :
+    let factor : ℂ := ↑((4 * e ^ 2 / planckConstantFromReduced hbar) *
+      (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ)
     Filter.Tendsto
-      (fun R : ℝ =>
-        (((Real.pi : ℝ) : ℂ)) *
-          (((4 * e ^ 2 / planckConstantFromReduced hbar) *
-            (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
-              (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) *
+      (fun R : ℝ => (Real.pi : ℂ) * factor *
           (∫ r in (0 : ℝ)..R,
             Complex.besselJ 1 (r : ℂ) ^ 2 *
               (Complex.besselJ 1 (r : ℂ) * besselY0Series (r : ℂ) -
                 Complex.besselJ 0 (r : ℂ) * besselY1Series (r : ℂ))))
-      Filter.atTop (nhds
-        ((((4 * e ^ 2 / planckConstantFromReduced hbar) *
-            (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
-              (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))) := by
+      Filter.atTop (nhds factor) := by
   exact adoCrossedXBesselReference_tendsto_benchmark
-    (fun r : ℝ => besselY0Series (r : ℂ))
-    (fun r : ℝ => besselY1Series (r : ℂ))
-    realWronskianCondition_concreteSeries e hbar m probeEnergy
+    _ _ realWronskianCondition_concreteSeries e hbar m probeEnergy
 
 end
 
