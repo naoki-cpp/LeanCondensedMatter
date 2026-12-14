@@ -132,22 +132,19 @@ variable [MetricSpace E] [NormedAddTorsor V E]
 
 noncomputable section
 
-/-- The linear isometry carried by each species-preserving configuration symmetry. -/
+/-- The linear-part homomorphism `(W, w) ↦ W` on the species-preserving symmetries `G`. -/
 def symmetryLinearPartHom (X : AtomicConfiguration E Species) :
-    X.symmetryGroup →* (V ≃ₗᵢ[ℝ] V) where
-  toFun g := (g : E ≃ᵢ E).toRealAffineIsometryEquiv.linearIsometryEquiv
-  map_one' := by
-    have h : (1 : E ≃ᵢ E).toRealAffineIsometryEquiv = (1 : E ≃ᵃⁱ[ℝ] E) :=
-      AffineIsometryEquiv.ext fun _ => rfl
-    exact congrArg AffineIsometryEquiv.linearIsometryEquiv h
-  map_mul' g h := by
+    X.symmetryGroup →* (V ≃ₗᵢ[ℝ] V) :=
+  MonoidHom.mk' (fun g => (g : E ≃ᵢ E).toRealAffineIsometryEquiv.linearIsometryEquiv) fun g h => by
     have hcomp : ((g * h : X.symmetryGroup) : E ≃ᵢ E).toRealAffineIsometryEquiv =
         (g : E ≃ᵢ E).toRealAffineIsometryEquiv * (h : E ≃ᵢ E).toRealAffineIsometryEquiv :=
       AffineIsometryEquiv.ext fun _ => rfl
     exact congrArg AffineIsometryEquiv.linearIsometryEquiv hcomp
 
-/-- The point group as the image of the linear-part homomorphism. This definition does not
-require a discrete, cocompact symmetry group. -/
+/-- The point group `P` consists of all linear parts `W` occurring in `G`, not just those
+represented by operations fixing a chosen site. See [International Tables for Crystallography,
+Vol. A, §§1.3.3.1 and 1.3.3.3](https://it.iucr.org/Ac/ch1o3v0001/sec1o3o3/).
+The image definition requires neither a choice of origin nor periodicity. -/
 def pointGroup (X : AtomicConfiguration E Species) : Subgroup (V ≃ₗᵢ[ℝ] V) :=
   (X.symmetryLinearPartHom (V := V)).range
 
@@ -155,23 +152,15 @@ def pointGroup (X : AtomicConfiguration E Species) : Subgroup (V ≃ₗᵢ[ℝ] 
 theorem translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom
     (X : AtomicConfiguration E Species) :
     X.translationSymmetrySubgroup (V := V) = (X.symmetryLinearPartHom (V := V)).ker := by
-  apply le_antisymm
-  · rintro g ⟨v, rfl⟩
-    rw [MonoidHom.mem_ker]
-    have hAffine : (IsometryEquiv.constVAdd (v.toAdd : V) : E ≃ᵢ E).toRealAffineIsometryEquiv =
-        AffineIsometryEquiv.constVAdd ℝ E (v.toAdd : V) :=
-      AffineIsometryEquiv.ext fun _ => rfl
-    exact congrArg AffineIsometryEquiv.linearIsometryEquiv hAffine
-  · intro g hg
-    rw [MonoidHom.mem_ker] at hg
-    change ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).linearIsometryEquiv = 1 at hg
-    have hlinear : ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv.linear = 1 :=
-      congrArg (fun f : V ≃ₗᵢ[ℝ] V => f.toLinearEquiv) hg
-    have hker : ((g : E ≃ᵢ E).toRealAffineIsometryEquiv).toAffineEquiv ∈
-        (AffineEquiv.linearHom : (E ≃ᵃ[ℝ] E) →* (V ≃ₗ[ℝ] V)).ker :=
-      MonoidHom.mem_ker.mpr hlinear
-    rw [← AffineEquiv.constVAddHom_range_eq_ker_linearHom] at hker
-    obtain ⟨w, hw⟩ := hker
+  ext g
+  rw [MonoidHom.mem_ker, ← LinearIsometryEquiv.toLinearEquiv_inj]
+  change _ ↔ (g : E ≃ᵢ E).toRealAffineIsometryEquiv.toAffineEquiv ∈
+    (AffineEquiv.linearHom : (E ≃ᵃ[ℝ] E) →* (V ≃ₗ[ℝ] V)).ker
+  rw [← AffineEquiv.constVAddHom_range_eq_ker_linearHom]
+  constructor
+  · rintro ⟨v, rfl⟩
+    exact ⟨Multiplicative.ofAdd (v.toAdd : V), AffineEquiv.ext fun _ => rfl⟩
+  · rintro ⟨w, hw⟩
     have he : (IsometryEquiv.constVAdd w.toAdd : E ≃ᵢ E) = g :=
       IsometryEquiv.ext fun x => DFunLike.congr_fun hw x
     have hv : w.toAdd ∈ X.translationVectors := mem_translationVectors.mpr (he ▸ g.property)
