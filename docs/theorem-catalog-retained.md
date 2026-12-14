@@ -918,6 +918,247 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree` — Partition-function normalization removes vacuum components but retains distinct externally supported components.
 - `SecondQuantization.Fermionic.toggleOccupationEquiv_apply` — The canonical application rule reduces the occupation permutation to a single-mode toggle for the completed signed operator.
 
+- `AngularHarmonics.fullAngleCosineMoment_even_factorial` — Gives the closed factorial evaluation of every even full-period cosine moment independently of Fourier normalization.
+- `AngularHarmonics.fullAngleCosineMoment_norm_le` — Bounds every full-period cosine moment uniformly by the length of the angular interval.
+- `AngularHarmonics.fullAngleCosineMoment_odd` — Canonical simp boundary for all odd powers of cosine integrated over a full revolution.
+- `AngularHarmonics.fullAngleCosineMoment_one` — Normalizes the first full-angle moment to zero without requiring a syntactic odd-power index.
+- `BesselFormal.besselFormalH0_coeff_succ` — Gives the inhomogeneous harmonic coefficient recurrence independently of analytic convergence.
+- `BesselFormal.besselFormalH0_frobenius` — Identifies the harmonic correction as a particular solution of the inhomogeneous Frobenius equation.
+- `BesselFormal.besselFormalH1_coeff` — Computes every order-one harmonic coefficient from the order-zero correction and the factorial coefficient.
+- `BesselFormal.besselFormalH1_derivative_relation` — Relates the formal first-order correction to the derivative of the zeroth-order series without differentiating an analytic sum.
+- `BesselFormal.besselFormalJ0H0H1_harmonicIdentity` — Supplies the normalized formal three-series identity before any analytic evaluation.
+- `BesselFormal.besselFormalJ0H0_wronskian` — Fixes the Frobenius Wronskian invariant at one independently of the analytic Bessel functions.
+- `BesselFormal.besselFormalJ0_coeff_succ` — Gives the normalized factorial recurrence in the formal series ring without an analytic summability hypothesis.
+- `BesselFormal.besselFormalJ0_frobenius` — Identifies the factorial series as a solution of the homogeneous Frobenius equation.
+- `BesselHypergeometric.besselJ_nat_ofReal_re` — Reality on the real axis permits the natural-order complex Bessel function to be used in real radial moment estimates.
+- `BesselHypergeometric.regularizedHGFun_zero_singleton_nat_hasDerivAt` — The lower-parameter shift differentiates the regularized hypergeometric function at every complex argument, including zero.
+- `BesselSecondKind.besselY0HarmonicCorrection_zero` — The canonical zero-argument simp rule concerns only the analytic correction, not the singular second-kind function.
+- `BesselSecondKind.norm_besselY0HarmonicTerm_le_expTerm` — A pointwise factorial majorant for the order-zero harmonic term is stronger than convergence and controls individual truncation terms.
+- `BesselSecondKind.norm_besselY1HarmonicTerm_le_two_expTerm` — The order-one harmonic term has a two-exponential majorant with the adjacent factorial normalization.
+- `BesselSecondKind.summable_besselY0HarmonicTerm` — The order-zero analytic correction converges absolutely for all complex arguments independently of the logarithm branch.
+- `BesselSecondKind.summable_besselY1HarmonicTerm` — The order-one harmonic correction is absolutely summable even at the origin, separately from the singular pole.
+- `Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_of_blockSlotSet` — Pairwise counts depend only on occupied ambient sets, even across families with different local slot types.
+- `Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero` — An empty block contributes zero in either orientation, independently of the chosen support.
+- `Combinatorics.FamilySlotShuffleTo.castTotalEquiv_orderedBlockInversionCount` — Transports the ordered inversion count across equal ambient sizes without changing the block order.
+- `Combinatorics.FamilySlotShuffleTo.eq_of_same_owner` — Shows that blockwise monotonicity recovers the entire shuffle from slot ownership alone.
+- `Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum` — Characterizes exactly when named block sizes admit a shuffle of a prescribed total, including zero-size blocks.
+- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_of_blockSlotSet` — Reindexing blocks by occupied positions and preserving order identifies the total inversion count without dependent casts.
+- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag` — Reduces the ordered sum to a supplied support while permitting zero-sized blocks inside it.
+- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton` — A subsingleton family has zero inter-block inversions irrespective of its slot count.
+- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_even_fibers` — Even leg fibers preserve external inversion parity under an explicit prefix and vertex comparison law.
+- `Combinatorics.FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod` — Expresses the ordered-simplex product as a sum over prescribed-size owner assignments, including zero-size blocks.
+- `Combinatorics.PairingOn.exists_marked_mem_componentBlock_withoutPair` — A component incident to one end of a cut contains a marked vertex whenever unmarked arities are even, without a bound on marked arity.
+- `Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair` — A component containing exactly one cut endpoint has an odd original leg count, independent of vertex arities.
+- `Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected` — Characterizes cut preconnectedness by mutual reachability of marked vertices under even unmarked arities, independently of the number of marked vertices.
+- `Combinatorics.PairingOn.preconnected_withoutPair_iff_reachable_endpoints` — Tests whether cutting a single partner orbit preserves preconnectedness by reachability of its endpoints, including parallel pairs and loops.
+- `Combinatorics.PairingOn.reachable_partner_withoutPair` — A surviving pair connects its endpoints after a cut even when both legs project to one vertex.
+- `Combinatorics.PairingOn.vertexGraph_adj_iff_of_leg_inclusion` — Incidence-preserving leg inclusion induces precisely the ambient adjacency under a local coverage condition.
+- `Combinatorics.PairingOn.vertexGraph_componentBlock_partner` — A partner orbit lies in a single component block, providing the split criterion for external insertion diagrams.
+- `Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge` — Reconstructs the projected graph from a single partner-orbit cut by adjoining its projected edge without discarding parallel pairs.
+- `Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin` — The complement enumeration recovers right slots in increasing order, independently of the particular perturbation integrand.
+- `Combinatorics.assembleFamilyOrderOfSize_ambientRelabel` — Identifies the induced change of global order under ambient relabeling while all local orders stay fixed.
+- `Combinatorics.assembleFamilyOrderOfSize_slot` — Recovers a fiber vertex at its shuffled global slot without a finite family index or ambient finiteness assumption.
+- `Combinatorics.familyOrderDecompositionEquivOfSize_owner` — Recovers the original block label of an ambient vertex from the inverse shuffle after decomposition.
+- `Combinatorics.familyOrder_eq_of_strictMono` — Characterizes the induced local order uniquely by increasing ambient slots, independently of the implementation of sorting.
+- `Combinatorics.permutationSum_univ_eq_sum_perm` — Identifies the full-support moment with the unrestricted permutation sum at arbitrary exchange weight, independently of its orbit decomposition.
+- `Combinatorics.sign_relative_eq_pow_orderedFamilyInversions` — Splits the sign into within-block and between-block factors assuming only ordered source blocks, with no order required on the target or local slots.
+- `Combinatorics.sum_familyShuffles_eq_sum_fixedSizeOwners` — Reindexes arbitrary weights over monotone shuffles as a sum over assignments with specified fiber sizes.
+- `Combinatorics.sum_leftSlotSet` — Reindexes sums over fixed-cardinality supports by order-preserving shuffles for arbitrary additive commutative monoids.
+- `Combinatorics.sum_order_orderedSimplexIntegral_eq_mul_prod_sum_familyOrders` — Factors integrated weights over arbitrary finite fiber orders, allowing empty fibers and fixed external times in the integrands.
+- `Dyson.coeff_one` — Fixes the negative interaction integral as the first coefficient before inserting a scalar coupling.
+- `Dyson.coeff_zero` — Canonical normalization of the uncoupled zeroth Dyson coefficient to the algebra unit at every time.
+- `Dyson.continuous_coeff` — Continuity holds at every finite order without a completeness assumption or a global interaction bound.
+- `Dyson.evolution_neg_neg` — Simultaneous reversal of the interaction and coupling preserves the series without a separate summability hypothesis.
+- `Dyson.hasDerivAt_evolution_linear_coupling_zero_of_bound` — Identifies the first variation at zero for real perturbation parameters and complex coupling slopes using the bounded interaction estimate.
+- `Dyson.integral_mul_majorant` — Integrating the scalar bound advances the factorial majorant exactly one order, including oriented time intervals.
+- `Dyson.majorant_nonneg` — Certifies nonnegativity of every factorial bound at nonnegative times and interaction scales.
+- `Dyson.majorant_zero` — Canonical zeroth-order normalization of the scalar factorial majorant independently of the bound and time.
+- `Finpartition.partFamily_heq_of_eq` — Transports dependent block families across equal partitions in both permutation and vertex-diagram reconstruction.
+- `LeanCondensedMatter.Crystal.AtomicConfiguration.exists_int_trace_pointGroup` — Point-group trace integrality follows from the translation lattice in arbitrary finite rank, independently of planar bounds.
+- `LeanCondensedMatter.Crystal.AtomicConfiguration.exists_int_trace_pointGroup_bounded` — Restricts the planar trace to the five integral values from minus two to two without assuming a rotation.
+- `LeanCondensedMatter.Crystal.AtomicConfiguration.finite_pointGroup` — The crystallographic point group is finite in any finite dimension for a full discrete translation lattice.
+- `LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation_injective` — Faithfulness of the integral lattice action lets point-group elements be distinguished using lattice data alone.
+- `LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction` — Restricts all planar crystal point-group orders, including orientation-reversing elements, to the crystallographic possibilities.
+- `LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one` — Provides the allowed powers of determinant-one planar symmetries separately from the reflection argument.
+- `LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_trace_bounds` — Bounds the planar isometry trace without assuming periodicity or choosing a translation-lattice basis.
+- `LinearPMap.eq_of_stoneEvolution_eq` — Equality of the full Stone evolutions determines the unbounded self-adjoint generators, including their domains.
+- `LinearPMap.integrableOn_exp_smul_stoneEvolution_Ioi` — Upper half-plane damping makes the positive-time Stone orbit Bochner integrable for every vector, without domain membership.
+- `LinearPMap.integrableOn_exp_smul_stoneEvolution_neg_Ioi` — Lower half-plane damping makes the reversed Stone orbit Bochner integrable on the positive half-line.
+- `LinearPMap.stoneEvolution_joint_continuous` — Joint continuity allows simultaneous variation of time and vector on the whole Hilbert space, not merely one fixed orbit.
+- `Lorentzian.integral_weight_mul_spectralKernel_of_ae_eq_const_on` — Factors a weight constant almost everywhere on a translated window without requiring a pointwise identity.
+- `Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel` — Retarded-minus-advanced subtraction fixes the negative imaginary sign and the factor of two at nonzero width.
+- `Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel` — The detuned Laplace sum yields twice the real spectral kernel, including the totalized zero-rate case.
+- `Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound` — Bounds a complex prefactor times a symmetric integral by the full Lorentzian mass independently of the window.
+- `Lorentzian.norm_width_mul_integral_offShell_le` — Quantifies suppression away from the resonance at arbitrary signed width without assuming integrability of the weight.
+- `Lorentzian.tendsto_arctan_neg_div_broadening` — Fixes the negative half-mass boundary when the offset lies below the center and broadening approaches zero from above.
+- `Lorentzian.tendsto_width_mul_integral_offShell_zero` — Gives off-shell vanishing for parameter-dependent weights and offsets under eventual uniform separation.
+- `Matrix.gram_basisSwap_iff` — Equates basis-swap symmetry with equal squared lengths without claiming a complete Bravais classification.
+- `Matrix.gram_companion_iff` — Characterizes congruence invariance for the full companion family without requiring a reduced lattice or metric positivity.
+- `Matrix.gram_fixedFirst_reflection_relation` — Extracts the shear coefficient of an integral reflection fixing the first vector without assuming a symmetric or reduced form.
+- `Matrix.gram_reduced_fixedFirst_reflection_bound` — Uses Gauss size reduction to bound the integral shear of a fixed-first reflection between minus one and one.
+- `Matrix.gram_shearReflection_either_iff` — Characterizes the sign-independent Gauss edge using the two unit shear reflections.
+- `Matrix.gram_shearReflection_iff` — Identifies the metric constraint of a specified shear reflection for arbitrary real shear.
+- `Matrix.gram_shiftedConventionalCell_diagonal_iff` — Provides the exact index-two conventional-cell squared lengths on the positive size-reduction edge and the converse.
+- `Matrix.gram_sixthTurn_either_iff` — Characterizes the sign-independent hexagonal metric condition by the two sixth-turn witnesses.
+- `NormedSpace.exp_complex_smul_of_mul_cube_eq_neg` — The cubic relation gives the Rodrigues exponential in any complex Banach algebra, independently of a matrix realization.
+- `NormedSpace.integral_exp_smul_eq_initial_of_hasDerivAt` — The exponentially weighted orbit integral recovers initial data without assuming a semigroup or an invertible generator shift.
+- `POVM.effect_empty` — The empty event canonically normalizes to the zero operator, including in products of disjoint sharp effects.
+- `POVM.effect_eq_of_vectorMeasure_eq` — Equality of all scalar vector measures determines event operators even on sets outside the measurable domain.
+- `POVM.effect_nonmeasurable` — States the zero-extension convention for nonmeasurable events, distinct from a claim that their outer measure vanishes.
+- `POVM.effect_univ` — Normalizes the full outcome space to the identity operator by diagonal extensionality.
+- `POVM.map_effect` — Identifies the effect of a measurable event after relabeling with the original preimage effect.
+- `POVM.vectorMeasure_apply` — Recovers the nonnegative extended-real event measure from a bounded effect without assuming a unit vector.
+- `PVM.idempotent` — Sharp singleton effects are idempotent on arbitrary outcome spaces with measurable singletons.
+- `PVM.orthogonal` — Distinct sharp singleton effects have zero product without a countability assumption.
+- `PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments` — Identifies the zeroth Fourier kernel with its real cosine-moment expansion before comparison with a special function.
+- `PolarRadialKernels.polarFourierZerothMoments_summable` — Establishes absolute summability of the Fourier moment series for every real argument, independently of the Bessel identification.
+- `PowerSeries.coefficientSum_C_mul` — Multiplication by a constant commutes with the total coefficient sum even for nonsummable coefficient sequences.
+- `PowerSeries.coefficientSum_X_mul` — The vanishing constant coefficient makes the successor shift valid for the total sum even without convergence.
+- `PowerSeries.coefficientSum_one` — The total coefficient sum of the unit series is one at every field element, independently of an evaluation homomorphism.
+- `PowerSeries.egfCoeff_C_mul` — Extracts a left scalar from a factorial-scaled coefficient over any semiring using centrality of natural casts, without requiring the scalar to commute with the series.
+- `PowerSeries.hasSum_coefficientSum_X_mul` — The successor shift supplies a new convergence witness for multiplication by X rather than just equality of total sums.
+- `PowerSeries.hasSum_coefficientSum_mul` — Transfers formal multiplication to the Cauchy product under explicit norm summability and sum witnesses, without completeness of the coefficient field.
+- `QuantumMechanics.SingleParticle.halfDensityPlanarRotationDerivative_eq_symmetrized` — The pointwise half-density derivative gives symmetric localization without assuming a globally unitary rotation action.
+- `QuantumMechanics.SingleParticle.inversePlanarRotation_add` — The inverse-rotation addition law fixes pullback composition independently of the differential representation.
+- `QuantumMechanics.SingleParticle.lie_orbitalAngularMomentum` — Expands the orbital commutator on a common algebraic domain without imposing commutation with position.
+- `QuantumMechanics.SingleParticle.lie_orbitalAngularMomentum_of_commutes_position` — Isolates the two momentum commutators under position commutation, without requiring canonical momentum relations.
+- `QuantumMechanics.SingleParticle.localPlanarRotationJacobian_eq` — Identifies the exact signed Jacobian for local inverse rotations, not merely its first variation.
+- `QuantumMechanics.SingleParticle.orbitalAngularMomentum_apply` — Evaluates the alternating orbital observable on two arbitrary directions without choosing a metric or axial-vector identification.
+- `QuantumMechanics.SingleParticle.orbitalAngularMomentum_eq_rotationDerivative` — Relates the oriented orbital generator to the pointwise inverse-rotation derivative under explicit Cartesian representation hypotheses.
+- `QuantumTheory.Models.MassiveDirac.ScalarImpurityParameters.quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator` — Identifies the quadratic clean-loop coefficient with the Born self-energy under the density-times-strength-squared convention, excluding the linear mean potential.
+- `QuantumTheory.Models.MassiveDirac.adoCrossedXBesselReference_tendsto_benchmark` — Isolates the reference X limit for any Bessel pair satisfying the stated Wronskian, without asserting a regulator limit.
+- `QuantumTheory.Models.MassiveDirac.adoCrossedXConcreteBesselReference_integral_eq_endpoints` — Gives the finite-radius endpoint expression for the concrete Bessel series without a Wronskian premise.
+- `QuantumTheory.Models.MassiveDirac.adoCrossedXConcreteBesselReference_tendsto_benchmark` — Evaluates the infinite-radius X reference with the concrete second-kind series and no assumption on a physical current block.
+- `QuantumTheory.Models.MassiveDirac.adoEq18SkewBenchmark_neg_mass` — Checks mass reversal for the reconstructed skew numerator, distinguishing it from a printed expression missing the mass factor.
+- `QuantumTheory.Models.MassiveDirac.adoNonCrossingSkew_mul_fullSkew_neg` — Establishes sign reversal of the skew contribution in the strict metallic regime, not of the total Hall conductivity.
+- `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandDampingEnergy_pos` — Strict metallicity and positive disorder give positive damping without identifying a lifetime.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_eq_x_add_psi` — Separates the two Gaussian crossed topologies in physical conductivity without absorbing either into the ladder contribution.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_zero_disorder` — Normalizes the entire crossed conductivity to zero at zero disorder without a weak-disorder limit.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_eq_explicit_k0_k1_k2_moments_integral` — Expresses the regulated Psi contribution in K0, K1 and K2 Fourier moments without removing either cutoff.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_eq_real_minor_radial_integral` — Gives the real-minor Psi kernel with its fixed negative sign, independently of any statement that the integral vanishes.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_eq_transverse_radial_integral` — Keeps the Hermitian-conjugate partner explicit in the transverse Pauli representation of the regulated Psi contribution.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im` — The imaginary part of the normalized Psi contribution vanishes without asserting cancellation of its real part.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_explicit_k0_k1_k2_moments_integral` — Expresses the regulated X contribution in K0, K1 and K2 Fourier moments with the signed Green radius and physical measure.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_zero_disorder` — Normalizes the regulated conductivity of either crossed topology to zero when the two explicit disorder correlators vanish.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient` — Identifies the scalar first-cosine coefficient of each source directly from the pointwise current matrix before radial integration.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_diagonal_harmonics` — Separates the isotropic and traceless Fourier channels by summing and subtracting the two diagonal kernels at fixed cutoff.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_y_zero_eq_neg_x_one` — Exchanges the source and transverse Pauli axes with a minus sign already at kernel level, independently of convergence.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius` — Reversing signed radius conjugates by the mass Pauli matrix with the additional minus sign from the current insertion.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_sourceRotation` — Rotating the spatial argument mixes the two source directions and conjugates the spinor block under explicit regulator hypotheses.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq` — The radial-axis specialization identifies the real-space block with its axial form without imposing invertibility of the regulator.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace` — Projects any rotation-covariant crossed trace onto the antisymmetric radial tensor with the exact polar Jacobian and angular normalization.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated` — Derives the finite-regulator angular reduction from Green and current covariance without assuming model rotation as an extra hypothesis.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im` — The finite-radius Psi integral has zero imaginary part independently of any regulator limits or radial reduction.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor` — Expresses the full angular dependence of the crossed kernel via the radial tensor, before any angular integration.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergyMass_cutoff_invariant` — Identifies the cutoff-independent energy–mass combination without claiming a renormalized Green function.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq` — The upper-band trace fixes the scalar and mass-channel projection weights at nonzero broadening, including the band edge.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient_no_finite_uv_limit` — Rules out a finite complex ultraviolet limit for a physical Born coefficient with nonzero normalization.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_z_balance` — Expresses the exact scalar and z channel balance at finite cutoff before either ultraviolet or regulator limits.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient_z_zero_mass` — Canonical massless simplification of the z self-energy at every finite cutoff for either causal side.
+- `QuantumTheory.Models.MassiveDirac.gaussianHallBenchmark_neg_mass` — Expresses oddness under mass reversal of the full Gaussian Hall benchmark, independently of the skew component.
+- `QuantumTheory.Models.MassiveDirac.intrinsic_sideJumpType_adoEq18SkewBenchmark_sum_eq_gaussianBenchmark` — Reconstructs the Hall benchmark from intrinsic, side-jump and full skew terms rather than the non-crossing split.
+- `QuantumTheory.Models.MassiveDirac.matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disorder_eq` — Identifies the clean zero-disorder impurity loop with the finite-cutoff radial operator integral, including exactly one angular measure factor.
+- `QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_add_gaussianCrossedTarget_eq_gaussianBenchmark` — Specifies the aggregate crossed correction required by the full Hall benchmark without resolving its individual regulated diagrams.
+- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveEnergy_shift_normalized_re_atBot` — Transfers the normalized ultraviolet divergence to the bare minus effective spectral energy, fixing the Dyson sign.
+- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveMass_shift_normalized_re_atBot` — Transfers the normalized ultraviolet divergence to the effective minus bare mass under nonzero channel normalization.
+- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero` — The unsimplified imaginary limit keeps the continuum measure explicit and does not require nonzero hbar.
+- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dampingEnergy` — The retarded self-energy approaches minus the physical Born damping at fixed cutoff before any ultraviolet limit.
+- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized_re_atBot` — Derives normalized scalar ultraviolet divergence from positive disorder and Planck constant and a nonzero spectral regulator.
+- `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_z_normalized_re_atBot` — Derives normalized z-channel ultraviolet divergence for nonzero bare mass, excluding the massless cancellation.
+- `QuantumTheory.Models.OrbitalRelaxation.evenQuarticCubature_coordinate_four` — Exact single-coordinate fourth moment of the finite cubature, independent of the Hamiltonian.
+- `QuantumTheory.Models.OrbitalRelaxation.evenQuarticCubature_coordinate_sq_mul_coordinate_sq` — Exact mixed fourth moment for distinct coordinates, distinguishing it from the single-coordinate moment.
+- `QuantumTheory.Models.OrbitalRelaxation.evenQuarticCubature_orbitalPolynomial` — The quartic mean isolates the axis-independent rate coefficient before invoking any matrix or kinetic closure.
+- `QuantumTheory.Models.OrbitalRelaxation.orbitalHamiltonian_neg` — Momentum inversion leaves this anisotropic Hamiltonian invariant without imposing spherical symmetry.
+- `QuantumTheory.Models.OrbitalRelaxation.orbitalHamiltonian_transpose` — Real symmetry holds for arbitrary independent diagonal and off-diagonal couplings.
+- `QuantumTheory.Models.OrbitalRelaxation.orbitalRate_nonneg` — The conditional rate is nonnegative for nonnegative degree-two time without requiring strict positivity of any model coefficient.
+- `QuantumTheory.Models.OrbitalRelaxation.t2gHamiltonian_spectral_decomposition` — The scaled longitudinal and transverse spectral decomposition remains valid at zero momentum without singular projectors.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.hamiltonian_isHermitian` — Certifies Hermiticity of the two-site Hamiltonian for arbitrary real crystal-field splitting and hopping.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.hopping_commutes_totalOrbital` — Orbital-preserving hopping commutes with the total internal moment independently of onsite torque.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator` — Derives the local angular momentum from the active full-angle spatial rotation while leaving the inactive block fixed.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_eq` — Evaluates the site-zero crystal-field torque with the explicit factor of twice the splitting.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_ne_zero` — Nonzero orbital splitting produces a nonzero local torque even without spin–orbit coupling.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent` — Identifies the outgoing orbital flux with the conventional charge-current product, not the torque-corrected dipole derivative.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.totalOrbitalEvolution` — The two bond fluxes cancel in total orbital evolution, leaving the sum of onsite torques.
+- `QuantumTheory.Models.Parabolic2DEG.UsesCanonicalMomentumMeasure.mul_two_pi_eq_fullAngleMomentumMeasurePrefactor` — Under the explicit canonical measure hypothesis, full angular integration converts the stored normalization into the radial measure prefactor.
+- `QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq` — The angular contraction fixes the unnormalized factor π and diagonal selection rule for the two physical current vertices.
+- `QuantumTheory.Models.Parabolic2DEG.currentComponent_polar` — The polar decomposition connects each Cartesian current to its first angular harmonic before any integration.
+- `QuantumTheory.Models.Parabolic2DEG.currentOperator_eq_charge_smul_velocityOperator` — Canonical normalization of the bounded current vertex to the signed charge acting on the velocity operator.
+- `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityComponent_eq_zero_of_ne` — The physical conductivity stays off-diagonally zero after applying the Kubo trace prefactor.
+- `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_component` — Canonical component projection of the model conductivity tensor onto its normalized finite-cutoff response.
+- `QuantumTheory.Models.Parabolic2DEG.finiteCutoffResponseComponent_eq_zero_of_ne` — The raw isotropic response vanishes for distinct directions before applying any conductivity prefactor.
+- `QuantumTheory.Models.Parabolic2DEG.radialCurrentScale_eq` — Canonical radial vertex evaluates to signed charge times physical momentum divided by effective mass.
+- `QuantumTheory.Models.RashbaExchange.antisymmetricCleanBastinPointResponse_rashba_zero` — Normalizes the full pointwise Hall projection to zero at zero Rashba coupling without taking a clean limit.
+- `QuantumTheory.Models.RashbaExchange.antisymmetricCleanBastinPointResponse_swap` — Records the sign convention for exchanging the two vertices in the full pointwise Bastin Hall projection.
+- `QuantumTheory.Models.RashbaExchange.antisymmetricCleanSurfaceHallPointKernel_self` — Canonical diagonal simplification of the antisymmetric surface kernel, independently of the energy-integrated response.
+- `QuantumTheory.Models.RashbaExchange.finiteCutoffBastinConductivityTensor_component` — Reduces ordered tensor components to the physical Bastin conductivity with its trace prefactor applied exactly once.
+- `QuantumTheory.Models.RashbaExchange.finiteCutoffBastinConductivityTensor_hallComponent_eq` — Identifies the antisymmetric projection of the physical tensor with the single normalized finite-cutoff Bastin response.
+- `QuantumTheory.Models.RashbaExchange.finiteCutoffBastinHallResponseComponent_rashba_zero` — Normalizes the finite-cutoff full Bastin Hall projection to zero at zero Rashba coupling.
+- `QuantumTheory.Models.RashbaExchange.finiteCutoffBastinResponseComponent_rashba_zero_swap` — Establishes exchange symmetry of the ordered finite-cutoff Bastin integral with no Rashba coupling, before Hall projection.
+- `QuantumTheory.Models.RashbaExchange.finiteCutoffSurfaceHallResponseComponent_swap` — Exchanging measured and source directions reverses the finite-disk conventional surface projection without rotational assumptions.
+- `QuantumTheory.SpinHalf.exchange_apply` — The configuration-level action of spin exchange determines the pullback convention on amplitudes.
+- `QuantumTheory.SpinHalf.exchange_involutive` — Exchanging the same pair of sites twice acts identically on arbitrary superpositions.
+- `QuantumTheory.SpinHalf.exchange_oneMagnonKet` — On the exact one-magnon basis, site exchange permutes the reversed site without a boson approximation.
+- `QuantumTheory.SpinHalf.exchange_polarized` — The fully polarized reference is invariant under every site exchange.
+- `QuantumTheory.SpinHalf.id_sub_exchange_isPositive` — Positivity of the exchange deficit supplies the local energy bound independently of the Hamiltonian couplings.
+- `QuantumTheory.SpinHalf.norm_polarized` — The polarized product state has unit norm for every finite site set, including the empty set.
+- `QuantumTheory.SpinHalf.oneDown_injective` — Distinct reversed sites give distinct configurations without requiring the site set to be finite.
+- `QuantumTheory.SpinHalf.spinDot_eq_exchange` — The exchange identity fixes the dimensionful Cartesian spin product for distinct sites and arbitrary Planck scale.
+- `QuantumTheory.Transport.FiniteDisorderEnsemble.exactSelfEnergyOfRegulator_isSelfEnergy` — Supplies the two-sided Dyson witness for the exact ensemble average without assuming a Born or self-consistent approximation.
+- `QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply` — Relates the averaged Green quadratic form to configuration norm squares, with the half-plane sign fixed by the signed regulator.
+- `QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator` — Characterizes the unique exact self-energy by the two-sided Dyson relation in arbitrary Hilbert-space dimension.
+- `QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator` — Identifies the dimensionful Cartesian generator with the entrywise derivative of the finite rotation at zero.
+- `QuantumTheory.cartesianOrbitalFunction_pullback` — Transports a linear orbital coefficient by the transpose of an arbitrary finite-dimensional matrix under radial invariance.
+- `QuantumTheory.cartesianRotationGenerator_commutator` — Fixes the cyclic Cartesian bracket orientation over arbitrary commutative rings.
+- `QuantumTheory.cartesianRotation_transpose` — Relates the transpose of the finite vector rotation to the opposite angle, independently of a wavefunction model.
+- `QuantumTheory.crossProduct_matrix_commutator` — Expresses the Lie action of two arbitrary axes by their cross product over a commutative ring.
+- `QuantumTheory.crossProduct_matrix_cube` — Derives the cubic generator identity from unit-axis normalization without assuming a coordinate axis.
+- `QuantumTheory.crossProduct_matrix_transpose` — Establishes skewness for any cross-product generator without a unit-axis hypothesis.
+- `QuantumTheory.planarOrbitalMatrix_eq_rotationGenerator` — Identifies the planar orbital block as a full-angle Cartesian generator rather than a half-angle spinor action.
+- `RadialODE.energy_tendsto_zero_of_firstOrderSystem` — Radial energy decay follows from the two-component differential system without Bessel asymptotics.
+- `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum` — Fixes the head-first bosonic KMS multiplier q/(q − 1) under the positive energy-gap and trace convergence hypotheses.
+- `SecondQuantization.Bosonic.FreeThermalField.grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum` — Resolves a convergent bosonic CCR peel expectation into its position-indexed contractions independently of KMS positivity.
+- `SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create` — The diagonal two-field coefficient isolates the bosonic occupation enhancement and the off-mode zero before thermal averaging.
+- `SecondQuantization.Bosonic.freeEigenvalue_add` — Finitely supported occupational addition gives additive bosonic energy without a sign assumption on the dispersion.
+- `SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos` — Removing one occupied boson subtracts its mode energy, with nonzero occupation excluding truncated subtraction at the vacuum.
+- `SecondQuantization.Bosonic.freeEigenvalue_singleOccupation` — A single occupation recovers its one-particle mode energy for arbitrary dispersion.
+- `SecondQuantization.Bosonic.imaginaryTimeEvolveFree_basisState` — The free algebraic evolution acts diagonally on occupation states without an operator exponential or completion.
+- `SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_annihilate` — Transporting an annihilator through free evolution contributes the negative energy exponent before any trace is taken.
+- `SecondQuantization.Bosonic.imaginaryTimeEvolveFree_comp_create` — Transporting a creator through free evolution contributes the positive energy exponent independently of thermal summability.
+- `SecondQuantization.Bosonic.imaginaryTimeEvolve_create` — Conjugation of the creation operator gives the positive imaginary-time energy exponent on algebraic Fock space.
+- `SecondQuantization.Bosonic.matrixCoeff_create` — The occupation-basis selection rule fixes the creation amplitude at the raised configuration and forces every other matrix coefficient to vanish.
+- `SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_eq_top` — Characterizes external connectivity by the top partition without excluding vacuum components.
+- `SecondQuantization.Common.allExternalVerticesConnected_iff_externalComponentPartition_parts_card_eq_one` — Exposes the single-block cardinality test for connected external cumulants.
+- `SecondQuantization.Common.componentMeetsExternal_iff_exists_eq_componentBlock` — Relates components meeting the external sector to blocks generated by external vertices.
+- `SecondQuantization.Common.diagonalEvolution_comp_neg` — Canonical cancellation rule for positive then negative imaginary time in the diagonal evolution automorphism.
+- `SecondQuantization.Common.diagonalEvolution_neg_comp` — Canonical cancellation rule for negative then positive imaginary time in the diagonal evolution automorphism.
+- `SecondQuantization.Common.externalComponentPartition_congr_of_external_fixed` — Shows invariance of the external partition under graph isomorphisms fixing external vertices.
+- `SecondQuantization.Common.externallySupportedComponentParts_disjoint_vacuumComponentParts` — Separates externally supported and vacuum components for diagram decomposition.
+- `SecondQuantization.Common.finiteGibbsExpectation_four_point` — The normalized four-point contraction formula needs exchange relations only for the leading field and allows any complex exchange factor squaring to one.
+- `SecondQuantization.Common.finiteGibbsExpectation_peel_indexed` — The indexed Gibbs peel applies to arbitrary tail lengths without assuming exchange relations among the tail operators or a statistics-specific sign.
+- `SecondQuantization.Common.hasNoVacuumComponent_of_preconnected` — Derives vacuum-freeness from preconnectedness with a nonempty external sector.
+- `SecondQuantization.Common.heisenbergEvolve_diagonalOperator` — Every basis-diagonal observable is fixed by imaginary-time conjugation independently of energy degeneracies.
+- `SecondQuantization.Common.heisenbergEvolve_eq_comp` — Explicit composition formula fixes the left and right signs of imaginary-time conjugation.
+- `SecondQuantization.Common.heisenbergEvolve_prod_ofFn_eq_smul` — The energy shifts in an ordered product add without requiring operator commutativity.
+- `SecondQuantization.Common.mem_vacuumComponentParts` — Canonical simp rule for membership in the vacuum component family.
+- `SecondQuantization.Common.pairing_isSplit_of_externalComponent` — Derives a pairing split from external component support without a valence restriction.
+- `SecondQuantization.Common.sequenceInteractionPicture_eq_smul` — Separates label-dependent time factors from an ordered product at distinct insertion times.
+- `SecondQuantization.Common.support_interactionPicture_basisState_subset` — Diagonal interaction-picture evolution preserves the finite output support bound for each basis column.
+- `SecondQuantization.Fermionic.completedAnnihilate_apply` — Canonical coordinate rule for bounded annihilation on arbitrary completed Fock vectors: occupied outputs vanish and empty outputs read the signed toggled input.
+- `SimpleGraph.componentBlock_eq_iff_reachable` — Equates equality of finite component blocks with reachability, allowing rewriting in either direction.
+- `SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part` — Characterizes the ambient partition of a subtype graph by equality of the prescribed part indices.
+- `SimpleGraph.connected_induce_componentBlock` — Establishes connectivity of the graph induced on a finite component block, not just ambient reachability.
+- `SimpleGraph.mem_componentBlock_iff_of_reachable` — Transports membership in an arbitrary rooted block along a reachable pair without assuming a distinguished root.
+- `SimpleGraph.reachable_finTwo_of_even_left_components` — Even incidence at each component forces the two distinguished vertices into one connected component.
+- `SimpleGraph.reachable_iff_same_fiber` — Identifies reachability with equality of dependent fiber indices under edge preservation and within-fiber reachability.
+- `SimpleGraph.reachable_sup_edge_of_reachable` — Adding an edge inside a component preserves reachability even for infinite graphs.
+- `SphericalMoments.sphericalAverage_coordinate_four` — Identifies the normalized continuous fourth moment of any Cartesian axis as r⁴/5, independently of finite cubature.
+- `SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq` — Separates the distinct-axis mixed moment r⁴/15 from the diagonal fourth moment under the normalized spherical chart.
+- `intervalIntegral.MeasurableLocallyBounded.add` — Pointwise addition preserves measurable local boundedness without any continuity assumption on either summand.
+- `intervalIntegral.MeasurableLocallyBounded.finCons` — Fixing any outer time preserves cube bounds for the remaining coordinates even when the fixed time lies outside the smaller cube.
+- `intervalIntegral.MeasurableLocallyBounded.finsetProd` — Finite products of chamberwise integrands remain measurably locally bounded, including the empty product.
+- `intervalIntegral.MeasurableLocallyBounded.finsetSum` — Finite sums preserve measurable local boundedness before integration, including discontinuous branches.
+- `intervalIntegral.finiteSignatureBase_signature_eq` — The selected representative of an inhabited signature fiber realizes the original signature, independently of the fallback on empty fibers.
+
 ## Other retained API contracts (outside theorem audit)
 
 These structural interfaces are worth retaining, but they are not independent proof declarations
