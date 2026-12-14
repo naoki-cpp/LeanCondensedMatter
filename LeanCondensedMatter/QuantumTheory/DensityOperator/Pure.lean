@@ -38,10 +38,9 @@ unit-modulus global phase. -/
 theorem pure_smul_of_norm_eq_one (ψ : ↥(Metric.sphere (0 : H) 1)) {c : ℂ} (hc : ‖c‖ = 1) :
     pure ⟨c • ψ.1, by simp [norm_smul, hc]⟩ = pure ψ := by
   apply DensityOperator.ext
-  change InnerProductSpace.rankOne ℂ (c • ψ.1) (c • ψ.1) =
-    InnerProductSpace.rankOne ℂ ψ.1 ψ.1
-  rw [map_smulₛₗ, map_smul, _root_.smul_apply, smul_smul, Complex.conj_mul', hc]
-  simp
+  ext x
+  simp only [pure, InnerProductSpace.rankOne_apply, inner_smul_left, smul_smul]
+  rw [mul_right_comm, Complex.conj_mul', hc, Complex.ofReal_one, one_pow, one_mul]
 
 /-- Two normalized vector representatives define the same rank-one density operator exactly when
 they differ by a unit-modulus global phase. -/
