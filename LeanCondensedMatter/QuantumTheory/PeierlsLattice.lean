@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import LeanCondensedMatter.Math.Geometry.SiteCoordinates
 import LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative
 import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
 import LeanCondensedMatter.QuantumTheory.PeierlsPhase
@@ -22,6 +23,18 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 open QuantumTheory.PeierlsPhase
 
 variable {Site : Type*}
+
+/-- The Peierls-normalized current is bilinear in the one-particle Hamiltonian
+and the direction. Exact coordinate differences require neither finitely many
+sites nor a choice of particle statistics. -/
+noncomputable def oneParticleDirectionalCurrent {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (geometry : Site → E) (ℏ q : ℂ) :
+    ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) →ₗ[ℝ] (E →ₗ[ℝ] ℝ) →ₗ[ℝ]
+      ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :=
+  let ad := (LieAlgebra.ad ℝ ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))).toLinearMap
+  (ad.compl₁₂ LinearMap.id (SiteGeometry.directionalPosition geometry)).compr₂
+    (((peierlsCoupling ℏ q) •
+      (LinearMap.id : ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) →ₗ[ℂ] _)).restrictScalars ℝ)
 
 /-- The two oriented hopping terms on a link with opposite Peierls phases.
 
