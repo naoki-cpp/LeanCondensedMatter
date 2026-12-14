@@ -174,7 +174,15 @@ The project-specific eigenvector and compactness lemmas support:
 
 - the entropy operator `-ρ log ρ`;
 - the Gibbs operator `exp (-βH)`;
-- the Peierls–Bogoliubov inequality.
+- the [spectral Jensen inequality](../LeanCondensedMatter/Math/Analysis/Inequalities/SpectralJensen.lean)
+  for a unit vector.
+
+The vector-state bound uses an affine minorant on the spectrum, giving the form of
+[Mond–Pečarić (MP), Theorem 31](https://rgmia.org/monographs/InFuncOp.pdf#page=25).
+For `exp (-β·)` in finite dimension with `β ≠ 0`, Mathlib's `StrictConvexOn.map_sum_eq_iff'`
+forces all nonzero spectral weights to have the same energy, allowing degeneracy.
+This is the pointwise step of [Carlen, (2.10)](https://www.ueltschi.org/AZschool/notes/EricCarlen.pdf#page=12),
+not the [Peierls–Bogoliubov log-trace bound (2.14)](https://www.ueltschi.org/AZschool/notes/EricCarlen.pdf#page=14).
 
 The base Mathlib continuous-functional-calculus instance may need to be enabled locally in consuming
 modules.

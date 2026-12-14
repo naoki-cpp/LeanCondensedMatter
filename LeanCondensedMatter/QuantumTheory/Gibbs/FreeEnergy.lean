@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs
 import LeanCondensedMatter.QuantumTheory.POVM.SpectralResolution
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.QuantumTheory.Entropy
-import LeanCondensedMatter.Math.Analysis.Inequalities.PeierlsBogoliubov
+import LeanCondensedMatter.Math.Analysis.Inequalities.SpectralJensen
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 
@@ -12,7 +12,7 @@ import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
 For any density operator, bounded Hamiltonian, and positive inverse temperature, the Helmholtz free
 energy is bounded below by the free energy determined by the real trace of `e^{-βH}`.
 Saturation determines the diagonal Gibbs weights, trace saturation, and equality in the
-Peierls–Bogoliubov inequality.
+spectral Jensen inequality.
 -/
 
 namespace QuantumTheory
@@ -28,18 +28,6 @@ theorem gibbsPartitionFunction_pos [Nontrivial H] [FiniteDimensional ℂ H]
     0 < gibbsPartitionFunction hamiltonian β := by
   let htrace := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
   exact htrace.realTrace_pos (gibbsOp_isPositive hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
-
-/-- Peierls–Bogoliubov in lossless diagonal-expectation form against a unit vector. -/
-theorem exp_neg_beta_energy_le_gibbs_diagonal (hamiltonian : Observable H) (β : ℝ) (v : H)
-    (hv : ‖v‖ = 1) :
-    Real.exp (-β * diagonalExpectationValue hamiltonian.1 hamiltonian.2 v) ≤
-      diagonalExpectationValue (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint v := by
-  have hpb := gibbs_peierls_bogoliubov hamiltonian.1 hamiltonian.2 β v hv
-  change (Real.exp (-β * diagonalExpectationValue hamiltonian.1 hamiltonian.2 v) : ℂ) ≤
-    inner ℂ (gibbsOp hamiltonian β v) v at hpb
-  rw [← coe_diagonalExpectationValue
-    (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint v] at hpb
-  exact_mod_cast hpb
 
 /-- The Gibbs entropy bound and its saturation conditions, without a sign restriction on
 the inverse temperature. Both follow from the same diagonal scalar comparison. -/
@@ -60,11 +48,11 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   have hZpos : 0 < Z := gibbsPartitionFunction_pos hamiltonian β
   have hd : Orthonormal ℂ d :=
     orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
-  have hpeierls (a) : Real.exp (-β * h a) ≤ q a :=
-    exp_neg_beta_energy_le_gibbs_diagonal hamiltonian β (d a) (hd.1 a)
-  have hqpos (a) : 0 < q a := (Real.exp_pos _).trans_le (hpeierls a)
+  have hjensen (a) : Real.exp (-β * h a) ≤ q a :=
+    spectral_jensen_exp_neg_mul hamiltonian.1 hamiltonian.2 β (d a) (hd.1 a)
+  have hqpos (a) : 0 < q a := (Real.exp_pos _).trans_le (hjensen a)
   have hlog (a) : -Real.log (q a) ≤ β * h a :=
-    Real.neg_log_le_of_exp_le (by rw [← neg_mul]; exact hpeierls a)
+    Real.neg_log_le_of_exp_le (by rw [← neg_mul]; exact hjensen a)
   have hp (a) : 0 ≤ p a := eigenvalue_nonneg_of_isPositive ρ.pos a
   have hp_hasSum : HasSum p 1 := ρ.hasSum_eigenvalues_eq_one
   have hph_hasSum := ρ.hasSum_real_expectation hamiltonian
