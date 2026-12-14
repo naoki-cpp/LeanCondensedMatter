@@ -75,14 +75,15 @@ partition function with the canonical real pure-point partition function after c
 ## Canonical and grand-canonical conditioning
 
 `Common/Thermal/GrandCanonicalSectorDecomposition.lean` owns the scalar bridge:
-restricting grand-canonical Boltzmann weights to sharp-number sectors gives
-the canonical weights multiplied by `exp (β μ N)`. Global Gibbs summability
-implies summability in every sector, without a finite occupation-basis hypothesis.
-For a nonempty sector the probability is `p_N = exp (β μ N) Z_N / Ξ > 0`;
-empty sectors contribute zero without a normalized canonical density.
+the fugacity is `z = exp (β μ)`, and the multiplier of a canonical weight
+at fixed particle number `N` is `z^N = exp (β μ N)`. Since `z^N ≠ 0`, global
+Gibbs summability gives summability on every sector, even for infinite bases.
+Regrouping by particle number gives `Ξ = ∑_N z^N Z_N` and `∑_N p_N = 1`.
+For a nonempty sector, `p_N = z^N Z_N / Ξ > 0` and the conditional distribution
+is canonical; empty sectors contribute zero without a normalized density.
+See [Princeton PHY 511, Week 5, Lecture 10](https://bernevig.lab.princeton.edu/teaching/phy511-week05.pdf#page=15),
+Eqs. (2), (9)–(12).
 
-The same module uses sigma-fiber reindexing to prove
-`Ξ = ∑_N exp (β μ N) Z_N` and `∑_N p_N = 1`.
 `Common/Thermal/CanonicalGrandCanonicalCompatibility.lean` uses this scalar
 data to prove the completed-Fock bounded-operator identity
 `P_N ρ_GC P_N = p_N ρ_{N,full}`, where `ρ_{N,full}` is the existing

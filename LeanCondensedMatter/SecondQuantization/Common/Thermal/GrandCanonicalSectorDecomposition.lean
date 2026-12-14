@@ -6,12 +6,12 @@ set_option linter.style.header false
 /-!
 # Grand-canonical scalar data on sharp-number sectors
 
-Fixed-number restriction of grand-canonical Gibbs weights yields the canonical
-weights multiplied by fugacity. The resulting sector probabilities are positive
-when the sector is nonempty, and their infinite sum is normalized by reindexing
-the occupation basis into its fixed-number fibers. Empty sectors contribute
-zero. These scalar statements require no finite-mode, CCR/CAR, or bounded-operator
-hypotheses.
+For fugacity `z = exp (β μ)`, the grand partition function is `Ξ = ∑' N, z^N Z_N`.
+The probability of particle number `N` is `z^N Z_N / Ξ`; conditional on a nonempty
+sector the distribution is canonical. See Princeton PHY 511, Week 5, Lecture 10,
+Eqs. (2), (9)–(12). Here summability justifies grouping the occupation basis by
+particle number. Empty sectors contribute zero; no finite-mode or CCR/CAR
+hypothesis is required.
 -/
 
 namespace SecondQuantization
@@ -23,56 +23,39 @@ noncomputable section
 
 variable {Mode Config : Type*} [OccupationBasis Mode Config]
 
-/-- Summability of the full grand-canonical Gibbs weights implies summability
-of their restriction to every fixed-number sector. This includes sectors with
-infinitely many configurations, and requires no nonemptiness hypothesis. -/
+/-- Each canonical Boltzmann weight in the `N`-particle sector acquires the
+`N`th power of the fugacity in the grand-canonical ensemble. -/
+theorem grandCanonicalBoltzmannWeight_of_sector
+    (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ)
+    (n : ParticleNumberSector Mode Config N) :
+    eigenbasisBoltzmannWeight (grandCanonicalEnergy ε μ) β n.val =
+      Real.exp (β * μ) ^ N *
+        eigenbasisBoltzmannWeight
+          (fun m : ParticleNumberSector Mode Config N => occupationEnergy ε m.val) β n := by
+  simp only [eigenbasisBoltzmannWeight, grandCanonicalEnergy, n.property]
+  rw [← Real.exp_nat_mul, ← Real.exp_add]
+  congr 1
+  ring
+
+/-- Restricting a summable grand-canonical family to a sector and cancelling
+`z^N ≠ 0` gives canonical summability even for infinite or empty sectors. -/
 theorem canonicalGibbsSummable_of_grandCanonical
     (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ)
     (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β) :
     EigenbasisGibbsSummable
       (fun n : ParticleNumberSector Mode Config N => occupationEnergy ε n.val) β := by
-  have hrestricted : EigenbasisGibbsSummable
-      (fun n : ParticleNumberSector Mode Config N =>
-        grandCanonicalEnergy ε μ n.val) β :=
-    hsum.comp_injective Subtype.val_injective
-  have hE :
-      (fun n : ParticleNumberSector Mode Config N =>
-        grandCanonicalEnergy ε μ n.val) =
-      (fun n : ParticleNumberSector Mode Config N =>
-        occupationEnergy ε n.val - μ * (N : ℝ)) := by
-    funext n
-    simp [grandCanonicalEnergy, n.property]
-  rw [hE] at hrestricted
-  simpa only [sub_add_cancel] using
-    (eigenbasisGibbsSummable_add_const
-      (fun n : ParticleNumberSector Mode Config N =>
-        occupationEnergy ε n.val - μ * (N : ℝ))
-      β (μ * (N : ℝ)) hrestricted)
-
-/-- Within a fixed-number sector the chemical-potential correction is a
-constant fugacity factor multiplying the canonical Boltzmann weight. -/
-theorem grandCanonicalBoltzmannWeight_of_sector
-    (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ)
-    (n : ParticleNumberSector Mode Config N) :
-    eigenbasisBoltzmannWeight (grandCanonicalEnergy ε μ) β n.val =
-      Real.exp (β * μ * (N : ℝ)) *
-        eigenbasisBoltzmannWeight
-          (fun m : ParticleNumberSector Mode Config N => occupationEnergy ε m.val) β n := by
-  change Real.exp
-      (-β * (occupationEnergy ε n.val -
-        μ * (particleNumber (Mode := Mode) n.val : ℝ))) =
-    Real.exp (β * μ * (N : ℝ)) * Real.exp (-β * occupationEnergy ε n.val)
-  rw [n.property]
-  rw [show -β * (occupationEnergy ε n.val - μ * (N : ℝ)) =
-      β * μ * (N : ℝ) + -β * occupationEnergy ε n.val by ring,
-    Real.exp_add]
+  have h : Summable (fun n : ParticleNumberSector Mode Config N =>
+      eigenbasisBoltzmannWeight (grandCanonicalEnergy ε μ) β n.val) :=
+    (eigenbasisBoltzmannWeight_summable _ _ hsum).comp_injective Subtype.val_injective
+  simp_rw [grandCanonicalBoltzmannWeight_of_sector] at h
+  exact ((summable_mul_left_iff (pow_ne_zero N (Real.exp_pos _).ne')).mp h).norm
 
 /-- Probability assigned by the grand-canonical distribution to the
 fixed-particle-number sector. It can be zero when the sector is empty. -/
 noncomputable def grandCanonicalSectorProbability
     (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ) : ℝ :=
-  Real.exp (β * μ * (N : ℝ)) *
+  Real.exp (β * μ) ^ N *
     canonicalPartitionFunction (Config := Config) ε β N /
       grandCanonicalPartitionFunction (Config := Config) ε β μ
 
@@ -86,7 +69,7 @@ theorem grandCanonicalSectorProbability_pos
     0 < grandCanonicalSectorProbability (Config := Config) ε β μ N := by
   unfold grandCanonicalSectorProbability
   exact div_pos
-    (mul_pos (Real.exp_pos _)
+    (mul_pos (pow_pos (Real.exp_pos _) N)
       (canonicalPartitionFunction_pos ε β N
         (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)))
     (grandCanonicalPartitionFunction_pos ε β μ hsum)
@@ -95,7 +78,6 @@ theorem grandCanonicalSectorProbability_pos
 sharp-number sector gives its canonical Gibbs occupation probability. -/
 theorem grandCanonicalGibbsProbability_of_sector
     (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ)
-    [Nonempty (ParticleNumberSector Mode Config N)]
     (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β)
     (n : ParticleNumberSector Mode Config N) :
@@ -103,42 +85,34 @@ theorem grandCanonicalGibbsProbability_of_sector
       grandCanonicalSectorProbability (Config := Config) ε β μ N *
         eigenbasisGibbsProbability
           (fun m : ParticleNumberSector Mode Config N => occupationEnergy ε m.val) β n := by
-  have hZ : grandCanonicalPartitionFunction (Config := Config) ε β μ ≠ 0 :=
-    (grandCanonicalPartitionFunction_pos ε β μ hsum).ne'
-  have hZN : canonicalPartitionFunction (Config := Config) ε β N ≠ 0 :=
-    (canonicalPartitionFunction_pos ε β N
-      (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).ne'
-  change (grandCanonicalPartitionFunction ε β μ)⁻¹ *
-      eigenbasisBoltzmannWeight (grandCanonicalEnergy ε μ) β n.val =
-    (Real.exp (β * μ * (N : ℝ)) *
-      canonicalPartitionFunction ε β N /
-      grandCanonicalPartitionFunction ε β μ) *
-      ((canonicalPartitionFunction ε β N)⁻¹ *
-        eigenbasisBoltzmannWeight
-          (fun m : ParticleNumberSector Mode Config N => occupationEnergy ε m.val) β n)
-  rw [grandCanonicalBoltzmannWeight_of_sector]
-  field_simp [hZ, hZN]
+  let : Nonempty (ParticleNumberSector Mode Config N) := ⟨n⟩
+  have hZN := (canonicalPartitionFunction_pos ε β N
+    (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).ne'
+  unfold canonicalPartitionFunction at hZN
+  simp only [eigenbasisGibbsProbability, grandCanonicalBoltzmannWeight_of_sector,
+    grandCanonicalSectorProbability, canonicalPartitionFunction, grandCanonicalPartitionFunction,
+    div_eq_inv_mul, mul_assoc, mul_inv_cancel_left₀ hZN]
 
-/-- Restricting the grand-canonical Boltzmann sum to one particle-number sector
-factors out the fugacity. This identity also covers empty sectors. -/
+/-- Summing the grand-canonical weights in a single sector gives `z^N Z_N`,
+including when the sector is empty. -/
 private theorem grandCanonicalBoltzmannWeight_tsum_sector
     (ε : Mode → ℝ) (β μ : ℝ) (N : ℕ) :
     (∑' n : ParticleNumberSector Mode Config N,
       eigenbasisBoltzmannWeight (grandCanonicalEnergy ε μ) β n.val) =
-      Real.exp (β * μ * (N : ℝ)) *
+      Real.exp (β * μ) ^ N *
         canonicalPartitionFunction (Config := Config) ε β N := by
   simp_rw [grandCanonicalBoltzmannWeight_of_sector ε β μ N]
   rw [tsum_mul_left]
   rfl
 
 /-- The grand-canonical partition function is the sum of canonical sector
-partition functions weighted by fugacity, including empty sectors. -/
+partition functions weighted by powers of the fugacity, including empty sectors. -/
 theorem grandCanonicalPartitionFunction_eq_tsum_sector
     (ε : Mode → ℝ) (β μ : ℝ)
     (hsum : EigenbasisGibbsSummable
       (grandCanonicalEnergy (Config := Config) ε μ) β) :
     grandCanonicalPartitionFunction (Config := Config) ε β μ =
-      ∑' N : ℕ, Real.exp (β * μ * (N : ℝ)) *
+      ∑' N : ℕ, Real.exp (β * μ) ^ N *
         canonicalPartitionFunction (Config := Config) ε β N := by
   exact ((eigenbasisBoltzmannWeight_summable _ _ hsum).hasSum.tsum_fiberwise
     (particleNumber (Mode := Mode) (Config := Config))).tsum_eq.symm.trans
