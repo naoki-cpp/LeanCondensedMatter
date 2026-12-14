@@ -49,24 +49,13 @@ theorem exists_basis_shortest_first_vector [FiniteDimensional ℝ V]
   let S : Set L :=
     {v | (∃ d : Module.Basis (Fin 2) ℤ L, d 0 = v) ∧ ‖v‖ ≤ ‖b 0‖}
   have hFinite : S.Finite :=
-    (finite_lattice_vectors_norm_le L ‖b 0‖).subset (by
-      intro v hv
-      exact hv.2)
-  have hNonempty : S.Nonempty := by
-    refine ⟨b 0, ?_⟩
-    exact ⟨⟨b, rfl⟩, le_rfl⟩
-  obtain ⟨v, hv, hMinimal⟩ :=
-    Set.exists_min_image S (fun x : L => ‖x‖) hFinite hNonempty
-  obtain ⟨c, hc⟩ := hv.1
-  have hBound : ‖c 0‖ ≤ ‖b 0‖ := by
-    rw [hc]
-    exact hv.2
+    (finite_lattice_vectors_norm_le L ‖b 0‖).subset fun _ hv => hv.2
+  obtain ⟨_, ⟨⟨c, rfl⟩, hBound⟩, hMinimal⟩ :=
+    Set.exists_min_image S (fun x : L => ‖x‖) hFinite ⟨b 0, ⟨b, rfl⟩, le_rfl⟩
   have hLeast (d : Module.Basis (Fin 2) ℤ L) : ‖c 0‖ ≤ ‖d 0‖ := by
-    by_cases hd : ‖d 0‖ ≤ ‖b 0‖
-    · have hdS : d 0 ∈ S := ⟨⟨d, rfl⟩, hd⟩
-      rw [hc]
-      exact hMinimal (d 0) hdS
-    · exact hBound.trans (le_of_lt (lt_of_not_ge hd))
+    rcases le_total ‖d 0‖ ‖b 0‖ with hd | hd
+    · exact hMinimal (d 0) ⟨⟨d, rfl⟩, hd⟩
+    · exact hBound.trans hd
   refine ⟨c, hLeast, ?_⟩
   have hSwap := hLeast (c.reindex (Equiv.swap (0 : Fin 2) 1))
   simpa [Module.Basis.reindex_apply] using hSwap
@@ -133,10 +122,6 @@ theorem exists_gauss_reduced_basis [FiniteDimensional ℝ V]
   have hNorm : ‖c 0‖ ≤ ‖d 1‖ := by
     have h := hMinimal (d.reindex (Equiv.swap (0 : Fin 2) 1))
     simpa [Module.Basis.reindex_apply] using h
-  have hSq : ‖c 0‖ ^ 2 ≤ ‖d 1‖ ^ 2 := by
-    have hh := mul_nonneg (sub_nonneg.mpr hNorm)
-      (add_nonneg (norm_nonneg (c 0)) (norm_nonneg (d 1)))
-    nlinarith
   have hOff : inner ℝ ((d 0 : L) : V) ((d 1 : L) : V) =
       G 0 1 - (n : ℝ) * G 0 0 := by
     rw [hd0, hd1]
@@ -151,14 +136,9 @@ theorem exists_gauss_reduced_basis [FiniteDimensional ℝ V]
   constructor
   · simp only [real_inner_self_eq_norm_sq]
     rw [hd0]
-    exact hSq
-  · simp only [hOff]
-    have hGdiag : G 0 0 = ‖c 0‖ ^ 2 := by
-      simp [G, Matrix.gram_apply]
-    have hh : 2 * |G 0 1 - (n : ℝ) * G 0 0| ≤ G 0 0 := by
-      linarith [hn]
-    rw [hd0]
-    simpa [real_inner_self_eq_norm_sq, hGdiag] using hh
+    exact pow_le_pow_left₀ (norm_nonneg _) hNorm 2
+  · rw [hOff, hd0, mul_comm]
+    exact (le_div_iff₀ (by norm_num : (0 : ℝ) < 2)).mp hn
 
 end
 
