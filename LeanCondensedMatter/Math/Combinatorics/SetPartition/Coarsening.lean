@@ -110,27 +110,6 @@ private theorem le_liftBlockPartition (π : Finpartition a) (Q : Finpartition π
   exact ⟨C.sup id, Finset.mem_image.mpr ⟨C, hC, rfl⟩,
     Finset.le_sup (f := id) hAC⟩
 
-private theorem quotientByCoarsening_mono {π σ τ : Finpartition a}
-    (hπσ : π ≤ σ) (hπτ : π ≤ τ) (hστ : σ ≤ τ) :
-    quotientByCoarsening π σ hπσ ≤ quotientByCoarsening π τ hπτ := by
-  classical
-  intro C hC
-  obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
-  obtain ⟨D, hD, hBD⟩ := hστ hB
-  refine ⟨blockFiber π D, Finset.mem_image.mpr ⟨D, hD, rfl⟩, ?_⟩
-  intro A hA
-  obtain ⟨hAπ, hAB⟩ := Finset.mem_filter.mp hA
-  exact Finset.mem_filter.mpr ⟨hAπ, hAB.trans hBD⟩
-
-private theorem liftBlockPartition_mono (π : Finpartition a) {Q Q' : Finpartition π.parts}
-    (hQQ' : Q ≤ Q') : liftBlockPartition π Q ≤ liftBlockPartition π Q' := by
-  classical
-  intro B hB
-  obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hB
-  obtain ⟨C', hC', hCC'⟩ := hQQ' hC
-  exact ⟨C'.sup id, Finset.mem_image.mpr ⟨C', hC', rfl⟩,
-    Finset.sup_mono hCC'⟩
-
 private theorem lift_quotientByCoarsening_eq {π σ : Finpartition a} (hπσ : π ≤ σ) :
     liftBlockPartition π (quotientByCoarsening π σ hπσ) = σ := by
   classical
@@ -151,23 +130,25 @@ private theorem quotient_liftBlockPartition_eq (π : Finpartition a) (Q : Finpar
 
 /-- Coarsenings of `π` are order-isomorphic to partitions of the block set of `π`. -/
 def coarseningsOrderIsoBlockPartitions (π : Finpartition a) :
-    {σ : Finpartition a // π ≤ σ} ≃o Finpartition π.parts where
-  toEquiv := {
+    {σ : Finpartition a // π ≤ σ} ≃o Finpartition π.parts := by
+  classical
+  refine Equiv.toOrderIso {
     toFun σ := quotientByCoarsening π σ.1 σ.2
     invFun Q := ⟨liftBlockPartition π Q, le_liftBlockPartition π Q⟩
     left_inv σ := Subtype.ext (lift_quotientByCoarsening_eq σ.2)
     right_inv Q := quotient_liftBlockPartition_eq π Q
-  }
-  map_rel_iff' := by
-    intro σ τ
-    constructor
-    · intro h
-      change quotientByCoarsening π σ.1 σ.2 ≤
-        quotientByCoarsening π τ.1 τ.2 at h
-      have hlift := liftBlockPartition_mono π h
-      rw [lift_quotientByCoarsening_eq σ.2, lift_quotientByCoarsening_eq τ.2] at hlift
-      exact hlift
-    · exact quotientByCoarsening_mono σ.2 τ.2
+  } ?_ ?_
+  · intro σ τ hστ C hC
+    obtain ⟨B, hB, rfl⟩ := Finset.mem_image.mp hC
+    obtain ⟨D, hD, hBD⟩ := (show σ.val ≤ τ.val from hστ) hB
+    refine ⟨blockFiber π D, Finset.mem_image.mpr ⟨D, hD, rfl⟩, ?_⟩
+    intro A hA
+    obtain ⟨hAπ, hAB⟩ := Finset.mem_filter.mp hA
+    exact Finset.mem_filter.mpr ⟨hAπ, hAB.trans hBD⟩
+  · intro Q Q' hQQ' B hB
+    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hB
+    obtain ⟨C', hC', hCC'⟩ := hQQ' hC
+    exact ⟨C'.sup id, Finset.mem_image.mpr ⟨C', hC', rfl⟩, Finset.sup_mono hCC'⟩
 
 /-- Coarsenings of a finite partition form a finite type. -/
 noncomputable instance coarseningsFintype (π : Finpartition a) :
