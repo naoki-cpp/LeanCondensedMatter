@@ -1,7 +1,6 @@
 import Mathlib.Basic.Real.Basic
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.FieldSimp
 
 set_option linter.style.header false
 
@@ -56,14 +55,9 @@ theorem finiteVolumeConductivityDenominator_ne_zero
     (volume.volume : ℂ) * adiabaticElectricFieldFactor ω η ≠ 0 := by
   apply mul_ne_zero
   · exact_mod_cast ne_of_gt volume.volume_pos
-  · intro hzero
-    have hre : -η = 0 := by
-      simpa [adiabaticElectricFieldFactor] using congrArg Complex.re hzero
-    have him : ω = 0 := by
-      simpa [adiabaticElectricFieldFactor] using congrArg Complex.im hzero
-    rcases hrate with hω | hη
-    · exact hω him
-    · exact hη (neg_eq_zero.mp hre)
+  · intro hz
+    have h : η = 0 ∧ ω = 0 := by simpa [adiabaticElectricFieldFactor, Complex.ext_iff] using hz
+    exact hrate.elim (· h.2) (· h.1)
 
 /-- Convert a total-current response coefficient with respect to vector potential into an
 intensive electric-field conductivity. -/
@@ -81,14 +75,10 @@ theorem finiteVolumeConductivityFromVectorPotential_neg_factor
     finiteVolumeConductivityFromVectorPotential volume ω η
       (-adiabaticElectricFieldFactor ω η * χ) =
         -χ / (volume.volume : ℂ) := by
-  have hV : (volume.volume : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt volume.volume_pos
-  have hz : adiabaticElectricFieldFactor ω η ≠ 0 := by
-    intro hz
-    exact finiteVolumeConductivityDenominator_ne_zero volume ω η hrate
-      (by rw [hz, mul_zero])
-  unfold finiteVolumeConductivityFromVectorPotential finiteVolumeConductivityNormalization
-  field_simp [hV, hz]
+  have hz := (mul_ne_zero_iff.mp
+    (finiteVolumeConductivityDenominator_ne_zero volume ω η hrate)).2
+  rw [finiteVolumeConductivityFromVectorPotential, finiteVolumeConductivityNormalization,
+    ← div_eq_mul_inv, mul_comm _ χ, ← neg_mul_eq_mul_neg, ← neg_mul, mul_div_mul_right _ _ hz]
 
 /-- At zero frequency, the electric-field normalization keeps the finite switching rate and volume
 explicit. -/
