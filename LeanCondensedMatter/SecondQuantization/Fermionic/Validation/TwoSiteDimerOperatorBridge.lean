@@ -110,20 +110,6 @@ theorem twoSiteDimerCurrent_one_apply_site_one :
   rw [twoSiteDimerCurrent_one_eq_matrixUnits]
   simp [twoSiteDimerSiteState, smul_sub]
 
-/-- The current takes the upper state to `i` times the lower state. -/
-theorem twoSiteDimerCurrent_one_apply_antibonding :
-    twoSiteDimerCurrent 1 twoSiteDimerAntibondingState =
-      Complex.I • twoSiteDimerBondingState := by
-  simp [twoSiteDimerAntibondingState, twoSiteDimerBondingState,
-    sub_eq_add_neg, add_comm]
-
-/-- The current takes the lower state to `-i` times the upper state. -/
-theorem twoSiteDimerCurrent_one_apply_bonding :
-    twoSiteDimerCurrent 1 twoSiteDimerBondingState =
-      (-Complex.I) • twoSiteDimerAntibondingState := by
-  simp [twoSiteDimerBondingState, twoSiteDimerAntibondingState, smul_add,
-    sub_eq_add_neg, add_comm]
-
 /-- For unit hopping and unit charge, the Peierls contact is exactly the dimer hopping Hamiltonian.
 This is an operator identity on the complete finite Fock space, not only on the one-particle sector. -/
 theorem twoSiteDimerContact_one_eq_hamiltonian :
@@ -137,22 +123,11 @@ theorem twoSiteDimerContact_one_eq_hamiltonian :
     twoSiteDimerHamiltonian]
   norm_num [add_comm]
 
-/-- The unit Peierls contact therefore has eigenvalue `-1` on the lower dimer state. -/
-theorem twoSiteDimerContact_one_apply_bonding :
-    twoSiteDimerContact 1 twoSiteDimerBondingState =
-      (-1 : ℂ) • twoSiteDimerBondingState := by
-  rw [twoSiteDimerContact_one_eq_hamiltonian]
-  exact twoSiteDimerHamiltonian_one_apply_bonding
-
-/-- The unit Peierls contact is self-adjoint because it is exactly the unit dimer Hamiltonian. -/
-theorem twoSiteDimerContact_one_selfAdjoint :
-    IsSelfAdjoint (twoSiteDimerContact 1) := by
-  rw [twoSiteDimerContact_one_eq_hamiltonian]
-  exact twoSiteDimerHamiltonian_selfAdjoint 1
-
 /-- The unit dimer Peierls contact as a quantum observable. -/
 noncomputable def twoSiteDimerContactObservable : QuantumTheory.Observable TwoSiteHilbertFock :=
-  ⟨twoSiteDimerContact 1, twoSiteDimerContact_one_selfAdjoint⟩
+  ⟨twoSiteDimerContact 1, by
+    rw [twoSiteDimerContact_one_eq_hamiltonian]
+    exact twoSiteDimerHamiltonian_selfAdjoint 1⟩
 
 /-- The lower scalar-table energy is exactly the eigenvalue derived from the bounded Hamiltonian. -/
 theorem twoSiteDimerTable_groundEnergy_from_operator :
@@ -169,21 +144,26 @@ theorem twoSiteDimerTable_excitedEnergy_from_operator :
 /-- The table entry `J₋₊ = i` is the transition coefficient of the bounded current. -/
 theorem twoSiteDimerTable_current_zero_one_from_operator :
     twoSiteDimerCurrent 1 twoSiteDimerAntibondingState =
-      twoSiteDimerGroundStateLehmannTable.matrixA 0 1 • twoSiteDimerBondingState :=
-  twoSiteDimerCurrent_one_apply_antibonding
+      twoSiteDimerGroundStateLehmannTable.matrixA 0 1 • twoSiteDimerBondingState := by
+  change _ = Complex.I • twoSiteDimerBondingState
+  simp [twoSiteDimerAntibondingState, twoSiteDimerBondingState,
+    sub_eq_add_neg, add_comm]
 
 /-- The table entry `J₊₋ = -i` is the reverse transition coefficient of the bounded current. -/
 theorem twoSiteDimerTable_current_one_zero_from_operator :
     twoSiteDimerCurrent 1 twoSiteDimerBondingState =
-      twoSiteDimerGroundStateLehmannTable.matrixA 1 0 • twoSiteDimerAntibondingState :=
-  twoSiteDimerCurrent_one_apply_bonding
+      twoSiteDimerGroundStateLehmannTable.matrixA 1 0 • twoSiteDimerAntibondingState := by
+  change _ = (-Complex.I) • twoSiteDimerAntibondingState
+  simp [twoSiteDimerBondingState, twoSiteDimerAntibondingState, smul_add,
+    sub_eq_add_neg, add_comm]
 
 /-- The scalar conductivity table's contact value is the coefficient with which the model-derived
 Peierls contact acts on the occupied lower state. -/
 theorem twoSiteDimerTable_contact_from_operator :
     twoSiteDimerContact 1 twoSiteDimerBondingState =
-      twoSiteDimerGroundStateConductivityTable.contact • twoSiteDimerBondingState :=
-  twoSiteDimerContact_one_apply_bonding
+      twoSiteDimerGroundStateConductivityTable.contact • twoSiteDimerBondingState := by
+  rw [twoSiteDimerContact_one_eq_hamiltonian]
+  exact twoSiteDimerHamiltonian_one_apply_bonding
 
 /-- For any normalized representative of the occupied lower eigenspace, the scalar coefficient
 stored in the conductivity table is exactly the quantum expectation of the model-derived contact. -/
