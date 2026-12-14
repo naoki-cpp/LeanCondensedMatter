@@ -171,7 +171,8 @@ theorem map_chargeContinuity {B : Type*} [LieRing B] [LieAlgebra ℂ B]
     (ℏ q : ℂ) (x : Site) (incident : Finset Site)
     (hincident : ∀ y ∉ incident, K.amplitude x y = 0 ∧ K.amplitude y x = 0) :
     (Complex.I / ℏ) • ⁅D K, q • D (Finsupp.matrixUnit x x)⁆ +
-      ∑ y ∈ incident, peierlsCoupling ℏ q • D (K.bondOperator x y) = 0 := by
+      ∑ y ∈ incident, D (K.oneParticleBondCurrent ℏ q x y) = 0 := by
+  simp only [oneParticleBondCurrent_eq_smul_bondOperator, map_smul]
   rw [lie_smul, ← LieHom.map_lie D, K.lie_matrixUnit_self x incident hincident, map_neg, map_sum]
   simp only [smul_neg, smul_smul, Finset.smul_sum]
   rw [show (Complex.I / ℏ) * q = peierlsCoupling ℏ q by
