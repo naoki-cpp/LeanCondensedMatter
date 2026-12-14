@@ -204,18 +204,8 @@ theorem PairingOn.ne_pair_of_mem_of_boundary {α : Type*} (P : PairingOn α)
     (hcut : (p cut ∧ ¬ p (P.partner cut)) ∨ (p (P.partner cut) ∧ ¬ p cut))
     (hleg : p leg) (hpartner : p (P.partner leg)) :
     leg ≠ cut ∧ P.partner leg ≠ cut := by
-  have hn : ¬ (p cut ∧ p (P.partner cut)) := by
-    rintro ⟨ha, hb⟩
-    rcases hcut with ⟨_, hout⟩ | ⟨_, hout⟩
-    · exact hout hb
-    · exact hout ha
-  constructor
-  · intro he
-    subst leg
-    exact hn ⟨hleg, hpartner⟩
-  · intro he
-    subst cut
-    exact hn ⟨hpartner, by simpa only [P.partner_partner] using hleg⟩
+  constructor <;> rintro rfl <;>
+    simp [hleg, hpartner] at hcut
 
 section BinaryDecomposition
 
@@ -302,10 +292,8 @@ theorem PairingOn.ofSplit_reindex
     PairingOn.ofSplit ((Equiv.sumCongr left right).trans e)
         (P.transport left) (Q.transport right) =
       PairingOn.ofSplit e P Q := by
-  apply PairingOn.ext
-  apply Equiv.ext
-  intro z
-  obtain ⟨x, rfl⟩ := ((Equiv.sumCongr left right).trans e).surjective z
+  refine PairingOn.ext (Equiv.ext fun z => ?_)
+  obtain ⟨x, rfl⟩ := e.surjective z
   cases x <;> simp [PairingOn.ofSplit]
 
 end Assemble
