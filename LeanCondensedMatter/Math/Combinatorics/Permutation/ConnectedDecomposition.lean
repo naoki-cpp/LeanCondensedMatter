@@ -228,8 +228,7 @@ private theorem decompose_assemble {S : Finset α} (π : Finpartition S)
   let P := orbitFinpartitionOn S (assemblePermutation π c).1
   have hπ : P = π := orbitFinpartitionOn_assemble π c
   unfold decomposePermutation
-  apply Sigma.ext hπ
-  apply Finpartition.partFamily_heq_of_eq P π hπ
+  apply Finpartition.partFamily_sigma_eq_of_eq P π hπ
   intro B hB hB'
   apply Subtype.ext
   apply Equiv.ext

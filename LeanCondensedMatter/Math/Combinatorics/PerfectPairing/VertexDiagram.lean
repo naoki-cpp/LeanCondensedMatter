@@ -506,8 +506,7 @@ noncomputable def componentDecompositionEquiv :
     let d := reassemble π (fun B => (F B).1)
     have hπ : d.vertexGraph.componentPartitionOn = π :=
       componentPartition_reassemble π _ (fun B => (F B).2)
-    apply Sigma.ext hπ
-    apply Finpartition.partFamily_heq_of_eq
+    apply Finpartition.partFamily_sigma_eq_of_eq
       (T := fun B => {e : VertexDiagram Leg B // e.IsConnected}) _ _ hπ
     intro B hBd hBπ
     apply Subtype.ext
