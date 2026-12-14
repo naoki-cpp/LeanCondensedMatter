@@ -362,18 +362,10 @@ theorem norm_stoneEvolution_apply_sub_le_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
     ‖stoneEvolution A hA t (x : H) - (x : H)‖ ≤
       ‖A x‖ * |t| := by
-  have hconv :
-      Tendsto
-        (fun r : ℝ =>
-          ‖resolventApproximationEvolutionAtScale A hA r t (x : H) - (x : H)‖)
-        atTop
-        (𝓝 ‖stoneEvolution A hA t (x : H) - (x : H)‖) := by
-    exact
-      ((tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H)).sub_const
-        (x : H)).norm
-  exact le_of_tendsto hconv <|
-    Filter.Eventually.of_forall fun r =>
-      norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain A hA r t x
+  exact le_of_tendsto
+    ((tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H)).sub_const
+      (x : H)).norm <| Eventually.of_forall fun r =>
+        norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain A hA r t x
 
 /-- On the generator domain, the limiting Stone evolution is continuous at every time. -/
 private theorem stoneEvolution_apply_continuous_domain
@@ -412,15 +404,9 @@ theorem stoneEvolution_joint_continuous
 theorem stoneEvolution_apply_continuous
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : H) :
     Continuous (fun t : ℝ => stoneEvolution A hA t x) := by
-  have hpair : Continuous (fun t : ℝ => (x, t)) :=
-    continuous_const.prodMk continuous_id
-  have hcomp :=
-    (stoneEvolution_joint_continuous A hA).comp hpair
-  have horbit :
-      ((fun p : H × ℝ => stoneEvolution A hA p.2 p.1) ∘ fun t : ℝ => (x, t)) =
-        fun t : ℝ => stoneEvolution A hA t x := rfl
-  rw [horbit] at hcomp
-  exact hcomp
+  have hpair : Continuous (fun t : ℝ => (x, t)) := continuous_const.prodMk continuous_id
+  have hcomp := (stoneEvolution_joint_continuous A hA).comp hpair
+  simpa only [Function.comp_def] using hcomp
 
 /-- A fixed bounded approximating evolution differs from the limiting evolution by at most its
 generator error times `|t|`, on the original generator domain. -/
@@ -430,26 +416,12 @@ private theorem norm_stoneEvolution_sub_resolventApproximationEvolution_le
     ‖stoneEvolution A hA t (x : H) -
         resolventApproximationEvolution A hA r hr t (x : H)‖ ≤
       ‖boundedSelfAdjointApproximation A hA r hr (x : H) - A x‖ * |t| := by
-  let Ur : H →L[ℂ] H := resolventApproximationEvolution A hA r hr t
-  let Ar : H →L[ℂ] H := boundedSelfAdjointApproximation A hA r hr
-  have hU :
-      Tendsto
-        (fun s : ℝ =>
-          ‖Ur (x : H) - resolventApproximationEvolutionAtScale A hA s t (x : H)‖)
-        atTop
-        (𝓝 ‖Ur (x : H) - stoneEvolution A hA t (x : H)‖) := by
-    exact (tendsto_const_nhds.sub
-      (tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H))).norm
-  have hAconv := tendsto_boundedSelfAdjointApproximationAtScale_apply A hA x
-  have hgen :
-      Tendsto
-        (fun s : ℝ =>
-          ‖Ar (x : H) - boundedSelfAdjointApproximationAtScale A hA s (x : H)‖ * |t|)
-        atTop
-        (𝓝 (‖Ar (x : H) - A x‖ * |t|)) := by
-    exact (tendsto_const_nhds.sub hAconv).norm.mul_const |t|
   rw [norm_sub_rev]
-  exact le_of_tendsto_of_tendsto' hU hgen fun s =>
+  exact le_of_tendsto_of_tendsto'
+    ((tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H)).const_sub
+      (resolventApproximationEvolution A hA r hr t (x : H))).norm
+    (((tendsto_boundedSelfAdjointApproximationAtScale_apply A hA x).const_sub
+      (boundedSelfAdjointApproximation A hA r hr (x : H))).norm.mul_const |t|) fun s =>
     norm_resolventApproximationEvolution_sub_le
       A hA r (max 1 s) hr (zero_lt_one.trans_le (le_max_left 1 s)) t
         (x : H)
