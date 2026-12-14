@@ -43,7 +43,7 @@ theorem interfacePotential_memLp (V₀ Jex s : ℝ) :
       (Set.Iio (0 : ℝ)).indicator (fun _ => ((V₀ - s * Jex : ℝ) : ℂ)) := by
     funext x
     by_cases hx : x ∈ Set.Iio (0 : ℝ) <;>
-      simp [interfacePotential, Set.indicator_apply, hx]
+      simp [interfacePotential, hx]
   rw [hfun]
   exact (memLp_top_const ((V₀ - s * Jex : ℝ) : ℂ)).indicator
     measurableSet_Iio.nullMeasurableSet
