@@ -25,7 +25,8 @@ See Bright, Cooper and Kurlin, [*Geographic style maps for two-dimensional latti
 Acta Cryst. A79 (2023), Definition 2.1 and §3](https://doi.org/10.1107/S2053273322010075).
 The signed Gauss region allows either sign of the cross term; orthogonality is a boundary
 condition only after identifying the sign or choosing a non-acute/non-obtuse representative.
-These identities concern specified symmetry matrices, not an exhaustive Bravais classification.
+The reflection obstruction applies to arbitrary integral symmetries of determinant minus one;
+it does not classify the full stabilizer up to integral conjugacy.
 -/
 
 namespace Matrix
@@ -194,6 +195,62 @@ theorem gram_reduced_fixedFirst_reflection_bound
       abs_of_pos hPos, abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ))]
     exact hOff
   exact_mod_cast (abs_le.mp hAbs)
+
+private theorem reduced_norm_sq_gt_of_snd_ne_zero {a b c : ℝ}
+    (ha : 0 < a) (hac : a < c) (hb : 2 * |b| ≤ a) (x y : ℤ) (hy : y ≠ 0) :
+    a < a * (x : ℝ) ^ 2 + 2 * b * x * y + c * (y : ℝ) ^ 2 := by
+  -- Integrality upgrades positivity to a unit lower bound; strictness comes from c > a.
+  have hi : 0 < x ^ 2 + y ^ 2 - |x * y| := by
+    rcases le_total 0 (x * y) with h | h
+    · rw [abs_of_nonneg h]
+      nlinarith [sq_nonneg (x - y), sq_nonneg x, sq_pos_of_ne_zero hy]
+    · rw [abs_of_nonpos h]
+      nlinarith [sq_nonneg (x + y), sq_nonneg x, sq_pos_of_ne_zero hy]
+  have h : 1 ≤ (x : ℝ) ^ 2 + (y : ℝ) ^ 2 - |(x : ℝ) * y| := by
+    exact_mod_cast Int.add_one_le_of_lt hi
+  have hxy := neg_abs_le (2 * b * ((x : ℝ) * y))
+  rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)] at hxy
+  have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy
+  linarith only [mul_le_mul_of_nonneg_left h ha.le, hxy,
+    mul_le_mul_of_nonneg_right hb (abs_nonneg ((x : ℝ) * y)),
+    mul_lt_mul_of_pos_right hac (sq_pos_of_ne_zero hy')]
+
+/-- A determinant-minus-one integral symmetry of a Gauss-reduced planar Gram
+matrix forces a reflection wall. For unequal lengths only the first axis can
+contain a shortest vector, so the symmetry fixes the first vector up to sign.
+Compare Kurlin, *Mathematics of 2-dimensional lattices*, Lemma 3.3
+(https://arxiv.org/abs/2201.05150): after choosing the obtuse sign, the ordered
+conorms are `|b|, a - |b|, c - |b|` for entries `a, b, c` of the reduced form. -/
+theorem gram_reduced_reflection_wall
+    (G : Matrix (Fin 2) (Fin 2) ℝ) (A : Matrix (Fin 2) (Fin 2) ℤ)
+    (hSymm : G 0 1 = G 1 0) (hPos : 0 < G 0 0)
+    (hDiag : G 0 0 ≤ G 1 1) (hOff : 2 * |G 0 1| ≤ G 0 0)
+    (hDet : A.det = -1)
+    (hInv : (A.map (Int.cast : ℤ → ℝ)).transpose * G *
+      (A.map (Int.cast : ℤ → ℝ)) = G) :
+    G 0 1 = 0 ∨ G 0 0 = G 1 1 ∨ 2 * |G 0 1| = G 0 0 := by
+  rcases hDiag.eq_or_lt with h | h
+  · exact Or.inr (Or.inl h)
+  have h10 : A 1 0 = 0 := by
+    by_contra hy
+    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 0) hInv
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply, ← hSymm] at h00
+    linarith only [h00, reduced_norm_sq_gt_of_snd_ne_zero hPos h hOff (A 0 0) (A 1 0) hy]
+  have hu : IsUnit (A 0 0 * A 1 1) := by
+    simpa [det_fin_two, h10] using (show IsUnit A.det by rw [hDet]; simp)
+  obtain ⟨k, ⟨hk₁, hk₂⟩, he⟩ : ∃ k : ℤ, (-1 ≤ k ∧ k ≤ 1) ∧
+      2 * G 0 1 = (k : ℝ) * G 0 0 := by
+    rcases Int.isUnit_iff.mp (isUnit_of_mul_isUnit_left hu) with hx | hx
+    · exact ⟨_, gram_reduced_fixedFirst_reflection_bound G A hPos hOff ⟨hx, h10⟩ hDet hInv⟩
+    · refine ⟨_, gram_reduced_fixedFirst_reflection_bound G (-A) hPos hOff
+        (by simp [hx, h10]) (by simp [det_neg, hDet]) ?_⟩
+      rw [Matrix.map_neg _ Int.cast_neg, transpose_neg, Matrix.neg_mul, Matrix.neg_mul,
+        Matrix.mul_neg, neg_neg, hInv]
+  have hk : k = -1 ∨ k = 0 ∨ k = 1 := by omega
+  rcases hk with hk | hk | hk <;> subst k <;> norm_num at he
+  · right; right; rw [abs_of_nonpos (by linarith)]; linarith
+  · exact Or.inl he
+  · right; right; rw [abs_of_nonneg (by linarith)]; exact he
 
 /-- The sum and difference of two primitive lattice vectors form an orthogonal
 conventional cell exactly when the vectors have equal squared lengths.
