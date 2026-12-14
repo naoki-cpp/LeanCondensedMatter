@@ -44,6 +44,7 @@ The ordered difference follows Watzenböck et al. (arXiv:2112.02903, Eqs. (9)–
 the interval regularity is additional, allowing continuous piecewise-linear interpolation. -/
 structure EigenbasisOccupationInterpolation
     (data : EnergyEigenbasisLehmannData system ι) where
+  /-- Occupation function on the energy axis. -/
   occupation : ℝ → ℂ
   /-- Right derivative in the interior of each transition interval. -/
   occupationDerivative : ℝ → ℂ
