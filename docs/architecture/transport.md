@@ -232,8 +232,14 @@ current before applying the fermionic one-body lift, which is not multiplicative
 For interface transport the regional or bond flux must be identified separately;
 a supplied velocity vertex alone does not imply a local source-free balance.
 
-The primary source-free flux is the total localized evolution on differential tests
-when the source factors through them (`FluxBalanceLaw.absorbSource`).
+The source-free intrinsic balance uses the total localized evolution on differential tests
+when the source factors through them (`FluxBalanceLaw.absorbSource`). For any test in the kernel
+of `d`, the evolution equals the source (`evolution_eq_source_of_differential_eq_zero`);
+source absorption therefore requires the source to vanish on these tests. This constructs no
+extension to all one-forms and no local current density. `FluxBalanceLaw.totalCurrentRepresentation`
+combines separately supplied differential transport and source representations. A chosen density
+representation additionally requires a model-specific bilinear pairing; uniqueness requires
+injectivity of the paired differential-test map.
 `QuantumTheory.ConservationLaw.dipoleDerivative_eq_current` identifies the dipole
 derivative with the evaluation of a differential representation of that evolution.
 The general `dipoleDerivative_eq_transport_add_sourceMoment` names the two terms
@@ -263,7 +269,13 @@ separates the proper-current response from the localized flux response.
 The latter applies `fluxRetardedResponse` to exact differentials. Its correction
 `[v,[N(df),m]]/4` is a change in symmetrization order, not the torque dipole
 `{X,δ_H(m)}/2` of [Go et al., Eqs. (1), (3)–(5)](https://arxiv.org/abs/2407.00517).
-Both identities allow an arbitrary linear realization into bounded observables.
+Both retarded-response identities allow an arbitrary linear realization into bounded operators;
+that linear map need not preserve products, commutators, or self-adjointness. A physical observable
+interpretation requires the corresponding reality/self-adjointness conditions separately.
+The nested-flux identity fixes the representation only on exact differentials: the theorem
+`exists_current_eq_symmetrized_add_correction_add_invisible` permits an additional linear map
+`K` with `K.comp d = 0`. Commuting localizers eliminate the nesting correction, not the torque
+source or this extension ambiguity.
 
 The finite-dimensional Gibbs covariance theorem
 `finiteTimeGibbsConductivity_linearMixing` derives dynamical and state invariance
