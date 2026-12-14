@@ -13,9 +13,11 @@ set_option linter.style.header false
 This file owns the finite bridge from fixed-label single-cycle combinatorics to matrix traces.
 Abstract cycle labels are `Fin m`, while `x : Fin m → ι` assigns physical indices to those labels;
 repetitions are deliberately allowed. Assignment/counting intermediates remain file-private, and the
-public boundary is the direct assignment-summed connected-contribution / trace theorem.
-A full cycle on `m > 0` labels has `(m - 1)!` realizations, the unsigned Stirling number of
-the first kind `c(m, 1)` (NIST DLMF §26.8, https://dlmf.nist.gov/26.8). Mathlib's cycle type
+public boundary is the assignment-summed connected-contribution / trace theorem. For the
+complex-matrix contraction with one cycle and all factors equal, compare Huber,
+arXiv:2002.12887, full-trace Eq. (30) after Corollary 3.
+A full cycle on `m > 0` labels has `(m - 1)!` realizations, the unsigned Stirling number
+`|s(m, 1)|` (NIST DLMF §26.8(i), Eqs. (26.8.1) and (26.8.3)). Mathlib's cycle type
 omits fixed points, so the singleton-label case is handled separately from `m ≥ 2`.
 -/
 
@@ -24,18 +26,6 @@ namespace Combinatorics
 open Finset
 
 variable {ι R : Type*}
-
-private theorem cycleKernelWeight_conj [CommSemiring R] {m : ℕ}
-    (K : Matrix ι ι R) (e σ : Equiv.Perm (Fin m)) (x : Fin m → ι) :
-    (∏ a : Fin m, K (x a) (x ((e * σ * e⁻¹) a))) =
-      ∏ a : Fin m, K ((x ∘ e) a) ((x ∘ e) (σ a)) := by
-  classical
-  calc
-    (∏ a : Fin m, K (x a) (x ((e * σ * e⁻¹) a))) =
-        ∏ a : Fin m, K (x (e a)) (x ((e * σ * e⁻¹) (e a))) := by
-      exact (Equiv.prod_comp e (fun a => K (x a) (x ((e * σ * e⁻¹) a)))).symm
-    _ = ∏ a : Fin m, K ((x ∘ e) a) ((x ∘ e) (σ a)) := by
-      simp [Equiv.Perm.mul_apply]
 
 private noncomputable def pathKernelWeight [CommSemiring R]
     (K : Matrix ι ι R) (a : ι) {n : ℕ} (v : Fin n → ι) (b : ι) : R :=
@@ -50,16 +40,6 @@ private theorem pathKernelWeight_cons [CommSemiring R]
   simp only [Fin.cons_zero, Fin.cons_succ]
   rfl
 
-private theorem cycleKernelWeight_finRotate [CommSemiring R] {n : ℕ}
-    (K : Matrix ι ι R) (x : Fin (n + 1) → ι) :
-    (∏ i : Fin (n + 1), K (x i) (x (finRotate (n + 1) i))) =
-      pathKernelWeight K (x 0) (Fin.tail x) (x 0) := by
-  classical
-  have hcons : Fin.cons (x 0) (Fin.tail x) = x := Fin.cons_self_tail x
-  have hsnoc : Fin.snoc (Fin.tail x) (x 0) = fun i => x (finRotate (n + 1) i) := by
-    rw [Fin.snoc_eq_cons_rotate, hcons]
-  rw [pathKernelWeight, hcons, hsnoc]
-
 variable [Fintype ι]
 
 private noncomputable def cycleAssignmentKernelSum [CommSemiring R]
@@ -69,19 +49,10 @@ private noncomputable def cycleAssignmentKernelSum [CommSemiring R]
 private theorem cycleAssignmentKernelSum_conj [CommSemiring R] {m : ℕ}
     (K : Matrix ι ι R) (e σ : Equiv.Perm (Fin m)) :
     cycleAssignmentKernelSum K (e * σ * e⁻¹) = cycleAssignmentKernelSum K σ := by
-  classical
-  rw [cycleAssignmentKernelSum, cycleAssignmentKernelSum]
-  calc
-    (∑ x : Fin m → ι, ∏ a : Fin m, K (x a) (x ((e * σ * e⁻¹) a))) =
-        ∑ x : Fin m → ι,
-          ∏ a : Fin m, K ((x ∘ e) a) ((x ∘ e) (σ a)) := by
-      apply Finset.sum_congr rfl
-      intro x _
-      exact cycleKernelWeight_conj K e σ x
-    _ = ∑ x : Fin m → ι, ∏ a : Fin m, K (x a) (x (σ a)) := by
-      simpa [Equiv.arrowCongr] using
-        (Equiv.sum_comp (Equiv.arrowCongr e.symm (Equiv.refl ι))
-          (fun x => ∏ a : Fin m, K (x a) (x (σ a))))
+  unfold cycleAssignmentKernelSum
+  refine Fintype.sum_equiv (Equiv.arrowCongr e.symm (Equiv.refl ι)) _ _ fun x => ?_
+  refine Fintype.prod_equiv e.symm _ _ fun i => ?_
+  simp [Equiv.arrowCongr, Equiv.Perm.mul_apply]
 
 private theorem pathKernelSum_eq_pow [CommSemiring R] [DecidableEq ι]
     (K : Matrix ι ι R) (n : ℕ) (a b : ι) :
@@ -98,23 +69,11 @@ private theorem pathKernelSum_eq_pow [CommSemiring R] [DecidableEq ι]
 private theorem cycleAssignmentKernelSum_finRotate_eq_trace [CommSemiring R] [DecidableEq ι]
     (K : Matrix ι ι R) (n : ℕ) :
     cycleAssignmentKernelSum K (finRotate (n + 1)) = Matrix.trace (K ^ (n + 1)) := by
-  classical
-  rw [cycleAssignmentKernelSum]
-  simp_rw [cycleKernelWeight_finRotate]
-  calc
-    _ = ∑ p : ι × (Fin n → ι), pathKernelWeight K p.1 p.2 p.1 := by
-      have h := (Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
-        (fun x => pathKernelWeight K (x 0) (Fin.tail x) (x 0))).symm
-      change (∑ x : Fin (n + 1) → ι, pathKernelWeight K (x 0) (Fin.tail x) (x 0)) =
-        ∑ p : ι × (Fin n → ι), pathKernelWeight K
-          ((Fin.cons p.1 p.2 : Fin (n + 1) → ι) 0)
-          (Fin.tail (Fin.cons p.1 p.2 : Fin (n + 1) → ι))
-          ((Fin.cons p.1 p.2 : Fin (n + 1) → ι) 0) at h
-      simpa only [Fin.cons_zero, Fin.tail_cons] using h
-    _ = _ := by
-      rw [Fintype.sum_prod_type]
-      simp_rw [pathKernelSum_eq_pow]
-      rfl
+  rw [cycleAssignmentKernelSum, ← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
+    (fun x => ∏ i, K (x i) (x (finRotate (n + 1) i))), Fintype.sum_prod_type, Matrix.trace]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  simpa only [Fin.consEquiv_apply, pathKernelWeight, Fin.snoc_eq_cons_rotate, Matrix.diag_apply]
+    using pathKernelSum_eq_pow K n a a
 
 /-- Finite enumeration of full label cycles used in the trace reduction. -/
 noncomputable local instance assignmentTraceFullCycleFintype {m : ℕ} :
