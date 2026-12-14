@@ -4,7 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Naoki Yano
 -/
 import LeanCondensedMatter.Crystal.Symmetry
+import Mathlib.Algebra.Group.Action.Hom
+import Mathlib.Algebra.Group.Action.TypeTags
 import Mathlib.Algebra.Group.Subgroup.Ker
+import Mathlib.Algebra.Group.Subgroup.Map
+import Mathlib.Algebra.Group.TypeTags.Hom
 import Mathlib.Algebra.Torsor.Defs
 import Mathlib.Topology.MetricSpace.IsometricSMul
 
@@ -46,17 +50,8 @@ theorem mem_translationSubgroup {X : AtomicConfiguration E Species} {v : V} :
 
 /-- Realize translation vectors as elements of the full configuration symmetry group. -/
 def translationSymmetryHom (X : AtomicConfiguration E Species) :
-    Multiplicative (X.translationSubgroup (V := V)) →* X.symmetryGroup where
-  toFun v :=
-    ⟨IsometryEquiv.constVAdd (v.toAdd : V), mem_translationSubgroup.1 v.toAdd.property⟩
-  map_one' := by
-    apply Subtype.ext
-    ext x
-    simp
-  map_mul' v w := by
-    apply Subtype.ext
-    ext x
-    simp [add_vadd]
+    Multiplicative (X.translationSubgroup (V := V)) →* X.symmetryGroup :=
+  (translationIsometryHom (V := V) (E := E)).subgroupComap X.symmetryGroup
 
 /-- Pure translations, represented as a subgroup of the full configuration symmetry group. -/
 def translationSymmetrySubgroup (X : AtomicConfiguration E Species) : Subgroup X.symmetryGroup :=
@@ -64,17 +59,8 @@ def translationSymmetrySubgroup (X : AtomicConfiguration E Species) : Subgroup X
 
 /-- Translation symmetries act canonically on occupied sites. -/
 instance translationSiteAddAction (X : AtomicConfiguration E Species) :
-    AddAction (X.translationSubgroup (V := V)) X.Site where
-  vadd v x := X.translationSymmetryHom (V := V) (Multiplicative.ofAdd v) • x
-  zero_vadd x := by
-    apply Subtype.ext
-    change (0 : V) +ᵥ (x : E) = (x : E)
-    simp
-  add_vadd v w x := by
-    apply Subtype.ext
-    change ((v : V) + (w : V)) +ᵥ (x : E) =
-      (v : V) +ᵥ ((w : V) +ᵥ (x : E))
-    exact add_vadd (v : V) (w : V) (x : E)
+    AddAction (X.translationSubgroup (V := V)) X.Site :=
+  AddAction.compHom X.Site (X.translationSymmetryHom (V := V)).toAdditiveRight
 
 @[simp]
 theorem coe_vadd_site (X : AtomicConfiguration E Species)
