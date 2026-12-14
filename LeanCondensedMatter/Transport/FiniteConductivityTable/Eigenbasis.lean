@@ -178,6 +178,63 @@ theorem displacementConductivity_eq_finiteLehmannTable
     finiteLehmannTableResponse_ofEigenbasis,
     adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hη]
 
+open Filter Topology in
+/-- Static contact cancellation for the current obtained by differentiating a bounded
+displacement. This is the finite-system analogue of Benfatto et al.,
+arXiv:cond-mat/0407443, Eq. (2.20), with the contact included with its response sign.
+Equal occupations at equal energies ensure regularity of the displacement susceptibility.
+We take only the switching rate to zero at fixed zero frequency; this is neither a
+momentum limit nor a claim about arbitrary current vertices or the DC conductivity. -/
+theorem displacement_staticLehmann_add_contact_eq_zero
+    [Finite ι] (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι)
+    (D B : H →L[ℂ] H)
+    (hdeg : ∀ m n, data.energy m = data.energy n →
+      data.probability m = data.probability n) :
+    let channel := ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1
+    eigenbasisLehmannSeries system data channel.measured B 0 0 +
+      eigenbasisNormalizedFunctional system data channel.observableVariation = 0 := by
+  intro channel
+  letI := Fintype.ofFinite ι
+  have hη : Tendsto (fun η : ℝ => (η : ℂ)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    simpa using (Complex.continuous_ofReal.continuousWithinAt
+      (s := Set.Ioi 0) (x := 0)).tendsto
+  have hlimit (A : H →L[ℂ] H) :
+      Tendsto (eigenbasisLehmannSeries system data A B 0) (𝓝[>] (0 : ℝ))
+        (𝓝 (eigenbasisLehmannSeries system data A B 0 0)) := by
+    have hreg := analyticAt_finiteLehmannTableComplexEnergyResponse
+      (finiteLehmannTableOfEigenbasis system data A B) 0 (by
+        intro m n
+        by_cases h : data.energy m = data.energy n
+        · exact Or.inl (hdeg m n h)
+        · right
+          rw [add_zero]
+          change ((data.energy m - data.energy n : ℝ) : ℂ) ≠ 0
+          exact_mod_cast sub_ne_zero.mpr h)
+    have hz := (hη.const_mul (system.hbar : ℂ)).const_mul Complex.I
+    simp only [mul_zero] at hz
+    change Tendsto (fun η => eigenbasisLehmannSeries system data A B 0 η) _ _
+    simpa only [← finiteLehmannTableResponse_ofEigenbasis,
+      finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ system.hbar_pos.ne',
+      Complex.ofReal_zero, mul_zero, zero_add, Function.comp_def] using
+      hreg.continuousAt.tendsto.comp hz
+  have hr := hη.mul (hlimit D)
+  rw [zero_mul] at hr
+  refine tendsto_nhds_unique_of_eventuallyEq
+    ((hlimit channel.measured).add tendsto_const_nhds)
+    hr ?_
+  filter_upwards [self_mem_nhdsWithin] with η hpos
+  have h := ResponseChannel.infiniteTimeAdiabaticResponse_of_displacement
+    channel system _ (isStationary_eigenbasisNormalizedFunctional system data) D rfl
+    (by simp only [channel, ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul])
+    0 η hpos
+  rw [ResponseChannel.infiniteTimeAdiabaticResponse,
+    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
+    adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hpos,
+    adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries _ _ _ _ _ _ hpos,
+    Complex.ofReal_zero, mul_zero, zero_sub, neg_neg] at h
+  exact h
+
 /-- The physical finite-eigenbasis channel conductivity admits the exact static-subtracted
 Lehmann representation. The leftover static response, including the actual contact, is
 kept explicit. Equal probabilities on degenerate energy levels suffice; no trace-level
