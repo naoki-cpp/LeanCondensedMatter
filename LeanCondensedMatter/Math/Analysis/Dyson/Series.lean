@@ -267,9 +267,11 @@ theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
   induction n with
   | zero => exact continuous_const
   | succ n ih =>
-      simpa only [← coeff_succ] using
-        (intervalIntegral.continuous_primitive
-          (μ := MeasureTheory.volume) (hV.mul ih).intervalIntegrable 0).neg
+      rw [show coeff V (n + 1) =
+        (fun τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ) from
+          funext (coeff_succ V n)]
+      exact (intervalIntegral.continuous_primitive
+        (μ := MeasureTheory.volume) (hV.mul ih).intervalIntegrable 0).neg
 
 /-- Perturbatively weighted Dyson coefficients are continuous in time. -/
 theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ) :
