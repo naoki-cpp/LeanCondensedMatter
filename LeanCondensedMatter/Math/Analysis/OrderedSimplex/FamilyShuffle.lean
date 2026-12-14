@@ -129,52 +129,17 @@ private theorem FamilySlotShuffle.sum_integral_eq_prod_fin :
       let tailIntegrand : ∀ i : Fin k, (Fin (FamilySlotShuffle.tailSize size i) → ℝ) → ℂ :=
         fun i => localIntegrand i.succ
       have htail : ∀ i, MeasurableLocallyBounded (tailIntegrand i) := fun i => hlocal i.succ
-      have houter (tail : FamilySlotShuffle (FamilySlotShuffle.tailSize size)) :
-          (∑ outer : SlotShuffle (size 0) (FamilySlotShuffle.tailTotal size),
-            orderedSimplexIntegral (size 0 + FamilySlotShuffle.tailTotal size) β
-              (outer.integrand (localIntegrand 0) (tail.ambientIntegrand tailIntegrand))) =
-            orderedSimplexIntegral (size 0) β (localIntegrand 0) *
-              orderedSimplexIntegral (FamilySlotShuffle.tailTotal size) β
-                (tail.ambientIntegrand tailIntegrand) :=
-        SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
+      rw [← Equiv.sum_comp (FamilySlotShuffle.consEquiv size), Fintype.sum_prod_type_right,
+        Fin.prod_univ_succ, ← FamilySlotShuffle.sum_integral_eq_prod_fin
+          k (FamilySlotShuffle.tailSize size) β tailIntegrand htail, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun tail _ => ?_
+      refine Eq.trans ?_
+        (SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
           (size 0) (FamilySlotShuffle.tailTotal size) β
           (localIntegrand 0) (tail.ambientIntegrand tailIntegrand)
-          (hlocal 0) (tail.measurableLocallyBounded_ambientIntegrand tailIntegrand htail)
-      calc
-        (∑ shuffle : FamilySlotShuffle size,
-            orderedSimplexIntegral (∑ i, size i) β
-              (shuffle.ambientIntegrand localIntegrand)) =
-          ∑ tail : FamilySlotShuffle (FamilySlotShuffle.tailSize size),
-            ∑ outer : SlotShuffle (size 0) (FamilySlotShuffle.tailTotal size),
-              orderedSimplexIntegral (size 0 + FamilySlotShuffle.tailTotal size) β
-                (outer.integrand (localIntegrand 0) (tail.ambientIntegrand tailIntegrand)) := by
-                  rw [← Equiv.sum_comp (FamilySlotShuffle.consEquiv size),
-                    Fintype.sum_prod_type_right]
-                  exact Finset.sum_congr rfl fun tail _ =>
-                    Finset.sum_congr rfl fun outer _ =>
-                      FamilySlotShuffle.orderedSimplexIntegral_cons
-                        size outer tail β localIntegrand
-        _ = ∑ tail : FamilySlotShuffle (FamilySlotShuffle.tailSize size),
-              orderedSimplexIntegral (size 0) β (localIntegrand 0) *
-                orderedSimplexIntegral (FamilySlotShuffle.tailTotal size) β
-                  (tail.ambientIntegrand tailIntegrand) := by
-                apply Finset.sum_congr rfl
-                intro tail _
-                exact houter tail
-        _ = orderedSimplexIntegral (size 0) β (localIntegrand 0) *
-              ∑ tail : FamilySlotShuffle (FamilySlotShuffle.tailSize size),
-                orderedSimplexIntegral (FamilySlotShuffle.tailTotal size) β
-                  (tail.ambientIntegrand tailIntegrand) := by
-                rw [Finset.mul_sum]
-        _ = orderedSimplexIntegral (size 0) β (localIntegrand 0) *
-              ∏ i : Fin k,
-                orderedSimplexIntegral (FamilySlotShuffle.tailSize size i) β
-                  (tailIntegrand i) := by
-                rw [FamilySlotShuffle.sum_integral_eq_prod_fin
-                  k (FamilySlotShuffle.tailSize size) β tailIntegrand htail]
-        _ = ∏ i : Fin (k + 1),
-              orderedSimplexIntegral (size i) β (localIntegrand i) := by
-                rw [Fin.prod_univ_succ]
+          (hlocal 0) (tail.measurableLocallyBounded_ambientIntegrand tailIntegrand htail))
+      exact Finset.sum_congr rfl fun outer _ =>
+        FamilySlotShuffle.orderedSimplexIntegral_cons size outer tail β localIntegrand
 
 
 end Combinatorics
