@@ -95,7 +95,7 @@ theorem hamiltonian_mul_bandProjector
     hamiltonian params px py * bandProjector params band px py =
       (((bandEnergy params band px py : ℝ) : ℂ)) •
         bandProjector params band px py := by
-  have h := Algebra.quadratic_shift_mul_projector
+  have h := Algebra.quadratic_shift_mul_signed_half_sum
     (spinHamiltonian params px py) (((spinOrbitEnergy params px py : ℝ) : ℂ))
     (((kineticEnergy params px py : ℝ) : ℂ)) (((bandSign band : ℝ) : ℂ))
     (by exact_mod_cast hE)
