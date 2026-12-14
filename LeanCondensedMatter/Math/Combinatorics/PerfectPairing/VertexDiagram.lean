@@ -391,11 +391,6 @@ noncomputable def reassemble (π : Finpartition S)
   pairing := (PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
     (assemblyLegEquiv π F)
 
-private theorem assemblyLegEquiv_symm_vertex (π : Finpartition S)
-    (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
-    (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
-    ((assemblyLegEquiv π F).symm ⟨B, p⟩).1 = π.equivSigmaParts.symm ⟨B, p.1⟩ := rfl
-
 /-- If every input block is connected, reassembly recovers precisely the
 original vertex partition. -/
 theorem componentPartition_reassemble (π : Finpartition S)
@@ -416,9 +411,8 @@ private def labelLegEquiv {d e : VertexDiagram Leg S}
 omit [DecidableEq α] in
 private theorem labelLegEquiv_snd {d e : VertexDiagram Leg S}
     (h : d.vertexLabel = e.vertexLabel) (p : Σ v : ↥S, Leg (d.vertexLabel v)) :
-    HEq (labelLegEquiv h p).2 p.2 := by
-  change HEq (cast (congrArg Leg (congrFun h p.1)) p.2) p.2
-  exact cast_heq _ _
+    HEq (labelLegEquiv h p).2 p.2 :=
+  cast_heq (congrArg Leg (congrFun h p.1)) p.2
 
 omit [DecidableEq α] in
 private theorem eq_of_label_partner {d e : VertexDiagram Leg S}
@@ -442,10 +436,8 @@ private theorem eq_of_label_partner {d e : VertexDiagram Leg S}
 private theorem assemblyLegEquiv_symm_snd (π : Finpartition S)
     (F : ∀ B : π.parts, VertexDiagram Leg (B : Finset α))
     (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).vertexLabel v)) :
-    HEq ((assemblyLegEquiv π F).symm ⟨B, p⟩).2 p.2 := by
-  change HEq (Eq.recOn (motive := fun x _ => Leg ((F x.1).vertexLabel x.2))
-    (π.equivSigmaParts.apply_symm_apply ⟨B, p.1⟩).symm p.2) p.2
-  exact eqRec_heq (φ := fun x : Σ C : π.parts, ↥(C : Finset α) =>
+    HEq ((assemblyLegEquiv π F).symm ⟨B, p⟩).2 p.2 :=
+  eqRec_heq (φ := fun x : Σ C : π.parts, ↥(C : Finset α) =>
     Leg ((F x.1).vertexLabel x.2))
     (π.equivSigmaParts.apply_symm_apply ⟨B, p.1⟩).symm p.2
 
@@ -473,7 +465,7 @@ theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
       labelLegEquiv hlabel (e.symm ⟨B, p⟩) =
         d.includeLeg (π.le B.2) p := by
     apply Sigma.ext
-    · exact assemblyLegEquiv_symm_vertex π F B p
+    · rfl
     · exact (labelLegEquiv_snd hlabel (e.symm ⟨B, p⟩)).trans
         (assemblyLegEquiv_symm_snd π F B p)
   apply eq_of_label_partner hlabel
@@ -500,8 +492,7 @@ theorem restrictComponent_reassemble (π : Finpartition S)
   have hleg (p : Σ v : ↥(B : Finset α), Leg (R.vertexLabel v)) :
       d.includeLeg h p = e.symm ⟨B, labelLegEquiv hlabel p⟩ := by
     apply Sigma.ext
-    · rw [assemblyLegEquiv_symm_vertex]
-      rfl
+    · rfl
     · exact ((assemblyLegEquiv_symm_snd π F B (labelLegEquiv hlabel p)).trans
         (labelLegEquiv_snd hlabel p)).symm
   apply eq_of_label_partner hlabel
