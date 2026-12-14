@@ -65,25 +65,28 @@ H=-\frac{2J}{\hbar^2}\sum_j \mathbf S_j\cdot\mathbf S_{j+1},\qquad
 E_0=-JN/2,\qquad H-E_0I=J\sum_j(I-P_{j,j+1}).
 \]
 
-Here P exchanges the two site labels in a spin configuration. Prove the equality of
-the spin-product and permutation forms, with nonzero hbar where division is used.
-Prove self-adjointness, nonnegativity of the shifted operator, and that the normalized
-fully polarized state attains E0. Do not claim uniqueness of the zero-field ground state.
-
-Completion of the first implementation unit requires an isometric embedding U of site
-amplitudes into the full spin space and the intertwining identity
+Here \(P\) exchanges the two site labels in a spin configuration.
+`hamiltonian_eq_spinSum` identifies the spin-product and permutation forms for
+\(\hbar \ne 0\); `hamiltonian_isSelfAdjoint` gives self-adjointness.
+The isometric embedding \(U\) of site amplitudes into the full spin space satisfies
 
 \[
 (H-E_0I)U=U L_J,\qquad
 (L_J\psi)_j=J(2\psi_j-\psi_{j-1}-\psi_{j+1}).
 \]
 
-The theorem `Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding` proves
-this intertwining identity for N >= 3. Together with
-`hamiltonian_eq_excitation_add_ground` it identifies the shifted full-spin action.
-`hamiltonian_eq_spinSum`, `hamiltonian_isSelfAdjoint`, `excitationHamiltonian_isPositive`,
-and `hamiltonian_polarized` establish the representation and energy claims. Positivity
-is proved under the weaker condition J >= 0; no ground-state uniqueness is claimed.
+`Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding` proves the
+intertwining for \(N \ge 3\). The energy shift in
+`hamiltonian_eq_excitation_add_polarizedEnergy` is the eigenvalue of the fully
+polarized state for either sign of \(J\) (`hamiltonian_polarized`).
+For \(J \ge 0\), `excitationHamiltonian_isPositive` makes this a ground-state
+energy without implying uniqueness.
+
+[Karbach and Müller, Eq. (1), text before (3), and Eq. (7)](https://arxiv.org/pdf/cond-mat/9809162)
+use exchange coefficient \(2J\) in our notation, giving the same reference
+energy and one-spin-flip equation. For \(J < 0\) in our convention, the polarized
+state instead has the highest energy
+([Karbach, Hu and Müller, p. 1 after Eq. (1)](https://arxiv.org/pdf/cond-mat/9809163)).
 
 ### SW2: Finite Fourier spectrum and long-wavelength behavior (`proved`)
 
