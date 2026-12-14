@@ -25146,7 +25146,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} {T : Finset α → Type u_2} (π σ : Finpartition s),\n  π = σ →\n    ∀ (F : (B : ↥π.parts) → T ↑B) (G : (B : ↥σ.parts) → T ↑B),\n      (∀ (B : Finset α) (hB : B ∈ π.parts) (hB' : B ∈ σ.parts), F ⟨B, hB⟩ = G ⟨B, hB'⟩) → F ≍ G",
+    "statement": "∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} {T : Finset α → Type u_2} (π σ : Finpartition s),\n  π = σ →\n    ∀ (F : (B : ↥π.parts) → T ↑B) (G : (B : ↥σ.parts) → T ↑B),\n      (∀ (B : Finset α) (hB : B ∈ π.parts) (hB' : B ∈ σ.parts), F ⟨B, hB⟩ = G ⟨B, hB'⟩) → ⟨π, F⟩ = ⟨σ, G⟩",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -25158,10 +25158,10 @@
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "Finpartition.partFamily_heq_of_eq",
+    "name": "Finpartition.partFamily_sigma_eq_of_eq",
     "module": "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
     "externalAxioms": [],
-    "docString": "Families indexed by the parts of equal partitions agree heterogeneously\nwhen their values agree at every common part.",
+    "docString": "Partition-indexed families agree as dependent pairs when their partitions\nand values at every common part agree.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -59863,52 +59863,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H},\n  HasDerivAt A A' 0 →\n    ∀ {β M t : ℝ},\n      0 ≤ M →\n        (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n          t ∈ Set.Icc 0 β →\n            HasDerivAt\n              (fun lam =>\n                (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam t)\n                  (A lam))\n              (expectation.toContinuousLinearMap\n                (star (QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t) *\n                      (QuantumTheory.LinearResponse.heisenbergEvolution U t) (A 0) +\n                    (QuantumTheory.LinearResponse.heisenbergEvolution U t) A' +\n                  (QuantumTheory.LinearResponse.heisenbergEvolution U t) (A 0) *\n                    QuantumTheory.LinearResponse.timeDependentPropagatorFirstVariation U hbar V t))\n              0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula",
-    "externalAxioms": [],
-    "docString": "Applying the expectation to the differentiated observable gives the full first variation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint"
-    ],
-    "dependencies": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedObservable_zero_of_bound",
-      "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_apply",
-      "QuantumTheory.LinearResponse.timeDependentPerturbedObservable_zero_coupling"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (U : Multiplicative ℝ →* ↥(unitary (H →L[ℂ] H))) (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))\n  {V : ℝ → H →L[ℂ] H},\n  (∀ (s : ℝ), IsSelfAdjoint (V s)) →\n    ∀ {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H},\n      HasDerivAt A A' 0 →\n        ∀ {β M t : ℝ},\n          0 ≤ M →\n            (∀ s ∈ Set.Icc 0 β, ‖QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s‖ ≤ M) →\n              t ∈ Set.Icc 0 β →\n                IntervalIntegrable (QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V)\n                    MeasureTheory.volume 0 t →\n                  HasDerivAt\n                    (fun lam =>\n                      (QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional U hbar expectation V lam\n                          t)\n                        (A lam))\n                    ((-(Complex.I / ↑hbar) •\n                        ∫ (s : ℝ) in 0..t,\n                          expectation.toContinuousLinearMap\n                            ⁅(QuantumTheory.LinearResponse.heisenbergEvolution U t) (A 0),\n                              QuantumTheory.LinearResponse.timeDependentInteractionPerturbation U V s⁆) +\n                      expectation.toContinuousLinearMap ((QuantumTheory.LinearResponse.heisenbergEvolution U t) A'))\n                    0",
     "standardAxioms": [
       "Classical.choice",
@@ -59976,8 +59930,10 @@
       "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo"
     ],
     "dependencies": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedObservable_zero_of_bound",
       "QuantumTheory.LinearResponse.star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint",
+      "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_apply",
+      "QuantumTheory.LinearResponse.timeDependentPerturbedObservable_zero_coupling",
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula.0.QuantumTheory.LinearResponse.firstVariation_eq_commutator_add"
     ],
     "crossModuleDirectWrapper": false,
@@ -60019,7 +59975,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound"
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint"
     ],
     "dependencies": [
       "ContinuousLinearMap.hasDerivAt_adjointConjugate",
@@ -60029,7 +59985,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound"
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -63693,7 +63649,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
     "dependencies": [
@@ -63702,7 +63658,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
     "compiledConsumerCount": 2,
@@ -63909,7 +63865,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
     "dependencies": [
@@ -63918,7 +63874,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound",
+      "QuantumTheory.LinearResponse.hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint",
       "QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary"
     ],
     "compiledConsumerCount": 2,
@@ -65412,44 +65368,6 @@
       "QuantumTheory.Models.MassiveDirac.FiniteScalarDisorderModel.bornSelfEnergyOfRegulator_eq_strength_smul"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {v : ℝ}, QuantumTheory.Models.MassiveDirac.MassiveDiracUpperHalfPlaneHankelTransform v → v ≠ 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.MassiveDiracUpperHalfPlaneHankelTransform.velocity_ne_zero",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelReduction",
-    "externalAxioms": [],
-    "docString": "A valid fixed-center Hankel-transform hypothesis necessarily has\nnonzero velocity, as required by the Fourier UV convergence theorem.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -79024,7 +78942,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  v ≠ 0 →\n    c ≠ 0 →\n      center.im ≠ 0 →\n        QuantumTheory.Models.MassiveDirac.MassiveDiracUpperHalfPlaneHankelTransform v →\n          QuantumTheory.Models.MassiveDirac.massiveDiracRadialFourierUVCenter v c center =\n            if 0 < center.im then QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate v c center\n            else QuantumTheory.Models.MassiveDirac.massiveDiracRadialLowerHalfPlaneHankelCandidate v c center",
+    "statement": "∀ (v c : ℝ) (center : ℂ),\n  c ≠ 0 →\n    center.im ≠ 0 →\n      QuantumTheory.Models.MassiveDirac.MassiveDiracUpperHalfPlaneHankelTransform v →\n        QuantumTheory.Models.MassiveDirac.massiveDiracRadialFourierUVCenter v c center =\n          if 0 < center.im then QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate v c center\n          else QuantumTheory.Models.MassiveDirac.massiveDiracRadialLowerHalfPlaneHankelCandidate v c center",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -79069,7 +78987,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  v ≠ 0 →\n    c ≠ 0 →\n      center.im < 0 →\n        QuantumTheory.Models.MassiveDirac.MassiveDiracUpperHalfPlaneHankelTransform v →\n          QuantumTheory.Models.MassiveDirac.massiveDiracRadialFourierUVCenter v c center =\n            QuantumTheory.Models.MassiveDirac.massiveDiracRadialLowerHalfPlaneHankelCandidate v c center",
+    "statement": "∀ (v c : ℝ) (center : ℂ),\n  c ≠ 0 →\n    center.im < 0 →\n      QuantumTheory.Models.MassiveDirac.MassiveDiracUpperHalfPlaneHankelTransform v →\n        QuantumTheory.Models.MassiveDirac.massiveDiracRadialFourierUVCenter v c center =\n          QuantumTheory.Models.MassiveDirac.massiveDiracRadialLowerHalfPlaneHankelCandidate v c center",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -79114,7 +79032,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  v ≠ 0 →\n    c ≠ 0 →\n      0 < center.im →\n        QuantumTheory.Models.MassiveDirac.MassiveDiracUpperHalfPlaneHankelTransform v →\n          QuantumTheory.Models.MassiveDirac.massiveDiracRadialFourierUVCenter v c center =\n            QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate v c center",
+    "statement": "∀ (v c : ℝ) (center : ℂ),\n  c ≠ 0 →\n    0 < center.im →\n      QuantumTheory.Models.MassiveDirac.MassiveDiracUpperHalfPlaneHankelTransform v →\n        QuantumTheory.Models.MassiveDirac.massiveDiracRadialFourierUVCenter v c center =\n          QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate v c center",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -99838,51 +99756,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : Fintype ι] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι)\n  (interpolation : QuantumTheory.Transport.EigenbasisOccupationInterpolation system data)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (omega eta : ℝ),\n  QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse system data interpolation channel omega\n      eta =\n    QuantumTheory.Transport.finiteKuboBastinCommonEnergyChannelResponse system data interpolation channel omega eta",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy",
-    "module": "LeanCondensedMatter.Transport.KuboBastin.CommonEnergy",
-    "externalAxioms": [],
-    "docString": "The generalized occupation-resolved channel response equals its common-energy-kernel\nrepresentation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_commonEnergy"
-    ],
-    "dependencies": [
-      "QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse_eq_vertexSum",
-      "QuantumTheory.Transport.integral_finiteKuboBastinCommonVertexEnergyKernel"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_commonEnergy"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] (system : QuantumTheory.LinearResponse.BoundedFreeSystem H)\n  (data : QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData system ι) [inst_3 : Fintype ι]\n  (interpolation : QuantumTheory.Transport.EigenbasisOccupationInterpolation system data)\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (omega eta : ℝ),\n  QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse system data interpolation channel omega\n      eta =\n    ∑ mn,\n        QuantumTheory.Transport.eigenbasisKuboBastinOccupationResolvedVertexTerm system data interpolation\n          channel.measured channel.source omega eta mn +\n      (QuantumTheory.LinearResponse.eigenbasisNormalizedFunctional system data).toContinuousLinearMap\n        channel.observableVariation",
     "standardAxioms": [
       "Classical.choice",
@@ -99902,14 +99775,14 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy",
+      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_commonEnergy",
       "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_occupationResolved"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy",
+      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_commonEnergy",
       "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_occupationResolved"
     ],
     "compiledConsumerCount": 2,
@@ -99947,8 +99820,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy",
-      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_occupationResolved"
+      "QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse_eq_vertexSum",
+      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_occupationResolved",
+      "QuantumTheory.Transport.integral_finiteKuboBastinCommonVertexEnergyKernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -101578,7 +101452,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy"
+      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_commonEnergy"
     ],
     "dependencies": [
       "QuantumTheory.Transport.integrable_eigenbasisKuboBastinCommonVertexTransitionIntegrand",
@@ -101587,7 +101461,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy"
+      "QuantumTheory.Transport.finiteKuboBastinSpectralChannelResponse_eq_commonEnergy"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -163448,7 +163322,7 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Finpartition.partFamily_heq_of_eq",
+      "Finpartition.partFamily_sigma_eq_of_eq",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.SingleOrbitPerm.apply_eq_self_of_not_mem",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.assemblePermutation_apply_mem",
       "_private.LeanCondensedMatter.Math.Combinatorics.Permutation.ConnectedDecomposition.0.Combinatorics.orbitFinpartitionOn_assemble",

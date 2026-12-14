@@ -6603,7 +6603,7 @@
       "name": "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
       "sourceFile": "LeanCondensedMatter/Transport/Core/ConductivityNormalization.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Core.ConductivityTensor",
