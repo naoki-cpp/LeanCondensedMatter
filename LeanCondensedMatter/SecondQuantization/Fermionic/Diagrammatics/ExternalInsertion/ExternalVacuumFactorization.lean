@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Core
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
@@ -299,9 +300,6 @@ theorem ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     (Fin.elim0 : Fin 0 → ℝ) d.vertexLabelSequence σ
   have hp : P = x.2.transport e.symm :=
     orderedQuarticVacuum_pairingInMixedOrder x σ
-  have hpartner (p : Lex (Σ _ : Fin k, Fin 4)) :
-      P.partner (e p) = e (x.2.partner p) := by
-    simp only [hp, PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
   have hkernel (a b : Lex (Σ _ : Fin k, Fin 4)) :
       K (e a) (e b) =
         grandCanonicalTimedFieldPairContraction ε β 0
@@ -322,16 +320,14 @@ theorem ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     rw [ExternalInsertionWickDiagram.mixedPairingValue_eq]
     unfold orderedVacuumPairingEvaluation
     change P.evaluation (P.weight .fermion) K = _
-    let L := Lex (Σ _ : Fin k, Fin 4)
-    let R := Fin (2 * (2 * k))
-    have h := PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
-      (α := L) (β := R) (Common.Statistics.fermion.zetaInt : ℂ)
-      x.2 P e hpartner (orderedQuarticVacuumMixedPositionEquiv_strictMono σ hσ) K
+    have hmono : StrictMono e := orderedQuarticVacuumMixedPositionEquiv_strictMono σ hσ
     unfold PairingOn.weight
-    rw [← h]
-    exact congrArg (fun value : L → L → ℂ =>
-      x.2.evaluation ((Common.Statistics.fermion.zetaInt : ℂ) ^ x.2.crossingCount) value)
-      (funext fun a => funext fun b => hkernel a b)
+    rw [hp, PairingOn.evaluation_pow_crossingCount_transport_eq_of_strictMono
+      _ _ e hmono K]
+    apply congrArg (x.2.evaluation ((Common.Statistics.fermion.zetaInt : ℂ) ^
+      x.2.crossingCount))
+    funext a b
+    exact hkernel a b
   change d.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ = _
   unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
     ExternalInsertionWickDiagram.fixedTimeAmplitude orderedVacuumDysonIntegrand
