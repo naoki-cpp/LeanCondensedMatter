@@ -1,7 +1,10 @@
-# Analysis inventory against Mathlib 4.35
+# Analysis inventory against pinned Mathlib
 
 Current mapping between project analysis infrastructure and the repository-pinned Mathlib revision
-`v4.35.0`. This document describes the present API, not the sequence of refactors that produced it.
+`v4.36.0` ([pinned source](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842)). This document describes the present project API.
+The selected overlap assessment below is a source-level check against this revision.
+Other non-overlap classifications are provisional until their upstream counterparts and project consumers
+have been rechecked; absence of a known replacement is not an exhaustive Mathlib search.
 
 ## Classification
 
@@ -184,23 +187,26 @@ Current general-purpose candidates include:
 
 Each candidate must be rechecked against the then-current Mathlib API before submission.
 
-## Mathlib 4.35 API overlap assessment
+## Selected API overlap assessment
 
-The following checks distinguish genuinely new Mathlib APIs from older primitives already
-used in local proofs. A similarly named theorem is not enough to justify deleting a
+The following checks distinguish alternative Mathlib interfaces from primitives directly
+used in project proofs. A similarly named theorem is not enough to justify deleting a
 canonical project API; the statements, hypotheses, and in-repository consumers must agree.
 
-| Mathlib 4.35 API | Project area | Current disposition |
+| Mathlib API | Project area | Current disposition |
 |---|---|---|
 | `Finset.prod_extend`, `Finset.prod_extend_one_of_injective`, `Finset.prod_eq_prod_extend` | finite-product factorization clients | **Different interface**: extensions along injections with a unit default are not needed for equivalence reindexing; use `Equiv.prod_comp` with `Fintype.prod_sigma` directly. |
 | `List.Interleaves` and its order lemmas | `Math/Combinatorics/Order/ListFlatMap` and shuffle/order modules | **Different interface**: interleaving two lists with a relation is not automatically the ordering of arbitrary blocks of a duplicate-free `List.flatMap`. A reusable bridge would be needed before dropping the existing theorems. |
 | `lp.hasSum_norm`, `HilbertBasis.repr_apply_apply` | Hilbert-basis Parseval | **Reuse the shared bridge**: `HilbertBasis.hasSum_norm_sq_inner` specializes Mathlib's `lp.hasSum_norm` at `p = 2` through the Hilbert basis isometry. Consumers normalize inner-product orientation with `norm_inner_symm` as needed. |
 | `HasSum.prod_fiberwise`, `Equiv.hasSum_iff` | Hilbert–Schmidt and Born probability sums | **Use directly**: reindex the product sum with `Equiv.prodComm` and identify each fiber via `HasSum.prod_fiberwise`; consumers keep the sum witness rather than reconstruct it from summability and a total equality. |
-| Existing product-of-series primitives | `Math/Analysis/InfiniteSum/FinsuppProduct` | **Retain** `Finsupp.hasSum_prod`: no theorem with their finite-`Finsupp` multisum statement was found in the pinned Mathlib product/sum APIs surveyed. |
+| Existing product-of-series primitives | `Math/Analysis/InfiniteSum/FinsuppProduct` | **Retain pending a compiled replacement**: `HasSum.mul`, `HasSum.prod_fiberwise` and `Finsupp.optionEquiv` supply ingredients, but the surveyed interfaces do not directly state the finite-`Finsupp` multisum theorem `Finsupp.hasSum_prod`. |
 
-For the newly introduced candidates, see
-[Mathlib finite-product extension](https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean)
-and [list interleaving](https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Data/List/Interleave.lean).
+Relevant sources at the pinned revision include
+[Mathlib finite-product extension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean),
+[list interleaving](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/List/Interleave.lean),
+[Hilbert bases](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/l2Space.lean),
+[product sums](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/InfiniteSum/Constructions.lean), and
+[multiplication of sums](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/InfiniteSum/Ring.lean).
 These are **source-level assessments, not compiled replacement proofs**; do not remove
 a declaration without checking its current uses and compiling affected consumers.
 
