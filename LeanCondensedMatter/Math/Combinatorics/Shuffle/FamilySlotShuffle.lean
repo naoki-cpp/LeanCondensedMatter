@@ -86,18 +86,10 @@ noncomputable def FamilySlotShuffleTo.castTotalEquiv {size : ι → ℕ} {m n : 
       strictMono := by
         intro i a b hab
         exact (Fin.castOrderIso h).symm.strictMono (shuffle.strictMono i hab) }
-  left_inv shuffle := by
-    apply FamilySlotShuffleTo.ext
-    apply Equiv.ext
-    intro x
-    change Fin.cast h.symm (Fin.cast h (shuffle.slotEquiv x)) = shuffle.slotEquiv x
-    simp
-  right_inv shuffle := by
-    apply FamilySlotShuffleTo.ext
-    apply Equiv.ext
-    intro x
-    change Fin.cast h (Fin.cast h.symm (shuffle.slotEquiv x)) = shuffle.slotEquiv x
-    simp
+  left_inv shuffle := FamilySlotShuffleTo.ext (Equiv.ext fun x =>
+    (Fin.castOrderIso h).symm_apply_apply (shuffle.slotEquiv x))
+  right_inv shuffle := FamilySlotShuffleTo.ext (Equiv.ext fun x =>
+    (Fin.castOrderIso h).apply_symm_apply (shuffle.slotEquiv x))
 
 /-- A family shuffle whose ambient cardinality is exactly the sum of its local block sizes. -/
 abbrev FamilySlotShuffle [Fintype ι] (size : ι → ℕ) :=
@@ -186,25 +178,17 @@ noncomputable def FamilySlotShuffleTo.reindexEquiv
         let localEquiv : (Σ k : ι, Fin (size (e k))) ≃
             (Σ k : κ, Fin (size k)) :=
           e.sigmaCongrLeft (β := fun k => Fin (size k))
-        have ha : localEquiv.symm ⟨e i, a⟩ = ⟨i, a⟩ := by
-          apply localEquiv.injective
-          simp [localEquiv]
-        have hb : localEquiv.symm ⟨e i, b⟩ = ⟨i, b⟩ := by
-          apply localEquiv.injective
-          simp [localEquiv]
+        have cancel (x : Fin (size (e i))) : localEquiv.symm ⟨e i, x⟩ = ⟨i, x⟩ :=
+          localEquiv.symm_apply_apply ⟨i, x⟩
         change τ.slotEquiv (localEquiv.symm ⟨e i, a⟩) <
           τ.slotEquiv (localEquiv.symm ⟨e i, b⟩)
-        rw [ha, hb]
+        rw [cancel, cancel]
         exact τ.strictMono i hab }
   left_inv σ := by
-    apply FamilySlotShuffleTo.ext
-    apply Equiv.ext
-    intro v
+    ext v
     simp only [Equiv.trans_apply, Equiv.apply_symm_apply]
   right_inv τ := by
-    apply FamilySlotShuffleTo.ext
-    apply Equiv.ext
-    intro v
+    ext v
     simp only [Equiv.trans_apply, Equiv.symm_apply_apply]
 
 /-- Renaming the block-index type of both shuffles leaves their ambient
@@ -229,29 +213,6 @@ theorem FamilySlotShuffleTo.reindexEquiv_owner
       e.symm ((σ.slotEquiv.symm v).1) := by
   simp [FamilySlotShuffleTo.reindexEquiv, Equiv.sigmaCongrLeft,
     Equiv.trans_apply]
-
-/-- Casting only the type-level family-size function does not alter
-which block owns an ambient slot. -/
-theorem FamilySlotShuffleTo.castSize_owner
-    {size₁ size₂ : ι → ℕ} {total : ℕ}
-    (h : size₁ = size₂) (σ : FamilySlotShuffleTo size₁ total)
-    (v : Fin total) :
-    (((Equiv.cast (congrArg (fun s => FamilySlotShuffleTo s total) h)) σ).slotEquiv.symm v).1 =
-      (σ.slotEquiv.symm v).1 := by
-  cases h
-  rfl
-
-/-- Casting only the type-level family-size function preserves the
-ambient permutation between two family shuffles. -/
-theorem FamilySlotShuffleTo.castSize_ambientRelabel
-    {size₁ size₂ : ι → ℕ} {total : ℕ}
-    (h : size₁ = size₂)
-    (σ τ : FamilySlotShuffleTo size₁ total) :
-    (((Equiv.cast (congrArg (fun s => FamilySlotShuffleTo s total) h)) σ).ambientRelabel
-      ((Equiv.cast (congrArg (fun s => FamilySlotShuffleTo s total) h)) τ)) =
-      σ.ambientRelabel τ := by
-  cases h
-  rfl
 
 /-- Changing the ambient cardinality proof only casts slot numbers;
 it does not modify the family owner of an ambient slot. -/
