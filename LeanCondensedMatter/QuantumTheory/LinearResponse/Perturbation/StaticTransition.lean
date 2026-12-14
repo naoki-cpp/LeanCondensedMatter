@@ -46,27 +46,13 @@ theorem staticTransitionFirstVariation_eq_timeIntegral
   change (-(Complex.I / (system.hbar : ℂ))) *
     matrixElement (∫ s in (0 : ℝ)..time,
       heisenbergEvolution (freePropagatorGroup system) s V) = _
-  calc
-    _ = (-(Complex.I / (system.hbar : ℂ))) *
-        (∫ s in (0 : ℝ)..time,
-          matrixElement (heisenbergEvolution (freePropagatorGroup system) s V)) :=
-      congrArg (fun z : ℂ => (-(Complex.I / (system.hbar : ℂ))) * z) hint.symm
-    _ = _ := by
-      change (-(Complex.I / (system.hbar : ℂ))) *
-        (∫ s in (0 : ℝ)..time,
-          inner ℂ final (heisenbergEvolution (freePropagatorGroup system) s V initial)) = _
-      simp_rw [inner_heisenbergEvolution_of_eigenvectors system initial final
-        energyInitial energyFinal hinitial hfinal V]
-      have hphase (s : ℝ) :
-          Complex.exp (Complex.I * ((((energyFinal - energyInitial) * s) /
-            system.hbar : ℝ) : ℂ)) =
-          Complex.exp (Complex.I * ((((energyFinal - energyInitial) / system.hbar * s) : ℝ) : ℂ)) := by
-        congr 1
-        push_cast
-        ring
-      simp_rw [hphase]
-      rw [intervalIntegral.integral_mul_const]
-      simp only [OscillatoryIntegral.timeIntegral, mul_assoc]
+  rw [← hint]
+  change _ * (∫ s in (0 : ℝ)..time,
+    inner ℂ final (heisenbergEvolution (freePropagatorGroup system) s V initial)) = _
+  simp_rw [inner_heisenbergEvolution_of_eigenvectors system initial final
+    energyInitial energyFinal hinitial hfinal V, mul_div_right_comm]
+  rw [intervalIntegral.integral_mul_const, ← mul_assoc]
+  rfl
 
 /-- Off resonance the squared first-order transition amplitude has the finite-time sine form.
 This algebraic identity requires only a bounded perturbation, not self-adjointness.
@@ -130,11 +116,7 @@ theorem tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors
         ‖OscillatoryIntegral.timeIntegral ((energyFinal - energyInitial) / system.hbar) time‖ ^ 2)) := by
   have hbound : ∀ s ∈ Icc (0 : ℝ) time,
       ‖timeDependentInteractionPerturbation (freePropagatorGroup system) (fun _ => V) s‖ ≤ ‖V‖ := by
-    intro s _
-    change ‖heisenbergEvolution (freePropagatorGroup system) s V‖ ≤ ‖V‖
-    have hn : ‖heisenbergEvolution (freePropagatorGroup system) s V‖ = ‖V‖ :=
-      norm_heisenbergEvolution (freePropagatorGroup system) V s
-    exact hn.le
+    exact fun s _ => (norm_heisenbergEvolution (freePropagatorGroup system) V s).le
   have hlimit := tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
     (freePropagatorGroup system) system.hbar initial final horthogonal
     (norm_nonneg V) hbound ⟨htime, le_rfl⟩
