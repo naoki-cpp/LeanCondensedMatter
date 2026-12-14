@@ -247,10 +247,7 @@ theorem polarFourierZerothAngularKernel_hasDerivAt (z : ℝ) :
     intro θ _
     ring
   rw [hrew] at h
-  change HasDerivAt
-    (fun x : ℝ => ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      polarFourierRadialPhase x θ)
-    (Complex.I * polarFourierFirstCosineAngularKernel z) z
+  unfold polarFourierZerothAngularKernel
   simpa only [mul_one] using h
 
 /-- Differentiating the first polar Fourier harmonic produces precisely the
@@ -298,10 +295,6 @@ theorem polarFourierFirstCosineAngularKernel_hasDerivAt (z : ℝ) :
           unfold polarFourierRadialPhase
           fun_prop
   rw [hrew] at h
-  change HasDerivAt polarFourierFirstCosineAngularKernel
-    ((Complex.I / 2) *
-      (polarFourierZerothAngularKernel z +
-        polarFourierSecondCosineAngularKernel z)) z at h
   exact h
 
 /-- A finite-radius conservation-law primitive for the first two radial Fourier
@@ -379,27 +372,15 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
         Complex.continuous_ofReal.comp Real.continuous_cos
       have hs : Continuous (fun θ : ℝ => (Real.sin θ : ℂ)) :=
         Complex.continuous_ofReal.comp Real.continuous_sin
-      have h0 := hphase.mul continuous_const (g := fun _ => coefficients.constant)
-      have h1 := (hphase.mul hc).mul continuous_const
-        (g := fun _ => coefficients.firstCosine)
-      have h2 := (hphase.mul hs).mul continuous_const
-        (g := fun _ => coefficients.firstSine)
-      have h3 := (hphase.mul ((hc.pow 2).sub (hs.pow 2))).mul continuous_const
-        (g := fun _ => coefficients.secondCosine)
-      have h4 := ((hphase.mul hc).mul hs).mul continuous_const
-        (g := fun _ => coefficients.secondMixed)
-      have hint (f : ℝ → ℂ) (hf : Continuous f) :
-          IntervalIntegrable f volume 0 (2 * Real.pi) :=
-        hf.intervalIntegrable _ _
-      have i0 := hint (fun θ => polarFourierRadialPhase z θ * coefficients.constant) h0
-      have i1 := hint (fun θ => polarFourierRadialPhase z θ *
-        (Real.cos θ : ℂ) * coefficients.firstCosine) h1
-      have i2 := hint (fun θ => polarFourierRadialPhase z θ *
-        (Real.sin θ : ℂ) * coefficients.firstSine) h2
-      have i3 := hint (fun θ => polarFourierRadialPhase z θ *
-        ((Real.cos θ : ℂ) ^ 2 - (Real.sin θ : ℂ) ^ 2) * coefficients.secondCosine) h3
-      have i4 := hint (fun θ => polarFourierRadialPhase z θ *
-        (Real.cos θ : ℂ) * (Real.sin θ : ℂ) * coefficients.secondMixed) h4
+      have hint {f : ℝ → ℂ} (hf : Continuous f) (c : ℂ) :
+          IntervalIntegrable (fun θ => f θ * c) volume 0 (2 * Real.pi) :=
+        (hf.mul continuous_const).intervalIntegrable _ _
+      have i0 := hint hphase coefficients.constant
+      have i1 := hint (hphase.mul hc) coefficients.firstCosine
+      have i2 := hint (hphase.mul hs) coefficients.firstSine
+      have i3 := hint (hphase.mul ((hc.pow 2).sub (hs.pow 2))) coefficients.secondCosine
+      have i4 := hint ((hphase.mul hc).mul hs) coefficients.secondMixed
+      simp only [Pi.mul_apply, Pi.sub_apply, Pi.pow_apply] at i1 i2 i3 i4
       rw [intervalIntegral.integral_add (((i0.add i1).add i2).add i3) i4,
         intervalIntegral.integral_add ((i0.add i1).add i2) i3,
         intervalIntegral.integral_add (i0.add i1) i2,
