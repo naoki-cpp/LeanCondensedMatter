@@ -193,7 +193,7 @@ theorem diagonalEvolution_comp_eq_smul_comp_diagonalEvolution
 
 /-! ## Interaction-picture operators -/
 
-/-- The interaction-picture operator for a basis-diagonal free energy. -/
+/-- The interaction-picture operator for a diagonal unperturbed Hamiltonian. -/
 noncomputable def interactionPicture (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (τ : ℝ) :
     AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config :=

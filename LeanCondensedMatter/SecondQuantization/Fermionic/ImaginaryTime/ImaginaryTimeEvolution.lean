@@ -12,7 +12,7 @@ set_option linter.style.header false
 
 The free imaginary-time evolution is realized as a basis-diagonal algebraic operator for
 `H₀ = freeHamiltonian ε`. The diagonal density-density interaction Hamiltonian is invariant under
-this evolution; creation and annihilation acquire their canonical free-energy shifts.
+this evolution; creation and annihilation carry opposite energy shifts.
 
 This file defines the scalar action of free evolution directly on each basis vector:
 `Complex.exp (τ * E(n)) • |n⟩`, where `E(n) := fermionEnergy ε n`. This is an algebraic,
@@ -52,17 +52,16 @@ noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
 
 /-! ## Energy shifts of creation and annihilation -/
 
-/-- Annihilation at mode `i` carries free-energy shift `-ε i`. -/
+/-- Annihilation at mode `i` carries energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (fermionEnergy ε) (annihilate i) (-ε i) := by
   refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
   intro n hn
   by_cases hi : i ∈ n
-  · rw [fermionEnergy_removeOccupation_of_mem hi]
-    ring
+  · rw [fermionEnergy_removeOccupation_of_mem hi, sub_eq_add_neg]
   · simp [hi] at hn
 
-/-- Creation at mode `i` carries free-energy shift `+ε i`. -/
+/-- Creation at mode `i` carries energy shift `+ε i`. -/
 theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (fermionEnergy ε) (create i) (ε i) := by
   refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_

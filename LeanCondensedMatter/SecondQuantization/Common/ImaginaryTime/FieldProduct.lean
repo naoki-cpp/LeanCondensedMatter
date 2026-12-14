@@ -78,7 +78,7 @@ theorem heisenbergEvolve_fieldProduct
 
 /-- The interaction-picture evolution of a number-conserving vertex is unchanged
 by a uniform chemical-potential shift, for any ladder representation with the
-free-energy eigenoperator laws. -/
+energy-shift laws for the free Hamiltonian. -/
 theorem interactionPicture_numberConservingVertex_sub_chemicalPotential
     (energy : (Mode → ℝ) → Config → ℝ)
     (create annihilate : Mode → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)

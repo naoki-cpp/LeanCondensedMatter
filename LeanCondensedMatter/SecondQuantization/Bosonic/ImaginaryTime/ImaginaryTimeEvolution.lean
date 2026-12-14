@@ -11,7 +11,7 @@ set_option linter.style.header false
 
 This module contains the bosonic imaginary-time layer:
 
-- the free-energy eigenvalue and diagonal free Hamiltonian;
+- the diagonal free Hamiltonian and its occupation eigenvalues;
 - algebraic free and Heisenberg imaginary-time evolution;
 - fixed energy shifts, evolved creation/annihilation operators, and their two-field diagonal coefficients;
 - the algebraic interaction-picture operator.
@@ -41,25 +41,23 @@ local instance instDecidableEqImaginaryTimeEvolution : DecidableEq Mode := Class
 noncomputable def freeEigenvalue (ε : Mode → ℝ) (n : Occupation Mode) : ℝ :=
   Common.occupationEnergy ε n
 
-/-- Bosonic free energy in its native finitely-supported sum representation. -/
+/-- The bosonic configuration energy as a finitely supported sum. -/
 theorem freeEigenvalue_eq_finsupp_sum (ε : Mode → ℝ) (n : Occupation Mode) :
     freeEigenvalue ε n = n.sum fun i k => (k : ℝ) * ε i := by
   rfl
 
-/-- Nonnegative one-particle energies give a nonnegative many-boson free energy. -/
+/-- Nonnegative one-particle energies give nonnegative configuration energies. -/
 theorem freeEigenvalue_nonneg (ε : Mode → ℝ) (hε : ∀ i, 0 ≤ ε i)
     (n : Occupation Mode) :
     0 ≤ freeEigenvalue ε n := by
-  classical
   rw [freeEigenvalue_eq_finsupp_sum]
-  unfold Finsupp.sum
-  exact Finset.sum_nonneg fun i _ => mul_nonneg (by positivity) (hε i)
+  exact Finset.sum_nonneg fun i _ => mul_nonneg (Nat.cast_nonneg _) (hε i)
 
 theorem freeEigenvalue_add (ε : Mode → ℝ) (m n : Occupation Mode) :
     freeEigenvalue ε (m + n) = freeEigenvalue ε m + freeEigenvalue ε n := by
   simp only [freeEigenvalue_eq_finsupp_sum]
   exact Finsupp.sum_add_index' (fun i => by simp)
-    (fun i k1 k2 => by push_cast; ring)
+    (fun _ _ _ => by rw [Nat.cast_add, add_mul])
 
 theorem freeEigenvalue_singleOccupation (ε : Mode → ℝ) (i : Mode) :
     freeEigenvalue ε (singleOccupation i) = ε i := by
@@ -101,18 +99,15 @@ noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
 
 /-! ## Energy shifts of creation and annihilation -/
 
-/-- Annihilation at mode `i` carries free-energy shift `-ε i`. -/
+/-- Annihilation at mode `i` carries energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (freeEigenvalue ε) (annihilate i) (-ε i) := by
   refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
   intro n hn
-  have hi : n i ≠ 0 := by
-    intro h
-    simp [h] at hn
-  rw [freeEigenvalue_removeOccupation_of_pos hi]
-  ring
+  have hi : n i ≠ 0 := fun h => hn (by simp [h])
+  rw [freeEigenvalue_removeOccupation_of_pos hi, sub_eq_add_neg]
 
-/-- Creation at mode `i` carries free-energy shift `+ε i`. -/
+/-- Creation at mode `i` carries energy shift `+ε i`. -/
 theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (freeEigenvalue ε) (create i) (ε i) := by
   exact Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) fun n _ =>

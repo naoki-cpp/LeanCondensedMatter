@@ -9,7 +9,7 @@ set_option linter.style.header false
 /-!
 # Analytic finite-configuration Dyson partition function
 
-For a finite configuration type, a basis-diagonal free energy, and an arbitrary interaction,
+For a finite configuration type, a diagonal unperturbed Hamiltonian, and an arbitrary interaction,
 the interacting partition function is the finite-dimensional trace
 `Tr exp(-β (H₀ + λV))`. Its Taylor coefficients are the statistics-independent
 `dysonTraceCoeff` values.

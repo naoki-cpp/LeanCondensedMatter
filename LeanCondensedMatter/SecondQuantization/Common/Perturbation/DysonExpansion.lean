@@ -8,7 +8,7 @@ set_option linter.style.header false
 /-!
 # Finite-order Dyson coefficients
 
-For a basis-diagonal free energy and an algebraic interaction, every finite Dyson order reaches only
+For a diagonal unperturbed Hamiltonian and an algebraic interaction, every finite Dyson order reaches only
 finitely many configurations from a fixed basis state. This finite reachable support defines the
 statistics-independent recursion
 

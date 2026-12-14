@@ -8,7 +8,7 @@ set_option linter.style.header false
 /-!
 # Finite-configuration Dyson trace series
 
-For a finite configuration type, a basis-diagonal free energy, and an arbitrary interaction
+For a finite configuration type, a diagonal unperturbed Hamiltonian, and an arbitrary interaction
 operator, this file packages the algebraic Dyson coefficients into the statistics-independent
 trace coefficients
 
