@@ -334,5 +334,41 @@ theorem orderedSimplexTwoCutIntegral_eq_zero_of_lt (n k m : ℕ) {c d β : ℝ}
       simp [hne]
     _ = 0 := orderedSimplexIntegral_zero_fun n β
 
+/-- A two-cut piecewise integrand can be integrated using the branch
+associated with each feasible pair of upper and middle cardinalities.
+The branches may be coupled and need not agree at the cut boundaries. -/
+theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
+    (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β)
+    (f : (Fin n → ℝ) → ℂ) (hf : MeasurableLocallyBounded f)
+    (branch : ℕ → ℕ → (Fin n → ℝ) → ℂ)
+    (hbranch : ∀ k m, k + m ≤ n → MeasurableLocallyBounded (branch k m))
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
+      f σ = branch (orderedSimplexAboveCutCount d σ)
+        (orderedSimplexAboveCutCount c σ - orderedSimplexAboveCutCount d σ) σ) :
+    orderedSimplexIntegral n β f =
+      ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n - k + 1),
+        orderedSimplexTwoCutIntegral n k m c d β (branch k m) := by
+  rw [orderedSimplexIntegral_eq_sum_twoCut n hc hcd hdβ f hf]
+  apply Finset.sum_congr rfl
+  intro k hk
+  apply Finset.sum_congr rfl
+  intro m hm
+  have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  have hmn : m ≤ n - k := Nat.le_of_lt_succ (Finset.mem_range.mp hm)
+  have hkm : k + m ≤ n := by omega
+  rw [← orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ f hf,
+    ← orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ (branch k m) (hbranch k m hkm)]
+  apply orderedSimplexIntegral_congr_of_strictAnti n β (hc.trans (hcd.trans hdβ))
+  intro σ hanti hbound
+  by_cases hupper : orderedSimplexAboveCutCount d σ = k
+  · by_cases hlower : orderedSimplexAboveCutCount c σ = k + m
+    · have hmiddle : orderedSimplexAboveCutCount c σ - orderedSimplexAboveCutCount d σ = m := by
+        omega
+      have heq := h σ hanti hbound
+      rw [hmiddle, hupper] at heq
+      simpa [hupper, hlower] using heq
+    · simp [hupper, hlower]
+  · simp [hupper]
+
 end
 end intervalIntegral
