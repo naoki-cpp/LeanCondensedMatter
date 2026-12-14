@@ -150,9 +150,15 @@ theorem externalPartitionSourceSign_eq_one_of_separated
       (∀ x ∈ B.1, ∀ y ∈ C.1, y < x)) :
     externalPartitionSourceSign π = 1 := by
   classical
-  have hInv (B C : π.parts) (hne : B ≠ C) :
-      Even (π.shuffleOfIncreasingOrder.blockInversionCount B C) := by
-    rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
+  unfold externalPartitionSourceSign externalPartitionOrderSign
+  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_pow_eq_ite]
+  apply ite_eq_left
+  unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
+  apply Finset.even_sum
+  rintro ⟨B, C⟩ hBC
+  have hne : B ≠ C := (Finset.mem_offDiag.mp hBC).2.2
+  split
+  · rw [Finpartition.shuffleOfIncreasingOrder_blockInversionCount S π B C hne]
     apply Finset.even_sum
     intro x hx
     rcases hsep B C hne with h | h
@@ -160,17 +166,7 @@ theorem externalPartitionSourceSign_eq_one_of_separated
       decide
     · rw [Finset.sum_congr rfl (fun y hy => ite_eq_left (h x hx y hy))]
       simpa using heven C
-  have hEven : Even (π.shuffleOfIncreasingOrder.orderedBlockInversionCount
-      (Fintype.equivFin π.parts)) := by
-    unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
-    apply Finset.even_sum
-    intro BC hBC
-    split
-    · exact hInv BC.1 BC.2 (Finset.mem_offDiag.mp hBC).2.2
-    · decide
-  unfold externalPartitionSourceSign externalPartitionOrderSign
-  rw [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
-    neg_one_pow_eq_ite, ite_eq_left hEven]
+  · decide
 
 /-- Grouping an external set into a single source block has trivial
 fermionic shuffle sign. This is the diagonal normalization needed for the
@@ -209,23 +205,18 @@ theorem externalPartitionSourceSign_eq_componentExternalOrderSign_of_vacuumFree
   let compOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts) :=
     (e.trans sourceOrder).trans (Fin.castOrderIso hcard.symm).toEquiv
-  have hset (B : d.vertexGraph.componentPartition.parts) :
-      d.componentExternalShuffle.blockSlotSet B =
-        π.shuffleOfIncreasingOrderFull.blockSlotSet (e B) := by
-    rw [d.componentExternalShuffle_blockSlotSet, π.shuffleOfIncreasingOrderFull_blockSlotSet]
-    exact (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac B).symm
-  have horder (B C : d.vertexGraph.componentPartition.parts) :
-      compOrder B < compOrder C ↔
-        sourceOrder (e B) < sourceOrder (e C) :=
-    (Fin.castOrderIso hcard.symm).lt_iff_lt
   change externalPartitionOrderSign π sourceOrder = componentExternalOrderSign d blockOrder
   rw [← componentExternalOrderSign_eq_of_blockOrder d compOrder blockOrder]
   unfold externalPartitionOrderSign componentExternalOrderSign
   rw [← Finpartition.shuffleOfIncreasingOrderFull_orderedBlockInversionCount]
-  exact congrArg (fun n : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ n)
-    (d.componentExternalShuffle.orderedBlockInversionCount_eq_of_blockSlotSet
-      π.shuffleOfIncreasingOrderFull e hset compOrder sourceOrder horder).symm
-
+  congr 1
+  symm
+  refine d.componentExternalShuffle.orderedBlockInversionCount_eq_of_blockSlotSet
+    π.shuffleOfIncreasingOrderFull e ?_ compOrder sourceOrder
+    (fun _ _ => (Fin.castOrderIso hcard.symm).lt_iff_lt)
+  intro B
+  rw [d.componentExternalShuffle_blockSlotSet, π.shuffleOfIncreasingOrderFull_blockSlotSet]
+  exact (vacuumFreeComponentsEquivExternalBlocks_apply d.vertexGraph hVac B).symm
 
 end Fermionic
 end SecondQuantization
