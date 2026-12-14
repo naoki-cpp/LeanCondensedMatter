@@ -297,27 +297,16 @@ viewed as a real number. Used to give the logarithmic Y₀ correction
 a direct exponential majorant independent of any Bessel-Y axioms. -/
 theorem harmonic_real_nonneg_le (n : ℕ) :
     0 ≤ (harmonic n : ℝ) ∧ (harmonic n : ℝ) ≤ (n : ℝ) := by
-  induction n with
-  | zero =>
-      simp
-  | succ n ih =>
-      have hfrac : (0 : ℝ) ≤ ((n + 1 : ℕ) : ℝ)⁻¹ := by positivity
-      have hfrac_le : (((n + 1 : ℕ) : ℝ)⁻¹) ≤ 1 := by
-        have hp : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by positivity
-        have hn : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by
-          exact_mod_cast Nat.succ_le_succ (Nat.zero_le n)
-        rw [← one_div]
-        exact (div_le_iff₀ hp).2 (by simpa only [one_mul] using hn)
-      have hcast : (harmonic (n + 1) : ℝ) =
-          (harmonic n : ℝ) + (((n + 1 : ℕ) : ℝ)⁻¹) := by
-        rw [harmonic_succ]
-        push_cast
-        rfl
-      rw [hcast]
-      constructor
-      · exact add_nonneg ih.1 hfrac
-      · simpa only [Nat.cast_add, Nat.cast_one] using
-          (add_le_add ih.2 hfrac_le)
+  rw [harmonic, Rat.cast_sum]
+  constructor
+  · exact Finset.sum_nonneg fun i _ => by push_cast; positivity
+  · calc
+      _ ≤ ∑ _i ∈ Finset.range n, (1 : ℝ) := by
+        apply Finset.sum_le_sum
+        intro i _
+        rw [Rat.cast_inv, Rat.cast_natCast]
+        exact inv_le_one_of_one_le₀ (by exact_mod_cast Nat.succ_pos i)
+      _ = _ := by simp
 
 /-- The analytic correction coefficient appearing in the DLMF
 order-zero second-kind Bessel series, with sign chosen so the Y₀
