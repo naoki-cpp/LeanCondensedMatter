@@ -39,19 +39,8 @@ theorem finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral
       bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
       finiteCutoffContinuumBornDenominatorIntegral
         side v m probeEnergy broadening pMax := by
-  unfold finiteCutoffContinuumBornSelfEnergyCoefficient
-    finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator
-  rw [show finiteCutoffContinuumBornIntegralOfRegulator channel v m probeEnergy
-      (side.regulator broadening) pMax =
-      bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
-        finiteCutoffContinuumBornDenominatorIntegral
-          side v m probeEnergy broadening pMax from by
-    simpa only [finiteCutoffContinuumBornIntegral,
-      finiteCutoffContinuumBornSelfEnergyCoefficient,
-      bornSelfEnergyChannelWeight, finiteCutoffContinuumBornDenominatorIntegral]
-      using finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral
-        channel side v m probeEnergy broadening pMax]
-  ring
+  rw [mul_assoc, ← finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral]
+  rfl
 
 /-- The real part of each channel coefficient, divided by its *nonzero*
 physical disorder/measure/numerator factor, tends to negative infinity as
@@ -156,11 +145,9 @@ theorem finiteCutoffContinuumBornEffectiveEnergyMass_cutoff_invariant
         finiteCutoffContinuumBornEffectiveMass
           side v m probeEnergy broadening disorderStrength hbar pMax =
       2 * (m : ℂ) * spectralParameter side probeEnergy broadening := by
-  have hbalance := finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_z_balance
-    side v m probeEnergy broadening disorderStrength hbar pMax
-  unfold finiteCutoffContinuumBornEffectiveEnergy
-    finiteCutoffContinuumBornEffectiveMass
-  linear_combination -hbalance
+  unfold finiteCutoffContinuumBornEffectiveEnergy finiteCutoffContinuumBornEffectiveMass
+  rw [mul_sub, mul_add, finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_z_balance]
+  ring
 
 /-- In the physical regime of positive disorder strength and Planck
 constant, the scalar Born self-energy has an ultraviolet-divergent
