@@ -6,12 +6,6 @@ export function readExplorerLocation(location, navigation, { hasImport, hasDecla
   const imports = params.get("view") === "imports" && hasImports;
   const depth = Number((imports ? params.get("import-depth") : null) ?? params.get("depth"));
   const settings = { direction, depth: [1, 2, 3, 4].includes(depth) ? depth : imports ? 1 : 2 };
-  if (params.get("view") === "guide") {
-    const browse = params.get("browse");
-    const valid = browse && hasModule(browse);
-    return { ...settings, page: "guide", browse: valid ? browse : PROJECT_NAME,
-      canonicalize: Boolean((browse && !valid) || location.hash) };
-  }
   if (imports) {
     const root = params.get("import-module");
     return { ...settings, page: "imports", root, canonicalize: !hasImport(root) };
@@ -36,7 +30,7 @@ export function writeExplorerLocation(href, state, mapSelection = null) {
   const url = new URL(href);
   const imports = state.page === "imports";
   const values = {
-    view: state.page === "guide" ? "guide" : imports ? "imports" : null,
+    view: imports ? "imports" : null,
     "import-module": imports ? state.root : null,
     "import-depth": imports && state.depth !== 1 ? state.depth : null,
     depth: !imports && state.depth !== 2 ? state.depth : null,

@@ -40,12 +40,6 @@ export function createExplorerComposition(ui) {
       const imports = page === "imports";
       const overview = page === "overview";
       if (!overview) disposeOverview();
-      ui.guide.hidden = page !== "guide";
-      if (page === "guide") {
-        ui.declarationsPanel.hidden = true;
-        ui.importsPanel.hidden = true;
-        return;
-      }
       const selectedTab = imports ? ui.moduleImportsLink : ui.overviewLink;
       const focused = focusTarget ?? (ui.tabs.contains(document.activeElement) ? selectedTab : null);
       for (const tab of [ui.overviewLink, ui.moduleImportsLink]) {

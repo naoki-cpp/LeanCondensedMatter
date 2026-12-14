@@ -170,37 +170,22 @@
   font: 400 .85rem/1.5 var(--ui-font);
 }
 
-.research-guide {
+.roadmap {
   max-width: 1140px;
   margin: clamp(36px, 6vw, 80px) auto;
   padding-inline: clamp(4px, 2vw, 24px);
   font: 400 1rem/1.6 var(--ui-font);
   overflow-wrap: anywhere;
 }
-.research-guide h2 {
-  margin: 0 0 .4em;
+.roadmap h2 {
+  margin: 0 0 .8em;
   font: 600 clamp(2rem, 4vw, 3.3rem)/1.1 var(--heading-font);
   letter-spacing: -.035em;
   text-align: center;
 }
-.guide-results, .guide-columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 32px;
-  margin-bottom: 52px;
-}
-.guide-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
-.guide-results article, .guide-columns section {
-  border-top: 2px solid var(--text);
-  padding-top: 14px;
-  min-width: 0;
-}
-.guide-results article { display: flex; flex-direction: column; align-items: start; }
-.research-guide h3 { margin: 0 0 12px; font: 600 1.5rem/1.18 var(--heading-font); }
-.research-guide p { margin: 0 0 18px; color: var(--muted); }
-.research-guide small { color: var(--muted); font: 400 .88rem/1.5 var(--ui-font); }
-.guide-results small { font: 500 .76rem/1.5 var(--code-font); color: var(--cyan); margin-bottom: 16px; }
-.research-guide button {
+.roadmap p { margin: 0 0 18px; color: var(--muted); }
+.roadmap small { color: var(--muted); font: 400 .88rem/1.5 var(--ui-font); }
+.roadmap button {
   background: none;
   border: 0;
   padding: 8px 0;
@@ -210,54 +195,27 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-.guide-results button:hover { text-decoration: underline; }
-.research-guide .guide-intro { max-width: 58ch; margin: 0 auto 36px; text-align: center; }
-.guide-trail { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; margin-bottom: 16px; }
-.guide-trail button + button::before { content: "/"; color: var(--muted); margin-right: 10px; }
-.research-guide .guide-map-link { display: block; margin: -24px auto 28px; }
-.guide-trail button:hover, .guide-map-link:hover { text-decoration: underline; }
-.guide-columns button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 14px;
-  width: 100%;
-  border-top: 1px solid var(--line);
-  padding: 14px 0;
-}
-.guide-columns button:hover strong { text-decoration: underline; }
-.guide-columns span { color: var(--muted); font-weight: 400; font-size: .8rem; }
-.guide-columns small {
-  grid-column: 1 / -1;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.guide-examples { border-top: 2px solid var(--text); padding-top: 14px; }
-.guide-examples a { display: block; padding: 10px 0; border-top: 1px solid var(--line); color: var(--cyan); }
-.guide-examples a:hover { text-decoration: underline; }
-
-.guide-roadmap { margin-bottom: 52px; border-top: 2px solid var(--text); padding-top: 14px; }
+.roadmap-targets { margin-bottom: 52px; border-top: 2px solid var(--text); padding-top: 14px; }
 .roadmap-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .roadmap-filters select { width: auto; max-width: 100%; }
 .roadmap-filters span { color: var(--muted); font-variant-numeric: tabular-nums; }
-.guide-roadmap ul { list-style: none; padding: 0; margin: 0; }
-.guide-roadmap li {
+.roadmap-targets ul { list-style: none; padding: 0; margin: 0; }
+.roadmap-targets li {
   display: grid;
   grid-template-columns: 1.4fr 1fr .65fr;
   gap: 20px;
   border-top: 1px solid var(--line);
   padding: 16px 0;
 }
-.guide-roadmap small { display: block; margin-top: 4px; }
-.guide-roadmap b { display: inline-block; margin-right: 8px; font: 500 .85rem var(--code-font); }
-.guide-roadmap li > div + div { font-size: .92rem; }
-.guide-roadmap li > div + div > div + div { margin-top: 6px; }
+.roadmap-targets small { display: block; margin-top: 4px; }
+.roadmap-targets b { display: inline-block; margin-right: 8px; font: 500 .85rem var(--code-font); }
+.roadmap-targets li > div + div { font-size: .92rem; }
+.roadmap-targets li > div + div > div + div { margin-top: 6px; }
 .roadmap-proved { color: var(--cyan); }
 .roadmap-idea { color: var(--accent-strong); }
 .roadmap-stated { color: var(--warning); }
-.guide-roadmap a { font-size: .9rem; color: var(--accent); }
-.guide-roadmap :is(button, a):hover { text-decoration: underline; }
+.roadmap-targets a { font-size: .9rem; color: var(--accent); }
+.roadmap-targets :is(button, a):hover { text-decoration: underline; }
 @media (max-width: 760px) {
-  .guide-roadmap li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .roadmap-targets li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }

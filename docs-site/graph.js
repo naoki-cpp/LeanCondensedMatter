@@ -1,5 +1,3 @@
-import { roadmapSection } from "./roadmap.js";
-import { renderGuide } from "./research-guide.js";
 import { searchCatalog } from "./catalog-search.js";
 import { buildGraphScene } from "./graph-layout.js";
 import { catalogData } from "./catalog-data.js";
@@ -54,9 +52,6 @@ const state = {
 
 const graphToolbar = document.querySelector(".graph-toolbar");
 const ui = {
-  guide: document.querySelector("#research-guide"),
-  guideLink: document.querySelector("#guide-link"),
-  explorerLink: document.querySelector("#explorer-link"),
   overviewLink: document.querySelector("#overview-link"),
   moduleImportsLink: document.querySelector("#module-imports-link"),
   tabs: document.querySelector(".explorer-tabs"),
@@ -330,7 +325,6 @@ function setGraphModeChrome(focusTarget) {
   const modules = state.graphKind === "modules";
   const overview = state.page === "overview";
   const title = overview ? null : modules ? shortModule(state.root) : `Dependency graph for ${state.root}`;
-  updateNavigation();
   composition.show(state.page, title, focusTarget);
   ui.kindFilter.closest("label").hidden = modules;
   ui.generatedFilter.closest("label").hidden = modules;
@@ -819,44 +813,6 @@ function openActiveSearchResult() {
   if (entry) focusRoot(entry.name);
 }
 
-function updateNavigation() {
-  const guide = state.page === "guide";
-  const current = guide ? ui.guideLink : ui.explorerLink;
-  const other = guide ? ui.explorerLink : ui.guideLink;
-  current.setAttribute("aria-current", "page");
-  other.removeAttribute("aria-current");
-  document.title = guide ? "Research Guide & Roadmap · LeanCondensedMatter" : "LeanCondensedMatter Explorer";
-}
-
-let guideTree;
-function showGuide(browse = null, historyEntry = true) {
-  stopGraphCamera();
-  hideSearchResults();
-  guideTree ??= createDeclarationVisibility(state.theoremCatalog).mapHierarchy();
-  const node = (browse && guideTree.find(browse)) || guideTree.root;
-  state.page = "guide";
-  state.root = null;
-  state.module = "*";
-  state.browse = node.path || "LeanCondensedMatter";
-  state.mapSelection = null;
-  updateNavigation();
-  composition.show("guide");
-  const title = renderGuide(ui.guide, node, path => showGuide(path), name => {
-    if (!visibleDeclarations().allows(name)) {
-      state.kind = ui.kindFilter.value = "*";
-    }
-    showOverview({ browse: state.browse, mapSelection: name });
-  }, path => {
-    if (!visibleDeclarations().mapHierarchy().find(path)) state.kind = ui.kindFilter.value = "*";
-    showOverview({ browse: path });
-    window.scrollTo(0, 0);
-  });
-  if (historyEntry) writeLocation(true);
-  else if (browse && !guideTree.find(browse)) writeLocation(false);
-  title.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
-}
-
 function restoreLocation() {
   const route = readExplorerLocation(location, history.state, {
     hasImports: state.moduleCatalog.length > 0,
@@ -867,9 +823,7 @@ function restoreLocation() {
   });
   state.direction = route.direction;
   state.depth = route.depth;
-  if (route.page === "guide") {
-    showGuide(route.browse, false);
-  } else if (route.page === "imports") {
+  if (route.page === "imports") {
     showModuleImports({ historyEntry: false, moduleName: route.root, depth: route.depth });
   } else if (route.page === "theorem") {
     state.graphKind = "theorems";
@@ -942,20 +896,9 @@ function bindGraphNavigation() {
 }
 
 function bindEvents() {
-  for (const link of [ui.guideLink, ui.explorerLink]) {
-    link.addEventListener("click", event => {
-      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (link === ui.guideLink) showGuide();
-      else {
-        showOverview();
-        window.scrollTo(0, 0);
-      }
-    });
-  }
   document.querySelector(".skip-link").addEventListener("click", (event) => {
     event.preventDefault();
-    (state.page === "guide" ? ui.guide : document.getElementById("explorer-content")).focus();
+    document.getElementById("explorer-content").focus();
   });
   for (const filter of [ui.kindFilter, ui.generatedFilter]) {
     filter.addEventListener("change", () => {
@@ -1090,12 +1033,5 @@ main().catch((error) => {
   console.error(error);
   ui.graphStatus.textContent = "Failed to load declaration graph.";
   const message = element("p", "error-message", error instanceof Error ? error.message : String(error));
-  if (new URLSearchParams(location.search).get("view") === "guide" && !state.theoremCatalog.length) {
-    state.page = "guide";
-    updateNavigation();
-    composition.show("guide");
-    const title = element("h2", "", "Research Guide & Roadmap");
-    title.id = "guide-title";
-    ui.guide.replaceChildren(title, element("p", "", "The declaration catalog is unavailable. The project roadmap is still available below."), roadmapSection(""));
-  } else ui.detail.replaceChildren(message);
+  ui.detail.replaceChildren(message);
 });

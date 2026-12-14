@@ -1,5 +1,4 @@
 const repository = "https://github.com/naoki-cpp/LeanCondensedMatter/";
-let request;
 
 export function filterTargets(targets, { area, track, status }) {
   return targets.filter(target =>
@@ -31,21 +30,23 @@ function selector(label, options) {
   return select;
 }
 
-export function renderRoadmap(section, { tracks, statuses, targets }, area) {
+export function renderRoadmap(section, { tracks, statuses, targets }) {
   const filters = element("div");
   filters.className = "roadmap-filters";
   const track = selector("All tracks", Object.entries(tracks).map(([key, item]) => [key, key + " · " + item.name]));
+  const areas = [...new Set(targets.flatMap(target => target.areas))].sort();
+  const area = selector("All areas", areas.map(key => [key, key.replace(/([a-z])([A-Z])/g, "$1 $2")]));
   const status = selector("All statuses", Object.keys(statuses).map(key => [key, key]));
   const count = element("span");
   count.setAttribute("role", "status");
-  filters.append(track, status, count);
+  filters.append(track, status, area, count);
   const description = element("p");
   const list = element("ul");
   const expand = element("button");
   expand.type = "button";
   const limit = 5;
   function update(expanded = false) {
-    const matches = filterTargets(targets, { area, track: track.value, status: status.value });
+    const matches = filterTargets(targets, { area: area.value, track: track.value, status: status.value });
     count.textContent = matches.length + (matches.length === 1 ? " target" : " targets");
     description.textContent = [track.value && tracks[track.value].scope,
       status.value && statuses[status.value]].filter(Boolean).join(" · ");
@@ -73,29 +74,24 @@ export function renderRoadmap(section, { tracks, statuses, targets }, area) {
     expand.setAttribute("aria-expanded", String(expanded));
     expand.textContent = expanded ? "Show fewer" : "Show all " + matches.length + " targets";
   }
+  area.addEventListener("change", () => update());
   track.addEventListener("change", () => update());
   status.addEventListener("change", () => update());
   expand.addEventListener("click", () => update(expand.getAttribute("aria-expanded") !== "true"));
-  section.replaceChildren(element("h3", area ? "Roadmap · " + area : "Roadmap"), filters, description, list, expand);
+  section.replaceChildren(filters, description, list, expand);
   update();
 }
 
-export function roadmapSection(path) {
+export function roadmapSection() {
   const section = element("section");
-  section.className = "guide-roadmap";
-  section.append(element("h3", "Roadmap"), element("p", "Loading research targets…"));
-  request ??= fetch(new URL("./roadmap.json", import.meta.url), { cache: "no-cache" })
+  section.className = "roadmap-targets";
+  section.append(element("p", "Loading research targets…"));
+  fetch(new URL("./roadmap.json", import.meta.url), { cache: "no-cache" })
     .then(response => {
       if (!response.ok) throw new Error("Roadmap unavailable");
       return response.json();
-    });
-  request.then(data => {
-    const area = path.split(".")[0];
-    if (area && !data.targets.some(target => target.areas.includes(area))) section.hidden = true;
-    else renderRoadmap(section, data, area);
-  }).catch(() => {
-    request = null;
-    section.replaceChildren(sourceLink({ path: "docs/roadmap.md", label: "Read the roadmap on GitHub" }));
-  });
+    })
+    .then(data => renderRoadmap(section, data))
+    .catch(() => section.replaceChildren(sourceLink({ path: "docs/roadmap.md", label: "Read the roadmap on GitHub" })));
   return section;
 }

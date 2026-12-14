@@ -21,7 +21,7 @@ test("roadmap targets have valid tracks, scoped progress and local detail pages"
   }
 });
 
-test("Markdown roadmap is generated from the same records as the guide", () => {
+test("Markdown roadmap is generated from the same records as the HTML page", () => {
   const current = readFileSync(new URL("../../docs/roadmap.md", import.meta.url), "utf8");
   assert.equal(current.replaceAll("\r\n", "\n"), markdown(data), "Run node scripts/render-roadmap.mjs");
 });
