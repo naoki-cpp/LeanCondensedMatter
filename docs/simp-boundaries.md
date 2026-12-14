@@ -226,7 +226,6 @@ The following current simp boundaries are Green:
 - `hamiltonian_eq_pauliCombination`
 - `AheScalingParameters.finiteBroadeningPair_sxx`
 - `AheScalingParameters.zeroBroadeningPairAtDisorder_sxx`
-- `AheScalingParameters.zeroBroadeningPair_sxx`
 - `Lorentzian.strictThresholdPoleWeight_of_below`
 - `Lorentzian.strictThresholdPoleWeight_of_above`
 - `Lorentzian.strictThresholdPoleWeight_at_cutoff`
@@ -275,4 +274,3 @@ or a concrete example computation.
 - `PowerSeries.coeff_one_logOf` — derived order-one logarithm identity on the generic Mathlib power-series API.
 - `AheScalingParameters.finiteBroadeningPair_sxy` — uses rotational closure to identify the Hall projection with ordered `xy`.
 - `AheScalingParameters.zeroBroadeningPairAtDisorder_sxy` — uses the proved Hall-projection identity at the zero-broadening boundary.
-- `AheScalingParameters.zeroBroadeningPair_sxy` — stored-disorder specialization of that Hall-coordinate identification.
