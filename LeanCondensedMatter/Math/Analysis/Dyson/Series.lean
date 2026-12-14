@@ -7,6 +7,7 @@ import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import Mathlib.Logic.Function.Iterate
 
 set_option linter.style.header false
 
@@ -33,17 +34,17 @@ noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
-/-- The recursively defined bounded Dyson coefficient in a complex normed algebra. -/
-noncomputable def coeff (V : ℝ → A) : ℕ → ℝ → A
-  | 0, _ => 1
-  | n + 1, τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ
+/-- The bounded Dyson coefficient is the iterated negative Volterra integral of the unit family. -/
+noncomputable def coeff (V : ℝ → A) (n : ℕ) : ℝ → A :=
+  (fun (f : ℝ → A) τ => - ∫ σ in (0 : ℝ)..τ, V σ * f σ)^[n] (fun _ => 1)
 
 @[simp]
 theorem coeff_zero (V : ℝ → A) (τ : ℝ) : coeff V 0 τ = 1 := rfl
 
 /-- The defining successor recursion for generic Dyson coefficients. -/
 theorem coeff_succ (V : ℝ → A) (n : ℕ) (τ : ℝ) :
-    coeff V (n + 1) τ = - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ := rfl
+    coeff V (n + 1) τ = - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ := by
+  simp only [coeff, Function.iterate_succ_apply']
 
 /-- The first generic Dyson coefficient is the negative integral of the interaction. -/
 theorem coeff_one (V : ℝ → A) (τ : ℝ) :
@@ -266,8 +267,9 @@ theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
   induction n with
   | zero => exact continuous_const
   | succ n ih =>
-      exact (intervalIntegral.continuous_primitive
-        (μ := MeasureTheory.volume) (hV.mul ih).intervalIntegrable 0).neg
+      simpa only [← coeff_succ] using
+        (intervalIntegral.continuous_primitive
+          (μ := MeasureTheory.volume) (hV.mul ih).intervalIntegrable 0).neg
 
 /-- Perturbatively weighted Dyson coefficients are continuous in time. -/
 theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ) :
