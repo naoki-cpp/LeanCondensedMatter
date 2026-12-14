@@ -163,32 +163,6 @@ theorem hasDerivAt_timeDependentPerturbedObservable_zero_of_bound
   simpa [timeDependentPerturbedObservable, ContinuousLinearMap.adjointConjugate] using
     ContinuousLinearMap.hasDerivAt_adjointConjugate hU.star hAi
 
-/-- Applying the expectation to the differentiated observable gives the full first variation. -/
-theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    {V : ℝ → (H →L[ℂ] H)} {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H}
-    (hA : HasDerivAt A A' 0)
-    {β M t : ℝ} (hM : 0 ≤ M)
-    (hV : ∀ s ∈ Icc (0 : ℝ) β,
-      ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Icc (0 : ℝ) β) :
-    HasDerivAt
-      (fun lam : ℝ =>
-        timeDependentPerturbedExpectationFunctional U hbar expectation V lam t (A lam))
-      (expectation
-        (star (timeDependentPropagatorFirstVariation U hbar V t) *
-            heisenbergEvolution U t (A 0) + heisenbergEvolution U t A' +
-          heisenbergEvolution U t (A 0) *
-            timeDependentPropagatorFirstVariation U hbar V t))
-      0 := by
-  have h := (expectation.toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
-    (hasDerivAt_timeDependentPerturbedObservable_zero_of_bound U hbar hA hM hV ht)
-  -- The restricted scalar action and the ambient real module instance need not
-  -- be definitionally equal in HasDerivAt; compare their difference quotients.
-  rw [hasDerivAt_iff_tendsto]
-  rw [hasDerivAt_iff_tendsto] at h
-  simpa [timeDependentPerturbedExpectationFunctional_apply, Function.comp_def] using h
-
 -- Normalize the first variation without expanding the dynamics or expectation.
 private theorem firstVariation_eq_commutator_add
     (B K C : H →L[ℂ] H) (hK : star K = -K) :
@@ -214,9 +188,12 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
           timeDependentPropagatorFirstVariation U hbar V t⁆ +
         expectation (heisenbergEvolution U t A'))
       0 := by
-  have h :=
-    hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound
-      U hbar expectation hA hM hV ht
+  have h := (expectation.toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0
+    (hasDerivAt_timeDependentPerturbedObservable_zero_of_bound U hbar hA hM hV ht)
+  -- The restricted scalar action and the ambient real module instance need not
+  -- be definitionally equal in HasDerivAt; compare their difference quotients.
+  rw [hasDerivAt_iff_tendsto]
+  rw [hasDerivAt_iff_tendsto] at h
   have hK := star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint
     U hbar V hVself t
   have harg := firstVariation_eq_commutator_add
@@ -224,7 +201,7 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
     (timeDependentPropagatorFirstVariation U hbar V t)
     (heisenbergEvolution U t A') hK
   rw [harg, map_add] at h
-  exact h
+  simpa [timeDependentPerturbedExpectationFunctional_apply, Function.comp_def] using h
 
 /-- The commutator with the first propagator variation is the interval integral of the
 instantaneous commutator response. -/
