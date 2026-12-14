@@ -122,17 +122,13 @@ infinite product as a Fredholm determinant for explicit diagonal data:
 Fredholm.diagonalDet coeff = ∏' i, (1 + coeff i).
 ```
 
-The module reuses Mathlib for convergence, reindexing of `tprod`, finite-product reduction, and
-nonvanishing of absolutely convergent products. Project-specific theorems connect the coefficient
-family to `HilbertBasis.diagonalOp`, including the action of `1 + diagonalOp b coeff` on basis vectors
-and the nonzero kernel vector produced by a coefficient equal to `-1`.
+For absolutely summable `coeff` and `A = HilbertBasis.diagonalOp b coeff`, this is `det(I + A)`.
+The eigenvalue of `I + A` on `b i` is `1 + coeff i`, so `coeff i = -1` gives a nonzero kernel vector.
+On finite bases, `Matrix.det_diagonal` and `LinearMap.det_toLin` identify the product with
+`ContinuousLinearMap.det` by comparing the two maps on basis vectors.
 
-This is a genuine infinite-dimensional diagonal slice. It is not a determinant on arbitrary compact,
-normal, or trace-class operators and is not independent of unrelated diagonal presentations.
-
-`Mathlib.Topology.Algebra.Module.Determinant` provides `ContinuousLinearMap.det` as the determinant of
-the underlying linear endomorphism. It is used by `Fredholm.diagonalDet_eq_det_one_add_diagonalOp` to prove compatibility
-on finite Hilbert bases, not as the infinite-dimensional definition.
+Reindexing invariance is proved. Independence of the diagonalizing basis for the same operator
+is not proved here.
 
 A general Fredholm determinant still requires trace-class approximation/completeness and a
 convergent presentation-independent determinant construction. The scoped dependency graph is
