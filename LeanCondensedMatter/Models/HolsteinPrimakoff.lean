@@ -148,55 +148,16 @@ theorem spinZ_mem_physicalSubspace (hbar : ℝ) (twiceSpin : ℕ) (i j : Mode)
   rw [spinZ_basisState]
   exact Submodule.smul_mem _ _ (Finsupp.single_mem_supported ℂ 1 hn)
 
-private theorem sqrt_nat_sq (n : ℕ) :
-    (Real.sqrt (n : ℝ) : ℂ) ^ 2 = n := by
-  exact_mod_cast Real.sq_sqrt (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
-
-private theorem sqrt_deviation_sq (twiceSpin n : ℕ) (hn : n ≤ twiceSpin) :
-    (Real.sqrt ((twiceSpin : ℝ) - n) : ℂ) ^ 2 = (twiceSpin : ℂ) - n := by
-  have h : (0 : ℝ) ≤ (twiceSpin : ℝ) - n :=
-    sub_nonneg.mpr (by exact_mod_cast hn)
-  exact_mod_cast Real.sq_sqrt h
-
-private theorem spinPlus_spinMinus_basisState (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
-    (n : Occupation Mode) (hn : n i ≤ twiceSpin) :
-    spinPlus hbar twiceSpin i (spinMinus hbar twiceSpin i (basisState n)) =
-      ((hbar : ℂ) ^ 2 * ((n i : ℂ) + 1) * ((twiceSpin : ℂ) - n i)) • basisState n := by
-  rw [spinMinus_basisState, map_smul, spinPlus_basisState]
-  simp only [createOccupation_apply_same, removeOccupation_createOccupation,
-    Nat.add_sub_cancel, smul_smul, Nat.cast_add, Nat.cast_one]
-  have hs := sqrt_nat_sq (n i + 1)
-  push_cast at hs
-  have hd := sqrt_deviation_sq twiceSpin (n i) hn
-  congr 1
-  calc
-    _ = (hbar : ℂ) ^ 2 * (Real.sqrt ((n i : ℝ) + 1) : ℂ) ^ 2 *
-        (Real.sqrt ((twiceSpin : ℝ) - n i) : ℂ) ^ 2 := by ring
-    _ = _ := by rw [hs, hd]
-
-private theorem spinMinus_spinPlus_basisState (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
-    (n : Occupation Mode) (hn : n i ≤ twiceSpin) :
-    spinMinus hbar twiceSpin i (spinPlus hbar twiceSpin i (basisState n)) =
-      ((hbar : ℂ) ^ 2 * (n i : ℂ) * ((twiceSpin : ℂ) - n i + 1)) • basisState n := by
-  by_cases hz : n i = 0
-  · rw [spinPlus_basisState_of_zero hbar twiceSpin i n hz]
-    simp [hz]
-  · rw [spinPlus_basisState, map_smul, spinMinus_basisState,
-      createOccupation_removeOccupation_of_pos hz]
-    simp only [removeOccupation_apply_same, smul_smul]
-    have hp : (n i - 1 : ℕ) + 1 = n i := by omega
-    have hpr : ((n i - 1 : ℕ) : ℝ) + 1 = (n i : ℝ) := by exact_mod_cast hp
-    rw [hpr]
-    have hd := sqrt_deviation_sq twiceSpin (n i - 1) (by omega)
-    congr 1
-    calc
-      _ = (hbar : ℂ) ^ 2 * (Real.sqrt (n i : ℝ) : ℂ) ^ 2 *
-          (Real.sqrt ((twiceSpin : ℝ) - (n i - 1 : ℕ)) : ℂ) ^ 2 := by ring
-      _ = _ := by
-        have hpred : ((n i - 1 : ℕ) : ℂ) = (n i : ℂ) - 1 :=
-          Nat.cast_pred (Nat.pos_of_ne_zero hz)
-        rw [sqrt_nat_sq, hd, hpred]
-        ring
+-- Both directions across the edge n ↔ n+1 have the same HP matrix element.
+private theorem ladder_weight_sq (hbar : ℝ) (twiceSpin n : ℕ) (hn : n ≤ twiceSpin) :
+    ((hbar : ℂ) * (Real.sqrt ((n : ℝ) + 1) : ℂ) *
+      (Real.sqrt ((twiceSpin : ℝ) - n) : ℂ)) ^ 2 =
+        (hbar : ℂ) ^ 2 * ((n : ℂ) + 1) * ((twiceSpin : ℂ) - n) := by
+  have hd : 0 ≤ (twiceSpin : ℝ) - n := sub_nonneg.mpr (by exact_mod_cast hn)
+  rw [mul_pow, mul_pow, ← Complex.ofReal_pow (Real.sqrt _),
+    ← Complex.ofReal_pow (Real.sqrt _), Real.sq_sqrt (by positivity), Real.sq_sqrt hd]
+  push_cast
+  rfl
 
 /-- The exact local spin ladder commutator [S+, S-] = 2 hbar Sz on the physical sector.
 The occupation cap is required; no unrestricted boson-spin equivalence is asserted. -/
@@ -211,13 +172,23 @@ theorem comm_spinPlus_spinMinus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode)
     ?_ (by simpa only [physicalSubspace, Finsupp.supported_eq_span_single,
       basisState] using hψ)
   rintro _ ⟨n, hn, rfl⟩
-  simp only [ScalarExchange.qCommutator_apply,
-    spinPlus_spinMinus_basisState hbar twiceSpin i n hn,
-    spinMinus_spinPlus_basisState hbar twiceSpin i n hn,
+  simp only [ScalarExchange.qCommutator_apply, spinMinus_basisState,
+    spinPlus_basisState, map_smul, createOccupation_apply_same, removeOccupation_apply_same,
+    removeOccupation_createOccupation, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one,
     LinearMap.smul_apply, spinZ_basisState, smul_smul]
-  rw [← sub_smul]
-  congr 1
-  ring
+  rw [← sq, ladder_weight_sq hbar twiceSpin (n i) hn]
+  by_cases hz : n i = 0
+  · simp only [hz, Nat.cast_zero, Real.sqrt_zero, Complex.ofReal_zero, mul_zero, zero_mul,
+      zero_smul, sub_zero]
+    congr 1
+    ring
+  · have hpred : ((n i - 1 : ℕ) : ℝ) + 1 = (n i : ℝ) := by
+      exact_mod_cast Nat.sub_add_cancel (Nat.pos_of_ne_zero hz)
+    rw [createOccupation_removeOccupation_of_pos hz, ← hpred, ← sq,
+      ladder_weight_sq hbar twiceSpin (n i - 1) ((Nat.sub_le _ _).trans hn),
+      Nat.cast_pred (Nat.pos_of_ne_zero hz), ← sub_smul]
+    congr 1
+    ring
 
 /-- [Sz, S+] = hbar S+; the ambient algebraic operator identity also holds outside the cap. -/
 theorem comm_spinZ_spinPlus (hbar : ℝ) (twiceSpin : ℕ) (i : Mode) :
