@@ -311,8 +311,7 @@ theorem bondOperator_eq_projected (K : (Site →₀ R) →ₗ[R] (Site →₀ R)
     ext z
     by_cases hz : a = z <;>
       simp [Finsupp.single_apply, Finsupp.smul_apply, smul_eq_mul, hz, mul_comm]
-  rw [h x y, h y x]
-  rfl
+  simp only [bondOperator, h]
 
 /-- Reversing the bond orientation negates the one-particle bond operator. -/
 theorem bondOperator_swap (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :
