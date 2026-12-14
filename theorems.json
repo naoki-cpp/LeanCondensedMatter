@@ -66880,48 +66880,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (z : ℂ) (r : ℝ), 0 < r → z ≠ 0 → (z / ↑r ^ 2).sqrt = z.sqrt / ↑r",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.complexSqrt_div_positiveReal_sq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelScaling",
-    "externalAxioms": [],
-    "docString": "Scaling the argument by a strictly positive real preserves the\nprincipal square-root branch. Unlike the incorrect unrestricted complex\nsqrt-multiplication rule, this holds for every nonzero complex `z`\nbecause the scale is positive real.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate_scale_velocity"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate_scale_velocity"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ (v m probeEnergy regulator : ℝ),\n  regulator ≠ 0 →\n    Continuous (QuantumTheory.Models.MassiveDirac.continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator)",
     "standardAxioms": [
       "Classical.choice",
@@ -79590,7 +79548,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v c : ℝ) (center : ℂ),\n  v ≠ 0 →\n    center ≠ 0 →\n      QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate v c center =\n        (↑v ^ 2)⁻¹ * QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate 1 c (center / ↑v ^ 2)",
+    "statement": "∀ (v c : ℝ) (center : ℂ),\n  QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate v c center =\n    (↑v ^ 2)⁻¹ * QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate 1 c (center / ↑v ^ 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -79605,15 +79563,13 @@
     "name": "QuantumTheory.Models.MassiveDirac.massiveDiracRadialOutgoingHankelCandidate_scale_velocity",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelScaling",
     "externalAxioms": [],
-    "docString": "The outgoing candidate scales with velocity exactly as the\noriginal Fourier resolvent does, including the principal square root\nand logarithmic Y₀ branch.",
+    "docString": "The outgoing candidate scales with velocity exactly as the\noriginal Fourier resolvent does, including the principal square root\nand logarithmic Y₀ branch (DLMF 4.2.28, 10.4.3). At zero velocity\nor zero argument this is only an identity of totalized expressions,\nnot a value for the singular Fourier integral.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.massiveDiracUpperHalfPlaneHankelTransform_of_unitVelocity"
     ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.complexSqrt_div_positiveReal_sq"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -110787,7 +110743,9 @@
       "QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator",
       "QuantumTheory.cartesianOrbitalQuadrupole_eq_generator"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator.0.QuantumTheory.hasDerivAt_exp_orbit_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -110832,7 +110790,8 @@
       "SiteGeometry.directionalPosition_eq_smul_deriv"
     ],
     "dependencies": [
-      "QuantumTheory.smul_deriv_eq_of_schrodingerDerivative"
+      "QuantumTheory.smul_deriv_eq_of_schrodingerDerivative",
+      "_private.LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator.0.QuantumTheory.hasDerivAt_exp_orbit_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -173153,6 +173112,50 @@
       "QuantumTheory.hasSum_negMulLog_eigenbasisGibbsProbability"
     ],
     "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [CompleteSpace A] (G : A),\n  HasDerivAt (fun t => NormedSpace.exp (↑t • G)) G 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator.0.QuantumTheory.hasDerivAt_exp_orbit_zero",
+    "module": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.smul_deriv_exp",
+      "QuantumTheory.smul_deriv_phase"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.smul_deriv_exp",
+      "QuantumTheory.smul_deriv_phase"
+    ],
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",

@@ -3902,7 +3902,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/InfinitesimalGenerator.lean",
       "imports": [],
-      "externalImportCount": 7
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
