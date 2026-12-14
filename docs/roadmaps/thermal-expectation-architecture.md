@@ -334,8 +334,10 @@ odd-tail sign proof remain in the representation-specific consumers.
 `Common/Thermal/BlochDeDominicis/ExpectationRecursion.lean` also owns
 `indexedPeel_sum_eq_firstPair`: it distributes the scalar KMS ratio through a finite indexed
 peel, reindexes each erased tail, and replaces bare exchange coefficients by normalized
-contractions. Both completed fermionic and free bosonic first-pair adapters use this same
-sum conversion; their exchange/KMS and analytic conditions remain representation-specific.
+contractions at the actual tail positions. This is the step from Eqs. (2) to (3) in
+[Gaudin (1960), pp. 90–91](https://doi.org/10.1016/0029-5582(60)90285-6). The finite Gibbs,
+completed fermionic and free bosonic adapters share the conversion; exchange/KMS and analytic
+conditions remain representation-specific.
 
 `Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean` applies the general trace peel
 theorem to a singleton coefficient-paired tail. Its

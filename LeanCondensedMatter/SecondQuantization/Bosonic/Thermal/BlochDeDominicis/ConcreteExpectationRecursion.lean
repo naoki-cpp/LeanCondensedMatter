@@ -65,8 +65,8 @@ private theorem grandCanonicalGibbsExpectation_firstPair_recursion
           (fun D => Common.freeThermalPairValue .boson (fun i => ε i - μ) β (C 0) D)
           (fun rest => grandCanonicalGibbsExpectation ε β μ (orderedProduct rest))
           (fun i : Fin (2 * n + 1) => C i.succ)
-          (fun D => Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .boson
-            (fun i => ε i - μ) β (fun _ => hpos) (C 0) D))
+          (fun j => Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .boson
+            (fun i => ε i - μ) β (fun _ => hpos) (C 0) (C j.succ)))
 
 end FreeThermalField
 

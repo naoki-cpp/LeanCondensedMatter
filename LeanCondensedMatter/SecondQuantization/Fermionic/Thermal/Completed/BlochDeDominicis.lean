@@ -272,8 +272,8 @@ noncomputable def grandCanonicalGibbsExpectationRecursion
             (fun D => grandCanonicalGibbsExpectation ε β μ hsum [C 0, D])
             (grandCanonicalGibbsExpectation ε β μ hsum)
             (fun i : Fin (2 * n + 1) => C i.succ)
-            (fun D => (grandCanonicalGibbsExpectation_pair_eq
-              ε β μ hsum (C 0) D).symm))
+            (fun j => (grandCanonicalGibbsExpectation_pair_eq
+              ε β μ hsum (C 0) (C j.succ)).symm))
 
 /-- Completed free-fermion Bloch--de Dominicis expansion obtained by feeding the completed Gibbs
 recursion data into the common pairing induction. -/
