@@ -1,4 +1,4 @@
-import Mathlib.GroupTheory.Perm.Cycle.Type
+import Mathlib.GroupTheory.Perm.Cycle.Concrete
 import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 import Mathlib.Order.Partition.Finpartition
 import Mathlib.Geometry.Group.WordMetric
@@ -153,31 +153,28 @@ def transpositionGenerators (α : Type*) [DecidableEq α] [Fintype α] :
 
 private theorem wordLength_cycle_le (σ : Perm α) (hσ : σ.IsCycle) :
     (transpositionGenerators α).wordLength σ ≤ σ.support.card - 1 := by
-  obtain ⟨x, hxmem⟩ := hσ.nonempty_support
-  have hx := Equiv.Perm.mem_support.mp hxmem
-  have hs : (transpositionGenerators α).wordLength (Equiv.swap x (σ x)) ≤ 1 := by
-    apply ((transpositionGenerators α).wordLength_le_iff _).mpr
-    exact ⟨[(⟨Equiv.swap x (σ x), ⟨x, σ x, hx.symm, rfl⟩⟩, true)],
-      le_rfl, by simp [transpositionGenerators]⟩
-  by_cases hxx : σ (σ x) = x
-  · have he := hσ.eq_swap_of_apply_apply_eq_self hx hxx
-    rw [he, Equiv.Perm.card_support_swap hx.symm]
-    exact hs
-  · let τ := Equiv.swap x (σ x) * σ
-    have hτ : τ.IsCycle := hσ.swap_mul hx hxx
-    have hcard : τ.support.card + 1 = σ.support.card := by
-      change (Equiv.swap x (σ x) * σ).support.card + 1 = σ.support.card
-      rw [Equiv.Perm.support_swap_mul_eq _ _ hxx, Finset.sdiff_singleton_eq_erase,
-        Finset.card_erase_add_one (Equiv.Perm.mem_support.mpr hx)]
-    have hrec := wordLength_cycle_le τ hτ
-    have hmul := (transpositionGenerators α).wordLength_mul_le (Equiv.swap x (σ x)) τ
-    have he : Equiv.swap x (σ x) * τ = σ := by simp [τ, ← mul_assoc]
-    rw [he] at hmul
-    have hpos := hτ.two_le_card_support
-    omega
-termination_by σ.support.card
-decreasing_by
-  exact Equiv.Perm.card_support_swap_mul hx
+  have hlist (l : List α) (hl : l.Nodup) :
+      (transpositionGenerators α).wordLength l.formPerm ≤ l.length - 1 := by
+    induction l with
+    | nil => simp
+    | cons x l ih =>
+        cases l with
+        | nil => simp
+        | cons y l =>
+            have hxy : x ≠ y := fun h => hl.notMem (by simp [h])
+            have hs : (transpositionGenerators α).wordLength (Equiv.swap x y) ≤ 1 := by
+              apply ((transpositionGenerators α).wordLength_le_iff _).mpr
+              exact ⟨[(⟨Equiv.swap x y, ⟨x, y, hxy, rfl⟩⟩, true)],
+                le_rfl, by simp [transpositionGenerators]⟩
+            rw [List.formPerm_cons_cons]
+            have hmul := (transpositionGenerators α).wordLength_mul_le
+              (Equiv.swap x y) (y :: l).formPerm
+            have ht := ih hl.of_cons
+            simp only [List.length_cons] at ht ⊢
+            omega
+  obtain ⟨x, hx⟩ := hσ.nonempty_support
+  simpa only [Equiv.Perm.formPerm_toList, Equiv.Perm.length_toList,
+    hσ.cycleOf_eq (Equiv.Perm.mem_support.mp hx)] using hlist (σ.toList x) (σ.nodup_toList x)
 
 private theorem wordLength_le_cycleType_sub (σ : Perm α) :
     (transpositionGenerators α).wordLength σ ≤ σ.cycleType.sum - σ.cycleType.card := by
