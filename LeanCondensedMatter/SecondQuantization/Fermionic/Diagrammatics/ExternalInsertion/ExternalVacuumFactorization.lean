@@ -18,7 +18,8 @@ set_option linter.style.header false
 ## Pairing transport and factorization for external insertions and a vacuum complement
 
 Thermal pair kernels restrict to the external-support and quartic vacuum sectors. Transporting
-normalized endpoints preserves their actual orientation; vacuum order hypotheses are explicit.
+normalized endpoints preserves their actual orientation. Both factors use mixed atomic positions; the
+ordered vacuum representation is recovered on its time chamber.
 The resulting contraction products, crossing weights, and pairing evaluations factor with their
 inter-sector signs. Analytic shuffle integrals are proved separately.
 
@@ -125,55 +126,6 @@ private theorem externalInsertionMixedSlotLegSplitting_inversions_mod_two
   simp only [externalInsertionMixedTimeOrderedAtomicLegPosition_interaction_lt_iff
     externalTime σ v a hne k l]
 
-/-- If the standalone vacuum-only mixed ordering preserves the flattened quartic-leg
-order, its embedding into the full mixed-time family also preserves that order.
-This separates the local vacuum time-chamber condition from arbitrary external event times. -/
-private theorem externalInsertionSlotLegSplitting_right_strictMono_of_localOrder
-    {E N : ℕ} (T : Finset (Fin N))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ) :
-    let S := (Finset.univ : Finset (Fin N)) \ T
-    let f : Fin S.card → Fin N := fun i => (S.orderIsoOfFin rfl i).1
-    let splitting := externalInsertionMixedSlotLegSplitting T externalTime σ
-    let localPosition : Fin (2 * (2 * S.card)) → Fin (2 * (2 * S.card)) :=
-      fun q =>
-        externalInsertionMixedTimeOrderedAtomicLegPosition (E := 0)
-          (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
-          (Sum.inr
-            (⟨(FiniteIndex.evenBlockEquiv 2 S.card q).1, Finset.mem_univ _⟩,
-              (FiniteIndex.evenBlockEquiv 2 S.card q).2))
-    StrictMono localPosition →
-      StrictMono (fun q : Lex (Σ _ : Fin S.card, Fin 4) => splitting (Sum.inr q)) := by
-  intro S f splitting localPosition hlocal
-  let e := FiniteIndex.evenBlockLexEquiv 2 S.card
-  have he : StrictMono e := FiniteIndex.evenBlockLexEquiv_strictMono 2 S.card
-  have hzero :
-      externalTime ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
-        (Fin.elim0 : Fin 0 → ℝ) := Subsingleton.elim _ _
-  have hembed :=
-    externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
-      (E₁ := 0) (E₂ := E) (m := S.card) (n := N)
-      (fExternal := (Fin.elim0 : Fin 0 → Fin (2 * E)))
-      (fInteraction := f)
-      (fun a _ _ => a.elim0)
-      (S.orderIsoOfFin rfl).strictMono externalTime σ
-  simp only [hzero, Nat.add_zero] at hembed
-  have hposition (q : Fin (2 * (2 * S.card))) :
-      splitting (Sum.inr (e q)) =
-        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap
-            (Fin.elim0 : Fin 0 → Fin (2 * E)) f
-            (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
-              (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) (localPosition q))) := by
-    rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_position]
-    exact externalInsertionSlotLegSplitting_right_orderedMixedPosition
-      T externalTime σ (e q)
-  intro p q hpq
-  obtain ⟨p, rfl⟩ := e.surjective p
-  obtain ⟨q, rfl⟩ := e.surjective q
-  change splitting (Sum.inr (e p)) < splitting (Sum.inr (e q))
-  rw [hposition p, hposition q]
-  exact hembed (hlocal (he.lt_iff_lt.mp hpq))
-
 /-- The left coordinate of the mixed split is the canonical embedding of the
 standalone mixed-time leg. -/
 private theorem externalInsertionMixedSlotLegSplitting_left
@@ -253,67 +205,218 @@ end MixedSplit
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- The actual physical mixed-time pairing evaluation splits into its standalone
-external-support and ordered-vacuum evaluations without a residual sign.
-The external pairing is first
-transported into its own mixed-time atomic order; the vacuum vertices are in
-a strictly antitone chamber. Neither kernel is assumed symmetric under
-reversal of the pair endpoints. -/
-private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_strictAnti
+/-- The ordered quartic legs are precisely the canonical atomic legs of a diagram
+with no external insertions. -/
+private def orderedQuarticVacuumLegEquiv (k : ℕ) :
+    Lex (Σ _ : Fin k, Fin 4) ≃ OrderedExternalInsertionLeg 0 k where
+  toFun p := Sum.inr (⟨p.1, Finset.mem_univ _⟩, p.2)
+  invFun p := match p with
+    | Sum.inl e => Fin.elim0 e
+    | Sum.inr (v, l) => toLex ⟨v.1, l⟩
+  left_inv := by rintro ⟨v, l⟩; rfl
+  right_inv := by
+    rintro (e | ⟨v, l⟩)
+    · exact e.elim0
+    · rfl
+
+/-- Regard ordered quartic vacuum data as a diagram with zero external legs. The
+pairing is transported through the canonical incident-vertex leg equivalence. -/
+noncomputable def ExternalInsertionWickDiagram.ofOrderedVacuum {k : ℕ}
+    (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k) :
+    ExternalInsertionWickDiagram Mode 0 k :=
+  ExternalInsertionDiagram.ofData (Fin.elim0 : Fin 0 → Common.FieldLabel Mode)
+    (fun v => x.1 v.1)
+    (x.2.transport ((externalInsertionLegEquiv 0 (Finset.univ : Finset (Fin k))).trans
+      (orderedQuarticVacuumLegEquiv k).symm))
+
+private noncomputable def orderedQuarticVacuumMixedPositionEquiv {k : ℕ}
+    (σ : Fin k → ℝ) : Lex (Σ _ : Fin k, Fin 4) ≃ Fin (2 * (2 * k)) :=
+  (orderedQuarticVacuumLegEquiv k).trans
+    (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
+      (Fin.elim0 : Fin 0 → ℝ) σ).symm
+
+private theorem orderedQuarticVacuum_pairingInMixedOrder {k : ℕ}
+    (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k)
+    (σ : Fin k → ℝ) :
+    (ExternalInsertionWickDiagram.ofOrderedVacuum x).pairingInMixedOrder
+        (Fin.elim0 : Fin 0 → ℝ) σ =
+      x.2.transport (orderedQuarticVacuumMixedPositionEquiv σ).symm := by
+  simp only [ExternalInsertionWickDiagram.ofOrderedVacuum,
+    ExternalInsertionDiagram.pairingInMixedOrder, ExternalInsertionDiagram.ofData_pairing,
+    PairingOn.transport_trans]
+  congr 1
+  apply Equiv.ext
+  intro p
+  change (orderedQuarticVacuumLegEquiv k).symm
+      (externalInsertionLegEquiv 0 (Finset.univ : Finset (Fin k))
+        (externalInsertionMixedTimeAmbientPositionEquiv (Fin.elim0 : Fin 0 → ℝ) σ p)) =
+    (orderedQuarticVacuumLegEquiv k).symm
+      (externalInsertionMixedTimeOrderedAtomicLegEquiv (Fin.elim0 : Fin 0 → ℝ) σ p)
+  rw [externalInsertionLegEquiv_mixedTimeAmbientPositionEquiv]
+
+private theorem orderedQuarticVacuumMixedPositionEquiv_strictMono {k : ℕ}
+    (σ : Fin k → ℝ) (hσ : StrictAnti σ) :
+    StrictMono (orderedQuarticVacuumMixedPositionEquiv σ) := by
+  let e := FiniteIndex.evenBlockLexEquiv 2 k
+  have he := FiniteIndex.evenBlockLexEquiv_strictMono 2 k
+  intro a b hab
+  obtain ⟨a, rfl⟩ := e.surjective a
+  obtain ⟨b, rfl⟩ := e.surjective b
+  exact externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti
+    σ hσ (he.lt_iff_lt.mp hab)
+
+private theorem orderedQuarticVacuum_vertexWeight {k : ℕ}
+    (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k)
+    (g : QuarticVertexLabel Mode → ℂ) :
+    (ExternalInsertionWickDiagram.ofOrderedVacuum x).vertexWeight g =
+      ∏ q : Fin k, g (x.1 q) := by
+  exact Equiv.prod_comp
+    (Equiv.subtypeUnivEquiv (fun q : Fin k => Finset.mem_univ q))
+    (fun q => g (x.1 q))
+
+private theorem externalInsertionMixedAtomicOrderSign_zero {k : ℕ} (σ : Fin k → ℝ) :
+    externalInsertionMixedAtomicOrderSign (E := 0) (Fin.elim0 : Fin 0 → ℝ) σ = 1 := by
+  simp [externalInsertionMixedAtomicOrderSign,
+    externalInsertionStandardToMixedAtomicPositionEquiv_sign]
+
+/-- On the ordered time chamber, the usual oriented vacuum integrand is the
+zero-external specialization of the general fixed-time Dyson amplitude. -/
+theorem ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
+    {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k)
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (σ : Fin k → ℝ) (hσ : StrictAnti σ) :
+    (ExternalInsertionWickDiagram.ofOrderedVacuum x).dysonFixedTimeAmplitude
+        ε β g (Fin.elim0 : Fin 0 → ℝ) σ =
+      orderedVacuumDysonIntegrand Common.quarticLocalLeg ε β g x σ := by
+  let d := ExternalInsertionWickDiagram.ofOrderedVacuum x
+  let e := orderedQuarticVacuumMixedPositionEquiv σ
+  let P := d.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) σ
+  let K := externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel
+    (Fin.elim0 : Fin 0 → ℝ) d.vertexLabelSequence σ
+  have hp : P = x.2.transport e.symm :=
+    orderedQuarticVacuum_pairingInMixedOrder x σ
+  have hpartner (p : Lex (Σ _ : Fin k, Fin 4)) :
+      P.partner (e p) = e (x.2.partner p) := by
+    simp only [hp, PairingOn.transport_partner, Equiv.symm_symm, Equiv.symm_apply_apply]
+  have hkernel (a b : Lex (Σ _ : Fin k, Fin 4)) :
+      K (e a) (e b) =
+        grandCanonicalTimedFieldPairContraction ε β 0
+          ⟨σ a.1, Common.quarticLocalLeg (x.1 a.1) a.2⟩
+          ⟨σ b.1, Common.quarticLocalLeg (x.1 b.1) b.2⟩ := by
+    change externalInsertionMixedTimeOrderedAtomicPairValue ε β d.externalLabel
+      (Fin.elim0 : Fin 0 → ℝ) d.vertexLabelSequence σ
+      (externalInsertionMixedTimeOrderedAtomicLegPosition (Fin.elim0 : Fin 0 → ℝ) σ
+        (orderedQuarticVacuumLegEquiv k a))
+      (externalInsertionMixedTimeOrderedAtomicLegPosition (Fin.elim0 : Fin 0 → ℝ) σ
+        (orderedQuarticVacuumLegEquiv k b)) = _
+    simp only [externalInsertionMixedTimeOrderedAtomicPairValue,
+      externalInsertionMixedTimeOrderedAtomicFieldFamily,
+      externalInsertionMixedTimeOrderedAtomicLegEquiv_position]
+    rfl
+  have heval : d.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) σ =
+      orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ := by
+    rw [ExternalInsertionWickDiagram.mixedPairingValue_eq]
+    unfold orderedVacuumPairingEvaluation
+    change P.evaluation (P.weight .fermion) K = _
+    simpa only [PairingOn.weight, hkernel] using
+      (PairingOn.evaluation_pow_crossingCount_eq_of_partnerEquiv_strictMono
+        (Common.Statistics.fermion.zetaInt : ℂ) x.2 P e hpartner
+        (orderedQuarticVacuumMixedPositionEquiv_strictMono σ hσ) K).symm
+  change d.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ = _
+  unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
+    ExternalInsertionWickDiagram.fixedTimeAmplitude orderedVacuumDysonIntegrand
+  rw [heval, orderedQuarticVacuum_vertexWeight x g,
+    externalInsertionMixedAtomicOrderSign_zero, one_mul]
+  ring
+
+/-- Both sectors use the same mixed atomic-position evaluation. In particular the
+vacuum factor is a zero-external diagram, so no vacuum time chamber is needed. -/
+private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul
     (ε : Mode → ℝ) (β : ℝ) {E n : ℕ} (T : Finset (Fin n))
     (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
       (QuarticVertexLabel Mode) E n T)
-    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+    (vac : VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
       ((Finset.univ : Finset (Fin n)) \ T))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
     let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
+    let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
     let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
     let d : ExternalInsertionWickDiagram Mode E n :=
       ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
-    let kernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
-      d.externalLabel externalTime d.vertexLabelSequence σ
-    StrictAnti (σ ∘ f) →
-      (d.pairingInMixedOrder externalTime σ).evaluation
-          ((d.pairingInMixedOrder externalTime σ).weight Common.Statistics.fermion)
-          kernel =
-        ExternalInsertionWickDiagram.mixedPairingValue (ext.slotCongr (standardSlotEquiv T))
-          ε β externalTime (σ ∘ fT) *
-        orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
-          (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) := by
-  intro S order f fT d kernel htime
+    let dVac := ExternalInsertionWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
+    d.mixedPairingValue ε β externalTime σ =
+      ExternalInsertionWickDiagram.mixedPairingValue (ext.slotCongr (standardSlotEquiv T))
+        ε β externalTime (σ ∘ fT) *
+      dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
+  intro S order f fT d dVac
   let localFixed := (externalInsertionStandardToMixedAtomicPositionEquiv externalTime
-      (σ ∘ fun i : Fin T.card => (T.orderIsoOfFin rfl i).1)).symm
+      (σ ∘ fT)).symm
   let localPairing : Pairing (2 * T.card + E) := ext.pairing.transport localFixed
+  let kernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
+    d.externalLabel externalTime d.vertexLabelSequence σ
   let leftKernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
     ext.externalLabel externalTime
     (fun v => ext.vertexLabel (T.orderIsoOfFin rfl v)) (σ ∘ fT)
-  let mixedSplit := externalInsertionMixedSlotLegSplitting T externalTime σ
-  have hleftMono :
-      StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
-        mixedSplit (Sum.inl p)) := by
+  let R := Fin (2 * (2 * S.card))
+  let x := VertexDiagram.orderedDataEquiv order vac
+  let e := orderedQuarticVacuumMixedPositionEquiv (σ ∘ f)
+  let split := externalInsertionMixedSlotLegSplitting T externalTime σ
+  let mixedSplit := (Equiv.sumCongr (Equiv.refl (Fin (2 * (2 * T.card + E)))) e.symm).trans split
+  let rightPairing := x.2.transport e.symm
+  let rightKernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
+    dVac.externalLabel (Fin.elim0 : Fin 0 → ℝ) dVac.vertexLabelSequence (σ ∘ f)
+  have hleftPosition (p : Fin (2 * (2 * T.card + E))) :
+      mixedSplit (Sum.inl p) =
+        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+          (orderedExternalInsertionLegMap (fun i => i) fT
+            (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ fT) p)) :=
+    externalInsertionMixedSlotLegSplitting_left T externalTime σ p
+  have hrightPosition (p : R) :
+      mixedSplit (Sum.inr p) =
+        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+          (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E)) f
+            (externalInsertionMixedTimeOrderedAtomicLegEquiv
+              (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) p)) := by
+    obtain ⟨q, rfl⟩ := e.surjective p
+    change split (Sum.inr (e.symm (e q))) = _
+    rw [Equiv.symm_apply_apply]
+    rw [show split (Sum.inr q) =
+      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+        (Sum.inr (⟨f q.1, Finset.mem_univ _⟩, q.2)) from
+          externalInsertionSlotLegSplitting_right_orderedMixedPosition T externalTime σ q]
+    change _ = externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+      (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E)) f
+        (externalInsertionMixedTimeOrderedAtomicLegEquiv (Fin.elim0 : Fin 0 → ℝ)
+          (σ ∘ f) (externalInsertionMixedTimeOrderedAtomicLegPosition
+            (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) (orderedQuarticVacuumLegEquiv S.card q))))
+    rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_position]
+    rfl
+  have hleftMono : StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
+      mixedSplit (Sum.inl p)) := by
     intro a b hab
-    change externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inl a) <
-      externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inl b)
-    rw [externalInsertionMixedSlotLegSplitting_left T externalTime σ a,
-      externalInsertionMixedSlotLegSplitting_left T externalTime σ b]
+    change mixedSplit (Sum.inl a) < mixedSplit (Sum.inl b)
+    rw [hleftPosition a, hleftPosition b]
     exact externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
       (fExternal := fun e => e) (fInteraction := fT)
       strictMono_id (T.orderIsoOfFin rfl).strictMono externalTime σ hab
-  have hrightMono :
-      StrictMono (fun q : Lex (Σ _ : Fin S.card, Fin 4) =>
-        mixedSplit (Sum.inr q)) :=
-    externalInsertionSlotLegSplitting_right_strictMono_of_localOrder T externalTime σ
-      (externalInsertionMixedTimeOrderedAtomicLegPosition_zero_strictMono_of_strictAnti
-        (σ ∘ f) htime)
+  have htime : externalTime ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
+      (Fin.elim0 : Fin 0 → ℝ) := Subsingleton.elim _ _
+  have hrightMono : StrictMono (fun p : R => mixedSplit (Sum.inr p)) := by
+    intro a b hab
+    change mixedSplit (Sum.inr a) < mixedSplit (Sum.inr b)
+    rw [hrightPosition a, hrightPosition b]
+    have hm := externalInsertionMixedTimeOrderedAtomicLegPosition_map_strictMono
+      (E₁ := 0) (E₂ := E) (m := S.card) (n := n)
+      (fExternal := (Fin.elim0 : Fin 0 → Fin (2 * E))) (fInteraction := f)
+      (fun a _ _ => a.elim0) (S.orderIsoOfFin rfl).strictMono externalTime σ
+    rw [htime] at hm
+    exact hm hab
   have hleft : ∀ pr : localPairing.NormalizedPair,
       kernel (mixedSplit (Sum.inl pr.1.1))
         (mixedSplit (Sum.inl pr.1.2)) = leftKernel pr.1.1 pr.1.2 := by
     intro pr
-    change kernel (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inl pr.1.1))
-      (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inl pr.1.2)) = _
-    rw [externalInsertionMixedSlotLegSplitting_left, externalInsertionMixedSlotLegSplitting_left]
+    rw [hleftPosition pr.1.1, hleftPosition pr.1.2]
     have hlabel : d.externalLabel = ext.externalLabel := rfl
     have hvertices :
         d.vertexLabelSequence ∘ fT =
@@ -338,61 +441,113 @@ private theorem externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_st
       leg.symm_apply_apply p
     rw [hpos, hpos] at hmap
     exact hmap
-  let R := Lex (Σ _ : Fin S.card, Fin 4)
-  let x := VertexDiagram.orderedDataEquiv order vac
-  let rightKernel : R → R → ℂ := fun a b =>
-    grandCanonicalTimedFieldPairContraction ε β 0
-      ⟨σ (f a.1), Common.quarticLocalLeg (x.1 a.1) a.2⟩
-      ⟨σ (f b.1), Common.quarticLocalLeg (x.1 b.1) b.2⟩
-  have hright : ∀ pr : x.2.NormalizedPair,
+  have hright : ∀ pr : rightPairing.NormalizedPair,
       kernel (mixedSplit (Sum.inr pr.1.1))
         (mixedSplit (Sum.inr pr.1.2)) = rightKernel pr.1.1 pr.1.2 := by
     intro pr
-    change kernel (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inr pr.1.1))
-      (externalInsertionMixedSlotLegSplitting T externalTime σ (Sum.inr pr.1.2)) = _
-    rw [externalInsertionSlotLegSplitting_right_orderedMixedPosition,
-      externalInsertionSlotLegSplitting_right_orderedMixedPosition]
-    have hvertices :
-        d.vertexLabelSequence ∘ f =
-          (fun v => vac.vertexLabel (S.orderIsoOfFin rfl v)) := by
+    rw [hrightPosition pr.1.1, hrightPosition pr.1.2]
+    have hvertices : d.vertexLabelSequence ∘ f = dVac.vertexLabelSequence := by
       funext v
       let w := S.orderIsoOfFin rfl v
       exact ExternalInsertionDiagram.ofSlotSplit_vertexLabel_of_not_mem
         (Finset.subset_univ T) ext vac
         ⟨w.1, Finset.mem_univ _⟩ (Finset.mem_sdiff.mp w.2).2
-    change externalInsertionMixedTimeOrderedAtomicPairValue ε β
-      d.externalLabel externalTime d.vertexLabelSequence σ _ _ = _
-    simp only [externalInsertionMixedTimeOrderedAtomicPairValue,
-      externalInsertionMixedTimeOrderedAtomicFieldFamily,
-      externalInsertionMixedTimeOrderedAtomicLegEquiv_position, rightKernel]
-    change grandCanonicalTimedFieldPairContraction ε β 0
-      ⟨σ (f pr.1.1.1), Common.quarticLocalLeg ((d.vertexLabelSequence ∘ f) pr.1.1.1) pr.1.1.2⟩
-      ⟨σ (f pr.1.2.1), Common.quarticLocalLeg ((d.vertexLabelSequence ∘ f) pr.1.2.1) pr.1.2.2⟩ = _
-    rw [hvertices]
-    rfl
-  have hpairing :
-      d.pairingInMixedOrder externalTime σ =
-        PairingOn.ofSplit mixedSplit localPairing x.2 :=
-    externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
-      T ext vac externalTime σ
-  rw [hpairing]
-  have h := PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
-    (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num) mixedSplit localPairing x.2 kernel leftKernel rightKernel
-    hleftMono hrightMono hleft hright
+    have hlabel : d.externalLabel ∘ (Fin.elim0 : Fin 0 → Fin (2 * E)) =
+        dVac.externalLabel := Subsingleton.elim _ _
+    let leg := externalInsertionMixedTimeOrderedAtomicLegEquiv
+      (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
+    have hm := externalInsertionMixedTimeOrderedAtomicPairValue_map ε β
+      (Fin.elim0 : Fin 0 → Fin (2 * E)) f
+      d.externalLabel externalTime d.vertexLabelSequence σ (leg pr.1.1) (leg pr.1.2)
+    rw [hlabel, htime, hvertices] at hm
+    have hpos (p : R) :
+        externalInsertionMixedTimeOrderedAtomicLegPosition (Fin.elim0 : Fin 0 → ℝ)
+          (σ ∘ f) (leg p) = p := leg.symm_apply_apply p
+    rw [hpos, hpos] at hm
+    exact hm
+  have hpairing : d.pairingInMixedOrder externalTime σ =
+      PairingOn.ofSplit mixedSplit localPairing rightPairing := by
+    rw [externalInsertionOfSlotSplit_pairingInMixedOrder_eq_ofSplit_mixedExternal
+      T ext vac externalTime σ]
+    exact (PairingOn.ofSplit_reindex split localPairing x.2 (Equiv.refl _) e.symm).symm
   have heven := externalInsertionMixedSlotLegSplitting_inversions_mod_two T externalTime σ
-  change (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : R,
-    if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) % 2 = 0 at heven
+  have hsum (i : Fin (2 * (2 * T.card + E))) :
+      (∑ j : R, if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) =
+        ∑ j : Lex (Σ _ : Fin S.card, Fin 4),
+          if split (Sum.inr j) < split (Sum.inl i) then 1 else 0 := by
+    rw [← Equiv.sum_comp e]
+    apply Finset.sum_congr rfl
+    intro j _
+    change (if split (Sum.inr (e.symm (e j))) < split (Sum.inl i) then (1 : ℕ) else 0) = _
+    rw [Equiv.symm_apply_apply]
+  have heven' : (∑ i : Fin (2 * (2 * T.card + E)), ∑ j : R,
+      if mixedSplit (Sum.inr j) < mixedSplit (Sum.inl i) then 1 else 0) % 2 = 0 := by
+    simpa only [hsum] using heven
+  have h := PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul
+    (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num) mixedSplit localPairing rightPairing
+    kernel leftKernel rightKernel hleftMono hrightMono hleft hright
   rw [Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq Common.Statistics.fermion
-    (b := 0) heven, pow_zero, one_mul] at h
-  rw [ExternalInsertionWickDiagram.mixedPairingValue_eq,
-    ext.supportSlotCongr_pairingInMixedOrder T externalTime σ,
-    ExternalInsertionDiagram.slotCongr_externalLabel]
+    (b := 0) heven', pow_zero, one_mul] at h
+  simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq]
+  rw [hpairing, ext.supportSlotCongr_pairingInMixedOrder T externalTime σ,
+    ExternalInsertionDiagram.slotCongr_externalLabel,
+    orderedQuarticVacuum_pairingInMixedOrder]
   exact h
 
-/-- Pointwise Dyson factorization with the external-support sector expressed as
-a standalone diagram on its canonical consecutive slots. The vacuum factor
-retains its increasing complementary slot order and oriented Wick evaluation.
-The vacuum-time chamber hypothesis preserves the orientation of the vacuum pairing. -/
+/-- The physical Dyson amplitude factors into two standalone diagrams at arbitrary
+times. The vacuum sector is an ordinary external-insertion amplitude with E = 0. -/
+theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    {E n : ℕ} (T : Finset (Fin n))
+    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
+      (QuarticVertexLabel Mode) E n T)
+    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+      ((Finset.univ : Finset (Fin n)) \ T))
+    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
+    let S := (Finset.univ : Finset (Fin n)) \ T
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
+    let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
+    let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
+    let e := standardSlotEquiv T
+    let d : ExternalInsertionWickDiagram Mode E n :=
+      ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
+    let dVac := ExternalInsertionWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac)
+    d.dysonFixedTimeAmplitude ε β g externalTime σ =
+      ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
+        (ext.slotCongr e) ε β g externalTime (σ ∘ fT) *
+      dVac.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) := by
+  intro S order f fT e d dVac
+  have hpair := externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul
+    ε β T ext vac externalTime σ
+  change d.mixedPairingValue ε β externalTime σ =
+    (ext.slotCongr e).mixedPairingValue ε β externalTime (σ ∘ fT) *
+    dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) at hpair
+  have hsign := externalInsertionMixedAtomicOrderSign_eq_of_externalTimes externalTime σ (σ ∘ fT)
+  have hvac : dVac.vertexWeight g = vac.vertexWeight g := by
+    rw [vac.vertexWeight_eq_prod_vertexLabel_order g order]
+    exact orderedQuarticVacuum_vertexWeight (VertexDiagram.orderedDataEquiv order vac) g
+  have hweight :
+      (-1 : ℂ) ^ n * d.vertexWeight g =
+        ((-1 : ℂ) ^ T.card * ext.vertexWeight g) *
+          ((-1 : ℂ) ^ S.card * vac.vertexWeight g) := by
+    simpa only [ExternalInsertionDiagram.vertexWeight, VertexDiagram.vertexWeight,
+      Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_coe,
+      Fintype.card_fin] using
+      (ExternalInsertionDiagram.ofSlotSplit_vertexWeight
+        (Finset.subset_univ T) ext vac (fun q => (-1 : ℂ) * g q))
+  unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
+    ExternalInsertionWickDiagram.fixedTimeAmplitude
+  rw [hpair, hsign, externalInsertionMixedAtomicOrderSign_zero,
+    ext.slotCongr_vertexWeight e g, hvac, one_mul]
+  calc
+    _ = ((-1 : ℂ) ^ n * d.vertexWeight g) *
+        (externalInsertionMixedAtomicOrderSign externalTime (σ ∘ fT) *
+          ((ext.slotCongr e).mixedPairingValue ε β externalTime (σ ∘ fT) *
+            dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f))) := by ring
+    _ = _ := by rw [hweight]; ring
+
+/-- The ordered vacuum expression is recovered only at the final representation
+boundary, when the complementary interaction times are strictly antitone. -/
 theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {E n : ℕ} (T : Finset (Fin n))
@@ -416,37 +571,18 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_v
           orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
             (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f)) := by
   intro S order f fT e d htime
-  let vacuumValue := orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
-    (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f)
-  have hpair :
-      d.mixedPairingValue ε β externalTime σ =
-        ExternalInsertionWickDiagram.mixedPairingValue (ext.slotCongr e)
-          ε β externalTime (σ ∘ fT) * vacuumValue := by
-    rw [ExternalInsertionWickDiagram.mixedPairingValue_eq d]
-    exact externalInsertionOfSlotSplit_mixedPairingEvaluation_eq_mul_of_strictAnti
-      ε β T ext vac externalTime σ htime
-  have hsign :
-      externalInsertionMixedAtomicOrderSign externalTime σ =
-        externalInsertionMixedAtomicOrderSign externalTime (σ ∘ fT) :=
-    externalInsertionMixedAtomicOrderSign_eq_of_externalTimes externalTime σ (σ ∘ fT)
-  have hweight :
-      (-1 : ℂ) ^ n * d.vertexWeight g =
-        ((-1 : ℂ) ^ T.card * ext.vertexWeight g) *
-          ((-1 : ℂ) ^ S.card * vac.vertexWeight g) := by
-    simpa only [ExternalInsertionDiagram.vertexWeight, VertexDiagram.vertexWeight,
-      Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_coe,
-      Fintype.card_fin] using
-      (ExternalInsertionDiagram.ofSlotSplit_vertexWeight
-        (Finset.subset_univ T) ext vac (fun q => (-1 : ℂ) * g q))
-  unfold ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-    ExternalInsertionWickDiagram.fixedTimeAmplitude
-  rw [hpair, hsign, ext.slotCongr_vertexWeight e g]
-  calc
-    _ = ((-1 : ℂ) ^ n * d.vertexWeight g) *
-        (externalInsertionMixedAtomicOrderSign externalTime (σ ∘ fT) *
-          (ExternalInsertionWickDiagram.mixedPairingValue (ext.slotCongr e)
-            ε β externalTime (σ ∘ fT) * vacuumValue)) := by ring
-    _ = _ := by rw [hweight]; ring
+  have h := externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
+    ε β g T ext vac externalTime σ
+  change d.dysonFixedTimeAmplitude ε β g externalTime σ =
+    (ext.slotCongr e).dysonFixedTimeAmplitude ε β g externalTime (σ ∘ fT) *
+    (ExternalInsertionWickDiagram.ofOrderedVacuum
+      (VertexDiagram.orderedDataEquiv order vac)).dysonFixedTimeAmplitude
+        ε β g (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) at h
+  rw [ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
+    _ ε β g _ htime] at h
+  unfold orderedVacuumDysonIntegrand at h
+  rw [vac.vertexWeight_eq_prod_vertexLabel_order g order]
+  exact h
 
 end Fermionic
 end SecondQuantization
