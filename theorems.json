@@ -27963,18 +27963,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Finsupp.eq_half_sum_matrixUnit_add_swap",
-      "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
+      "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Finsupp.eq_half_sum_matrixUnit_add_swap",
-      "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit",
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
+      "SecondQuantization.Fermionic.Lattice.boundedHoppingHamiltonian_eq_sum_matrixUnit"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34035,7 +34033,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -34047,7 +34045,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator"
+      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
     ],
     "dependencies": [
       "LinearIsometryEquiv.conjugateOperator_mul"
@@ -34055,9 +34054,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator"
+      "QuantumTheory.Transport.KuboTimeReversalData.transform_freePropagator",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34374,7 +34374,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ {R : Type u_1} {Ω : Type u_2} [inst : CommSemiring R] [inst_1 : Fintype Ω] (w : Ω → R) {E : Type u_3}\n  [inst_2 : AddCommMonoid E] [inst_3 : _root_.Module R E] (response : Ω → E),\n  (LinearMap.finiteWeightedSum w) response = ∑ ω, w ω • response ω",
     "standardAxioms": [
       "Classical.choice",
@@ -34382,7 +34382,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -34393,12 +34393,16 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "LinearMap.finiteWeightedSum_const"
+    ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "LinearMap.finiteWeightedSum_const"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -34482,7 +34486,9 @@
       "LinearMap.finiteWeightedAverage_const",
       "LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "LinearMap.finiteWeightedSum_apply"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -73093,10 +73099,6 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_y",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_y",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_x"
     ],
     "crossModuleDirectWrapper": false,
@@ -74939,8 +74941,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_retarded_sub_advanced",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_retarded_sub_advanced"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -75357,8 +75358,6 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_x"
     ],
     "crossModuleDirectWrapper": false,
@@ -83171,7 +83170,6 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryTransverseWeakDisorder.0.QuantumTheory.Models.MassiveDirac.currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator"
     ],
     "crossModuleDirectWrapper": false,
@@ -83541,9 +83539,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero",
-      "QuantumTheory.Transport.inPlaneLadderAction_apply_y",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_apply_x",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_apply_y"
+      "QuantumTheory.Transport.inPlaneLadderAction_apply_y"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -84237,8 +84233,6 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_y",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_apply_x",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_apply_y",
       "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.weakDisorderTargetLadderDeterminant_ne_zero"
     ],
@@ -86225,48 +86219,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] {data : FiniteAngularKernel.AngularKernelMoments Ω} {axis i j : Fin 3}\n  {ℏ c₁ c₂ r : ℝ}\n  (closure : QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure data axis i j ℏ c₁ c₂ r),\n  0 < data.momentumRate ∧\n    QuantumTheory.Models.OrbitalRelaxation.angularRateRatio data.momentumRate data.degreeTwoRate ∈ Set.Ioc 0 3",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.momentumRate_pos_and_angularRateRatio_mem_Ioc",
-    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
-    "externalAxioms": [],
-    "docString": "The finite closure cannot have a vanishing momentum loss: projecting the\nsecond moment onto the incoming direction and averaging `(1 - cos θ)²` bounds\nthe quadrupole loss by three times the momentum loss.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.polarization_eq_exp_momentumScatteringTime"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.polarization_eq_exp_momentumScatteringTime"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
     "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] {data : FiniteAngularKernel.AngularKernelMoments Ω} {axis i j : Fin 3}\n  {ℏ c₁ c₂ r : ℝ}\n  (closure : QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure data axis i j ℏ c₁ c₂ r)\n  (t : ℝ),\n  closure.polarization t =\n    closure.polarization 0 *\n      Real.exp (-(QuantumTheory.Models.OrbitalRelaxation.orbitalRate axis ℏ data.degreeTwoRate⁻¹ c₁ c₂ r * t))",
     "standardAxioms": [
       "Classical.choice",
@@ -86334,8 +86286,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.momentumRate_pos_and_angularRateRatio_mem_Ioc",
       "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.polarization_eq_exp",
+      "QuantumTheory.Models.OrbitalRelaxation.momentumRate_pos_and_angularRateRatio_mem_Ioo",
       "QuantumTheory.Models.OrbitalRelaxation.orbitalRate_eq"
     ],
     "crossModuleDirectWrapper": false,
@@ -86666,6 +86618,48 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.OrbitalRelaxation.evenQuarticCubature_orbitalDoubleCommutator"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Ω : Type u_1} [inst : Fintype Ω] (data : FiniteAngularKernel.AngularKernelMoments Ω) (p : Ω),\n  0 < data.degreeTwoRate →\n    0 < data.momentumRate ∧\n      QuantumTheory.Models.OrbitalRelaxation.angularRateRatio data.momentumRate data.degreeTwoRate ∈ Set.Ioo 0 3",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.OrbitalRelaxation.momentumRate_pos_and_angularRateRatio_mem_Ioo",
+    "module": "LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure",
+    "externalAxioms": [],
+    "docString": "Positive quadrupole loss forces strict transport loss and strict\n`I₂ < 3 I₁` already at the level of angular moments. Equality would require\nexclusively forward scattering at the chosen incoming direction.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.polarization_eq_exp_momentumScatteringTime"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.polarization_eq_exp_momentumScatteringTime"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -87810,7 +87804,7 @@
     "name": "QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalChargeForceResponse_eq_neg_reverse",
     "module": "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
     "externalAxioms": [],
-    "docString": "Concrete orbital/charge and charge/orbital conjugate-force responses\nfor the two-site Gibbs model obey the negative exchange law. Coordinate one\nis site zero; the measured orbital current is the derivative of its local\norbital moment, which equals the symmetric position/orbital displacement.\nBoth channels include the source-induced contact. This is a longitudinal\ntwo-site test of reciprocity, not a transverse orbital Hall coefficient or\na nonvanishing mixed-response result.",
+    "docString": "Concrete orbital/charge and charge/orbital conjugate-force responses\nfor the two-site Gibbs model obey the negative exchange law. Coordinate one\nis site zero; the measured orbital current is the derivative of its local\norbital moment, which equals the symmetric position/orbital displacement.\nBoth channels include the source-induced contact. The sign is the one for\nglobal conjugate responses in Go et al., arXiv:2407.00517, Eqs. (4), (7)–(8).\nThis is a longitudinal two-site test of reciprocity, not a transverse\norbital Hall coefficient or a nonvanishing mixed-response result.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -91034,8 +91028,7 @@
       "QuantumTheory.Models.RashbaExchange.realSpaceRashbaHamiltonian_isSelfAdjoint"
     ],
     "dependencies": [
-      "LinearMap.ofFiniteAmplitudes_apply",
-      "QuantumTheory.Models.RashbaExchange.star_realSpaceRashbaAmplitude"
+      "LinearMap.ofFiniteAmplitudes_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -91273,48 +91266,6 @@
       "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} [inst : DecidableEq Site] (geometry : Site → ℝ × ℝ) (bond : Site → Site → Option (ℝ × ℝ))\n  (onsite exchange : Site → ℝ) (x y : QuantumTheory.SpinfulModes.SpinfulMode Site),\n  star (QuantumTheory.Models.RashbaExchange.realSpaceRashbaAmplitude geometry bond onsite exchange x y) =\n    QuantumTheory.Models.RashbaExchange.realSpaceRashbaAmplitude geometry bond onsite exchange y x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.star_realSpaceRashbaAmplitude",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
-    "externalAxioms": [],
-    "docString": "Hermiticity does not depend on the lattice geometry or bond selection.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.realSpaceRashbaHopping_hasHermitianAmplitudes"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.realSpaceRashbaHopping_hasHermitianAmplitudes"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -99107,21 +99058,18 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderAction"
+      "QuantumTheory.Transport.tendsto_inPlaneLadderAction",
+      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant"
     ],
-    "dependencies": [
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_y",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_y"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator_broadening_zero_of_boundary_realRenormalization_lt_one",
-      "QuantumTheory.Transport.tendsto_inPlaneLadderAction"
+      "QuantumTheory.Transport.tendsto_inPlaneLadderAction",
+      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100422,7 +100370,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneIsotropicMatrix rung 0 0 = rung 0",
     "standardAxioms": [
       "Classical.choice",
@@ -100441,28 +100389,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "compiledConsumerCount": 7,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100476,7 +100408,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneIsotropicMatrix rung 0 1 = -rung 1",
     "standardAxioms": [
       "Classical.choice",
@@ -100495,20 +100427,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "compiledConsumerCount": 3,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100522,7 +100446,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneIsotropicMatrix rung 1 0 = rung 1",
     "standardAxioms": [
       "Classical.choice",
@@ -100541,28 +100465,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_y_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZeroBroadeningIntegral.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_x_eq_endpointForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "compiledConsumerCount": 7,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100576,7 +100484,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneIsotropicMatrix rung 1 1 = rung 0",
     "standardAxioms": [
       "Classical.choice",
@@ -100595,20 +100503,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
-      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_symmetry"
-    ],
-    "compiledConsumerCount": 3,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100871,7 +100771,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung 0 =\n    (1 - rung 0) / QuantumTheory.Transport.inPlaneLadderDeterminant rung",
     "standardAxioms": [
       "Classical.choice",
@@ -100890,20 +100790,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
-    ],
-    "compiledConsumerCount": 3,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -100917,7 +100809,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ (rung : QuantumTheory.Transport.InPlaneCoefficientVector),\n  QuantumTheory.Transport.inPlaneLadderSolvedVector rung 1 =\n    rung 1 / QuantumTheory.Transport.inPlaneLadderDeterminant rung",
     "standardAxioms": [
       "Classical.choice",
@@ -100936,20 +100828,12 @@
     "docString": null,
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
-    ],
+    "dependents": [],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_fixedPoint"
-    ],
-    "compiledConsumerCount": 3,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101034,9 +100918,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Transport.inPlaneLadderAction_apply_x",
-      "QuantumTheory.Transport.inPlaneLadderAction_apply_y",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_apply_x",
-      "QuantumTheory.Transport.inPlaneLadderSolvedVector_apply_y"
+      "QuantumTheory.Transport.inPlaneLadderAction_apply_y"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -101108,9 +100990,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Transport.inPlaneShiftMatrix_det",
@@ -101120,15 +101002,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff"
+      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff",
+      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff"
+      "QuantumTheory.Transport.inPlaneLadderShift_isUnit_iff",
+      "QuantumTheory.Transport.tendsto_inPlaneLadderDeterminant"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -104518,7 +104402,10 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonTransverseLadderActionZeroBroadeningBoundary_div_disorder_zero",
       "QuantumTheory.Transport.tendsto_inPlaneLadderSolvedVector"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.Transport.continuous_inPlaneIsotropicMatrix",
+      "QuantumTheory.Transport.inPlaneShiftMatrix_det"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -108467,7 +108354,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -108479,8 +108366,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState"
     ],
     "dependencies": [
       "QuantumTheory.gibbsOp_apply_eigenvector",
@@ -108489,10 +108375,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState",
-      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
+      "QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -108663,7 +108548,8 @@
     "dependents": [
       "QuantumTheory.gibbsState_apply_eigenvector",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
-      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed"
+      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -108671,9 +108557,10 @@
     "compiledConsumers": [
       "QuantumTheory.gibbsState_apply_eigenvector",
       "QuantumTheory.gibbsState_eq_eigenbasisGibbsDensityOperator",
-      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed"
+      "QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed",
+      "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140150,6 +140037,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
       "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInsertion"
     ],
     "dependencies": [
@@ -140159,9 +140047,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix",
+      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization",
       "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationConjugate_dGamma_eq_bilinearObservableInsertion"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140175,7 +140064,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (i j : Mode),\n  (SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate Finsupp.basisSingleOne)\n      (SecondQuantization.Fermionic.AlgebraicFock.dGamma (Mode →₀ ℂ) (Finsupp.matrixUnit i j)) =\n    SecondQuantization.Fermionic.create i * SecondQuantization.Fermionic.annihilate j",
     "standardAxioms": [
       "Classical.choice",
@@ -140183,7 +140072,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -140194,18 +140083,14 @@
     "docString": "The canonical free-module matrix unit is the coordinate rank-one map.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_dualRankOne"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148436,7 +148321,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode]\n  (U :\n    Multiplicative ℝ →*\n      ↥(unitary\n          (↥(SecondQuantization.Common.CompletedFock Mode) →L[ℂ] ↥(SecondQuantization.Common.CompletedFock Mode)))),\n  (∀ (v : ↥(SecondQuantization.Common.CompletedFock Mode)), Continuous fun t => ↑(U (Multiplicative.ofAdd t)) v) →\n    ∀ (x : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)),\n      Continuous fun t => ↑((SecondQuantization.Fermionic.completedFockUnitaryGroup U) (Multiplicative.ofAdd t)) x",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {G : Type u_2} [inst_1 : Group G] [inst_2 : TopologicalSpace G]\n  (U :\n    G →*\n      ↥(unitary\n          (↥(SecondQuantization.Common.CompletedFock Mode) →L[ℂ] ↥(SecondQuantization.Common.CompletedFock Mode)))),\n  (∀ (v : ↥(SecondQuantization.Common.CompletedFock Mode)), Continuous fun g => ↑(U g) v) →\n    ∀ (x : ↥(SecondQuantization.Fermionic.CompletedFockSpace Mode)),\n      Continuous fun g => ↑((SecondQuantization.Fermionic.completedFockUnitaryGroup U) g) x",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148451,7 +148336,7 @@
     "name": "SecondQuantization.Fermionic.completedFockUnitaryGroup_apply_continuous",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.UnitaryLift",
     "externalAxioms": [],
-    "docString": "Strong continuity of the one-particle group supplies the strong-continuity hypothesis\nrequired by the general density linear-response theorems on completed Fock space.",
+    "docString": "Strong continuity passes to the Fock representation without operator-norm continuity.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -153138,10 +153023,9 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "Finsupp.eq_sum_matrixUnit",
       "QuantumTheory.eigenbasisGibbsSummable_of_finite",
       "SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_ofAlgebraic",
-      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_matrixUnit",
+      "SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_dGamma_eq_sum",
       "SecondQuantization.Fermionic.grandCanonicalFiniteGibbsExpectation_create_comp_annihilate"
     ],
     "crossModuleDirectWrapper": false,
@@ -170959,8 +170843,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonHallRetardedAdvancedDressedSurfaceRadialIntegrand_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_y",
       "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
       "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
@@ -171097,8 +170979,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient_x_eq_denominatorForm",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceRadialIntegrand_eq_radialCoefficient",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_x",
       "QuantumTheory.Transport.inPlaneLadderAction_integrable_and_integral_eq",
       "QuantumTheory.Transport.momentumMeasurePrefactor_pos"
@@ -171190,10 +171070,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceMomentumIntegral_yy_eq_xx"
     ],
     "dependencies": [
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_x",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_x_y",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_x",
-      "QuantumTheory.Transport.inPlaneIsotropicMatrix_apply_y_y",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_x",
       "QuantumTheory.Transport.inPlaneLadderAction_apply_y"
     ],
@@ -172329,12 +172205,13 @@
     "name": "_private.LeanCondensedMatter.Models.OrbitalTransport.TwoSite.0.QuantumTheory.Models.OrbitalTransport.TwoSite.gibbsState_invariant",
     "module": "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
     "externalAxioms": [],
-    "docString": "Stationarity and antiunitary invariance of the finite Gibbs density\nfollow from the energy eigenvector identities, including degeneracies.\nKeep the Hilbert space abstract here to avoid unfolding the concrete\ncoordinate representation during the spectral proof.",
+    "docString": "Both symmetries follow from the real Gibbs exponential; antiunitary\nconjugation fixes the real inverse temperature and normalization.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.gibbsState_apply_eigenvector"
+      "LinearIsometryEquiv.conjugateOperator_exp",
+      "QuantumTheory.gibbsState_op"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,

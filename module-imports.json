@@ -1157,7 +1157,7 @@
       "name": "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/FiniteAverage.lean",
       "imports": [],
-      "externalImportCount": 8
+      "externalImportCount": 7
     },
     {
       "name": "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
@@ -3079,7 +3079,7 @@
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
         "LeanCondensedMatter.Transport.Reciprocity.Kubo"
       ],
-      "externalImportCount": 9
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Models.Parabolic2DEG.Green",
@@ -4390,7 +4390,7 @@
         "LeanCondensedMatter.QuantumTheory.LocalizedSpin",
         "LeanCondensedMatter.QuantumTheory.SpinHalf"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.SpinHalf",
@@ -6378,9 +6378,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/OneBodyExpectation.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction"
       ],
