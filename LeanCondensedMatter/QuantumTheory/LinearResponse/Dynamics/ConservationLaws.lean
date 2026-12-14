@@ -8,13 +8,9 @@ set_option linter.style.header false
 /-!
 # Conservation laws for bounded free quantum dynamics
 
-For the bounded free system `U₀(t) = exp (-(i t / ℏ) H₀)`, every bounded operator commuting with
-`H₀` is fixed by Heisenberg evolution. Schrödinger–Heisenberg picture equivalence then gives the
-corresponding density-state expectation conservation laws without integrating the
-equations of motion.
-
-A density operator commuting with the Hamiltonian is also stationary under Schrödinger evolution
-and supplies a stationary normalized expectation for the existing linear-response API.
+For bounded free dynamics, the same trace pairing gives two conservation laws:
+an operator commuting with the Hamiltonian has constant expectation in every state;
+a density commuting with it gives stationary expectations even for nonconserved operators.
 -/
 
 namespace QuantumTheory
@@ -25,7 +21,7 @@ noncomputable section
 open ContinuousLinearMap
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable (system : BoundedFreeSystem H)
+variable (system : BoundedFreeSystem H) (ρ : DensityOperator H)
 
 /-- Any bounded operator commuting with the Hamiltonian also commutes with the free propagator. -/
 theorem commute_freePropagator_of_commute_hamiltonian
@@ -49,20 +45,22 @@ theorem heisenbergObservable_eq_self_of_commute_hamiltonian
     heisenbergObservable system A t = A :=
   Subtype.ext (heisenbergEvolution_eq_self_of_commute_hamiltonian system A.1 hA t)
 
+private theorem expectation_evolveDensityOperator (A : H →L[ℂ] H) (t : ℝ) :
+    (evolveDensityOperator system ρ t).expectation A =
+      ρ.expectation (heisenbergEvolution (freePropagatorGroup system) t A) := by
+  rw [evolveDensityOperator, DensityOperator.expectation_unitaryConjugate,
+    Unitary.conjStarAlgAut_star_apply]
+
 /-- Complex density-state expectations of bounded operators commuting with the Hamiltonian are
 conserved. -/
 theorem expectation_evolveDensityOperator_eq_of_commute_hamiltonian
-    (ρ : DensityOperator H) (A : H →L[ℂ] H)
-    (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
+    (A : H →L[ℂ] H) (hA : Commute system.hamiltonian.1 A) (t : ℝ) :
     (evolveDensityOperator system ρ t).expectation A = ρ.expectation A := by
-  rw [evolveDensityOperator, DensityOperator.expectation_unitaryConjugate,
-    ← Unitary.conjStarAlgAut_star_apply (S := ℂ)
-      (freePropagatorGroup system (Multiplicative.ofAdd t)) A,
+  rw [expectation_evolveDensityOperator,
     heisenbergEvolution_eq_self_of_commute_hamiltonian system A hA t]
 
 /-- The Hamiltonian expectation is conserved in every density state. -/
-theorem expectation_hamiltonian_evolveDensityOperator
-    (ρ : DensityOperator H) (t : ℝ) :
+theorem expectation_hamiltonian_evolveDensityOperator (t : ℝ) :
     (evolveDensityOperator system ρ t).expectation system.hamiltonian.1 =
       ρ.expectation system.hamiltonian.1 :=
   expectation_evolveDensityOperator_eq_of_commute_hamiltonian system ρ
@@ -79,22 +77,18 @@ theorem adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian
 
 /-- A density operator commuting with the Hamiltonian is stationary under Schrödinger evolution. -/
 theorem evolveDensityOperator_eq_self_of_commute_hamiltonian
-    (ρ : DensityOperator H) (hρ : Commute system.hamiltonian.1 ρ.op) (t : ℝ) :
+    (hρ : Commute system.hamiltonian.1 ρ.op) (t : ℝ) :
     evolveDensityOperator system ρ t = ρ :=
   DensityOperator.ext
     (adjointConjugate_freePropagator_eq_self_of_commute_hamiltonian system ρ.op hρ t)
 
-/-- A density operator commuting with the Hamiltonian defines a stationary normalized expectation
-for the existing linear-response API. -/
+/-- A density commuting with the Hamiltonian gives a stationary normalized expectation. -/
 theorem isStationary_toNormalizedFunctional_of_commute_hamiltonian
-    (ρ : DensityOperator H) (hρ : Commute system.hamiltonian.1 ρ.op) :
+    (hρ : Commute system.hamiltonian.1 ρ.op) :
     IsStationary (freePropagatorGroup system) ρ.toNormalizedFunctional := by
   intro t A
-  rw [DensityOperator.toNormalizedFunctional_apply, DensityOperator.toNormalizedFunctional_apply,
-    Unitary.conjStarAlgAut_star_apply,
-    ← ρ.expectation_unitaryConjugate (freePropagatorGroup system (Multiplicative.ofAdd t)) A]
-  change (evolveDensityOperator system ρ t).expectation A = _
-  rw [evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ]
+  rw [ρ.toNormalizedFunctional_apply, ← expectation_evolveDensityOperator,
+    evolveDensityOperator_eq_self_of_commute_hamiltonian system ρ hρ, ρ.toNormalizedFunctional_apply]
 
 /-- A normalized real-energy eigenvector supplies a stationary physical
 rank-one density expectation, including on non-self-adjoint operators. -/
