@@ -153,20 +153,11 @@ theorem pointGroup_trace_bounds
     (o : OrthonormalBasis (Fin 2) ℝ V) :
     -2 ≤ LinearMap.trace ℝ V (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap ∧
       LinearMap.trace ℝ V (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap ≤ 2 := by
-  let T : V →ₗ[ℝ] V := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
   have hcoord (i : Fin 2) :
-      -1 ≤ inner ℝ (o i) ((g : V ≃ₗᵢ[ℝ] V) (o i)) ∧
-        inner ℝ (o i) ((g : V ≃ₗᵢ[ℝ] V) (o i)) ≤ 1 := by
-    have h := abs_real_inner_le_norm (o i) ((g : V ≃ₗᵢ[ℝ] V) (o i))
-    have hle : |inner ℝ (o i) ((g : V ≃ₗᵢ[ℝ] V) (o i))| ≤ 1 := by
-      simpa using h
-    exact abs_le.mp hle
-  have h0 := hcoord 0
-  have h1 := hcoord 1
-  change -2 ≤ LinearMap.trace ℝ V T ∧ LinearMap.trace ℝ V T ≤ 2
-  rw [LinearMap.trace_eq_sum_inner T o, Fin.sum_univ_two]
-  simp only [T, LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv]
-  constructor <;> linarith [h0.1, h0.2, h1.1, h1.2]
+      |inner ℝ (o i) ((g : V ≃ₗᵢ[ℝ] V) (o i))| ≤ 1 := by
+    simpa using abs_real_inner_le_norm (o i) ((g : V ≃ₗᵢ[ℝ] V) (o i))
+  rw [LinearMap.trace_eq_sum_inner _ o, Fin.sum_univ_two, ← abs_le]
+  exact (abs_add_le _ _).trans ((add_le_add (hcoord 0) (hcoord 1)).trans (by norm_num))
 
 /-- The planar crystallographic trace is one of the five integers from `-2` to `2`.
 This is the arithmetic/geometric bridge used to restrict the allowed planar rotations. -/
@@ -193,15 +184,10 @@ private theorem linearIsometryEquiv_eq_one_of_trace_eq_card
     (htrace : LinearMap.trace ℝ V f.toLinearEquiv.toLinearMap = (Fintype.card ι : ℝ)) :
     f = 1 := by
   have hupper (i : ι) : inner ℝ (o i) (f (o i)) ≤ 1 := by
-    have h := abs_real_inner_le_norm (o i) (f (o i))
-    have hle : |inner ℝ (o i) (f (o i))| ≤ 1 := by simpa using h
-    exact (le_abs_self _).trans hle
+    apply (le_abs_self _).trans
+    simpa using abs_real_inner_le_norm (o i) (f (o i))
   have hsum : (∑ i, inner ℝ (o i) (f (o i))) = ∑ _i : ι, (1 : ℝ) := by
-    calc
-      _ = LinearMap.trace ℝ V f.toLinearEquiv.toLinearMap :=
-        (LinearMap.trace_eq_sum_inner _ o).symm
-      _ = (Fintype.card ι : ℝ) := htrace
-      _ = _ := by simp
+    simpa [LinearMap.trace_eq_sum_inner _ o] using htrace
   have heq (i : ι) : inner ℝ (o i) (f (o i)) = 1 :=
     (Finset.sum_eq_sum_iff_of_le (fun j _ => hupper j)).mp hsum i (Finset.mem_univ i)
   have hfixed (i : ι) : f (o i) = o i :=
@@ -285,34 +271,23 @@ theorem pointGroup_rotation_power_of_det_one
     g = 1 ∨ g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 4 = 1 ∨ g ^ 6 = 1 := by
   let T : V →ₗ[ℝ] V := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
   let M : Matrix (Fin 2) (Fin 2) ℝ := LinearMap.toMatrix o.toBasis o.toBasis T
-  have hdetM : M.det = 1 := by
-    rw [show M.det = LinearMap.det T from LinearMap.det_toMatrix o.toBasis T]
-    exact hdet
+  have hdetM : M.det = 1 := (LinearMap.det_toMatrix o.toBasis T).trans hdet
   obtain ⟨z, hlo, hhi, htrace⟩ := X.exists_int_trace_pointGroup_bounded hX g b o
-  change LinearMap.trace ℝ V T = (z : ℝ) at htrace
-  have htraceM : M.trace = (z : ℝ) := by
-    rw [show M.trace = LinearMap.trace ℝ V T from
-      (LinearMap.trace_eq_matrix_trace ℝ o.toBasis T).symm]
-    exact htrace
+  have htraceM : M.trace = (z : ℝ) :=
+    (LinearMap.trace_eq_matrix_trace ℝ o.toBasis T).symm.trans htrace
   have hcases : z = -2 ∨ z = -1 ∨ z = 0 ∨ z = 1 ∨ z = 2 := by omega
   rcases hcases with hz | hz | hz | hz | hz
   · right; left
     exact X.pointGroup_sq_eq_one_of_trace_eq_neg_two g o (by simpa [hz] using htrace)
   · right; right; left
-    have hM : M ^ 3 = 1 :=
-      M.pow_three_eq_one_of_trace_neg_one_det_one
-        (by simpa [hz] using htraceM) hdetM
-    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 3 hM
+    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 3
+      (M.pow_three_eq_one_of_trace_neg_one_det_one (by simpa [hz] using htraceM) hdetM)
   · right; right; right; left
-    have hM : M ^ 4 = 1 :=
-      M.pow_four_eq_one_of_trace_zero_det_one
-        (by simpa [hz] using htraceM) hdetM
-    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 4 hM
+    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 4
+      (M.pow_four_eq_one_of_trace_zero_det_one (by simpa [hz] using htraceM) hdetM)
   · right; right; right; right
-    have hM : M ^ 6 = 1 :=
-      M.pow_six_eq_one_of_trace_one_det_one
-        (by simpa [hz] using htraceM) hdetM
-    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 6 hM
+    exact X.pointGroup_pow_eq_one_of_toMatrix_pow_eq_one g o.toBasis 6
+      (M.pow_six_eq_one_of_trace_one_det_one (by simpa [hz] using htraceM) hdetM)
   · left
     apply Subtype.ext
     exact linearIsometryEquiv_eq_one_of_trace_eq_card _ o (by simpa [hz] using htrace)
