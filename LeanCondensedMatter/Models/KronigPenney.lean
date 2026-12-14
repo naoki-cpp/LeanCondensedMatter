@@ -356,36 +356,14 @@ private theorem BandEdgeData.composite_second_derivative
     HasDerivAt
       (fun k => deriv (fun q => discriminant params (edge.branchEnergy q)) k)
       (edge.discriminantSlope * edge.curvature) edge.blochCoordinate := by
-  have hderiv_comp :
-      (fun k => deriv (fun q => discriminant params (edge.branchEnergy q)) k) =ᶠ[
-        𝓝 edge.blochCoordinate]
-        ((fun k => deriv (discriminant params) (edge.branchEnergy k)) *
-          fun k => deriv edge.branchEnergy k) := by
-    filter_upwards [edge.branchDifferentiable, edge.discriminantDifferentiable] with k hbranch hdisc
-    simpa [Function.comp_def] using
-      (deriv_comp k hdisc hbranch)
   have hdiscSecond := edge.discriminantDerivativeDifferentiable.hasDerivAt
   rw [← edge.energy_eq] at hdiscSecond
-  have hleft :
-      HasDerivAt
-        (fun k => deriv (discriminant params) (edge.branchEnergy k)) 0
-        edge.blochCoordinate := by
-    simpa [Function.comp_def] using
-      hdiscSecond.comp edge.blochCoordinate edge.stationary
-  have hbranchDeriv : deriv edge.branchEnergy edge.blochCoordinate = 0 :=
-    edge.stationary.deriv
-  have hdiscDeriv :
-      deriv (discriminant params) (edge.branchEnergy edge.blochCoordinate) =
-        edge.discriminantSlope := by
-    rw [edge.energy_eq]
-    exact edge.discriminantDerivative.deriv
-  have hproduct :
-      HasDerivAt
-        ((fun k => deriv (discriminant params) (edge.branchEnergy k)) *
-          fun k => deriv edge.branchEnergy k)
-        (edge.discriminantSlope * edge.curvature) edge.blochCoordinate := by
-    simpa [hbranchDeriv, hdiscDeriv] using hleft.mul edge.secondDerivative
-  exact hproduct.congr_of_eventuallyEq hderiv_comp
+  have hproduct := (hdiscSecond.comp edge.blochCoordinate edge.stationary).mul edge.secondDerivative
+  simp only [Function.comp_apply, mul_zero, zero_mul, zero_add, edge.energy_eq,
+    edge.discriminantDerivative.deriv] at hproduct
+  apply hproduct.congr_of_eventuallyEq
+  filter_upwards [edge.branchDifferentiable, edge.discriminantDifferentiable] with k hbranch hdisc
+  exact deriv_comp k hdisc hbranch
 
 private theorem cosine_second_derivative (period k : ℝ) :
     HasDerivAt
