@@ -187,12 +187,11 @@ accepts arbitrary real `μ`:
 `grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries` reuses the
 effective-dispersion theorem by multiplying each block by the product of its external-field
 factors. The independent operator normalization bridge identifies the physical subset moments.
-The direct two-external source-cumulant endpoint preserves its stronger absence of a sign
-restriction on `β`. The two-point physical coefficients and series now specialize the general external-insertion
-amplitudes and connected sums directly. The Common external-insertion 1PI predicate supplies
-proper 1PI selection. A general bridge-component decomposition of paired vertex diagrams,
-its two-external-vertex chain specialization, external-leg amputation, and identification
-with the Dyson self-energy remain separate problems.
+The two-point source-cumulant identity itself holds for any real `β`.
+`unamputatedOneParticleIrreducibleTwoPointDysonSeries` selects 1PI diagrams at the supplied
+dispersion, retaining both external propagators. A bridge-component decomposition, its
+two-point chain specialization, amputation and identification with the Dyson self-energy
+remain separate problems.
 
 ## Higher-point diagram-selection boundary
 
