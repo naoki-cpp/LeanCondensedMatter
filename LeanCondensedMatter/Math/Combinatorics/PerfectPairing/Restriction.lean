@@ -68,31 +68,13 @@ theorem PairingOn.restrictAlongEquiv_partner_symm_val {α β : Type*} (pairing :
   simp only [PairingOn.restrictAlongEquiv, PairingOn.transport_partner,
     Equiv.symm_symm, Equiv.symm_apply_apply, PairingOn.restrict_partner_val]
 
-
-
-/-- A pairing in local coordinates is the restriction precisely when its partner
-intertwines the ambient partner under the coordinate embedding. -/
-theorem PairingOn.restrictAlongEquiv_eq
-    {α β : Type*} (P : PairingOn α)
-    (p : α → Prop) (hp : ∀ i, p i ↔ p (P.partner i))
-    (e : {i : α // p i} ≃ β) (Q : PairingOn β)
-    (h : ∀ i, P.partner (e.symm i).1 = (e.symm (Q.partner i)).1) :
-    P.restrictAlongEquiv p hp e = Q := by
-  apply PairingOn.ext
-  apply Equiv.ext
-  intro i
-  apply e.symm.injective
-  apply Subtype.ext
-  exact (P.restrictAlongEquiv_partner_symm_val p hp e i).trans (h i)
-
 private theorem range_partner_invariant {α γ : Type*} (P : PairingOn γ) (f : α → γ)
     (h : ∀ i, ∃ j, P.partner (f i) = f j) (i : γ) :
     i ∈ Set.range f ↔ P.partner i ∈ Set.range f := by
-  have hclosed : ∀ x, x ∈ Set.range f → P.partner x ∈ Set.range f := by
-    rintro _ ⟨k, rfl⟩
-    obtain ⟨l, hl⟩ := h k
-    exact ⟨l, hl.symm⟩
-  exact P.partner_invariant_of_closed (· ∈ Set.range f) hclosed i
+  refine P.partner_invariant_of_closed (· ∈ Set.range f) ?_ i
+  rintro _ ⟨k, rfl⟩
+  obtain ⟨l, hl⟩ := h k
+  exact ⟨l, hl.symm⟩
 
 /-- Restrict a pairing to the invariant image of an injective map, in the coordinates of
 the map's domain. -/
@@ -109,14 +91,15 @@ theorem PairingOn.restrictAlongInjection_partner {α β : Type*} (P : PairingOn 
   (P.restrictAlongEquiv_partner_symm_val _ (range_partner_invariant P f h)
     (Equiv.ofInjective f hf).symm i).symm
 
-/-- The induced pairing is the unique pairing whose partner map intertwines the injection. -/
-theorem PairingOn.restrictAlongInjection_eq {α β : Type*} (P : PairingOn β)
+/-- On a partner-closed image, the restricted pairing is characterized by the
+injection intertwining the two partner involutions. -/
+theorem PairingOn.restrictAlongInjection_eq_iff {α β : Type*} (P : PairingOn β)
     (f : α → β) (hf : Function.Injective f)
-    (h : ∀ i, ∃ j, P.partner (f i) = f j) (Q : PairingOn α)
-    (hpartner : ∀ i, P.partner (f i) = f (Q.partner i)) :
-    P.restrictAlongInjection f hf h = Q := by
-  unfold PairingOn.restrictAlongInjection
-  exact P.restrictAlongEquiv_eq _ _ (Equiv.ofInjective f hf).symm Q hpartner
+    (h : ∀ i, ∃ j, P.partner (f i) = f j) (Q : PairingOn α) :
+    P.restrictAlongInjection f hf h = Q ↔ ∀ i, P.partner (f i) = f (Q.partner i) := by
+  refine ⟨by rintro rfl; exact P.restrictAlongInjection_partner f hf h, fun hQ => ?_⟩
+  exact PairingOn.ext (Equiv.ext fun i =>
+    hf ((P.restrictAlongInjection_partner f hf h i).symm.trans (hQ i)))
 
 /-- Restricting a perfect pairing to an invariant subtype is
 independent of which local coordinate equivalence is chosen: the two
@@ -322,8 +305,9 @@ noncomputable def PairingOn.splitEquiv (e : α ⊕ β ≃ γ) :
       obtain ⟨P, Q⟩ := PQ
       let R := PairingOn.ofSplit e P Q
       exact Prod.ext
-        (R.restrictAlongInjection_eq _ _ (split P Q) P (PairingOn.ofSplit_partner_inl e P Q))
-        (R.restrictAlongInjection_eq _ _ (PairingOn.isSplit_inr e (split P Q)) Q
+        ((R.restrictAlongInjection_eq_iff _ _ (split P Q) P).2
+          (PairingOn.ofSplit_partner_inl e P Q))
+        ((R.restrictAlongInjection_eq_iff _ _ (PairingOn.isSplit_inr e (split P Q)) Q).2
           (PairingOn.ofSplit_partner_inr e P Q)) }
 
 end Inverse
