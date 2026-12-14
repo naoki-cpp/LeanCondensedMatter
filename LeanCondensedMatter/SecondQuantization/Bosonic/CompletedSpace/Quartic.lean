@@ -55,18 +55,9 @@ private theorem compOnNaturalDomain_algebraicCore
         algebraicToCompleted ((a.comp b) x) := by
   obtain ⟨hUmem, hUeq⟩ := hU x
   obtain ⟨hTmem, hTeq⟩ := hT (b x)
-  have hTU : U ⟨algebraicToCompleted x, hUmem⟩ ∈ T.domain := by
-    rw [hUeq]
-    exact hTmem
-  have hcomp : algebraicToCompleted x ∈ (T.compOnNaturalDomain U).domain :=
-    (LinearPMap.mem_compOnNaturalDomain_domain_iff T U _).2 ⟨hUmem, hTU⟩
-  refine ⟨hcomp, ?_⟩
-  rw [LinearPMap.compOnNaturalDomain_apply T U hcomp hUmem hTU]
-  have hinner :
-      (⟨U ⟨algebraicToCompleted x, hUmem⟩, hTU⟩ : T.domain) =
-        ⟨algebraicToCompleted (b x), hTmem⟩ := Subtype.ext hUeq
-  rw [hinner, hTeq]
-  rfl
+  have hTU : U ⟨algebraicToCompleted x, hUmem⟩ ∈ T.domain := hUeq.symm ▸ hTmem
+  refine ⟨(LinearPMap.mem_compOnNaturalDomain_domain_iff T U _).2 ⟨hUmem, hTU⟩, ?_⟩
+  exact (congrArg T.toFun (Subtype.ext hUeq)).trans hTeq
 
 /-- Natural-domain quartic composition inherits the algebraic-core action by three applications
 of the generic composition lemma. -/
@@ -135,18 +126,11 @@ theorem mem_completedQuarticInteractionDomain_iff
       ∀ q : support, ψ ∈ (completedQuarticVertexOperator q.1).domain := by
   simp [completedQuarticInteractionDomain, Submodule.mem_iInf]
 
-private theorem completedQuarticInteractionDomain_le
-    (support : Finset (Common.QuarticVertexLabel Mode)) (q : support) :
-    completedQuarticInteractionDomain support ≤
-      (completedQuarticVertexOperator q.1).domain := by
-  intro ψ hψ
-  exact (mem_completedQuarticInteractionDomain_iff support ψ).1 hψ q
-
 private noncomputable def completedQuarticVertexOnInteractionDomain
     (support : Finset (Common.QuarticVertexLabel Mode)) (q : support) :
     completedQuarticInteractionDomain support →ₗ[ℂ] CompletedFockSpace Mode :=
   (completedQuarticVertexOperator q.1).toFun.comp
-    (Submodule.inclusion (completedQuarticInteractionDomain_le support q))
+    (Submodule.inclusion (iInf_le (fun r : support => (completedQuarticVertexOperator r.1).domain) q))
 
 /-- Finite completed bosonic quartic interaction on the common domain of its supported vertices. -/
 noncomputable def completedQuarticInteractionOn
@@ -208,14 +192,7 @@ theorem completedQuarticInteractionOn_algebraicCore
   intro q hq
   simp only [LinearMap.smul_apply, map_smul]
   congr 1
-  change
-    completedQuarticVertexOperator q.1
-        ⟨algebraicToCompleted x,
-          completedQuarticInteractionDomain_le support q
-            (algebraicToCompleted_mem_completedQuarticInteractionDomain support x)⟩ =
-      algebraicToCompleted
-        (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q.1 x)
-  simpa using completedQuarticVertexOperator_algebraicCore q.1 x
+  exact completedQuarticVertexOperator_algebraicCore q.1 x
 
 end
 end Bosonic
