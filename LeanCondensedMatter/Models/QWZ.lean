@@ -66,37 +66,29 @@ theorem hamiltonian_sq (m : ℝ) (k : ℝ × ℝ) :
     dotProduct_pauliAxis, map_smul, map_one, coefficients, pauliAxisComponent,
     energySq, Complex.ofReal_add, Complex.ofReal_mul]
 
-private theorem zero_notMem_spectrum_iff (m : ℝ) (k : ℝ × ℝ) :
-    0 ∉ spectrum ℂ ((blochHamiltonian m).hamiltonian k) ↔ energySq m k ≠ 0 := by
-  rw [spectrum.zero_notMem_iff, ← isUnit_pow_iff (by decide : 2 ≠ 0),
-    hamiltonian_sq, ← Algebra.algebraMap_eq_smul_one]
-  constructor
-  · rintro h hz
-    simp [hz] at h
-  · intro h
-    exact (isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr h)).map _
-
-private theorem cos_sign_of_sin_zero {x : ℝ} (h : sin x = 0) :
-    cos x = 1 ∨ cos x = -1 := by
-  apply sq_eq_one_iff.mp
-  simpa [h] using sin_sq_add_cos_sq x
+/-- At a given momentum zero energy occurs exactly where all three Pauli
+components vanish. At zero mass both X and Y are nodes. -/
+theorem zero_mem_spectrum_iff (m : ℝ) (k : ℝ × ℝ) :
+    0 ∈ spectrum ℂ ((blochHamiltonian m).hamiltonian k) ↔
+      sin k.1 = 0 ∧ sin k.2 = 0 ∧ m + cos k.1 + cos k.2 = 0 := by
+  rw [spectrum.zero_mem_iff, ← isUnit_pow_iff (by decide : 2 ≠ 0),
+    hamiltonian_sq, ← Algebra.algebraMap_eq_smul_one, isUnit_map_iff, isUnit_iff_ne_zero,
+    not_not, Complex.ofReal_eq_zero, energySq,
+    add_eq_zero_iff_of_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _),
+    sq_add_sq_eq_zero, sq_eq_zero_iff, and_assoc]
 
 /-- The Fermi level at zero avoids both bands everywhere precisely away from the three
 critical masses. The three witnesses are Γ, X and M, respectively. -/
 theorem isFermiGapped_iff (m : ℝ) :
     (blochHamiltonian m).IsFermiGapped 0 ↔ m ≠ -2 ∧ m ≠ 0 ∧ m ≠ 2 := by
-  simp only [PeriodicBlochHamiltonian.IsFermiGapped, Complex.ofReal_zero, zero_notMem_spectrum_iff]
+  simp only [PeriodicBlochHamiltonian.IsFermiGapped, Complex.ofReal_zero, zero_mem_spectrum_iff]
   constructor
   · intro h
     refine ⟨fun hm => h (0, 0) ?_, fun hm => h (π, 0) ?_, fun hm => h (π, π) ?_⟩ <;>
-      norm_num [energySq, hm]
-  · rintro ⟨h₁, h₂, h₃⟩ ⟨x, y⟩ h
-    simp only [energySq] at h
-    have hx : sin x = 0 := by nlinarith [sq_nonneg (sin y), sq_nonneg (m + cos x + cos y)]
-    have hy : sin y = 0 := by nlinarith [sq_nonneg (sin x), sq_nonneg (m + cos x + cos y)]
-    have hz : m + cos x + cos y = 0 := by simpa [hx, hy] using h
-    rcases cos_sign_of_sin_zero hx with hcx | hcx <;>
-      rcases cos_sign_of_sin_zero hy with hcy | hcy
+      norm_num [hm]
+  · rintro ⟨h₁, h₂, h₃⟩ ⟨x, y⟩ ⟨hx, hy, hz⟩
+    rcases sin_eq_zero_iff_cos_eq.mp hx with hcx | hcx <;>
+      rcases sin_eq_zero_iff_cos_eq.mp hy with hcy | hcy
     · exact h₁ (by linarith)
     · exact h₂ (by linarith)
     · exact h₂ (by linarith)
