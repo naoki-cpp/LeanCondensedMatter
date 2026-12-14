@@ -21,8 +21,8 @@ additional finite fermionic density-state constructor. The generic entropy ident
 S = β ⟨K⟩ + log Ξ.
 ```
 
-The common grand-canonical partition function and its finite-mode fermionic
-factorization give
+The partition function factors over modes. For the mean energy, each occupied
+mode contributes `ξᵢ` with probability `⟨cᵢ† cᵢ⟩ = fᵢ`, so
 
 ```text
 Ξ = ∏ᵢ (1 + exp(-β ξᵢ)),   ⟨K⟩ = ∑ᵢ ξᵢ fᵢ.
@@ -33,6 +33,10 @@ Combining these identities yields
 ```text
 S = ∑ᵢ [-fᵢ log fᵢ - (1-fᵢ) log(1-fᵢ)].
 ```
+
+This is the diagonal-symbol case of [Dierckx, Fannes and Pogorzelska,
+Proposition 4](https://arxiv.org/pdf/0709.1061#page=11), with one-particle
+symbol `Q = diag(fᵢ)` and no condition that `Tr Q = 1`.
 
 The physical, explicit-`μ` entropy endpoint is
 
