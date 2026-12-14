@@ -377,18 +377,12 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
     ext.externalLabel externalTime
     (fun v => ext.vertexLabel (T.orderIsoOfFin rfl v)) (σ ∘ fT)
   let R := Fin (2 * (2 * S.card))
-  let x := VertexDiagram.orderedDataEquiv order vac
-  let e := orderedQuarticVacuumMixedPositionEquiv (σ ∘ f)
   let mixedSplit := externalInsertionMixedSupportLegEquiv T externalTime σ
-  let rightPairing : Pairing (2 * S.card) := x.2.transport e.symm
+  let rightPairing := dVac.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f)
   let rightKernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
     dVac.externalLabel (Fin.elim0 : Fin 0 → ℝ) dVac.vertexLabelSequence (σ ∘ f)
-  have hleftPosition (p : Fin (2 * (2 * T.card + E))) :
-      mixedSplit (Sum.inl p) =
-        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap (fun i => i) fT
-            (externalInsertionMixedTimeOrderedAtomicLegEquiv externalTime (σ ∘ fT) p)) :=
-    externalInsertionMixedSupportLegEquiv_left T externalTime σ p
+  have hleftPosition := externalInsertionMixedSupportLegEquiv_left T externalTime σ
+  let e := orderedQuarticVacuumMixedPositionEquiv (σ ∘ f)
   have hrightPosition (p : R) :
       mixedSplit (Sum.inr p) =
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
@@ -470,6 +464,11 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
     exact hm
   have hpairing : d.pairingInMixedOrder externalTime σ =
       PairingOn.ofSplit mixedSplit localPairing rightPairing := by
+    change d.pairingInMixedOrder externalTime σ = PairingOn.ofSplit mixedSplit localPairing
+      (ExternalInsertionDiagram.pairingInMixedOrder
+        (ExternalInsertionWickDiagram.ofOrderedVacuum (VertexDiagram.orderedDataEquiv order vac))
+        (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f))
+    rw [orderedQuarticVacuum_pairingInMixedOrder]
     exact externalInsertionAssembleExternalVacuum_pairingInMixedOrder_eq_ofSplit_mixedExternal
       T ext vac externalTime σ
   have heven := externalInsertionMixedSupportLegEquiv_inversions_mod_two T externalTime σ
@@ -480,8 +479,7 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
     (b := 0) heven, pow_zero, one_mul] at h
   simp only [ExternalInsertionWickDiagram.mixedPairingValue_eq]
   rw [hpairing, ext.supportSlotCongr_pairingInMixedOrder T externalTime σ,
-    ExternalInsertionDiagram.slotCongr_externalLabel,
-    orderedQuarticVacuum_pairingInMixedOrder]
+    ExternalInsertionDiagram.slotCongr_externalLabel]
   exact h
 
 /-- The physical Dyson amplitude factors into two standalone diagrams at arbitrary
