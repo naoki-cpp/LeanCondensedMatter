@@ -73,21 +73,13 @@ theorem averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected
       ContinuousLinearMap.finiteDimensionalOperatorTrace
         (measuredVertex * ensemble.connectedTwoGreenInsertionOfRegulators
           energyLeft regulatorLeft energyRight regulatorRight sourceVertex) := by
-  calc
-    ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
-        energyLeft regulatorLeft energyRight regulatorRight measuredVertex sourceVertex =
-      ContinuousLinearMap.finiteDimensionalOperatorTrace
-        (measuredVertex * ensemble.averagedTwoGreenInsertionOfRegulators
-          energyLeft regulatorLeft energyRight regulatorRight sourceVertex) := by
-        simpa only [averagedTwoGreenVertexTraceKernelOfRegulators,
-          averagedTwoGreenInsertionOfRegulators] using
-          (ensemble.average_twoGreenVertexTraceKernel_eq_trace_insertion
-            measuredVertex sourceVertex
-            (fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω)
-            (fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω))
-    _ = _ := by
-      rw [ensemble.averagedTwoGreenInsertionOfRegulators_eq_mean_add_connected]
-      simp only [mul_add, map_add, twoGreenVertexTraceKernel, mul_assoc]
+  unfold averagedTwoGreenVertexTraceKernelOfRegulators
+  rw [ensemble.average_twoGreenVertexTraceKernel_eq_trace_insertion measuredVertex sourceVertex
+    (ensemble.configurationGreenOfRegulator energyLeft regulatorLeft)
+    (ensemble.configurationGreenOfRegulator energyRight regulatorRight),
+    ensemble.averagedOperatorInsertion_eq_mean_add_connected]
+  simp only [mul_add, map_add, twoGreenVertexTraceKernel, mul_assoc, averagedGreenOfRegulator,
+    connectedTwoGreenInsertionOfRegulators]
 
 /-- Exact deviation of an averaged two-Green trace from a supplied dressed-vertex RA trace.
 The three terms inside the trace respectively measure the left and right one-particle Green

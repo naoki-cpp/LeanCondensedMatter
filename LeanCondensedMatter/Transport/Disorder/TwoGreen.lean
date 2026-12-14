@@ -68,15 +68,6 @@ theorem averagedOperatorInsertion_eq_mean_add_connected
   exact LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered
     (fun ω => (ensemble.probability ω : ℂ)) (by exact_mod_cast ensemble.probability_sum) B left right
 
-/-- Exact two-Green insertion at independently supplied energies and signed regulators. -/
-noncomputable def averagedTwoGreenInsertionOfRegulators
-    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
-    (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
-  ensemble.averagedOperatorInsertion
-    (fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω)
-    (fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω)
-    vertex
-
 /-- Exact connected two-Green insertion (disorder covariance), not a ladder approximation. -/
 noncomputable def connectedTwoGreenInsertionOfRegulators
     (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
@@ -85,21 +76,6 @@ noncomputable def connectedTwoGreenInsertionOfRegulators
     (fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω)
     (fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω)
     vertex
-
-/-- The exact two-Green disorder average differs from the product of averaged Green operators
-by the connected two-Green insertion. This is valid before any Born or ladder truncation. -/
-theorem averagedTwoGreenInsertionOfRegulators_eq_mean_add_connected
-    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
-    (vertex : H →L[ℂ] H) :
-    ensemble.averagedTwoGreenInsertionOfRegulators
-        energyLeft regulatorLeft energyRight regulatorRight vertex =
-      ensemble.averagedGreenOfRegulator energyLeft regulatorLeft *
-          vertex * ensemble.averagedGreenOfRegulator energyRight regulatorRight +
-        ensemble.connectedTwoGreenInsertionOfRegulators
-          energyLeft regulatorLeft energyRight regulatorRight vertex :=
-  ensemble.averagedOperatorInsertion_eq_mean_add_connected
-    (ensemble.configurationGreenOfRegulator energyLeft regulatorLeft)
-    (ensemble.configurationGreenOfRegulator energyRight regulatorRight) vertex
 
 /-- Exact connected two-Green disorder insertion is quadratically bounded at two
 independent nonzero regulators for a uniform operator-norm potential bound.
