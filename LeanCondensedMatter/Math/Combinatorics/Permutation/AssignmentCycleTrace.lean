@@ -83,34 +83,17 @@ private theorem cycleAssignmentKernelSum_conj [CommSemiring R] {m : ℕ}
         (Equiv.sum_comp (Equiv.arrowCongr e.symm (Equiv.refl ι))
           (fun x => ∏ a : Fin m, K (x a) (x (σ a))))
 
-private noncomputable def pathKernelSum [CommSemiring R]
-    (K : Matrix ι ι R) (n : ℕ) (a b : ι) : R :=
-  ∑ v : Fin n → ι, pathKernelWeight K a v b
-
-private theorem pathKernelSum_succ [CommSemiring R]
-    (K : Matrix ι ι R) (n : ℕ) (a b : ι) :
-    pathKernelSum K (n + 1) a b = ∑ c : ι, K a c * pathKernelSum K n c b := by
-  classical
-  change (∑ v : Fin (n + 1) → ι, pathKernelWeight K a v b) = _
-  calc
-    _ = ∑ p : ι × (Fin n → ι), pathKernelWeight K a (Fin.cons p.1 p.2) b :=
-      (Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
-        (fun v => pathKernelWeight K a v b)).symm
-    _ = _ := by
-      rw [Fintype.sum_prod_type]
-      simp_rw [pathKernelWeight_cons, pathKernelSum, Finset.mul_sum]
-
 private theorem pathKernelSum_eq_pow [CommSemiring R] [DecidableEq ι]
     (K : Matrix ι ι R) (n : ℕ) (a b : ι) :
-    pathKernelSum K n a b = (K ^ (n + 1)) a b := by
-  induction n generalizing a b with
-  | zero =>
-      simp [pathKernelSum, pathKernelWeight, Fin.snoc_zero]
+    (∑ v : Fin n → ι, pathKernelWeight K a v b) = (K ^ (n + 1)) a b := by
+  induction n generalizing a with
+  | zero => simp [pathKernelWeight, Fin.snoc_zero]
   | succ n ih =>
-      rw [pathKernelSum_succ]
-      simp_rw [ih]
-      change (K * K ^ (n + 1)) a b = (K ^ ((n + 1) + 1)) a b
-      exact congrArg (fun M : Matrix ι ι R => M a b) (pow_succ' K (n + 1)).symm
+      rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => ι))
+        (fun v => pathKernelWeight K a v b), Fintype.sum_prod_type, pow_succ' K (n + 1),
+        Matrix.mul_apply]
+      change (∑ c : ι, ∑ v : Fin n → ι, pathKernelWeight K a (Fin.cons c v) b) = _
+      simp_rw [pathKernelWeight_cons, ← Finset.mul_sum, ih]
 
 private theorem cycleAssignmentKernelSum_finRotate_eq_trace [CommSemiring R] [DecidableEq ι]
     (K : Matrix ι ι R) (n : ℕ) :
@@ -130,7 +113,6 @@ private theorem cycleAssignmentKernelSum_finRotate_eq_trace [CommSemiring R] [De
       simpa only [Fin.cons_zero, Fin.tail_cons] using h
     _ = _ := by
       rw [Fintype.sum_prod_type]
-      change (∑ a : ι, pathKernelSum K n a a) = _
       simp_rw [pathKernelSum_eq_pow]
       rfl
 
