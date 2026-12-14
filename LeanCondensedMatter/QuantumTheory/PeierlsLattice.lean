@@ -152,6 +152,23 @@ theorem map_chargeContinuity {B : Type*} [LieRing B] [LieAlgebra ℂ B]
     unfold peierlsCoupling
     ring, neg_add_cancel]
 
+/-- The coordinate commutator with the Peierls normalization is the weighted
+bond current on arbitrary scalar tests, before any Fock realization. -/
+theorem oneParticleTestCurrent_eq_bondSum [Fintype Site]
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q : ℂ) :
+    peierlsCoupling ℏ q • ⁅K, Finsupp.diagonalOperator f⁆ =
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        (f y - f x) • K.oneParticleBondCurrent ℏ q x y := by
+  rw [Finsupp.lie_diagonalOperator_eq_bondSum,
+    smul_comm (peierlsCoupling ℏ q) ((2 : ℂ)⁻¹)]
+  congr 1
+  simp only [oneParticleBondCurrent, bondOperator, Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro x _
+  apply Finset.sum_congr rfl
+  intro y _
+  exact smul_comm _ _ _
+
 /-- The charge flux on exact finite-site differences is the full Heisenberg
 evolution of the charge localizer. The tests are arbitrary complex-valued functions;
 no spatial embedding, position coordinate, or statistics is needed. -/
@@ -171,20 +188,11 @@ noncomputable def oneParticleChargeFluxBalance [Fintype Site]
     apply LinearMap.ext
     intro f
     rw [LinearMap.comp_apply, LinearMap.comp_apply, ConservationLaw.pairFlux_apply]
-    change (Complex.I / ℏ) • ⁅K, q • Finsupp.diagonalOperator f⁆ =
-      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        (f y - f x) • K.oneParticleBondCurrent ℏ q x y
+    change (Complex.I / ℏ) • ⁅K, q • Finsupp.diagonalOperator f⁆ = _
     rw [lie_smul, smul_smul, show (Complex.I / ℏ) * q = peierlsCoupling ℏ q by
       unfold peierlsCoupling
-      ring, Finsupp.lie_diagonalOperator_eq_bondSum]
-    rw [smul_comm (peierlsCoupling ℏ q) ((2 : ℂ)⁻¹)]
-    congr 1
-    simp only [oneParticleBondCurrent, bondOperator, Finset.smul_sum]
-    apply Finset.sum_congr rfl
-    intro x _
-    apply Finset.sum_congr rfl
-    intro y _
-    exact smul_comm _ _ _
+      ring]
+    exact K.oneParticleTestCurrent_eq_bondSum f ℏ q
 
 /-- The Peierls link Hamiltonian has derivative equal to minus the one-particle bond current. -/
 theorem hasAlgebraicDerivAt_peierlsBondHamiltonian_zero
