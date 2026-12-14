@@ -71,15 +71,6 @@ noncomputable def finiteKuboBastinSpectralChannelResponse
       system data channel.measured channel.source omega eta +
     eigenbasisNormalizedFunctional system data channel.observableVariation
 
-/-- The channel response reduces to its aggregate spectral vertex sum. -/
-theorem finiteKuboBastinSpectralChannelResponse_eq_vertexSum
-    (channel : ResponseChannel H)
-    (omega eta : ℝ) :
-    finiteKuboBastinSpectralChannelResponse system data channel omega eta =
-      finiteKuboBastinSpectralVertexSum system data channel.measured channel.source omega eta +
-        eigenbasisNormalizedFunctional system data channel.observableVariation := by
-  rfl
-
 /-- The infinite-observation-time response of any channel in a finite eigenbasis state
 is exactly its spectral Kubo–Bastin representation at positive switching rate.
 The same scalar normalization can be applied to both sides for conductivity. -/

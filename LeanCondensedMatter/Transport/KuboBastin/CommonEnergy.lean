@@ -72,10 +72,7 @@ theorem integral_eigenbasisKuboBastinCommonVertexTransitionIntegrand
   have hint : IntervalIntegrable ((-factor) • interpolation.occupationDerivative)
       volume (data.energy mn.2) (data.energy mn.1) :=
     (interpolation.occupationDerivative_intervalIntegrable mn.1 mn.2).smul (-factor)
-  rw [show eigenbasisKuboBastinCommonVertexTransitionIntegrand
-      system data interpolation measured source omega eta mn =
-      orientedIntervalIntegrand ((-factor) • interpolation.occupationDerivative)
-        (data.energy mn.2) (data.energy mn.1) by rfl]
+  unfold eigenbasisKuboBastinCommonVertexTransitionIntegrand
   rw [integral_orientedIntervalIntegrand _ _ _ hint]
   change (∫ energy in data.energy mn.2..data.energy mn.1,
       (-factor) • interpolation.occupationDerivative energy) = _
@@ -152,7 +149,7 @@ theorem finiteKuboBastinSpectralChannelResponse_eq_commonEnergy
         system data interpolation channel omega eta := by
   unfold finiteKuboBastinCommonEnergyChannelResponse
   rw [finiteKuboBastinSpectralChannelResponse_eq_occupationResolved system data interpolation,
-    finiteKuboBastinOccupationResolvedChannelResponse_eq_vertexSum,
+    finiteKuboBastinOccupationResolvedChannelResponse,
     integral_finiteKuboBastinCommonVertexEnergyKernel]
 
 end
