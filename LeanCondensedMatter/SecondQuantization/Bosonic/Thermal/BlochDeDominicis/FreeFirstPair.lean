@@ -41,19 +41,6 @@ local instance instDecidableEqFreeFirstPair : DecidableEq Mode := Classical.decE
 
 namespace FreeThermalField
 
-/-- The whole finite CCR peel is in the convergence-aware free-Gibbs domain. -/
-theorem operatorPeelSum_mem_grandCanonicalGibbsDomain
-    (ε : Mode → ℝ) (β μ : ℝ)
-    (hsum : ∀ fields : List (FreeThermalField Mode),
-      orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
-    (C₁ : FreeThermalField Mode) (l : List (FreeThermalField Mode)) :
-    C₁.operatorPeelSum l ∈ grandCanonicalGibbsDomain ε β μ := by
-  simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
-  refine Submodule.sum_mem (grandCanonicalGibbsDomain ε β μ) fun j _ => ?_
-  exact (grandCanonicalGibbsDomain ε β μ).smul_mem
-    (FieldLabel.exchangeValue .boson C₁ (l[(j : ℕ)]'j.isLt))
-    (hsum (l.eraseIdx j))
-
 /-- Expectation of the bosonic CCR peel as a finite sum over the removed tail position. -/
 theorem grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum
     (ε : Mode → ℝ) (β μ : ℝ)
@@ -87,8 +74,10 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
   have hRmem : (orderedProduct l).comp C.operator ∈ grandCanonicalGibbsDomain ε β μ := by
     simpa [orderedProduct, List.map_append, List.prod_append, Module.End.mul_eq_comp]
       using (hsum (l ++ [C]))
-  have hPmem : C.operatorPeelSum l ∈ grandCanonicalGibbsDomain ε β μ :=
-    operatorPeelSum_mem_grandCanonicalGibbsDomain ε β μ hsum C l
+  have hPmem : C.operatorPeelSum l ∈ grandCanonicalGibbsDomain ε β μ := by
+    simp only [operatorPeelSum, ScalarExchange.peelSum, one_pow, one_mul]
+    exact Submodule.sum_mem _ fun j _ =>
+      (grandCanonicalGibbsDomain ε β μ).smul_mem _ (hsum (l.eraseIdx j))
   have hpeel : E = P + R := by
     have htrace := Finsupp.tsumTrace_add hPmem hRmem
     simp only [Module.End.mul_eq_comp] at htrace
@@ -99,17 +88,11 @@ theorem grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
     exact C.grandCanonicalGibbsExpectation_operator_comp_rotate ε β μ (orderedProduct l)
   have hden : C.kmsFactor (fun i => ε i - μ) β - 1 ≠ 0 := by
     apply sub_ne_zero.mpr
+    have exp_ne_one {z : ℂ} (hz : z.re ≠ 0) : Complex.exp z ≠ 1 := fun heq =>
+      hz (by simpa using Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm))
     cases C with
-    | annihilation i =>
-        intro heq
-        have hre := Complex.re_eq_re_of_cexp_eq_cexp
-          (heq.trans Complex.exp_zero.symm)
-        exact (ne_of_gt (hpos i)) (by simpa using hre)
-    | creation i =>
-        intro heq
-        have hre := Complex.re_eq_re_of_cexp_eq_cexp
-          (heq.trans Complex.exp_zero.symm)
-        exact (neg_ne_zero.mpr (ne_of_gt (hpos i))) (by simpa using hre)
+    | annihilation i => exact exp_ne_one (by simpa using (hpos i).ne')
+    | creation i => exact exp_ne_one (by simpa using neg_ne_zero.mpr (hpos i).ne')
   exact ScalarExchange.eq_ratio_mul_of_exchange_rotation
     (by simpa only [one_mul] using hpeel) hkms hden
 
