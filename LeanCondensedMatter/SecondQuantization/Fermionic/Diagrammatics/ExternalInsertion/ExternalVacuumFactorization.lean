@@ -108,12 +108,11 @@ private theorem externalInsertionMixedSupportLegEquiv_right
         (Sum.inr ⟨order q.1, q.2⟩))) = _
   rw [Equiv.apply_symm_apply, externalInsertionSupportLegEquiv_right_interaction,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
-  dsimp only [q, a]
-  generalize (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
-    (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) p) = leg
-  cases leg with
-  | inl e => exact e.elim0
-  | inr v => rfl
+  exact congrArg
+    (fun leg : OrderedExternalInsertionLeg 0 S.card =>
+      (externalInsertionLegEquiv E (Finset.univ : Finset (Fin N))).symm
+        (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E)) f leg))
+    ((orderedQuarticVacuumLegEquiv S.card).apply_symm_apply a)
 
 /-- Every vacuum event contributes an even number of inter-sector inversions,
 regardless of the times or order of the other events. -/
