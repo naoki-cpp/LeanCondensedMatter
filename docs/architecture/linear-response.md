@@ -161,8 +161,17 @@ with the differentiated test function, using `SpinHalf.spinMatrix` as the
 internal observable. The equality is lifted by `dGamma` directly. No
 spin-specific current or representation wrapper is needed.
 
-The model works on a common invariant algebraic domain without a finite
-mode cutoff. It does not establish self-adjoint closures on the completed
-Hilbert Fock space, the discontinuous step exchange potential of the
-paper, the transverse continuum momentum integral, or the infinite-volume
-thermal response and metallic RA reduction (S8)–(S9).
+The smooth exchange-drive model works on a common invariant algebraic domain
+without a finite mode cutoff. Separately, `Models.SpinPumping.Interface`
+uses the spin-resolved step potential of (S16) on the full real line.
+`interfacePotential_memLp` establishes essential boundedness, allowing the
+existing scalar self-adjoint Schrödinger Hamiltonian on the Sobolev H² domain
+and `LinearPMap.nonrealResolvent` to be used directly.
+`interfaceResolvent_eq_solution` characterizes the resolvent by the
+inhomogeneous longitudinal equation (S12) with an L² source and the
+existing distributional Laplacian. No delta-source kernel or outgoing
+real-energy limit is asserted. The general nonreal-resolvent adjoint theorem
+supplies the operator counterpart of (S18).
+The connection of the step model to completed Fock dynamics, the interface
+kernel and boundary matching, transverse momentum integration, infinite-volume
+thermal response and metallic RA reduction (S8)–(S9) remain separate targets.
