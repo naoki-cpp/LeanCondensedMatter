@@ -44,14 +44,9 @@ private theorem bandEnergy_hasEigenvalue
     Module.End.HasEigenvalue
       (hamiltonianOperator v m px py : DiracHilbert →ₗ[ℂ] DiracHilbert)
       ((bandEnergy band v m px py : ℝ) : ℂ) := by
-  have hPne := bandProjectorOperator_ne_zero band v m px py
   obtain ⟨x, hx⟩ : ∃ x : DiracHilbert, bandProjectorOperator band v m px py x ≠ 0 := by
-    by_contra h
-    push Not at h
-    apply hPne
-    apply ContinuousLinearMap.ext
-    intro x
-    exact h x
+    by_contra! h
+    exact bandProjectorOperator_ne_zero band v m px py (ContinuousLinearMap.ext h)
   refine Module.End.hasEigenvalue_of_hasEigenvector
     (Module.End.hasEigenvector_iff.mpr ⟨?_, hx⟩)
   rw [Module.End.mem_eigenspace_iff]
@@ -180,25 +175,18 @@ theorem bandProjectorOperator_eq_rankOne_pointwiseEigenbasis
       InnerProductSpace.rankOne ℂ
         ((pointwiseEigenbasisData v m px py hE).eigenbasis band)
         ((pointwiseEigenbasisData v m px py hE).eigenbasis band) := by
-  apply ContinuousLinearMap.ext
-  intro x
-  let data := pointwiseEigenbasisData v m px py hE
-  have hrepr := data.eigenbasis.sum_repr' x
-  conv_lhs => rw [← hrepr]
-  conv_rhs => rw [← hrepr]
-  simp only [map_sum, map_smul, InnerProductSpace.rankOne_apply]
-  apply Finset.sum_congr rfl
-  intro source _
-  by_cases hsource : source = band
-  · subst source
-    rw [bandProjectorOperator_apply_pointwiseEigenbasis]
-    simp [data]
-  · rw [bandProjectorOperator_apply_pointwiseEigenbasis]
-    simp only [ite_eq_right hsource, smul_zero]
-    have horth :
-        inner ℂ (data.eigenbasis band) (data.eigenbasis source) = 0 :=
-      data.eigenbasis.inner_eq_zero (Ne.symm hsource)
-    simp [data, horth]
+  let b := (pointwiseEigenbasisData v m px py hE).eigenbasis
+  apply ContinuousLinearMap.coe_injective
+  apply b.toBasis.ext
+  intro source
+  change bandProjectorOperator band v m px py (b source) =
+    InnerProductSpace.rankOne ℂ (b band) (b band) (b source)
+  rw [InnerProductSpace.rankOne_apply, b.inner_eq_ite]
+  unfold b
+  rw [bandProjectorOperator_apply_pointwiseEigenbasis]
+  by_cases h : source = band
+  · subst source; simp
+  · simp [h, Ne.symm h]
 
 end
 
