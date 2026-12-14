@@ -103,8 +103,8 @@ theorem averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered
         G₀ * (V ω * G₀ * V ω) * G₀ + remainder ω := by
     have h2 := ensemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left
       energy regulator hregulator ω
-    have hr := ensemble.configurationGreenOfRegulator_eq_free_add_dyson_right
-      energy regulator hregulator ω
+    have hr := (ensemble.configurationGreenOfRegulator_isSelfEnergy
+      energy regulator hregulator ω).rightDyson
     change G ω = G₀ + G₀ * V ω * G₀ + G₀ * V ω * G₀ * V ω * G ω at h2
     change G ω = G₀ + G ω * V ω * G₀ at hr
     calc
