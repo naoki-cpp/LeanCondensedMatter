@@ -3109,6 +3109,15 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.QWZ",
+      "sourceFile": "LeanCondensedMatter/Models/QWZ.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Transport.Topology"
+      ],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Bastin/Bands.lean",
       "imports": [
@@ -3347,6 +3356,7 @@
         "LeanCondensedMatter.Models.OrbitalTransport.Finite",
         "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
         "LeanCondensedMatter.Models.Parabolic2DEG",
+        "LeanCondensedMatter.Models.QWZ",
         "LeanCondensedMatter.Models.RashbaExchange",
         "LeanCondensedMatter.Models.SpinPumping"
       ],
@@ -3788,7 +3798,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Gibbs.DistributionVariational",
@@ -3834,6 +3844,8 @@
       "name": "LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Gibbs/HeatOperator.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
         "LeanCondensedMatter.QuantumTheory.Gibbs.State"
       ],
@@ -6959,7 +6971,7 @@
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
         "LeanCondensedMatter.Transport.Reciprocity.Data"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Transport.Resolvent.Basic",
