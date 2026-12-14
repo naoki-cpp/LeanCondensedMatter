@@ -24,13 +24,10 @@ theorem integral_indicator_Iio {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     {μ : Measure ℝ} [NullSingletonClass μ] {a b c : ℝ} (f : ℝ → E)
     (ha : a ≤ c) (hb : c ≤ b) :
     (∫ x in a..b, (Iio c).indicator f x ∂μ) = ∫ x in a..c, f x ∂μ := by
-  calc
-    (∫ x in a..b, (Iio c).indicator f x ∂μ) =
-        ∫ x in a..b, (Iic c).indicator f x ∂μ := by
-      have h : (Iio c).indicator f =ᵐ[μ] (Iic c).indicator f :=
-        indicator_ae_eq_of_ae_eq_set Iio_ae_eq_Iic
-      exact intervalIntegral.integral_congr_ae (h.mono fun _ hx _ => hx)
-    _ = ∫ x in a..c, f x ∂μ := intervalIntegral.integral_indicator ⟨ha, hb⟩
+  refine Eq.trans ?_ (intervalIntegral.integral_indicator (f := f) ⟨ha, hb⟩)
+  have h : (Iio c).indicator f =ᵐ[μ] (Iic c).indicator f :=
+    indicator_ae_eq_of_ae_eq_set Iio_ae_eq_Iic
+  exact intervalIntegral.integral_congr_ae (h.mono fun _ hx _ => hx)
 
 /-- A pairing that vanishes when its first argument is zero has the same interval
 and full-line integrals if the first argument is supported inside the interval.
@@ -42,14 +39,8 @@ theorem integral_pairing_eq_integral_of_tsupport_subset_Ioo
     (hf : tsupport f ⊆ Ioo a b) :
     (∫ x in a..b, B (f x) (g x) ∂μ) = ∫ x, B (f x) (g x) ∂μ := by
   apply intervalIntegral.integral_eq_integral_of_support_subset
-  intro x hx
-  have hfx : x ∈ Function.support f := by
-    intro hz
-    apply hx
-    change B (f x) (g x) = 0
-    rw [hz, hzero]
-  have h := hf (subset_closure hfx)
-  exact ⟨h.1, h.2.le⟩
+  refine fun x hx => Ioo_subset_Ioc_self (hf (subset_closure ?_))
+  exact fun hz => hx ((congrArg (fun z => B z (g x)) hz).trans (hzero _))
 
 /-- A full-line function encoding the oriented interval integral from `a` to `b`
 as the difference of two restricted integrands. -/
