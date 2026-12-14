@@ -298,8 +298,9 @@ theorem orderedSimplexIntegral_eq_sum_twoCut (n : ℕ) {c d β : ℝ}
       apply orderedSimplexIntegral_congr
       intro σ
       by_cases hk : orderedSimplexAboveCutCount d σ = k
-      · have hle : k ≤ orderedSimplexAboveCutCount c σ :=
-          hk ▸ aboveCutCount_antitone hcd σ
+      · have hle : k ≤ orderedSimplexAboveCutCount c σ := by
+          rw [← hk]
+          exact aboveCutCount_antitone hcd σ
         have hm : orderedSimplexAboveCutCount c σ - k ∈ Finset.range (n + 1) := by
           apply Finset.mem_range.mpr
           have hb := aboveCutCount_le c σ
@@ -321,14 +322,16 @@ theorem orderedSimplexTwoCutIntegral_eq_zero_of_lt (n k m : ℕ) {c d β : ℝ}
     (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β) (h : n < k + m)
     (f : (Fin n → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
     orderedSimplexTwoCutIntegral n k m c d β f = 0 := by
-  rw [← orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ f hf,
-    ← orderedSimplexIntegral_zero_fun n β]
-  apply orderedSimplexIntegral_congr
-  intro σ
-  have hne : orderedSimplexAboveCutCount c σ ≠ k + m := by
-    have hb := aboveCutCount_le c σ
-    omega
-  simp [hne]
+  rw [← orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ f hf]
+  calc
+    _ = orderedSimplexIntegral n β (fun _ => 0) := by
+      apply orderedSimplexIntegral_congr
+      intro σ
+      have hne : orderedSimplexAboveCutCount c σ ≠ k + m := by
+        have hb := aboveCutCount_le c σ
+        omega
+      simp [hne]
+    _ = 0 := orderedSimplexIntegral_zero_fun n β
 
 end
 end intervalIntegral
