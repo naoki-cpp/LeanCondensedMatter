@@ -39,25 +39,6 @@ theorem resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
     system.hamiltonian.1 system.hamiltonian.2
     (data.hamiltonian_apply_basis n) energy regulator hregulator
 
-/-- On a energy basis, the square of a resolvent with arbitrary nonzero signed regulator
-has the squared scalar denominator. -/
-theorem resolvent_spectralParameterOfRegulator_sq_apply_energyEigenbasis_at_energy
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (n : ι) :
-    ((resolvent system.hamiltonian.1 (spectralParameterOfRegulator energy regulator)) ^ 2)
-        (data.basis n) =
-      ((spectralParameterOfRegulator energy regulator - (data.energy n : ℂ))⁻¹) ^ 2 •
-        data.basis n := by
-  rw [pow_two]
-  change resolvent system.hamiltonian.1 (spectralParameterOfRegulator energy regulator)
-      (resolvent system.hamiltonian.1 (spectralParameterOfRegulator energy regulator)
-        (data.basis n)) = _
-  rw [resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
-    system data energy regulator hregulator n]
-  rw [map_smul]
-  rw [resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
-    system data energy regulator hregulator n]
-  rw [smul_smul, pow_two]
-
 end
 end Transport
 end QuantumTheory

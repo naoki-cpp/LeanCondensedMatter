@@ -106,9 +106,10 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   have hmiddle (side : SpectralSide) (n : ι) :
       ((spectralResolvent side system.hamiltonian.1 energy broadening) ^ 2) (data.basis n) =
         (scalarResolventCoefficient (spectralParameter side energy broadening) (data.energy n)) ^ 2 • data.basis n := by
-    exact resolvent_spectralParameterOfRegulator_sq_apply_energyEigenbasis_at_energy
-      system data energy (side.regulator broadening)
-      (side.regulator_ne_zero (ne_of_gt hbroadening)) n
+    rw [pow_two]
+    change spectralResolvent side system.hamiltonian.1 energy broadening
+      (spectralResolvent side system.hamiltonian.1 energy broadening (data.basis n)) = _
+    rw [hside side n, map_smul, hside side n, smul_smul, pow_two]
   have hterminal : ∀ n : ι,
       retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening
           (data.basis n) =
