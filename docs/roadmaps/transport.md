@@ -293,11 +293,13 @@ thermodynamic/DC limit.
   ([source](../../LeanCondensedMatter/Models/Parabolic2DEG/Response.lean)).
   `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_hallComponent_eq_zero_of_ne`
   shows the finite-cutoff isotropic model's off-diagonal Hall projection is
-  zero for unequal Cartesian directions. The finite-parameter normalization
-  `τ_η (η/π) = ℏ/(2π)` is
-  `QuantumTheory.Models.Parabolic2DEG.broadeningTransportLifetime_mul_lorentzianNormalization_eq_bastinStredaTracePrefactor`
-  under `params.IsRegular`, including positive broadening. Neither result
-  removes the cutoff or broadening.
+  zero for unequal Cartesian directions.
+  The [model-independent normalization](../../LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean)
+  `QuantumTheory.Transport.lifetimeOfDamping_mul_lorentzianNumerator`
+  needs only `η ≠ 0`. If `η` is a physical half-width and `ℏ > 0`, the lifetime in
+  `τ_q (η/π) = ℏ/(2π)` is the single-particle lifetime. The transport rate has
+  an extra `1 − cos θ` weight ([Das Sarma and Hwang, Eq. (11)](https://arxiv.org/pdf/1403.4256#page=5)).
+  The finite regulator alone fixes neither physical lifetime; neither result takes a limit.
 - **Massive Dirac Born transport lifetime in RTA**
   ([source](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/BornRelaxationTime.lean)).
   `QuantumTheory.Models.MassiveDirac.zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq`

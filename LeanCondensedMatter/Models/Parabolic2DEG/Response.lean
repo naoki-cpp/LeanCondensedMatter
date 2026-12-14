@@ -6,7 +6,6 @@ import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -227,28 +226,6 @@ theorem finiteCutoffConductivityTensor_hallComponent_eq_zero_of_ne
     (finiteCutoffConductivityTensor params).hallComponent i j = 0 := by
   simp [ConductivityTensor.hallComponent, finiteCutoffConductivityComponent_eq_zero_of_ne params i j hne,
     finiteCutoffConductivityComponent_eq_zero_of_ne params j i (Ne.symm hne)]
-
-/-- Finite broadening interpreted as a transport lifetime through the linewidth convention
-`η = ℏ / (2 τ_η)`. This is a finite-parameter convention, not a zero-broadening limit; it matches
-the standard single-particle retarded self-energy convention `Σᴿ = -iℏ/(2τ)`; see G. D. Mahan,
-*Many-Particle Physics*, 3rd ed. (Kluwer/Plenum, 2000), for the impurity-broadened Green-function
-linewidth convention. -/
-def broadeningTransportLifetime (params : Parameters) : ℝ :=
-  params.hbar / (2 * params.broadening)
-
-/-- Lorentzian normalization associated with the same finite broadening. -/
-def lorentzianNormalization (params : Parameters) : ℝ :=
-  params.broadening / Real.pi
-
-/-- Finite-parameter Drude/Kubo normalization identity under the model's explicit physical
-regularity assumptions. No cutoff, thermodynamic, or zero-broadening limit is used. -/
-theorem broadeningTransportLifetime_mul_lorentzianNormalization_eq_bastinStredaTracePrefactor
-    (params : Parameters) (hregular : params.IsRegular) :
-    broadeningTransportLifetime params * lorentzianNormalization params =
-      bastinStredaTraceConductivityPrefactor params.hbar := by
-  unfold broadeningTransportLifetime lorentzianNormalization bastinStredaTraceConductivityPrefactor
-  field_simp [ne_of_gt hregular.broadening_pos, Real.pi_ne_zero]
-
 
 end
 
