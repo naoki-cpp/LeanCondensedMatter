@@ -19,9 +19,9 @@ import Mathlib.Topology.Algebra.OpenSubgroup
 /-!
 # Classification-facing crystal symmetry
 
-The point group of an atomic configuration acts on its translation lattice. A full periodic
-configuration gives a faithful integral representation. Matrix coordinates, when needed, are
-obtained from that representation using Mathlib's basis-dependent linear-map API. In two
+The point group acts on the translation vectors of an atomic configuration. For a full periodic
+configuration these form a lattice with a faithful integral representation. Mathlib's
+basis-dependent linear-map API supplies the corresponding matrix coordinates. In two
 dimensions, trace integrality and orthogonality yield the crystallographic restriction on
 point-group element orders.
 -/
@@ -38,9 +38,8 @@ variable [MetricSpace E] [NormedAddTorsor V E]
 
 noncomputable section
 
-/-- A configuration point group is a subgroup of the intrinsic symmetry group of
-its derived translation lattice. The reverse inclusion need not hold: a species-labeled
-motif can break lattice rotations or reflections.
+/-- The configuration point group preserves the subgroup of translation vectors. The converse
+need not hold: a species-labeled motif can break lattice rotations or reflections.
 
 Conjugating a translation by an affine symmetry with linear part `W` takes its
 vector `t` to `W t`, as in [International Tables for Crystallography, Vol. A,
@@ -48,7 +47,7 @@ vector `t` to `W t`, as in [International Tables for Crystallography, Vol. A,
 theorem pointGroup_le_latticePointGroup (X : AtomicConfiguration E Species) :
     X.pointGroup (V := V) ≤
       latticePointGroup (V := V)
-        (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) := by
+        (AddSubgroup.toIntSubmodule (X.translationVectors (V := V))) := by
   rintro _ ⟨g, rfl⟩
   apply mem_latticePointGroup.mpr
   intro v
@@ -62,13 +61,13 @@ theorem pointGroup_le_latticePointGroup (X : AtomicConfiguration E Species) :
   rw [hconj] at h
   exact h.symm
 
-/-- The integral representation of the point group on the translation lattice. -/
+/-- The integral representation of the point group on its translation vectors. -/
 def pointGroupLatticeRepresentation (X : AtomicConfiguration E Species) :
     X.pointGroup (V := V) →*
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)) ≃ₗ[ℤ]
-        AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) :=
+      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V)) ≃ₗ[ℤ]
+        AddSubgroup.toIntSubmodule (X.translationVectors (V := V))) :=
   (latticePointGroup.representation
-    (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))).comp
+    (AddSubgroup.toIntSubmodule (X.translationVectors (V := V)))).comp
       (Subgroup.inclusion (X.pointGroup_le_latticePointGroup (V := V)))
 
 /-- For a full periodic configuration, the point-group action on the translation lattice is
@@ -84,7 +83,7 @@ theorem pointGroupLatticeRepresentation_injective (X : AtomicConfiguration E Spe
 point group of its full discrete translation lattice. -/
 theorem finite_pointGroup [FiniteDimensional ℝ V] (X : AtomicConfiguration E Species)
     (hX : X.Periodic (V := V)) : Finite (X.pointGroup (V := V)) := by
-  let L := AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))
+  let L := AddSubgroup.toIntSubmodule (X.translationVectors (V := V))
   letI : DiscreteTopology L := hX.discreteTranslations
   letI : IsZLattice ℝ L := hX.isZLattice
   letI : Finite (latticePointGroup L) := latticePointGroup.finite L
@@ -102,13 +101,13 @@ theorem exists_int_trace_pointGroup [FiniteDimensional ℝ V]
     (X : AtomicConfiguration E Species)
     (hX : X.Periodic (V := V)) (g : X.pointGroup (V := V))
     (b : Module.Basis ι ℤ
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))) :
+      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V)))) :
     ∃ z : ℤ, LinearMap.trace ℝ V
       (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = (z : ℝ) := by
   classical
   letI : Fintype ι := Fintype.ofFinite ι
   let L : Submodule ℤ V :=
-    AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))
+    AddSubgroup.toIntSubmodule (X.translationVectors (V := V))
   letI : DiscreteTopology L := hX.discreteTranslations
   letI : IsZLattice ℝ L := hX.isZLattice
   let W : L ≃ₗ[ℤ] L := X.pointGroupLatticeRepresentation (V := V) g
@@ -153,7 +152,7 @@ theorem exists_int_trace_pointGroup_bounded
     (X : AtomicConfiguration E Species)
     (hX : X.Periodic (V := V)) (g : X.pointGroup (V := V))
     (b : Module.Basis (Fin 2) ℤ
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))))
+      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V))))
     (o : OrthonormalBasis (Fin 2) ℝ V) :
     ∃ z : ℤ, -2 ≤ z ∧ z ≤ 2 ∧
       LinearMap.trace ℝ V (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = (z : ℝ) := by
@@ -210,7 +209,7 @@ theorem pointGroup_rotation_power_of_det_one
     (X : AtomicConfiguration E Species) (hX : X.Periodic (V := V))
     (g : X.pointGroup (V := V))
     (b : Module.Basis (Fin 2) ℤ
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))))
+      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V))))
     (o : OrthonormalBasis (Fin 2) ℝ V)
     (hdet : LinearMap.det (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = 1) :
     g = 1 ∨ g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 4 = 1 ∨ g ^ 6 = 1 := by
@@ -254,7 +253,7 @@ theorem pointGroup_crystallographic_restriction
     (X : AtomicConfiguration E Species) (hX : X.Periodic (V := V))
     (g : X.pointGroup (V := V))
     (b : Module.Basis (Fin 2) ℤ
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))))
+      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V))))
     (o : OrthonormalBasis (Fin 2) ℝ V) :
     g = 1 ∨ g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 4 = 1 ∨ g ^ 6 = 1 := by
   let T : V →ₗ[ℝ] V := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
@@ -284,11 +283,11 @@ theorem translation_lattice_gram_posDef
     [FiniteDimensional ℝ V] {ι : Type*}
     (X : AtomicConfiguration E Species) (hX : X.Periodic (V := V))
     (b : Module.Basis ι ℤ
-      (AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V)))) :
+      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V)))) :
     (Matrix.gram ℝ (fun i => ((b i :
-      AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))) : V))).PosDef := by
+      AddSubgroup.toIntSubmodule (X.translationVectors (V := V))) : V))).PosDef := by
   let L : Submodule ℤ V :=
-    AddSubgroup.toIntSubmodule (X.translationSubgroup (V := V))
+    AddSubgroup.toIntSubmodule (X.translationVectors (V := V))
   letI : DiscreteTopology L := hX.discreteTranslations
   letI : IsZLattice ℝ L := hX.isZLattice
   let rb : Module.Basis ι ℝ V := b.ofZLatticeBasis ℝ L
