@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
@@ -56,7 +56,7 @@ theorem externalInsertionSlotLegSplitting_right_orderedMixedPosition
   change (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)
     ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
       (externalInsertionSlotLegSplitting (E := E) (Finset.subset_univ T) (Sum.inr p))) = _
-  rw [Equiv.apply_symm_apply, externalInsertionSlotLegSplitting_orderedRight_apply,
+  rw [Equiv.apply_symm_apply, externalInsertionSlotLegSplitting_right_interaction,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
   rfl
 
