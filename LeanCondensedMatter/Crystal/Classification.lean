@@ -7,7 +7,6 @@ import LeanCondensedMatter.Crystal.Periodicity
 import LeanCondensedMatter.Crystal.PointGroup
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import Mathlib.Algebra.Module.Submodule.Lattice
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Analysis.Normed.Module.FiniteDimension
@@ -269,27 +268,6 @@ theorem pointGroup_crystallographic_restriction
     exact pow_eq_one_of_toMatrix_pow_eq_one o.toBasis
       (Matrix.sq_eq_one_of_mul_transpose_eq_one_det_neg_one _
         ((Matrix.mem_orthogonalGroup_iff _ _).mp hM) h)
-
-/-- The Gram matrix of a basis of a full periodic translation lattice is positive
-definite. This is the metric input for classifying Bravais lattice shapes. -/
-theorem translation_lattice_gram_posDef
-    [FiniteDimensional ℝ V] {ι : Type*}
-    (X : AtomicConfiguration E Species) (hX : X.Periodic (V := V))
-    (b : Module.Basis ι ℤ
-      (AddSubgroup.toIntSubmodule (X.translationVectors (V := V)))) :
-    (Matrix.gram ℝ (fun i => ((b i :
-      AddSubgroup.toIntSubmodule (X.translationVectors (V := V))) : V))).PosDef := by
-  let L : Submodule ℤ V :=
-    AddSubgroup.toIntSubmodule (X.translationVectors (V := V))
-  letI : DiscreteTopology L := hX.discreteTranslations
-  letI : IsZLattice ℝ L := hX.isZLattice
-  let rb : Module.Basis ι ℝ V := b.ofZLatticeBasis ℝ L
-  have hfun : (fun i : ι => ((b i : L) : V)) =
-      fun i => (b.ofZLatticeBasis ℝ L) i := by
-    funext i
-    exact (b.ofZLatticeBasis_apply ℝ L i).symm
-  rw [hfun]
-  exact Matrix.posDef_gram_of_linearIndependent rb.linearIndependent
 
 end
 
