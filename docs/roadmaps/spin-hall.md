@@ -58,7 +58,7 @@ current to a spin current selected by a spin-space component vector `n ∈ ℝ³
 symmetrized spin current built from `1/2 {v, S(n)}`. The spin-1/2 realization is
 `S(n) = ℏ (n · σ) / 2`; Pauli axes are representation coordinates rather than polarization data. This generic channel alone does not claim a conductivity normalization,
 a Rashba Hamiltonian, or equality between spin and charge currents. The
-single-particle corrected-current layer provides an exact algebraic correction,
+single-particle localization layer provides an exact change of symmetrization order,
 and the one-dimensional Schwartz example proves a commuting-localizer special
 case. The model-specific finite Rashba momentum-grid response and the finite real-space
 spin-displacement conductivity and Lehmann representation are also implemented, as detailed below.
@@ -566,17 +566,19 @@ the displacement observable depends on that choice.
 
 The computed values are approximately
 
-| Component | Proper spin conductivity | Conventional retarded contribution | Torque retarded contribution |
+| Component | Proper spin conductivity | Conventional retarded contribution | Torque-dipole retarded contribution |
 | --- | --- | --- | --- |
 | yx, z spin | 0.005769607 − 0.006146039 i | 0.006481242 − 0.006775255 i | −0.000711635 + 0.000629216 i |
 | xy, z spin | −0.009324397 + 0.010512987 i | −0.009317101 + 0.010542384 i | −0.000007297 − 0.000029397 i |
 
-The separate retarded contributions use the same electric-field
-normalization, not independent full conductivities. The contact expectation
+The torque-dipole column measures `{X_i,τ_z}/2`, not the spin torque `τ_z = δ_H(S_z)`.
+Both retarded contributions use the same electric-field normalization; neither alone is a full conductivity.
+`RectangleBenchmark.conductivityYX_eq_conventional_add_torqueDipole` also
+includes the contact variation of each term. The contact expectation
 is numerically zero at this symmetric geometry and chosen state, but the
 contact operator is included in the direct calculation and checked by
 differentiating the actual Peierls family. The script also checks
-Hermiticity, conventional-plus-torque operator decomposition, the two
+Hermiticity, the conventional-current plus torque-dipole decomposition, the two
 conductivity routes, a nonzero antisymmetrized transverse component,
 and vanishing transverse response when Rashba coupling is set to zero.
 

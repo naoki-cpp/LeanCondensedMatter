@@ -111,13 +111,13 @@ Lie homomorphism `F`.
 This includes one-body second quantization, which does not preserve products.
 The realized Hamiltonian and perturbation are `F h` and `-a • F B`.
 No local torque cancellation, thermodynamic or DC limit is asserted. -/
-theorem properCurrentConductivity_eq_add
+theorem properCurrentConductivity_eq_transport_add_sourceMoment
     {A : Type*} [Ring A] [Algebra ℂ A]
     (volume : PositiveVolume) (system : BoundedFreeSystem H)
     (expectation : NormalizedFunctional (H →L[ℂ] H))
     (F : A →ₗ⁅ℂ⁆ (H →L[ℂ] H)) (h X m B : A)
     (hH : system.hamiltonian.1 = F h) (ω η : ℝ) (hη : 0 < η) :
-    let J := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)
+    let j := fun k : A => F (ConservationLaw.conventionalCurrent
       (ConservationLaw.heisenbergDerivation system.hbar k X) m)
     let P := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)
       X (ConservationLaw.heisenbergDerivation system.hbar k m))
@@ -127,38 +127,21 @@ theorem properCurrentConductivity_eq_add
           system.hbar expectation ω η)
     σ (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1
       (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1) =
-      σ { measured := J h, source := F B, observableVariation := J (-B) } +
+      σ { measured := j h, source := F B, observableVariation := j (-B) } +
       σ { measured := P h, source := F B, observableVariation := P (-B) } := by
-  intro J P σ
+  intro j P σ
   have hsplit (k : A) :
       ConservationLaw.heisenbergDerivation system.hbar (F k)
-        (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J k + P k := by
+        (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = j k + P k := by
     rw [← ConservationLaw.map_heisenbergDerivation F]
     exact ConservationLaw.map_heisenbergDerivation_symmetrizedProduct
       F.toLinearMap system.hbar k X m
-  have hcontact :
-      ConservationLaw.heisenbergDerivation system.hbar (-(F B))
-        (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) = J (-B) + P (-B) := by
-    simpa only [map_neg] using hsplit (-B)
-  have hchannel :
-      ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1
-        (F (LinearMap.symmetrizedProduct (K := ℂ) X m)) (F B) 1 =
-      { measured := J h + P h, source := F B, observableVariation := J (-B) + P (-B) } := by
-    change ResponseChannel.mk
-      (ConservationLaw.heisenbergDerivation system.hbar system.hamiltonian.1
-        (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) (F B)
-      (((1 : ℝ) : ℂ) • ConservationLaw.heisenbergDerivation system.hbar (-(F B))
-        (F (LinearMap.symmetrizedProduct (K := ℂ) X m))) = _
-    rw [hH, Complex.ofReal_one, one_smul, hsplit h, hcontact]
-  rw [hchannel]
-  dsimp only [σ]
+  rw [ResponseChannel.ofDisplacement, hH, Complex.ofReal_one, one_smul,
+    ← map_neg F, hsplit, hsplit]
   let R := ResponseChannel.infiniteTimeAdiabaticResponseMeasuredLinearMap
     system expectation (F B) ω η hη
-  change R ((J h, J (-B)) + (P h, P (-B))) *
-      finiteVolumeConductivityNormalization volume ω η =
-    R (J h, J (-B)) * finiteVolumeConductivityNormalization volume ω η +
-      R (P h, P (-B)) * finiteVolumeConductivityNormalization volume ω η
-  rw [map_add, add_mul]
+  exact (congrArg (· * finiteVolumeConductivityNormalization volume ω η)
+    (R.map_add (j h, j (-B)) (P h, P (-B)))).trans (add_mul ..)
 
 /-- In a finite energy eigenbasis the same normalized displacement derivative
 requires only the displacement/source Lehmann table, not a separate contact table. -/
