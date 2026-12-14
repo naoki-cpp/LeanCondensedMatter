@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.FiniteOperatorIntegral
@@ -10,9 +11,8 @@ set_option linter.style.openClassical false
 /-!
 # Finite Gibbs coordinate formulas
 
-This module owns the finite-coordinate realization of the canonical pure-point Gibbs expectation:
-complex Boltzmann weights, diagonal-evolution trace formulas, the physical trace-ratio identity,
-and compatibility with coefficientwise operator integration.
+The finite free trace and the Gibbs expectation use the same real partition function.
+The expectation also commutes with coefficientwise operator integration.
 
 These facts are thermal infrastructure independent of Bloch--de Dominicis. Pairing-specific modules
 consume this API downstream; perturbative finite-coordinate calculations may use it directly.
@@ -24,50 +24,31 @@ namespace Common
 open scoped Classical
 open QuantumTheory
 
-variable {Config : Type*} [Fintype Config]
+variable {Config : Type*}
 
-/-- The complex Boltzmann weight `e^{-βE(n)}` appearing in algebraic trace formulas. -/
-noncomputable def boltzmannWeight (energy : Config → ℝ) (β : ℝ) (n : Config) : ℂ :=
-  Complex.exp (((-β) * energy n : ℝ) : ℂ)
-
-omit [Fintype Config] in
-private theorem eigenbasisBoltzmannWeight_cast_eq_boltzmannWeight
-    (energy : Config → ℝ) (β : ℝ) (n : Config) :
-    ((eigenbasisBoltzmannWeight energy β n : ℝ) : ℂ) = boltzmannWeight energy β n := by
-  rw [eigenbasisBoltzmannWeight, boltzmannWeight, Complex.ofReal_exp]
-
-/-- The trace of the free diagonal evolution is the complex Boltzmann weight sum. -/
-theorem traceFock_diagonalEvolution_eq_weightSum (energy : Config → ℝ) (β : ℝ) :
-    LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) = ∑ n : Config, boltzmannWeight energy β n := by
-  rw [traceFock_eq_sum_matrixCoeff]
-  refine Finset.sum_congr rfl fun n _ => ?_
-  rw [matrixCoeff_diagonalEvolution_eq_ite]
-  simp [boltzmannWeight]
-
-/-- On a finite configuration type, the canonical real pure-point partition function agrees,
-after coercion to `ℂ`, with the finite complex Boltzmann-coordinate sum. -/
-theorem coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight
+/-- The free trace is the real partition function `Z₀ = Tr exp(-βH₀)` cast to `ℂ`.
+See Shnirman, *Statistical Physics (Part II)*, §II, after (12). -/
+theorem traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction [Finite Config]
     (energy : Config → ℝ) (β : ℝ) :
-    ((eigenbasisPartitionFunction energy β : ℝ) : ℂ) =
-      ∑ n : Config, boltzmannWeight energy β n := by
-  rw [eigenbasisPartitionFunction, tsum_fintype]
-  push_cast
-  exact Finset.sum_congr rfl fun n _ =>
-    eigenbasisBoltzmannWeight_cast_eq_boltzmannWeight energy β n
+    LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) =
+      (eigenbasisPartitionFunction energy β : ℂ) := by
+  letI := Fintype.ofFinite Config
+  rw [traceFock_eq_sum_matrixCoeff, eigenbasisPartitionFunction, tsum_fintype, Complex.ofReal_sum]
+  simp only [matrixCoeff_diagonalEvolution_eq_ite, ite_true, eigenbasisBoltzmannWeight,
+    Complex.ofReal_exp]
 
 variable [Nonempty Config]
 
-omit [Fintype Config] in
 /-- The finite Gibbs partition trace is nonzero. -/
 theorem traceFock_diagonalEvolution_ne_zero [Finite Config] (energy : Config → ℝ) (β : ℝ) :
     LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) ≠ 0 := by
-  letI := Fintype.ofFinite Config
-  rw [traceFock_diagonalEvolution_eq_weightSum,
-    ← coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight]
+  rw [traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
   exact_mod_cast (ne_of_gt
     (eigenbasisPartitionFunction_pos energy β (eigenbasisGibbsSummable_of_finite energy β)))
 
-/-- The canonical finite Gibbs expectation is the normalized physical trace
+variable [Fintype Config]
+
+/-- The finite Gibbs expectation is the normalized physical trace
 `Tr[e^{-βH₀}A] / Tr[e^{-βH₀}]`. -/
 theorem finiteGibbsExpectation_eq_trace_div (energy : Config → ℝ) (β : ℝ)
     (A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
@@ -75,27 +56,9 @@ theorem finiteGibbsExpectation_eq_trace_div (energy : Config → ℝ) (β : ℝ)
       LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β) * A) /
         LinearMap.trace ℂ (AlgebraicFock Config) (diagonalEvolution energy (-β)) := by
   rw [finiteGibbsExpectation_eq_sum, traceFock_eq_sum_matrixCoeff,
-    traceFock_diagonalEvolution_eq_weightSum]
-  simp_rw [matrixCoeff_diagonalEvolution_comp]
-  change
-    (∑ n : Config, (eigenbasisGibbsProbability energy β n : ℂ) * matrixCoeff A n n) =
-      (∑ n : Config, boltzmannWeight energy β n * matrixCoeff A n n) /
-        ∑ n : Config, boltzmannWeight energy β n
-  simp_rw [eigenbasisGibbsProbability]
-  have hZcast : ((eigenbasisPartitionFunction energy β : ℝ) : ℂ) =
-      ∑ n : Config, boltzmannWeight energy β n :=
-    coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight energy β
-  have hZne : ((eigenbasisPartitionFunction energy β : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (ne_of_gt
-      (eigenbasisPartitionFunction_pos energy β (eigenbasisGibbsSummable_of_finite energy β)))
-  rw [← hZcast]
-  field_simp
-  rw [Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro n _
-  rw [← eigenbasisBoltzmannWeight_cast_eq_boltzmannWeight energy β n]
-  push_cast
-  field_simp
+    traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction, div_eq_inv_mul, Finset.mul_sum]
+  simp only [matrixCoeff_diagonalEvolution_comp, eigenbasisGibbsProbability,
+    eigenbasisBoltzmannWeight, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_exp, mul_assoc]
 
 /-- The finite density-state Gibbs expectation evaluates the common summable
 diagonal-trace ratio, with its convergence domain automatic for finite configurations. -/
@@ -111,8 +74,7 @@ theorem finiteGibbsExpectation_eq_summableDiagonalTraceRatioLinear
   rw [tsumTrace_eq_traceFock, tsumTrace_eq_traceFock]
   exact finiteGibbsExpectation_eq_trace_div energy β A
 
-/-- The canonical finite Gibbs expectation commutes with coefficientwise finite operator
-integration. -/
+/-- The finite Gibbs expectation commutes with coefficientwise operator integration. -/
 theorem finiteGibbsExpectation_operatorIntervalIntegral
     (energy : Config → ℝ) (β : ℝ)
     (F : ℝ → AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (a b : ℝ)

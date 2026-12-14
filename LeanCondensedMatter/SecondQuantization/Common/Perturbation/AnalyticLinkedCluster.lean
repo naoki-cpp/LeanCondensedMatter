@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticLog
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
+import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 
 set_option linter.style.header false
 
@@ -40,12 +41,7 @@ theorem normalizedAnalyticDysonPartitionFunction_zero
     normalizedAnalyticDysonPartitionFunction energy β V 0 = 1 := by
   change (PowerSeries.constantCoeff (dysonTraceSeries energy β V))⁻¹ *
     analyticDysonPartitionFunction energy β V 0 = 1
-  have hconstant : analyticDysonPartitionFunction energy β V 0 =
-      PowerSeries.constantCoeff (dysonTraceSeries energy β V) := by
-    rw [analyticDysonPartitionFunction_zero energy β V,
-      constantCoeff_dysonTraceSeries]
-    exact coe_eigenbasisPartitionFunction_eq_sum_boltzmannWeight energy β
-  rw [hconstant]
+  rw [analyticDysonPartitionFunction_zero, ← constantCoeff_dysonTraceSeries energy β V]
   exact inv_mul_cancel₀ (constantCoeff_dysonTraceSeries_ne_zero energy β V)
 
 /-- The principal local analytic logarithm of the normalized interacting partition function. -/

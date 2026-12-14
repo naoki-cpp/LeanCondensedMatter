@@ -61,16 +61,19 @@ The reusable finite coordinate layer is split by responsibility:
 | `Common/Algebra/FiniteHilbertOperator.lean` | Finite Hilbert realization and algebraic-operator transport. |
 | `Common/Thermal/GibbsExpectation.lean` | Summability-aware Gibbs expectation on bounded completed operators, independent of finite configuration types. |
 | `Common/Thermal/FiniteGibbsExpectationBridge.lean` | Finite algebraic Gibbs adapter and finite probability formula. |
-| `Common/Thermal/FiniteGibbsCoordinate.lean` | Complex Boltzmann weights, diagonal-evolution traces, and trace-ratio formulas. |
+| `Common/Thermal/FiniteGibbsCoordinate.lean` | Free trace as a real partition function cast to `ℂ`, and normalized trace ratios. |
 | `Math/Analysis/InfiniteSum/FinsuppTrace.lean` | Summability-aware diagonal trace infrastructure. |
-| `Common/Algebra/FiniteTrace.lean` | Canonical finite algebraic Fock trace and unnormalized scalar weight sums. |
+| `Common/Algebra/FiniteTrace.lean` | Finite algebraic Fock trace in occupation coordinates and its summable-trace identity. |
 | `Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean` | Statistics-independent normalized two-point diagonal trace identity with explicit summability and nonzero denominators. |
 | `Common/Thermal/BlochDeDominicis/GibbsExpectation/` | Finite Gibbs-state specializations: two-point, peel, four-point, recursion, and its finite Gibbs pairing theorem. |
 
-Raw finite weight sums are scalar coordinate infrastructure, not normalized-state models. The finite Gibbs expectation retains the canonical pure-point density state as its physical
-meaning. For finite fermionic mode types,
-`freePartitionFunction_eq_coe_eigenbasisPartitionFunction` identifies the complex finite-coordinate
-partition function with the canonical real pure-point partition function after coercion to `ℂ`.
+For any finite configuration type, `Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction`
+identifies the free trace with the real `QuantumTheory.eigenbasisPartitionFunction` cast to `ℂ`.
+This same `Z₀` is the constant term of the formal Dyson trace series and the value of the
+analytic partition function at zero coupling. Normalizing by `Z₀` requires a nonempty
+configuration type. See [Shnirman, *Statistical Physics (Part II)*, §II](https://www.tkm.kit.edu/downloads/ss2018_theof_2/script.pdf#page=5),
+the definition after (12) and Eqs. (17), (20). The energy supplied to these finite identities
+determines the Gibbs weights; the trace formula does not select a particle-number sector.
 
 ## Canonical and grand-canonical conditioning
 
@@ -181,11 +184,9 @@ The one-body endpoint `finiteGrandCanonicalGibbsDensityOperator_expectation_fini
 instead takes explicit `μ` and evaluates the generic eigenbasis Gibbs state at
 `Common.grandCanonicalEnergy ε μ`. Its finite mean-energy consumer passes `μ = 0`
 explicitly. The binary-entropy endpoint likewise uses the generic finite Gibbs state
-at explicit chemical potential. Generic coordinate weights are `Common.boltzmannWeight`, while the physical full-Fock
-partition is `Common.grandCanonicalPartitionFunction ε β μ`. The finite fermionic
-product theorem accepts explicit `μ`. Finite density-state expectations use the
-generic pure-point Gibbs state; complex Boltzmann coordinates are a distinct
-proof/perturbation construction.
+at explicit chemical potential. The full-Fock partition function is
+`Common.grandCanonicalPartitionFunction ε β μ`; the finite fermionic product theorem
+also accepts explicit `μ`.
 
 `Fermionic.Thermal.FreeEntropy` uses the full-occupation grand-canonical one-body
 expectation, not a sharp-number canonical expectation, to derive finite mean-energy
