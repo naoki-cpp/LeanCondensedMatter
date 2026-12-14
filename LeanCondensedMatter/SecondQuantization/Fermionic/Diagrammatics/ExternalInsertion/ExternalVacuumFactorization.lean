@@ -546,43 +546,5 @@ theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_z
             dVac.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f))) := by ring
     _ = _ := by rw [hweight]; ring
 
-/-- The ordered vacuum expression is recovered only at the final representation
-boundary, when the complementary interaction times are strictly antitone. -/
-theorem externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    {E n : ℕ} (T : Finset (Fin n))
-    (ext : ExternalInsertionDiagram (Common.FieldLabel Mode)
-      (QuarticVertexLabel Mode) E n T)
-    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
-      ((Finset.univ : Finset (Fin n)) \ T))
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ) :
-    let S := (Finset.univ : Finset (Fin n)) \ T
-    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
-    let f : Fin S.card → Fin n := fun i => (S.orderIsoOfFin rfl i).1
-    let fT : Fin T.card → Fin n := fun i => (T.orderIsoOfFin rfl i).1
-    let e := standardSlotEquiv T
-    let d : ExternalInsertionWickDiagram Mode E n :=
-      ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ T) ext vac
-    StrictAnti (σ ∘ f) →
-      d.dysonFixedTimeAmplitude ε β g externalTime σ =
-        ExternalInsertionWickDiagram.dysonFixedTimeAmplitude
-          (ext.slotCongr e) ε β g externalTime (σ ∘ fT) *
-        (((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
-          orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
-            (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f)) := by
-  intro S order f fT e d htime
-  have h := externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
-    ε β g T ext vac externalTime σ
-  change d.dysonFixedTimeAmplitude ε β g externalTime σ =
-    (ext.slotCongr e).dysonFixedTimeAmplitude ε β g externalTime (σ ∘ fT) *
-    (ExternalInsertionWickDiagram.ofOrderedVacuum
-      (VertexDiagram.orderedDataEquiv order vac)).dysonFixedTimeAmplitude
-        ε β g (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) at h
-  rw [ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
-    _ ε β g _ htime] at h
-  unfold orderedVacuumDysonIntegrand at h
-  rw [vac.vertexWeight_eq_prod_vertexLabel_order g order]
-  exact h
-
 end Fermionic
 end SecondQuantization

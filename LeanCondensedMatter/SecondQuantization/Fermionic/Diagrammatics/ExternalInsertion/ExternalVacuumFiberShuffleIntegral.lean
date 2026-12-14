@@ -6,7 +6,6 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalIn
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Amplitude
 
 set_option linter.style.header false
@@ -14,10 +13,9 @@ set_option linter.style.header false
 /-!
 # Vacuum ordered data in binary support-slot shuffle coordinates
 
-The vacuum factor inherited from a support-slot split has the same oriented
-quartic pairing value and Dyson vertex weights as the fixed ordered vacuum
-datum. The time coordinates are the right embedding of the binary shuffle.
-This is the vacuum-coordinate part of the integrated external/vacuum fiber bridge.
+The vacuum factor inherited from a support-slot split is a standalone
+zero-external diagram. Both factors use the general fixed-time Dyson amplitude
+and the respective increasing slot embeddings, at arbitrary time assignments.
 -/
 
 namespace SecondQuantization
@@ -28,60 +26,49 @@ open Combinatorics
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-private theorem quarticVacuumDysonFactor_orderIsoOfFin
+private theorem zeroExternalDysonFactor_orderIsoOfFin
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {N k : ℕ} (S : Finset (Fin N)) (h : S.card = k)
-    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S)
+    (vac : VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4) S)
     (σ : Fin N → ℝ) :
-    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
-    let f : Fin S.card → Fin N := fun i => (S.orderIsoOfFin rfl i).1
-    let x : Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k :=
-      Combinatorics.VertexDiagram.orderedDataEquiv (S.orderIsoOfFin h).toEquiv vac
-    ((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
-      orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
-        (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) =
-      ((-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i))) *
-        orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x
-          (fun i => σ ((S.orderIsoOfFin h i).1)) := by
+    (ExternalInsertionWickDiagram.ofOrderedVacuum
+      (VertexDiagram.orderedDataEquiv (S.orderIsoOfFin rfl).toEquiv vac)).dysonFixedTimeAmplitude
+        ε β g (Fin.elim0 : Fin 0 → ℝ) (fun i => σ ((S.orderIsoOfFin rfl) i).1) =
+    (ExternalInsertionWickDiagram.ofOrderedVacuum
+      (VertexDiagram.orderedDataEquiv (S.orderIsoOfFin h).toEquiv vac)).dysonFixedTimeAmplitude
+        ε β g (Fin.elim0 : Fin 0 → ℝ) (fun i => σ ((S.orderIsoOfFin h) i).1) := by
   cases h
-  dsimp only
-  rw [vac.vertexWeight_eq_prod_vertexLabel_order g (S.orderIsoOfFin rfl).toEquiv]
   rfl
 
-/-- The vacuum Dyson factor of a split diagram is the ordered-quartic factor
-evaluated on the right coordinates of the ambient binary slot shuffle.
-In particular, no reversal of a fermionic pairing kernel is used. -/
-theorem externalInsertionVacuumDysonFactor_eq_shuffleOrderedData
+/-- The complementary zero-external diagram uses the right coordinates of the slot shuffle. -/
+private theorem externalInsertionVacuumDysonFactor_eq_shuffleZeroExternal
     (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
     {m k : ℕ} (shuffle : SlotShuffle m k)
-    (vac : Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
+    (vac : VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
       ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots))
     (σ : Fin (m + k) → ℝ) :
     let S := (Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots
-    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
+    let order : Fin S.card ≃ ↥S := (S.orderIsoOfFin rfl).toEquiv
     let f : Fin S.card → Fin (m + k) := fun i => (S.orderIsoOfFin rfl i).1
-    let x : Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k :=
-      Combinatorics.VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv vac
-    ((-1 : ℂ) ^ S.card * vac.vertexWeight g) *
-      orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β
-        (VertexDiagram.orderedDataEquiv order vac) (σ ∘ f) =
-      ((-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i))) *
-        orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x
-          (fun i => σ (shuffle.slotEquiv (Sum.inr i))) := by
+    (ExternalInsertionWickDiagram.ofOrderedVacuum
+      (VertexDiagram.orderedDataEquiv order vac)).dysonFixedTimeAmplitude
+        ε β g (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) =
+    (ExternalInsertionWickDiagram.ofOrderedVacuum
+      (VertexDiagram.orderedDataEquiv shuffle.sdiffLeftSlotsOrderEquiv vac)).dysonFixedTimeAmplitude
+        ε β g (Fin.elim0 : Fin 0 → ℝ) (fun i => σ (shuffle.slotEquiv (Sum.inr i))) := by
   dsimp only
-  have h := quarticVacuumDysonFactor_orderIsoOfFin ε β g
+  have h := zeroExternalDysonFactor_orderIsoOfFin ε β g
     ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots)
     shuffle.card_sdiff_leftSlots vac σ
   have htime :
       (fun i : Fin k =>
-          σ (((((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots).orderIsoOfFin
-            shuffle.card_sdiff_leftSlots) i).1)) =
-        (fun i : Fin k => σ (shuffle.slotEquiv (Sum.inr i))) := by
+        σ (((((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots).orderIsoOfFin
+          shuffle.card_sdiff_leftSlots) i).1)) =
+      (fun i : Fin k => σ (shuffle.slotEquiv (Sum.inr i))) := by
     funext i
     exact congrArg σ (shuffle.sdiffLeftSlots_orderEmbOfFin i)
   rw [htime] at h
   exact h
-
 
 /-- Changing the chosen proof of the left-support cardinality does not change the
 standalone Dyson amplitude or its inherited time coordinates. -/
@@ -134,7 +121,7 @@ theorem externalInsertionSupportDysonFactor_eq_shuffleStandardizedData
 integral, with the vacuum factor evaluated at correctly oriented pair endpoints.
 This is the bridge from fixed-support integration to the shuffle sum. -/
 theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
+    (ε : Mode → ℝ) (β : ℝ)
     (g : QuarticVertexLabel Mode → ℂ)
     {E m k : ℕ} (shuffle : SlotShuffle m k)
     (q : {ext : ExternalInsertionDiagram
@@ -151,8 +138,8 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
       intervalIntegral.orderedSimplexIntegral (m + k) β
         (shuffle.integrand
           (fun σ => ExternalInsertionWickDiagram.dysonFixedTimeAmplitude q.1.1 ε β g externalTime σ)
-          (fun σ => (-1 : ℂ) ^ k * (∏ i : Fin k, g (q.2.1 i)) *
-            orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β q.2 σ)) := by
+          (fun σ => (ExternalInsertionWickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude
+            ε β g (Fin.elim0 : Fin 0 → ℝ) σ)) := by
   classical
   dsimp only
   let p := (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
@@ -166,19 +153,14 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
   rw [← ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude
     (ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ shuffle.leftSlots) p.1.1 p.2)
     ε β g externalTime]
-  apply intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti (m + k) β hβ
-  intro σ hσ _
-  let S := (Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots
-  let f : Fin S.card → Fin (m + k) := fun i => (S.orderIsoOfFin rfl i).1
-  have hanti : StrictAnti (σ ∘ f) := by
-    intro a b hab
-    exact hσ ((S.orderIsoOfFin rfl).strictMono hab)
-  have hsplit := externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_vacuum
-    ε β g shuffle.leftSlots p.1.1 p.2 externalTime σ hanti
+  apply intervalIntegral.orderedSimplexIntegral_congr
+  intro σ
+  have hsplit := externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
+    ε β g shuffle.leftSlots p.1.1 p.2 externalTime σ
   rw [hsplit]
   have hext := externalInsertionSupportDysonFactor_eq_shuffleStandardizedData
     ε β g shuffle p.1 externalTime σ
-  have hvac := externalInsertionVacuumDysonFactor_eq_shuffleOrderedData
+  have hvac := externalInsertionVacuumDysonFactor_eq_shuffleZeroExternal
     ε β g shuffle p.2 σ
   have hp :
       (ExternalInsertionDiagram.standardizedSupportFiberDataEquiv
@@ -194,49 +176,6 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
     congrArg Prod.snd hp
   dsimp only [SlotShuffle.integrand]
   rw [hext, hvac, hpExt, hpVac]
-
-/-- Summing the binary ordered-simplex shuffles of one arbitrary-external Dyson integrand and
-one fixed-order vacuum diagram gives the product of their independent Dyson contributions. -/
-theorem sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
-    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
-    {E m k : ℕ} (externalTime : Fin (2 * E) → ℝ)
-    (ext : ExternalInsertionWickDiagram Mode E m)
-    (x : Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k) :
-    (∑ shuffle : SlotShuffle m k,
-      intervalIntegral.orderedSimplexIntegral (m + k) β
-        (shuffle.integrand
-          (fun σ => ext.dysonFixedTimeAmplitude ε β g externalTime σ)
-          (orderedVacuumDysonIntegrand Common.quarticLocalLeg ε β g x))) =
-      ext.dysonAmplitude ε β g externalTime *
-        ((-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-          intervalIntegral.orderedSimplexIntegral k β
-            (fun σ => orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ)) := by
-  have hext :
-      intervalIntegral.MeasurableLocallyBounded
-        (fun σ : Fin m → ℝ => ext.dysonFixedTimeAmplitude ε β g externalTime σ) :=
-    ext.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime
-  have hvac :
-      intervalIntegral.MeasurableLocallyBounded
-        (fun σ : Fin k → ℝ =>
-          (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-            orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ) :=
-    (intervalIntegral.measurableLocallyBounded_const
-      ((-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)))).mul
-      (intervalIntegral.Continuous.measurableLocallyBounded
-        (continuous_orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x))
-  calc
-    _ = intervalIntegral.orderedSimplexIntegral m β
-          (fun σ => ext.dysonFixedTimeAmplitude ε β g externalTime σ) *
-        intervalIntegral.orderedSimplexIntegral k β
-          (orderedVacuumDysonIntegrand Common.quarticLocalLeg ε β g x) :=
-      SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
-        m k β
-        (fun σ => ext.dysonFixedTimeAmplitude ε β g externalTime σ)
-        (orderedVacuumDysonIntegrand Common.quarticLocalLeg ε β g x) hext hvac
-    _ = _ := by
-      unfold orderedVacuumDysonIntegrand
-      rw [ext.orderedSimplexIntegral_dysonFixedTimeAmplitude ε β g externalTime,
-        intervalIntegral.orderedSimplexIntegral_smul]
 
 end Fermionic
 end SecondQuantization

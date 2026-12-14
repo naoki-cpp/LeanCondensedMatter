@@ -327,8 +327,9 @@ and support-fiber equivalence and sums. The inverse proofs and graph-sum isomorp
 internal to the decomposition.
 `Core.SlotCongr` owns vacuum-free and fixed-partition relabeling and increasing slot
 standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
-The fermionic amplitude factorization reindexes the dependent split into mixed-time positions
-and lexicographic vacuum legs internally. Its proof uses the general even-fiber sum lemma,
+The fermionic amplitude factorization reindexes both sectors into their standalone mixed-time
+positions. The vacuum factor is a zero-external Wick diagram; the ordered vacuum integrand is
+recovered at the coefficient-comparison boundary. Its proof uses the general even-fiber sum lemma,
 order-preserving mixed-position embeddings, and `PairingOn.ofSplit_reindex`.
 The mixed atomic sign depends only on external times.
 
