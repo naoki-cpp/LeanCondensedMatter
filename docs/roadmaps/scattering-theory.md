@@ -28,27 +28,27 @@ Transport lifetime and single-particle lifetime remain distinct quantities.
 
 ## Static eigenstate reduction
 
-The free phase law now lives with individual energy eigenvectors in Dynamics.Eigenstate;
-it requires neither a complete basis nor an equilibrium probability distribution. The
-Lehmann calculation consumes this same law instead of keeping a separate basis-only proof.
+The free phase law in `Dynamics.Eigenstate` requires neither a complete basis nor
+an equilibrium probability distribution. For a static bounded perturbation and
+ΔE = E_f − E_i, the first Dyson matrix element in the interaction picture is
+−(i/ℏ) V_fi times the integral of exp(i ΔE s/ℏ) from 0 to t.
+`OscillatoryIntegral.norm_timeIntegral_sq` uses Mathlib’s unnormalized `Real.sinc`,
+so `norm_staticTransitionFirstVariation_sq` gives a single finite-time kernel:
 
-For a static bounded perturbation and ΔE = E_f - E_i, StaticTransition derives the first
-Dyson matrix element as -(i/ℏ) times the integral of exp(i ΔE s/ℏ) times V_fi.
-Analysis.Fourier.OscillatoryIntegral owns the actual finite-time integral and its squared norm.
-Consequently the squared first variation is
+    |V_fi|² t²/ℏ² · sinc²(ΔE t/(2ℏ)).
 
-    4 |V_fi|² sin²(ΔE t/(2ℏ)) / ΔE²     for ΔE ≠ 0,
-    |V_fi|² t²/ℏ²                       for ΔE = 0.
-
-The exact finite-time weak-coupling transition-weight limit is connected to this kernel.
-A squared amplitude is a physical probability for normalized states and unitary dynamics;
-the latter follows from the existing continuous Hermitian bounded-perturbation construction.
+This is the continuous extension of one summand in [Zhang and Liu, §2, Eqs. (7)–(8)](https://arxiv.org/pdf/1604.06916#page=3).
+For ΔE ≠ 0 it equals 4 |V_fi|² sin²(ΔE t/(2ℏ)) / ΔE². At resonance it equals
+|V_fi|² t²/ℏ² because sinc(0) = 1, not because a zero denominator can be canceled.
+For orthogonal initial and final states, the kernel is the coefficient of λ² in the exact
+finite-time transition weight. Its probability interpretation requires normalized states and
+unitary dynamics, not merely the existence of this coefficient.
 No long-time transition rate is asserted, especially not for a finite discrete spectrum.
 
 ## Next mathematical and physical steps
 
-1. Prove the approximate-identity limit of the positive finite-time kernel against an explicit
-   final-energy density or test function. A finite collection of discrete levels alone does not
+1. Prove the unit-mass identity needed by `tendsto_scaled_spectralProfile_of_mass`
+   and connect its approximate-identity limit to a final-energy density. Discrete levels alone do not
    yield a universal delta-function transition rate. Keep weak-coupling, long-time, and
    continuum limits distinct; state any order of limits and uniform estimates.
 2. Connect the resulting integrated golden-rule rate to the on-shell imaginary part of a

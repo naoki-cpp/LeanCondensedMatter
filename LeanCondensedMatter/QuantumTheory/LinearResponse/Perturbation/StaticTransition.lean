@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TransitionProbability
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Tactic.FieldSimp
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -10,8 +10,8 @@ set_option linter.style.header false
 /-! # Static perturbations between energy eigenvectors
 
 The actual operator Dyson variation reduces to the oscillatory phase integral using two
-free eigenvector equations. Its squared weight is the finite-time sine kernel off resonance
-and grows as t² at resonance. All statements are at fixed finite time; no golden-rule
+free eigenvector equations. A single sinc-squared kernel includes the resonant t² growth.
+All statements are at fixed finite time; no golden-rule
 long-time limit or continuum density of states is asserted.
 -/
 namespace QuantumTheory.LinearResponse
@@ -54,47 +54,22 @@ theorem staticTransitionFirstVariation_eq_timeIntegral
   rw [intervalIntegral.integral_mul_const, ← mul_assoc]
   rfl
 
-/-- Off resonance the squared first-order transition amplitude has the finite-time sine form.
-This algebraic identity requires only a bounded perturbation, not self-adjointness.
-For a physical transition probability, normalized states and unitary exact evolution
-must be supplied separately. -/
-theorem norm_staticTransitionFirstVariation_sq_of_ne
+/-- The squared first variation uses the continuous sinc kernel, including at zero gap.
+The identity needs neither normalized states nor a self-adjoint perturbation. -/
+theorem norm_staticTransitionFirstVariation_sq
     (initial final : H) (energyInitial energyFinal : ℝ)
     (hinitial : system.hamiltonian.1 initial = (energyInitial : ℂ) • initial)
     (hfinal : system.hamiltonian.1 final = (energyFinal : ℂ) • final)
-    (hgap : energyFinal - energyInitial ≠ 0) (V : H →L[ℂ] H) (time : ℝ) :
-    ‖inner ℂ final
-        (timeDependentPropagatorFirstVariation (freePropagatorGroup system) system.hbar
-          (fun _ => V) time initial)‖ ^ 2 =
-      4 * ‖inner ℂ final (V initial)‖ ^ 2 *
-        Real.sin (((energyFinal - energyInitial) / system.hbar) * time / 2) ^ 2 /
-          (energyFinal - energyInitial) ^ 2 := by
-  have hhbar : system.hbar ≠ 0 := ne_of_gt system.hbar_pos
-  have hfrequency := div_ne_zero hgap hhbar
-  rw [staticTransitionFirstVariation_eq_timeIntegral system initial final
-    energyInitial energyFinal hinitial hfinal V time]
-  simp only [norm_mul, norm_neg, norm_div, Complex.norm_I, Complex.norm_real,
-    Real.norm_eq_abs, mul_pow, div_pow, one_pow, sq_abs]
-  rw [OscillatoryIntegral.norm_timeIntegral_sq _ _ hfrequency]
-  field_simp [hhbar, hgap]
-
-/-- At resonance the squared first-order transition amplitude grows quadratically in time.
-This describes the first variation at fixed finite time, not an exact probability
-growth law for arbitrarily long times. -/
-theorem norm_staticTransitionFirstVariation_sq_resonant
-    (initial final : H) (energy : ℝ)
-    (hinitial : system.hamiltonian.1 initial = (energy : ℂ) • initial)
-    (hfinal : system.hamiltonian.1 final = (energy : ℂ) • final)
     (V : H →L[ℂ] H) (time : ℝ) :
     ‖inner ℂ final
         (timeDependentPropagatorFirstVariation (freePropagatorGroup system) system.hbar
           (fun _ => V) time initial)‖ ^ 2 =
-      ‖inner ℂ final (V initial)‖ ^ 2 * time ^ 2 / system.hbar ^ 2 := by
+      (‖inner ℂ final (V initial)‖ ^ 2 / system.hbar ^ 2) *
+        (time ^ 2 * Real.sinc (((energyFinal - energyInitial) / system.hbar) * time / 2) ^ 2) := by
   rw [staticTransitionFirstVariation_eq_timeIntegral system initial final
-    energy energy hinitial hfinal V time]
-  simp only [sub_self, zero_div, OscillatoryIntegral.timeIntegral_zero, norm_mul,
-    norm_neg, norm_div, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
-    mul_pow, div_pow, one_pow, sq_abs]
+    energyInitial energyFinal hinitial hfinal V time]
+  simp only [norm_mul, norm_neg, norm_div, Complex.norm_I, Complex.norm_real,
+    Real.norm_eq_abs, mul_pow, div_pow, one_pow, sq_abs, OscillatoryIntegral.norm_timeIntegral_sq]
   ring
 
 /-- The finite-time kernel controls the leading squared amplitude of the exact Dyson
@@ -117,23 +92,11 @@ theorem tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors
   have hbound : ∀ s ∈ Icc (0 : ℝ) time,
       ‖timeDependentInteractionPerturbation (freePropagatorGroup system) (fun _ => V) s‖ ≤ ‖V‖ := by
     exact fun s _ => (norm_heisenbergEvolution (freePropagatorGroup system) V s).le
-  have hlimit := tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
+  rw [OscillatoryIntegral.norm_timeIntegral_sq, ← norm_staticTransitionFirstVariation_sq
+    system initial final energyInitial energyFinal hinitial hfinal V time]
+  exact tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
     (freePropagatorGroup system) system.hbar initial final horthogonal
     (norm_nonneg V) hbound ⟨htime, le_rfl⟩
-  rw [staticTransitionFirstVariation_eq_timeIntegral system initial final
-    energyInitial energyFinal hinitial hfinal V time] at hlimit
-  have hvalue :
-      (‖inner ℂ final (V initial)‖ ^ 2 / system.hbar ^ 2) *
-          ‖OscillatoryIntegral.timeIntegral
-            ((energyFinal - energyInitial) / system.hbar) time‖ ^ 2 =
-        ‖(-(Complex.I / (system.hbar : ℂ))) *
-          OscillatoryIntegral.timeIntegral ((energyFinal - energyInitial) / system.hbar) time *
-            inner ℂ final (V initial)‖ ^ 2 := by
-    simp only [norm_mul, norm_neg, norm_div, Complex.norm_I, Complex.norm_real,
-      Real.norm_eq_abs, mul_pow, div_pow, one_pow, sq_abs]
-    ring
-  rw [hvalue]
-  exact hlimit
 
 end
 end QuantumTheory.LinearResponse
