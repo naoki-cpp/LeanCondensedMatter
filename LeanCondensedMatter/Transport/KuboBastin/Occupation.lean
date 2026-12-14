@@ -19,8 +19,8 @@ finite spectral Kubo–Bastin response
   -> occupation-resolved vertex / ResponseChannel response.
 ```
 
-`EigenbasisOccupationInterpolation` supplies the continuous occupation and the fundamental-theorem
-boundary. Fermionic lattice currents, Peierls contacts, conductivity normalization, and directional
+`EigenbasisOccupationInterpolation` supplies continuity and an integrable right derivative on
+each transition interval. Fermionic lattice currents, Peierls contacts, conductivity normalization, and directional
 charge-current specializations remain downstream.
 
 The occupation-resolved response is distinct from the full-energy Bastin kernel and
@@ -39,26 +39,23 @@ noncomputable section
 variable {H ι : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (system : BoundedFreeSystem H)
-/-- A differentiable complex occupation function reproducing the discrete eigenbasis probabilities
-on every supplied energy eigenvalue. Thus equal energies must carry equal probabilities.
-The ordered difference follows the commutator in Watzenböck et al. (arXiv:2112.02903,
-Eqs. (9)–(11)); the differentiable interpolation is an additional hypothesis. -/
+/-- An interpolant of spectral probabilities, so equal energies have equal weights.
+The ordered difference follows Watzenböck et al. (arXiv:2112.02903, Eqs. (9)–(11));
+the interval regularity is additional, allowing continuous piecewise-linear interpolation. -/
 structure EigenbasisOccupationInterpolation
     (data : EnergyEigenbasisLehmannData system ι) where
-  /-- Occupation function on the energy axis. -/
   occupation : ℝ → ℂ
-  /-- The energy derivative of the occupation. -/
+  /-- Right derivative in the interior of each transition interval. -/
   occupationDerivative : ℝ → ℂ
-  /-- The continuous occupation reproduces every discrete spectral probability. -/
   occupation_matches_probability :
     ∀ i, occupation (data.energy i) = (data.probability i : ℂ)
-  /-- Pointwise derivative on the entire energy axis. -/
-  occupation_hasDerivAt :
-    ∀ energy, HasDerivAt occupation (occupationDerivative energy) energy
-  /-- The derivative is integrable on every oriented transition-energy interval. -/
+  occupation_continuousOn :
+    ∀ m n, ContinuousOn occupation (Set.uIcc (data.energy n) (data.energy m))
+  occupation_hasDeriv_right :
+    ∀ m n, ∀ E ∈ Set.uIoo (data.energy n) (data.energy m),
+      HasDerivWithinAt occupation (occupationDerivative E) (Set.Ioi E) E
   occupationDerivative_intervalIntegrable :
-    ∀ m n, IntervalIntegrable occupationDerivative volume
-      (data.energy n) (data.energy m)
+    ∀ m n, IntervalIntegrable occupationDerivative volume (data.energy n) (data.energy m)
 
 /-- The occupation difference of two energy eigenstates is the oriented integral of the
 occupation derivative between their energies. -/
@@ -71,10 +68,9 @@ theorem EigenbasisOccupationInterpolation.probability_sub_eq_integral
         interpolation.occupationDerivative energy := by
   rw [← interpolation.occupation_matches_probability m,
     ← interpolation.occupation_matches_probability n]
-  symm
-  exact intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun energy _ => interpolation.occupation_hasDerivAt energy)
-    (interpolation.occupationDerivative_intervalIntegrable m n)
+  exact (intervalIntegral.integral_eq_sub_of_hasDeriv_right
+    (interpolation.occupation_continuousOn m n) (interpolation.occupation_hasDeriv_right m n)
+    (interpolation.occupationDerivative_intervalIntegrable m n)).symm
 
 variable (data : EnergyEigenbasisLehmannData system ι)
 
