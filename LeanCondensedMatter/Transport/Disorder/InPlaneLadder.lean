@@ -2,7 +2,7 @@ import LeanCondensedMatter.Transport.Disorder.Ladder
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -36,20 +36,16 @@ def inPlaneIsotropicMatrix (rung : InPlaneCoefficientVector) : Matrix (Fin 2) (F
   !![rung 0, -(rung 1); rung 1, rung 0]
 
 @[simp] theorem inPlaneIsotropicMatrix_apply_x_x (rung : InPlaneCoefficientVector) :
-    inPlaneIsotropicMatrix rung 0 0 = rung 0 := by
-  simp [inPlaneIsotropicMatrix]
+    inPlaneIsotropicMatrix rung 0 0 = rung 0 := rfl
 
 @[simp] theorem inPlaneIsotropicMatrix_apply_x_y (rung : InPlaneCoefficientVector) :
-    inPlaneIsotropicMatrix rung 0 1 = -(rung 1) := by
-  simp [inPlaneIsotropicMatrix]
+    inPlaneIsotropicMatrix rung 0 1 = -(rung 1) := rfl
 
 @[simp] theorem inPlaneIsotropicMatrix_apply_y_x (rung : InPlaneCoefficientVector) :
-    inPlaneIsotropicMatrix rung 1 0 = rung 1 := by
-  simp [inPlaneIsotropicMatrix]
+    inPlaneIsotropicMatrix rung 1 0 = rung 1 := rfl
 
 @[simp] theorem inPlaneIsotropicMatrix_apply_y_y (rung : InPlaneCoefficientVector) :
-    inPlaneIsotropicMatrix rung 1 1 = rung 0 := by
-  simp [inPlaneIsotropicMatrix]
+    inPlaneIsotropicMatrix rung 1 1 = rung 0 := rfl
 
 /-- In-plane ladder action on the complete coefficient vector. -/
 def inPlaneLadderAction
@@ -72,12 +68,9 @@ theorem inPlaneLadderCLM_apply
 /-- The represented isotropic matrix depends continuously on the full coefficient vector. -/
 theorem continuous_inPlaneIsotropicMatrix :
     Continuous inPlaneIsotropicMatrix := by
-  refine continuous_matrix fun i j => ?_
-  fin_cases i <;> fin_cases j <;>
-    simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue,
-      inPlaneIsotropicMatrix_apply_x_x, inPlaneIsotropicMatrix_apply_x_y,
-      inPlaneIsotropicMatrix_apply_y_x, inPlaneIsotropicMatrix_apply_y_y] <;>
-    fun_prop
+  apply continuous_matrix
+  simp only [Fin.forall_fin_two]
+  exact ⟨⟨continuous_apply 0, (continuous_apply 1).neg⟩, ⟨continuous_apply 1, continuous_apply 0⟩⟩
 
 @[simp]
 theorem inPlaneLadderAction_apply_x
@@ -165,10 +158,10 @@ theorem tendsto_inPlaneLadderDeterminant
     (hrung : Tendsto rung l (nhds rung₀)) :
     Tendsto (fun a => inPlaneLadderDeterminant (rung a)) l
       (nhds (inPlaneLadderDeterminant rung₀)) := by
-  have hcoord := tendsto_pi_nhds.mp hrung
-  simpa only [inPlaneLadderDeterminant] using
-    (((tendsto_const_nhds : Tendsto (fun _ : ι => (1 : ℂ)) l (nhds 1)).sub
-      (hcoord 0)).pow 2).add ((hcoord 1).pow 2)
+  have hshift : Continuous inPlaneShiftMatrix :=
+    continuous_const.sub continuous_inPlaneIsotropicMatrix
+  simpa only [Function.comp_def, inPlaneShiftMatrix_det] using
+    (hshift.matrix_det.tendsto rung₀).comp hrung
 
 /-- First Cartesian basis vector as the bare source. -/
 def inPlaneLadderBareXSource : InPlaneCoefficientVector :=
@@ -182,12 +175,10 @@ def inPlaneLadderSolvedVector (rung : InPlaneCoefficientVector) : InPlaneCoeffic
 
 @[simp] theorem inPlaneLadderSolvedVector_apply_x (rung : InPlaneCoefficientVector) :
     inPlaneLadderSolvedVector rung 0 =
-      (1 - rung 0) / inPlaneLadderDeterminant rung := by
-  simp [inPlaneLadderSolvedVector, inPlaneCoefficientVector]
+      (1 - rung 0) / inPlaneLadderDeterminant rung := rfl
 
 @[simp] theorem inPlaneLadderSolvedVector_apply_y (rung : InPlaneCoefficientVector) :
-    inPlaneLadderSolvedVector rung 1 = rung 1 / inPlaneLadderDeterminant rung := by
-  simp [inPlaneLadderSolvedVector, inPlaneCoefficientVector]
+    inPlaneLadderSolvedVector rung 1 = rung 1 / inPlaneLadderDeterminant rung := rfl
 
 /-- Convergence of rung vectors propagates to the solved ladder vector whenever the limiting
 shifted-ladder determinant is nonzero. -/
@@ -200,11 +191,9 @@ theorem tendsto_inPlaneLadderSolvedVector
       (fun a => inPlaneLadderSolvedVector (rung a))
       l (nhds (inPlaneLadderSolvedVector rung₀)) := by
   have hcoord := tendsto_pi_nhds.mp hrung
-  have hOne : Tendsto (fun _ : ι => (1 : ℂ)) l (nhds 1) := tendsto_const_nhds
   have hdetLimit := tendsto_inPlaneLadderDeterminant hrung
-  refine tendsto_pi_nhds.mpr fun output => ?_
-  fin_cases output
-  · exact (hOne.sub (hcoord 0)).div hdetLimit hdet
+  refine tendsto_pi_nhds.mpr (Fin.forall_fin_two.mpr ⟨?_, ?_⟩)
+  · exact (tendsto_const_nhds.sub (hcoord 0)).div hdetLimit hdet
   · exact (hcoord 1).div hdetLimit hdet
 
 /-- The explicit coefficient vector solves the two-component ladder fixed-point equation. -/
