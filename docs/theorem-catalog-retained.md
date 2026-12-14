@@ -364,7 +364,7 @@ using a zero-consumer signal as grounds for changing its retention.
   `{cᵢ, cᵢ} = 0`.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_eq_sum_externalSupportFiber` — The finite diagram sum decomposes by the actual external-support slot fibers, with vacuum-free external pieces and complementary quartic vacuum pieces, for arbitrary external arity.
 - `SecondQuantization.Common.ExternalInsertionDiagram.sum_leftSlotSet_standardizedSupportFiber` — Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.
-- `SecondQuantization.Fermionic.externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal` — The full Dyson-signed amplitude factors into standalone external-support and zero-external diagrams at arbitrary times.
+- `SecondQuantization.Fermionic.externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal` — The full Dyson-signed amplitude factors into standalone external-support and zero-external diagrams at arbitrary times.
 - `LinearMap.bondOperator_swap` — canonical
   orientation-reversal law for the one-particle bond-current operator.
 - `LinearMap.lie_matrixUnit_self` —
@@ -386,7 +386,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LinearPMap.compOnNaturalDomain_apply` — Canonical evaluation rule for partial-map composition on its natural domain. The equation expresses the public composition API even when its proof is definitional.
 - `SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore` — Compatibility of completed bosonic annihilation with the finite-support algebraic core, an independent domain-and-operator bridge.
 - `SecondQuantization.Bosonic.completedCreate_comp_algebraicCore` — Compatibility of completed bosonic creation with the finite-support algebraic core; keep separate from annihilation because its weighted domain differs.
-- `SecondQuantization.Common.ExternalInsertionDiagram.hasNoVacuumComponent_externalBearingDiagram` — External-bearing restriction removes purely vacuum components without requiring different external insertions to be connected; it is the structural guarantee of the slot-split API.
 - `SecondQuantization.Common.continuousInteractionPicture_eq_conj` — Canonical conjugation formula connecting the interaction picture to transported continuous free evolution; it states the operator-level semantics of the construction.
 - `SecondQuantization.Common.continuousOperatorIntervalIntegral_eq` — Identifies the coefficientwise algebraic interval integral with the Bochner interval integral of its continuous-operator realization; this is a reusable analytic bridge.
 - `SecondQuantization.Common.hasFPowerSeriesAt_analyticDysonPartitionFunction` — The actual finite-configuration interacting Dyson partition function has the prescribed Taylor expansion at zero coupling, serving as a stable analytic endpoint for logarithmic derivatives.
@@ -533,11 +532,8 @@ using a zero-consumer signal as grounds for changing its retention.
 
 - `SecondQuantization.Common.ExternalInsertionDiagram.componentMixedPairEquiv_apply` — Canonical evaluation of the general component-local normalized-pair equivalence into the ambient mixed pairing.
 
-- `SecondQuantization.Common.ExternalInsertionDiagram.externalBearing_vacuum_reconstruction` — Canonical reconstruction of an external-insertion diagram from all externally supported components and the vacuum complement; also used in the external-support connectivity argument without imposing connectivity among external insertions.
-- `SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_vertexWeight` — Statistics-independent, commutative-monoid factorization of interaction-vertex weights across an external-insertion slot split; the Dyson-sign identity builds on this more general result.
-- `SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_externalLabel` — Reassembly preserves the external labels for arbitrary external arity.
-- `SecondQuantization.Common.ExternalInsertionDiagram.externalBearingDiagram_externalLabel` — Canonical external-bearing restriction preserves every external label.
-- `SecondQuantization.Common.ExternalInsertionDiagram.ofSlotSplit_pairing` — Canonical `@[simp]` computation rule exposing the binary pairing assembled by the external-insertion slot split, rather than a disposable proof-only forwarding lemma.
+- `SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight` — Statistics-independent, commutative-monoid factorization of interaction-vertex weights across the external and vacuum sectors; the Dyson-sign identity builds on this more general result.
+- `SecondQuantization.Common.ExternalInsertionDiagram.assembleExternalVacuum_pairing` — Canonical `@[simp]` computation rule exposing the binary pairing assembled from the external and vacuum sectors, rather than a disposable proof-only forwarding lemma.
 
 - `AddAction.exists_finite_orbit_representatives` — Finite orbit quotient implies a finite orbit-covering set without assuming a free action; the existence statement is strictly more general than the unique normal-form result.
 - `AddAction.exists_finite_orbit_normal_form` — Free additive actions with finite orbit quotient admit unique group-element/representative decompositions; this is the general mathematical endpoint for lattice/motif normal forms.

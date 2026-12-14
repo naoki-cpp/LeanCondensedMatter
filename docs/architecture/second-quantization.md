@@ -321,10 +321,8 @@ order for later sign-sensitive constructions. `ExternalInsertionDiagram.restrict
 combines that external-sector ordering with the extracted interaction sector and the
 partner-invariant restricted pairing to produce a standalone external-insertion diagram for any
 connected component.
-`Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition` owns the timeless
-slot partition in dependent vacuum-leg coordinates, diagram reassembly, external-support connectivity,
-and support-fiber equivalence and sums. The inverse proofs and graph-sum isomorphism are
-internal to the decomposition.
+`Common.Diagrammatics.ExternalInsertion.Components.SupportFiber` owns the external-support fiber equivalence, its complementary vertex/leg coordinates,
+and finite sums. Restriction, inverse proofs, and the graph-sum isomorphism are internal to the fiber.
 `Core.SlotCongr` owns vacuum-free and fixed-partition relabeling and increasing slot
 standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
 The fermionic amplitude factorization reindexes both sectors into their standalone mixed-time

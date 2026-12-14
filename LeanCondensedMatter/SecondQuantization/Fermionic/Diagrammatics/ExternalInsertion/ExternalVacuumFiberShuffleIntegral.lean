@@ -1,6 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.VacuumDecomposition
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.SupportFiber
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.Integral
@@ -147,15 +147,15 @@ theorem externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleInteg
   let d := (ExternalInsertionDiagram.externalSupportFiberEquiv
     (Finset.subset_univ shuffle.leftSlots)).symm p
   have hd :
-      d.1 = ExternalInsertionDiagram.ofSlotSplit
+      d.1 = ExternalInsertionDiagram.assembleExternalVacuum
         (Finset.subset_univ shuffle.leftSlots) p.1.1 p.2 := rfl
   rw [hd]
   rw [← ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude
-    (ExternalInsertionDiagram.ofSlotSplit (Finset.subset_univ shuffle.leftSlots) p.1.1 p.2)
+    (ExternalInsertionDiagram.assembleExternalVacuum (Finset.subset_univ shuffle.leftSlots) p.1.1 p.2)
     ε β g externalTime]
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro σ
-  have hsplit := externalInsertionOfSlotSplit_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
+  have hsplit := externalInsertionAssembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
     ε β g shuffle.leftSlots p.1.1 p.2 externalTime σ
   rw [hsplit]
   have hext := externalInsertionSupportDysonFactor_eq_shuffleStandardizedData
