@@ -29,13 +29,14 @@ noncomputable def regularizedTracedBastinResponseMatrix
   fun i j => regularizedTracedBastinEnergyIntegral hamiltonian (current i) (current j)
     broadening lowerEnergy upperEnergy occupation
 
-/-- The antisymmetric projection of the full response is the overlap-free sea integral.
-There is no integration-by-parts boundary assumption. -/
+/-- The antisymmetric projection gives the overlap-free sea integral (Bonbien–Manchon,
+arXiv:2005.04678, Eq. (10)). An integrable occupation, including a step, suffices:
+neither its derivative nor an integration-by-parts boundary term enters. -/
 theorem regularizedTracedBastinResponseMatrix_antisymm
     (hamiltonian : H →L[ℂ] H) (current : ι → H →L[ℂ] H)
     (broadening lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ)
     (hself : IsSelfAdjoint hamiltonian) (hη : 0 < broadening)
-    (hocc : ContinuousOn occupation (Set.uIcc lowerEnergy upperEnergy)) (i j : ι) :
+    (hocc : IntervalIntegrable occupation volume lowerEnergy upperEnergy) (i j : ι) :
     let M := regularizedTracedBastinResponseMatrix hamiltonian current broadening
       lowerEnergy upperEnergy occupation
     (M i j - M j i) / 2 =
@@ -50,23 +51,18 @@ theorem regularizedTracedBastinResponseMatrix_antisymm
     regularizedBastinTraceIntegrand hamiltonian (current k) (current l) energy broadening
   have hi (k l : ι) : IntervalIntegrable (fun energy => occupation energy * B k l energy)
       volume lowerEnergy upperEnergy :=
-    ContinuousOn.intervalIntegrable (hocc.mul
-      ((finiteDimensionalOperatorTrace (H := H)).continuous.comp
-        (continuous_regularizedBastinOperatorIntegrand_energy hamiltonian hself
-          (current k) (current l) broadening hη)).continuousOn)
+    hocc.mul_continuousOn ((finiteDimensionalOperatorTrace (H := H)).continuous.comp
+      (continuous_regularizedBastinOperatorIntegrand_energy hamiltonian hself
+        (current k) (current l) broadening hη)).continuousOn
   dsimp only [regularizedTracedBastinResponseMatrix, regularizedTracedBastinEnergyIntegral]
   change ((∫ energy in lowerEnergy..upperEnergy, occupation energy * B i j energy) -
     (∫ energy in lowerEnergy..upperEnergy, occupation energy * B j i energy)) / 2 = _
-  rw [← intervalIntegral.integral_sub (hi i j) (hi j i)]
-  rw [div_eq_mul_inv, mul_comm _ (2 : ℂ)⁻¹, ← intervalIntegral.integral_const_mul]
+  rw [← intervalIntegral.integral_sub (hi i j) (hi j i), div_eq_mul_inv,
+    ← intervalIntegral.integral_mul_const]
   apply intervalIntegral.integral_congr
   intro energy _
-  calc
-    _ = occupation energy * ((B i j energy - B j i energy) / 2) := by ring
-    _ = _ := by
-      exact congrArg (fun z : ℂ => occupation energy * z)
-        (regularizedBastinTraceIntegrand_antisymm hamiltonian (current i) (current j)
-          energy broadening)
+  dsimp only [B]
+  rw [← mul_sub, mul_assoc, ← div_eq_mul_inv, regularizedBastinTraceIntegrand_antisymm]
 
 /-- The symmetric projection of the full response is the overlap-free surface integral.
 The conventional II terms cancel and the symmetric I primitive is identified by cyclicity. -/
