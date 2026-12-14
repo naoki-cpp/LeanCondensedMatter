@@ -84,33 +84,26 @@ private noncomputable def externalInsertionMixedSupportLegEquiv
     ((externalInsertionSupportLegEquiv (E := E) (Finset.subset_univ T)).trans
       (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm)
 
-/-- The right mixed position is the increasing inclusion of a local vacuum leg. -/
-private theorem externalInsertionMixedSupportLegEquiv_right
+/-- The increasing vertex order of the vacuum complement gives the exact
+ambient mixed-time position of every ordered quartic vacuum leg. -/
+private theorem externalInsertionSupportLegEquiv_right_orderedMixedPosition
     {E N : ℕ} (T : Finset (Fin N))
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin N → ℝ)
-    (p : Fin (2 * (2 * ((Finset.univ : Finset (Fin N)) \ T).card))) :
+    (p : Lex (Σ _ : Fin ((Finset.univ : Finset (Fin N)) \ T).card, Fin 4)) :
     let S := (Finset.univ : Finset (Fin N)) \ T
-    let f : Fin S.card → Fin N := fun i => (S.orderIsoOfFin rfl i).1
-    externalInsertionMixedSupportLegEquiv T externalTime σ (Sum.inr p) =
+    let order : (Fin S.card ≃ ↥S) := (S.orderIsoOfFin rfl).toEquiv
+    let e := orderedQuarticVacuumMixedPositionEquiv (σ ∘ fun i : Fin S.card => (order i).1)
+    let splitting := externalInsertionMixedSupportLegEquiv T externalTime σ
+    splitting (Sum.inr (e p)) =
       externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-        (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E)) f
-          (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
-            (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) p)) := by
-  intro S f
-  let order := (S.orderIsoOfFin rfl).toEquiv
-  let e := orderedQuarticVacuumMixedPositionEquiv (σ ∘ f)
-  obtain ⟨q, rfl⟩ := e.surjective p
-  have hleg : externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
-      (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) (e q) =
-        orderedQuarticVacuumLegEquiv S.card q :=
-    externalInsertionMixedTimeOrderedAtomicLegEquiv_position
-      (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) (orderedQuarticVacuumLegEquiv S.card q)
-  rw [hleg]
+        (Sum.inr
+          (⟨(order p.1).1, Finset.mem_univ _⟩, p.2)) := by
+  intro S order e splitting
   apply (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).injective
   change (externalInsertionMixedTimeAmbientPositionEquiv externalTime σ)
     ((externalInsertionMixedTimeAmbientPositionEquiv externalTime σ).symm
       (externalInsertionSupportLegEquiv (E := E) (Finset.subset_univ T)
-        (Sum.inr ⟨order (e.symm (e q)).1, (e.symm (e q)).2⟩))) = _
+        (Sum.inr ⟨order (e.symm (e p)).1, (e.symm (e p)).2⟩))) = _
   rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply,
     externalInsertionSupportLegEquiv_right_interaction,
     externalInsertionMixedTimeAmbientPositionEquiv_legPosition]
@@ -149,16 +142,8 @@ private theorem externalInsertionMixedSupportLegEquiv_inversions_mod_two
       split (Sum.inr (e (toLex ⟨w, q⟩))) =
         externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
           (Sum.inr (⟨v, Finset.mem_univ v⟩, q)) :=
-    by
-      refine (externalInsertionMixedSupportLegEquiv_right T externalTime σ
-        (e (toLex ⟨w, q⟩))).trans ?_
-      exact congrArg
-        (fun a => externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
-          (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E))
-            (fun i : Fin S.card => ((S.orderIsoOfFin rfl) i).1) a))
-        (externalInsertionMixedTimeOrderedAtomicLegEquiv_position (E := 0)
-          (Fin.elim0 : Fin 0 → ℝ) (σ ∘ fun i : Fin S.card => ((S.orderIsoOfFin rfl) i).1)
-          (orderedQuarticVacuumLegEquiv S.card (toLex ⟨w, q⟩)))
+    externalInsertionSupportLegEquiv_right_orderedMixedPosition T externalTime σ
+      (toLex ⟨w, q⟩)
   have ha : externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ a =
       split (Sum.inl i) := atomic.symm_apply_apply _
   have hne (q : Fin 4) : a ≠ Sum.inr (⟨v, Finset.mem_univ v⟩, q) := by
@@ -397,7 +382,25 @@ private theorem externalInsertionAssembleExternalVacuum_mixedPairingEvaluation_e
   let rightKernel := externalInsertionMixedTimeOrderedAtomicPairValue ε β
     dVac.externalLabel (Fin.elim0 : Fin 0 → ℝ) dVac.vertexLabelSequence (σ ∘ f)
   have hleftPosition := externalInsertionMixedSupportLegEquiv_left T externalTime σ
-  have hrightPosition := externalInsertionMixedSupportLegEquiv_right T externalTime σ
+  let e := orderedQuarticVacuumMixedPositionEquiv (σ ∘ f)
+  have hrightPosition (p : R) :
+      mixedSplit (Sum.inr p) =
+        externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+          (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E)) f
+            (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0)
+              (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) p)) := by
+    obtain ⟨q, rfl⟩ := e.surjective p
+    rw [show mixedSplit (Sum.inr (e q)) =
+      externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+        (Sum.inr (⟨f q.1, Finset.mem_univ _⟩, q.2)) from
+          externalInsertionSupportLegEquiv_right_orderedMixedPosition T externalTime σ q]
+    change _ = externalInsertionMixedTimeOrderedAtomicLegPosition externalTime σ
+      (orderedExternalInsertionLegMap (Fin.elim0 : Fin 0 → Fin (2 * E)) f
+        (externalInsertionMixedTimeOrderedAtomicLegEquiv (E := 0) (Fin.elim0 : Fin 0 → ℝ)
+          (σ ∘ f) (externalInsertionMixedTimeOrderedAtomicLegPosition (E := 0)
+            (Fin.elim0 : Fin 0 → ℝ) (σ ∘ f) (orderedQuarticVacuumLegEquiv S.card q))))
+    rw [externalInsertionMixedTimeOrderedAtomicLegEquiv_position]
+    rfl
   have hleftMono : StrictMono (fun p : Fin (2 * (2 * T.card + E)) =>
       mixedSplit (Sum.inl p)) := by
     intro a b hab
