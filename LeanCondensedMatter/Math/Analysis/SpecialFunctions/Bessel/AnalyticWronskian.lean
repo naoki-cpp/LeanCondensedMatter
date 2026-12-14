@@ -64,13 +64,9 @@ theorem besselFormalJ0_coeff_succ (n : ℕ) :
     ((n + 1 : ℕ) : ℂ) ^ 2 *
       PowerSeries.coeff (n + 1) besselFormalJ0 =
         PowerSeries.coeff n besselFormalJ0 := by
-  rw [besselFormalJ0_coeff_eq_regularizedHGFun,
-    besselFormalJ0_coeff_eq_regularizedHGFun, pow_two, mul_assoc]
-  have h : ((n + 1 : ℕ) : ℂ) * Complex.regularizedHGFunCoeff 0 {(1 : ℂ)} (n + 1) =
-      Complex.regularizedHGFunCoeff 0 {(2 : ℂ)} n := by
-    simpa using BesselHypergeometric.regularizedHGFunCoeff_index_shift 0 n
-  rw [h]
-  simpa using BesselHypergeometric.regularizedHGFunCoeff_parameter_shift 0 n
+  simp only [besselFormalJ0, PowerSeries.coeff_mk, Nat.factorial_succ, Nat.cast_mul, mul_pow]
+  have hn : ((n + 1 : ℕ) : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+  rw [mul_inv, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero 2 hn), one_mul]
 
 private theorem harmonic_succ_complex (n : ℕ) :
     (harmonic (n + 1) : ℂ) =
@@ -217,13 +213,9 @@ theorem besselFormalH1_derivative_relation :
     simp only [map_sub, PowerSeries.coeff_succ_X_mul,
       PowerSeries.coeff_ofNat_mul, PowerSeries.coeff_derivative]
     simp only [PowerSeries.coeff_one, Nat.succ_ne_zero, ↓reduceIte, sub_zero]
-    calc
-      _ = 2 * ((n + 1 : ℕ) : ℂ) *
-            PowerSeries.coeff (n + 1) besselFormalH0 -
-          PowerSeries.coeff (n + 1) besselFormalJ0 := besselFormalH1_coeff n
-      _ = _ := by
-        simp only [Nat.cast_add, Nat.cast_one]
-        ring
+    rw [besselFormalH1_coeff]
+    push_cast
+    ring
 
 /-- Formal Wronskian identity for the factorial and harmonic coefficient sequences
 of J₀, Y₀ and Y₁, independent of analytic evaluation. -/
@@ -271,8 +263,6 @@ separate Cauchy-product theorem.
 namespace BesselFormal
 
 open BesselHypergeometric
-
-open BesselFormal
 
 noncomputable section
 
@@ -376,16 +366,6 @@ theorem summable_besselFormalH1_eval (z : ℂ) :
   simpa only [← besselY1HarmonicTerm_eq_formal] using
     (summable_besselY1HarmonicTerm z)
 
-end
-
-end BesselSecondKind
-
-namespace BesselSecondKind
-
-open BesselFormal
-
-noncomputable section
-
 open scoped PowerSeries
 
 /-- The missing harmonic identity for the *actual* Mathlib J₀/J₁ and
@@ -420,20 +400,8 @@ theorem besselY0Y1_harmonicIdentity (z : ℂ) :
   simp only [besselJZero_eq_formalTsum, besselJOne_eq_formalDerivativeTsum,
     besselY0HarmonicCorrection, besselY1HarmonicCorrection,
     besselY0HarmonicTerm_eq_formal, besselY1HarmonicTerm_eq_formal]
-  change PowerSeries.coefficientSum besselFormalJ0 x -
-      z * ((z / 2) * PowerSeries.coefficientSum (PowerSeries.derivative besselFormalJ0) x) *
-        PowerSeries.coefficientSum besselFormalH0 x +
-      (z ^ 2 / 4) * PowerSeries.coefficientSum besselFormalJ0 x *
-        PowerSeries.coefficientSum besselFormalH1 x = 1
-  calc
-    _ = PowerSeries.coefficientSum besselFormalJ0 x +
-        x * (2 * PowerSeries.coefficientSum (PowerSeries.derivative besselFormalJ0) x *
-          PowerSeries.coefficientSum besselFormalH0 x) -
-        x * (PowerSeries.coefficientSum besselFormalJ0 x *
-          PowerSeries.coefficientSum besselFormalH1 x) := by
-      dsimp only [x]
-      ring
-    _ = 1 := hEval.symm
+  dsimp only [x] at hEval
+  linear_combination -hEval
 
 /-- The actual convergent DLMF Y₀/Y₁ series satisfy the standard
 normalized J/Y Wronskian for every nonzero complex argument. -/

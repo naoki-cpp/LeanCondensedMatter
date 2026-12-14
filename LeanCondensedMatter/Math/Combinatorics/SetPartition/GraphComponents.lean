@@ -73,9 +73,8 @@ theorem reachable_iff_same_fiber
         (fun x => (e x).1) hAdj a b
         ((SimpleGraph.reachable_iff_reflTransGen _ _).mp h))
   · intro h
-    obtain ⟨⟨i, u⟩, ha⟩ := e.symm.surjective a
-    obtain ⟨⟨j, v⟩, hb⟩ := e.symm.surjective b
-    rw [← ha, ← hb] at h ⊢
+    obtain ⟨⟨i, u⟩, rfl⟩ := e.symm.surjective a
+    obtain ⟨⟨j, v⟩, rfl⟩ := e.symm.surjective b
     simp only [Equiv.apply_symm_apply] at h
     subst j
     exact hwithin i u v
@@ -179,14 +178,11 @@ theorem componentBlock_eq_of_reachable [Fintype V] (G : SimpleGraph V) {v w : V}
 /-- The graph induced on a finite connected-component block is connected. -/
 theorem connected_induce_componentBlock [Fintype V] (G : SimpleGraph V) (u : V) :
     (SimpleGraph.induce (↑(G.componentBlock u) : Set V) G).Connected := by
-  let C := G.connectedComponentMk u
-  have hC : C.supp = (↑(G.componentBlock u) : Set V) := by
+  have hC : (↑(G.componentBlock u) : Set V) = (G.connectedComponentMk u).supp := by
     ext v
-    change G.connectedComponentMk v = G.connectedComponentMk u ↔ v ∈ G.componentBlock u
-    rw [SimpleGraph.ConnectedComponent.eq]
-    exact (G.mem_componentBlock u v).symm
-  rw [← hC]
-  exact C.connected_toSimpleGraph
+    exact (G.mem_componentBlock u v).trans SimpleGraph.ConnectedComponent.eq.symm
+  rw [hC]
+  exact (G.connectedComponentMk u).connected_toSimpleGraph
 
 /-- A vertex belongs to a component part exactly when its component block is that part. -/
 theorem componentBlock_eq_iff_mem [Fintype V] (G : SimpleGraph V) {B : Finset V}
@@ -244,19 +240,16 @@ theorem mem_componentBlockOn (G : SimpleGraph ↥s) (v : ↥s) {x : α} :
     x ∈ G.componentBlockOn v ↔ ∃ hx : x ∈ s, G.Reachable ⟨x, hx⟩ v := by
   classical
   let emb : ↥s ↪ α := ⟨Subtype.val, Subtype.val_injective⟩
-  let B := G.componentBlock v
-  have hB : B.map emb ∈ G.componentPartitionOn.parts := by
-    change B.map emb ∈ G.componentPartition.parts.map (Finset.mapEmbedding emb).toEmbedding
-    exact Finset.mem_map.mpr ⟨B, G.componentBlock_mem_componentPartition v, rfl⟩
-  have hv : (v : α) ∈ B.map emb :=
+  have hB : (G.componentBlock v).map emb ∈ G.componentPartitionOn.parts :=
+    Finset.mem_map.mpr ⟨_, G.componentBlock_mem_componentPartition v, rfl⟩
+  have hv : (v : α) ∈ (G.componentBlock v).map emb :=
     Finset.mem_map.mpr ⟨v, G.self_mem_componentBlock v, rfl⟩
-  rw [componentBlockOn, G.componentPartitionOn.part_eq_of_mem hB hv]
+  rw [componentBlockOn, G.componentPartitionOn.part_eq_of_mem hB hv, Finset.mem_map]
   constructor
-  · intro hx
-    obtain ⟨w, hw, rfl⟩ := Finset.mem_map.mp hx
+  · rintro ⟨w, hw, rfl⟩
     exact ⟨w.2, (G.mem_componentBlock v w).1 hw⟩
   · rintro ⟨hx, hr⟩
-    exact Finset.mem_map.mpr ⟨⟨x, hx⟩, (G.mem_componentBlock v _).2 hr, rfl⟩
+    exact ⟨⟨x, hx⟩, (G.mem_componentBlock v _).2 hr, rfl⟩
 
 /-- Reachable subtype vertices determine the same ambient component block. -/
 theorem componentBlockOn_eq_of_reachable (G : SimpleGraph ↥s) {v w : ↥s}

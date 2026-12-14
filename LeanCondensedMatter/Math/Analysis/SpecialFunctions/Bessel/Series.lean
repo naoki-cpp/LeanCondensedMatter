@@ -178,40 +178,22 @@ theorem regularizedHGFun_zero_singleton_nat_hasDerivAt (k : ℕ) (w : ℂ) :
   let p := Complex.regularizedHGFunSeries 0 {((k + 1 : ℕ) : ℂ)}
   have hradius : ‖w‖ₑ < p.radius := by
     simp [p]
-  have hderivRadius : p.derivSeries.radius = ⊤ := by
-    apply top_unique
-    simpa [p] using p.radius_le_radius_derivSeries
   have hsummable : Summable (fun n : ℕ => p.derivSeries n (fun _ => w)) :=
-    p.derivSeries.summable (by simp [hderivRadius])
-  have hsum :
-      (p.derivSeries.sum w) (1 : ℂ) =
-        Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} w := by
-    calc
-      (p.derivSeries.sum w) (1 : ℂ) =
-          ∑' n : ℕ, (p.derivSeries n (fun _ => w)) (1 : ℂ) := by
-        exact tsum_apply hsummable 1
-      _ = ∑' n : ℕ,
-          (((n + 1 : ℕ) : ℂ) *
-            Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)} (n + 1)) * w ^ n := by
-        apply tsum_congr
-        intro n
-        simp only [FormalMultilinearSeries.apply_eq_pow_smul_coeff,
-          smul_apply, FormalMultilinearSeries.derivSeries_coeff_one,
-          smul_eq_mul, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
-        simp only [p, Complex.regularizedHGFunSeries_coeff, Nat.cast_add, Nat.cast_one]
-        ring_nf
-      _ = ∑' n : ℕ, Complex.regularizedHGFunCoeff 0 {((k + 2 : ℕ) : ℂ)} n * w ^ n := by
-        apply tsum_congr
-        intro n
-        rw [regularizedHGFunCoeff_index_shift]
-      _ = Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} w :=
-        (regularizedHGFun_zero_eq_tsum {((k + 2 : ℕ) : ℂ)} w).symm
-  have hderiv : HasDerivAt (Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)})
-      ((p.derivSeries.sum w) 1) w := by
-    change HasDerivAt p.sum ((p.derivSeries.sum w) 1) w
-    exact (p.hasFDerivAt_sum hradius).hasDerivAt
-  rw [hsum] at hderiv
-  exact hderiv
+    p.derivSeries.summable (by simpa using hradius.trans_le p.radius_le_radius_derivSeries)
+  have hsum : (p.derivSeries.sum w) (1 : ℂ) =
+      Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} w := by
+    refine (tsum_apply hsummable 1).trans ?_
+    rw [regularizedHGFun_zero_eq_tsum]
+    apply tsum_congr
+    intro n
+    rw [← regularizedHGFunCoeff_index_shift]
+    simp only [FormalMultilinearSeries.apply_eq_pow_smul_coeff,
+      smul_apply, FormalMultilinearSeries.derivSeries_coeff_one,
+      smul_eq_mul, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
+    simp only [p, Complex.regularizedHGFunSeries_coeff, Nat.cast_add, Nat.cast_one]
+    ring_nf
+  rw [← hsum]
+  exact (p.hasFDerivAt_sum hradius).hasDerivAt
 
 /-- Derivative of the complex Bessel function at every nonnegative integer order.
 The expression avoids division by the argument and is valid at zero. -/
@@ -235,29 +217,9 @@ theorem besselJ_nat_hasDerivAt (k : ℕ) (w : ℂ) :
     HasDerivAt.comp (h := fun t : ℂ => -(t / 2) ^ 2)
       (h₂ := Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)}) w
       (regularizedHGFun_zero_singleton_nat_hasDerivAt k (-(w / 2) ^ 2)) harg
-  let H : ℂ → ℂ := fun t =>
-    Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)} (-(t / 2) ^ 2)
-  let Hnext : ℂ := Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} (-(w / 2) ^ 2)
-  let P : ℂ → ℂ := fun t => (t / 2) ^ k
-  let D : ℂ := (k : ℂ) * (w / 2) ^ (k - 1) * (1 / 2 : ℂ)
-  have hfun : Complex.besselJ (k : ℂ) = fun t => P t * H t :=
-    funext (besselJ_nat_eq k)
-  have hnext : Complex.besselJ ((k + 1 : ℕ) : ℂ) w = P w * (w / 2) * Hnext := by
-    rw [besselJ_nat_eq (k + 1) w, pow_succ]
-  have hvalue : D * H w + P w * (Hnext * (-(w / 2))) =
-      D * H w - Complex.besselJ ((k + 1 : ℕ) : ℂ) w := by
-    rw [hnext]
-    generalize H w = a
-    generalize Hnext = b
-    generalize P w = c
-    ring
-  have hprod : HasDerivAt (fun t => P t * H t)
-      (D * H w + P w * (Hnext * (-(w / 2)))) w := by
-    exact HasDerivAt.mul (c := P) (d := H) hp hh
-  rw [hvalue] at hprod
-  rw [hfun]
-  exact hprod
-
+  rw [funext (besselJ_nat_eq k), besselJ_nat_eq (k + 1), pow_succ]
+  convert hp.mul hh using 1
+  ring_nf
 
 /-- Natural-order Bessel functions take real values on the real axis. -/
 theorem besselJ_nat_ofReal_re (k : ℕ) (r : ℝ) :
