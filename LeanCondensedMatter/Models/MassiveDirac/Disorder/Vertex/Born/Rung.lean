@@ -153,22 +153,14 @@ private theorem continuumBornRetardedAdvancedPauliXAngularCoefficient_eq_inverse
           .retarded v m p 0 probeEnergy disorderStrength hbar)⁻¹ *
         (continuumBornPauliGreenDenominator
           .advanced v m p 0 probeEnergy disorderStrength hbar)⁻¹ := by
-  have hI : Complex.I ^ 2 = (-1 : ℂ) := by
-    rw [pow_two, Complex.I_mul_I]
-  fin_cases output
-  · unfold continuumBornRetardedAdvancedPauliXAngularCoefficient
-      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient pauliSandwichInPlaneCoefficients
-    unfold continuumBornPauliGreenScalarCoefficient continuumBornPauliGreenPauliCoefficient
-    simp [InternalSpace.pauliAxisComponent, continuumBornEffectiveEnergy, continuumBornEffectiveMass]
-    ring_nf
-    simp [hI]
-    ring
-  · unfold continuumBornRetardedAdvancedPauliXAngularCoefficient
-      continuumBornRetardedAdvancedPauliXAngularNumerator pauliRungAngularCoefficient pauliSandwichInPlaneCoefficients
-    unfold continuumBornPauliGreenScalarCoefficient continuumBornPauliGreenPauliCoefficient
-    simp [InternalSpace.pauliAxisComponent, continuumBornEffectiveEnergy, continuumBornEffectiveMass]
-    ring_nf
-    simp [hI]
+  fin_cases output <;>
+    simp [continuumBornRetardedAdvancedPauliXAngularCoefficient,
+      continuumBornRetardedAdvancedPauliXAngularNumerator, pauliRungAngularCoefficient,
+      pauliSandwichInPlaneCoefficients, continuumBornPauliGreenScalarCoefficient,
+      continuumBornPauliGreenPauliCoefficient, InternalSpace.pauliAxisComponent,
+      continuumBornEffectiveEnergy, continuumBornEffectiveMass] <;>
+    ring_nf <;> simp [Complex.I_sq]
+  ring
 
 /-- Radial Green-product integrand in the selected output direction after angular reduction,
 including only the polar Jacobian `p dp`. -/
@@ -293,25 +285,17 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
     continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
     continuumBornRetardedAdvancedPauliXAngularNumerator
   simp only [Matrix.cons_val_zero]
-  rw [show
-      (fun p : ℝ =>
-        weightedMomentumMeasurePrefactor disorderStrength hbar * p *
-          (2 * Real.pi *
-            (1 + continuumBornDampingScale v disorderStrength hbar ^ 2) *
-            (probeEnergy ^ 2 - m ^ 2)) *
-          (continuumBornRADenominatorProduct
-            v m p probeEnergy disorderStrength hbar)⁻¹) =
-      (fun p : ℝ =>
-        (weightedMomentumMeasurePrefactor disorderStrength hbar *
-          2 * Real.pi *
-          (1 + continuumBornDampingScale v disorderStrength hbar ^ 2) *
-          (probeEnergy ^ 2 - m ^ 2)) *
-          (p / continuumBornRADenominatorProduct
-            v m p probeEnergy disorderStrength hbar)) by
-    funext p
-    rw [div_eq_mul_inv]
-    ring]
-  rw [intervalIntegral.integral_const_mul]
+  let C := weightedMomentumMeasurePrefactor disorderStrength hbar *
+    (2 * Real.pi * (1 + continuumBornDampingScale v disorderStrength hbar ^ 2) *
+      (probeEnergy ^ 2 - m ^ 2))
+  trans C * ∫ p in (0 : ℝ)..pMax,
+    p / continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar
+  · rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro p _
+    dsimp [C]
+    ring
+  dsimp [C]
   rw [show
       (∫ p in (0 : ℝ)..pMax,
         p / continuumBornRADenominatorProduct
