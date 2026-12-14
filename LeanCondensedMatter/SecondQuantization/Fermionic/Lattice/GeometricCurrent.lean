@@ -30,7 +30,8 @@ the explicit current derivative, so the geometric contact operator is
 C_direction = 1/2 ∑ₓ ∑ᵧ w_xy² C_xy.
 ```
 
-The mixed contact is defined by the double position commutator. Its bond-sum identity
+The mixed contact is the same directional current map applied to the negative source current,
+then lifted once to Fock space. Its bond-sum identity
 supports the Peierls derivative and geometric covariance proofs. No frequency, adiabatic,
 thermodynamic, or DC limits are taken.
 -/
@@ -66,9 +67,8 @@ variable [LinearOrder Site] [Fintype Site]
 noncomputable def boundedDirectionalCurrent
     (geometry : Site → E) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     (E →ₗ[ℝ] ℝ) →ₗ[ℝ] (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) :=
-  ((QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
-    (boundedOneBodyOperator (Site := Site)).toLinearMap).restrictScalars ℝ).comp
-    ((LieAlgebra.ad ℝ _ K).comp (SiteGeometry.directionalPosition geometry))
+  ((boundedOneBodyOperator (Site := Site)).toLinearMap.restrictScalars ℝ).comp
+    (LinearMap.oneParticleDirectionalCurrent geometry ℏ q K)
 
 /-- The position-derived current agrees with the geometric bond sum,
 including the half factor for opposite orientations. -/
@@ -82,8 +82,9 @@ theorem boundedDirectionalCurrent_eq_bondSum
   have h := congrArg D (K.oneParticleTestCurrent_eq_bondSum
     (fun x => (direction (geometry x) : ℂ)) ℏ q)
   simp only [map_smul, map_sum, ← Complex.ofReal_sub] at h
-  change QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
-    D ⁅K, Finsupp.diagonalOperator (fun x => (direction (geometry x) : ℂ))⁆ = _
+  change D (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
+    ⁅K, Finsupp.diagonalOperator (fun x => (direction (geometry x) : ℂ))⁆) = _
+  rw [map_smul]
   simpa only [SiteGeometry.bondCoordinate, map_sub, D, LieHom.coe_toLinearMap,
     boundedBondCurrent] using h
 
@@ -93,11 +94,9 @@ noncomputable def boundedMixedDirectionalContact
     (geometry : Site → E) (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     (E →ₗ[ℝ] ℝ) →ₗ[ℝ] (E →ₗ[ℝ] ℝ) →ₗ[ℝ]
       (Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site)) :=
-  let ad := (LieAlgebra.ad ℝ ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))).toLinearMap
-  ((ad.compl₁₂ ((ad K).comp (SiteGeometry.directionalPosition geometry))
-    (SiteGeometry.directionalPosition geometry)).flip).compr₂
-    (((-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ^ 2) •
-      (boundedOneBodyOperator (Site := Site)).toLinearMap).restrictScalars ℝ)
+  let J := LinearMap.oneParticleDirectionalCurrent geometry ℏ q
+  ((J.compl₁₂ (-(J K)) LinearMap.id).flip).compr₂
+    ((boundedOneBodyOperator (Site := Site)).toLinearMap.restrictScalars ℝ)
 
 /-- The double-commutator contact agrees with the mixed geometric bond sum,
 including both bond orientations. -/
@@ -113,12 +112,13 @@ theorem boundedMixedDirectionalContact_eq_bondSum
     (fun x => (measured (geometry x) : ℂ))
     (fun x => (source (geometry x) : ℂ)) ℏ q)
   simp only [map_smul, map_sum, ← Complex.ofReal_sub] at h
-  change (-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q) ^ 2) •
-    D ⁅⁅K, Finsupp.diagonalOperator
-      (fun x => (source (geometry x) : ℂ))⁆,
-      Finsupp.diagonalOperator (fun x => (measured (geometry x) : ℂ))⁆ = _
-  simpa only [SiteGeometry.bondCoordinate,
-    map_sub, D, LieHom.coe_toLinearMap, boundedBondContact] using h
+  let c := QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q
+  change D (c • ⁅-(c • ⁅K, Finsupp.diagonalOperator
+    (fun x => (source (geometry x) : ℂ))⁆),
+    Finsupp.diagonalOperator (fun x => (measured (geometry x) : ℂ))⁆) = _
+  simp only [neg_lie, smul_lie, smul_neg, map_neg, map_smul, smul_smul]
+  simpa only [c, pow_two, neg_smul, SiteGeometry.bondCoordinate, map_sub,
+    D, LieHom.coe_toLinearMap, boundedBondContact] using h
 
 /-- Mixed Peierls contacts are symmetric in their geometric directions. -/
 theorem boundedMixedDirectionalContact_swap
@@ -272,8 +272,8 @@ theorem hasAlgebraicDerivAt_boundedDirectionalPeierlsHamiltonian_zero
   let f : Site → ℂ := fun x => (direction (geometry x) : ℂ)
   have h := (K.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero f ℏ q).map D
   change HasAlgebraicDerivAt (fun A => D (K.peierlsDiagonalHamiltonian f ℏ q A))
-    (-(QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • D ⁅K, Finsupp.diagonalOperator f⁆)) 0
-  simpa only [map_smul, neg_smul, map_neg] using h
+    (-D (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q • ⁅K, Finsupp.diagonalOperator f⁆)) 0
+  simpa only [neg_smul, map_neg] using h
 
 /-- Differentiating a measured current along an independent Peierls source gives the mixed contact. -/
 theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
@@ -286,10 +286,10 @@ theorem hasAlgebraicDerivAt_boundedMixedDirectionalPeierlsCurrent_zero
   let f : Site → ℂ := fun x => (source (geometry x) : ℂ)
   let X := SiteGeometry.directionalPosition geometry measured
   let c := QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q
-  have h := (((K.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero f ℏ q).lie_const X).map D).const_smul c
-  change HasAlgebraicDerivAt (fun A => c • D ⁅K.peierlsDiagonalHamiltonian f ℏ q A, X⁆)
-    ((-c ^ 2) • D ⁅⁅K, Finsupp.diagonalOperator f⁆, X⁆) 0
-  simpa only [smul_lie, map_smul, smul_smul, mul_neg, pow_two] using h
+  have h := (((K.hasAlgebraicDerivAt_peierlsDiagonalHamiltonian_zero f ℏ q).lie_const X).const_smul c).map D
+  change HasAlgebraicDerivAt (fun A => D (c • ⁅K.peierlsDiagonalHamiltonian f ℏ q A, X⁆))
+    (D (c • ⁅-(c • ⁅K, Finsupp.diagonalOperator f⁆), X⁆)) 0
+  simpa only [neg_smul] using h
 
 end
 end Lattice
