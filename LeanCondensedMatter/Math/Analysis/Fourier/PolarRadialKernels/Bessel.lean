@@ -197,34 +197,13 @@ theorem polarFourierZerothAngularKernel_eq_tsum_moments (z : ℝ) :
   rw [polarFourierZerothAngularKernel_eq_tsum_exp_integrals]
   congr 1
   funext n
-  have hcos :
-      (∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (((Real.cos θ : ℝ) : ℂ) ^ n)) =
-        (fullAngleCosineMoment n : ℂ) := by
-    simp only [← Complex.ofReal_pow, intervalIntegral.integral_ofReal,
-      fullAngleCosineMoment]
-  have hterm (θ : ℝ) :
-      (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))) ^ n /
-          (Nat.factorial n : ℂ) =
-        ((Complex.I * (z : ℂ)) ^ n / (Nat.factorial n : ℂ)) *
-          (((Real.cos θ : ℝ) : ℂ) ^ n) := by
-    rw [Complex.ofReal_mul, ← mul_assoc, mul_pow]
-    ring
-  calc
-    (∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (Complex.I * (((z * Real.cos θ : ℝ) : ℂ))) ^ n /
-          (Nat.factorial n : ℂ)) =
-      ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        ((Complex.I * (z : ℂ)) ^ n / (Nat.factorial n : ℂ)) *
-          (((Real.cos θ : ℝ) : ℂ) ^ n) := by
-      apply intervalIntegral.integral_congr
-      intro θ _
-      exact hterm θ
-    _ = ((Complex.I * (z : ℂ)) ^ n / (Nat.factorial n : ℂ)) *
-        (∫ θ in (0 : ℝ)..(2 * Real.pi),
-          (((Real.cos θ : ℝ) : ℂ) ^ n)) := by
-      rw [intervalIntegral.integral_const_mul]
-    _ = _ := by rw [hcos]
+  unfold fullAngleCosineMoment
+  rw [← intervalIntegral.integral_ofReal, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro θ _
+  dsimp only
+  rw [Complex.ofReal_mul, Complex.ofReal_pow, ← mul_assoc, mul_pow]
+  ring
 
 /-- The moment expansion of the full-angle Fourier kernel is absolutely summable. -/
 theorem polarFourierZerothMoments_summable (z : ℝ) :
@@ -234,19 +213,10 @@ theorem polarFourierZerothMoments_summable (z : ℝ) :
   have hs := (Real.summable_pow_div_factorial |z|).mul_left (2 * Real.pi)
   apply Summable.of_norm_bounded hs
   intro n
-  -- The cosine moment is bounded by the full period; the remaining factor is nonnegative.
-  calc
-    ‖(Complex.I * (z : ℂ)) ^ n / (Nat.factorial n : ℂ) *
-        (fullAngleCosineMoment n : ℂ)‖ =
-        (|z| ^ n / (Nat.factorial n : ℝ)) *
-          ‖fullAngleCosineMoment n‖ := by
-      simp only [norm_mul, norm_div, norm_pow, Complex.norm_I,
-        Complex.norm_real, Complex.norm_natCast, Real.norm_eq_abs,
-        one_mul]
-    _ ≤ (|z| ^ n / (Nat.factorial n : ℝ)) * (2 * Real.pi) :=
-      mul_le_mul_of_nonneg_left (fullAngleCosineMoment_norm_le n)
-        (div_nonneg (pow_nonneg (abs_nonneg z) _) (by positivity))
-    _ = (2 * Real.pi) * (|z| ^ n / (Nat.factorial n : ℝ)) := by ring
+  simp only [norm_mul, norm_div, norm_pow, Complex.norm_I, Complex.norm_real,
+    Complex.norm_natCast, Real.norm_eq_abs, one_mul]
+  rw [mul_comm (2 * Real.pi)]
+  exact mul_le_mul_of_nonneg_left (fullAngleCosineMoment_norm_le n) (by positivity)
 
 /-- The coefficient of each even Fourier moment agrees with the corresponding
 coefficient in the zeroth Bessel series. -/
@@ -395,46 +365,14 @@ theorem integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_seco
           (p : ℂ) ^ 2 *
             ((polarFourierZerothAngularKernel (p * radius / hbar) -
                 polarFourierSecondCosineAngularKernel (p * radius / hbar)) * f p) := by
-  calc
-    2 * (∫ p in (0 : ℝ)..pMax,
-        (p : ℂ) *
-          (polarFourierFirstCosineAngularKernel (p * radius / hbar) * f p)) =
-        ∫ p in (0 : ℝ)..pMax,
-          (2 : ℂ) * ((p : ℂ) *
-            (polarFourierFirstCosineAngularKernel (p * radius / hbar) * f p)) := by
-      rw [intervalIntegral.integral_const_mul]
-    _ = ∫ p in (0 : ℝ)..pMax,
-          (Complex.I * (((radius / hbar : ℝ) : ℂ))) *
-            ((p : ℂ) ^ 2 *
-              ((polarFourierZerothAngularKernel (p * radius / hbar) -
-                  polarFourierSecondCosineAngularKernel (p * radius / hbar)) * f p)) := by
-      apply intervalIntegral.integral_congr
-      intro p _
-      have hrec :=
-        polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second
-          (p * radius / hbar)
-      have hp : ((p * radius / hbar : ℝ) : ℂ) =
-          (p : ℂ) * (((radius / hbar : ℝ) : ℂ)) := by
-        calc
-          ((p * radius / hbar : ℝ) : ℂ) =
-              ((p * (radius / hbar) : ℝ) : ℂ) := by
-            congr 1
-            ring
-          _ = (p : ℂ) * (((radius / hbar : ℝ) : ℂ)) := by push_cast; rfl
-      rw [hp] at hrec
-      calc
-        (2 : ℂ) * ((p : ℂ) *
-            (polarFourierFirstCosineAngularKernel (p * radius / hbar) * f p)) =
-          (p : ℂ) *
-            (2 * polarFourierFirstCosineAngularKernel (p * radius / hbar)) * f p := by
-            ring
-        _ = (p : ℂ) *
-            (Complex.I * ((p : ℂ) * (((radius / hbar : ℝ) : ℂ))) *
-              (polarFourierZerothAngularKernel (p * radius / hbar) -
-                polarFourierSecondCosineAngularKernel (p * radius / hbar))) * f p := by
-            rw [hrec]
-        _ = _ := by ring
-    _ = _ := by rw [intervalIntegral.integral_const_mul]
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  have hrec := polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second
+    (p * radius / hbar)
+  rw [show ((p * radius / hbar : ℝ) : ℂ) = (p : ℂ) * ((radius / hbar : ℝ) : ℂ) by
+    rw [mul_div_assoc, Complex.ofReal_mul] ] at hrec
+  linear_combination (p : ℂ) * f p * hrec
 
 /-- The zeroth full-angle radial Fourier kernel is even in its radial argument. -/
 @[simp] theorem polarFourierZerothAngularKernel_neg (z : ℝ) :
