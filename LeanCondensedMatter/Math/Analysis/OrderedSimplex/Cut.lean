@@ -276,22 +276,23 @@ theorem orderedSimplexIntegral_twoCut_eq (n k m : ℕ) {c d β : ℝ}
   exact orderedSimplexCutIntegral_lowerMask_eq_twoCut n k m hc hcd hdβ f hf
 
 /-- The two fixed cuts decompose the full ordered simplex into its
-three-interval sectors. The upper and middle cardinalities are summed
-independently; infeasible sectors vanish. -/
+three-interval sectors. The middle cardinality ranges from zero to the
+remaining order after choosing the upper cardinality. -/
 theorem orderedSimplexIntegral_eq_sum_twoCut (n : ℕ) {c d β : ℝ}
     (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β)
     (f : (Fin n → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
     orderedSimplexIntegral n β f =
-      ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n + 1),
+      ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n - k + 1),
         orderedSimplexTwoCutIntegral n k m c d β f := by
   classical
   rw [orderedSimplexIntegral_eq_sum_cut n (hc.trans hcd) hdβ f hf]
   apply Finset.sum_congr rfl
-  intro k _
+  intro k hkRange
+  have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hkRange)
   rw [← orderedSimplexIntegral_cut_eq n k (hc.trans hcd) hdβ f hf]
   calc
     _ = orderedSimplexIntegral n β (fun σ =>
-        ∑ m ∈ Finset.range (n + 1),
+        ∑ m ∈ Finset.range (n - k + 1),
           if orderedSimplexAboveCutCount d σ = k then
             if orderedSimplexAboveCutCount c σ = k + m then f σ else 0
           else 0) := by
@@ -301,7 +302,7 @@ theorem orderedSimplexIntegral_eq_sum_twoCut (n : ℕ) {c d β : ℝ}
       · have hle : k ≤ orderedSimplexAboveCutCount c σ := by
           rw [← hk]
           exact aboveCutCount_antitone hcd σ
-        have hm : orderedSimplexAboveCutCount c σ - k ∈ Finset.range (n + 1) := by
+        have hm : orderedSimplexAboveCutCount c σ - k ∈ Finset.range (n - k + 1) := by
           apply Finset.mem_range.mpr
           have hb := aboveCutCount_le c σ
           omega
@@ -311,7 +312,7 @@ theorem orderedSimplexIntegral_eq_sum_twoCut (n : ℕ) {c d β : ℝ}
       · simp [hk]
     _ = _ := by
       rw [orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
-        (Finset.range (n + 1)) n β _ (fun m _ =>
+        (Finset.range (n - k + 1)) n β _ (fun m _ =>
           measurableLocallyBounded_cut (measurableLocallyBounded_cut hf c (k + m)) d k)]
       exact Finset.sum_congr rfl fun m _ =>
         orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ f hf
