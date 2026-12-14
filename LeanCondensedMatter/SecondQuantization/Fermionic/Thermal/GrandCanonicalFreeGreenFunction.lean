@@ -120,16 +120,9 @@ theorem grandCanonicalFreeGreenFunction_of_ne (ε : Mode → ℝ) (β μ : ℝ) 
   unfold timeOrderedExternalFields Common.timeOrderedProduct
   rw [externalFieldOperator_annihilation, externalFieldOperator_creation,
     imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create]
-  split_ifs with hτ hτ'
-  · simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul]
-    rw [hAC, ite_eq_right hij]
-    simp
-  · simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul]
-    rw [hCA, ite_eq_right hij]
-    simp
-  · simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul, map_add]
-    rw [hAC, hCA]
-    simp [hij]
+  split_ifs <;> simp only [Module.End.mul_eq_comp, LinearMap.smul_comp,
+    LinearMap.comp_smul, smul_smul, map_smul, map_add, hAC, hCA, ite_eq_right hij,
+    smul_zero, add_zero, neg_zero]
 
 /-- For strictly ordered times, the disconnected product of two creation-annihilation
 vertices cancels the adjacent Wick pairing. The crossing pairing vanishes by number
@@ -360,23 +353,9 @@ private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
   let g (i j : Mode) (τ : ℝ) :=
     w i j * Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))
   have hg (i j : Mode) : Continuous (g i j) := by unfold g; fun_prop
-  have hfun (τ : ℝ) : (∑ i : Mode, ∑ j : Mode,
-      (leftKernel i j * rightKernel j i) *
-        ((f i * (1 - f j)) *
-          Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) =
-      ∑ i : Mode, ∑ j : Mode, g i j τ := by
-    simp only [g, w, mul_assoc]
-  have heq : (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
-      (leftKernel i j * rightKernel j i) *
-        ((f i * (1 - f j)) *
-          Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) =
-      ∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode, g i j τ :=
-    intervalIntegral.integral_congr (fun τ _ => hfun τ)
-  change (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
-      (leftKernel i j * rightKernel j i) *
-        ((f i * (1 - f j)) *
-          Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) = _
-  rw [heq, intervalIntegral.integral_finsetSum (fun i _ =>
+  refine Eq.trans (b := ∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode, g i j τ) ?_ ?_
+  · simp only [g, w, f, d, mul_assoc]
+  rw [intervalIntegral.integral_finsetSum (fun i _ =>
     (continuous_finsetSum _ fun j _ => hg i j).intervalIntegrable _ _),
     QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse,
     Fintype.sum_prod_type]
