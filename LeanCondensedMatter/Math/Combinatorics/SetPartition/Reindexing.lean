@@ -31,14 +31,15 @@ theorem eq_of_part_eq_on {α : Type*} [DecidableEq α] {s : Finset α}
   exact Finpartition.ext (Finset.coe_injective <|
     (image π).symm.trans ((Set.EqOn.image_eq (fun {x} hx => h x hx)).trans (image σ)))
 
-/-- Families indexed by the parts of equal partitions agree heterogeneously
-when their values agree at every common part. -/
-theorem partFamily_heq_of_eq {α : Type*} [DecidableEq α] {s : Finset α}
+/-- Partition-indexed families agree as dependent pairs when their partitions
+and values at every common part agree. -/
+theorem partFamily_sigma_eq_of_eq {α : Type*} [DecidableEq α] {s : Finset α}
     {T : Finset α → Type*} (π σ : Finpartition s) (h : π = σ)
     (F : ∀ B : π.parts, T B.1) (G : ∀ B : σ.parts, T B.1)
-    (hFG : ∀ B hB hB', F ⟨B, hB⟩ = G ⟨B, hB'⟩) : HEq F G := by
+    (hFG : ∀ B hB hB', F ⟨B, hB⟩ = G ⟨B, hB'⟩) :
+    (⟨π, F⟩ : Σ τ : Finpartition s, ∀ B : τ.parts, T B.1) = ⟨σ, G⟩ := by
   subst σ
-  exact heq_of_eq (funext fun B => hFG B.1 B.2 B.2)
+  exact congrArg (Sigma.mk π) (funext fun B => hFG B.1 B.2 B.2)
 
 
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]

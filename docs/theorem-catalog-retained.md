@@ -969,7 +969,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Dyson.integral_mul_majorant` — Integrating the scalar bound advances the factorial majorant exactly one order, including oriented time intervals.
 - `Dyson.majorant_nonneg` — Certifies nonnegativity of every factorial bound at nonnegative times and interaction scales.
 - `Dyson.majorant_zero` — Canonical zeroth-order normalization of the scalar factorial majorant independently of the bound and time.
-- `Finpartition.partFamily_heq_of_eq` — Transports dependent block families across equal partitions in both permutation and vertex-diagram reconstruction.
+- `Finpartition.partFamily_sigma_eq_of_eq` — Identifies partition-indexed dependent pairs by equality of their partitions and block values in permutation and vertex-diagram reconstruction.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.exists_int_trace_pointGroup` — Point-group trace integrality follows from the translation lattice in arbitrary finite rank, independently of planar bounds.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.exists_int_trace_pointGroup_bounded` — Restricts the planar trace to the five integral values from minus two to two without assuming a rotation.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.finite_pointGroup` — The crystallographic point group is finite in any finite dimension for a full discrete translation lattice.
