@@ -174,7 +174,7 @@ theorem translationSymmetrySubgroup_eq_ker_symmetryLinearPartHom
     obtain ⟨w, hw⟩ := hker
     have he : (IsometryEquiv.constVAdd w.toAdd : E ≃ᵢ E) = g :=
       IsometryEquiv.ext fun x => DFunLike.congr_fun hw x
-    have hv : w.toAdd ∈ X.translationSubgroup := mem_translationSubgroup.mpr (he ▸ g.property)
+    have hv : w.toAdd ∈ X.translationVectors := mem_translationVectors.mpr (he ▸ g.property)
     exact ⟨Multiplicative.ofAdd ⟨w.toAdd, hv⟩, Subtype.ext he⟩
 
 /-- The pure-translation subgroup is normal in the full species-preserving symmetry group. -/
