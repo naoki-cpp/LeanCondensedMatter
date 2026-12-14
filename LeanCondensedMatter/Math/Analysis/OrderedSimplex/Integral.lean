@@ -213,28 +213,6 @@ theorem measurable_orderedSimplexIntegral_of_measurable {X : Type*} [MeasurableS
         (fun x t => orderedSimplexIntegral n t (fun rest => f x (Fin.cons t rest)))
         hbound hinner
 
-/-- A finite sum commutes with `orderedSimplexIntegral` when every summand is continuous. -/
-theorem orderedSimplexIntegral_finsetSum {ι : Type*} (s : Finset ι) (n : ℕ) (β : ℝ)
-    (f : ι → (Fin n → ℝ) → ℂ) (hf : ∀ i ∈ s, Continuous (f i)) :
-    orderedSimplexIntegral n β (fun τ => ∑ i ∈ s, f i τ) =
-      ∑ i ∈ s, orderedSimplexIntegral n β (f i) := by
-  induction n generalizing β with
-  | zero => simp
-  | succ n ih =>
-    have hcons : ∀ i ∈ s, Continuous (fun p : ℝ × (Fin n → ℝ) => f i (Fin.cons p.1 p.2)) :=
-      fun i hi => (hf i hi).comp (Continuous.finCons continuous_fst continuous_snd)
-    have heq : ∀ τ : ℝ, orderedSimplexIntegral n τ (fun rest => ∑ i ∈ s, f i (Fin.cons τ rest)) =
-        ∑ i ∈ s, orderedSimplexIntegral n τ (fun rest => f i (Fin.cons τ rest)) := fun τ =>
-      ih τ (fun i rest => f i (Fin.cons τ rest))
-        (fun i hi => (hcons i hi).comp (continuous_const.prodMk continuous_id))
-    rw [orderedSimplexIntegral_succ]
-    simp_rw [heq]
-    rw [intervalIntegral.integral_finsetSum]
-    · exact Finset.sum_congr rfl fun i _ => (orderedSimplexIntegral_succ n β (f i)).symm
-    · intro i hi
-      exact (continuous_orderedSimplexIntegral_of_continuous n id
-        (fun τ rest => f i (Fin.cons τ rest)) continuous_id (hcons i hi)).intervalIntegrable 0 β
-
 end intervalIntegral
 
 /-!
@@ -305,34 +283,6 @@ namespace intervalIntegral
 
 open MeasureTheory Set
 
-private theorem exists_norm_bound_on_compact_of_finite_continuous_selection
-    {ι X E : Type*} [Finite ι] [TopologicalSpace X] [SeminormedAddGroup E]
-    (K : Set X) (hK : IsCompact K) (f : X → E) (g : ι → X → E)
-    (hg : ∀ i, Continuous (g i))
-    (hselect : ∀ x ∈ K, ∃ i, f x = g i x) :
-    ∃ C : ℝ, ∀ x ∈ K, ‖f x‖ ≤ C := by
-  classical
-  letI := Fintype.ofFinite ι
-  let envelope : X → ℝ := fun x => ∑ i : ι, ‖g i x‖
-  have hEnvelope : Continuous envelope := by
-    dsimp [envelope]
-    exact continuous_finsetSum _ fun i _ => (hg i).norm
-  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hEnvelope.continuousOn
-  refine ⟨C, ?_⟩
-  intro x hx
-  obtain ⟨i, hi⟩ := hselect x hx
-  have hterm : ‖f x‖ ≤ envelope x := by
-    rw [hi]
-    dsimp [envelope]
-    exact Finset.single_le_sum (fun j _ => norm_nonneg (g j x)) (Finset.mem_univ i)
-  have hnonneg : 0 ≤ envelope x := by
-    dsimp [envelope]
-    exact Finset.sum_nonneg fun j _ => norm_nonneg (g j x)
-  have hbound := hC x hx
-  have hEnvelopeLe : envelope x ≤ C := by
-    simpa [Real.norm_eq_abs, abs_of_nonneg hnonneg] using hbound
-  exact hterm.trans hEnvelopeLe
-
 /-- The centered coordinate cube of radius `R`.  It is used instead of `[0, β]^n` so that fixing a
 coordinate preserves local boundedness even when later bounds have the opposite sign. -/
 def orderedSimplexTimeCube (n : ℕ) (R : ℝ) : Set (Fin n → ℝ) :=
@@ -368,17 +318,17 @@ theorem measurableLocallyBounded_of_finite_continuous_selection
     MeasurableLocallyBounded f := by
   refine ⟨hf, ?_⟩
   intro R _hR
-  obtain ⟨C, hC⟩ :=
-    exists_norm_bound_on_compact_of_finite_continuous_selection
-      (orderedSimplexTimeCube n R)
-      (by
-        simpa [orderedSimplexTimeCube] using
-          (isCompact_Icc : IsCompact
-            (Set.Icc (fun _ : Fin n => -R) (fun _ : Fin n => R))))
-      f g hg (fun x _ => hselect x)
-  refine ⟨max C 0, le_max_right _ _, ?_⟩
-  intro x hx
-  exact (hC x hx).trans (le_max_left _ _)
+  classical
+  letI := Fintype.ofFinite ι
+  have hK : IsCompact (orderedSimplexTimeCube n R) := isCompact_Icc
+  have hsum : Continuous (fun x => ∑ i : ι, ‖g i x‖) :=
+    continuous_finsetSum _ fun i _ => (hg i).norm
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hsum.continuousOn
+  refine ⟨max C 0, le_max_right _ _, fun x hx => ?_⟩
+  obtain ⟨i, hi⟩ := hselect x
+  rw [hi]
+  exact (Finset.single_le_sum (fun j _ => norm_nonneg (g j x)) (Finset.mem_univ i)).trans
+    ((le_abs_self _).trans ((hC x hx).trans (le_max_left _ _)))
 
 /-- Every continuous finite-dimensional ordered-simplex integrand is measurably locally bounded. -/
 theorem Continuous.measurableLocallyBounded {n : ℕ} {f : (Fin n → ℝ) → ℂ}
@@ -525,44 +475,25 @@ theorem measurableLocallyBounded_of_finite_continuous_signature
     hContinuous (fun σ => ⟨signature σ, hSelect σ⟩)
 
 
-/-- A uniform norm bound on the centered cube gives a rough `|β|^n` bound for the recursively
-oriented ordered-simplex integral. -/
-private theorem norm_orderedSimplexIntegral_le_of_cube_bound :
-    ∀ (n : ℕ) (β : ℝ) (f : (Fin n → ℝ) → ℂ) (C : ℝ),
-      0 ≤ C →
-      (∀ x ∈ orderedSimplexTimeCube n |β|, ‖f x‖ ≤ C) →
-      ‖orderedSimplexIntegral n β f‖ ≤ C * |β| ^ n
-  | 0, β, f, C, _hC, hbound => by
-      have hzero : (Fin.elim0 : Fin 0 → ℝ) ∈ orderedSimplexTimeCube 0 |β| := by
-        rw [orderedSimplexTimeCube, Set.mem_Icc]
-        exact ⟨fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
-      simpa using hbound (Fin.elim0 : Fin 0 → ℝ) hzero
-  | n + 1, β, f, C, hC, hbound => by
-      rw [orderedSimplexIntegral_succ]
-      have houter : ∀ t ∈ Set.uIoc (0 : ℝ) β,
-          ‖orderedSimplexIntegral n t (fun rest => f (Fin.cons t rest))‖ ≤
-            C * |β| ^ n := by
-        intro t ht
-        have htAbs : |t| ≤ |β| := by
-          simpa using abs_sub_left_of_mem_uIcc (uIoc_subset_uIcc ht)
-        have hslice : ∀ rest ∈ orderedSimplexTimeCube n |t|,
-            ‖f (Fin.cons t rest)‖ ≤ C := by
-          intro rest hrest
-          exact hbound _ (finCons_mem_orderedSimplexTimeCube htAbs htAbs hrest)
-        have hi := norm_orderedSimplexIntegral_le_of_cube_bound n t
-          (fun rest => f (Fin.cons t rest)) C hC hslice
-        calc
-          ‖orderedSimplexIntegral n t (fun rest => f (Fin.cons t rest))‖ ≤
-              C * |t| ^ n := hi
-          _ ≤ C * |β| ^ n := by gcongr
-      calc
-        ‖∫ t in (0 : ℝ)..β,
-            orderedSimplexIntegral n t (fun rest => f (Fin.cons t rest))‖ ≤
-            (C * |β| ^ n) * |β - 0| :=
-          intervalIntegral.norm_integral_le_of_norm_le_const houter
-        _ = C * |β| ^ (n + 1) := by
-          rw [sub_zero, pow_succ]
-          ring
+/-- A uniform cube bound controls all recursively oriented integrals with endpoint in the cube. -/
+private theorem norm_orderedSimplexIntegral_le_of_cube_bound {R C : ℝ} (hC : 0 ≤ C) :
+    ∀ (n : ℕ) (β : ℝ) (f : (Fin n → ℝ) → ℂ), |β| ≤ R →
+      (∀ x ∈ orderedSimplexTimeCube n R, ‖f x‖ ≤ C) →
+      ‖orderedSimplexIntegral n β f‖ ≤ C * R ^ n
+  | 0, _, f, _, hbound => by
+      simpa using hbound Fin.elim0 ⟨fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
+  | n + 1, β, f, hβ, hbound => by
+      rw [orderedSimplexIntegral_succ, pow_succ, ← mul_assoc]
+      refine le_trans (intervalIntegral.norm_integral_le_of_norm_le_const (C := C * R ^ n) ?_) ?_
+      · intro t ht
+        have htR : |t| ≤ R := le_trans
+          (by simpa using abs_sub_left_of_mem_uIcc (uIoc_subset_uIcc ht) : |t| ≤ |β|) hβ
+        exact norm_orderedSimplexIntegral_le_of_cube_bound hC n t
+          (fun rest => f (Fin.cons t rest)) htR fun rest hrest =>
+            hbound _ (finCons_mem_orderedSimplexTimeCube le_rfl htR hrest)
+      · rw [sub_zero]
+        exact mul_le_mul_of_nonneg_left hβ (mul_nonneg hC
+          (pow_nonneg ((abs_nonneg β).trans hβ) _))
 
 /-- A measurable locally bounded integrand gives a uniform bound for its recursively exposed
 ordered-simplex boundary on every finite oriented interval. -/
@@ -572,23 +503,11 @@ theorem MeasurableLocallyBounded.exists_norm_bound_orderedSimplexIntegral_bounda
     ∃ D : ℝ, 0 ≤ D ∧ ∀ t ∈ Set.uIcc (0 : ℝ) β,
       ‖orderedSimplexIntegral n t (fun rest => f (Fin.cons t rest))‖ ≤ D := by
   obtain ⟨C, hC0, hC⟩ := hf.2 |β| (abs_nonneg β)
-  let D := C * |β| ^ n
-  have hD : 0 ≤ D := mul_nonneg hC0 (pow_nonneg (abs_nonneg β) n)
-  refine ⟨D, hD, ?_⟩
-  intro t ht
-  have htAbs : |t| ≤ |β| := by
-    simpa using abs_sub_left_of_mem_uIcc ht
-  have hslice : ∀ rest ∈ orderedSimplexTimeCube n |t|,
-      ‖f (Fin.cons t rest)‖ ≤ C := by
-    intro rest hrest
-    exact hC _ (finCons_mem_orderedSimplexTimeCube htAbs htAbs hrest)
-  have hi := norm_orderedSimplexIntegral_le_of_cube_bound n t
-    (fun rest => f (Fin.cons t rest)) C hC0 hslice
-  calc
-    ‖orderedSimplexIntegral n t (fun rest => f (Fin.cons t rest))‖ ≤
-        C * |t| ^ n := hi
-    _ ≤ C * |β| ^ n := by gcongr
-    _ = D := rfl
+  refine ⟨C * |β| ^ n, mul_nonneg hC0 (pow_nonneg (abs_nonneg β) n), fun t ht => ?_⟩
+  have htAbs : |t| ≤ |β| := by simpa using abs_sub_left_of_mem_uIcc ht
+  exact norm_orderedSimplexIntegral_le_of_cube_bound hC0 n t
+    (fun rest => f (Fin.cons t rest)) htAbs fun rest hrest =>
+      hC _ (finCons_mem_orderedSimplexTimeCube le_rfl htAbs hrest)
 
 /-- The recursively exposed outer boundary of a measurable locally bounded ordered-simplex
 integrand is interval integrable on every finite oriented interval. -/
@@ -640,5 +559,13 @@ theorem orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded {ι : Type*
     · exact Finset.sum_congr rfl fun i _ => (orderedSimplexIntegral_succ n β (f i)).symm
     · intro i hi
       exact (hf i hi).intervalIntegrable_orderedSimplexIntegral_boundary β
+
+/-- A finite sum commutes with `orderedSimplexIntegral` when every summand is continuous. -/
+theorem orderedSimplexIntegral_finsetSum {ι : Type*} (s : Finset ι) (n : ℕ) (β : ℝ)
+    (f : ι → (Fin n → ℝ) → ℂ) (hf : ∀ i ∈ s, Continuous (f i)) :
+    orderedSimplexIntegral n β (fun τ => ∑ i ∈ s, f i τ) =
+      ∑ i ∈ s, orderedSimplexIntegral n β (f i) :=
+  orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded s n β f
+    (fun i hi => Continuous.measurableLocallyBounded (hf i hi))
 
 end intervalIntegral
