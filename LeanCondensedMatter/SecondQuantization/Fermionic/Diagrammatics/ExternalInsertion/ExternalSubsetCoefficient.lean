@@ -7,6 +7,7 @@ import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Algebra.Order.Antidiag.Pi
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.Finset.BooleanAlgebra
 
 set_option linter.style.header false
@@ -236,20 +237,26 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
         localWeight τ F
       change (ExternalInsertion.assembleDiagram π heven τ) S (fun B => (F B).1) = d.1.1 at hd
       rw [← hd]
-      dsimp only [amplitude, localWeight]
-      have hlabels := (ExternalInsertion.assembleDiagram_externalLabel_eq_iff π heven τ) S (fun B => (F B).1) labels
-      by_cases h : ∀ B : π.parts,
-          (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B)
-      · rw [ite_eq_left (hlabels.mpr h),
-          ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
-            π heven τ (fun B => (F B).1) (fun B => (F B).2) ε β g times]
-        apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
-        apply Finset.prod_congr rfl
-        intro B _
-        rw [ite_eq_left (h B)]
-      · rw [ite_eq_right (fun hl => h (hlabels.mp hl))]
-        obtain ⟨B, hB⟩ := not_forall.mp h
-        rw [Finset.prod_eq_zero (Finset.mem_univ B) (ite_eq_right hB), mul_zero]
+      let q : Prop :=
+        ((ExternalInsertion.assembleDiagram π heven τ) S (fun B => (F B).1)).externalLabel = labels
+      let L (B : π.parts) : Prop :=
+        (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B)
+      let A (B : π.parts) : ℂ :=
+        ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+          ((F B).1.slotCongr (Combinatorics.standardSlotEquiv
+            ((ExternalInsertion.interactionBlock τ) S B))) ε β g
+          (Finset.restrictEvenOrder times B.1 (heven B)) order
+      let U := amplitude ((ExternalInsertion.assembleDiagram π heven τ) S (fun B => (F B).1))
+      change (if q then U else 0) =
+        externalPartitionSourceSign π * ∏ B : π.parts, if L B then A B else 0
+      have hlabels : q ↔ ∀ B : π.parts, L B :=
+        (ExternalInsertion.assembleDiagram_externalLabel_eq_iff π heven τ) S
+          (fun B => (F B).1) labels
+      have hfactor : U = externalPartitionSourceSign π * ∏ B : π.parts, A B :=
+        ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
+          π heven τ (fun B => (F B).1) (fun B => (F B).2) ε β g times
+      rw [hfactor, Fintype.prod_ite_zero (p := L) (f := A), mul_ite, mul_zero]
+      exact if_congr hlabels rfl rfl
     _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
           ∑ F : family τ, localWeight τ F := by
       rw [Fintype.sum_sigma]
