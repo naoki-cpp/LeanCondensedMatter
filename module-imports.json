@@ -261,7 +261,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/FiniteCyclic.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.OscillatoryIntegral",
@@ -2041,7 +2041,7 @@
         "LeanCondensedMatter.Transport.Analysis.FermiSurface",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal",
@@ -2515,7 +2515,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Model.Kinematics",
@@ -4328,6 +4328,7 @@
         "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
         "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+        "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.PeierlsPhase"
       ],
       "externalImportCount": 1
@@ -6522,11 +6523,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean",
       "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
         "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
       ],
       "externalImportCount": 2
     },
@@ -7135,7 +7135,6 @@
       "name": "LeanCondensedMatter.Transport.Topology",
       "sourceFile": "LeanCondensedMatter/Transport/Topology.lean",
       "imports": [
-        "LeanCondensedMatter.Crystal.Brillouin",
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise"
       ],
       "externalImportCount": 6
