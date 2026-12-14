@@ -90,7 +90,10 @@ same unnormalized channel response with its spectral resolvent representation.
 The existing generic occupation-resolved and common-energy response equalities then apply
 without any lattice, spin, charge or Fock-specific conductivity wrapper. Apply
 `finiteVolumeConductivityFromVectorPotential` to either side of a response equality.
-Setting the driving frequency to zero is not a zero-switching or DC limit.
+Setting the driving frequency to zero at positive switching is not a zero-switching or DC limit.
+The normalization is a totalized inverse: at `ω = η = 0` it is zero by Lean's inverse convention,
+not a physical DC conductivity. `finiteVolumeConductivityDenominator_ne_zero` requires
+`ω ≠ 0 ∨ η ≠ 0`.
 
 The main semantic boundaries are:
 
@@ -344,15 +347,19 @@ for centered disorder. The retarded/advanced labels specify the regulator and ad
 the Green and self-energy spectral-sign conditions are equivalent but not automatic.
 The exact bounded resolvent has the time-evolution representation in `Transport.Resolvent.Basic`;
 at fixed positive broadening a contractive second-moment update constructs a dissipative SCBA
-solution from zero self-energy. For centered disorder the difference from the exact averaged
-resolvent is bounded by its cubic Born remainder and a fourth-order term. No global
-Stieltjes-transform representation or zero-broadening limit is proved for SCBA. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
+solution under `‖C₂‖ η⁻² < 1`. For centered disorder and a supplied SCBA Green operator
+with the appropriate dissipativity sign, `norm_averagedGreen_sub_green_le_of_centered`
+bounds the difference from the exact averaged resolvent by its cubic Born remainder and a
+fourth-order term. The estimate is not uniform as the regulator tends to zero. No global
+Stieltjes-transform representation or unconditional zero-broadening limit is proved for SCBA. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
 fixed-point/resummation algebra for bounded complex-linear endomorphisms. Conditional resummation
 and uniqueness use the canonical `IsUnit (1 - L)` hypothesis on the space where the ladder is
 represented; no geometric-series convergence is assumed. Concrete invariant subspaces, such as the
 massive-Dirac in-plane Pauli coefficient space, may therefore use the same resummation theorem after
 proving their restricted shift is a unit. The disorder layer does not expose separate inverse-data,
-one-rung, or residual routing APIs and does not assume a Ward identity.
+one-rung, or residual routing APIs. The separate `Disorder.Ward` layer proves conditional
+charge-vertex consistency and a homogeneous charge-insertion norm divergence along supplied
+SCBA families; see the [conservation bridge](../roadmaps/impurity-vertex-correction.md#conservation-bridge). Neither result supplies a momentum-dependent diffuson or DC conductivity.
 
 ## Model-independent scattering foundations
 

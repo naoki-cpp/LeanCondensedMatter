@@ -262,7 +262,7 @@ not public APIs. For the clean finite-ensemble ladder, `Disorder.LadderNormBound
 Neumann invertibility under `q = M²/(|γL||γR|) < 1` and bounds the resummed tail;
 `Disorder.ConnectedLadderNormBound` controls the exact covariance comparison for centered disorder.
 General dressed-ladder convergence and SCBA well-posedness outside the contraction regime remain open.
-A **finite, conditional charge-vertex Ward-consistency identity** is already proved in `Disorder.Ward` from supplied SCBA inverse/fixed-point data, a charge symmetry of the common second-moment action, and `IsUnit (1 - L_RA)`; see the [impurity vertex-correction roadmap](impurity-vertex-correction.md#conservation-bridge). This is not a full electromagnetic Ward–Takahashi identity, a derivation of nonlinear SCBA existence, or a conductivity/DC-limit theorem.
+A **bounded, conditional charge-vertex Ward-consistency identity** is proved in `Disorder.Ward` from supplied SCBA inverse/fixed-point data, a charge symmetry of the common second-moment action, and `IsUnit (1 - L_RA)`. Its identity-charge specialization proves divergence of the insertion norm as positive widths tend to zero if the Green-jump norm tends to a strictly positive value and ladder invertibility holds at each width. See the [impurity vertex-correction roadmap](impurity-vertex-correction.md#conservation-bridge). These results do not prove a full electromagnetic Ward–Takahashi identity, existence of a family with the required limiting behavior, a momentum-dependent diffuson, or a conductivity/DC limit.
 
 ## Proved model-specific checkpoints
 
@@ -323,7 +323,7 @@ thermodynamic/DC limit.
 - bridge response-level Středa data to a physical conductivity tensor with explicit normalization;
 - vertex-corrected Kubo–Bastin/Středa conductivity with stated source/contact assumptions;
 - trace per unit volume and controlled thermodynamic limits;
-- justified DC and zero-broadening limits;
+- justified conductivity DC and zero-broadening limits, beyond the conditional homogeneous charge-insertion divergence;
 - SCBA well-posedness beyond the contraction regime and dressed-ladder convergence beyond
   the fixed-regulator clean-ladder bound;
 - controlled two-particle vertex and error-to-Hall-response estimates, including physical
