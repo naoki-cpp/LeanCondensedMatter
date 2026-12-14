@@ -21,9 +21,8 @@ general self-adjoint Hamiltonian has exponential survival at all times. Function
 so inverse zero is zero, not an encoding of infinite lifetime. Physical finite-lifetime use
 requires positive Γ and ℏ.
 
-Massive Dirac retains the actual Born self-energy, Fermi projector, metallic/cutoff hypotheses,
+Massive Dirac owns the concrete Born self-energy, Fermi projector, metallic/cutoff hypotheses,
 and angular overlap calculations. It supplies its damping to the common rate/lifetime laws.
-The model-named reciprocal lifetime and generic width-conversion declarations are removed.
 Transport lifetime and single-particle lifetime remain distinct quantities.
 
 ## Static eigenstate reduction
@@ -70,5 +69,4 @@ No long-time transition rate is asserted, especially not for a finite discrete s
 - Transport owns current relaxation and conductivity constructions.
 - Models own concrete Hamiltonians, spectral data, impurity laws, and normalization choices.
 
-No compatibility forwarders should preserve the old ownership. Each phase migrates its concrete
-consumers together with the general theorem that replaces their common argument.
+Concrete consumers use the general theorem at its semantic owner directly.
