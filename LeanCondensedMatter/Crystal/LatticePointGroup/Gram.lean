@@ -9,6 +9,7 @@ import Mathlib.Algebra.Module.Submodule.Map
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
+import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
@@ -26,9 +27,23 @@ basis-dependent matrix API rather than a separate group of coordinate matrices.
 
 namespace LeanCondensedMatter.Crystal
 
-namespace latticePointGroup
-
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+
+/-- The metric tensor of a lattice basis is positive definite. Discreteness suffices:
+the lattice may lie in a proper subspace and no atomic motif is required. -/
+theorem gram_posDef_of_latticeBasis [FiniteDimensional ℝ V] {ι : Type*}
+    {L : Submodule ℤ V} [DiscreteTopology L] (b : Module.Basis ι ℤ L) :
+    (Matrix.gram ℝ (fun i => (b i : V))).PosDef := by
+  letI := Module.Finite.finite_basis b
+  letI := Fintype.ofFinite ι
+  have hspan : Submodule.span ℤ (Set.range (L.subtype ∘ b)) = L := by
+    rw [Set.range_comp, ← Submodule.map_span, b.span_eq, Submodule.map_top, Submodule.range_subtype]
+  change (Matrix.gram ℝ (L.subtype ∘ b)).PosDef
+  rw [Matrix.posDef_gram_iff_linearIndependent, linearIndependent_iff_card_eq_finrank_span,
+    Real.finrank_eq_int_finrank_of_discrete (by rw [hspan]; infer_instance),
+    Set.finrank, hspan, Module.finrank_eq_card_basis b]
+
+namespace latticePointGroup
 
 noncomputable section
 
