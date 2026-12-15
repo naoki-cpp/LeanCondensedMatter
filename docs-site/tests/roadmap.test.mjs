@@ -3,7 +3,7 @@ import { readSection, documentPath } from "../roadmap-source.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { markdown, references } from "../../scripts/render-roadmap.mjs";
+import { markdown, references, summaries } from "../../scripts/render-roadmap.mjs";
 import { filterTargets } from "../roadmap.js";
 
 const data = JSON.parse(readFileSync(new URL("../roadmap.json", import.meta.url), "utf8"));
@@ -23,6 +23,14 @@ test("roadmap targets have valid tracks, scoped progress and local detail pages"
     assert.match(target.details.path, /^(docs|LeanCondensedMatter)\//);
     assert.ok(existsSync(new URL("../../" + target.details.path, import.meta.url)), target.details.path);
   }
+});
+
+test("roadmap previews use the matching scope of shared notes", () => {
+  const excerpts = summaries(data);
+  assert.ok(data.targets.every(target => excerpts[target.id]?.trim()));
+  assert.notEqual(excerpts.R003, excerpts.R004);
+  assert.match(excerpts.R032, /trace per unit volume/i);
+  assert.deepEqual(excerpts, JSON.parse(readFileSync(new URL("../roadmap-summaries.json", import.meta.url), "utf8")));
 });
 
 test("Markdown roadmap is generated from the same records as the HTML page", () => {

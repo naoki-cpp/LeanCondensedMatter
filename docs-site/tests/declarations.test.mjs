@@ -208,7 +208,7 @@ test("map filters points and picker while preserving the total dependency count"
 });
 
 test("roadmap renders progress scopes, expands results and refreshes filters", () => {
-  globalThis.document = { createElement: tag => new Element(tag) };
+  globalThis.document = { createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag) };
   const section = new Element("section");
   const targets = Array.from({ length: 6 }, (_, i) => ({
     id: "R" + i, title: "Goal " + i, tracks: [i ? "A" : "B"], areas: ["Math"],
@@ -220,6 +220,7 @@ test("roadmap renders progress scopes, expands results and refreshes filters", (
   assert.equal(section.find("li").length, 5);
   section.find("button").find(item => item.textContent.startsWith("Show all")).click();
   assert.equal(section.find("li").length, 6);
+  assert.equal(section.find("path").length, 7);
   const field = section.find("button").find(item => item.textContent === "Math");
   field.click();
   assert.equal(field.getAttribute("aria-pressed"), "true");
@@ -230,21 +231,23 @@ test("roadmap renders progress scopes, expands results and refreshes filters", (
   search.input();
   assert.equal(section.find("li").length, 1);
   assert.match(section.text(), /Goal 4/);
-  search.value = "";
-  search.input();
-  const [track, status] = section.find("select");
-  status.value = "proved";
-  status.change();
+  field.click();
+  section.find("button").find(item => item.textContent === "6").click();
+  assert.equal(search.value, "");
+  assert.equal(field.getAttribute("aria-pressed"), "false");
+  assert.match(section.text(), /5 of 6 targets/);
+  const [track] = section.find("select");
+  section.find("button").find(item => item.textContent === "Proved").click();
   assert.equal(section.find("li").length, 1);
   assert.match(section.text(), /Finite only.*General case/);
-  assert.equal(section.find("a")[0].href, "?view=roadmap&target=R0");
+  assert.equal(section.find("a").find(node => node.className === "target-link").href, "?view=roadmap&target=R0");
   track.value = "A";
   track.change();
   assert.equal(section.find("li").length, 0);
 });
 
 test("roadmap appends near the last row and ignores obsolete filter callbacks", () => {
-  globalThis.document = { createElement: tag => new Element(tag) };
+  globalThis.document = { createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag) };
   const section = new Element("section");
   let notify;
   section.ownerDocument = { defaultView: { IntersectionObserver: class {

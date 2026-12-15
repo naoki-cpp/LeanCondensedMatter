@@ -224,7 +224,7 @@
 .roadmap-targets { margin-bottom: 52px; border-top: 2px solid var(--text); padding-top: 14px; }
 .area-index:not([hidden]) {
   display: grid;
-  grid-template-columns: clamp(150px, 22vw, 230px) 1fr;
+  grid-template-columns: clamp(210px, 30vw, 340px) 1fr;
   align-items: center;
   gap: clamp(20px, 5vw, 64px);
   padding: 16px 0 24px;
@@ -237,11 +237,11 @@
 }
 .area-chart button {
   position: absolute;
-  inset: 18%;
+  inset: 30%;
   padding: 0;
   text-align: center;
-  width: 64%;
-  height: 64%;
+  width: 40%;
+  height: 40%;
   aspect-ratio: 1;
   border: 0;
   border-radius: 50%;
@@ -249,14 +249,18 @@
   color: var(--text);
   font: 600 clamp(1.6rem, 3vw, 2.5rem)/1 var(--heading-font);
 }
+.area-chart svg { display: block; width: 100%; }
+.area-chart path { stroke: var(--surface, white); stroke-width: 1; }
+.area-chart path:hover { fill: var(--text); }
+.area-index button small { color: var(--muted); font-size: .76rem; }
 .area-chart small { font: 400 .8rem var(--ui-font); }
 .area-index > div + div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 8px 18px; }
 .area-index :is(h3, small) { grid-column: 1 / -1; margin: 0; }
 .area-index h3 { font: 600 1.45rem var(--heading-font); }
 .area-index > div + div button {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   border: 0;
   border-left: 5px solid;
   padding: 8px 12px;
@@ -271,10 +275,25 @@
 .area-index button strong { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .area-index button[aria-pressed=true] { text-decoration: underline; }
 .roadmap-progress { border-block: 1px solid var(--line); padding: 14px 0; font-variant-numeric: tabular-nums; }
-.roadmap-filters { scroll-margin-top: 16px; }
-@media (max-width: 530px) {
+.roadmap-progress progress { display: block; width: 100%; height: 10px; accent-color: var(--cyan); margin: 9px 0; }
+.roadmap-targets h3[tabindex] { scroll-margin-top: 16px; font: 600 1.5rem var(--heading-font); }
+.roadmap-targets h3 span { margin-left: 12px; color: var(--muted); font: 400 .9rem var(--ui-font); }
+.roadmap-states, .roadmap-chips:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px; }
+.roadmap-states button, .roadmap-chips button {
+  min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--text); background: var(--surface); font: 500 .88rem var(--ui-font); overflow-wrap: anywhere;
+}
+.roadmap-states button[aria-pressed=true] { background: #185843; color: white; }
+.roadmap-filters details { min-width: 0; max-width: 100%; }
+.roadmap-filters details[open], .roadmap-chips { flex-basis: 100%; }
+.roadmap-filters summary { cursor: pointer; padding: 12px 0; }
+.roadmap-filters select { margin-block: 4px; }
+.roadmap-targets li > div:first-child p { color: var(--muted); margin: 8px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
+.roadmap-loaded { text-align: center; color: var(--muted); }
+.roadmap-targets li > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 620px) {
   .area-index:not([hidden]) { grid-template-columns: 1fr; }
-  .area-chart { width: 150px; justify-self: center; }
+  .area-chart { width: min(100%, 275px); justify-self: center; }
   .area-index > div + div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .area-index > div + div button { overflow-wrap: anywhere; padding: 5px; }
 }

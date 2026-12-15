@@ -81,56 +81,91 @@ function selector(label, options) {
   return select;
 }
 
+function progressOf(targets) {
+  const steps = targets.flatMap(target => target.milestones);
+  const proved = steps.filter(step => step.status === "proved").length;
+  const percent = steps.length ? Math.round(100 * proved / steps.length) : 0;
+  return { steps, proved, percent };
+}
+
+function svg(tag, attributes) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  return node;
+}
+
+function sector(start, end, inner, outer) {
+  const xy = (r, angle) => [150 + r * Math.sin(angle), 150 - r * Math.cos(angle)].join(",");
+  const arc = (r, sweep) => " A " + r + " " + r + " 0 " + Number(end - start > Math.PI) + " " + sweep + " ";
+  // An SVG arc cannot end at its own starting point.
+  end = Math.min(end, start + 2 * Math.PI - .0001);
+  return svg("path", { d: "M" + xy(outer, start) + arc(outer, 1) + xy(outer, end) +
+    " L" + xy(inner, end) + arc(inner, 0) + xy(inner, start) + "Z" });
+}
+
 function areaIndex(targets, areas, selectArea) {
   const panel = element("div");
   panel.className = "area-index";
   const chart = element("div");
   chart.className = "area-chart";
+  const rings = svg("svg", { viewBox: "0 0 300 300", "aria-label": "Fields and research targets" });
   const reset = element("button", String(targets.length));
   reset.type = "button";
   reset.append(element("small", "All targets"));
   reset.addEventListener("click", () => selectArea(""));
-  chart.append(reset);
+  chart.append(rings, reset);
   const fields = element("div");
   fields.append(element("h3", "Browse by field"));
-  const colors = ["#337768", "#bc743f", "#557cb3", "#98658e", "#77a78a", "#cba14b"];
+  const colors = ["#337768", "#bc743f", "#557cb3", "#98658e", "#67946c", "#bf9438"];
   const groups = areas.map(key => ({
-    key, count: targets.filter(target => target.areas.includes(key)).length,
-  })).sort((a, b) => b.count - a.count);
-  const total = groups.reduce((sum, group) => sum + group.count, 0);
-  const stops = [];
-  let angle = 0;
+    key, entries: targets.filter(target => target.areas.includes(key)),
+  })).sort((a, b) => b.entries.length - a.entries.length);
+  const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
+  const unit = 2 * Math.PI / total;
+  let offset = 0;
   for (const [i, group] of groups.entries()) {
     const color = colors[i % colors.length];
-    group.end = angle + group.count / total * 360;
-    stops.push(color + " " + angle + "deg " + group.end + "deg");
-    angle = group.end;
-    const item = element("button", group.key.replace(/([a-z])([A-Z])/g, "$1 $2"));
+    const label = group.key.replace(/([a-z])([A-Z])/g, "$1 $2");
+    const segment = svg("g", { fill: color });
+    const inner = sector(offset * unit, (offset + group.entries.length) * unit, 63, 111);
+    const title = svg("title", {});
+    title.textContent = label + " · " + group.entries.length + " targets";
+    inner.append(title);
+    inner.addEventListener("click", () => selectArea(group.key));
+    segment.append(inner);
+    for (const target of group.entries) {
+      const name = target.id + " · " + target.title;
+      const link = svg("a", { href: "?view=roadmap&target=" + target.id, class: "ring-target",
+        "aria-label": name, tabindex: "-1" });
+      const tip = svg("title", {});
+      tip.textContent = name;
+      link.append(tip, sector(offset * unit, ++offset * unit, 114, 148));
+      segment.append(link);
+    }
+    rings.append(segment);
+    const item = element("button", label);
     item.type = "button";
     item.style.borderLeftColor = color;
-    item.append(element("strong", String(group.count)));
+    item.append(element("strong", String(group.entries.length)));
+    const { proved, steps } = progressOf(group.entries);
+    item.append(element("small", proved + "/" + steps.length + " milestones proved"));
     item.addEventListener("click", () => selectArea(group.key));
     fields.append(item);
     group.button = item;
+    group.segment = segment;
   }
-  chart.style.background = "conic-gradient(" + stops.join(",") + ")";
-  chart.addEventListener("click", event => {
-    if (event.target !== chart) return;
-    const box = chart.getBoundingClientRect();
-    const x = event.clientX - box.left - box.width / 2;
-    const y = event.clientY - box.top - box.height / 2;
-    const degrees = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
-    selectArea(groups.find(group => degrees < group.end).key);
-  });
-  fields.append(element("small", "A target can belong to several fields."));
+  fields.append(element("small", "Choose a field on the inner ring or open a target on the outer ring. Targets appear in every field they belong to."));
   panel.append(chart, fields);
   panel.hidden = !groups.length;
   return { panel, mark(value) {
-    for (const group of groups) group.button.setAttribute("aria-pressed", String(value === group.key));
+    for (const group of groups) {
+      group.button.setAttribute("aria-pressed", String(value === group.key));
+      group.segment.setAttribute("opacity", value && value !== group.key ? ".28" : "1");
+    }
   } };
 }
 
-export function renderRoadmap(section, { tracks, statuses, targets, references = {} }) {
+export function renderRoadmap(section, { tracks, statuses, targets, references = {}, summaries = {} }) {
   const filters = element("div");
   filters.className = "roadmap-filters";
   const track = selector("All tracks", Object.entries(tracks).map(([key, item]) => [key, key + " · " + item.name]));
@@ -138,7 +173,7 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   if (initialTrack && Object.hasOwn(tracks, initialTrack)) track.value = initialTrack;
   const areas = [...new Set(targets.flatMap(target => target.areas))].sort();
   const area = selector("All areas", areas.map(key => [key, key.replace(/([a-z])([A-Z])/g, "$1 $2")]));
-  const status = selector("All statuses", Object.keys(statuses).map(key => [key, key]));
+  let status = "";
   const count = element("span");
   count.setAttribute("role", "status");
   const search = element("input");
@@ -148,18 +183,48 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
   const order = selector("Target ID", [["title", "Title A–Z"], ["open", "Most open milestones"]]);
   order.setAttribute("aria-label", "Sort targets");
   order.addEventListener("change", () => update());
+  const heading = element("h3", "Research targets");
+  heading.tabIndex = -1;
+  heading.append(count);
+  const more = element("details");
+  more.append(element("summary", "Filters & order"), track, area, order);
+  const chips = element("div");
+  chips.className = "roadmap-chips";
+  const states = element("div");
+  states.className = "roadmap-states";
+  const buttons = new Map();
+  for (const key of ["", ...Object.keys(statuses)]) {
+    const button = element("button", key ? key[0].toUpperCase() + key.slice(1) : "All");
+    button.type = "button";
+    button.addEventListener("click", () => { status = key; update(); });
+    buttons.set(key, button);
+    states.append(button);
+  }
+  function reset() {
+    track.value = area.value = order.value = search.value = status = "";
+    more.open = false;
+    syncTrack();
+  }
   const index = areaIndex(targets, areas, key => {
-    area.value = key && area.value === key ? "" : key;
+    if (!key) reset();
+    else area.value = area.value === key ? "" : key;
     update();
-    search.focus({ preventScroll: true });
-    filters.scrollIntoView?.({ block: "start" });
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView?.({ block: "start" });
   });
-  const progress = element("p");
+  const progress = element("div");
   progress.className = "roadmap-progress";
-  const steps = targets.flatMap(target => target.milestones);
-  progress.textContent = steps.length + " milestones · " + Object.keys(statuses).map(key =>
-    steps.filter(step => step.status === key).length + " " + (key === "idea" ? "ideas" : key)).join(" · ");
-  filters.append(search, track, status, area, order, count);
+  const { steps, proved, percent } = progressOf(targets);
+  const bar = element("progress");
+  bar.max = steps.length || 1;
+  bar.value = proved;
+  bar.setAttribute("aria-label", "Proved milestones across all targets");
+  progress.append(element("strong", percent + "% proved · " + proved + " of " + steps.length + " milestones"),
+    bar, element("small", Object.keys(statuses).map(key =>
+      steps.filter(step => step.status === key).length + " " + (key === "idea" ? "ideas" : key)).join(" · ")));
+  const loaded = element("p");
+  loaded.className = "roadmap-loaded";
+  filters.append(search, states, more, chips);
   search.addEventListener("input", () => update());
   const description = element("p");
   const list = element("ul");
@@ -175,11 +240,27 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
     observer = null;
     shown = 0;
     const query = (search.value ?? "").trim().toLowerCase();
-    matches = filterTargets(targets, { area: area.value, track: track.value, status: status.value }).filter(target =>
-      [target.id, target.title, target.details.label, target.details.path, ...target.areas,
+    matches = filterTargets(targets, { area: area.value, track: track.value, status }).filter(target =>
+      [target.id, target.title, summaries[target.id], target.details.label, target.details.path, ...target.areas,
         ...target.tracks.map(key => tracks[key].name), ...target.milestones.flatMap(step => [step.status, step.scope]),
         ...(references[target.id] ?? [])].join(" ").toLowerCase().includes(query));
     index.mark(area.value);
+    for (const [key, button] of buttons) button.setAttribute("aria-pressed", String(status === key));
+    chips.replaceChildren();
+    for (const [label, clear] of [
+      [area.value?.replace(/([a-z])([A-Z])/g, "$1 $2"), () => { area.value = ""; }],
+      [tracks[track.value]?.name, () => { track.value = ""; syncTrack(); }],
+      [status, () => { status = ""; }],
+      [query, () => { search.value = ""; }],
+    ]) {
+      if (!label) continue;
+      const remove = element("button", label + " ×");
+      remove.type = "button";
+      remove.setAttribute("aria-label", "Remove " + label);
+      remove.addEventListener("click", () => { clear(); update(); heading.focus({ preventScroll: true }); });
+      chips.append(remove);
+    }
+    chips.hidden = !(query || area.value || track.value || status);
     if (order.value === "title") matches.sort((a, b) => a.title.localeCompare(b.title));
     if (order.value === "open") {
       const open = target => target.milestones.filter(step => step.status !== "proved").length;
@@ -187,7 +268,7 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
     }
     count.textContent = matches.length + (matches.length === 1 ? " target" : " targets");
     description.textContent = [track.value && tracks[track.value].scope,
-      status.value && statuses[status.value]].filter(Boolean).join(" · ");
+      status && statuses[status]].filter(Boolean).join(" · ");
     description.hidden = !description.textContent;
     list.replaceChildren();
     appendRows(5);
@@ -202,11 +283,13 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
       link.href = "?view=roadmap&target=" + target.id;
       name.append(element("small", target.id), link,
         element("small", target.tracks.map(key => tracks[key].name).join(" · ")));
+      if (summaries[target.id]) name.append(element("p", summaries[target.id]));
       row.append(name, milestones(target), element("span", "View details →"));
       list.append(row);
       last = row;
       shown++;
     }
+    loaded.textContent = matches.length ? shown + " of " + matches.length + " targets" : "No matches. Try removing a filter.";
     expand.hidden = Boolean(Observer) || shown >= matches.length;
     expand.textContent = "Show all " + matches.length + " targets";
     if (!Observer || shown >= matches.length) return;
@@ -220,19 +303,18 @@ export function renderRoadmap(section, { tracks, statuses, targets, references =
     current.observe(last);
   }
   area.addEventListener("change", () => update());
-  track.addEventListener("change", () => {
+  function syncTrack() {
     const view = section.ownerDocument?.defaultView;
-    if (view) {
+    if (view?.location) {
       const url = new URL(view.location.href);
       if (track.value) url.searchParams.set("track", track.value);
       else url.searchParams.delete("track");
       view.history.replaceState(view.history.state, "", url);
     }
-    update();
-  });
-  status.addEventListener("change", () => update());
+  }
+  track.addEventListener("change", () => { syncTrack(); update(); });
   expand.addEventListener("click", () => appendRows(matches.length));
-  section.replaceChildren(index.panel, progress, filters, description, list, expand);
+  section.replaceChildren(progress, index.panel, heading, filters, description, list, expand, loaded);
   update();
 }
 
@@ -297,7 +379,7 @@ function mountRoadmap(section, data) {
     if (!id) {
       const previous = history.state?.roadmap;
       if (previous) {
-        list.querySelector(`a[href$="target=${previous.id}"]`)?.focus({ preventScroll: true });
+        list.querySelector(`.target-link[href$="target=${previous.id}"]`)?.focus({ preventScroll: true });
         window.scrollTo(0, previous.y);
       }
       return;
@@ -331,12 +413,13 @@ function mountRoadmap(section, data) {
     return event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0;
   }
   list.addEventListener("click", event => {
-    const link = event.target.closest(".target-link");
+    const link = event.target.closest(".target-link, .ring-target");
     if (!link || modified(event)) return;
     event.preventDefault();
-    const id = new URL(link.href).searchParams.get("target");
+    const url = new URL(link.getAttribute("href"), location.href);
+    const id = url.searchParams.get("target");
     history.replaceState({ roadmap: { id, y: window.scrollY } }, "", location.href);
-    history.pushState({ fromRoadmap: true }, "", link.href);
+    history.pushState({ fromRoadmap: true }, "", url);
     route();
   });
   window.addEventListener("popstate", route);
