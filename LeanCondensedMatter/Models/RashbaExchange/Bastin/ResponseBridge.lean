@@ -2,6 +2,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Transport.Streda.OperatorKernel
+import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.Models.RashbaExchange.Response
 
 set_option linter.style.header false
@@ -106,25 +107,30 @@ theorem antisymmetricCleanBastinPointResponse_eq_integral_interband_sub
         occupation energy *
           (interbandBastinTraceContribution params μ ν px py energy params.broadening -
            interbandBastinTraceContribution params ν μ px py energy params.broadening)) := by
-  let kernel (i j : Fin 2) (energy : ℝ) := ∑ source : TwoBand, ∑ target : TwoBand,
-    bastinBandPairContribution params i j source target px py energy params.broadening
-  have hi (i j : Fin 2) : IntervalIntegrable
-      (fun energy => occupation energy * kernel i j energy)
-      MeasureTheory.volume lowerEnergy upperEnergy := by
-    apply hocc.mul_continuousOn
-    have h (energy : ℝ) := regularizedBastinTraceIntegrand_eq_band_sum
-      params i j px py energy params.broadening hE hη.ne'
-    simp_rw [kernel, ← h]
-    exact ((finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2))).continuous.comp
-      (continuous_regularizedBastinOperatorIntegrand_energy _ (hamiltonianOperator_isSelfAdjoint
-        params px py) _ _ _ hη)).continuousOn
-  rw [antisymmetricCleanBastinPointResponse_eq_integral_band_sum
-    params μ ν px py lowerEnergy upperEnergy occupation hE hη.ne',
-    ← intervalIntegral.integral_sub (hi μ ν) (hi ν μ)]
-  congr 1
+  let H := hamiltonianOperator params px py
+  let J (i : Fin 2) := currentBoundedOperator params i px py
+  let B (i j : Fin 2) (energy : ℝ) : ℂ :=
+    regularizedBastinTraceIntegrand H (J i) (J j) energy params.broadening
+  have hB (i j : Fin 2) : Continuous (B i j) :=
+    (finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2))).continuous.comp
+      (continuous_regularizedBastinOperatorIntegrand_energy H
+        (hamiltonianOperator_isSelfAdjoint params px py) (J i) (J j) params.broadening hη)
+  have hi (i j : Fin 2) : IntervalIntegrable (fun energy => occupation energy * B i j energy)
+      MeasureTheory.volume lowerEnergy upperEnergy :=
+    hocc.mul_continuousOn (hB i j).continuousOn
+  change (1 / 2 : ℂ) *
+    ((∫ energy in lowerEnergy..upperEnergy, occupation energy * B μ ν energy) -
+     (∫ energy in lowerEnergy..upperEnergy, occupation energy * B ν μ energy)) = _
+  apply congrArg ((1 / 2 : ℂ) * ·)
+  rw [← intervalIntegral.integral_sub (hi μ ν) (hi ν μ)]
   apply intervalIntegral.integral_congr
   intro energy _
-  simp only [kernel, ← mul_sub, antisymmetricBastinBandPairSum_eq_interband]
+  dsimp only [B, H, J]
+  rw [← mul_sub, regularizedBastinTraceIntegrand_eq_band_sum
+    params μ ν px py energy params.broadening hE hη.ne',
+    regularizedBastinTraceIntegrand_eq_band_sum
+      params ν μ px py energy params.broadening hE hη.ne',
+    antisymmetricBastinBandPairSum_eq_interband]
 
 end
 
