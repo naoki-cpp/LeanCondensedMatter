@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.MaximalLaplacian1D
+import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
@@ -14,8 +14,7 @@ For the Bessel-potential convention used by Mathlib,
 `B₂ = 1 - (2π)⁻² Δ`.
 
 Consequently, an `L²` tempered distribution whose distributional Laplacian also has an `L²`
-representative already belongs to `H²`. This closes the regularity gap between the explicit `H²`
-domain and the maximal distributional Laplacian domain.
+representative already belongs to `H²`. This characterizes the maximal domain of the canonical `H²` Laplacian.
 -/
 
 namespace QuantumMechanics
@@ -110,27 +109,25 @@ theorem continuumH1Derivative1D_multiplication
   rw [l2ToTemperedDistribution1D_continuumH1Derivative1D]
   exact h
 
-/-- If an `L²` wavefunction has an `L²` distributional Laplacian, then it belongs to `H²`. -/
-theorem continuumMaximalLaplacianDomain1D_le_continuumH2Domain1D :
-    continuumMaximalLaplacianDomain1D ≤ continuumH2Domain1D := by
-  intro ψ hψ
-  rw [mem_continuumH2Domain1D_iff]
-  obtain ⟨φ, hφ⟩ :=
-    (mem_continuumMaximalLaplacianDomain1D_iff ψ).mp hψ
-  rw [TemperedDistribution.MemSobolev]
-  let c : ℝ := ((2 * Real.pi) ^ 2)⁻¹
-  refine ⟨ψ - c • φ, ?_⟩
-  change TemperedDistribution.besselPotential ℝ ℂ 2
-      (l2ToTemperedDistribution1D ψ) =
-    l2ToTemperedDistribution1D (ψ - c • φ)
-  rw [besselPotential_two_eq_sub_laplacian, ← hφ, map_sub,
-    l2ToTemperedDistribution1D.map_smul_of_tower]
-
-/-- The explicit `H²` domain equals the maximal distributional Laplacian domain. -/
-theorem continuumH2Domain1D_eq_continuumMaximalLaplacianDomain1D :
-    continuumH2Domain1D = continuumMaximalLaplacianDomain1D :=
-  le_antisymm continuumH2Domain1D_le_continuumMaximalLaplacianDomain1D
-    continuumMaximalLaplacianDomain1D_le_continuumH2Domain1D
+/-- The `H²` domain is maximal: a square-integrable wavefunction belongs to it exactly
+when its distributional Laplacian is square-integrable. -/
+theorem mem_continuumH2Domain1D_iff_exists_laplacian (ψ : ContinuumL2Wavefunction1D) :
+    ψ ∈ continuumH2Domain1D ↔
+      ∃ φ : ContinuumL2Wavefunction1D,
+        l2ToTemperedDistribution1D φ = Δ (l2ToTemperedDistribution1D ψ) := by
+  constructor
+  · intro hψ
+    exact ⟨continuumH2Laplacian1D ⟨ψ, hψ⟩,
+      l2ToTemperedDistribution1D_continuumH2Laplacian1D ⟨ψ, hψ⟩⟩
+  · rintro ⟨φ, hφ⟩
+    rw [mem_continuumH2Domain1D_iff, TemperedDistribution.MemSobolev]
+    let c : ℝ := ((2 * Real.pi) ^ 2)⁻¹
+    refine ⟨ψ - c • φ, ?_⟩
+    change TemperedDistribution.besselPotential ℝ ℂ 2
+        (l2ToTemperedDistribution1D ψ) =
+      l2ToTemperedDistribution1D (ψ - c • φ)
+    rw [besselPotential_two_eq_sub_laplacian, ← hφ, map_sub,
+      l2ToTemperedDistribution1D.map_smul_of_tower]
 
 end
 end Continuum

@@ -7,9 +7,9 @@ set_option linter.style.header false
 /-!
 # Closed Schrödinger Hamiltonian on the explicit `H²` domain
 
-The maximal distributional Laplacian is closed, and the preceding regularity layer identifies its
-maximal domain with the explicit Bessel-potential `H²` domain. This file transfers closedness to the
-`H²` Laplacian and then adds an essentially bounded multiplication potential.
+The canonical `H²` Laplacian is closed: its graph is the equality locus of two continuous
+maps into tempered distributions. Maximal-domain regularity proves the converse graph inclusion.
+The same argument applies to the Schrödinger Hamiltonian with bounded multiplication potential.
 
 For nonzero kinetic coefficient `κ`, graph membership for
 
@@ -44,18 +44,39 @@ theorem continuumH2LaplacianPMap1D_domain :
     continuumH2LaplacianPMap1D.domain = continuumH2Domain1D :=
   rfl
 
-/-- After maximal-domain regularity, the explicit `H²` Laplacian is exactly the maximal
- distributional Laplacian. -/
-theorem continuumH2LaplacianPMap1D_eq_continuumMaximalLaplacian1D :
-    continuumH2LaplacianPMap1D = continuumMaximalLaplacian1D := by
-  apply LinearPMap.ext continuumH2Domain1D_eq_continuumMaximalLaplacianDomain1D
-  intro x hx hmax
-  exact (continuumMaximalLaplacian1D_agrees_on_H2 ⟨x, hx⟩).symm
+/-- The graph of the canonical Laplacian is exactly the distributional Laplacian equation. -/
+theorem mem_continuumH2LaplacianPMap1D_graph_iff
+    (z : ContinuumL2Wavefunction1D × ContinuumL2Wavefunction1D) :
+    z ∈ continuumH2LaplacianPMap1D.graph ↔
+      l2ToTemperedDistribution1D z.2 = Δ (l2ToTemperedDistribution1D z.1) := by
+  rw [LinearPMap.mem_graph_iff']
+  constructor
+  · rintro ⟨ψ, rfl⟩
+    exact l2ToTemperedDistribution1D_continuumH2Laplacian1D ψ
+  · intro hz
+    have hdomain := (mem_continuumH2Domain1D_iff_exists_laplacian z.1).mpr ⟨z.2, hz⟩
+    refine ⟨⟨z.1, hdomain⟩, Prod.ext rfl ?_⟩
+    exact l2ToTemperedDistribution1D_injective
+      ((l2ToTemperedDistribution1D_continuumH2Laplacian1D ⟨z.1, hdomain⟩).trans hz.symm)
 
-/-- The distributional Laplacian on the explicit `H²` domain is closed. -/
+/-- The distributional Laplacian on the full `H²` domain is closed. -/
 theorem continuumH2LaplacianPMap1D_isClosed : continuumH2LaplacianPMap1D.IsClosed := by
-  simpa only [continuumH2LaplacianPMap1D_eq_continuumMaximalLaplacian1D] using
-    continuumMaximalLaplacian1D_isClosed
+  rw [LinearPMap.IsClosed]
+  have hgraph :
+      (continuumH2LaplacianPMap1D.graph :
+        Set (ContinuumL2Wavefunction1D × ContinuumL2Wavefunction1D)) =
+        {z | l2ToTemperedDistribution1D z.2 = Δ (l2ToTemperedDistribution1D z.1)} := by
+    ext z
+    exact mem_continuumH2LaplacianPMap1D_graph_iff z
+  rw [hgraph]
+  apply isClosed_eq
+  · exact l2ToTemperedDistribution1D.continuous.comp (by fun_prop)
+  · have hcont :
+        Continuous (fun z : ContinuumL2Wavefunction1D × ContinuumL2Wavefunction1D =>
+          (LineDeriv.laplacianCLM ℂ ℝ 𝓢'(ℝ, ℂ))
+            (l2ToTemperedDistribution1D z.1)) := by
+      fun_prop
+    simpa only [TemperedDistribution.laplacianCLM_apply] using hcont
 
 /-- The `L²` Hamiltonian value represents the expected distributional Schrödinger action. -/
 theorem l2ToTemperedDistribution1D_continuumSchrodingerHamiltonian1D
@@ -90,10 +111,8 @@ theorem mem_continuumSchrodingerHamiltonian1D_graph_iff
         l2ToTemperedDistribution1D φ = Δ (l2ToTemperedDistribution1D z.1) := by
       dsimp [φ]
       rw [map_smul, hz, inv_smul_smul₀ (neg_ne_zero.mpr hκc)]
-    have hmax : z.1 ∈ continuumMaximalLaplacianDomain1D :=
-      (mem_continuumMaximalLaplacianDomain1D_iff z.1).mpr ⟨φ, hφ⟩
     have hH2 : z.1 ∈ continuumH2Domain1D :=
-      continuumMaximalLaplacianDomain1D_le_continuumH2Domain1D hmax
+      (mem_continuumH2Domain1D_iff_exists_laplacian z.1).mpr ⟨φ, hφ⟩
     rw [LinearPMap.mem_graph_iff]
     let ψ : continuumH2Domain1D := ⟨z.1, hH2⟩
     refine ⟨ψ, rfl, ?_⟩
