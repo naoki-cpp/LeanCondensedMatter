@@ -289,11 +289,20 @@ private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ :
     _ = (q i * f i) * f j - f i * (1 - f j) := by rw [← he, hcomp j]; ring
     _ = _ := by rw [← hcomp i]; ring
 
+/-- The equal-energy part of the connected free-fermion bubble. Wick subtraction leaves
+the particle-hole weight `fᵢ (1 - fⱼ)`, not the covariance of a normalized one-particle
+Gibbs table. The sum includes off-diagonal entries inside degenerate energy blocks. -/
+noncomputable def freeBilinearZeroModeCovariance
+    (ε : Mode → ℝ) (β μ : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) : ℂ :=
+  let f (i : Mode) : ℂ := Common.thermalOccupation .fermion (fun k => ε k - μ) β i
+  ∑ i, ∑ j, if ε i = ε j then
+    (leftKernel i j * rightKernel j i) * (f i * (1 - f j)) else 0
+
 omit [LinearOrder Mode] in
 /-- Scalar Fourier evaluation of the free transition sum, kept separate from
 Fock operators so elaboration need not unfold the Gibbs functional. -/
-private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
-    (ε : Mode → ℝ) (β μ ν : ℝ) (hν : ν ≠ 0)
+private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
+    (ε : Mode → ℝ) (β μ ν : ℝ)
     (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1)
     (leftKernel rightKernel : Mode → Mode → ℂ) :
     (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
@@ -305,7 +314,8 @@ private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
         { energy := ε
           probability := Common.thermalOccupation .fermion (fun k => ε k - μ) β
           matrixA := leftKernel
-          matrixB := rightKernel } (Complex.I * (ν : ℂ)) := by
+          matrixB := rightKernel } (Complex.I * (ν : ℂ)) +
+        (if ν = 0 then (β : ℂ) else 0) * freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel := by
   classical
   let f (i : Mode) : ℂ := (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ)
   let w (i j : Mode) := (leftKernel i j * rightKernel j i) * (f i * (1 - f j))
@@ -318,16 +328,24 @@ private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
   rw [intervalIntegral.integral_finsetSum (fun i _ =>
     (continuous_finsetSum _ fun j _ => hg i j).intervalIntegrable _ _),
     QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse,
-    Fintype.sum_prod_type]
+    Fintype.sum_prod_type, freeBilinearZeroModeCovariance, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  rw [intervalIntegral.integral_finsetSum (fun j _ => (hg i j).intervalIntegrable _ _)]
+  rw [intervalIntegral.integral_finsetSum (fun j _ => (hg i j).intervalIntegrable _ _),
+    Finset.mul_sum, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j _
   unfold g
   rw [intervalIntegral.integral_const_mul,
     QuantumTheory.LinearResponse.integral_matsubara_mode β ν (d i j) hphase,
-    ite_eq_right hν, zero_mul, add_zero]
+    mul_add]
+  apply congrArg₂ (· + ·)
+  swap
+  · by_cases he : ε i = ε j
+    · simp only [d, sub_eq_zero.mpr he, ite_eq_left he, ite_true, mul_one]
+      exact mul_comm _ _
+    · simp [d, sub_eq_zero, he]
   change w i j * ((Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) /
       ((d i j : ℂ) + Complex.I * (ν : ℂ))) =
       ((Common.thermalOccupation .fermion (fun k => ε k - μ) β j -
@@ -343,17 +361,15 @@ private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
   rw [← hbal]
   ring
 
-/-- Positive bosonic Matsubara coefficient of the actual connected free-fermion
-bilinear response, evaluated directly by integrating the imaginary-time bubble.
-The resulting one-particle Lehmann table uses Fermi occupations (not normalized
-one-particle Gibbs probabilities). The two oppositely oriented charged
-propagators have cancelling chemical-potential factors. Endpoint values do not
-affect the integral. No zero Matsubara mode, fermionic frequency-convolution
-theorem, thermodynamic limit or metallic RA-only approximation is asserted. -/
-theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEnergyResponse
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 < β) (n : ℕ) (hn : 0 < n)
+/-- Every periodic bosonic Fourier mode of the connected free-fermion bubble gives the
+complex-energy Lehmann response plus `β C` only at zero frequency. The static term is
+the free bilinear specialization of Watzenböck et al., arXiv:2112.02903, Eqs. (30)–(31).
+The opposite charged phases cancel. This is a finite-mode identity, not a retarded
+boundary limit or a metallic RA-only approximation. -/
+theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode
+    (ε : Mode → ℝ) (β μ ν : ℝ) (hβ : 0 < β)
+    (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1)
     (leftKernel rightKernel : Mode → Mode → ℂ) :
-    let ν := 2 * Real.pi * (n : ℝ) / β
     (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
       connectedCorrelation
         (Common.finiteGibbsExpectationLinearMap (fermionEnergy (fun x => ε x - μ)) β)
@@ -363,15 +379,10 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEner
         { energy := ε
           probability := Common.thermalOccupation .fermion (fun k => ε k - μ) β
           matrixA := leftKernel
-          matrixB := rightKernel } (Complex.I * (ν : ℂ)) := by
-  dsimp only
-  let ν := 2 * Real.pi * (n : ℝ) / β
-  have hν : 0 < ν := div_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)
-    (by exact_mod_cast hn)) hβ
-  have hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1 :=
-    QuantumTheory.LinearResponse.exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' n
-  refine Eq.trans ?_ (integral_fermiDirac_sum_eq_complexEnergyResponse
-    ε β μ ν hν.ne' hphase leftKernel rightKernel)
+          matrixB := rightKernel } (Complex.I * (ν : ℂ)) +
+        (if ν = 0 then (β : ℂ) else 0) * freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel := by
+  refine Eq.trans ?_ (integral_fermiDirac_sum_eq_response_add_zeroMode
+    ε β μ ν hphase leftKernel rightKernel)
   apply intervalIntegral.integral_congr_Ioo_of_le hβ.le
   intro τ hτ
   dsimp only
