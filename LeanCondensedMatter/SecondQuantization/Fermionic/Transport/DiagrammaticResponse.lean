@@ -36,8 +36,10 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
     (ε : Mode → ℝ) (β μ q : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n)
     (g : Common.QuarticVertexLabel Mode → ℂ) (lam : ℂ)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Mode)))
+    (hK : ∀ i, K (b i) = (ε i : ℂ) • b i)
     (hH : system.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv
-      (Finsupp.diagonalOperator (fun c => (fermionEnergy (fun k => ε k - μ) c : ℂ)) +
+      (AlgebraicFock.occupationConjugate b
+        (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) +
         lam • Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))
     (data : EnergyEigenbasisLehmannData system ι)
     (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m) :
@@ -58,6 +60,16 @@ theorem integral_peierlsThermalTrace_eq_channelResponse
       Common.analyticNormalizedOneInsertionTrace energy V (Common.finiteContinuousOperatorAlgEquiv D) β lam =
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
         (eigenbasisNormalizedFunctional system data) 0 (ν / system.hbar) := by
+  have hdiag : AlgebraicFock.occupationConjugate b
+      (AlgebraicFock.dGamma (Site →₀ ℂ) (K - (μ : ℂ) • LinearMap.id)) =
+      Finsupp.diagonalOperator (fun c => (fermionEnergy (fun k => ε k - μ) c : ℂ)) := by
+    rw [AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator b _
+      (fun i => ((ε i - μ : ℝ) : ℂ))]
+    · simp only [fermionEnergy_eq_sum, Complex.ofReal_sum]
+    · intro i
+      simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, hK,
+        Complex.ofReal_sub, sub_smul]
+  rw [hdiag] at hH
   dsimp only
   apply Common.integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse
     _ _ _ _ _ β hβ n hn lam system hH data hp
