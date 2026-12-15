@@ -96845,7 +96845,7 @@
     "dependents": [
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders",
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_stredaII_of_derivative_ae_zero",
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "dependencies": [
       "QuantumTheory.Transport.regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII"
@@ -96855,7 +96855,7 @@
     "compiledConsumers": [
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders",
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_stredaII_of_derivative_ae_zero",
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -97554,7 +97554,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Transport.continuous_regularizedStredaIITraceKernel_energy",
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_antisymm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_antisymm"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Transport.Streda.OperatorKernel.0.QuantumTheory.Transport.continuous_retardedAdvancedResolvents_energy",
@@ -97564,7 +97564,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Transport.continuous_regularizedStredaIITraceKernel_energy",
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_antisymm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_antisymm"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -100915,7 +100915,7 @@
       "QuantumTheory.Transport.RegularizedStredaRepresentation.response_eq_surface_add_sea",
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders",
       "QuantumTheory.Transport.regularizedBastinEnergyIntegral_eq_sea_of_occupationDerivative_ae_zero",
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -100924,7 +100924,7 @@
       "QuantumTheory.Transport.RegularizedStredaRepresentation.response_eq_surface_add_sea",
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders",
       "QuantumTheory.Transport.regularizedBastinEnergyIntegral_eq_sea_of_occupationDerivative_ae_zero",
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -101046,7 +101046,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_antisymm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_antisymm"
     ],
     "dependencies": [
       "QuantumTheory.Transport.regularizedBastinOperatorIntegrand_eq_squared_resolvents",
@@ -101055,7 +101055,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_antisymm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_antisymm"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -101324,7 +101324,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Transport.Streda.TraceKernel.0.QuantumTheory.Transport.trace_rotate"
@@ -101332,7 +101332,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -101411,7 +101411,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
       "QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral",
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders",
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "dependencies": [
       "QuantumTheory.Transport.twoGreenVertexTraceKernel_swap_pairs"
@@ -101422,9 +101422,50 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceTraceBridge_zero_disorder",
       "QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral",
       "QuantumTheory.Transport.TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders",
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (hamiltonian J K : H →L[ℂ] H) (broadening lowerEnergy upperEnergy : ℝ)\n  (occupation : ℝ → ℂ),\n  IsSelfAdjoint hamiltonian →\n    0 < broadening →\n      IntervalIntegrable occupation MeasureTheory.volume lowerEnergy upperEnergy →\n        (QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral hamiltonian J K broadening lowerEnergy\n                upperEnergy occupation -\n              QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral hamiltonian K J broadening lowerEnergy\n                upperEnergy occupation) /\n            2 =\n          ∫ (energy : ℝ) in lowerEnergy..upperEnergy,\n            occupation energy *\n              (1 / 2 *\n                ContinuousLinearMap.finiteDimensionalOperatorTrace\n                  ((J *\n                          (QuantumTheory.Transport.retardedResolvent hamiltonian energy broadening ^ 2 +\n                            QuantumTheory.Transport.advancedResolvent hamiltonian energy broadening ^ 2) *\n                        K -\n                      K *\n                          (QuantumTheory.Transport.retardedResolvent hamiltonian energy broadening ^ 2 +\n                            QuantumTheory.Transport.advancedResolvent hamiltonian energy broadening ^ 2) *\n                        J) *\n                    QuantumTheory.Transport.retardedAdvancedResolventDifference hamiltonian energy broadening))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_antisymm",
+    "module": "LeanCondensedMatter.Transport.Streda.PermutationDecomposition",
+    "externalAxioms": [],
+    "docString": "The antisymmetric projection gives the overlap-free sea integral (Bonbien–Manchon,\narXiv:2005.04678, Eq. (10)). An integrable occupation, including a step, suffices:\nneither its derivative nor an integration-by-parts boundary term enters.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Transport.continuous_regularizedBastinOperatorIntegrand_energy",
+      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_antisymm"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101479,7 +101520,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H] (hamiltonian : H →L[ℂ] H) (current : ι → H →L[ℂ] H)\n  (broadening lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ),\n  IsSelfAdjoint hamiltonian →\n    0 < broadening →\n      IntervalIntegrable occupation MeasureTheory.volume lowerEnergy upperEnergy →\n        ∀ (i j : ι),\n          have M :=\n            QuantumTheory.Transport.regularizedTracedBastinResponseMatrix hamiltonian current broadening lowerEnergy\n              upperEnergy occupation;\n          (M i j - M j i) / 2 =\n            ∫ (energy : ℝ) in lowerEnergy..upperEnergy,\n              occupation energy *\n                (1 / 2 *\n                  ContinuousLinearMap.finiteDimensionalOperatorTrace\n                    ((current i *\n                            (QuantumTheory.Transport.retardedResolvent hamiltonian energy broadening ^ 2 +\n                              QuantumTheory.Transport.advancedResolvent hamiltonian energy broadening ^ 2) *\n                          current j -\n                        current j *\n                            (QuantumTheory.Transport.retardedResolvent hamiltonian energy broadening ^ 2 +\n                              QuantumTheory.Transport.advancedResolvent hamiltonian energy broadening ^ 2) *\n                          current i) *\n                      QuantumTheory.Transport.retardedAdvancedResolventDifference hamiltonian energy broadening))",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] (hamiltonian J K : H →L[ℂ] H) (broadening lowerEnergy upperEnergy : ℝ)\n  {occupation occupationDerivative : ℝ → ℂ},\n  QuantumTheory.Transport.TracedStredaAnalyticData hamiltonian J K broadening lowerEnergy upperEnergy occupation\n      occupationDerivative →\n    QuantumTheory.Transport.TracedStredaAnalyticData hamiltonian K J broadening lowerEnergy upperEnergy occupation\n        occupationDerivative →\n      (QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral hamiltonian J K broadening lowerEnergy upperEnergy\n              occupation +\n            QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral hamiltonian K J broadening lowerEnergy\n              upperEnergy occupation) /\n          2 =\n        -∫ (energy : ℝ) in lowerEnergy..upperEnergy,\n            occupationDerivative energy *\n              (-(1 / 2) *\n                ContinuousLinearMap.finiteDimensionalOperatorTrace\n                  (J * QuantumTheory.Transport.retardedAdvancedResolventDifference hamiltonian energy broadening * K *\n                    QuantumTheory.Transport.retardedAdvancedResolventDifference hamiltonian energy broadening))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -101491,51 +101532,10 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_antisymm",
-    "module": "LeanCondensedMatter.Transport.Streda.ResponseMatrixRepresentation",
+    "name": "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm",
+    "module": "LeanCondensedMatter.Transport.Streda.PermutationDecomposition",
     "externalAxioms": [],
-    "docString": "The antisymmetric projection gives the overlap-free sea integral (Bonbien–Manchon,\narXiv:2005.04678, Eq. (10)). An integrable occupation, including a step, suffices:\nneither its derivative nor an integration-by-parts boundary term enters.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "QuantumTheory.Transport.continuous_regularizedBastinOperatorIntegrand_energy",
-      "QuantumTheory.Transport.regularizedBastinTraceIntegrand_antisymm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} {ι : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H]\n  [inst_2 : CompleteSpace H] [inst_3 : FiniteDimensional ℂ H] (hamiltonian : H →L[ℂ] H) (current : ι → H →L[ℂ] H)\n  (broadening lowerEnergy upperEnergy : ℝ) (occupation occupationDerivative : ℝ → ℂ),\n  QuantumTheory.Transport.TracedStredaKernelFacts hamiltonian broadening lowerEnergy upperEnergy occupation\n      occupationDerivative →\n    (∀ (k l : ι),\n        occupation upperEnergy *\n              QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace hamiltonian (current k) (current l)\n                upperEnergy broadening -\n            occupation lowerEnergy *\n              QuantumTheory.Transport.regularizedStredaSurfacePrimitiveTrace hamiltonian (current k) (current l)\n                lowerEnergy broadening =\n          0) →\n      ∀ (i j : ι),\n        have M :=\n          QuantumTheory.Transport.regularizedTracedBastinResponseMatrix hamiltonian current broadening lowerEnergy\n            upperEnergy occupation;\n        (M i j + M j i) / 2 =\n          -∫ (energy : ℝ) in lowerEnergy..upperEnergy,\n              occupationDerivative energy *\n                (-(1 / 2) *\n                  ContinuousLinearMap.finiteDimensionalOperatorTrace\n                    (current i *\n                          QuantumTheory.Transport.retardedAdvancedResolventDifference hamiltonian energy broadening *\n                        current j *\n                      QuantumTheory.Transport.retardedAdvancedResolventDifference hamiltonian energy broadening))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm",
-    "module": "LeanCondensedMatter.Transport.Streda.ResponseMatrixRepresentation",
-    "externalAxioms": [],
-    "docString": "The symmetric projection of the full response is the overlap-free surface integral.\nThe conventional II terms cancel and the symmetric I primitive is identified by cyclicity.",
+    "docString": "The symmetric projection gives the overlap-free surface integral (Eq. (9)).\nOnly the two orderings being combined need integration-by-parts data.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -103125,7 +103125,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "dependencies": [
       "QuantumTheory.Transport.sameSideVertexTraceRemainder_swap",
@@ -103134,7 +103134,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Transport.regularizedTracedBastinResponseMatrix_symm"
+      "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -116059,7 +116059,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (V : SecondQuantization.Bosonic.FockSpace Mode →ₗ[ℂ] SecondQuantization.Bosonic.FockSpace Mode),\n      PowerSeries.constantCoeff (SecondQuantization.Bosonic.grandCanonicalGibbsDysonSeries ε β μ V) = 1",
+    "statement": "∀ {Mode : Type u_1} [Finite Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) →\n    ∀ (V : SecondQuantization.Bosonic.FockSpace Mode →ₗ[ℂ] SecondQuantization.Bosonic.FockSpace Mode),\n      PowerSeries.constantCoeff (SecondQuantization.Bosonic.grandCanonicalGibbsDysonSeries ε β μ V) = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -116074,7 +116074,7 @@
     "name": "SecondQuantization.Bosonic.constantCoeff_grandCanonicalGibbsDysonSeries",
     "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Perturbation.DysonGibbsSeries",
     "externalAxioms": [],
-    "docString": "Under the positive free-Gibbs hypothesis, the physical bosonic Dyson series has unit constant\ncoefficient. The finite mode instance enters through the Gibbs summability theorem used at zeroth\norder.",
+    "docString": "Normalization of the free Gibbs expectation fixes the constant term.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -117782,7 +117782,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_tsum",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
     "externalAxioms": [],
     "docString": "The algebraic trace is the complex embedding of the shifted occupation sum.\nThis is an identity of totalized sums, not a convergence or normalization claim.",
     "directWrapperTargetModule": null,
@@ -117792,7 +117792,7 @@
       "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_ne_zero"
     ],
     "dependencies": [
-      "SecondQuantization.Bosonic.matrixCoeff_imaginaryTimeEvolveFree_self"
+      "SecondQuantization.Common.matrixCoeff_diagonalEvolution_eq_ite"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -117815,7 +117815,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) → SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition ε β μ ≠ 0",
+    "statement": "∀ {Mode : Type u_1} [Finite Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) → SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition ε β μ ≠ 0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117828,9 +117828,9 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_ne_zero",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
     "externalAxioms": [],
-    "docString": "The free bosonic partition series is nonzero under the explicit positive-energy/temperature\nhypothesis.",
+    "docString": "For finitely many modes, positive scaled gaps give a nonzero grand partition sum.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -117957,7 +117957,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [Fintype Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) → SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ LinearMap.id = 1",
+    "statement": "∀ {Mode : Type u_1} [Finite Mode] (ε : Mode → ℝ) (β μ : ℝ),\n  (∀ (i : Mode), 0 < β * (ε i - μ)) → SecondQuantization.Bosonic.grandCanonicalGibbsExpectation ε β μ LinearMap.id = 1",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117970,7 +117970,7 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_id",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
     "externalAxioms": [],
     "docString": "The free bosonic Gibbs expectation is normalized on the identity endomorphism.",
     "directWrapperTargetModule": null,
@@ -118014,9 +118014,9 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_sum_of_summable",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs",
+    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
     "externalAxioms": [],
-    "docString": "The normalized free-Gibbs expectation commutes with a finite sum when every summand carries an\nexplicit summability witness.  The subtype construction and linear-map evaluation stay inside this\nanalytic adapter.",
+    "docString": "Linearity over finite sums of observables with summable numerators.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
@@ -118176,7 +118176,7 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (τ : ℝ) (n : SecondQuantization.Bosonic.Occupation Mode),\n  (SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ) (SecondQuantization.Common.basisState n) =\n    Complex.exp ↑(τ * SecondQuantization.Bosonic.freeEigenvalue ε n) • SecondQuantization.Common.basisState n",
     "standardAxioms": [
       "Classical.choice",
@@ -118184,7 +118184,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": true,
     "retainedMention": true,
@@ -118195,18 +118195,14 @@
     "docString": null,
     "directWrapperTargetModule": "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution",
     "directWrapperOf": "SecondQuantization.Common.diagonalEvolution_basisState",
-    "dependents": [
-      "SecondQuantization.Bosonic.matrixCoeff_imaginaryTimeEvolveFree_self"
-    ],
+    "dependents": [],
     "dependencies": [
       "SecondQuantization.Common.diagonalEvolution_basisState"
     ],
     "crossModuleDirectWrapper": true,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.matrixCoeff_imaginaryTimeEvolveFree_self"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118477,51 +118473,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.LadderTraceCyclicity.0.SecondQuantization.Bosonic.create_apply_coord"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Mode : Type u_1} (ε : Mode → ℝ) (τ : ℝ) (n : SecondQuantization.Bosonic.Occupation Mode),\n  SecondQuantization.Common.matrixCoeff (SecondQuantization.Bosonic.imaginaryTimeEvolveFree ε τ) n n =\n    Complex.exp ↑(τ * SecondQuantization.Bosonic.freeEigenvalue ε n)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SecondQuantization.Bosonic.matrixCoeff_imaginaryTimeEvolveFree_self",
-    "module": "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.ConvergenceAwareGibbs",
-    "externalAxioms": [],
-    "docString": "The diagonal matrix coefficient of `e^{τH₀}` is its basis eigenvalue.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_tsum"
-    ],
-    "dependencies": [
-      "SecondQuantization.Bosonic.imaginaryTimeEvolveFree_basisState",
-      "SecondQuantization.Common.matrixCoeff_eq_ite_of_basisState_smul"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_tsum"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -135285,7 +135236,7 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -135297,6 +135248,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_tsum",
       "SecondQuantization.Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction"
     ],
     "dependencies": [
@@ -135305,9 +135257,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_tsum",
       "SecondQuantization.Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -135393,7 +135346,6 @@
       "SecondQuantization.Bosonic.FreeThermalField.norm_matrixCoeff_orderedProduct_le",
       "SecondQuantization.Bosonic.matrixCoeff_annihilate",
       "SecondQuantization.Bosonic.matrixCoeff_create",
-      "SecondQuantization.Bosonic.matrixCoeff_imaginaryTimeEvolveFree_self",
       "SecondQuantization.Common.matrixCoeff_diagonalOperator",
       "SecondQuantization.Fermionic.matrixCoeff_annihilate",
       "SecondQuantization.Fermionic.matrixCoeff_create"
@@ -135405,12 +135357,11 @@
       "SecondQuantization.Bosonic.FreeThermalField.norm_matrixCoeff_orderedProduct_le",
       "SecondQuantization.Bosonic.matrixCoeff_annihilate",
       "SecondQuantization.Bosonic.matrixCoeff_create",
-      "SecondQuantization.Bosonic.matrixCoeff_imaginaryTimeEvolveFree_self",
       "SecondQuantization.Common.matrixCoeff_diagonalOperator",
       "SecondQuantization.Fermionic.matrixCoeff_annihilate",
       "SecondQuantization.Fermionic.matrixCoeff_create"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
