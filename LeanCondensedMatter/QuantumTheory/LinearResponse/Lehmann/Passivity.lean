@@ -28,7 +28,6 @@ private theorem im_mul_ofReal_div_add (z : ℂ) (w d : ℝ) :
     (z * ((w : ℂ) / ((d : ℂ) + z))).im =
       z.im * (d * w) / normSq ((d : ℂ) + z) := by
   rw [← mul_div_assoc, div_im, ← sub_div, mul_div_assoc]
-  congr 1
   simp only [mul_im, mul_re, ofReal_re, ofReal_im, add_re, add_im, mul_zero, sub_zero, zero_add]
   ring
 
