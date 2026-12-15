@@ -83,6 +83,8 @@ export function renderRoadmap(section, { tracks, statuses, targets }) {
   const filters = element("div");
   filters.className = "roadmap-filters";
   const track = selector("All tracks", Object.entries(tracks).map(([key, item]) => [key, key + " · " + item.name]));
+  const initialTrack = new URLSearchParams(section.ownerDocument?.location?.search).get("track");
+  if (initialTrack && Object.hasOwn(tracks, initialTrack)) track.value = initialTrack;
   const areas = [...new Set(targets.flatMap(target => target.areas))].sort();
   const area = selector("All areas", areas.map(key => [key, key.replace(/([a-z])([A-Z])/g, "$1 $2")]));
   const status = selector("All statuses", Object.keys(statuses).map(key => [key, key]));
@@ -124,7 +126,16 @@ export function renderRoadmap(section, { tracks, statuses, targets }) {
     expand.textContent = expanded ? "Show fewer" : "Show all " + matches.length + " targets";
   }
   area.addEventListener("change", () => update());
-  track.addEventListener("change", () => update());
+  track.addEventListener("change", () => {
+    const view = section.ownerDocument?.defaultView;
+    if (view) {
+      const url = new URL(view.location.href);
+      if (track.value) url.searchParams.set("track", track.value);
+      else url.searchParams.delete("track");
+      view.history.replaceState(view.history.state, "", url);
+    }
+    update();
+  });
   status.addEventListener("change", () => update());
   expand.addEventListener("click", () => update(expand.getAttribute("aria-expanded") !== "true"));
   section.replaceChildren(filters, description, list, expand);

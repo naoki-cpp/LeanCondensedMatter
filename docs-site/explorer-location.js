@@ -29,8 +29,9 @@ export function readExplorerLocation(location, navigation, { hasImport, hasDecla
 export function writeExplorerLocation(href, state, mapSelection = null) {
   const url = new URL(href);
   const imports = state.page === "imports";
+  const wholeMap = state.page === "overview" && (!state.browse || state.browse === PROJECT_NAME);
   const values = {
-    view: imports ? "imports" : null,
+    view: imports ? "imports" : wholeMap ? "explorer" : null,
     "import-module": imports ? state.root : null,
     "import-depth": imports && state.depth !== 1 ? state.depth : null,
     depth: !imports && state.depth !== 2 ? state.depth : null,
