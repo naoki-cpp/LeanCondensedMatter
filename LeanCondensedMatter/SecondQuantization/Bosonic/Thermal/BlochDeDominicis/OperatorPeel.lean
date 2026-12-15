@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Algebra.QCommutator
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.OrderedProductSummable
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CCR
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.FreeThermalField
 
 set_option linter.style.header false
 
