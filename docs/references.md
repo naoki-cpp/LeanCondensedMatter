@@ -962,6 +962,14 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section 3.1 gives the exponential solution of a constant-coefficient scalar linear ODE. Lipschitz uniqueness identifies a differentiable orbit with this solution.
   - **Scope and assumptions:** The bounded scalar argument does not establish existence/uniqueness for arbitrary unbounded generators.
 
+- **Nonnenmacher.** [Introduction to Spectral Theory](https://leautaud.perso.math.cnrs.fr/files/spectral-theory-2024.pdf). Paris-Saclay lecture notes (2024).
+  - **Basis and significance:** Eq. (4.3.9) relates the closed span of the range to the adjoint kernel. Proposition 5.5.1 recovers domain eigenvectors and multiplicities from a compact resolvent.
+  - **Scope and assumptions:** The Lean construction takes a real shift below a form lower bound. Compactness yields a basis, not convergence of the heat trace.
+
+- **Winter.** [Tight uniform continuity bounds for quantum entropies: conditional entropy, relative entropy distance and energy constraints](https://arxiv.org/abs/1507.07775).
+  - **Basis and significance:** Section IV, Gibbs Hypothesis, asks for a finite partition function at every positive inverse temperature.
+  - **Scope and assumptions:** Summability at a single temperature is weaker. A Hilbert–Schmidt lower resolvent is a sufficient condition here, not an assumption of Winter's entropy bounds.
+
 - **Engel and Nagel.** [One-Parameter Semigroups for Linear Evolution Equations](https://www.math.uni-tuebingen.de/de/forschung/agfa/members/engel-nagel_one-parameter-semigroups.pdf).
   - **Basis and significance:** Sections II.1.9–II.1.10 give the Laplace-transform resolvent for Re z above the semigroup growth bound, with shifted generator A−zI.
   - **Scope and assumptions:** At the spectral boundary the integral may diverge; unbounded generators need domain and strong integration control.

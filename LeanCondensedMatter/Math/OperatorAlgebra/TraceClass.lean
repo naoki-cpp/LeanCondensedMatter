@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Heat
 
 set_option linter.style.header false
 

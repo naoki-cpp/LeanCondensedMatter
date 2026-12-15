@@ -154,8 +154,8 @@ For a self-adjoint partial operator with
 `Re ⟪x, Hx⟫ ≥ m ‖x‖²` on its original domain, the
 [positive resolvent](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/LowerResolvent.lean)
 `R = (H − aI)⁻¹` for `a < m` satisfies `‖R‖ ≤ (m − a)⁻¹`.
-[Leautaud, *Introduction to Spectral Theory*, Prop. 2.2.19 and Eq. (4.3.9)](https://leautaud.perso.math.cnrs.fr/files/spectral-theory-2025.pdf)
-give the self-adjoint range argument. With `a = m − 1`, the
+[Nonnenmacher, *Introduction to Spectral Theory*, Eq. (4.3.9)](https://leautaud.perso.math.cnrs.fr/files/spectral-theory-2024.pdf)
+identifies the closure of the shifted range. With `a = m − 1`, the
 [heat operator](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/Heat.lean)
 `LinearPMap.heatOperator` uses bounded real continuous functional calculus on
 `R`. Its function is `exp(−β(a + 1/r))` for `r > 0` and zero at
@@ -166,6 +166,19 @@ times. A Hilbert eigenbasis is not assumed. The pinned Mathlib has bounded
 continuous functional calculus but no general calculus for `LinearPMap`;
 this construction only needs the bounded one and does not invoke Stone
 evolution, a spectral measure for `H`, or an unbounded exponential series.
+
+If `R` is compact for any one `a < m`, its nonzero eigenvectors give a
+[Hilbert basis of domain eigenvectors](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/CompactResolvent.lean)
+of `H` with energies `a + 1/r` (Nonnenmacher, Prop. 5.5.1). Mathlib's compact
+spectral theorem gives completeness and finite multiplicity away from zero;
+injectivity removes the kernel. The index `ContinuousLinearMap.EigenvectorIndex`
+counts each basis vector, not just distinct energies.
+
+At fixed `β > 0`, the [heat trace criterion](../../LeanCondensedMatter/Math/OperatorAlgebra/TraceClass/Heat.lean)
+is exactly summability of `exp(−β(a + 1/r))`; their sum is the trace.
+A Hilbert–Schmidt resolvent suffices at every positive time since each term
+is at most `2 exp(−βa) r² / β²`. Compactness alone does not suffice:
+`Eₙ = log(n+1)` for `n ≥ 1` gives a divergent sum at `β = 1`.
 
 A supplied bounded operator `Kβ` acting on a Hilbert basis by `exp(−β Eᵢ)`
 for real `β,Eᵢ` is trace class exactly when the Boltzmann weights are summable
@@ -189,11 +202,6 @@ a finite partition sum for every `β > 0`.
   with the bounded exponential, and strong continuity at time zero. The
   positive-time law does not by itself give these properties or a general
   calculus for bounded continuous functions without a limit at infinity.
-- **Heat trace.** If `(H − aI)⁻¹` is compact for `a < m`, use its zero kernel
-  and self-adjointness to obtain a Hilbert eigenbasis of `H`. Each eigenvalue
-  `r` of the inverse gives energy `a + 1/r` with the same finite multiplicity.
-  Count repetitions in the growth estimate. Compact resolvent alone does not suffice:
-  `Eₙ = log(n+1)`, `n ≥ 1`, gives a divergent partition sum at `β = 1`.
 - **Variational principle.** At `β > 0`, specify finite energy via the quadratic
   form of `H − m I`. Prove the free-energy bound for noncommuting density
   operators and characterize equality when the Gibbs state is admissible.
