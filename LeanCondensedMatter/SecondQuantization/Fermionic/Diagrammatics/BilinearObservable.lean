@@ -174,6 +174,48 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
   simpa only [hfull, hfixed, wx, wy, Fintype.sum_prod_type,
     externalInsertionMixedTimeOrderedVertexComp_eq_pairedObservableProduct] using hexp
 
+/-- Independent quartic-vertex label sums reconstruct the full signed
+interaction-picture product for any fixed external operators. -/
+theorem externalInsertionTimedEvents_prod_sum_eq_interaction {E n : ℕ}
+    (ε : Mode → ℝ) (times : Fin (2 * E) → ℝ)
+    (ext : Fin (2 * E) → OccupationFock Mode →ₗ[ℂ] OccupationFock Mode)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (σ : Fin n → ℝ) :
+    (-1 : ℂ) ^ n •
+      (∑ q : Fin n → Common.QuarticVertexLabel Mode,
+        (∏ i, g (q i)) •
+          ((Common.orderedExternalInsertionTimedEvents times σ).map
+            (Sum.elim ext (fun i => Common.interactionPicture (fermionEnergy ε)
+              (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q i))
+              (σ i)))).prod) =
+      ((Common.orderedExternalInsertionTimedEvents times σ).map
+        (Sum.elim ext
+          (fun i => -Common.interactionPicture (fermionEnergy ε)
+            (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+            (σ i)))).prod := by
+  classical
+  let vertex (i : Fin n) (q : Common.QuarticVertexLabel Mode) :=
+    Common.interactionPicture (fermionEnergy ε)
+      (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q) (σ i)
+  have hfull (i : Fin n) :
+      -Common.interactionPicture (fermionEnergy ε)
+          (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+          (σ i) = ∑ q : Common.QuarticVertexLabel Mode, (-g q) • vertex i q := by
+    change -(Common.heisenbergEvolve (fermionEnergy ε) (σ i)
+      (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) = _
+    simp only [Common.fieldInteractionOn, map_sum, map_smul, vertex, neg_smul,
+      ← Finset.sum_neg_distrib, Common.interactionPicture]
+  have hweight (q : Fin n → Common.QuarticVertexLabel Mode) :
+      (∏ i, -g (q i)) = (-1 : ℂ) ^ n * ∏ i, g (q i) := by
+    calc
+      _ = ∏ i : Fin n, (-1 : ℂ) * g (q i) := by simp only [neg_one_mul]
+      _ = _ := by simp only [Finset.prod_mul_distrib, Finset.prod_const,
+        Finset.card_univ, Fintype.card_fin]
+  simp only [hfull]
+  have hexp := Common.orderedExternalInsertionTimedEvents_prod_sum
+    (R := ℂ) (A := Module.End ℂ (OccupationFock Mode)) (E := E) (n := n)
+    times σ ext vertex (fun q => -g q)
+  simpa only [hweight, Finset.smul_sum, smul_smul, vertex] using hexp.symm
+
 /-- Summing independent vertex labels at fixed interaction times reconstructs
 the stable product of the full signed interaction-picture operator with the
 two observable insertions. The Dyson sign is carried by the interaction
@@ -198,39 +240,15 @@ theorem bilinearObservableTimedEventProduct_sum_eq_interaction {n : ℕ}
   classical
   let ext (e : Fin 2) := if e = 0 then bilinearObservableInsertion ε τ leftKernel
     else bilinearObservableInsertion ε τ' rightKernel
-  let vertex (i : Fin n) (q : Common.QuarticVertexLabel Mode) :=
-    Common.interactionPicture (fermionEnergy ε)
-      (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg q) (σ i)
-  have hfull (i : Fin n) :
-      -Common.interactionPicture (fermionEnergy ε)
-          (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
-          (σ i) = ∑ q : Common.QuarticVertexLabel Mode, (-g q) • vertex i q := by
-    change -(Common.heisenbergEvolve (fermionEnergy ε) (σ i)
-      (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)) = _
-    simp only [Common.fieldInteractionOn, map_sum, map_smul, vertex, neg_smul,
-      ← Finset.sum_neg_distrib, Common.interactionPicture]
   have hfixed (q : Fin n → Common.QuarticVertexLabel Mode) :
-      Sum.elim ext (fun i => vertex i (q i)) =
+      Sum.elim ext (fun i => Common.interactionPicture (fermionEnergy ε)
+        (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q i)) (σ i)) =
         bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ := by
     funext e
     cases e <;> rfl
-  have hweight (q : Fin n → Common.QuarticVertexLabel Mode) :
-      (∏ i, -g (q i)) = (-1 : ℂ) ^ n * ∏ i, g (q i) := by
-    calc
-      _ = ∏ i : Fin n, (-1 : ℂ) * g (q i) := by simp only [neg_one_mul]
-      _ = _ := by simp only [Finset.prod_mul_distrib, Finset.prod_const,
-        Finset.card_univ, Fintype.card_fin]
-  change _ =
-    ((Common.orderedExternalInsertionTimedEvents (E := 1)
-        (Common.twoPointExternalTimes τ τ') σ).map
-      (Sum.elim ext (fun i => -Common.interactionPicture (fermionEnergy ε)
-        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
-        (σ i)))).prod
-  simp only [hfull]
-  have hexp := Common.orderedExternalInsertionTimedEvents_prod_sum
-    (R := ℂ) (A := Module.End ℂ (OccupationFock Mode)) (E := 1) (n := n)
-    (Common.twoPointExternalTimes τ τ') σ ext vertex (fun q => -g q)
-  simpa only [hweight, hfixed, Finset.smul_sum, smul_smul] using hexp.symm
+  simpa only [hfixed, ext] using
+    externalInsertionTimedEvents_prod_sum_eq_interaction (E := 1)
+      ε (Common.twoPointExternalTimes τ τ') ext g σ
 
 /-- The stable composite-observable Dyson integrand, with physical
 time evolution and chemical-potential-shifted free Gibbs weight. -/

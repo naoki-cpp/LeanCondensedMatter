@@ -113,6 +113,161 @@ theorem bilinearObservableDysonCoefficient_mul_partition_eq_trace
       ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
       interactionPicture_bilinearObservableInsertion_zero, A, B, energy]
 
+/-- The coincident creation-annihilation insertion has the actual
+one-observable thermal trace coefficient, multiplied by the free partition
+function on the diagrammatic side. The stable order fixes creation before
+annihilation at the same time. -/
+theorem externalInsertionVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
+    (ε : Mode → ℝ) (β μ τ : ℝ) (h0 : 0 ≤ τ) (hβ : τ ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (i j : Mode) (n : ℕ) :
+    (QuantumTheory.eigenbasisPartitionFunction (fermionEnergy (fun k => ε k - μ)) β : ℂ) *
+      externalInsertionVertexDysonCoefficient (E := 1) ε β μ g
+        (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ) n =
+      Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+        (Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j))
+        (β - τ) τ n := by
+  classical
+  let δ : Mode → ℝ := fun k => ε k - μ
+  let energy := fermionEnergy δ
+  let V := Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g
+  let A : Module.End ℂ (OccupationFock Mode) := create i * annihilate j
+  let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
+  let labels : Fin 2 → Common.FieldLabel Mode := fun e =>
+    if e = 0 then .creation i else .annihilation j
+  have hphase : externalFieldFamilyChemicalPotentialFactor μ labels (fun _ => τ) = 1 := by
+    simp [labels, externalFieldFamilyChemicalPotentialFactor, Fin.prod_univ_two,
+      externalFieldChemicalPotentialFactor, ← Complex.exp_add]
+  change Z * externalInsertionVertexDysonCoefficient (E := 1) ε β μ g labels (fun _ => τ) n = _
+  rw [externalInsertionVertexDysonCoefficient_eq_shiftedDispersion (E := 1) ε β μ,
+    hphase, one_mul]
+  let f (σ : Fin n → ℝ) := (-1 : ℂ) ^ n *
+    ∑ q : Fin n → Common.QuarticVertexLabel Mode,
+      (∏ v, g (q v)) *
+        Common.finiteGibbsExpectation energy β
+          (externalInsertionMixedTimeOrderedVertexComp (E := 1) δ labels (fun _ => τ) q σ)
+  have hf : intervalIntegral.MeasurableLocallyBounded f := by
+    simpa only [f, energy, sub_zero] using
+      (measurableLocallyBounded_externalInsertionVertexDysonIntegrand (E := 1) (n := n)
+        δ β 0 g labels (fun _ => τ))
+  change Z * intervalIntegral.orderedSimplexIntegral n β
+    (fun σ => (-1 : ℂ) ^ n * ∑ q : Fin n → Common.QuarticVertexLabel Mode,
+      (∏ v, g (q v)) * Common.finiteGibbsExpectation (fermionEnergy (fun k => δ k - 0)) β
+        (externalInsertionMixedTimeOrderedVertexComp (E := 1) δ labels (fun _ => τ) q σ)) = _
+  simp only [sub_zero]
+  change Z * intervalIntegral.orderedSimplexIntegral n β f =
+    Common.dysonOneInsertionTraceCoeff energy V (Common.finiteContinuousOperatorAlgEquiv A)
+      (β - τ) τ n
+  rw [← intervalIntegral.orderedSimplexIntegral_smul]
+  apply Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff energy V A n h0 hβ
+  · exact (intervalIntegral.measurableLocallyBounded_const Z).mul hf
+  · intro σ hσ _
+    let ext : Fin 2 → Module.End ℂ (OccupationFock Mode) := fun e =>
+      externalFieldOperator δ τ (labels e)
+    let vertex : Fin n → Module.End ℂ (OccupationFock Mode) :=
+      fun v => -Common.interactionPicture energy V (σ v)
+    let L := Common.orderedExternalInsertionTimedEvents (E := 1)
+      (Common.twoPointExternalTimes τ τ) σ
+    let X := (L.map (Sum.elim ext vertex)).prod
+    have ht : (fun _ : Fin 2 => τ) = Common.twoPointExternalTimes τ τ := by
+      funext e
+      simp [Common.twoPointExternalTimes]
+    have hfixed (q : Fin n → Common.QuarticVertexLabel Mode) :
+        externalInsertionMixedTimeOrderedVertexComp (E := 1) δ labels (fun _ => τ) q σ =
+          (L.map (Sum.elim ext (fun v => Common.interactionPicture energy
+            (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v))
+            (σ v)))).prod := by
+      unfold externalInsertionMixedTimeOrderedVertexComp
+      rw [ht, externalInsertionMixedAtomicOrderSign_twoPoint]
+      simp only [twoPointExternalOrderSign, lt_irrefl, ite_false, one_smul]
+      apply congrArg List.prod
+      apply List.map_congr_left
+      intro event _
+      cases event with
+      | inl e => simp [externalInsertionTimedEventOperator, ext, Common.twoPointExternalTimes]
+      | inr v => rfl
+    have hG : f σ = Common.finiteGibbsExpectation energy β X := by
+      have h := congrArg (Common.finiteGibbsExpectationLinearMap energy β)
+        (externalInsertionTimedEvents_prod_sum_eq_interaction (E := 1)
+          δ (Common.twoPointExternalTimes τ τ) ext g σ)
+      simpa only [f, hfixed, Common.finiteGibbsExpectation, map_sum, map_smul,
+        smul_eq_mul, X, L, vertex, energy, V] using h
+    have hZ : Z ≠ 0 := by
+      change (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) ≠ 0
+      rw [← Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
+      exact Common.traceFock_diagonalEvolution_ne_zero energy β
+    have htrace : Z * Common.finiteGibbsExpectation energy β X =
+        ContinuousLinearMap.finiteDimensionalOperatorTrace
+          (Common.continuousDiagonalEvolution energy (-β) *
+            Common.finiteContinuousOperatorAlgEquiv X) := by
+      rw [Common.finiteGibbsExpectation_eq_trace_div,
+        Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction,
+        Common.continuousDiagonalEvolution, ← map_mul,
+        Common.finiteDimensionalOperatorTrace_finiteContinuousOperator]
+      change Z * (_ / Z) = _
+      rw [mul_comm Z, div_mul_cancel₀ _ hZ]
+    change Z * f σ = _
+    rw [hG, htrace]
+    have hcut := Common.orderedExternalInsertionTimedEvents_prod_two_eq_cut τ τ le_rfl σ hσ ext vertex
+    change X = _ at hcut
+    rw [hcut]
+    have hA : ext 0 * ext 1 = Common.interactionPicture energy A τ := by
+      change externalFieldOperator δ τ (labels 0) * externalFieldOperator δ τ (labels 1) =
+        Common.heisenbergEvolve energy τ A
+      simp only [labels, ite_eq_left (show (0 : Fin 2) = 0 from rfl),
+        ite_eq_right (show (1 : Fin 2) ≠ 0 by decide), externalFieldOperator_creation,
+        externalFieldOperator_annihilation, imaginaryTimeEvolve, energy, A, map_mul]
+    simp only [Nat.sub_self, List.take_zero, List.prod_nil, one_mul, add_zero]
+    rw [mul_assoc _ (ext 0), ← mul_assoc (ext 0), hA]
+    simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
+      Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, mul_assoc]
+
+private theorem dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero
+    (ε : Mode → ℝ) (energy : Occupation Mode → ℝ)
+    (V : Module.End ℂ (OccupationFock Mode)) (kernel : Mode → Mode → ℂ)
+    (a b : ℝ) (n : ℕ) :
+    Common.dysonOneInsertionTraceCoeff energy V
+      (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 kernel)) a b n =
+      ∑ i : Mode, ∑ j : Mode, kernel i j *
+        Common.dysonOneInsertionTraceCoeff energy V
+          (Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j)) a b n := by
+  simp only [Common.dysonOneInsertionTraceCoeff, bilinearObservableInsertion,
+    externalFieldOperator_creation, externalFieldOperator_annihilation,
+    imaginaryTimeEvolve_create, imaginaryTimeEvolve_annihilate, Complex.ofReal_zero,
+    zero_mul, neg_zero, Complex.exp_zero, one_smul, map_sum, map_smul, Finset.mul_sum,
+    Finset.sum_mul, smul_mul_assoc, mul_smul_comm, smul_eq_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.sum_comm]
+
+/-- The kernel-weighted one-observable Dyson series, before vacuum
+normalization, has the actual one-insertion trace coefficients divided by
+the nonzero free partition function. -/
+theorem singleObservableVertexDysonSeries_mul_partition_eq_traceSeries
+    (ε : Mode → ℝ) (β μ τ : ℝ) (h0 : 0 ≤ τ) (hβ : τ ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (kernel : Mode → Mode → ℂ) :
+    PowerSeries.C (QuantumTheory.eigenbasisPartitionFunction
+        (fermionEnergy (fun k => ε k - μ)) β : ℂ) *
+      (∑ i : Mode, ∑ j : Mode, PowerSeries.C (kernel i j) *
+        externalInsertionVertexDysonSeries (E := 1) ε β μ g
+          (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)) =
+      PowerSeries.mk (Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+        (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 kernel))
+        (β - τ) τ) := by
+  ext n
+  simp only [PowerSeries.coeff_C_mul, map_sum, PowerSeries.coeff_mk,
+    externalInsertionVertexDysonSeries]
+  rw [dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero]
+  simp only [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [mul_left_comm, externalInsertionVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
+    ε β μ τ h0 hβ g i j n]
+
 private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
