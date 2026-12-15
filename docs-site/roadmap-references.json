@@ -268,6 +268,7 @@
   ],
   "docs/roadmaps/transport.md#proved-disorder-chain": [
     "averagedGreenOfRegulator_isUnit",
+    "exactSelfEnergyOfRegulator_dissipative",
     "bornSelfEnergyOfRegulator_of_scalar",
     "Transport.Disorder.Finite",
     "Transport.Disorder.AveragedSelfEnergy",

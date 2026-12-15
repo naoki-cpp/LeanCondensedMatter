@@ -137,6 +137,9 @@ with bounded self-adjoint `H₀, Vω`, write `Gω = (z − H₀ − Vω)⁻¹`,
 `Ḡ = E[Gω]` and `G₀ = (z − H₀)⁻¹` for `z = E + iγ`, `γ ≠ 0`.
 [`averagedGreenOfRegulator_isUnit`](../../LeanCondensedMatter/Transport/Disorder/AveragedSelfEnergy.lean)
 allows the exact self-energy definition `Σ = G₀⁻¹ − Ḡ⁻¹`.
+At this width, `Im ⟨Ḡv, ΣḠv⟩ = −γ E[‖Gωv − Ḡv‖²]`. Surjectivity of
+`Ḡ` gives the signed dissipative inequality for every vector
+(`exactSelfEnergyOfRegulator_dissipative`), without centering or a Born closure.
 
 [Born theory](../../LeanCondensedMatter/Transport/Disorder/Born.lean) uses the raw
 second moment `C₂(X) = E[V X V]`. Only for `V = u I` on the **whole** space

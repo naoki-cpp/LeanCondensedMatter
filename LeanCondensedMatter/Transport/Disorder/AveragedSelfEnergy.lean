@@ -1,9 +1,11 @@
+import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Data.Fintype.Order
+import Mathlib.Tactic.Linarith
 
 set_option linter.style.header false
 
@@ -21,8 +23,11 @@ invertibility in an arbitrary Hilbert space and hence defines the canonical exac
 Σ_exact(E, γ) = G₀(E, γ)⁻¹ - Ḡ(E, γ)⁻¹.
 ```
 
-Physical consumers specialize the signed regulator locally when retarded/advanced branch semantics
-are needed. No exact object in this module is identified with Born or SCBA approximation data.
+The exact self-energy has the retarded dissipative sign and the opposite sign on the
+advanced side. The imaginary part is a weighted squared fluctuation of the configuration
+resolvents, evaluated on the range of the mean resolvent. This gives the finite scalar-argument
+version of the reciprocal Cauchy transform inequality in Belinschi, Mai and Speicher,
+arXiv:1303.3196, Eqs. (2)–(4), without assuming centering, a Born approximation or a limit.
 -/
 
 namespace QuantumTheory
@@ -145,6 +150,54 @@ theorem exactSelfEnergyOfRegulator_isSelfEnergy
       (ensemble.exactSelfEnergyOfRegulator energy regulator hregulator) := by
   exact (ensemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator
     energy regulator hregulator _).2 rfl
+
+/-- The imaginary part of the exact self-energy on the image of the averaged resolvent
+is the signed variance of the resolvent vectors. -/
+theorem im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (v : H) :
+    let G := ensemble.averagedGreenOfRegulator energy regulator
+    (inner ℂ (G v) (ensemble.exactSelfEnergyOfRegulator energy regulator hregulator (G v))).im =
+      -regulator * ∑ ω, ensemble.probability ω *
+        ‖ensemble.configurationGreenOfRegulator energy regulator ω v - G v‖ ^ 2 := by
+  intro G
+  let Σ := ensemble.exactSelfEnergyOfRegulator energy regulator hregulator
+  let z := spectralParameterOfRegulator energy regulator
+  have hG : IsUnit G := ensemble.averagedGreenOfRegulator_isUnit energy regulator hregulator
+  have hshift : (algebraMap ℂ (H →L[ℂ] H) z - ensemble.baseHamiltonian.1 - Σ) * G = 1 := by
+    change (_ - (_ - (↑(hG.unit⁻¹) : H →L[ℂ] H))) * G = 1
+    rw [sub_sub_cancel, hG.val_inv_mul]
+  have him := QuantumTheory.im_inner_self_rightInverse_apply
+    ensemble.baseHamiltonian.1 Σ G ensemble.baseHamiltonian.2 z hshift v
+  dsimp only [G, z] at him
+  rw [spectralParameterOfRegulator_im,
+    ensemble.im_inner_self_averagedGreenOfRegulator_apply energy regulator hregulator v] at him
+  let F := fun ω => ensemble.configurationGreenOfRegulator energy regulator ω v
+  have hmean : LinearMap.finiteWeightedAverage ensemble.probability F = G v := by
+    simp only [G, F, averagedGreenOfRegulator, average, LinearMap.finiteWeightedAverage,
+      LinearMap.finiteWeightedSum_apply, sum_apply, smul_apply]
+  have hvar := LinearMap.sum_mul_norm_sub_finiteWeightedAverage_sq_add ensemble.probability
+    ensemble.probability_sum F (0 : H)
+  simp only [hmean, sub_zero] at hvar
+  change -regulator * (∑ ω, ensemble.probability ω * ‖F ω‖ ^ 2) =
+    (inner ℂ (G v) (Σ (G v))).im - regulator * ‖G v‖ ^ 2 at him
+  rw [← hvar, mul_add] at him
+  linarith only [him]
+
+/-- The exact averaged-Dyson self-energy is dissipative in the signed half-plane. -/
+theorem exactSelfEnergyOfRegulator_dissipative
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (v : H) :
+    regulator * (inner ℂ v (ensemble.exactSelfEnergyOfRegulator energy regulator hregulator v)).im ≤
+      0 := by
+  let G := ensemble.averagedGreenOfRegulator energy regulator
+  have hG : IsUnit G := ensemble.averagedGreenOfRegulator_isUnit energy regulator hregulator
+  let w := (↑(hG.unit⁻¹) : H →L[ℂ] H) v
+  have hv : ensemble.averagedGreenOfRegulator energy regulator w = v := by
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using
+      congrArg (fun A : H →L[ℂ] H => A v) hG.mul_val_inv
+  rw [← hv, ensemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
+    energy regulator hregulator w, ← mul_assoc, mul_neg, ← pow_two, neg_mul]
+  exact neg_nonpos.mpr (mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun ω _ =>
+    mul_nonneg (ensemble.probability_nonneg ω) (sq_nonneg _)))
 
 end FiniteDisorderEnsemble
 
