@@ -779,14 +779,8 @@ theorem regularizedBornTransitionRate_symm
       rw [inner_conj_symm]
       exact (ensemble.impurityPotential ω).2.isSymmetric.apply_clm _ _
     rw [← hc, starRingEnd_apply, norm_star]
-  have hs : (∑ ω, ensemble.probability ω *
-      ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n))‖ ^ 2) =
-      ∑ ω, ensemble.probability ω *
-        ‖inner ℂ (b n) ((ensemble.impurityPotential ω).1 (b m))‖ ^ 2 := by
-    apply Finset.sum_congr rfl
-    intro ω _
-    rw [hnorm ω]
-  simp only [regularizedBornTransitionRate, regularizedBornRate, hgap, Lorentzian.spectralKernel, neg_sq, hs]
+  simp only [regularizedBornTransitionRate, regularizedBornRate, hgap,
+    Lorentzian.spectralKernel, neg_sq, hnorm]
 
 /-- Energy-basis matrix elements of the regularized Born collision integral
 for arbitrary bounded input. The inner commutator is a matrix product
@@ -1040,8 +1034,9 @@ theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
     (by positivity : 0 ≤ 1 / hbar)) (by positivity : 0 ≤ 1 / hbar)).trans_eq (by ring)
 
 /-- Total diagonal occupation is conserved by the finite-basis Born
-collision operator. This cancellation does not assert dynamical closure
-of the diagonal sector or a continuum kinetic limit. -/
+collision operator. The loss-minus-gain sign agrees with Culcer, Sekine
+and MacDonald, arXiv:1612.06865, Eq. (27), first line. Symmetry implies
+balance; neither diagonal closure nor a continuum kinetic limit follows. -/
 theorem sum_inner_regularizedBornCollisionIntegral_diag_eq_zero
     {ι : Type*} [Fintype ι] (hbar : ℝ) (hbar_pos : 0 < hbar)
     (η : ℝ) (hη : 0 < η) (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
@@ -1053,7 +1048,9 @@ theorem sum_inner_regularizedBornCollisionIntegral_diag_eq_zero
   simp_rw [ensemble.inner_regularizedBornCollisionIntegral_diag hbar hbar_pos η hη
     b energy heigen A occupation hdiag]
   rw [Finset.sum_neg_distrib, ← Complex.ofReal_sum,
-    sum_finiteCollision_eq_zero _ _ (ensemble.regularizedBornTransitionRate_symm hbar η b energy)]
+    (sum_finiteCollision_eq_zero_iff (ensemble.regularizedBornTransitionRate hbar η b energy)).mpr
+      (fun _ => Finset.sum_congr rfl fun _ _ =>
+        ensemble.regularizedBornTransitionRate_symm hbar η b energy _ _) occupation]
   simp
 
 /-- At fixed positive switching rate, the finite observation-time
