@@ -1,126 +1,94 @@
 # Combinatorics (Track B)
 
-Track B contains physics-independent finite combinatorics used by the thermal and diagrammatic layers.
+Finite partitions, pairings and order-preserving reindexing support the thermal and
+diagrammatic layers without postulating a quantum state.
 
 ## Partition-lattice Möbius theory
 
-Status: `proved`.
+[Refinements](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Refinement.lean)
+partition each block independently; [coarsenings](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Coarsening.lean)
+partition the set of blocks. These order isomorphisms give
+[`Finpartition.mu_eq_prod_restrict`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Mobius.lean)
+over a commutative ring, using the [incidence-algebra transport and product rules](../../LeanCondensedMatter/Math/Combinatorics/IncidenceAlgebra/Mobius.lean).
 
-The set-partition infrastructure is split by responsibility:
-
-- `Math/Combinatorics/SetPartition/Refinement.lean` and
-  `Math/Combinatorics/SetPartition/Coarsening.lean` provide the order-theoretic decomposition of
-  refinement and coarsening intervals;
-- `Math/Combinatorics/SetPartition/Mobius.lean` proves Möbius invariance/factorization results for those
-  intervals;
-- `Math/Combinatorics/SetPartition/MobiusFormula.lean` proves the explicit partition-lattice formula
-
-```text
-μ(⊥, ⊤) = (-1)^(n-1) (n-1)!
-```
-
-for a nonempty `n`-element set, together with the top-interval and blockwise interval formulas.
-
-General incidence-algebra support such as invariance under order isomorphism, down-set/up-set
-compatibility, and finite dependent-product factorization lives in
-`Math/Combinatorics/IncidenceAlgebra/Mobius.lean`.
-
-The explicit factorial formula is proved entirely within finite combinatorics. The proof combines
-the finite cumulant-inversion API with the distinguished-block decomposition of set partitions, so
-the set-partition layer does not depend on `RingTheory.PowerSeries.Cumulant`.
+For a nonempty `n`-element set, [`Finpartition.mu_bot_top_eq_factorial`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/MobiusFormula.lean)
+proves `μ(⊥, ⊤) = (-1)^(n-1) (n-1)!` over ℤ. The proof groups coarsenings
+by block count and takes the linear coefficient of the
+[Stirling expansion in falling factorials](../../LeanCondensedMatter/Math/Combinatorics/StirlingPolynomial.lean).
+It uses `IncidenceAlgebra.moebius_inversion_top`, not cumulant inversion.
+`mu_bot_top_eq_factorial_ite` gives one on empty support; `mu_to_top_eq_factorial`
+uses the block count, and `mu_eq_prod_factorial` gives the product for `π ≤ σ`.
 
 ## Moment--cumulant inversion
 
-Status: `proved`.
-
-`Math/Combinatorics/Cumulant/Moment.lean` defines the finite-set moment transform over a commutative
-semiring:
-
-```text
-momentFromCumulant κ S
-  = ∑ π : Finpartition S, ∏ B ∈ π.parts, κ B.
-```
-
-`Math/Combinatorics/SetPartition/WeightedSum.lean` defines the common
-`Finpartition.weightedPartitionSum` and its triangular inverse. It sums block products with arbitrary
-partition coefficients. The ordinary forward transform uses unit coefficients; the Möbius formula for
-nonempty cumulants uses Möbius coefficients. The empty cumulant remains zero.
-
-`Math/Combinatorics/Cumulant/Inversion.lean` defines the Möbius-inverse cumulant transform over a
-commutative ring:
+Over a commutative semiring, [`Finpartition.momentFromCumulant`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Moment.lean)
+sums block products. Over a commutative ring,
+[`Finpartition.cumulantFromMoment`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Inversion.lean)
+inverts this transform on nonempty supports:
 
 ```text
-cumulantFromMoment m S
-  = ∑ π : Finpartition S, μ(π, ⊤) ∏ B ∈ π.parts, m B.  (S ≠ ∅)
-cumulantFromMoment m ∅ = 0.
+m(S) = ∑ π : Finpartition S, ∏ B ∈ π.parts, κ(B)
+κ(S) = ∑ π : Finpartition S, μ(π, ⊤) ∏ B ∈ π.parts, m(B)   (S ≠ ∅).
 ```
 
-The two constructions are mutual inverses on nonempty sets. The empty moment is always one,
-and the empty cumulant is zero. The bundled equivalence between these two domains in
-`Math/Combinatorics/Cumulant/Inversion.lean` removes the pointwise nonemptiness condition;
-the zero convention agrees with normalized formal logarithms and the weighted cumulant inverse.
-Triangular uniqueness on a nonempty support requires additive cancellation and cancellable top
-coefficients on its nonempty subsets. They need not be units (e.g. a constant 2 over the naturals).
-The existing recursive inverse over a commutative ring requires top coefficients equal to one on nonempty supports, not merely invertible coefficients; reconstruction at empty support returns its partition coefficient. With all partition
-weights equal to one, `weightedCumulantFromMoment_one`
-identifies it with the ordinary Möbius formula on every finite support.
+Neither sum reads an empty block. `Finpartition.momentCumulantEquiv` extends the
+equivalence to all supports by requiring `κ(∅) = 0` and `m(∅) = 1`.
 
-The proof uses the refinement-product decomposition to factor partition products and applies Möbius
-inversion on the partition lattice.
+[`Finpartition.weightedPartitionSum`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/WeightedSum.lean)
+assigns each partition a coefficient `w S π`. Two hypotheses serve different purposes:
+
+- **Uniqueness.** `eq_on_nonempty_of_weightedPartitionSum_eq` needs additive
+  cancellation and left-cancellable top coefficients on every nonempty subset
+  of the support. They need not be units (e.g. 2 over ℕ).
+- **Reconstruction.** Over a commutative ring,
+  `weightedPartitionSum_weightedCumulantFromMoment` assumes `w S ⊤ = 1` for
+  nonempty `S`, not just invertibility. At `∅` the result is `w ∅ ⊤` regardless
+  of the input moment. For constant weight one, `weightedCumulantFromMoment_one`
+  identifies the recursive inverse with ordinary Möbius inversion.
 
 ## Cumulants and independence
 
-Status: `proved`.
+For a fixed partition `σ`, [`partitionProduct_inf_eq_iff_cumulant_support`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean)
+equates invariance of moment products under `π ↦ π ⊓ σ` with vanishing of cumulant
+products for `π ≰ σ`. Compare [Zwiernik, Theorem 5.2 (i) ↔ (iii)](https://arxiv.org/pdf/1011.1722#page=17):
+the Lean statement uses the full partition lattice and also allows `σ = ⊤`.
 
-`Math/Combinatorics/Cumulant/Independence.lean` contains the reusable finite combinatorial independence
-theorems. For a fixed partition σ, moment products are invariant under π ↦ π ⊓ σ exactly
-when cumulant products vanish outside the refinements of σ (Zwiernik, *L-cumulants,
-L-cumulant embeddings and algebraic statistics*, Theorem 24 (i) ↔ (iii), specialized to
-the full partition lattice). The proof uses Mathlib’s `IncidenceAlgebra.moebius_inversion_bot`.
-Applying this to the two nonempty intersections of a support with independent regions gives
-vanishing of mixed cumulants, including the cumulant of their nontrivial union.
-
-Physics-specific notions of state or operator independence belong downstream.
+`Finpartition.IsIndependentAcross` requires disjoint regions, `m(∅) = 1` and
+factorization on every subset of their union. Over a commutative ring,
+`cumulantFromMoment_eq_zero_of_straddles` proves that a cumulant vanishes if its
+support lies in the union and meets both regions. Physical independence is a separate input.
 
 ## Connected decompositions
 
-Status: `proved`.
-
-`Math/Combinatorics/Cumulant/ConnectedDecomposition.lean` and
-`Math/Combinatorics/Cumulant/Inversion.lean` package multiplicative
-connected-component decompositions and identify their connected contributions with finite-set
-cumulants. These are the combinatorial APIs consumed by linked-cluster developments.
+[`ConnectedDecomposition.sum_objectWeight_eq_weightedPartitionSum`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/ConnectedDecomposition.lean)
+uses weight factorization on the specified support and allows arbitrary partition
+coefficients. Multiplicative component weights give the ordinary forward moment
+formula over a commutative semiring; identifying the connected contribution by
+cumulant inversion requires a commutative ring.
 
 ## Formal-log bridge
 
-Status: `proved`.
-
-The formal-power-series bridge is owned by `Math/RingTheory/PowerSeries/Cumulant.lean`, not by the finite
-combinatorics layer. It connects factorial-normalized coefficients of a formal logarithm with the
-finite-set cumulant API and provides the connected-contribution theorem used downstream by the
-linked-cluster development.
-
-Generic power-series logarithm algebra remains in `Math/RingTheory/PowerSeries`; finite partitions,
-cumulants, and connected decompositions remain in `Combinatorics`.
+For a unit-constant series `Z` over a commutative ℚ-algebra,
+[`Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment`](../../LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean)
+identifies `n! [Xⁿ] log Z` on a support of size `n` with the cumulant of
+moments `m(S) = |S|! [X^|S|] Z`.
+The [linked-cluster roadmap](linked-cluster-theorem.md#statistics-independent-moment-boundary)
+records the additional moment hypothesis for diagram weights.
 
 ## Fixed-width blocks and Stirling enumeration
 
-Mathlib supplies `finProdFinEquiv` for the underlying finite-index bijection. The
-project's `FiniteIndex/Block.lean` keeps its equality-cast-aware coordinate reconstruction,
-lexicographic order characterization `blockEquiv_lt_iff`, and the order-preserving
-`blockMap` interface: these are not supplied by the underlying equivalence alone.
-The internal arithmetic lemmas stay private; downstream pairing and diagrammatic code
-uses the public coordinate/order facts.
+Mathlib's `finProdFinEquiv` supplies the fixed-width bijection.
+[FiniteIndex/Block](../../LeanCondensedMatter/Math/Combinatorics/FiniteIndex/Block.lean)
+tracks casts and lexicographic order with `blockEquiv_lt_iff`.
+`blockMap_strictMono` assumes a strictly increasing block map.
+For variable widths, `dependentBlockOrderIso` permits empty blocks and
+`prod_ofFn_dependentBlockOrderIso` preserves product order in any monoid.
 
-Mathlib's `Nat.stirlingSecond` and `Nat.stirlingSecond_succ_succ` supply the
-number and its recurrence, but do not directly count the subtype of `Finpartition s`
-with exactly `k` blocks. `SetPartition/Stirling.lean` proves
-`Finpartition.card_partitions_with_card_parts_eq_stirlingSecond` using distinguished-block decomposition.
-The binomial-convolution and reflected-index identities remain private proof lemmas.
-The counting interpretation agrees with [NIST DLMF §26.8(i)](https://dlmf.nist.gov/26.8.i).
-`Finpartition.card_coarsenings_with_card_parts_eq_stirlingSecond` is a separate transport of
-this count through `coarseningsOrderIsoBlockPartitions`; neither public counting theorem
-is only a wrapper around Mathlib's recurrence.
+[`Finpartition.card_partitions_with_card_parts_eq_stirlingSecond`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Stirling.lean)
+counts partitions into `k` blocks via distinguished-block decomposition and
+Mathlib's `Nat.stirlingSecond` recurrence ([NIST DLMF §26.8(i)](https://dlmf.nist.gov/26.8.i)).
+`card_coarsenings_with_card_parts_eq_stirlingSecond` counts coarsenings of
+`π` by applying the same formula to `π.parts`, not to the original support.
 
 ## Ordered-simplex shuffle identities
 
@@ -141,45 +109,22 @@ extensions require distinct proofs and a concrete consumer.
 
 ## Ownership boundary
 
-- finite-set off-diagonal sum congruences modulo `n` belong in
-  `Math/Combinatorics/FiniteSumModEq.lean`; pairing-crossing proofs consume that general result without
-  owning it;
-- set partitions, pairings, cumulants, Möbius inversion, shuffle/reindexing, generic finite product
-  identities, and fixed-width finite-index block coordinates/order facts belong in `Combinatorics`;
-- `Math/Combinatorics/FiniteSetDecomposition.lean` owns reusable finite-set decompositions:
-  owner fibers, a finite subset and its relative complement, or the two images of a sum equivalence.
-  These primitives are independent of the partition lattice and are imported directly by
-  shuffle, pairing, and diagrammatic consumers;
-- `Math/Combinatorics/Order/Finite.lean` owns increasing enumeration and canonical finite-slot
-  standardization and finite-sum rank transport independently of shuffles;
-- imaginary-time event precedence uses Mathlib's `OrderDual` and `Prod.Lex` in the
-  external-insertion imaginary-time module; no separate combinatorics wrapper is needed;
-- `Math/Combinatorics/Shuffle/` owns order-preserving binary and finite-family shuffles, their signs,
-  inversion counts, recursive decompositions, and finite-partition order adapters;
-- Mathlib provides `SimpleGraph.reachableSetoid`, connected components, and
-  `Finpartition.ofSetoid` / `Finpartition.ofSetSetoid`, but no graph-component `Finpartition`
-  facade was found. The finite and ambient-finset graph component API therefore lives in
-  `Math/Combinatorics/SetPartition/GraphComponents.lean`; diagrammatic layers keep only semantic
-  component definitions and consume these generic graph lemmas directly;
-- Mathlib supplies `finProdFinEquiv : Fin n × Fin k ≃ Fin (n * k)` and finite-product sum
-  reindexing; the cast-aware fixed-width coordinate/order facts used by the project live in
-  `Math/Combinatorics/FiniteIndex/Block.lean`, while generic counting through an equivalence with a
-  finite product lives in `Math/Combinatorics/FintypeProduct.lean`;
-- duplicate-free flattened-list block order belongs in
-  `Math/Combinatorics/Order/ListFlatMap.lean`, independently of its imaginary-time consumer;
-- signs of fiberwise permutations on dependent sums belong in
-  `Math/Combinatorics/Permutation/SigmaPermutationSign.lean`, under `Equiv.Perm`, independently of the
-  diagrammatic relative-shuffle consumer;
-- generic formal power-series algebra and the formal-log/cumulant bridge live in
-  `Math/RingTheory/PowerSeries`; pure set-partition theorems should not acquire new power-series
-  dependencies;
-- statistics-independent constructions that require Fock/thermal/diagram semantics belong in
-  `SecondQuantization.Common`;
-- fermionic or bosonic sign/amplitude specializations stay downstream.
+Within `Math/Combinatorics/`:
+
+- `FiniteSetDecomposition` handles fibers and complements; `FintypeProduct` gives
+  counting and cancellation identities. `Order/Finite` and `Order/ListFlatMap` handle increasing
+  enumeration and flattened-list order.
+- `Shuffle/` owns binary and family shuffles, signs, inversion counts and partition
+  order adapters. `Permutation/SigmaPermutationSign` owns fiberwise signs.
+  `FiniteSumModEq` supplies the modular sums used in pairing-crossing proofs.
+- `SetPartition/GraphComponents` combines Mathlib's `SimpleGraph.reachableSetoid`
+  with `Finpartition.ofSetoid` for component partitions, including ambient finite sets.
+
+Keep power-series algebra in `Math/RingTheory/PowerSeries`. Imaginary-time
+precedence and shared Fock or diagram semantics belong in `SecondQuantization.Common`;
+statistics-specific amplitudes belong downstream.
 
 ## Open work
 
-- Add new combinatorial infrastructure only when a downstream theorem exposes a reusable
-  statistics-independent statement.
-- Higher-point/source-insertion linked-cluster developments should reuse the existing partition,
-  cumulant, pairing, shuffle, and finite-index APIs rather than create parallel specialized copies.
+Add combinatorial infrastructure when a downstream proof exposes a reusable
+statement that the partition, pairing, shuffle and indexing APIs do not cover.
