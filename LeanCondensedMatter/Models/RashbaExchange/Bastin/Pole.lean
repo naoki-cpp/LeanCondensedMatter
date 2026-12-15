@@ -117,8 +117,9 @@ theorem tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_be
   let weight (offset : ℝ) : ℂ := (occupation (target + offset) : ℂ)
   have hweight : ContinuousOn weight (Set.Icc (-radius) radius) := by
     apply Complex.continuous_ofReal.comp_continuousOn
-    exact hoccupation.comp (continuous_const.add continuous_id).continuousOn
-      (fun _ hx => ⟨by dsimp [target]; linarith [hx.1], by dsimp [target]; linarith [hx.2]⟩)
+    refine hoccupation.comp (continuous_const.add continuous_id).continuousOn ?_
+    intro offset hoffset
+    exact ⟨by dsimp [target]; linarith [hoffset.1], by dsimp [target]; linarith [hoffset.2]⟩
   let block (μ ν : Fin 2) := Algebra.projectorBlockTrace
     (finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
     (bandProjectorOperator params band px py) (currentBoundedOperator params μ px py)

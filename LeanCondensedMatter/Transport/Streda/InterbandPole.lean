@@ -297,18 +297,20 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
           interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse (0, 0))))) := by
   let factor := fun p : ℝ × ℝ => weight p.1 *
     interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse p
+  have hw : ContinuousOn (fun p : ℝ × ℝ => weight p.1)
+      (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) 1) := by
+    refine hweight.comp continuous_fst.continuousOn ?_
+    intro p hp
+    exact hp.1
   have hfactor : ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) 1) :=
-    (hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1)).mul
-      (continuousOn_interbandPoleRegularFactor _ _ _ hradius)
+    hw.mul (continuousOn_interbandPoleRegularFactor _ _ _ hradius)
   have hlimit := Lorentzian.tendsto_integral_spectralKernel_mul factor radius hradiusPos
     ⟨1, zero_lt_one, hfactor⟩
-  refine (tendsto_const_nhds.mul hlimit).congr fun broadening => ?_
-  rw [integral_weighted_scalarBastinBandPairContribution_targetCentered]
-  congr 1
-  apply intervalIntegral.integral_congr
-  intro offset _
-  dsimp only [factor]
-  ring
+  have hc : Tendsto (fun _ : ℝ => (-2 * Complex.I : ℂ))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (-2 * Complex.I)) := tendsto_const_nhds
+  simp_rw [integral_weighted_scalarBastinBandPairContribution_targetCentered,
+    mul_left_comm (weight _)]
+  exact hc.mul hlimit
 
 /-- Lorentzian-weighted fixed-window integral of the regular interband factor. -/
 noncomputable def interbandPoleRegularFactorIntegral

@@ -94,7 +94,7 @@ theorem antisymmetricCleanBastinPointResponse_eq_integral_band_sum
 /-- For a positive broadening and interval-integrable occupation, the Hall projection is
 one energy integral of the antisymmetrized interband sector. Diagonal pairs cancel exactly
 before integration. Compare the finite-width antisymmetrization of
-[Bonbien–Manchon, Eq. (10)](https://arxiv.org/pdf/2005.04678#page=3).
+[Bonbien–Manchon, Eq. (10)](https://arxiv.org/pdf/2005.04678#page=2).
 No derivative of the occupation or zero-width limit is used. -/
 theorem antisymmetricCleanBastinPointResponse_eq_integral_interband_sub
     (params : Parameters) (μ ν : Fin 2)
