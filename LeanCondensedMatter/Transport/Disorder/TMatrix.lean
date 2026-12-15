@@ -133,7 +133,7 @@ theorem scalarImpurityTMatrix_sub_series_isBigO [HasSummableGeomSeries R]
   have hcast : (fun v : ℝ => (v : ℂ)) =O[𝓝 0] (fun v => v) :=
     isBigO_of_le _ fun v => by simp
   simpa [Function.comp_def, sub_eq_add_neg, smul_add, smul_neg, smul_eq_mul,
-    smul_pow, Finset.smul_sum, smul_smul, pow_succ'] using
+    smul_pow, Finset.smul_sum, smul_smul, pow_succ', -Complex.coe_smul] using
     hcast.smul (hinverse.trans (hloop.pow n))
 
 end QuantumTheory.Transport
