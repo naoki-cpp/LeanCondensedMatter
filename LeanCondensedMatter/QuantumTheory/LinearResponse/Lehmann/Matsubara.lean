@@ -253,7 +253,7 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMo
       change data.probability j = Real.exp ((data.energy i - data.energy j) * β) * data.probability i
       rw [hp, hp, eigenbasisGibbsProbability_eq_exp_gap_mul data.energy β i j])]
   have hn : ν = 0 ↔ n = 0 := by simp [ν, div_eq_zero_iff, Real.pi_ne_zero, hβ]
-  rw [hn]
+  simp only [hn]
 
 omit [Fintype ι] in
 /-- The positive Matsubara coefficient of the connected operator Gibbs
