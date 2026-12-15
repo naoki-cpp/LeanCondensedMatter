@@ -25,6 +25,11 @@ for the Pauli-matrix convention.
 lifts Hermitian momentum blocks and a [bare current pair](https://arxiv.org/abs/cond-mat/0512210)
 (Grimaldi et al., Eqs. (5)–(6); here `q v_j`, `q ∈ ℝ`) to fermionic Fock space.
 The observable variation is supplied, not derived from Peierls phases.
+The grid fixes neither a state nor a chemical potential. The identity within
+one momentum block lifts to the total occupation of its two spin modes,
+not a scalar on Fock space. To drop that term from the retarded kernel,
+show that this occupation commutes with both the free Hamiltonian and the
+block-diagonal source.
 
 **Position obstruction.** At fixed momentum `Tr v_i = 2 p_i/m_eff`, whereas
 a matrix commutator is traceless.
@@ -104,7 +109,10 @@ uses origin `(1/2,1)`, `ℏ = q = a = t = 1`, `S_z = σ_z/2`, onsite energy
 
 **Numerical reference.** [NumPy](../../scripts/rashba_proper_spin_benchmark.py)
 checks the current and displacement formulas and the zero-Rashba case.
-The last two columns omit contacts; their combined contact is numerically zero.
+The last two columns omit contacts. The combined contact **expectation**
+is numerically zero in the selected state, not necessarily the operator.
+Swapping flow and field axes in this table is not the inverse spin Hall
+experiment: the electric source is still coupled to charge.
 
 | Component | Proper spin conductivity | Conventional retarded contribution | Torque-dipole retarded contribution |
 | --- | --- | --- | --- |

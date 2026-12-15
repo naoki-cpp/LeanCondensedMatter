@@ -59,25 +59,31 @@ and `hasFPowerSeriesAt_dysonTwoInsertionTrace` give the Taylor series at zero.
   tied interactions and keep their slot order at `d = c`.
 - **Quartic fermions.** For number-conserving vertices, [`measurableLocallyBounded_externalInsertionVertexDysonIntegrand`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/InteractionPictureVertexDyson.lean)
   gives regularity even at nonzero `μ`. The [atomic sign and dispersion shift](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
-  are known; matching the signed Gibbs expectation to the trace above remains open.
+  are known; a trace identification for general charged fields remains open.
 
-**Two number-conserving bilinears.** The [formal kernel expansion](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
-`bilinearObservableDysonSeries_eq_four_fields` reduces each coefficient to
-four elementary fields. At equal insertion times the left bilinear comes
-first, not the average of both orders. For `β ≥ 0` division by the normalized
-vacuum series removes vacuum components. Subtracting the product of the two
-normalized one-observable moments gives the connected series:
-[`connectedBilinearObservableDysonSeries_eq_partitionSum`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
-removes only `{0,1} | {2,3}` from the four-field partition sum, not all disconnected
-partitions. [`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservableThermal.lean)
+**Two neutral bilinears.** On finitely many fermionic modes take
+`K(λ) = H₀ − μN + λV` with number-conserving quartic `V` and real `μ`.
+For `0 ≤ τ′ ≤ τ ≤ β`, let `T(λ)` denote the two-insertion trace above
+with generator `K(λ)`, bare bilinears `A, B` and intervals
+`β − τ, τ − τ′, τ′`. Put `Q(λ) = Tr exp(−βK(λ))`. Then
+[`bilinearObservableDysonCoefficient_mul_partition_eq_trace`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservableThermal.lean)
+gives `Q(0) Dₙ = [λⁿ] T(λ)` at every order, with `Dₙ` the coefficient
+computed in the free Gibbs state. The chemical-potential factors cancel
+within each bilinear. At a tie the product is `AB`, not `(AB + BA)/2`.
+
+The [formal four-field expansion](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservable.lean)
+`bilinearObservableDysonSeries_eq_four_fields` is separate. For `β ≥ 0`,
+division by the normalized vacuum series removes vacuum components.
+Subtracting the product of the normalized one-observable moments removes
+only `{0,1} | {2,3}` from the four-field partition sum
+(`connectedBilinearObservableDysonSeries_eq_partitionSum`).
+`constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs`
 identifies the free Gibbs cumulant at order zero.
 
-**Normalization target.** Write `Q(λ)` for the interacting partition function
-and `T(λ)` for an unnormalized insertion trace with the same generator.
-Match free-Gibbs-weighted coefficients to those of `T(λ)/Q(0)`, then divide by
-`Q(λ)/Q(0)` near zero coupling on a nonempty configuration space. Prove
-the resulting identity for arbitrary insertion counts, tracking charged
-field factors and the order at ties.
+**Normalization target.** Near zero coupling, justify analytic division of
+`T(λ)/Q(0)` by `Q(λ)/Q(0)` and identify the normalized connected series
+after the one-observable subtraction. Extend the trace comparison to
+arbitrary insertion counts, retaining charged-field factors and tie order.
 
 ## Statistics-independent moment boundary
 

@@ -134,8 +134,8 @@
         }
       ],
       "details": {
-        "label": "architecture",
-        "path": "docs/architecture/quantum-density-theory.md"
+        "label": "density-state expectations",
+        "path": "docs/architecture/quantum-density-theory.md#density-state-expectations"
       }
     },
     {
@@ -154,8 +154,8 @@
         }
       ],
       "details": {
-        "label": "quantum-theory foundations",
-        "path": "docs/roadmaps/quantum-theory-foundations.md#density-operators-physical-pure-states-expectations-and-purity"
+        "label": "purity bounds",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#purity-as-a-spectral-sum"
       }
     },
     {
@@ -174,8 +174,8 @@
         }
       ],
       "details": {
-        "label": "quantum-theory foundations",
-        "path": "docs/roadmaps/quantum-theory-foundations.md#density-operators-physical-pure-states-expectations-and-purity"
+        "label": "pure states",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#pure-states-and-maximal-purity"
       }
     },
     {
@@ -199,8 +199,8 @@
         }
       ],
       "details": {
-        "label": "quantum-theory foundations",
-        "path": "docs/roadmaps/quantum-theory-foundations.md#discrete-povms-and-born-probabilities"
+        "label": "measurement probabilities and state updates",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#measurement-probabilities-and-state-updates"
       }
     },
     {
@@ -260,8 +260,8 @@
         }
       ],
       "details": {
-        "label": "quantum-theory foundations",
-        "path": "docs/roadmaps/quantum-theory-foundations.md#gibbs-states-and-helmholtz-free-energy"
+        "label": "finite-dimensional Gibbs states",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#finite-dimensional-gibbs-states"
       }
     },
     {
@@ -281,8 +281,8 @@
         }
       ],
       "details": {
-        "label": "quantum-theory foundations",
-        "path": "docs/roadmaps/quantum-theory-foundations.md#gibbs-states-and-helmholtz-free-energy"
+        "label": "pure-point Gibbs distributions",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#pure-point-gibbs-distributions"
       }
     },
     {
@@ -307,8 +307,8 @@
         }
       ],
       "details": {
-        "label": "operator analysis",
-        "path": "docs/roadmaps/operator-algebra.md"
+        "label": "heat operators",
+        "path": "docs/roadmaps/operator-algebra.md#heat-operators-and-gibbs-states"
       }
     },
     {
@@ -514,8 +514,8 @@
         }
       ],
       "details": {
-        "label": "operator analysis",
-        "path": "docs/roadmaps/operator-algebra.md#trace-class"
+        "label": "spectral trace criterion",
+        "path": "docs/roadmaps/operator-algebra.md#compact-self-adjoint-trace-criterion"
       }
     },
     {
@@ -691,8 +691,8 @@
         }
       ],
       "details": {
-        "label": "transport architecture",
-        "path": "docs/architecture/transport.md#resolvent-and-response-boundary"
+        "label": "dressed traces and conductivity",
+        "path": "docs/roadmaps/transport.md#dressed-traces-and-conductivity"
       }
     },
     {
@@ -733,7 +733,7 @@
         },
         {
           "status": "idea",
-          "scope": "Derive nonzero finite-grid response and a local torque-divergence law; test inverse reciprocity and distinguish skew, side-jump, bulk and edge responses"
+          "scope": "Certify nonzero rectangle and momentum-grid responses separately; derive local torque balance and inverse reciprocity; distinguish skew, side jump and edge accumulation"
         }
       ],
       "details": {
@@ -977,11 +977,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces. The two-cut convolution assumes measurable, locally bounded integrands matching the trace at strictly decreasing interaction times, including insertion ties. Formal bilinears use stable order"
+          "scope": "Finite configurations and nonnegative intervals: entire unnormalized one- and two-insertion traces. For two neutral fermion bilinears with number-conserving quartic interaction, the free partition function times each Dyson coefficient equals the corresponding trace coefficient for 0 ≤ τ′ ≤ τ ≤ β"
         },
         {
           "status": "idea",
-          "scope": "Match fermionic insertion coefficients to interacting traces with the correct signs and free normalization, divide by the partition ratio near zero coupling and extend to arbitrary insertion counts"
+          "scope": "Identify the normalized connected series near zero coupling; extend the trace identity to charged fields and arbitrary insertion counts"
         }
       ],
       "details": {
@@ -1060,7 +1060,7 @@
         },
         {
           "status": "idea",
-          "scope": "SCBA beyond contraction, dressed-ladder convergence outside the norm criterion and microscopic continuum-disorder matching"
+          "scope": "Extend dissipative SCBA beyond contraction, justify ladder iteration under weaker hypotheses and bound continuum-disorder matching errors"
         }
       ],
       "details": {
@@ -1085,7 +1085,7 @@
         },
         {
           "status": "idea",
-          "scope": "Construct a finite-momentum family and derive the frequency dependence and diffusion coefficient; see R031 for conductivity and R052 for kinetic transport"
+          "scope": "Derive the finite-momentum charge mode with its residue and diffusion coefficient under explicit limiting assumptions"
         }
       ],
       "details": {
@@ -1138,7 +1138,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "1D algebraic exchange and localized transport; step-potential resolvent equation for nonreal energy and L² sources. Separate RA split with remainders and fixed-width thermal localization for integrable kernels"
+          "scope": "Exchange-drive harmonics and localized 1D spin flux on algebraic Fock space; separate step resolvent for nonreal energy and L² sources. Finite-window RA split and fixed-width thermal localization"
         },
         {
           "status": "idea",
@@ -1147,7 +1147,7 @@
       ],
       "details": {
         "label": "spin-pumping architecture",
-        "path": "docs/architecture/linear-response.md"
+        "path": "docs/architecture/linear-response.md#exchange-driven-spin-pumping"
       }
     },
     {
@@ -1224,8 +1224,8 @@
         }
       ],
       "details": {
-        "label": "domain-aware analysis",
-        "path": "docs/roadmaps/operator-algebra.md#domain-aware-and-completed-space-analysis"
+        "label": "Stone evolution and resolvents",
+        "path": "docs/roadmaps/operator-algebra.md#stone-evolution-and-nonreal-resolvents"
       }
     },
     {
@@ -1313,7 +1313,7 @@
         },
         {
           "status": "idea",
-          "scope": "Realize a nonzero magnetic Hall signal that is odd under reversal"
+          "scope": "Prove a nonzero reversal-odd Hall response in a magnetic triangle at short observation times"
         }
       ],
       "details": {
@@ -1336,11 +1336,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Two-site internal orbital balance, conventional bond flux and displacement reciprocity"
+          "scope": "Two-site orbital balance and conventional bond flux; negative transpose for one-particle Gibbs displacement responses"
         },
         {
           "status": "idea",
-          "scope": "Derive an orbital flux response identity and test when continuum orbital localization admits the conventional current"
+          "scope": "Prove a symmetry selection rule for the fixed bond-flux response on Fock space and test the conventional continuum current against local balance"
         }
       ],
       "details": {
