@@ -129,11 +129,11 @@ observables and unbounded `dΓ(A)` still require their own realization and integ
 `SecondQuantization.Bosonic.CompletedFockSpace Mode := ℓ²(Bosonic.Occupation Mode, ℂ)` specializes
 the same Common completed occupation-space infrastructure. For **`β > 0`** and
 nonnegative one-particle energies, the free heat operator `exp (-βH₀)` is
-bounded for arbitrary mode types.
-For arbitrary `Mode`, an explicit `EigenbasisGibbsSummable (freeEigenvalue ε) β` hypothesis
-supplies:
+bounded with norm exactly one: the vacuum attains the bound, even if there are no modes.
+The common Hilbert-basis diagonal trace-class criterion gives
+`completedFreeHeatOperator_isTraceClass_iff`: trace class is **equivalent** to
+`EigenbasisGibbsSummable (freeEigenvalue ε) β`. The latter condition supplies:
 
-- trace-classness of the physical completed free heat operator `exp(-βH)`;
 - equality of its trace with the explicit grand-canonical partition function at `μ = 0`;
 - normalization to `Common.grandCanonicalGibbsDensityOperator ε β 0`. General `μ`
   is supplied directly by the Common API, not a bosonic zero-μ constructor.

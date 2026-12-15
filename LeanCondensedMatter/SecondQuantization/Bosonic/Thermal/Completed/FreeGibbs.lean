@@ -45,34 +45,40 @@ theorem completedFreeHeatOperator_basisState
     (Common.completedDiagonalHeatOperator_basisState
       (freeEigenvalue ε) β 0 hβ (freeEigenvalue_nonneg ε hε) n)
 
-/-- The completed free heat operator has norm at most one for nonnegative one-particle energies. -/
-theorem norm_completedFreeHeatOperator_le_one
+/-- The vacuum saturates the heat-operator contraction bound, even for an empty mode type. -/
+theorem norm_completedFreeHeatOperator
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 < β) (hε : ∀ i, 0 ≤ ε i) :
-    ‖completedFreeHeatOperator ε β hβ hε‖ ≤ 1 := by
-  simpa [completedFreeHeatOperator] using
-    (Common.norm_completedDiagonalHeatOperator_le
-      (freeEigenvalue ε) β 0 hβ (freeEigenvalue_nonneg ε hε))
+    ‖completedFreeHeatOperator ε β hβ hε‖ = 1 := by
+  apply le_antisymm
+  · simpa [completedFreeHeatOperator] using
+      (Common.norm_completedDiagonalHeatOperator_le
+        (freeEigenvalue ε) β 0 hβ (freeEigenvalue_nonneg ε hε))
+  · have hv := completedOccupationHilbertBasis.orthonormal.1 (0 : Occupation Mode)
+    rw [completedOccupationHilbertBasis_apply] at hv
+    simpa [freeEigenvalue_eq_finsupp_sum, hv] using
+      (completedFreeHeatOperator ε β hβ hε).le_opNorm (completedBasisState 0)
 
-/-- Summable occupation Boltzmann weights make the completed free heat operator trace class,
-without requiring finitely many modes. -/
-theorem completedFreeHeatOperator_isTraceClass
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 < β) (hε : ∀ i, 0 ≤ ε i)
-    (hsum : EigenbasisGibbsSummable (freeEigenvalue ε) β) :
-    IsTraceClass (completedFreeHeatOperator ε β hβ hε) := by
-  apply (isTraceClass_iff_summable_diagonal_weights
+/-- Trace class is equivalent to occupation summability, not merely boundedness.
+Combine with `eigenbasisGibbsSummable_freeEigenvalue_iff` for the one-particle
+criterion in Dereziński, arXiv:math-ph/0511030, §11, (95)–(96) and §11.1. -/
+theorem completedFreeHeatOperator_isTraceClass_iff
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 < β) (hε : ∀ i, 0 ≤ ε i) :
+    IsTraceClass (completedFreeHeatOperator ε β hβ hε) ↔
+      EigenbasisGibbsSummable (freeEigenvalue ε) β := by
+  rw [isTraceClass_iff_summable_diagonal_weights
     completedOccupationHilbertBasis
-    (fun n => (eigenbasisBoltzmannWeight (freeEigenvalue ε) β n : ℂ)) ?_).2 (by
-      simpa [EigenbasisGibbsSummable] using hsum)
-  intro n
-  rw [completedOccupationHilbertBasis_apply, completedFreeHeatOperator_basisState]
-  rfl
+    (fun n => (eigenbasisBoltzmannWeight (freeEigenvalue ε) β n : ℂ)) (by
+      intro n
+      rw [completedOccupationHilbertBasis_apply, completedFreeHeatOperator_basisState]
+      rfl)]
+  simp [EigenbasisGibbsSummable]
 
 /-- The trace of the physical free heat operator is the explicit grand-canonical
 partition function specialized to zero chemical potential. -/
 theorem completedFreeHeatOperator_trace_eq_grandCanonicalPartitionFunction_zero
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 < β) (hε : ∀ i, 0 ≤ ε i)
     (hsum : EigenbasisGibbsSummable (freeEigenvalue ε) β) :
-    (completedFreeHeatOperator_isTraceClass ε β hβ hε hsum).trace =
+    ((completedFreeHeatOperator_isTraceClass_iff ε β hβ hε).2 hsum).trace =
       (Common.grandCanonicalPartitionFunction (Config := Occupation Mode) ε β 0 : ℂ) := by
   rw [Common.grandCanonicalPartitionFunction,
     show Common.grandCanonicalEnergy (Config := Occupation Mode) ε 0 =
@@ -81,7 +87,7 @@ theorem completedFreeHeatOperator_trace_eq_grandCanonicalPartitionFunction_zero
         simp [Common.grandCanonicalEnergy, freeEigenvalue]]
   exact heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
     (completedFreeHeatOperator ε β hβ hε)
-    (completedFreeHeatOperator_isTraceClass ε β hβ hε hsum)
+    ((completedFreeHeatOperator_isTraceClass_iff ε β hβ hε).2 hsum)
     completedOccupationHilbertBasis (freeEigenvalue ε) β
     (fun n => by
       rw [completedOccupationHilbertBasis_apply, completedFreeHeatOperator_basisState]
@@ -97,7 +103,7 @@ theorem grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace
     (hsum : EigenbasisGibbsSummable
       (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β) :
     grandCanonicalAlgebraicPartition ε β μ =
-      (completedFreeHeatOperator_isTraceClass (fun i => ε i - μ) β hβ hgap
+      ((completedFreeHeatOperator_isTraceClass_iff (fun i => ε i - μ) β hβ hgap).2
         ((Common.grandCanonicalGibbsSummable_iff_shifted
           (Config := Occupation Mode) ε β μ).1 hsum)).trace := by
   rw [grandCanonicalAlgebraicPartition_eq_coe_grandCanonicalPartitionFunction]
