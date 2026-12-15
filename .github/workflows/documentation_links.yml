@@ -23,5 +23,5 @@ jobs:
           persist-credentials: false
       - name: Test local link checker
         run: python3 -m unittest discover -s scripts -p 'test_documentation_links.py'
-      - name: Report missing local Markdown paths
-        run: python3 scripts/check_documentation_links.py --report-only
+      - name: Check local Markdown paths
+        run: python3 scripts/check_documentation_links.py
