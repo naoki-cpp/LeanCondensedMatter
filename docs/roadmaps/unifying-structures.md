@@ -21,7 +21,7 @@ Mathlib API before starting implementation.
 | Z₂-graded operator algebra | `Statistics.zetaInt`, `ExchangeAlgebra`, `ScalarExchange.qCommutator` | Homogeneous parity and a graded commutator for mixed even/odd operators | First experiment |
 | Multisource generating functional | Finite-set normalized moments/cumulants, formal-log bridge, connected decompositions | Genuine multi-insertion source variables and connected correlation functions | High, consumer-driven |
 | Parameter-dependent Green operators | `IsSelfEnergy`, resolvents, `SpectralSide`, SCBA | Analytic operator-valued Green families with a shared domain | Conditional |
-| Shuffle algebra of iterated integrals | `FamilySlotShuffleTo`, ordered-simplex integrands | Product-to-shuffle identities at a justified scalar-integral boundary | High, after audit |
+| Ordered-simplex shuffle extensions | Finite-family scalar product-to-shuffle identities (R054) | Weaker integrability or a distinct noncommutative ordered-product theorem if needed | Conditional |
 | Source-dependent Hamiltonian | Linear-response source coupling, observable variation/contact term | Derive generalized force/current and contact response from source derivatives | High |
 | Projector-based non-Abelian Berry geometry | Pointwise eigenbasis data, `PeriodicBlochProjector` | Curvature and parallel transport of occupied subspaces without a global frame | Research |
 | Contour-ordered correlation functions | Imaginary-time ordering and thermal pairing | A shared contour/order representation with real- and imaginary-time consumers | Later |
@@ -99,7 +99,7 @@ theorems; prove at least one shared analytic or adjoint statement. Keep exact
 disorder averages separate from Born/SCBA approximations, and do not infer
 real-axis boundary values without a limiting argument.
 
-## 4. Shuffle algebra of time-ordered integrals
+## 4. Ordered-simplex shuffle extensions
 
 The scalar iterated-integral identity
 
@@ -107,18 +107,11 @@ The scalar iterated-integral identity
 I(u) I(v) = ∑ (w in shuffles(u, v)) I(w)
 ```
 
-suggests treating time-order decompositions as a product law, rather than
-reproving each ordering split. The repository already owns slot shuffles,
-ambient time-coordinate selection, and regularity of shuffled integrands.
+is already proved at the finite-family complex scalar integral boundary in `FamilySlotShuffleTo.sum_integral_eq_mul_prod`, with the factorization and measurable locally bounded hypotheses. The fixed-size owner and family-order versions are also available. See [R054](combinatorics.md#ordered-simplex-shuffle-identities).
 
 Current anchor: [family shuffle integrands](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/FamilyShuffle.lean).
 
-Implementation gate: audit existing shuffle/ordered-simplex theorems before
-introducing an algebra object. Show a concrete product identity for scalar,
-integrable, commutative-valued integrands and replace at least two downstream
-reindexing proofs. Noncommutative operator products need a separately justified
-ordered-product formulation; the scalar shuffle identity must not be applied
-to them by analogy.
+Implementation gate: use the proved scalar theorem directly. Extend only for a concrete consumer not covered by its hypotheses. Noncommutative operator products need a separately justified ordered-product formulation; the scalar shuffle identity must not be applied to them by analogy. A separate shuffle-algebra object is not a research requirement.
 
 ## 5. Source-dependent Hamiltonian and response derivatives
 
@@ -193,8 +186,7 @@ refactoring target for existing diagrammatics.
 
 Prioritize a small experiment in the Z₂-graded exchange layer. Multisource
 generating functions and source-derived response are the most promising
-physics-facing follow-ups; shuffle products merit an upstream combinatorics
-audit before any new public API.
+physics-facing follow-ups; shuffle extensions are conditional on consumers not covered by the existing scalar theorem.
 
 For each proposed abstraction:
 

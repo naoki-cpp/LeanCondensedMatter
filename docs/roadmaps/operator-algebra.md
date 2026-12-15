@@ -72,7 +72,7 @@ on the compact self-adjoint overlap.
 
 General non-self-adjoint trace-class membership and its canonical trace norm are defined from the
 Hilbert--Schmidt layer in `TraceClass/General.lean`. `TraceClass/Trace.lean` owns the
-characterization `T = A† B`, the bound `‖T‖₁ ≤ (‖A‖²_HS + ‖B‖²_HS) / 2`, and a factorization
+characterization `T = A† B`, the bound `‖T‖₁ ≤ ‖A‖_HS ‖B‖_HS` (`traceNorm_le_sqrt_normSq_mul_of_factorization`), and a factorization
 satisfying `‖A‖²_HS = ‖B‖²_HS = ‖T‖₁`. Compactness follows from factorization independently of the trace-value definition. `TraceClass/Ops.lean` owns membership closure under
 addition, scalar multiplication, adjoint, and bounded multiplication, with the corresponding
 trace and trace-norm laws. The trace norm is adjoint-invariant and contractive under left/right multiplication by
@@ -80,7 +80,7 @@ contractions. The general operator-norm-weighted left/right ideal bounds are als
 complex trace is exposed through direct Hilbert-basis
 `Summable`, `HasSum`, and `tsum` theorems and is cyclic for a trace-class factor and a bounded
 factor. General adjoint conjugation preserves trace class, and trace invariance under
-`U†U = 1` is derived directly from that cyclicity. Trace-class completeness remains open.
+`U†U = 1` is derived directly from that cyclicity. The trace-class operators form `traceClassSubmodule`, with a linear trace and scalar-valued trace-norm laws. A complete trace-norm space and general finite-rank approximation are separate targets (R026). Do not infer them from membership closure or the operator-norm topology.
 
 ## Fredholm determinant
 
@@ -136,9 +136,7 @@ The current project has not established a general unbounded functional calculus,
 spectral-measure calculus, semibounded quadratic-form framework, or positive
 heat-semigroup construction from arbitrary self-adjoint unbounded generators.
 
-The project-local resolvent/Cayley/Stone line remains a real-time construction: it builds strongly
-continuous unitary evolution from a self-adjoint `LinearPMap` without an unbounded functional
-calculus, and it does not define `exp (-β H)`. In particular, the heat operator must not be
+The project-local resolvent/Cayley/Stone line proves both directions of the real-time correspondence (R053). `unitaryGroupGenerator_isSelfAdjoint` constructs a self-adjoint generator from a strongly continuous unitary group; `unitaryGroupGenerator_stoneEvolutionUnitaryGroup` and `stoneEvolutionUnitaryGroup_unitaryGroupGenerator` identify the two constructions as inverses, including the exact generator domain. `nonrealResolvent_apply_eq_laplace_integral` and `nonrealResolvent_apply_eq_laplace_integral_neg_time` give the vector Laplace formulas in the upper and lower half-planes. This does not supply unbounded spectral functional calculus or define `exp (-β H)`. In particular, the heat operator must not be
 introduced by formally analytically continuing Stone evolution or by a power series of unbounded
 operator products.
 The public package is `Math/OperatorTheory/Unbounded.lean`. `BoundedResolvent.lean` owns
@@ -147,8 +145,7 @@ resolvent approximations; `ResolventEvolution.lean` owns the construction of str
 unitary evolution, its convergence, domain transport and generator proofs. The package also
 exports the adjoint and natural-domain composition modules.
 
-For genuine infinite-dimensional Gibbs theory, the first general equilibrium boundary is therefore
-**heat-operator first** rather than Hamiltonian first. The quantum layer may accept, at a fixed
+For general normal Gibbs states the existing equilibrium boundary is **heat-operator first** rather than Hamiltonian first (R013). The quantum layer may accept, at a fixed
 `β > 0`, a bounded positive heat operator `Kβ` together with general trace-class data and
 nonzeroness. Positivity plus trace class and nonzeroness imply strictly positive spectral trace, and
 `DensityOperator.normalizePositive` is the canonical normalization boundary. The statement that
@@ -157,7 +154,7 @@ the upstream domain-aware analysis layer and must retain the Hamiltonian domain 
 assumptions explicitly. A future heat-semigroup or unbounded functional-calculus implementation can
 supply that bridge without changing the density-state normalization API.
 
-The countable pure-point construction remains the spectral-data specialization, not a second
+The pure-point construction with explicit summability remains the spectral-data specialization, not a second
 general interface. Its compatibility theorem with the heat-operator boundary should require a
 Hilbert basis `b` and energies `E` for which the supplied heat operator satisfies
 
@@ -169,7 +166,7 @@ The quantum Gibbs layer now uses this basis action at the general trace-class bo
 `ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights` identifies `IsTraceClass Kβ` exactly
 with Boltzmann summability, and
 `heatTrace_eq_eigenbasisPartitionFunction_of_basis_action` identifies the canonical complex trace
-with the pure-point partition function. For explicit pure-point heat data,
+with the pure-point partition function. `isTraceClass_heat_of_eventually_log_le` also proves trace-classness of a supplied heat operator with a natural-number-indexed eigenbasis when β Eₙ ≥ p log n eventually for some p > 1. It is a sufficient growth criterion, not a construction of the heat operator. For explicit pure-point heat data,
 `inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op` gives the direct operator-level
 normalization identity. `DensityOperator.normalizePositive` remains the canonical normalization
 boundary for arbitrary positive nonzero trace-class heat data, but the explicit pure-point

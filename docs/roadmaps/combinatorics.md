@@ -61,8 +61,7 @@ and the empty cumulant is zero. The bundled equivalence between these two domain
 the zero convention agrees with normalized formal logarithms and the weighted cumulant inverse.
 Triangular uniqueness on a nonempty support requires additive cancellation and cancellable top
 coefficients on its nonempty subsets. They need not be units (e.g. a constant 2 over the naturals).
-The recursive inverse over a commutative ring requires unit top coefficients on nonempty supports
-only; reconstruction at empty support returns its partition coefficient. With all partition
+The existing recursive inverse over a commutative ring requires top coefficients equal to one on nonempty supports, not merely invertible coefficients; reconstruction at empty support returns its partition coefficient. With all partition
 weights equal to one, `weightedCumulantFromMoment_one`
 identifies it with the ordinary Möbius formula on every finite support.
 
@@ -122,6 +121,23 @@ The counting interpretation agrees with [NIST DLMF §26.8(i)](https://dlmf.nist.
 `Finpartition.card_coarsenings_with_card_parts_eq_stirlingSecond` is a separate transport of
 this count through `coarseningsOrderIsoBlockPartitions`; neither public counting theorem
 is only a wrapper around Mathlib's recurrence.
+
+## Ordered-simplex shuffle identities
+
+Status: `proved` at the complex scalar finite-family boundary (R054).
+
+[FamilyShuffle](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/FamilyShuffle.lean)
+proves `FamilySlotShuffleTo.sum_integral_eq_mul_prod`: the sum over
+order-preserving finite-family shuffles of a factored global integrand is
+the scalar constant times the product of the local ordered-simplex integrals.
+The local integrands are complex-valued and measurable locally bounded;
+the total slot count agrees with the sum of the local sizes. The same file
+provides fixed-size owner and family-order forms. These are general
+integration results, not fermionic sign or diagram-amplitude theorems.
+The existing slot-shuffle and Mathlib integration infrastructure are the
+canonical owners; no additional shuffle-algebra type is needed for this
+product identity. Weaker integrability or noncommutative ordered-product
+extensions require distinct proofs and a concrete consumer.
 
 ## Ownership boundary
 
