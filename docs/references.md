@@ -83,11 +83,15 @@ Annotated reference list. One entry per source: full citation, what it is used f
 
 - **A. Crépieux and P. Bruno.** “Theory of the anomalous Hall effect from the Kubo formula
   and the Dirac equation.” *Physical Review B* **64**, 014416 (2001).
-  [Appendix A, Eq. (A10)](https://arxiv.org/pdf/cond-mat/0101376#page=12).
+  [DOI:10.1103/PhysRevB.64.014416](https://doi.org/10.1103/PhysRevB.64.014416).
+  [Appendix A, Eqs. (A10), (A14)](https://arxiv.org/pdf/cond-mat/0101376#page=12).
   - **Project use:** The second integral fixes the current order in
     `regularizedStredaIITraceKernel`: the advanced trace is proportional to
     `Tr[X A′ Y A − X A Y A′]`. The project uses a finite trace at fixed broadening,
-    not the disorder average or boundary-value limit.
+    not the disorder average or boundary-value limit. For a strict Fermi step, (A14)
+    motivates the upper endpoint `P(μ)`; the finite window also contributes `−P(a)`.
+    The RA-only reduction in [Eq. (29)](https://arxiv.org/pdf/cond-mat/0101376#page=6)
+    uses weak-disorder and model-specific cancellations, not broadening alone.
 
 - **Varga Bonbien and Aurélien Manchon.** “Symmetrized Decomposition of the Kubo-Bastin Formula.”
   *Physical Review B* **102**, 085113 (2020). DOI:
@@ -104,7 +108,9 @@ Annotated reference list. One entry per source: full citation, what it is used f
     `∫ f U′ = [f U] − ∫ f′ U`. The printed right side misses the minus even for zero
     boundary term. With `H = 0` and scalar `J = K = γ = 1`, take `f = E(1−E)(1+E²)³/2`
     on `[0,1]`. Then `U = −4/(1+E²)²`, so `∫ f U′ = 2/3` but `∫ f′ U = −2/3`.
-    The symmetric projection in `Streda.PermutationDecomposition` agrees with Eq. (9).
+    Eq. (9) applies with zero projected boundary term. At finite cutoff,
+    `Streda.PermutationDecomposition` retains `−[f U]ₐᵇ/2`. For the same scalar system
+    with `f = 1` on `[0,1]`, this gives `−3/2` although both I and II vanish.
   - **Caveat:** The conventional I/II integrals are not the overlap-free surface/sea integrals.
     No magnetic-density derivative or zero-broadening limit follows from these trace identities.
 

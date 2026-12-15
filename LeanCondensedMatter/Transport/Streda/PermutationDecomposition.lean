@@ -55,16 +55,16 @@ theorem regularizedTracedBastinEnergyIntegral_antisymm
   dsimp only [B]
   rw [← mul_sub, mul_assoc, ← div_eq_mul_inv, regularizedBastinTraceIntegrand_antisymm]
 
-/-- The symmetric projection gives the overlap-free surface integral (Eq. (9)).
-Only the two orderings being combined need integration-by-parts data. -/
+/-- The symmetric projection gives the surface integral in Eq. (9) plus the
+projected cutoff term. The two ordered endpoint mismatches can cancel each other. -/
 theorem regularizedTracedBastinEnergyIntegral_symm
     {occupation occupationDerivative : ℝ → ℂ}
-    (forward : TracedStredaAnalyticData hamiltonian J K broadening lowerEnergy upperEnergy
-      occupation occupationDerivative)
-    (reverse : TracedStredaAnalyticData hamiltonian K J broadening lowerEnergy upperEnergy
+    (data : TracedStredaKernelFacts hamiltonian broadening lowerEnergy upperEnergy
       occupation occupationDerivative) :
     (regularizedTracedBastinEnergyIntegral hamiltonian J K broadening lowerEnergy upperEnergy occupation +
       regularizedTracedBastinEnergyIntegral hamiltonian K J broadening lowerEnergy upperEnergy occupation) / 2 =
+      (regularizedTracedStredaBoundaryTerm hamiltonian J K broadening lowerEnergy upperEnergy occupation +
+        regularizedTracedStredaBoundaryTerm hamiltonian K J broadening lowerEnergy upperEnergy occupation) / 2 +
       -(∫ energy in lowerEnergy..upperEnergy,
         occupationDerivative energy * (-(1 / 2 : ℂ) * finiteDimensionalOperatorTrace
           (J * retardedAdvancedResolventDifference hamiltonian energy broadening *
@@ -73,13 +73,8 @@ theorem regularizedTracedBastinEnergyIntegral_symm
     regularizedStredaSurfacePrimitiveTrace hamiltonian k l energy broadening
   let Q (k l : H →L[ℂ] H) (energy : ℝ) :=
     regularizedStredaIITraceKernel hamiltonian k l energy broadening
-  have hsplit {k l : H →L[ℂ] H} (d : TracedStredaAnalyticData hamiltonian k l broadening
-      lowerEnergy upperEnergy occupation occupationDerivative) :
-      regularizedTracedBastinEnergyIntegral hamiltonian k l broadening lowerEnergy upperEnergy occupation =
-        -(∫ energy in lowerEnergy..upperEnergy, occupationDerivative energy * P k l energy) +
-          ∫ energy in lowerEnergy..upperEnergy, occupation energy * Q k l energy :=
-    d.regularizedBastinEnergyIntegral_eq_traced.symm.trans
-      (regularizedBastinEnergyIntegral_eq_surface_add_sea d.toRegularizedStredaIntegralData)
+  let Δ (k l : H →L[ℂ] H) :=
+    regularizedTracedStredaBoundaryTerm hamiltonian k l broadening lowerEnergy upperEnergy occupation
   have hq : (∫ energy in lowerEnergy..upperEnergy, occupation energy * Q K J energy) =
       -(∫ energy in lowerEnergy..upperEnergy, occupation energy * Q J K energy) := by
     rw [← intervalIntegral.integral_neg]
@@ -87,23 +82,29 @@ theorem regularizedTracedBastinEnergyIntegral_symm
     intro energy _
     dsimp only [Q]
     rw [regularizedStredaIITraceKernel_swap, mul_neg]
-  have hp {k l : H →L[ℂ] H} (d : TracedStredaAnalyticData hamiltonian k l broadening
-      lowerEnergy upperEnergy occupation occupationDerivative) :
+  have hp (k l : H →L[ℂ] H) :
       IntervalIntegrable (fun energy => occupationDerivative energy * P k l energy)
         volume lowerEnergy upperEnergy :=
-    d.occupationDerivative_intervalIntegrable.mul_continuousOn
-      d.toRegularizedStredaIntegralData.surfacePrimitive_continuous
-  rw [hsplit forward, hsplit reverse, hq]
+    data.occupationDerivative_intervalIntegrable.mul_continuousOn
+      (data.toRegularizedStredaIntegralData k l).surfacePrimitive_continuous
+  have hsplit (k l : H →L[ℂ] H) :
+      regularizedTracedBastinEnergyIntegral hamiltonian k l broadening lowerEnergy upperEnergy occupation =
+        Δ k l + -(∫ energy in lowerEnergy..upperEnergy, occupationDerivative energy * P k l energy) +
+          ∫ energy in lowerEnergy..upperEnergy, occupation energy * Q k l energy :=
+    data.regularizedTracedBastinEnergyIntegral_eq_boundary_add_surface_add_sea k l
+  rw [hsplit J K, hsplit K J, hq]
+  change _ = (Δ J K + Δ K J) / 2 + _
   calc
-    _ = -(1 / 2 : ℂ) * ((∫ energy in lowerEnergy..upperEnergy,
+    _ = (Δ J K + Δ K J) / 2 + -(1 / 2 : ℂ) * ((∫ energy in lowerEnergy..upperEnergy,
         occupationDerivative energy * P J K energy) +
       ∫ energy in lowerEnergy..upperEnergy, occupationDerivative energy * P K J energy) := by ring
-    _ = -(∫ energy in lowerEnergy..upperEnergy, (1 / 2 : ℂ) *
+    _ = (Δ J K + Δ K J) / 2 + -(∫ energy in lowerEnergy..upperEnergy, (1 / 2 : ℂ) *
         (occupationDerivative energy * P J K energy +
           occupationDerivative energy * P K J energy)) := by
-      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add (hp forward) (hp reverse)]
+      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add (hp J K) (hp K J)]
       ring
     _ = _ := by
+      apply congrArg ((Δ J K + Δ K J) / 2 + ·)
       congr 1
       apply intervalIntegral.integral_congr
       intro energy _

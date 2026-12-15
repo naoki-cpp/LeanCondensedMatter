@@ -3,38 +3,14 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 set_option linter.style.header false
 
 /-!
-# Analytic boundary for the regularized Středa decomposition
+# Finite-window Středa integration by parts
 
-A finite Lehmann response admits a Středa split only after identification with a
-Bastin energy integral and verification of the integration-by-parts hypotheses.
-
-For an occupation factor `f`, a surface primitive `P`, and a residual sea kernel `S`, write
-
-```text
-B = ∫ f(E) [P'(E) + S(E)] dE.
-```
-
-If `f` and `P` have the stated derivatives, the relevant products are interval integrable, and the
-boundary term `[f P]ₐᵇ` vanishes, then
-
-```text
-B = -∫ f'(E) P(E) dE + ∫ f(E) S(E) dE.
-```
-
-Here “surface” and “sea” label the derivative- and occupation-weighted terms. For the canonical
-traced kernels these are conventional Smrčka–Středa I and II, not the overlap-free permutation
-projections (Bonbien–Manchon, arXiv:2005.04678, Eqs. (8a)–(10)). A response inherits this
-split only after its equality with `B` has been supplied.
-
-The surface/sea terminology and Hall-response motivation trace to Středa, *J. Phys. C* **15**,
-L717–L721 (1982),
-[doi:10.1088/0022-3719/15/22/005](https://doi.org/10.1088/0022-3719/15/22/005). This module proves
-only the displayed finite-interval identity, not the density- or magnetization-derivative
-interpretation.
-
-This module does not identify the sea term with a magnetic-field derivative of particle density or
-magnetization. It also makes no zero-temperature distributional, zero-broadening, DC, disorder,
-trace-per-unit-volume, or thermodynamic-limit claim.
+In the conventional Smrčka–Středa split, a finite cutoff leaves the endpoint term
+`[f P]ₐᵇ` in addition to the derivative-weighted and occupation-weighted integrals.
+Compare [Bonbien–Manchon, Eqs. (5)–(6), (8a)–(10)](https://arxiv.org/pdf/2005.04678#page=2).
+For the canonical traced kernels these integrals are I and II, not the overlap-free
+permutation projections. The calculation neither identifies a Lehmann response
+with this integral nor derives a magnetic-density derivative or a zero-width limit.
 -/
 
 namespace QuantumTheory
@@ -78,10 +54,6 @@ structure RegularizedStredaIntegralData where
     IntervalIntegrable
       (fun energy => occupation energy * seaKernel energy)
       volume lowerEnergy upperEnergy
-  /-- Explicit vanishing of the integration-by-parts boundary term. -/
-  boundary_vanishes :
-    occupation upperEnergy * surfacePrimitive upperEnergy -
-      occupation lowerEnergy * surfacePrimitive lowerEnergy = 0
 
 /-- The regularized Bastin energy integral before the Středa split. -/
 noncomputable def regularizedBastinEnergyIntegral
@@ -102,23 +74,25 @@ noncomputable def regularizedStredaFermiSea
   ∫ energy in data.lowerEnergy..data.upperEnergy,
     data.occupation energy * data.seaKernel energy
 
-/-- Integration by parts on the finite window, with the endpoint term explicitly zero. -/
-theorem regularizedBastinEnergyIntegral_eq_surface_add_sea
+/-- On an oriented energy window the conventional two-term split holds precisely when
+the occupation-weighted primitive has equal endpoint values. -/
+theorem regularizedBastinEnergyIntegral_eq_boundary_add_surface_add_sea
     (data : RegularizedStredaIntegralData) :
     regularizedBastinEnergyIntegral data =
-      regularizedStredaFermiSurface data + regularizedStredaFermiSea data := by
+      data.occupation data.upperEnergy * data.surfacePrimitive data.upperEnergy -
+        data.occupation data.lowerEnergy * data.surfacePrimitive data.lowerEnergy +
+          regularizedStredaFermiSurface data + regularizedStredaFermiSea data := by
   have hparts := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
     data.occupation_continuous data.surfacePrimitive_continuous
     data.occupation_hasDerivAt data.surfacePrimitive_hasDerivAt
     data.occupationDerivative_intervalIntegrable
     data.surfacePrimitiveDerivative_intervalIntegrable
-  rw [data.boundary_vanishes, zero_sub] at hparts
   unfold regularizedBastinEnergyIntegral regularizedStredaFermiSurface
     regularizedStredaFermiSea
   simp_rw [mul_add]
   rw [intervalIntegral.integral_add
     (data.surfacePrimitiveDerivative_intervalIntegrable.continuousOn_mul
-      data.occupation_continuous) data.seaProduct_intervalIntegrable, hparts]
+      data.occupation_continuous) data.seaProduct_intervalIntegrable, hparts, sub_eq_add_neg]
 
 /-- Only the occupation slope inside the window matters. This is not a distributional
 zero-temperature statement. -/
@@ -130,32 +104,6 @@ theorem regularizedStredaFermiSurface_eq_zero_of_occupationDerivative_ae_zero
   unfold regularizedStredaFermiSurface
   apply neg_eq_zero.mpr
   exact intervalIntegral.integral_zero_ae (hzero.mono fun E h hE => by rw [h hE, zero_mul])
-
-/-- A vanishing slope a.e. on the window leaves just the residual term. -/
-theorem regularizedBastinEnergyIntegral_eq_sea_of_occupationDerivative_ae_zero
-    (data : RegularizedStredaIntegralData)
-    (hzero : ∀ᵐ E ∂volume, E ∈ Set.uIoc data.lowerEnergy data.upperEnergy →
-      data.occupationDerivative E = 0) :
-    regularizedBastinEnergyIntegral data = regularizedStredaFermiSea data := by
-  rw [regularizedBastinEnergyIntegral_eq_surface_add_sea,
-    regularizedStredaFermiSurface_eq_zero_of_occupationDerivative_ae_zero data hzero, zero_add]
-
-/-- A proof that a chosen regularized response has the energy-integral representation required by
-the Středa integration boundary. -/
-structure RegularizedStredaRepresentation (response : ℂ)
-    extends RegularizedStredaIntegralData where
-  response_eq_energyIntegral :
-    response = regularizedBastinEnergyIntegral toRegularizedStredaIntegralData
-
-/-- Any response equipped with the explicit energy representation and analytic hypotheses splits
-as its named regularized Fermi-surface and Fermi-sea contributions. -/
-theorem RegularizedStredaRepresentation.response_eq_surface_add_sea
-    {response : ℂ} (representation : RegularizedStredaRepresentation response) :
-    response =
-      regularizedStredaFermiSurface representation.toRegularizedStredaIntegralData +
-        regularizedStredaFermiSea representation.toRegularizedStredaIntegralData := by
-  exact representation.response_eq_energyIntegral.trans
-    (regularizedBastinEnergyIntegral_eq_surface_add_sea _)
 
 end
 end Transport

@@ -254,8 +254,7 @@
   "docs/roadmaps/transport.md#proved-clean-response-chain": [
     "infiniteTimeAdiabaticResponse_eq_lehmannResolvent",
     "infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable",
-    "TracedStredaAnalyticData",
-    "RegularizedStredaRepresentation.response_eq_energyIntegral",
+    "TracedStredaKernelFacts",
     "QuantumTheory.LinearResponse.Response.KuboFormula",
     "QuantumTheory.LinearResponse.Frequency.InfiniteTime",
     "Transport.LehmannResolvent.Finite",
