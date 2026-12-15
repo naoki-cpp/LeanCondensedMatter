@@ -126,6 +126,72 @@ theorem suppliedGreenStredaIPrimitiveTraceKernel_antisymm
   rw [sameSideVertexTraceRemainder_swap X Y R A]
   ring
 
+/-- The diagonal Kubo–Greenwood weight is a squared Hilbert–Schmidt norm.
+Compare [Crépieux–Bruno, (A13)](https://arxiv.org/pdf/cond-mat/0101376#page=12)
+and [Bonbien–Manchon, (9)](https://arxiv.org/pdf/2005.04678#page=2).
+This is the primitive multiplying `−f′` at fixed positive broadening, not the
+RA block alone or a statement about signs of finite-window endpoint terms. -/
+theorem regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq [CompleteSpace H]
+    {ι : Type*} [Fintype ι] (basis : OrthonormalBasis ι ℂ H)
+    {hamiltonian J : H →L[ℂ] H} (hH : IsSelfAdjoint hamiltonian) (hJ : IsSelfAdjoint J)
+    (E η : ℝ) (hη : 0 < η) :
+    regularizedStredaSurfacePrimitiveTrace hamiltonian J J E η =
+      ((2 * η ^ 2 * ∑ i, ‖(advancedResolvent hamiltonian E η * J *
+        retardedResolvent hamiltonian E η) (basis i)‖ ^ 2 : ℝ) : ℂ) := by
+  let R := retardedResolvent hamiltonian E η
+  let A := advancedResolvent hamiltonian E η
+  let T (side : SpectralSide) :=
+    algebraMap ℂ (H →L[ℂ] H) (spectralParameter side E η) - hamiltonian
+  have hR : R * T .retarded = 1 :=
+    spectralResolvent_mul_spectralShift .retarded hamiltonian hH E η hη.ne'
+  have hA : T .advanced * A = 1 :=
+    spectralShift_mul_spectralResolvent .advanced hamiltonian hH E η hη.ne'
+  have hjump : R - A = (-2 * (η : ℂ) * Complex.I) • (R * A) := by
+    have hT : T .advanced - T .retarded =
+        algebraMap ℂ (H →L[ℂ] H) (-2 * (η : ℂ) * Complex.I) := by
+      dsimp only [T]
+      rw [sub_sub_sub_cancel_right, ← map_sub]
+      congr 1
+      rw [spectralParameter_advanced_ofRegulator, spectralParameter_retarded_ofRegulator]
+      unfold spectralParameterOfRegulator
+      rw [Complex.ofReal_neg]
+      ring
+    calc
+      R - A = R * (T .advanced - T .retarded) * A := by
+        rw [mul_sub, sub_mul, hR, one_mul, mul_assoc, hA, mul_one]
+      _ = _ := by
+        rw [hT, Algebra.algebraMap_eq_smul_one, mul_smul_comm, mul_one, smul_mul_assoc]
+  let K := A * J * R
+  have hstar : star R = A := by
+    simpa only [R, A, retardedResolvent, advancedResolvent,
+      spectralResolvent_retarded_ofRegulator, spectralResolvent_advanced_ofRegulator] using
+        star_resolvent_spectralParameterOfRegulator hamiltonian hH E η
+  have hK : star K = K := by
+    have ha : star A = R := by rw [← hstar, star_star]
+    unfold K
+    rw [star_mul, star_mul, hstar, hJ.star_eq, ha, mul_assoc]
+  have htrace : finiteDimensionalOperatorTrace (J * (R * A) * J * (R * A)) =
+      ((∑ i, ‖K (basis i)‖ ^ 2 : ℝ) : ℂ) := by
+    calc
+      _ = finiteDimensionalOperatorTrace (star K * K) := by
+        rw [hK, ← mul_assoc (J * (R * A) * J) R A, finiteDimensionalOperatorTrace_mul_comm _ A]
+        simp only [K, mul_assoc]
+      _ = _ := by
+        rw [finiteDimensionalOperatorTrace_apply, LinearMap.trace_eq_sum_inner _ basis,
+          Complex.ofReal_sum]
+        apply Finset.sum_congr rfl
+        intro i _
+        change inner ℂ (basis i) (star K (K (basis i))) = _
+        rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+        exact (inner_self_eq_norm_sq_to_K _).trans (Complex.ofReal_pow _ _).symm
+  have hdiag := suppliedGreenStredaIPrimitiveTraceKernel_symm J J R A
+  rw [add_self_div_two] at hdiag
+  rw [regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen, hdiag, hjump]
+  simp only [twoGreenVertexTraceKernel, mul_smul_comm, smul_mul_assoc, map_smul, smul_eq_mul]
+  rw [htrace, Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_pow]
+  ring_nf
+  simp [Complex.I_sq, K, A, R]
+
 end
 end Transport
 end QuantumTheory
