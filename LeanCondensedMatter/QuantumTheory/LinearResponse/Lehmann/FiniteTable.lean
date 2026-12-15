@@ -1,8 +1,8 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Linear
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -74,10 +74,10 @@ noncomputable def finiteLehmannTableResponse
   ∑ mn : ι × ι,
     (finiteLehmannTableTransitionData hbar table mn).frequencyTerm omega eta
 
-
-/-- The finite Lehmann response as a function of complex energy, independent of the
-choice of units for time. Division is totalized; a value at an actual pole is
-not interpreted as a boundary limit. -/
+/-- Finite Lehmann response at complex energy `z`. Compare Rostami et al.,
+arXiv:2102.04425, Eqs. (5), (7), (39)–(41): our source couples as `−F B`, not
+`+F B`, hence `pₙ − pₘ` over `z + Eₘ − Eₙ`. Division is totalized; evaluation
+at a pole is not a boundary limit. -/
 noncomputable def finiteLehmannTableComplexEnergyResponse
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ) : ℂ :=
   ∑ mn : ι × ι,
@@ -85,7 +85,7 @@ noncomputable def finiteLehmannTableComplexEnergyResponse
       table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
       (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)
 
-/-- The existing fixed-rate evaluation is the complex-energy response at
+/-- The fixed-rate evaluation is the complex-energy response at
 `z = ℏω + iℏη`. No positive-rate assumption is needed for this algebraic identity. -/
 theorem finiteLehmannTableResponse_eq_complexEnergyResponse
     {ι : Type*} [Fintype ι] (hbar ω η : ℝ) (table : FiniteLehmannTable ι)
@@ -115,13 +115,7 @@ theorem analyticAt_finiteLehmannTableComplexEnergyResponse
   rcases hregular mn.1 mn.2 with hp | hd
   · simp only [hp, sub_self, Complex.ofReal_zero, zero_mul, zero_div]
     exact analyticAt_const
-  · have hnum : AnalyticAt ℂ (fun _ : ℂ =>
-        ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
-          table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1) z := analyticAt_const
-    have hden : AnalyticAt ℂ (fun x : ℂ =>
-        ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + x) z :=
-      analyticAt_const.fun_add analyticAt_id
-    exact hnum.fun_div hden hd
+  · exact analyticAt_const.fun_div (analyticAt_const.fun_add analyticAt_id) hd
 
 /-- All finite Lehmann response tables are holomorphic on the open upper
 half-plane; no Gibbs or nondegeneracy hypothesis is required. -/
@@ -158,12 +152,8 @@ theorem hasDerivAt_finiteLehmannTableComplexEnergyResponse
   · let N : ℂ := ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
       table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
     let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
-    have hden : HasDerivAt (fun x : ℂ => d + x) 1 z := by
-      apply (hasDerivAt_const_add_iff d).2
-      exact hasDerivAt_id z
-    change HasDerivAt (fun x : ℂ => N / (d + x)) (-N / (d + z) ^ 2) z
     simpa only [zero_mul, mul_one, zero_sub] using
-      (hasDerivAt_const z N).fun_div hden hd
+      (hasDerivAt_const z N).fun_div ((hasDerivAt_id' z).const_add d) hd
 
 /-- Static derivative in a finite diagonal ensemble with equal occupations
 at degenerate energies. With time dependence `exp ((η - iω)t)`, the
@@ -181,66 +171,10 @@ theorem deriv_finiteLehmannTableComplexEnergyResponse_zero
           ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) ^ 2) := by
   have hregular : ∀ m n, table.probability m = table.probability n ∨
       ((table.energy m - table.energy n : ℝ) : ℂ) + (0 : ℂ) ≠ 0 := by
-    intro m n
-    by_cases h : table.energy m = table.energy n
-    · exact Or.inl (hdeg m n h)
-    · right
-      rw [add_zero]
-      exact_mod_cast sub_ne_zero.mpr h
+    simp only [add_zero, ne_eq, Complex.ofReal_eq_zero, sub_eq_zero]
+    exact fun m n => or_not_of_imp (hdeg m n)
   simpa only [add_zero] using
     (hasDerivAt_finiteLehmannTableComplexEnergyResponse table 0 hregular).deriv
-
-/-- The exact scalar subtraction at nonzero switching rate. The zero-rate value here is
-the algebraic static Lehmann term, not a zero-rate Bochner integral. Equal occupation on
-degenerate energies makes the zero-gap transition vanish. -/
-private theorem ordered_frequencyTerm_sub_static
-    (hbar ω η Em En pm pn : ℝ) (a b : ℂ)
-    (hhbar : 0 < hbar) (hη : 0 < η) (hdeg : Em = En → pm = pn) :
-    (orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm ω η -
-      (orderedLehmannTransitionData hbar Em En pm pn a b).frequencyTerm 0 0 =
-      (-(η : ℂ) + Complex.I * (ω : ℂ)) *
-        (Complex.I * (hbar : ℂ) * ((pn - pm : ℝ) : ℂ) * a * b /
-          (((Em - En : ℝ) : ℂ) * (((Em - En : ℝ) : ℂ) +
-            (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ))))) := by
-  rw [orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _
-    hhbar.ne', orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _
-    hhbar.ne']
-  simp only [Complex.ofReal_zero, mul_zero, add_zero]
-  by_cases h : Em = En
-  · simp [hdeg h]
-  · have hgap : (((Em - En : ℝ) : ℂ)) ≠ 0 := by
-      exact_mod_cast sub_ne_zero.mpr h
-    have hz : (((Em - En : ℝ) : ℂ) + (hbar : ℂ) * (ω : ℂ) +
-        Complex.I * ((hbar : ℂ) * (η : ℂ))) ≠ 0 := by
-      intro hz
-      have him : hbar * η = 0 := by
-        simpa using congrArg Complex.im hz
-      exact (mul_ne_zero hhbar.ne' hη.ne') him
-    let d : ℂ := ((Em - En : ℝ) : ℂ)
-    let z : ℂ := d + (hbar : ℂ) * (ω : ℂ) +
-      Complex.I * ((hbar : ℂ) * (η : ℂ))
-    let N : ℂ := ((pn - pm : ℝ) : ℂ) * a * b
-    have hd : d ≠ 0 := hgap
-    have hz' : z ≠ 0 := hz
-    have hfactor : d - z =
-        (-(η : ℂ) + Complex.I * (ω : ℂ)) * (Complex.I * (hbar : ℂ)) := by
-      dsimp only [z]
-      calc
-        _ = -(hbar : ℂ) * (ω : ℂ) -
-            Complex.I * ((hbar : ℂ) * (η : ℂ)) := by ring
-        _ = _ := by
-          rw [show (-(η : ℂ) + Complex.I * (ω : ℂ)) *
-              (Complex.I * (hbar : ℂ)) =
-              -(η : ℂ) * Complex.I * (hbar : ℂ) +
-                Complex.I ^ 2 * (ω : ℂ) * (hbar : ℂ) by ring,
-            Complex.I_sq]
-          ring
-    change N / z - N / d = (-(η : ℂ) + Complex.I * (ω : ℂ)) *
-      (Complex.I * (hbar : ℂ) * ((pn - pm : ℝ) : ℂ) * a * b / (d * z))
-    rw [div_sub_div N N hz' hd, mul_comm z d]
-    rw [show N * d - z * N = N * (d - z) by ring, hfactor]
-    dsimp only [N]
-    ring
 
 /-- Exact static subtraction for any finite measured/source Lehmann table.
 For a source with time profile `exp ((η - iω)t)`, the factor `iω - η`
@@ -266,12 +200,32 @@ theorem finiteLehmannTableResponse_sub_static
             ((((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)) *
               (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) +
                 (hbar : ℂ) * (ω : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)))) := by
-  unfold finiteLehmannTableResponse
+  rw [finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne',
+    finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hhbar.ne']
+  unfold finiteLehmannTableComplexEnergyResponse
   rw [← Finset.sum_sub_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro mn _
-  exact ordered_frequencyTerm_sub_static hbar ω η _ _ _ _ _ _ hhbar hη
-    (hdeg mn.1 mn.2)
+  by_cases h : table.energy mn.1 = table.energy mn.2
+  · simp [hdeg _ _ h]
+  · let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
+    let z : ℂ := (hbar : ℂ) * ω + Complex.I * ((hbar : ℂ) * η)
+    have hd : d ≠ 0 := by
+      dsimp only [d]
+      exact_mod_cast sub_ne_zero.mpr h
+    have hz : d + z ≠ 0 := by
+      intro heq
+      apply mul_ne_zero hhbar.ne' hη.ne'
+      simpa [d, z] using congrArg Complex.im heq
+    have hfactor : -z = (-(η : ℂ) + Complex.I * (ω : ℂ)) * (Complex.I * (hbar : ℂ)) := by
+      dsimp only [z]
+      rw [add_mul, mul_mul_mul_comm Complex.I (ω : ℂ) Complex.I (hbar : ℂ),
+        Complex.I_mul_I]
+      ring
+    simp only [Complex.ofReal_zero, mul_zero, add_zero, add_assoc]
+    rw [div_sub_div _ _ hz hd, mul_comm (d + z) d, mul_comm (d + z),
+      ← mul_sub, sub_add_cancel_left, hfactor]
+    ring
 
 end
 end LinearResponse

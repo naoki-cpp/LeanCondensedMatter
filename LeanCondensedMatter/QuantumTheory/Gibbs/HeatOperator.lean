@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 
@@ -16,6 +18,18 @@ namespace QuantumTheory
 open ContinuousLinearMap
 
 variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- A bounded heat operator is trace class if the scaled energies eventually dominate
+`p log n` with `p > 1`. The basis and heat action are supplied, not inferred from
+compactness. Each basis vector contributes one term even at degenerate energies. -/
+theorem isTraceClass_heat_of_eventually_log_le
+    (K : H →L[ℂ] H) (b : HilbertBasis ℕ ℂ H) (E : ℕ → ℝ) (β : ℝ)
+    (happly : ∀ n, K (b n) = (eigenbasisBoltzmannWeight E β n : ℂ) • b n)
+    {p : ℝ} (hp : 1 < p) (h : ∀ᶠ n : ℕ in Filter.atTop, p * Real.log (n : ℝ) ≤ β * E n) :
+    IsTraceClass K := by
+  apply (isTraceClass_iff_summable_diagonal_weights b _ happly).2
+  simp only [Complex.norm_real]
+  exact eigenbasisGibbsSummable_of_eventually_log_le E β hp h
 
 /-- If supplied trace-class heat data act diagonally by the Boltzmann weights, their canonical
 complex trace is the pure-point partition function embedded in `ℂ`. -/
@@ -50,12 +64,11 @@ theorem inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op
   rfl
 
 /-- In an energy eigenbasis, the bounded heat operator's real trace is the partition sum. -/
-theorem realTrace_gibbsOp_eq_eigenbasisPartitionFunction [FiniteDimensional ℂ H]
+theorem gibbsPartitionFunction_eq_eigenbasisPartitionFunction [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) (b : HilbertBasis ι ℂ H) (E : ι → ℝ)
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
-    (gibbsOp_isTraceClass hamiltonian β).realTrace
-      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint = eigenbasisPartitionFunction E β := by
-  have htrace := gibbsOp_isTraceClass hamiltonian β
+    gibbsPartitionFunction hamiltonian β = eigenbasisPartitionFunction E β := by
+  have htrace := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
   have h := heatTrace_eq_eigenbasisPartitionFunction_of_basis_action
     (gibbsOp hamiltonian β) htrace b E β (fun i => by
       simpa only [eigenbasisBoltzmannWeight] using gibbsOp_apply_eigenvector hamiltonian β (hE i))
@@ -71,7 +84,7 @@ theorem gibbsState_eq_eigenbasisGibbsDensityOperator
     (hE : ∀ i, hamiltonian.1 (b i) = (E i : ℂ) • b i) :
     gibbsState hamiltonian β = eigenbasisGibbsDensityOperator b E β hsum := by
   apply DensityOperator.ext
-  rw [gibbsState_op, realTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β b E hE,
+  rw [gibbsState_op, gibbsPartitionFunction_eq_eigenbasisPartitionFunction hamiltonian β b E hE,
     RCLike.real_smul_eq_coe_smul (K := ℂ)]
   simpa using inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op
     (gibbsOp hamiltonian β) b E β hsum (fun i => by

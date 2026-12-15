@@ -59,30 +59,19 @@ private theorem integral_sin_three_mul_cos_sq :
 private theorem integral_sin_mul_cos_four :
     (∫ θ in (0 : ℝ)..Real.pi,
        Real.sin θ * Real.cos θ ^ 4) = 2 / 5 := by
-  have h := integral_sin_pow_odd_mul_cos_pow (a := (0 : ℝ)) (b := Real.pi) 0 4
-  norm_num [integral_pow] at h
-  exact h
-
-private theorem integral_cos_sq_full :
-    (∫ φ in (0 : ℝ)..(2 * Real.pi), Real.cos φ ^ 2) = Real.pi := by
-  rw [integral_cos_sq]
-  simp
-
-private theorem integral_sin_sq_full :
-    (∫ φ in (0 : ℝ)..(2 * Real.pi), Real.sin φ ^ 2) = Real.pi := by
-  rw [integral_sin_sq]
-  simp
+  convert integral_sin_pow_odd_mul_cos_pow (a := (0 : ℝ)) (b := Real.pi) 0 4 using 1 <;>
+    norm_num [integral_pow]
 
 private theorem integral_cos_four_full :
     (∫ φ in (0 : ℝ)..(2 * Real.pi), Real.cos φ ^ 4) = 3 * Real.pi / 4 := by
-  rw [integral_cos_pow (n := 2), integral_cos_sq_full]
-  simp
+  rw [integral_cos_pow (n := 2)]
+  simp [integral_cos_sq]
   ring
 
 private theorem integral_sin_four_full :
     (∫ φ in (0 : ℝ)..(2 * Real.pi), Real.sin φ ^ 4) = 3 * Real.pi / 4 := by
-  rw [integral_sin_pow (n := 2), integral_sin_sq_full]
-  simp
+  rw [integral_sin_pow (n := 2)]
+  simp [integral_sin_sq]
   ring
 
 private theorem integral_sin_sq_mul_cos_sq_full :
@@ -133,7 +122,8 @@ theorem sphericalAverage_evenQuarticPolynomial (r a b c d e f : ℝ) :
       (Continuous.intervalIntegrable (by fun_prop) _ _)]
     simp only [intervalIntegral.integral_const_mul, intervalIntegral.integral_const,
       integral_cos_four_full, integral_sin_four_full,
-      integral_sin_sq_mul_cos_sq_full, integral_cos_sq_full, integral_sin_sq_full]
+      integral_sin_sq_mul_cos_sq_full]
+    simp [integral_cos_sq, integral_sin_sq]
     dsimp [U, V, W]
     ring
   unfold sphericalAverage
@@ -143,55 +133,43 @@ theorem sphericalAverage_evenQuarticPolynomial (r a b c d e f : ℝ) :
     (Continuous.intervalIntegrable (by fun_prop) _ _)]
   simp only [intervalIntegral.integral_const_mul,
     integral_sin_five, integral_sin_mul_cos_four, integral_sin_three_mul_cos_sq]
-  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  field_simp [hpi]
+  field_simp [Real.pi_ne_zero]
   ring
 
-
-
 /-! ### Cartesian fourth moments -/
+
+/-- The `i,i,j,j` fourth moment counts three same-axis pairings when `i = j`
+and one otherwise, with normalization `r⁴/15` per pairing. -/
+theorem sphericalAverage_coordinate_sq_mul_coordinate_sq (i j : Fin 3) (r : ℝ) :
+    sphericalAverage r (fun k => k i ^ 2 * k j ^ 2) =
+      if i = j then r ^ 4 / 5 else r ^ 4 / 15 := by
+  have h0 := sphericalAverage_evenQuarticPolynomial r 1 0 0 0 0 0
+  have h1 := sphericalAverage_evenQuarticPolynomial r 0 1 0 0 0 0
+  have h2 := sphericalAverage_evenQuarticPolynomial r 0 0 1 0 0 0
+  have h01 := sphericalAverage_evenQuarticPolynomial r 0 0 0 1 0 0
+  have h02 := sphericalAverage_evenQuarticPolynomial r 0 0 0 0 1 0
+  have h12 := sphericalAverage_evenQuarticPolynomial r 0 0 0 0 0 1
+  unfold evenQuarticPolynomial at h0 h1 h2 h01 h02 h12
+  simp only [zero_mul, one_mul, add_zero, zero_add, mul_zero, mul_one]
+    at h0 h1 h2 h01 h02 h12
+  have swap (i j : Fin 3) :
+      sphericalAverage r (fun k => k i ^ 2 * k j ^ 2) =
+        sphericalAverage r (fun k => k j ^ 2 * k i ^ 2) :=
+    congrArg (sphericalAverage r) (funext fun _ => mul_comm _ _)
+  fin_cases i <;> fin_cases j
+  · simpa [← pow_add] using h0
+  · exact h01
+  · exact h02
+  · exact (swap 1 0).trans h01
+  · simpa [← pow_add] using h1
+  · exact h12
+  · exact (swap 2 0).trans h02
+  · exact (swap 2 1).trans h12
+  · simpa [← pow_add] using h2
 
 /-- The normalized spherical fourth moment of any Cartesian coordinate is `r⁴/5`. -/
 theorem sphericalAverage_coordinate_four (i : Fin 3) (r : ℝ) :
     sphericalAverage r (fun k => k i ^ 4) = r ^ 4 / 5 := by
-  fin_cases i
-  · convert sphericalAverage_evenQuarticPolynomial r 1 0 0 0 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 1 0 0 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 1 0 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-
-
-/-- The normalized mixed spherical fourth moment for distinct coordinates is `r⁴/15`. -/
-theorem sphericalAverage_coordinate_sq_mul_coordinate_sq (i j : Fin 3)
-    (hij : i ≠ j) (r : ℝ) :
-    sphericalAverage r (fun k => k i ^ 2 * k j ^ 2) = r ^ 4 / 15 := by
-  fin_cases i <;> fin_cases j
-  · exact (hij rfl).elim
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 1 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 0 1 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 1 0 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]; ring
-    · ring
-  · exact (hij rfl).elim
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 0 0 1 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 0 1 0 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]; ring
-    · ring
-  · convert sphericalAverage_evenQuarticPolynomial r 0 0 0 0 0 1 using 1
-    · congr 1; funext k; simp [evenQuarticPolynomial]; ring
-    · ring
-  · exact (hij rfl).elim
-
+  simpa [← pow_add] using sphericalAverage_coordinate_sq_mul_coordinate_sq i i r
 
 end SphericalMoments

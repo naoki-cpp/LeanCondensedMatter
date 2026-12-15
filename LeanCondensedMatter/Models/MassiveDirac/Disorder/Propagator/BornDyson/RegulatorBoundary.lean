@@ -225,21 +225,6 @@ def finiteCutoffContinuumBornBoundaryRealRenormalization
     (finiteCutoffContinuumBornDenominatorIntegralBoundaryValue
       .retarded v m probeEnergy pMax).re
 
-/-- The real Born renormalization is independent of the retarded/advanced side used to read the
-real part of the common complex boundary value. -/
-private theorem finiteCutoffContinuumBornBoundaryRealRenormalization_eq_side
-    (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) :
-    (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-        (finiteCutoffContinuumBornDenominatorIntegralBoundaryValue
-          side v m probeEnergy pMax).re =
-      finiteCutoffContinuumBornBoundaryRealRenormalization
-        v m probeEnergy disorderStrength hbar pMax := by
-  cases side <;>
-    simp [finiteCutoffContinuumBornBoundaryRealRenormalization,
-      finiteCutoffContinuumBornDenominatorIntegralBoundaryValue,
-      pauliGreenDenominator, SpectralSide.regulator]
-
 private theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_im_eq
     (side : SpectralSide)
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) :
@@ -274,11 +259,8 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
         v m probeEnergy disorderStrength hbar pMax < 1) :
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       side v m p probeEnergy disorderStrength hbar pMax ≠ 0 := by
-  have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
-  have hmetalSq : m ^ 2 < probeEnergy ^ 2 := by
-    rw [← sq_abs m]
-    nlinarith [abs_nonneg m]
-  have hgap : 0 < probeEnergy ^ 2 - m ^ 2 := sub_pos.mpr hmetalSq
+  have hgap : 0 < probeEnergy ^ 2 - m ^ 2 :=
+    sub_pos.mpr (sq_lt_sq.mpr (hmetal.trans_le (le_abs_self _)))
   have hmeasure : 0 < fullAngleMomentumMeasurePrefactor hbar :=
     fullAngleMomentumMeasurePrefactor_pos hbar hhbar
   have hg :
@@ -291,8 +273,10 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) * J.re
   have hlambda : lambda < 1 := by
     dsimp [lambda, J]
-    rw [finiteCutoffContinuumBornBoundaryRealRenormalization_eq_side]
-    exact hrenorm
+    -- At zero broadening both sides have the same real part.
+    simpa [finiteCutoffContinuumBornBoundaryRealRenormalization,
+      finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_re,
+      pauliGreenDenominator, SpectralSide.regulator] using hrenorm
   have hlambdaGap :
       lambda * (probeEnergy ^ 2 - m ^ 2) < probeEnergy ^ 2 - m ^ 2 := by
     simpa using mul_lt_mul_of_pos_right hlambda hgap
@@ -302,12 +286,9 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
   have hJim : J.im ≠ 0 := by
     dsimp [J]
     rw [finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im]
-    have hvSq : v ^ 2 ≠ 0 := pow_ne_zero 2 hvelocity
-    have htwoVSq : (2 * v ^ 2) ≠ 0 := mul_ne_zero (by norm_num) hvSq
-    have hinv : ((2 * v ^ 2)⁻¹ : ℝ) ≠ 0 := inv_ne_zero htwoVSq
-    have hsign : side.sign ≠ 0 := by
-      cases side <;> simp [SpectralSide.sign]
-    exact mul_ne_zero (neg_ne_zero.mpr hinv) (mul_ne_zero hsign Real.pi_ne_zero)
+    have hsign : side.sign ≠ 0 := by cases side <;> simp [SpectralSide.sign]
+    exact mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero (mul_ne_zero two_ne_zero
+      (pow_ne_zero 2 hvelocity)))) (mul_ne_zero hsign Real.pi_ne_zero)
   have himNe :
       (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
         side v m p probeEnergy disorderStrength hbar pMax).im ≠ 0 := by

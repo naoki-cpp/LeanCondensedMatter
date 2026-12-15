@@ -4,7 +4,6 @@ import LeanCondensedMatter.Transport.Disorder.Resolvent
 import Mathlib.Algebra.Algebra.Bilinear
 
 import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Tactic.GCongr
 
 set_option linter.style.header false
 
@@ -69,15 +68,6 @@ theorem averagedOperatorInsertion_eq_mean_add_connected
   exact LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered
     (fun ω => (ensemble.probability ω : ℂ)) (by exact_mod_cast ensemble.probability_sum) B left right
 
-/-- Exact two-Green insertion at independently supplied energies and signed regulators. -/
-noncomputable def averagedTwoGreenInsertionOfRegulators
-    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
-    (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
-  ensemble.averagedOperatorInsertion
-    (fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω)
-    (fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω)
-    vertex
-
 /-- Exact connected two-Green insertion (disorder covariance), not a ladder approximation. -/
 noncomputable def connectedTwoGreenInsertionOfRegulators
     (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
@@ -86,24 +76,6 @@ noncomputable def connectedTwoGreenInsertionOfRegulators
     (fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω)
     (fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω)
     vertex
-
-/-- The exact two-Green disorder average differs from the product of averaged Green operators
-by the connected two-Green insertion. This is valid before any Born or ladder truncation. -/
-theorem averagedTwoGreenInsertionOfRegulators_eq_mean_add_connected
-    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
-    (vertex : H →L[ℂ] H) :
-    ensemble.averagedTwoGreenInsertionOfRegulators
-        energyLeft regulatorLeft energyRight regulatorRight vertex =
-      ensemble.averagedGreenOfRegulator energyLeft regulatorLeft *
-          vertex * ensemble.averagedGreenOfRegulator energyRight regulatorRight +
-        ensemble.connectedTwoGreenInsertionOfRegulators
-          energyLeft regulatorLeft energyRight regulatorRight vertex := by
-  simpa only [averagedTwoGreenInsertionOfRegulators,
-    connectedTwoGreenInsertionOfRegulators, averagedGreenOfRegulator] using
-    ensemble.averagedOperatorInsertion_eq_mean_add_connected
-      (fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω)
-      (fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω)
-      vertex
 
 /-- Exact connected two-Green disorder insertion is quadratically bounded at two
 independent nonzero regulators for a uniform operator-norm potential bound.
@@ -120,36 +92,16 @@ theorem norm_connectedTwoGreenInsertion_le_uniformPotential_sq
         energyLeft regulatorLeft energyRight regulatorRight vertex‖ ≤
       (2 * (|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖vertex‖ *
         (2 * (|regulatorRight|⁻¹) ^ 2 * potentialBound) := by
-  let leftBound := 2 * (|regulatorLeft|⁻¹) ^ 2 * potentialBound
-  let rightBound := 2 * (|regulatorRight|⁻¹) ^ 2 * potentialBound
-  have hbound : 0 ≤ potentialBound :=
-    ensemble.uniformPotentialBound_nonneg potentialBound hpotential
-  have hleftNonneg : 0 ≤ leftBound := by
-    dsimp [leftBound]
-    positivity
-  let L : Ω → H →L[ℂ] H :=
-    fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω -
-      ensemble.averagedGreenOfRegulator energyLeft regulatorLeft
-  let R : Ω → H →L[ℂ] H :=
-    fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω -
-      ensemble.averagedGreenOfRegulator energyRight regulatorRight
-  have hpoint (ω : Ω) :
-      ‖L ω * vertex * R ω‖ ≤ leftBound * ‖vertex‖ * rightBound := by
-    have hleft : ‖L ω‖ ≤ leftBound :=
-      ensemble.norm_configurationGreen_sub_averaged_le
-        energyLeft regulatorLeft hregLeft ω potentialBound hpotential
-    have hright : ‖R ω‖ ≤ rightBound :=
-      ensemble.norm_configurationGreen_sub_averaged_le
-        energyRight regulatorRight hregRight ω potentialBound hpotential
-    calc
-      ‖L ω * vertex * R ω‖ ≤ (‖L ω‖ * ‖vertex‖) * ‖R ω‖ :=
-        norm_mul₃_le
-      _ ≤ leftBound * ‖vertex‖ * rightBound := by
-        gcongr
-  change ‖ensemble.average (fun ω => L ω * vertex * R ω)‖ ≤
-    leftBound * ‖vertex‖ * rightBound
-  exact LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-    ensemble.probability_nonneg ensemble.probability_sum _ _ hpoint
+  unfold connectedTwoGreenInsertionOfRegulators connectedOperatorInsertion
+  refine LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
+    ensemble.probability_nonneg ensemble.probability_sum _ _ fun ω => ?_
+  refine norm_mul₃_le.trans ?_
+  have hleft := ensemble.norm_configurationGreen_sub_averaged_le
+    energyLeft regulatorLeft hregLeft ω potentialBound hpotential
+  have hright := ensemble.norm_configurationGreen_sub_averaged_le
+    energyRight regulatorRight hregRight ω potentialBound hpotential
+  exact mul_le_mul (mul_le_mul_of_nonneg_right hleft (norm_nonneg vertex)) hright
+    (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans hleft) (norm_nonneg vertex))
 
 end FiniteDisorderEnsemble
 

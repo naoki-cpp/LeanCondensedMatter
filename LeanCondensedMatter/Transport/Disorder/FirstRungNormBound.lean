@@ -1,11 +1,9 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation
+import LeanCondensedMatter.Transport.Disorder.Moments
+import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Disorder.TwoGreen
-import LeanCondensedMatter.Transport.Disorder.Ladder
 import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -37,8 +35,10 @@ namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-/-- Canonical first covariance rung, using exactly the same finite second-moment
-operator `C₂` as the Born self-energy and RA ladder. -/
+/-- First rung from the raw second moment, a covariance for centered disorder.
+This contracts the Born vertex `E[V ⊗ V]`
+(Piraud et al., arXiv:1211.5872, §5.1, Eqs. (48)–(49)) with *clean* propagators;
+the full irreducible vertex of Eq. (17) is not assumed to equal it. -/
 noncomputable def firstBornTwoGreenRungOfRegulators
     (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
     (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
@@ -46,7 +46,7 @@ noncomputable def firstBornTwoGreenRungOfRegulators
   let right := ensemble.freeGreenOfRegulator energyRight regulatorRight
   left * ensemble.secondMoment (left * vertex * right) * right
 
-/-- The first covariance rung is the exact average of two first-order Dyson insertions.
+/-- The first rung is the exact average of a pair of first-order Dyson insertions.
 The order of all noncommuting operators is preserved. -/
 theorem firstBornTwoGreenRungOfRegulators_eq_average_firstDyson
     (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
@@ -61,32 +61,15 @@ theorem firstBornTwoGreenRungOfRegulators_eq_average_firstDyson
           (ensemble.freeGreenOfRegulator energyRight regulatorRight *
             (ensemble.impurityPotential ω).1 *
             ensemble.freeGreenOfRegulator energyRight regulatorRight)) := by
-  let freeLeft := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
-  let freeRight := ensemble.freeGreenOfRegulator energyRight regulatorRight
-  let V : Ω → H →L[ℂ] H := fun ω => (ensemble.impurityPotential ω).1
-  let term : Ω → H →L[ℂ] H :=
-    fun ω => V ω * (freeLeft * vertex * freeRight) * V ω
-  have hfactor :
-      freeLeft * ensemble.average term * freeRight =
-        ensemble.average (fun ω => freeLeft * term ω * freeRight) := by
-    simpa [FiniteDisorderEnsemble.average, LinearMap.finiteWeightedAverage] using
-      (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
-      ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) freeLeft freeRight).toLinearMap term)
-  have hterm :
-      ensemble.secondMoment (freeLeft * vertex * freeRight) = ensemble.average term := by
-    exact ensemble.secondMoment_eq_average (freeLeft * vertex * freeRight)
-  calc
-    ensemble.firstBornTwoGreenRungOfRegulators
-        energyLeft regulatorLeft energyRight regulatorRight vertex =
-        freeLeft * ensemble.secondMoment (freeLeft * vertex * freeRight) * freeRight := rfl
-    _ = freeLeft * ensemble.average term * freeRight := by rw [hterm]
-    _ = ensemble.average (fun ω => freeLeft * term ω * freeRight) := hfactor
-    _ = ensemble.average (fun ω =>
-        (freeLeft * V ω * freeLeft) * vertex * (freeRight * V ω * freeRight)) := by
-      apply congrArg ensemble.average
-      funext ω
-      dsimp only [term]
-      noncomm_ring
+  let L := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
+  let R := ensemble.freeGreenOfRegulator energyRight regulatorRight
+  simpa only [firstBornTwoGreenRungOfRegulators, ensemble.secondMoment_eq_average,
+    average, LinearMap.finiteWeightedAverage, ContinuousLinearMap.coe_coe,
+    ContinuousLinearMap.mulLeftRight_apply, mul_assoc, L, R] using
+    (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
+      ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) L R).toLinearMap
+      (fun ω => (ensemble.impurityPotential ω).1 * (L * vertex * R) *
+        (ensemble.impurityPotential ω).1))
 
 /-- Exact connected two-Green insertion differs from the first Born covariance rung
 by at most a *cubic* expression in a uniform impurity-norm bound. The bound is
@@ -110,94 +93,34 @@ theorem norm_connectedTwoGreen_sub_firstBornRung_le_cubic
           ‖vertex‖ * (2 * (|regulatorRight|⁻¹) ^ 2 * potentialBound) +
       ((|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖vertex‖ *
           (2 * (|regulatorRight|⁻¹) ^ 3 * potentialBound ^ 2) := by
-  let BL : ℝ := |regulatorLeft|⁻¹
-  let BR : ℝ := |regulatorRight|⁻¹
-  let freeLeft := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
-  let freeRight := ensemble.freeGreenOfRegulator energyRight regulatorRight
-  let V : Ω → H →L[ℂ] H := fun ω => (ensemble.impurityPotential ω).1
-  let L : Ω → H →L[ℂ] H :=
-    fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω -
-      ensemble.averagedGreenOfRegulator energyLeft regulatorLeft
-  let R : Ω → H →L[ℂ] H :=
-    fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω -
-      ensemble.averagedGreenOfRegulator energyRight regulatorRight
-  let AL : Ω → H →L[ℂ] H := fun ω => freeLeft * V ω * freeLeft
-  let AR : Ω → H →L[ℂ] H := fun ω => freeRight * V ω * freeRight
-  let EL : ℝ := 2 * BL ^ 3 * potentialBound ^ 2
-  let ER : ℝ := 2 * BR ^ 3 * potentialBound ^ 2
-  let CL : ℝ := BL ^ 2 * potentialBound
-  let CR : ℝ := 2 * BR ^ 2 * potentialBound
-  have hbound : 0 ≤ potentialBound :=
-    ensemble.uniformPotentialBound_nonneg potentialBound hpotential
-  have hEL : 0 ≤ EL := by dsimp [EL]; positivity
-  have hCL : 0 ≤ CL := by dsimp [CL]; positivity
-  have hLerr (ω : Ω) : ‖L ω - AL ω‖ ≤ EL :=
+  rw [ensemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson]
+  unfold connectedTwoGreenInsertionOfRegulators connectedOperatorInsertion
+  rw [← map_sub]
+  refine LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
+    ensemble.probability_nonneg ensemble.probability_sum _ _ fun ω => ?_
+  let fluct (E γ : ℝ) := ensemble.configurationGreenOfRegulator E γ ω -
+    ensemble.averagedGreenOfRegulator E γ
+  let first (E γ : ℝ) := ensemble.freeGreenOfRegulator E γ *
+    (ensemble.impurityPotential ω).1 * ensemble.freeGreenOfRegulator E γ
+  let A := first energyLeft regulatorLeft
+  let R := fluct energyRight regulatorRight
+  have hfree : ‖ensemble.freeGreenOfRegulator energyLeft regulatorLeft‖ ≤ |regulatorLeft|⁻¹ :=
+    norm_resolvent_spectralParameterOfRegulator_le
+      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energyLeft regulatorLeft hregLeft
+  have hA : ‖A‖ ≤ |regulatorLeft|⁻¹ ^ 2 * potentialBound := by
+    rw [sq, mul_right_comm]
+    exact norm_mul_le_of_le (norm_mul_le_of_le hfree (hpotential ω)) hfree
+  have herr (E γ : ℝ) (hγ : γ ≠ 0) :=
     ensemble.norm_configurationGreen_fluctuation_sub_firstDyson_le
-      energyLeft regulatorLeft hregLeft hcentered ω potentialBound hpotential
-  have hRerr (ω : Ω) : ‖R ω - AR ω‖ ≤ ER :=
-    ensemble.norm_configurationGreen_fluctuation_sub_firstDyson_le
-      energyRight regulatorRight hregRight hcentered ω potentialBound hpotential
-  have hRfluct (ω : Ω) : ‖R ω‖ ≤ CR :=
-    ensemble.norm_configurationGreen_sub_averaged_le
-      energyRight regulatorRight hregRight ω potentialBound hpotential
-  have hAL (ω : Ω) : ‖AL ω‖ ≤ CL := by
-    have hfree : ‖freeLeft‖ ≤ BL :=
-      norm_resolvent_spectralParameterOfRegulator_le
-        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
-        energyLeft regulatorLeft hregLeft
-    calc
-      ‖AL ω‖ ≤ ‖freeLeft‖ * ‖V ω‖ * ‖freeLeft‖ :=
-        norm_mul₃_le
-      _ ≤ BL * potentialBound * BL := by
-        gcongr
-        exact hpotential ω
-      _ = CL := by dsimp [CL]; ring
-  have hpointEq (ω : Ω) :
-      L ω * vertex * R ω - AL ω * vertex * AR ω =
-        (L ω - AL ω) * vertex * R ω +
-          AL ω * vertex * (R ω - AR ω) := by
-    noncomm_ring
-  have hpoint (ω : Ω) :
-      ‖L ω * vertex * R ω - AL ω * vertex * AR ω‖ ≤
-        EL * ‖vertex‖ * CR + CL * ‖vertex‖ * ER := by
-    rw [hpointEq]
-    have hfirst :
-        ‖(L ω - AL ω) * vertex * R ω‖ ≤ EL * ‖vertex‖ * CR := by
-      calc
-        _ ≤ ‖L ω - AL ω‖ * ‖vertex‖ * ‖R ω‖ :=
-          norm_mul₃_le
-        _ ≤ EL * ‖vertex‖ * CR := by
-          gcongr <;> first | exact hLerr ω | exact hRfluct ω
-    have hsecond :
-        ‖AL ω * vertex * (R ω - AR ω)‖ ≤ CL * ‖vertex‖ * ER := by
-      calc
-        _ ≤ ‖AL ω‖ * ‖vertex‖ * ‖R ω - AR ω‖ :=
-          norm_mul₃_le
-        _ ≤ CL * ‖vertex‖ * ER := by
-          gcongr <;> first | exact hAL ω | exact hRerr ω
-    exact (norm_add_le _ _).trans (add_le_add hfirst hsecond)
-  have hfirstRung :
-      ensemble.firstBornTwoGreenRungOfRegulators
-          energyLeft regulatorLeft energyRight regulatorRight vertex =
-        ensemble.average (fun ω => AL ω * vertex * AR ω) := by
-    simpa only [AL, AR, V, freeLeft, freeRight] using
-      (ensemble.firstBornTwoGreenRungOfRegulators_eq_average_firstDyson
-        energyLeft regulatorLeft energyRight regulatorRight vertex)
-  change ‖ensemble.average (fun ω => L ω * vertex * R ω) -
-      ensemble.firstBornTwoGreenRungOfRegulators
-        energyLeft regulatorLeft energyRight regulatorRight vertex‖ ≤
-    EL * ‖vertex‖ * CR + CL * ‖vertex‖ * ER
-  rw [hfirstRung]
-  have hsub :
-      ensemble.average (fun ω => L ω * vertex * R ω) -
-        ensemble.average (fun ω => AL ω * vertex * AR ω) =
-      ensemble.average (fun ω =>
-        L ω * vertex * R ω - AL ω * vertex * AR ω) := by
-    exact (map_sub ensemble.average _ _).symm.trans
-      (congrArg ensemble.average (by funext ω; rfl))
-  rw [hsub]
-  exact LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-    ensemble.probability_nonneg ensemble.probability_sum _ _ hpoint
+      E γ hγ hcentered ω potentialBound hpotential
+  have hR := ensemble.norm_configurationGreen_sub_averaged_le
+    energyRight regulatorRight hregRight ω potentialBound hpotential
+  change ‖fluct energyLeft regulatorLeft * vertex * R -
+    A * vertex * first energyRight regulatorRight‖ ≤ _
+  rw [← sub_add_sub_cancel _ (A * vertex * R) _, ← sub_mul, ← sub_mul, ← mul_sub]
+  exact norm_add_le_of_le
+    (norm_mul_le_of_le (norm_mul_le_of_le (herr energyLeft regulatorLeft hregLeft) le_rfl) hR)
+    (norm_mul_le_of_le (norm_mul_le_of_le hA le_rfl) (herr energyRight regulatorRight hregRight))
 
 end FiniteDisorderEnsemble
 

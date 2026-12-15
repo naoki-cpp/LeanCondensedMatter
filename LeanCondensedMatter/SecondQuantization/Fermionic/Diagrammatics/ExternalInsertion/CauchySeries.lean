@@ -1,4 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.DysonSeries
+import LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle
+import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Data.Set.PowersetCard
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFiberShuffleIntegral
@@ -107,30 +109,14 @@ theorem externalInsertionDysonCoefficient_eq_sum_powersetCard_externalSupportFib
             else 0 := by
   classical
   rw [externalInsertionDysonCoefficient_eq_sum_externalSupportFiber]
-  let F : Finset (Fin n) → ℂ := fun T =>
-    ∑ p : {ext : ExternalInsertionDiagram
-          (Common.FieldLabel Mode) (QuarticVertexLabel Mode) E n T //
-          HasNoVacuumComponent ext.vertexGraph} ×
-          Combinatorics.VertexDiagram (fun _ : QuarticVertexLabel Mode => Fin 4)
-            ((Finset.univ : Finset (Fin n)) \ T),
-      if p.1.1.externalLabel = externalLabel then
-        ExternalInsertionWickDiagram.dysonAmplitude
-          (((ExternalInsertionDiagram.externalSupportFiberEquiv
-              (Finset.subset_univ T)).symm p).1 :
-              ExternalInsertionWickDiagram Mode E n)
-          ε β g externalTime
-      else 0
-  change
-    (∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ}, F T.1) =
-      ∑ m ∈ Finset.range (n + 1),
-        ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)), F T
-  rw [← Finset.sum_subtype
-    (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
-    ((Finset.univ : Finset (Fin n)).powerset)
-    (fun T => by simp)
-    F]
-  rw [Finset.sum_powerset]
-  simp only [Finset.card_univ, Fintype.card_fin]
+  have regroup (F : Finset (Fin n) → ℂ) :
+      (∑ T : {T : Finset (Fin n) // T ⊆ Finset.univ}, F T.1) =
+        ∑ m ∈ Finset.range (n + 1),
+          ∑ T ∈ Finset.powersetCard m (Finset.univ : Finset (Fin n)), F T := by
+    rw [← Finset.sum_subtype (p := fun T : Finset (Fin n) => T ⊆ Finset.univ)
+      ((Finset.univ : Finset (Fin n)).powerset) (fun T => by simp) F,
+      Finset.sum_powerset, Finset.card_univ, Fintype.card_fin]
+  rw [← regroup]
 
 open Classical in
 /-- Fixing external order `m` and vacuum order `k`, the integrated Dyson-amplitude
@@ -243,6 +229,29 @@ theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_if
   exact sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
     externalLabel (fun d => d.dysonAmplitude ε β g externalTime)
 
+/-- The ordinary ordered vacuum coefficient is recovered at the integration boundary. -/
+private theorem orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β) (g : QuarticVertexLabel Mode → ℂ)
+    {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k) :
+    (ExternalInsertionWickDiagram.ofOrderedVacuum x).dysonAmplitude
+        ε β g (Fin.elim0 : Fin 0 → ℝ) =
+      (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
+        intervalIntegral.orderedSimplexIntegral k β
+          (orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x) := by
+  rw [← ExternalInsertionWickDiagram.orderedSimplexIntegral_dysonFixedTimeAmplitude
+    (ExternalInsertionWickDiagram.ofOrderedVacuum x) ε β g (Fin.elim0 : Fin 0 → ℝ)]
+  calc
+    _ = intervalIntegral.orderedSimplexIntegral k β
+        (orderedVacuumDysonIntegrand Common.quarticLocalLeg ε β g x) := by
+      apply intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti k β hβ
+      intro σ hσ _
+      exact ExternalInsertionWickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude x ε β g σ hσ
+    _ = _ := by
+      unfold orderedVacuumDysonIntegrand
+      exact intervalIntegral.orderedSimplexIntegral_smul k β
+        ((-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)))
+        (orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x)
+
 open Classical in
 /-- The sum over all fixed-cardinality external-support fibers is one factor
 of the Cauchy convolution with the normalized vacuum Dyson series. -/
@@ -273,15 +282,14 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
     HasNoVacuumComponent d.vertexGraph}
   let Y := Combinatorics.VertexDiagram.OrderedData (fun _ : QuarticVertexLabel Mode => Fin 4) k
   let vacuum : Y → ℂ := fun x =>
-    (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-      intervalIntegral.orderedSimplexIntegral k β
-        (fun σ => orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ)
+    (ExternalInsertionWickDiagram.ofOrderedVacuum x).dysonAmplitude
+      ε β g (Fin.elim0 : Fin 0 → ℝ)
   let shuffled : SlotShuffle m k → X → Y → ℂ := fun shuffle ext x =>
     intervalIntegral.orderedSimplexIntegral (m + k) β
       (shuffle.integrand
         (fun σ => ext.1.dysonFixedTimeAmplitude ε β g externalTime σ)
-        (fun σ => (-1 : ℂ) ^ k * (∏ i : Fin k, g (x.1 i)) *
-          orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x σ))
+        (fun σ => (ExternalInsertionWickDiagram.ofOrderedVacuum x).dysonFixedTimeAmplitude
+          ε β g (Fin.elim0 : Fin 0 → ℝ) σ))
   calc
     (∑ shuffle : SlotShuffle m k,
       ∑ q : X × Y,
@@ -305,7 +313,7 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
       intro x _
       exact if_congr Iff.rfl
         (externalInsertionStandardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
-          ε β hβ g shuffle (ext, x) externalTime) rfl
+          ε β g shuffle (ext, x) externalTime) rfl
     _ = ∑ ext : X, ∑ x : Y,
           ∑ shuffle : SlotShuffle m k,
             if ext.1.externalLabel = externalLabel then
@@ -323,8 +331,22 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
       intro x _
       by_cases h : ext.1.externalLabel = externalLabel
       · simp only [h, ite_true]
-        exact sum_slotShuffleExternalInsertionDysonIntegral_eq_mul_orderedVacuum
-          ε β g externalTime ext.1 x
+        let v := ExternalInsertionWickDiagram.ofOrderedVacuum x
+        change (∑ shuffle : SlotShuffle m k,
+          intervalIntegral.orderedSimplexIntegral (m + k) β
+            (shuffle.integrand
+              (fun σ => ext.1.dysonFixedTimeAmplitude ε β g externalTime σ)
+              (fun σ => v.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ))) =
+          ext.1.dysonAmplitude ε β g externalTime *
+            v.dysonAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ)
+        rw [SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
+          m k β
+          (fun σ => ext.1.dysonFixedTimeAmplitude ε β g externalTime σ)
+          (fun σ => v.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ)
+          (ext.1.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime)
+          (v.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ)),
+          ext.1.orderedSimplexIntegral_dysonFixedTimeAmplitude ε β g externalTime,
+          v.orderedSimplexIntegral_dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ)]
       · simp only [h, ite_false, Finset.sum_const_zero]
     _ = (∑ ext : X,
           if ext.1.externalLabel = externalLabel then
@@ -340,9 +362,14 @@ theorem externalInsertionFixedCardinalityFiberSum_eq_cauchyFactor
       rw [← vacuumFreeExternalInsertionDysonCoefficient_eq_sum_if,
         show (∑ x : Y, vacuum x) =
           PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g))) from by
-            exact
-              (sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
-                (fun _ => dvd_mul_right 2 2) Common.quarticLocalLeg ε β g k)]
+            calc
+              _ = ∑ x : Y, (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
+                  intervalIntegral.orderedSimplexIntegral k β
+                    (orderedVacuumPairingEvaluation Common.quarticLocalLeg ε β x) :=
+                Finset.sum_congr rfl (fun x _ =>
+                  orderedQuarticVacuum_dysonAmplitude_eq_orderedContribution ε β hβ g x)
+              _ = _ := sum_orderedVacuumDysonContribution_eq_normalizedDysonPartitionCoeff
+                (fun _ => dvd_mul_right 2 2) Common.quarticLocalLeg ε β g k]
 
 open Classical in
 /-- The arbitrary-external Dyson coefficient is the Cauchy convolution of

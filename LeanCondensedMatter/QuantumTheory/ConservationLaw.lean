@@ -79,10 +79,8 @@ theorem heisenbergDerivation_symmetrizedProduct
     heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) A B) =
       LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h A) B +
         LinearMap.symmetrizedProduct (K := ℂ) A (heisenbergDerivation ℏ h B) := by
-  simp only [LinearMap.symmetrizedProduct_eq, map_smul, map_add,
-    heisenbergDerivation_mul, ← smul_add]
-  congr 1
-  abel
+  simp only [heisenbergDerivation_apply, LinearMap.lie_symmetrizedProduct, smul_add,
+    map_smul, LinearMap.smul_apply]
 
 /-- Conventional current of an arbitrary observable `m` for a supplied velocity `v`,
 `J(v,m) = {v,m}/2`. This is the shared velocity-current vertex for charge
@@ -91,7 +89,7 @@ representation and particle statistics. It is a bilinear specialization of the
 symmetric product, not a new algebraic operation or a claim of a source-free
 local continuity equation. For a one-body observable, form this product before
 second quantization. A spin-pumping interface flux may instead require
-`finiteBondTransport` or a regional balance law. -/
+`bondTransport` or a regional balance law. -/
 noncomputable abbrev conventionalCurrent : 𝒜 →ₗ[ℂ] 𝒜 →ₗ[ℂ] 𝒜 :=
   LinearMap.symmetrizedProduct (K := ℂ)
 
@@ -128,13 +126,8 @@ theorem dipoleDerivative_add_smul_one
     (ℏ : ℝ) (h X m : 𝒜) (a : ℂ) :
     dipoleDerivative ℏ h (X + a • (1 : 𝒜)) m =
       dipoleDerivative ℏ h X m + a • heisenbergDerivation ℏ h m := by
-  let F := (LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m
-  have hF : F 1 = m := by
-    change LinearMap.symmetrizedProduct (K := ℂ) (1 : 𝒜) m = m
-    rw [LinearMap.symmetrizedProduct_comm, LinearMap.symmetrizedProduct_one_right]
-  change heisenbergDerivation ℏ h (F (X + a • (1 : 𝒜))) =
-    heisenbergDerivation ℏ h (F X) + a • heisenbergDerivation ℏ h m
-  simp only [map_add, map_smul, hF]
+  simp only [dipoleDerivative, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
+    LinearMap.symmetrizedProduct_comm (1 : 𝒜) m, LinearMap.symmetrizedProduct_one_right]
 
 /-- A fixed linear measurement of the dipole derivative is invariant under every real
 coordinate shift exactly when it annihilates the source. For angular momentum, this
@@ -146,13 +139,9 @@ theorem map_dipoleDerivative_origin_invariant_iff
     (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜) :
     (∀ a : ℝ, L (dipoleDerivative ℏ h (X + (a : ℂ) • (1 : 𝒜)) m) =
       L (dipoleDerivative ℏ h X m)) ↔ L (heisenbergDerivation ℏ h m) = 0 := by
-  constructor
-  · intro hshift
-    have hunit := hshift 1
-    rw [Complex.ofReal_one, dipoleDerivative_add_smul_one, one_smul, map_add] at hunit
-    exact add_left_cancel (hunit.trans (add_zero _).symm)
-  · intro hzero a
-    rw [dipoleDerivative_add_smul_one, map_add, map_smul, hzero, smul_zero, add_zero]
+  simp only [dipoleDerivative_add_smul_one, map_add, map_smul, add_eq_left]
+  exact ⟨fun hshift => by simpa only [Complex.ofReal_one, one_smul] using hshift 1,
+    fun hzero a => by rw [hzero, smul_zero]⟩
 
 /-- A linear observable realization preserves the additive decomposition of the
 one-body symmetric-product derivative. No multiplication or Lie-bracket preservation is needed. -/
@@ -176,6 +165,20 @@ section FiniteSites
 
 variable {Site : Type*}
 
+/-- For the layer projection of Go et al. (https://arxiv.org/abs/2407.00517),
+Eqs. (9)–(13), an origin shift cancels in the summed proper-current response
+exactly when the measured total torque vanishes. Individual layers need not
+be origin independent. Only completeness of the layer projections is used. -/
+theorem sum_map_localized_dipoleDerivative_origin_invariant_iff [Fintype Site]
+    {B : Type*} [AddCommGroup B] [Module ℂ B]
+    (L : 𝒜 →ₗ[ℂ] B) (ℏ : ℝ) (h X m : 𝒜) (P : Site → 𝒜) (hP : ∑ z, P z = 1) :
+    (∀ a : ℝ, (∑ z, L (LinearMap.symmetrizedProduct (K := ℂ)
+      (dipoleDerivative ℏ h (X + (a : ℂ) • (1 : 𝒜)) m) (P z))) =
+      ∑ z, L (LinearMap.symmetrizedProduct (K := ℂ) (dipoleDerivative ℏ h X m) (P z))) ↔
+      L (heisenbergDerivation ℏ h m) = 0 := by
+  simp only [← map_sum, hP, LinearMap.symmetrizedProduct_one_right]
+  exact map_dipoleDerivative_origin_invariant_iff L ℏ h X m
+
 /-- Outgoing bond transport of an arbitrary observable, using the symmetric product
 of that observable with the charge-one bond current. For a partition by orthogonal
 site projections the bond generator uses only the corresponding hopping blocks.
@@ -186,40 +189,33 @@ It is a conventional transport term, not the proper current or a unique local
 current density. A physical bond interpretation requires orthogonal self-adjoint
 site projections, a self-adjoint Hamiltonian and observable, and locality of the
 observable with respect to the projections. The algebraic definition needs none
-of these hypotheses. -/
-noncomputable def finiteBondTransport
-    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) : 𝒜 :=
+of these hypotheses. The scalar coefficient is independent of the representation;
+physical time evolution uses `heisenbergScale ℏ`. -/
+noncomputable def bondTransport
+    (c : ℂ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) : 𝒜 :=
   LinearMap.symmetrizedProduct (K := ℂ)
-    (heisenbergScale ℏ • (P x * h * P y - P y * h * P x)) m
+    (c • (P x * h * P y - P y * h * P x)) m
 
 /-- Reversing the bond reverses its transported flux. -/
-theorem finiteBondTransport_swap
-    (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) :
-    finiteBondTransport ℏ h m P y x = -finiteBondTransport ℏ h m P x y := by
-  unfold finiteBondTransport
+theorem bondTransport_swap
+    (c : ℂ) (h m : 𝒜) (P : Site → 𝒜) (x y : Site) :
+    bondTransport c h m P y x = -bondTransport c h m P x y := by
+  unfold bondTransport
   rw [← neg_sub (P x * h * P y) (P y * h * P x), smul_neg]
   exact ((LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m).map_neg _
 
 /-- The sum of outgoing bond terms is the negative of the current influx
 in Go et al. (2020), Appendix F, Eq. (F6), with spin replaced by any observable.
 The partition hypothesis is only an algebraic resolution of the identity. -/
-theorem sum_finiteBondTransport_eq_neg_influx [Fintype Site]
+theorem sum_bondTransport_eq_neg_influx [Fintype Site]
     (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
     (hP : ∑ y : Site, P y = 1) (x : Site) :
-    (∑ y : Site, finiteBondTransport ℏ h m P x y) =
+    (∑ y : Site, bondTransport (heisenbergScale ℏ) h m P x y) =
       -LinearMap.symmetrizedProduct (K := ℂ) (heisenbergDerivation ℏ h (P x)) m := by
-  classical
-  have hsum : (∑ y : Site, (P x * h * P y - P y * h * P x)) = P x * h - h * P x := by
-    simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
-      hP, mul_one, one_mul]
-  have hneg : (∑ y : Site, heisenbergScale ℏ • (P x * h * P y - P y * h * P x)) =
-      -heisenbergDerivation ℏ h (P x) := by
-    rw [← Finset.smul_sum, hsum, heisenbergDerivation_apply,
-      LieRing.of_associative_ring_bracket, ← smul_neg, neg_sub]
-  let F := (LinearMap.symmetrizedProduct (K := ℂ) (A := 𝒜)).flip m
-  change (∑ y : Site, F (heisenbergScale ℏ • (P x * h * P y - P y * h * P x))) =
-    -F (heisenbergDerivation ℏ h (P x))
-  rw [← map_sum, hneg, map_neg]
+  unfold bondTransport
+  simp only [LinearMap.symmetrizedProduct_comm (K := ℂ) _ m, ← map_sum, ← Finset.smul_sum,
+    Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hP, mul_one, one_mul,
+    heisenbergDerivation_apply, LieRing.of_associative_ring_bracket, ← map_neg, ← smul_neg, neg_sub]
 
 /-- Exact finite-site continuity with a source: the algebraic extension of
 Go et al. (2020), Appendix F, Eqs. (F1), (F3), (F4) and (F6).
@@ -231,11 +227,10 @@ theorem heisenbergDerivation_localized_add_sum_bondTransport [Fintype Site]
     (ℏ : ℝ) (h m : 𝒜) (P : Site → 𝒜)
     (hP : ∑ y : Site, P y = 1) (x : Site) :
     heisenbergDerivation ℏ h (LinearMap.symmetrizedProduct (K := ℂ) (P x) m) +
-      ∑ y : Site, finiteBondTransport ℏ h m P x y =
+      ∑ y : Site, bondTransport (heisenbergScale ℏ) h m P x y =
       LinearMap.symmetrizedProduct (K := ℂ) (P x) (heisenbergDerivation ℏ h m) := by
   rw [heisenbergDerivation_symmetrizedProduct,
-    sum_finiteBondTransport_eq_neg_influx ℏ h m P hP x]
-  abel
+    sum_bondTransport_eq_neg_influx ℏ h m P hP x, ← sub_eq_add_neg, add_sub_cancel_left]
 
 end FiniteSites
 
@@ -281,7 +276,13 @@ theorem heisenbergSourceFunctional_apply
 
 /-- Heisenberg evolution of a symmetrically localized quantity gives the intrinsic balance
 law as soon as its transport functional depends only on differential test data.  No extension of
-that transport to arbitrary one-form-like data is chosen here. -/
+that transport to arbitrary one-form-like data is chosen here.
+
+Given representations of both transport and torque through `d`, apply
+`FluxBalanceLaw.totalCurrentRepresentation` to this balance for the weak form of
+`J + Pτ` (Shi et al., https://arxiv.org/abs/cond-mat/0503505, Eqs. (1)–(4)).
+This assumes the torque representation; it does not derive a unique local dipole
+density from vanishing bulk-average torque. -/
 noncomputable def heisenbergIntrinsicSymmetricLocalizationBalanceLaw
     (ℏ : ℝ) (h : 𝒜)
     (M : Test →ₗ[ℂ] 𝒜)
@@ -296,11 +297,7 @@ noncomputable def heisenbergIntrinsicSymmetricLocalizationBalanceLaw
   transport := heisenbergTransportFunctional ℏ h M m
   transport_depends := htransport
   source := heisenbergSourceFunctional ℏ h M m
-  balance := by
-    apply LinearMap.ext
-    intro f
-    exact heisenbergDerivation_symmetrizedProduct ℏ h (M f) m
-
+  balance := LinearMap.ext fun f => heisenbergDerivation_symmetrizedProduct ℏ h (M f) m
 
 /-- The coordinate evaluation of a source-free current representation is the
 dipole derivative, not an independent definition of the current.
@@ -313,23 +310,6 @@ theorem dipoleDerivative_eq_current
         (_root_.ConservationLaw.localizedQuantityFunctional M m))) (f : Test) :
     dipoleDerivative ℏ h (M f) m = R.val (d f) :=
   congrArg (fun L : Test →ₗ[ℂ] 𝒜 => L f) R.property
-
-/-- If transport and source both have differential representations, their sum
-represents the full evolution. This is the generic flux-balance construction
-specialized to symmetric quantum localization. -/
-theorem heisenbergLocalizedEvolution_eq_flux_add_torqueFlux
-    (ℏ : ℝ) (h : 𝒜) (M : Test →ₗ[ℂ] 𝒜) (m : 𝒜)
-    (d : Test →ₗ[ℂ] OneForm) (J P : OneForm →ₗ[ℂ] 𝒜)
-    (hJ : heisenbergTransportFunctional ℏ h M m = J.comp d)
-    (hP : heisenbergSourceFunctional ℏ h M m = P.comp d) :
-    (heisenbergDerivation ℏ h).comp
-        (_root_.ConservationLaw.localizedQuantityFunctional M m) =
-      (J + P).comp d := by
-  have htransport : Function.FactorsThrough (heisenbergTransportFunctional ℏ h M m) d := by
-    rw [hJ]
-    exact fun f g hfg => congrArg J hfg
-  let B := heisenbergIntrinsicSymmetricLocalizationBalanceLaw ℏ h M m d htransport
-  exact (B.totalCurrentRepresentation ⟨J, hJ⟩ ⟨P, hP⟩).property
 
 end LocalizedTransport
 

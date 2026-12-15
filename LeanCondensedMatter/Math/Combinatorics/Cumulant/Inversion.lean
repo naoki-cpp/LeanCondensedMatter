@@ -105,6 +105,14 @@ noncomputable def momentCumulantEquiv :
       rw [momentFromCumulant_empty, m.property]
     · exact momentFromCumulant_cumulantFromMoment m.val hS
 
+/-- A moment decomposition determines its classical cumulants on every support once the
+empty cumulant is fixed to zero. -/
+theorem cumulantFromMoment_eq_of_moment_eq {m κ : Finset α → R} (hκ : κ ∅ = 0)
+    (hm : ∀ S, m S = momentFromCumulant κ S) :
+    cumulantFromMoment m = κ := by
+  rw [funext hm]
+  exact congrArg Subtype.val (momentCumulantEquiv.symm_apply_apply ⟨κ, hκ⟩)
+
 end Finpartition
 
 namespace Combinatorics
@@ -117,14 +125,9 @@ variable {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
 including zero on the empty set. -/
 theorem cumulantFromMoment_objectMoment_eq_connectedContribution
     {S : Finset α} :
-    Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S := by
-  by_cases hS : S = ∅
-  · subst S
-    simp
-  rw [show W.objectMoment = Finpartition.momentFromCumulant W.connectedContribution from
-    funext fun T => W.objectMoment_eq_momentFromCumulant T]
-  exact Finpartition.cumulantFromMoment_momentFromCumulant W.connectedContribution
-    (S := S) hS
+    Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S :=
+  congrFun (Finpartition.cumulantFromMoment_eq_of_moment_eq W.connectedContribution_empty
+    W.objectMoment_eq_momentFromCumulant) S
 
 end MultiplicativeWeight
 end Combinatorics

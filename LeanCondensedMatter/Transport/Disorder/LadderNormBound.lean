@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
-import LeanCondensedMatter.Transport.Disorder.FirstRungNormBound
+import LeanCondensedMatter.Transport.Disorder.Ladder
+import LeanCondensedMatter.Transport.Disorder.Resolvent
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.MetricSpace.Contracting
@@ -50,15 +51,10 @@ theorem norm_finiteLadderVertex_sub_resummedLadderVertex_le
     exact (ladder.le_opNorm _).trans (mul_le_mul_of_nonneg_right hq (norm_nonneg _))
   have hfixed : Function.IsFixedPt step (resummedLadderVertex ladder hinvertible bareVertex) :=
     (resummedLadderVertex_fixedPoint ladder hinvertible bareVertex).symm
-  have hiter : finiteLadderVertex ladder bareVertex n = step^[n + 1] 0 := by
-    induction n with
-    | zero => simp [finiteLadderVertex, step]
-    | succ n ih =>
-      rw [Function.iterate_succ_apply' step (n + 1) 0, finiteLadderVertex]
-      exact congrArg step ih
   have hdist := hc.toLipschitzWith.dist_iterate_succ_le_geometric 0 (n + 1)
   rw [Function.iterate_succ_apply' step (n + 1) 0] at hdist
-  rw [hiter, ← dist_eq_norm]
+  change ‖step^[n + 1] 0 - resummedLadderVertex ladder hinvertible bareVertex‖ ≤ _
+  rw [← dist_eq_norm]
   refine (hc.dist_le_of_fixedPoint _ hfixed).trans ?_
   refine (div_le_div_of_nonneg_right hdist hc.one_sub_K_pos.le).trans_eq ?_
   simp only [step, map_zero, add_zero, dist_zero_left, show (K : ℝ) = q from rfl]
@@ -100,41 +96,25 @@ theorem norm_secondMoment_le_uniformPotential_sq
   apply LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
     ensemble.probability_nonneg ensemble.probability_sum _ _
   intro ω
-  let impurity := (ensemble.impurityPotential ω).1
-  have hp : ‖impurity‖ ≤ potentialBound := hpotential ω
-  change ‖impurity * kernel * impurity‖ ≤
-    potentialBound ^ 2 * ‖kernel‖
-  calc
-    ‖impurity * kernel * impurity‖ ≤
-        ‖impurity‖ * ‖kernel‖ * ‖impurity‖ :=
-      norm_mul₃_le
-    _ ≤ potentialBound * ‖kernel‖ * potentialBound := by
-      gcongr
-    _ = potentialBound ^ 2 * ‖kernel‖ := by ring
+  have hp := hpotential ω
+  refine norm_mul₃_le.trans ?_
+  rw [sq, mul_right_comm potentialBound]
+  exact mul_le_mul (mul_le_mul_of_nonneg_right hp (norm_nonneg _)) hp
+    (norm_nonneg _) (by positivity)
 
-/-- The supplied finite covariance ladder has norm at most
-`M² ‖Gᴸ‖ ‖Gᴿ‖`, without Gaussian or momentum-space assumptions. -/
+/-- The second-moment ladder has norm at most `M² ‖Gᴸ‖ ‖Gᴿ‖`. The raw moment
+is a covariance for centered disorder, but this estimate needs no centering. -/
 theorem norm_retardedAdvancedLadderCLM_le_uniformPotential_sq
     (leftGreen rightGreen : H →L[ℂ] H)
     (potentialBound : ℝ)
     (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
     ‖ensemble.retardedAdvancedLadderCLM leftGreen rightGreen‖ ≤
       potentialBound ^ 2 * ‖leftGreen‖ * ‖rightGreen‖ := by
-  apply ContinuousLinearMap.opNorm_le_bound _
-    (by positivity)
-  intro vertex
-  change ‖ensemble.secondMoment (leftGreen * vertex * rightGreen)‖ ≤
-    (potentialBound ^ 2 * ‖leftGreen‖ * ‖rightGreen‖) * ‖vertex‖
-  calc
-    ‖ensemble.secondMoment (leftGreen * vertex * rightGreen)‖ ≤
-        potentialBound ^ 2 * ‖leftGreen * vertex * rightGreen‖ :=
-      ensemble.norm_secondMoment_le_uniformPotential_sq
-        _ potentialBound hpotential
-    _ ≤ potentialBound ^ 2 *
-        (‖leftGreen‖ * ‖vertex‖ * ‖rightGreen‖) :=
-      mul_le_mul_of_nonneg_left (norm_mul₃_le) (sq_nonneg _)
-    _ = (potentialBound ^ 2 * ‖leftGreen‖ * ‖rightGreen‖) *
-        ‖vertex‖ := by ring
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun vertex => ?_
+  rw [retardedAdvancedLadderCLM_apply]
+  refine (ensemble.norm_secondMoment_le_uniformPotential_sq _ potentialBound hpotential).trans ?_
+  refine (mul_le_mul_of_nonneg_left norm_mul₃_le (sq_nonneg potentialBound)).trans_eq ?_
+  rw [mul_right_comm ‖leftGreen‖, ← mul_assoc, ← mul_assoc]
 
 /-- Explicit microscopic fixed-regulator sufficient bound for small ladder norm.
 The clean resolvents have norms at most the inverse absolute regulators. -/
@@ -147,25 +127,14 @@ theorem norm_freeGreenLadder_le_uniformPotential_sq
       (ensemble.freeGreenOfRegulator energyLeft regulatorLeft)
       (ensemble.freeGreenOfRegulator energyRight regulatorRight)‖ ≤
       potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹ := by
-  let freeLeft := ensemble.freeGreenOfRegulator energyLeft regulatorLeft
-  let freeRight := ensemble.freeGreenOfRegulator energyRight regulatorRight
-  let leftBound : ℝ := |regulatorLeft|⁻¹
-  let rightBound : ℝ := |regulatorRight|⁻¹
-  have hleft : ‖freeLeft‖ ≤ leftBound :=
+  have hgreen (E γ : ℝ) (hγ : γ ≠ 0) :
+      ‖ensemble.freeGreenOfRegulator E γ‖ ≤ |γ|⁻¹ :=
     norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
-      energyLeft regulatorLeft hregLeft
-  have hright : ‖freeRight‖ ≤ rightBound :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
-      energyRight regulatorRight hregRight
-  change ‖ensemble.retardedAdvancedLadderCLM freeLeft freeRight‖ ≤
-    potentialBound ^ 2 * leftBound * rightBound
-  calc
-    _ ≤ potentialBound ^ 2 * ‖freeLeft‖ * ‖freeRight‖ :=
-      ensemble.norm_retardedAdvancedLadderCLM_le_uniformPotential_sq
-        freeLeft freeRight potentialBound hpotential
-    _ ≤ _ := by gcongr
+      ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 E γ hγ
+  refine (ensemble.norm_retardedAdvancedLadderCLM_le_uniformPotential_sq
+    _ _ potentialBound hpotential).trans ?_
+  exact mul_le_mul (mul_le_mul_of_nonneg_left (hgreen _ _ hregLeft) (sq_nonneg _))
+    (hgreen _ _ hregRight) (norm_nonneg _) (by positivity)
 
 /-- The microscopic condition `M²/(|γL| |γR|)<1` makes
 `I - L` invertible on the bounded-operator space. -/

@@ -37,6 +37,29 @@ noncomputable def PairingOn.vertexGraph {Leg Vertex : Type*} (pairing : PairingO
     exact hvv rfl⟩
 
 
+/-- A restriction of paired legs induces the graph on its retained vertices.
+Every ambient leg incident to a retained vertex must have a local preimage. -/
+theorem PairingOn.vertexGraph_adj_iff_of_leg_inclusion
+    {L K V W : Type*} (P : PairingOn L) (Q : PairingOn K)
+    (vertex : L → V) (localVertex : K → W)
+    (f : W → V) (hf : Function.Injective f) (j : K → L)
+    (hvertex : ∀ i, vertex (j i) = f (localVertex i))
+    (hpartner : ∀ i, P.partner (j i) = j (Q.partner i))
+    (hcover : ∀ p u, vertex p = f u → ∃ i, j i = p)
+    (u v : W) :
+    (Q.vertexGraph localVertex).Adj u v ↔ (P.vertexGraph vertex).Adj (f u) (f v) := by
+  constructor
+  · rintro ⟨hne, i, hi, hj⟩
+    refine ⟨fun h => hne (hf h), j i, ?_, ?_⟩
+    · rw [hvertex, hi]
+    · rw [hpartner, hvertex, hj]
+  · rintro ⟨hne, p, hp, hq⟩
+    obtain ⟨i, rfl⟩ := hcover p u hp
+    refine ⟨fun h => hne (congrArg f h), i, hf ((hvertex i).symm.trans hp), ?_⟩
+    apply hf
+    rw [← hvertex, ← hpartner]
+    exact hq
+
 /-- Transporting the paired legs and their incident vertices along compatible equivalences
 induces an isomorphism of the pairing vertex graphs. -/
 noncomputable def PairingOn.vertexGraphTransportIso
@@ -48,21 +71,11 @@ noncomputable def PairingOn.vertexGraphTransportIso
   toEquiv := f
   map_rel_iff' := by
     intro a b
-    have hpartner (i : L) :
-        (P.transport e.symm).partner (e i) = e (P.partner i) := by
-      simp only [PairingOn.transport_partner, Equiv.symm_symm,
-        Equiv.symm_apply_apply]
-    constructor
-    · rintro ⟨hne, leg, hleg, hpair⟩
-      obtain ⟨i, rfl⟩ := e.surjective leg
-      rw [h i] at hleg
-      rw [hpartner i, h (P.partner i)] at hpair
-      exact ⟨fun hab => hne (congrArg f hab), i,
-        f.injective hleg, f.injective hpair⟩
-    · rintro ⟨hne, i, hi, hj⟩
-      refine ⟨fun hab => hne (f.injective hab), e i, ?_, ?_⟩
-      · rw [h i, hi]
-      · rw [hpartner i, h (P.partner i), hj]
+    exact ((P.transport e.symm).vertexGraph_adj_iff_of_leg_inclusion P vertex' vertex
+      f f.injective e h
+      (fun i => by simp only [PairingOn.transport_partner, Equiv.symm_symm,
+        Equiv.symm_apply_apply])
+      (fun p _ _ => e.surjective p) a b).symm
 
 /-- The vertex graph of the disjoint sum of two pairings is the disjoint graph sum
 when incidence is given by the sum of the two incidence maps. -/
@@ -133,24 +146,57 @@ noncomputable def PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
           e.symm ⟨c, (P c).partner p⟩ := by
       rw [PairingOn.transport_partner, Equiv.apply_symm_apply,
         PairingOn.sigmaCongrRight_partner]
-    constructor
-    · rintro ⟨hne, leg, hsrc, htar⟩
-      obtain ⟨⟨c, p⟩, rfl⟩ := e.symm.surjective leg
-      rw [hv] at hsrc
-      have hs := f.symm.injective hsrc
-      have hcb : c = b := congrArg Sigma.fst hs
-      subst c
-      rw [hp, hv] at htar
-      exact ⟨fun h => hne (congrArg (fun w => f.symm ⟨b, w⟩) h), p,
-        eq_of_heq (Sigma.mk.inj_iff.mp hs).2,
-        eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective htar)).2⟩
-    · rintro ⟨hne, p, hsrc, htar⟩
-      refine ⟨fun h => hne (eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2),
-        e.symm ⟨b, p⟩, ?_, ?_⟩
-      · rw [hv, hsrc]
-        rfl
-      · rw [hp, hv, htar]
-        rfl
+    exact (((PairingOn.sigmaCongrRight P).transport e).vertexGraph_adj_iff_of_leg_inclusion
+      (P b) vertex (localVertex b) (fun w => f.symm ⟨b, w⟩)
+      (fun _ _ h => eq_of_heq (Sigma.mk.inj_iff.mp (f.symm.injective h)).2)
+      (fun p => e.symm ⟨b, p⟩) (hv b) (hp b)
+      (fun leg u h => by
+        obtain ⟨⟨c, p⟩, rfl⟩ := e.symm.surjective leg
+        rw [hv] at h
+        have hcb : c = b := congrArg Sigma.fst (f.symm.injective h)
+        subst c
+        exact ⟨p, rfl⟩) u v).symm
+
+/-- If all local pairing graphs are preconnected, their disjoint assembly has
+reachability exactly within the prescribed vertex fibers. -/
+theorem PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
+    {ι A U : Type*} {L V : ι → Type*}
+    (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
+    (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
+    (h : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩)
+    (hc : ∀ b, ((P b).vertexGraph (localVertex b)).Preconnected) (u v : U) :
+    (((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex).Reachable u v ↔
+      (f u).1 = (f v).1 :=
+  SimpleGraph.reachable_iff_same_fiber _ f
+    (fun _ _ ha => PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+      P e f vertex localVertex h ha)
+    (fun b x y => (hc b x y).map
+      (PairingOn.vertexGraphSigmaCongrRightTransportEmbedding P e f vertex localVertex h b).toHom)
+    u v
+
+/-- Reachability within the prescribed fibers of a disjoint assembly implies
+preconnectedness of each local pairing graph, without reindexing its diagram. -/
+theorem PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected
+    {ι A U : Type*} {L V : ι → Type*}
+    (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
+    (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
+    (h : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩)
+    (hr : ∀ u v, (f u).1 = (f v).1 →
+      (((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex).Reachable u v)
+    (b : ι) : ((P b).vertexGraph (localVertex b)).Preconnected := by
+  let emb := PairingOn.vertexGraphSigmaCongrRightTransportEmbedding P e f vertex localVertex h b
+  intro u v
+  apply SimpleGraph.reachable_of_closed_image emb emb.injective
+    (fun a c ha => emb.map_rel_iff.mp ha)
+  · intro a z haz
+    obtain ⟨⟨c, w⟩, rfl⟩ := f.symm.surjective z
+    have hc := PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+      P e f vertex localVertex h haz
+    change (f (f.symm ⟨b, a⟩)).1 = (f (f.symm ⟨c, w⟩)).1 at hc
+    simp only [Equiv.apply_symm_apply] at hc
+    subst c
+    exact ⟨w, rfl⟩
+  · exact hr (f.symm ⟨b, u⟩) (f.symm ⟨b, v⟩) (by simp only [Equiv.apply_symm_apply])
 
 /-- The two incident vertices of a paired leg lie in the same connected component of the pairing
 vertex graph. -/
@@ -224,12 +270,8 @@ theorem PairingOn.vertexGraphWithoutPair_partner
     (cut : Leg) :
     pairing.vertexGraphWithoutPair vertexOfLeg (pairing.partner cut) =
       pairing.vertexGraphWithoutPair vertexOfLeg cut := by
-  have h (leg : Leg) : leg ≠ pairing.partner cut ↔ pairing.partner leg ≠ cut := by
-    constructor
-    · intro hn he
-      exact hn (pairing.partner.injective (he.trans (pairing.partner_partner cut).symm))
-    · intro hn he
-      exact hn (by rw [he, pairing.partner_partner])
+  have h (leg : Leg) : leg ≠ pairing.partner cut ↔ pairing.partner leg ≠ cut :=
+    not_congr pairing.partner_involutive.eq_iff.symm
   ext v w
   simp only [PairingOn.vertexGraphWithoutPair, h, pairing.partner_partner, and_left_comm]
 
@@ -244,32 +286,20 @@ theorem PairingOn.vertexGraph_eq_withoutPair_sup_edge
       pairing.vertexGraphWithoutPair vertexOfLeg cut ⊔
         SimpleGraph.edge (vertexOfLeg cut)
           (vertexOfLeg (pairing.partner cut)) := by
-  ext v w
-  simp only [SimpleGraph.sup_adj]
-  constructor
-  · rintro ⟨hne, leg, hv, hw⟩
+  refine le_antisymm ?_ (sup_le (pairing.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut)
+    ((SimpleGraph.edge_le_iff _).mpr ?_))
+  · rintro v w ⟨hne, leg, rfl, rfl⟩
+    rw [SimpleGraph.sup_adj, SimpleGraph.edge_adj]
     by_cases hleg : leg = cut
-    · right
-      subst leg
-      exact (SimpleGraph.edge_adj _ _ _ _).2
-        ⟨Or.inl ⟨hv.symm, hw.symm⟩, hne⟩
-    · by_cases hpartner : pairing.partner leg = cut
-      · right
-        have hlegEq : leg = pairing.partner cut :=
-          pairing.partner.injective (hpartner.trans (pairing.partner_partner cut).symm)
-        exact (SimpleGraph.edge_adj _ _ _ _).2
-          ⟨Or.inr ⟨hv.symm.trans (congrArg vertexOfLeg hlegEq),
-            hw.symm.trans (congrArg vertexOfLeg hpartner)⟩, hne⟩
-      · left
-        exact ⟨hne, leg, hleg, hpartner, hv, hw⟩
-  · rintro (hremaining | hedge)
-    · exact pairing.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut hremaining
-    · obtain ⟨hh, hne⟩ := (SimpleGraph.edge_adj _ _ _ _).1 hedge
-      rcases hh with ⟨hv, hw⟩ | ⟨hv, hw⟩
-      · exact ⟨hne, cut, hv.symm, hw.symm⟩
-      · refine ⟨hne, pairing.partner cut, hv.symm, ?_⟩
-        rw [pairing.partner_involutive cut]
-        exact hw.symm
+    · subst leg
+      exact Or.inr ⟨Or.inl ⟨rfl, rfl⟩, hne⟩
+    by_cases hp : pairing.partner leg = cut
+    · subst cut
+      exact Or.inr ⟨Or.inr ⟨by rw [pairing.partner_partner], rfl⟩, hne⟩
+    exact Or.inl ⟨hne, leg, hleg, hp, rfl, rfl⟩
+  · by_cases h : vertexOfLeg cut = vertexOfLeg (pairing.partner cut)
+    · exact Or.inl h
+    · exact Or.inr ⟨h, cut, rfl, rfl⟩
 
 /-- In a preconnected half-edge graph, deleting one edge preserves preconnectedness
 if and only if its endpoints remain reachable. This is the usual non-bridge
@@ -321,30 +351,6 @@ theorem PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary
       (hl.symm ▸ hu) (hp.symm ▸ hv)
     exact ⟨hne, leg, he, hpe, hl, hp⟩
 
-/-- A lift of the legs incident to a vertex domain induces a graph homomorphism
-when it preserves incidence and the partner of every pair internal to that domain.
-Boundary legs may be paired differently in the target. -/
-noncomputable def PairingOn.vertexGraphInduceHom
-    {L K V W : Type*} (P : PairingOn L) (Q : PairingOn K)
-    (vertex : L → V) (vertex' : K → W) (s : Set V)
-    (f : s → W) (hf : Function.Injective f)
-    (lift : {i : L // vertex i ∈ s} → K)
-    (hvertex : ∀ i, vertex' (lift i) = f ⟨vertex i.1, i.2⟩)
-    (hpartner : ∀ (i : {i : L // vertex i ∈ s}) (hp : vertex (P.partner i.1) ∈ s),
-      Q.partner (lift i) = lift ⟨P.partner i.1, hp⟩) :
-    SimpleGraph.induce s (P.vertexGraph vertex) →g Q.vertexGraph vertex' where
-  toFun := f
-  map_rel' := by
-    intro u v h
-    change (P.vertexGraph vertex).Adj u.1 v.1 at h
-    obtain ⟨hne, i, hi, hj⟩ := h
-    have hi' : vertex i ∈ s := hi.symm ▸ u.2
-    have hj' : vertex (P.partner i) ∈ s := hj.symm ▸ v.2
-    refine ⟨fun he => hne (congrArg Subtype.val (hf he)), lift ⟨i, hi'⟩, ?_, ?_⟩
-    · exact (hvertex ⟨i, hi'⟩).trans (congrArg f (Subtype.ext hi))
-    · rw [hpartner ⟨i, hi'⟩ hj']
-      exact (hvertex ⟨P.partner i, hj'⟩).trans (congrArg f (Subtype.ext hj))
-
 /-- The full half-edge graph is preconnected and no edge whose two endpoints
 satisfy `internal` is a bridge of the full graph. This is a restriction on the
 edges eligible for deletion, not bridge-freeness of the induced subgraph on
@@ -386,10 +392,7 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
     · exact Or.inl hi
     · right
       by_contra hj
-      have hp : P.partner i.1 ≠ cut := by
-        intro he
-        exact hj (by rw [← he, P.partner_partner])
-      exact i.2.2 ((hm i.1 hi hp).1 i.2.1)
+      exact i.2.2 ((hm i.1 hi (mt P.partner_involutive.eq_iff.mp hj)).1 i.2.1)
   letI : Unique {leg // p leg ∧ ¬ p (P.partner leg)} :=
     { default := x, uniq := hx }
   have hboundary : Fintype.card {i : Leg // p i ∧ ¬ p (P.partner i)} = 1 :=

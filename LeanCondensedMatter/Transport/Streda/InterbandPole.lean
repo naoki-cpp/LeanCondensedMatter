@@ -92,10 +92,11 @@ theorem tendsto_scalarBastinBandPairContribution_zero
     spectralParameter_advanced_ofRegulator, mul_zero, zero_mul, sub_self] using
     (hterm .retarded forward).sub (hterm .advanced reverse)
 
-/-- The scalar retarded-minus-advanced coefficient is exactly the Lorentzian spectral pole. -/
+/-- With the sign convention after Eq. (14) of Geng et al. (arXiv:2105.12461), the
+positive-width difference is `-2πi` times the normalized Lorentzian `L_η / π`.
+The algebraic equality also holds at zero width, independently of the boundary limit. -/
 theorem scalarSpectralDifferenceCoefficient_eq_lorentzian
-    (targetEnergy probeEnergy broadening : ℝ)
-    (hbroadening : broadening ≠ 0) :
+    (targetEnergy probeEnergy broadening : ℝ) :
     scalarSpectralDifferenceCoefficient targetEnergy probeEnergy broadening =
       (-2 * Complex.I) *
         (Lorentzian.spectralKernel
@@ -105,7 +106,7 @@ theorem scalarSpectralDifferenceCoefficient_eq_lorentzian
   unfold spectralParameterOfRegulator
   simpa [sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using
     Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel
-      (probeEnergy - targetEnergy) broadening hbroadening
+      (probeEnergy - targetEnergy) broadening
 
 /-- Source-band scalar resolvent in coordinates centered at the target-band pole. -/
 noncomputable def targetCenteredSourceCoefficient
@@ -173,11 +174,10 @@ noncomputable def interbandPoleRegularFactor
     .advanced gap offsetBroadening.1 offsetBroadening.2
   r ^ 2 * forward - a ^ 2 * reverse
 
-/-- At nonzero broadening the ordered Bastin pair at target-centered energy
+/-- The ordered Bastin pair at target-centered energy
 is the Lorentzian pole times the regular source factor. -/
 theorem scalarBastinBandPairContribution_targetCentered
-    (sourceEnergy targetEnergy offset broadening : ℝ) (forward reverse : ℂ)
-    (hbroadening : broadening ≠ 0) :
+    (sourceEnergy targetEnergy offset broadening : ℝ) (forward reverse : ℂ) :
     scalarBastinBandPairContribution sourceEnergy targetEnergy
         (targetEnergy + offset) broadening forward reverse =
       (-2 * Complex.I) * (Lorentzian.spectralKernel offset broadening : ℂ) *
@@ -185,9 +185,8 @@ theorem scalarBastinBandPairContribution_targetCentered
           (offset, broadening) := by
   unfold scalarBastinBandPairContribution interbandPoleRegularFactor
   dsimp
-  rw [scalarSpectralDifferenceCoefficient_eq_lorentzian
-    targetEnergy (targetEnergy + offset) broadening hbroadening]
-  rw [scalarResolventCoefficient_targetCentered .retarded,
+  rw [scalarSpectralDifferenceCoefficient_eq_lorentzian,
+    scalarResolventCoefficient_targetCentered .retarded,
     scalarResolventCoefficient_targetCentered .advanced]
   rw [show targetEnergy + offset - targetEnergy = offset by ring]
   ring
@@ -195,7 +194,7 @@ theorem scalarBastinBandPairContribution_targetCentered
 /-- Arbitrary scalar weighting preserves the exact finite-window Bastin pole factorization. -/
 theorem integral_weighted_scalarBastinBandPairContribution_targetCentered
     (sourceEnergy targetEnergy radius broadening : ℝ) (forward reverse : ℂ)
-    (weight : ℝ → ℂ) (hbroadening : broadening ≠ 0) :
+    (weight : ℝ → ℂ) :
     (∫ offset in -radius..radius, weight offset *
       scalarBastinBandPairContribution sourceEnergy targetEnergy
         (targetEnergy + offset) broadening forward reverse) =
@@ -207,7 +206,7 @@ theorem integral_weighted_scalarBastinBandPairContribution_targetCentered
   apply intervalIntegral.integral_congr
   intro offset _
   dsimp only
-  rw [scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ hbroadening]
+  rw [scalarBastinBandPairContribution_targetCentered]
   ring
 
 /-- Any weight of norm at most one preserves the uniform Bastin pole integral bound. -/
@@ -221,8 +220,7 @@ theorem norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_l
     ‖∫ offset in -radius..radius, weight offset *
       scalarBastinBandPairContribution sourceEnergy targetEnergy
         (targetEnergy + offset) broadening forward reverse‖ ≤ 2 * (C * Real.pi) := by
-  rw [integral_weighted_scalarBastinBandPairContribution_targetCentered
-    _ _ _ _ _ _ _ hbroadening.ne']
+  rw [integral_weighted_scalarBastinBandPairContribution_targetCentered]
   have htwo : ‖(-2 * Complex.I : ℂ)‖ = 2 := by norm_num
   rw [← htwo]
   apply Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
@@ -261,30 +259,14 @@ theorem continuousAt_interbandPoleRegularFactor_of_gap_add_offset_ne_zero
       (fun q : ℝ × ℝ =>
         targetCenteredSourceCoefficient side gap q.1 q.2) p := by
     intro side
-    have hparameter : ContinuousAt
-        (fun q : ℝ × ℝ => spectralParameter side q.1 q.2) p := by
-      unfold spectralParameter spectralParameterOfRegulator SpectralSide.regulator
+    simp only [targetCenteredSourceCoefficient_eq]
+    apply ContinuousAt.inv₀
+    · unfold SpectralSide.regulator
       fun_prop
-    have hden :
-        spectralParameter side p.1 p.2 - ((-gap : ℝ) : ℂ) ≠ 0 := by
-      intro hzero
-      have hre : gap + p.1 = 0 := by
-        simpa [spectralParameter, spectralParameterOfRegulator, add_comm] using
-          congrArg Complex.re hzero
-      exact hshift hre
-    change ContinuousAt
-      (fun q : ℝ × ℝ =>
-        (spectralParameter side q.1 q.2 - ((-gap : ℝ) : ℂ))⁻¹) p
-    exact (hparameter.sub continuousAt_const).inv₀ hden
-  have hret := hside .retarded
-  have hadv := hside .advanced
-  have hforward := (hret.pow 2).mul
-    (continuousAt_const : ContinuousAt (fun _ : ℝ × ℝ => forward) p)
-  have hreverse := (hadv.pow 2).mul
-    (continuousAt_const : ContinuousAt (fun _ : ℝ × ℝ => reverse) p)
-  unfold interbandPoleRegularFactor
-  dsimp
-  exact hforward.sub hreverse
+    · intro hzero
+      exact hshift (by simpa using congrArg Complex.re hzero)
+  exact (((hside .retarded).pow 2).mul continuousAt_const).sub
+    (((hside .advanced).pow 2).mul continuousAt_const)
 
 /-- Lorentzian-weighted fixed-window integral of the regular interband factor. -/
 noncomputable def interbandPoleRegularFactorIntegral
@@ -306,22 +288,13 @@ theorem tendsto_interbandPoleRegularFactorIntegral
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (Real.pi • interbandPoleRegularFactor gap forward reverse (0, 0))) := by
-  let factor : ℝ × ℝ → ℂ := interbandPoleRegularFactor gap forward reverse
-  have hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧
-      ContinuousOn factor
-        (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) etaMax) := by
-    refine ⟨1, by norm_num, ?_⟩
-    intro p hp
-    have hshift : gap + p.1 ≠ 0 := by
-      have hbound := abs_gap_sub_radius_le_abs_gap_add_offset
-        gap p.1 radius (abs_le.mpr hp.1)
-      exact abs_pos.mp (lt_of_lt_of_le (sub_pos.mpr hradius) hbound)
-    exact
-      (continuousAt_interbandPoleRegularFactor_of_gap_add_offset_ne_zero
-        gap forward reverse p hshift).continuousWithinAt
-  have hgeneric := Lorentzian.tendsto_integral_spectralKernel_mul
-    factor radius hradiusPos hrectangle
-  simpa [factor, interbandPoleRegularFactorIntegral] using hgeneric
+  refine Lorentzian.tendsto_integral_spectralKernel_mul
+    (interbandPoleRegularFactor gap forward reverse) radius hradiusPos ⟨1, zero_lt_one, ?_⟩
+  intro p hp
+  apply ContinuousAt.continuousWithinAt
+  apply continuousAt_interbandPoleRegularFactor_of_gap_add_offset_ne_zero
+  exact abs_pos.mp ((sub_pos.mpr hradius).trans_le
+    (abs_gap_sub_radius_le_abs_gap_add_offset gap p.1 radius (abs_le.mpr hp.1)))
 
 /-- Canonical isolated interband Bastin pole integral after exact factorization of the target-band
 retarded-minus-advanced coefficient. -/
@@ -374,28 +347,6 @@ theorem tendsto_interbandBastinPoleIntegral_re
     ring
   rw [hlimit] at h
   exact h
-
-/-- Transport a universal isolated-pole real-part limit to any pair representation that
-agrees with it at positive broadening, after identifying the regular imaginary weight. -/
-theorem tendsto_interbandBastinPoleIntegral_re_of_eq_on_pos
-    (gap : ℝ) (forward reverse : ℂ) (radius weight : ℝ) (pair : ℝ → ℂ)
-    (hradiusPos : 0 < radius) (hradius : radius < |gap|)
-    (hpair : ∀ broadening : ℝ, 0 < broadening →
-      pair broadening =
-        interbandBastinPoleIntegral gap forward reverse radius broadening)
-    (hIm : (interbandPoleRegularFactor gap forward reverse (0, 0)).im = -weight) :
-    Tendsto
-      (fun broadening : ℝ => (pair broadening).re)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (-2 * Real.pi * weight)) := by
-  have hgeneric :=
-    tendsto_interbandBastinPoleIntegral_re gap forward reverse radius hradiusPos hradius
-  rw [hIm] at hgeneric
-  have hlimit : 2 * Real.pi * -weight = -2 * Real.pi * weight := by ring
-  rw [hlimit] at hgeneric
-  refine hgeneric.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
-  exact congrArg Complex.re (hpair broadening hbroadening).symm
 
 end
 end Transport

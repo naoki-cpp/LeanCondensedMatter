@@ -7,7 +7,7 @@ import LeanCondensedMatter.QuantumTheory.PositionGenerator
 import LeanCondensedMatter.QuantumTheory.AngularMomentum
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.QuantumTheory.SpinHalf.Finite
-import LeanCondensedMatter.QuantumTheory.SpinfulLattice
+import LeanCondensedMatter.QuantumTheory.SpinfulModes
 import LeanCondensedMatter.QuantumTheory.PeierlsPhase
 import LeanCondensedMatter.QuantumTheory.PeierlsLattice
 import LeanCondensedMatter.QuantumTheory.ConservationLaw

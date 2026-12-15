@@ -38,16 +38,14 @@ noncomputable def annihilateDual :
 @[simp]
 theorem annihilateDual_vacuum (d : Module.Dual ℂ 𝓗₁) :
     annihilateDual 𝓗₁ d (vacuum 𝓗₁) = 0 := by
-  simpa [annihilateDual, vacuum] using
-    (CliffordAlgebra.contractLeft_one (0 : QuadraticForm ℂ 𝓗₁) d)
+  simp [annihilateDual, vacuum]
 
 /-- A dual contraction evaluates a one-particle state. -/
 @[simp]
 theorem annihilateDual_oneParticle (d : Module.Dual ℂ 𝓗₁) (f : 𝓗₁) :
     annihilateDual 𝓗₁ d (oneParticle 𝓗₁ f) =
       algebraMap ℂ (AlgebraicFock 𝓗₁) (d f) := by
-  simpa [annihilateDual, oneParticle] using
-    (CliffordAlgebra.contractLeft_ι (0 : QuadraticForm ℂ 𝓗₁) d f)
+  simp [annihilateDual, oneParticle]
 
 /-- Contraction through one created particle: the algebraic mixed-CAR identity. -/
 theorem annihilateDual_create_apply (d : Module.Dual ℂ 𝓗₁) (g : 𝓗₁)
@@ -140,15 +138,14 @@ theorem annihilate_map
   have hdual : (innerDual W (e v)).comp e.toLinearMap = innerDual V v := by
     ext w
     exact e.inner_map_map v w
-  have h := annihilateDual_map e.toLinearMap (innerDual W (e v)) Ψ
-  rw [hdual] at h
-  exact h
+  simpa only [annihilate, LinearMap.comp_apply, hdual] using
+    annihilateDual_map e.toLinearMap (innerDual W (e v)) Ψ
 
 /-- A smeared annihilation field kills the vacuum. -/
 @[simp]
 theorem annihilate_vacuum (f : 𝓗₁) :
     annihilate 𝓗₁ f (vacuum 𝓗₁) = 0 := by
-  simpa [annihilate] using annihilateDual_vacuum 𝓗₁ (innerDual 𝓗₁ f)
+  simp [annihilate]
 
 /-- A smeared annihilation field also kills every scalar exterior expression. -/
 theorem annihilate_algebraMap (v : 𝓗₁) (a : ℂ) :
@@ -156,19 +153,6 @@ theorem annihilate_algebraMap (v : 𝓗₁) (a : ℂ) :
   change CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm ℂ 𝓗₁))
     (innerDual 𝓗₁ v) (algebraMap ℂ _ a) = 0
   rw [CliffordAlgebra.contractLeft_algebraMap]
-
-/-- Scalar exterior expressions are orthogonal to created vectors whenever the
-realization identifies creation and annihilation as adjoints. -/
-private theorem inner_realization_scalar_create
-    {V E : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (R : AlgebraicFock V →ₗ[ℂ] E)
-    (hR : ∀ v x y, inner ℂ (R (create V v x)) (R y) =
-      inner ℂ (R x) (R (annihilate V v y)))
-    (a : ℂ) (v : V) (x : AlgebraicFock V) :
-    inner ℂ (R (algebraMap ℂ _ a)) (R (create V v x)) = 0 := by
-  have h := congrArg (starRingEnd ℂ) (hR v x (algebraMap ℂ _ a))
-  simpa only [annihilate_algebraMap, map_zero, inner_zero_right, inner_conj_symm] using h
 
 /-- Two linear Hilbert-space realizations of exterior Fock space have compatible
 inner products along a one-particle isometry if creation and annihilation are
@@ -205,8 +189,9 @@ theorem inner_realization_map_eq
           (S (ExteriorAlgebra.map e.toLinearMap (create V v z))) =
           inner ℂ (R (algebraMap ℂ _ a)) (R (create V v z))
         rw [map_create_apply]
-        simp only [AlgHom.commutes, inner_realization_scalar_create S hS,
-          inner_realization_scalar_create R hR]
+        apply (starRingEnd ℂ).injective
+        simp only [AlgHom.commutes, inner_conj_symm, hS, hR, annihilate_algebraMap,
+          map_zero, inner_zero_right]
   induction x using CliffordAlgebra.left_induction generalizing y with
   | algebraMap a => exact hscalar a y
   | add x z hx hz => simp only [map_add, inner_add_left, hx, hz]
@@ -214,17 +199,14 @@ theorem inner_realization_map_eq
       change inner ℂ (S (ExteriorAlgebra.map e.toLinearMap (create V v x)))
           (S (ExteriorAlgebra.map e.toLinearMap y)) =
         inner ℂ (R (create V v x)) (R y)
-      have hc : ExteriorAlgebra.map e.toLinearMap (create V v x) =
-          create W (e v) (ExteriorAlgebra.map e.toLinearMap x) :=
-        map_create_apply e.toLinearMap v x
-      rw [hc, hS, annihilate_map, hx, hR]
+      rw [map_create_apply, hS, LinearIsometry.coe_toLinearMap, annihilate_map, hx, hR]
 
 /-- Annihilation of a one-particle state returns its inner product with the smearing vector. -/
 @[simp]
 theorem annihilate_oneParticle (f g : 𝓗₁) :
     annihilate 𝓗₁ f (oneParticle 𝓗₁ g) =
       algebraMap ℂ (AlgebraicFock 𝓗₁) (inner ℂ f g) := by
-  simpa [annihilate] using annihilateDual_oneParticle 𝓗₁ (innerDual 𝓗₁ f) g
+  simp [annihilate]
 
 /-- The annihilation-annihilation smeared CAR. -/
 theorem annihilate_comp_add_swap (f g : 𝓗₁) :
@@ -237,7 +219,7 @@ theorem annihilate_comp_add_swap (f g : 𝓗₁) :
 @[simp]
 theorem annihilate_comp_self (f : 𝓗₁) :
     annihilate 𝓗₁ f * annihilate 𝓗₁ f = 0 := by
-  simpa [annihilate] using annihilateDual_comp_self 𝓗₁ (innerDual 𝓗₁ f)
+  simp [annihilate]
 
 /-- The mixed smeared CAR `{a(f), a†(g)} = inner ℂ f g • I`. -/
 theorem annihilate_comp_create_add_swap (f g : 𝓗₁) :

@@ -75,8 +75,8 @@ theorem sum_band_eq_add_oppositeBand {M : Type*} [AddCommMonoid M]
 theorem sum_band_pair_eq_diagonal_add_opposite {M : Type*} [AddCommMonoid M]
     (f : TwoBand → TwoBand → M) :
     (∑ i, ∑ j, f i j) = (∑ b, f b b) + ∑ b, f b (oppositeBand b) := by
-  simp only [sum_band, oppositeBand_lower, oppositeBand_upper]
-  ac_rfl
+  rw [← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun i _ => sum_band_eq_add_oppositeBand (f i) i
 
 /-- The opposite branch is distinct. -/
 theorem ne_oppositeBand (band : TwoBand) : band ≠ oppositeBand band := by
@@ -109,19 +109,16 @@ theorem quadraticProjector_completeOrthogonalIdempotents {A : Type*} [Ring A] [A
     (H : A) (E : ℝ) (hE : E ≠ 0) (hquad : H * H = ((E ^ 2 : ℝ) : ℂ) • (1 : A)) :
     CompleteOrthogonalIdempotents
       (fun band : TwoBand => (1 / 2 : ℂ) • ((1 : A) + ((bandSign band / E : ℝ) : ℂ) • H)) := by
-  let Q : TwoBand → A := fun band => ((bandSign band : ℂ) / (E : ℂ)) • H
-  have hQ (band : TwoBand) : Q band * Q band = 1 :=
-    Algebra.signed_normalization_mul_self H (E : ℂ) (bandSign band : ℂ)
+  refine Algebra.involution_half_sums_completeOrthogonalIdempotents (K := ℂ)
+    (fun band : TwoBand => ((bandSign band / E : ℝ) : ℂ) • H) ?_ ?_
+    (sum_quadraticProjector_eq_one H E)
+  · intro band
+    rw [Complex.ofReal_div]
+    exact Algebra.signed_normalization_mul_self H (E : ℂ) (bandSign band : ℂ)
       (by exact_mod_cast hE) (by simpa only [Complex.ofReal_pow] using hquad)
       (by exact_mod_cast bandSign_sq band)
-  have hopp (i j : TwoBand) (hij : i ≠ j) : Q j = -Q i := by
-    have hsign : (bandSign j : ℂ) = -(bandSign i : ℂ) := by
-      cases i <;> cases j <;> simp_all [bandSign]
-    simp only [Q, hsign, neg_div, neg_smul]
-  have hcomplete : ∑ band : TwoBand, (1 / 2 : ℂ) • ((1 : A) + Q band) = 1 := by
-    simpa only [Q, Complex.ofReal_div] using sum_quadraticProjector_eq_one H E
-  simpa only [Q, Complex.ofReal_div] using
-    (Algebra.involution_half_sums_completeOrthogonalIdempotents (K := ℂ) Q hQ hopp hcomplete)
+  · intro i j hij
+    cases i <;> cases j <;> simp_all [neg_div]
 
 end TwoBand
 end QuantumTheory

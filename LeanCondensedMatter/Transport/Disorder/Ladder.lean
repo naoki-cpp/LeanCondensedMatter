@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
+import Mathlib.Logic.Function.Iterate
 
 set_option linter.style.header false
 
@@ -40,7 +41,7 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable [Fintype Ω]
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-/-- Finite covariance ladder map `Γ ↦ C₂(Gᴿ Γ Gᴬ)` for supplied left/right Green operators.
+/-- Finite second-moment ladder map `Γ ↦ C₂(Gᴿ Γ Gᴬ)` for supplied left/right Green operators.
 The same exact second moment owns both this map and the finite Born self-energy. -/
 noncomputable def retardedAdvancedLadderCLM
     (retardedGreen advancedGreen : H →L[ℂ] H) :
@@ -48,7 +49,7 @@ noncomputable def retardedAdvancedLadderCLM
   ensemble.secondMoment.comp
     ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) retardedGreen advancedGreen)
 
-/-- Evaluation of the finite covariance ladder is the expected operator insertion
+/-- Evaluation of the finite second-moment ladder is the expected operator insertion
 `C₂(Gᴿ Γ Gᴬ)`. -/
 @[simp]
 theorem retardedAdvancedLadderCLM_apply
@@ -65,9 +66,8 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 exact algebraic update `Γ ↦ J + L(Γ)`. -/
 noncomputable def finiteLadderVertex
     (ladder : V →L[ℂ] V)
-    (bareVertex : V) : ℕ → V
-  | 0 => bareVertex
-  | n + 1 => bareVertex + ladder (finiteLadderVertex ladder bareVertex n)
+    (bareVertex : V) (n : ℕ) : V :=
+  (fun v : V => bareVertex + ladder v)^[n + 1] 0
 
 /-- Resummed ladder vertex when the shifted ladder endomorphism `I - L` is a unit. -/
 noncomputable def resummedLadderVertex
@@ -106,17 +106,10 @@ theorem eq_resummedLadderVertex_of_fixedPoint
     (bareVertex dressedVertex : V)
     (hfixed : dressedVertex = bareVertex + ladder dressedVertex) :
     dressedVertex = resummedLadderVertex ladder hinvertible bareVertex := by
-  let inverse : V →L[ℂ] V := ↑(hinvertible.unit⁻¹)
-  have hleft : inverse * (1 - ladder) = 1 := by
-    simpa [inverse] using hinvertible.val_inv_mul
-  have hshifted : (1 - ladder) dressedVertex = bareVertex := by
-    simpa using ((sub_eq_iff_eq_add).2 hfixed)
-  change dressedVertex = inverse bareVertex
-  calc
-    dressedVertex = (inverse * (1 - ladder)) dressedVertex := by
-      rw [hleft]
-      rfl
-    _ = inverse bareVertex := congrArg inverse hshifted
+  have hshifted : (1 - ladder) dressedVertex = bareVertex :=
+    (sub_eq_iff_eq_add).2 hfixed
+  unfold resummedLadderVertex
+  rw [← hshifted, ← mul_apply_eq_comp, hinvertible.val_inv_mul, one_apply_eq_self]
 
 end
 end Transport

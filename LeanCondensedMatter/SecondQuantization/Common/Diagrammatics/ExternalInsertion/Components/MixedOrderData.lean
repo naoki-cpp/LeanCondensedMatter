@@ -1,7 +1,7 @@
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Crossing
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.ComponentRestriction
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Pairing.MixedOrder
-import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.SlotSplit.SupportStandardization
 
 set_option linter.style.header false
 
@@ -47,38 +47,13 @@ theorem ExternalInsertionDiagram.vertexWeight_eq_prod_componentOrderedDiagram
   classical
   calc
     _ = ∏ B : d.vertexGraph.componentPartition.parts, (d.restrictComponent B).vertexWeight w := by
-      simpa only [ExternalInsertionDiagram.vertexWeight, ExternalInsertionDiagram.restrictComponent] using
+      simpa only [ExternalInsertionDiagram.vertexWeight, ExternalInsertionDiagram.restrictComponent,
+        ExternalInsertionDiagram.ofData_vertexLabel] using
         (prod_eq_prod_interactionSectors d.vertexGraph (fun v => w (d.vertexLabel v)))
     _ = _ := by
       apply Finset.prod_congr rfl
       intro B _
       rw [ExternalInsertionDiagram.componentOrderedDiagram, ExternalInsertionDiagram.slotCongr_vertexWeight]
-
-open Combinatorics in
-/-- Consecutive interaction-slot standardization of an actual connected
-component preserves the crossing count of its **restricted physical Wick
-pairing**.  This is an exact crossing-number identity, not just a parity
-congruence, and no assumption on the component interaction count is needed. -/
-theorem ExternalInsertionDiagram.componentOrderedDiagram_pairing_crossingCount
-    {E n : ℕ}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E n
-      (Finset.univ : Finset (Fin n)))
-    (B : d.vertexGraph.componentPartition.parts) :
-    (d.componentOrderedDiagram B).pairing.crossingCount =
-      (d.restrictComponent B).pairing.crossingCount := by
-  classical
-  let T := interactionSector
-    (B : Finset (ExternalInsertionVertex E (Finset.univ : Finset (Fin n))))
-  let r := d.restrictComponent B
-  have h : 2 * T.card + d.externalPairCount B =
-      2 * (Finset.univ : Finset (Fin T.card)).card + d.externalPairCount B := by simp
-  change PairingOn.crossingCount (r.pairing.transport
-      (externalInsertionLegCongr (E := d.externalPairCount B)
-        (standardSlotEquiv T)).symm) = r.pairing.crossingCount
-  rw [externalInsertionLegCongr_standardize (E := d.externalPairCount B) T]
-  have hcast := Pairing.cast_eq_transport h r.pairing
-  rw [← hcast]
-  exact Pairing.cast_crossingCount h r.pairing
 
 /-- External times of one component in its canonical increasing external-slot order. -/
 noncomputable def ExternalInsertionDiagram.componentExternalTime {E n : ℕ}
@@ -279,7 +254,8 @@ theorem ExternalInsertionDiagram.pairingInMixedOrder_partner_componentMixedPosit
         (d.restrictComponent B).pairing.partner (c.symm (A₀ p)) := by
     dsimp only [c, T]
     unfold ExternalInsertionDiagram.componentOrderedDiagram
-    simp only [ExternalInsertionDiagram.slotCongr, Combinatorics.PairingOn.transport_partner,
+    simp only [ExternalInsertionDiagram.slotCongr, ExternalInsertionDiagram.ofData_pairing,
+      Combinatorics.PairingOn.transport_partner,
       Equiv.symm_symm, Equiv.symm_apply_apply]
   apply A.injective
   rw [hglobal, hpos, hpos]

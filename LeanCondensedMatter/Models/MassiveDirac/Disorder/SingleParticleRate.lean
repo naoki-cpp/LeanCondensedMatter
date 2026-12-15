@@ -50,7 +50,7 @@ theorem continuumBornUpperBandSingleParticleScatteringRate_pos
     (hmF : |m| < fermiEnergy) :
     0 < continuumBornUpperBandSingleParticleScatteringRate
       v m fermiEnergy disorderStrength hbar := by
-  exact scatteringRateOfDamping_pos hhbar
+  exact (scatteringRateOfDamping_pos_iff hhbar).mpr
     (continuumBornUpperBandDampingEnergy_pos
       v m fermiEnergy disorderStrength hbar
       hvelocity (ne_of_gt hhbar) hdisorder hmF)

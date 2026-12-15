@@ -69,9 +69,16 @@ The existing displacement-response integration-by-parts identity cancels the
 contact boundary and yields signed reciprocity at positive switching rate and
 infinite observation time. No independent contact covariance is needed in this
 case. Symmetric position/spin or position/orbital displacement gives the proper
-current. The displacement parity product fixes the sign; model-specific
-realizations of the force and displacement are still required. The finite-time restriction
-applies to the family with independent contacts, not to this displacement theorem.
+current. In the spin/charge convention of
+[Shi et al., Eqs. (5), (7)–(8)](https://arxiv.org/pdf/cond-mat/0503505#page=2),
+spin displacement is odd and charge displacement is even. At a control fixed by
+time reversal, the spin-current response to an electric field is therefore
+the **negative transpose** of the charge-current response to the conjugate spin
+force. This sign concerns displacement derivatives, not a conventional spin
+current chosen independently of its force. Model-specific identifications are
+still required. The two-site theorem `orbitalChargeForceResponse_eq_neg_reverse`
+tests the same parity product, not a transverse Hall coefficient.
+
 The `OperatorAlgebra.Conjugation.Antiunitary` module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
 a Mathlib conjugate-linear isometric equivalence and proves the algebraic,
 and finite-dimensional exponential transformation laws without imposing a
@@ -255,7 +262,12 @@ not public APIs. For the clean finite-ensemble ladder, `Disorder.LadderNormBound
 Neumann invertibility under `q = M²/(|γL||γR|) < 1` and bounds the resummed tail;
 `Disorder.ConnectedLadderNormBound` controls the exact covariance comparison for centered disorder.
 General dressed-ladder convergence and SCBA well-posedness outside the contraction regime remain open.
-A **finite, conditional charge-vertex Ward-consistency identity** is already proved in `Disorder.Ward` from supplied SCBA inverse/fixed-point data, a charge symmetry of the common second-moment action, and `IsUnit (1 - L_RA)`; see the [impurity vertex-correction roadmap](impurity-vertex-correction.md#conservation-bridge). This is not a full electromagnetic Ward–Takahashi identity, a derivation of nonlinear SCBA existence, or a conductivity/DC-limit theorem.
+The [conditional charge-vertex Ward identity](impurity-vertex-correction.md#conservation-bridge)
+in `Disorder.Ward` uses two supplied SCBA solutions for the same ensemble, a charge symmetry,
+and an invertible RA ladder shift. The homogeneous insertion norm diverges as the complex
+spectral separation vanishes if the charge-weighted Green jump stays bounded away from zero.
+This does not establish such a family, a full electromagnetic Ward–Takahashi identity,
+a momentum-dependent diffuson, or a conductivity/DC limit.
 
 ## Proved model-specific checkpoints
 
@@ -291,13 +303,16 @@ thermodynamic/DC limit.
   `-s_b Δ α_R²/(2 |d|³)` when the spin-orbit energy **does not vanish**.
 - **Isotropic parabolic 2DEG**
   ([source](../../LeanCondensedMatter/Models/Parabolic2DEG/Response.lean)).
-  `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_hallComponent_eq_zero_of_ne`
-  shows the finite-cutoff isotropic model's off-diagonal Hall projection is
-  zero for unequal Cartesian directions. The finite-parameter normalization
-  `τ_η (η/π) = ℏ/(2π)` is
-  `QuantumTheory.Models.Parabolic2DEG.broadeningTransportLifetime_mul_lorentzianNormalization_eq_bastinStredaTracePrefactor`
-  under `params.IsRegular`, including positive broadening. Neither result
-  removes the cutoff or broadening.
+  `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_hallComponent_eq_zero`
+  follows from scalar current exchange, not planar rotation symmetry alone.
+  `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_component_eq_ite`
+  gives the stronger `σᵢⱼ = σₓₓ δᵢⱼ` after full-angle integration at fixed cutoff and broadening.
+  The [model-independent normalization](../../LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean)
+  `QuantumTheory.Transport.lifetimeOfDamping_mul_lorentzianNumerator`
+  needs only `η ≠ 0`. If `η` is a physical half-width and `ℏ > 0`, the lifetime in
+  `τ_q (η/π) = ℏ/(2π)` is the single-particle lifetime. The transport rate has
+  an extra `1 − cos θ` weight ([Das Sarma and Hwang, Eq. (11)](https://arxiv.org/pdf/1403.4256#page=5)).
+  The finite regulator alone fixes neither physical lifetime; neither result takes a limit.
 - **Massive Dirac Born transport lifetime in RTA**
   ([source](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/BornRelaxationTime.lean)).
   `QuantumTheory.Models.MassiveDirac.zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq`
@@ -314,7 +329,7 @@ thermodynamic/DC limit.
 - bridge response-level Středa data to a physical conductivity tensor with explicit normalization;
 - vertex-corrected Kubo–Bastin/Středa conductivity with stated source/contact assumptions;
 - trace per unit volume and controlled thermodynamic limits;
-- justified DC and zero-broadening limits;
+- justified conductivity DC and zero-broadening limits, beyond the conditional homogeneous charge-insertion divergence;
 - SCBA well-posedness beyond the contraction regime and dressed-ladder convergence beyond
   the fixed-regulator clean-ladder bound;
 - controlled two-particle vertex and error-to-Hall-response estimates, including physical

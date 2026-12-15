@@ -24,10 +24,10 @@ noncomputable section
 open Filter
 open QuantumTheory.Transport
 
-private theorem mass_sq_lt_probe_sq
-    (m probeEnergy : ℝ) (hmetal : |m| < probeEnergy) :
-    m ^ 2 < probeEnergy ^ 2 := by
-  rw [← sq_abs m]
+private theorem pauliGreenDenominator_zero_radial_re_pos
+    (side : SpectralSide) (v m probeEnergy : ℝ) (hmetal : |m| < probeEnergy) :
+    0 < (pauliGreenDenominator side v m 0 0 probeEnergy 0).re := by
+  rw [pauliGreenDenominator_radial_re, ← sq_abs m]
   nlinarith [abs_nonneg m]
 
 private theorem tendsto_pauliGreenDenominator_radial_broadening_zero
@@ -51,9 +51,7 @@ private theorem tendsto_arg_pauliGreenDenominator_zero_radial_broadening_zero
       (fun broadening : ℝ =>
         (pauliGreenDenominator side v m 0 0 probeEnergy broadening).arg)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
-  have hre : 0 < (pauliGreenDenominator side v m 0 0 probeEnergy 0).re := by
-    rw [pauliGreenDenominator_radial_re]
-    nlinarith [mass_sq_lt_probe_sq m probeEnergy hmetal]
+  have hre := pauliGreenDenominator_zero_radial_re_pos side v m probeEnergy hmetal
   have him : (pauliGreenDenominator side v m 0 0 probeEnergy 0).im = 0 := by
     simp [pauliGreenDenominator_radial_im]
   have hslit : pauliGreenDenominator side v m 0 0 probeEnergy 0 ∈ Complex.slitPlane := by
@@ -251,13 +249,7 @@ theorem tendsto_finiteCutoffContinuumBornDenominatorIntegral_broadening_zero
               ‖pauliGreenDenominator side v m 0 0 probeEnergy 0‖)))
     have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
     have hprobeEnergy : probeEnergy ≠ 0 := ne_of_gt hprobe
-    have hmetalSq : m ^ 2 < probeEnergy ^ 2 := by
-      rw [← sq_abs m]
-      nlinarith [abs_nonneg m]
-    have hzeroRe :
-        0 < (pauliGreenDenominator side v m 0 0 probeEnergy 0).re := by
-      rw [pauliGreenDenominator_radial_re]
-      nlinarith
+    have hzeroRe := pauliGreenDenominator_zero_radial_re_pos side v m probeEnergy hmetal
     have hcutoffRe :
         (pauliGreenDenominator side v m pMax 0 probeEnergy 0).re < 0 := by
       rw [pauliGreenDenominator_radial_re]

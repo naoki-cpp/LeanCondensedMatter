@@ -69,17 +69,7 @@ private theorem relativeBlockInversionCount_add_swap_mod_two
   classical
   rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
   unfold relativeBlockInversionCount
-  have hswap :
-      (∑ p : Fin (size j), ∑ q : Fin (size i),
-        if σ.slotEquiv ⟨j, p⟩ < σ.slotEquiv ⟨i, q⟩ then
-          if τ.slotEquiv ⟨i, q⟩ < τ.slotEquiv ⟨j, p⟩ then 1 else 0
-        else 0) =
-      ∑ p : Fin (size i), ∑ q : Fin (size j),
-        if σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, p⟩ then
-          if τ.slotEquiv ⟨i, p⟩ < τ.slotEquiv ⟨j, q⟩ then 1 else 0
-        else 0 := by
-    rw [Finset.sum_comm]
-  rw [hswap]
+  conv_lhs => rhs; rw [Finset.sum_comm]
   simp_rw [← Finset.sum_add_distrib]
   refine Nat.ModEq.sum ?_
   intro p _
@@ -96,15 +86,16 @@ private theorem relativeBlockInversionCount_add_swap_mod_two
     rcases lt_or_gt_of_ne hτne with hτ | hτ <;>
     simp [hσ, hτ, asymm hσ, asymm hτ, Nat.ModEq]
 
-
-private theorem sum_relativeBlockInversionCount_mod_two
+theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
     {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
     (σ τ : FamilySlotShuffleTo size total)
     (blockOrder : ι ≃ Fin (Fintype.card ι)) :
-    Nat.ModEq 2
-      (∑ i : ι, ∑ j : ι, relativeBlockInversionCount σ.slotEquiv τ.slotEquiv i j)
-      (σ.orderedBlockInversionCount blockOrder +
-        τ.orderedBlockInversionCount blockOrder) := by
+    Equiv.Perm.sign (σ.ambientRelabel τ) =
+      (-1 : ℤˣ) ^
+        (σ.orderedBlockInversionCount blockOrder +
+          τ.orderedBlockInversionCount blockOrder) := by
+  rw [FamilySlotShuffleTo.ambientRelabel, sign_relative_eq_pow_relativeBlockInversionCount]
+  refine pow_eq_pow_of_modEq (n := 2) ?_ (by decide)
   classical
   let rel := relativeBlockInversionCount σ.slotEquiv τ.slotEquiv
   let selected := fun i j : ι =>
@@ -114,20 +105,16 @@ private theorem sum_relativeBlockInversionCount_mod_two
   have hfull :
       (∑ i : ι, ∑ j : ι, rel i j) =
         ∑ p ∈ (Finset.univ : Finset ι).offDiag, rel p.1 p.2 := by
-    calc
-      (∑ i : ι, ∑ j : ι, rel i j) =
-          ∑ p ∈ (Finset.univ : Finset ι) ×ˢ Finset.univ, rel p.1 p.2 := by
-        rw [Finset.sum_product]
-      _ = ∑ p ∈ (Finset.univ : Finset ι).offDiag, rel p.1 p.2 := by
-        rw [← Finset.diag_union_offDiag, Finset.sum_union (Finset.disjoint_diag_offDiag _)]
-        simp [rel, relativeBlockInversionCount_self]
+    rw [finset_sum_sum_eq_sum_diag_add_sum_offDiag]
+    simp [rel, relativeBlockInversionCount_self]
   rw [hfull]
   have hsum :=
     finset_sum_offDiag_modEq_of_pair_add_modEq_of_order
       2 (Finset.univ : Finset ι) blockOrder
       (fun _ _ _ _ h => blockOrder.injective h) rel
       (fun i j => σ.blockInversionCount i j + τ.blockInversionCount i j)
-      (fun i _ j _ hij => relativeBlockInversionCount_add_swap_mod_two σ τ i j hij)
+      (fun i _ j _ hij => relativeBlockInversionCount_add_swap_mod_two σ τ i j
+        (fun h => hij.ne (congrArg blockOrder h)))
   change Nat.ModEq 2 (∑ p ∈ (Finset.univ : Finset ι).offDiag, rel p.1 p.2)
     (∑ p ∈ (Finset.univ : Finset ι).offDiag, selected p.1 p.2) at hsum
   have hselected :
@@ -142,18 +129,6 @@ private theorem sum_relativeBlockInversionCount_mod_two
       simp [selected, hlt]
   rw [hselected] at hsum
   exact hsum
-
-theorem FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
-    {ι : Type*} [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total)
-    (blockOrder : ι ≃ Fin (Fintype.card ι)) :
-    Equiv.Perm.sign (σ.ambientRelabel τ) =
-      (-1 : ℤˣ) ^
-        (σ.orderedBlockInversionCount blockOrder +
-          τ.orderedBlockInversionCount blockOrder) := by
-  rw [FamilySlotShuffleTo.ambientRelabel, sign_relative_eq_pow_relativeBlockInversionCount]
-  exact pow_eq_pow_of_modEq (n := 2)
-    (sum_relativeBlockInversionCount_mod_two σ τ blockOrder) (by decide)
 
 private def binaryBlockTagEquiv (m n : ℕ) :
     (Σ b : Bool, Fin (if b then n else m)) ≃ Fin m ⊕ Fin n where
@@ -246,31 +221,5 @@ theorem sign_relative_binarySplittings_eq_inversionCounts
     binaryBlockShuffle_orderedBlockInversionCount mixed hmixedLeft hmixedRight] at hsign
   exact hsign
 
-/-- An even fixed shuffle has no residual sign after the mixed shuffle is
-corrected by its inter-sector inversions. The block sizes are arbitrary;
-the local reordering may act on either block. -/
-theorem sign_global_mul_binaryInversions_eq_local
-    {m n total : ℕ} (fixed mixed : Fin m ⊕ Fin n ≃ Fin total)
-    (localPerm : Equiv.Perm (Fin m ⊕ Fin n))
-    (globalPerm : Equiv.Perm (Fin total))
-    (hcomposition : mixed = localPerm.trans (fixed.trans globalPerm))
-    (hfixedLeft : StrictMono (fun i : Fin m => fixed (Sum.inl i)))
-    (hfixedRight : StrictMono (fun j : Fin n => fixed (Sum.inr j)))
-    (hmixedLeft : StrictMono (fun i : Fin m => mixed (Sum.inl i)))
-    (hmixedRight : StrictMono (fun j : Fin n => mixed (Sum.inr j)))
-    (hfixed : (∑ i : Fin m, ∑ j : Fin n,
-      if fixed (Sum.inr j) < fixed (Sum.inl i) then 1 else 0 : ℕ) % 2 = 0) :
-    Equiv.Perm.sign globalPerm *
-      (-1 : ℤˣ) ^ (∑ i : Fin m, ∑ j : Fin n,
-        if mixed (Sum.inr j) < mixed (Sum.inl i) then 1 else 0) =
-      Equiv.Perm.sign localPerm := by
-  have hcounts := sign_relative_binarySplittings_eq_inversionCounts
-    fixed mixed hfixedLeft hfixedRight hmixedLeft hmixedRight
-  have hrelative : Equiv.Perm.sign (fixed.symm.trans mixed) =
-      Equiv.Perm.sign globalPerm * Equiv.Perm.sign localPerm := by
-    rw [hcomposition, sign_relative_equiv_trans]
-  rw [hrelative, pow_add,
-    Int.units_pow_eq_pow_mod_two (-1 : ℤˣ) _, hfixed, pow_zero, one_mul] at hcounts
-  rw [← hcounts, ← mul_assoc, Int.units_mul_self, one_mul]
 
 end Combinatorics

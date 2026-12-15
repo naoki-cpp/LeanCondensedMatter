@@ -19,8 +19,9 @@ feed the generic cumulant machinery.
 For `ζ = -1` in a commutative ring, the crossing sign is the usual Pfaffian matching sign;
 for `ζ = 1`, the pairing sum is unsigned. The bipartite reduction is the combinatorial
 content of the Pfaffian-to-determinant and matching-to-permanent identities, with the
-ordering-dependent factor retained for an arbitrary side splitting. See G. Rote,
-*Determinants and Pfaffians: Algebraic and Combinatorial Approaches*.
+ordering-dependent factor retained for an arbitrary side splitting. For grouped sides
+the Pfaffian sign is `(-1)^(m(m-1)/2)` (Mizusaki, Oi & Shimizu, arXiv:1711.00369,
+Eq. (A8)); interleaving the two sides in matching order instead gives unit sign.
 Only the pairing-to-permutation bridge is parity-sensitive and assumes `ζ * ζ = 1`. Determinant and
 permanent are deliberately not owned here; consumers that need those standard matrix invariants may
 specialize the generic permutation sum locally.
@@ -49,33 +50,6 @@ noncomputable def pairingSum {R : Type*} [CommSemiring R] (ζ : R)
 This is private because sign transport is only an implementation device for the pairing bridge. -/
 private noncomputable def exchangeUnitWeight {R : Type*} [CommSemiring R] (ζ : R) (u : ℤˣ) : R :=
   if u = 1 then 1 else ζ
-
-private theorem exchangeUnitWeight_mul {R : Type*} [CommSemiring R] (ζ : R) (hζ : ζ * ζ = 1)
-    (u v : ℤˣ) :
-    exchangeUnitWeight ζ (u * v) = exchangeUnitWeight ζ u * exchangeUnitWeight ζ v := by
-  rcases Int.units_eq_one_or u with rfl | rfl <;>
-    rcases Int.units_eq_one_or v with rfl | rfl <;>
-    simp [exchangeUnitWeight, hζ]
-
-private noncomputable def exchangeUnitWeightHom {R : Type*} [CommSemiring R]
-    (ζ : R) (hζ : ζ * ζ = 1) : ℤˣ →* R where
-  toFun := exchangeUnitWeight ζ
-  map_one' := by simp [exchangeUnitWeight]
-  map_mul' := exchangeUnitWeight_mul ζ hζ
-
-private theorem exchangeUnitWeight_neg_one_pow {R : Type*} [CommSemiring R]
-    (ζ : R) (hζ : ζ * ζ = 1) (k : ℕ) :
-    exchangeUnitWeight ζ ((-1 : ℤˣ) ^ k) = ζ ^ k := by
-  change exchangeUnitWeightHom ζ hζ ((-1 : ℤˣ) ^ k) = ζ ^ k
-  rw [map_pow]
-  simp [exchangeUnitWeightHom, exchangeUnitWeight]
-
-private theorem exchangeUnitWeight_sign_eq_cycleWeight {α R : Type*}
-    [Fintype α] [DecidableEq α] [CommSemiring R]
-    (ζ : R) (hζ : ζ * ζ = 1) (σ : Equiv.Perm α) :
-    exchangeUnitWeight ζ (Equiv.Perm.sign σ) = ζ ^ (transpositionGenerators α).wordLength σ := by
-  rw [Equiv.Perm.sign_of_cycleType, exchangeUnitWeight_neg_one_pow ζ hζ]
-  exact pow_eq_pow_of_modEq (n := 2) (transposition_wordLength_mod_two σ) (by simpa only [pow_two] using hζ)
 
 /-! ## Private pairing ↔ permutation implementation -/
 
@@ -167,11 +141,6 @@ private noncomputable def sideListingPerm (e : SideSplitting m) (σ : Equiv.Perm
     Equiv.Perm (Fin (2 * m)) :=
   (sideListingEquiv m).trans ((Equiv.sumCongr (Equiv.refl (Fin m)) σ).trans e)
 
-private theorem blockPair_sideListingPerm (e : SideSplitting m) (σ : Equiv.Perm (Fin m))
-    (k : Fin m) :
-    blockPair (sideListingPerm e σ) k = (e (Sum.inl k), e (Sum.inr (σ k))) := by
-  simp [blockPair, sideListingPerm, sideListingEquiv, blockSideEquiv, finTwoEquiv]
-
 private noncomputable def baseListingPerm (e : SideSplitting m) : Equiv.Perm (Fin (2 * m)) :=
   (sideListingEquiv m).trans e
 
@@ -185,22 +154,16 @@ private theorem neg_one_pow_crossingCount_eq_of_sidePairing (e : SideSplitting m
       Equiv.Perm.sign (baseListingPerm e) * (-1) ^ sideReversedCount e σ * Equiv.Perm.sign σ := by
   have hsign : Equiv.Perm.sign (sideListingPerm e σ) =
       (-1 : ℤˣ) ^ sideReversedCount e σ * (-1) ^ (sidePairing e σ).crossingCount := by
-    simpa only [blockPair_sideListingPerm, sideReversedCount] using
+    have hblock (k : Fin m) :
+        blockPair (sideListingPerm e σ) k = (e (Sum.inl k), e (Sum.inr (σ k))) := by
+      simp [blockPair, sideListingPerm, sideListingEquiv, blockSideEquiv, finTwoEquiv]
+    simpa only [hblock, sideReversedCount] using
       (sidePairing e σ).sign_eq_of_partner_blockPair (sideListingPerm e σ)
-        (fun k => by rw [blockPair_sideListingPerm, sidePairing_partner_inl])
-  have hlisting :
-      Equiv.Perm.sign (sideListingPerm e σ) =
-        Equiv.Perm.sign (baseListingPerm e) * Equiv.Perm.sign σ := by
-    rw [sideListingPerm, baseListingPerm]
-    simp [Equiv.Perm.sign_trans_trans, mul_comm]
-  rw [hlisting] at hsign
-  calc
-    (-1 : ℤˣ) ^ (sidePairing e σ).crossingCount =
-        (-1 : ℤˣ) ^ sideReversedCount e σ *
-          ((-1 : ℤˣ) ^ sideReversedCount e σ *
-            (-1 : ℤˣ) ^ (sidePairing e σ).crossingCount) := by
-      rw [← mul_assoc, Int.units_mul_self, one_mul]
-    _ = _ := by rw [← hsign]; ac_rfl
+        (fun k => by rw [hblock, sidePairing_partner_inl])
+  rw [sideListingPerm, Equiv.Perm.sign_trans_trans] at hsign
+  rw [← mul_left_cancel_iff (a := (-1 : ℤˣ) ^ sideReversedCount e σ), ← hsign]
+  simp only [Equiv.Perm.sign_sumCongr, Equiv.Perm.sign_refl, one_mul, baseListingPerm, mul_comm, mul_left_comm]
+  rw [← mul_assoc, Int.units_mul_self, one_mul]
 
 /-- The splitting-dependent scalar factor in the exchange-sum reduction. Its internal construction
 is deliberately hidden; callers only need that it depends on `ζ` and the chosen side splitting. -/
@@ -212,9 +175,20 @@ private theorem pairingWeight_sidePairing {R : Type*} [CommSemiring R]
     (ζ : R) (hζ : ζ * ζ = 1) (e : SideSplitting m) (σ : Equiv.Perm (Fin m)) :
     ζ ^ (sidePairing e σ).crossingCount =
       sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ζ ^ (transpositionGenerators (Fin m)).wordLength σ := by
-  simpa only [exchangeUnitWeight_mul ζ hζ, exchangeUnitWeight_neg_one_pow ζ hζ,
-    exchangeUnitWeight_sign_eq_cycleWeight ζ hζ, sideSplittingWeight] using
-    congrArg (exchangeUnitWeight ζ) (neg_one_pow_crossingCount_eq_of_sidePairing e σ)
+  let weight : ℤˣ →* R := {
+    toFun := exchangeUnitWeight ζ
+    map_one' := by simp [exchangeUnitWeight]
+    map_mul' := by
+      intro u v
+      rcases Int.units_eq_one_or u with rfl | rfl <;>
+        rcases Int.units_eq_one_or v with rfl | rfl <;>
+        simp [exchangeUnitWeight, hζ] }
+  have hneg : weight (-1) = ζ := by simp [weight, exchangeUnitWeight]
+  have hsign := congrArg weight (neg_one_pow_crossingCount_eq_of_sidePairing e σ)
+  rw [Equiv.Perm.sign_of_cycleType σ, map_mul, map_mul, map_pow, map_pow, map_pow, hneg] at hsign
+  refine hsign.trans ?_
+  exact congrArg (sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ·)
+    (pow_eq_pow_of_modEq (n := 2) (transposition_wordLength_mod_two σ) (by simpa only [pow_two] using hζ))
 
 /-! ## Private selection rule and orientation absorption -/
 
@@ -233,35 +207,6 @@ private theorem exists_mem_pairs_inl_inl_of_not_isBipartite (e : SideSplitting m
         fun h => P.partner_ne _ (hpartner.trans h.symm)) with hlt | hgt
       · exact ⟨i, i', (P.mem_pairs_iff _ _).2 ⟨hlt, hpartner⟩⟩
       · exact ⟨i', i, (P.mem_pairs_iff _ _).2 ⟨hgt, by rw [← hpartner, P.partner_partner]⟩⟩
-
-private theorem sum_pairings_eq_sum_perm_of_inl_vanishing {R : Type*} [CommSemiring R]
-    (e : SideSplitting m) (w : Pairing m → R)
-    (pv : Fin (2 * m) → Fin (2 * m) → R)
-    (hpv : ∀ i i' : Fin m, pv (e (Sum.inl i)) (e (Sum.inl i')) = 0) :
-    (∑ P : Pairing m, w P * ∏ pr ∈ P.pairs, pv pr.1 pr.2) =
-      ∑ σ : Equiv.Perm (Fin m),
-        w (sidePairing e σ) * ∏ i : Fin m, pv (sidePair e σ i).1 (sidePair e σ i).2 := by
-  classical
-  have hzero : ∀ P ∈ (Finset.univ : Finset (Pairing m)),
-      P ∉ Finset.univ.filter (fun P : Pairing m => P.IsBipartite e) →
-        w P * ∏ pr ∈ P.pairs, pv pr.1 pr.2 = 0 := by
-    intro P _ hP
-    obtain ⟨i, j, hij⟩ := exists_mem_pairs_inl_inl_of_not_isBipartite e (P := P)
-      (by simpa using hP)
-    rw [Finset.prod_eq_zero hij (hpv i j), mul_zero]
-  rw [← Finset.sum_subset (Finset.filter_subset _ _) hzero,
-    Finset.sum_subtype (p := fun P : Pairing m => P.IsBipartite e)
-      (Finset.univ.filter fun P : Pairing m => P.IsBipartite e)
-      (fun _ => by simp) (fun P => w P * ∏ pr ∈ P.pairs, pv pr.1 pr.2),
-    ← Equiv.sum_comp (sidePairingEquiv e)
-      (fun P : {P : Pairing m // P.IsBipartite e} =>
-        w P.1 * ∏ pr ∈ P.1.pairs, pv pr.1 pr.2)]
-  change (∑ σ : Equiv.Perm (Fin m),
-    w (sidePairing e σ) * ∏ pr ∈ (sidePairing e σ).pairs, pv pr.1 pr.2) = _
-  refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv
-    (sidePairEquiv e σ) pv (fun i => pv (sidePair e σ i).1 (sidePair e σ i).2)
-    (fun _ => rfl)]
 
 /-- The side-oriented pair-value matrix for exchange scalar `ζ`. -/
 noncomputable def exchangeMatrix {R : Type*} [CommSemiring R]
@@ -287,14 +232,15 @@ private theorem pow_sideReversedCount_mul_prod_sidePair {R : Type*} [CommSemirin
     fun h => by simpa using e.injective h) with h | h <;>
     simp [sidePair_eq, exchangeMatrix, h, asymm h]
 
-/-- **Generic exchange-statistics reduction.** If the pair value vanishes on two left-side
-positions, the crossing-weighted pairing sum reduces to the cycle-weighted permutation sum of the
-side-oriented matrix, up to the factor fixed by the side splitting. The involutive hypothesis is
-needed only to identify crossing parity with permutation cycle parity. -/
+/-- **Generic exchange-statistics reduction.** Only increasing pairs of left-side
+positions need vanish: diagonal and reversed entries are never sampled. The side splitting
+fixes a global factor, while the matrix absorbs local reversals. The involutive weight
+identifies crossing parity with permutation cycle parity. -/
 theorem pairingSum_eq_permutationSum_of_inl_vanishing {R : Type*} [CommSemiring R]
     (ζ : R) (hζ : ζ * ζ = 1) (e : SideSplitting m)
     (pv : Fin (2 * m) → Fin (2 * m) → R)
-    (hpv : ∀ i i' : Fin m, pv (e (Sum.inl i)) (e (Sum.inl i')) = 0) :
+    (hpv : ∀ i j : Fin m, e (Sum.inl i) < e (Sum.inl j) →
+      pv (e (Sum.inl i)) (e (Sum.inl j)) = 0) :
     pairingSum ζ pv =
       sideSplittingWeight ζ e *
         permutationSum ζ (exchangeMatrix ζ e pv) Finset.univ := by
@@ -302,11 +248,22 @@ theorem pairingSum_eq_permutationSum_of_inl_vanishing {R : Type*} [CommSemiring 
   change pairingSum ζ pv =
     sideSplittingWeight ζ e *
       permutationSum ζ (fun i j => exchangeMatrix ζ e pv i j) Finset.univ
-  rw [pairingSum]
+  rw [pairingSum, permutationSum_univ_eq_sum_perm, Finset.mul_sum]
   simp only [PairingOn.evaluation]
-  rw [sum_pairings_eq_sum_perm_of_inl_vanishing e _ pv hpv,
-    permutationSum_univ_eq_sum_perm, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun σ _ => ?_
+  symm
+  refine Fintype.sum_of_injective (sidePairing e)
+    (Subtype.val_injective.comp (sidePairingEquiv e).injective) _ _ ?_ ?_
+  · intro P hP
+    have h : ¬ P.IsBipartite e := by
+      intro hb
+      obtain ⟨σ, hσ⟩ := (sidePairingEquiv e).surjective ⟨P, hb⟩
+      exact hP ⟨σ, congrArg Subtype.val hσ⟩
+    obtain ⟨i, j, hij⟩ := exists_mem_pairs_inl_inl_of_not_isBipartite e h
+    rw [Finset.prod_eq_zero hij (hpv i j (P.pairs_normalized hij)), mul_zero]
+  intro σ
+  rw [(sidePairing e σ).prod_pairs_eq_prod_of_equiv
+    (sidePairEquiv e σ) pv (fun i => pv (sidePair e σ i).1 (sidePair e σ i).2)
+    (fun _ => rfl)]
   rw [pairingWeight_sidePairing ζ hζ e σ]
   rw [← pow_sideReversedCount_mul_prod_sidePair ζ e pv σ]
   ring

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalComponents
 
@@ -54,25 +55,6 @@ theorem externalInsertionLegCongr_interactionLeg
   apply (externalInsertionLegEquiv E U).injective
   simp [externalInsertionLegCongr, externalInsertionInteractionLeg]
 
-/-- Composing two exact interaction-slot relabelings of the flattened
-fermionic legs is the relabeling along the composite slot equivalence.
-This keeps external insertion labels and each local quartic-leg number
-fixed, so it does not assume any order-dependent pairing sign. -/
-theorem externalInsertionLegCongr_trans
-    {V : ℕ} {W : Finset (Fin V)}
-    (e : ↥T ≃ ↥U) (f : ↥U ≃ ↥W) :
-    externalInsertionLegCongr (E := E) (e.trans f) =
-      (externalInsertionLegCongr (E := E) e).trans
-        (externalInsertionLegCongr (E := E) f) := by
-  apply Equiv.ext
-  intro p
-  obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective p
-  cases x with
-  | inl i => simp [externalInsertionLegCongr]
-  | inr v =>
-      obtain ⟨i, j⟩ := v
-      simp [externalInsertionLegCongr]
-
 /-- The inverse relabeling of legs is the relabeling along the inverse. -/
 theorem externalInsertionLegCongr_symm (e : ↥T ≃ ↥U) :
     externalInsertionLegCongr (E := E) e.symm = (externalInsertionLegCongr (E := E) e).symm := by
@@ -99,10 +81,9 @@ theorem externalInsertionVertexOfLeg_externalInsertionLegCongr (e : ↥T ≃ ↥
 /-- **Transport an external-insertion diagram along a relabeling of its interaction vertices.** -/
 noncomputable def ExternalInsertionDiagram.slotCongr (e : ↥T ≃ ↥U)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E M U where
-  externalLabel := d.externalLabel
-  vertexLabel v := d.vertexLabel (e.symm v)
-  pairing := d.pairing.transport (externalInsertionLegCongr (E := E) e).symm
+    ExternalInsertionDiagram ExternalLabel InternalLabel E M U :=
+  ExternalInsertionDiagram.ofData d.externalLabel (fun v => d.vertexLabel (e.symm v))
+    (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm)
 
 @[simp]
 theorem ExternalInsertionDiagram.slotCongr_externalLabel (e : ↥T ≃ ↥U)
@@ -134,34 +115,21 @@ theorem ExternalInsertionDiagram.slotCongr_vertexWeight
     ∏ v : ↥T, w (d.vertexLabel v)
   exact Equiv.prod_comp e.symm (fun v : ↥T => w (d.vertexLabel v))
 
-/-- The full labelled Wick diagram transport is functorial: relabeling
-interaction vertices in two stages has exactly the same external labels,
-quartic labels, and Wick pairing partners as one composite relabeling. -/
-theorem ExternalInsertionDiagram.slotCongr_trans
-    {V : ℕ} {W : Finset (Fin V)}
-    (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T)
-    (e : ↥T ≃ ↥U) (f : ↥U ≃ ↥W) :
-    (d.slotCongr e).slotCongr f = d.slotCongr (e.trans f) := by
-  apply ExternalInsertionDiagram.ext
-  · rfl
-  · funext v
-    simp [ExternalInsertionDiagram.slotCongr]
-  · change
-      (d.pairing.transport (externalInsertionLegCongr (E := E) e).symm).transport
-          (externalInsertionLegCongr (E := E) f).symm =
-        d.pairing.transport (externalInsertionLegCongr (E := E) (e.trans f)).symm
-    rw [Combinatorics.PairingOn.transport_trans, externalInsertionLegCongr_trans]
-    rfl
-
 /-- Interaction-slot relabeling induces an isomorphism of vertex graphs. -/
 noncomputable def ExternalInsertionDiagram.slotCongrVertexGraphIso (e : ↥T ≃ ↥U)
     (d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T) :
-    d.vertexGraph ≃g (d.slotCongr (M := M) e).vertexGraph :=
-  d.pairing.vertexGraphTransportIso (externalInsertionLegCongr (E := E) e)
-    (externalInsertionVertexOfLeg (E := E) (S := T))
-    (externalInsertionVertexOfLeg (E := E) (S := U))
-    (externalInsertionVertexCongr (E := E) e)
-    (externalInsertionVertexOfLeg_externalInsertionLegCongr e)
+    d.vertexGraph ≃g (d.slotCongr (M := M) e).vertexGraph where
+  toEquiv := externalInsertionVertexCongr (E := E) e
+  map_rel_iff' := by
+    intro u v
+    change ((d.slotCongr e).pairing.vertexGraph externalInsertionVertexOfLeg).Adj _ _ ↔
+      (d.pairing.vertexGraph externalInsertionVertexOfLeg).Adj u v
+    simp only [ExternalInsertionDiagram.slotCongr, ExternalInsertionDiagram.ofData_pairing]
+    exact (d.pairing.vertexGraphTransportIso (externalInsertionLegCongr (E := E) e)
+      (externalInsertionVertexOfLeg (E := E) (S := T))
+      (externalInsertionVertexOfLeg (E := E) (S := U))
+      (externalInsertionVertexCongr (E := E) e)
+      (externalInsertionVertexOfLeg_externalInsertionLegCongr e)).map_rel_iff'
 
 /-- The actual external-source connected-component partition is
 invariant when arbitrary quartic interaction vertices are relabeled.
@@ -201,6 +169,87 @@ noncomputable def ExternalInsertionDiagram.preconnectedSlotCongrEquiv
   Equiv.subtypeEquiv
     (ExternalInsertionDiagram.slotCongrEquiv (E := E) e)
     (fun d => (d.slotCongrVertexGraphIso (M := M) e).preconnected_iff)
+
+/-- Restrict interaction-slot relabeling to diagrams without purely vacuum components. -/
+noncomputable def ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
+    (e : ↥T ≃ ↥U) :
+    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
+      HasNoVacuumComponent d.vertexGraph} ≃
+    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E M U //
+      HasNoVacuumComponent d.vertexGraph} :=
+  Equiv.subtypeEquiv (ExternalInsertionDiagram.slotCongrEquiv (E := E) e)
+    (fun d => (hasNoVacuumComponent_congr_iff
+      (d.slotCongrVertexGraphIso (M := M) e) (Equiv.refl (Fin (2 * E))) e
+      (fun _ => rfl) (fun _ => rfl)).symm)
+
+/-- The entire fiber of **vacuum-free physical Wick diagrams** over a
+fixed external-component partition is preserved bijectively by an
+arbitrary interaction-slot relabeling. The external partition is not
+reindexed, and vacuum-freeness follows from the actual graph
+isomorphism. Thus a physical fixed-partition diagram sum may be
+reindexed without inserting extra owner or shuffle multiplicities. -/
+noncomputable def ExternalInsertionDiagram.fixedPartitionVacuumFreeSlotCongrEquiv
+    (e : ↥T ≃ ↥U)
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
+    {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
+        HasNoVacuumComponent d.vertexGraph} //
+      externalComponentPartition d.1.vertexGraph = π} ≃
+    {d : {d : ExternalInsertionDiagram ExternalLabel InternalLabel E M U //
+        HasNoVacuumComponent d.vertexGraph} //
+      externalComponentPartition d.1.vertexGraph = π} :=
+  Equiv.subtypeEquiv (ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
+    (E := E) e) (fun d => by
+    change externalComponentPartition d.1.vertexGraph = π ↔
+      externalComponentPartition (d.1.slotCongr (M := M) e).vertexGraph = π
+    rw [d.1.slotCongr_externalComponentPartition (M := M) e])
+
+/-- Canonically enumerate the interaction slots of a vacuum-free external diagram.
+External insertion labels are not reordered. -/
+noncomputable def ExternalInsertionDiagram.standardizeVacuumFree
+    (T : Finset (Fin N)) {m : ℕ} (h : T.card = m) :
+    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E N T //
+      HasNoVacuumComponent d.vertexGraph} ≃
+    {d : ExternalInsertionDiagram ExternalLabel InternalLabel E m
+        (Finset.univ : Finset (Fin m)) //
+      HasNoVacuumComponent d.vertexGraph} :=
+  ExternalInsertionDiagram.vacuumFreeSlotCongrEquiv
+    (standardSlotEquivOfCardEq T h)
+
+/-- The increasing support-slot standardization preserves the actual flattened
+leg positions. Neither the external legs nor the internal four-leg blocks are
+permuted within their sectors. -/
+theorem externalInsertionLegCongr_standardize
+    (T : Finset (Fin N)) :
+    externalInsertionLegCongr (E := E)
+      (standardSlotEquiv T) =
+      finCongr (by simp) := by
+  classical
+  apply Equiv.ext
+  intro p
+  obtain ⟨x, rfl⟩ := (externalInsertionLegEquiv E T).symm.surjective p
+  cases x with
+  | inl e =>
+      change externalInsertionLegCongr (E := E) (standardSlotEquiv T)
+        (externalInsertionExternalLeg E T e) = _
+      rw [externalInsertionLegCongr_externalLeg]
+      apply Fin.ext
+      change (externalInsertionExternalLeg E
+          (Finset.univ : Finset (Fin T.card)) e).val =
+        (Fin.cast rfl (externalInsertionExternalLeg E T e)).val
+      simp only [Fin.val_cast, externalInsertionExternalLeg_val]
+  | inr vl =>
+      rcases vl with ⟨v, l⟩
+      change externalInsertionLegCongr (E := E) (standardSlotEquiv T)
+        (externalInsertionInteractionLeg (E := E) v l) = _
+      rw [externalInsertionLegCongr_interactionLeg]
+      let vFin : Fin T.card := (T.orderIsoOfFin rfl).symm v
+      apply Fin.ext
+      change (externalInsertionInteractionLeg (E := E)
+          (⟨vFin, Finset.mem_univ vFin⟩ :
+            ↥(Finset.univ : Finset (Fin T.card))) l).val =
+        (Fin.cast rfl (externalInsertionInteractionLeg (E := E) v l)).val
+      simp only [Fin.val_cast, externalInsertionInteractionLeg_val]
+      rw [Combinatorics.univ_orderIsoOfFin_symm_val]
 
 end Common
 end SecondQuantization

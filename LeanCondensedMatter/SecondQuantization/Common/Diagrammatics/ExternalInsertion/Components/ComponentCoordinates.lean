@@ -79,6 +79,8 @@ noncomputable def ExternalInsertion.interactionEquiv
     (fun B v => by
       simp only [ExternalInsertion.interactionBlock, Finset.mem_filter, v.2, true_and])
 
+
+
 section
 
 variable (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
@@ -92,28 +94,9 @@ noncomputable def ExternalInsertion.legEquiv (S : Finset (Fin N)) :
     Fin (2 * (2 * S.card + E)) ≃
       Σ B : π.parts,
         Fin (2 * (2 * ((ExternalInsertion.interactionBlock σ) S B).card +
-          ((B : Finset (Fin (2 * E))).card / 2))) := by
-  classical
-  let eExt := (ExternalInsertion.sourceEquiv π heven)
-  let eInt : (↥S × Fin 4) ≃
-      Σ B : π.parts,
-        ↥((ExternalInsertion.interactionBlock σ) S B) × Fin 4 :=
-    (((ExternalInsertion.interactionEquiv σ) S).prodCongr (Equiv.refl (Fin 4))).trans
-      (Equiv.sigmaProdDistrib
-        (fun B : π.parts => ↥((ExternalInsertion.interactionBlock σ) S B)) (Fin 4))
-  let eSum := Equiv.sumCongr eExt eInt
-  let eSigma : ((Σ B : π.parts,
-        Fin (2 * ((B : Finset (Fin (2 * E))).card / 2))) ⊕
-      (Σ B : π.parts,
-        ↥((ExternalInsertion.interactionBlock σ) S B) × Fin 4)) ≃
-      Σ B : π.parts,
-        Fin (2 * ((B : Finset (Fin (2 * E))).card / 2)) ⊕
-          (↥((ExternalInsertion.interactionBlock σ) S B) × Fin 4) := (Equiv.sigmaSumDistrib _ _).symm
-  exact ((externalInsertionLegEquiv E S).trans eSum).trans <|
-    eSigma.trans (Equiv.sigmaCongrRight (fun B =>
-      (externalInsertionLegEquiv
-        ((B : Finset (Fin (2 * E))).card / 2)
-        ((ExternalInsertion.interactionBlock σ) S B)).symm))
+          ((B : Finset (Fin (2 * E))).card / 2))) :=
+  ExternalInsertion.familyLegEquiv (ExternalInsertion.sourceEquiv π heven)
+    (ExternalInsertion.interactionEquiv σ S)
 
 /-- The exact vertex analogue of `legEquiv`. Both source insertions
 and ambient interaction vertices are assigned to the same independent
@@ -123,8 +106,8 @@ noncomputable def ExternalInsertion.vertexEquiv (S : Finset (Fin N)) :
       Σ B : π.parts,
         ExternalInsertionVertex
           ((B : Finset (Fin (2 * E))).card / 2) ((ExternalInsertion.interactionBlock σ) S B) :=
-  (Equiv.sumCongr (ExternalInsertion.sourceEquiv π heven) ((ExternalInsertion.interactionEquiv σ) S)).trans
-    (Equiv.sigmaSumDistrib _ _).symm
+  ExternalInsertion.familyVertexEquiv (ExternalInsertion.sourceEquiv π heven)
+    (ExternalInsertion.interactionEquiv σ S)
 
 @[simp]
 theorem ExternalInsertion.vertexEquiv_external (S : Finset (Fin N))
@@ -152,8 +135,8 @@ theorem ExternalInsertion.legEquiv_externalLeg (S : Finset (Fin N))
           (((ExternalInsertion.sourceEquiv π heven) e).1.1.card / 2)
           ((ExternalInsertion.interactionBlock σ) S ((ExternalInsertion.sourceEquiv π heven) e).1)
           ((ExternalInsertion.sourceEquiv π heven) e).2⟩ := by
-  simp [ExternalInsertion.legEquiv, externalInsertionExternalLeg,
-    Equiv.sigmaSumDistrib, Sigma.map]
+  exact ExternalInsertion.familyLegEquiv_externalLeg
+    (ExternalInsertion.sourceEquiv π heven) (ExternalInsertion.interactionEquiv σ S) e
 
 /-- The leg equivalence assigns each quartic leg to its vertex's block,
 without changing the quartic local leg index. -/
@@ -165,8 +148,8 @@ theorem ExternalInsertion.legEquiv_interactionLeg (S : Finset (Fin N))
         externalInsertionInteractionLeg
           (E := (((ExternalInsertion.interactionEquiv σ) S v).1.1.card / 2))
           ((ExternalInsertion.interactionEquiv σ) S v).2 i⟩ := by
-  simp [ExternalInsertion.legEquiv, externalInsertionInteractionLeg,
-    Equiv.sigmaSumDistrib, Sigma.map]
+  exact ExternalInsertion.familyLegEquiv_interactionLeg
+    (ExternalInsertion.sourceEquiv π heven) (ExternalInsertion.interactionEquiv σ S) v i
 
 /-- An independently assigned local external leg is embedded at its
 original ambient source slot, in increasing source-partition order. -/
@@ -229,24 +212,9 @@ theorem ExternalInsertion.vertexEquiv_vertexOfLeg (S : Finset (Fin N))
     (leg : Fin (2 * (2 * S.card + E))) :
     (ExternalInsertion.vertexEquiv π heven σ) S (externalInsertionVertexOfLeg leg) =
       ⟨((ExternalInsertion.legEquiv π heven σ) S leg).1,
-        externalInsertionVertexOfLeg ((ExternalInsertion.legEquiv π heven σ) S leg).2⟩ := by
-  classical
-  cases hleg : externalInsertionLegEquiv E S leg with
-  | inl e =>
-    have heq : leg = externalInsertionExternalLeg E S e := by
-      apply (externalInsertionLegEquiv E S).injective
-      simpa [externalInsertionExternalLeg] using hleg
-    rw [heq]
-    rw [(ExternalInsertion.legEquiv_externalLeg π heven σ)]
-    simp
-  | inr p =>
-    obtain ⟨v, i⟩ := p
-    have heq : leg = externalInsertionInteractionLeg (E := E) v i := by
-      apply (externalInsertionLegEquiv E S).injective
-      simpa [externalInsertionInteractionLeg] using hleg
-    rw [heq]
-    rw [(ExternalInsertion.legEquiv_interactionLeg π heven σ)]
-    simp
+        externalInsertionVertexOfLeg ((ExternalInsertion.legEquiv π heven σ) S leg).2⟩ :=
+  ExternalInsertion.familyVertexEquiv_vertexOfLeg
+    (ExternalInsertion.sourceEquiv π heven) (ExternalInsertion.interactionEquiv σ S) leg
 
 /-- The block selected by the increasing source-slot equivalence is
 precisely the part of the prescribed partition containing that source. -/
@@ -297,16 +265,13 @@ noncomputable def ExternalInsertion.assembleDiagram
     (F : ∀ B : π.parts,
       ExternalInsertionDiagram ExternalLabel InternalLabel
         (B.1.card / 2) N (ExternalInsertion.interactionBlock σ S B)) :
-    ExternalInsertionDiagram ExternalLabel InternalLabel E N S where
-  externalLabel i :=
-    (F (ExternalInsertion.sourceEquiv π heven i).1).externalLabel
-      (ExternalInsertion.sourceEquiv π heven i).2
-  vertexLabel v :=
-    (F (ExternalInsertion.interactionEquiv σ S v).1).vertexLabel
-      (ExternalInsertion.interactionEquiv σ S v).2
-  pairing :=
-    (PairingOn.sigmaCongrRight fun B => (F B).pairing).transport
-      (ExternalInsertion.legEquiv π heven σ S)
+    ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
+  ExternalInsertion.assembleFamily (ExternalInsertion.legEquiv π heven σ S)
+    (fun i => (F (ExternalInsertion.sourceEquiv π heven i).1).externalLabel
+      (ExternalInsertion.sourceEquiv π heven i).2)
+    (fun v => (F (ExternalInsertion.interactionEquiv σ S v).1).vertexLabel
+      (ExternalInsertion.interactionEquiv σ S v).2)
+    (fun B => (F B).pairing)
 
 /-- Connected local pairings recover the prescribed full vertex partition.
 The graph argument uses the general pairing-fiber embedding directly. -/
@@ -323,15 +288,12 @@ theorem ExternalInsertion.componentPartition_assembleDiagram
   let v := ExternalInsertion.vertexEquiv π heven σ S
   have h := ExternalInsertion.vertexEquiv_vertexOfLeg π heven σ S
   have hreach (a b : ExternalInsertionVertex E S) :
-      d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 :=
-    SimpleGraph.reachable_iff_same_fiber _ v
-      (fun _ _ ha => PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
-        (fun B => (F B).pairing) e v externalInsertionVertexOfLeg
-        (fun _ => externalInsertionVertexOfLeg) h ha)
-      (fun B u w => (hconnected B u w).map
-        (PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
-          (fun C => (F C).pairing) e v externalInsertionVertexOfLeg
-          (fun _ => externalInsertionVertexOfLeg) h B).toHom) a b
+      d.vertexGraph.Reachable a b ↔ (v a).1 = (v b).1 := by
+    simp only [d, ExternalInsertionDiagram.vertexGraph, ExternalInsertion.assembleDiagram,
+      ExternalInsertion.assembleFamily, ExternalInsertionDiagram.ofData_pairing]
+    exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
+      (fun B => (F B).pairing) e v externalInsertionVertexOfLeg
+      (fun _ => externalInsertionVertexOfLeg) h hconnected a b
   apply Finpartition.eq_of_part_eq_on
   intro a _
   ext b
@@ -386,7 +348,9 @@ theorem ExternalInsertion.assembleDiagram_partner
     ((ExternalInsertion.assembleDiagram π heven σ) S F).pairing.partner
         (((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, i⟩) =
       ((ExternalInsertion.legEquiv π heven σ) S).symm ⟨B, (F B).pairing.partner i⟩ := by
-  simp [ExternalInsertion.assembleDiagram]
+  simp only [ExternalInsertion.assembleDiagram, ExternalInsertion.assembleFamily,
+    ExternalInsertionDiagram.ofData_pairing, PairingOn.transport_partner,
+    Equiv.apply_symm_apply, PairingOn.sigmaCongrRight_partner]
 
 end
 

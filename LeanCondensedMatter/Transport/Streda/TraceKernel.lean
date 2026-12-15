@@ -61,10 +61,11 @@ noncomputable def regularizedBastinTraceIntegrand
       hamiltonian current₁ current₂ energy broadening)
 
 /-- Conventional Smrčka–Středa II trace kernel at fixed broadening, with the common
-`ℏ/(2π)` prefactor omitted. This is Eq. (7) of Bonbien–Manchon,
-[arXiv:2005.04678](https://arxiv.org/abs/2005.04678), after substituting
-the resolvent derivatives `∂E R = -R²` and `∂E A = -A²`.
-It is not their overlap-free sea contribution. -/
+`ℏ/(2π)` prefactor omitted. The current order follows the second integral of
+Crépieux–Bruno, arXiv:cond-mat/0101376, Eq. (A10), with `R′ = -R²`, `A′ = -A²`.
+It yields the residual of Bonbien–Manchon (arXiv:2005.04678v1), Eqs. (5)–(6);
+their printed Eq. (7) interchanges the two currents in the advanced terms.
+Conventional II is not the overlap-free sea contribution. -/
 noncomputable def regularizedStredaIITraceKernel
     (hamiltonian current₁ current₂ : H →L[ℂ] H)
     (energy broadening : ℝ) : ℂ :=
@@ -75,6 +76,11 @@ noncomputable def regularizedStredaIITraceKernel
       finiteDimensionalOperatorTrace (H := H) (current₁ * R * current₂ * R ^ 2) +
       finiteDimensionalOperatorTrace (H := H) (current₁ * A * current₂ * A ^ 2) -
       finiteDimensionalOperatorTrace (H := H) (current₁ * A ^ 2 * current₂ * A))
+
+private theorem trace_rotate (P Q U V : H →L[ℂ] H) :
+    finiteDimensionalOperatorTrace (P * Q * U * V) =
+      finiteDimensionalOperatorTrace (U * V * P * Q) :=
+  Algebra.projectorBlockTrace_swap _ finiteDimensionalOperatorTrace_mul_comm P Q U V
 
 /-- The independently defined conventional II trace kernel is exactly the residual after
 subtracting the derivative of the scaled conventional I primitive from the Bastin trace.
@@ -88,40 +94,14 @@ theorem regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII
       regularizedStredaIITraceKernel hamiltonian current₁ current₂ energy broadening := by
   let R : H →L[ℂ] H := retardedResolvent hamiltonian energy broadening
   let A : H →L[ℂ] H := advancedResolvent hamiltonian energy broadening
-  have hbastin : ∀ X Y : H →L[ℂ] H,
-      regularizedBastinOperatorIntegrand
-          hamiltonian X Y energy broadening =
-        X * R ^ 2 * Y * R - Y * A ^ 2 * X * R -
-          X * R ^ 2 * Y * A + Y * A ^ 2 * X * A := by
-    intro X Y
-    dsimp [R, A]
-    unfold regularizedBastinOperatorIntegrand retardedAdvancedResolventDifference
-    noncomm_ring
-  have hsurfaceDerivative : ∀ X Y : H →L[ℂ] H,
-      smrckaStredaSurfaceFactorDerivative
-          hamiltonian X Y energy broadening =
-        -(X * R ^ 2 * Y * R) + Y * A ^ 2 * X * R +
-          X * R ^ 2 * Y * A - Y * A ^ 2 * X * A -
-          X * R * Y * R ^ 2 + Y * A * X * R ^ 2 +
-          X * R * Y * A ^ 2 - Y * A * X * A ^ 2 := by
-    intro X Y
-    dsimp [R, A]
-    unfold smrckaStredaSurfaceFactorDerivative
-      retardedAdvancedResolventDifference
-      retardedAdvancedResolventDifferenceDerivative
-    noncomm_ring
-  -- A four-factor cyclic rotation follows directly from the upstream two-factor identity.
-  have htraceRotate (P Q U V : H →L[ℂ] H) :
-      finiteDimensionalOperatorTrace (H := H) (P * Q * U * V) =
-        finiteDimensionalOperatorTrace (H := H) (U * V * P * Q) := by
-    simpa only [mul_assoc] using
-      (finiteDimensionalOperatorTrace_mul_comm (H := H) (P * Q) (U * V))
-  unfold regularizedBastinTraceIntegrand regularizedStredaSurfacePrimitiveTraceDerivative
-    regularizedStredaSurfacePrimitiveOperatorDerivative regularizedStredaIITraceKernel
-  rw [hbastin current₁ current₂, hsurfaceDerivative current₁ current₂]
-  simp only [map_sub, map_add, map_neg, map_smul, smul_eq_mul]
-  rw [htraceRotate current₂ (A ^ 2) current₁ R, htraceRotate current₂ A current₁ (R ^ 2),
-    htraceRotate current₂ (A ^ 2) current₁ A, htraceRotate current₂ A current₁ (A ^ 2)]
+  rw [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand_eq_squared_resolvents]
+  simp only [regularizedStredaSurfacePrimitiveTraceDerivative,
+    regularizedStredaSurfacePrimitiveOperatorDerivative, smrckaStredaSurfaceFactorDerivative,
+    regularizedStredaIITraceKernel, retardedAdvancedResolventDifference,
+    retardedAdvancedResolventDifferenceDerivative, sub_mul, mul_sub, mul_neg, neg_mul,
+    map_sub, map_add, map_neg, map_smul, smul_eq_mul]
+  rw [trace_rotate current₂ (A ^ 2) current₁ R, trace_rotate current₂ A current₁ (R ^ 2),
+    trace_rotate current₂ (A ^ 2) current₁ A, trace_rotate current₂ A current₁ (A ^ 2)]
   ring
 
 /-- The conventional II trace kernel is antisymmetric in its current vertices. -/
@@ -132,23 +112,9 @@ theorem regularizedStredaIITraceKernel_swap
       -regularizedStredaIITraceKernel hamiltonian current₂ current₁ energy broadening := by
   let R : H →L[ℂ] H := retardedResolvent hamiltonian energy broadening
   let A : H →L[ℂ] H := advancedResolvent hamiltonian energy broadening
-  have hrotate (P Q U V : H →L[ℂ] H) :
-      finiteDimensionalOperatorTrace (H := H) (P * Q * U * V) =
-        finiteDimensionalOperatorTrace (H := H) (U * V * P * Q) := by
-    simpa only [mul_assoc] using
-      (finiteDimensionalOperatorTrace_mul_comm (H := H) (P * Q) (U * V))
-  change (1 / 2 : ℂ) *
-      (finiteDimensionalOperatorTrace (H := H) (current₁ * R ^ 2 * current₂ * R) -
-        finiteDimensionalOperatorTrace (current₁ * R * current₂ * R ^ 2) +
-        finiteDimensionalOperatorTrace (current₁ * A * current₂ * A ^ 2) -
-        finiteDimensionalOperatorTrace (current₁ * A ^ 2 * current₂ * A)) =
-      -((1 / 2 : ℂ) *
-        (finiteDimensionalOperatorTrace (current₂ * R ^ 2 * current₁ * R) -
-          finiteDimensionalOperatorTrace (current₂ * R * current₁ * R ^ 2) +
-          finiteDimensionalOperatorTrace (current₂ * A * current₁ * A ^ 2) -
-          finiteDimensionalOperatorTrace (current₂ * A ^ 2 * current₁ * A)))
-  rw [hrotate current₁ (R ^ 2) current₂ R, hrotate current₁ R current₂ (R ^ 2),
-    hrotate current₁ A current₂ (A ^ 2), hrotate current₁ (A ^ 2) current₂ A]
+  dsimp only [regularizedStredaIITraceKernel]
+  rw [trace_rotate current₁ (R ^ 2) current₂ R, trace_rotate current₁ R current₂ (R ^ 2),
+    trace_rotate current₁ A current₂ (A ^ 2), trace_rotate current₁ (A ^ 2) current₂ A]
   ring
 
 /-- The symmetric part of the conventional I primitive is the Bonbien–Manchon
@@ -171,10 +137,15 @@ theorem regularizedStredaSurfacePrimitiveTrace_symm
   rw [← mul_add, ← map_add]
   rw [show (X * R * Y - Y * A * X) * D + (Y * R * X - X * A * Y) * D =
       X * D * Y * D + Y * D * X * D by dsimp only [D]; noncomm_ring, map_add]
-  have hrotate : T (Y * D * X * D) = T (X * D * Y * D) := by
-    simpa only [T, mul_assoc] using finiteDimensionalOperatorTrace_mul_comm (Y * D) (X * D)
-  rw [hrotate]
+  rw [trace_rotate Y D X D]
   ring
+
+/-- Exchanging current vertices selects the sum of the two middle factors:
+`R + A` for the overlap and `R² + A²` for the sea. No trace cyclicity is needed. -/
+private theorem vertex_sub_swap {α : Type*} [Ring α] (X Y R A D : α) :
+    (X * R * Y - Y * A * X) * D - (Y * R * X - X * A * Y) * D =
+      (X * (R + A) * Y - Y * (R + A) * X) * D := by
+  noncomm_ring
 
 /-- The antisymmetric part of the conventional I primitive is the overlap primitive
 of Bonbien–Manchon Eq. (11), with the integration-by-parts sign. -/
@@ -188,17 +159,9 @@ theorem regularizedStredaSurfacePrimitiveTrace_antisymm
           Y * (retardedResolvent hamiltonian energy broadening +
           advancedResolvent hamiltonian energy broadening) * X) *
           retardedAdvancedResolventDifference hamiltonian energy broadening) := by
-  let R := retardedResolvent hamiltonian energy broadening
-  let A := advancedResolvent hamiltonian energy broadening
-  let D := R - A
-  let T := finiteDimensionalOperatorTrace (H := H)
-  change (T ((-(1 / 2 : ℂ)) • ((X * R * Y - Y * A * X) * D)) -
-    T ((-(1 / 2 : ℂ)) • ((Y * R * X - X * A * Y) * D))) / 2 =
-      -(1 / 4 : ℂ) * T ((X * (R + A) * Y - Y * (R + A) * X) * D)
-  simp only [map_smul, smul_eq_mul]
-  rw [← mul_sub, ← map_sub]
-  rw [show (X * R * Y - Y * A * X) * D - (Y * R * X - X * A * Y) * D =
-      (X * (R + A) * Y - Y * (R + A) * X) * D by noncomm_ring]
+  simp only [regularizedStredaSurfacePrimitiveTrace, regularizedStredaSurfacePrimitiveOperator,
+    smrckaStredaSurfaceFactor, map_smul, smul_eq_mul]
+  rw [← mul_sub, ← map_sub, vertex_sub_swap]
   ring
 
 /-- The antisymmetric part of the Bastin trace is precisely the overlap-free sea kernel
@@ -213,17 +176,8 @@ theorem regularizedBastinTraceIntegrand_antisymm
           Y * ((retardedResolvent hamiltonian energy broadening) ^ 2 +
           (advancedResolvent hamiltonian energy broadening) ^ 2) * X) *
           retardedAdvancedResolventDifference hamiltonian energy broadening) := by
-  let R := retardedResolvent hamiltonian energy broadening
-  let A := advancedResolvent hamiltonian energy broadening
-  let D := R - A
-  let T := finiteDimensionalOperatorTrace (H := H)
-  change (T (-((X * (-R ^ 2) * Y - Y * (-A ^ 2) * X) * D)) -
-    T (-((Y * (-R ^ 2) * X - X * (-A ^ 2) * Y) * D))) / 2 =
-      (1 / 2 : ℂ) * T ((X * (R ^ 2 + A ^ 2) * Y - Y * (R ^ 2 + A ^ 2) * X) * D)
-  rw [← map_sub]
-  rw [show -((X * (-R ^ 2) * Y - Y * (-A ^ 2) * X) * D) -
-      -((Y * (-R ^ 2) * X - X * (-A ^ 2) * Y) * D) =
-      (X * (R ^ 2 + A ^ 2) * Y - Y * (R ^ 2 + A ^ 2) * X) * D by noncomm_ring]
+  simp only [regularizedBastinTraceIntegrand, regularizedBastinOperatorIntegrand_eq_squared_resolvents]
+  rw [← map_sub, vertex_sub_swap]
   ring
 
 /-- The traced surface primitive has the traced operator derivative at every positive broadening. -/
@@ -238,15 +192,8 @@ theorem hasDerivAt_regularizedStredaSurfacePrimitiveTrace
       (regularizedStredaSurfacePrimitiveTraceDerivative
         hamiltonian current₁ current₂ energy broadening)
       energy := by
-  unfold regularizedStredaSurfacePrimitiveTrace
-    regularizedStredaSurfacePrimitiveTraceDerivative
-  change HasDerivAt
-    (finiteDimensionalOperatorTrace (H := H) ∘ fun x : ℝ =>
-      regularizedStredaSurfacePrimitiveOperator hamiltonian current₁ current₂ x broadening)
-    (finiteDimensionalOperatorTrace (H := H)
-      (regularizedStredaSurfacePrimitiveOperatorDerivative
-        hamiltonian current₁ current₂ energy broadening)) energy
-  simpa using
+  simpa [regularizedStredaSurfacePrimitiveTrace,
+    regularizedStredaSurfacePrimitiveTraceDerivative, Function.comp_def] using
     (((finiteDimensionalOperatorTrace (H := H)).hasFDerivAt).restrictScalars ℝ).comp_hasDerivAt
       energy (hasDerivAt_regularizedStredaSurfacePrimitiveOperator
         hamiltonian hself current₁ current₂ energy broadening hbroadening)

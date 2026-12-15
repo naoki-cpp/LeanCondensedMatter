@@ -33,7 +33,7 @@ private noncomputable def createBasis (i : Mode) (n : Occupation Mode) : FockSpa
 
 /-- Annihilation on a basis state, vanishing when mode `i` is unoccupied. -/
 private noncomputable def annihilateBasis (i : Mode) (n : Occupation Mode) : FockSpace Mode :=
-  if n i = 0 then 0 else (Real.sqrt (n i : ℝ) : ℂ) • basisState (removeOccupation i n)
+  (Real.sqrt (n i : ℝ) : ℂ) • basisState (removeOccupation i n)
 
 /-- The creation operator at mode `i`. -/
 noncomputable def create (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
@@ -43,55 +43,37 @@ noncomputable def create (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode 
 noncomputable def annihilate (i : Mode) : FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
   Finsupp.lift (FockSpace Mode) ℂ (Occupation Mode) (annihilateBasis i)
 
-private theorem annihilate_basisState (i : Mode) (n : Occupation Mode) :
-    annihilate i (basisState n) = annihilateBasis i n := by
-  change Finsupp.lift _ ℂ _ (annihilateBasis i) (Finsupp.single n 1) = annihilateBasis i n
-  simp [Finsupp.lift_apply, Finsupp.sum_single_index]
-
 /-- Creation raises the occupation at mode `i`. -/
 theorem create_basisState_eq (i : Mode) (n : Occupation Mode) :
     create i (basisState n) = (Real.sqrt (n i + 1 : ℝ) : ℂ) • basisState (createOccupation i n) := by
   change Finsupp.lift _ ℂ _ (createBasis i) (Finsupp.single n 1) = createBasis i n
   simp [Finsupp.lift_apply, Finsupp.sum_single_index]
 
-@[simp]
-theorem annihilate_basisState_of_zero {i : Mode} {n : Occupation Mode} (h : n i = 0) :
-    annihilate i (basisState n) = 0 := by
-  rw [annihilate_basisState, annihilateBasis, ite_eq_left h]
-
-/-- Annihilation lowers a nonzero occupation at mode `i`. -/
-theorem annihilate_basisState_of_pos {i : Mode} {n : Occupation Mode} (h : n i ≠ 0) :
-    annihilate i (basisState n) =
-      (Real.sqrt (n i : ℝ) : ℂ) • basisState (removeOccupation i n) := by
-  rw [annihilate_basisState, annihilateBasis, ite_eq_right h]
-
-/-- Uniform basis-state action of annihilation. The zero-occupation case is absorbed by `√0 = 0`,
-so downstream proofs do not need to branch on whether mode `i` is occupied. -/
+/-- The factor `√nᵢ` kills the zero-occupation state without a separate branch. -/
 theorem annihilate_basisState_eq (i : Mode) (n : Occupation Mode) :
     annihilate i (basisState n) =
       (Real.sqrt (n i : ℝ) : ℂ) • basisState (removeOccupation i n) := by
-  by_cases h : n i = 0
-  · rw [annihilate_basisState_of_zero h, h]
-    simp
-  · exact annihilate_basisState_of_pos h
+  change Finsupp.lift _ ℂ _ (annihilateBasis i) (Finsupp.single n 1) = annihilateBasis i n
+  simp [Finsupp.lift_apply, Finsupp.sum_single_index]
+
+@[simp]
+theorem annihilate_basisState_of_zero {i : Mode} {n : Occupation Mode} (h : n i = 0) :
+    annihilate i (basisState n) = 0 := by
+  simp [annihilate_basisState_eq, h]
 
 /-- Matrix coefficients of bosonic creation are supported on the raised occupation state. -/
 theorem matrixCoeff_create (i : Mode) (m n : Occupation Mode) :
     Common.matrixCoeff (create i) m n =
       if m = createOccupation i n then (Real.sqrt (n i + 1 : ℝ) : ℂ) else 0 := by
-  classical
-  by_cases h : m = createOccupation i n <;>
-    simpa [h] using
-      (Common.matrixCoeff_eq_ite_of_basisState_smul (m := m) (create_basisState_eq i n))
+  convert Common.matrixCoeff_eq_ite_of_basisState_smul (m := m) (create_basisState_eq i n) using 1
+  congr 1
 
 /-- Matrix coefficients of bosonic annihilation are supported on the lowered occupation state. -/
 theorem matrixCoeff_annihilate (i : Mode) (m n : Occupation Mode) :
     Common.matrixCoeff (annihilate i) m n =
       if m = removeOccupation i n then (Real.sqrt (n i : ℝ) : ℂ) else 0 := by
-  classical
-  by_cases h : m = removeOccupation i n <;>
-    simpa [h] using
-      (Common.matrixCoeff_eq_ite_of_basisState_smul (m := m) (annihilate_basisState_eq i n))
+  convert Common.matrixCoeff_eq_ite_of_basisState_smul (m := m) (annihilate_basisState_eq i n) using 1
+  congr 1
 
 /-- Creating a particle from the vacuum gives the corresponding one-particle basis state. -/
 @[simp]

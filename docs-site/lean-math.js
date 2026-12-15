@@ -151,7 +151,7 @@ export function leanPrettyToTex(source) {
   return /[\r\n]/u.test(source) ? "\\begin{gathered}" + tex + "\\end{gathered}" : tex;
 }
 
-const mathJaxReady = new Promise((resolve) => {
+export const mathJaxReady = new Promise((resolve) => {
   if (typeof document === "undefined") {
     resolve(false);
     return;

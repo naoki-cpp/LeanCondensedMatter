@@ -1,0 +1,1134 @@
+{
+  "tracks": {
+    "A": {
+      "name": "quantum theory",
+      "scope": "states, measurements, entropy, Gibbs theory"
+    },
+    "B": {
+      "name": "combinatorics",
+      "scope": "partitions, cumulants, connected structures"
+    },
+    "C": {
+      "name": "operator analysis",
+      "scope": "compact/spectral/trace/Hilbert–Schmidt tools"
+    },
+    "D": {
+      "name": "second quantization",
+      "scope": "Fock algebra, thermal states, Dyson and diagrams"
+    },
+    "E": {
+      "name": "transport/disorder",
+      "scope": "Kubo–Bastin/Středa, resolvents, disorder, Born/SCBA, models"
+    }
+  },
+  "statuses": {
+    "idea": "No stable statement yet",
+    "stated": "Interface fixed but incomplete",
+    "proved": "Compiles without sorry"
+  },
+  "targets": [
+    {
+      "id": "R001",
+      "title": "Atomic orbitals, rotations and cubic crystal fields",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "QuantumTheory",
+        "Models",
+        "Crystal"
+      ],
+      "milestones": [
+        {
+          "status": "idea"
+        }
+      ],
+      "details": {
+        "label": "atomic orbitals",
+        "path": "docs/roadmaps/atomic-orbitals.md"
+      }
+    },
+    {
+      "id": "R002",
+      "title": "Minimal bounded axiomatic quantum theory",
+      "tracks": [
+        "A"
+      ],
+      "areas": [
+        "QuantumTheory"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "quantum-theory foundations",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory"
+      }
+    },
+    {
+      "id": "R003",
+      "title": "Exact finite-spin spectrum and algebraic Holstein–Primakoff/quadratic-magnon constructions",
+      "tracks": [
+        "A",
+        "C",
+        "D"
+      ],
+      "areas": [
+        "Models",
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "SW1–SW3"
+        }
+      ],
+      "details": {
+        "label": "spin waves",
+        "path": "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "R004",
+      "title": "Free-magnon interactions, macroscopic magnetic response, and dipolar-exchange film modes",
+      "tracks": [
+        "A",
+        "C",
+        "D"
+      ],
+      "areas": [
+        "Models",
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "idea",
+          "scope": "SW4–SW6"
+        }
+      ],
+      "details": {
+        "label": "spin waves",
+        "path": "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria"
+      }
+    },
+    {
+      "id": "R005",
+      "title": "Canonical density operators and expectations",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "QuantumTheory"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "architecture",
+        "path": "docs/architecture/quantum-density-theory.md"
+      }
+    },
+    {
+      "id": "R006",
+      "title": "Canonical purity, bounds, pure-state value, and finite-dimensional trace formula",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "QuantumTheory"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "quantum-theory foundations",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#density-operators-physical-pure-states-expectations-and-purity"
+      }
+    },
+    {
+      "id": "R007",
+      "title": "Maximal-purity rank-one characterization",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "QuantumTheory"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "quantum-theory foundations",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#density-operators-physical-pure-states-expectations-and-purity"
+      }
+    },
+    {
+      "id": "R008",
+      "title": "Discrete and general measurable POVMs, Born measures and bounded spectral PVMs",
+      "tracks": [
+        "A"
+      ],
+      "areas": [
+        "QuantumTheory",
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Countable singleton normalization and PMF; general measurable Born measure; bounded spectral PVM"
+        },
+        {
+          "status": "idea",
+          "scope": "Measurement instruments, state updates and unbounded spectral resolutions"
+        }
+      ],
+      "details": {
+        "label": "quantum-theory foundations",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#discrete-povms-and-born-probabilities"
+      }
+    },
+    {
+      "id": "R009",
+      "title": "Von Neumann entropy with finite-dimensional specialization",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "QuantumTheory"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "quantum-theory foundations",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#von-neumann-entropy"
+      }
+    },
+    {
+      "id": "R010",
+      "title": "Finite free-fermion Gibbs entropy and Fermi–Dirac binary decomposition",
+      "tracks": [
+        "A",
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "worked example",
+        "path": "docs/examples/free-fermion-entropy.md"
+      }
+    },
+    {
+      "id": "R011",
+      "title": "Bounded Gibbs state, free-energy bound, Gibbs entropy identity, and minimizer uniqueness",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "QuantumTheory"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "in finite dimension"
+        }
+      ],
+      "details": {
+        "label": "quantum-theory foundations",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#gibbs-states-and-helmholtz-free-energy"
+      }
+    },
+    {
+      "id": "R012",
+      "title": "Infinite-dimensional pure-point Gibbs density under Boltzmann summability",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "QuantumTheory"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "quantum-theory foundations",
+        "path": "docs/roadmaps/quantum-theory-foundations.md#gibbs-states-and-helmholtz-free-energy"
+      }
+    },
+    {
+      "id": "R013",
+      "title": "Domain-aware heat operators and Gibbs theory for general unbounded Hamiltonians",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "QuantumTheory",
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "idea",
+          "scope": "Construct the heat operator and establish trace-class normalization under explicit hypotheses; do not assume a normal Gibbs state for continuous spectrum"
+        }
+      ],
+      "details": {
+        "label": "operator analysis",
+        "path": "docs/roadmaps/operator-algebra.md"
+      }
+    },
+    {
+      "id": "R014",
+      "title": "Partition-lattice refinement and Möbius factorization",
+      "tracks": [
+        "B"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "combinatorics",
+        "path": "docs/roadmaps/combinatorics.md#partition-lattice-möbius-theory"
+      }
+    },
+    {
+      "id": "R015",
+      "title": "Explicit partition-lattice Möbius formula",
+      "tracks": [
+        "B"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "combinatorics",
+        "path": "docs/roadmaps/combinatorics.md#partition-lattice-möbius-theory"
+      }
+    },
+    {
+      "id": "R016",
+      "title": "Moment–cumulant inversion",
+      "tracks": [
+        "B"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "combinatorics",
+        "path": "docs/roadmaps/combinatorics.md#moment--cumulant-inversion"
+      }
+    },
+    {
+      "id": "R017",
+      "title": "Cumulants vanish across independence",
+      "tracks": [
+        "B"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "combinatorics",
+        "path": "docs/roadmaps/combinatorics.md#cumulants-and-independence"
+      }
+    },
+    {
+      "id": "R018",
+      "title": "Formal-log coefficient / finite-set cumulant bridge",
+      "tracks": [
+        "B"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "Math/RingTheory/PowerSeries/Cumulant.lean",
+        "path": "LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean"
+      }
+    },
+    {
+      "id": "R019",
+      "title": "Independent replica-method formal linked-cluster proof",
+      "tracks": [
+        "B",
+        "C",
+        "D"
+      ],
+      "areas": [
+        "Math",
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "linked-cluster theorem",
+        "path": "docs/roadmaps/linked-cluster-theorem.md#replica-method-proof-track"
+      }
+    },
+    {
+      "id": "R020",
+      "title": "Finite-mode fermionic arbitrary-external signed moments and connected source cumulants (formal Dyson series, 0 ≤ β, arbitrary real μ)",
+      "tracks": [
+        "B",
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "linked-cluster theorem",
+        "path": "docs/roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants"
+      }
+    },
+    {
+      "id": "R021",
+      "title": "Analytic higher-point generating-functional realization beyond formal Dyson series",
+      "tracks": [
+        "B",
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "idea"
+        }
+      ],
+      "details": {
+        "label": "linked-cluster theorem",
+        "path": "docs/roadmaps/linked-cluster-theorem.md#open-work"
+      }
+    },
+    {
+      "id": "R022",
+      "title": "Compact self-adjoint spectral decomposition",
+      "tracks": [
+        "C"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "operator analysis",
+        "path": "docs/roadmaps/operator-algebra.md#infinite-sums-and-spectral-analysis"
+      }
+    },
+    {
+      "id": "R023",
+      "title": "Spectral trace-class theory and trace identities",
+      "tracks": [
+        "C"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "operator analysis",
+        "path": "docs/roadmaps/operator-algebra.md#trace-class"
+      }
+    },
+    {
+      "id": "R024",
+      "title": "Hilbert–Schmidt basic, inner-product, and trace infrastructure",
+      "tracks": [
+        "C"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "operator analysis",
+        "path": "docs/roadmaps/operator-algebra.md#hilbert--schmidt-operators"
+      }
+    },
+    {
+      "id": "R025",
+      "title": "Countable diagonal infinite-dimensional Fredholm determinant",
+      "tracks": [
+        "C"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "Fredholm determinant roadmap",
+        "path": "docs/roadmaps/fredholm-determinant.md"
+      }
+    },
+    {
+      "id": "R026",
+      "title": "General non-self-adjoint trace-class ideal",
+      "tracks": [
+        "C"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Membership closure, left/right norm bounds, and trace cyclicity"
+        },
+        {
+          "status": "idea",
+          "scope": "Completeness"
+        }
+      ],
+      "details": {
+        "label": "operator analysis",
+        "path": "docs/roadmaps/operator-algebra.md#trace-class"
+      }
+    },
+    {
+      "id": "R027",
+      "title": "General Fredholm determinant",
+      "tracks": [
+        "C"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "idea"
+        }
+      ],
+      "details": {
+        "label": "Fredholm determinant roadmap",
+        "path": "docs/roadmaps/fredholm-determinant.md#requirements-for-a-general-fredholm-determinant"
+      }
+    },
+    {
+      "id": "R028",
+      "title": "Generic bounded Dyson–Volterra theory",
+      "tracks": [
+        "C",
+        "D"
+      ],
+      "areas": [
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "Math/Analysis/Dyson/",
+        "path": "LeanCondensedMatter/Math/Analysis/Dyson/"
+      }
+    },
+    {
+      "id": "R029",
+      "title": "Finite-volume Kubo–Bastin and regularized Středa response chain",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport",
+        "QuantumTheory"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "transport roadmap",
+        "path": "docs/roadmaps/transport.md#proved-clean-response-chain"
+      }
+    },
+    {
+      "id": "R030",
+      "title": "Exact finite-disorder averaged Green invertibility and canonical exact self-energy at nonzero broadening",
+      "tracks": [
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "transport roadmap",
+        "path": "docs/roadmaps/transport.md#proved-disorder-chain"
+      }
+    },
+    {
+      "id": "R031",
+      "title": "Physical conductivity bridge from response-level Středa data with explicit normalization and limits",
+      "tracks": [
+        "E"
+      ],
+      "areas": [
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Finite-volume causal conductivity normalization and representation-level Středa prefactors"
+        },
+        {
+          "status": "idea",
+          "scope": "Identify the regularized traced response with physical conductivity under justified spectral, normalization and limit hypotheses"
+        }
+      ],
+      "details": {
+        "label": "transport architecture",
+        "path": "docs/architecture/transport.md#resolvent-and-response-boundary"
+      }
+    },
+    {
+      "id": "R032",
+      "title": "Trace-per-unit-volume / thermodynamic-limit transport",
+      "tracks": [
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "idea"
+        }
+      ],
+      "details": {
+        "label": "transport roadmap",
+        "path": "docs/roadmaps/transport.md#open-targets"
+      }
+    },
+    {
+      "id": "R033",
+      "title": "Spin Hall response: Rashba model, proper current, disorder vertices, and inverse reciprocity",
+      "tracks": [
+        "E"
+      ],
+      "areas": [
+        "Transport",
+        "Models"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Finite Rashba momentum-grid response; real-space spin-displacement current, contact and fixed-positive-rate Lehmann conductivity"
+        },
+        {
+          "status": "idea",
+          "scope": "Exact nonzero model benchmark, local torque-divergence identification, microscopic disorder cancellation, model-specific inverse reciprocity and bulk/device limits"
+        }
+      ],
+      "details": {
+        "label": "spin Hall roadmap",
+        "path": "docs/roadmaps/spin-hall.md"
+      }
+    },
+    {
+      "id": "R034",
+      "title": "Orbital relaxation: orbital-to-band bridge, perturbative spin-1 benchmark, multipolar disorder crossover, then spin-orbit extension",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport",
+        "Models",
+        "Crystal"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Finite matrix and continuous angular-average identities"
+        },
+        {
+          "status": "proved",
+          "scope": "Finite quasistationary decay under a supplied kinetic closure"
+        },
+        {
+          "status": "idea",
+          "scope": "Crystal-to-band bridge, microscopic closure derivation, and multipolar crossover"
+        }
+      ],
+      "details": {
+        "label": "orbital relaxation roadmap",
+        "path": "docs/roadmaps/orbital-relaxation.md"
+      }
+    },
+    {
+      "id": "R035",
+      "title": "Generic algebraic second-quantization evolution and local-operator layer",
+      "tracks": [
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "second-quantization status",
+        "path": "docs/roadmaps/second-quantization-status.md"
+      }
+    },
+    {
+      "id": "R036",
+      "title": "Finite-mode fermionic thermal, Dyson, and partition-function linked-cluster line",
+      "tracks": [
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "linked cluster theorem",
+        "path": "docs/roadmaps/linked-cluster-theorem.md#formal-log-partition-theorem"
+      }
+    },
+    {
+      "id": "R037",
+      "title": "Finite-mode fermionic two-point linked-cluster theorem with external legs",
+      "tracks": [
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean",
+        "path": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean"
+      }
+    },
+    {
+      "id": "R038",
+      "title": "Finite-temperature Bloch–de Dominicis pairing recursion and finite Gibbs instance",
+      "tracks": [
+        "A",
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved"
+        }
+      ],
+      "details": {
+        "label": "thermal expectation architecture",
+        "path": "docs/roadmaps/thermal-expectation-architecture.md"
+      }
+    },
+    {
+      "id": "R039",
+      "title": "Bosonic algebraic CCR and thermal pairing identities",
+      "tracks": [
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "under stated summability/admissibility assumptions"
+        }
+      ],
+      "details": {
+        "label": "second-quantization status",
+        "path": "docs/roadmaps/second-quantization-status.md"
+      }
+    },
+    {
+      "id": "R040",
+      "title": "Completed free bosonic Fock/domain and Gibbs theory",
+      "tracks": [
+        "C",
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "for the domain-aware free operators and summable Gibbs weights; finite modes with β > 0 and strictly positive energies imply summability"
+        }
+      ],
+      "details": {
+        "label": "completed-space boundary",
+        "path": "docs/roadmaps/completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation"
+      }
+    },
+    {
+      "id": "R041",
+      "title": "Bosonic finite-order even-leg Dyson formal linked-cluster theorem",
+      "tracks": [
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Finite modes and label-dependent even widths with β(εᵢ − μ) > 0 for every mode; not an analytic interacting partition function"
+        }
+      ],
+      "details": {
+        "label": "second quantization",
+        "path": "docs/roadmaps/second-quantization.md#bosonic-line"
+      }
+    },
+    {
+      "id": "R042",
+      "title": "Completed fermionic free Fock/domain and thermal theory",
+      "tracks": [
+        "C",
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "under explicit boundedness, domain, and summability hypotheses"
+        }
+      ],
+      "details": {
+        "label": "completed-space boundary",
+        "path": "docs/roadmaps/completed-space-and-infinite-mode.md#completed-fermionic-representation"
+      }
+    },
+    {
+      "id": "R043",
+      "title": "Bosonic interacting analytic Dyson theory, completed interacting-Hamiltonian control, and thermodynamic limits",
+      "tracks": [
+        "C",
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "idea"
+        }
+      ],
+      "details": {
+        "label": "completed-space boundary",
+        "path": "docs/roadmaps/completed-space-and-infinite-mode.md#open-work"
+      }
+    },
+    {
+      "id": "R044",
+      "title": "Analytic higher time-ordered correlation functions from finite-mode Dyson insertions",
+      "tracks": [
+        "D"
+      ],
+      "areas": [
+        "SecondQuantization"
+      ],
+      "milestones": [
+        {
+          "status": "idea",
+          "scope": "Identify the formal coefficients with derivatives of analytic interacting operator correlations; source-functional realization is tracked in R021"
+        }
+      ],
+      "details": {
+        "label": "second quantization",
+        "path": "docs/roadmaps/second-quantization.md#research-directions"
+      }
+    },
+    {
+      "id": "R045",
+      "title": "Crystal symmetry, full translation lattices and crystallographic restriction",
+      "tracks": [
+        "A",
+        "C"
+      ],
+      "areas": [
+        "Crystal",
+        "Math"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Space-symmetry quotient by translations, faithful lattice representation and finite point group for full periodic configurations in finite dimension; planar element orders; Gram characterization and Gauss reduction"
+        },
+        {
+          "status": "idea",
+          "scope": "Complete planar and three-dimensional Bravais/space-group classification"
+        }
+      ],
+      "details": {
+        "label": "crystal architecture",
+        "path": "docs/adr/0017-crystal-from-atomic-configurations.md"
+      }
+    },
+    {
+      "id": "R046",
+      "title": "Reciprocal lattices and orbital Bloch decomposition",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Crystal",
+        "Math",
+        "Models"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Reciprocal membership and phase periodicity, full-lattice double reciprocity, finite-support Fourier intertwining and embedded entry shift"
+        },
+        {
+          "status": "idea",
+          "scope": "Unitary completed Fourier/direct-integral decomposition, Brillouin-cell geometry and embedded-matrix covariance"
+        }
+      ],
+      "details": {
+        "label": "orbital-to-band bridge",
+        "path": "docs/roadmaps/orbital-relaxation.md#missing-orbital-to-band-bridge"
+      }
+    },
+    {
+      "id": "R047",
+      "title": "Dissipative SCBA and retarded-advanced impurity ladder",
+      "tracks": [
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Unique dissipative SCBA for positive width and ‖C₂‖η⁻² < 1; centered fixed-regulator error; conditional invertible ladder and clean contraction bound"
+        },
+        {
+          "status": "idea",
+          "scope": "Beyond-contraction SCBA, general dressed ladder convergence and controlled continuum/disorder matching"
+        }
+      ],
+      "details": {
+        "label": "impurity vertex correction",
+        "path": "docs/roadmaps/impurity-vertex-correction.md"
+      }
+    },
+    {
+      "id": "R048",
+      "title": "Conserving charge vertex and diffuson/DC bridge",
+      "tracks": [
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Conditional bounded Ward identity for supplied SCBA solutions and invertible ladder; homogeneous insertion divergence with positive jump lower bound"
+        },
+        {
+          "status": "idea",
+          "scope": "Microscopic limiting family, finite-momentum diffusion pole, transport lifetime and full vertex-corrected conductivity"
+        }
+      ],
+      "details": {
+        "label": "conservation bridge",
+        "path": "docs/roadmaps/impurity-vertex-correction.md#conservation-bridge"
+      }
+    },
+    {
+      "id": "R049",
+      "title": "Scattering from finite-time transitions to the golden rule",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "QuantumTheory",
+        "Math",
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Bounded Dyson transition-weight weak-coupling coefficient, static sinc² kernel and scalar pole-width lifetime convention"
+        },
+        {
+          "status": "idea",
+          "scope": "Unit-mass spectral kernel, continuum long-time rate and on-shell self-energy bridge"
+        }
+      ],
+      "details": {
+        "label": "scattering theory",
+        "path": "docs/roadmaps/scattering-theory.md"
+      }
+    },
+    {
+      "id": "R050",
+      "title": "Continuum exchange-driven spin pumping and interface transport",
+      "tracks": [
+        "A",
+        "D",
+        "E"
+      ],
+      "areas": [
+        "Models",
+        "QuantumTheory",
+        "SecondQuantization",
+        "Transport"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Algebraic exchange and localized spin transport, bounded step potential and nonreal interface resolvent equation; separate regularized RA reduction and fixed-width thermal localization"
+        },
+        {
+          "status": "idea",
+          "scope": "Completed interacting dynamics, interface kernel and matching, transverse integration, microscopic metallic RA reduction and physical pumped current"
+        }
+      ],
+      "details": {
+        "label": "spin-pumping architecture",
+        "path": "docs/architecture/linear-response.md"
+      }
+    },
+    {
+      "id": "R051",
+      "title": "Periodic Bloch projector geometry and topological transport",
+      "tracks": [
+        "A",
+        "C",
+        "E"
+      ],
+      "areas": [
+        "Transport",
+        "Crystal",
+        "Models"
+      ],
+      "milestones": [
+        {
+          "status": "proved",
+          "scope": "Berry curvature periodicity for supplied smooth periodic orthogonal projectors and local rank-one curvature identity with supplied derivatives"
+        },
+        {
+          "status": "idea",
+          "scope": "Construct occupied projector from gapped Hamiltonian; Chern integrality and transport identification"
+        }
+      ],
+      "details": {
+        "label": "model checkpoints",
+        "path": "docs/roadmaps/transport.md#proved-model-specific-checkpoints"
+      }
+    }
+  ]
+}

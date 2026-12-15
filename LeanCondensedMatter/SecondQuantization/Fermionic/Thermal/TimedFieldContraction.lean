@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
@@ -20,22 +21,16 @@ namespace Fermionic
 open Combinatorics
 open Common
 
-/-- The real Fermi–Dirac occupation of a single mode. -/
-noncomputable def fermiDiracOccupation {Mode : Type*} (ε : Mode → ℝ) (β : ℝ) (i : Mode) : ℝ :=
-  (Real.exp (β * ε i) + 1)⁻¹
-
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- The finite Gibbs contraction of any two bare ladder fields follows directly from
-the statistics-independent two-point CAR/KMS identity. The exchange coefficient
-also covers the vanishing same-kind and unequal-mode contractions. -/
+the statistics-independent two-point CAR/KMS identity and common occupation kernel. -/
 theorem grandCanonicalFiniteGibbsExpectation_pair
     (ε : Mode → ℝ) (β μ : ℝ) (C D : Common.FieldLabel Mode) :
     Common.finiteGibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         ((bareExternalFieldOperator C).comp (bareExternalFieldOperator D)) =
-      Common.FieldLabel.exchangeValue .fermion C D /
-        (1 + Complex.exp (((C.energyShift (fun i => ε i - μ) * β : ℝ) : ℂ))) := by
+      Common.freeThermalPairValue .fermion (fun i => ε i - μ) β C D := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ =
       fermionEnergy ξ := by
@@ -58,50 +53,57 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
       Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)) ≠ 0 := by
     simpa only [neg_one_mul, sub_neg_eq_add] using
       Complex.one_add_exp_ofReal_ne_zero (C.energyShift ξ * β)
-  simpa only [neg_one_mul, sub_neg_eq_add, ξ, Module.End.mul_eq_comp] using
-    Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator
-      (fermionEnergy ξ) β (C.energyShift ξ) (-1)
-      (Common.FieldLabel.exchangeValue .fermion C D)
-      (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
-      (by simpa only [Module.End.one_eq_id] using hcomm) hne
+  have hp := Common.finiteGibbsExpectation_comp_eq_div_of_qCommutator
+    (fermionEnergy ξ) β (C.energyShift ξ) (-1)
+    (Common.FieldLabel.exchangeValue .fermion C D)
+    (bareExternalFieldOperator C) (bareExternalFieldOperator D) hC
+    (by simpa only [Module.End.one_eq_id] using hcomm) hne
+  simp only [neg_one_mul, sub_neg_eq_add, Module.End.mul_eq_comp] at hp
+  rw [hp]
+  have hk := Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .fermion ξ β
+    (by simp) C D
+  rw [← hk]
+  let q := Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ))
+  have hq : q ≠ 0 := Complex.exp_ne_zero _
+  have hden : 1 + q ≠ 0 := by
+    exact Complex.one_add_exp_ofReal_ne_zero _
+  have hki : C.kmsFactor ξ β = q⁻¹ := by
+    change C.kmsFactor ξ β = (Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)))⁻¹
+    rw [← Complex.exp_neg]
+    cases C <;>
+      simp only [Common.FieldLabel.kmsFactor, Common.FieldLabel.energyShift,
+        Complex.ofReal_mul, Complex.ofReal_neg] <;> congr 1 <;> ring
+  rw [hki]
+  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, sub_neg_eq_add]
+  change Common.FieldLabel.exchangeValue .fermion C D / (1 + q) =
+    q⁻¹ / (q⁻¹ + 1) * Common.FieldLabel.exchangeValue .fermion C D
+  have hdi : q⁻¹ + 1 ≠ 0 := by
+    intro he
+    have he' := congrArg (fun z : ℂ => z * q) he
+    simp only [add_mul, inv_mul_cancel₀ hq, one_mul, zero_mul] at he'
+    exact hden he'
+  field_simp [hq, hden, hdi]
 
-/-- The mixed annihilation-creation contraction in its conventional Fermi-factor form. -/
-theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
-    (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) :
-    Common.finiteGibbsExpectation
-        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
-        ((annihilate i).comp (create j)) =
-      if i = j then
-        Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) /
-          (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)
-      else 0 := by
-  have h := grandCanonicalFiniteGibbsExpectation_pair ε β μ
-    (.annihilation i) (.creation j)
-  simp only [bareExternalFieldOperator, Common.FieldLabel.ladderOperator,
-    Common.FieldLabel.exchangeValue, Common.FieldLabel.energyShift] at h
-  rw [h]
-  by_cases hij : i = j
-  · simp only [ite_eq_left hij]
-    rw [show ((-(ε i - μ) * β : ℝ) : ℂ) =
-      -((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) by push_cast; ring, Complex.exp_neg]
-    field_simp [Complex.exp_ne_zero]
-  · simp [hij]
-
-/-- The mixed creation-annihilation contraction in its conventional Fermi-factor form. -/
+/-- The Fermi–Dirac occupation is the normalized grand-canonical mean of the mode
+number operator. The off-diagonal creation-annihilation mean vanishes. -/
 theorem grandCanonicalFiniteGibbsExpectation_create_comp_annihilate
     (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) :
     Common.finiteGibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         ((create j).comp (annihilate i)) =
-      if i = j then 1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1) else 0 := by
-  have h := grandCanonicalFiniteGibbsExpectation_pair ε β μ
-    (.creation j) (.annihilation i)
-  by_cases hij : i = j
-  · subst j
-    simpa [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
-      Complex.ofReal_mul, mul_comm, add_comm] using h
-  · simpa [bareExternalFieldOperator, Common.FieldLabel.exchangeValue,
-      hij, Ne.symm hij] using h
+      if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
+  simpa [bareExternalFieldOperator, Common.freeThermalPairValue, eq_comm] using
+    grandCanonicalFiniteGibbsExpectation_pair ε β μ (.creation j) (.annihilation i)
+
+/-- The reverse mean is the CAR complement of the same mode occupation. -/
+theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
+    (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) :
+    Common.finiteGibbsExpectation
+        (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
+        ((annihilate i).comp (create j)) =
+      if i = j then 1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
+  simpa [bareExternalFieldOperator, Common.freeThermalPairValue, sub_eq_add_neg] using
+    grandCanonicalFiniteGibbsExpectation_pair ε β μ (.annihilation i) (.creation j)
 
 /-- Grand-canonical two-point contraction with physical-time fields at ε and Gibbs weights
 at ε - μ. -/

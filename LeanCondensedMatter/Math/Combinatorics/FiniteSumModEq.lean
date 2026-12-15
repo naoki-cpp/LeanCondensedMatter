@@ -28,68 +28,37 @@ theorem finset_sum_offDiag_modEq_of_pair_add_modEq {α : Type*}
     Nat.ModEq n
       (∑ p ∈ s.offDiag, f p.1 p.2)
       (∑ p ∈ s.offDiag, g p.1 p.2) := by
-  classical
-  have hzero :
-      (∑ p ∈ s.offDiag,
-        ((f p.1 p.2 : ZMod n) - (g p.1 p.2 : ZMod n))) = 0 := by
-    refine Finset.sum_involution
-      (s := s.offDiag)
-      (f := fun p =>
-        ((f p.1 p.2 : ZMod n) - (g p.1 p.2 : ZMod n)))
-      (fun p _ => p.swap) ?_ ?_ ?_ ?_
-    · rintro ⟨a, b⟩ hp
-      simp only [Finset.mem_offDiag] at hp
-      have hz :
-          ((f a b + f b a : ℕ) : ZMod n) =
-            ((g a b + g b a : ℕ) : ZMod n) :=
-        (ZMod.natCast_eq_natCast_iff _ _ n).2
-          (hpair a hp.1 b hp.2.1 hp.2.2)
-      simp only [Prod.swap_prod_mk]
-      rw [sub_add_sub_comm, ← Nat.cast_add, ← Nat.cast_add, hz, sub_self]
-    · rintro ⟨a, b⟩ hp _
-      simp only [Finset.mem_offDiag] at hp
-      intro hswap
-      apply hp.2.2
-      exact (congrArg Prod.fst hswap).symm
-    · rintro ⟨a, b⟩ hp
-      simp only [Finset.mem_offDiag] at hp ⊢
-      exact ⟨hp.2.1, hp.1, hp.2.2.symm⟩
-    · rintro ⟨a, b⟩ hp
-      rfl
-  apply (ZMod.natCast_eq_natCast_iff _ _ n).1
-  have hsum :
-      (∑ p ∈ s.offDiag, (f p.1 p.2 : ZMod n)) =
-        ∑ p ∈ s.offDiag, (g p.1 p.2 : ZMod n) := by
-    rw [Finset.sum_sub_distrib] at hzero
-    exact sub_eq_zero.mp hzero
-  simpa only [Nat.cast_sum] using hsum
+  rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_sum, Nat.cast_sum, ← sub_eq_zero,
+    ← Finset.sum_sub_distrib]
+  refine Finset.sum_involution (fun p _ => p.swap) ?_ ?_ ?_ (fun _ _ => rfl)
+  · rintro ⟨a, b⟩ hp
+    obtain ⟨ha, hb, hne⟩ := Finset.mem_offDiag.mp hp
+    rw [sub_add_sub_comm, sub_eq_zero, ← Nat.cast_add, ← Nat.cast_add,
+      ZMod.natCast_eq_natCast_iff]
+    exact hpair a ha b hb hne
+  · exact fun _ hp _ h => (Finset.mem_offDiag.mp hp).2.2 (congrArg Prod.snd h)
+  · intro p hp
+    obtain ⟨ha, hb, hne⟩ := Finset.mem_offDiag.mp hp
+    exact Finset.mem_offDiag.mpr ⟨hb, ha, hne.symm⟩
 
-/-- An ordering selects one representative from each unordered pair in an off-diagonal sum.
-
-If the combined contribution of each pair agrees modulo `n` with `g a b`, then the sum of `f` over
-all ordered distinct pairs agrees with the sum of `g` in the orientation selected by an injective
-order. -/
+/-- An injective order selects one representative from each unordered off-diagonal pair.
+Only the selected orientation must match the combined contribution modulo `n`; the
+value of `g` in the reverse orientation is unrestricted. -/
 theorem finset_sum_offDiag_modEq_of_pair_add_modEq_of_order {α β : Type*}
     [LinearOrder β] (n : ℕ) (s : Finset α) (order : α → β) (horder : Set.InjOn order s)
     (f g : α → α → ℕ)
-    (hpair : ∀ a ∈ s, ∀ b ∈ s, a ≠ b → Nat.ModEq n (f a b + f b a) (g a b)) :
+    (hpair : ∀ a ∈ s, ∀ b ∈ s, order a < order b →
+      Nat.ModEq n (f a b + f b a) (g a b)) :
     Nat.ModEq n
       (∑ p ∈ s.offDiag, f p.1 p.2)
       (∑ p ∈ s.offDiag, if order p.1 < order p.2 then g p.1 p.2 else 0) := by
-  classical
   apply finset_sum_offDiag_modEq_of_pair_add_modEq n s f
     (fun a b => if order a < order b then g a b else 0)
   intro a ha b hb hab
-  by_cases hlt : order a < order b
-  · have hnlt : ¬ order b < order a := asymm hlt
-    simpa [hlt, hnlt] using hpair a ha b hb hab
-  · have hne : order a ≠ order b := fun h => hab (horder ha hb h)
-    have hrev : order b < order a := by
-      rcases lt_trichotomy (order a) (order b) with h | h | h
-      · exact absurd h hlt
-      · exact absurd h hne
-      · exact h
-    simpa [hlt, hrev, add_comm] using hpair b hb a ha hab.symm
+  have hne : order a ≠ order b := fun h => hab (horder ha hb h)
+  rcases lt_or_gt_of_ne hne with h | h
+  · simpa [h, asymm h] using hpair a ha b hb h
+  · simpa [h, asymm h, add_comm] using hpair b hb a ha h
 
 /-- A finite double sum splits exactly into its diagonal and ordered off-diagonal contributions. -/
 theorem finset_sum_sum_eq_sum_diag_add_sum_offDiag {α M : Type*} [AddCommMonoid M]
@@ -97,12 +66,7 @@ theorem finset_sum_sum_eq_sum_diag_add_sum_offDiag {α M : Type*} [AddCommMonoid
     (∑ a ∈ s, ∑ b ∈ s, f a b) =
       (∑ a ∈ s, f a a) + ∑ p ∈ s.offDiag, f p.1 p.2 := by
   classical
-  calc
-    (∑ a ∈ s, ∑ b ∈ s, f a b) =
-        (∑ p ∈ s.diag, f p.1 p.2) + ∑ p ∈ s.offDiag, f p.1 p.2 := by
-      rw [← Finset.sum_product' s s f]
-      rw [← Finset.sum_union (Finset.disjoint_diag_offDiag s)]
-      rw [Finset.diag_union_offDiag]
-    _ = _ := by rw [Finset.sum_diag]
+  rw [← Finset.sum_product' s s f, ← Finset.diag_union_offDiag,
+    Finset.sum_union (Finset.disjoint_diag_offDiag _), Finset.sum_diag]
 
 end Combinatorics

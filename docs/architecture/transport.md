@@ -90,7 +90,10 @@ same unnormalized channel response with its spectral resolvent representation.
 The existing generic occupation-resolved and common-energy response equalities then apply
 without any lattice, spin, charge or Fock-specific conductivity wrapper. Apply
 `finiteVolumeConductivityFromVectorPotential` to either side of a response equality.
-Setting the driving frequency to zero is not a zero-switching or DC limit.
+Setting the driving frequency to zero at positive switching is not a zero-switching or DC limit.
+The normalization is a totalized inverse: at `ω = η = 0` it is zero by Lean's inverse convention,
+not a physical DC conductivity. `finiteVolumeConductivityDenominator_ne_zero` requires
+`ω ≠ 0 ∨ η ≠ 0`.
 
 The main semantic boundaries are:
 
@@ -181,12 +184,15 @@ normalization. `Core.ConductivityTensor` is independent of either representation
 ## Response limits
 
 Response limit predicates belong to `LinearResponse.Frequency.LimitOrder`, independently of a spectral
-realization; finite sums use Mathlib's general filter-limit theorem. `Lehmann.Limits` owns transition-family
-nonresonance results; `Lehmann.Eigenbasis.Limits` combines the operator specialization and physical
-three-stage limits. Finite-window convergence is owned by `Frequency.InfiniteTime`. Zero switching
-rate is evaluation of the same transition `frequencyTerm` at rate zero, not a second scalar value.
-Positive-rate regulator removal, two-sided static limits, and observation-time-first order remain
-distinct explicit conditions.
+realization. At nonzero ℏ, `Lehmann.Limits` characterizes when both local orders of `ω → 0` and
+`η → 0⁺` yield the algebraic static value of a finite sum. All zero-gap terms share the denominator
+`η − iω`, so their weights must sum to zero, not necessarily vanish individually. Necessity uses
+the ordinary frequency neighborhood, which includes `ω = 0`. Gibbs occupations give termwise
+cancellation by the commutator weights in [Watzenböck et al., Eqs. (9)–(11)](https://arxiv.org/pdf/2112.02903#page=6).
+This criterion is not a statement about the connected Matsubara covariance.
+`Lehmann.Eigenbasis.Limits` proves the same equivalence for finite eigenbasis response after the
+observation-time limit at positive rate, using `Frequency.InfiniteTime`. Evaluating `frequencyTerm`
+at zero rate alone does not establish a boundary limit.
 
 ## Stationary channel response
 
@@ -206,11 +212,11 @@ either from explicit lag integrability or from a positive switching rate for bou
 The observation-time source value is factored out; real harmonic quadratures retain their own
 source-dependent contact factors.
 
-The common `ResponseChannel.ofDisplacement` directly packages the lifted symmetrized
+The common `ResponseChannel.ofDisplacement` uses `ConservationLaw.heisenbergDerivation` for both measured current and explicit source variation. It directly packages the lifted symmetrized
 displacement and the geometric source. For charge use the displacement `q • X`.
 `boundedChargeResponseData_eq_properCurrent` in the fermionic conductivity normalization module
 identifies all three bond-sum charge response fields with this specialization, including the mixed
-Peierls contact. The geometric current and mixed contact are defined by the single and double position commutators, with bond-sum identities for Peierls derivatives and covariance. Frequency, switching-rate
+Peierls contact. The geometric current is the bounded lift of `LinearMap.oneParticleDirectionalCurrent`, bilinear in the Hamiltonian and direction. The mixed contact composes the same map with the negative source current before lifting, giving the double position commutator. Bond-sum identities give Peierls derivatives and covariance. The one-particle algebraic source `peierlsDiagonalHamiltonian f ℏ q A` uses the exact link difference `(f y - f x) A`: it is diagonal conjugation by mutually inverse phases. For physical real `f`, `A`, `q` and nonzero real `ℏ`, the phases have unit modulus; the complex algebraic API does not impose those conditions. Exact differences telescope around closed paths and do not encode arbitrary magnetic link flux. A general non-exact lattice gauge field and the time-dependent scalar-potential term in a change of gauge require separate model/response arguments. The zero-source link derivative is the negative bond current, and the current derivative supplies the contact; do not infer a physical gauge-equivalence or DC theorem merely from these identities. Frequency, switching-rate
 and volume limits remain distinct; the finite stationary lag identity requires nonnegative
 observation time.
 
@@ -229,14 +235,20 @@ current before applying the fermionic one-body lift, which is not multiplicative
 For interface transport the regional or bond flux must be identified separately;
 a supplied velocity vertex alone does not imply a local source-free balance.
 
-The primary source-free flux is the total localized evolution on differential tests
-when the source factors through them (`FluxBalanceLaw.absorbSource`).
+The source-free intrinsic balance uses the total localized evolution on differential tests
+when the source factors through them (`FluxBalanceLaw.absorbSource`). For any test in the kernel
+of `d`, the evolution equals the source (`evolution_eq_source_of_differential_eq_zero`);
+source absorption therefore requires the source to vanish on these tests. This constructs no
+extension to all one-forms and no local current density. `FluxBalanceLaw.totalCurrentRepresentation`
+combines separately supplied differential transport and source representations. A chosen density
+representation additionally requires a model-specific bilinear pairing; uniqueness requires
+injectivity of the paired differential-test map.
 `QuantumTheory.ConservationLaw.dipoleDerivative_eq_current` identifies the dipole
 derivative with the evaluation of a differential representation of that evolution.
 The general `dipoleDerivative_eq_transport_add_sourceMoment` names the two terms
 by their role in the symmetric-product Heisenberg derivative. The source moment
 is the torque dipole when the transported observable is angular momentum.
-`properCurrentConductivity_eq_add` carries both terms, including contact variations,
+`properCurrentConductivity_eq_transport_add_sourceMoment` carries both terms, including contact variations,
 through any matching complex Lie realization at positive switching rate. Neither
 identity alone establishes an origin-independent or locally conserved current.
 `dipoleDerivative_add_smul_one` makes the origin dependence explicit: shifting
@@ -256,25 +268,36 @@ The abstract factorization in `FluxBalanceLaw.absorbSource` does not by itself
 supply those continuum boundary conditions.
 
 `QuantumTheory.LinearResponse.Response.CorrectedCurrent`
-owns `fluxRetardedResponse` and the corrected-current response laws for an arbitrary linear realization
-into bounded observables. The bounded fermionic one-body lift is one instance of this realization;
-the laws only identify the current on exact differentials, not arbitrary global currents.
+separates the proper-current response from the localized flux response.
+The latter applies `fluxRetardedResponse` to exact differentials. Its correction
+`[v,[N(df),m]]/4` is a change in symmetrization order, not the torque dipole
+`{X,δ_H(m)}/2` of [Go et al., Eqs. (1), (3)–(5)](https://arxiv.org/abs/2407.00517).
+Both retarded-response identities allow an arbitrary linear realization into bounded operators;
+that linear map need not preserve products, commutators, or self-adjointness. A physical observable
+interpretation requires the corresponding reality/self-adjointness conditions separately.
+The nested-flux identity fixes the representation only on exact differentials: the theorem
+`exists_current_eq_symmetrized_add_correction_add_invisible` permits an additional linear map
+`K` with `K.comp d = 0`. Commuting localizers eliminate the nesting correction, not the torque
+source or this extension ambiguity.
 
 The finite-dimensional Gibbs covariance theorem
 `finiteTimeGibbsConductivity_linearMixing` derives dynamical and state invariance
 from Hamiltonian invariance under a unitary conjugation, and derives finite-time
 integrability for nonnegative observation time. Its lattice specialization
 `finiteTimeCrystalConductivity_pointGroup` supplies the microscopic operator
-covariance from a hopping-preserving configuration symmetry. For a planar
-quarter-turn, apply `ConductivityTensor.isQuarterTurnInvariant_iff_isPlanarIsotropic`
-to the resulting tensor constraint. A proper rotation does not forbid Hall response.
+covariance from a hopping-preserving configuration symmetry. For a planar rotation
+with nonzero sine, `ConductivityTensor.planarRotationInvariant_iff_isPlanarIsotropic`
+identifies that constraint with equal longitudinal and opposite off-diagonal
+components. This covers three-, four- and sixfold rotations. A half-turn alone
+imposes no constraint, and no proper rotation excludes Hall response.
 
 ## Static response and regularization boundary
 
 `FiniteConductivityTable.finiteConductivityTableValue_eq_subtractedLehmann` proves the
 exact finite spectral subtraction at positive switching rate. The normalized physical
 channel theorem in `FiniteConductivityTable.Eigenbasis` uses the existing Lehmann response
-and its actual contact. Occupations must agree within degenerate eigenspaces. The static
+and its actual contact. This subtraction assumes equal occupations within degenerate
+eigenspaces, a stronger condition than cancellation of the total zero-gap weight. The static
 residual is `χ(0,0) + ⟨C⟩`, where the zero-rate value is the algebraic Lehmann evaluation,
 not an unsubtracted time integral. The conventional subtracted Kubo–Greenwood term has
 one unshifted energy gap and one shifted gap. A static contact cancellation requires
@@ -342,15 +365,19 @@ for centered disorder. The retarded/advanced labels specify the regulator and ad
 the Green and self-energy spectral-sign conditions are equivalent but not automatic.
 The exact bounded resolvent has the time-evolution representation in `Transport.Resolvent.Basic`;
 at fixed positive broadening a contractive second-moment update constructs a dissipative SCBA
-solution from zero self-energy. For centered disorder the difference from the exact averaged
-resolvent is bounded by its cubic Born remainder and a fourth-order term. No global
-Stieltjes-transform representation or zero-broadening limit is proved for SCBA. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
+solution under `‖C₂‖ η⁻² < 1`. For centered disorder and a supplied SCBA Green operator
+with the appropriate dissipativity sign, `norm_averagedGreen_sub_green_le_of_centered`
+bounds the difference from the exact averaged resolvent by its cubic Born remainder and a
+fourth-order term. The estimate is not uniform as the regulator tends to zero. No global
+Stieltjes-transform representation or unconditional zero-broadening limit is proved for SCBA. `Disorder.Ladder` owns the RA kernel for supplied Green operators and the generic
 fixed-point/resummation algebra for bounded complex-linear endomorphisms. Conditional resummation
 and uniqueness use the canonical `IsUnit (1 - L)` hypothesis on the space where the ladder is
 represented; no geometric-series convergence is assumed. Concrete invariant subspaces, such as the
 massive-Dirac in-plane Pauli coefficient space, may therefore use the same resummation theorem after
 proving their restricted shift is a unit. The disorder layer does not expose separate inverse-data,
-one-rung, or residual routing APIs and does not assume a Ward identity.
+one-rung, or residual routing APIs. The separate `Disorder.Ward` layer proves conditional
+charge-vertex consistency and a homogeneous charge-insertion norm divergence along supplied
+SCBA families; see the [conservation bridge](../roadmaps/impurity-vertex-correction.md#conservation-bridge). Neither result supplies a momentum-dependent diffuson or DC conductivity.
 
 ## Model-independent scattering foundations
 
@@ -372,10 +399,12 @@ The remaining steps are recorded in [the scattering-theory roadmap](../roadmaps/
 
 ## Scalar-impurity T-matrix ownership
 
-MassiveDirac.Disorder.TMatrix.ScalarImpurity owns the scalar-impurity parameters, unit-guarded
-T-matrix and self-energy algebra, and the quadratic small-strength remainder for a supplied
-2×2 Green loop. The dimension-independent T-matrix norm bound lives in
-Transport.Disorder.TMatrix.
+`Transport.Disorder.TMatrix` owns the single-impurity scattering equation, norm bound and
+quadratic small-strength remainder at a fixed Green loop. In any complex algebra,
+`scalarImpuritySelfEnergy` uses the approximation `Σ_T = n_imp T` and
+separates the mean potential `n_imp v_imp I`, the quadratic term `n_imp v_imp² G` and the
+exact residual `n_imp v_imp² G² T`. This specializes [Onoda et al., Eqs. (12)–(13)](https://arxiv.org/pdf/cond-mat/0605580#page=2)
+to a supplied loop, without solving the coupled Dyson equation (5).
 
 MassiveDirac.Disorder.TMatrix.BornDysonLoop owns the finite-cutoff Born-Dyson loop at the
 spatial origin, its zero-disorder clean-loop identity, and the Born self-energy coefficient
@@ -399,7 +428,10 @@ spectral broadening, signed charge/current convention, reduced Planck constant, 
 normalization explicit. `Model` owns only the clean Hamiltonian and velocity;
 `Green` owns the finite-response parameter bundle (using `Transport.Core.FiniteResponseParameters`),
 cutoff data, and finite-broadening scalar/operator resolvents; and `Response` owns
-charge-current vertices together with the finite conductivity calculation. The pointwise response consumes the
+charge-current vertices together with the finite conductivity calculation. The clean Hamiltonian's
+momentum-path derivative contracts velocity with the path tangent. Under the uniform substitution
+`p ↦ p − qA`, the negative derivative at zero potential is the same signed current vertex
+(`hasDerivAt_hamiltonianOperator_vectorPotential`). The pointwise response consumes the
 common finite-broadening Středa I kernel `RA - (RR + AA)/2` through these operators.
 `finiteBroadeningRadialKernel_eq_integral` identifies the radial kernel with the angular integral of
 this trace times the polar Jacobian. Mathlib’s sine and cosine integrals evaluate the real current

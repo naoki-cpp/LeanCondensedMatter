@@ -157,16 +157,9 @@ theorem kineticMomentumValue1D_gauge_transform
           (ψx + Complex.I *
             (gaugeConnectionCoefficientValue1D q ℏ gaugeDerivative : ℂ) * ψ)) =
       phase * kineticMomentumValue1D q ℏ vectorPotential ψ ψx := by
-  rw [kineticMomentumValue1D_eq_neg_I_hbar_mul_covariantDerivative
-      q ℏ (vectorPotential + gaugeDerivative) (phase * ψ)
-      (phase *
-        (ψx + Complex.I *
-          (gaugeConnectionCoefficientValue1D q ℏ gaugeDerivative : ℂ) * ψ)) hℏ]
-  rw [gaugeCovariantDerivativeValue1D_gauge_transform
-      q ℏ vectorPotential gaugeDerivative phase ψ ψx hℏ]
-  rw [kineticMomentumValue1D_eq_neg_I_hbar_mul_covariantDerivative
-      q ℏ vectorPotential ψ ψx hℏ]
-  ring
+  simp only [kineticMomentumValue1D_eq_neg_I_hbar_mul_covariantDerivative q ℏ _ _ _ hℏ,
+    gaugeCovariantDerivativeValue1D_gauge_transform q ℏ vectorPotential gaugeDerivative phase ψ ψx hℏ]
+  exact mul_left_comm _ _ _
 
 end
 end Continuum

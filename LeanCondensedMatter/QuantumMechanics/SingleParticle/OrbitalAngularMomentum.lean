@@ -126,11 +126,8 @@ noncomputable def inversePlanarRotation (angle : ℝ) (x : ℝ × ℝ) : ℝ × 
 theorem inversePlanarRotation_add (t s : ℝ) (x : ℝ × ℝ) :
     inversePlanarRotation (t + s) x =
       inversePlanarRotation t (inversePlanarRotation s x) := by
-  apply Prod.ext
-  · simp [inversePlanarRotation, Real.sin_add, Real.cos_add, smul_eq_mul]
-    ring
-  · simp [inversePlanarRotation, Real.sin_add, Real.cos_add, smul_eq_mul]
-    ring
+  apply Prod.ext <;>
+    simp [inversePlanarRotation, Real.sin_add, Real.cos_add, smul_eq_mul] <;> ring
 
 /-- Differentiate inverse rotations along an affine spatial line with a varying angle. -/
 private theorem inversePlanarRotation_affine_componentDerivatives
@@ -142,34 +139,19 @@ private theorem inversePlanarRotation_affine_componentDerivatives
     HasDerivAt (fun r : ℝ => (inversePlanarRotation (a r) (x + r • v)).2)
       (c * v.2 - s * v.1 + da * (-s * x.2 - c * x.1)) 0 := by
   dsimp only
-  have h1 : HasDerivAt (fun r : ℝ => x.1 + r * v.1) v.1 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.1).const_add x.1
-  have h2 : HasDerivAt (fun r : ℝ => x.2 + r * v.2) v.2 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const v.2).const_add x.2
+  have line (y w : ℝ) : HasDerivAt (fun r : ℝ => y + r * w) w 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const w).const_add y
+  have h1 := line x.1 v.1
+  have h2 := line x.2 v.2
   constructor
-  · convert (ha.cos.mul h1).add (ha.sin.mul h2) using 1
-    · funext r
-      simp [inversePlanarRotation, smul_eq_mul]
-      ring
-    · simp
-      ring
-  · convert (ha.cos.mul h2).sub (ha.sin.mul h1) using 1
-    · funext r
-      simp [inversePlanarRotation, smul_eq_mul, sub_eq_add_neg]
-      ring
-    · simp
-      ring
+  · convert (ha.cos.mul h1).add (ha.sin.mul h2) using 1 <;> try funext r
+    all_goals simp [inversePlanarRotation, smul_eq_mul]; ring
+  · convert (ha.cos.mul h2).sub (ha.sin.mul h1) using 1 <;> try funext r
+    all_goals simp [inversePlanarRotation, smul_eq_mul, sub_eq_add_neg]; ring
 
-/-- Infinitesimal inverse rotation of a point, allowing arbitrary real angular speed. -/
-private theorem hasDerivAt_inversePlanarRotation_zero (x : ℝ × ℝ) (speed : ℝ) :
-    HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x)
-      (speed • (x.2, -x.1)) 0 := by
-  have ht : HasDerivAt (fun t : ℝ => t * speed) speed 0 := by
-    simpa using (hasDerivAt_id (0 : ℝ)).mul_const speed
-  have h := inversePlanarRotation_affine_componentDerivatives x 0 ht
-  dsimp only at h
-  have hd := h.1.prodMk h.2
-  simpa [smul_eq_mul] using hd
+private theorem planarTangent_eq (x : ℝ × ℝ) :
+    (x.2, -x.1) = x.2 • ((1, 0) : ℝ × ℝ) - x.1 • ((0, 1) : ℝ × ℝ) := by
+  ext <;> simp
 
 /-- Pointwise derivative of the geometric pullback of a differentiable wavefunction.
 The angular speed can depend on position; this theorem concerns a fixed position. -/
@@ -181,7 +163,12 @@ theorem hasDerivAt_planarRotationPullback_zero {W : Type*}
       (speed • D (x.2, -x.1)) 0 := by
   have hbase : inversePlanarRotation (0 * speed) x = x := by
     simp [inversePlanarRotation]
-  have hpath := hasDerivAt_inversePlanarRotation_zero x speed
+  have ht : HasDerivAt (fun t : ℝ => t * speed) speed 0 := by
+    simpa using (hasDerivAt_id (0 : ℝ)).mul_const speed
+  have hpath : HasDerivAt (fun t : ℝ => inversePlanarRotation (t * speed) x)
+      (speed • (x.2, -x.1)) 0 := by
+    simpa [inversePlanarRotation, Pi.add_def] using
+      (ht.cos.smul_const x).add (ht.sin.smul_const (x.2, -x.1))
   rw [← D.map_smul]
   exact HasFDerivAt.comp_hasDerivAt_of_eq (𝕜 := ℝ) (F := ℝ × ℝ) (E := W)
     (l := ψ) (l' := D) (f := fun t : ℝ => inversePlanarRotation (t * speed) x)
@@ -204,13 +191,10 @@ theorem orbitalAngularMomentum_eq_rotationDerivative
   have hd : HasDerivAt (fun t : ℝ => evaluate ψ (inversePlanarRotation t x))
       (D (x.2, -x.1)) 0 := by
     simpa using hasDerivAt_planarRotationPullback_zero (evaluate ψ) x D hψ 1
-  have hv : (x.2, -x.1) =
-      x.2 • ((1, 0) : ℝ × ℝ) - x.1 • ((0, 1) : ℝ × ℝ) := by
-    ext <;> simp
   rw [hd.deriv]
   simp only [smul_eq_mul, orbitalAngularMomentum_apply, LinearMap.sub_apply, LinearMap.comp_apply,
     map_sub, Pi.sub_apply, hXu, hXv, hPu, hPv]
-  rw [hv, map_sub, map_smul, map_smul]
+  rw [planarTangent_eq x, map_sub, map_smul, map_smul]
   simp only [Complex.real_smul]
   ring
 
@@ -249,10 +233,7 @@ theorem localPlanarRotationJacobian_eq
   unfold localPlanarRotationJacobian
   dsimp only
   rw [h1.1.deriv, h1.2.deriv, h2.1.deriv, h2.2.deriv]
-  have hv : (x.2, -x.1) =
-      x.2 • ((1, 0) : ℝ × ℝ) - x.1 • ((0, 1) : ℝ × ℝ) := by
-    ext <;> simp
-  rw [hv, map_sub, map_smul, map_smul]
+  rw [planarTangent_eq x, map_sub, map_smul, map_smul]
   simp only [smul_eq_mul, mul_one, mul_zero, add_zero, zero_add, sub_zero, zero_sub]
   calc
     _ = (Real.sin (t * f x) ^ 2 + Real.cos (t * f x) ^ 2) *

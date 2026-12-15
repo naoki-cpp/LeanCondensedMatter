@@ -1,6 +1,8 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.BlochDeDominicis
-import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteCompletedGibbsCompatibility
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.GibbsExpectation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 
 set_option linter.style.header false
@@ -11,7 +13,8 @@ set_option linter.style.header false
 Finite sums of completed creation-annihilation bilinears are bounded even when the mode type is
 infinite. Their mean is stated through the general summability-aware completed Gibbs
 expectation; the proof uses the existing grand-canonical CAR/KMS two-point theorem.
-The finite second-quantization formula is transported from this same completed finite-sum mean.
+The finite second-quantization formula follows directly from the algebraic finite Gibbs
+number-operator mean, without passing through the completed-space expectation.
 
 The energies `ε` are diagonal in the specified mode basis. For the finite full-Fock
 state with grand-canonical energy `E - μ N`, the expectation of `dΓ(A)` is the sum
@@ -24,8 +27,6 @@ namespace SecondQuantization.Fermionic
 
 open scoped BigOperators
 open AlgebraicFock (finiteSecondQuantization finiteSecondQuantization_ofAlgebraic)
-
-attribute [local instance 100] LieRing.ofAssociativeRing
 
 noncomputable section
 
@@ -42,7 +43,7 @@ theorem grandCanonicalGibbsExpectation_sum_create_comp_annihilate
     Common.gibbsExpectation
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum
         (∑ i ∈ s, ∑ j ∈ s, a i j • (completedCreate i * completedAnnihilate j)) =
-      ∑ i ∈ s, a i i * (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)) := by
+      ∑ i ∈ s, a i i * (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
   classical
   change (Common.grandCanonicalGibbsDensityOperator
       (Config := Occupation Mode) ε β μ hsum).expectation _ = _
@@ -67,50 +68,21 @@ theorem finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantiz
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)).expectation
         (finiteSecondQuantization A) =
       ∑ i, ((Common.finiteHilbertOperatorAlgEquiv.symm A) (Finsupp.single i 1)) i *
-        (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)) := by
+        (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
   classical
-  let E := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
-  let hsum := QuantumTheory.eigenbasisGibbsSummable_of_finite E β
-  let ρ := QuantumTheory.eigenbasisGibbsDensityOperator
-    (Common.finiteHilbertBasis (Config := Occupation Mode)) E β hsum
-  let B := (Common.finiteHilbertOperatorAlgEquiv (Config := Mode)).symm A
-  change ρ.expectation (finiteSecondQuantization (Mode := Mode) A) =
-    ∑ i, (B (Finsupp.single i 1)) i *
-      (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1))
-  let D := (AlgebraicFock.finiteHilbertOperatorAlgEquiv (Mode := Mode)
-    (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))).toLinearMap.comp
-      (AlgebraicFock.dGammaLinear (Mode →₀ ℂ))
-  have hquant : finiteSecondQuantization A = D B := by
-    change finiteSecondQuantization A =
-      AlgebraicFock.finiteHilbertOperatorAlgEquiv Finsupp.basisSingleOne
-        (AlgebraicFock.dGamma (Mode →₀ ℂ) B)
-    rw [← finiteSecondQuantization_ofAlgebraic, AlgEquiv.apply_symm_apply]
-  rw [hquant]
-  have hB : B = ∑ i, ∑ j, (B (Finsupp.single j 1)) i • Finsupp.matrixUnit i j :=
-    Finsupp.eq_sum_matrixUnit B
-  have hunit (i j : Mode) :
-      ρ.expectation (D (Finsupp.matrixUnit i j)) =
-        Common.gibbsExpectation E β hsum
-          (completedCreate i * completedAnnihilate j) := by
-    change ρ.expectation
-      (Common.finiteHilbertOperatorAlgEquiv
-        (AlgebraicFock.occupationConjugate
-          (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
-          (AlgebraicFock.dGamma ((Mode →₀ ℂ)) (Finsupp.matrixUnit i j)))) = _
-    rw [AlgebraicFock.occupationConjugate_dGamma_matrixUnit]
-    change Common.finiteGibbsExpectation E β (create i * annihilate j) = _
-    exact Common.finiteGibbsExpectation_eq_completed_of_algebraicCore
-      (Config := Occupation Mode) E β
-      (create i * annihilate j) (completedCreate i * completedAnnihilate j)
-      (Common.completedProduct_comp_algebraicToCompleted_of_core
-        (create i) (annihilate j) (completedCreate i) (completedAnnihilate j)
-        (completedCreate_comp_algebraicToCompleted i)
-        (completedAnnihilate_comp_algebraicToCompleted j))
-  conv_lhs => rw [hB]
-  simp only [map_sum, map_smul, hunit]
-  simpa only [map_sum, map_smul] using
-    (grandCanonicalGibbsExpectation_sum_create_comp_annihilate
-      ε β μ hsum Finset.univ (fun i j => (B (Finsupp.single j 1)) i))
+  obtain ⟨B, rfl⟩ := Common.finiteHilbertOperatorAlgEquiv.surjective A
+  rw [finiteSecondQuantization_ofAlgebraic, AlgEquiv.symm_apply_apply]
+  change Common.finiteGibbsExpectation
+    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
+    (AlgebraicFock.occupationConjugate
+      (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
+      (AlgebraicFock.dGamma (Mode →₀ ℂ) B)) = _
+  rw [AlgebraicFock.occupationConjugate_dGamma_eq_sum]
+  have h := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ
+  unfold Common.finiteGibbsExpectation at h ⊢
+  simp only [map_sum, map_smul, Module.End.mul_eq_comp, h, smul_eq_mul, mul_ite,
+    mul_zero, Fintype.sum_ite_eq']
+  rfl
 
 end
 end SecondQuantization.Fermionic

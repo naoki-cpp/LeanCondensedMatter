@@ -1,7 +1,9 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import Mathlib.Data.Finsupp.Basic
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
 import Mathlib.LinearAlgebra.Finsupp.LSum
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
+import Mathlib.Logic.Function.Iterate
 
 set_option linter.style.header false
 
@@ -55,10 +57,8 @@ noncomputable local instance indexDecidableEq : DecidableEq ι := Classical.decE
 /-- Indices reachable from `n` after exactly `order` applications of the linear operator
 `V`, with possible cancellation deliberately ignored. -/
 noncomputable def reachableSupport
-    (V : (ι →₀ R) →ₗ[R] (ι →₀ R)) : ℕ → ι → Finset ι
-  | 0, n => {n}
-  | order + 1, n =>
-      (reachableSupport V order n).biUnion fun k => (V (Finsupp.single k 1)).support
+    (V : (ι →₀ R) →ₗ[R] (ι →₀ R)) (order : ℕ) (n : ι) : Finset ι :=
+  (fun S : Finset ι => S.biUnion fun k => (V (Finsupp.single k 1)).support)^[order] {n}
 
 /-- If the matrix columns of `A` are supported in the corresponding columns of `B`,
 applying `A` advances the support bound for `B` by one step. -/
@@ -71,7 +71,7 @@ theorem support_apply_subset_reachableSupport_succ
   intro m hm
   obtain ⟨k, hk, hne⟩ := exists_mem_support_of_apply_ne_zero A x
     (Finsupp.mem_support_iff.mp hm)
-  rw [reachableSupport, Finset.mem_biUnion]
+  rw [reachableSupport, Function.iterate_succ_apply', Finset.mem_biUnion]
   exact ⟨k, hx hk, hAB k (Finsupp.mem_support_iff.mpr hne)⟩
 
 end
@@ -102,8 +102,7 @@ theorem CarriesShift.map [AddCommMonoid H]
 /-- The zero map carries every shift. -/
 theorem CarriesShift.zero (grading : Config → G) (q : G) :
     CarriesShift grading (0 : (Config →₀ R) →ₗ[R] (Config →₀ R)) q := by
-  intro m n hmn
-  simp at hmn
+  simp [CarriesShift]
 
 /-- Maps with the same shift are closed under addition. -/
 theorem CarriesShift.add (hA : CarriesShift grading A q) (hB : CarriesShift grading B q) :
@@ -117,10 +116,7 @@ theorem CarriesShift.add (hA : CarriesShift grading A q) (hB : CarriesShift grad
 theorem CarriesShift.smul (hA : CarriesShift grading A q) (c : R) :
     CarriesShift grading (c • A) q := by
   intro m n hmn
-  apply hA m n
-  intro h
-  apply hmn
-  simp [h]
+  exact hA m n fun h => hmn (by simp [h])
 
 /-- Finite sums of maps with a common shift retain that shift. -/
 theorem CarriesShift.sum (s : Finset ι)
@@ -152,20 +148,47 @@ theorem CarriesShift.of_single_smul {target : Config → Config} {coeff : Config
 theorem CarriesShift.comp (hA : CarriesShift grading A qA) (hB : CarriesShift grading B qB) :
     CarriesShift grading (A.comp B) (qA + qB) := by
   intro m n hmn
-  change A (B (Finsupp.single n 1)) m ≠ 0 at hmn
-  obtain ⟨k, hk, hAk⟩ := exists_mem_support_of_apply_ne_zero A
-    (B (Finsupp.single n 1)) hmn
-  calc
-    grading m = grading k + qA := hA m k hAk
-    _ = (grading n + qB) + qA := by rw [hB k n (Finsupp.mem_support_iff.mp hk)]
-    _ = grading n + (qA + qB) := by ac_rfl
+  obtain ⟨k, hk, hAk⟩ := exists_mem_support_of_apply_ne_zero A (B (Finsupp.single n 1)) hmn
+  rw [hA m k hAk, hB k n (Finsupp.mem_support_iff.mp hk), add_assoc, add_comm qB]
 
 /-- A nonzero shift forces every diagonal coordinate to vanish. -/
 theorem CarriesShift.diagonal_eq_zero [IsLeftCancelAdd G] (hA : CarriesShift grading A q)
     (hq : q ≠ 0) (n : Config) : A (Finsupp.single n 1) n = 0 := by
   by_contra h
-  have hshift := hA n n h
-  have hEq : grading n + q = grading n + 0 := by simpa using hshift.symm
-  exact hq (add_left_cancel hEq)
+  exact hq (add_left_cancel ((hA n n h).symm.trans (add_zero _).symm))
+
+/-! ## Diagonal commutators -/
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- A fixed scalar grading shift is equivalent to being an eigenoperator of the
+commutator with the corresponding diagonal endomorphism. No finiteness assumption
+on the coordinate index is required. -/
+theorem carriesShift_iff_lie_diagonalOperator {K : Type*} [Field K]
+    (d : Config → K) (A : (Config →₀ K) →ₗ[K] (Config →₀ K)) (q : K) :
+    CarriesShift d A q ↔ ⁅diagonalOperator d, A⁆ = q • A := by
+  classical
+  have hentry (m n : Config) :
+      ⁅diagonalOperator d, A⁆ (Finsupp.single n 1) m =
+        (d m - d n) * A (Finsupp.single n 1) m := by
+    rw [← lie_skew, LinearMap.neg_apply, Finsupp.neg_apply,
+      lie_diagonalOperator_single_apply, ← neg_mul, neg_sub]
+  constructor
+  · intro h
+    apply Finsupp.basisSingleOne.ext
+    intro n
+    simp only [Finsupp.coe_basisSingleOne]
+    apply Finsupp.ext
+    intro m
+    rw [hentry, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+    by_cases hm : A (Finsupp.single n 1) m = 0
+    · simp [hm]
+    · rw [h m n hm]
+      simp
+  · intro h m n hm
+    have he := congrArg (fun T : (Config →₀ K) →ₗ[K] (Config →₀ K) =>
+      T (Finsupp.single n 1) m) h
+    rw [hentry, LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] at he
+    exact (sub_eq_iff_eq_add.mp (mul_right_cancel₀ hm he)).trans (add_comm _ _)
 
 end Finsupp

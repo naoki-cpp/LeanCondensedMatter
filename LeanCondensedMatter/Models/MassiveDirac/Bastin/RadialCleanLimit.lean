@@ -5,7 +5,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Tactic.FieldSimp
 
@@ -91,34 +90,18 @@ private theorem stronglyMeasurable_radialInterbandPoleIntegrand
         (Lorentzian.spectralKernel z.2 broadening : ℂ) *
           targetCenteredInterbandSpectatorCurrentFactor
             band e v m z.1 0 (z.2, broadening)) := by
-  have hfun :
-      (fun z : ℝ × ℝ =>
-        (Lorentzian.spectralKernel z.2 broadening : ℂ) *
-          targetCenteredInterbandSpectatorCurrentFactor
-            band e v m z.1 0 (z.2, broadening)) =
-      (fun z : ℝ × ℝ =>
-        (Lorentzian.spectralKernel z.2 broadening : ℂ) *
-          (((((interbandEnergyGap band v m z.1 0 + z.2 : ℝ) : ℂ) +
-              (broadening : ℂ) * Complex.I)⁻¹) ^ 2 +
-            ((((interbandEnergyGap band v m z.1 0 + z.2 : ℝ) : ℂ) -
-              (broadening : ℂ) * Complex.I)⁻¹) ^ 2) *
-            radialInterbandCurrentAmplitude band e v m z.1) := by
-    funext z
-    rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
-      band e v m z.1 z.2 broadening
-      (ne_of_gt (energy_pos_of_mass_ne_zero v m z.1 0 hm))]
-    ring
-  rw [hfun]
+  simp_rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
+    band e v m _ _ broadening (ne_of_gt (energy_pos_of_mass_ne_zero v m _ 0 hm))]
   apply Measurable.stronglyMeasurable
   unfold Lorentzian.spectralKernel
     radialInterbandCurrentAmplitude interbandEnergyGap bandEnergy energy energySq
   measurability
 
-/-- For positive broadening the radial target-centered Bastin pair is strongly measurable as a
-function of radial momentum. -/
+/-- The radial target-centered Bastin pair is strongly measurable in radial momentum
+for every signed width. -/
 private theorem stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial
     (band : TwoBand) (e v m radius broadening : ℝ)
-    (hm : m ≠ 0) (hradiusPos : 0 < radius) (hbroadening : 0 < broadening) :
+    (hm : m ≠ 0) (hradiusPos : 0 < radius) :
     StronglyMeasurable
       (fun p : ℝ =>
         targetCenteredInterbandBastinPairIntegral
@@ -133,25 +116,10 @@ private theorem stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_rad
             ∂(volume.restrict (Set.Ioc (-radius) radius))) :=
     (stronglyMeasurable_radialInterbandPoleIntegrand
       band e v m broadening hm).integral_prod_right'
-  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral
-    band e v m _ 0 radius broadening hbroadening.ne']
+  simp_rw [targetCenteredInterbandBastinPairIntegral_eq_interbandBastinPoleIntegral]
   simpa only [interbandBastinPoleIntegral, interbandPoleRegularFactorIntegral,
     targetCenteredInterbandSpectatorCurrentFactor, intervalIntegral.integral_of_le hab] using
     hIntegral.const_mul (-2 * Complex.I : ℂ)
-
-/-- The real radial Bastin density is strongly measurable for positive broadening. -/
-private theorem stronglyMeasurable_radialInterbandBastinPairDensity
-    (band : TwoBand) (e v m radius broadening : ℝ)
-    (hm : m ≠ 0) (hradiusPos : 0 < radius) (hbroadening : 0 < broadening) :
-    StronglyMeasurable
-      (fun p : ℝ =>
-        radialInterbandBastinPairDensity
-          band e v m radius p broadening) := by
-  unfold radialInterbandBastinPairDensity
-  exact stronglyMeasurable_id.mul
-    (Complex.continuous_re.comp_stronglyMeasurable
-      (stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial
-        band e v m radius broadening hm hradiusPos hbroadening))
 
 /-- The explicit radial constant dominates the finite-broadening radial Bastin density pointwise on
 `0 ≤ p ≤ pMax`. -/
@@ -167,21 +135,9 @@ private theorem norm_radialInterbandBastinPairDensity_le_dominatingConstant
   have hre := Complex.abs_re_le_norm
     (targetCenteredInterbandBastinPairIntegral
       band e v m p 0 radius broadening)
-  have hre' :
-      |(targetCenteredInterbandBastinPairIntegral
-          band e v m p 0 radius broadening).re| ≤
-        radialInterbandBastinPairUniformBound e v m radius :=
-    hre.trans hpair
-  have hB := radialInterbandBastinPairUniformBound_nonneg e v m radius
   unfold radialInterbandBastinPairDensity radialInterbandBastinDominatingConstant
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hp.1]
-  calc
-    p * |(targetCenteredInterbandBastinPairIntegral
-        band e v m p 0 radius broadening).re| ≤
-      p * radialInterbandBastinPairUniformBound e v m radius :=
-        mul_le_mul_of_nonneg_left hre' hp.1
-    _ ≤ pMax * radialInterbandBastinPairUniformBound e v m radius :=
-      mul_le_mul_of_nonneg_right hp.2 hB
+  exact mul_le_mul hp.2 (hre.trans hpair) (abs_nonneg _) (hp.1.trans hp.2)
 
 /-- The model-specific nonzero-mass bounds discharge all hypotheses of finite-radial dominated
 convergence. Thus the finite-broadening radial momentum integral converges to the integral of the
@@ -199,9 +155,11 @@ theorem tendsto_finiteRadialInterbandBastinPairIntegral
   unfold finiteRadialInterbandBastinPairIntegral finiteRadialCleanInterbandBastinPairIntegral
   apply tendsto_integral_filter_of_dominated_convergence
     (fun _ : ℝ => radialInterbandBastinDominatingConstant e v m radius pMax)
-  · filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
-    exact (stronglyMeasurable_radialInterbandBastinPairDensity
-      band e v m radius broadening hm hradiusPos hbroadening).aestronglyMeasurable
+  · filter_upwards with broadening
+    have hpair := stronglyMeasurable_targetCenteredInterbandBastinPairIntegral_radial
+      band e v m radius broadening hm hradiusPos
+    exact (stronglyMeasurable_id.mul
+      (Complex.continuous_re.comp_stronglyMeasurable hpair)).aestronglyMeasurable
   · filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
     exact MeasureTheory.ae_restrict_of_forall_mem measurableSet_Icc (fun p hp =>
       norm_radialInterbandBastinPairDensity_le_dominatingConstant
@@ -266,18 +224,10 @@ theorem finiteRadialCleanInterbandBastinPairIntegral_eq_energyShell
     (continuous_radialEnergyDerivative v m hm).continuousOn
     (continuousOn_cleanInterbandBastinPairRadialEnergyDensity_image
       band e v m pMax hm)
-  rw [show
-    (∫ p in (0 : ℝ)..pMax,
-      cleanInterbandBastinPairRadialEnergyDensity band e m (energy v m p 0) *
-        radialEnergyDerivative v m p) =
-      ∫ ε in energy v m 0 0..energy v m pMax 0,
-        cleanInterbandBastinPairRadialEnergyDensity band e m ε by
-    simpa only [Function.comp_apply] using hsub]
-  unfold cleanInterbandBastinPairEnergyShellIntegral
   have hzero : energy v m 0 0 = |m| := by
     unfold energy energySq
     simp [Real.sqrt_sq_eq_abs]
-  rw [hzero]
+  simpa only [Function.comp_apply, hzero, cleanInterbandBastinPairEnergyShellIntegral] using hsub
 
 end
 

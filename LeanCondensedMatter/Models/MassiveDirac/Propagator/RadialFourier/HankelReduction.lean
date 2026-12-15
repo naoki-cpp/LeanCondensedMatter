@@ -95,36 +95,21 @@ def MassiveDiracUpperHalfPlaneHankelTransform (v : ℝ) : Prop :=
       massiveDiracRadialFourierUVCenter v radius center =
         massiveDiracRadialOutgoingHankelCandidate v radius center
 
-/-- A valid fixed-center Hankel-transform hypothesis necessarily has
-nonzero velocity, as required by the Fourier UV convergence theorem. -/
-theorem MassiveDiracUpperHalfPlaneHankelTransform.velocity_ne_zero
-    {v : ℝ} (h : MassiveDiracUpperHalfPlaneHankelTransform v) : v ≠ 0 :=
-  h.1
-
 /-- If the upper-half-plane Fourier–Hankel identity is established at
 positive radius, the result extends to *both signs* of every nonzero
 real radius by the already-proved Fourier parity. -/
 theorem massiveDiracRadialFourierUVCenter_eq_outgoing_of_upper
     (v c : ℝ) (center : ℂ)
-    (hv : v ≠ 0) (hc : c ≠ 0) (hupperCenter : 0 < center.im)
+    (hc : c ≠ 0) (hupperCenter : 0 < center.im)
     (hupper : MassiveDiracUpperHalfPlaneHankelTransform v) :
     massiveDiracRadialFourierUVCenter v c center =
       massiveDiracRadialOutgoingHankelCandidate v c center := by
-  by_cases hcpos : 0 ≤ c
-  · have hcstrict : 0 < c := lt_of_le_of_ne hcpos (Ne.symm hc)
-    exact hupper.2 c center hcstrict hupperCenter
-  · have hcneg : c < 0 := lt_of_not_ge hcpos
-    have hpositive : 0 < -c := neg_pos.mpr hcneg
-    have hreference := hupper.2 (-c) center hpositive hupperCenter
-    calc
-      massiveDiracRadialFourierUVCenter v c center =
-          massiveDiracRadialFourierUVCenter v (-c) center := by
-        exact (massiveDiracRadialFourierUVCenter_neg
-          v c center hv hc (ne_of_gt hupperCenter)).symm
-      _ = massiveDiracRadialOutgoingHankelCandidate v (-c) center :=
-        hreference
-      _ = massiveDiracRadialOutgoingHankelCandidate v c center :=
-        massiveDiracRadialOutgoingHankelCandidate_neg v c center
+  rcases lt_or_gt_of_ne hc with hneg | hpos
+  · have h := hupper.2 (-c) center (neg_pos.mpr hneg) hupperCenter
+    rw [massiveDiracRadialFourierUVCenter_neg v c center hupper.1 hc (ne_of_gt hupperCenter),
+      massiveDiracRadialOutgoingHankelCandidate_neg] at h
+    exact h
+  · exact hupper.2 c center hpos hupperCenter
 
 /-- The lower-half-plane fixed-center transform follows
 *without another contour integral*: Schwarz reflection of the exact
@@ -132,7 +117,7 @@ Fourier UV boundary turns the upper-plane expression into its
 lower-plane Schwarz reflection. -/
 theorem massiveDiracRadialFourierUVCenter_eq_lowerHalfPlane_of_upper
     (v c : ℝ) (center : ℂ)
-    (hv : v ≠ 0) (hc : c ≠ 0) (hlowerCenter : center.im < 0)
+    (hc : c ≠ 0) (hlowerCenter : center.im < 0)
     (hupper : MassiveDiracUpperHalfPlaneHankelTransform v) :
     massiveDiracRadialFourierUVCenter v c center =
       massiveDiracRadialLowerHalfPlaneHankelCandidate v c center := by
@@ -141,10 +126,10 @@ theorem massiveDiracRadialFourierUVCenter_eq_lowerHalfPlane_of_upper
     exact neg_pos.mpr hlowerCenter
   have hupperReflected :=
     massiveDiracRadialFourierUVCenter_eq_outgoing_of_upper
-      v c (conj center) hv hc hconjIm hupper
+      v c (conj center) hc hconjIm hupper
   have hreflection :=
     massiveDiracRadialFourierUVCenter_conj
-      v c (conj center) hv hc (ne_of_gt hconjIm)
+      v c (conj center) hupper.1 hc (ne_of_gt hconjIm)
   calc
     massiveDiracRadialFourierUVCenter v c center =
         conj (massiveDiracRadialFourierUVCenter v c (conj center)) := by
@@ -159,7 +144,7 @@ Both the lower branch and negative radius are reduced to already
 proved symmetries. -/
 theorem massiveDiracRadialFourierUVCenter_eq_halfPlaneHankel_of_upper
     (v c : ℝ) (center : ℂ)
-    (hv : v ≠ 0) (hc : c ≠ 0) (hcenter : center.im ≠ 0)
+    (hc : c ≠ 0) (hcenter : center.im ≠ 0)
     (hupper : MassiveDiracUpperHalfPlaneHankelTransform v) :
     massiveDiracRadialFourierUVCenter v c center =
       if 0 < center.im then
@@ -168,13 +153,11 @@ theorem massiveDiracRadialFourierUVCenter_eq_halfPlaneHankel_of_upper
   by_cases him : 0 < center.im
   · simpa [him] using
       (massiveDiracRadialFourierUVCenter_eq_outgoing_of_upper
-        v c center hv hc him hupper)
-  · have hlower : center.im < 0 := by
-      have hle : center.im ≤ 0 := le_of_not_gt him
-      exact lt_of_le_of_ne hle hcenter
+        v c center hc him hupper)
+  · have hlower : center.im < 0 := lt_of_le_of_ne (le_of_not_gt him) hcenter
     simpa [him] using
       (massiveDiracRadialFourierUVCenter_eq_lowerHalfPlane_of_upper
-        v c center hv hc hlower hupper)
+        v c center hc hlower hupper)
 
 /-- **Exact logical reduction:** the Fourier UV limit equals the half-plane
 Hankel expression for all nonreal centers and nonzero radii if and only
@@ -197,7 +180,7 @@ theorem massiveDiracRadialFourierUVCenter_halfPlaneHankel_iff_upper
     simpa [him] using hresult
   · intro h c center hc him
     exact massiveDiracRadialFourierUVCenter_eq_halfPlaneHankel_of_upper
-      v c center hv hc him h
+      v c center hc him h
 
 end
 

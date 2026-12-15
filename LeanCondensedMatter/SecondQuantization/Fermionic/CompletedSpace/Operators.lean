@@ -100,11 +100,7 @@ theorem completedCreate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi :
     completedCreate i (completedBasisState n) = 0 := by
   rw [completedCreate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
-  change fermionPhase i n •
-      Common.completedCoordinateProjection (fun m : Occupation Mode => i ∈ m)
-        (Common.completedBasisState (toggleOccupation i n)) = 0
-  rw [Common.completedCoordinateProjection_basisState]
-  simp [hi, removeOccupation]
+  simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, removeOccupation]
 
 @[simp]
 theorem completedCreate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
@@ -112,23 +108,14 @@ theorem completedCreate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (
       fermionPhase i n • completedBasisState (insertOccupation i n) := by
   rw [completedCreate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
-  change fermionPhase i n •
-      Common.completedCoordinateProjection (fun m : Occupation Mode => i ∈ m)
-        (Common.completedBasisState (toggleOccupation i n)) =
-    fermionPhase i n • Common.completedBasisState (insertOccupation i n)
-  rw [Common.completedCoordinateProjection_basisState]
-  simp [hi, insertOccupation]
+  simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, insertOccupation]
 
 @[simp]
 theorem completedAnnihilate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (hi : i ∉ n) :
     completedAnnihilate i (completedBasisState n) = 0 := by
   rw [completedAnnihilate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
-  change fermionPhase i n •
-      Common.completedCoordinateProjection (fun m : Occupation Mode => i ∉ m)
-        (Common.completedBasisState (toggleOccupation i n)) = 0
-  rw [Common.completedCoordinateProjection_basisState]
-  simp [hi, insertOccupation]
+  simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, insertOccupation]
 
 @[simp]
 theorem completedAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (hi : i ∈ n) :
@@ -136,12 +123,7 @@ theorem completedAnnihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (
       fermionPhase i n • completedBasisState (removeOccupation i n) := by
   rw [completedAnnihilate, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
     completedSignedToggle_basisState, map_smul]
-  change fermionPhase i n •
-      Common.completedCoordinateProjection (fun m : Occupation Mode => i ∉ m)
-        (Common.completedBasisState (toggleOccupation i n)) =
-    fermionPhase i n • Common.completedBasisState (removeOccupation i n)
-  rw [Common.completedCoordinateProjection_basisState]
-  simp [hi, removeOccupation]
+  simp [completedBasisState, Common.completedCoordinateProjection_basisState, hi, removeOccupation]
 
 /-! ## Compatibility with the algebraic core and adjoints -/
 
@@ -192,9 +174,7 @@ theorem star_completedCreate (i : Mode) : star (completedCreate i) = completedAn
         Common.matrixCoeff A p q := by
     have hq := congrArg (fun f : OccupationFock Mode →ₗ[ℂ] CompletedFockSpace Mode =>
       f (basisState q)) h
-    have hb : algebraicToCompleted (basisState q) = completedBasisState q := by
-      exact Common.algebraicToCompleted_basisState q
-    simp only [LinearMap.comp_apply, hb] at hq
+    simp only [LinearMap.comp_apply, algebraicToCompleted_basisState'] at hq
     change T (completedBasisState q) = algebraicToCompleted (A (basisState q)) at hq
     rw [hq, inner_completedBasisState_left]
     rfl

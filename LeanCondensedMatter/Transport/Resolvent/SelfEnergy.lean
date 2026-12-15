@@ -1,5 +1,4 @@
 import Mathlib.Algebra.Star.Basic
-import Mathlib.Tactic.NoncommRing
 
 set_option linter.style.header false
 
@@ -10,7 +9,8 @@ This module isolates the model-independent algebraic meaning of a self-energy fr
 Born, self-consistent Born, interaction, or disorder construction.
 
 At a fixed spectral parameter, `IsSelfEnergy G₀ G Σ` means that the dressed Green operator satisfies
-both noncommutative Dyson orientations
+both noncommutative Dyson orientations (Aoki et al., arXiv:1310.5329, §II.A.1.d, Eqs. (38)–(39);
+only the product order is used here, not contour convolution):
 
 ```text
 G = G₀ + G₀ Σ G,
@@ -28,27 +28,25 @@ approximation satisfies the exact Dyson relation.
 namespace QuantumTheory
 namespace Transport
 
-section
-
-variable {A : Type*} [Ring A]
+variable {A : Type*}
 
 /-- `selfEnergy` is a self-energy relating `freeGreen` and `dressedGreen` when both the left- and
 right-oriented Dyson relations hold. -/
-def IsSelfEnergy (freeGreen dressedGreen selfEnergy : A) : Prop :=
+def IsSelfEnergy [Add A] [Mul A] (freeGreen dressedGreen selfEnergy : A) : Prop :=
   dressedGreen = freeGreen + freeGreen * selfEnergy * dressedGreen ∧
     dressedGreen = freeGreen + dressedGreen * selfEnergy * freeGreen
 
 namespace IsSelfEnergy
 
 /-- The left-oriented Dyson equation carried by an abstract self-energy relation. -/
-theorem leftDyson
+theorem leftDyson [Add A] [Mul A]
     {freeGreen dressedGreen selfEnergy : A}
     (hself : IsSelfEnergy freeGreen dressedGreen selfEnergy) :
     dressedGreen = freeGreen + freeGreen * selfEnergy * dressedGreen :=
   hself.1
 
 /-- The right-oriented Dyson equation carried by an abstract self-energy relation. -/
-theorem rightDyson
+theorem rightDyson [Add A] [Mul A]
     {freeGreen dressedGreen selfEnergy : A}
     (hself : IsSelfEnergy freeGreen dressedGreen selfEnergy) :
     dressedGreen = freeGreen + dressedGreen * selfEnergy * freeGreen :=
@@ -56,20 +54,17 @@ theorem rightDyson
 
 /-- The two-sided Dyson self-energy relation is preserved by adjunction. The two Dyson orientations
 are exchanged because `star` reverses noncommutative multiplication order. -/
-theorem star_closed
-    [StarRing A]
+theorem star_closed [NonUnitalSemiring A] [StarRing A]
     {freeGreen dressedGreen selfEnergy : A}
     (hself : IsSelfEnergy freeGreen dressedGreen selfEnergy) :
     IsSelfEnergy (star freeGreen) (star dressedGreen) (star selfEnergy) := by
-  constructor
-  · have h := congrArg (fun x : A => star x) hself.rightDyson
-    simpa only [star_add, star_mul, star_star, mul_assoc] using h
-  · have h := congrArg (fun x : A => star x) hself.leftDyson
-    simpa only [star_add, star_mul, star_star, mul_assoc] using h
+  constructor <;> apply star_injective <;> simp only [star_add, star_mul, star_star, ← mul_assoc]
+  · exact hself.rightDyson
+  · exact hself.leftDyson
 
 /-- A Dyson self-energy follows from two-sided inverse equations for the free and dressed shifts
 together with `freeShift = dressedShift + selfEnergy`. -/
-theorem of_shift
+theorem of_shift [Semiring A]
     {freeGreen dressedGreen selfEnergy freeShift dressedShift : A}
     (hfreeGreenShift : freeGreen * freeShift = 1)
     (hfreeShiftGreen : freeShift * freeGreen = 1)
@@ -91,7 +86,7 @@ theorem of_shift
 
 /-- For two-sided inverses, the two-sided Dyson relation is equivalent to the inverse-difference
 definition of self-energy. -/
-theorem iff_eq_inverse_sub_inverse
+theorem iff_eq_inverse_sub_inverse [Ring A]
     {freeGreen dressedGreen selfEnergy freeInverse dressedInverse : A}
     (hfreeLeft : freeInverse * freeGreen = 1)
     (hfreeRight : freeGreen * freeInverse = 1)
@@ -99,21 +94,15 @@ theorem iff_eq_inverse_sub_inverse
     (hdressedRight : dressedGreen * dressedInverse = 1) :
     IsSelfEnergy freeGreen dressedGreen selfEnergy ↔
       selfEnergy = freeInverse - dressedInverse := by
+  rw [eq_sub_iff_add_eq']
   constructor
   · intro hself
     have h := congrArg (fun x : A => freeInverse * x * dressedInverse) hself.leftDyson
     simp only [mul_add, add_mul, ← mul_assoc, hfreeLeft, one_mul] at h
-    simp only [mul_assoc, hdressedRight, mul_one] at h
-    rw [h]
-    noncomm_ring
-  · intro hself
-    apply of_shift hfreeRight hfreeLeft hdressedLeft hdressedRight
-    rw [hself]
-    noncomm_ring
+    simpa only [mul_assoc, hdressedRight, mul_one] using h.symm
+  · exact fun h => of_shift hfreeRight hfreeLeft hdressedLeft hdressedRight h.symm
 
 end IsSelfEnergy
-
-end
 
 end Transport
 end QuantumTheory

@@ -99,14 +99,10 @@ theorem IsFormalAdjoint.abs_im_mul_norm_le_norm_sub_smul
 
 variable [CompleteSpace H]
 
-/-- Self-adjoint specialization of the nonreal-shift lower bound. -/
-private theorem isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul
-    (hA : IsSelfAdjoint A) (z : ℂ) (x : A.domain) :
-    |z.im| * ‖(x : H)‖ ≤ ‖A x - z • (x : H)‖ := by
-  have hadj : A.adjoint = A := LinearPMap.isSelfAdjoint_def.mp hA
-  have hformal : A.IsFormalAdjoint A := by
-    simpa only [hadj] using LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
-  exact hformal.abs_im_mul_norm_le_norm_sub_smul z x
+private theorem formalAdjoint_of_selfAdjoint (hA : IsSelfAdjoint A) : A.IsFormalAdjoint A := by
+  simpa only [LinearPMap.isSelfAdjoint_def.mp hA] using
+    LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
+
 
 /-- A nonreal shift of a self-adjoint operator has trivial kernel on its domain. -/
 private theorem isSelfAdjoint_sub_smul_eq_zero_iff
@@ -114,7 +110,7 @@ private theorem isSelfAdjoint_sub_smul_eq_zero_iff
     A x - z • (x : H) = 0 ↔ x = 0 := by
   constructor
   · intro hx
-    have hbound := isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul hA z x
+    have hbound := (formalAdjoint_of_selfAdjoint hA).abs_im_mul_norm_le_norm_sub_smul z x
     rw [hx, norm_zero] at hbound
     have himpos : 0 < |z.im| := abs_pos.mpr hz
     have hnorm : ‖(x : H)‖ = 0 := by nlinarith [norm_nonneg (x : H)]
@@ -153,7 +149,7 @@ private theorem isSelfAdjoint_shiftDomainMap_range_isClosed
     refine ⟨N, ?_⟩
     intro m hm n hn
     have hbound :=
-      isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul hA z (x m - x n)
+      (formalAdjoint_of_selfAdjoint hA).abs_im_mul_norm_le_norm_sub_smul z (x m - x n)
     have hshift : shiftDomainMap A z (x m - x n) = u m - u n := by
       rw [(shiftDomainMap A z).map_sub, hx m, hx n]
     have hbound' :
@@ -223,8 +219,7 @@ private theorem isSelfAdjoint_shiftDomainMap_range_orthogonal_eq_bot
   have hwdom : w ∈ A.domain := by
     simpa only [hadj] using hwadj
   let wdom : A.domain := ⟨w, hwdom⟩
-  have hformal : A.IsFormalAdjoint A := by
-    simpa only [hadj] using LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
+  have hformal := formalAdjoint_of_selfAdjoint hA
   have hAw : A wdom = star z • w := by
     apply hA.dense_domain.eq_of_inner_left ℂ
     intro v hv
@@ -277,7 +272,7 @@ private theorem nonrealShiftLinearEquiv_symm_norm_le
     ‖(nonrealShiftLinearEquiv A hA z hz).symm y‖ ≤ |z.im|⁻¹ * ‖y‖ := by
   let e := nonrealShiftLinearEquiv A hA z hz
   let x : A.domain := e.symm y
-  have hbound := isSelfAdjoint_abs_im_mul_norm_le_norm_sub_smul hA z x
+  have hbound := (formalAdjoint_of_selfAdjoint hA).abs_im_mul_norm_le_norm_sub_smul z x
   have hright : shiftDomainMap A z x = y := by
     exact e.apply_symm_apply y
   have hright' : z • (x : H) - A x = y := hright
@@ -376,11 +371,7 @@ theorem nonrealResolvent_apply_operator
   have h := nonrealResolvent_shift_apply A hA z hz x
   rw [(nonrealResolvent A hA z hz).map_sub,
     (nonrealResolvent A hA z hz).map_smul] at h
-  calc
-    nonrealResolvent A hA z hz (A x) =
-        z • nonrealResolvent A hA z hz (x : H) -
-          (z • nonrealResolvent A hA z hz (x : H) - nonrealResolvent A hA z hz (A x)) := by abel
-    _ = _ := by rw [h]
+  simpa only [sub_sub_cancel] using congrArg (z • nonrealResolvent A hA z hz (x : H) - ·) h
 
 /-- Pointwise resolvent identity for the convention `R(z) = (z-A)⁻¹`. -/
 theorem nonrealResolvent_sub_nonrealResolvent_apply
@@ -413,24 +404,11 @@ theorem nonrealResolvent_commute
   by_cases hzw : z = w
   · subst w
     rfl
-  · have h₁ := nonrealResolvent_sub_nonrealResolvent_apply A hA z w hz hw y
-    have h₂ := nonrealResolvent_sub_nonrealResolvent_apply A hA w z hw hz y
-    have hscaled :
-        (w - z) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
-          (w - z) • nonrealResolvent A hA w hw (nonrealResolvent A hA z hz y) := by
-      calc
-        (w - z) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
-            nonrealResolvent A hA z hz y - nonrealResolvent A hA w hw y := h₁.symm
-        _ = -(nonrealResolvent A hA w hw y - nonrealResolvent A hA z hz y) := by
-          module
-        _ = -((z - w) • nonrealResolvent A hA w hw
-              (nonrealResolvent A hA z hz y)) := by rw [h₂]
-        _ = (w - z) • nonrealResolvent A hA w hw
-              (nonrealResolvent A hA z hz y) := by
-          module
-    have hne : w - z ≠ 0 := sub_ne_zero.mpr (Ne.symm hzw)
-    have hcancel := congrArg (fun v : H => (w - z)⁻¹ • v) hscaled
-    simpa [smul_smul, hne] using hcancel
+  · apply smul_right_injective H (sub_ne_zero.mpr (Ne.symm hzw))
+    change (w - z) • nonrealResolvent A hA z hz (nonrealResolvent A hA w hw y) =
+      (w - z) • nonrealResolvent A hA w hw (nonrealResolvent A hA z hz y)
+    rw [← nonrealResolvent_sub_nonrealResolvent_apply, ← neg_sub z w, neg_smul,
+      ← nonrealResolvent_sub_nonrealResolvent_apply, neg_sub]
 
 private theorem star_im_ne_zero {z : ℂ} (hz : z.im ≠ 0) : (star z).im ≠ 0 := by
   simpa using neg_ne_zero.mpr hz
@@ -455,9 +433,7 @@ theorem nonrealResolvent_adjoint
   have hAu : A u = star z • (u : H) - x := by
     rw [← hu]
     abel
-  have hformal : A.IsFormalAdjoint A := by
-    have hadj : A.adjoint = A := LinearPMap.isSelfAdjoint_def.mp hA
-    simpa only [hadj] using LinearPMap.adjoint_isFormalAdjoint hA.dense_domain
+  have hformal := formalAdjoint_of_selfAdjoint hA
   change inner ℂ (u : H) y = inner ℂ x (v : H)
   calc
     inner ℂ (u : H) y = inner ℂ (u : H) (z • (v : H) - A v) := by rw [hv]
@@ -499,23 +475,11 @@ private theorem cayleyTransform_conj_comp
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0) :
     cayleyTransform A hA (star z) (star_im_ne_zero hz) *
         cayleyTransform A hA z hz = 1 := by
-  apply ContinuousLinearMap.ext
-  intro y
-  let u : A.domain := nonrealShiftInverseDomain A hA z hz y
-  have hy : z • (u : H) - A u = y := by
-    exact shiftDomainMap_nonrealShiftInverseDomain A hA z hz y
-  calc
-    (cayleyTransform A hA (star z) (star_im_ne_zero hz) *
-        cayleyTransform A hA z hz) y =
-        cayleyTransform A hA (star z) (star_im_ne_zero hz)
-          (star z • (u : H) - A u) := by
-            rw [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, ← hy]
-            rw [cayleyTransform_shift_apply]
-    _ = star (star z) • (u : H) - A u := by
-      rw [cayleyTransform_shift_apply]
-    _ = z • (u : H) - A u := by simp
-    _ = y := hy
-    _ = (1 : H →L[ℂ] H) y := by rfl
+  ext y
+  obtain ⟨u, rfl⟩ := (isSelfAdjoint_shiftDomainMap_bijective hA hz).surjective y
+  change cayleyTransform A hA (star z) (star_im_ne_zero hz)
+    (cayleyTransform A hA z hz (z • (u : H) - A u)) = z • (u : H) - A u
+  rw [cayleyTransform_shift_apply, cayleyTransform_shift_apply, star_star]
 
 /-- The Cayley transform at a nonreal spectral parameter is unitary. -/
 theorem cayleyTransform_mem_unitary

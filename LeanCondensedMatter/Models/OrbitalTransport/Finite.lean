@@ -1,5 +1,4 @@
 import LeanCondensedMatter.QuantumTheory.AngularMomentum
-import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -59,17 +58,10 @@ theorem singleton_crystalFieldOrbitalTorque_not_bondFlux :
       (∀ x y, J x y = -J y x) ∧
         (∀ x, crystalFieldOrbitalTorque 1 = ∑ y : Fin 1, J x y) := by
   rintro ⟨J, hantisym, hbalance⟩
-  have hdiag (x : Fin 1) : J x x = 0 := by
-    have htwo : (2 : ℂ) • J x x = 0 := by
-      calc
-        (2 : ℂ) • J x x = J x x + J x x := two_smul ℂ _
-        _ = J x x + -J x x := congrArg (fun z => J x x + z) (hantisym x x)
-        _ = 0 := add_neg_cancel _
-    exact (smul_eq_zero.mp htwo).resolve_left (by norm_num)
   apply crystalFieldOrbitalTorque_one_ne_zero
-  calc
-    crystalFieldOrbitalTorque 1 = ∑ x : Fin 1, ∑ y : Fin 1, J x y := by
-      simpa using hbalance (0 : Fin 1)
-    _ = 0 := Combinatorics.sum_antisymmetric_eq_zero J hantisym hdiag
+  rw [hbalance 0, Fintype.sum_unique]
+  ext i j
+  exact CharZero.eq_neg_self_iff.mp (congrArg (fun M : InternalSpace.PauliMatrix => M i j)
+    (hantisym 0 0))
 
 end QuantumTheory.Models.OrbitalTransport

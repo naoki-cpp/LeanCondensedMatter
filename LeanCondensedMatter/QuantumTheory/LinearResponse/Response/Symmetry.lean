@@ -56,12 +56,8 @@ theorem commutatorSusceptibility_symmetry
     (A B : H →L[ℂ] H) (t s : ℝ) :
     commutatorSusceptibility U hbar expectation (Φ A) (Φ B) t s =
       commutatorSusceptibility U hbar expectation A B t s := by
-  have hcomm (X Y : H →L[ℂ] H) :
-      ⁅Φ X, Φ Y⁆ = Φ ⁅X, Y⁆ := by
-    simp only [LieRing.of_associative_ring_bracket, map_sub, map_mul]
-  unfold commutatorSusceptibility
-  rw [heisenbergEvolution_symmetry U Φ hU t A,
-    heisenbergEvolution_symmetry U Φ hU s B, hcomm, hω]
+  simp only [commutatorSusceptibility, heisenbergEvolution_symmetry U Φ hU,
+    LieRing.of_associative_ring_bracket, ← map_mul, ← map_sub, hω]
 
 /-- The same microscopic invariance descends to the retarded causal kernel.
 The causal support condition is untouched by a unitary spatial symmetry. -/
@@ -91,7 +87,8 @@ theorem expectation_heisenbergEvolution_symmetry
 /-- The *full* scalar Kubo response is invariant under a unitary symmetry,
 including the observable-variation/contact contribution. A source profile
 is held fixed, and no assumption about zero contact or conductivity units
-is made. -/
+is made. Reindexings and other prescribed images of the three operators
+can be substituted directly; this does not interchange sums and integrals. -/
 theorem ResponseChannel.causalResponse_symmetry
     (channel : ResponseChannel H)
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
@@ -107,59 +104,6 @@ theorem ResponseChannel.causalResponse_symmetry
   simp only [causalResponse, retardedKernel, contactExpectation,
     retardedSusceptibility_symmetry U Φ hU hbar expectation hω,
     expectation_heisenbergEvolution_symmetry U Φ hU expectation hω]
-
-/-- Microscopic unitary symmetry transports a retarded Kubo kernel along
-independent reindexings of the measured and source observables. The
-reindexings need not agree; no tensor covariance is postulated. -/
-theorem retardedSusceptibility_indexEquiv
-    {I J : Type*}
-    (measured : I → (H →L[ℂ] H))
-    (source : J → (H →L[ℂ] H))
-    (p : I ≃ I) (q : J ≃ J)
-    (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
-      (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
-    (hMeasured : ∀ i, Φ (measured i) = measured (p i))
-    (hSource : ∀ j, Φ (source j) = source (q j))
-    (i : I) (j : J) (t s : ℝ) :
-    retardedSusceptibility U hbar expectation (measured (p i)) (source (q j)) t s =
-      retardedSusceptibility U hbar expectation (measured i) (source j) t s := by
-  simpa only [hMeasured i, hSource j] using
-    retardedSusceptibility_symmetry U Φ hU hbar expectation hω (measured i) (source j) t s
-
-/-- Complete indexed Kubo response under distinct measured/source
-reindexings. The first-order observable variation transforms in the
-corresponding pair of indices; its contact expectation is retained.
-
-This applies to symmetries acting by index permutations. A general linear
-representation that mixes observable components requires the separate
-bilinear response theorem, and is not asserted here. -/
-theorem ResponseChannel.causalResponse_indexEquiv
-    {I J : Type*}
-    (measured : I → (H →L[ℂ] H))
-    (source : J → (H →L[ℂ] H))
-    (variation : I → J → (H →L[ℂ] H))
-    (p : I ≃ I) (q : J ≃ J)
-    (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
-      (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
-    (hMeasured : ∀ i, Φ (measured i) = measured (p i))
-    (hSource : ∀ j, Φ (source j) = source (q j))
-    (hVariation : ∀ i j, Φ (variation i j) = variation (p i) (q j))
-    (i : I) (j : J) (f : ℝ → ℝ) (t : ℝ) :
-    ({ measured := measured (p i),
-       source := source (q j),
-       observableVariation := variation (p i) (q j) } : ResponseChannel H).causalResponse
-         U hbar expectation f t =
-      ({ measured := measured i,
-         source := source j,
-         observableVariation := variation i j } : ResponseChannel H).causalResponse
-         U hbar expectation f t := by
-  simpa only [hMeasured i, hSource j, hVariation i j] using
-    ResponseChannel.causalResponse_symmetry U Φ
-      ⟨measured i, source j, variation i j⟩ hU hbar expectation hω f t
 
 /-- A microscopic spatial symmetry mixing the measured and source operators
 linearly induces the corresponding two-index transformation law for the
@@ -211,43 +155,8 @@ theorem expectation_heisenbergEvolution_linearMixing
     (∑ k, ∑ l, (R i k * S j l) *
       expectation (heisenbergEvolution U t (variation k l))) =
       expectation (heisenbergEvolution U t (variation i j)) := by
-  have h := expectation_heisenbergEvolution_symmetry U Φ hU expectation hω
-    (variation i j) t
-  rw [hVariation i j] at h
-  simpa only [map_sum, map_smul, smul_eq_mul] using h
-
-/-- The *completed* Kubo channel response is invariant when both operator
-families are mixed by independent finite complex matrices and the contact
-variation transforms with their product. This makes no assertion about
-exchanging finite sums and totalized integrals: componentwise tensor
-covariance for the integrated response requires integrability. -/
-theorem ResponseChannel.causalResponse_linearMixing
-    {I J : Type*} [Fintype I] [Fintype J]
-    (measured : I → (H →L[ℂ] H))
-    (source : J → (H →L[ℂ] H))
-    (variation : I → J → (H →L[ℂ] H))
-    (R : I → I → ℂ) (S : J → J → ℂ)
-    (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
-      (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
-    (hbar : ℝ) (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
-    (hMeasured : ∀ i, Φ (measured i) = ∑ k, R i k • measured k)
-    (hSource : ∀ j, Φ (source j) = ∑ l, S j l • source l)
-    (hVariation : ∀ i j,
-      Φ (variation i j) =
-        ∑ k, ∑ l, (R i k * S j l) • variation k l)
-    (i : I) (j : J) (f : ℝ → ℝ) (t : ℝ) :
-    ({ measured := ∑ k, R i k • measured k,
-       source := ∑ l, S j l • source l,
-       observableVariation := ∑ k, ∑ l,
-         (R i k * S j l) • variation k l } : ResponseChannel H).causalResponse
-           U hbar expectation f t =
-      ({ measured := measured i, source := source j,
-         observableVariation := variation i j } : ResponseChannel H).causalResponse
-           U hbar expectation f t := by
-  simpa only [hMeasured i, hSource j, hVariation i j] using
-    ResponseChannel.causalResponse_symmetry U Φ
-      ⟨measured i, source j, variation i j⟩ hU hbar expectation hω f t
+  simpa only [hVariation i j, map_sum, map_smul, smul_eq_mul] using
+    expectation_heisenbergEvolution_symmetry U Φ hU expectation hω (variation i j) t
 
 end
 end QuantumTheory.LinearResponse

@@ -8,7 +8,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Module
 
 set_option linter.style.header false
 
@@ -50,13 +50,9 @@ theorem boundedEvolution_zero (B : H →L[ℂ] H) :
 theorem boundedEvolution_add (B : H →L[ℂ] H) (t s : ℝ) :
     boundedEvolution B (t + s) =
       boundedEvolution B t * boundedEvolution B s := by
-  have hcoeff : -(((t + s : ℝ) : ℂ) * I) =
-      -((t : ℂ) * I) + -((s : ℂ) * I) := by
-    simp [add_mul]
-    ring
   let +nondep : NormedAlgebra ℚ (H →L[ℂ] H) :=
     .restrictScalars ℚ ℂ (H →L[ℂ] H)
-  simpa only [boundedEvolution, hcoeff, add_smul] using
+  simpa only [boundedEvolution, ofReal_add, add_mul, neg_add, add_smul] using
     (NormedSpace.exp_add_of_commute (𝔸 := H →L[ℂ] H)
       (((Commute.refl B).smul_left (-((t : ℂ) * I))).smul_right
         (-((s : ℂ) * I))))
@@ -101,12 +97,8 @@ theorem boundedEvolution_apply_hasDerivAt (B : H →L[ℂ] H) (t : ℝ) (x : H) 
 theorem boundedEvolution_mem_unitary
     (B : H →L[ℂ] H) (hB : IsSelfAdjoint B) (t : ℝ) :
     boundedEvolution B t ∈ unitary (H →L[ℂ] H) := by
-  let +nondep : NormedAlgebra ℚ (H →L[ℂ] H) :=
-    .restrictScalars ℚ ℂ (H →L[ℂ] H)
-  apply NormedSpace.exp_mem_unitary_of_mem_skewAdjoint
-  exact hB.smul_mem_skewAdjoint (by
-    rw [skewAdjoint.mem_iff]
-    simp)
+  constructor <;> simp only [boundedEvolution_star B hB, ← boundedEvolution_add,
+    neg_add_cancel, add_neg_cancel, boundedEvolution_zero]
 
 /-- The bounded self-adjoint exponential as a one-parameter unitary group. -/
 noncomputable def boundedUnitaryEvolutionGroup (B : H →L[ℂ] H)
@@ -192,9 +184,7 @@ theorem resolvent_eq_integral_boundedEvolution_neg_time
     simp [boundedEvolution, smul_neg, neg_smul]
   have h := resolvent_eq_integral_boundedEvolution (-B) hB.neg (-z)
     (by simpa using neg_pos.mpr hz)
-  rw [hneg] at h
-  simp only [hU, neg_smul] at h
-  exact neg_injective h
+  simpa only [hneg, hU, neg_smul, neg_inj] using h
 
 end
 

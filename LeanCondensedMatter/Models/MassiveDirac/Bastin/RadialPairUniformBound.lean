@@ -84,12 +84,15 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
   push_cast
   ring
 
-
-/-- The real coefficient of the radial current amplitude is bounded by `v²`; the mass-magnitude to
-energy ratio cannot exceed one. -/
-private theorem abs_radialInterbandCurrentCoefficient_le_velocity_sq
-    (band : TwoBand) (v m p : ℝ) :
-    |bandSign band * m * v ^ 2 / energy v m p 0| ≤ v ^ 2 := by
+/-- The norm of the common radial interband current amplitude is uniformly bounded in momentum by
+`e² v²`. -/
+theorem norm_radialInterbandCurrentAmplitude_le
+    (band : TwoBand) (e v m p : ℝ) :
+    ‖radialInterbandCurrentAmplitude band e v m p‖ ≤ e ^ 2 * v ^ 2 := by
+  unfold radialInterbandCurrentAmplitude
+  simp only [norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
+    Real.norm_eq_abs, abs_of_nonneg (sq_nonneg e)]
+  apply mul_le_mul_of_nonneg_left _ (sq_nonneg e)
   rw [abs_div, abs_mul, abs_mul, abs_bandSign, one_mul,
     abs_of_nonneg (sq_nonneg v), abs_of_nonneg (energy_nonneg v m p 0)]
   by_cases hE : energy v m p 0 = 0
@@ -97,18 +100,6 @@ private theorem abs_radialInterbandCurrentCoefficient_le_velocity_sq
   · rw [div_le_iff₀ (lt_of_le_of_ne (energy_nonneg v m p 0) (Ne.symm hE))]
     simpa only [mul_comm (energy v m p 0) (v ^ 2)] using
       mul_le_mul_of_nonneg_right (abs_mass_le_energy v m p 0) (sq_nonneg v)
-
-/-- The norm of the common radial interband current amplitude is uniformly bounded in momentum by
-`e² v²`. -/
-theorem norm_radialInterbandCurrentAmplitude_le
-    (band : TwoBand) (e v m p : ℝ) :
-    ‖radialInterbandCurrentAmplitude band e v m p‖ ≤ e ^ 2 * v ^ 2 := by
-  have hcoeff :=
-    abs_radialInterbandCurrentCoefficient_le_velocity_sq band v m p
-  unfold radialInterbandCurrentAmplitude
-  simp only [norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
-    Real.norm_eq_abs, abs_of_nonneg (sq_nonneg e)]
-  exact mul_le_mul_of_nonneg_left hcoeff (sq_nonneg e)
 
 /-- Momentum-independent separation between a target-centered window and the opposite-band pole. -/
 def radialBastinMassWindowMargin (m radius : ℝ) : ℝ :=
@@ -166,60 +157,23 @@ theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
   have hE : energy v m p 0 ≠ 0 := ne_of_gt (energy_pos_of_mass_ne_zero v m p 0 hm)
   rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     band e v m p offset broadening hE]
-  let r : ℂ :=
-    ((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
-      (broadening : ℂ) * Complex.I)⁻¹)
-  let a : ℂ :=
-    ((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) -
-      (broadening : ℂ) * Complex.I)⁻¹)
-  let A : ℂ := radialInterbandCurrentAmplitude band e v m p
-  have hr : ‖r‖ ≤ (radialBastinMassWindowMargin m radius)⁻¹ := by
-    dsimp [r]
-    simpa only [SpectralSide.regulator_retarded] using
+  rw [norm_mul, radialInterbandSpectatorUniformBound]
+  refine mul_le_mul ?_ (norm_radialInterbandCurrentAmplitude_le band e v m p)
+    (norm_nonneg _) (by positivity)
+  rw [two_mul]
+  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+  all_goals rw [norm_pow]; apply pow_le_pow_left₀ (norm_nonneg _)
+  · simpa only [SpectralSide.regulator_retarded] using
       norm_radialSpectatorResolvent_le_inv_margin
         .retarded band v m p offset radius broadening hradius hoffset
-  have ha : ‖a‖ ≤ (radialBastinMassWindowMargin m radius)⁻¹ := by
-    dsimp [a]
-    simpa [SpectralSide.regulator_advanced, sub_eq_add_neg] using
+  · simpa [SpectralSide.regulator_advanced, sub_eq_add_neg] using
       norm_radialSpectatorResolvent_le_inv_margin
         .advanced band v m p offset radius broadening hradius hoffset
-  have hsum :
-      ‖r ^ 2 + a ^ 2‖ ≤ 2 * (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := by
-    calc
-      ‖r ^ 2 + a ^ 2‖ ≤ ‖r ^ 2‖ + ‖a ^ 2‖ := norm_add_le _ _
-      _ ≤ (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 +
-          (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := by
-            simp only [norm_pow]
-            exact add_le_add (pow_le_pow_left₀ (norm_nonneg r) hr 2)
-              (pow_le_pow_left₀ (norm_nonneg a) ha 2)
-      _ = 2 * (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := by ring
-  have hA : ‖A‖ ≤ e ^ 2 * v ^ 2 := by
-    dsimp [A]
-    exact norm_radialInterbandCurrentAmplitude_le band e v m p
-  have hupper : 0 ≤ 2 * (radialBastinMassWindowMargin m radius)⁻¹ ^ 2 := by
-    positivity
-  change ‖(r ^ 2 + a ^ 2) * A‖ ≤ radialInterbandSpectatorUniformBound e v m radius
-  rw [norm_mul]
-  calc
-    ‖r ^ 2 + a ^ 2‖ * ‖A‖ ≤
-        (2 * (radialBastinMassWindowMargin m radius)⁻¹ ^ 2) * (e ^ 2 * v ^ 2) :=
-      mul_le_mul hsum hA (norm_nonneg A) hupper
-    _ = radialInterbandSpectatorUniformBound e v m radius := by
-      rfl
 
 /-- Uniform norm bound for the complete energy-integrated radial Bastin pair. -/
 def radialInterbandBastinPairUniformBound
     (e v m radius : ℝ) : ℝ :=
   2 * (radialInterbandSpectatorUniformBound e v m radius * Real.pi)
-
-/-- The pair bound is nonnegative. -/
-theorem radialInterbandBastinPairUniformBound_nonneg
-    (e v m radius : ℝ) :
-    0 ≤ radialInterbandBastinPairUniformBound e v m radius := by
-  unfold radialInterbandBastinPairUniformBound
-  have hC := radialInterbandSpectatorUniformBound_nonneg e v m radius
-  have hpi := Real.pi_pos.le
-  positivity
 
 /-- Uniform norm bound for the complete target-centered interband Bastin pair on the radial axis. -/
 theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le

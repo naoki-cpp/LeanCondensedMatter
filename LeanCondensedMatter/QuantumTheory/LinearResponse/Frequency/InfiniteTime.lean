@@ -32,8 +32,9 @@ namespace LinearResponse
 
 noncomputable section
 
-/-- Explicit integrability hypothesis for an adiabatically weighted positive-lag scalar kernel. -/
-def AdiabaticLagIntegrable (kernel : ℝ → ℂ) (ω η : ℝ) : Prop :=
+/-- Bochner integrability of the Fourier–Laplace integrand at positive lags.
+Unlike `AdiabaticIntegrable`, this imposes no sign condition on `η`. -/
+def FourierLaplaceLagIntegrable (kernel : ℝ → ℂ) (ω η : ℝ) : Prop :=
   MeasureTheory.IntegrableOn
     (fun τ => adiabaticFrequencyPhase ω η τ * kernel τ)
     (Set.Ioi (0 : ℝ)) MeasureTheory.volume
@@ -47,26 +48,26 @@ noncomputable def infiniteTimeAdiabaticTransform
 limit of the finite-time adiabatic transform. -/
 theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform
     (kernel : ℝ → ℂ) (ω η : ℝ)
-    (hInt : AdiabaticLagIntegrable kernel ω η) :
+    (hInt : FourierLaplaceLagIntegrable kernel ω η) :
     HasInfiniteObservationTimeLimit
       (finiteTimeAdiabaticTransform kernel ω η)
-      (infiniteTimeAdiabaticTransform kernel ω η) := by
-  unfold HasInfiniteObservationTimeLimit
-  change Filter.Tendsto
-    (fun T : ℝ => ∫ τ in (0 : ℝ)..T,
-      adiabaticFrequencyPhase ω η τ * kernel τ)
-    Filter.atTop
-    (nhds (∫ τ in Set.Ioi (0 : ℝ),
-      adiabaticFrequencyPhase ω η τ * kernel τ))
-  exact MeasureTheory.intervalIntegral_tendsto_integral_Ioi
-    (μ := MeasureTheory.volume)
-    (f := fun τ : ℝ => adiabaticFrequencyPhase ω η τ * kernel τ)
-    (b := fun T : ℝ => T) (0 : ℝ) hInt Filter.tendsto_id
+      (infiniteTimeAdiabaticTransform kernel ω η) :=
+  MeasureTheory.intervalIntegral_tendsto_integral_Ioi (b := id) (0 : ℝ) hInt Filter.tendsto_id
 
 open Set MeasureTheory Filter Topology
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
+
+private theorem adiabaticFrequencySusceptibilityIntegrand_eqOn_Ioi
+    (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ] H) (ω η : ℝ) :
+    EqOn (adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B ω η)
+      (fun τ => adiabaticFrequencyPhase ω η τ * commutatorSusceptibility U hbar expectation A B τ 0)
+      (Ioi (0 : ℝ)) := by
+  intro τ hτ
+  rw [adiabaticFrequencySusceptibilityIntegrand,
+    retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
+      U hbar expectation A B (le_of_lt hτ)]
 
 /-- On the causal half-line the commutator lag transform equals the whole-line retarded
 susceptibility. This is an identity of totalized integrals, not a regulator-removal limit. -/
@@ -79,11 +80,8 @@ theorem infiniteTimeAdiabaticTransform_commutator_eq_susceptibility
   rw [infiniteTimeAdiabaticTransform, adiabaticFrequencyDomainSusceptibility,
     integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero
       U hbar expectation A B ω η]
-  apply setIntegral_congr_fun measurableSet_Ioi
-  intro τ hτ
-  rw [adiabaticFrequencySusceptibilityIntegrand,
-    retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
-      U hbar expectation A B (le_of_lt (show 0 < τ from hτ))]
+  exact setIntegral_congr_fun measurableSet_Ioi
+    (adiabaticFrequencySusceptibilityIntegrand_eqOn_Ioi U hbar expectation A B ω η).symm
 
 /-- A bounded scalar kernel has a vanishing upper adiabatic boundary
 at strictly positive switching rate. No decay of the kernel itself is assumed. -/
@@ -104,12 +102,11 @@ theorem AdiabaticIntegrable.lag
     {U : Multiplicative ℝ →* unitary (H →L[ℂ] H)} {hbar : ℝ}
     {expectation : NormalizedFunctional (H →L[ℂ] H)} {A B : H →L[ℂ] H} {ω η : ℝ}
     (h : AdiabaticIntegrable U hbar expectation A B ω η) :
-    AdiabaticLagIntegrable (fun τ => commutatorSusceptibility U hbar expectation A B τ 0) ω η := by
-  apply h.integrable.integrableOn.congr_fun _ measurableSet_Ioi
-  intro τ hτ
-  rw [adiabaticFrequencySusceptibilityIntegrand,
-    retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
-      U hbar expectation A B (le_of_lt (show 0 < τ from hτ))]
+    FourierLaplaceLagIntegrable
+      (fun τ => commutatorSusceptibility U hbar expectation A B τ 0) ω η :=
+  h.integrable.integrableOn.congr_fun
+    (adiabaticFrequencySusceptibilityIntegrand_eqOn_Ioi U hbar expectation A B ω η)
+    measurableSet_Ioi
 
 /-- At positive switching rate, bounded free dynamics give an integrable
 whole-line retarded integrand, without a separate measurability hypothesis. -/
@@ -169,7 +166,7 @@ theorem hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationar
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
     (expectation : NormalizedFunctional (H →L[ℂ] H))
     (hstationary : IsStationary U expectation) (ω η : ℝ)
-    (hInt : AdiabaticLagIntegrable
+    (hInt : FourierLaplaceLagIntegrable
       (fun τ => commutatorSusceptibility U hbar expectation
         channel.measured channel.source τ 0) ω η) :
     HasInfiniteObservationTimeLimit
@@ -256,22 +253,13 @@ theorem infiniteTimeAdiabaticResponse_eq_of_displacement_boundary
     channel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos
       system expectation hstationary ω η hη
   unfold HasInfiniteObservationTimeLimit at hresponse
-  have hlimit : Tendsto
-      (fun T => channel.finiteTimeAdiabaticResponse U system.hbar expectation ω η T)
-      atTop (𝓝 (-(z * infiniteTimeAdiabaticTransform K ω η))) := by
-    have h := hboundary.sub (htransform.const_mul z)
-    rw [zero_sub] at h
-    apply h.congr'
-    filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
-    exact (hfinite T hT).symm
-  have heq := tendsto_nhds_unique hresponse hlimit
-  change channel.infiniteTimeAdiabaticResponse U system.hbar expectation ω η =
-    -z * adiabaticFrequencyDomainSusceptibility U system.hbar expectation D channel.source ω η
-  have hχ : infiniteTimeAdiabaticTransform K ω η =
-      adiabaticFrequencyDomainSusceptibility U system.hbar expectation D channel.source ω η :=
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility
-      U system.hbar expectation D channel.source ω η
-  simpa only [hχ, neg_mul] using heq
+  rw [neg_mul, ← infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
+  apply tendsto_nhds_unique hresponse
+  have h := hboundary.sub (htransform.const_mul z)
+  rw [zero_sub] at h
+  apply h.congr'
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
+  exact (hfinite T hT).symm
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

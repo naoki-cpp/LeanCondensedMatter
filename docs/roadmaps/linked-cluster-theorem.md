@@ -3,7 +3,7 @@
 The proved endpoints include finite-mode fermionic formal and analytic log-partition
 identities, the finite-mode fermionic arbitrary-external signed moment and connected source
 cumulant series (including the normalized two-point specialization), and a finite-mode bosonic
-**coefficientwise formal** quartic Dyson linked-cluster theorem with explicit
+**coefficientwise formal** even-leg Dyson linked-cluster theorem with explicit
 Gibbs-summability conditions. None establishes a thermodynamic limit or an analytic
 higher-point generating-functional identity.
 
@@ -21,15 +21,17 @@ identifies
 n! [λⁿ] log(normalized Dyson partition series)
 ```
 
-with the sum of connected `n`-vertex quartic Wick-diagram amplitudes.
+with the sum of connected `n`-vertex Wick-diagram amplitudes. The finite label family has
+label-dependent widths `width : Label → ℕ` with `2 ∣ width a` for every label;
+quartic interactions are a specialization. The formal fermionic theorem permits arbitrary
+real `β` and complex couplings `g`. Even leg count is not a number-conservation or
+self-adjointness hypothesis.
 
 The statistics-independent formal core has two kernel-checked routes. The inversion route is
 `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution`; the independent replica route is
 `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica`. The replica theorem
-takes a unit-constant formal power series, a multiplicative connected decomposition, and equality
-of the bundled factorial-normalized moment function with the normalized object moment, then
-identifies the formal-log coefficient with the connected contribution using only the forward moment
-decomposition.
+uses only the forward moment decomposition and gives the result for nonempty support. The
+inversion theorem also covers empty support, where the connected contribution is zero.
 The canonical fermionic theorem consumes this replica route; its model-specific obligation is the
 Dyson-moment/Wick-diagram identification, packaged once as
 `dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment` in
@@ -52,11 +54,15 @@ or vertex-moment adapter is needed.
 
 ## Analytic log-partition theorem
 
-For finite fermionic mode sets,
+For finite fermionic mode sets with `0 ≤ β`,
 
 ```text
 Z(λ) = Tr(exp(-β(H₀ + λV))).
 ```
+
+The coupling `λ` is complex and the same finite even-leg interaction family is allowed.
+Self-adjointness of `V` is not required for the analytic identity; a physical Hamiltonian
+interpretation at real coupling requires the appropriate Hermiticity separately.
 
 The analytic Dyson theory identifies the formal coefficients with the Taylor expansion of `Z` and
 proves
@@ -96,9 +102,12 @@ Thus the analogous higher-point quotient is not generally a connected correlatio
 
 Both generic endpoints consume the same pointwise moment identity:
 `PowerSeries.egfCoeff Z S.card = W.objectMoment S` for every finite set `S`, with `Z` of
-constant coefficient one. The inversion route extracts connected data by finite-set cumulant
-inversion, while the replica route uses the forward coefficient identity directly. Both routes identify the
-same formal-log coefficient with the connected-object contribution.
+constant coefficient one. For `n = S.card`, these exponential generating function (EGF)
+coefficients are `mₙ = n! [Xⁿ] Z`. The connected contribution is `κₙ = n! [Xⁿ] log Z`, not
+the ordinary coefficient of the logarithm. The inversion route uses classical cumulants
+over all set partitions via `Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment`; the replica
+route uses the forward identity directly. See [Arizmendi et al.](https://arxiv.org/pdf/1408.2977#page=6),
+(2.3), (2.10) and item (1) after (2.12).
 
 `Finpartition.IsIndependentAcross` and the associated cumulant-vanishing results apply to
 moment functions over a commutative ring; no choice of quantum ensemble or Wick/Gaussian property
@@ -108,8 +117,11 @@ The bosonic physical Dyson connected theorem uses the same normalized finite-set
 `MultiplicativeWeight` machinery directly. The Dyson-to-diagram expansion and series-to-object-moment identity are in
 `Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing`, with the physical endpoint in
 `Bosonic.Diagrammatics.LinkedCluster`. Both statistics use the shared vacuum amplitude and
-component factorization in `Common.Diagrammatics.VertexDysonAmplitude`. Its finite-mode quartic Dyson coefficients are Gibbs-summable at
-every fixed perturbation order through finite thermal-field expansions. Statistics
+component factorization in `Common.Diagrammatics.VertexDysonAmplitude`. It requires even leg
+counts, continuous vertex time factors and measurable locally bounded ordered pairing evaluations.
+The finite-mode bosonic Dyson coefficients for finite label support are Gibbs-summable at every
+fixed perturbation order under `0 < β * (ε i - μ)` for every mode. The connected logarithm allows
+label-dependent even widths and arbitrary real `μ`, including order zero. Statistics
 enter only in concrete moment realizations, pairing weights, and amplitudes. This does not yet give a
 genuine analytic bosonic partition function: the missing step is all-order interacting convergence
 on the infinite occupation space. No source-functional wrapper is part of the current zero-source
@@ -141,10 +153,11 @@ contribution from the coefficient linear in `N`. Replica colourings give the com
 interpretation of the factor `N^(number of blocks)`.
 
 On the formal-power-series side, `PowerSeries.replicaCoeffPolynomial` is the fixed-order
-replica-count polynomial. Its evaluation at a natural replica number reproduces the corresponding
-factorial-normalized coefficient of a power, and
-`PowerSeries.replicaCoeffPolynomial_coeff_one` identifies its linear replica coefficient with the
-same-order coefficient of `logOf`.
+replica-count polynomial. At order `m`, evaluation at a natural replica count `N` gives
+`PowerSeries.egfCoeff (Z ^ N) m`. The coefficient linear in the replica count is
+`PowerSeries.egfCoeff (logOf Z) m` by `PowerSeries.replicaCoeffPolynomial_coeff_one`.
+This is the fixed-order polynomial analogue of [White, §3, (33)–(34)](https://arxiv.org/pdf/1507.02167#page=17);
+no analytic continuation in `N` is required.
 
 `Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial` identifies the power-series and
 finite-set replica polynomials under the forward moment hypothesis, and
@@ -171,14 +184,13 @@ Koszul-signed partition sum of connected Dyson series, including the empty and o
 The arbitrary-external cumulant endpoint
 (`externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`) uses the physical signed
 moment identity and weighted moment reconstruction/injectivity to select diagrams in which
-**all** external insertions are connected. Both assume `0 ≤ β` and are kernel-checked on
-`main` (#5074, #5095).
+**all** external insertions are connected. Both assume `0 ≤ β`.
 
 For precisely two external insertions, the general construction already proves
 `vacuumFreeExternalInsertionDysonSeries_eq_connected_two` and the corresponding
 source-cumulant identity without a sign restriction on `β`. The mature two-point
 `partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries`
-now follows from the general vacuum factorization for arbitrary real `μ`, `0 ≤ β` (#5287). The diagrammatic core uses
+follows from the general vacuum factorization for arbitrary real `μ`, `0 ≤ β`. The diagrammatic core uses
 `ξ = ε - μ`; the physical-H two-point amplitudes have the external factor
 `exp (μ (τ' - τ))`, while the number-conserving quartic interaction-picture
 vertices are invariant under the uniform shift. The vacuum series uses `ξ`.
@@ -187,12 +199,11 @@ accepts arbitrary real `μ`:
 `grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries` reuses the
 effective-dispersion theorem by multiplying each block by the product of its external-field
 factors. The independent operator normalization bridge identifies the physical subset moments.
-The direct two-external source-cumulant endpoint preserves its stronger absence of a sign
-restriction on `β`. The two-point physical coefficients and series now specialize the general external-insertion
-amplitudes and connected sums directly. The Common external-insertion 1PI predicate supplies
-proper 1PI selection. A general bridge-component decomposition of paired vertex diagrams,
-its two-external-vertex chain specialization, external-leg amputation, and identification
-with the Dyson self-energy remain separate problems.
+The two-point source-cumulant identity itself holds for any real `β`.
+`unamputatedOneParticleIrreducibleTwoPointDysonSeries` selects 1PI diagrams at the supplied
+dispersion, retaining both external propagators. A bridge-component decomposition, its
+two-point chain specialization, amputation and identification with the Dyson self-energy
+remain separate problems.
 
 ## Higher-point diagram-selection boundary
 

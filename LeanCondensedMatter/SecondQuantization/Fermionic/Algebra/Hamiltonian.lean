@@ -6,11 +6,9 @@ set_option linter.style.header false
 /-!
 # Fermionic occupation-diagonal operators
 
-The single-mode and total-number operators, free, and density-density interaction Hamiltonians are defined as
-`Finsupp.diagonalOperator`s whose eigenvalues are occupation-dependent scalars. Since each
-`n : Occupation Mode := Finset Mode` is finite regardless of whether `Mode` is, the defining sums
-run over `n` (or `n × n`), not over all of `Mode`; none of the three definitions therefore needs
-`[Fintype Mode]`.
+The single-mode and total number operators, the free Hamiltonian and the density-density
+interaction Hamiltonian are diagonal in the occupation basis. The sums run over the finite set
+of occupied modes `n` (or `n × n`), so none of these operators requires `[Fintype Mode]`.
 
 These are algebraic, basis-diagonal operators on `OccupationFock Mode`. Self-adjointness, spectral
 theory, completed-space realizations, and general non-diagonal quartic interactions are separate
@@ -68,12 +66,9 @@ not just the individual basis states. -/
 theorem eigenspace_totalNumberOperator (N : ℕ) :
     Module.End.eigenspace (totalNumberOperator (Mode := Mode)) (N : ℂ) =
       LinearMap.range (Finsupp.fiberProjection (R := ℂ)
-        (fun n : Occupation Mode => particleNumber n) N) := by
-  exact Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection
-    (fun n : Occupation Mode => particleNumber n) (fun k : ℕ => (k : ℂ))
-    (fun {m k} h => by
-      change (m : ℂ) = (k : ℂ) at h
-      exact_mod_cast h) N
+        (fun n : Occupation Mode => particleNumber n) N) :=
+  Finsupp.eigenspace_diagonalOperator_eq_range_fiberProjection
+    particleNumber (fun k : ℕ => (k : ℂ)) Nat.cast_injective N
 
 /-- **The free Hamiltonian's real occupation energy**, `E(n) := Σᵢ∈n ε(i)`.
 This is the canonical eigenvalue function shared by the algebraic Hamiltonian, imaginary-time
@@ -81,37 +76,31 @@ evolution, Gibbs constructions, and completed-space realization. -/
 noncomputable def fermionEnergy (ε : Mode → ℝ) (n : Occupation Mode) : ℝ :=
   Common.occupationEnergy ε n
 
-/-- Fermionic free energy is the sum over the occupied mode set. -/
+/-- Each occupied fermionic mode contributes its one-particle energy exactly once. -/
 theorem fermionEnergy_eq_sum (ε : Mode → ℝ) (n : Occupation Mode) :
     fermionEnergy ε n = ∑ i ∈ n, ε i := by
   classical
-  change (∑ i ∈ n, ((if i ∈ n then (1 : ℕ) else 0 : ℕ) : ℝ) * ε i) =
-    ∑ i ∈ n, ε i
-  apply Finset.sum_congr rfl
-  intro i hi
+  refine Finset.sum_congr (s₂ := n) rfl fun i hi => ?_
+  change ((if i ∈ n then 1 else 0 : ℕ) : ℝ) * ε i = ε i
   simp [hi]
 
 section OccupationUpdate
 
 variable [DecidableEq Mode]
 
-/-- Inserting an unoccupied mode raises the free energy by that mode's one-particle energy. -/
+/-- Occupying an empty mode adds `ε i` to the configuration energy, with no sign restriction. -/
 theorem fermionEnergy_insertOccupation_of_not_mem {ε : Mode → ℝ} {i : Mode}
     {n : Occupation Mode} (h : i ∉ n) :
     fermionEnergy ε (insertOccupation i n) = fermionEnergy ε n + ε i := by
-  rw [fermionEnergy_eq_sum, fermionEnergy_eq_sum]
-  unfold insertOccupation
-  rw [Finset.sum_insert h, add_comm]
+  rw [fermionEnergy_eq_sum, fermionEnergy_eq_sum, insertOccupation, Finset.sum_insert h, add_comm]
 
-/-- Removing an occupied mode lowers the free energy by that mode's one-particle energy. -/
+/-- Vacating an occupied mode subtracts `ε i` from the configuration energy. -/
 theorem fermionEnergy_removeOccupation_of_mem {ε : Mode → ℝ} {i : Mode}
     {n : Occupation Mode} (h : i ∈ n) :
     fermionEnergy ε (removeOccupation i n) = fermionEnergy ε n - ε i := by
-  rw [fermionEnergy_eq_sum, fermionEnergy_eq_sum]
-  unfold removeOccupation
-  have hsum : ε i + ∑ x ∈ n.erase i, ε x = ∑ x ∈ n, ε x :=
-    Finset.add_sum_erase n ε h
-  exact eq_sub_iff_add_eq.mpr (by simpa [add_comm] using hsum)
+  apply eq_sub_iff_add_eq.mpr
+  rw [← fermionEnergy_insertOccupation_of_not_mem (by simp [removeOccupation])]
+  simp [insertOccupation, removeOccupation, Finset.insert_erase h]
 
 end OccupationUpdate
 

@@ -89,26 +89,11 @@ theorem finiteTimeVectorPotentialConductivityTensor_linearMixing
         volume hbar ω η T expectation).component k l) =
       (finiteTimeVectorPotentialConductivityTensor U measured source variation
         volume hbar ω η T expectation).component i j := by
-  classical
-  let X : I → I → ℂ := fun k l =>
-    (({ measured := measured k, source := source l,
-        observableVariation := variation k l } : ResponseChannel H).finiteTimeAdiabaticResponse
-      U hbar expectation ω η T)
-  let n := finiteVolumeConductivityNormalization volume ω η
-  have hX :
-      (∑ k : I, ∑ l : I, (R i k * S j l) * X k l) = X i j :=
-    ResponseChannel.finiteTimeAdiabaticResponse_linearMixing U Φ measured source variation R S
-      hU hbar expectation hω hMeasured hSource hVariation ω η T hIntegrable i j
-  change (∑ k : I, ∑ l : I, (R i k * S j l) * (X k l * n)) = X i j * n
-  calc
-    _ = (∑ k : I, ∑ l : I, (R i k * S j l) * X k l) * n := by
-      simp only [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro k hk
-      apply Finset.sum_congr rfl
-      intro l hl
-      ring
-    _ = _ := by rw [hX]
+  simpa only [finiteTimeVectorPotentialConductivityTensor,
+    finiteVolumeConductivityFromVectorPotential, Finset.sum_mul, mul_assoc] using
+    congrArg (· * finiteVolumeConductivityNormalization volume ω η)
+      (ResponseChannel.finiteTimeAdiabaticResponse_linearMixing U Φ measured source variation R S
+        hU hbar expectation hω hMeasured hSource hVariation ω η T hIntegrable i j)
 
 /-- The physically normalized finite-time conductivity inherits the general
 input/output intertwiner of the complete response, including its contact term.

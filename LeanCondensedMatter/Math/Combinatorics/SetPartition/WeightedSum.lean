@@ -84,18 +84,11 @@ theorem weightedPartitionSum_eq_of_proper_zero
     weightedPartitionSum w κ S = κ S := by
   classical
   rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS hTop]
-  have hrest :
-      (∑ π : {π : Finpartition S // π ≠ ⊤},
-        w S π.1 * partitionProduct κ π.1) = 0 := by
-    apply Finset.sum_eq_zero
-    intro π _
-    obtain ⟨B, hB⟩ := (Finpartition.parts_nonempty_iff (P := π.1)).2 hS
-    have hproper : B ⊂ S := part_ssubset_of_ne_top π.1 π.2 hB
-    have hprod : partitionProduct κ π.1 = 0 := by
-      unfold partitionProduct
-      exact Finset.prod_eq_zero hB (hzero B hproper)
-    rw [hprod, mul_zero]
-  rw [hrest, zero_add]
+  rw [Finset.sum_eq_zero, zero_add]
+  intro π _
+  obtain ⟨B, hB⟩ := (Finpartition.parts_nonempty_iff (P := π.1)).2 hS
+  rw [partitionProduct, Finset.prod_eq_zero hB (hzero B (part_ssubset_of_ne_top π.1 π.2 hB)),
+    mul_zero]
 
 /-- Multiplying each block value by the product of its element weights
 multiplies the weighted partition sum by the product over its support.
@@ -191,11 +184,7 @@ theorem weightedCumulantFromMoment_eq_sub_properPartitions
   classical
   unfold weightedCumulantFromMoment
   rw [WellFounded.fix_eq]
-  simp only [hS, ite_false]
-  congr 1
-  exact Finset.sum_congr rfl fun π _ =>
-    congrArg (fun z : R => w S π.1 * z)
-      (Finset.prod_coe_sort π.1.parts (weightedCumulantFromMoment w M))
+  simp only [hS, ite_false, partitionProduct, Finset.prod_coe_sort]
 
 /-- Reconstruction recovers every nonempty input value. At empty support it gives the
 empty-partition coefficient, regardless of the input's empty value. -/
@@ -207,17 +196,12 @@ theorem weightedPartitionSum_weightedCumulantFromMoment
     weightedPartitionSum w (weightedCumulantFromMoment w M) S =
       if S = ∅ then w S ⊤ else M S := by
   classical
-  let κ := weightedCumulantFromMoment w M
   by_cases hS : S = ∅
   · subst S
     simp
-  · rw [ite_eq_right hS]
-    have hrec := weightedCumulantFromMoment_eq_sub_properPartitions w M S hS
-    change κ S = M S -
-      ∑ π : {π : Finpartition S // π ≠ ⊤},
-        w S π.1 * partitionProduct κ π.1 at hrec
-    rw [weightedPartitionSum_eq_sum_proper_add_top w κ S hS (hTop S hS)]
-    rw [hrec, add_comm, sub_add_cancel]
+  · rw [ite_eq_right hS,
+      weightedPartitionSum_eq_sum_proper_add_top w _ S hS (hTop S hS),
+      weightedCumulantFromMoment_eq_sub_properPartitions w M S hS, add_comm, sub_add_cancel]
 
 /-- Nonempty moment identities uniquely determine the zero-empty recursive inverse. -/
 theorem weightedCumulantFromMoment_eq_of_moment_eq

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Inequalities.SpectralJensen
 import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
 import LeanCondensedMatter.QuantumTheory.Gibbs.FreeEnergy
@@ -24,8 +25,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     vonNeumannEntropy (gibbsState hamiltonian β) ≠ ⊤ ∧
       (vonNeumannEntropy (gibbsState hamiltonian β)).toReal =
         β * hamiltonian.measurementExpectation (gibbsState hamiltonian β) +
-          Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
-            (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) := by
+          Real.log (gibbsPartitionFunction hamiltonian β) := by
   classical
   let E : Fin (Module.finrank ℂ H) → ℝ :=
     hamiltonian.2.isSymmetric.eigenvalues rfl
@@ -40,7 +40,7 @@ theorem vonNeumannEntropy_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     ⟨⟨0, Module.finrank_pos (R := ℂ) (M := H)⟩⟩
   let hsum := eigenbasisGibbsSummable_of_finite E β
   simp only [gibbsState_eq_eigenbasisGibbsDensityOperator hamiltonian β bE.toHilbertBasis E hsum hEbE,
-    realTrace_gibbsOp_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
+    gibbsPartitionFunction_eq_eigenbasisPartitionFunction hamiltonian β bE.toHilbertBasis E hEbE]
   have h := vonNeumannEntropy_eigenbasisGibbsDensityOperator bE.toHilbertBasis E β hsum
     (by exact Summable.of_finite)
   have hmean := (DensityOperator.hasSum_real_expectation_common_eigenbasis
@@ -58,8 +58,7 @@ theorem gibbsState_helmholtzFreeEnergy_eq [Nontrivial H] [FiniteDimensional ℂ 
     hamiltonian.measurementExpectation (gibbsState hamiltonian β) -
         (1 / β) * (vonNeumannEntropy
           (gibbsState hamiltonian β)).toReal =
-      -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) := by
+      -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) := by
   rw [(vonNeumannEntropy_gibbsState hamiltonian β).2]
   field_simp [hβ]
   ring
@@ -75,32 +74,6 @@ theorem gibbsState_minimizes_helmholtzFreeEnergy [Nontrivial H] [FiniteDimension
   rw [gibbsState_helmholtzFreeEnergy_eq hamiltonian β hβ.ne']
   exact (helmholtzFreeEnergy_ge_and_entropy_ne_top
     ρ hamiltonian β hβ).2
-
-
-/-! ## Gibbs trace saturation and completeness -/
-
-/-- If an orthonormal family saturates the Gibbs real trace, its span has trivial orthogonal
-complement. -/
-private theorem gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace
-    [FiniteDimensional ℂ H] (hamiltonian : Observable H) (β : ℝ)
-    {ι : Type*} {d : ι → H} (hd : Orthonormal ℂ d)
-    (heq : ∑' i, diagonalExpectationValue
-        (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d i) =
-      (gibbsOp_isTraceClass hamiltonian β).realTrace
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) :
-    (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
-  let htrace := gibbsOp_isTraceClass hamiltonian β
-  have heqNorm : ∑' i, diagonalExpectationValue
-      (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d i) =
-      htrace.traceNorm := by
-    rw [htrace.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β)]
-    exact heq
-  apply htrace.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
-    (gibbsOp_isPositive hamiltonian β) hd ?_ heqNorm
-  intro v hv
-  exact (Real.exp_pos _).trans_le
-    (exp_neg_beta_energy_le_gibbs_diagonal hamiltonian β v hv)
-
 /-! ## Unique Gibbs minimizer -/
 
 /-- For nonzero inverse temperature, the Helmholtz equality case is attained exactly by the
@@ -108,76 +81,38 @@ normalized Gibbs state. -/
 theorem helmholtzFreeEnergy_eq_iff_eq_gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (ρ : DensityOperator H) (hamiltonian : Observable H) (β : ℝ) (hβ : β ≠ 0) :
     hamiltonian.measurementExpectation ρ - (1 / β) * (vonNeumannEntropy ρ).toReal =
-        -(1 / β) * Real.log ((gibbsOp_isTraceClass hamiltonian β).realTrace
-          (gibbsOp_isPositive hamiltonian β).isSelfAdjoint) ↔
+        -(1 / β) * Real.log (gibbsPartitionFunction hamiltonian β) ↔
       ρ = gibbsState hamiltonian β := by
   constructor
   · intro hfree
-    let σ := gibbsState hamiltonian β
-    set d := eigenvectorFamily ρ.isTraceClass.isCompact with hd_def
-    set h : EigenvectorIndex ρ.op → ℝ :=
-      fun a => diagonalExpectationValue hamiltonian.1 hamiltonian.2 (d a) with hh_def
-    set q : EigenvectorIndex ρ.op → ℝ := fun a =>
-      diagonalExpectationValue (gibbsOp hamiltonian β)
-        (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a) with hq_def
-    set Z : ℝ := (gibbsOp_isTraceClass hamiltonian β).realTrace
-      (gibbsOp_isPositive hamiltonian β).isSelfAdjoint with hZ_def
-    obtain ⟨hqsum, hpq, hpeierls⟩ :=
+    let d := eigenvectorFamily ρ.isTraceClass.isCompact
+    obtain ⟨hqsum, hpq, hjensen⟩ :=
       (vonNeumannEntropy_le_gibbs_and_eq_components ρ hamiltonian β).2.2 (by
         field_simp [hβ] at hfree
         linarith)
     have hd_orth : Orthonormal ℂ d :=
       orthonormal_eigenvectorFamily ρ.isTraceClass.isCompact ρ.isSymmetric
-    have hd_unit : ∀ a, ‖d a‖ = 1 := hd_orth.1
-    have hqsum' : ∑' a, q a = Z := by
-      simpa [d, q, Z] using hqsum
-    have hpq' : ∀ a, a.1.1 = q a / Z := by
-      intro a
-      simpa [d, q, Z] using hpq a
-    have hpeierls' : ∀ a, Real.exp (-β * h a) = q a := by
-      intro a
-      simpa [d, h, q] using hpeierls a
     have hcomplete : (Submodule.span ℂ (Set.range d))ᗮ = ⊥ := by
-      apply gibbsOp_orthogonal_span_eq_bot_of_tsum_eq_realTrace
-        hamiltonian β hd_orth
-      simpa [q, Z] using hqsum'
-    have henergyEigen : ∀ a,
-        (hamiltonian.1 : H →ₗ[ℂ] H) (d a) = (h a : ℂ) • d a := by
-      intro a
-      apply (gibbs_peierls_bogoliubov_eq_iff_eigenvector
-        hamiltonian.1 hamiltonian.2 β hβ (d a) (hd_unit a)).mp
-      have heqComplex :
-          (Real.exp (-β * h a) : ℂ) =
-            inner ℂ (gibbsOp hamiltonian β (d a)) (d a) := by
-        rw [← coe_diagonalExpectationValue
-          (gibbsOp hamiltonian β) (gibbsOp_isPositive hamiltonian β).isSelfAdjoint (d a)]
-        exact_mod_cast hpeierls' a
-      simpa [h, gibbsOp] using heqComplex
-    have honFamily : ∀ a, ρ.op (d a) = σ.op (d a) := by
-      intro a
-      have hρ := apply_eigenvectorFamily ρ.isTraceClass.isCompact a
-      have hσ := gibbsState_apply_eigenvector hamiltonian β (henergyEigen a)
-      have hcoeffReal : a.1.1 = Z⁻¹ * Real.exp (-β * h a) := by
-        rw [hpq' a, hpeierls' a]
-        ring
-      have hcoeffComplex :
-          (a.1.1 : ℂ) = ((Z⁻¹ : ℝ) • (Real.exp (-β * h a) : ℂ)) := by
-        rw [Complex.real_smul]
-        exact_mod_cast hcoeffReal
-      calc
-        ρ.op (d a) = (a.1.1 : ℂ) • d a := hρ
-        _ = (((Z⁻¹ : ℝ) • (Real.exp (-β * h a) : ℂ)) • d a) := by
-          rw [hcoeffComplex]
-        _ = σ.op (d a) := by
-          simpa [σ, Z] using hσ.symm
-    have hspan_top : Submodule.span ℂ (Set.range d) = ⊤ :=
-      Submodule.orthogonal_eq_bot_iff.mp hcomplete
+      -- Strict positivity turns trace saturation into completeness of the eigenfamily.
+      have htrace := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
+      have hpos := gibbsOp_isPositive hamiltonian β
+      apply htrace.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
+        hpos hd_orth
+      · intro v hv
+        exact (Real.exp_pos _).trans_le
+          (spectral_jensen_exp_neg_mul hamiltonian.1 hamiltonian.2 β v hv)
+      · rw [htrace.traceNorm_eq_realTrace hpos]
+        exact hqsum
+    -- The saturating eigenfamily spans H, so compare the normalized weights on it.
     apply DensityOperator.ext
-    apply ContinuousLinearMap.ext_on
-      (Submodule.dense_iff_topologicalClosure_eq_top.mpr
-        (show (Submodule.span ℂ (Set.range d)).topologicalClosure = ⊤ from by simp [hspan_top]))
-    rintro _ ⟨a, rfl⟩
-    exact honFamily a
+    apply ContinuousLinearMap.coe_injective
+    apply LinearMap.ext_on_range (Submodule.orthogonal_eq_bot_iff.mp hcomplete)
+    intro a
+    have hE := (spectral_jensen_exp_neg_mul_eq_iff_eigenvector
+      hamiltonian.1 hamiltonian.2 β hβ (d a) (hd_orth.1 a)).mp (hjensen a)
+    refine (apply_eigenvectorFamily ρ.isTraceClass.isCompact a).trans
+      (Eq.trans ?_ (gibbsState_apply_eigenvector hamiltonian β hE).symm)
+    rw [hpq a, ← hjensen a, div_eq_inv_mul, Complex.ofReal_mul, Complex.real_smul]
   · intro hρ
     rw [hρ]
     exact gibbsState_helmholtzFreeEnergy_eq hamiltonian β hβ

@@ -18,8 +18,13 @@ Summable (fun i => ‖coeff i‖),
 Fredholm.diagonalDet coeff = ∏' i, (1 + coeff i).
 ```
 
-The public results include convergence of the product, reindexing invariance, finite-support and
-finite-index reductions, nonvanishing when every factor is nonzero, and
+This is the ordinary Fredholm determinant `det(I + A)` for `A = diagonalOp b coeff`, with
+one factor per basis vector, including repetitions. See [Bornemann, §3, (3.1)](https://arxiv.org/pdf/0804.2543#page=10)
+at `z = 1`. The regularized `det₂(I + A)` instead includes a factor `exp(-coeff i)` per term (p. 11).
+
+The definition uses total `tprod`. Absolute summability gives convergence by Mathlib's
+`multipliable_one_add_of_summable`. The module proves reindexing invariance, finite-support and
+finite-index reductions, and
 
 ```text
 Fredholm.diagonalDet coeff = 0 ↔ ∃ i, coeff i = -1.

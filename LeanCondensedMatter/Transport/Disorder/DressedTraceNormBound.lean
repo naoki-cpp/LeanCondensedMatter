@@ -1,13 +1,13 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Transport.Disorder.TraceNormBound
+import LeanCondensedMatter.Transport.Disorder.TraceBridge
+import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
 
 /-!
-# Finite-dimensional error bound against an arbitrary supplied dressed RA trace
+# Finite-dimensional error bound against a supplied dressed two-Green trace
 
 The exact quenched two-Green trace is compared to a supplied pair of Green operators and a
 supplied dressed source vertex. The error is bounded by three distinct nonnegative terms:
@@ -18,8 +18,9 @@ supplied dressed source vertex. The error is bounded by three distinct nonnegati
 
 Unlike the purely algebraic bridge, this yields a quantitative (dimension-explicit) norm bound.
 It is conditional on control of the actual approximation residuals: no assertion that the
-Born–Dyson or noncrossing-ladder candidates control them follows here. Same-side, sea,
-contact, conductivity normalization and DC/zero-broadening limits remain separate.
+Born–Dyson or noncrossing-ladder candidates control them follows here. The RA product
+in Šipr et al. (arXiv:1909.06066, Eq. (6)) is one choice of signs. Only the right regulator
+must be nonzero for the norm estimate; it does not assemble a conductivity or take a DC limit.
 -/
 
 namespace QuantumTheory.Transport
@@ -57,56 +58,19 @@ theorem norm_averagedTwoGreenTrace_sub_dressed_le_residuals
                 energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex -
               suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
                 suppliedRightGreen‖) := by
-  let meanL := ensemble.averagedGreenOfRegulator energyLeft regulatorLeft
   let meanR := ensemble.averagedGreenOfRegulator energyRight regulatorRight
-  let conn := ensemble.connectedTwoGreenInsertionOfRegulators
-    energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex
-  let trace := ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)
-  let a := (meanL - suppliedLeftGreen) * bareSourceVertex * meanR
-  let b := suppliedLeftGreen * bareSourceVertex * (meanR - suppliedRightGreen)
-  let c := conn - suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
-    suppliedRightGreen
   have hmeanR : ‖meanR‖ ≤ |regulatorRight|⁻¹ := by
-    change ‖ensemble.average (fun ω =>
-      ensemble.configurationGreenOfRegulator energyRight regulatorRight ω)‖ ≤ _
-    apply LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
-      ensemble.probability_nonneg ensemble.probability_sum _ _
-    intro ω
+    unfold meanR averagedGreenOfRegulator
+    refine LinearMap.norm_finiteWeightedAverage_le_of_forall ensemble.probability
+      ensemble.probability_nonneg ensemble.probability_sum _ _ fun ω => ?_
     exact norm_resolvent_spectralParameterOfRegulator_le
       (ensemble.configurationHamiltonian ω).1
-      (ensemble.configurationHamiltonian ω).2
-      energyRight regulatorRight hregRight
-  have ha :
-      ‖a‖ ≤ ‖meanL - suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ := by
-    calc
-      ‖a‖ ≤ ‖meanL - suppliedLeftGreen‖ * ‖bareSourceVertex‖ * ‖meanR‖ :=
-        norm_mul₃_le
-      _ ≤ _ := by gcongr
-  have hb :
-      ‖b‖ ≤ ‖suppliedLeftGreen‖ * ‖bareSourceVertex‖ *
-        ‖meanR - suppliedRightGreen‖ :=
-    norm_mul₃_le
-  have hsum :
-      ‖a + b + c‖ ≤
-        ‖meanL - suppliedLeftGreen‖ * ‖bareSourceVertex‖ * |regulatorRight|⁻¹ +
-          ‖suppliedLeftGreen‖ * ‖bareSourceVertex‖ *
-            ‖meanR - suppliedRightGreen‖ + ‖c‖ := by
-    calc
-      _ ≤ ‖a‖ + ‖b‖ + ‖c‖ :=
-        (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
-      _ ≤ _ := add_le_add (add_le_add ha hb) le_rfl
-  rw [ensemble.averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq]
-  change ‖trace (measuredVertex * (a + b + conn -
-    suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) * suppliedRightGreen))‖ ≤ _
-  rw [show a + b + conn -
-    suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) * suppliedRightGreen =
-      a + b + c by
-        dsimp only [c]
-        abel]
-  exact (ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_mul_le
-    measuredVertex (a + b + c)).trans
-      (mul_le_mul_of_nonneg_left hsum
-        (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _)))
+      (ensemble.configurationHamiltonian ω).2 energyRight regulatorRight hregRight
+  rw [ensemble.averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq, add_sub_assoc]
+  refine (ContinuousLinearMap.norm_finiteDimensionalOperatorTrace_mul_le _ _).trans
+    (mul_le_mul_of_nonneg_left ?_ (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _)))
+  exact norm_add_le_of_le (norm_add_le_of_le
+    (norm_mul_le_of_le (norm_mul_le _ _) hmeanR) norm_mul₃_le) le_rfl
 
 end FiniteDisorderEnsemble
 

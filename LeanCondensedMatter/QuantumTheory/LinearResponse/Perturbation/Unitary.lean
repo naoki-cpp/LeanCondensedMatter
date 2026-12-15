@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Star.Unitary
 import LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.KuboFormula
 
@@ -50,50 +51,35 @@ theorem star_timeDependentPhysicalDysonCoupling_eq_neg (lam : ℝ) :
   simp
   ring_nf
 
-private theorem continuousTimeDependentDysonInteraction
-    {V : ℝ → (H →L[ℂ] H)} {β M : ℝ} (hM : 0 ≤ M)
-    (hVcont : Continuous (timeDependentInteractionPerturbation U V))
-    (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
-      ‖timeDependentInteractionPerturbation U V s‖ ≤ M) :
-    Dyson.ContinuousBoundedInteraction
-      (timeDependentInteractionPerturbation U V) β M := by
-  exact
-    { toBoundedInteraction :=
-        { norm_one_le := by
-            change ‖ContinuousLinearMap.id ℂ H‖ ≤ 1
-            exact ContinuousLinearMap.norm_id_le
-          bound_nonneg := hM
-          interaction_norm_le := hVbound }
-      interaction_continuous := hVcont }
-
-/-- The two unitary identities for the physical interaction-picture Dyson propagator. -/
-theorem timeDependentInteractionPropagator_unitary_relations_of_isSelfAdjoint
+/-- The physical interaction-picture Dyson propagator is unitary. -/
+theorem timeDependentInteractionPropagator_mem_unitary_of_isSelfAdjoint
     {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    (lam : ℝ) {β M t : ℝ} (hβ : 0 ≤ β) (hM : 0 ≤ M)
+    (lam : ℝ) {β M t : ℝ}
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) :
-    star (timeDependentInteractionPropagator U hbar V lam t) *
-          timeDependentInteractionPropagator U hbar V lam t = 1 ∧
-      timeDependentInteractionPropagator U hbar V lam t *
-          star (timeDependentInteractionPropagator U hbar V lam t) = 1 := by
-  apply Dyson.evolution_unitary_relations_of_star_eq
+    timeDependentInteractionPropagator U hbar V lam t ∈ unitary (H →L[ℂ] H) := by
+  apply Dyson.evolution_mem_unitary_of_isSelfAdjoint
     (V := timeDependentInteractionPerturbation U V)
     (lam := timeDependentPhysicalDysonCoupling hbar lam)
     (β := β) (M := M) (t := t)
-  · intro s
-    exact (isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hVself s).star_eq
+  · exact fun s _ => isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hVself s
   · exact star_timeDependentPhysicalDysonCoupling_eq_neg hbar lam
-  · exact hβ
-  · exact continuousTimeDependentDysonInteraction U hM hVcont hVbound
+  · exact
+      { norm_one_le := by
+          change ‖ContinuousLinearMap.id ℂ H‖ ≤ 1
+          exact ContinuousLinearMap.norm_id_le
+        bound_nonneg := (norm_nonneg _).trans (hVbound t ht)
+        interaction_norm_le := hVbound
+        interaction_continuous := hVcont }
   · exact ht
 
 /-- For a pointwise Hermitian perturbation, the finite-coupling observable map preserves the
 identity. This is the exact hypothesis needed to pull back a normalized expectation. -/
 theorem timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
     {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    (lam : ℝ) {β M t : ℝ} (hβ : 0 ≤ β) (hM : 0 ≤ M)
+    (lam : ℝ) {β M t : ℝ}
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
@@ -102,34 +88,34 @@ theorem timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
   rw [timeDependentPerturbedObservableMap_apply]
   simp only [timeDependentPerturbedObservable, ContinuousLinearMap.adjointConjugate,
     map_one, mul_one, star_star]
-  exact (timeDependentInteractionPropagator_unitary_relations_of_isSelfAdjoint
-    U hbar hVself lam hβ hM hVcont hVbound ht).1
+  exact Unitary.star_mul_self_of_mem (timeDependentInteractionPropagator_mem_unitary_of_isSelfAdjoint
+    U hbar hVself lam hVcont hVbound ht)
 
 /-- The finite-coupling perturbed expectation is the pullback of the ordinary expectation along the
 unital perturbed-observable map. -/
 noncomputable def timeDependentPerturbedNormalizedFunctional
     (expectation : NormalizedFunctional (H →L[ℂ] H))
     {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    (lam : ℝ) {β M t : ℝ} (hβ : 0 ≤ β) (hM : 0 ≤ M)
+    (lam : ℝ) {β M t : ℝ}
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) : NormalizedFunctional (H →L[ℂ] H) :=
   expectation.pullback (timeDependentPerturbedObservableMap U hbar V lam t)
     (timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
-      U hbar hVself lam hβ hM hVcont hVbound ht)
+      U hbar hVself lam hVcont hVbound ht)
 
 @[simp]
 theorem timeDependentPerturbedNormalizedFunctional_apply
     (expectation : NormalizedFunctional (H →L[ℂ] H))
     {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    (lam : ℝ) {β M t : ℝ} (hβ : 0 ≤ β) (hM : 0 ≤ M)
+    (lam : ℝ) {β M t : ℝ}
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) (A : H →L[ℂ] H) :
     timeDependentPerturbedNormalizedFunctional U hbar expectation hVself lam
-        hβ hM hVcont hVbound ht A =
+        hVcont hVbound ht A =
       expectation (timeDependentPerturbedObservable U hbar V A lam t) := by
   simp [timeDependentPerturbedNormalizedFunctional,
     timeDependentPerturbedObservableMap_apply]

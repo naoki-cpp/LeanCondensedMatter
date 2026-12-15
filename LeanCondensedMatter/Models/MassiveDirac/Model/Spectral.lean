@@ -64,7 +64,7 @@ theorem hamiltonian_mul_bandProjector (band : TwoBand) (v m px py : ℝ)
     (hE : energy v m px py ≠ 0) :
     hamiltonian v m px py * bandProjector band v m px py =
       ((bandEnergy band v m px py : ℝ) : ℂ) • bandProjector band v m px py := by
-  have h := Algebra.quadratic_shift_mul_projector
+  have h := Algebra.quadratic_shift_mul_signed_half_sum
     (hamiltonian v m px py) (((energy v m px py : ℝ) : ℂ))
     0 (((bandSign band : ℝ) : ℂ)) (by exact_mod_cast hE)
     (by simpa only [← energy_sq, Complex.ofReal_pow] using hamiltonian_mul_self v m px py)

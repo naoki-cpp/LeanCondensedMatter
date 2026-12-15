@@ -4,6 +4,7 @@ import LeanCondensedMatter.Math.OperatorTheory.POVM.DiscreteMeasure
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.RingTheory.Idempotents
 
 /-!
 # Spectral projection-valued measures
@@ -83,12 +84,8 @@ theorem spectralPVM_represents (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) :
   let f : C_c(spectrum ℝ A.1, ℝ) :=
     ⟨(ContinuousMap.id ℝ).restrict (spectrum ℝ A.1), HasCompactSupport.of_compactSpace _⟩
   have h := spectralPVM_represents_continuous A f
-  have he : (⟨cfcHom A.2 f.toContinuousMap,
-      cfcHom_predicate A.2 f.toContinuousMap⟩ : { T : H →L[ℂ] H // IsSelfAdjoint T }) = A := by
-    apply Subtype.ext
-    exact cfcHom_id A.2
-  rw [he] at h
-  exact h
+  rwa [show (⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩ :
+    { T : H →L[ℂ] H // IsSelfAdjoint T }) = A from Subtype.ext (cfcHom_id A.2)] at h
 
 /-- Finite-valued spectral integration is the first moment of the relabeled measurement. -/
 theorem spectralOperatorIntegral_eq_firstMoment_map (A : { T : H →L[ℂ] H // IsSelfAdjoint T })
@@ -121,34 +118,27 @@ noncomputable def ofOrthonormalBasis (b : OrthonormalBasis M ℂ H) : PVM H M :=
     (fun x => by
       simpa only [InnerProductSpace.rankOne_apply, HilbertBasis.repr_apply_apply,
         OrthonormalBasis.coe_toHilbertBasis] using b.toHilbertBasis.hasSum_repr x)
-    (fun m => by
+    (by
+      classical
+      refine OrthogonalIdempotents.iff_mul_eq.mpr fun m n => ?_
       rw [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
-        b.inner_eq_one, one_smul])
-    (fun m n h => by
-      rw [ContinuousLinearMap.mul_def, InnerProductSpace.rankOne_comp_rankOne,
-        b.inner_eq_zero h, zero_smul])
+        b.inner_eq_ite, ite_smul, one_smul, zero_smul]
+      by_cases h : m = n <;> simp [h])
 
 /-- An eigenbasis measurement with its eigenvalues reconstructs the operator. -/
 theorem firstMoment_ofOrthonormalBasis_eq (b : OrthonormalBasis M ℂ H)
     (f : M → ℝ) (A : { T : H →L[ℂ] H // IsSelfAdjoint T })
     (hA : ∀ m, A.1 (b m) = (f m : ℂ) • b m) :
     (ofOrthonormalBasis b).toPOVM.firstMoment f = A := by
-  classical
   apply Subtype.ext
   apply ContinuousLinearMap.coe_injective
   apply b.toBasis.ext
   intro m
   change ((ofOrthonormalBasis b).toPOVM.firstMoment f).1 (b m) = A.1 (b m)
-  rw [hA m]
-  have hE (n : M) : (ofOrthonormalBasis b).toPOVM.E n =
-      InnerProductSpace.rankOne ℂ (b n) (b n) :=
-    PVM.ofEffects_E _ _ _ _ _ n
-  simp only [POVM.firstMoment, sum_apply,
-    smul_apply, hE, InnerProductSpace.rankOne_apply]
-  rw [Finset.sum_eq_single_of_mem m (Finset.mem_univ m)]
-  · rw [b.inner_eq_one, one_smul]
-  · intro n _ hn
-    rw [b.inner_eq_zero hn, zero_smul, smul_zero]
+  have hm : (ofOrthonormalBasis b).toPOVM.E m (b m) = b m := by
+    simp [ofOrthonormalBasis, InnerProductSpace.rankOne_apply]
+  simpa only [mul_apply_eq_comp, smul_apply, hm, hA m] using
+    congrArg (fun T : H →L[ℂ] H => T (b m)) ((ofOrthonormalBasis b).firstMoment_mul_effect f m)
 
 end PVM
 
@@ -199,15 +189,10 @@ theorem eigenbasisPVM_map_effect (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) 
           (A.2.isSymmetric.apply_eigenvectorBasis rfl m) f.toContinuousMap)
     have h := (eigenbasisPVM A).toPOVM.firstMoment_represents (fun m => f (spectralPoint A m))
     rw [hB] at h
-    change Integrable (fun t => f t) (Measure.map (spectralPoint A)
-      ((eigenbasisPVM A).toPOVM.vectorMeasure x)) ∧
-      (∫ t, f t ∂Measure.map (spectralPoint A) ((eigenbasisPVM A).toPOVM.vectorMeasure x)) =
-        diagonalExpectationValue B.1 B.2 x
     exact ⟨f.1.2.integrable_of_hasCompactSupport f.2,
-      (integral_map (Measurable.of_discrete (f := spectralPoint A)).aemeasurable
-        (show AEStronglyMeasurable (fun t => f t)
-          (Measure.map (spectralPoint A) ((eigenbasisPVM A).toPOVM.vectorMeasure x)) from
-          f.1.2.aestronglyMeasurable)).trans (h x).2⟩
+      (integral_map (μ := (eigenbasisPVM A).toPOVM.vectorMeasure x)
+        (Measurable.of_discrete (f := spectralPoint A)).aemeasurable
+        f.1.2.aestronglyMeasurable).trans (h x).2⟩
   · exact spectralPVM_represents_continuous A
 
 end ContinuousLinearMap

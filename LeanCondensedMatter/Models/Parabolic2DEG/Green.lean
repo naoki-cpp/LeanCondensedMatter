@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.Parabolic2DEG.Model
 import LeanCondensedMatter.Transport.Core.FiniteResponseParameters
-import LeanCondensedMatter.Transport.Resolvent.Spectral
+import LeanCondensedMatter.Transport.Resolvent.Basic
 import Mathlib.Tactic.FunProp
 
 set_option linter.style.header false
@@ -60,37 +60,16 @@ theorem greenDenominator_ne_zero
       params.chemicalPotential (side.regulator params.broadening)
       (bandEnergy params px py) (side.regulator_ne_zero hbroadening)
 
-/-- The canonical operator Green function acts by the named scalar Green factor. This is the
-explicit bridge that lets response code use scalar one-band algebra without bypassing the common
-resolvent boundary. -/
-theorem greenOperator_apply
-    (side : SpectralSide) (params : Parameters) (px py : ℝ)
-    (hbroadening : params.broadening ≠ 0) (ψ : BandHilbert) :
-    greenOperator side params px py ψ = greenScalar side params px py • ψ := by
-  have heigen :
-      hamiltonianOperator params px py ψ =
-        (((bandEnergy params px py : ℝ) : ℂ)) • ψ := by
-    simp [hamiltonianOperator]
-  simpa [greenOperator, spectralResolvent, spectralParameter,
-    greenScalar, greenDenominator] using
-    (resolvent_spectralParameterOfRegulator_apply_eigenvector
-      (hamiltonianOperator params px py)
-      (hamiltonianOperator_isSelfAdjoint params px py)
-      heigen
-      params.chemicalPotential
-      (side.regulator params.broadening)
-      (side.regulator_ne_zero hbroadening))
-
 /-- Operator/scalar Green bridge for the one-band model. -/
 theorem greenOperator_eq_greenScalar_smul_id
     (side : SpectralSide) (params : Parameters) (px py : ℝ)
     (hbroadening : params.broadening ≠ 0) :
     greenOperator side params px py =
       greenScalar side params px py • (1 : BandHilbert →L[ℂ] BandHilbert) := by
-  apply ContinuousLinearMap.ext
-  intro ψ
-  rw [greenOperator_apply side params px py hbroadening]
-  simp
+  have hunit := isUnit_iff_ne_zero.mpr (greenDenominator_ne_zero side params px py hbroadening)
+  simpa only [greenOperator, spectralResolvent, resolvent, hamiltonianOperator, greenScalar,
+    greenDenominator, Ring.inverse_eq_inv, map_sub, Algebra.algebraMap_eq_smul_one] using
+    (hunit.map_ringInverse (algebraMap ℂ (BandHilbert →L[ℂ] BandHilbert))).symm
 
 /-- The radial scalar Green function is continuous at every finite nonzero broadening. -/
 theorem continuous_greenScalar_radial

@@ -1,3 +1,5 @@
+import Mathlib.RingTheory.PowerSeries.Log
+import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
@@ -6,14 +8,12 @@ import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 set_option linter.style.header false
 
 /-!
-# Formal-log coefficients and finite-set cumulants
+# Classical cumulants and exponential generating functions
 
-This file identifies the factorial-normalized coefficients of the formal logarithm of a normalized
-power series with finite-set cumulants. The set-partition recursion used by the proof lives in the
-pure combinatorics layer, while generic formal-log algebra lives in `RingTheory.PowerSeries`.
+For `Z = ∑ mₙ Xⁿ/n!` with `m₀ = 1`, the coefficients `κₙ = n! [Xⁿ] log Z` are classical
+cumulants (all set partitions). See Arizmendi–Hasebe–Lehner–Vargas, arXiv:1408.2977,
+Theorem 2.5 (2.3), (2.10) and the generating-function identity after (2.12).
 -/
-
-open scoped BigOperators
 
 namespace Combinatorics
 
@@ -21,35 +21,22 @@ open PowerSeries
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
-/-- Factorial-normalized coefficients of `logOf Z` are the finite-set cumulants of the
-factorial-normalized coefficients of `Z`. -/
-theorem factorial_mul_coeff_logOf_eq_cumulantFromMoment
-    {Z : PowerSeries R} (hZ : PowerSeries.constantCoeff Z = 1)
+/-- The EGF of the classical cumulants is the formal logarithm of the moment EGF. -/
+theorem egfCoeff_logOf_eq_cumulantFromMoment
+    {Z : PowerSeries R} (hZ : constantCoeff Z = 1)
     {α : Type*} [DecidableEq α] (s : Finset α) :
-    (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
-      Finpartition.cumulantFromMoment
-        (fun T : Finset α =>
-          (T.card.factorial : R) * PowerSeries.coeff T.card Z) s := by
-  by_cases hs : s = ∅
-  · subst s
-    simp [PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.constantCoeff_logOf hZ]
-  let κ : Finset α → R := fun T => egfCoeff (PowerSeries.logOf Z) T.card
-  have hm :
-      (fun T : Finset α => egfCoeff Z T.card) =
-        Finpartition.momentFromCumulant κ := by
-    funext T
-    symm
-    apply Finpartition.momentFromCumulant_eq_of_card_recurrence
-    · simp [egfCoeff, PowerSeries.coeff_zero_eq_constantCoeff, hZ]
-    · exact powerSeriesMomentCoeff_succ_recurrence hZ
-  change egfCoeff (PowerSeries.logOf Z) s.card =
-    Finpartition.cumulantFromMoment (fun T : Finset α => egfCoeff Z T.card) s
-  rw [hm]
-  exact (Finpartition.cumulantFromMoment_momentFromCumulant κ hs).symm
+    egfCoeff (logOf Z) s.card =
+      Finpartition.cumulantFromMoment (fun T : Finset α => egfCoeff Z T.card) s := by
+  let κ : Finset α → R := fun T => egfCoeff (logOf Z) T.card
+  have hκ : κ ∅ = 0 := by simp [κ, egfCoeff, coeff_zero_eq_constantCoeff, constantCoeff_logOf hZ]
+  refine (congrFun (Finpartition.cumulantFromMoment_eq_of_moment_eq hκ ?_) s).symm
+  intro T
+  exact (Finpartition.momentFromCumulant_eq_of_card_recurrence (egfCoeff (logOf Z))
+    (egfCoeff Z) (by simp [egfCoeff, coeff_zero_eq_constantCoeff, hZ])
+    (powerSeriesMomentCoeff_succ_recurrence hZ) T).symm
 
-/-- If the factorial-normalized moments of a unit-constant formal power series are the normalized
-object moments of a multiplicative connected decomposition, its formal-log coefficients are exactly
-the connected-object contributions. -/
+/-- If the EGF coefficients are the object moments, the labelled connected contribution is
+the EGF coefficient of the formal logarithm. -/
 theorem factorial_mul_coeff_logOf_eq_connectedContribution
     {Z : PowerSeries R} (hZ : PowerSeries.constantCoeff Z = 1)
     {α : Type*} [DecidableEq α]
@@ -58,9 +45,7 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution
     {s : Finset α} :
     (s.card.factorial : R) * PowerSeries.coeff s.card (PowerSeries.logOf Z) =
       W.connectedContribution s := by
-  rw [factorial_mul_coeff_logOf_eq_cumulantFromMoment hZ s]
-  change Finpartition.cumulantFromMoment (fun T : Finset α => egfCoeff Z T.card) s =
-    W.connectedContribution s
+  refine (egfCoeff_logOf_eq_cumulantFromMoment hZ s).trans ?_
   rw [funext hMoment]
   exact W.cumulantFromMoment_objectMoment_eq_connectedContribution
 

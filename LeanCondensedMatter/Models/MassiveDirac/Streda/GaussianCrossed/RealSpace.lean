@@ -102,29 +102,31 @@ private theorem continuous_weighted_polarPauliInPlaneHarmonics_entry
         k2 p • h.secondCosine)) i j := by
   let h (p : ℝ) := polarPauliInPlaneHarmonics (aL p) (bL p) (dL p)
     (aR p) (bR p) (dR p) coefficients
-  have hc (z : ℂ) : Continuous (fun _ : ℝ => z) := continuous_const
-  have hmat (M : Matrix2) : Continuous (fun _ : ℝ => M) := continuous_const
+  have hα : Continuous (fun _ : ℝ => coefficients 0) := continuous_const
+  have hβ : Continuous (fun _ : ℝ => coefficients 1) := continuous_const
+  have hI : Continuous (fun _ : ℝ => Complex.I) := continuous_const
+  have hX : Continuous (fun _ : ℝ => sigmaX) := continuous_const
+  have hY : Continuous (fun _ : ℝ => sigmaY) := continuous_const
+  have hZ : Continuous (fun _ : ℝ => sigmaZ) := continuous_const
+  have hId : Continuous (fun _ : ℝ => (1 : Matrix2)) := continuous_const
   have hc0 := (haL.mul haR).sub (hdL.mul hdR)
-  have hcxy := (hc Complex.I).mul ((haR.mul hdL).sub (haL.mul hdR))
+  have hcxy := hI.mul ((haR.mul hdL).sub (haL.mul hdR))
   have hscalar := (haR.mul hbL).add (haL.mul hbR)
   have hscalarMix := (hbR.mul hdL).sub (hbL.mul hdR)
   have hmass := (hbR.mul hdL).add (hbL.mul hdR)
   have hmassMix := (haL.mul hbR).sub (haR.mul hbL)
-  have h0 : Continuous (fun p => (h p).constant) :=
-    (((hc0.mul (hc (coefficients 0))).sub
-      (hcxy.mul (hc (coefficients 1)))).smul (hmat sigmaX)).add
-      (((hcxy.mul (hc (coefficients 0))).add
-        (hc0.mul (hc (coefficients 1)))).smul (hmat sigmaY))
-  have h1 : Continuous (fun p => (h p).firstCosine) :=
-    (((hscalar.mul (hc (coefficients 0))).sub
-      (((hc Complex.I).mul hscalarMix).mul (hc (coefficients 1)))).smul
-        (hmat (1 : Matrix2))).add
-      (((hmass.mul (hc (coefficients 0))).sub
-        (((hc Complex.I).mul hmassMix).mul (hc (coefficients 1)))).smul
-          (hmat sigmaZ))
-  have h2 : Continuous (fun p => (h p).secondCosine) :=
-    (((hbL.mul hbR).mul (hc (coefficients 0))).smul (hmat sigmaX)).sub
-      (((hbL.mul hbR).mul (hc (coefficients 1))).smul (hmat sigmaY))
+  have hbb := hbL.mul hbR
+  have h0 : Continuous (fun p => (h p).constant) := by
+    dsimp only [h, polarPauliInPlaneHarmonics]
+    exact (((hc0.mul hα).sub (hcxy.mul hβ)).smul hX).add
+      (((hcxy.mul hα).add (hc0.mul hβ)).smul hY)
+  have h1 : Continuous (fun p => (h p).firstCosine) := by
+    dsimp only [h, polarPauliInPlaneHarmonics]
+    exact (((hscalar.mul hα).sub ((hI.mul hscalarMix).mul hβ)).smul hId).add
+      (((hmass.mul hα).sub ((hI.mul hmassMix).mul hβ)).smul hZ)
+  have h2 : Continuous (fun p => (h p).secondCosine) := by
+    dsimp only [h, polarPauliInPlaneHarmonics]
+    exact ((hbb.mul hα).smul hX).sub ((hbb.mul hβ).smul hY)
   have hw : Continuous (fun p : ℝ =>
       (p : ℂ) • (k0 p • (h p).constant + k1 p • (h p).firstCosine +
         k2 p • (h p).secondCosine)) :=
@@ -151,18 +153,13 @@ theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEnt
     continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
       axis side v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax
-  have haA := ha .advanced
-  have hbA := hb .x .advanced
-  have hdA := hb .z .advanced
-  have haR := ha .retarded
-  have hbR := hb .x .retarded
-  have hdR := hb .z .retarded
   have harg : Continuous (fun p : ℝ => p * radius / hbar) := by fun_prop
   exact continuous_weighted_polarPauliInPlaneHarmonics_entry
     (gaussianCrossedCurrentCoefficientVector source
       (finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
         v m probeEnergy broadening disorderStrength hbar pMax)) i j
-    haA hbA hdA haR hbR hdR
+    (ha .advanced) (hb .x .advanced) (hb .z .advanced)
+    (ha .retarded) (hb .x .retarded) (hb .z .retarded)
     (continuous_polarFourierZerothAngularKernel.comp harg)
     (continuous_polarFourierFirstCosineAngularKernel.comp harg)
     (continuous_polarFourierSecondCosineAngularKernel.comp harg)
@@ -326,13 +323,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_di
     (jxx - jyy =
       2 * (p : ℂ) * (k2 * (advanced.x * retarded.x * factor))) := by
   dsimp only
-  constructor
-  · simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-      finiteCutoffContinuumBornDysonRadialPauliData]
-    ring
-  · simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-      finiteCutoffContinuumBornDysonRadialPauliData]
-    ring
+  constructor <;>
+    simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
+      finiteCutoffContinuumBornDysonRadialPauliData] <;> ring
 
 /-- The pointwise Gaussian-crossed radial current entry kernel has the explicit scalar
 first-cosine Pauli coefficient selected by the source direction. -/

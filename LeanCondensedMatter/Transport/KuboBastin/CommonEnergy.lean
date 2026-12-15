@@ -67,22 +67,12 @@ theorem integral_eigenbasisKuboBastinCommonVertexTransitionIntegrand
       system data interpolation measured source omega eta mn energy) =
       eigenbasisKuboBastinOccupationResolvedVertexTerm
         system data interpolation measured source omega eta mn := by
-  let factor := eigenbasisKuboBastinVertexTransitionFactor
-    system data measured source omega eta mn
-  have hint : IntervalIntegrable ((-factor) • interpolation.occupationDerivative)
-      volume (data.energy mn.2) (data.energy mn.1) :=
-    (interpolation.occupationDerivative_intervalIntegrable mn.1 mn.2).smul (-factor)
-  rw [show eigenbasisKuboBastinCommonVertexTransitionIntegrand
-      system data interpolation measured source omega eta mn =
-      orientedIntervalIntegrand ((-factor) • interpolation.occupationDerivative)
-        (data.energy mn.2) (data.energy mn.1) by rfl]
-  rw [integral_orientedIntervalIntegrand _ _ _ hint]
-  change (∫ energy in data.energy mn.2..data.energy mn.1,
-      (-factor) • interpolation.occupationDerivative energy) = _
-  rw [intervalIntegral.integral_smul]
-  unfold eigenbasisKuboBastinOccupationResolvedVertexTerm
-  simp only [smul_eq_mul]
-  ring
+  unfold eigenbasisKuboBastinCommonVertexTransitionIntegrand
+    eigenbasisKuboBastinOccupationResolvedVertexTerm
+  rw [integral_orientedIntervalIntegrand _ _ _
+    ((interpolation.occupationDerivative_intervalIntegrable mn.1 mn.2).smul _)]
+  simp only [Pi.smul_apply, smul_eq_mul]
+  rw [intervalIntegral.integral_const_mul, neg_mul, neg_mul, mul_comm]
 
 variable [Fintype ι]
 
@@ -141,22 +131,6 @@ noncomputable def finiteKuboBastinCommonEnergyChannelResponse
       system data interpolation channel.measured channel.source omega eta energy) +
     eigenbasisNormalizedFunctional system data channel.observableVariation
 
-/-- The generalized occupation-resolved channel response equals its common-energy-kernel
-representation. -/
-theorem finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy
-    (system : BoundedFreeSystem H)
-    (data : EnergyEigenbasisLehmannData system ι)
-    (interpolation : EigenbasisOccupationInterpolation system data)
-    (channel : ResponseChannel H)
-    (omega eta : ℝ) :
-    finiteKuboBastinOccupationResolvedChannelResponse
-        system data interpolation channel omega eta =
-      finiteKuboBastinCommonEnergyChannelResponse
-        system data interpolation channel omega eta := by
-  rw [finiteKuboBastinOccupationResolvedChannelResponse_eq_vertexSum]
-  unfold finiteKuboBastinCommonEnergyChannelResponse
-  rw [integral_finiteKuboBastinCommonVertexEnergyKernel]
-
 theorem finiteKuboBastinSpectralChannelResponse_eq_commonEnergy
     (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι)
@@ -166,15 +140,10 @@ theorem finiteKuboBastinSpectralChannelResponse_eq_commonEnergy
     finiteKuboBastinSpectralChannelResponse system data channel omega eta =
       finiteKuboBastinCommonEnergyChannelResponse
         system data interpolation channel omega eta := by
-  calc
-    _ = finiteKuboBastinOccupationResolvedChannelResponse
-        system data interpolation channel omega eta :=
-      finiteKuboBastinSpectralChannelResponse_eq_occupationResolved
-        system data interpolation channel omega eta
-    _ = finiteKuboBastinCommonEnergyChannelResponse
-        system data interpolation channel omega eta :=
-      finiteKuboBastinOccupationResolvedChannelResponse_eq_commonEnergy
-        system data interpolation channel omega eta
+  unfold finiteKuboBastinCommonEnergyChannelResponse
+  rw [finiteKuboBastinSpectralChannelResponse_eq_occupationResolved system data interpolation,
+    finiteKuboBastinOccupationResolvedChannelResponse,
+    integral_finiteKuboBastinCommonVertexEnergyKernel]
 
 end
 end Transport

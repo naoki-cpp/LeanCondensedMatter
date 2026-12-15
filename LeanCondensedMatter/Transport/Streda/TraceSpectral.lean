@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 import LeanCondensedMatter.Transport.Spectral.Eigenbasis
+import LeanCondensedMatter.Transport.Streda.OperatorKernel
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Transport.Resolvent.Spectral
 
@@ -78,34 +79,7 @@ noncomputable def regularizedBastinSpectralTraceSum
             inner ℂ (data.basis m) (current₂ (data.basis n)) *
             inner ℂ (data.basis n) (current₁ (data.basis m)))
 
-/-- The canonical Bastin operator integrand in a form with all noncommutative signs expanded. -/
-private theorem regularizedBastinOperatorIntegrand_eq_expanded
-    (current₁ current₂ : H →L[ℂ] H) (energy broadening : ℝ) :
-    regularizedBastinOperatorIntegrand
-        system.hamiltonian.1 current₁ current₂ energy broadening =
-      current₁ * (retardedResolvent system.hamiltonian.1 energy broadening) ^ 2 * current₂ *
-          retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening -
-        current₂ * (advancedResolvent system.hamiltonian.1 energy broadening) ^ 2 * current₁ *
-          retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening := by
-  unfold regularizedBastinOperatorIntegrand
-  noncomm_ring
-
 variable [FiniteDimensional ℂ H]
-
-/-- Ordinary finite-dimensional trace written as the diagonal sum in the supplied eigenbasis
-basis. -/
-private theorem finiteDimensionalOperatorTrace_eq_sum_inner_energyEigenbasis
-    (operator : H →L[ℂ] H) :
-    finiteDimensionalOperatorTrace (H := H) operator =
-      ∑ m : ι, inner ℂ (data.basis m) (operator (data.basis m)) := by
-  rw [finiteDimensionalOperatorTrace_apply]
-  rw [LinearMap.trace_eq_sum_inner
-    (operator : H →ₗ[ℂ] H) data.basis.toOrthonormalBasis]
-  apply Finset.sum_congr rfl
-  intro m _
-  rw [show data.basis.toOrthonormalBasis m = data.basis m by
-    exact congrFun (HilbertBasis.coe_toOrthonormalBasis data.basis) m]
-  rfl
 
 /-- Finite eigenbasis spectral expansion of the canonical ordinary-trace Bastin integrand. -/
 theorem regularizedBastinTraceIntegrand_eq_spectral_sum
@@ -116,16 +90,13 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
       regularizedBastinSpectralTraceSum
         system data current₁ current₂ energy broadening := by
   unfold regularizedBastinTraceIntegrand
-  rw [finiteDimensionalOperatorTrace_eq_sum_inner_energyEigenbasis
-    system data
-    (regularizedBastinOperatorIntegrand
-      system.hamiltonian.1 current₁ current₂ energy broadening)]
+  rw [finiteDimensionalOperatorTrace_apply,
+    LinearMap.trace_eq_sum_inner _ data.basis.toOrthonormalBasis]
+  simp only [HilbertBasis.coe_toOrthonormalBasis, ContinuousLinearMap.coe_coe]
   unfold regularizedBastinSpectralTraceSum
   apply Finset.sum_congr rfl
   intro m _
-  rw [regularizedBastinOperatorIntegrand_eq_expanded
-    system current₁ current₂ energy broadening]
-  rw [sub_apply, inner_sub_right]
+  rw [regularizedBastinOperatorIntegrand_eq_squared_resolvents, sub_mul, sub_apply, inner_sub_right]
   have hside (side : SpectralSide) (n : ι) :
       spectralResolvent side system.hamiltonian.1 energy broadening (data.basis n) =
         scalarResolventCoefficient (spectralParameter side energy broadening) (data.energy n) • data.basis n := by
@@ -135,9 +106,10 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   have hmiddle (side : SpectralSide) (n : ι) :
       ((spectralResolvent side system.hamiltonian.1 energy broadening) ^ 2) (data.basis n) =
         (scalarResolventCoefficient (spectralParameter side energy broadening) (data.energy n)) ^ 2 • data.basis n := by
-    exact resolvent_spectralParameterOfRegulator_sq_apply_energyEigenbasis_at_energy
-      system data energy (side.regulator broadening)
-      (side.regulator_ne_zero (ne_of_gt hbroadening)) n
+    rw [pow_two]
+    change spectralResolvent side system.hamiltonian.1 energy broadening
+      (spectralResolvent side system.hamiltonian.1 energy broadening (data.basis n)) = _
+    rw [hside side n, map_smul, hside side n, smul_smul, pow_two]
   have hterminal : ∀ n : ι,
       retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening
           (data.basis n) =
@@ -149,24 +121,12 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
     change spectralResolvent .retarded system.hamiltonian.1 energy broadening (data.basis n) -
       spectralResolvent .advanced system.hamiltonian.1 energy broadening (data.basis n) = _
     rw [hside .retarded n, hside .advanced n, sub_smul]
-  rw [inner_mul_diagonal_mul_mul_diagonal
-    data.basis current₁
-      ((retardedResolvent system.hamiltonian.1 energy broadening) ^ 2)
-      current₂
-      (retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening)
-      (fun n => (scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n)) ^ 2)
-      (fun n => scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n) -
-        scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n))
-      (hmiddle .retarded) hterminal m m]
-  rw [inner_mul_diagonal_mul_mul_diagonal
-    data.basis current₂
-      ((advancedResolvent system.hamiltonian.1 energy broadening) ^ 2)
-      current₁
-      (retardedAdvancedResolventDifference system.hamiltonian.1 energy broadening)
-      (fun n => (scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n)) ^ 2)
-      (fun n => scalarResolventCoefficient (spectralParameter .retarded energy broadening) (data.energy n) -
-        scalarResolventCoefficient (spectralParameter .advanced energy broadening) (data.energy n))
-      (hmiddle .advanced) hterminal m m]
+  rw [inner_mul_diagonal_mul_mul_diagonal data.basis current₁
+        ((retardedResolvent system.hamiltonian.1 energy broadening) ^ 2) current₂ _ _ _
+        (hmiddle .retarded) hterminal m m,
+      inner_mul_diagonal_mul_mul_diagonal data.basis current₂
+        ((advancedResolvent system.hamiltonian.1 energy broadening) ^ 2) current₁ _ _ _
+        (hmiddle .advanced) hterminal m m]
   ring
 
 

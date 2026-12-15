@@ -27,31 +27,19 @@ namespace FiniteIndex
 def blockEquiv {total n k : ℕ} (h : total = n * k) : Fin total ≃ Fin n × Fin k :=
   (finCongr h).trans (finProdFinEquiv (m := n) (n := k)).symm
 
-/-- The row-major coordinate `i * k + j` lies in the `n * k` flattened block range. -/
-theorem blockCoordinate_lt {n k : ℕ} (i : Fin n) (j : Fin k) :
-    (i : ℕ) * k + (j : ℕ) < n * k := by
-  have h := (finProdFinEquiv (m := n) (n := k) (i, j)).isLt
-  change (j : ℕ) + k * (i : ℕ) < n * k at h
-  simpa only [Nat.add_comm, Nat.mul_comm] using h
-
-/-- The block equivalence sends the flat coordinate `i * k + j` to `(i, j)`. -/
-theorem blockEquiv_cast_mul_add {total n k : ℕ} (h : total = n * k)
-    (i : Fin n) (j : Fin k) :
-    blockEquiv h
-        (Fin.cast h.symm ⟨(i : ℕ) * k + (j : ℕ), blockCoordinate_lt i j⟩) = (i, j) := by
-  simp only [blockEquiv, Equiv.trans_apply, finCongr_apply, Fin.cast_cast, Fin.cast_eq_self]
-  rw [Equiv.symm_apply_eq]
-  apply Fin.ext
-  simp only [finProdFinEquiv, Equiv.coe_fn_mk]
-  ac_rfl
-
 /-- Enumerating a fixed-width block family in row-major order concatenates its block lists. -/
 theorem ofFn_blockEquiv {α : Type*} {total n k : ℕ} (h : total = n * k)
     (f : Fin n → Fin k → α) :
     List.ofFn (fun p => f (blockEquiv h p).1 (blockEquiv h p).2) =
       (List.ofFn fun i => List.ofFn (f i)).flatten := by
-  rw [List.ofFn_congr h, List.ofFn_mul]
-  simp only [blockEquiv_cast_mul_add h]
+  subst total
+  rw [List.ofFn_mul]
+  have coord (i : Fin n) (j : Fin k) (hij : i.val * k + j.val < n * k) :
+      blockEquiv (show n * k = n * k from rfl) ⟨i.val * k + j.val, hij⟩ = (i, j) := by
+    apply (blockEquiv rfl).symm.injective
+    rw [Equiv.symm_apply_apply]
+    exact Fin.ext (by change i.val * k + j.val = j.val + k * i.val; ac_rfl)
+  simp only [coord]
 
 /-- Increasing enumeration of a dependent block family with the specified total size. -/
 noncomputable def dependentBlockOrderIso {n total : ℕ} (size : Fin n → ℕ)
@@ -131,20 +119,6 @@ theorem prod_ofFn_dependentBlockOrderIso {α : Type*} [Monoid α] {n total : ℕ
   rw [ofFn_dependentBlockOrderIso e f, List.prod_flatten, List.map_ofFn]
   rfl
 
-/-- Every flat finite index is the block coordinate obtained from its block/local projections. -/
-theorem eq_cast_mul_add_blockEquiv {total n k : ℕ} (h : total = n * k) (p : Fin total) :
-    p = Fin.cast h.symm
-      ⟨(blockEquiv h p).1 * k + (blockEquiv h p).2,
-        blockCoordinate_lt (blockEquiv h p).1 (blockEquiv h p).2⟩ := by
-  apply (blockEquiv h).injective
-  rw [blockEquiv_cast_mul_add, Prod.mk.eta]
-
-private theorem blockEquiv_reconstruct_val {total n k : ℕ} (h : total = n * k)
-    (p : Fin total) :
-    p.val = (blockEquiv h p).2.val + k * (blockEquiv h p).1.val := by
-  have hp := congrArg Fin.val (eq_cast_mul_add_blockEquiv h p)
-  simpa [Nat.mul_comm, Nat.add_comm] using hp
-
 private theorem local_add_block_mul_lt_of_block_lt {n k : ℕ}
     (i j : Fin n) (a b : Fin k) (hij : i < j) :
     (a : ℕ) + k * (i : ℕ) < (b : ℕ) + k * (j : ℕ) := by
@@ -179,9 +153,10 @@ theorem blockEquiv_lt_iff {total n k : ℕ} (h : total = n * k) (p q : Fin total
       (blockEquiv h p).1 < (blockEquiv h q).1 ∨
         ((blockEquiv h p).1 = (blockEquiv h q).1 ∧
           (blockEquiv h p).2 < (blockEquiv h q).2) := by
-  change p.val < q.val ↔ _
-  rw [blockEquiv_reconstruct_val h p, blockEquiv_reconstruct_val h q]
-  exact local_add_block_mul_lt_iff _ _ _ _
+  obtain ⟨⟨i, a⟩, rfl⟩ := (blockEquiv h).symm.surjective p
+  obtain ⟨⟨j, b⟩, rfl⟩ := (blockEquiv h).symm.surjective q
+  simp only [Equiv.apply_symm_apply]
+  exact local_add_block_mul_lt_iff i j a b
 
 /-- Reindex the blocks of a flattened fixed-width family without changing local coordinates. -/
 def blockMap {total₁ total₂ n₁ n₂ k : ℕ}
@@ -219,22 +194,34 @@ theorem blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq {total n k : ℕ}
 def evenBlockEquiv (r n : ℕ) : Fin (2 * (r * n)) ≃ Fin n × Fin (2 * r) :=
   blockEquiv (by ac_rfl)
 
+/-- The flattened even-width block positions in lexicographic dependent-sum coordinates. -/
+def evenBlockLexEquiv (r n : ℕ) :
+    Fin (2 * (r * n)) ≃ Lex (Σ _ : Fin n, Fin (2 * r)) :=
+  (evenBlockEquiv r n).trans
+    ((Equiv.sigmaEquivProd (Fin n) (Fin (2 * r))).symm.trans toLex)
+
+theorem evenBlockLexEquiv_strictMono (r n : ℕ) :
+    StrictMono (evenBlockLexEquiv r n) := by
+  intro p q hpq
+  change Sigma.Lex (· < ·) (fun _ : Fin n => (· < ·))
+    (⟨(evenBlockEquiv r n p).1, (evenBlockEquiv r n p).2⟩ : Σ _ : Fin n, Fin (2 * r))
+    (⟨(evenBlockEquiv r n q).1, (evenBlockEquiv r n q).2⟩ : Σ _ : Fin n, Fin (2 * r))
+  rcases (blockEquiv_lt_iff (show 2 * (r * n) = n * (2 * r) by ac_rfl) p q).mp hpq with h | ⟨h, hl⟩
+  · exact Sigma.Lex.left _ _ h
+  · change (evenBlockEquiv r n p).1 = (evenBlockEquiv r n q).1 at h
+    rw [h]
+    exact Sigma.Lex.right _ _ hl
+
 /-- Flatten a family with even local width in row-major order. -/
 def evenBlockFamily {α : Type*} (r : ℕ) {n : ℕ}
     (f : Fin n → Fin (2 * r) → α) : Fin (2 * (r * n)) → α :=
   fun p => f (evenBlockEquiv r n p).1 (evenBlockEquiv r n p).2
 
-/-- Flatten blocks over an arbitrary finite set, using its chosen finite enumeration. -/
-noncomputable def evenBlockFinsetEquiv {α : Type*} (r : ℕ) (S : Finset α) :
+/-- Flatten fixed-width blocks over a finite ordered set in increasing vertex order. -/
+noncomputable def evenBlockFinsetEquiv {α : Type*} [LinearOrder α] (r : ℕ) (S : Finset α) :
     Fin (2 * (r * S.card)) ≃ ↥S × Fin (2 * r) :=
-  (evenBlockEquiv r S.card).trans (((finCongr (Fintype.card_coe S)).symm.trans
-    (Fintype.equivFin (↥S)).symm).prodCongr (Equiv.refl (Fin (2 * r))))
-
-/-- Reindex the blocks by a given enumeration of the finite set. -/
-noncomputable def evenBlockReindex {α : Type*} (r : ℕ) (S : Finset α) {k : ℕ}
-    (order : Fin k ≃ ↥S) : Fin (2 * (r * k)) ≃ Fin (2 * (r * S.card)) :=
-  (evenBlockEquiv r k).trans
-    ((order.prodCongr (Equiv.refl (Fin (2 * r)))).trans (evenBlockFinsetEquiv r S).symm)
+  (evenBlockEquiv r S.card).trans
+    ((S.orderIsoOfFin rfl).toEquiv.prodCongr (Equiv.refl (Fin (2 * r))))
 
 end FiniteIndex
 end Combinatorics

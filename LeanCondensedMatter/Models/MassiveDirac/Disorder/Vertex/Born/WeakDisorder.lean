@@ -37,85 +37,6 @@ open Filter
 open QuantumTheory.Transport
 open scoped Interval
 
-private theorem continuous_disorderStrength_bornDampingScale (v hbar : ℝ) :
-    Continuous (fun disorderStrength : ℝ =>
-      continuumBornDampingScale v disorderStrength hbar) := by
-  unfold continuumBornDampingScale
-  exact continuous_id.div_const _
-
-private theorem tendsto_continuumBornRADenominatorCenter_disorder_zero
-    (v m p probeEnergy hbar : ℝ) :
-    Tendsto
-      (fun disorderStrength : ℝ =>
-        continuumBornRADenominatorCenter
-          v m p probeEnergy disorderStrength hbar)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds ((probeEnergy ^ 2 - m ^ 2) - v ^ 2 * p ^ 2)) := by
-  have hcont : ContinuousAt
-      (fun disorderStrength : ℝ =>
-        continuumBornRADenominatorCenter
-          v m p probeEnergy disorderStrength hbar) 0 := by
-    unfold continuumBornRADenominatorCenter
-    exact (((continuous_const.sub
-      ((continuous_disorderStrength_bornDampingScale v hbar).pow 2)).mul
-        continuous_const).sub continuous_const).continuousAt
-  simpa [nhdsWithin, continuumBornRADenominatorCenter, continuumBornDampingScale] using
-    hcont.tendsto.mono_left inf_le_left
-
-private theorem tendsto_continuumBornRADenominatorWidth_disorder_zero
-    (v m probeEnergy hbar : ℝ)
-    (hv : v ≠ 0) (hhbar : 0 < hbar)
-    (hsum : 0 < probeEnergy ^ 2 + m ^ 2) :
-    Tendsto
-      (fun disorderStrength : ℝ =>
-        continuumBornRADenominatorWidth
-          v m probeEnergy disorderStrength hbar)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhdsWithin 0 (Set.Ioi 0)) := by
-  rw [tendsto_nhdsWithin_iff]
-  constructor
-  · have hcont : ContinuousAt
-        (fun disorderStrength : ℝ =>
-          continuumBornRADenominatorWidth
-            v m probeEnergy disorderStrength hbar) 0 := by
-      unfold continuumBornRADenominatorWidth continuumBornDampingScale
-      fun_prop
-    simpa [nhdsWithin, continuumBornRADenominatorWidth, continuumBornDampingScale] using
-      hcont.tendsto.mono_left inf_le_left
-  · filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
-    have hdisorderPos : 0 < disorderStrength := hdisorder
-    have hgamma :
-        0 < continuumBornDampingScale v disorderStrength hbar := by
-      unfold continuumBornDampingScale
-      have hden : 0 < 4 * hbar ^ 2 * v ^ 2 := by positivity
-      exact div_pos hdisorderPos hden
-    change 0 < continuumBornRADenominatorWidth
-      v m probeEnergy disorderStrength hbar
-    unfold continuumBornRADenominatorWidth
-    positivity
-
-private theorem tendsto_continuumBornRetardedAdvancedCurrentRungPrefactorFactor_disorder_zero
-    (v m probeEnergy hbar : ℝ) :
-    Tendsto
-      (fun disorderStrength : ℝ =>
-        (1 + continuumBornDampingScale v disorderStrength hbar ^ 2) *
-          (probeEnergy ^ 2 - m ^ 2) /
-          (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2)))
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        ((probeEnergy ^ 2 - m ^ 2) /
-          (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2)))) := by
-  have hcont : ContinuousAt
-      (fun disorderStrength : ℝ =>
-        (1 + continuumBornDampingScale v disorderStrength hbar ^ 2) *
-          (probeEnergy ^ 2 - m ^ 2) /
-          (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))) 0 := by
-    exact ((((continuous_const.add
-      ((continuous_disorderStrength_bornDampingScale v hbar).pow 2)).mul
-        continuous_const).div_const _)).continuousAt
-  simpa [nhdsWithin, continuumBornDampingScale] using
-    hcont.tendsto.mono_left inf_le_left
-
 /-- At fixed cutoff beyond the metallic on-shell circle, the longitudinal component of the fully
 normalized Born RA current rung has a finite one-sided weak-disorder limit.
 
@@ -139,24 +60,28 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
     nlinarith [abs_nonneg m]
   have hsum : 0 < probeEnergy ^ 2 + m ^ 2 := by positivity
   have hsumNe : probeEnergy ^ 2 + m ^ 2 ≠ 0 := ne_of_gt hsum
-  have hwidth :=
-    tendsto_continuumBornRADenominatorWidth_disorder_zero
-      v m probeEnergy hbar hv hhbar hsum
-  have hcenter0 : Tendsto
-      (fun disorderStrength : ℝ =>
-        continuumBornRADenominatorCenter
-          v m 0 probeEnergy disorderStrength hbar)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds (probeEnergy ^ 2 - m ^ 2)) := by
-    simpa using
-      (tendsto_continuumBornRADenominatorCenter_disorder_zero
-        v m 0 probeEnergy hbar)
-  have hcenterMax :=
-    tendsto_continuumBornRADenominatorCenter_disorder_zero
-      v m pMax probeEnergy hbar
-  have hcenterMaxNeg :
-      probeEnergy ^ 2 - m ^ 2 - v ^ 2 * pMax ^ 2 < 0 := by
-    linarith
+  have hid : Tendsto (fun d : ℝ => d) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := nhdsWithin_le_nhds
+  have hgamma : Tendsto (fun d => continuumBornDampingScale v d hbar)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+    simpa [continuumBornDampingScale] using
+      hid.div_const
+        (4 * hbar ^ 2 * v ^ 2)
+  have hwidth : Tendsto (fun d => continuumBornRADenominatorWidth v m probeEnergy d hbar)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · simpa [continuumBornRADenominatorWidth] using
+        (hgamma.const_mul 2).mul_const (probeEnergy ^ 2 + m ^ 2)
+    · filter_upwards [self_mem_nhdsWithin] with d hd
+      change 0 < d at hd
+      change 0 < continuumBornRADenominatorWidth v m probeEnergy d hbar
+      unfold continuumBornRADenominatorWidth continuumBornDampingScale
+      positivity
+  have hcenter (p : ℝ) : Tendsto (fun d => continuumBornRADenominatorCenter v m p probeEnergy d hbar)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2)) := by
+    simpa [continuumBornRADenominatorCenter] using
+      (((hgamma.pow 2).const_sub 1).mul_const (probeEnergy ^ 2 - m ^ 2)).sub_const (v ^ 2 * p ^ 2)
+  have hcenter0 := hcenter 0
+  simp only [zero_pow (by decide : 2 ≠ 0), mul_zero, sub_zero] at hcenter0
   have hphaseDiff : Tendsto
       (fun disorderStrength : ℝ =>
         continuumBornRetardedAdvancedCurrentRungArctanPhase
@@ -166,10 +91,10 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
       (nhdsWithin 0 (Set.Ioi 0)) (nhds Real.pi) := by
     simpa [continuumBornRetardedAdvancedCurrentRungArctanPhase] using
       (Real.tendsto_arctan_div_sub_arctan_div_nhdsGT_zero
-        hcenter0 hdelta hcenterMax hcenterMaxNeg hwidth)
-  have hpref :=
-    tendsto_continuumBornRetardedAdvancedCurrentRungPrefactorFactor_disorder_zero
-      v m probeEnergy hbar
+        hcenter0 hdelta (hcenter pMax) (sub_neg.mpr hcutoff) hwidth)
+  have hpref := (((hgamma.pow 2).const_add 1).mul_const (probeEnergy ^ 2 - m ^ 2)).div_const
+    (2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))
+  simp only [zero_pow (by decide : 2 ≠ 0), add_zero, one_mul] at hpref
   have hclosed := hpref.mul hphaseDiff
   have htarget :
       ((probeEnergy ^ 2 - m ^ 2) /

@@ -34,6 +34,17 @@ The sign convention corresponds to `m = -Gᴿ`, `a = H₀`, `S = C₂` in
 argument does not establish the full upper-half-plane result of that setting, nor equality
 with the exact disorder average.
 
+For centered disorder and a supplied solution with the appropriate Green-operator dissipativity
+sign, `norm_averagedGreen_sub_green_le_of_centered` gives the fixed-regulator bound
+
+```text
+‖G_exact − G_SCBA‖ ≤ |γ|⁻⁴ M₃ + 2 |γ|⁻⁵ ‖C₂‖²,
+```
+
+where `M₃` is `ensemble.impurityThirdNormMoment` and `γ` is the signed regulator.
+This bound does not require the contraction hypothesis once the solution and sign condition are
+supplied. It is not uniform as `γ` tends to zero.
+
 ## Ladder boundary
 
 `Transport.Disorder.Ladder` owns the retarded-advanced action
@@ -77,18 +88,30 @@ Q C₂(X) = C₂(Q X).
 For a finite ensemble, pointwise impurity commutation `Vω Q = Q Vω` is proved sufficient to
 construct this interface; it is not required as part of the public Ward assumption.
 
-Combining that equivariance with the supplied SCBA inverse relations and the generic
-retarded-advanced ladder gives, under `IsUnit (1 - L_RA)`,
+Take SCBA solutions for the same ensemble at independent retarded and advanced points
+`zᴿ = Eᴿ + iηᴿ` and `zᴬ = Eᴬ − iηᴬ`, with both widths positive. The canonical second
+moment gives `Σᴿ − Σᴬ = C₂(Ḡᴿ − Ḡᴬ)`. Under `IsUnit (1 - L_RA)`, fixed-point uniqueness
+for the generic ladder then gives
 
 ```text
 Γ_Q = (I - L_RA)⁻¹ Q,
 (zᴬ - zᴿ) • (Ḡᴿ Γ_Q Ḡᴬ) = Ḡᴿ Q - Q Ḡᴬ.
 ```
 
-Thus the Ward theorem uses the generic corrected charge vertex with bare vertex `Q` directly.
-The proof reuses generic ladder fixed-point uniqueness; there is no SCBA-specific ladder
-resummation API. This finite bounded identity is weaker than a full electromagnetic
-Ward--Takahashi identity.
+For `Q = I`, the factor `zᴬ − zᴿ` matches `−Δz` in
+[Janiš, Eq. (26a)](https://arxiv.org/pdf/cond-mat/0010044#page=10), with `z₁ = zᴿ`
+and `z₂ = zᴬ`. The insertion here uses the SCBA ladder, not the exact averaged
+two-particle function. This is not a full electromagnetic Ward–Takahashi identity.
+
+`FiniteSCBASolution.tendsto_norm_charge_insertion_atTop_of_green_jump` applies when
+`zᴬ − zᴿ → 0` along a supplied family with invertible ladder shifts. If
+`‖Ḡᴿ Q − Q Ḡᴬ‖` eventually has a strictly positive lower bound, the insertion norm
+diverges. The jump need not have a finite limit. At equal energy and width with
+`Q = I`, the norm is `‖Ḡᴿ − Ḡᴬ‖ / (2η)`.
+
+The homogeneous result does not establish a solution family with this lower bound,
+a density of states, a finite-momentum diffusion pole, or a conductivity limit; compare
+[Janiš, Eqs. (6)–(8)](https://arxiv.org/pdf/0901.3057#page=3).
 
 ## Open work
 - connect a corrected vertex to Kubo--Bastin/Středa conductivity with source, contact, and tensor
@@ -96,4 +119,5 @@ Ward--Takahashi identity.
 - extend dissipative SCBA well-posedness beyond the contraction regime and justify
   dressed-ladder convergence beyond the finite clean-ladder bound;
 - crossed diagrams, weak localization, skew scattering, and side-jump decompositions;
-- trace-per-unit-volume, thermodynamic, DC, and zero-broadening limits.
+- trace-per-unit-volume, thermodynamic, and conductivity DC/zero-broadening limits; derive the
+  microscopic hypotheses and momentum/frequency dependence needed for a diffuson.

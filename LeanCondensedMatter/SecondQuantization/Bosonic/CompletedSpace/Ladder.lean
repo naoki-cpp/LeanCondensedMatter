@@ -42,6 +42,24 @@ noncomputable abbrev completedAnnihilateDomain (i : Mode) :
   Common.completedDiagonalDomain
     (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))
 
+/-- For a single mode, creation and annihilation have the same maximal
+domain (Robinson, arXiv:1204.0712, Theorem 1). This says nothing about a
+common domain for *all* modes or about the domains of their products. -/
+theorem completedCreateDomain_eq_completedAnnihilateDomain (i : Mode) :
+    completedCreateDomain i = completedAnnihilateDomain i := by
+  apply Submodule.ext
+  intro ψ
+  have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
+  have hψ := (lp.memℓp ψ).summable hp
+  rw [Common.mem_completedDiagonalDomain_iff, Common.mem_completedDiagonalDomain_iff,
+    memℓp_gen_iff hp, memℓp_gen_iff hp]
+  simp only [ENNReal.toReal_ofNat, Real.rpow_two] at hψ
+  simp only [Complex.norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _),
+    ENNReal.toReal_ofNat, Real.rpow_two, mul_pow,
+    Real.sq_sqrt (add_nonneg (Nat.cast_nonneg _) zero_le_one),
+    Real.sq_sqrt (Nat.cast_nonneg _), add_mul, one_mul]
+  exact ⟨fun h => by simpa only [add_sub_cancel_right] using h.sub hψ, fun h => h.add hψ⟩
+
 /-- Completed bosonic creation on its maximal weighted `ℓ²` domain. -/
 noncomputable def completedCreate (i : Mode) :
     CompletedFockSpace Mode →ₗ.[ℂ] CompletedFockSpace Mode where
@@ -176,10 +194,10 @@ theorem completedAnnihilate_basisState (i : Mode) (n : Occupation Mode)
         (Common.completedCoordinatePullback_basisState_of_image
           (createOccupation i) (createOccupation_injective i) (removeOccupation i n))
 
-private theorem algebraicToCompleted_basisState' (n : Occupation Mode) :
-    algebraicToCompleted (basisState n) = completedBasisState n := by
-  simpa [algebraicToCompleted, basisState, completedBasisState] using
-    (Common.algebraicToCompleted_basisState (Config := Occupation Mode) n)
+private theorem core_basis (w : Occupation Mode → ℂ) (n : Occupation Mode) :
+    Common.algebraicToCompletedDiagonalDomain w (basisState n) =
+      ⟨completedBasisState n, Common.completedBasisState_mem_completedDiagonalDomain w n⟩ :=
+  Subtype.ext (Common.algebraicToCompleted_basisState n)
 
 /-- On the finite-support core, completed bosonic creation agrees with the algebraic creation
 operator. -/
@@ -190,26 +208,9 @@ theorem completedCreate_comp_algebraicCore (i : Mode) :
       algebraicToCompleted.comp (create i) := by
   apply Common.linearMap_ext_basisState
   intro n
-  change
-    (completedCreate i).toFun
-        ((Common.algebraicToCompletedDiagonalDomain
-          (fun m : Occupation Mode => (Real.sqrt (m i + 1 : ℝ) : ℂ)))
-          (basisState n)) =
-      algebraicToCompleted (create i (basisState n))
-  have hmem : completedBasisState n ∈ (completedCreate i).domain := by
-    change completedBasisState n ∈ completedCreateDomain i
-    exact completedBasisState_mem_completedCreateDomain i n
-  have hdomain :
-      (Common.algebraicToCompletedDiagonalDomain
-        (fun m : Occupation Mode => (Real.sqrt (m i + 1 : ℝ) : ℂ))) (basisState n) =
-        ⟨completedBasisState n, hmem⟩ := by
-    apply Subtype.ext
-    exact algebraicToCompleted_basisState' n
-  rw [hdomain]
-  change completedCreate i ⟨completedBasisState n, hmem⟩ =
-    algebraicToCompleted (create i (basisState n))
-  rw [completedCreate_basisState, create_basisState_eq, map_smul,
-    algebraicToCompleted_basisState']
+  rw [LinearMap.comp_apply algebraicToCompleted, create_basisState_eq, map_smul]
+  erw [algebraicToCompleted, Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
+  exact completedCreate_basisState i n (completedBasisState_mem_completedCreateDomain i n)
 
 /-- On the finite-support core, completed bosonic annihilation agrees with the algebraic
 annihilation operator. -/
@@ -220,26 +221,9 @@ theorem completedAnnihilate_comp_algebraicCore (i : Mode) :
       algebraicToCompleted.comp (annihilate i) := by
   apply Common.linearMap_ext_basisState
   intro n
-  change
-    (completedAnnihilate i).toFun
-        ((Common.algebraicToCompletedDiagonalDomain
-          (fun m : Occupation Mode => (Real.sqrt (m i : ℝ) : ℂ)))
-          (basisState n)) =
-      algebraicToCompleted (annihilate i (basisState n))
-  have hmem : completedBasisState n ∈ (completedAnnihilate i).domain := by
-    change completedBasisState n ∈ completedAnnihilateDomain i
-    exact completedBasisState_mem_completedAnnihilateDomain i n
-  have hdomain :
-      (Common.algebraicToCompletedDiagonalDomain
-        (fun m : Occupation Mode => (Real.sqrt (m i : ℝ) : ℂ))) (basisState n) =
-        ⟨completedBasisState n, hmem⟩ := by
-    apply Subtype.ext
-    exact algebraicToCompleted_basisState' n
-  rw [hdomain]
-  change completedAnnihilate i ⟨completedBasisState n, hmem⟩ =
-    algebraicToCompleted (annihilate i (basisState n))
-  rw [completedAnnihilate_basisState, annihilate_basisState_eq, map_smul,
-    algebraicToCompleted_basisState']
+  rw [LinearMap.comp_apply algebraicToCompleted, annihilate_basisState_eq, map_smul]
+  erw [algebraicToCompleted, Common.algebraicToCompleted_basisState, LinearMap.comp_apply, core_basis]
+  exact completedAnnihilate_basisState i n (completedBasisState_mem_completedAnnihilateDomain i n)
 
 end
 end Bosonic

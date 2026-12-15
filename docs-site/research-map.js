@@ -28,7 +28,8 @@ function button(text, action, className = "") {
   return control;
 }
 
-export function renderResearchMap(children, onOpenDeclaration, onRegionChange, overviewHeader, rootName, hierarchy, mapCounts, selectedName, initialModule, onMapStateChange) {
+export function renderResearchMap(onOpenDeclaration, onRegionChange, overviewHeader, hierarchy, selectedName, initialModule, onMapStateChange) {
+  const rootName = hierarchy.root.name;
   let width = defaultWidth;
   const section = element("section", "research-map explorer-map-theme explorer-map-frame");
   const { header, heading, status: declarationCount } = createMapHeader(rootName);
@@ -59,14 +60,14 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   const ctx = canvas.getContext("2d");
   const detail = element("section", "research-map-detail");
   detail.hidden = true;
-  const hint = "Choose a region to zoom in.";
+  const hint = "Choose a submodule or select a declaration.";
   const preview = element("p", "research-map-preview", hint);
   preview.setAttribute("aria-live", "off");
   const picker = element("label", "research-map-picker");
   const caption = element("span", "", "Declaration");
   const select = element("select", "");
   picker.append(caption, select);
-  let scene = createMapScene(children, hierarchy, width, height);
+  let scene = createMapScene(hierarchy, width, height);
   let labels = sceneLabels();
   const colors = new Map(scene.points.map(({ entry }) => [entry, categories.find(([, , matches]) => matches(entry))[1]]));
 
@@ -91,10 +92,9 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     }
     declarationCount.textContent = totals.join(" · ");
   }
-  showDeclarationCount(mapCounts);
   const connectionDetails = element("details", "research-map-connections");
   let shownBundles;
-  function showConnectionCounts(connections, title) {
+  function showConnectionCounts(connections) {
     if (shownBundles === connections) return;
     shownBundles = connections;
     connectionDetails.hidden = connections.length === 0;
@@ -105,7 +105,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
       if (ba) directions.push(`${b.name} → ${a.name}: ${ba.toLocaleString("en")}`);
       list.append(element("li", "", directions.join(" · ")));
     }
-    connectionDetails.replaceChildren(element("summary", "", title), list);
+    connectionDetails.replaceChildren(element("summary", "", "Dependencies between submodules"), list);
   }
   let navigation = createMapNavigation(width, height);
   const screen = (x, y) => navigation.screen(x, y);
@@ -114,9 +114,6 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     if (navigation.active?.parent) openRegion(navigation.active.parent);
     else returnToWholeMap();
   }, "map-zoom-button");
-  parentControl.disabled = true;
-  parentControl.setAttribute("aria-label", "Back to parent region");
-  parentControl.title = "Already at the whole map";
   let hovered = null;
   const hoverLabel = element("div", "research-map-hover");
   hoverLabel.hidden = true;
@@ -191,7 +188,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
 
   function draw() {
-    const { selected, view, overview } = navigation;
+    const { selected, view } = navigation;
     const frame = scene.frame(navigation);
     hoverLabel.hidden = !hovered;
     if (hovered) {
@@ -203,10 +200,10 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
       hoverLabel.style.left = `${Math.max(halfLabel, Math.min(stage.clientWidth - halfLabel, left))}px`;
       hoverLabel.style.top = `${Math.max(4, Math.min(stage.clientHeight - hoverLabel.offsetHeight - 4, top))}px`;
     }
-    canvas.style.touchAction = view.zoom > 1.5 ? "none" : "pan-y";
+    canvas.style.touchAction = navigation.canPanTouch ? "none" : "pan-y";
     placeLabels(frame);
     const visibleBundles = frame.bundles;
-    showConnectionCounts(visibleBundles, overview ? "Dependencies between regions" : "Dependencies between submodules");
+    showConnectionCounts(visibleBundles);
     if (!ctx) return;
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -227,10 +224,15 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
       ctx.lineCap = "butt";
       ctx.lineWidth = 1;
     }
-    for (const region of frame.outlines) {
+    for (const region of frame.labels) {
       ctx.strokeStyle = "#42605a";
       ctx.beginPath();
       ctx.arc(...screen(region.x, region.y), region.radius * view.zoom + 5, 0, 2 * Math.PI);
+      // Clear crossing bundles under unrelated clusters before drawing their dots.
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "#000";
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
       ctx.stroke();
     }
     const nearby = new Set();
@@ -250,7 +252,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     for (const [, color] of categories) {
       ctx.fillStyle = color;
       ctx.beginPath();
-      for (const point of scene.points) {
+      for (const point of frame.points) {
         if (colors.get(point.entry) !== color || (selected && point === selected)) continue;
         const [x, y] = pointOnScreen(point);
         if (x < -8 || x > width + 8 || y < -8 || y > height + 8) continue;
@@ -277,8 +279,8 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
 
   function populatePicker(region) {
-    const candidates = region?.points ?? sortedPoints;
-    caption.textContent = region ? `Declaration in ${region.name}` : "Declaration across all regions";
+    const candidates = [...(region?.points ?? scene.points)].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
+    caption.textContent = `Declaration in ${region?.name ?? rootName}`;
     select.disabled = candidates.length === 0;
     const placeholder = element("option", "", candidates.length ? "Choose a declaration" : "No matching declarations");
     placeholder.value = "";
@@ -295,10 +297,10 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     const region = navigation.active;
     if (previous === region) return;
     heading.textContent = region?.name ?? rootName;
-    showDeclarationCount(region?.module.visibleCounts ?? mapCounts);
+    showDeclarationCount(region?.module.visibleCounts ?? hierarchy.root.visibleCounts);
     onRegionChange(region?.moduleName ?? null, browseMap);
     parentControl.disabled = !region;
-    const backLabel = region && !region.parent ? "Back to whole map" : "Back to parent region";
+    const backLabel = region?.parent ? "Back to parent region" : "Back to whole map";
     parentControl.setAttribute("aria-label", backLabel);
     parentControl.title = region ? backLabel : "Already at the whole map";
     populatePicker(region);
@@ -317,9 +319,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     navigation.reset(animate);
     animateCamera();
     updateRegion(previous);
-    detail.hidden = true;
-    select.value = "";
-    preview.textContent = hint;
+    clearSelection();
     draw();
   }
 
@@ -329,7 +329,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
 
   function browseMap(moduleName) {
-    if (moduleName === "LeanCondensedMatter") {
+    if (moduleName === rootName) {
       reset();
       publishSelection();
       return;
@@ -342,8 +342,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     detail.hidden = true;
     select.value = "";
     const region = navigation.active;
-    preview.textContent = !region ? hint : region.children.length
-      ? "Choose a submodule or select a declaration." : "Select a dot or choose a declaration.";
+    preview.textContent = scene.frame(navigation).labels.length ? hint : "Select a dot or choose a declaration.";
   }
 
   function openRegion(region, initial = false) {
@@ -431,7 +430,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || event.button !== 0 || (event.pointerType === "touch" && navigation.overview)) return;
+    if (!event.isPrimary || event.button !== 0 || (event.pointerType === "touch" && !navigation.canPanTouch)) return;
     stopCamera();
     if (hovered) {
       hovered = null;
@@ -515,14 +514,14 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   const overviewFooter = element("div", "research-map-overview");
   overviewFooter.append(...overviewHeader);
   section.append(header, toolbar, stage, controlsSlot, legend, preview, picker, detail, connectionDetails, overviewFooter);
-  const sortedPoints = [...scene.points].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
-  populatePicker(null);
-  reset(false);
-  onRegionChange(null, browseMap);
   const initialRegion = initialModule && scene.region(initialModule);
   if (initialRegion) openRegion(initialRegion, true);
-  else if (initialModule && initialModule !== rootName) {
-    preview.textContent = `No declarations in ${initialModule} match the current filters. Showing the whole map.`;
+  else {
+    updateRegion(undefined);
+    reset(false);
+    if (initialModule && initialModule !== rootName) {
+      preview.textContent = `No declarations in ${initialModule} match the current filters. Showing the whole map.`;
+    }
   }
   if (selectedName) openPoint(scene.point(selectedName));
   let resizeObserver;
@@ -537,7 +536,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
       drag = null;
       width = nextWidth;
       canvas.width = width * 2;
-      scene = createMapScene(children, hierarchy, width, height);
+      scene = createMapScene(hierarchy, width, height);
       navigation = createMapNavigation(width, height);
       const region = moduleName && scene.region(moduleName);
       const point = name && scene.point(name);

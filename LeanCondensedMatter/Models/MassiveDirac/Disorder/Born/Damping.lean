@@ -34,49 +34,27 @@ open QuantumTheory.Transport
 open Filter
 open ContinuousLinearMap
 
-/-- At fixed finite cutoff beyond the on-shell circle, the `σ_z` Born channel obeys
-`Im I_z,s → -sπm/(2v²)` as `η → 0⁺`. This is the imaginary projection of the indexed complex channel
-boundary value. -/
-theorem tendsto_finiteCutoffContinuumBornZIntegral_im_broadening_zero
-    (side : SpectralSide) (v m probeEnergy pMax : ℝ)
+/-- At fixed cutoff beyond the on-shell circle, the imaginary channel limit is the real
+zero-width numerator times the side-indexed denominator jump. The complex limit already
+accounts for the scalar regulator cross term. -/
+theorem tendsto_finiteCutoffContinuumBornIntegral_im_broadening_zero
+    (channel : BornSelfEnergyChannel) (side : SpectralSide) (v m probeEnergy pMax : ℝ)
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
-        (finiteCutoffContinuumBornIntegral
-          .z side v m probeEnergy broadening pMax).im)
+        (finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax).im)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (m * (-(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi)))) := by
-  simpa [Function.comp_def, bornSelfEnergyChannelWeight,
-    bornSelfEnergyChannelWeightOfRegulator, SpectralSide.regulator, Complex.mul_im,
-    finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im] using
-    (Complex.continuous_im.continuousAt.tendsto.comp
-      (tendsto_finiteCutoffContinuumBornIntegral_broadening_zero
-        .z side v m probeEnergy pMax hvelocity hmetal hcutoff))
-
-/-- At fixed finite cutoff beyond the on-shell circle, the scalar Born channel obeys
-`Im I₀,s → -sπε/(2v²)`. The vanishing regulator cross term is already encoded in the full complex
-channel limit, so no separate `ε Im J_s + γ_s Re J_s` bookkeeping is required here. -/
-theorem tendsto_finiteCutoffContinuumBornScalarIntegral_im_broadening_zero
-    (side : SpectralSide) (v m probeEnergy pMax : ℝ)
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
-    (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    Tendsto
-      (fun broadening : ℝ =>
-        (finiteCutoffContinuumBornIntegral
-          .scalar side v m probeEnergy broadening pMax).im)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (probeEnergy *
-          (-(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi)))) := by
-  simpa [Function.comp_def, bornSelfEnergyChannelWeight,
-    bornSelfEnergyChannelWeightOfRegulator, SpectralSide.regulator,
-    spectralParameterOfRegulator, Complex.mul_im,
-    finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im] using
-    (Complex.continuous_im.continuousAt.tendsto.comp
-      (tendsto_finiteCutoffContinuumBornIntegral_broadening_zero
-        .scalar side v m probeEnergy pMax hvelocity hmetal hcutoff))
+      (nhds ((match channel with | .scalar => probeEnergy | .z => m) *
+        (-(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi)))) := by
+  have h := Complex.continuous_im.continuousAt.tendsto.comp
+    (tendsto_finiteCutoffContinuumBornIntegral_broadening_zero
+      channel side v m probeEnergy pMax hvelocity hmetal hcutoff)
+  cases channel <;>
+    simpa [Function.comp_def, bornSelfEnergyChannelWeight,
+      bornSelfEnergyChannelWeightOfRegulator, SpectralSide.regulator,
+      spectralParameterOfRegulator, Complex.mul_im,
+      finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im] using h
 
 /-- The common damping magnitude from the physical-momentum continuum measure simplifies to
 `disorderStrength / (4 ℏ² v²)`. -/
@@ -89,52 +67,26 @@ theorem continuumBornDampingPrefactor_eq
   unfold fullAngleMomentumMeasurePrefactor momentumMeasurePrefactor
   (field_simp [hhbar, hvelocity, hpi]; ring)
 
-/-- At fixed finite cutoff beyond the on-shell circle, the imaginary part of the scalar Pauli
-coefficient appearing in the continuum Born self-energy has the side-indexed metallic limit. -/
-theorem tendsto_finiteCutoffContinuumBornScalarSelfEnergyCoefficient_im_broadening_zero
-    (side : SpectralSide)
+/-- The physical continuum prefactor rescales the metallic imaginary limit of either
+surviving Pauli channel. -/
+theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zero
+    (channel : BornSelfEnergyChannel) (side : SpectralSide)
     (v m probeEnergy disorderStrength hbar pMax : ℝ)
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
         (finiteCutoffContinuumBornSelfEnergyCoefficient
-          .scalar side v m probeEnergy broadening disorderStrength hbar pMax).im)
+          channel side v m probeEnergy broadening disorderStrength hbar pMax).im)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-          (probeEnergy *
-            (-(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi))))) := by
-  simpa [Function.comp_def, bornSelfEnergyChannelWeight,
-    bornSelfEnergyChannelWeightOfRegulator, SpectralSide.regulator,
-    spectralParameterOfRegulator, Complex.mul_im,
-    finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im] using
-    (Complex.continuous_im.continuousAt.tendsto.comp
-      (tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
-        .scalar side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff))
-
-/-- At fixed finite cutoff beyond the on-shell circle, the imaginary part of the `σ_z` Pauli
-coefficient appearing in the continuum Born self-energy has the side-indexed metallic limit. -/
-theorem tendsto_finiteCutoffContinuumBornZSelfEnergyCoefficient_im_broadening_zero
-    (side : SpectralSide)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ)
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
-    (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    Tendsto
-      (fun broadening : ℝ =>
-        (finiteCutoffContinuumBornSelfEnergyCoefficient
-          .z side v m probeEnergy broadening disorderStrength hbar pMax).im)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-          (m *
-            (-(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi))))) := by
-  simpa [Function.comp_def, bornSelfEnergyChannelWeight,
-    bornSelfEnergyChannelWeightOfRegulator, SpectralSide.regulator, Complex.mul_im,
-    finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im] using
-    (Complex.continuous_im.continuousAt.tendsto.comp
-      (tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
-        .z side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff))
+      (nhds ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
+        ((match channel with | .scalar => probeEnergy | .z => m) *
+          (-(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi))))) := by
+  simpa [finiteCutoffContinuumBornSelfEnergyCoefficient,
+    finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator, finiteCutoffContinuumBornIntegral] using
+    (tendsto_finiteCutoffContinuumBornIntegral_im_broadening_zero
+      channel side v m probeEnergy pMax hvelocity hmetal hcutoff).const_mul
+        (disorderStrength * fullAngleMomentumMeasurePrefactor hbar)
 
 /-- Retarded continuum Born self-energy projected onto the upper-band Fermi-surface state through
 its gauge-independent rank-one projector. -/
@@ -222,66 +174,19 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
         (-((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
           (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) *
             (fermiEnergy + m ^ 2 / fermiEnergy)))) := by
-  have hfermi : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
-  have hfermiNe : fermiEnergy ≠ 0 := ne_of_gt hfermi
-  have hscalar :
-      Tendsto
-        (fun broadening : ℝ =>
-          (finiteCutoffContinuumBornSelfEnergyCoefficient .scalar .retarded
-            v m fermiEnergy broadening disorderStrength hbar pMax).im)
-        (nhdsWithin 0 (Set.Ioi 0))
-        (nhds
-          ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-            (fermiEnergy * (-(((2 : ℝ) * v ^ 2)⁻¹) * Real.pi)))) := by
-    simpa [SpectralSide.sign] using
-      (tendsto_finiteCutoffContinuumBornScalarSelfEnergyCoefficient_im_broadening_zero
-        .retarded v m fermiEnergy disorderStrength hbar pMax hvelocity hmF hcutoff)
-  have hz :
-      Tendsto
-        (fun broadening : ℝ =>
-          (finiteCutoffContinuumBornSelfEnergyCoefficient .z .retarded
-            v m fermiEnergy broadening disorderStrength hbar pMax).im)
-        (nhdsWithin 0 (Set.Ioi 0))
-        (nhds
-          ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-            (m * (-(((2 : ℝ) * v ^ 2)⁻¹) * Real.pi)))) := by
-    simpa [SpectralSide.sign] using
-      (tendsto_finiteCutoffContinuumBornZSelfEnergyCoefficient_im_broadening_zero
-        .retarded v m fermiEnergy disorderStrength hbar pMax hvelocity hmF hcutoff)
-  have hsum := hscalar.add
-    ((tendsto_const_nhds : Tendsto (fun _ : ℝ => m / fermiEnergy)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (m / fermiEnergy))).mul hz)
-  have hprojected :
-      Tendsto
-        (fun broadening : ℝ =>
-          (finiteCutoffContinuumBornRetardedUpperBandFermiProjection
-            v m fermiEnergy broadening disorderStrength hbar pMax).im)
-        (nhdsWithin 0 (Set.Ioi 0))
-        (nhds
-          ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-              (fermiEnergy * (-(((2 : ℝ) * v ^ 2)⁻¹) * Real.pi)) +
-            (m / fermiEnergy) *
-              ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-                (m * (-(((2 : ℝ) * v ^ 2)⁻¹) * Real.pi))))) := by
-    refine hsum.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
-    rw [finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
-      v m fermiEnergy broadening disorderStrength hbar pMax
-      hvelocity hmF.le (ne_of_gt hbroadening)]
-    simp
-  have htarget :
-      (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-            (fermiEnergy * (-(((2 : ℝ) * v ^ 2)⁻¹) * Real.pi)) +
-          (m / fermiEnergy) *
-            ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-              (m * (-(((2 : ℝ) * v ^ 2)⁻¹) * Real.pi))) =
-        -((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-          (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) *
-            (fermiEnergy + m ^ 2 / fermiEnergy)) := by
-    field_simp [hfermiNe]
+  have hcoeff (channel : BornSelfEnergyChannel) :=
+    tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zero
+      channel .retarded v m fermiEnergy disorderStrength hbar pMax hvelocity hmF hcutoff
+  have hsum := (hcoeff .scalar).add ((hcoeff .z).const_mul (m / fermiEnergy))
+  convert hsum.congr' (f₂ := fun broadening =>
+    (finiteCutoffContinuumBornRetardedUpperBandFermiProjection
+      v m fermiEnergy broadening disorderStrength hbar pMax).im) ?_ using 2
+  · simp only [SpectralSide.sign, one_mul]
     ring
-  rw [htarget] at hprojected
-  exact hprojected
+  · filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
+    rw [finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq
+      v m fermiEnergy broadening disorderStrength hbar pMax hvelocity hmF.le (ne_of_gt hbroadening)]
+    simp
 
 /-- With the physical momentum measure simplified, the projected retarded self-energy approaches
 minus the positive Born damping energy. -/
@@ -296,21 +201,10 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dam
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-continuumBornUpperBandDampingEnergy
         v m fermiEnergy disorderStrength hbar)) := by
-  have hlimit :=
+  simpa only [continuumBornUpperBandDampingEnergy,
+    continuumBornDampingPrefactor_eq disorderStrength hbar v hhbar hvelocity] using
     tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero
       v m fermiEnergy disorderStrength hbar pMax hvelocity hmF hcutoff
-  have hprefactor :=
-    continuumBornDampingPrefactor_eq disorderStrength hbar v hhbar hvelocity
-  have htarget :
-      -((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-          (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) *
-            (fermiEnergy + m ^ 2 / fermiEnergy)) =
-        -continuumBornUpperBandDampingEnergy
-          v m fermiEnergy disorderStrength hbar := by
-    unfold continuumBornUpperBandDampingEnergy
-    rw [hprefactor]
-  rw [htarget] at hlimit
-  exact hlimit
 
 end
 

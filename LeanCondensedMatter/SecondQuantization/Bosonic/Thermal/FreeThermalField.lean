@@ -1,5 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.CreationAnnihilation
-import LeanCondensedMatter.SecondQuantization.Common.Algebra.FieldLabel
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Analysis.Complex.Exponential
 
@@ -9,8 +9,8 @@ set_option linter.unusedFintypeInType false
 /-!
 # Free-boson thermal field data
 
-Free thermal field labels, their ordered algebraic-Fock products, and the normalized free pair
-kernel. The kernel is identified with the KMS ratio times the CCR coefficient in
+Free thermal field labels and their ordered algebraic-Fock products. The shared normalized free
+pair kernel is identified with the KMS ratio times the CCR coefficient in
 `Thermal/BlochDeDominicis/FreeFirstPair`. These data are independent of the pairing-recursion
 construction and its convergence-aware Gibbs functional.
 -/
@@ -49,22 +49,6 @@ def orderedProduct (fields : List (FreeThermalField Mode)) :
   simp [orderedProduct, Module.End.mul_eq_comp]
 
 end FreeThermalField
-
-variable {Mode : Type*} [Fintype Mode] [DecidableEq Mode]
-
-/-- The canonical normalized free-boson pair kernel.
-
-The mixed entries are the Bose occupation and its CCR-shifted value.
-Equal-type entries vanish. -/
-def freeThermalPairValue (ε : Mode → ℝ) (β : ℝ) :
-    FreeThermalField Mode → FreeThermalField Mode → ℂ
-  | .annihilation i, .creation j =>
-      if i = j then (1 - Complex.exp ((-(ε i) * β : ℝ) : ℂ))⁻¹ else 0
-  | .creation i, .annihilation j =>
-      if i = j then Complex.exp ((-(ε j) * β : ℝ) : ℂ) *
-        (1 - Complex.exp ((-(ε j) * β : ℝ) : ℂ))⁻¹ else 0
-  | .annihilation _, .annihilation _ => 0
-  | .creation _, .creation _ => 0
 
 end
 end Bosonic

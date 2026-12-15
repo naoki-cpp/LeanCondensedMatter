@@ -1,8 +1,9 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import LeanCondensedMatter.Math.Geometry.SiteCoordinates
 import LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative
 import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
-import LeanCondensedMatter.Math.Geometry.Lattice.Discrete
 import LeanCondensedMatter.QuantumTheory.PeierlsPhase
+import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import Mathlib.Tactic.Module
 
 set_option linter.style.header false
@@ -23,6 +24,18 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 open QuantumTheory.PeierlsPhase
 
 variable {Site : Type*}
+
+/-- The Peierls-normalized current is bilinear in the one-particle Hamiltonian
+and the direction. Exact coordinate differences require neither finitely many
+sites nor a choice of particle statistics. -/
+noncomputable def oneParticleDirectionalCurrent {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (geometry : Site → E) (ℏ q : ℂ) :
+    ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) →ₗ[ℝ] (E →ₗ[ℝ] ℝ) →ₗ[ℝ]
+      ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :=
+  let ad := (LieAlgebra.ad ℝ ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))).toLinearMap
+  (ad.compl₁₂ LinearMap.id (SiteGeometry.directionalPosition geometry)).compr₂
+    (((peierlsCoupling ℏ q) •
+      (LinearMap.id : ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) →ₗ[ℂ] _)).restrictScalars ℝ)
 
 /-- The two oriented hopping terms on a link with opposite Peierls phases.
 
@@ -135,7 +148,19 @@ theorem peierlsDiagonalHamiltonian_eq_bondSum [Fintype Site]
 noncomputable def oneParticleBondCurrent (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
     (ℏ q : ℂ) (x y : Site) :
     (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) :=
-  peierlsCoupling ℏ q • K.bondOperator x y
+  QuantumTheory.ConservationLaw.bondTransport (Complex.I / ℏ) K
+    (q • (1 : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))) (fun i => Finsupp.matrixUnit i i) x y
+
+/-- Coordinate expression of the general projected charge flux. -/
+theorem oneParticleBondCurrent_eq_smul_bondOperator
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (ℏ q : ℂ) (x y : Site) :
+    K.oneParticleBondCurrent ℏ q x y = peierlsCoupling ℏ q • K.bondOperator x y := by
+  unfold oneParticleBondCurrent QuantumTheory.ConservationLaw.bondTransport
+  rw [map_smul, LinearMap.symmetrizedProduct_one_right, smul_smul,
+    ← K.bondOperator_eq_projected x y]
+  rw [show q * (Complex.I / ℏ) = peierlsCoupling ℏ q by
+    unfold peierlsCoupling
+    ring]
 
 /-- Local charge continuity transported through any complex-linear Lie realization.
 The incident set is finite even if the index type is infinite. No coordinate geometry,
@@ -146,12 +171,30 @@ theorem map_chargeContinuity {B : Type*} [LieRing B] [LieAlgebra ℂ B]
     (ℏ q : ℂ) (x : Site) (incident : Finset Site)
     (hincident : ∀ y ∉ incident, K.amplitude x y = 0 ∧ K.amplitude y x = 0) :
     (Complex.I / ℏ) • ⁅D K, q • D (Finsupp.matrixUnit x x)⁆ +
-      ∑ y ∈ incident, peierlsCoupling ℏ q • D (K.bondOperator x y) = 0 := by
+      ∑ y ∈ incident, D (K.oneParticleBondCurrent ℏ q x y) = 0 := by
+  simp only [oneParticleBondCurrent_eq_smul_bondOperator, map_smul]
   rw [lie_smul, ← LieHom.map_lie D, K.lie_matrixUnit_self x incident hincident, map_neg, map_sum]
   simp only [smul_neg, smul_smul, Finset.smul_sum]
   rw [show (Complex.I / ℏ) * q = peierlsCoupling ℏ q by
     unfold peierlsCoupling
     ring, neg_add_cancel]
+
+/-- The coordinate commutator with the Peierls normalization is the weighted
+bond current on arbitrary scalar tests, before any Fock realization. -/
+theorem oneParticleTestCurrent_eq_bondSum [Fintype Site]
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (f : Site → ℂ) (ℏ q : ℂ) :
+    peierlsCoupling ℏ q • ⁅K, Finsupp.diagonalOperator f⁆ =
+      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
+        (f y - f x) • K.oneParticleBondCurrent ℏ q x y := by
+  rw [Finsupp.lie_diagonalOperator_eq_bondSum,
+    smul_comm (peierlsCoupling ℏ q) ((2 : ℂ)⁻¹)]
+  congr 1
+  simp only [oneParticleBondCurrent_eq_smul_bondOperator, bondOperator, Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro x _
+  apply Finset.sum_congr rfl
+  intro y _
+  exact smul_comm _ _ _
 
 /-- The charge flux on exact finite-site differences is the full Heisenberg
 evolution of the charge localizer. The tests are arbitrary complex-valued functions;
@@ -172,20 +215,11 @@ noncomputable def oneParticleChargeFluxBalance [Fintype Site]
     apply LinearMap.ext
     intro f
     rw [LinearMap.comp_apply, LinearMap.comp_apply, ConservationLaw.pairFlux_apply]
-    change (Complex.I / ℏ) • ⁅K, q • Finsupp.diagonalOperator f⁆ =
-      (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        (f y - f x) • K.oneParticleBondCurrent ℏ q x y
+    change (Complex.I / ℏ) • ⁅K, q • Finsupp.diagonalOperator f⁆ = _
     rw [lie_smul, smul_smul, show (Complex.I / ℏ) * q = peierlsCoupling ℏ q by
       unfold peierlsCoupling
-      ring, Finsupp.lie_diagonalOperator_eq_bondSum]
-    rw [smul_comm (peierlsCoupling ℏ q) ((2 : ℂ)⁻¹)]
-    congr 1
-    simp only [oneParticleBondCurrent, bondOperator, Finset.smul_sum]
-    apply Finset.sum_congr rfl
-    intro x _
-    apply Finset.sum_congr rfl
-    intro y _
-    exact smul_comm _ _ _
+      ring]
+    exact K.oneParticleTestCurrent_eq_bondSum f ℏ q
 
 /-- The Peierls link Hamiltonian has derivative equal to minus the one-particle bond current. -/
 theorem hasAlgebraicDerivAt_peierlsBondHamiltonian_zero
@@ -200,7 +234,8 @@ theorem hasAlgebraicDerivAt_peierlsBondHamiltonian_zero
   have hreverse := hasAlgebraicDerivAt_smul_const hr
     (K.amplitude y x • Finsupp.matrixUnit (R := ℂ) y x)
   have hsum := hforward.add hreverse
-  unfold peierlsBondHamiltonian oneParticleBondCurrent bondOperator
+  rw [oneParticleBondCurrent_eq_smul_bondOperator]
+  unfold peierlsBondHamiltonian bondOperator
   convert hsum using 1
   rw [smul_sub, neg_sub]
   simp only [neg_smul]
@@ -223,7 +258,8 @@ theorem peierlsDiagonalHamiltonian_bondCurrent
     (x y : Site) :
     (K.peierlsDiagonalHamiltonian f ℏ q A).oneParticleBondCurrent ℏ q x y =
       K.peierlsBondCurrentOperator ℏ q x y ((f y - f x) * A) := by
-  unfold oneParticleBondCurrent bondOperator peierlsBondCurrentOperator amplitude
+  rw [oneParticleBondCurrent_eq_smul_bondOperator]
+  unfold bondOperator peierlsBondCurrentOperator amplitude
   rw [peierlsDiagonalHamiltonian_entry, peierlsDiagonalHamiltonian_entry,
     peierlsPhase_swap_difference (peierlsCoupling ℏ q) (f x) (f y) A]
   module
@@ -241,7 +277,8 @@ theorem peierlsBondCurrentOperator_zero (K : (Site →₀ ℂ) →ₗ[ℂ] (Site
     (ℏ q : ℂ) (x y : Site) :
     K.peierlsBondCurrentOperator ℏ q x y 0 =
       K.oneParticleBondCurrent ℏ q x y := by
-  unfold peierlsBondCurrentOperator oneParticleBondCurrent bondOperator
+  rw [oneParticleBondCurrent_eq_smul_bondOperator]
+  unfold peierlsBondCurrentOperator bondOperator
   simp [sub_eq_add_neg]
 
 /-- The source derivative of the Peierls current is the one-particle contact operator. -/

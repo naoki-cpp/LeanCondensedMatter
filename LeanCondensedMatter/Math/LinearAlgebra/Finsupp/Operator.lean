@@ -29,22 +29,53 @@ variable {R ι : Type*} [CommSemiring R]
 noncomputable abbrev matrixUnit (i j : ι) : (ι →₀ R) →ₗ[R] (ι →₀ R) :=
   (Finsupp.lsingle i).comp (Finsupp.lapply j)
 
-/-- Assemble site-dependent internal matrices using the canonical matrix units.
-The labels are supplied by the caller (for a block-diagonal representation,
-distinct site/internal labels must denote distinct modes). This linear construction
-does not select spin, orbital, or any particular internal dimension. -/
-noncomputable def siteMatrixLinear
-    {Site Internal : Type*} [Fintype Site] [Fintype Internal]
-    (label : Site → Internal → ι) :
-    (Site → Matrix Internal Internal R) →ₗ[R] ((ι →₀ R) →ₗ[R] (ι →₀ R)) where
-  toFun S := ∑ x : Site, ∑ a : Internal, ∑ b : Internal,
-    S x a b • matrixUnit (label x a) (label x b)
-  map_add' := by
-    intro S T
-    simp [add_smul, Finset.sum_add_distrib]
-  map_smul' := by
-    intro c S
-    simp [Finset.smul_sum, smul_smul, smul_eq_mul]
+/-- Block-diagonal action on an arbitrary family of finite internal spaces.
+The equivalence identifies each mode with its block and internal label.
+Only the internal index is finite: every basis vector is sent to a finite sum
+inside its own block, so no finiteness or geometry of the block index is needed. -/
+noncomputable def blockDiagonalLinear
+    {Block Internal : Type*} [Fintype Internal]
+    (label : Block × Internal ≃ ι) :
+    (Block → Matrix Internal Internal R) →ₗ[R] ((ι →₀ R) →ₗ[R] (ι →₀ R)) :=
+  (Finsupp.llift (ι →₀ R) R R ι).toLinearMap.comp
+    (LinearMap.pi fun p : ι => ∑ a : Internal,
+      (Finsupp.lsingle (R := R) (label ((label.symm p).1, a))).comp
+        ((Matrix.entryLinearMap R R a (label.symm p).2).comp
+          (LinearMap.proj (R := R) (label.symm p).1)))
+
+/-- A coordinate vector is acted on by its own internal block. -/
+theorem blockDiagonalLinear_single
+    {Block Internal : Type*} [Fintype Internal]
+    (label : Block × Internal ≃ ι) (S : Block → Matrix Internal Internal R)
+    (x : Block) (b : Internal) :
+    blockDiagonalLinear label S (Finsupp.single (label (x, b)) 1) =
+      ∑ a : Internal, Finsupp.single (label (x, a)) (S x a b) := by
+  simp [blockDiagonalLinear, Finsupp.sum_single_index, LinearMap.sum_apply]
+
+/-- Matrix entries of the block-diagonal action, also for infinitely many blocks. -/
+theorem blockDiagonalLinear_entry
+    {Block Internal : Type*} [Fintype Internal] [DecidableEq Block]
+    (label : Block × Internal ≃ ι) (S : Block → Matrix Internal Internal R)
+    (x y : Block) (a b : Internal) :
+    blockDiagonalLinear label S (Finsupp.single (label (y, b)) 1) (label (x, a)) =
+      if x = y then S y a b else 0 := by
+  classical
+  rw [blockDiagonalLinear_single, Finsupp.finsetSum_apply]
+  by_cases h : x = y
+  · subst y
+    rw [ite_eq_left rfl, Finset.sum_eq_single a]
+    · simp
+    · intro c _ hca
+      apply Finsupp.single_eq_of_ne
+      intro he
+      exact hca (congrArg Prod.snd (label.injective he)).symm
+    · simp
+  · rw [ite_eq_right h]
+    apply Finset.sum_eq_zero
+    intro c _
+    apply Finsupp.single_eq_of_ne
+    intro he
+    exact h (congrArg Prod.fst (label.injective he))
 
 /-- Every endomorphism of a finite free module is the sum of its matrix units
 weighted by its coordinate entries. -/
@@ -168,22 +199,14 @@ theorem eigenspace_diagonalOperator_eq_range_fiberProjection
   · intro hx
     refine ⟨x, ?_⟩
     ext i
-    change diagonalOperator (fun j => if g j = n then (1 : K) else 0) x i = x i
-    rw [diagonalOperator_apply]
-    by_cases hi : g i = n
-    · rw [ite_eq_left hi, one_mul]
-    · have hc := congrArg (fun y : Config →₀ K => y i) hx
-      change a (g i) * x i = a n * x i at hc
-      have hz : (a (g i) - a n) * x i = 0 := by
-        rw [sub_mul, hc, sub_self]
-      have hxzero := (mul_eq_zero.mp hz).resolve_left
-        (sub_ne_zero.mpr (fun h => hi (ha h)))
-      rw [ite_eq_right hi, zero_mul, hxzero]
+    have hc : a (g i) * x i = a n * x i := congrArg (fun y : Config →₀ K => y i) hx
+    rcases mul_eq_mul_right_iff.mp hc with he | hz
+    · simp [fiberProjection, diagonalOperator_apply, ha he]
+    · simp [fiberProjection, diagonalOperator_apply, hz]
   · rintro ⟨y, rfl⟩
     ext i
-    change a (g i) * ((if g i = n then (1 : K) else 0) * y i) =
-      a n * ((if g i = n then (1 : K) else 0) * y i)
-    by_cases hi : g i = n <;> simp [hi]
+    by_cases hi : g i = n <;>
+      simp [fiberProjection, diagonalOperator_apply, Finsupp.smul_apply, hi]
 
 section CommRing
 
@@ -266,6 +289,29 @@ variable {R Site : Type*} [CommRing R]
 noncomputable def bondOperator (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :
     (Site →₀ R) →ₗ[R] (Site →₀ R) :=
   K.amplitude x y • Finsupp.matrixUnit x y - K.amplitude y x • Finsupp.matrixUnit y x
+
+/-- The coordinate bond operator is the antisymmetric pair of site-projected
+Hamiltonian terms. No finite-site or locality assumption is needed. -/
+theorem bondOperator_eq_projected (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :
+    K.bondOperator x y =
+      Finsupp.matrixUnit x x * K * Finsupp.matrixUnit y y -
+        Finsupp.matrixUnit y y * K * Finsupp.matrixUnit x x := by
+  classical
+  have h (a b : Site) :
+      (Finsupp.matrixUnit a a : (Site →₀ R) →ₗ[R] (Site →₀ R)) * K *
+        Finsupp.matrixUnit b b = K.amplitude a b • Finsupp.matrixUnit a b := by
+    apply LinearMap.ext
+    intro v
+    change Finsupp.single a (K (Finsupp.single b (v b)) a) =
+      K.amplitude a b • Finsupp.single a (v b)
+    have hs : Finsupp.single b (v b) = (v b) • Finsupp.single b (1 : R) := by
+      ext z
+      by_cases hz : b = z <;> simp [hz]
+    rw [hs, map_smul]
+    ext z
+    by_cases hz : a = z <;>
+      simp [Finsupp.smul_apply, smul_eq_mul, hz, mul_comm]
+  simp only [bondOperator, h]
 
 /-- Reversing the bond orientation negates the one-particle bond operator. -/
 theorem bondOperator_swap (K : (Site →₀ R) →ₗ[R] (Site →₀ R)) (x y : Site) :

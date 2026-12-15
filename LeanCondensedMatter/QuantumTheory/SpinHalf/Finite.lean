@@ -1,8 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.SpinHalf
 import LeanCondensedMatter.QuantumTheory.LocalizedSpin
 import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -31,11 +29,8 @@ def atSite (A : InternalSpace.PauliMatrix) (i : Site) : LocalizedSpin.State 1 Si
   map_smul' a ψ := by ext c; simp; ring
 
 /-- Exchange the spin labels at two sites. -/
-def exchangeConfiguration (i j : Site) : Equiv.Perm (LocalizedSpin.Configuration 1 Site) where
-  toFun c := c ∘ Equiv.swap i j
-  invFun c := c ∘ Equiv.swap i j
-  left_inv c := by ext k; simp
-  right_inv c := by ext k; simp
+def exchangeConfiguration (i j : Site) : Equiv.Perm (LocalizedSpin.Configuration 1 Site) :=
+  (Equiv.swap i j).arrowCongr (Equiv.refl _)
 
 /-- Unitary exchange of two localized spins. -/
 def exchange (i j : Site) : LocalizedSpin.State 1 Site ≃ₗᵢ[ℂ] LocalizedSpin.State 1 Site :=
@@ -44,13 +39,10 @@ def exchange (i j : Site) : LocalizedSpin.State 1 Site ≃ₗᵢ[ℂ] LocalizedS
 theorem exchange_apply (i j : Site) (ψ : LocalizedSpin.State 1 Site) (c : LocalizedSpin.Configuration 1 Site) :
     exchange i j ψ c = ψ (c ∘ Equiv.swap i j) := rfl
 
-theorem exchange_involutive (i j : Site) : Function.Involutive (exchange i j) := by
-  intro ψ
-  ext c
-  simp only [exchange_apply]
-  apply congrArg ψ
-  funext k
-  simp
+theorem exchange_involutive (i j : Site) : Function.Involutive (exchange i j) :=
+  fun ψ => by
+    ext c
+    exact congrArg ψ (funext fun k => congrArg c (Equiv.swap_apply_self i j k))
 
 theorem exchange_isSymmetric (i j : Site) : (exchange i j).toLinearMap.IsSymmetric := by
   intro ψ φ
@@ -61,11 +53,9 @@ theorem exchange_isSymmetric (i j : Site) : (exchange i j).toLinearMap.IsSymmetr
 theorem id_sub_exchange_isPositive (i j : Site) :
     (LinearMap.id - (exchange i j).toLinearMap).IsPositive := by
   refine ⟨LinearMap.IsSymmetric.id.sub (exchange_isSymmetric i j), fun ψ => ?_⟩
-  have h := re_inner_le_norm (𝕜 := ℂ) (exchange i j ψ) ψ
-  rw [(exchange i j).norm_map] at h
   change 0 ≤ RCLike.re (inner ℂ (ψ - exchange i j ψ) ψ)
-  simp only [inner_sub_left, map_sub, inner_self_eq_norm_sq]
-  nlinarith
+  rw [inner_sub_left, map_sub, sub_nonneg, inner_self_eq_norm_sq]
+  simpa only [(exchange i j).norm_map, sq] using re_inner_le_norm (𝕜 := ℂ) (exchange i j ψ) ψ
 
 /-- Dimensionful Cartesian spin product at two sites. -/
 def spinDot (hbar : ℝ) (i j : Site) : LocalizedSpin.State 1 Site →ₗ[ℂ] LocalizedSpin.State 1 Site :=
@@ -80,16 +70,12 @@ theorem spinDot_eq_exchange (hbar : ℝ) (i j : Site) (hij : i ≠ j) :
     spinDot hbar i j = ((hbar : ℂ) ^ 2 / 4) •
       (2 • (exchange i j).toLinearMap - LinearMap.id) := by
   ext ψ c
-  have hswap : c ∘ Equiv.swap i j = Function.update (Function.update c j (c i)) i (c j) :=
-    Equiv.comp_swap_eq_update i j c
+  have hswap := Equiv.comp_swap_eq_update i j c
   have hui := Function.update_eq_self i c
   have huj := Function.update_eq_self j c
-  generalize hci : c i = si
-  generalize hcj : c j = sj
-  fin_cases si <;> fin_cases sj
+  have spin_cases : ∀ s : Fin 2, s = 0 ∨ s = 1 := by decide
+  rcases spin_cases (c i) with hci | hci <;> rcases spin_cases (c j) with hcj | hcj
   all_goals
-    first | change c i = 0 at hci | change c i = 1 at hci
-    first | change c j = 0 at hcj | change c j = 1 at hcj
     simp only [hci, hcj] at hui huj hswap
     simp [spinDot, atSite, exchange_apply, InternalSpace.pauliX, InternalSpace.pauliY,
       InternalSpace.pauliZ, Fin.sum_univ_two, hij.symm, hci, hcj,
@@ -103,10 +89,8 @@ def polarized : LocalizedSpin.State 1 Site := EuclideanSpace.single (fun _ => 0)
 
 theorem norm_polarized : ‖polarized (Site := Site)‖ = 1 := by simp [polarized]
 
-theorem exchange_polarized (i j : Site) : exchange i j polarized = polarized := by
-  change LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ _ (EuclideanSpace.single _ _) = _
-  rw [LinearIsometryEquiv.piLpCongrLeft_single]
-  rfl
+theorem exchange_polarized (i j : Site) : exchange i j polarized = polarized :=
+  EuclideanSpace.piLpCongrLeft_single (exchangeConfiguration i j) (fun _ => 0) (1 : ℂ)
 
 /-- The configuration with just site `i` reversed from the polarized reference. -/
 def oneDown (i : Site) : LocalizedSpin.Configuration 1 Site := Pi.single i 1
@@ -123,26 +107,23 @@ def oneMagnonKet (i : Site) : LocalizedSpin.State 1 Site := EuclideanSpace.singl
 
 theorem exchange_oneMagnonKet (i j k : Site) :
     exchange i j (oneMagnonKet k) = oneMagnonKet (Equiv.swap i j k) := by
-  change LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ _ (EuclideanSpace.single _ _) = _
-  rw [LinearIsometryEquiv.piLpCongrLeft_single]
+  unfold exchange oneMagnonKet
+  rw [EuclideanSpace.piLpCongrLeft_single]
   congr 1
   ext l
   simp [exchangeConfiguration, oneDown, Pi.single_apply, Equiv.swap_apply_eq_iff]
 
-private def oneMagnonLinear : EuclideanSpace ℂ Site →ₗ[ℂ] LocalizedSpin.State 1 Site where
-  toFun ψ := ∑ i, ψ i • oneMagnonKet i
-  map_add' ψ φ := by simp [add_smul, Finset.sum_add_distrib]
-  map_smul' a ψ := by simp [Finset.smul_sum, smul_smul]
-
 /-- The isometric embedding of one-spin-deviation amplitudes into the full spin space. -/
 def oneMagnonEmbedding : EuclideanSpace ℂ Site →ₗᵢ[ℂ] LocalizedSpin.State 1 Site :=
-  oneMagnonLinear.isometryOfInner fun ψ φ => by
-    simp [oneMagnonLinear, sum_inner, inner_sum, inner_smul_left, inner_smul_right,
-      oneMagnonKet, PiLp.single_apply,
-      oneDown_injective.eq_iff, PiLp.inner_apply, RCLike.inner_apply, mul_comm]
+  let b := EuclideanSpace.basisFun Site ℂ
+  (b.toBasis.constr ℂ oneMagnonKet).isometryOfOrthonormal (v := b.toBasis)
+    (by rw [OrthonormalBasis.coe_toBasis]; exact b.orthonormal) (by
+      simpa only [Function.comp_def, Module.Basis.constr_basis, oneMagnonKet] using
+        EuclideanSpace.orthonormal_single.comp oneDown oneDown_injective)
 
 theorem oneMagnonEmbedding_apply (ψ : EuclideanSpace ℂ Site) :
-    oneMagnonEmbedding ψ = ∑ i, ψ i • oneMagnonKet i := rfl
+    oneMagnonEmbedding ψ = ∑ i, ψ i • oneMagnonKet i := by
+  simp [oneMagnonEmbedding, Module.Basis.constr_apply_fintype]
 
 end
 end QuantumTheory.SpinHalf

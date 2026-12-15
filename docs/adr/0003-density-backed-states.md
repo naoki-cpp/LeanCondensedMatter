@@ -19,7 +19,7 @@ API; the density structure does not store a separate spectral bundle. The nonzer
 construction avoids an ambient separability assumption; see
 [ADR 0012](0012-nonzero-spectral-support.md).
 
-Normalized vector representatives embed as rank-one density states. This does not assert
+Each ray determines a rank-one density operator, independent of its unit representative. This does not assert
 purification of an arbitrary mixed state on a larger Hilbert space. Likewise, defining a
 self-adjoint observable does not supply the Born measurement postulate.
 

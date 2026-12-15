@@ -61,20 +61,13 @@ theorem exists_unique_index_of_hasSum_sq_eq_one (p : ι → ℝ)
     ∃ i, p i = 1 ∧ ∀ j, j = i := by
   classical
   have hle (i : ι) : p i ≤ 1 := weight_le_of_hasSum hp (fun j => (hpos j).le) i
-  have hgap : HasSum (fun i => p i - p i ^ 2) 0 := by
-    simpa using hp.sub hsq
-  have hgap_nonneg (i : ι) : 0 ≤ p i - p i ^ 2 := by
-    nlinarith [hpos i, hle i]
   have hone (i : ι) : p i = 1 := by
-    have hi := hgap.summable.le_tsum i (fun j _ => hgap_nonneg j)
-    rw [hgap.tsum_eq] at hi
-    nlinarith [hpos i, hgap_nonneg i]
-  have hn : Nonempty ι := by
-    by_contra h
-    letI : IsEmpty ι := ⟨fun i => h ⟨i⟩⟩
-    have hh := hp.tsum_eq
-    simp at hh
-  let i := Classical.choice hn
+    refine (hle i).eq_or_lt.resolve_right fun hi => ?_
+    exact lt_irrefl (1 : ℝ) (hasSum_lt (fun j => by nlinarith [hpos j, hle j])
+      (i := i) (by nlinarith [hpos i]) hsq hp)
+  have hn : Nonempty ι := not_isEmpty_iff.mp fun h => by
+    simpa using hp.tsum_eq
+  obtain ⟨i⟩ := hn
   refine ⟨i, hone i, fun j => ?_⟩
   by_contra hji
   have hh := hp.summable.sum_le_tsum ({j, i} : Finset ι) (fun k _ => (hpos k).le)

@@ -34,7 +34,6 @@ self-adjoint generator. The infinitesimal generator in the group convention is `
 arguments are implementation details kept private here.
 -/
 
-
 namespace LinearPMap
 
 noncomputable section
@@ -143,19 +142,6 @@ private theorem resolventApproximationEvolutionAtScale_apply_domain_cauchySeq
       (zero_lt_one.trans_le (le_max_left 1 p.1))
       (zero_lt_one.trans_le (le_max_left 1 p.2)) t (x : H)
 
-end
-
-end LinearPMap
-
-namespace LinearPMap
-
-noncomputable section
-
-open Complex Filter
-open scoped InnerProductSpace Topology
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
 /-- A family of isometries that is pointwise Cauchy on a dense set is pointwise Cauchy
 everywhere. -/
 private theorem cauchySeq_apply_of_isometry_of_dense
@@ -210,19 +196,6 @@ private theorem tendsto_resolventApproximationEvolutionAtScale_apply
         A hA t ⟨y, hy⟩
   simpa [resolventEvolutionStrongLimit] using hcauchy.tendsto_limUnder
 
-end
-
-end LinearPMap
-
-namespace LinearPMap
-
-noncomputable section
-
-open Complex Filter
-open scoped InnerProductSpace Topology
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
 /-- The totalized bounded approximating evolution preserves vector norms. -/
 private theorem resolventApproximationEvolutionAtScale_apply_norm
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r t : ℝ) (x : H) :
@@ -264,21 +237,6 @@ noncomputable def stoneEvolution
       intro x
       rw [resolventApproximationEvolutionAtScale_apply_norm, one_mul])
 
-
-
-end
-
-end LinearPMap
-
-namespace LinearPMap
-
-noncomputable section
-
-open Complex Filter
-open scoped InnerProductSpace Topology
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
 /-- The bundled strong-limit evolution is the identity at time zero. -/
 @[simp]
 theorem stoneEvolution_zero
@@ -304,46 +262,16 @@ private theorem tendsto_resolventApproximationEvolutionAtScale_comp_apply
       atTop
       (𝓝 (stoneEvolution A hA t
         (stoneEvolution A hA s x))) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  have hε2 : 0 < ε / 2 := by positivity
-  have hs := (Metric.tendsto_nhds.mp
-    (tendsto_resolventApproximationEvolutionAtScale_apply A hA s x)) (ε / 2) hε2
-  have ht := (Metric.tendsto_nhds.mp
-    (tendsto_resolventApproximationEvolutionAtScale_apply A hA t
-      (stoneEvolution A hA s x))) (ε / 2) hε2
-  filter_upwards [hs, ht] with r hrs hrt
-  have hrs' :
-      dist (resolventApproximationEvolutionAtScale A hA r s x)
-          (stoneEvolution A hA s x) < ε / 2 := by
-    exact hrs
-  have hrt' :
-      dist (resolventApproximationEvolutionAtScale A hA r t
-          (stoneEvolution A hA s x))
-        (stoneEvolution A hA t
-          (stoneEvolution A hA s x)) < ε / 2 := by
-    exact hrt
-  have htri := dist_triangle
-    (resolventApproximationEvolutionAtScale A hA r t
-      (resolventApproximationEvolutionAtScale A hA r s x))
-    (resolventApproximationEvolutionAtScale A hA r t
-      (stoneEvolution A hA s x))
-    (stoneEvolution A hA t
-      (stoneEvolution A hA s x))
-  have hiso :
-      dist
-        (resolventApproximationEvolutionAtScale A hA r t
-          (resolventApproximationEvolutionAtScale A hA r s x))
-        (resolventApproximationEvolutionAtScale A hA r t
-          (stoneEvolution A hA s x)) =
-        dist (resolventApproximationEvolutionAtScale A hA r s x)
-          (stoneEvolution A hA s x) :=
-    by
-      rw [dist_eq_norm, dist_eq_norm,
-        ← (resolventApproximationEvolutionAtScale A hA r t).map_sub]
-      exact resolventApproximationEvolutionAtScale_apply_norm A hA r t _
-  rw [hiso] at htri
-  exact lt_of_le_of_lt htri (by linarith)
+  apply (tendsto_resolventApproximationEvolutionAtScale_apply A hA t
+    (stoneEvolution A hA s x)).congr_dist
+  have hs := tendsto_iff_dist_tendsto_zero.mp
+    (tendsto_resolventApproximationEvolutionAtScale_apply A hA s x)
+  refine hs.congr' (Eventually.of_forall fun r => ?_)
+  dsimp only
+  rw [dist_comm, dist_eq_norm, dist_eq_norm,
+    ← (resolventApproximationEvolutionAtScale A hA r t).map_sub,
+    resolventApproximationEvolutionAtScale_apply_norm]
+  rfl
 
 /-- The additive one-parameter group law passes to the vectorwise strong limit. -/
 private theorem resolventEvolutionStrongLimit_add_time_apply
@@ -409,19 +337,6 @@ theorem stoneEvolutionUnitaryGroup_apply
     (stoneEvolutionUnitaryGroup A hA (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       stoneEvolution A hA t := rfl
 
-end
-
-end LinearPMap
-
-namespace LinearPMap
-
-noncomputable section
-
-open Complex Filter
-open scoped InnerProductSpace Topology
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
 /-- On the original generator domain, every totalized bounded approximant has displacement bounded
 uniformly in the approximation scale by the original generator. -/
 private theorem norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain
@@ -447,27 +362,10 @@ theorem norm_stoneEvolution_apply_sub_le_domain
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (t : ℝ) (x : A.domain) :
     ‖stoneEvolution A hA t (x : H) - (x : H)‖ ≤
       ‖A x‖ * |t| := by
-  have hconv :
-      Tendsto
-        (fun r : ℝ =>
-          ‖resolventApproximationEvolutionAtScale A hA r t (x : H) - (x : H)‖)
-        atTop
-        (𝓝 ‖stoneEvolution A hA t (x : H) - (x : H)‖) := by
-    exact
-      ((tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H)).sub_const
-        (x : H)).norm
-  exact le_of_tendsto hconv <|
-    Filter.Eventually.of_forall fun r =>
-      norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain A hA r t x
-
-/-- For a vector in the generator domain, the limiting evolution is continuous at time zero. -/
-private theorem stoneEvolution_apply_continuousAt_zero_domain
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : A.domain) :
-    ContinuousAt (fun t : ℝ => stoneEvolution A hA t (x : H)) 0 := by
-  apply continuousAt_of_locally_lipschitz zero_lt_one ‖A x‖
-  intro t _
-  simpa [stoneEvolution_zero, dist_eq_norm, Real.dist_eq] using
-    norm_stoneEvolution_apply_sub_le_domain A hA t x
+  exact le_of_tendsto
+    ((tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H)).sub_const
+      (x : H)).norm <| Eventually.of_forall fun r =>
+        norm_resolventApproximationEvolutionAtScale_apply_sub_le_domain A hA r t x
 
 /-- On the generator domain, the limiting Stone evolution is continuous at every time. -/
 private theorem stoneEvolution_apply_continuous_domain
@@ -475,23 +373,17 @@ private theorem stoneEvolution_apply_continuous_domain
     Continuous (fun t : ℝ => stoneEvolution A hA t (x : H)) := by
   rw [continuous_iff_continuousAt]
   intro s
-  have hshift :
-      ContinuousAt (fun t : ℝ => stoneEvolution A hA (t - s) (x : H)) s := by
-    simpa [Function.comp_def] using
-      (stoneEvolution_apply_continuousAt_zero_domain A hA x).comp_of_eq
-        (by fun_prop) (by simp)
-  have hmapped :
-      ContinuousAt
-        (fun t : ℝ =>
-          stoneEvolution A hA s
-            (stoneEvolution A hA (t - s) (x : H))) s := by
-    simpa [Function.comp_def] using
-      (stoneEvolution A hA s).continuous.continuousAt.comp hshift
-  convert hmapped using 1
-  funext t
-  change resolventEvolutionStrongLimit A hA t (x : H) = _
-  simpa only [show s + (t - s) = t by ring] using
-    resolventEvolutionStrongLimit_add_time_apply A hA s (t - s) (x : H)
+  apply continuousAt_of_locally_lipschitz zero_lt_one ‖A x‖
+  intro t _
+  have htime : stoneEvolution A hA t =
+      stoneEvolution A hA s * stoneEvolution A hA (t - s) := by
+    rw [← stoneEvolution_add, add_sub_cancel]
+  rw [Real.dist_eq, dist_eq_norm, htime]
+  change ‖stoneEvolution A hA s (stoneEvolution A hA (t - s) (x : H)) -
+    stoneEvolution A hA s (x : H)‖ ≤ _
+  rw [← (stoneEvolution A hA s).map_sub]
+  exact (resolventEvolutionStrongLimit_apply_norm A hA s _).le.trans
+    (norm_stoneEvolution_apply_sub_le_domain A hA (t - s) x)
 
 /-- The limiting Stone evolution is jointly continuous in the vector and time variables.
 Continuity on the dense generator domain extends to the whole Hilbert space because every time
@@ -512,28 +404,9 @@ theorem stoneEvolution_joint_continuous
 theorem stoneEvolution_apply_continuous
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (x : H) :
     Continuous (fun t : ℝ => stoneEvolution A hA t x) := by
-  have hpair : Continuous (fun t : ℝ => (x, t)) :=
-    continuous_const.prodMk continuous_id
-  have hcomp :=
-    (stoneEvolution_joint_continuous A hA).comp hpair
-  have horbit :
-      ((fun p : H × ℝ => stoneEvolution A hA p.2 p.1) ∘ fun t : ℝ => (x, t)) =
-        fun t : ℝ => stoneEvolution A hA t x := rfl
-  rw [horbit] at hcomp
-  exact hcomp
-
-end
-
-end LinearPMap
-
-namespace LinearPMap
-
-noncomputable section
-
-open Complex Filter
-open scoped InnerProductSpace Topology
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+  have hpair : Continuous (fun t : ℝ => (x, t)) := continuous_const.prodMk continuous_id
+  have hcomp := (stoneEvolution_joint_continuous A hA).comp hpair
+  simpa only [Function.comp_def] using hcomp
 
 /-- A fixed bounded approximating evolution differs from the limiting evolution by at most its
 generator error times `|t|`, on the original generator domain. -/
@@ -543,26 +416,12 @@ private theorem norm_stoneEvolution_sub_resolventApproximationEvolution_le
     ‖stoneEvolution A hA t (x : H) -
         resolventApproximationEvolution A hA r hr t (x : H)‖ ≤
       ‖boundedSelfAdjointApproximation A hA r hr (x : H) - A x‖ * |t| := by
-  let Ur : H →L[ℂ] H := resolventApproximationEvolution A hA r hr t
-  let Ar : H →L[ℂ] H := boundedSelfAdjointApproximation A hA r hr
-  have hU :
-      Tendsto
-        (fun s : ℝ =>
-          ‖Ur (x : H) - resolventApproximationEvolutionAtScale A hA s t (x : H)‖)
-        atTop
-        (𝓝 ‖Ur (x : H) - stoneEvolution A hA t (x : H)‖) := by
-    exact (tendsto_const_nhds.sub
-      (tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H))).norm
-  have hAconv := tendsto_boundedSelfAdjointApproximationAtScale_apply A hA x
-  have hgen :
-      Tendsto
-        (fun s : ℝ =>
-          ‖Ar (x : H) - boundedSelfAdjointApproximationAtScale A hA s (x : H)‖ * |t|)
-        atTop
-        (𝓝 (‖Ar (x : H) - A x‖ * |t|)) := by
-    exact (tendsto_const_nhds.sub hAconv).norm.mul_const |t|
   rw [norm_sub_rev]
-  exact le_of_tendsto_of_tendsto' hU hgen fun s =>
+  exact le_of_tendsto_of_tendsto'
+    ((tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H)).const_sub
+      (resolventApproximationEvolution A hA r hr t (x : H))).norm
+    (((tendsto_boundedSelfAdjointApproximationAtScale_apply A hA x).const_sub
+      (boundedSelfAdjointApproximation A hA r hr (x : H))).norm.mul_const |t|) fun s =>
     norm_resolventApproximationEvolution_sub_le
       A hA r (max 1 s) hr (zero_lt_one.trans_le (le_max_left 1 s)) t
         (x : H)
@@ -747,7 +606,6 @@ theorem stoneEvolution_apply_hasDerivAt_div
     rw [show ((hbar⁻¹ : ℝ) : ℂ) = (hbar : ℂ)⁻¹ from RCLike.ofReal_inv hbar]
     ring
   simpa only [one_div, ← smul_assoc, hcoeff, Function.comp_def] using hU.scomp t hscale
-
 
 /-- A Stone orbit preserves vector norms under either direction of time. -/
 private theorem norm_stoneEvolution_orbit

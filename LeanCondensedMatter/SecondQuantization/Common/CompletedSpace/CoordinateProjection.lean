@@ -93,20 +93,9 @@ theorem completedCoordinateProjection_tsum_diagonalTerm
     intro ψ
     change Q ((b.diagonalTerm a c) (Q ψ)) =
       (if P c then b.diagonalTerm a c else 0) ψ
-    have hQb : Q (completedBasisState c) = if P c then completedBasisState c else 0 :=
-      completedCoordinateProjection_basisState P c
-    by_cases hc : P c
-    · have hQψ : Q ψ c = ψ c := by
-        rw [show Q ψ c = if P c then ψ c else 0 from
-          completedCoordinateProjection_apply P ψ c, ite_eq_left hc]
-      rw [ite_eq_left hc] at hQb
-      rw [ite_eq_left hc]
-      simp only [HilbertBasis.diagonalTerm, smul_apply, InnerProductSpace.rankOne_apply,
-        map_smul, b, completedHilbertBasis_apply, inner_completedBasisState_left, hQb, hQψ]
-    · rw [ite_eq_right hc] at hQb
-      rw [ite_eq_right hc]
-      simp only [HilbertBasis.diagonalTerm, smul_apply, InnerProductSpace.rankOne_apply,
-        map_smul, b, completedHilbertBasis_apply, hQb, smul_zero, zero_apply]
+    by_cases hc : P c <;>
+      simp [HilbertBasis.diagonalTerm, InnerProductSpace.rankOne_apply, b, Q, hc,
+        inner_completedBasisState_left]
   have hindicator :
       HasSum (({c : Config | P c} : Set Config).indicator (b.diagonalTerm a)) (L A) := by
     apply (hA.mapL L).congr_fun
@@ -117,12 +106,7 @@ theorem completedCoordinateProjection_tsum_diagonalTerm
       HasSum (fun c : {c : Config // P c} => b.diagonalTerm a c.val) (L A) :=
     (hasSum_subtype_iff_indicator (s := {c : Config | P c})
       (f := b.diagonalTerm a)).2 hindicator
-  have hL : L A = Q * (A * Q) := by
-    apply ContinuousLinearMap.ext
-    intro ψ
-    change Q (A (Q ψ)) = Q (A (Q ψ))
-    rfl
-  exact hsubset.tsum_eq.trans hL
+  exact hsubset.tsum_eq
 
 /-- A coordinate projection fixes an algebraic vector whenever its mask retains every
 configuration in that vector's finite support. -/
@@ -146,38 +130,15 @@ theorem tendsto_completedCoordinateProjection_of_eventually
     (hP : ∀ c : Config, ∀ᶠ i in l, P i c) (ψ : CompletedFock Config) :
     Tendsto (fun i => completedCoordinateProjection (P i) ψ) l (𝓝 ψ) := by
   classical
-  have hfinite (s : Finset Config) :
-      ∀ᶠ i in l, ∀ c ∈ s, P i c :=
-    (Finset.eventually_all s).2 (fun c _ => hP c)
   apply Metric.tendsto_nhds.2
   intro ε hε
-  have hhalf : 0 < ε / 2 := half_pos hε
-  rcases algebraicToCompleted_denseRange.exists_dist_lt ψ hhalf with ⟨x, hx⟩
-  have hfix :
-      ∀ᶠ i in l, completedCoordinateProjection (P i) (algebraicToCompleted x) =
-        algebraicToCompleted x := by
-    filter_upwards [hfinite x.support] with i hi
-    exact completedCoordinateProjection_algebraicToCompleted_of_support (P i) x hi
-  filter_upwards [hfix] with i hi
-  have hcontract :
-      dist (completedCoordinateProjection (P i) ψ)
-          (completedCoordinateProjection (P i) (algebraicToCompleted x)) ≤
-        dist ψ (algebraicToCompleted x) :=
-    dist_completedCoordinateProjection_le (P i) ψ (algebraicToCompleted x)
-  calc
-    dist (completedCoordinateProjection (P i) ψ) ψ ≤
-        dist (completedCoordinateProjection (P i) ψ)
-            (completedCoordinateProjection (P i) (algebraicToCompleted x)) +
-          dist (completedCoordinateProjection (P i) (algebraicToCompleted x)) ψ :=
-      dist_triangle _ _ _
-    _ = dist (completedCoordinateProjection (P i) ψ)
-          (completedCoordinateProjection (P i) (algebraicToCompleted x)) +
-        dist (algebraicToCompleted x) ψ := by rw [hi]
-    _ ≤ dist ψ (algebraicToCompleted x) + dist (algebraicToCompleted x) ψ := by
-      exact add_le_add hcontract (le_refl _)
-    _ = 2 * dist ψ (algebraicToCompleted x) := by
-      rw [dist_comm (algebraicToCompleted x) ψ, two_mul]
-    _ < ε := by linarith
+  obtain ⟨x, hx⟩ := algebraicToCompleted_denseRange.exists_dist_lt ψ (half_pos hε)
+  filter_upwards [(Finset.eventually_all x.support).2 (fun c _ => hP c)] with i hi
+  have hcontract := dist_completedCoordinateProjection_le (P i) ψ (algebraicToCompleted x)
+  rw [completedCoordinateProjection_algebraicToCompleted_of_support (P i) x hi] at hcontract
+  refine (dist_triangle _ (algebraicToCompleted x) _).trans_lt ?_
+  rw [dist_comm (algebraicToCompleted x) ψ]
+  exact (add_lt_add (hcontract.trans_lt hx) hx).trans_eq (add_halves ε)
 
 end
 end Common

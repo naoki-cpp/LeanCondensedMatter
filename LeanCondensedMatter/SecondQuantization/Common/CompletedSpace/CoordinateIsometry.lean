@@ -38,31 +38,16 @@ private noncomputable def completedReindexLinear (e : Config ≃ Config) :
     ext c
     rfl
 
-private theorem norm_completedReindexLinear_le (e : Config ≃ Config)
-    (ψ : CompletedFock Config) :
-    ‖completedReindexLinear e ψ‖ ≤ ‖ψ‖ := by
-  apply lp.norm_le_of_tsum_le (p := (2 : ℝ≥0∞)) (by norm_num) (norm_nonneg ψ)
-  rw [lp.norm_rpow_eq_tsum (p := (2 : ℝ≥0∞)) (by norm_num) ψ]
-  exact le_of_eq <| by
-    simpa [completedReindexLinear] using
-      (Equiv.tsum_eq e (fun c : Config => ‖ψ c‖ ^ (2 : ℝ≥0∞).toReal))
-
-private theorem norm_completedReindexLinear (e : Config ≃ Config)
-    (ψ : CompletedFock Config) :
-    ‖completedReindexLinear e ψ‖ = ‖ψ‖ := by
-  apply le_antisymm (norm_completedReindexLinear_le e ψ)
-  have hsymm :
-      completedReindexLinear e.symm (completedReindexLinear e ψ) = ψ := by
-    ext c
-    simp [completedReindexLinear]
-  simpa only [hsymm] using
-    norm_completedReindexLinear_le e.symm (completedReindexLinear e ψ)
-
 /-- Reindex completed Fock amplitudes along a configuration equivalence. -/
 noncomputable def completedReindex (e : Config ≃ Config) :
     CompletedFock Config →ₗᵢ[ℂ] CompletedFock Config :=
   { completedReindexLinear e with
-    norm_map' := norm_completedReindexLinear e }
+    norm_map' := by
+      intro ψ
+      have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
+      rw [lp.norm_eq_tsum_rpow hp, lp.norm_eq_tsum_rpow hp ψ]
+      congr 1
+      exact e.tsum_eq (fun c => ‖ψ c‖ ^ (2 : ℝ≥0∞).toReal) }
 
 @[simp]
 theorem completedReindex_apply (e : Config ≃ Config) (ψ : CompletedFock Config)
@@ -135,59 +120,27 @@ private noncomputable def completedCoordinateEmbeddingLinear
         Function.extend_apply' _ _ _ hnot]
       simp
 
-private theorem completedCoordinateEmbedding_tsum_norm_rpow
-    (f : Config → Config') (hf : Function.Injective f)
-    (ψ : CompletedFock Config) :
-    (∑' c : Config',
-        ‖completedCoordinateEmbeddingLinear f hf ψ c‖ ^ (2 : ℝ≥0∞).toReal) =
-      ∑' c : Config, ‖ψ c‖ ^ (2 : ℝ≥0∞).toReal := by
-  have hsum :=
-    (lp.memℓp ψ).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
-  have hext :
-      HasSum
-        (Function.extend f
-          (fun c : Config => ‖ψ c‖ ^ (2 : ℝ≥0∞).toReal) 0)
-        (∑' c : Config, ‖ψ c‖ ^ (2 : ℝ≥0∞).toReal) :=
-    (hasSum_extend_zero hf).2 hsum.hasSum
-  rw [← hext.tsum_eq]
-  apply tsum_congr
-  intro c
-  by_cases hc : c ∈ Set.range f
-  · rcases hc with ⟨d, rfl⟩
-    change
-      ‖Function.extend f (fun q => ψ q) 0 (f d)‖ ^ (2 : ℝ≥0∞).toReal =
-        Function.extend f
-          (fun q : Config => ‖ψ q‖ ^ (2 : ℝ≥0∞).toReal) 0 (f d)
-    rw [hf.extend_apply, hf.extend_apply]
-  · have hnot : ¬ ∃ d, f d = c := hc
-    change
-      ‖Function.extend f (fun q => ψ q) 0 c‖ ^ (2 : ℝ≥0∞).toReal =
-        Function.extend f
-          (fun q : Config => ‖ψ q‖ ^ (2 : ℝ≥0∞).toReal) 0 c
-    rw [Function.extend_apply' _ _ _ hnot,
-      Function.extend_apply' _ _ _ hnot]
-    simp
-
-private theorem norm_completedCoordinateEmbeddingLinear
-    (f : Config → Config') (hf : Function.Injective f)
-    (ψ : CompletedFock Config) :
-    ‖completedCoordinateEmbeddingLinear f hf ψ‖ = ‖ψ‖ := by
-  apply le_antisymm
-  · apply lp.norm_le_of_tsum_le (p := (2 : ℝ≥0∞)) (by norm_num) (norm_nonneg ψ)
-    rw [lp.norm_rpow_eq_tsum (p := (2 : ℝ≥0∞)) (by norm_num) ψ]
-    exact le_of_eq (completedCoordinateEmbedding_tsum_norm_rpow f hf ψ)
-  · apply lp.norm_le_of_tsum_le (p := (2 : ℝ≥0∞)) (by norm_num)
-      (norm_nonneg (completedCoordinateEmbeddingLinear f hf ψ))
-    rw [lp.norm_rpow_eq_tsum (p := (2 : ℝ≥0∞)) (by norm_num)
-      (completedCoordinateEmbeddingLinear f hf ψ)]
-    exact le_of_eq (completedCoordinateEmbedding_tsum_norm_rpow f hf ψ).symm
-
 /-- Embed completed amplitudes isometrically by zero-extension along an injective configuration map. -/
 noncomputable def completedCoordinateEmbedding
     (f : Config → Config') (hf : Function.Injective f) :
     CompletedFock Config →ₗᵢ[ℂ] CompletedFock Config' :=
   { completedCoordinateEmbeddingLinear f hf with
-    norm_map' := norm_completedCoordinateEmbeddingLinear f hf }
+    norm_map' := by
+      intro ψ
+      have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
+      rw [lp.norm_eq_tsum_rpow hp, lp.norm_eq_tsum_rpow hp ψ]
+      congr 1
+      rw [← hf.tsum_eq]
+      · apply tsum_congr
+        intro c
+        change ‖Function.extend f (fun d => ψ d) 0 (f c)‖ ^ _ = _
+        rw [hf.extend_apply]
+      · intro c hc
+        by_contra h
+        apply hc
+        change ‖Function.extend f (fun d => ψ d) 0 c‖ ^ (2 : ℝ≥0∞).toReal = 0
+        rw [Function.extend_apply' _ _ _ h]
+        simp }
 
 @[simp]
 theorem completedCoordinateEmbedding_apply
@@ -307,29 +260,22 @@ private theorem completedPhaseMultiplier_bound
     ‖phase c‖ ≤ 1 := by
   simp [hphase c]
 
-private theorem norm_completedPhaseMultiplier
-    (phase : Config → ℂ) (hphase : ∀ c, ‖phase c‖ = 1)
-    (ψ : CompletedFock Config) :
-    ‖completedBoundedDiagonalOperator phase zero_le_one
-        (completedPhaseMultiplier_bound phase hphase) ψ‖ = ‖ψ‖ := by
-  apply le_antisymm
-  · simpa only [one_mul] using
-      norm_completedBoundedDiagonalOperator_apply_le phase zero_le_one
-        (completedPhaseMultiplier_bound phase hphase) ψ
-  · exact lp.norm_mono (p := (2 : ℝ≥0∞)) (by norm_num)
-      (x := ψ)
-      (y := completedBoundedDiagonalOperator phase zero_le_one
-        (completedPhaseMultiplier_bound phase hphase) ψ) fun c => by
-        rw [completedBoundedDiagonalOperator_apply]
-        simp [hphase c]
-
 /-- Coordinatewise multiplication by a unit-modulus complex phase as a linear isometry. -/
 noncomputable def completedPhaseMultiplier
     (phase : Config → ℂ) (hphase : ∀ c, ‖phase c‖ = 1) :
     CompletedFock Config →ₗᵢ[ℂ] CompletedFock Config :=
   { (completedBoundedDiagonalOperator phase zero_le_one
       (completedPhaseMultiplier_bound phase hphase)).toLinearMap with
-    norm_map' := norm_completedPhaseMultiplier phase hphase }
+    norm_map' := by
+      intro ψ
+      have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
+      rw [lp.norm_eq_tsum_rpow hp, lp.norm_eq_tsum_rpow hp ψ]
+      congr 1
+      apply tsum_congr
+      intro c
+      change ‖completedBoundedDiagonalOperator phase zero_le_one
+        (completedPhaseMultiplier_bound phase hphase) ψ c‖ ^ _ = _
+      rw [completedBoundedDiagonalOperator_apply, norm_mul, hphase, one_mul] }
 
 @[simp]
 theorem completedPhaseMultiplier_apply

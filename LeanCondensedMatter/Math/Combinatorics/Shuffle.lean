@@ -1,6 +1,4 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffle
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.BinaryShuffleSlots
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign

@@ -54,134 +54,6 @@ theorem finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceMom
     inPlaneLadderAction_apply_y]
   ring
 
-private theorem tendsto_orderedXYProvenance_rungYSolvedX_disorder_zero
-    (e v m probeEnergy hbar pMax : ℝ)
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
-    (hmetal : |m| < probeEnergy)
-    (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    Tendsto
-      (fun disorderStrength : ℝ =>
-        let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
-        let pref : ℂ :=
-          (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
-        let solved := finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-          v m probeEnergy disorderStrength hbar pMax
-        let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-          v m probeEnergy disorderStrength hbar pMax
-        (-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 1 * solved 0))
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m /
-          (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ))) := by
-  let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
-  let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
-  have hmeasureReal : momentumMeasurePrefactor hbar ≠ 0 :=
-    (momentumMeasurePrefactor_pos hbar hhbar).ne'
-  have hmeasure : measure ≠ 0 := by
-    dsimp [measure]
-    exact_mod_cast hmeasureReal
-  have hslope :=
-    tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hsolved :=
-    tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hsolvedX := tendsto_pi_nhds.mp hsolved (0 : Fin 2)
-  simp only [inPlaneCoefficientVector, Matrix.cons_val_zero] at hsolvedX
-  have hscaled := (hslope.mul hsolvedX).const_mul ((-2 : ℂ) * q ^ 2 * measure⁻¹)
-  have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
-  have hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0 := by
-    nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
-  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
-    nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
-  have htargetReal :
-      (-2 : ℝ) * ((-e) * v) ^ 2 * (momentumMeasurePrefactor hbar)⁻¹ *
-          ((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
-            (v ^ 2 * (probeEnergy ^ 2 + m ^ 2))) *
-            (2 * (probeEnergy ^ 2 + m ^ 2) /
-              (probeEnergy ^ 2 + 3 * m ^ 2))) =
-        -8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m /
-          (probeEnergy ^ 2 + 3 * m ^ 2) := by
-    unfold fullAngleMomentumMeasurePrefactor
-    (field_simp [hvelocity, hmeasureReal, hsum, hden]; ring)
-  apply Tendsto.congr' ?_ (by
-    rw [← htargetReal]
-    dsimp only [q, measure] at hscaled
-    push_cast at hscaled ⊢
-    simpa only [neg_mul, mul_neg, neg_sq] using hscaled)
-  filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
-  have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt hdisorder
-  dsimp [q, measure, weightedMomentumMeasurePrefactor]
-  push_cast
-  field_simp [hdisorderC, hmeasure]
-
-private theorem tendsto_orderedXYProvenance_rungXSolvedY_disorder_zero
-    (e v m probeEnergy hbar pMax : ℝ)
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
-    (hmetal : |m| < probeEnergy)
-    (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    Tendsto
-      (fun disorderStrength : ℝ =>
-        let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
-        let pref : ℂ :=
-          (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
-        let solved := finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
-          v m probeEnergy disorderStrength hbar pMax
-        let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
-          v m probeEnergy disorderStrength hbar pMax
-        (-2 : ℂ) * q ^ 2 * pref⁻¹ * (rung 0 * solved 1))
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
-          (probeEnergy ^ 2 - m ^ 2) /
-          (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))) := by
-  let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
-  let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
-  have hmeasureReal : momentumMeasurePrefactor hbar ≠ 0 :=
-    (momentumMeasurePrefactor_pos hbar hhbar).ne'
-  have hmeasure : measure ≠ 0 := by
-    dsimp [measure]
-    exact_mod_cast hmeasureReal
-  have hrung :=
-    tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hrungX := tendsto_pi_nhds.mp hrung (0 : Fin 2)
-  simp only [inPlaneCoefficientVector, Matrix.cons_val_zero] at hrungX
-  have hsolvedSlope :=
-    tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  have hscaled := (hrungX.mul hsolvedSlope).const_mul ((-2 : ℂ) * q ^ 2 * measure⁻¹)
-  have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
-  have hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0 := by
-    nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
-  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
-    nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
-  have htargetReal :
-      (-2 : ℝ) * ((-e) * v) ^ 2 * (momentumMeasurePrefactor hbar)⁻¹ *
-          (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-              m probeEnergy *
-            (4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
-              (probeEnergy ^ 2 + m ^ 2) /
-              (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))) =
-        -8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
-          (probeEnergy ^ 2 - m ^ 2) /
-          (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 := by
-    unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-      fullAngleMomentumMeasurePrefactor
-    (field_simp [hvelocity, hmeasureReal, hsum, hden]; ring)
-  apply Tendsto.congr' ?_ (by
-    rw [← htargetReal]
-    dsimp only [q, measure] at hscaled
-    push_cast at hscaled ⊢
-    simpa only [neg_mul, mul_neg, neg_sq] using hscaled)
-  filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
-  have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt hdisorder
-  dsimp [q, measure, weightedMomentumMeasurePrefactor]
-  push_cast
-  field_simp [hdisorderC, hmeasure]
-
 /-- The two concrete products in the ordered-`xy` ladder-action expansion have a joint finite
 one-sided weak-disorder limit. The temporary vector is only a theorem-level packaging of the two
 provenance terms: component `0` is `r_y Γ_x`, component `1` is `r_x Γ_y`. -/
@@ -210,15 +82,86 @@ theorem tendsto_finiteCutoffContinuumBornDysonOrderedXYRungSolvedProvenance_diso
           (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
             (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ)))) := by
+  let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
+  let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
+  have hmeasureReal : momentumMeasurePrefactor hbar ≠ 0 :=
+    (momentumMeasurePrefactor_pos hbar hhbar).ne'
+  have hmeasure : measure ≠ 0 := by
+    dsimp [measure]
+    exact_mod_cast hmeasureReal
+  have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
+  have hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0 := by
+    nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
+  have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
+    nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
   rw [tendsto_pi_nhds]
   intro i
   fin_cases i
-  · simpa [inPlaneCoefficientVector] using
-      tendsto_orderedXYProvenance_rungYSolvedX_disorder_zero
-        e v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
-  · simpa [inPlaneCoefficientVector] using
-      tendsto_orderedXYProvenance_rungXSolvedY_disorder_zero
-        e v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+  · simp only [inPlaneCoefficientVector]
+    have hslope :=
+      tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
+        v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+    have hsolved :=
+      tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero
+        v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+    have hsolvedX := tendsto_pi_nhds.mp hsolved (0 : Fin 2)
+    simp only [inPlaneCoefficientVector, Matrix.cons_val_zero] at hsolvedX
+    have hscaled := (hslope.mul hsolvedX).const_mul ((-2 : ℂ) * q ^ 2 * measure⁻¹)
+    have htargetReal :
+        (-2 : ℝ) * ((-e) * v) ^ 2 * (momentumMeasurePrefactor hbar)⁻¹ *
+            ((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
+              (v ^ 2 * (probeEnergy ^ 2 + m ^ 2))) *
+              (2 * (probeEnergy ^ 2 + m ^ 2) /
+                (probeEnergy ^ 2 + 3 * m ^ 2))) =
+          -8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m /
+            (probeEnergy ^ 2 + 3 * m ^ 2) := by
+      unfold fullAngleMomentumMeasurePrefactor
+      (field_simp [hvelocity, hmeasureReal, hsum, hden]; ring)
+    apply Tendsto.congr' ?_ (by
+      rw [← htargetReal]
+      dsimp only [q, measure] at hscaled
+      push_cast at hscaled ⊢
+      simpa only [neg_mul, mul_neg, neg_sq] using hscaled)
+    filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
+    have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
+      exact_mod_cast ne_of_gt hdisorder
+    dsimp [q, measure, weightedMomentumMeasurePrefactor]
+    push_cast
+    field_simp [hdisorderC, hmeasure]
+  · simp only [inPlaneCoefficientVector]
+    have hrung :=
+      tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
+        v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+    have hrungX := tendsto_pi_nhds.mp hrung (0 : Fin 2)
+    simp only [inPlaneCoefficientVector, Matrix.cons_val_zero] at hrungX
+    have hsolvedSlope :=
+      tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero
+        v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+    have hscaled := (hrungX.mul hsolvedSlope).const_mul ((-2 : ℂ) * q ^ 2 * measure⁻¹)
+    have htargetReal :
+        (-2 : ℝ) * ((-e) * v) ^ 2 * (momentumMeasurePrefactor hbar)⁻¹ *
+            (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+                m probeEnergy *
+              (4 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m *
+                (probeEnergy ^ 2 + m ^ 2) /
+                (v ^ 2 * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))) =
+          -8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
+            (probeEnergy ^ 2 - m ^ 2) /
+            (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 := by
+      unfold continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
+        fullAngleMomentumMeasurePrefactor
+      (field_simp [hvelocity, hmeasureReal, hsum, hden]; ring)
+    apply Tendsto.congr' ?_ (by
+      rw [← htargetReal]
+      dsimp only [q, measure] at hscaled
+      push_cast at hscaled ⊢
+      simpa only [neg_mul, mul_neg, neg_sq] using hscaled)
+    filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
+    have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
+      exact_mod_cast ne_of_gt hdisorder
+    dsimp [q, measure, weightedMomentumMeasurePrefactor]
+    push_cast
+    field_simp [hdisorderC, hmeasure]
 
 end
 

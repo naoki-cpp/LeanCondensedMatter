@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import Mathlib.RingTheory.PowerSeries.Basic
@@ -8,7 +9,7 @@ set_option linter.style.header false
 /-!
 # Finite-configuration Dyson trace series
 
-For a finite configuration type, a basis-diagonal free energy, and an arbitrary interaction
+For a finite configuration type, a diagonal unperturbed Hamiltonian, and an arbitrary interaction
 operator, this file packages the algebraic Dyson coefficients into the statistics-independent
 trace coefficients
 
@@ -25,7 +26,7 @@ namespace Common
 
 open PowerSeries
 
-variable {Config : Type*} [Fintype Config]
+variable {Config : Type*}
 
 /-- The `n`-th finite Dyson trace coefficient,
 `Tr[diagonalEvolution energy (-β) Dₙ(β)]`. -/
@@ -39,25 +40,25 @@ noncomputable def dysonTraceSeries (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) : PowerSeries ℂ :=
   PowerSeries.mk (dysonTraceCoeff energy β V)
 
-/-- The constant coefficient of the finite Dyson trace series is the finite free weight sum. -/
-theorem constantCoeff_dysonTraceSeries (energy : Config → ℝ) (β : ℝ)
+/-- The constant term of the Dyson trace series is the free partition function `Z₀`. -/
+theorem constantCoeff_dysonTraceSeries [Finite Config] (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     PowerSeries.constantCoeff (dysonTraceSeries energy β V) =
-      ∑ n : Config, boltzmannWeight energy β n := by
+      (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff, dysonTraceSeries, PowerSeries.coeff_mk,
     dysonTraceCoeff, dysonCoeff_zero, ← Module.End.one_eq_id, mul_one,
-    traceFock_diagonalEvolution_eq_weightSum]
+    traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
 
 variable [Nonempty Config]
 
-omit [Fintype Config] in
 /-- The finite Dyson trace series has nonzero constant coefficient. -/
 theorem constantCoeff_dysonTraceSeries_ne_zero [Finite Config] (energy : Config → ℝ) (β : ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
     PowerSeries.constantCoeff (dysonTraceSeries energy β V) ≠ 0 := by
-  letI := Fintype.ofFinite Config
-  rw [constantCoeff_dysonTraceSeries, ← traceFock_diagonalEvolution_eq_weightSum]
+  rw [constantCoeff_dysonTraceSeries, ← traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
   exact traceFock_diagonalEvolution_ne_zero energy β
+
+variable [Fintype Config]
 
 /-- The normalized Dyson-series coefficient is the finite Gibbs expectation of the
 bare Dyson coefficient, independently of particle statistics. -/
@@ -69,10 +70,8 @@ theorem coeff_normalizeByConstantCoeff_dysonTraceSeries_eq_finiteGibbsExpectatio
       finiteGibbsExpectation energy β (dysonCoeff energy V n β) := by
   rw [PowerSeries.normalizeByConstantCoeff, PowerSeries.coeff_C_mul,
     constantCoeff_dysonTraceSeries, dysonTraceSeries, PowerSeries.coeff_mk,
-    dysonTraceCoeff, ← traceFock_diagonalEvolution_eq_weightSum]
-  simpa only [div_eq_mul_inv, mul_comm] using
-    (finiteGibbsExpectation_eq_trace_div energy β _).symm
-
+    dysonTraceCoeff, finiteGibbsExpectation_eq_trace_div,
+    traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction, div_eq_inv_mul]
 
 end Common
 end SecondQuantization

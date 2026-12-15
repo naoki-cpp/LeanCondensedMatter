@@ -1,7 +1,9 @@
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Disorder.Resolvent
-import Mathlib.Tactic.NoncommRing
+import LeanCondensedMatter.Transport.Resolvent.Basic
+import Mathlib.Tactic.NthRewrite
 
 set_option linter.style.header false
 
@@ -29,8 +31,9 @@ namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-/-- First-Born self-energy at an arbitrary signed regulator: the exact finite second moment applied
-to the corresponding clean Green operator. -/
+/-- First-Born self-energy `E[V G₀ V]` (Piraud, Pezzé and Sanchez-Palencia,
+arXiv:1211.5872, Eq. (38)), with the clean resolvent at signed regulator `γ`.
+Centering makes this the leading self-energy term, not a self-consistent closure. -/
 noncomputable def bornSelfEnergyOfRegulator
     (energy regulator : ℝ) : H →L[ℂ] H :=
   ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator)
@@ -42,31 +45,20 @@ theorem bornSelfEnergyOfRegulator_dissipative
   unfold bornSelfEnergyOfRegulator
   apply ensemble.secondMoment_dissipative
   intro v
-  have h := QuantumTheory.signed_im_inner_rightInverse_nonpos
-    ensemble.baseHamiltonian.1 0 (ensemble.freeGreenOfRegulator energy regulator)
-    ensemble.baseHamiltonian.2 (spectralParameterOfRegulator energy regulator) (by simp)
-    (by
-      rw [sub_zero]
-      exact spectralShift_mul_resolvent_spectralParameterOfRegulator
-        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator hregulator) v
-  simpa only [spectralParameterOfRegulator_im] using h
+  unfold freeGreenOfRegulator
+  rw [QuantumTheory.im_inner_self_resolvent_apply _ ensemble.baseHamiltonian.2 _
+    (by simpa only [spectralParameterOfRegulator_im] using hregulator),
+    spectralParameterOfRegulator_im, ← mul_assoc, mul_neg, neg_mul]
+  exact neg_nonpos.mpr (mul_nonneg (mul_self_nonneg _) (sq_nonneg _))
 
 /-- Adjointing the first-Born self-energy reverses the signed regulator. -/
 theorem star_bornSelfEnergyOfRegulator
     (energy regulator : ℝ) :
     star (ensemble.bornSelfEnergyOfRegulator energy regulator) =
       ensemble.bornSelfEnergyOfRegulator energy (-regulator) := by
-  unfold bornSelfEnergyOfRegulator
-  calc
-    star (ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator)) =
-        ensemble.secondMoment (star (ensemble.freeGreenOfRegulator energy regulator)) :=
-      (ensemble.secondMoment_star
-        (ensemble.freeGreenOfRegulator energy regulator)).symm
-    _ = ensemble.secondMoment (ensemble.freeGreenOfRegulator energy (-regulator)) := by
-      apply congrArg ensemble.secondMoment
-      unfold freeGreenOfRegulator
-      exact star_resolvent_spectralParameterOfRegulator
-        ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2 energy regulator
+  unfold bornSelfEnergyOfRegulator freeGreenOfRegulator
+  rw [← ensemble.secondMoment_star,
+    star_resolvent_spectralParameterOfRegulator _ ensemble.baseHamiltonian.2]
 
 /-- Exact finite-ensemble third-order remainder of the centered Born expansion.
 
@@ -98,62 +90,25 @@ theorem averagedGreenOfRegulator_eq_born_add_exactRemainder_of_centered
     fun ω => ensemble.configurationGreenOfRegulator energy regulator ω
   let remainder : Ω → H →L[ℂ] H :=
     fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
-  have hpoint (ω : Ω) :
-      G ω = G₀ + G₀ * V ω * G₀ +
-        G₀ * (V ω * G₀ * V ω) * G₀ + remainder ω := by
-    have h2 := ensemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left
+  have hpoint : G = (fun _ => G₀) + (fun ω => G₀ * V ω * G₀) +
+      (fun ω => G₀ * (V ω * G₀ * V ω) * G₀) + remainder := by
+    funext ω
+    have h₂ := ensemble.configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left
       energy regulator hregulator ω
-    have hr := ensemble.configurationGreenOfRegulator_eq_free_add_dyson_right
-      energy regulator hregulator ω
-    change G ω = G₀ + G₀ * V ω * G₀ + G₀ * V ω * G₀ * V ω * G ω at h2
-    change G ω = G₀ + G ω * V ω * G₀ at hr
-    calc
-      G ω = G₀ + G₀ * V ω * G₀ + G₀ * V ω * G₀ * V ω * G ω := h2
-      _ = G₀ + G₀ * V ω * G₀ +
-          G₀ * V ω * G₀ * V ω * (G₀ + G ω * V ω * G₀) := by nth_rw 1 [hr]
-      _ = G₀ + G₀ * V ω * G₀ +
-          G₀ * (V ω * G₀ * V ω) * G₀ + remainder ω := by
-        dsimp only [remainder]
-        noncomm_ring
-  have hmean : ensemble.average V = 0 := by
-    exact hcentered
+    have hr := (ensemble.configurationGreenOfRegulator_isSelfEnergy
+      energy regulator hregulator ω).rightDyson
+    dsimp only [Pi.add_apply, G, G₀, V, remainder]
+    nth_rw 1 [h₂, hr]
+    simp only [mul_add, mul_assoc, add_assoc]
   have hfactor (term : Ω → H →L[ℂ] H) :
-      ensemble.average (fun ω => G₀ * term ω * G₀) =
-        G₀ * ensemble.average term * G₀ := by
-    simpa [FiniteDisorderEnsemble.average, LinearMap.finiteWeightedAverage] using
-      (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
-        ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) G₀ G₀).toLinearMap
-        term).symm
-  have hlinear : ensemble.average (fun ω => G₀ * V ω * G₀) = 0 := by
-    rw [hfactor V, hmean]
-    simp
-  have hborn :
-      ensemble.average (fun ω => V ω * G₀ * V ω) =
-        ensemble.bornSelfEnergyOfRegulator energy regulator := by
-    simpa only [G₀, V, bornSelfEnergyOfRegulator] using
-      (ensemble.secondMoment_eq_average
-        (ensemble.freeGreenOfRegulator energy regulator)).symm
-  have haverage :
-      ensemble.average G = G₀ +
-        G₀ * ensemble.bornSelfEnergyOfRegulator energy regulator * G₀ +
-        ensemble.average remainder := by
-    calc
-      ensemble.average G =
-          ensemble.average (fun ω =>
-            G₀ + G₀ * V ω * G₀ +
-              G₀ * (V ω * G₀ * V ω) * G₀ + remainder ω) := by
-        apply congrArg ensemble.average
-        funext ω
-        exact hpoint ω
-      _ = G₀ + G₀ * ensemble.bornSelfEnergyOfRegulator energy regulator * G₀ +
-          ensemble.average remainder := by
-        change ensemble.average
-          ((fun _ : Ω => G₀) + (fun ω => G₀ * V ω * G₀) +
-            (fun ω => G₀ * (V ω * G₀ * V ω) * G₀) + remainder) = _
-        rw [map_add, map_add, map_add, ensemble.average_const, hlinear,
-          hfactor (fun ω => V ω * G₀ * V ω), hborn]
-        simp
-  exact haverage
+      ensemble.average (fun ω => G₀ * term ω * G₀) = G₀ * ensemble.average term * G₀ :=
+    (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
+      ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) G₀ G₀).toLinearMap term).symm
+  have hmean : ensemble.average V = 0 := hcentered
+  change ensemble.average G = G₀ +
+    G₀ * ensemble.secondMoment G₀ * G₀ + ensemble.average remainder
+  rw [hpoint, map_add, map_add, map_add, ensemble.average_const, hfactor V,
+    hmean, mul_zero, zero_mul, add_zero, hfactor, ensemble.secondMoment_eq_average]
 
 end FiniteDisorderEnsemble
 

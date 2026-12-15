@@ -74,7 +74,7 @@ theorem antisymmetricCleanBastinPointResponse_swap
       -antisymmetricCleanBastinPointResponse params measured source px py
         lowerEnergy upperEnergy occupation := by
   unfold antisymmetricCleanBastinPointResponse
-  ring
+  rw [← mul_neg, neg_sub]
 
 /-- With zero Rashba coupling the two current vertices are scalar identity operators, so exchanging
 the measured and source directions leaves the full finite-broadening Bastin response unchanged. -/
@@ -137,44 +137,26 @@ noncomputable def finiteCutoffSurfaceHallResponseComponent
       ∫ py : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
         finiteDiskSurfaceHallIntegrand params measured source px py
 
-theorem finiteDiskSurfaceHallIntegrand_swap
-    (params : Parameters) (measured source : Fin 2) (px py : ℝ) :
-    finiteDiskSurfaceHallIntegrand params source measured px py =
-      -finiteDiskSurfaceHallIntegrand params measured source px py := by
-  classical
-  unfold finiteDiskSurfaceHallIntegrand
-  split
-  · unfold antisymmetricCleanSurfaceHallPointKernel
-    ring
-  · simp
-
 theorem finiteCutoffSurfaceHallResponseComponent_swap
     (params : Parameters) (measured source : Fin 2) :
     finiteCutoffSurfaceHallResponseComponent params source measured =
       -finiteCutoffSurfaceHallResponseComponent params measured source := by
   unfold finiteCutoffSurfaceHallResponseComponent
-  have hinner (px : ℝ) :
-      (∫ py : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-        finiteDiskSurfaceHallIntegrand params source measured px py) =
-        -(∫ py : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-          finiteDiskSurfaceHallIntegrand params measured source px py) := by
-    rw [← intervalIntegral.integral_neg]
-    apply intervalIntegral.integral_congr
-    intro py _
-    exact finiteDiskSurfaceHallIntegrand_swap params measured source px py
-  have houter :
-      (∫ px : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-        ∫ py : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-          finiteDiskSurfaceHallIntegrand params source measured px py) =
-        -(∫ px : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-          ∫ py : ℝ in (-params.momentumCutoff)..params.momentumCutoff,
-            finiteDiskSurfaceHallIntegrand params measured source px py) := by
-    rw [← intervalIntegral.integral_neg]
-    apply intervalIntegral.integral_congr
-    intro px _
-    exact hinner px
-  rw [houter]
-  ring
+  rw [← mul_neg]
+  apply congrArg (_ * ·)
+  rw [← intervalIntegral.integral_neg]
+  apply intervalIntegral.integral_congr
+  intro px _
+  dsimp only
+  rw [← intervalIntegral.integral_neg]
+  apply intervalIntegral.integral_congr
+  intro py _
+  classical
+  simp only [finiteDiskSurfaceHallIntegrand]
+  split
+  · rw [antisymmetricCleanSurfaceHallPointKernel, antisymmetricCleanSurfaceHallPointKernel,
+      ← mul_neg, neg_sub]
+  · rw [neg_zero]
 
 /-- Restrict one ordered full Bastin point response to the explicit finite circular momentum
 domain. No Hall projection is taken at this stage. -/
@@ -186,23 +168,6 @@ noncomputable def finiteDiskBastinIntegrand
     cleanBastinPointResponse params measured source px py
       lowerEnergy upperEnergy occupation
   else 0
-
-/-- At zero Rashba coupling the ordered finite-disk Bastin integrand is symmetric under exchange of
-the measured and source directions. -/
-theorem finiteDiskBastinIntegrand_rashba_zero_swap
-    (params : Parameters) (measured source : Fin 2) (px py : ℝ)
-    (lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ)
-    (hAlpha : params.rashbaVelocity = 0) :
-    finiteDiskBastinIntegrand params source measured px py
-        lowerEnergy upperEnergy occupation =
-      finiteDiskBastinIntegrand params measured source px py
-        lowerEnergy upperEnergy occupation := by
-  classical
-  unfold finiteDiskBastinIntegrand
-  split
-  · exact cleanBastinPointResponse_rashba_zero_swap
-      params source measured px py lowerEnergy upperEnergy occupation hAlpha
-  · rfl
 
 /-- Finite-cutoff ordered Bastin response component before physical conductivity normalization. -/
 noncomputable def finiteCutoffBastinResponseComponent
@@ -229,8 +194,12 @@ theorem finiteCutoffBastinResponseComponent_rashba_zero_swap
   intro px _
   apply intervalIntegral.integral_congr
   intro py _
-  exact finiteDiskBastinIntegrand_rashba_zero_swap
-    params measured source px py lowerEnergy upperEnergy occupation hAlpha
+  classical
+  simp only [finiteDiskBastinIntegrand]
+  split
+  · exact cleanBastinPointResponse_rashba_zero_swap
+      params source measured px py lowerEnergy upperEnergy occupation hAlpha
+  · rfl
 
 /-- Derived finite-cutoff Hall response, defined only after the ordered response components have
 been assembled. -/
@@ -251,7 +220,7 @@ theorem finiteCutoffBastinHallResponseComponent_swap
       -finiteCutoffBastinHallResponseComponent params measured source
         lowerEnergy upperEnergy occupation := by
   unfold finiteCutoffBastinHallResponseComponent
-  ring
+  rw [← mul_neg, neg_sub]
 
 /-- The finite-cutoff Hall response vanishes when the Rashba coupling is zero. -/
 @[simp] theorem finiteCutoffBastinHallResponseComponent_rashba_zero
