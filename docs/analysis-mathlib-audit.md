@@ -277,6 +277,13 @@ These are future analysis targets rather than gaps to be hidden by compatibility
 - `Math/LinearAlgebra/Matrix/FinTwoCharpoly` already uses Mathlib's `Matrix.charpoly_fin_two` and `Matrix.aeval_self_charpoly` for the crystallographic finite-order identities. Keep the specialized conclusions used by the crystal classification; the fourth-power step can use a squared negative identity directly.
 - `Math/Analysis/Calculus/CompactSupportInterval` transfers strict cutoffs to `intervalIntegral.integral_indicator` via `Iio_ae_eq_Iic` for singleton-null measures. For any pairing with `B 0 y = 0`, support inclusion in `Ioc` suffices for `intervalIntegral.integral_eq_integral_of_support_subset`. The oriented full-line indicator construction and its integral laws are no longer complex-specific. Equality of total integrals does not itself imply integrability.
 
+## Composite midpoint quadrature
+
+`Math/Analysis/Calculus/MidpointRule` owns the strictly interior nodes of a uniform
+interval partition ([CLP-2, Eq. 1.11.2](https://personal.math.ubc.ca/~CLP/CLP2/combined_clp_2.pdf#page=242)).
+Mathlib's `trapezoidal_integral_one` averages endpoint values, and `BoxIntegral.unitPartition`
+tags boxes at an upper vertex. Neither evaluates the function at the cell midpoint.
+
 ## Finite Fourier character orthogonality
 
 Mathlib's `AddChar.wInner_cWeight_eq_boole` already proves orthogonality of complex characters of arbitrary finite abelian groups for the average inner product. `AddChar.orthonormal_normalized_family` converts this to the counting-measure `EuclideanSpace` normalization for any injective indexing family; the cyclic Fourier modes specialize it via `stdAddChar.mulShift`. Downstream use `AddChar.map_neg_eq_conj` and the orthonormality of the Fourier basis directly. The positive-exponent convention is unchanged.
