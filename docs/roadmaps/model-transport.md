@@ -14,7 +14,7 @@ or a single energy pole requires a different benchmark.
   and removal of the scalar dispersion, `isFermiGapped_iff` gives a gap at
   zero exactly for `m ∉ {−2,0,2}`. There `QWZ.gappedBlochSystem` selects the
   [lower band](https://arxiv.org/pdf/cond-mat/0505308#page=7) with `P₋ = (1 − H/|d|)/2`.
-  The two bands have opposite `QWZ.chernIntegral` values. Evaluate the occupied
+  The two band projectors have opposite Chern integrals on `[0,2π)²`. Evaluate the occupied
   integral on each mass interval and derive the [clean Hall response](transport.md#clean-tknn-target).
   A finite grid sum need not be integral. For two decoupled time-reversed
   BHZ blocks with equal filling, show that their charge Hall terms cancel

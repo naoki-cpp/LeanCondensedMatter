@@ -551,8 +551,11 @@
   "docs/roadmaps/transport.md#clean-tknn-target": [
     "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic",
     "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement",
+    "berryCurvature_orthogonalSum",
     "QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne",
     "QuantumTheory.Transport.Topology.PeriodicBlochHamiltonian.exists_uniform_fermi_gap",
+    "PeriodicBlochProjector.chernIntegral",
+    "IsAddFundamentalDomain.setIntegral_eq",
     "Transport.Topology"
   ],
   "docs/roadmaps/transport.md#collision-and-relaxation-time-boundary": [
@@ -613,7 +616,6 @@
   "docs/roadmaps/model-transport.md#band-benchmarks": [
     "isFermiGapped_iff",
     "QWZ.gappedBlochSystem",
-    "QWZ.chernIntegral",
     "Models.QWZ",
     "Models.Weyl",
     "Models.RashbaExchange.Bastin.ResponseBridge",

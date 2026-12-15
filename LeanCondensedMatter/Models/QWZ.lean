@@ -201,17 +201,11 @@ theorem integrableOn_berryCurvature (band : TwoBand) :
   exact (h.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
     (Set.prod_mono Set.Ico_subset_Icc_self Set.Ico_subset_Icc_self)
 
-/-- Oriented Chern integral on `[0,2π)²` with Lebesgue area, not a finite grid sum.
-With `Ω = i Tr(P [∂ₓP, ∂ᵧP])`, [Monaco et al., Eq. (2.2)](https://arxiv.org/pdf/1612.09552#page=7)
-gives the sign `−Ω/(2π)`. No integrality or transport limit is asserted. -/
-def chernIntegral (band : TwoBand) : ℝ :=
-  -(∫ k in Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π),
-    (bandProjector hgap band).berryCurvature k (1, 0) (0, 1)) / (2 * π)
-
 /-- Complementary bands of this single Hamiltonian have opposite Chern integrals.
 This is not cancellation between time-reversed blocks. -/
 theorem chernIntegral_oppositeBand (band : TwoBand) :
-    chernIntegral hgap band.oppositeBand = -chernIntegral hgap band := by
+    (bandProjector hgap band.oppositeBand).chernIntegral (Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) =
+      -(bandProjector hgap band).chernIntegral (Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) := by
   have hc : bandProjector hgap band.oppositeBand = (bandProjector hgap band).complement := by
     unfold PeriodicBlochProjector.complement bandProjector
     congr 1
@@ -220,7 +214,7 @@ theorem chernIntegral_oppositeBand (band : TwoBand) :
       √(energySq m k)
     rw [TwoBand.sum_band_eq_add_oppositeBand _ band] at h
     exact eq_sub_of_add_eq' h
-  simp only [chernIntegral, hc, PeriodicBlochProjector.berryCurvature_complement,
+  simp only [PeriodicBlochProjector.chernIntegral, hc, PeriodicBlochProjector.berryCurvature_complement,
     integral_neg, neg_div, neg_neg]
 
 end
