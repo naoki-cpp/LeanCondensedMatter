@@ -268,3 +268,16 @@ test("structured shard failures are not permanently cached", async () => {
   assert.deepEqual(await data.statement(entry), structure);
   assert.equal(attempts, 2);
 });
+
+test("summary requires region and directory paths instead of falling back", async () => {
+  const group = { module: "M", counts: [] };
+  const directoryPath = "declaration-directories/" + "d".repeat(64) + ".json";
+  const missingDirectory = createCatalogData(async () => response({
+    version: 1, groups: [group],
+  }), base);
+  await assert.rejects(missingDirectory.overview(), /invalid declaration directory path/);
+  const missingRegion = createCatalogData(async () => response({
+    version: 1, directoryPath, groups: [group],
+  }), base);
+  await assert.rejects(missingRegion.overview(), /invalid declaration region paths/);
+});

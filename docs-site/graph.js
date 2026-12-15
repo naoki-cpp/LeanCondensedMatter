@@ -91,6 +91,7 @@ const ui = {
 const composition = createExplorerComposition(ui);
 let moduleOverview = null;
 let moduleSummary = null;
+let moduleSummaryError;
 const regionRequests = new Map();
 const regionRows = new Map();
 let graphDirectory;
@@ -765,6 +766,7 @@ function loadRegionRows(group) {
 
 function ensureGraphDirectory() {
   if (moduleOverview) return Promise.resolve();
+  if (!moduleSummary) return Promise.reject(moduleSummaryError);
   if (!directoryRequest) {
     directoryRequest = catalogData.directory(moduleSummary[0].directoryPath).then((entries) => {
       graphDirectory = new Map(entries.map((entry) => [entry.name, entry]));
@@ -832,6 +834,7 @@ function renderOverviewContent(focusSelection, forceFull = false) {
   }
   composition.renderOverview({
     async render() {
+      if (!moduleSummary) throw moduleSummaryError;
       if (showSummary) {
         return () => renderModuleSummary(moduleSummary, {
           kind: state.kind, generated: state.generated,
@@ -861,7 +864,10 @@ function renderOverviewContent(focusSelection, forceFull = false) {
       console.error(error);
       const retry = element("button", "focus-button", "Retry loading declaration map");
       retry.type = "button";
-      retry.addEventListener("click", () => renderOverviewContent(focusSelection, true));
+      retry.addEventListener("click", () => {
+        if (!moduleSummary) location.reload();
+        else renderOverviewContent(focusSelection, true);
+      });
       composition.replaceOverview(element("p", "error-message", error instanceof Error ? error.message : String(error)), retry);
     },
   });
@@ -1071,6 +1077,7 @@ async function restoreLocation() {
   }
   if (needsDeclarations && !moduleOverview) {
     try {
+      if (!moduleSummary) throw moduleSummaryError;
       if (location.hash) await ensureGraphDirectory();
       else await ensureDeclarations();
     } catch (error) {
@@ -1325,7 +1332,11 @@ async function loadModuleImports() {
 
 async function main() {
   const [summary] = await Promise.all([
-    catalogData.overview(),
+    catalogData.overview().catch((error) => {
+      moduleSummaryError = error;
+      console.error(error);
+      return null;
+    }),
     loadModuleImports(),
   ]);
   moduleSummary = summary;

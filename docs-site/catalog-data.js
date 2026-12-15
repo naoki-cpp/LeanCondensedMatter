@@ -92,7 +92,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     const response = await fetchData(base + "module-summary.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("failed to load module summary: " + response.status);
     const data = await response.json();
-    if (data.version !== 1 || !Array.isArray(data.groups) ||
+    if (!data || data.version !== 1 || !Array.isArray(data.groups) ||
         !data.groups.every((group) => group && typeof group.module === "string" &&
           Array.isArray(group.counts) && group.counts.every((row) =>
             row && typeof row.kind === "string" && typeof row.generated === "boolean" &&
@@ -160,7 +160,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     const response = await fetchData(base + "declaration-index-v3.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("failed to load declaration index: " + response.status);
     const index = await response.json();
-    if (index.version !== 3 || !Array.isArray(index.declarations) ||
+    if (!index || index.version !== 3 || !Array.isArray(index.declarations) ||
         !index.modules || typeof index.modules !== "object" || Array.isArray(index.modules)) {
       throw new Error("unsupported declaration index");
     }
