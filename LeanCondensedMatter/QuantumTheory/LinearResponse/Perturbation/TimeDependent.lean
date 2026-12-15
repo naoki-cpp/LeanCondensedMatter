@@ -174,35 +174,19 @@ theorem hasDerivAt_timeDependentInteractionPropagator_zero_of_bound
 
 /-! ## Self-adjoint perturbations and skew-adjoint first variation -/
 
-/-- A pointwise self-adjoint Schrödinger-picture perturbation remains self-adjoint in the
-interaction picture. -/
-theorem isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint
-    (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
-    IsSelfAdjoint (timeDependentInteractionPerturbation U V t) :=
-  (hV t).map (heisenbergEvolution U t)
-
-/-- The interval integral of the interaction-picture perturbation is self-adjoint when `V(t)` is
-self-adjoint at every time. -/
-theorem isSelfAdjoint_integral_timeDependentInteractionPerturbation_of_isSelfAdjoint
-    (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
-    IsSelfAdjoint
-      (∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) := by
-  rw [isSelfAdjoint_iff]
-  exact ((starₗᵢ ℝ).toLinearIsometry.intervalIntegral_comp_comm
-    (timeDependentInteractionPerturbation U V)).symm.trans <|
-    intervalIntegral.integral_congr fun s _ =>
-      (isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hV s).star_eq
-
-/-- Pointwise self-adjointness of `V(t)` is sufficient for the first propagator variation `K_V(t)`
-to be skew-adjoint. -/
+/-- Hermiticity is needed only almost everywhere on the integration interval. Values before
+switch-on or after observation do not enter the first variation. -/
 theorem star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint
-    (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
+    (V : ℝ → (H →L[ℂ] H)) (t : ℝ) (hV : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Set.uIoc 0 t → IsSelfAdjoint (V s)) :
     star (timeDependentPropagatorFirstVariation U hbar V t) =
       -timeDependentPropagatorFirstVariation U hbar V t := by
-  have hInt :=
-    (isSelfAdjoint_integral_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hV t).star_eq
+  have hInt : IsSelfAdjoint (∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) :=
+    ((starₗᵢ ℝ).toLinearIsometry.intervalIntegral_comp_comm
+      (timeDependentInteractionPerturbation U V)).symm.trans <|
+      intervalIntegral.integral_congr_ae (hV.mono fun s hs hst =>
+        ((hs hst).map (heisenbergEvolution U s)).star_eq)
   unfold timeDependentPropagatorFirstVariation
-  rw [star_smul, hInt, ← neg_smul]
+  rw [star_smul, hInt.star_eq, ← neg_smul]
   congr 1
   rw [Complex.star_def]
   simp

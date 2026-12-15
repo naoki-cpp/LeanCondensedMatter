@@ -11,8 +11,8 @@ For the physical coupling in
 
 `H_λ(t) = H₀ + λ V(t)`, `λ ∈ ℝ`,
 
-the Dyson scalar is `c = λ i / ℏ`, hence `c† = -c`. If `V(t)` is pointwise self-adjoint, then the
-interaction-picture perturbation is also pointwise self-adjoint. The Volterra equation gives
+the Dyson scalar is `c = λ i / ℏ`, hence `c† = -c`. Hermiticity of `V` on `[0,t]` transfers to
+the interaction picture on the same interval; no Hermiticity outside it is required. The Volterra equation gives
 
 `U'(t) = -c V_I(t) U(t)`.
 
@@ -53,8 +53,8 @@ theorem star_timeDependentPhysicalDysonCoupling_eq_neg (lam : ℝ) :
 
 /-- The physical interaction-picture Dyson propagator is unitary. -/
 theorem timeDependentInteractionPropagator_mem_unitary_of_isSelfAdjoint
-    {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    (lam : ℝ) {β M t : ℝ}
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
+    (hVself : ∀ s ∈ Icc (0 : ℝ) t, IsSelfAdjoint (V s)) (lam : ℝ)
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
@@ -63,23 +63,23 @@ theorem timeDependentInteractionPropagator_mem_unitary_of_isSelfAdjoint
   apply Dyson.evolution_mem_unitary_of_isSelfAdjoint
     (V := timeDependentInteractionPerturbation U V)
     (lam := timeDependentPhysicalDysonCoupling hbar lam)
-    (β := β) (M := M) (t := t)
-  · exact fun s _ => isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hVself s
+    (β := t) (M := M) (t := t)
+  · exact fun s hs => (hVself s hs).map (heisenbergEvolution U s)
   · exact star_timeDependentPhysicalDysonCoupling_eq_neg hbar lam
   · exact
       { norm_one_le := by
           change ‖ContinuousLinearMap.id ℂ H‖ ≤ 1
           exact ContinuousLinearMap.norm_id_le
         bound_nonneg := (norm_nonneg _).trans (hVbound t ht)
-        interaction_norm_le := hVbound
+        interaction_norm_le := fun s hs => hVbound s ⟨hs.1, hs.2.trans ht.2⟩
         interaction_continuous := hVcont }
-  · exact ht
+  · exact ⟨ht.1, le_rfl⟩
 
-/-- For a pointwise Hermitian perturbation, the finite-coupling observable map preserves the
+/-- For a perturbation Hermitian on `[0,t]`, the finite-coupling observable map preserves the
 identity. This is the exact hypothesis needed to pull back a normalized expectation. -/
 theorem timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
-    {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    (lam : ℝ) {β M t : ℝ}
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
+    (hVself : ∀ s ∈ Icc (0 : ℝ) t, IsSelfAdjoint (V s)) (lam : ℝ)
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
@@ -95,8 +95,8 @@ theorem timeDependentPerturbedObservableMap_one_of_isSelfAdjoint
 unital perturbed-observable map. -/
 noncomputable def timeDependentPerturbedNormalizedFunctional
     (expectation : NormalizedFunctional (H →L[ℂ] H))
-    {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    (lam : ℝ) {β M t : ℝ}
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
+    (hVself : ∀ s ∈ Icc (0 : ℝ) t, IsSelfAdjoint (V s)) (lam : ℝ)
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
@@ -108,8 +108,8 @@ noncomputable def timeDependentPerturbedNormalizedFunctional
 @[simp]
 theorem timeDependentPerturbedNormalizedFunctional_apply
     (expectation : NormalizedFunctional (H →L[ℂ] H))
-    {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    (lam : ℝ) {β M t : ℝ}
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
+    (hVself : ∀ s ∈ Icc (0 : ℝ) t, IsSelfAdjoint (V s)) (lam : ℝ)
     (hVcont : Continuous (timeDependentInteractionPerturbation U V))
     (hVbound : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
