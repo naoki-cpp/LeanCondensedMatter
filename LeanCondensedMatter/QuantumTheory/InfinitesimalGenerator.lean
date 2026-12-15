@@ -1,8 +1,7 @@
 import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
 
@@ -69,6 +68,12 @@ theorem smul_deriv_affinePullback {E W : Type*}
       0 hψ hpath (by simp)
   rw [hd.deriv]
 
+private theorem hasDerivAt_exp_orbit_zero {A : Type*} [NormedRing A]
+    [NormedAlgebra ℂ A] [CompleteSpace A] (G : A) :
+    HasDerivAt (fun t : ℝ => NormedSpace.exp ((t : ℂ) • G)) G 0 := by
+  simpa only [Complex.coe_smul, zero_smul, NormedSpace.exp_zero, mul_one] using
+    hasDerivAt_exp_smul_const' G (0 : ℝ)
+
 /-- A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,
 recovers multiplication by that weight. This includes position in
 configuration space and charge in an occupation representation. -/
@@ -76,13 +81,8 @@ theorem smul_deriv_phase (ℏ : ℝ) (hℏ : ℏ ≠ 0) (w : ℝ) (z : ℂ) :
     (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))) * z) 0 =
       (w : ℂ) * z := by
   apply smul_deriv_eq_of_schrodingerDerivative ℏ hℏ
-  let c : ℂ := -(Complex.I / (ℏ : ℂ)) * (w : ℂ)
-  have hc : HasDerivAt (fun s : ℂ => Complex.exp (s * c)) c ((0 : ℝ) : ℂ) := by
-    simpa only [Complex.ofReal_zero, id_eq, zero_mul, Complex.exp_zero, one_mul] using
-      ((hasDerivAt_id (0 : ℂ)).mul_const c).cexp
-  have hr := hc.comp_ofReal
-  have hm := hr.mul_const z
-  simpa only [c, smul_eq_mul, mul_assoc] using hm
+  simpa only [Complex.exp_eq_exp_ℂ, smul_eq_mul, mul_assoc] using
+    (hasDerivAt_exp_orbit_zero (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))).mul_const z
 
 /-- An exponential orbit can be realized in any complex normed vector space
 by a continuous linear map, including evaluation of an operator on a vector. -/
@@ -92,16 +92,7 @@ theorem smul_deriv_exp {A W : Type*} [NormedRing A]
     (e : A →L[ℂ] W) :
     (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) 0 =
       (Complex.I * (ℏ : ℂ)) • e G := by
-  have hc : HasDerivAt (fun z : ℂ => NormedSpace.exp (z • G)) G 0 := by
-    simpa only [zero_smul, NormedSpace.exp_zero, mul_one] using
-      (hasDerivAt_exp_smul_const' G (0 : ℂ))
-  have he : HasDerivAt (fun z : ℂ => e (NormedSpace.exp (z • G))) (e G)
-      ((0 : ℝ) : ℂ) := by
-    simpa only [Complex.ofReal_zero, Function.comp_def] using
-      e.hasFDerivAt.comp_hasDerivAt (0 : ℂ) hc
-  have hr := he.scomp (0 : ℝ) Complex.ofRealCLM.hasDerivAt
-  have hd : HasDerivAt (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) (e G) 0 := by
-    simpa only [Function.comp_def, Complex.ofRealCLM_apply, Complex.ofReal_one, one_smul] using hr
-  rw [hd.deriv]
+  exact congrArg ((Complex.I * (ℏ : ℂ)) • ·)
+    ((e.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0 (hasDerivAt_exp_orbit_zero G)).deriv
 
 end QuantumTheory

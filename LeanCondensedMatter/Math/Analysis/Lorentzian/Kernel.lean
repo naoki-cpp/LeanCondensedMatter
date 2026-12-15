@@ -47,17 +47,11 @@ theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
       ((rate : ℂ) - Complex.I * (offset : ℂ))⁻¹ =
       ((2 * spectralKernel offset rate : ℝ) : ℂ) := by
   apply Complex.ext
-  · simp only [Complex.add_re, Complex.sub_re, Complex.inv_re, Complex.ofReal_re,
-      Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im,
-      zero_mul, mul_zero, sub_zero, add_zero, Complex.normSq_apply,
-      Complex.add_im, Complex.sub_im, Complex.mul_im, one_mul, zero_add]
-    unfold spectralKernel
+  · rw [Complex.ofReal_re]
+    simp [Complex.inv_re, Complex.normSq_apply, spectralKernel]
     ring
-  · simp only [Complex.add_im, Complex.sub_im, Complex.inv_im, Complex.ofReal_im,
-      Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
-      zero_mul, mul_zero, one_mul, zero_add, add_zero, zero_sub,
-      Complex.normSq_apply, Complex.add_re, Complex.sub_re, Complex.mul_re, sub_zero]
-    ring
+  · rw [Complex.ofReal_im]
+    simp [Complex.inv_im, Complex.normSq_apply, neg_div]
 
 /-- For nonnegative broadening the Lorentzian spectral kernel is nonnegative. -/
 theorem spectralKernel_nonneg
@@ -157,51 +151,31 @@ theorem tendsto_width_mul_integral_offShell_zero
     (hsep : ∀ᶠ t in l, ∀ p ∈ Set.Icc a b, δ ≤ |offset t p|) :
     Tendsto (fun t => (width t : ℂ) * ∫ p in a..b,
       weight t p * (((offset t p ^ 2 + width t ^ 2 : ℝ) : ℂ))⁻¹) l (nhds 0) := by
-  let tail : ι → ℂ := fun t => (width t : ℂ) * ∫ p in a..b,
-    weight t p * (((offset t p ^ 2 + width t ^ 2 : ℝ) : ℂ))⁻¹
   have hupper : Tendsto (fun t => (b - a) * (|width t| * C / δ ^ 2)) l (nhds 0) := by
     simpa using (((hwidth.abs.mul_const C).div_const (δ ^ 2)).const_mul (b - a))
   apply (tendsto_zero_iff_norm_tendsto_zero).2
-  change Tendsto (fun t => ‖tail t‖) l (nhds 0)
-  refine squeeze_zero' (Filter.Eventually.of_forall fun t => norm_nonneg (tail t)) ?_ hupper
+  refine squeeze_zero' (Filter.Eventually.of_forall fun _ => norm_nonneg _) ?_ hupper
   filter_upwards [hweight, hsep] with t hw hs
   exact norm_width_mul_integral_offShell_le (weight t) (offset t) a b (width t) δ C
     hab hδ hw hs
 
-private theorem complex_offset_add_I_ne_zero
-    (offset broadening : ℝ) (hbroadening : broadening ≠ 0) :
-    (offset : ℂ) + (broadening : ℂ) * Complex.I ≠ 0 := by
-  intro hzero
-  have him : broadening = 0 := by
-    simpa using congrArg Complex.im hzero
-  exact hbroadening him
-
-/-- Elementary retarded-minus-advanced scalar resolvent identity. -/
+/-- For `η > 0`, `Gᴿ − Gᴬ = -2i L_η` uses the `(z − E)⁻¹` convention. The identity is
+algebraic for every signed width: at `η = 0` totalized inverses give zero, not the
+distributional boundary value as `η → 0⁺`. -/
 theorem inv_add_I_sub_inv_sub_I_eq_spectralKernel
-    (offset broadening : ℝ) (hbroadening : broadening ≠ 0) :
+    (offset broadening : ℝ) :
     ((offset : ℂ) + (broadening : ℂ) * Complex.I)⁻¹ -
         ((offset : ℂ) - (broadening : ℂ) * Complex.I)⁻¹ =
       (-2 * Complex.I) * (spectralKernel offset broadening : ℂ) := by
-  have hplus := complex_offset_add_I_ne_zero offset broadening hbroadening
-  have hminus : (offset : ℂ) - (broadening : ℂ) * Complex.I ≠ 0 := by
-    simpa only [Complex.ofReal_neg, neg_mul, sub_eq_add_neg] using
-      (complex_offset_add_I_ne_zero offset (-broadening) (neg_ne_zero.mpr hbroadening))
-  have hsumReal : broadening ^ 2 + offset ^ 2 ≠ 0 := by
-    nlinarith [sq_pos_of_ne_zero hbroadening]
-  have hsumPow : (broadening : ℂ) ^ 2 + (offset : ℂ) ^ 2 ≠ 0 := by
-    exact_mod_cast hsumReal
-  have hI : Complex.I ^ 2 = (-1 : ℂ) := by
-    rw [pow_two, Complex.I_mul_I]
-  have hI3 : Complex.I ^ 3 = -Complex.I := by
-    calc
-      Complex.I ^ 3 = Complex.I ^ 2 * Complex.I := by ring
-      _ = (-1 : ℂ) * Complex.I := by rw [hI]
-      _ = -Complex.I := by ring
-  unfold spectralKernel
+  have hR : (offset : ℂ) + broadening * Complex.I =
+      ((broadening : ℂ) - Complex.I * offset) * Complex.I := by
+    rw [sub_mul, mul_right_comm Complex.I, Complex.I_mul_I]; ring
+  have hA : (offset : ℂ) - broadening * Complex.I =
+      -(((broadening : ℂ) + Complex.I * offset) * Complex.I) := by
+    rw [add_mul, mul_right_comm Complex.I, Complex.I_mul_I]; ring
+  rw [hR, hA, inv_neg, sub_neg_eq_add, mul_inv, mul_inv, Complex.inv_I,
+    ← add_mul, add_comm, inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
   push_cast
-  field_simp [hplus, hminus, hsumPow]
-  ring_nf
-  rw [hI3]
   ring
 
 /-- Exact finite-interval mass of the Lorentzian kernel. -/
@@ -230,19 +204,9 @@ theorem tendsto_arctan_pos_div_broadening
       (fun broadening : ℝ => Real.arctan (distance / broadening))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (Real.pi / 2)) := by
-  have hinv : Tendsto (fun broadening : ℝ => broadening⁻¹)
-      (nhdsWithin 0 (Set.Ioi 0)) atTop :=
-    tendsto_inv_nhdsGT_zero
-  have hscaled : Tendsto (fun broadening : ℝ => distance * broadening⁻¹)
-      (nhdsWithin 0 (Set.Ioi 0)) atTop := by
-    exact (tendsto_const_nhds : Tendsto (fun _ : ℝ => distance)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds distance)).pos_mul_atTop hdistance hinv
-  have harctanWithin := Real.tendsto_arctan_atTop.comp hscaled
-  have harctan := tendsto_nhds_of_tendsto_nhdsWithin harctanWithin
-  change Tendsto
-    (fun broadening : ℝ => Real.arctan (distance * broadening⁻¹))
-    (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi / 2)) at harctan
-  simpa only [div_eq_mul_inv] using harctan
+  simpa only [div_eq_mul_inv, Function.comp_def] using
+    tendsto_nhds_of_tendsto_nhdsWithin
+      (Real.tendsto_arctan_atTop.comp (tendsto_inv_nhdsGT_zero.const_mul_atTop hdistance))
 
 /-- Negative distances give the negative half-mass arctangent limit. -/
 theorem tendsto_arctan_neg_div_broadening
@@ -262,13 +226,6 @@ theorem integral_spectralKernel_symmetric_lt_pi
   rw [integral_spectralKernel_symmetric]
   linarith [Real.arctan_lt_pi_div_two (radius / broadening)]
 
-/-- Every symmetric Lorentzian mass is at most `π`. -/
-theorem integral_spectralKernel_symmetric_le_pi
-    (radius broadening : ℝ) :
-    (∫ offset in -radius..radius,
-      spectralKernel offset broadening) ≤ Real.pi :=
-  le_of_lt (integral_spectralKernel_symmetric_lt_pi radius broadening)
-
 /-- A constant complex prefactor scales the uniform symmetric-window norm bound by its norm. -/
 theorem norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
     (f : ℝ → ℂ) (c : ℂ) (radius broadening C : ℝ)
@@ -280,7 +237,7 @@ theorem norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
   exact mul_le_mul_of_nonneg_left
     ((norm_integral_le_mul_integral_spectralKernel f (-radius) radius broadening C
       (by linarith) hbroadening hbound).trans
-      (mul_le_mul_of_nonneg_left (integral_spectralKernel_symmetric_le_pi radius broadening) hC))
+      (mul_le_mul_of_nonneg_left (integral_spectralKernel_symmetric_lt_pi radius broadening).le hC))
     (norm_nonneg c)
 
 /-- Every fixed positive symmetric neighborhood captures asymptotic Lorentzian mass `π` as the
@@ -400,10 +357,7 @@ theorem tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on
           weight energy * spectralKernel (energy - center) broadening)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (value * Real.pi)) := by
-  have hmass := tendsto_integral_spectralKernel_symmetric radius hradius
-  have hscaled := (tendsto_const_nhds : Tendsto (fun _ : ℝ => value)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds value)).mul hmass
-  refine hscaled.congr' ?_
+  refine ((tendsto_integral_spectralKernel_symmetric radius hradius).const_mul value).congr' ?_
   filter_upwards with broadening
   exact (integral_weight_mul_spectralKernel_of_ae_eq_const_on
     weight center value radius broadening hweight).symm

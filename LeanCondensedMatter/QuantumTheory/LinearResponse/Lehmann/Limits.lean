@@ -60,86 +60,63 @@ theorem hasStaticLimit_lehmannTerm_zero_rate
     (continuousAt_lehmannTerm hbar energyGap weight continuousAt_id
       continuousAt_const hden).tendsto
 
-/-- Near zero frequency, every finite static-nonresonant sum admits regulator removal. -/
-private theorem eventually_hasAdiabaticRemovalLimit_finset_frequencyTerm
+/-- For a finite Lehmann sum the two local orders yield its algebraic static value
+iff the *sum* of the zero-gap weights vanishes. At zero frequency they share one
+pole in the switching rate. In Gibbs states the commutator weights already vanish
+termwise (Watzenböck et al., arXiv:2112.02903, Eqs. (9)–(11)). -/
+theorem finset_frequencyTerm_has_both_local_iterated_limits_iff
     {κ : Type*} (s : Finset κ)
-    (hbar : ℝ) (transition : κ → LehmannTransitionData hbar)
-    (hhbar : hbar ≠ 0)
-    (hregular : ∀ j ∈ s,
-      (transition j).weight = 0 ∨ (transition j).energyGap ≠ 0) :
-    ∀ᶠ omega : ℝ in 𝓝 0,
-      HasAdiabaticRemovalLimit
-        (fun eta : ℝ =>
-          s.sum fun j => (transition j).frequencyTerm omega eta)
-        (s.sum fun j => (transition j).frequencyTerm omega 0) := by
-  have hterm : ∀ j ∈ s, ∀ᶠ omega : ℝ in 𝓝 0,
-      HasAdiabaticRemovalLimit
-        (fun eta : ℝ => (transition j).frequencyTerm omega eta)
-        ((transition j).frequencyTerm omega 0) := by
-    intro j hj
-    rcases hregular j hj with hweight | hgap
-    · exact Filter.Eventually.of_forall fun omega => by
-        simpa [LehmannTransitionData.frequencyTerm] using
-          hasAdiabaticRemovalLimit_lehmannTerm
-            hbar omega (transition j).energyGap (transition j).weight
-              (Or.inl hweight)
-    · have hgapDiv : (transition j).energyGap / hbar ≠ 0 :=
-        div_ne_zero hgap hhbar
-      have hvalue : (0 : ℝ) + (transition j).energyGap / hbar ≠ 0 := by
-        simpa only [zero_add] using hgapDiv
-      have hcont : ContinuousAt
-          (fun omega : ℝ => omega + (transition j).energyGap / hbar) 0 := by
-        fun_prop
-      filter_upwards [hcont.eventually_ne hvalue] with omega hdetuning
-      simpa [LehmannTransitionData.frequencyTerm] using
-        hasAdiabaticRemovalLimit_lehmannTerm
-          hbar omega (transition j).energyGap (transition j).weight
-            (Or.inr hdetuning)
-  filter_upwards [(Filter.eventually_all_finset s).2 hterm] with omega h
-  exact tendsto_finsetSum s h
-
-/-- Both local iterated limits exist and agree for a finite static-nonresonant family. -/
-theorem finset_frequencyTerm_has_both_local_iterated_limits
-    {κ : Type*} (s : Finset κ)
-    (hbar : ℝ) (transition : κ → LehmannTransitionData hbar)
-    (hhbar : hbar ≠ 0)
-    (hregular : ∀ j ∈ s,
-      (transition j).weight = 0 ∨ (transition j).energyGap ≠ 0) :
+    (hbar : ℝ) (transition : κ → LehmannTransitionData hbar) (hhbar : hbar ≠ 0) :
     HasLocalStaticThenAdiabaticLimit
-        (fun omega eta =>
-          s.sum fun j => (transition j).frequencyTerm omega eta)
-        (s.sum fun j => (transition j).frequencyTerm 0 0) ∧
+        (fun omega eta => ∑ j ∈ s, (transition j).frequencyTerm omega eta)
+        (∑ j ∈ s, (transition j).frequencyTerm 0 0) ∧
       HasLocalAdiabaticThenStaticLimit
-        (fun omega eta =>
-          s.sum fun j => (transition j).frequencyTerm omega eta)
-        (s.sum fun j => (transition j).frequencyTerm 0 0) := by
+        (fun omega eta => ∑ j ∈ s, (transition j).frequencyTerm omega eta)
+        (∑ j ∈ s, (transition j).frequencyTerm 0 0) ↔
+      ∑ j ∈ s with (transition j).energyGap = 0, (transition j).weight = 0 := by
+  let t := s.filter fun j => (transition j).energyGap ≠ 0
+  let F := fun ω η => ∑ j ∈ t, (transition j).frequencyTerm ω η
+  let R := ∑ j ∈ s with (transition j).energyGap = 0, (transition j).weight
+  have hsplit (ω η : ℝ) :
+      ∑ j ∈ s, (transition j).frequencyTerm ω η =
+        R * (lehmannDenominator hbar ω η 0)⁻¹ + F ω η := by
+    rw [← Finset.sum_filter_add_sum_filter_not s (fun j => (transition j).energyGap = 0)]
+    unfold R
+    rw [Finset.sum_mul]
+    refine congrArg (· + F ω η) (Finset.sum_congr rfl ?_)
+    intro j hj
+    rw [LehmannTransitionData.frequencyTerm, lehmannTerm, (Finset.mem_filter.mp hj).2]
+  have hgap (j) (hj : j ∈ t) : (transition j).energyGap ≠ 0 := (Finset.mem_filter.mp hj).2
+  have hnear : ∀ᶠ ω : ℝ in 𝓝 0, ∀ j ∈ t, ω + (transition j).energyGap / hbar ≠ 0 := by
+    refine (Filter.eventually_all_finset t).2 fun j hj => ?_
+    have hc : ContinuousAt (fun ω : ℝ => ω + (transition j).energyGap / hbar) 0 := by fun_prop
+    exact hc.eventually_ne (by simpa only [zero_add] using div_ne_zero (hgap j hj) hhbar)
+  have hremove : ∀ᶠ ω : ℝ in 𝓝 0, HasAdiabaticRemovalLimit (F ω) (F ω 0) := by
+    filter_upwards [hnear] with ω hω
+    exact tendsto_finsetSum t fun j hj =>
+      hasAdiabaticRemovalLimit_lehmannTerm hbar ω _ _ (.inr (hω j hj))
   constructor
-  · refine ⟨fun eta =>
-      s.sum fun j => (transition j).frequencyTerm 0 eta, ?_, ?_⟩
-    · filter_upwards [self_mem_nhdsWithin] with eta heta
-      unfold LehmannTransitionData.frequencyTerm
-      apply tendsto_finsetSum
-      intro j _
-      exact hasStaticLimit_lehmannTerm
-        hbar eta (transition j).energyGap (transition j).weight (ne_of_gt heta)
-    · unfold LehmannTransitionData.frequencyTerm
-      apply tendsto_finsetSum
-      intro j hj
-      apply hasAdiabaticRemovalLimit_lehmannTerm
-      rcases hregular j hj with hweight | hgap
-      · exact Or.inl hweight
-      · have hgapDiv : (transition j).energyGap / hbar ≠ 0 :=
-          div_ne_zero hgap hhbar
-        exact Or.inr (by simpa only [zero_add] using hgapDiv)
-  · refine ⟨fun omega =>
-      s.sum fun j => (transition j).frequencyTerm omega 0, ?_, ?_⟩
-    · exact eventually_hasAdiabaticRemovalLimit_finset_frequencyTerm
-        s hbar transition hhbar hregular
-    · unfold LehmannTransitionData.frequencyTerm
-      apply tendsto_finsetSum
-      intro j hj
-      exact hasStaticLimit_lehmannTerm_zero_rate
-        hbar (transition j).energyGap (transition j).weight hhbar (hregular j hj)
+  · rintro ⟨_, g, hg, _⟩
+    -- The frequency neighborhood contains zero. Multiplication by η recovers the residue.
+    have hdiff := (show Tendsto _ _ _ from hg.self_of_nhds).sub hremove.self_of_nhds
+    have hη : Tendsto (fun η : ℝ => (η : ℂ)) (𝓝[>] 0) (𝓝 0) := by
+      simpa using (Complex.continuous_ofReal.tendsto 0).mono_left
+        (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
+    have hlim := hdiff.mul hη
+    rw [mul_zero] at hlim
+    refine tendsto_nhds_unique_of_eventuallyEq tendsto_const_nhds hlim ?_
+    filter_upwards [self_mem_nhdsWithin] with η hpos
+    have hne : (η : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt hpos)
+    simp [hsplit, lehmannDenominator, hne, R]
+  · intro hz
+    change R = 0 at hz
+    simp_rw [hsplit, hz, zero_mul, zero_add]
+    refine ⟨⟨F 0, ?_, hremove.self_of_nhds⟩, ⟨fun ω => F ω 0, hremove, ?_⟩⟩
+    · filter_upwards [self_mem_nhdsWithin] with η hη
+      exact tendsto_finsetSum t fun j _ =>
+        hasStaticLimit_lehmannTerm hbar η _ _ (ne_of_gt hη)
+    · exact tendsto_finsetSum t fun j hj =>
+        hasStaticLimit_lehmannTerm_zero_rate hbar _ _ hhbar (.inr (hgap j hj))
 
 end
 end LinearResponse

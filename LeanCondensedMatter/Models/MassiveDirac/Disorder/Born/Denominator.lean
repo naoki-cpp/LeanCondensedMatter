@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.DenominatorIntegral
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.LogIntegral
+import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
@@ -69,42 +69,24 @@ private theorem pauliGreenDenominatorOfRegulator_radial_norm_eq_sqrt
       Real.sqrt
         ((probeEnergy ^ 2 - regulator ^ 2 - m ^ 2 - v ^ 2 * p ^ 2) ^ 2 +
           (2 * probeEnergy * regulator) ^ 2) := by
-  have hsq :
-      ‖pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator‖ ^ 2 =
-        (probeEnergy ^ 2 - regulator ^ 2 - m ^ 2 - v ^ 2 * p ^ 2) ^ 2 +
-          (2 * probeEnergy * regulator) ^ 2 := by
-    rw [Complex.sq_norm, Complex.normSq_apply]
-    rw [pauliGreenDenominatorOfRegulator_radial_re,
-      pauliGreenDenominatorOfRegulator_radial_im]
-    ring
-  rw [← hsq, Real.sqrt_sq (norm_nonneg _)]
+  rw [Complex.norm_def, Complex.normSq_apply, pauliGreenDenominatorOfRegulator_radial_re,
+    pauliGreenDenominatorOfRegulator_radial_im, ← sq, ← sq]
 
 /-- Physical-side radial real part, retained for broadening-limit consumers. -/
 theorem pauliGreenDenominator_radial_re
     (side : SpectralSide) (v m probeEnergy broadening p : ℝ) :
     (pauliGreenDenominator side v m p 0 probeEnergy broadening).re =
       probeEnergy ^ 2 - broadening ^ 2 - m ^ 2 - v ^ 2 * p ^ 2 := by
-  cases side
-  · rw [pauliGreenDenominator, SpectralSide.regulator_retarded,
-      pauliGreenDenominatorOfRegulator_radial_re]
-  · rw [pauliGreenDenominator, SpectralSide.regulator_advanced,
-      pauliGreenDenominatorOfRegulator_radial_re]
-    ring
+  rw [pauliGreenDenominator, pauliGreenDenominatorOfRegulator_radial_re]
+  cases side <;> simp [SpectralSide.regulator, SpectralSide.sign]
 
 /-- Physical-side radial imaginary part, retained for broadening-limit consumers. -/
 theorem pauliGreenDenominator_radial_im
     (side : SpectralSide) (v m probeEnergy broadening p : ℝ) :
     (pauliGreenDenominator side v m p 0 probeEnergy broadening).im =
       2 * side.sign * probeEnergy * broadening := by
-  cases side
-  · rw [pauliGreenDenominator, SpectralSide.regulator_retarded,
-      pauliGreenDenominatorOfRegulator_radial_im]
-    simp only [SpectralSide.sign_retarded]
-    ring
-  · rw [pauliGreenDenominator, SpectralSide.regulator_advanced,
-      pauliGreenDenominatorOfRegulator_radial_im]
-    simp only [SpectralSide.sign_advanced]
-    ring
+  rw [pauliGreenDenominator, pauliGreenDenominatorOfRegulator_radial_im]
+  cases side <;> simp [SpectralSide.regulator, SpectralSide.sign]
 
 /-- Explicit arbitrary-regulator finite-cutoff evaluation of the shared denominator integral. -/
 private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_eq_log_sub_log
@@ -134,11 +116,12 @@ private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_eq_log_s
     unfold massiveDiracRadialDenominator
     push_cast
     ring
-  have h := integral_massiveDiracRadialDenominatorKernel_eq_log
-    v pMax (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ)
+  have h := RadialResolvent.integral_eq_log
+    v pMax (spectralParameterOfRegulator probeEnergy regulator ^ 2 - (m : ℂ) ^ 2)
     hvelocity hcenter
   simpa only [finiteCutoffContinuumBornDenominatorIntegralOfRegulator,
-    continuumBornRadialDenominatorIntegrandOfRegulator, hden] using h
+    continuumBornRadialDenominatorIntegrandOfRegulator, massiveDiracRadialDenominatorKernel,
+    ← hden, massiveDiracRadialDenominator] using h
 
 /-- Exact arbitrary-regulator finite-cutoff real part of the shared denominator integral. -/
 private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_re_eq
@@ -223,16 +206,6 @@ theorem finiteCutoffContinuumBornDenominatorIntegral_im_eq
     finiteCutoffContinuumBornDenominatorIntegralOfRegulator_im_eq
       v m probeEnergy (side.regulator broadening) pMax hvelocity hprobeEnergy
         (side.regulator_ne_zero hbroadening)
-
-end
-
-end QuantumTheory.Models.MassiveDirac
-
-set_option linter.style.header false
-
-namespace QuantumTheory.Models.MassiveDirac
-
-noncomputable section
 
 open Filter
 

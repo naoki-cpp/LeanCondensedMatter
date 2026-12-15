@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic
+import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
@@ -9,52 +9,47 @@ set_option linter.style.header false
 # Quadratic radial resolvent Fourier integration and UV-limit bridge
 
 Finite-interval integration by parts and a conditional improper Fourier limit for a fixed
-complex quadratic spectral center. No disorder or Born self-energy is involved.
+complex quadratic spectral center.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace RadialResolvent
 
 noncomputable section
 
-open QuantumTheory.Transport
 open PolarRadialKernels
 open MeasureTheory
 open scoped Interval
 
-/-- The inverse of the massive-Dirac quadratic radial denominator has an
+/-- The inverse of the quadratic radial denominator has an
 explicit real-radial derivative whenever the denominator stays nonzero. -/
-theorem massiveDiracRadialCenter_inv_hasDerivAt
+theorem hasDerivAt_inv
     (v p : ℝ) (center : ℂ)
     (hden : (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0) :
     HasDerivAt
       (fun q : ℝ => ((center - ((v ^ 2 * q ^ 2 : ℝ) : ℂ)))⁻¹)
       ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
         ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) p := by
-  have hcomplex :
-      HasDerivAt
-        (fun z : ℂ => center - (v : ℂ) ^ 2 * z ^ 2)
-        (-2 * (v : ℂ) ^ 2 * (p : ℂ)) (p : ℂ) := by
-    convert (hasDerivAt_const (p : ℂ) (center)).sub
-        (((hasDerivAt_id (p : ℂ)).pow 2).const_mul ((v : ℂ) ^ 2)) using 1 <;>
-      first | rfl | (simp only [id]; ring)
-  have hD :
-      HasDerivAt (fun q : ℝ => (center - ((v ^ 2 * q ^ 2 : ℝ) : ℂ)))
-        (-2 * (v : ℂ) ^ 2 * (p : ℂ)) p := by
-    convert hcomplex.comp_ofReal using 1
-    funext q
-    push_cast
-    ring
-  have hinv := hD.fun_inv hden
+  have hinv := (hasDerivAt_denominator v p center).fun_inv hden
   convert hinv using 1
   · rw [div_eq_mul_inv, inv_pow]
     ring
 
+private theorem continuous_derivative (v : ℝ) (center : ℂ)
+    (hden : ∀ p : ℝ, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
+    Continuous (fun p : ℝ =>
+      (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
+        ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) := by
+  have hDcont : Continuous
+      (fun p : ℝ => (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
+    fun_prop
+  have hInvCont : Continuous
+      (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹) :=
+    hDcont.inv₀ hden
+  exact (continuous_const.mul (Complex.continuous_ofReal.comp continuous_id)).mul
+    (hInvCont.pow 2)
 
-
-/-- Exact finite-interval integration by parts for a quadratic Dirac
-resolvent, stated without a Born approximation. The derivative factor on
-the final integral has two additional inverse denominators. -/
-theorem integral_massiveDiracRadialCenter_inv_fourierKernel_by_parts
+/-- Integration by parts moves the radial derivative onto the resolvent. -/
+theorem integral_fourierKernel_by_parts
     (v c a b : ℝ) (center : ℂ)
     (hden : ∀ p : ℝ, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0) :
     (Complex.I * (c : ℂ)) *
@@ -69,33 +64,20 @@ theorem integral_massiveDiracRadialCenter_inv_fourierKernel_by_parts
         (p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
           ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
             ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)) := by
-  have hDcont : Continuous
-      (fun p : ℝ => (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
-    fun_prop
-  have hInvCont : Continuous
-      (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹) :=
-    hDcont.inv₀ hden
-  have hDerivativeCont : Continuous
-      (fun p : ℝ =>
-        (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
-          ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) := by
-    exact ((continuous_const.mul
-      (Complex.continuous_ofReal.comp continuous_id)).mul
-        (hInvCont.pow 2))
   exact integral_polarFourierZerothAngularKernel_mul_weight_by_parts
     c a b
     (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
     (fun p : ℝ => (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
       ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)
-    (fun p => massiveDiracRadialCenter_inv_hasDerivAt v p center (hden p))
-    hDerivativeCont
+    (fun p => hasDerivAt_inv v p center (hden p))
+    (continuous_derivative v center hden)
 
-/-- A cutoff limit theorem for a quadratic massive-Dirac Fourier resolvent,
+/-- A cutoff limit theorem for a quadratic Fourier resolvent,
 assuming exactly the two ultraviolet conditions isolated by the preceding
 finite-interval integration-by-parts theorem. This statement keeps the
 complex spectral center fixed while its radial integration cutoff increases.
-It does not take the cutoff of a self-consistent Born self-energy. -/
-theorem tendsto_integral_massiveDiracRadialCenter_inv_fourierKernel_of_conditions
+-/
+theorem tendsto_fourierTail_of_integrableOn
     (v c a : ℝ) (center : ℂ) (hc : c ≠ 0)
     (hden : ∀ p : ℝ, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0)
     (hint : IntegrableOn (fun p : ℝ =>
@@ -120,28 +102,14 @@ theorem tendsto_integral_massiveDiracRadialCenter_inv_fourierKernel_of_condition
           ((2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
             ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)) /
         (Complex.I * (c : ℂ)))) := by
-  have hDcont : Continuous
-      (fun p : ℝ => (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
-    fun_prop
-  have hInvCont : Continuous
-      (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹) :=
-    hDcont.inv₀ hden
-  have hDerivativeCont : Continuous
-      (fun p : ℝ =>
-        (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
-          ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) :=
-    ((continuous_const.mul
-      (Complex.continuous_ofReal.comp continuous_id)).mul
-        (hInvCont.pow 2))
   exact tendsto_integral_polarFourierZerothAngularKernel_of_by_parts
     c a hc
     (fun p : ℝ => ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹)
     (fun p : ℝ => (2 : ℂ) * (v : ℂ) ^ 2 * (p : ℂ) *
       ((center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)
-    (fun p => massiveDiracRadialCenter_inv_hasDerivAt v p center (hden p))
-    hDerivativeCont hint hboundary
-
+    (fun p => hasDerivAt_inv v p center (hden p))
+    (continuous_derivative v center hden) hint hboundary
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end RadialResolvent

@@ -12,7 +12,8 @@ set_option linter.style.header false
 
 A partition of a finite set with a distinguished element is equivalent to the block containing that
 element together with a partition of its complement. These results are pure set-partition
-combinatorics and support recurrence arguments such as the power-series/cumulant bridge.
+combinatorics and support the power-series/cumulant bridge. For the partial Bell recurrence
+with block weight at index `k + 1`, compare Mano, arXiv:1607.03569, Proposition 2.3.
 -/
 
 open scoped BigOperators
@@ -56,10 +57,7 @@ def distinguishedBlockEquiv (s : Finset α) (a : α) (ha : a ∈ s) :
     P.avoid (P.part a)⟩
   invFun x := x.2.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp x.1.2.1))
     disjoint_sdiff_self_left (Finset.sdiff_union_of_subset x.1.2.2)
-  left_inv P := by
-    apply Finpartition.ext
-    change insert (P.part a) (P.avoid (P.part a)).parts = P.parts
-    exact insert_part_parts_avoid P ha
+  left_inv P := Finpartition.ext (insert_part_parts_avoid P ha)
   right_inv x := by
     rcases x with ⟨B, Q⟩
     let P := Q.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp B.2.1))
@@ -70,17 +68,6 @@ def distinguishedBlockEquiv (s : Finset α) (a : α) (ha : a ∈ s) :
     change HEq (P.avoid (P.part a)) Q
     rw [hpart]
     exact heq_of_eq (avoid_extend_eq B.2.2 (Finset.singleton_subset_iff.mp B.2.1) Q)
-
-
-private theorem card_parts_distinguishedBlockEquiv_symm
-    {s : Finset α} {a : α} (ha : a ∈ s)
-    (x : Σ B : Set.Icc ({a} : Finset α) s, Finpartition (s \ B.1)) :
-    ((distinguishedBlockEquiv s a ha).symm x).parts.card = x.2.parts.card + 1 := by
-  rcases x with ⟨B, Q⟩
-  change
-    (Q.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp B.2.1))
-      disjoint_sdiff_self_left (Finset.sdiff_union_of_subset B.2.2)).parts.card = Q.parts.card + 1
-  exact card_extend Q B.1 s
 
 /-- Partitions of `s` with `k + 1` blocks are equivalent to a choice of the block containing
 `a` together with a `k`-block partition of its complement. -/
@@ -93,17 +80,16 @@ def partsCardSuccEquiv
   refine (Equiv.subtypeEquiv e (q := fun x => x.2.parts.card = k) ?_).trans {
     toFun := fun x => ⟨x.1.1, ⟨x.1.2, x.2⟩⟩
     invFun := fun x => ⟨⟨x.1, x.2.1⟩, x.2.2⟩
-    left_inv := by
-      rintro ⟨⟨i, b⟩, hb⟩
-      rfl
-    right_inv := by
-      rintro ⟨i, ⟨b, hb⟩⟩
-      rfl
+    left_inv _ := rfl
+    right_inv _ := rfl
   }
   intro P
-  have hcard : P.parts.card = (e P).2.parts.card + 1 := by
-    simpa [e] using card_parts_distinguishedBlockEquiv_symm ha (e P)
-  omega
+  obtain ⟨⟨B, Q⟩, rfl⟩ := e.symm.surjective P
+  rw [e.apply_symm_apply]
+  change (Q.extend (Finset.ne_empty_of_mem (Finset.singleton_subset_iff.mp B.2.1))
+    disjoint_sdiff_self_left (Finset.sdiff_union_of_subset B.2.2)).parts.card = k + 1 ↔
+      Q.parts.card = k
+  rw [card_extend, Nat.add_right_cancel_iff]
 
 section Monoid
 
@@ -127,42 +113,31 @@ theorem partitionProduct_distinguishedBlockEquiv_symm
 
 end Monoid
 
-section Semiring
-
-variable {R : Type*} [CommSemiring R]
-
-/-- Reindex a cardinality-dependent sum over distinguished blocks by their size. -/
-theorem sum_blockContaining_card (s : Finset α) (a : α) (ha : a ∈ s)
+/-- Choosing the remaining elements of the distinguished block gives binomial multiplicities.
+Only repeated addition is needed, even for vector-valued weights. -/
+theorem sum_blockContaining_card {R : Type*} [AddCommMonoid R]
+    (s : Finset α) (a : α) (ha : a ∈ s)
     (f : ℕ → R) :
     (∑ B : Set.Icc ({a} : Finset α) s, f B.1.card) =
       ∑ k ∈ Finset.range s.card,
-        (Nat.choose (s.card - 1) k : R) * f (k + 1) := by
+        Nat.choose (s.card - 1) k • f (k + 1) := by
   classical
-  have hinj : Set.InjOn (insert a) (↑(s.erase a).powerset : Set (Finset α)) := by
-    intro T hT U hU h
-    have hnot (V : Finset α) (hV : V ∈ (s.erase a).powerset) : a ∉ V :=
-      fun haV => Finset.notMem_erase a s (Finset.mem_powerset.mp hV haV)
-    simpa only [Finset.erase_insert (hnot T hT), Finset.erase_insert (hnot U hU)] using
-      congrArg (fun V : Finset α => V.erase a) h
+  have hnot {T : Finset α} (hT : T ∈ (s.erase a).powerset) : a ∉ T :=
+    fun haT => Finset.notMem_erase a s (Finset.mem_powerset.mp hT haT)
   rw [← Finset.sum_subtype (p := fun B => B ∈ Set.Icc ({a} : Finset α) s)
     (Finset.Icc {a} s) (fun _ => Finset.mem_Icc) (fun B => f B.card),
     Finset.Icc_eq_image_powerset (Finset.singleton_subset_iff.mpr ha),
     Finset.sdiff_singleton_eq_erase]
   simp only [Finset.singleton_union]
-  rw [Finset.sum_image hinj]
-  calc
-    (∑ T ∈ (s.erase a).powerset, f (insert a T).card) =
-        ∑ T ∈ (s.erase a).powerset, f (T.card + 1) := by
-      apply Finset.sum_congr rfl
-      intro T hT
-      rw [Finset.card_insert_of_notMem (fun haT =>
-        Finset.notMem_erase a s ((Finset.mem_powerset.mp hT) haT))]
-    _ = _ := by
-      have hcard : s.card - 1 + 1 = s.card := by
-        simpa only [Finset.card_erase_of_mem ha] using Finset.card_erase_add_one ha
-      rw [Finset.sum_powerset_apply_card (f := fun n => f (n + 1)),
-        Finset.card_erase_of_mem ha, hcard]
-      simp only [nsmul_eq_mul]
+  rw [Finset.sum_image ((Finset.insert_injOn_notMem a).mono (fun _ h => hnot h))]
+  trans ∑ T ∈ (s.erase a).powerset, f (T.card + 1)
+  · exact Finset.sum_congr rfl fun _ h => congrArg f (Finset.card_insert_of_notMem (hnot h))
+  · rw [Finset.sum_powerset_apply_card (f := fun n => f (n + 1)),
+      Finset.card_erase_add_one ha, Finset.card_erase_of_mem ha]
+
+section Semiring
+
+variable {R : Type*} [CommSemiring R]
 
 /-- A cardinality-dependent weighted sum over distinguished blocks, with the complement
 entering only through its cardinality. -/
@@ -172,15 +147,10 @@ theorem sum_blockContaining_card_mul
       ∑ j ∈ Finset.range s.card,
         (Nat.choose (s.card - 1) j : R) *
           f (j + 1) * g (s.card - (j + 1)) := by
-  classical
-  calc
-    _ = ∑ B : Set.Icc ({a} : Finset α) s, f B.1.card * g (s.card - B.1.card) := by
-      apply Fintype.sum_congr
-      intro B
-      rw [Finset.card_sdiff, Finset.inter_eq_left.mpr B.2.2]
-    _ = _ := by
-      simpa only [mul_assoc] using
-        sum_blockContaining_card s a ha (fun j => f j * g (s.card - j))
+  simp_rw [show ∀ B : Set.Icc ({a} : Finset α) s, (s \ B.1).card = s.card - B.1.card from
+    fun B => Finset.card_sdiff_of_subset B.2.2]
+  simpa only [nsmul_eq_mul, mul_assoc] using
+    sum_blockContaining_card s a ha (fun j => f j * g (s.card - j))
 
 private theorem partitionProduct_partsCardSuccEquiv_symm
     (m : Finset α → R) {s : Finset α} {a : α} (ha : a ∈ s) (k : ℕ)
@@ -189,12 +159,7 @@ private theorem partitionProduct_partsCardSuccEquiv_symm
     partitionProduct m
         ((partsCardSuccEquiv ha k).symm x).1 =
       m x.1.1 * partitionProduct m x.2.1 := by
-  rcases x with ⟨B, Q⟩
-  change
-    partitionProduct m
-      ((distinguishedBlockEquiv s a ha).symm ⟨B, Q.1⟩) =
-        m B.1 * partitionProduct m Q.1
-  exact partitionProduct_distinguishedBlockEquiv_symm m ha ⟨B, Q.1⟩
+  exact partitionProduct_distinguishedBlockEquiv_symm m ha ⟨x.1, x.2.1⟩
 
 /-- Characterization of evaluated partial exponential Bell polynomials by their standard
 recurrence (Comtet, *Advanced Combinatorics*, §3.3). A cardinality-indexed family satisfying
@@ -242,12 +207,8 @@ theorem sum_partitionProduct_partsCard_eq_of_recurrence
           (fun T : Finset α => f T.card) ha k, ← Finset.mul_sum, ← ih]
         symm
         rw [sum_blockContaining_card_mul ha f (fun n => g n k)]
-        have hpos : 0 < s.card := Finset.card_pos.mpr ⟨a, ha⟩
-        let n := s.card - 1
-        have hcard : s.card = n + 1 := by
-          dsimp [n]
-          omega
-        rw [hcard]
+        obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_ne_zero.mpr ⟨a, ha⟩)
+        rw [hn]
         simpa [Nat.add_sub_add_right, mul_assoc] using (hstep n k).symm
 
 

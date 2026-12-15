@@ -1,12 +1,13 @@
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Algebra.InfiniteSum.TsumUniformlyOn
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import Mathlib.Logic.Function.Iterate
 
 set_option linter.style.header false
 
@@ -33,17 +34,17 @@ noncomputable section
 
 variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
-/-- The recursively defined bounded Dyson coefficient in a complex normed algebra. -/
-noncomputable def coeff (V : ℝ → A) : ℕ → ℝ → A
-  | 0, _ => 1
-  | n + 1, τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ
+/-- The bounded Dyson coefficient is the iterated negative Volterra integral of the unit family. -/
+noncomputable def coeff (V : ℝ → A) (n : ℕ) : ℝ → A :=
+  (fun (f : ℝ → A) τ => - ∫ σ in (0 : ℝ)..τ, V σ * f σ)^[n] (fun _ => 1)
 
 @[simp]
 theorem coeff_zero (V : ℝ → A) (τ : ℝ) : coeff V 0 τ = 1 := rfl
 
 /-- The defining successor recursion for generic Dyson coefficients. -/
 theorem coeff_succ (V : ℝ → A) (n : ℕ) (τ : ℝ) :
-    coeff V (n + 1) τ = - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ := rfl
+    coeff V (n + 1) τ = - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ := by
+  simp only [coeff, Function.iterate_succ_apply']
 
 /-- The first generic Dyson coefficient is the negative integral of the interaction. -/
 theorem coeff_one (V : ℝ → A) (τ : ℝ) :
@@ -260,53 +261,55 @@ theorem norm_term_le_of_bound {V : ℝ → A} {β M : ℝ}
       simp only [majorant]
       ring_nf
 
-variable [CompleteSpace A]
-
 /-- Continuous interaction families have continuous generic Dyson coefficients. -/
 theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :
     Continuous (coeff V n) := by
   induction n with
-  | zero =>
-      change Continuous (fun _ : ℝ => (1 : A))
-      fun_prop
+  | zero => exact continuous_const
   | succ n ih =>
-      rw [continuous_iff_continuousAt]
-      intro τ
-      have hIntegrand : Continuous (fun σ : ℝ => V σ * coeff V n σ) := hV.mul ih
-      have hPrimitive :
-          HasDerivAt
-            (fun t : ℝ => ∫ σ in (0 : ℝ)..t, V σ * coeff V n σ)
-            (V τ * coeff V n τ) τ :=
-        intervalIntegral.integral_hasDerivAt_right
-          (hIntegrand.intervalIntegrable 0 τ)
-          hIntegrand.stronglyMeasurable.stronglyMeasurableAtFilter
-          hIntegrand.continuousAt
-      change ContinuousAt
-        (fun t : ℝ => -∫ σ in (0 : ℝ)..t, V σ * coeff V n σ) τ
-      exact hPrimitive.continuousAt.neg
+      rw [show coeff V (n + 1) =
+        (fun τ => - ∫ σ in (0 : ℝ)..τ, V σ * coeff V n σ) from
+          funext (coeff_succ V n)]
+      exact (intervalIntegral.continuous_primitive
+        (μ := MeasureTheory.volume) (hV.mul ih).intervalIntegrable 0).neg
 
 /-- Perturbatively weighted Dyson coefficients are continuous in time. -/
 theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ) :
     Continuous (fun τ => term V lam τ n) := by
   exact continuous_const.smul (continuous_coeff hV n)
 
-/-- The weighted generic Dyson coefficients are summable at each time in a bounded interval. -/
-theorem summable_term_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M)
-    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    Summable (term V lam τ) := by
-  have hnorm : Summable (fun n : ℕ => ‖term V lam τ n‖) :=
-    (summable_majorant (‖lam‖ * M) τ).of_nonneg_of_le
-      (fun n => norm_nonneg _)
-      (fun n => norm_term_le_of_bound h lam n hτ)
-  exact hnorm.of_norm
+variable [CompleteSpace A]
 
-/-- The defining series has sum `evolution` whenever the interaction is uniformly bounded. -/
-theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}
-    (h : BoundedInteraction V β M)
-    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
-    HasSum (term V lam τ) (evolution V lam τ) := by
-  exact (summable_term_of_bound h lam hτ).hasSum
+/-- A fixed similarity transformation commutes with every Dyson
+coefficient of a continuous interaction. The two factors are mutual
+inverses; no self-adjointness or unitarity is required. -/
+theorem coeff_conj (V : ℝ → A) (hV : Continuous V) (x y : A)
+    (hxy : x * y = 1) (hyx : y * x = 1) (n : ℕ) (τ : ℝ) :
+    coeff (fun t => x * V t * y) n τ = x * coeff V n τ * y := by
+  let Q : A →L[ℂ] A := (ContinuousLinearMap.mulLeftRight ℂ A) x y
+  have hQ (z : A) : Q z = x * z * y := by
+    simp [Q, ContinuousLinearMap.mulLeftRight_apply, mul_assoc]
+  have hcancel (z : A) : y * (x * z) = z := by
+    rw [← mul_assoc, hyx, one_mul]
+  induction n generalizing τ with
+  | zero => simp [hxy]
+  | succ n ih =>
+      have hInt : IntervalIntegrable (fun t => V t * coeff V n t)
+          MeasureTheory.volume 0 τ :=
+        (hV.mul (continuous_coeff hV n)).intervalIntegrable 0 τ
+      calc
+        _ = -∫ t in (0 : ℝ)..τ, Q (V t * coeff V n t) := by
+          rw [coeff_succ]
+          apply congrArg Neg.neg
+          apply intervalIntegral.integral_congr
+          intro t _
+          change (x * V t * y) * coeff (fun s => x * V s * y) n t =
+            Q (V t * coeff V n t)
+          rw [ih t, hQ]
+          simp only [mul_assoc, hcancel]
+        _ = Q (coeff V (n + 1) τ) := by
+          rw [coeff_succ, map_neg, ← Q.intervalIntegral_comp_comm hInt]
+        _ = _ := hQ _
 
 /-- On a bounded nonnegative interval, the generic Dyson series converges uniformly in norm. -/
 theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
@@ -324,6 +327,13 @@ theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
       (fun n τ hτ =>
         (norm_term_le_of_bound h lam n hτ).trans
           (majorant_mono_time hWeighted hτ.1 hτ.2 n)))
+
+/-- The defining series has sum `evolution` whenever the interaction is uniformly bounded. -/
+theorem hasSum_evolution_of_bound {V : ℝ → A} {β M : ℝ}
+    (h : BoundedInteraction V β M)
+    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) :
+    HasSum (term V lam τ) (evolution V lam τ) := by
+  exact (hasSumUniformlyOn_evolution_of_bound h lam).hasSum hτ
 
 /-- A continuous bounded interaction family has a continuous Dyson evolution on the compact
 nonnegative interval where the uniform bound is available. -/
@@ -421,11 +431,8 @@ theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
     simpa [Real.norm_eq_abs] using (continuous_norm.tendsto (0 : ℝ))
   have hscaled : Tendsto (fun lam : ℝ => |lam| * ‖κ‖) (𝓝 0) (𝓝 0) := by
     simpa using habs.mul_const ‖κ‖
-  have hsmall : ∀ᶠ lam : ℝ in 𝓝 0, |lam| * ‖κ‖ ≤ 1 := by
-    have hevent : ∀ᶠ lam : ℝ in 𝓝 0, |lam| * ‖κ‖ < 1 :=
-      hscaled (Iio_mem_nhds zero_lt_one)
-    filter_upwards [hevent] with lam hlam
-    exact hlam.le
+  have hsmall : ∀ᶠ lam : ℝ in 𝓝 0, |lam| * ‖κ‖ ≤ 1 :=
+    hscaled (Iic_mem_nhds zero_lt_one)
   refine squeeze_zero'
     (g := fun lam : ℝ => |lam| * (‖κ‖ ^ 2 * C)) ?_ ?_ ?_
   · exact Filter.Eventually.of_forall fun lam =>
@@ -440,14 +447,7 @@ theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
     have hlin :
         lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ) =
           term V ((lam : ℂ) * κ) τ 1 := by
-      rw [term_one]
-      calc
-        lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ) =
-            (lam • (-κ)) • ∫ σ in (0 : ℝ)..τ, V σ :=
-          (IsScalarTower.smul_assoc lam (-κ)
-            (∫ σ in (0 : ℝ)..τ, V σ)).symm
-        _ = (-((lam : ℂ) * κ)) • ∫ σ in (0 : ℝ)..τ, V σ :=
-          congrArg (fun z : ℂ => z • ∫ σ in (0 : ℝ)..τ, V σ) hscalar
+      rw [term_one, ← IsScalarTower.smul_assoc, hscalar]
     have hrem' :
         ‖evolution V ((lam : ℂ) * κ) τ -
             evolution V (((0 : ℝ) : ℂ) * κ) τ -

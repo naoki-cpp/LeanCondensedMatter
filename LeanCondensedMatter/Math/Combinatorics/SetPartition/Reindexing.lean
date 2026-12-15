@@ -26,26 +26,20 @@ theorem parts_card_eq_one_iff_parts_eq_singleton {α : Type*} [DecidableEq α]
 /-- A finite partition is determined by the part containing each element of its support. -/
 theorem eq_of_part_eq_on {α : Type*} [DecidableEq α] {s : Finset α}
     (π σ : Finpartition s) (h : ∀ x ∈ s, π.part x = σ.part x) : π = σ := by
-  classical
-  apply Finpartition.ext
-  apply Finset.Subset.antisymm
-  · intro B hB
-    obtain ⟨x, hx, he⟩ := π.part_surjOn hB
-    rw [← he, h x hx]
-    exact σ.part_mem.2 hx
-  · intro B hB
-    obtain ⟨x, hx, he⟩ := σ.part_surjOn hB
-    rw [← he, ← h x hx]
-    exact π.part_mem.2 hx
+  have image (P : Finpartition s) : P.part '' (s : Set α) = P.parts :=
+    P.part_surjOn.image_eq_of_mapsTo fun _ hx => P.part_mem.mpr hx
+  exact Finpartition.ext (Finset.coe_injective <|
+    (image π).symm.trans ((Set.EqOn.image_eq (fun {x} hx => h x hx)).trans (image σ)))
 
-/-- Families indexed by the parts of equal partitions agree heterogeneously
-when their values agree at every common part. -/
-theorem partFamily_heq_of_eq {α : Type*} [DecidableEq α] {s : Finset α}
+/-- Partition-indexed families agree as dependent pairs when their partitions
+and values at every common part agree. -/
+theorem partFamily_sigma_eq_of_eq {α : Type*} [DecidableEq α] {s : Finset α}
     {T : Finset α → Type*} (π σ : Finpartition s) (h : π = σ)
     (F : ∀ B : π.parts, T B.1) (G : ∀ B : σ.parts, T B.1)
-    (hFG : ∀ B hB hB', F ⟨B, hB⟩ = G ⟨B, hB'⟩) : HEq F G := by
+    (hFG : ∀ B hB hB', F ⟨B, hB⟩ = G ⟨B, hB'⟩) :
+    (⟨π, F⟩ : Σ τ : Finpartition s, ∀ B : τ.parts, T B.1) = ⟨σ, G⟩ := by
   subst σ
-  exact heq_of_eq (funext fun B => hFG B.1 B.2 B.2)
+  exact congrArg (Sigma.mk π) (funext fun B => hFG B.1 B.2 B.2)
 
 
 variable {α β : Type*} [DecidableEq α] [DecidableEq β]

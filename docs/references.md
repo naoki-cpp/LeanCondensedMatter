@@ -69,13 +69,24 @@ Annotated reference list. One entry per source: full citation, what it is used f
     The traditional terms must not be presented as individually unique physical observables
     without the Bonbien–Manchon qualification below.
 
+- **A. Crépieux and P. Bruno.** “Theory of the anomalous Hall effect from the Kubo formula
+  and the Dirac equation.” *Physical Review B* **64**, 014416 (2001).
+  [Appendix A, Eq. (A10)](https://arxiv.org/pdf/cond-mat/0101376#page=12).
+  - **Project use:** The second integral fixes the current order in
+    `regularizedStredaIITraceKernel`: the advanced trace is proportional to
+    `Tr[X A′ Y A − X A Y A′]`. The project uses a finite trace at fixed broadening,
+    not the disorder average or boundary-value limit.
+
 - **Varga Bonbien and Aurélien Manchon.** “Symmetrized Decomposition of the Kubo-Bastin Formula.”
   *Physical Review B* **102**, 085113 (2020). DOI:
   [10.1103/PhysRevB.102.085113](https://doi.org/10.1103/PhysRevB.102.085113).
-  - **Project use:** `Streda.TraceKernel` defines the conventional II trace kernel using Eq. (7)
-    of [arXiv:2005.04678](https://arxiv.org/abs/2005.04678), proves its equality to the traced
-    Bastin residual, and identifies the surface, overlap and sea permutation projections
-    (Eqs. (9)–(11)).
+  - **Project use:** `Streda.TraceKernel` proves the Bastin split with the conventional I
+    primitive and identifies the surface, overlap and sea projections
+    ([Eqs. (5)–(6), (9)–(11)](https://arxiv.org/pdf/2005.04678#page=2)).
+  - **Current order:** In [arXiv:2005.04678v1, Eq. (7)](https://arxiv.org/pdf/2005.04678v1#page=2)
+    the advanced pair reads `Tr[Y A′ X A − Y A X A′]`, the negative of the pair in Eq. (A10)
+    above by trace cyclicity. The latter agrees with the residual of Eqs. (5)–(6) and the
+    [last line of Eq. (A.2)](https://arxiv.org/pdf/2005.04678#page=7).
   - **Caveat:** The conventional I/II integrals are not the overlap-free surface/sea integrals.
     No magnetic-density derivative or zero-broadening limit follows from these trace identities.
 
@@ -92,6 +103,13 @@ Annotated reference list. One entry per source: full citation, what it is used f
     `Models/MassiveDirac/Conductivity/Hall/NonCrossingMechanismClassification.lean`.
   - **Caveat:** The project formalizes ordered finite-cutoff ladder expressions, not the paper's
     full diagrammatic calculation or a general equivalence of mechanism decompositions.
+  - **Crossed diagrams:** `Transport.Disorder.GaussianCrossed` gives the finite-matrix X and Ψ
+    trace kernels of [Eqs. (13a,b)–(14)](https://arxiv.org/pdf/1504.03658#page=4). The
+    insertions are Fourier-transformed current blocks, not local ladder vertices. MassiveDirac
+    supplies the two-band realization and its regulators. In the [Rashba calculation,
+    Eqs. (6a,b)–(7)](https://arxiv.org/pdf/1511.07413#page=3), the Ψ prefactor is double
+    the X prefactor and multiplies a real part: this is the same pairing as `z + conj z`
+    with a common prefactor. The physical weights are model-specific.
   - **Benchmark-only bridge:** `Hall/GaussianCrossedBenchmark.lean` checks algebraically that the
     non-crossing skew Eq. (12c) plus the crossed Eq. (17) target gives full skew Eq. (18),
     and that intrinsic Eq. (12a) + side-jump Eq. (12b) + skew Eq. (18) gives total Eq. (4).
@@ -119,7 +137,7 @@ Annotated reference list. One entry per source: full citation, what it is used f
   [10.1103/PhysRev.124.287](https://doi.org/10.1103/PhysRev.124.287).
   - **Project use:** Architectural basis for deriving compatible self-energy and response-vertex
     approximations, relevant to `Transport/Disorder/SCBA.lean`, `Transport/Disorder/Ladder.lean`,
-    and the planned finite charge-vertex Ward bridge.
+    and the [finite charge-vertex Ward bridge](roadmaps/impurity-vertex-correction.md#conservation-bridge).
   - **Caveat:** Sharing a covariance or disorder moment does not by itself prove that the current
     SCBA and ladder constructions form a conserving approximation. Conservation requires an
     explicit compatibility theorem.

@@ -105,14 +105,15 @@ physical pure states.
 membership and canonical complex trace `1`; compact self-adjoint spectral data are derived. `QuantumTheory.IsPureDensity ρ` expresses existence of a normalized representative through
 `QuantumTheory.pure`. The API includes:
 
-- the rank-one embedding `QuantumTheory.pure`;
+- the phase-invariant map `QuantumTheory.pure` from unit vectors to rank-one projectors;
 - equivalence between equality of normalized rank-one density operators and unit-modulus global-phase
   equivalence of their representatives;
 - density-state expectations with exact diagonal formulas for rank-one states;
 - preservation of the pure-density predicate under density evolution and exact agreement with
   representative evolution;
 - normalized complex and lossless real observable expectations;
-- positivity, reality, contractivity, and countable Hilbert-basis formulas;
+- positivity, reality, contractivity, and summability-controlled Hilbert-basis formulas
+  without a countability hypothesis on the basis index;
 - finite-dimensional matrix-trace specializations;
 - trace purity `Tr(ρ²)` with spectral representation, `0 ≤ purity ρ ≤ 1`, `purity (pure ψ) = 1`, and the dimension-independent
   characterization `IsPureDensity ρ ↔ purity ρ = 1`;
@@ -127,9 +128,10 @@ use. A projective/ray presentation remains optional rather than the storage type
 
 Status: general measurable POVM/PVM framework with countable strongly normalized effect-family constructors.
 
-`POVM H M` uses scalar diagonal measures to express countable additivity. Born probabilities have canonical
-nonnegative `NNReal` values, are summable with total probability `1`, and are packaged as
-`bornPMF P ρ : PMF M`. The real-valued compatibility view is derived from the same probability rather
+`POVM H M` uses scalar diagonal measures to express countable additivity. Each measurable event
+has a canonical nonnegative `NNReal` Born probability. For countable outcomes with measurable
+singletons, the singleton probabilities are summable with total probability `1` and are packaged
+as `bornPMF P ρ : PMF M`. The real-valued view is derived from the same probability rather
 than by taking an arbitrary complex real part.
 
 For finite outcomes, `POVM.measurementExpectation` defines the Born-weighted mean of a real
@@ -141,6 +143,8 @@ In finite dimension, the spectral theorem constructs a rank-one sharp measuremen
 self-adjoint operator, with eigenvalues as measurement values. Its first moment reconstructs the
 operator; the Born-weighted mean agrees with the analytic trace. Measurable outcome maps push POVMs and PVMs forward, and their Born distributions are the corresponding measure pushforwards. Gibbs energy expectations use the scalar spectral integral, with the finite eigenbasis mean
 as a representation theorem.
+
+## General measurable POVMs and PVMs
 
 General measurable-outcome POVMs and PVMs use scalar diagonal measures to encode weak countable
 additivity. The Born measure is constructed as a spectral mixture and proved to realize the defining
@@ -171,8 +175,8 @@ postulate.
 
 ## Gibbs states and Helmholtz free energy
 
-Status: `proved` for bounded Hamiltonians in finite dimension; countable pure-point Gibbs states
-use explicit summability hypotheses.
+Status: `proved` for bounded Hamiltonians in finite dimension; pure-point Gibbs states
+use a nonempty basis with explicit summability hypotheses rather than a countability typeclass.
 
 The Gibbs layer provides `gibbsOp`, normalized Gibbs states, energy expectation, common-eigenbasis
 formulas, the Helmholtz free-energy lower bound, the Gibbs entropy identity, attainment of the bound,
@@ -182,9 +186,22 @@ The bounded-Hamiltonian `gibbsState` API assumes finite dimensionality: an inver
 compact Gibbs exponential of a bounded Hamiltonian forces a finite-dimensional space.
 Separately, `Gibbs/Eigenbasis.lean` already constructs a density state on an
 infinite-dimensional Hilbert space from supplied pure-point energies and summable
-Boltzmann weights, without defining a Hamiltonian operator. Constructing Gibbs
-states from general unbounded (not necessarily pure-point) Hamiltonians still
-requires a domain-aware heat-semigroup or functional-calculus bridge.
+Boltzmann weights, without defining a Hamiltonian operator.
+
+For a supplied Hilbert basis indexed by natural numbers, count each energy once per
+basis vector. At a fixed inverse temperature β, an eventual bound β Eₙ ≥ p log n
+with p > 1 implies summability by Mathlib's `Real.summable_one_div_nat_rpow`.
+Given the diagonal Boltzmann action, `isTraceClass_heat_of_eventually_log_le`
+then yields general trace class; `heatTrace_eq_eigenbasisPartitionFunction_of_basis_action`
+identifies its trace. This addresses one β at a time, not automatically the full
+[Gibbs hypothesis](https://arxiv.org/pdf/1507.07775#page=7) for every β > 0.
+
+The pinned Mathlib compact symmetric spectral theory and the project's
+`Math/OperatorTheory/Spectral/EigenvectorFamily.lean` diagonalize bounded compact
+self-adjoint operators. They do not by themselves supply a Hamiltonian eigenbasis
+from compact resolvent, a growth bound, or the diagonal heat action. General
+unbounded Hamiltonians still require a domain-aware heat-semigroup or
+functional-calculus bridge.
 
 ## Open work
 
@@ -195,4 +212,5 @@ requires a domain-aware heat-semigroup or functional-calculus bridge.
 - construct heat operators from general semibounded unbounded self-adjoint Hamiltonians
   and relate them to normalized Gibbs density states;
 - reuse the canonical density expectation throughout completed Fock/KMS and response layers;
-- add continuous-outcome measurement theory after a measure-theoretic operator-valued API is fixed.
+- extend the existing measurable-outcome POVM/PVM and bounded spectral-resolution theory to
+  measurement instruments, state updates, and unbounded spectral resolutions.

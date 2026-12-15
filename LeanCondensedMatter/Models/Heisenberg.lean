@@ -6,8 +6,8 @@ set_option linter.style.header false
 /-!
 # The finite spin-1/2 ferromagnetic ring
 
-The ring has uniform nearest-neighbor exchange and no external field. Each bond
-is counted once. The convention is `H = -(2J / ℏ²) ∑ Sⱼ · Sⱼ₊₁` and `J > 0`
+The physical ring has N ≥ 3, uniform nearest-neighbor exchange and no external field.
+Each bond is counted once. The convention is `H = -(2J / ℏ²) ∑ Sⱼ · Sⱼ₊₁` and `J > 0`
 is ferromagnetic. Source: Stancil-Prabhakar, Section 2.5, equations (2.71)-(2.89).
 The full spin Hamiltonian restricts exactly to the one-magnon discrete Laplacian.
 -/
@@ -26,20 +26,22 @@ def hamiltonian (J : ℝ) : QuantumTheory.LocalizedSpin.State 1 (ZMod N) →ₗ[
   ∑ i : ZMod N, (J : ℂ) •
     ((1 / 2 : ℂ) • LinearMap.id - (exchange i (i + 1)).toLinearMap)
 
-/-- Energy of the fully polarized reference state, in the bond-once convention. -/
-def groundEnergy (N : ℕ) (J : ℝ) : ℝ := -J * N / 2
+/-- Energy of the fully polarized state for either sign of J. It is a ground-state
+energy for J ≥ 0 by `excitationHamiltonian_isPositive`. -/
+def polarizedEnergy (N : ℕ) (J : ℝ) : ℝ := -J * N / 2
 
 /-- The exchange Hamiltonian measured relative to the polarized energy. -/
 def excitationHamiltonian (J : ℝ) : QuantumTheory.LocalizedSpin.State 1 (ZMod N) →ₗ[ℂ] QuantumTheory.LocalizedSpin.State 1 (ZMod N) :=
   (J : ℂ) • ∑ i : ZMod N, (LinearMap.id - (exchange i (i + 1)).toLinearMap)
 
-theorem hamiltonian_eq_excitation_add_ground (J : ℝ) :
+theorem hamiltonian_eq_excitation_add_polarizedEnergy (J : ℝ) :
     hamiltonian (N := N) J = excitationHamiltonian J +
-      (groundEnergy N J : ℂ) • LinearMap.id := by
-  ext ψ c
-  simp [hamiltonian, excitationHamiltonian, groundEnergy, Finset.sum_sub_distrib,
-    Finset.mul_sum, mul_sub, ZMod.card]
-  ring
+      (polarizedEnergy N J : ℂ) • LinearMap.id := by
+  unfold hamiltonian excitationHamiltonian polarizedEnergy
+  rw [← Finset.smul_sum, Finset.sum_sub_distrib, Finset.sum_sub_distrib,
+    Finset.sum_const, Finset.sum_const, Finset.card_univ, ZMod.card]
+  push_cast
+  module
 
 theorem excitationHamiltonian_isPositive (J : ℝ) (hJ : 0 ≤ J) :
     (excitationHamiltonian (N := N) J).IsPositive := by
@@ -54,17 +56,16 @@ theorem hamiltonian_isSelfAdjoint (J : ℝ) : IsSelfAdjoint (hamiltonian (N := N
     (exchange_isSymmetric i (i + 1))).smul (by simp)
 
 theorem hamiltonian_polarized (J : ℝ) :
-    hamiltonian (N := N) J polarized = (groundEnergy N J : ℂ) • polarized := by
-  rw [hamiltonian_eq_excitation_add_ground]
-  simp [excitationHamiltonian, exchange_polarized]
+    hamiltonian (N := N) J polarized = (polarizedEnergy N J : ℂ) • polarized := by
+  rw [hamiltonian_eq_excitation_add_polarizedEnergy]
+  simp [excitationHamiltonian, exchange_polarized, -Finset.sum_sub_distrib]
 
 variable (hN : 2 < N)
 
 include hN in
 omit [NeZero N] in
 private theorem site_ne_next (i : ZMod N) : i ≠ i + 1 := by
-  haveI : Fact (1 < N) := ⟨by omega⟩
-  exact fun h => one_ne_zero (add_left_cancel (by simpa using h.symm : i + 1 = i + 0))
+  simpa only [ne_eq, left_eq_add, ZMod.one_eq_zero_iff] using Nat.ne_of_gt (Nat.lt_trans Nat.one_lt_two hN)
 
 include hN in
 /-- Equality with the dimensionful Heisenberg spin-product Hamiltonian. -/
@@ -88,12 +89,7 @@ theorem excitationHamiltonian_oneMagnonKet (J : ℝ) (k : ZMod N) :
     excitationHamiltonian J (oneMagnonKet k) =
       (J : ℂ) • ((oneMagnonKet k - oneMagnonKet (k + 1)) +
         (oneMagnonKet k - oneMagnonKet (k - 1))) := by
-  have hprev : k - 1 ≠ k := by
-    intro h
-    apply site_ne_next hN k
-    calc
-      k = (k - 1) + 1 := by abel
-      _ = k + 1 := by rw [h]
+  have hprev : k - 1 ≠ k := by simpa using site_ne_next hN (k - 1)
   have hterm (i : ZMod N) :
       ((LinearMap.id : QuantumTheory.LocalizedSpin.State 1 (ZMod N) →ₗ[ℂ] QuantumTheory.LocalizedSpin.State 1 (ZMod N)) -
         (exchange i (i + 1)).toLinearMap) (oneMagnonKet k) =
@@ -106,14 +102,9 @@ theorem excitationHamiltonian_oneMagnonKet (J : ℝ) (k : ZMod N) :
       simp [hprev.symm]
     · by_cases hip : i = k - 1
       · subst i
-        simp [sub_add_cancel, hprev]
-      · have hki : k ≠ i := Ne.symm hik
-        have hkip : k ≠ i + 1 := by
-          intro h
-          apply hip
-          rw [h]
-          abel
-        simp [Equiv.swap_apply_of_ne_of_ne hki hkip, hik, hip]
+        simp [hprev]
+      · have hki : k ≠ i + 1 := Ne.symm (mt eq_sub_iff_add_eq.mpr hip)
+        simp [Equiv.swap_apply_of_ne_of_ne (Ne.symm hik) hki, hik, hip]
   simp only [excitationHamiltonian, LinearMap.smul_apply, LinearMap.sum_apply]
   simp_rw [hterm]
   simp [Finset.sum_add_distrib]

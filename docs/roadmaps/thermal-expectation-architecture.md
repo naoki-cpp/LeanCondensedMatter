@@ -61,28 +61,32 @@ The reusable finite coordinate layer is split by responsibility:
 | `Common/Algebra/FiniteHilbertOperator.lean` | Finite Hilbert realization and algebraic-operator transport. |
 | `Common/Thermal/GibbsExpectation.lean` | Summability-aware Gibbs expectation on bounded completed operators, independent of finite configuration types. |
 | `Common/Thermal/FiniteGibbsExpectationBridge.lean` | Finite algebraic Gibbs adapter and finite probability formula. |
-| `Common/Thermal/FiniteGibbsCoordinate.lean` | Complex Boltzmann weights, diagonal-evolution traces, and trace-ratio formulas. |
+| `Common/Thermal/FiniteGibbsCoordinate.lean` | Free trace as a real partition function cast to `ℂ`, and normalized trace ratios. |
 | `Math/Analysis/InfiniteSum/FinsuppTrace.lean` | Summability-aware diagonal trace infrastructure. |
-| `Common/Algebra/FiniteTrace.lean` | Canonical finite algebraic Fock trace and unnormalized scalar weight sums. |
+| `Common/Algebra/FiniteTrace.lean` | Finite algebraic Fock trace in occupation coordinates and its summable-trace identity. |
 | `Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean` | Statistics-independent normalized two-point diagonal trace identity with explicit summability and nonzero denominators. |
 | `Common/Thermal/BlochDeDominicis/GibbsExpectation/` | Finite Gibbs-state specializations: two-point, peel, four-point, recursion, and its finite Gibbs pairing theorem. |
 
-Raw finite weight sums are scalar coordinate infrastructure, not normalized-state models. The finite Gibbs expectation retains the canonical pure-point density state as its physical
-meaning. For finite fermionic mode types,
-`freePartitionFunction_eq_coe_eigenbasisPartitionFunction` identifies the complex finite-coordinate
-partition function with the canonical real pure-point partition function after coercion to `ℂ`.
+For any finite configuration type, `Common.traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction`
+identifies the free trace with the real `QuantumTheory.eigenbasisPartitionFunction` cast to `ℂ`.
+This same `Z₀` is the constant term of the formal Dyson trace series and the value of the
+analytic partition function at zero coupling. Normalizing by `Z₀` requires a nonempty
+configuration type. See [Shnirman, *Statistical Physics (Part II)*, §II](https://www.tkm.kit.edu/downloads/ss2018_theof_2/script.pdf#page=5),
+the definition after (12) and Eqs. (17), (20). The energy supplied to these finite identities
+determines the Gibbs weights; the trace formula does not select a particle-number sector.
 
 ## Canonical and grand-canonical conditioning
 
 `Common/Thermal/GrandCanonicalSectorDecomposition.lean` owns the scalar bridge:
-restricting grand-canonical Boltzmann weights to sharp-number sectors gives
-the canonical weights multiplied by `exp (β μ N)`. Global Gibbs summability
-implies summability in every sector, without a finite occupation-basis hypothesis.
-For a nonempty sector the probability is `p_N = exp (β μ N) Z_N / Ξ > 0`;
-empty sectors contribute zero without a normalized canonical density.
+the fugacity is `z = exp (β μ)`, and the multiplier of a canonical weight
+at fixed particle number `N` is `z^N = exp (β μ N)`. Since `z^N ≠ 0`, global
+Gibbs summability gives summability on every sector, even for infinite bases.
+Regrouping by particle number gives `Ξ = ∑_N z^N Z_N` and `∑_N p_N = 1`.
+For a nonempty sector, `p_N = z^N Z_N / Ξ > 0` and the conditional distribution
+is canonical; empty sectors contribute zero without a normalized density.
+See [Princeton PHY 511, Week 5, Lecture 10](https://bernevig.lab.princeton.edu/teaching/phy511-week05.pdf#page=15),
+Eqs. (2), (9)–(12).
 
-The same module uses sigma-fiber reindexing to prove
-`Ξ = ∑_N exp (β μ N) Z_N` and `∑_N p_N = 1`.
 `Common/Thermal/CanonicalGrandCanonicalCompatibility.lean` uses this scalar
 data to prove the completed-Fock bounded-operator identity
 `P_N ρ_GC P_N = p_N ρ_{N,full}`, where `ρ_{N,full}` is the existing
@@ -102,8 +106,10 @@ infinite sums.
 The **bounded-observable** grand-canonical expectation decomposes into a weighted sum over
 canonical particle-number sectors, including empty sectors. This mixture satisfies the
 completed fermionic Wick pairing theorem; an individual sharp-`N` state need not.
-The first particle-number moment is identified under explicit integrability hypotheses,
-without applying a bounded-observable result to an unbounded number operator.
+The common particle-number moment theorem requires explicit integrability, not a
+bounded-observable result for an unbounded number operator. For free fermions this
+condition follows from Gibbs summability: Mathlib's `summable_finsetProd_of_summable_norm`
+applied to twice each mode weight gives a summable majorant with factor `2^N ≥ N`.
 
 Trace-norm convergence of the sector mixture, sector-probability conservation
 under specified open-system dynamics, and relative-entropy/thermalization results
@@ -169,33 +175,33 @@ and does not constitute a fixed-number canonical state.
 `grandCanonicalTimedFieldPairContraction ε β μ` uses the generic finite Gibbs functional
 at effective dispersion `ε - μ` with physical imaginary-time fields at `ε`. Existing
 diagrammatic consumers explicitly choose `μ = 0` at these endpoints.
-The finite `Fermionic.grandCanonicalFreeGreenFunction ε β μ` instead uses the generic
-`Common.finiteGibbsExpectation` at `Common.grandCanonicalEnergy ε μ`;
-its imaginary-time field evolution uses physical energies `ε`, while its
-Fermi–Dirac factors depend on `ε - μ`.
+In `Fermionic.grandCanonicalFreeGreenFunction ε β μ`, **grand-canonical** describes the
+state, not the generator of imaginary-time translations. The free propagator is
+`G₀ᴴ(Δτ) = exp(−μ Δτ) G₀ᴷ(Δτ)`, where `K = H − μN` and `Δτ = τ − τ′`.
+For `−β < Δτ < 0`, antiperiodicity of `G₀ᴷ` means that
+`G₀ᴴ(Δτ + β) = −exp(−βμ) G₀ᴴ(Δτ)`. The two factors cancel in a neutral
+bubble, not in a single charged line. See [Sasagawa and Tanaka, Eqs. (4), (14)–(15)
+and (25)](https://arxiv.org/pdf/1105.1423#page=3), translated to `τ = it`.
 The one-body endpoint `finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization`
 instead takes explicit `μ` and evaluates the generic eigenbasis Gibbs state at
-`Common.grandCanonicalEnergy ε μ`. Its finite mean-energy consumer passes `μ = 0`
-explicitly. The binary-entropy endpoint likewise uses the generic finite Gibbs state
-at explicit chemical potential. Generic coordinate weights are `Common.boltzmannWeight`, while the physical full-Fock
-partition is `Common.grandCanonicalPartitionFunction ε β μ`. The finite fermionic
-product theorem accepts explicit `μ`. Finite density-state expectations use the
-generic pure-point Gibbs state; complex Boltzmann coordinates are a distinct
-proof/perturbation construction.
+`Common.grandCanonicalEnergy ε μ`. The full-Fock partition function is
+`Common.grandCanonicalPartitionFunction ε β μ`; the finite fermionic product theorem
+also accepts explicit `μ`.
 
-`Fermionic.Thermal.FreeEntropy` uses the full-occupation grand-canonical one-body
-expectation, not a sharp-number canonical expectation, to derive finite mean-energy
-and one-mode occupations. The binary-entropy formula specializes the generic
-pure-point Gibbs entropy identity. These are thermodynamic
-consequences of the same density state, not a separate probability-state construction.
+`Fermionic.Thermal.FreeEntropy` evaluates the occupation probabilities directly
+from the diagonal contractions `⟨cᵢ† cᵢ⟩`. The mean-energy lemma uses `μ = 0` for
+its supplied dispersion; the grand-canonical entropy theorem applies it to
+`ξᵢ = εᵢ − μ` to obtain `⟨H − μN⟩`. The binary-entropy formula specializes the
+generic pure-point Gibbs entropy identity on the full occupation space, not a
+fixed-number sector.
 
 `Fermionic.Thermal.BoltzmannSummability` owns the **arbitrary-mode** fermionic theorem
-that one-particle Gibbs summability at the effective dispersion `ε - μ` implies
+that one-particle Gibbs summability at the effective dispersion `ε - μ` is equivalent to
 summability over **all** occupation configurations at explicit `μ`. It also proves the
 infinite-product partition formula `Ξ(β, μ) = ∏' i (1 + exp (-β(ε i - μ)))`.
 Neither theorem assumes `[Fintype Mode]`; the finite real product formula in the same module
 is obtained directly by `tprod_fintype` and finite Gibbs summability. In infinite systems where the one-particle weights are not
-summable, the normal full-Fock Gibbs density is not constructed by these results; a
+summable, restriction to singleton occupations rules out a normal full-Fock Gibbs density; a
 separate algebraic KMS/quasifree treatment may be required.
 
 The completed CAR algebra identifies each bounded occupation projection
@@ -302,8 +308,8 @@ type alone therefore cannot justify omitting occupation-space summability
 hypotheses.
 
 The fixed-`N` canonical and explicit-`μ` grand-canonical state constructions are
-available. The finite-mode **bosonic coefficientwise formal** quartic Dyson
-linked-cluster theorem already accepts `μ` under `0 < β * (ε i - μ)`.
+available. The finite-mode **bosonic coefficientwise formal** Dyson linked-cluster theorem
+allows label-dependent even vertex widths and arbitrary real `μ` under `0 < β * (ε i - μ)`.
 It does not establish an analytic interacting partition function. Sharp-sector
 dynamical/KMS questions, interacting convergence, and infinite-volume limits
 remain separate targets.
@@ -334,16 +340,18 @@ odd-tail sign proof remain in the representation-specific consumers.
 `Common/Thermal/BlochDeDominicis/ExpectationRecursion.lean` also owns
 `indexedPeel_sum_eq_firstPair`: it distributes the scalar KMS ratio through a finite indexed
 peel, reindexes each erased tail, and replaces bare exchange coefficients by normalized
-contractions. Both completed fermionic and free bosonic first-pair adapters use this same
-sum conversion; their exchange/KMS and analytic conditions remain representation-specific.
+contractions at the actual tail positions. This is the step from Eqs. (2) to (3) in
+[Gaudin (1960), pp. 90–91](https://doi.org/10.1016/0029-5582(60)90285-6). The finite Gibbs,
+completed fermionic and free bosonic adapters share the conversion; exchange/KMS and analytic
+conditions remain representation-specific.
 
 `Common/Thermal/BlochDeDominicis/NormalizedTwoPointTrace.lean` applies the general trace peel
 theorem to a singleton coefficient-paired tail. Its
 `normalizedTsumTrace_comp_eq_div_of_qCommutator` accepts an arbitrary configuration type;
-finite types are included without a countability assumption. Partition-diagonal summability,
-rotated double-series summability, and nonzero partition and exchange denominators remain explicit.
-The singleton peel's diagonal summability follows by multiplying the partition diagonal series
-by the exchange coefficient.
+finite types are included without a countability assumption. Summability of the rotated
+double series gives both ordered diagonals by Fubini and KMS rotation. Their difference
+gives the peel series directly, without a separate partition-diagonal assumption.
+Nonzero partition and exchange denominators remain explicit.
 
 The finite Gibbs two-point theorem supplies automatic finite summability and the canonical
 density-state trace bridge. `Bosonic/Thermal/BlochDeDominicis/FreeFirstPair.lean` uses ladder KMS

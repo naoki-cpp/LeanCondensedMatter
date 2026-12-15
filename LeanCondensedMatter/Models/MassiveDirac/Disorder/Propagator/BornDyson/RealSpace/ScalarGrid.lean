@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
+import LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule
 
 set_option linter.style.header false
 
@@ -26,37 +25,6 @@ noncomputable section
 open QuantumTheory.Transport
 open PolarRadialKernels
 
-/-- Midpoint of cell `index` in the `count`-cell partition of `[0, pMax]`.
-For zero cells the grid is empty; no evaluation of a point is required. -/
-def finiteCutoffBornRadialMidpoint (pMax : ℝ) (count index : ℕ) : ℝ :=
-  (pMax / (count : ℝ)) * ((index : ℝ) + 1 / 2)
-
-/-- Every sampled midpoint lies strictly inside a positive cutoff interval. -/
-theorem finiteCutoffBornRadialMidpoint_mem_Ioo
-    (pMax : ℝ) (count index : ℕ) (hpMax : 0 < pMax)
-    (hindex : index < count) :
-    0 < finiteCutoffBornRadialMidpoint pMax count index ∧
-      finiteCutoffBornRadialMidpoint pMax count index < pMax := by
-  have hcountNat : 0 < count := Nat.zero_lt_of_lt hindex
-  have hcount : (0 : ℝ) < (count : ℝ) := by exact_mod_cast hcountNat
-  have hindexReal : (index : ℝ) + 1 / 2 < (count : ℝ) := by
-    have hsucc : index + 1 ≤ count := Nat.succ_le_of_lt hindex
-    have hsuccReal : (index : ℝ) + 1 ≤ (count : ℝ) := by
-      exact_mod_cast hsucc
-    linarith
-  have hstep : 0 < pMax / (count : ℝ) := div_pos hpMax hcount
-  have hwidth : (pMax / (count : ℝ)) * (count : ℝ) = pMax := by
-    field_simp [ne_of_gt hcount]
-  constructor
-  · unfold finiteCutoffBornRadialMidpoint
-    exact mul_pos hstep (by positivity)
-  · unfold finiteCutoffBornRadialMidpoint
-    calc
-      (pMax / (count : ℝ)) * ((index : ℝ) + 1 / 2) <
-          (pMax / (count : ℝ)) * (count : ℝ) :=
-        mul_lt_mul_of_pos_left hindexReal hstep
-      _ = pMax := hwidth
-
 /-- The *same* physical scalar Green integrand used in the interval integral:
 the complex Born-Dyson denominator uses its own fixed `pMax` cutoff. -/
 def finiteCutoffBornDysonRadialScalarGridKernel
@@ -67,30 +35,19 @@ def finiteCutoffBornDysonRadialScalarGridKernel
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
     polarFourierZerothAngularKernel (p * radius / hbar)
 
-/-- Exactly the regulated scalar Green-generator integrand, before integration. -/
-theorem finiteCutoffBornDysonRadialScalarGridKernel_eq
-    (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) :
-    finiteCutoffBornDysonRadialScalarGridKernel
-      side v m probeEnergy broadening disorderStrength hbar pMax radius p =
-      (p : ℂ) *
-        (finiteCutoffContinuumBornDysonDenominator
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
-        polarFourierZerothAngularKernel (p * radius / hbar) := rfl
-
 /-- A finite `count`-point quadrature for the actual cutoff-regulated radial
 scalar Green generator, including the physical `d²p/(2πℏ)²` normalization.
-The Born cutoff, radial upper bound, and grid endpoints are all `pMax`. -/
+The Born cutoff and radial upper bound are both `pMax`; neither endpoint is sampled. -/
 def finiteCutoffBornDysonRadialScalarMidpointGrid
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
     (count : ℕ) : ℂ :=
   ((momentumMeasurePrefactor hbar : ℝ) : ℂ) *
     ((pMax / (count : ℝ) : ℝ) : ℂ) *
-      (Finset.range count).sum (fun index =>
+      ∑ index : Fin count,
         finiteCutoffBornDysonRadialScalarGridKernel
           side v m probeEnergy broadening disorderStrength hbar pMax radius
-          (finiteCutoffBornRadialMidpoint pMax count index))
+          (MidpointRule.node 0 pMax index)
 
 /-- No sample points means that the numerical finite-grid value is zero. -/
 @[simp] theorem finiteCutoffBornDysonRadialScalarMidpointGrid_zero_count

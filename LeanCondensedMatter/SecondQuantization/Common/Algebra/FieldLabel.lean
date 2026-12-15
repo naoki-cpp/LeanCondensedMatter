@@ -47,7 +47,7 @@ variable {Config : Type*}
 
 namespace FieldLabel
 
-/-- The signed free-energy shift carried by a ladder field. -/
+/-- The signed energy shift of a ladder field under the free Hamiltonian. -/
 @[simp]
 def energyShift (ε : Mode → ℝ) : FieldLabel Mode → ℝ
   | .creation i => ε i

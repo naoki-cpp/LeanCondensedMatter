@@ -1,6 +1,6 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.PeakFunction
 import Mathlib.Tactic.FieldSimp
@@ -34,14 +34,13 @@ def fermiDiracDerivativeProfile (x : ℝ) : ℝ :=
 
 /-- Energy differentiation gives the scaled thermal weight. -/
 theorem hasDerivAt_fermiDiracOccupation (β ξ : ℝ) :
-    HasDerivAt (fermiDiracOccupation (fun x : ℝ => x) β)
+    HasDerivAt (Common.thermalOccupation .fermion (fun x : ℝ => x) β)
       (-(β * fermiDiracDerivativeProfile (β * ξ))) ξ := by
-  have hlin : HasDerivAt (fun x : ℝ => β * x) β ξ := by
-    simpa only [id, mul_one] using (hasDerivAt_id ξ).const_mul β
-  have hexp := (Real.hasDerivAt_exp (β * ξ)).comp ξ hlin
-  have h := (hexp.add_const 1).inv (show Real.exp (β * ξ) + 1 ≠ 0 by positivity)
-  change HasDerivAt (fermiDiracOccupation (fun x : ℝ => x) β)
-    (-(Real.exp (β * ξ) * β) / (Real.exp (β * ξ) + 1) ^ 2) ξ at h
+  have h := Common.hasDerivAt_thermalOccupation .fermion β ξ
+    (by simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+      sub_neg_eq_add]; positivity)
+  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
+    sub_neg_eq_add] at h
   convert h using 1
   unfold fermiDiracDerivativeProfile
   ring
@@ -51,32 +50,17 @@ theorem fermiDiracDerivativeProfile_nonneg (x : ℝ) :
   unfold fermiDiracDerivativeProfile
   positivity
 
-/-- The derivative profile has unit mass, by exponential substitution and
-the elementary antiderivative of `(1+y)⁻²` on the positive half-line. -/
+/-- The substitution `y = exp x + 1` gives the unit-mass integral of `y⁻²` on `(1, ∞)`. -/
 theorem integral_fermiDiracDerivativeProfile :
     (∫ x : ℝ, fermiDiracDerivativeProfile x) = 1 := by
-  let g (y : ℝ) := -((y + 1)⁻¹)
-  let k (y : ℝ) := ((y + 1) ^ 2)⁻¹
-  have hd (y : ℝ) (hy : y ∈ Set.Ici (0 : ℝ)) : HasDerivAt g (k y) y := by
-    have hne : y + 1 ≠ 0 := by
-      have hy' : 0 ≤ y := hy
-      positivity
-    have h := (((hasDerivAt_id y).add_const 1).inv hne).neg
-    change HasDerivAt g (-(-1 / (y + 1) ^ 2)) y at h
-    simpa only [k, neg_div, neg_neg, one_div] using h
-  have ht : Tendsto g atTop (𝓝 0) := by
-    have h := (tendsto_inv_atTop_zero.comp
-      (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_id)).neg
-    simpa only [Function.comp_apply, id, g, neg_zero] using h
-  have hi := integral_Ioi_of_hasDerivAt_of_nonneg' hd
-    (fun y _ => by unfold k; positivity) ht
-  have hmass : (∫ y in Set.Ioi (0 : ℝ), k y) = 1 := by
-    simpa [g] using hi
-  calc
-    _ = ∫ x : ℝ, Real.exp x • k (Real.exp x) := by
-      rfl
-    _ = ∫ y in Set.Ioi (0 : ℝ), k y := integral_comp_exp k
-    _ = 1 := hmass
+  have shift := (measurePreserving_add_right volume (1 : ℝ)).setIntegral_preimage_emb
+    (Homeomorph.addRight (1 : ℝ)).measurableEmbedding (fun y => (y ^ 2)⁻¹) (Set.Ioi 1)
+  rw [Set.preimage_add_const_Ioi, sub_self] at shift
+  refine (integral_comp_exp (fun y => ((y + 1) ^ 2)⁻¹)).trans (shift.trans ?_)
+  have h := integral_Ioi_rpow_of_lt (a := ((-2 : ℤ) : ℝ)) (by norm_num) zero_lt_one
+  simp only [Real.rpow_intCast, zpow_neg] at h
+  norm_num at h
+  exact h
 
 private theorem fermiDiracDerivativeProfile_neg (x : ℝ) :
     fermiDiracDerivativeProfile (-x) = fermiDiracDerivativeProfile x := by
@@ -88,23 +72,6 @@ private theorem fermiDiracDerivativeProfile_neg (x : ℝ) :
   field_simp [hx.ne', hs, hi]
   ring
 
-private theorem fermiDiracDerivativeProfile_le_exp_neg_norm (x : ℝ) :
-    fermiDiracDerivativeProfile x ≤ Real.exp (-‖x‖) := by
-  have hpos (y : ℝ) : fermiDiracDerivativeProfile y ≤ Real.exp (-y) := by
-    rw [fermiDiracDerivativeProfile, Real.exp_neg]
-    have hy := Real.exp_pos y
-    calc
-      _ ≤ Real.exp y / (Real.exp y) ^ 2 := by
-        apply div_le_div_of_nonneg_left hy.le (by positivity)
-        exact pow_le_pow_left₀ hy.le (by linarith) 2
-      _ = _ := by field_simp [hy.ne']
-  rw [Real.norm_eq_abs]
-  rcases le_total 0 x with hx | hx
-  · rw [abs_of_nonneg hx]
-    exact hpos x
-  · rw [abs_of_nonpos hx, ← fermiDiracDerivativeProfile_neg x]
-    exact hpos (-x)
-
 private theorem fermiDiracDerivativeProfile_decay :
     Tendsto (fun x : ℝ => ‖x‖ * fermiDiracDerivativeProfile x)
       (cobounded ℝ) (𝓝 0) := by
@@ -113,10 +80,15 @@ private theorem fermiDiracDerivativeProfile_decay :
     simpa only [pow_one, Function.comp_def] using
       (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
         (tendsto_norm_cobounded_atTop (E := ℝ))
-  exact squeeze_zero
+  refine squeeze_zero
     (fun x => mul_nonneg (norm_nonneg x) (fermiDiracDerivativeProfile_nonneg x))
-    (fun x => mul_le_mul_of_nonneg_left
-      (fermiDiracDerivativeProfile_le_exp_neg_norm x) (norm_nonneg x)) ht
+    (fun x => mul_le_mul_of_nonneg_left ?_ (norm_nonneg x)) ht
+  have heven : fermiDiracDerivativeProfile ‖x‖ = fermiDiracDerivativeProfile x := by
+    rw [Real.norm_eq_abs]
+    rcases abs_choice x with h | h <;> simp only [h, fermiDiracDerivativeProfile_neg]
+  rw [← heven, fermiDiracDerivativeProfile, Real.exp_neg]
+  field_simp
+  exact pow_le_pow_left₀ (Real.exp_pos _).le (le_add_of_nonneg_right zero_le_one) 2
 
 /-- At fixed chemical potential the negative derivative of the Fermi occupation
 localizes at that energy as inverse temperature tends to infinity.
@@ -127,7 +99,7 @@ theorem tendsto_integral_neg_deriv_fermiDiracOccupation_smul
     (μ : ℝ) (kernel : ℝ → E) (hk : Integrable kernel)
     (hc : ContinuousAt kernel μ) :
     Tendsto (fun β : ℝ => ∫ energy : ℝ,
-      (-deriv (fermiDiracOccupation (fun x : ℝ => x) β) (energy - μ)) • kernel energy)
+      (-deriv (Common.thermalOccupation .fermion (fun x : ℝ => x) β) (energy - μ)) • kernel energy)
       atTop (𝓝 (kernel μ)) := by
   have h := tendsto_integral_comp_smul_smul_of_integrable'
     (φ := fermiDiracDerivativeProfile) fermiDiracDerivativeProfile_nonneg

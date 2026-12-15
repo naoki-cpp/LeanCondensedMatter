@@ -26,14 +26,7 @@ theorem mul_sum_inv_smul_eq_one_of_diagonal_action
     (haction : ∀ i, S * P i = d i • P i)
     (hne : ∀ i, d i ≠ 0) :
     S * (∑ i, (d i)⁻¹ • P i) = 1 := by
-  calc
-    S * (∑ i, (d i)⁻¹ • P i) = ∑ i, P i := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [mul_smul_comm, haction i, smul_smul]
-      simp [hne i]
-    _ = 1 := hcomplete
+  simpa only [Finset.mul_sum, mul_smul_comm, haction, inv_smul_smul₀ (hne _)] using hcomplete
 
 /-- Squaring a finite linear combination of orthogonal idempotents squares its coefficients. -/
 theorem sum_smul_sq_of_orthogonalIdempotents
@@ -53,10 +46,8 @@ theorem resolvent_eq_sum_inv_smul_of_diagonal_action
     (z : K) (hz : z ∉ spectrum K a) (hne : ∀ i, z - d i ≠ 0) :
     resolvent a z = ∑ i, (z - d i)⁻¹ • P i := by
   have hres : z ∈ resolventSet K a := spectrum.notMem_iff.mp hz
-  have hleft : resolvent a z * (algebraMap K A z - a) = 1 := by
-    rw [spectrum.resolvent_eq hres]
-    exact hres.val_inv_mul
-  apply left_inv_eq_right_inv hleft
+  rw [spectrum.resolvent_eq hres]
+  apply left_inv_eq_right_inv hres.val_inv_mul
   apply mul_sum_inv_smul_eq_one_of_diagonal_action
     (algebraMap K A z - a) P (fun i => z - d i) hcomplete
   · intro i

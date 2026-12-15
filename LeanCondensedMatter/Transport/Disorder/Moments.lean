@@ -77,27 +77,20 @@ theorem secondMoment_dissipative
   rw [hinner, mul_left_comm]
   exact mul_nonpos_of_nonneg_of_nonpos (ensemble.probability_nonneg ω) (hkernel (V ψ))
 
-/-- If every impurity potential is scalar, `Vω = uω I`, the second-moment map is scalar
-multiplication by `E[uω²]`. -/
-theorem secondMoment_eq_scalarSecondMomentStrength_smul
+/-- For scalar impurities the entire second-moment map is `E[uω²] • id`.
+The coefficient is a raw second moment; the amplitudes need not be centered. -/
+theorem secondMoment_eq_scalarSecondMomentStrength_smul_id
     (amplitude : Ω → ℝ)
-    (hscalar : ∀ ω,
-      (ensemble.impurityPotential ω).1 =
-        (amplitude ω : ℂ) • (1 : H →L[ℂ] H))
-    (kernel : H →L[ℂ] H) :
-    ensemble.secondMoment kernel =
-      ensemble.scalarSecondMomentStrength amplitude • kernel := by
-  rw [ensemble.secondMoment_eq_average]
-  unfold scalarSecondMomentStrength
-  simp only [hscalar]
-  rw [show (fun ω => ((amplitude ω : ℂ) • (1 : H →L[ℂ] H)) * kernel *
-      ((amplitude ω : ℂ) • (1 : H →L[ℂ] H))) =
-      (fun ω => (amplitude ω : ℂ) ^ 2 • kernel) by
-    funext ω
-    simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one, smul_smul, pow_two]]
-  exact (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
-    ((LinearMap.lsmul ℂ (H →L[ℂ] H)).flip kernel)
-    (fun ω => (amplitude ω : ℂ) ^ 2)).symm
+    (hscalar : ∀ ω, (ensemble.impurityPotential ω).1 =
+      (amplitude ω : ℂ) • (1 : H →L[ℂ] H)) :
+    ensemble.secondMoment =
+      ensemble.scalarSecondMomentStrength amplitude • ContinuousLinearMap.id ℂ (H →L[ℂ] H) := by
+  apply ContinuousLinearMap.ext
+  intro kernel
+  rw [ensemble.secondMoment_eq_average, smul_apply, ContinuousLinearMap.id_apply]
+  simp only [hscalar, smul_mul_assoc, mul_smul_comm, one_mul, mul_one, smul_smul,
+    scalarSecondMomentStrength, average, LinearMap.finiteWeightedAverage,
+    LinearMap.finiteWeightedSum_apply, smul_eq_mul, pow_two, Finset.sum_smul]
 
 /-- The second-moment map preserves adjoints because every impurity potential is
 self-adjoint and every ensemble weight is real. -/
@@ -134,14 +127,11 @@ theorem mul_secondMoment_of_commutes
     (hcommute : ∀ ω, Commute (ensemble.impurityPotential ω).1 left) :
     left * ensemble.secondMoment kernel =
       ensemble.secondMoment (left * kernel) := by
-  rw [ensemble.secondMoment_eq_average, ensemble.secondMoment_eq_average]
-  let v := fun ω => (ensemble.impurityPotential ω).1
-  calc
-    _ = ensemble.average (fun ω => left * (v ω * kernel * v ω)) :=
-      LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
-        (LinearMap.mul ℂ (H →L[ℂ] H) left) (fun ω => v ω * kernel * v ω)
-    _ = _ := congrArg ensemble.average (funext fun ω => by
-      simpa only [mul_assoc] using congrArg (fun a => a * kernel * v ω) (hcommute ω).eq.symm)
+  apply star_injective
+  rw [star_mul, ← secondMoment_star, ← secondMoment_star, star_mul]
+  apply ensemble.secondMoment_mul_of_commutes
+  intro ω
+  simpa only [(ensemble.impurityPotential ω).2.star_eq] using (hcommute ω).star_star
 
 /-- Exact centered-disorder property `E[Vω] = 0`. The second moment is computed canonically and is
 not stored as additional data. -/

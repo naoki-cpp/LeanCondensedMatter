@@ -63,7 +63,7 @@ noncomputable def dysonThermalAmplitude
     (d : VertexDiagram (fun q => Fin (width q)) S) (t : ℝ) : ℂ :=
   Common.vertexDysonAmplitude g (Common.vertexTimeFactor ε legs)
     .boson (fun q l (_ : ℝ) => legs q l)
-    (freeThermalPairValue (fun i => ε i - μ) β) d t
+    (Common.freeThermalPairValue .boson (fun i => ε i - μ) β) d t
 
 end
 
@@ -104,7 +104,7 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
             (fun i => (q i : Label)) t *
           ∑ p : PairingOn (Lex (Σ i : Fin n, Fin (width (q i : Label)))),
             p.evaluation (p.weight .boson)
-              (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+              (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β
                 (legs (q (ofLex a).1 : Label) (ofLex a).2)
                 (legs (q (ofLex b).1 : Label) (ofLex b).2)) := by
   letI := Fintype.ofFinite Mode
@@ -167,7 +167,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dyso
           Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g q t *
             ∑ p : PairingOn (Lex (Σ i : Fin S.card, Fin (width (q i)))),
               p.evaluation (p.weight .boson)
-                (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+                (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β
                   (legs (q (ofLex a).1) (ofLex a).2)
                   (legs (q (ofLex b).1) (ofLex b).2)) := by
     rw [← Equiv.sum_comp e]
@@ -176,7 +176,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dyso
         (fun i => (q i : Label)) t *
         ∑ p : PairingOn (Lex (Σ i : Fin S.card, Fin (width (q i : Label)))),
           p.evaluation (p.weight .boson)
-            (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+            (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β
               (legs (q (ofLex a).1 : Label) (ofLex a).2)
               (legs (q (ofLex b).1 : Label) (ofLex b).2))
     exact grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluation
@@ -191,7 +191,7 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_fieldInteraction_eq_sum_dyso
   apply Finset.sum_congr rfl
   intro pairing _
   let P : ℂ := pairing.evaluation (pairing.weight .boson)
-    (fun a b => freeThermalPairValue (fun i => ε i - μ) β
+    (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β
       (legs (q (ofLex a).1) (ofLex a).2)
       (legs (q (ofLex b).1) (ofLex b).2))
   let I := intervalIntegral.orderedSimplexIntegral S.card t

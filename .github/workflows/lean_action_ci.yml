@@ -51,6 +51,8 @@ jobs:
               - 'scripts/test_module_import_costs.py'
               - 'scripts/architecture/*.json'
               - 'docs-site/**'
+              - 'docs/roadmap.md'
+              - 'scripts/render-roadmap.mjs'
               - '.github/workflows/lean_action_ci.yml'
             lean:
               - 'LeanCondensedMatter.lean'

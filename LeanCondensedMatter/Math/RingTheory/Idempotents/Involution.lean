@@ -2,7 +2,6 @@ module
 
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Module
 public import Mathlib.RingTheory.Idempotents
 public import Mathlib.Algebra.Algebra.Basic
 
@@ -37,19 +36,14 @@ section Projectors
 
 variable {K A : Type*} [Field K] [Ring A] [Algebra K A]
 
-/-- An involution acts on the signed projector numerator by its sign. -/
-private theorem involution_mul_one_add (Q : A) (hQ : Q * Q = 1)
-    (s : K) (hs : s ^ 2 = 1) :
-    Q * ((1 : A) + s • Q) =
-      s • ((1 : A) + s • Q) := by
-  rw [mul_add, mul_one, mul_smul_comm, hQ]
-  rw [smul_add, smul_smul]
-  rw [show s * s = 1 by simpa [pow_two] using hs, one_smul]
-  module
+private theorem involution_mul_half_sum (Q : A) (hQ : Q * Q = 1) :
+    Q * ((1 / 2 : K) • ((1 : A) + Q)) = (1 / 2 : K) • ((1 : A) + Q) := by
+  rw [mul_smul_comm, mul_add, mul_one, hQ, add_comm Q 1]
 
-/-- The signed projector of a quadratic algebra element is an eigenprojector even
-after adding a scalar shift. This requires only `H² = E² I`, `E ≠ 0`, and `s² = 1`. -/
-theorem quadratic_shift_mul_projector [CharZero K]
+/-- A scalar shift acts on the signed half-sum by `ε + s E`.
+In characteristic two the half-sum is zero by total division; its interpretation
+as part of a resolution of the identity requires `2 ≠ 0`. -/
+theorem quadratic_shift_mul_signed_half_sum
     (H : A) (E ε s : K) (hE : E ≠ 0)
     (hquad : H * H = E ^ 2 • (1 : A))
     (hs : s ^ 2 = 1) :
@@ -57,19 +51,15 @@ theorem quadratic_shift_mul_projector [CharZero K]
         ((1 / 2 : K) • ((1 : A) + (s / E) • H)) =
       (ε + s * E) •
         ((1 / 2 : K) • ((1 : A) + (s / E) • H)) := by
-  let Q : A := E⁻¹ • H
-  have hQ : Q * Q = 1 := by
-    simpa only [Q, one_div] using
-      signed_normalization_mul_self H E 1 hE hquad (by simp)
-  have hH : H = E • Q := (smul_inv_smul₀ hE H).symm
-  have hP :
-      ((1 / 2 : K) • ((1 : A) + (s / E) • H)) =
-        (1 / 2 : K) • ((1 : A) + s • Q) := by
-    simp [Q, div_eq_mul_inv, smul_smul]
-  rw [hP, hH]
-  rw [add_mul, smul_mul_assoc, one_mul, smul_mul_assoc, mul_smul_comm,
-    involution_mul_one_add Q hQ s hs]
-  module
+  let Q := (s / E) • H
+  have hQ : Q * Q = 1 := signed_normalization_mul_self H E s hE hquad hs
+  have hH : H = (s * E) • Q := by
+    unfold Q
+    rw [smul_smul, mul_assoc, mul_div_cancel₀ _ hE, ← sq, hs, one_smul]
+  change (ε • (1 : A) + H) * ((1 / 2 : K) • ((1 : A) + Q)) =
+    (ε + s * E) • ((1 / 2 : K) • ((1 : A) + Q))
+  rw [add_mul, smul_mul_assoc, one_mul, hH, smul_mul_assoc,
+    involution_mul_half_sum Q hQ, ← add_smul]
 
 variable [NeZero (2 : K)]
 
@@ -79,13 +69,8 @@ private theorem half_add_half_eq_one : (1 / 2 : K) + 1 / 2 = 1 := by
 /-- The half-sum of an involution and the identity is idempotent. -/
 theorem involution_half_sum_isIdempotent (Q : A) (hQ : Q * Q = 1) :
     IsIdempotentElem ((1 / 2 : K) • ((1 : A) + Q)) := by
-  let P : A := (1 / 2 : K) • ((1 : A) + Q)
-  have hQP : Q * P = P := by
-    change Q * ((1 / 2 : K) • ((1 : A) + Q)) = (1 / 2 : K) • ((1 : A) + Q)
-    rw [mul_smul_comm, mul_add, mul_one, hQ, add_comm Q 1]
-  change ((1 / 2 : K) • ((1 : A) + Q)) * P = P
-  rw [smul_mul_assoc, add_mul, one_mul, hQP, smul_add, ← add_smul,
-    half_add_half_eq_one, one_smul]
+  rw [IsIdempotentElem, smul_mul_assoc, add_mul, one_mul,
+    involution_mul_half_sum Q hQ, smul_add, ← add_smul, half_add_half_eq_one, one_smul]
 
 /-- The complementary half-sums resolve the identity for any algebra element. -/
 theorem half_sum_add_neg (Q : A) :
@@ -108,7 +93,8 @@ theorem involution_half_sums_completeOrthogonalIdempotents
       1 - (1 / 2 : K) • ((1 : A) + Q i) :=
     eq_sub_of_add_eq' (by rw [hopp i j hij]; exact half_sum_add_neg (K := K) (Q i))
   change ((1 / 2 : K) • ((1 : A) + Q i)) * ((1 / 2 : K) • ((1 : A) + Q j)) = 0
-  rw [hj, mul_sub, mul_one, hi.eq, sub_self]
+  rw [hj]
+  exact hi.mul_one_sub_self
 
 end Projectors
 

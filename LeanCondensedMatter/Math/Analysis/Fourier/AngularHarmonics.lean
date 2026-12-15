@@ -2,6 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -61,45 +62,37 @@ theorem eval_map {E F : Type*} [AddCommMonoid E] [Module ℂ E] [AddCommMonoid F
     (coefficients.map f).eval θ = f (coefficients.eval θ) := by
   simp [map, eval]
 
+/-- Bilinear angular projection for the Cartesian `xy` response under a planar
+rotation. The constant angular coefficient is the antisymmetric part of the
+radial rank-two trace tensor, not its `xy` entry alone. -/
+def rotatedTensorXY
+    (tensor : Fin 2 → Fin 2 → ℂ) : AngularHarmonicCoefficients ℂ :=
+  { constant := (tensor 0 1 - tensor 1 0) / 2
+    firstCosine := 0
+    firstSine := 0
+    secondCosine := (tensor 0 1 + tensor 1 0) / 2
+    secondMixed := tensor 0 0 - tensor 1 1 }
+
+/-- A rotated `xy` rank-two tensor contains only the constant and second
+angular harmonics. Its angular average projects onto the antisymmetric
+`xy-yx` sector. -/
+theorem eval_rotatedTensorXY
+    (tensor : Fin 2 → Fin 2 → ℂ) (angle : ℝ) :
+    (rotatedTensorXY tensor).eval angle =
+      (((Real.cos angle : ℝ) : ℂ) ^ 2) * tensor 0 1 -
+        (((Real.sin angle : ℝ) : ℂ) ^ 2) * tensor 1 0 +
+        (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
+          (tensor 0 0 - tensor 1 1) := by
+  have htrig :
+      (((Real.sin angle : ℝ) : ℂ) ^ 2) +
+        (((Real.cos angle : ℝ) : ℂ) ^ 2) = 1 := by
+    exact_mod_cast Real.sin_sq_add_cos_sq angle
+  simp only [rotatedTensorXY,
+    AngularHarmonicCoefficients.eval, smul_eq_mul, mul_zero,
+    add_zero]
+  linear_combination -((tensor 0 1 - tensor 1 0) / 2) * htrig
+
 end AngularHarmonicCoefficients
-
-/-- Full-angle integral of the complexified first cosine harmonic. -/
-private theorem integral_complex_cos_zero_two_pi :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), ((Real.cos θ : ℝ) : ℂ)) = 0 := by
-  simpa using
-    (@intervalIntegral.integral_ofReal (0 : ℝ) (2 * Real.pi) volume Real.cos)
-
-/-- Full-angle integral of the complexified first sine harmonic. -/
-private theorem integral_complex_sin_zero_two_pi :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), ((Real.sin θ : ℝ) : ℂ)) = 0 := by
-  simpa using
-    (@intervalIntegral.integral_ofReal (0 : ℝ) (2 * Real.pi) volume Real.sin)
-
-/-- The complexified second cosine harmonic integrates to zero over a full polar angle. -/
-private theorem integral_complex_cos_sq_sub_sin_sq_zero_two_pi :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      ((Real.cos θ : ℂ) ^ 2) - ((Real.sin θ : ℂ) ^ 2)) = 0 := by
-  have hreal :
-      (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), Real.cos θ ^ 2 - Real.sin θ ^ 2) = 0 := by
-    rw [integral_cos_sq_sub_sin_sq]
-    simp
-  simpa only [Complex.ofReal_zero, Complex.ofReal_sub, Complex.ofReal_pow] using
-    (@intervalIntegral.integral_ofReal (0 : ℝ) (2 * Real.pi) volume
-      (fun θ : ℝ => Real.cos θ ^ 2 - Real.sin θ ^ 2)).trans
-        (congrArg (fun x : ℝ => (x : ℂ)) hreal)
-
-/-- The complexified mixed second harmonic integrates to zero over a full polar angle. -/
-private theorem integral_complex_cos_mul_sin_zero_two_pi :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      ((Real.cos θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ)) = 0 := by
-  have hreal :
-      (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), Real.sin θ * Real.cos θ) = 0 := by
-    simpa using
-      (integral_sin_pow_mul_cos_pow_odd (a := (0 : ℝ)) (b := 2 * Real.pi) 1 0)
-  simpa only [Complex.ofReal_zero, Complex.ofReal_mul, mul_comm] using
-    (@intervalIntegral.integral_ofReal (0 : ℝ) (2 * Real.pi) volume
-      (fun θ : ℝ => Real.sin θ * Real.cos θ)).trans
-        (congrArg (fun x : ℝ => (x : ℂ)) hreal)
 
 /-- Ordinary full-angle integration of the canonical constant/first/second harmonic decomposition.
 All nonconstant channels vanish. -/
@@ -112,16 +105,9 @@ theorem AngularHarmonicCoefficients.integral_eval
   repeat' rw [intervalIntegral.integral_add
     (by apply Continuous.intervalIntegrable; fun_prop)
     (by apply Continuous.intervalIntegrable; fun_prop)]
-  rw [
-    intervalIntegral.integral_smul_const,
-    intervalIntegral.integral_smul_const,
-    intervalIntegral.integral_smul_const,
-    intervalIntegral.integral_smul_const,
-    integral_complex_cos_zero_two_pi,
-    integral_complex_sin_zero_two_pi,
-    integral_complex_cos_sq_sub_sin_sq_zero_two_pi,
-    integral_complex_cos_mul_sin_zero_two_pi]
-  simp
+  simp only [intervalIntegral.integral_smul_const, ← Complex.ofReal_pow, ← Complex.ofReal_sub,
+    ← Complex.ofReal_mul, intervalIntegral.integral_ofReal]
+  simp [integral_cos_sq_sub_sin_sq, mul_comm (Real.cos _) (Real.sin _)]
 
 /-- Full angular projection inside an arbitrary weighted radial interval integral.
 Only the constant harmonic survives, with no assumptions on the radial weight or
@@ -150,24 +136,11 @@ theorem integral_quadratic_cos_zero_two_pi (a b c : ℝ) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
       a + b * Real.cos θ + c * Real.cos θ ^ 2) =
       2 * Real.pi * a + Real.pi * c := by
-  have hconst : IntervalIntegrable (fun _θ : ℝ => a) volume 0 (2 * Real.pi) :=
-    continuous_const.intervalIntegrable 0 (2 * Real.pi)
-  have hcos : IntervalIntegrable (fun θ : ℝ => b * Real.cos θ) volume 0 (2 * Real.pi) :=
-    (continuous_const.mul Real.continuous_cos).intervalIntegrable 0 (2 * Real.pi)
-  have hcosSq : IntervalIntegrable
-      (fun θ : ℝ => c * Real.cos θ ^ 2) volume 0 (2 * Real.pi) :=
-    (continuous_const.mul (Real.continuous_cos.pow 2)).intervalIntegrable 0 (2 * Real.pi)
-  rw [intervalIntegral.integral_add (hconst.add hcos) hcosSq,
-    intervalIntegral.integral_add hconst hcos,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    integral_cos]
-  have hcosSqIntegral :
-      (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), Real.cos θ ^ 2) = Real.pi := by
-    simpa using (integral_cos_sq (a := (0 : ℝ)) (b := 2 * Real.pi))
-  rw [hcosSqIntegral]
-  simp
+  repeat' rw [intervalIntegral.integral_add
+    (by apply Continuous.intervalIntegrable; fun_prop)
+    (by apply Continuous.intervalIntegrable; fun_prop)]
+  simp [intervalIntegral.integral_const_mul]
   ring
-
 
 /-- An integrand antisymmetric under reflection about the midpoint of a
 full circle has vanishing integral. This is independent of Fourier phases. -/

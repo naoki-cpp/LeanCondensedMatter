@@ -75,10 +75,7 @@ theorem lehmannDenominator_re
 theorem lehmannDenominator_ne_zero
     (hbar omega eta energyGap : ℝ) (heta : eta ≠ 0) :
     lehmannDenominator hbar omega eta energyGap ≠ 0 := by
-  intro hzero
-  have hre : eta = 0 := by
-    simpa [lehmannDenominator] using congrArg Complex.re hzero
-  exact heta hre
+  exact fun hzero => heta (by simpa using congrArg Complex.re hzero)
 
 /-- One scalar term in a Lehmann representation. -/
 noncomputable def lehmannTerm
@@ -118,8 +115,7 @@ noncomputable def timeTerm
 theorem norm_timeTerm
     {hbar : ℝ} (transition : LehmannTransitionData hbar) (t : ℝ) :
     ‖transition.timeTerm t‖ = ‖transition.weight‖ := by
-  rw [timeTerm, norm_mul, Complex.norm_exp]
-  simp
+  simp [timeTerm, Complex.norm_exp]
 
 /-- Fixed-rate frequency-domain contribution of one canonical transition. -/
 noncomputable def frequencyTerm
@@ -193,11 +189,8 @@ theorem integral_norm_adiabaticTimeTerm_Ioi_zero
     (hη : 0 < eta) :
     (∫ t : ℝ in Ioi 0, ‖transition.adiabaticTimeTerm omega eta t‖) =
       (1 / eta) * ‖transition.weight‖ := by
-  simp only [adiabaticTimeTerm, norm_mul, norm_timeTerm, Complex.norm_exp,
-    Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.I_re, Complex.I_im, zero_mul, mul_zero, sub_zero, zero_sub]
-  rw [integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
-  simp
+  simp [adiabaticTimeTerm, Complex.norm_exp, -neg_mul, integral_mul_const,
+    integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
 
 /-- Absolute weight summability permits exchanging the transition sum with the causal integral. -/
 theorem integral_tsum_adiabaticTimeTerm_Ioi_zero
@@ -214,13 +207,10 @@ theorem integral_tsum_adiabaticTimeTerm_Ioi_zero
       (by simpa using hη) 0
     simpa only [IntegrableOn, ← adiabaticTimeTerm_eq_weight_mul_exp] using
       hmode.const_mul (transition j).weight
-  have hSum : Summable fun j =>
-      ∫ t : ℝ in Ioi 0, ‖(transition j).adiabaticTimeTerm omega eta t‖ := by
-    simp_rw [integral_norm_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
-    exact hweight.mul_left (1 / eta)
-  rw [← MeasureTheory.integral_tsum_of_summable_integral_norm
-    (μ := volume.restrict (Ioi 0)) hInt hSum]
-  exact tsum_congr fun j => (transition j).integral_adiabaticTimeTerm_Ioi_zero omega eta hη
+  simp_rw [← integral_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
+  apply (integral_tsum_of_summable_integral_norm hInt _).symm
+  simp_rw [integral_norm_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
+  exact hweight.mul_left (1 / eta)
 
 /-- The fixed-rate resolvent contribution is bounded by the absolute time integral. -/
 theorem norm_frequencyTerm_le

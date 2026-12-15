@@ -23,10 +23,7 @@ private theorem completedDiagonalHeatWeight_bound
     (hlower : ∀ c, E₀ ≤ energy c) (c : Config) :
     ‖(Real.exp (-β * energy c) : ℂ)‖ ≤ Real.exp (-β * E₀) := by
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]
-  apply Real.exp_le_exp.mpr
-  have hmul : 0 ≤ β * (energy c - E₀) :=
-    mul_nonneg hβ.le (sub_nonneg.mpr (hlower c))
-  nlinarith
+  exact Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left (hlower c) (neg_nonpos.mpr hβ.le))
 
 /-- Bounded heat multiplication associated with a lower-bounded diagonal energy. -/
 noncomputable def completedDiagonalHeatOperator
@@ -89,13 +86,10 @@ theorem completedDiagonalHeatOperator_ne_zero [Nonempty Config]
     (energy : Config → ℝ) (β E₀ : ℝ) (hβ : 0 < β)
     (hlower : ∀ c, E₀ ≤ energy c) :
     completedDiagonalHeatOperator energy β E₀ hβ hlower ≠ 0 := by
-  classical
-  let c : Config := Classical.choice (inferInstance : Nonempty Config)
+  obtain ⟨c⟩ := ‹Nonempty Config›
   intro hzero
-  have happly := congrArg
-    (fun T : CompletedFock Config →L[ℂ] CompletedFock Config => T (completedBasisState c)) hzero
-  rw [completedDiagonalHeatOperator_basisState] at happly
-  have hcoord := congrArg (fun ψ : CompletedFock Config => ψ c) happly
+  have hcoord := congrArg
+    (fun T : CompletedFock Config →L[ℂ] CompletedFock Config => T (completedBasisState c) c) hzero
   simp at hcoord
 
 /-- Every eigenvector of the maximal diagonal Hamiltonian is an eigenvector of its bounded heat

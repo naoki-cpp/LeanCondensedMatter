@@ -45,19 +45,6 @@
 }
 .module-header-description[hidden] { display: none; }
 
-.module-direct-count {
-  font-variant-numeric: tabular-nums;
-  min-width: 28px;
-  padding: 4px 8px;
-  color: var(--muted);
-  font-size: 11px;
-  text-align: center;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-}
-
-.module-declaration-card strong { font-size: 13px; }
-
 .control-help {
   display: block;
   margin-top: 6px;
@@ -82,6 +69,8 @@
 }
 .research-map-declaration-count { margin: 12px 0; color: #c0d3c9; font: 400 .9rem/1.4 var(--ui-font); }
 .research-map-overview { margin-top: 20px; padding-top: 14px; border-top: 1px solid #42605a; }
+.research-map .module-breadcrumb[hidden] { display: none; }
+.research-map .module-crumb { overflow-wrap: anywhere; min-width: 0; }
 .research-map .module-breadcrumb { margin: 0 0 10px; color: #c0d3c9; }
 .research-map .module-crumb { color: #edf5ee; border-color: #617a71; }
 .research-map .module-crumb:hover:not(:disabled),
@@ -107,6 +96,11 @@
   margin-right: 6px;
   border-radius: 50%;
 }
+.research-map-legend li:nth-child(2) i { border-radius: 0; }
+.research-map-legend li:nth-child(3) i { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.research-map.is-compact .map-toolbar:not([hidden]) { block-size: auto; inset-block-start: auto; padding-inline: 0; margin-block: 12px; }
+.research-map-detail-header small { display: block; color: var(--muted); margin-bottom: 6px; }
+.research-map-detail-header .source-link { float: right; width: auto; min-height: 0; padding: 3px 8px; margin: 0 0 4px 8px; font: 500 .8rem/1.4 var(--ui-font); }
 .research-map-stage { position: relative; overflow: hidden; background: var(--graph-bg); }
 .research-map-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; touch-action: pan-y; }
 .research-map-stage canvas.is-dragging { cursor: grabbing; }
@@ -124,7 +118,11 @@
   color: var(--map-ink);
   font: 500 .82rem/1.35 var(--ui-font);
   overflow-wrap: anywhere;
-  pointer-events: none;
+  white-space: pre-line;
+  text-align: left;
+  cursor: pointer;
+  max-height: 45%;
+  overflow: auto;
 }
 .research-map-preview {
   min-height: 1.5em;
@@ -139,6 +137,8 @@
   display: grid;
   width: max-content;
   max-width: 31%;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #101c1a, 0 0 4px #101c1a;
   padding: 3px;
   color: inherit;
   background: transparent;
@@ -164,6 +164,7 @@
 }
 .research-map-detail-header { padding-block-end: 12px; border-bottom: 1px solid var(--line); }
 .research-map-detail-title {
+  clear: both;
   margin: 0;
   font: 500 clamp(.875rem, 1.8vw, 1.125rem)/1.5 var(--code-font);
   scroll-margin-block-start: 20px;
@@ -180,3 +181,79 @@
   color: #c0d3c9;
   font: 400 .85rem/1.5 var(--ui-font);
 }
+
+.roadmap {
+  max-width: 1140px;
+  margin: clamp(36px, 6vw, 80px) auto;
+  padding-inline: clamp(4px, 2vw, 24px);
+  font: 400 1rem/1.6 var(--ui-font);
+  overflow-wrap: anywhere;
+}
+.roadmap h2 {
+  margin: 0 0 .8em;
+  font: 600 clamp(2rem, 4vw, 3.3rem)/1.1 var(--heading-font);
+  letter-spacing: -.035em;
+  text-align: center;
+}
+.roadmap p { margin: 0 0 18px; color: var(--muted); }
+.roadmap small { color: var(--muted); font: 400 .88rem/1.5 var(--ui-font); }
+.roadmap button {
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  margin-top: auto;
+  font: 600 .94rem/1.4 var(--ui-font);
+  color: var(--cyan);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.roadmap-targets { margin-bottom: 52px; border-top: 2px solid var(--text); padding-top: 14px; }
+.roadmap-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.roadmap-filters select { width: auto; max-width: 100%; }
+.roadmap-filters span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.roadmap-targets ul { list-style: none; padding: 0; margin: 0; }
+.roadmap-targets li {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr .65fr;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.roadmap-targets small { display: block; margin-top: 4px; }
+.roadmap-targets b { display: inline-block; margin-right: 8px; font: 500 .85rem var(--code-font); }
+.roadmap-targets li > div + div { font-size: .92rem; }
+.roadmap-targets li > div + div > div + div { margin-top: 6px; }
+.roadmap-proved { color: var(--cyan); }
+.roadmap-idea { color: var(--accent-strong); }
+.roadmap-stated { color: var(--warning); }
+.roadmap-targets a { font-size: .9rem; color: var(--accent); }
+.roadmap-targets :is(button, a):hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .roadmap-targets li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+
+.roadmap-filters input { flex: 1 1 240px; min-width: 0; }
+.roadmap-targets li { row-gap: 8px; padding-block: 22px; }
+.roadmap-targets li { position: relative; }
+.roadmap-targets .target-link { font: 600 1.16rem/1.32 var(--heading-font); color: var(--text); }
+.target-link::after { content: ""; position: absolute; inset: 0; }
+.target-link:focus-visible::after { outline: 2px solid var(--cyan); }
+.roadmap-targets li > span { color: var(--cyan); font-size: .9rem; }
+.target-detail { max-width: 860px; margin: auto; }
+.target-detail h2 { text-align: left; margin: 24px 0 12px; font-size: clamp(1.6rem, 3vw, 2.5rem); }
+.target-detail small { margin-bottom: 16px; }
+.roadmap-targets article {
+  margin-top: 28px;
+  padding: clamp(14px, 3vw, 32px);
+  background: var(--surface);
+  border-left: 3px solid var(--cyan);
+}
+.roadmap-targets article > * { max-width: 76ch; margin: 0 auto 1em; display: block; }
+.roadmap-targets article p { color: var(--text); white-space: pre-line; font: 400 1rem/1.7 var(--heading-font); }
+.roadmap-targets article pre { overflow: auto; padding: 12px; background: var(--surface-soft); }
+
+.roadmap-targets article mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: .4em; }
+
+.roadmap-references { margin-top: 16px; overflow-wrap: anywhere; }
+.roadmap-references summary { cursor: pointer; color: var(--cyan); }
+.roadmap-references a { display: block; padding-block: 4px; font-family: var(--code-font); }

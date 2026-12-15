@@ -21,28 +21,12 @@ private theorem hasSum_prod_equiv
     (e : α ≃ β) (f : β → M → R) (a : β → R)
     (h : HasSum (fun n : α →₀ M => ∏ i : α, f (e i) (n i)) (∏ i : α, a (e i))) :
     HasSum (fun n : β →₀ M => ∏ i : β, f i (n i)) (∏ i : β, a i) := by
-  have hreindex : (fun n : β →₀ M => ∏ i : β, f i (n i)) =
-      (fun m : α →₀ M => ∏ i : α, f (e i) (m i)) ∘ Finsupp.equivMapDomain e.symm := by
-    funext n
-    simp only [Function.comp_apply, Finsupp.equivMapDomain_apply]
-    symm
-    exact Fintype.prod_equiv e (fun i => f (e i) (n (e i))) (fun j => f j (n j))
-      (fun i => by simp)
-  have h' : HasSum (fun n : β →₀ M => ∏ i : β, f i (n i)) (∏ i : α, a (e i)) := by
-    rw [hreindex]
-    exact (Equiv.hasSum_iff (Finsupp.equivCongrLeft e.symm)).mpr h
-  have hprod : (∏ i : α, a (e i)) = ∏ i : β, a i :=
-    Fintype.prod_equiv e (fun i => a (e i)) a (fun i => rfl)
-  rwa [hprod] at h'
-
-private theorem hasSum_prod_fin_zero
-    {R : Type*} [NormedCommRing R] (f : Fin 0 → M → R) (a : Fin 0 → R) :
-    HasSum (fun n : Fin 0 →₀ M => ∏ i : Fin 0, f i (n i)) (∏ i : Fin 0, a i) := by
-  have hzero : ∀ n : Fin 0 →₀ M, n = 0 := fun n => by ext i; exact i.elim0
-  have hsum : HasSum (fun n : Fin 0 →₀ M => ∏ i : Fin 0, f i (n i))
-      (∏ i : Fin 0, f i ((0 : Fin 0 →₀ M) i)) :=
-    hasSum_single (0 : Fin 0 →₀ M) (fun n hn => absurd (hzero n) hn)
-  simpa using hsum
+  rw [← e.prod_comp a]
+  convert (Equiv.hasSum_iff (Finsupp.equivCongrLeft e.symm)).mpr h using 1
+  funext n
+  simp only [Function.comp_apply, Finsupp.equivCongrLeft_apply, Finsupp.equivMapDomain_apply,
+    Equiv.symm_symm]
+  exact (e.prod_comp (fun i => f i (n i))).symm
 
 private theorem hasSum_prod_finSucc_option
     {k : ℕ} {R : Type*} [NormedCommRing R] [CompleteSpace R]
@@ -57,13 +41,11 @@ private theorem hasSum_prod_finSucc_option
       (∏ i : Option (Fin k), a ((finSuccEquiv k).symm i)) := by
   let tail : (Fin k →₀ M) → R :=
     fun n => ∏ i : Fin k, f i.succ (n i)
-  have hmul : Summable
-      (fun p : M × (Fin k →₀ M) => f 0 p.1 * tail p.2) :=
-    summable_mul_of_summable_norm habsHead habsTail
   have hprod : HasSum
       (fun p : M × (Fin k →₀ M) => f 0 p.1 * tail p.2)
       (a 0 * ∏ i : Fin k, a i.succ) :=
-    hhead.mul (show HasSum tail (∏ i : Fin k, a i.succ) from htail) hmul
+    hhead.mul (show HasSum tail (∏ i : Fin k, a i.succ) from htail)
+      (summable_mul_of_summable_norm habsHead habsTail)
   convert ((Equiv.hasSum_iff Finsupp.optionEquiv).mpr hprod) using 1
   · funext n
     simp only [Function.comp_apply, Finsupp.optionEquiv_apply, Fintype.prod_option,
@@ -82,8 +64,9 @@ private theorem hasSum_prod_fin (k : ℕ) (f : Fin k → M → R) (a : Fin k →
         (∏ i : Fin k, ∑' n, ‖f i n‖) := by
   induction k with
   | zero =>
-      exact ⟨hasSum_prod_fin_zero f a,
-        hasSum_prod_fin_zero (fun i n => ‖f i n‖) (fun i => ∑' n, ‖f i n‖)⟩
+      have hzero : ∀ n : Fin 0 →₀ M, n = 0 := fun n => by ext i; exact i.elim0
+      constructor <;> simp only [Fintype.prod_empty] <;>
+        exact hasSum_single (0 : Fin 0 →₀ M) (fun n hn => absurd (hzero n) hn)
   | succ k ih =>
       obtain ⟨htail, hnormTail⟩ :=
         ih (fun i => f i.succ) (fun i => a i.succ)
@@ -98,7 +81,6 @@ private theorem hasSum_prod_fin (k : ℕ) (f : Fin k → M → R) (a : Fin k →
           (hasSum_prod_finSucc_option f a (hf 0) htail (habs 0) habsTail)
       · let g : Fin (k + 1) → M → ℝ := fun i n => ‖f i n‖
         let b : Fin (k + 1) → ℝ := fun i => ∑' n, g i n
-        have hhead : HasSum (g 0) (b 0) := (habs 0).hasSum
         have hnormHead : Summable (fun n : M => ‖g 0 n‖) :=
           (habs 0).congr (fun n => (Real.norm_of_nonneg (norm_nonneg (f 0 n))).symm)
         have hnormTail' : Summable
@@ -106,7 +88,7 @@ private theorem hasSum_prod_fin (k : ℕ) (f : Fin k → M → R) (a : Fin k →
           hnormTail.summable.congr (fun n => (Real.norm_of_nonneg
             (Finset.prod_nonneg fun i _ => norm_nonneg (f i.succ (n i)))).symm)
         exact hasSum_prod_equiv (finSuccEquiv k).symm g b
-          (hasSum_prod_finSucc_option g b hhead hnormTail hnormHead hnormTail')
+          (hasSum_prod_finSucc_option g b (habs 0).hasSum hnormTail hnormHead hnormTail')
 
 /-- **A finite product of absolutely convergent series converges** as a `Finsupp`-indexed
 multi-series. -/

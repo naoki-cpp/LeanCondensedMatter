@@ -13,7 +13,8 @@ single-mode number-operator domain. This file proves the required domain inclusi
 
 as honest linear maps with source `Dom(Nᵢ)`. Their coordinate actions recover `Nᵢ` and
 `Nᵢ + 1`, respectively, so the equal-mode completed CCR is an identity of linear maps on this
-explicit common domain.
+explicit common domain. The number weight here is `nᵢ`, not the total particle number;
+compare the natural-domain definitions in Robinson, arXiv:1204.0712, pp. 3–4.
 -/
 
 namespace SecondQuantization
@@ -25,55 +26,25 @@ noncomputable section
 
 variable {Mode : Type*}
 
-private theorem norm_sqrt_natCast_add_one_le_norm_natCast_add_one (k : ℕ) :
-    ‖(Real.sqrt ((k : ℝ) + 1) : ℂ)‖ ≤ ‖(k : ℂ) + 1‖ := by
-  rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-  have hcast : (k : ℂ) + 1 = (((k : ℝ) + 1 : ℝ) : ℂ) := by
-    norm_num
-  rw [hcast, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  apply (Real.sqrt_le_self_iff).2
-  right
-  have hk : (0 : ℝ) ≤ (k : ℝ) := by positivity
-  linarith
-
-private theorem norm_sqrt_natCast_le_norm_natCast_add_one (k : ℕ) :
-    ‖(Real.sqrt (k : ℝ) : ℂ)‖ ≤ ‖(k : ℂ) + 1‖ := by
-  calc
-    ‖(Real.sqrt (k : ℝ) : ℂ)‖ ≤
-        ‖(Real.sqrt ((k : ℝ) + 1) : ℂ)‖ := by
-      simp only [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-      exact Real.sqrt_le_sqrt (by linarith)
-    _ ≤ ‖(k : ℂ) + 1‖ := norm_sqrt_natCast_add_one_le_norm_natCast_add_one k
-
-/-- A pointwise majorization of diagonal weights transfers the number-operator domain into
-any weighted diagonal domain. Both bosonic ladder domains are special cases. -/
-private theorem completedNumberOperatorDomain_le_weightDomain
-    (i : Mode) (w : Occupation Mode → ℂ)
-    (hw : ∀ n, ‖w n‖ ≤ ‖(n i : ℂ) + 1‖) :
-    completedNumberOperatorDomain i ≤ Common.completedDiagonalDomain w := by
-  intro ψ hψ
-  rw [Common.mem_completedDiagonalDomain_iff]
-  have hshift :=
-    Common.mem_completedDiagonalDomain_add_const
-      (fun n : Occupation Mode => (n i : ℂ)) 1 hψ
-  rw [Common.mem_completedDiagonalDomain_iff] at hshift
-  exact hshift.mono' fun n => by
-    simp only [norm_mul]
-    exact mul_le_mul_of_nonneg_right (hw n) (norm_nonneg _)
-
 /-- The number-operator domain lies in the annihilation domain. -/
 theorem completedNumberOperatorDomain_le_completedAnnihilateDomain (i : Mode) :
     completedNumberOperatorDomain i ≤ completedAnnihilateDomain i := by
-  exact completedNumberOperatorDomain_le_weightDomain i
-    (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))
-    (fun n => norm_sqrt_natCast_le_norm_natCast_add_one (n i))
+  intro ψ hψ
+  rw [Common.mem_completedDiagonalDomain_iff]
+  rw [completedNumberOperatorDomain, Common.mem_completedDiagonalDomain_iff] at hψ
+  refine hψ.mono' fun n => ?_
+  rw [Complex.norm_mul, Complex.norm_mul, Complex.norm_real, Complex.norm_natCast,
+    Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+  refine mul_le_mul_of_nonneg_right (Real.sqrt_le_self_iff.mpr ?_) (norm_nonneg _)
+  rcases Nat.eq_zero_or_pos (n i) with h | h
+  · exact Or.inl (by exact_mod_cast h)
+  · exact Or.inr (by exact_mod_cast Nat.succ_le_of_lt h)
 
 /-- The number-operator domain lies in the creation domain. -/
 theorem completedNumberOperatorDomain_le_completedCreateDomain (i : Mode) :
     completedNumberOperatorDomain i ≤ completedCreateDomain i := by
-  exact completedNumberOperatorDomain_le_weightDomain i
-    (fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ))
-    (fun n => norm_sqrt_natCast_add_one_le_norm_natCast_add_one (n i))
+  rw [completedCreateDomain_eq_completedAnnihilateDomain]
+  exact completedNumberOperatorDomain_le_completedAnnihilateDomain i
 
 /-- On `Dom(Nᵢ)`, annihilation lands in the creation domain. -/
 theorem completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain
@@ -97,13 +68,15 @@ theorem completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOper
           (ψ : CompletedFockSpace Mode) (createOccupation i n)) =
       ((createOccupation i n i : ℂ) *
         (ψ : CompletedFockSpace Mode) (createOccupation i n))
-  rw [← mul_assoc]
-  have hsqrt := sqrt_natCast_mul_self (n i + 1)
-  rw [show (Real.sqrt (n i + 1 : ℝ) : ℂ) *
-      (Real.sqrt (n i + 1 : ℝ) : ℂ) = (n i + 1 : ℂ) by
-        simpa [Nat.cast_add, Nat.cast_one] using hsqrt]
-  rw [createOccupation_apply_same]
-  norm_num
+  rw [← mul_assoc, ← Nat.cast_add_one, sqrt_natCast_mul_self, createOccupation_apply_same]
+
+private theorem weighted_create_on_image (i : Mode) (ψ : (completedCreate i).domain)
+    (n : Occupation Mode) :
+    (Real.sqrt (n i + 1 : ℝ) : ℂ) * completedCreate i ψ (createOccupation i n) =
+      ((n i : ℂ) + 1) * (ψ : CompletedFockSpace Mode) n := by
+  rw [completedCreate_apply, createOccupation_apply_same, ite_eq_right (Nat.succ_ne_zero _),
+    removeOccupation_createOccupation, ← Nat.cast_add_one, ← mul_assoc,
+    sqrt_natCast_mul_self, Nat.cast_add_one]
 
 /-- On `Dom(Nᵢ)`, creation lands in the annihilation domain. -/
 theorem completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain
@@ -127,116 +100,33 @@ theorem completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOper
   funext n
   rw [Common.completedCoordinateEmbedding_apply]
   by_cases hni : n i = 0
-  · rw [hni]
-    simp only [Nat.cast_zero, Real.sqrt_zero, Complex.ofReal_zero, zero_mul]
-    rw [Function.extend_apply']
-    · rfl
-    · exact not_mem_range_createOccupation_of_zero hni
-  · have hrepr := createOccupation_removeOccupation_of_pos hni
-    have hcoord : (removeOccupation i n) i + 1 = n i := by
-      rw [removeOccupation_apply_same]; omega
-    conv_rhs => rw [← hrepr]
-    rw [(createOccupation_injective i).extend_apply,
-      completedCreate_apply, ite_eq_right hni,
-      Common.completedDiagonalOperator_apply]
-    change
-      (Real.sqrt (n i : ℝ) : ℂ) *
-          ((Real.sqrt (n i : ℝ) : ℂ) *
-            (ψ : CompletedFockSpace Mode) (removeOccupation i n)) =
-        (((removeOccupation i n) i : ℂ) + 1) *
-          (ψ : CompletedFockSpace Mode) (removeOccupation i n)
-    rw [← mul_assoc, sqrt_natCast_mul_self]
-    exact congrArg
-      (fun z : ℂ => z * (ψ : CompletedFockSpace Mode) (removeOccupation i n))
-      (by exact_mod_cast hcoord.symm)
+  · rw [hni, Function.extend_apply' _ _ _ (not_mem_range_createOccupation_of_zero hni)]
+    simp
+  · obtain ⟨m, rfl⟩ : n ∈ Set.range (createOccupation i) :=
+      ⟨_, createOccupation_removeOccupation_of_pos hni⟩
+    rw [(createOccupation_injective i).extend_apply, Common.completedDiagonalOperator_apply,
+      createOccupation_apply_same, Nat.cast_add_one]
+    exact weighted_create_on_image i _ m
 
-private theorem mem_completedNumberOperatorDomain_of_annihilate_mem_createDomain
-    (i : Mode) {ψ : CompletedFockSpace Mode} (hψ : ψ ∈ completedAnnihilateDomain i)
-    (hout :
-      completedAnnihilate i ⟨ψ, hψ⟩ ∈ completedCreateDomain i) :
-    ψ ∈ completedNumberOperatorDomain i := by
-  change ψ ∈ Common.completedDiagonalDomain
-    (fun n : Occupation Mode => (n i : ℂ))
-  rw [Common.mem_completedDiagonalDomain_iff]
-  let y : (completedCreate i).domain :=
-    ⟨completedAnnihilate i ⟨ψ, hψ⟩, hout⟩
-  have hmem :=
-    lp.memℓp
-      (Common.completedCoordinateEmbedding
-        (createOccupation i) (createOccupation_injective i)
-        (Common.completedDiagonalOperator
-          (fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ)) y))
-  convert hmem using 1
-  funext n
-  rw [Common.completedCoordinateEmbedding_apply]
+private theorem create_annihilate_apply (i : Mode) (ψ : CompletedFockSpace Mode)
+    (hψ : ψ ∈ completedAnnihilateDomain i)
+    (hout : completedAnnihilate i ⟨ψ, hψ⟩ ∈ completedCreateDomain i) (n : Occupation Mode) :
+    completedCreate i ⟨completedAnnihilate i ⟨ψ, hψ⟩, hout⟩ n = (n i : ℂ) * ψ n := by
+  rw [completedCreate_apply]
   by_cases hni : n i = 0
-  · rw [hni]
-    simp only [Nat.cast_zero, zero_mul]
-    rw [Function.extend_apply']
-    · rfl
-    · exact not_mem_range_createOccupation_of_zero hni
-  · have hrepr := createOccupation_removeOccupation_of_pos hni
-    have hcoord : (removeOccupation i n) i + 1 = n i := by
-      rw [removeOccupation_apply_same]; omega
-    conv_rhs => rw [← hrepr]
-    rw [(createOccupation_injective i).extend_apply]
-    change
-      (n i : ℂ) * ψ n =
-        (Real.sqrt ((removeOccupation i n) i + 1 : ℝ) : ℂ) *
-          (completedAnnihilate i ⟨ψ, hψ⟩) (removeOccupation i n)
-    rw [completedAnnihilate_apply]
-    change
-      (n i : ℂ) * ψ n =
-        (Real.sqrt ((removeOccupation i n) i + 1 : ℝ) : ℂ) *
-          ((Real.sqrt ((removeOccupation i n) i + 1 : ℝ) : ℂ) *
-            ψ (createOccupation i (removeOccupation i n)))
-    rw [hrepr, ← mul_assoc]
-    have hsqrt := sqrt_natCast_mul_self (n i)
-    rw [show (Real.sqrt ((removeOccupation i n) i + 1 : ℝ) : ℂ) *
-        (Real.sqrt ((removeOccupation i n) i + 1 : ℝ) : ℂ) = (n i : ℂ) by
-          rw [show ((removeOccupation i n) i : ℝ) + 1 = (n i : ℝ) by
-            exact_mod_cast hcoord]
-          exact hsqrt]
+  · rw [ite_eq_left hni, hni]
+    simp
+  · obtain ⟨m, rfl⟩ : n ∈ Set.range (createOccupation i) :=
+      ⟨_, createOccupation_removeOccupation_of_pos hni⟩
+    rw [ite_eq_right hni, completedAnnihilate_apply, removeOccupation_createOccupation,
+      createOccupation_apply_same, ← Nat.cast_add_one, ← mul_assoc, sqrt_natCast_mul_self]
 
-private theorem mem_completedNumberOperatorDomain_of_create_mem_annihilateDomain
-    (i : Mode) {ψ : CompletedFockSpace Mode} (hψ : ψ ∈ completedCreateDomain i)
-    (hout :
-      completedCreate i ⟨ψ, hψ⟩ ∈ completedAnnihilateDomain i) :
-    ψ ∈ completedNumberOperatorDomain i := by
-  have hplus :
-      ψ ∈ Common.completedDiagonalDomain
-        (fun n : Occupation Mode => (n i : ℂ) + 1) := by
-    rw [Common.mem_completedDiagonalDomain_iff]
-    let y : (completedAnnihilate i).domain :=
-      ⟨completedCreate i ⟨ψ, hψ⟩, hout⟩
-    have hmem :=
-      lp.memℓp
-        (Common.completedCoordinatePullback
-          (createOccupation i) (createOccupation_injective i)
-          (Common.completedDiagonalOperator
-            (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ)) y))
-    convert hmem using 1
-    funext n
-    rw [Common.completedCoordinatePullback_apply]
-    change
-      ((n i : ℂ) + 1) * ψ n =
-        (Real.sqrt (createOccupation i n i : ℝ) : ℂ) *
-          (completedCreate i ⟨ψ, hψ⟩) (createOccupation i n)
-    rw [completedCreate_apply]
-    have hpos : createOccupation i n i ≠ 0 := by
-      rw [createOccupation_apply_same]
-      omega
-    rw [ite_eq_right hpos, removeOccupation_createOccupation,
-      createOccupation_apply_same, ← mul_assoc]
-    have hsqrt := sqrt_natCast_mul_self (n i + 1)
-    simpa [Nat.cast_add, Nat.cast_one] using
-      (congrArg (fun z : ℂ => z * ψ n) hsqrt).symm
-  have hback :=
-    Common.mem_completedDiagonalDomain_add_const
-      (fun n : Occupation Mode => (n i : ℂ) + 1) (-1) hplus
-  change ψ ∈ Common.completedDiagonalDomain
-    (fun n : Occupation Mode => (n i : ℂ))
-  simpa only [add_neg_cancel_right] using hback
+private theorem annihilate_create_apply (i : Mode) (ψ : CompletedFockSpace Mode)
+    (hψ : ψ ∈ completedCreateDomain i)
+    (hout : completedCreate i ⟨ψ, hψ⟩ ∈ completedAnnihilateDomain i) (n : Occupation Mode) :
+    completedAnnihilate i ⟨completedCreate i ⟨ψ, hψ⟩, hout⟩ n = ((n i : ℂ) + 1) * ψ n := by
+  rw [completedAnnihilate_apply]
+  exact weighted_create_on_image i ⟨ψ, hψ⟩ n
 
 /-- The maximal domain of `aᵢ† aᵢ` is exactly the number-operator domain. -/
 theorem mem_completedNumberOperatorDomain_iff_annihilate_mem_completedCreateDomain
@@ -251,7 +141,9 @@ theorem mem_completedNumberOperatorDomain_iff_annihilate_mem_completedCreateDoma
       ⟨completedNumberOperatorDomain_le_completedAnnihilateDomain i hψ,
         completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i x⟩
   · rintro ⟨hψ, hout⟩
-    exact mem_completedNumberOperatorDomain_of_annihilate_mem_createDomain i hψ hout
+    rw [completedNumberOperatorDomain, Common.mem_completedDiagonalDomain_iff]
+    convert lp.memℓp (completedCreate i ⟨completedAnnihilate i ⟨ψ, hψ⟩, hout⟩) using 1
+    exact (funext (create_annihilate_apply i ψ hψ hout)).symm
 
 /-- The maximal domain of `aᵢ aᵢ†` is exactly the number-operator domain. -/
 theorem mem_completedNumberOperatorDomain_iff_create_mem_completedAnnihilateDomain
@@ -266,35 +158,30 @@ theorem mem_completedNumberOperatorDomain_iff_create_mem_completedAnnihilateDoma
       ⟨completedNumberOperatorDomain_le_completedCreateDomain i hψ,
         completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i x⟩
   · rintro ⟨hψ, hout⟩
-    exact mem_completedNumberOperatorDomain_of_create_mem_annihilateDomain i hψ hout
-
-private noncomputable def completedAnnihilateIntoCreateDomain (i : Mode) :
-    completedNumberOperatorDomain i →ₗ[ℂ] (completedCreate i).domain :=
-  LinearMap.codRestrict
-    (completedCreate i).domain
-    ((completedAnnihilate i).toFun.comp
-      (Submodule.inclusion (completedNumberOperatorDomain_le_completedAnnihilateDomain i)))
-    (fun ψ =>
-      completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i ψ)
-
-private noncomputable def completedCreateIntoAnnihilateDomain (i : Mode) :
-    completedNumberOperatorDomain i →ₗ[ℂ] (completedAnnihilate i).domain :=
-  LinearMap.codRestrict
-    (completedAnnihilate i).domain
-    ((completedCreate i).toFun.comp
-      (Submodule.inclusion (completedNumberOperatorDomain_le_completedCreateDomain i)))
-    (fun ψ =>
-      completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i ψ)
+    have hplus : ψ ∈ Common.completedDiagonalDomain
+        (fun n : Occupation Mode => (n i : ℂ) + 1) := by
+      rw [Common.mem_completedDiagonalDomain_iff]
+      convert lp.memℓp (completedAnnihilate i ⟨completedCreate i ⟨ψ, hψ⟩, hout⟩) using 1
+      exact (funext (annihilate_create_apply i ψ hψ hout)).symm
+    simpa only [completedNumberOperatorDomain, add_neg_cancel_right] using
+      Common.mem_completedDiagonalDomain_add_const
+        (fun n : Occupation Mode => (n i : ℂ) + 1) (-1) hplus
 
 /-- The product `aᵢ† aᵢ` as an honest linear map on `Dom(Nᵢ)`. -/
 noncomputable def completedCreateAfterAnnihilate (i : Mode) :
     completedNumberOperatorDomain i →ₗ[ℂ] CompletedFockSpace Mode :=
-  (completedCreate i).toFun.comp (completedAnnihilateIntoCreateDomain i)
+  (completedCreate i).toFun.comp <| LinearMap.codRestrict _
+    ((completedAnnihilate i).toFun.comp
+      (Submodule.inclusion (completedNumberOperatorDomain_le_completedAnnihilateDomain i)))
+    (completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i)
 
 /-- The product `aᵢ aᵢ†` as an honest linear map on `Dom(Nᵢ)`. -/
 noncomputable def completedAnnihilateAfterCreate (i : Mode) :
     completedNumberOperatorDomain i →ₗ[ℂ] CompletedFockSpace Mode :=
-  (completedAnnihilate i).toFun.comp (completedCreateIntoAnnihilateDomain i)
+  (completedAnnihilate i).toFun.comp <| LinearMap.codRestrict _
+    ((completedCreate i).toFun.comp
+      (Submodule.inclusion (completedNumberOperatorDomain_le_completedCreateDomain i)))
+    (completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i)
 
 /-- On its product domain, `aᵢ† aᵢ = Nᵢ`. -/
 theorem completedCreateAfterAnnihilate_eq_numberOperator (i : Mode) :
@@ -303,24 +190,9 @@ theorem completedCreateAfterAnnihilate_eq_numberOperator (i : Mode) :
   intro ψ
   apply lp.ext
   funext n
-  change
-    completedCreate i
-        ⟨completedAnnihilate i
-            ⟨(ψ : CompletedFockSpace Mode),
-              completedNumberOperatorDomain_le_completedAnnihilateDomain i ψ.2⟩,
-          completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i ψ⟩ n =
-      (n i : ℂ) * (ψ : CompletedFockSpace Mode) n
-  rw [completedCreate_apply]
-  by_cases hni : n i = 0
-  · rw [ite_eq_left hni, hni]
-    simp
-  · rw [ite_eq_right hni, completedAnnihilate_apply]
-    have hrepr := createOccupation_removeOccupation_of_pos hni
-    have hcoord : (removeOccupation i n) i + 1 = n i := by
-      rw [removeOccupation_apply_same]; omega
-    have hcoord_real : ((removeOccupation i n) i : ℝ) + 1 = (n i : ℝ) := by
-      exact_mod_cast hcoord
-    rw [hcoord_real, ← mul_assoc, sqrt_natCast_mul_self, hrepr]
+  exact create_annihilate_apply i ψ
+    (completedNumberOperatorDomain_le_completedAnnihilateDomain i ψ.2)
+    (completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i ψ) n
 
 /-- On the common product domain, `aᵢ aᵢ† = 1 + Nᵢ`. -/
 theorem completedAnnihilateAfterCreate_eq_id_add_numberOperator (i : Mode) :
@@ -332,26 +204,10 @@ theorem completedAnnihilateAfterCreate_eq_id_add_numberOperator (i : Mode) :
   intro ψ
   apply lp.ext
   funext n
-  change
-    completedAnnihilate i
-        ⟨completedCreate i
-            ⟨(ψ : CompletedFockSpace Mode),
-              completedNumberOperatorDomain_le_completedCreateDomain i ψ.2⟩,
-          completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i ψ⟩ n =
-      (ψ : CompletedFockSpace Mode) n +
-        (n i : ℂ) * (ψ : CompletedFockSpace Mode) n
-  rw [completedAnnihilate_apply, completedCreate_apply]
-  have hpos : createOccupation i n i ≠ 0 := by
-    rw [createOccupation_apply_same]
-    omega
-  rw [ite_eq_right hpos, removeOccupation_createOccupation]
-  have hsqrt := sqrt_natCast_mul_self (n i + 1)
-  rw [← mul_assoc]
-  rw [show (Real.sqrt (n i + 1 : ℝ) : ℂ) *
-      (Real.sqrt (createOccupation i n i : ℝ) : ℂ) = ((n i : ℂ) + 1) by
-        rw [createOccupation_apply_same]
-        simpa [Nat.cast_add, Nat.cast_one] using hsqrt]
-  ring
+  exact (annihilate_create_apply i ψ
+    (completedNumberOperatorDomain_le_completedCreateDomain i ψ.2)
+    (completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i ψ) n).trans
+    (by rw [add_mul, one_mul, add_comm]; rfl)
 
 /-- Equal-mode completed bosonic CCR on the explicit common product domain `Dom(Nᵢ)`. -/
 theorem completedComm_annihilate_create_self (i : Mode) :

@@ -36,10 +36,9 @@ variable (system : BoundedFreeSystem H)
 theorem hasDerivAt_freePropagator (t : ℝ) :
     HasDerivAt (freePropagator system)
       (schrodingerGenerator system * freePropagator system t) t := by
-  have h := hasDerivAt_exp_smul_const' (schrodingerGenerator system) t
-  rw [hasDerivAt_iff_tendsto]
-  rw [hasDerivAt_iff_tendsto] at h
-  simpa only [freePropagator_eq_exp, Complex.coe_smul] using h
+  change HasDerivAt (fun s => freePropagator system s) _ t
+  simpa only [freePropagator_eq_exp, Complex.coe_smul] using
+    hasDerivAt_exp_smul_const' (schrodingerGenerator system) t
 
 /-- Explicit bounded Schrödinger equation
 `dψ/dt = -(i/ℏ) H₀ ψ`. -/
@@ -58,23 +57,10 @@ theorem heisenbergEquation (A : H →L[ℂ] H) (t : ℝ) :
     HasDerivAt (fun t => heisenbergEvolution (freePropagatorGroup system) t A)
       ((Complex.I / (system.hbar : ℂ)) •
         ⁅system.hamiltonian.1, heisenbergEvolution (freePropagatorGroup system) t A⁆) t := by
-  have h := hasDerivAt_exp_conjugate (-schrodingerGenerator system) A t
-  have hfun (s : ℝ) :
-      NormedSpace.exp (s • (-schrodingerGenerator system)) * A *
-          NormedSpace.exp (-(s • (-schrodingerGenerator system))) =
-        heisenbergEvolution (freePropagatorGroup system) s A := by
-    simp only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp, Complex.coe_smul,
-      smul_neg, neg_smul, neg_neg]
-  have hderiv :
-      (-schrodingerGenerator system) * heisenbergEvolution (freePropagatorGroup system) t A -
-          heisenbergEvolution (freePropagatorGroup system) t A * (-schrodingerGenerator system) =
-        (Complex.I / (system.hbar : ℂ)) •
-          ⁅system.hamiltonian.1, heisenbergEvolution (freePropagatorGroup system) t A⁆ := by
-    rw [LieRing.of_associative_ring_bracket, schrodingerGenerator]
-    simp only [neg_smul, neg_neg, mul_smul_comm, smul_mul_assoc]
-    module
-  rw [hasDerivAt_iff_tendsto] at h ⊢
-  simpa only [hfun, hderiv] using h
+  simpa only [heisenbergEvolution_freePropagatorGroup_apply, freePropagator_eq_exp,
+    Complex.coe_smul, LieRing.of_associative_ring_bracket, schrodingerGenerator,
+    neg_smul, smul_neg, neg_neg, mul_smul_comm, smul_mul_assoc, smul_sub] using
+    hasDerivAt_exp_conjugate (-schrodingerGenerator system) A t
 
 /-- The bounded Heisenberg derivative is the evolution of the initial
 commutator with the same Hamiltonian. -/
@@ -119,17 +105,10 @@ theorem vonNeumannEquation (ρ : DensityOperator H) (t : ℝ) :
     HasDerivAt (fun s : ℝ => (evolveDensityOperator system ρ s).op)
       ((-(Complex.I / (system.hbar : ℂ))) •
         ⁅system.hamiltonian.1, (evolveDensityOperator system ρ t).op⁆) t := by
-  have h := (heisenbergEquation system ρ.op (-t)).scomp t (hasDerivAt_neg t)
-  have hevolved (s : ℝ) :
-      heisenbergEvolution (freePropagatorGroup system) (-s) ρ.op = (evolveDensityOperator system ρ s).op := by
-    simp only [evolveDensityOperator_op, adjointConjugate,
-      heisenbergEvolution_freePropagatorGroup_apply, star_freePropagator, neg_neg]
-  rw [show ((fun t => heisenbergEvolution (freePropagatorGroup system) t ρ.op) ∘ Neg.neg) =
-      fun s : ℝ => (evolveDensityOperator system ρ s).op by
-        funext s
-        exact hevolved s] at h
-  rw [hevolved t] at h
-  simpa [LieRing.of_associative_ring_bracket] using h
+  simpa only [Function.comp_def, heisenbergEvolution_freePropagatorGroup_apply,
+    evolveDensityOperator_op, adjointConjugate, star_freePropagator,
+    neg_neg, neg_smul, one_smul] using
+    (heisenbergEquation system ρ.op (-t)).scomp t (hasDerivAt_neg t)
 
 end
 end LinearResponse

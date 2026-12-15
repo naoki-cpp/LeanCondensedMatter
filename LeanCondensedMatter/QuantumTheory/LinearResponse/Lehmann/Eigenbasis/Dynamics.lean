@@ -12,11 +12,13 @@ set_option linter.style.header false
 This module supplies the state and dynamics bridge needed to identify the countable eigenbasis
 Lehmann series with the retarded susceptibility.
 
-A `EnergyEigenbasisLehmannData` probability distribution is first realized as the canonical diagonal
+An `EnergyEigenbasisLehmannData` probability distribution is first realized as the canonical diagonal
 `DensityOperator`. Its normalized expectation is then obtained through
 `DensityOperator.toNormalizedFunctional`; no parallel linear-functional construction is retained.
 The module proves that this density state commutes with the Hamiltonian and derives stationarity
-from the general conservation law. It supplies the energy-difference phase used downstream.
+from the general conservation law. Compare Rostami et al., arXiv:2102.04425, Eq. (40)
+and Appendix B after Eq. (B.1): diagonality suffices for stationarity, without Gibbs
+weights, nondegeneracy or equal populations at degenerate energies.
 
 The countable double-sum expansion of the commutator and the exchange of that sum with the time
 integral are intentionally left to the next layer.
@@ -33,24 +35,12 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable {ι : Type*}
 variable (system : BoundedFreeSystem H)
 
-/-- File-local absolute summability proof required by the diagonal density constructor. -/
-private theorem eigenbasisProbability_summable_norm
-    (data : EnergyEigenbasisLehmannData system ι) :
-    Summable fun i => ‖data.probability i‖ :=
-  data.probability_hasSum.summable.norm
-
-/-- File-local positivity proof required by the diagonal density constructor. -/
-private theorem eigenbasisProbability_tsum_pos
-    (data : EnergyEigenbasisLehmannData system ι) :
-    0 < ∑' i, data.probability i := by
-  simpa [data.probability_hasSum.tsum_eq]
-
 /-- The canonical density operator represented by the eigenbasis probabilities. -/
 noncomputable def eigenbasisDensityOperator
     (data : EnergyEigenbasisLehmannData system ι) : DensityOperator H :=
   diagonalDensityOperator data.basis data.probability
-    (eigenbasisProbability_summable_norm system data) data.probability_nonneg
-    (eigenbasisProbability_tsum_pos system data)
+    data.probability_hasSum.summable.norm data.probability_nonneg
+    (by simp [data.probability_hasSum.tsum_eq])
 
 /-- The eigenbasis density operator acts diagonally with the original normalized probabilities. -/
 @[simp]
@@ -61,8 +51,8 @@ theorem eigenbasisDensityOperator_apply_basis
   simpa [eigenbasisDensityOperator, Real.normalizedWeight,
     data.probability_hasSum.tsum_eq] using
     diagonalDensityOperator_apply_basis data.basis data.probability
-      (eigenbasisProbability_summable_norm system data) data.probability_nonneg
-      (eigenbasisProbability_tsum_pos system data) i
+      data.probability_hasSum.summable.norm data.probability_nonneg
+      (by simp [data.probability_hasSum.tsum_eq]) i
 
 /-- The eigenbasis density operator commutes with the Hamiltonian because both are diagonal in the
 same Hilbert basis. -/
@@ -71,17 +61,9 @@ theorem commute_hamiltonian_eigenbasisDensityOperator
     Commute system.hamiltonian.1 (eigenbasisDensityOperator system data).op := by
   change system.hamiltonian.1 * (eigenbasisDensityOperator system data).op =
     (eigenbasisDensityOperator system data).op * system.hamiltonian.1
-  apply ContinuousLinearMap.ext
-  intro x
-  have hleft :=
-    (data.basis.hasSum_repr x).mapL
-      (system.hamiltonian.1 * (eigenbasisDensityOperator system data).op)
-  have hright :=
-    (data.basis.hasSum_repr x).mapL
-      ((eigenbasisDensityOperator system data).op * system.hamiltonian.1)
-  apply hleft.unique
-  convert hright using 1
-  funext i
+  apply ContinuousLinearMap.ext_on
+    (Submodule.dense_iff_topologicalClosure_eq_top.mpr data.basis.dense_span)
+  rintro _ ⟨i, rfl⟩
   simp [mul_apply_eq_comp, data.hamiltonian_apply_basis, smul_smul, mul_comm]
 
 /-- The normalized response expectation is the canonical expectation of the eigenbasis density
@@ -116,13 +98,8 @@ theorem eigenbasisExpectation_mul_eq_tsum
   simp only [mul_apply_eq_comp]
   have hinner := data.basis.hasSum_inner_mul_inner
     ((ContinuousLinearMap.adjoint A) (data.basis m)) (B (data.basis m))
-  have hscaled := hinner.mul_left (data.probability m : ℂ)
-  rw [← ContinuousLinearMap.adjoint_inner_left, ← hscaled.tsum_eq]
-  apply tsum_congr
-  intro n
-  rw [ContinuousLinearMap.adjoint_inner_left]
-  unfold eigenbasisForwardWeight
-  ring
+  simpa only [ContinuousLinearMap.adjoint_inner_left, eigenbasisForwardWeight, mul_assoc]
+    using (hinner.mul_left (data.probability m : ℂ)).tsum_eq.symm
 
 /-- Probability one at a single basis state already forces all other weights
 to vanish. The canonical diagonal expectation is the pure vector expectation. -/

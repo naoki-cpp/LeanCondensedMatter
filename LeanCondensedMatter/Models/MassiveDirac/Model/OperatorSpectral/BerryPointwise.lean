@@ -44,14 +44,9 @@ private theorem bandEnergy_hasEigenvalue
     Module.End.HasEigenvalue
       (hamiltonianOperator v m px py : DiracHilbert →ₗ[ℂ] DiracHilbert)
       ((bandEnergy band v m px py : ℝ) : ℂ) := by
-  have hPne := bandProjectorOperator_ne_zero band v m px py
   obtain ⟨x, hx⟩ : ∃ x : DiracHilbert, bandProjectorOperator band v m px py x ≠ 0 := by
-    by_contra h
-    push Not at h
-    apply hPne
-    apply ContinuousLinearMap.ext
-    intro x
-    exact h x
+    by_contra! h
+    exact bandProjectorOperator_ne_zero band v m px py (ContinuousLinearMap.ext h)
   refine Module.End.hasEigenvalue_of_hasEigenvector
     (Module.End.hasEigenvector_iff.mpr ⟨?_, hx⟩)
   rw [Module.End.mem_eigenspace_iff]
@@ -65,22 +60,13 @@ private theorem sortedEigenvalues_eq_bandEnergy
     sortedEigenvalues v m px py 0 = bandEnergy .upper v m px py ∧
       sortedEigenvalues v m px py 1 = bandEnergy .lower v m px py := by
   let hsymm := (hamiltonianOperator_isSelfAdjoint v m px py).isSymmetric
-  obtain ⟨iu, hiu⟩ :=
-    hsymm.exists_eigenvalues_eq diracHilbert_finrank
-      (bandEnergy_hasEigenvalue .upper v m px py hE)
-  obtain ⟨il, hil⟩ :=
-    hsymm.exists_eigenvalues_eq diracHilbert_finrank
-      (bandEnergy_hasEigenvalue .lower v m px py hE)
-  have hiuR :
-      sortedEigenvalues v m px py iu = bandEnergy .upper v m px py := by
-    change ((sortedEigenvalues v m px py iu : ℝ) : ℂ) =
-      ((bandEnergy .upper v m px py : ℝ) : ℂ) at hiu
-    exact_mod_cast hiu
-  have hilR :
-      sortedEigenvalues v m px py il = bandEnergy .lower v m px py := by
-    change ((sortedEigenvalues v m px py il : ℝ) : ℂ) =
-      ((bandEnergy .lower v m px py : ℝ) : ℂ) at hil
-    exact_mod_cast hil
+  have exists_index (band : TwoBand) :
+      ∃ i, sortedEigenvalues v m px py i = bandEnergy band v m px py := by
+    obtain ⟨i, hi⟩ := hsymm.exists_eigenvalues_eq diracHilbert_finrank
+      (bandEnergy_hasEigenvalue band v m px py hE)
+    exact ⟨i, Complex.ofReal_injective hi⟩
+  obtain ⟨iu, hiu⟩ := exists_index .upper
+  obtain ⟨il, hil⟩ := exists_index .lower
   have hEpos : 0 < energy v m px py :=
     lt_of_le_of_ne (Real.sqrt_nonneg _) (Ne.symm hE)
   have hanti : Antitone (sortedEigenvalues v m px py) := by
@@ -88,22 +74,12 @@ private theorem sortedEigenvalues_eq_bandEnergy
   have hgap : bandEnergy .lower v m px py < bandEnergy .upper v m px py := by
     simp [bandEnergy]
     linarith
-  fin_cases iu <;> fin_cases il
-  · exfalso
-    exact (ne_of_gt hgap) (hiuR.symm.trans hilR)
-  · exact ⟨by simpa using hiuR, by simpa using hilR⟩
-  · exfalso
-    have hiuR' :
-        sortedEigenvalues v m px py (1 : Fin 2) = bandEnergy .upper v m px py := by
-      simpa using hiuR
-    have hilR' :
-        sortedEigenvalues v m px py (0 : Fin 2) = bandEnergy .lower v m px py := by
-      simpa using hilR
-    have horder := hanti (show (0 : Fin 2) ≤ 1 by decide)
-    rw [hiuR', hilR'] at horder
-    exact (not_le_of_gt hgap) horder
-  · exfalso
-    exact (ne_of_gt hgap) (hiuR.symm.trans hilR)
+  have hlt : iu < il := by
+    by_contra! hle
+    exact hgap.not_ge (hiu ▸ hil ▸ hanti hle)
+  have hu : iu = 0 := by omega
+  have hl : il = 1 := by omega
+  exact ⟨hu ▸ hiu, hl ▸ hil⟩
 
 private def finTwoEquivBand : Fin 2 ≃ TwoBand where
   toFun := Fin.cases .upper (fun _ => .lower)
@@ -160,17 +136,6 @@ noncomputable def pointwiseEigenbasisData
     (pointwiseEigenbasisData v m px py hE).hamiltonianDerivative direction =
       velocityOperator direction v := rfl
 
-
-private theorem bandProjectorOperator_eq_spectralExpression
-    (band : TwoBand) (v m px py : ℝ) :
-    bandProjectorOperator band v m px py =
-      (1 / 2 : ℂ) •
-        ((1 : DiracHilbert →L[ℂ] DiracHilbert) +
-          (((bandSign band / energy v m px py : ℝ) : ℂ)) •
-            hamiltonianOperator v m px py) := by
-  unfold bandProjectorOperator bandProjector hamiltonianOperator
-  rw [map_smul, map_add, map_one, map_smul]
-
 private theorem bandProjectorOperator_apply_pointwiseEigenbasis
     (target source : TwoBand) (v m px py : ℝ) (hE : energy v m px py ≠ 0) :
     bandProjectorOperator target v m px py
@@ -178,7 +143,8 @@ private theorem bandProjectorOperator_apply_pointwiseEigenbasis
       if source = target then
         (pointwiseEigenbasisData v m px py hE).eigenbasis source
       else 0 := by
-  rw [bandProjectorOperator_eq_spectralExpression]
+  unfold bandProjectorOperator bandProjector
+  rw [map_smul, map_add, map_one, map_smul]
   simp only [add_apply, smul_apply, one_apply_eq_self]
   have heigen :=
     (pointwiseEigenbasisData v m px py hE).hamiltonian_eigenvector source
@@ -187,6 +153,7 @@ private theorem bandProjectorOperator_apply_pointwiseEigenbasis
         ((pointwiseEigenbasisData v m px py hE).eigenbasis source) =
       ((bandEnergy source v m px py : ℝ) : ℂ) •
         (pointwiseEigenbasisData v m px py hE).eigenbasis source at heigen
+  unfold hamiltonianOperator at heigen
   rw [heigen]
   have hEc : (((energy v m px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
@@ -208,25 +175,18 @@ theorem bandProjectorOperator_eq_rankOne_pointwiseEigenbasis
       InnerProductSpace.rankOne ℂ
         ((pointwiseEigenbasisData v m px py hE).eigenbasis band)
         ((pointwiseEigenbasisData v m px py hE).eigenbasis band) := by
-  apply ContinuousLinearMap.ext
-  intro x
-  let data := pointwiseEigenbasisData v m px py hE
-  have hrepr := data.eigenbasis.sum_repr' x
-  conv_lhs => rw [← hrepr]
-  conv_rhs => rw [← hrepr]
-  simp only [map_sum, map_smul, InnerProductSpace.rankOne_apply]
-  apply Finset.sum_congr rfl
-  intro source _
-  by_cases hsource : source = band
-  · subst source
-    rw [bandProjectorOperator_apply_pointwiseEigenbasis]
-    simp [data]
-  · rw [bandProjectorOperator_apply_pointwiseEigenbasis]
-    simp only [ite_eq_right hsource, smul_zero]
-    have horth :
-        inner ℂ (data.eigenbasis band) (data.eigenbasis source) = 0 :=
-      data.eigenbasis.inner_eq_zero (Ne.symm hsource)
-    simpa [data, horth]
+  let b := (pointwiseEigenbasisData v m px py hE).eigenbasis
+  apply ContinuousLinearMap.coe_injective
+  apply b.toBasis.ext
+  intro source
+  change bandProjectorOperator band v m px py (b source) =
+    InnerProductSpace.rankOne ℂ (b band) (b band) (b source)
+  rw [InnerProductSpace.rankOne_apply, b.inner_eq_ite]
+  unfold b
+  rw [bandProjectorOperator_apply_pointwiseEigenbasis]
+  by_cases h : source = band
+  · subst source; simp
+  · simp [h, Ne.symm h]
 
 end
 

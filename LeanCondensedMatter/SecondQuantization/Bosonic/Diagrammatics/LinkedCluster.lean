@@ -45,7 +45,7 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
     (Common.vertexTimeFactor ε legs)
     (Common.continuous_vertexTimeFactor ε legs)
     .boson (fun q l (_ : ℝ) => legs q l)
-    (freeThermalPairValue (fun i => ε i - μ) β)
+    (Common.freeThermalPairValue .boson (fun i => ε i - μ) β)
     (fun {_} d order => by
       unfold Common.orderedVertexPairingEvaluation
       exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) β

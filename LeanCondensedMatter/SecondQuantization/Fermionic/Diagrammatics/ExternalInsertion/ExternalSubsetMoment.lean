@@ -95,38 +95,6 @@ private theorem externalSubsetPartitionEquiv_sourceSign
   exact congrArg (fun k : ℕ => (Common.Statistics.fermion.zetaInt : ℂ) ^ k)
     (Finpartition.reindexUniv_orderedBlockInversionCount S e π orderπ)
 
-open Classical in
-/-- The physical moment of any nonempty even external source subset has
-an explicit signed connected-partition expansion on its *canonically
-renumbered* external slots. Block signs and amplitudes use the
-canonical increasing source-subset order. -/
-theorem externalSubsetMomentSeries_eq_signedConnectedSum_localIndices
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : QuarticVertexLabel Mode → ℂ)
-    (labels : Fin (2 * E) → Common.FieldLabel Mode)
-    (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (hS : S ≠ ∅) (heven : Even S.card) :
-    externalSubsetMomentSeries ε β g labels times S =
-      ∑ π : Finpartition
-          (Finset.univ : Finset (Fin (2 * (S.card / 2)))),
-        if hevenBlocks : ∀ B : π.parts,
-            Even (B : Finset (Fin (2 * (S.card / 2)))).card then
-          PowerSeries.C (externalPartitionSourceSign π) *
-            ∏ B : π.parts,
-              connectedExternalInsertionDysonSeries ε β g
-                (Finset.restrictEvenOrder
-                  (Finset.restrictEvenOrder labels S heven)
-                  (B : Finset (Fin (2 * (S.card / 2)))) (hevenBlocks B))
-                (Finset.restrictEvenOrder
-                  (Finset.restrictEvenOrder times S heven)
-                  (B : Finset (Fin (2 * (S.card / 2)))) (hevenBlocks B))
-        else 0 := by
-  classical
-  simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
-  exact vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeries
-    ε β hβ g (Finset.restrictEvenOrder labels S heven)
-      (Finset.restrictEvenOrder times S heven)
-
 /-- A connected-diagram contribution for each external subset. Odd and empty
 subsets contribute zero. This is defined from the actual integrated diagrams,
 not by a formal inversion of the moment function. -/
@@ -244,8 +212,10 @@ theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
     externalSubsetMomentSeries ε β g labels times S =
       externalSubsetSignedConnectedMomentSeries ε β g labels times S := by
   classical
-  rw [externalSubsetMomentSeries_eq_signedConnectedSum_localIndices
-    ε β hβ g labels times S hS heven]
+  simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
+  rw [vacuumFreeExternalInsertionDysonSeries_eq_sum_evenPartitionConnectedSeries
+    ε β hβ g (Finset.restrictEvenOrder labels S heven)
+      (Finset.restrictEvenOrder times S heven)]
   unfold externalSubsetSignedConnectedMomentSeries Finpartition.weightedPartitionSum
   rw [← Equiv.sum_comp (externalSubsetPartitionEquiv S heven)]
   apply Finset.sum_congr rfl
@@ -525,25 +495,6 @@ theorem grandCanonicalExternalSubsetConnectedDiagramSeries_univ
     (fun k => ε k - μ) β g labels times (S := Finset.univ) (K := E)
     (by simp) hE id strictMono_id (fun _ => Finset.mem_univ _)).2
 
-omit [LinearOrder Mode] [Fintype Mode] in
-/-- The finite subset product of external factors agrees with the product in
-its canonical even-slot indexing. -/
-private theorem externalSubsetChemicalPotentialFactor_eq_family
-    (μ : ℝ) (labels : Fin (2 * E) → Common.FieldLabel Mode)
-    (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (heven : Even S.card) :
-    (∏ i ∈ S, PowerSeries.C (externalFieldChemicalPotentialFactor μ (times i) (labels i))) =
-      PowerSeries.C (externalFieldFamilyChemicalPotentialFactor μ
-        (Finset.restrictEvenOrder labels S heven)
-        (Finset.restrictEvenOrder times S heven)) := by
-  unfold externalFieldFamilyChemicalPotentialFactor
-  rw [map_prod]
-  rw [← Finset.prod_coe_sort S
-    (fun i => PowerSeries.C (externalFieldChemicalPotentialFactor μ (times i) (labels i)))]
-  exact (Equiv.prod_comp (Finset.evenOrderIso S heven).toEquiv
-    (fun i : S => PowerSeries.C
-      (externalFieldChemicalPotentialFactor μ (times i.1) (labels i.1)))).symm
-
 /-- For every nonempty even subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical
 vacuum series. This identifies the physical normalization independently of the
@@ -562,12 +513,17 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
         (Finset.restrictEvenOrder labels S heven)
         (Finset.restrictEvenOrder times S heven) := by
   unfold grandCanonicalExternalSubsetMomentSeries
-  rw [externalSubsetChemicalPotentialFactor_eq_family μ labels times S heven]
   simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
-  symm
-  exact externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+  rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     (E := S.card / 2) ε β μ hβ g (Finset.restrictEvenOrder labels S heven)
-    (Finset.restrictEvenOrder times S heven)
+    (Finset.restrictEvenOrder times S heven)]
+  congr 2
+  unfold externalFieldFamilyChemicalPotentialFactor
+  rw [map_prod, ← Finset.prod_coe_sort S
+    (fun i => PowerSeries.C (externalFieldChemicalPotentialFactor μ (times i) (labels i)))]
+  exact (Equiv.prod_comp (Finset.evenOrderIso S heven).toEquiv
+    (fun i : S => PowerSeries.C
+      (externalFieldChemicalPotentialFactor μ (times i.1) (labels i.1)))).symm
 
 /-- The signed physical moment identity at arbitrary real chemical potential.
 Only the pre-existing nonnegative inverse-temperature hypothesis is needed. -/
@@ -737,19 +693,16 @@ theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
     grandCanonicalExternalSubsetConnectedDiagramSeries_univ (by decide : 0 < 1),
     externalFieldFamilyChemicalPotentialFactor_twoPoint]
 
-/-- Select proper 1PI diagrams directly using the two-external-leg specialization. The amplitude is the general external-insertion amplitude, not an amputated
-self-energy. -/
-noncomputable def oneParticleIrreducibleTwoPointDysonCoefficient (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) : ℂ := by
+/-- Two-point Dyson series restricted to one-particle irreducible diagrams.
+The Wick amplitudes retain both external propagators: this is not the self-energy. -/
+noncomputable def unamputatedOneParticleIrreducibleTwoPointDysonSeries
+    (ε : Mode → ℝ) (β : ℝ) (g : QuarticVertexLabel Mode → ℂ)
+    (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ := by
   classical
-  exact ∑ d : FixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j),
-    if ExternalInsertionDiagram.IsOneParticleIrreducible d.1 then
-      d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
-
-/-- The unamputated 1PI two-point series. -/
-noncomputable def oneParticleIrreducibleTwoPointDysonSeries (ε : Mode → ℝ) (β : ℝ)
-    (g : QuarticVertexLabel Mode → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
-  PowerSeries.mk (oneParticleIrreducibleTwoPointDysonCoefficient ε β g i j τ τ')
+  exact PowerSeries.mk fun n =>
+    ∑ d : FixedExternalInsertionWickDiagram Mode 1 n (twoPointExternalLabels i j),
+      if ExternalInsertionDiagram.IsOneParticleIrreducible d.1 then
+        d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ') else 0
 
 end Fermionic
 end SecondQuantization

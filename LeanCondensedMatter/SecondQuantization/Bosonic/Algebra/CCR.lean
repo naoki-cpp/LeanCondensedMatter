@@ -30,8 +30,11 @@ theorem sqrt_natCast_mul_self (k : ℕ) :
 
 /-! ## `[a_i†, a_j†] = 0` -/
 
-private theorem comm_create_create_basisState (i j : Mode) (n : Occupation Mode) :
-    ScalarExchange.qCommutator (1 : ℂ) (create i) (create j) (basisState n) = 0 := by
+theorem comm_create_create (i j : Mode) :
+    ScalarExchange.qCommutator (1 : ℂ) (create i) (create j) = 0 := by
+  apply Common.linearMap_ext_basisState
+  intro n
+  rw [LinearMap.zero_apply]
   rw [ScalarExchange.qCommutator_apply, one_smul]
   rcases eq_or_ne i j with rfl | hij
   · exact sub_self _
@@ -39,43 +42,29 @@ private theorem comm_create_create_basisState (i j : Mode) (n : Occupation Mode)
     create_basisState_eq, createOccupation_apply_ne hij, createOccupation_apply_ne hij.symm,
     smul_smul, smul_smul, createOccupation_comm i j n, mul_comm, sub_self]
 
-theorem comm_create_create (i j : Mode) :
-    ScalarExchange.qCommutator (1 : ℂ) (create i) (create j) = 0 :=
-  Common.linearMap_ext_basisState fun n => by
-    change ScalarExchange.qCommutator (1 : ℂ) (create i) (create j) (basisState n) = 0
-    rw [comm_create_create_basisState]
-
 /-! ## `[a_i, a_j] = 0` -/
 
-private theorem comm_annihilate_annihilate_basisState (i j : Mode) (n : Occupation Mode) :
-    ScalarExchange.qCommutator (1 : ℂ) (annihilate i) (annihilate j) (basisState n) = 0 := by
+theorem comm_annihilate_annihilate (i j : Mode) :
+    ScalarExchange.qCommutator (1 : ℂ) (annihilate i) (annihilate j) = 0 := by
+  apply Common.linearMap_ext_basisState
+  intro n
+  rw [LinearMap.zero_apply]
   rw [ScalarExchange.qCommutator_apply, one_smul]
   rcases eq_or_ne i j with rfl | hij
   · exact sub_self _
   rw [annihilate_basisState_eq, map_smul, annihilate_basisState_eq,
     annihilate_basisState_eq, map_smul, annihilate_basisState_eq,
     removeOccupation_apply_ne hij, removeOccupation_apply_ne hij.symm,
-    smul_smul, smul_smul, removeOccupation_comm hij, mul_comm, sub_self]
-
-theorem comm_annihilate_annihilate (i j : Mode) :
-    ScalarExchange.qCommutator (1 : ℂ) (annihilate i) (annihilate j) = 0 :=
-  Common.linearMap_ext_basisState fun n => by
-    change ScalarExchange.qCommutator (1 : ℂ) (annihilate i) (annihilate j) (basisState n) = 0
-    rw [comm_annihilate_annihilate_basisState]
+    smul_smul, smul_smul, removeOccupation_comm i j, mul_comm, sub_self]
 
 /-! ## `[a_i, a_j†] = δ_ij` -/
 
 /-- `a_i a_i†` acts diagonally with eigenvalue `n_i + 1`. -/
 theorem annihilate_create_basisState_same (i : Mode) (n : Occupation Mode) :
     annihilate i (create i (basisState n)) = ((n i : ℂ) + 1) • basisState n := by
-  have hscalar :
-      (Real.sqrt ((n i : ℝ) + 1) : ℂ) * (Real.sqrt (createOccupation i n i : ℝ) : ℂ)
-        = (n i : ℂ) + 1 := by
-    rw [createOccupation_apply_same]
-    push_cast
-    exact_mod_cast Real.mul_self_sqrt (by positivity : (0 : ℝ) ≤ (n i : ℝ) + 1)
   rw [create_basisState_eq, map_smul, annihilate_basisState_eq,
-    removeOccupation_createOccupation, smul_smul, hscalar]
+    removeOccupation_createOccupation, createOccupation_apply_same, smul_smul,
+    ← Nat.cast_add_one, sqrt_natCast_mul_self, Nat.cast_add_one]
 
 /-- `a_i† a_i` acts diagonally with eigenvalue `n_i`. -/
 theorem create_annihilate_basisState_same (i : Mode) (n : Occupation Mode) :
@@ -83,58 +72,36 @@ theorem create_annihilate_basisState_same (i : Mode) (n : Occupation Mode) :
   by_cases h : n i = 0
   · rw [annihilate_basisState_of_zero h, map_zero, h]
     simp
-  · have heq : (removeOccupation i n i : ℝ) + 1 = (n i : ℝ) := by
-      rw [removeOccupation_apply_same, Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr h)]
-      push_cast; ring
-    have hscalar :
-        (Real.sqrt ((removeOccupation i n i : ℝ) + 1) : ℂ) = (Real.sqrt (n i : ℝ) : ℂ) := by
-      rw [heq]
-    rw [annihilate_basisState_of_pos h, map_smul, create_basisState_eq, hscalar,
-      createOccupation_removeOccupation_of_pos h, smul_smul, sqrt_natCast_mul_self]
-
-private theorem comm_annihilate_create_basisState (i j : Mode) (n : Occupation Mode) :
-    ScalarExchange.qCommutator (1 : ℂ) (annihilate i) (create j) (basisState n) =
-      if i = j then basisState n else 0 := by
-  rw [ScalarExchange.qCommutator_apply, one_smul]
-  rcases eq_or_ne i j with rfl | hij
-  · rw [ite_eq_left rfl, annihilate_create_basisState_same, create_annihilate_basisState_same,
-      ← sub_smul]
-    have harith : ((n i : ℂ) + 1) - (n i : ℂ) = 1 := by ring
-    rw [harith, one_smul]
-  · rw [ite_eq_right hij, create_basisState_eq, map_smul, annihilate_basisState_eq,
-      createOccupation_apply_ne hij, annihilate_basisState_eq, map_smul, create_basisState_eq,
-      removeOccupation_apply_ne hij.symm, removeOccupation_createOccupation_of_ne hij n,
-      smul_smul, smul_smul, mul_comm, sub_self]
+  · have hcount := congrArg (fun m : Occupation Mode => m i)
+      (createOccupation_removeOccupation_of_pos h)
+    rw [createOccupation_apply_same] at hcount
+    rw [annihilate_basisState_eq, map_smul, create_basisState_eq,
+      createOccupation_removeOccupation_of_pos h, ← Nat.cast_add_one, hcount,
+      smul_smul, sqrt_natCast_mul_self]
 
 theorem comm_annihilate_create (i j : Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (annihilate i) (create j) =
       if i = j then
         (LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode)
       else 0 := by
+  apply Common.linearMap_ext_basisState
+  intro n
+  rw [ScalarExchange.qCommutator_apply, one_smul]
   rcases eq_or_ne i j with rfl | hij
-  · rw [ite_eq_left rfl]
-    exact Common.linearMap_ext_basisState fun n => by
-      change ScalarExchange.qCommutator (1 : ℂ) (annihilate i) (create i) (basisState n) = basisState n
-      rw [comm_annihilate_create_basisState, ite_eq_left rfl]
-  · rw [ite_eq_right hij]
-    exact Common.linearMap_ext_basisState fun n => by
-      change ScalarExchange.qCommutator (1 : ℂ) (annihilate i) (create j) (basisState n) = 0
-      rw [comm_annihilate_create_basisState, ite_eq_right hij]
+  · rw [ite_eq_left rfl, LinearMap.id_apply, annihilate_create_basisState_same,
+      create_annihilate_basisState_same, ← sub_smul, add_sub_cancel_left, one_smul]
+  · rw [ite_eq_right hij, LinearMap.zero_apply, create_basisState_eq, map_smul,
+      annihilate_basisState_eq,
+      createOccupation_apply_ne hij, annihilate_basisState_eq, map_smul, create_basisState_eq,
+      removeOccupation_apply_ne hij.symm, removeOccupation_createOccupation_of_ne hij n,
+      smul_smul, smul_smul, mul_comm, sub_self]
 
 /-- The reverse mixed CCR, `[aᵢ†, aⱼ] = -δᵢⱼ`. -/
 theorem comm_create_annihilate (i j : Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (create i) (annihilate j) =
       if i = j then -(LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) else 0 := by
-  calc
-    ScalarExchange.qCommutator (1 : ℂ) (create i) (annihilate j) =
-        (-1 : ℂ) • ScalarExchange.qCommutator (1 : ℂ) (annihilate j) (create i) := by
-      simp only [ScalarExchange.qCommutator_eq, one_smul, neg_one_smul, neg_sub]
-    _ = if i = j then -(LinearMap.id : FockSpace Mode →ₗ[ℂ] FockSpace Mode) else 0 := by
-      rw [comm_annihilate_create]
-      by_cases h : i = j
-      · subst j
-        simp
-      · simp [h, Ne.symm h]
+  simpa only [ScalarExchange.qCommutator_eq, one_smul, neg_sub, neg_ite, neg_zero, eq_comm]
+    using congrArg Neg.neg (comm_annihilate_create j i)
 
 end
 

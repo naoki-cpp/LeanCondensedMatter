@@ -95,8 +95,7 @@ private theorem timeDependentDysonBoundedInteraction
 theorem timeDependentInteractionPropagator_zero_coupling
     (V : ℝ → (H →L[ℂ] H)) (t : ℝ) :
     timeDependentInteractionPropagator U hbar V 0 t = 1 := by
-  simpa [timeDependentInteractionPropagator, timeDependentPhysicalDysonCoupling] using
-    Dyson.evolution_zero_coupling (timeDependentInteractionPerturbation U V) t
+  simp [timeDependentInteractionPropagator, timeDependentPhysicalDysonCoupling]
 
 @[simp]
 theorem timeDependentInteractionPropagator_zero_time
@@ -118,14 +117,9 @@ theorem timeDependentInteractionPropagator_eq_one_sub_integral_of_bound
         ∫ s in (0 : ℝ)..t,
           timeDependentInteractionPerturbation U V s *
             timeDependentInteractionPropagator U hbar V lam s := by
-  have hDyson : Dyson.ContinuousBoundedInteraction
-      (timeDependentInteractionPerturbation U V) β M := by
-    exact
-      { toBoundedInteraction := timeDependentDysonBoundedInteraction U hM hV
-        interaction_continuous := hVcont }
-  simpa [timeDependentInteractionPropagator, timeDependentPhysicalDysonCoupling] using
-    (Dyson.evolution_eq_one_sub_integral_of_bound
-      hDyson ht (timeDependentPhysicalDysonCoupling hbar lam))
+  exact Dyson.evolution_eq_one_sub_integral_of_bound
+    ⟨timeDependentDysonBoundedInteraction U hM hV, hVcont⟩ ht
+    (timeDependentPhysicalDysonCoupling hbar lam)
 
 /-- The physical interaction-picture propagator has the generic Dyson remainder bound
 after retaining degrees less than `p`. -/
@@ -180,38 +174,19 @@ theorem hasDerivAt_timeDependentInteractionPropagator_zero_of_bound
 
 /-! ## Self-adjoint perturbations and skew-adjoint first variation -/
 
-/-- A pointwise self-adjoint Schrödinger-picture perturbation remains self-adjoint in the
-interaction picture. -/
-theorem isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint
-    (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
-    IsSelfAdjoint (timeDependentInteractionPerturbation U V t) :=
-  (hV t).map (heisenbergEvolution U t)
-
-/-- The interval integral of the interaction-picture perturbation is self-adjoint when `V(t)` is
-self-adjoint at every time. -/
-theorem isSelfAdjoint_integral_timeDependentInteractionPerturbation_of_isSelfAdjoint
-    (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
-    IsSelfAdjoint
-      (∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) := by
-  rw [isSelfAdjoint_iff]
-  calc
-    star (∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) =
-        ∫ s in (0 : ℝ)..t, star (timeDependentInteractionPerturbation U V s) :=
-      ((starₗᵢ ℝ).toLinearIsometry.intervalIntegral_comp_comm
-        (fun s => timeDependentInteractionPerturbation U V s)).symm
-    _ = _ := intervalIntegral.integral_congr fun s _ =>
-      (isSelfAdjoint_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hV s).star_eq
-
-/-- Pointwise self-adjointness of `V(t)` is sufficient for the first propagator variation `K_V(t)`
-to be skew-adjoint. -/
+/-- Hermiticity is needed only almost everywhere on the integration interval. Values before
+switch-on or after observation do not enter the first variation. -/
 theorem star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint
-    (V : ℝ → (H →L[ℂ] H)) (hV : ∀ s, IsSelfAdjoint (V s)) (t : ℝ) :
+    (V : ℝ → (H →L[ℂ] H)) (t : ℝ) (hV : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Set.uIoc 0 t → IsSelfAdjoint (V s)) :
     star (timeDependentPropagatorFirstVariation U hbar V t) =
       -timeDependentPropagatorFirstVariation U hbar V t := by
-  have hInt :=
-    (isSelfAdjoint_integral_timeDependentInteractionPerturbation_of_isSelfAdjoint U V hV t).star_eq
+  have hInt : IsSelfAdjoint (∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) :=
+    ((starₗᵢ ℝ).toLinearIsometry.intervalIntegral_comp_comm
+      (timeDependentInteractionPerturbation U V)).symm.trans <|
+      intervalIntegral.integral_congr_ae (hV.mono fun s hs hst =>
+        ((hs hst).map (heisenbergEvolution U s)).star_eq)
   unfold timeDependentPropagatorFirstVariation
-  rw [star_smul, hInt, ← neg_smul]
+  rw [star_smul, hInt.star_eq, ← neg_smul]
   congr 1
   rw [Complex.star_def]
   simp

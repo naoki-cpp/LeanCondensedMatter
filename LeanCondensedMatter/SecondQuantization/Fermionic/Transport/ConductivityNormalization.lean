@@ -43,43 +43,38 @@ theorem boundedChargeResponseData_eq_properCurrent
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hbar q : ℝ) :
     ({ measured := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured
        source := boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source
-       observableVariation := boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source } : ResponseChannel (FiniteLatticeHilbertFock Site)) =
+       observableVariation := boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source } : ResponseChannel (Common.FiniteHilbertFock (Occupation Site))) =
       ResponseChannel.ofDisplacement hbar (boundedHoppingHamiltonian K)
         (boundedOneBodyOperator ((q : ℂ) • SiteGeometry.directionalPosition geometry measured))
         (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) 1 := by
   let X := SiteGeometry.directionalPosition geometry measured
-  let Y := SiteGeometry.directionalPosition geometry source
-  let c := QuantumTheory.PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
-  let z := Complex.I / (hbar : ℂ)
   let F := boundedOneBodyOperator (Site := Site)
+  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+  let c := QuantumTheory.PeierlsPhase.peierlsCoupling (hbar : ℂ) (q : ℂ)
+  let z := QuantumTheory.ConservationLaw.heisenbergScale hbar
   have hz : z * (q : ℂ) = c := by
-    dsimp [z, c, QuantumTheory.PeierlsPhase.peierlsCoupling]
+    dsimp [z, c, QuantumTheory.ConservationLaw.heisenbergScale,
+      QuantumTheory.PeierlsPhase.peierlsCoupling]
     ring
-  have hc : c ^ 2 = z * ((q : ℂ) * c) := by
-    rw [← hz]
-    ring
-  have hq : F ((q : ℂ) • X) = (q : ℂ) • F X := F.map_smul _ _
-  have hJ : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
-      z • ⁅boundedHoppingHamiltonian K, F ((q : ℂ) • X)⁆ := by
-    have hcurrent : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K measured =
-        c • F ⁅K, X⁆ := rfl
-    have hL : F ⁅K, X⁆ = ⁅boundedHoppingHamiltonian K, F X⁆ :=
-      F.map_lie K X
-    rw [hcurrent, hL, hq, lie_smul, smul_smul, hz]
+  have hJ (A : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
+      boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) A measured =
+        QuantumTheory.ConservationLaw.heisenbergDerivation hbar (F A) (F ((q : ℂ) • X)) := by
+    rw [← QuantumTheory.ConservationLaw.map_heisenbergDerivation F]
+    change F (c • ⁅A, X⁆) = F (z • ⁅A, (q : ℂ) • X⁆)
+    rw [lie_smul, smul_smul, hz]
   have hC : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
-      z • ⁅-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source,
-        F ((q : ℂ) • X)⁆ := by
-    let P : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ) := ⁅K, Y⁆
+      QuantumTheory.ConservationLaw.heisenbergDerivation hbar
+        (-boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source)
+        (F ((q : ℂ) • X)) := by
     have hcontact : boundedMixedDirectionalContact geometry (hbar : ℂ) (q : ℂ) K measured source =
-        (-(c ^ 2)) • F ⁅P, X⁆ := rfl
-    have hsource : boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source =
-        c • F P := rfl
-    rw [hcontact, hsource, hq, F.map_lie P X]
-    simp only [neg_lie, smul_lie, lie_smul, smul_neg, smul_smul, neg_smul, hc]
+        boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) (-(J K source)) measured := rfl
+    have hsource : F (J K source) =
+        boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source := rfl
+    rw [hcontact, hJ, map_neg, hsource]
   unfold ResponseChannel.ofDisplacement
   simp only [Complex.ofReal_one, one_smul]
-  exact congrArg₂ (fun J C : FiniteLatticeHilbertFock Site →L[ℂ] FiniteLatticeHilbertFock Site =>
-    ResponseChannel.mk J (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) C) hJ hC
+  exact congrArg₂ (fun J C : Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) =>
+    ResponseChannel.mk J (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) C) (hJ K) hC
 
 /-- A finite affine site symmetry preserving the hopping amplitudes constrains
 the physically normalized Gibbs Kubo conductivity, including the mixed Peierls
@@ -91,7 +86,7 @@ limit is taken. -/
 theorem finiteTimeGeometricConductivity_linearMixing
     {I : Type*} [Fintype I]
     (volume : PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock Site))
+    (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (geometry : Site → E) (direction : I → E →ₗ[ℝ] ℝ)
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
@@ -168,7 +163,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
     [LinearOrder X.Site] [Fintype X.Site]
     (g : X.pointGroup (V := V)) (b : OrthonormalBasis I ℝ V)
     (volume : PositiveVolume)
-    (system : BoundedFreeSystem (FiniteLatticeHilbertFock X.Site))
+    (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation X.Site)))
     (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedHoppingHamiltonian K)
     (hLift : ∃ s : X.symmetryGroup,

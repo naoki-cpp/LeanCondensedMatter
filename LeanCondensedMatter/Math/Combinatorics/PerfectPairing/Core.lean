@@ -159,10 +159,6 @@ theorem Pairing.cast_eq_transport {m n : ℕ} (h : m = n) (P : Pairing m) :
     Equiv.cast (congrArg Pairing h) P =
       P.transport (finCongr (congrArg (fun k : ℕ => 2 * k) h)).symm := by
   subst n
-  apply PairingOn.ext
-  apply Equiv.ext
-  intro p
-  rw [PairingOn.transport_partner]
   rfl
 
 @[simp]
@@ -195,11 +191,7 @@ theorem PairingOn.sigmaCongrRight_transport
         (fun i => (P i).transport (e i).symm) =
       (PairingOn.sigmaCongrRight P).transport
         (Equiv.sigmaCongrRight e).symm := by
-  apply PairingOn.ext
-  apply Equiv.ext
-  rintro ⟨i, x⟩
-  simp only [PairingOn.transport_partner, PairingOn.sigmaCongrRight_partner,
-    Equiv.sigmaCongrRight_symm, Equiv.sigmaCongrRight_apply, Equiv.symm_symm]
+  rfl
 
 /-- Transporting independent fiber pairings to an ambient type preserves the fiber index
 of each partner. -/
@@ -208,9 +200,7 @@ theorem PairingOn.sigmaCongrRight_transport_partner_fst
     (P : ∀ i, PairingOn (β i)) (e : α ≃ (Σ i, β i)) (x : α) :
     (e (((PairingOn.sigmaCongrRight P).transport e).partner x)).1 = (e x).1 := by
   rw [PairingOn.transport_partner, Equiv.apply_symm_apply]
-  cases h : e x with
-  | mk i y =>
-    simp only [PairingOn.sigmaCongrRight_partner]
+  rfl
 
 /-- The normalized ordered pairs `(i, partner i)` with `i < partner i`, one per partner orbit. -/
 def PairingOn.pairs {α : Type*} [Fintype α] [LinearOrder α] (pairing : PairingOn α) :
@@ -222,17 +212,13 @@ def PairingOn.pairs {α : Type*} [Fintype α] [LinearOrder α] (pairing : Pairin
 theorem PairingOn.mem_pairs_iff {α : Type*} [Fintype α] [LinearOrder α]
     (pairing : PairingOn α) (i j : α) :
     (i, j) ∈ pairing.pairs ↔ i < j ∧ pairing.partner i = j := by
-  simp only [PairingOn.pairs, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+  simp only [PairingOn.pairs, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
+    true_and, Prod.mk.injEq]
   constructor
-  · rintro ⟨k, hk, hpair⟩
-    have hki : k = i := congrArg Prod.fst hpair
-    subst k
-    have hp : pairing.partner i = j := congrArg Prod.snd hpair
-    exact ⟨by simpa [hp] using hk, hp⟩
-  · rintro ⟨hij, hp⟩
-    refine ⟨i, ?_, ?_⟩
-    · simpa [hp] using hij
-    · simp [hp]
+  · rintro ⟨_, h, rfl, rfl⟩
+    exact ⟨h, rfl⟩
+  · rintro ⟨h, rfl⟩
+    exact ⟨i, h, rfl, rfl⟩
 
 /-- If an order embedding intertwines two pairing partner maps, mapping both endpoints preserves and
 reflects normalized pair membership. -/
@@ -269,18 +255,6 @@ theorem Pairing.firstPair_mem_pairs {n : ℕ} (pairing : Pairing (n + 1)) :
     pairing.firstPair ∈ pairing.pairs := by
   apply (pairing.mem_pairs_iff 0 (pairing.partner 0)).2
   exact ⟨lt_of_le_of_ne (Fin.zero_le _) (Ne.symm (pairing.partner_ne 0)), rfl⟩
-
-/-- Pairing transport along an equality cast is only a change in the
-dependent pair-count index; it does not change any Wick partners. -/
-theorem Pairing.heq_of_finCongr_transport
-    {a b : ℕ} (h : a = b) (P : Pairing a)
-    (Q : Pairing b)
-    (hpair : P.transport
-      (finCongr (congrArg (fun k : ℕ => 2 * k) h)).symm = Q) :
-    HEq P Q := by
-  rw [← Pairing.cast_eq_transport h P] at hpair
-  cases h
-  exact heq_of_eq hpair
 
 section PairEndpoints
 
@@ -341,15 +315,8 @@ noncomputable def PairingOn.pairEndpointEquiv {α : Type*} [Fintype α] [LinearO
       left_inv := ?_
       right_inv := ?_ }
   · rintro ⟨⟨⟨a, b⟩, hab⟩, k⟩
-    have hpair := (pairing.mem_pairs_iff a b).1 hab
-    have hablt : a < b := hpair.1
-    have hpartnera : pairing.partner a = b := hpair.2
-    have hpartnerb : pairing.partner b = a := by
-      rw [← hpartnera, pairing.partner_partner]
-    fin_cases k
-    · simp [inverse, pairEndpointAt, hablt, hpartnera]
-    · have hba : ¬ b < a := not_lt_of_ge (le_of_lt hablt)
-      simp [inverse, pairEndpointAt, hba, hpartnerb]
+    obtain ⟨hlt, rfl⟩ := (pairing.mem_pairs_iff a b).1 hab
+    fin_cases k <;> simp [inverse, pairEndpointAt, hlt, hlt.not_gt]
   · intro i
     by_cases h : i < pairing.partner i <;> simp [inverse, pairEndpointAt, h]
 

@@ -5,7 +5,6 @@ import Mathlib.Algebra.Star.Module
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Algebra.Module.Pi
 import Mathlib.LinearAlgebra.BilinearMap
-import Mathlib.Tactic.Abel
 
 set_option linter.style.header false
 
@@ -41,15 +40,12 @@ theorem map_finiteWeightedSum {E F : Type*}
     [AddCommMonoid E] [Module R E] [AddCommMonoid F] [Module R F]
     (f : E →ₗ[R] F) (response : Ω → E) :
     f (finiteWeightedSum w response) = finiteWeightedSum w (fun ω => f (response ω)) := by
-  change f (∑ ω, w ω • response ω) =
-    ∑ ω, w ω • f (response ω)
-  simp only [map_sum, map_smul]
+  simp only [finiteWeightedSum_apply, map_sum, map_smul]
 
 /-- Normalization makes the finite weighted sum fix constant families. -/
 theorem finiteWeightedSum_const {E : Type*} [AddCommMonoid E] [Module R E] (hweight : ∑ ω, w ω = 1) (value : E) :
     finiteWeightedSum w (fun _ => value) = value := by
-  change (∑ ω, w ω • value) = value
-  rw [← Finset.sum_smul, hweight, one_smul]
+  rw [finiteWeightedSum_apply, ← Finset.sum_smul, hweight, one_smul]
 
 /-- A normalized finite average of a bilinear pairing decomposes into the pairing of
 the means and the pairing of the centered fluctuations. The modules need no norm,
@@ -65,21 +61,17 @@ theorem finiteWeightedSum_bilinear_eq_mean_add_centered {E F G : Type*}
           B (left ω - finiteWeightedSum w left) (right ω - finiteWeightedSum w right)) := by
   let x := finiteWeightedSum w left
   let y := finiteWeightedSum w right
-  have hright : finiteWeightedSum w (fun ω => B (left ω) y) = B x y :=
-    (map_finiteWeightedSum w (B.flip y) left).symm
-  have hleft : finiteWeightedSum w (fun ω => B x (right ω)) = B x y :=
-    (map_finiteWeightedSum w (B x) right).symm
+  let dx : Ω → E := left - fun _ => x
   have hcenter :
       (fun ω => B (left ω - x) (right ω - y)) =
-        (fun ω => B (left ω) (right ω)) - (fun ω => B (left ω) y) -
-          (fun ω => B x (right ω)) + (fun _ => B x y) := by
+        (fun ω => B (left ω) (right ω)) - (fun ω => B x (right ω)) -
+          (fun ω => B.flip y (dx ω)) := by
     funext ω
-    simp only [Pi.sub_apply, Pi.add_apply, map_sub, LinearMap.sub_apply]
-    abel
-  change finiteWeightedSum w (fun ω => B (left ω) (right ω)) =
-    B x y + finiteWeightedSum w (fun ω => B (left ω - x) (right ω - y))
-  rw [hcenter, map_add, map_sub, map_sub, hright, hleft, finiteWeightedSum_const w hweight]
-  abel
+    simp only [dx, Pi.sub_apply, flip_apply, map_sub, LinearMap.sub_apply]
+  rw [hcenter, map_sub, map_sub, ← map_finiteWeightedSum w (B x) right,
+    ← map_finiteWeightedSum w (B.flip y) dx]
+  simp only [dx, map_sub, finiteWeightedSum_const w hweight, x, y, sub_self, map_zero,
+    sub_zero, add_sub_cancel]
 
 end ScalarWeights
 
@@ -104,12 +96,7 @@ theorem finiteWeightedAverage_star {E : Type*}
     (response : Ω → E) :
     finiteWeightedAverage w (fun ω => star (response ω)) =
       star (finiteWeightedAverage w response) := by
-  change (∑ ω, (w ω : ℂ) • star (response ω)) =
-    star (∑ ω, (w ω : ℂ) • response ω)
-  rw [star_sum]
-  apply Finset.sum_congr rfl
-  intro ω _
-  simp
+  simp [finiteWeightedAverage, finiteWeightedSum_apply, star_sum]
 
 end
 

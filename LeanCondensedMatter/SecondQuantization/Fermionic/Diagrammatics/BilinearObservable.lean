@@ -49,25 +49,6 @@ noncomputable def pairedObservableTimedEventOperator {n : ℕ}
       (Common.fieldVertexOperator create annihilate Common.quarticLocalLeg (q v)) (σ v)
 
 omit [Fintype Mode] in
-private theorem pairedObservableTimedEventOperator_eq_blockProduct {n : ℕ}
-    (ε : Mode → ℝ) (τ τ' : ℝ) (i j k l : Mode)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (event : Common.ExternalInsertionTimedEvent 1 n) :
-    ((Common.pairedExternalEventBlock event).map
-      (externalInsertionTimedEventOperator ε (pairedObservableExternalLabels i j k l)
-        (Common.pairedExternalTimes τ τ') q σ)).prod =
-      pairedObservableTimedEventOperator ε τ τ' i j k l q σ event := by
-  cases event with
-  | inl e =>
-      fin_cases e <;>
-        simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
-          pairedObservableExternalLabels, Common.pairedExternalTimes,
-          externalInsertionTimedEventOperator]
-  | inr v =>
-      simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
-        externalInsertionTimedEventOperator]
-
-omit [Fintype Mode] in
 /-- At every perturbative order, the signed four-field interaction-picture
 product is the ordinary stable time-ordered product of two even bilinear
 events and the full quartic interaction vertices. No fermionic sign is
@@ -89,9 +70,18 @@ theorem externalInsertionMixedTimeOrderedVertexComp_eq_pairedObservableProduct
       Common.externalInsertionStandardToMixedAtomicPositionEquiv_sign_paired]
   rw [hsign, one_smul]
   rw [List.map_flatMap]
-  simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def,
-    pairedObservableTimedEventOperator_eq_blockProduct]
-
+  simp only [List.flatMap_def, List.prod_flatten, List.map_map, Function.comp_def]
+  refine congrArg List.prod (List.map_congr_left ?_)
+  intro event _
+  cases event with
+  | inl e =>
+      fin_cases e <;>
+        simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
+          pairedObservableExternalLabels, Common.pairedExternalTimes,
+          externalInsertionTimedEventOperator]
+  | inr v =>
+      simp [Common.pairedExternalEventBlock, pairedObservableTimedEventOperator,
+        externalInsertionTimedEventOperator]
 
 /-- The two full observable insertions and unchanged interaction-picture vertices
 in the stable composite-event ordering. -/
@@ -184,23 +174,6 @@ theorem bilinearObservableTimedEventProduct_eq_four_fields {n : ℕ}
   simpa only [hfull, hfixed, wx, wy, Fintype.sum_prod_type,
     externalInsertionMixedTimeOrderedVertexComp_eq_pairedObservableProduct] using hexp
 
-/-- The weighted four-field identity holds for every complex-linear expectation,
-in particular the free-Gibbs expectation in the vertex Dyson integrand. -/
-theorem bilinearObservableTimedEventProduct_expectation_eq_four_fields {n : ℕ}
-    (ε : Mode → ℝ) (τ τ' : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
-    (q : Fin n → Common.QuarticVertexLabel Mode) (σ : Fin n → ℝ)
-    (expectation : (OccupationFock Mode →ₗ[ℂ] OccupationFock Mode) →ₗ[ℂ] ℂ) :
-    expectation (((Common.orderedExternalInsertionTimedEvents (E := 1)
-        (fun e => if e = 0 then τ else τ') σ).map
-      (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod) =
-      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
-        (leftKernel i j * rightKernel k l) * expectation
-          (externalInsertionMixedTimeOrderedVertexComp (E := 2) ε
-            (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ') q σ) := by
-  rw [bilinearObservableTimedEventProduct_eq_four_fields]
-  simp only [map_sum, map_smul, smul_eq_mul]
-
-
 /-- The stable two-observable Dyson coefficient at finite perturbative order,
 with physical time evolution at ε and free Gibbs weight at ε − μ. Equal
 observable times use stable block order rather than symmetric time ordering. -/
@@ -248,20 +221,13 @@ theorem bilinearObservableDysonCoefficient_eq_four_fields
                 (bilinearObservableTimedEventOperator ε τ τ' leftKernel rightKernel q σ)).prod)) =
         ∑ p, w p * F p σ := by
     simp only [Common.finiteGibbsExpectation,
-      bilinearObservableTimedEventProduct_expectation_eq_four_fields, F, w, Fintype.sum_prod_type]
+      bilinearObservableTimedEventProduct_eq_four_fields, map_sum, map_smul, smul_eq_mul,
+      F, w, Fintype.sum_prod_type]
     simp_rw [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro l _
+    iterate 4
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro _ _
     apply Finset.sum_congr rfl
     intro q _
     ring
@@ -341,18 +307,8 @@ theorem partitionFunctionNormalizedBilinearObservableDysonSeries_eq_vacuumFree
     exact one_ne_zero
   · rw [bilinearObservableDysonSeries_eq_four_fields]
     simp only [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro j _
-    apply Finset.sum_congr rfl
-    intro k _
-    apply Finset.sum_congr rfl
-    intro l _
-    rw [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-      (E := 2) ε β μ hβ g (pairedObservableExternalLabels i j k l)
-      (Common.pairedExternalTimes τ τ')]
-    simp only [externalFieldFamilyChemicalPotentialFactor_pairedObservable μ τ τ' i j k l,
+    simp only [externalInsertionVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
+      (E := 2) ε β μ hβ g, externalFieldFamilyChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ',
       map_one, one_mul, mul_assoc]
 
 
@@ -506,14 +462,9 @@ theorem connectedBilinearObservableDysonSeries_eq_partitionSum
   simp only [normalizedSingleObservableDysonSeries, mul_sub, Finset.sum_sub_distrib]
   congr 1
   simp_rw [Finset.sum_mul, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro k _
-  apply Finset.sum_congr rfl
-  intro l _
+  iterate 4
+    apply Finset.sum_congr rfl
+    intro _ _
   rw [map_mul]
   ring
 

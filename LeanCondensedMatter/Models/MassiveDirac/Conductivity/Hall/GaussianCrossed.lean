@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.MasslessX
@@ -108,9 +109,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
-  apply congrArg (fun z : ℂ =>
-    (((bastinStredaTraceConductivityPrefactor hbar * (e * v) ^ 2 : ℝ) : ℂ)) *
-      (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) * z)
+  refine congrArg (fun z : ℂ => _ * z) ?_
   apply intervalIntegral.integral_congr
   intro radius _
   dsimp only
@@ -144,9 +143,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
-  apply congrArg (fun z : ℂ =>
-    (((bastinStredaTraceConductivityPrefactor hbar * (e * v) ^ 2 : ℝ) : ℂ)) *
-      (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) * z)
+  refine congrArg (fun z : ℂ => _ * z) ?_
   apply intervalIntegral.integral_congr
   intro radius _
   dsimp only
@@ -173,13 +170,8 @@ X integral or its ultraviolet/broadening limits. -/
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v 0 probeEnergy broadening disorderStrength hbar pMax rMax
     hhbar hbroadening hdisorder hpMax]
-  have hzero (radius : ℝ) :
-      finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
-        v 0 probeEnergy broadening disorderStrength hbar pMax radius = 0 :=
-    finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_zero_mass
-      v probeEnergy broadening disorderStrength hbar pMax radius
-      hbroadening hdisorder hpMax
-  simp_rw [hzero]
+  simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_zero_mass
+    v probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
   simp
 
 /-- The complete, physically normalized finite-regulator X Hall
@@ -354,7 +346,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_
         .x e v m probeEnergy broadening disorderStrength hbar pMax rMax +
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax := by
-  unfold finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal
   exact sum_gaussianCrossedDiagram _
 
 /-- The regulated crossed conductivity vanishes identically when the Gaussian disorder strength is

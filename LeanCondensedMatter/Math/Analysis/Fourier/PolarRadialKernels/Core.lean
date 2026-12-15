@@ -77,15 +77,8 @@ theorem polarFourierRadialPhase_hasDerivAt (z θ : ℝ) :
     HasDerivAt (polarFourierRadialPhase z)
       ((-Complex.I * (z : ℂ) * ((Real.sin θ : ℝ) : ℂ)) *
         polarFourierRadialPhase z θ) θ := by
-  have hcos : HasDerivAt (fun t : ℝ => ((z * Real.cos t : ℝ) : ℂ))
-      ((-z * Real.sin θ : ℝ) : ℂ) θ := by
-    simpa using ((Real.hasDerivAt_cos θ).const_mul z).ofReal_comp
-  have harg : HasDerivAt
-      (fun t : ℝ => Complex.I * ((z * Real.cos t : ℝ) : ℂ))
-      (Complex.I * ((-z * Real.sin θ : ℝ) : ℂ)) θ :=
-    hcos.const_mul Complex.I
-  have hphase := (Complex.hasDerivAt_exp _).comp θ harg
-  convert hphase using 1
+  have harg := ((Real.hasDerivAt_cos θ).const_mul z).ofReal_comp.const_mul Complex.I
+  convert (Complex.hasDerivAt_exp _).comp θ harg using 1
   · rfl
   · simp [polarFourierRadialPhase]
     ring
@@ -95,18 +88,10 @@ theorem polarFourierRadialPhase_hasDerivAt_radius (z θ : ℝ) :
     HasDerivAt (fun t : ℝ => polarFourierRadialPhase t θ)
       (Complex.I * ((Real.cos θ : ℝ) : ℂ) *
         polarFourierRadialPhase z θ) z := by
-  have hmul : HasDerivAt (fun t : ℝ => t * Real.cos θ)
-      (Real.cos θ) z := by
-    simpa using (hasDerivAt_id z).mul_const (Real.cos θ)
-  have harg : HasDerivAt
-      (fun t : ℝ => Complex.I * ((t * Real.cos θ : ℝ) : ℂ))
-      (Complex.I * ((Real.cos θ : ℝ) : ℂ)) z :=
-    hmul.ofReal_comp |>.const_mul Complex.I
-  have hphase := (Complex.hasDerivAt_exp _).comp z harg
-  convert hphase using 1
+  have harg := ((hasDerivAt_id z).mul_const (Real.cos θ)).ofReal_comp.const_mul Complex.I
+  convert (Complex.hasDerivAt_exp _).comp z harg using 1
   · rfl
-  · dsimp [polarFourierRadialPhase]
-    ring
+  · simp [polarFourierRadialPhase, mul_comm]
 
 /-- Complex conjugation of the angular Fourier phase reverses its radial argument. -/
 theorem polarFourierRadialPhase_conj (z θ : ℝ) :
@@ -262,10 +247,7 @@ theorem polarFourierZerothAngularKernel_hasDerivAt (z : ℝ) :
     intro θ _
     ring
   rw [hrew] at h
-  change HasDerivAt
-    (fun x : ℝ => ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      polarFourierRadialPhase x θ)
-    (Complex.I * polarFourierFirstCosineAngularKernel z) z
+  unfold polarFourierZerothAngularKernel
   simpa only [mul_one] using h
 
 /-- Differentiating the first polar Fourier harmonic produces precisely the
@@ -313,10 +295,6 @@ theorem polarFourierFirstCosineAngularKernel_hasDerivAt (z : ℝ) :
           unfold polarFourierRadialPhase
           fun_prop
   rw [hrew] at h
-  change HasDerivAt polarFourierFirstCosineAngularKernel
-    ((Complex.I / 2) *
-      (polarFourierZerothAngularKernel z +
-        polarFourierSecondCosineAngularKernel z)) z at h
   exact h
 
 /-- A finite-radius conservation-law primitive for the first two radial Fourier
@@ -355,29 +333,14 @@ noncomputable section
 open MeasureTheory
 open scoped Interval ComplexConjugate
 
-/-- The sine first harmonic vanishes against the radial Fourier phase over one full angle. -/
-theorem integral_polarFourierRadialPhase_mul_sin_zero (z : ℝ) :
+/-- The first-sine and mixed channels both have a reflection-even cosine weight. -/
+private theorem integral_polarFourierRadialPhase_cosWeight_mul_sin_zero
+    (z : ℝ) (w : ℝ → ℂ) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      polarFourierRadialPhase z θ * ((Real.sin θ : ℝ) : ℂ)) = 0 := by
+      polarFourierRadialPhase z θ * (w (Real.cos θ) * (Real.sin θ : ℂ))) = 0 := by
   apply integral_fullPeriod_eq_zero_of_reflection_neg
   intro θ
-  unfold polarFourierRadialPhase
-  rw [Real.cos_two_pi_sub, Real.sin_two_pi_sub]
-  push_cast
-  ring
-
-/-- The mixed quadratic harmonic `cos θ sin θ` vanishes against the radial Fourier phase over one
-full angle. -/
-theorem integral_polarFourierRadialPhase_mul_cos_mul_sin_zero (z : ℝ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      polarFourierRadialPhase z θ *
-        (((Real.cos θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ))) = 0 := by
-  apply integral_fullPeriod_eq_zero_of_reflection_neg
-  intro θ
-  unfold polarFourierRadialPhase
-  rw [Real.cos_two_pi_sub, Real.sin_two_pi_sub]
-  push_cast
-  ring
+  simp [polarFourierRadialPhase, Real.cos_two_pi_sub, Real.sin_two_pi_sub]
 
 /-- Phase-weighted full-angle integration of the canonical constant/first/second harmonic
 decomposition. The first-sine and mixed-second channels vanish on the radial axis. -/
@@ -409,35 +372,24 @@ theorem integral_polarFourierRadialPhase_harmonicCoefficients
         Complex.continuous_ofReal.comp Real.continuous_cos
       have hs : Continuous (fun θ : ℝ => (Real.sin θ : ℂ)) :=
         Complex.continuous_ofReal.comp Real.continuous_sin
-      have h0 := hphase.mul continuous_const (g := fun _ => coefficients.constant)
-      have h1 := (hphase.mul hc).mul continuous_const
-        (g := fun _ => coefficients.firstCosine)
-      have h2 := (hphase.mul hs).mul continuous_const
-        (g := fun _ => coefficients.firstSine)
-      have h3 := (hphase.mul ((hc.pow 2).sub (hs.pow 2))).mul continuous_const
-        (g := fun _ => coefficients.secondCosine)
-      have h4 := ((hphase.mul hc).mul hs).mul continuous_const
-        (g := fun _ => coefficients.secondMixed)
-      have hint (f : ℝ → ℂ) (hf : Continuous f) :
-          IntervalIntegrable f volume 0 (2 * Real.pi) :=
-        hf.intervalIntegrable _ _
-      have i0 := hint (fun θ => polarFourierRadialPhase z θ * coefficients.constant) h0
-      have i1 := hint (fun θ => polarFourierRadialPhase z θ *
-        (Real.cos θ : ℂ) * coefficients.firstCosine) h1
-      have i2 := hint (fun θ => polarFourierRadialPhase z θ *
-        (Real.sin θ : ℂ) * coefficients.firstSine) h2
-      have i3 := hint (fun θ => polarFourierRadialPhase z θ *
-        ((Real.cos θ : ℂ) ^ 2 - (Real.sin θ : ℂ) ^ 2) * coefficients.secondCosine) h3
-      have i4 := hint (fun θ => polarFourierRadialPhase z θ *
-        (Real.cos θ : ℂ) * (Real.sin θ : ℂ) * coefficients.secondMixed) h4
+      have hint {f : ℝ → ℂ} (hf : Continuous f) (c : ℂ) :
+          IntervalIntegrable (fun θ => f θ * c) volume 0 (2 * Real.pi) :=
+        (hf.mul continuous_const).intervalIntegrable _ _
+      have i0 := hint hphase coefficients.constant
+      have i1 := hint (hphase.mul hc) coefficients.firstCosine
+      have i2 := hint (hphase.mul hs) coefficients.firstSine
+      have i3 := hint (hphase.mul ((hc.pow 2).sub (hs.pow 2))) coefficients.secondCosine
+      have i4 := hint ((hphase.mul hc).mul hs) coefficients.secondMixed
+      simp only [Pi.mul_apply, Pi.sub_apply, Pi.pow_apply] at i1 i2 i3 i4
       rw [intervalIntegral.integral_add (((i0.add i1).add i2).add i3) i4,
         intervalIntegral.integral_add ((i0.add i1).add i2) i3,
         intervalIntegral.integral_add (i0.add i1) i2,
         intervalIntegral.integral_add i0 i1]
       simp only [intervalIntegral.integral_mul_const]
       simp_rw [mul_assoc]
-      simp only [integral_polarFourierRadialPhase_mul_sin_zero,
-        integral_polarFourierRadialPhase_mul_cos_mul_sin_zero]
+      have hsin := integral_polarFourierRadialPhase_cosWeight_mul_sin_zero z (fun _ => 1)
+      simp only [one_mul] at hsin
+      rw [hsin, integral_polarFourierRadialPhase_cosWeight_mul_sin_zero z Complex.ofReal]
       simp [polarFourierZerothAngularKernel, polarFourierFirstCosineAngularKernel,
         polarFourierSecondCosineAngularKernel]
 

@@ -3,10 +3,8 @@ module
 public import LeanCondensedMatter.Math.OperatorTheory.FunctionSpace.Schwartz1D
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Module
-import Mathlib.Tactic.Ring
 
 public section
 
@@ -68,19 +66,12 @@ theorem lie_schrodinger_localization_eq_kinetic
     (hM : ∀ ψ x, M ψ x = f x * ψ x) :
     ⁅schrodingerOperator κ potential hpotential, M⁆ = ⁅kineticOperator κ, M⁆ := by
   rw [schrodingerOperator, add_lie]
-  have hz :
-      ⁅(SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℂ ℂ).flip hpotential).toLinearMap,
-        M⁆ = 0 := by
-    simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp]
-    apply LinearMap.ext
-    intro ψ
-    ext x
-    change potential x * M ψ x -
-      M ((SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℂ ℂ).flip hpotential) ψ) x = 0
-    simp only [hM]
-    change potential x * (f x * ψ x) - f x * (potential x * ψ x) = 0
-    ring
-  rw [hz, add_zero]
+  rw [add_eq_left, LieRing.of_associative_ring_bracket, sub_eq_zero]
+  ext ψ x
+  change potential x * M ψ x =
+    M ((SchwartzMap.bilinLeftCLM (ContinuousLinearMap.mul ℂ ℂ).flip hpotential) ψ) x
+  rw [hM, hM]
+  exact mul_left_comm _ _ _
 
 /-- A first-order product rule for a local multiplier determines its Heisenberg derivative. -/
 private theorem heisenberg_localization_of_product_rule
@@ -109,11 +100,8 @@ private theorem derivative_position_apply (ψ : Space) :
     simpa using (hasDerivAt_id x).ofReal_comp
   change deriv (fun y : ℝ => (y : ℂ) * ψ y) x =
     ψ x + (x : ℂ) * deriv ψ x
-  have hmul : ((fun y : ℝ => (y : ℂ)) * (ψ : ℝ → ℂ)) =
-      (fun y : ℝ => (y : ℂ) * ψ y) := by
-    funext y
-    exact Pi.mul_apply _ _ y
-  rw [← hmul]
+  rw [show (fun y : ℝ => (y : ℂ) * ψ y) = (fun y : ℝ => (y : ℂ)) * (ψ : ℝ → ℂ) from
+    funext fun y => (Pi.mul_apply _ _ y).symm]
   simpa only [one_mul] using (hc.mul (SchwartzMap.hasDerivAt ψ x)).deriv
 
 /-- Velocity is the Heisenberg derivative of position on the common invariant domain. -/
@@ -123,10 +111,7 @@ theorem heisenberg_position_eq_velocity (ℏ κ : ℝ) (potential : ℝ → ℂ)
       positionOperator⁆ = velocityOperator ℏ κ := by
   rw [heisenberg_localization_of_product_rule ℏ κ potential hpotential positionOperator
     LinearMap.id (fun x : ℝ => (x : ℂ)) positionOperator_apply derivative_position_apply]
-  apply LinearMap.ext
-  intro ψ
-  simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
-    LinearMap.id_apply]
+  rw [LinearMap.id_comp, LinearMap.comp_id]
   module
 
 /-- Schrödinger localization has the standard first-order Heisenberg current form

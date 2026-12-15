@@ -2,7 +2,8 @@ import LeanCondensedMatter.Transport.Reciprocity.Data
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
-import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Inverse
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.SpecialFunctions.Exponential
 
@@ -34,18 +35,9 @@ noncomputable section
 
 namespace KuboTimeReversalData
 
-/-- Self-adjointness is preserved by free Heisenberg evolution. -/
-private theorem star_evolved_of_selfAdjoint
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    (sys : BoundedFreeSystem H) (A : H →L[ℂ] H)
-    (hA : IsSelfAdjoint A) (t : ℝ) :
-    star (heisenbergEvolution (freePropagatorGroup sys) t A) =
-      heisenbergEvolution (freePropagatorGroup sys) t A := by
-  rw [← map_star, ContinuousLinearMap.star_eq_adjoint, hA.adjoint_eq]
-
 variable {M d H : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-variable [CompleteSpace H] [FiniteDimensional ℂ H]
+variable [CompleteSpace H]
 variable (data : KuboTimeReversalData M d H)
 
 /-- Complex conjugation of the Schrödinger generator reverses its sign. -/
@@ -54,20 +46,7 @@ theorem transform_schrodingerGenerator (m : M) :
       -(schrodingerGenerator (data.system (data.reverse m))) := by
   simp only [schrodingerGenerator, data.timeReversal.conjugateOperator.map_smulₛₗ,
     data.hamiltonian_reverse, data.system_hbar]
-  have hcoeff :
-      (starRingEnd ℂ) (-(Complex.I / (data.hbar : ℂ))) =
-        Complex.I / (data.hbar : ℂ) := by
-    change star (-(Complex.I / (data.hbar : ℂ))) =
-      Complex.I / (data.hbar : ℂ)
-    rw [star_neg, star_div₀]
-    simp only [RCLike.star_def, Complex.conj_I, Complex.conj_ofReal]
-    ring
-  rw [hcoeff]
-  change (Complex.I / (data.hbar : ℂ)) •
-      (data.system (data.reverse m)).hamiltonian.1 =
-    -(-(Complex.I / (data.hbar : ℂ)) •
-      (data.system (data.reverse m)).hamiltonian.1)
-  rw [neg_smul, neg_neg]
+  simp [neg_div, neg_smul]
 
 /-- Hamiltonian covariance induces negative-time covariance of the
 free Schrödinger propagator. -/
@@ -115,37 +94,15 @@ theorem correlation_reverse (m : M) (t : ℝ)
     rw [data.timeReversal.conjugateOperator_mul, data.transform_heisenbergEvolution, hTA, hTB]
     simp only [U, c, map_smul, smul_mul_assoc, mul_smul_comm, smul_smul, Complex.ofReal_mul]
     rw [mul_comm (q : ℂ) (p : ℂ)]
-  have hAstar : star (heisenbergEvolution U (-t) A') =
-      heisenbergEvolution U (-t) A' :=
-    star_evolved_of_selfAdjoint _ A' hA (-t)
-  have hBstar : star B' = B' := by
-    rw [ContinuousLinearMap.star_eq_adjoint, hB.adjoint_eq]
-  have hstar :
-      star ((data.density (data.reverse m)).expectation
-          (heisenbergEvolution U (-t) A' * B')) =
-        (data.density (data.reverse m)).expectation
-          (B' * heisenbergEvolution U (-t) A') := by
-    rw [← (data.density (data.reverse m)).expectation_star, star_mul, hBstar, hAstar]
-  have hshift :
-      (data.density (data.reverse m)).expectation
-          (B' * heisenbergEvolution U (-t) A') =
-        (data.density (data.reverse m)).expectation
-          (heisenbergEvolution U t B' * A') :=
-    IsStationary.expectation_mul_heisenbergEvolution_neg U
-      (isStationary_toNormalizedFunctional_of_commute_hamiltonian
-        (data.system (data.reverse m)) (data.density (data.reverse m))
-        (data.density_stationary (data.reverse m))) B' A' t
-  calc
-    _ = star ((data.density (data.reverse m)).expectation
-        (data.timeReversal.conjugateOperator
-          (heisenbergEvolution (freePropagatorGroup (data.system m)) t A * B))) := by
-      simpa using (congrArg star
-        (data.expectation_reverse m
-          (heisenbergEvolution (freePropagatorGroup (data.system m)) t A * B))).symm
-    _ = c * star ((data.density (data.reverse m)).expectation
-        (heisenbergEvolution U (-t) A' * B')) := by
-      rw [hprod, map_smul, smul_eq_mul, star_mul, hc, mul_comm]
-    _ = _ := by rw [hstar, hshift]
+  -- The adjoint exchanges the slots; stationarity moves the lag back to the first.
+  rw [← star_star ((data.density m).expectation _), ← data.expectation_reverse,
+    hprod, map_smul, smul_eq_mul, star_mul, hc, ← DensityOperator.expectation_star,
+    star_mul, hB.star_eq, ← map_star, hA.star_eq, mul_comm _ c]
+  congr 1
+  exact IsStationary.expectation_mul_heisenbergEvolution_neg U
+    (isStationary_toNormalizedFunctional_of_commute_hamiltonian
+      (data.system (data.reverse m)) (data.density (data.reverse m))
+      (data.density_stationary (data.reverse m))) B' A' t
 
 /-- The commutator of independently selected observables obeys the
 Onsager--Casimir sign law. Both slots may have different parities. -/
@@ -162,35 +119,17 @@ theorem observable_commutator_reverse (m : M) (i j : d) (t : ℝ) :
         (data.density (data.reverse m)).expectation
           (heisenbergEvolution Up t Bp * Ap - Ap * heisenbergEvolution Up t Bp) := by
   intro A B Ap Bp U Up
-  let c : ℂ := ((data.parity i * data.parity j : ℝ) : ℂ)
-  have hc : star c = c := by simp [c, RCLike.star_def]
-  have hfirst :
-      (data.density m).expectation (heisenbergEvolution U t A * B) =
-        c * (data.density (data.reverse m)).expectation
-          (heisenbergEvolution Up t Bp * Ap) :=
-    data.correlation_reverse m t A B Ap Bp (data.parity i) (data.parity j)
-      (data.observable (data.reverse m) i).2 (data.observable (data.reverse m) j).2
-      (data.observable_reverse m i) (data.observable_reverse m j)
-  have hBst : star B = B := by
-    rw [ContinuousLinearMap.star_eq_adjoint, (data.observable m j).2.adjoint_eq]
-  have hApst : star Ap = Ap := by
-    rw [ContinuousLinearMap.star_eq_adjoint, (data.observable (data.reverse m) i).2.adjoint_eq]
-  have hsecond :
-      (data.density m).expectation (B * heisenbergEvolution U t A) =
-        c * (data.density (data.reverse m)).expectation
-          (Ap * heisenbergEvolution Up t Bp) := by
-    have h := congrArg star hfirst
-    have hAst : star (heisenbergEvolution U t A) = heisenbergEvolution U t A :=
-      star_evolved_of_selfAdjoint (data.system m) A (data.observable m i).2 t
-    have hBpst : star (heisenbergEvolution Up t Bp) = heisenbergEvolution Up t Bp :=
-      star_evolved_of_selfAdjoint (data.system (data.reverse m)) Bp
-        (data.observable (data.reverse m) j).2 t
-    simp only [star_mul, ← DensityOperator.expectation_star, hBst, hApst, hc,
-      hAst, hBpst] at h
-    exact h.trans (mul_comm _ _)
-  rw [map_sub, map_sub, hfirst, hsecond]
-  change c * _ - c * _ = c * (_ - _)
-  ring
+  have hfirst := data.correlation_reverse m t A B Ap Bp (data.parity i) (data.parity j)
+    (data.observable (data.reverse m) i).2 (data.observable (data.reverse m) j).2
+    (data.observable_reverse m i) (data.observable_reverse m j)
+  rw [map_sub, map_sub, mul_sub, hfirst, sub_right_inj]
+  have h := congrArg star hfirst
+  simp only [A, B, Ap, Bp, star_mul, ← DensityOperator.expectation_star, ← map_star,
+    RCLike.star_def, Complex.conj_ofReal,
+    (data.observable m i).2.star_eq, (data.observable m j).2.star_eq,
+    (data.observable (data.reverse m) i).2.star_eq,
+    (data.observable (data.reverse m) j).2.star_eq] at h
+  exact h.trans (mul_comm _ _)
 
 /-- Onsager--Casimir reciprocity of the canonical commutator susceptibility. -/
 theorem commutatorSusceptibility_reverse (m : M) (i j : d) (t : ℝ) :
@@ -208,12 +147,10 @@ theorem commutatorSusceptibility_reverse (m : M) (i j : d) (t : ℝ) :
   simp only [commutatorSusceptibility, heisenbergEvolution_zero,
     LieRing.of_associative_ring_bracket, DensityOperator.toNormalizedFunctional_apply]
   rw [data.system_hbar m, data.system_hbar (data.reverse m),
-    data.observable_commutator_reverse m i j t]
-  ring
+    data.observable_commutator_reverse m i j t, mul_left_comm]
 
-/-- Reciprocity of the fixed-rate susceptibility of any two observables.
-No independently supplied contact or observation-time limit is needed for
-this transform identity. -/
+/-- Signed reciprocity of the susceptibility as a transform identity.
+Equality of the integrals alone does not assert convergence. -/
 theorem adiabaticFrequencyDomainSusceptibility_reverse
     (m : M) (i j : d) (ω η : ℝ) :
     adiabaticFrequencyDomainSusceptibility
@@ -226,18 +163,13 @@ theorem adiabaticFrequencyDomainSusceptibility_reverse
         (data.system (data.reverse m)).hbar
         (data.density (data.reverse m)).toNormalizedFunctional
         (data.observable (data.reverse m) j).1 (data.observable (data.reverse m) i).1 ω η := by
-  simp only [← infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
-  unfold infiniteTimeAdiabaticTransform
+  simp only [← infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
+    infiniteTimeAdiabaticTransform]
   rw [← integral_const_mul]
   apply setIntegral_congr_fun measurableSet_Ioi
-  intro t ht
-  change adiabaticFrequencyPhase ω η t *
-    commutatorSusceptibility
-      (freePropagatorGroup (data.system m)) (data.system m).hbar
-      (data.density m).toNormalizedFunctional
-      (data.observable m i).1 (data.observable m j).1 t 0 = _
-  rw [data.commutatorSusceptibility_reverse m i j t]
-  ring
+  intro t _
+  dsimp only
+  rw [data.commutatorSusceptibility_reverse m i j t, mul_left_comm]
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -277,12 +209,13 @@ theorem displacementForceResponse_reverse
       (isStationary_toNormalizedFunctional_of_commute_hamiltonian
         (data.system n) (data.density n) (data.density_stationary n))
       (data.observable n a).1 rfl
-      (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul])
+      (by simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_smul,
+      QuantumTheory.ConservationLaw.heisenbergDerivation_apply,
+      QuantumTheory.ConservationLaw.heisenbergScale])
       ω η hη]
     rfl
   rw [hresponse m i j, hresponse (data.reverse m) j i,
-    data.adiabaticFrequencyDomainSusceptibility_reverse m i j ω η]
-  ring
+    data.adiabaticFrequencyDomainSusceptibility_reverse m i j ω η, mul_left_comm, mul_div_assoc]
 
 variable (contact : M → d → d → Observable H)
 
@@ -296,15 +229,10 @@ theorem contact_expectation_reverse
       ((data.parity i * data.parity j : ℝ) : ℂ) *
         (data.density (data.reverse m)).expectation
           ((contact (data.reverse m) j i).1) := by
-  have hself : star ((contact m i j).1) = (contact m i j).1 := by
-    rw [ContinuousLinearMap.star_eq_adjoint, (contact m i j).2.adjoint_eq]
-  calc
-    _ = star ((data.density m).expectation ((contact m i j).1)) := by
-      rw [← (data.density m).expectation_star, hself]
-    _ = (data.density (data.reverse m)).expectation
-          (data.timeReversal.conjugateOperator ((contact m i j).1)) :=
-      (data.expectation_reverse m _).symm
-    _ = _ := by rw [hcontact m i j, map_smul, smul_eq_mul]
+  have h := data.expectation_reverse m (contact m i j).1
+  rw [hcontact m i j, map_smul, smul_eq_mul, ← DensityOperator.expectation_star,
+    (contact m i j).2.star_eq] at h
+  exact h.symm
 
 /-- The existing electric-field normalization applied to each ordered pair.
 Its physical interpretation for mixed observables requires matching source
@@ -332,36 +260,14 @@ theorem conductivityFamily_reverse
     (data.conductivityFamily contact volume omega eta duration m).component i j =
       ((data.parity i * data.parity j : ℝ) : ℂ) *
         (data.conductivityFamily contact volume omega eta duration (data.reverse m)).component j i := by
-  let c : ℂ := ((data.parity i * data.parity j : ℝ) : ℂ)
-  let K := fun t => commutatorSusceptibility
-    (freePropagatorGroup (data.system m)) (data.system m).hbar
-    (data.density m).toNormalizedFunctional
-    (data.observable m i).1 (data.observable m j).1 t 0
-  let K' := fun t => commutatorSusceptibility
-    (freePropagatorGroup (data.system (data.reverse m))) (data.system (data.reverse m)).hbar
-    (data.density (data.reverse m)).toNormalizedFunctional
-    (data.observable (data.reverse m) j).1 (data.observable (data.reverse m) i).1 t 0
-  have hK (t : ℝ) : K t = c * K' t :=
-    data.commutatorSusceptibility_reverse m i j t
-  have htransform : finiteTimeAdiabaticTransform K omega eta duration =
-      c * finiteTimeAdiabaticTransform K' omega eta duration := by
-    unfold finiteTimeAdiabaticTransform
-    rw [← intervalIntegral.integral_const_mul]
-    apply intervalIntegral.integral_congr
-    intro t ht
-    change adiabaticFrequencyPhase omega eta t * K t =
-      c * (adiabaticFrequencyPhase omega eta t * K' t)
-    rw [hK t]
-    ring
-  change (finiteTimeAdiabaticTransform K omega eta duration +
-    (data.density m).expectation (contact m i j).1) *
-      finiteVolumeConductivityNormalization volume omega eta =
-    c * ((finiteTimeAdiabaticTransform K' omega eta duration +
-      (data.density (data.reverse m)).expectation (contact (data.reverse m) j i).1) *
-      finiteVolumeConductivityNormalization volume omega eta)
-  rw [htransform, data.contact_expectation_reverse contact hcontact m i j]
-  change (c * _ + c * _) * _ = c * ((_ + _) * _)
-  ring
+  simp only [conductivityFamily, finiteTimeAdiabaticTransform]
+  rw [data.contact_expectation_reverse contact hcontact m i j, ← mul_assoc, mul_add,
+    ← intervalIntegral.integral_const_mul]
+  congr 2
+  apply intervalIntegral.integral_congr
+  intro t _
+  dsimp only
+  rw [data.commutatorSusceptibility_reverse m i j t, mul_left_comm]
 
 /-- Under signed Onsager–Casimir exchange, the *unsigned* tensor law holds
 exactly when every nonzero response couples observables of equal parity.
@@ -392,6 +298,50 @@ theorem conductivityFamily_isOnsagerReciprocal_iff
     by_cases hz : (σ (data.reverse m)).component j i = 0
     · exact Or.inr hz
     · exact Or.inl (h _ j i hz).symm
+
+open scoped Topology in
+/-- A nonzero equal-time current commutator forces a nonzero Hall projection for all
+sufficiently short positive observation windows. The lag kernel at zero is the Kubo
+commutator of Panhans–Ortmann (arXiv:2104.08608, Eqs. 2–3), written with the measured
+operator first. The finite-window conclusion follows by differentiation in the upper
+endpoint: a time-independent contact cannot cancel this slope. No DC limit is taken. -/
+theorem eventually_hallComponent_ne_zero
+    (volume : PositiveVolume) (ω η : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0)
+    (m : M) (i j : d)
+    (hcomm : (data.density m).expectation
+      ⁅(data.observable m i).1, (data.observable m j).1⁆ ≠ 0) :
+    ∀ᶠ T in 𝓝[>] (0 : ℝ), (data.conductivityFamily contact volume ω η T m).hallComponent i j ≠ 0 := by
+  let K := fun a b t => commutatorSusceptibility
+    (freePropagatorGroup (data.system m)) (data.system m).hbar
+    (data.density m).toNormalizedFunctional (data.observable m a).1 (data.observable m b).1 t 0
+  let N := finiteVolumeConductivityNormalization volume ω η
+  have hd (a b : d) : HasDerivAt
+      (fun T => (data.conductivityFamily contact volume ω η T m).component a b)
+      (K a b 0 * N) 0 := by
+    have hc : Continuous (K a b) :=
+      continuous_commutatorSusceptibility_timeDifference _ _ _ _ _
+        (continuous_heisenbergEvolution (data.system m) _)
+    have hp : Continuous (adiabaticFrequencyPhase ω η) := by
+      unfold adiabaticFrequencyPhase
+      fun_prop
+    have h := ((hp.mul hc).integral_hasStrictDerivAt 0 0).hasDerivAt
+    simp only [Pi.mul_apply, adiabaticFrequencyPhase_zero_time, one_mul] at h
+    exact (h.add_const ((data.density m).expectation (contact m a b).1)).mul_const N
+  have hK : K i j 0 ≠ 0 := by
+    simp only [K, commutatorSusceptibility, heisenbergEvolution_zero,
+      DensityOperator.toNormalizedFunctional_apply]
+    exact mul_ne_zero (div_ne_zero Complex.I_ne_zero
+      (Complex.ofReal_ne_zero.mpr (data.system m).hbar_pos.ne')) hcomm
+  have hswap : K j i 0 = -K i j 0 := by
+    simp only [K, commutatorSusceptibility, heisenbergEvolution_zero,
+      DensityOperator.toNormalizedFunctional_apply]
+    rw [← mul_neg, ← map_neg, lie_skew]
+  have hslope : (K i j 0 * N - K j i 0 * N) / 2 ≠ 0 := by
+    rw [hswap, neg_mul, sub_neg_eq_add, ← two_mul, mul_div_cancel_left₀ _ two_ne_zero]
+    exact mul_ne_zero hK (inv_ne_zero (finiteVolumeConductivityDenominator_ne_zero volume ω η hrate))
+  have h := ((hd i j).sub (hd j i)).div_const 2
+  exact (h.eventually_ne (c := 0) hslope).filter_mono
+    (nhdsWithin_mono _ (fun _ ht => ne_of_gt ht))
 
 end KuboTimeReversalData
 

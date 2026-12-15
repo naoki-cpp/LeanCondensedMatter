@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
 import LeanCondensedMatter.Math.Combinatorics.Permutation.SigmaPermutationSign

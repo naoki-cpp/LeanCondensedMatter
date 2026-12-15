@@ -73,11 +73,8 @@ theorem localizationCorrectionCurrentFlux_apply
     (velocity m : A)
     (N : OneForm →ₗ[K] A) (α : OneForm) :
     localizationCorrectionCurrentFlux velocity m N α =
-      (1 / 4 : K) • ⁅velocity, ⁅N α, m⁆⁆ := by
-  change
-    LinearMap.symmetrizedProduct (K := K) (LinearMap.symmetrizedProduct (K := K) (N α) velocity) m -
-      LinearMap.symmetrizedProduct (K := K) (N α) (LinearMap.symmetrizedProduct (K := K) velocity m) = _
-  exact LinearMap.symmetrizedProduct_associator (N α) velocity m
+      (1 / 4 : K) • ⁅velocity, ⁅N α, m⁆⁆ :=
+  LinearMap.symmetrizedProduct_associator (K := K) (N α) velocity m
 
 /-- The nested flux is exactly the symmetrized flux plus localization correction. -/
 theorem nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction
@@ -95,10 +92,8 @@ theorem localizationCorrectionCurrentFlux_eq_zero_of_commutes
     (N : OneForm →ₗ[K] A)
     (hcomm : ∀ α, ⁅N α, m⁆ = 0) :
     localizationCorrectionCurrentFlux velocity m N = 0 := by
-  apply LinearMap.ext
-  intro α
-  rw [localizationCorrectionCurrentFlux_apply velocity m N α, hcomm α]
-  simp
+  ext α
+  simp [hcomm]
 
 /-- Scalar multiples of the algebra unit have no localization correction. -/
 @[simp]
@@ -106,8 +101,7 @@ theorem localizationCorrectionCurrentFlux_smul_one
     (velocity : A)
     (N : OneForm →ₗ[K] A) (q : K) :
     localizationCorrectionCurrentFlux velocity (q • (1 : A)) N = 0 := by
-  apply localizationCorrectionCurrentFlux_eq_zero_of_commutes velocity
-    (q • (1 : A)) N
+  apply localizationCorrectionCurrentFlux_eq_zero_of_commutes
   intro α
   simp [LieRing.of_associative_ring_bracket, Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
 
@@ -147,11 +141,8 @@ theorem exists_current_eq_symmetrized_add_correction_add_invisible
         R.val =
           (symmetrizedCurrentFlux velocity m N +
             localizationCorrectionCurrentFlux velocity m N) + K := by
-  refine ⟨R.val - nestedSymmetrizedCurrentFlux velocity m N,
-    ?_, ?_⟩
-  · rw [LinearMap.sub_comp,
-      R.property.symm.trans hΦ,
-      sub_self]
+  refine ⟨R.val - nestedSymmetrizedCurrentFlux velocity m N, ?_, ?_⟩
+  · rw [LinearMap.sub_comp, R.property.symm.trans hΦ, sub_self]
   · rw [← nestedSymmetrizedCurrentFlux_eq_symmetrized_add_correction,
       add_comm, sub_add_cancel]
 

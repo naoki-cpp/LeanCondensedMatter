@@ -206,13 +206,10 @@ theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add
   have hss : Continuous (fun E => sameSideVertexTraceRemainder X Y (R E) (A E)) := by
     unfold sameSideVertexTraceRemainder
     exact continuous_const.mul ((htrace X Y hR hR).add (htrace Y X hA hA))
-  have hraInt : IntervalIntegrable ra volume a b := by
-    simpa only [ra, mul_comm] using
-      data.occupationDerivative_intervalIntegrable.continuousOn_mul
-        (htrace X Y hR hA).continuousOn
-  have hssInt : IntervalIntegrable ss volume a b := by
-    simpa only [ss, mul_comm] using
-      data.occupationDerivative_intervalIntegrable.continuousOn_mul hss.continuousOn
+  have hraInt : IntervalIntegrable ra volume a b :=
+    data.occupationDerivative_intervalIntegrable.mul_continuousOn (htrace X Y hR hA).continuousOn
+  have hssInt : IntervalIntegrable ss volume a b :=
+    data.occupationDerivative_intervalIntegrable.mul_continuousOn hss.continuousOn
   have hsplit := regularizedBastinEnergyIntegral_eq_surface_add_sea
     data.toRegularizedStredaIntegralData
   rw [data.regularizedBastinEnergyIntegral_eq_traced] at hsplit
@@ -229,63 +226,45 @@ theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add
   rw [hpoint, intervalIntegral.integral_sub hraInt hssInt] at hsplit
   change regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation =
     -(∫ E in a..b, ra E) + (∫ E in a..b, ss E) + (∫ E in a..b, sea E)
-  rw [hsplit]
-  ring
+  rw [hsplit, neg_sub, neg_add_eq_sub]
 
-/-- An explicit absolute error bound for keeping only the thermally weighted
-RA trace in the regularized Bastin energy integral. The two discarded
-contributions are separately controlled in integral norm. This supplies
-a sufficient quantitative criterion for an RA truncation, not a theorem
-that these error terms are small in any particular metal or interface. -/
+/-- The RA truncation error is controlled by the same-side and conventional II weights on
+the unoriented window. Their smallness requires additional model input; compare the assumptions
+before Crépieux–Bruno, arXiv:cond-mat/0101376, Eq. (29), with the full Eq. (A10). -/
 theorem TracedStredaAnalyticData.norm_regularizedTracedBastinEnergyIntegral_sub_RA_le
     {hamiltonian X Y : H →L[ℂ] H}
     {broadening a b : ℝ} {occupation occupationDerivative : ℝ → ℂ}
     (data : TracedStredaAnalyticData hamiltonian X Y broadening a b
-      occupation occupationDerivative) (hab : a ≤ b) :
+      occupation occupationDerivative) :
     ‖regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation -
       (-(∫ E in a..b, occupationDerivative E *
         twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening)
           Y (advancedResolvent hamiltonian E broadening)))‖ ≤
-      (∫ E in a..b, ‖occupationDerivative E *
+      (∫ E in Set.uIoc a b, ‖occupationDerivative E *
         sameSideVertexTraceRemainder X Y (retardedResolvent hamiltonian E broadening)
           (advancedResolvent hamiltonian E broadening)‖) +
-      (∫ E in a..b, ‖occupation E *
+      (∫ E in Set.uIoc a b, ‖occupation E *
         regularizedStredaIITraceKernel hamiltonian X Y E broadening‖) := by
-  let ra (E : ℝ) := occupationDerivative E *
-    twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening)
-      Y (advancedResolvent hamiltonian E broadening)
-  let ss (E : ℝ) := occupationDerivative E *
-    sameSideVertexTraceRemainder X Y (retardedResolvent hamiltonian E broadening)
-      (advancedResolvent hamiltonian E broadening)
-  let sea (E : ℝ) := occupation E *
-    regularizedStredaIITraceKernel hamiltonian X Y E broadening
-  change ‖regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation -
-      (-(∫ E in a..b, ra E))‖ ≤
-    (∫ E in a..b, ‖ss E‖) + (∫ E in a..b, ‖sea E‖)
-  have hsplit : regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation =
-      -(∫ E in a..b, ra E) + (∫ E in a..b, ss E) + (∫ E in a..b, sea E) :=
-    data.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
-  rw [hsplit, show -(∫ E in a..b, ra E) + (∫ E in a..b, ss E) +
-      (∫ E in a..b, sea E) - (-(∫ E in a..b, ra E)) =
-      (∫ E in a..b, ss E) + (∫ E in a..b, sea E) by ring]
+  rw [data.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders,
+    add_assoc, add_sub_cancel_left]
   exact (norm_add_le _ _).trans
-    (add_le_add (intervalIntegral.norm_integral_le_integral_norm hab)
-      (intervalIntegral.norm_integral_le_integral_norm hab))
+    (add_le_add intervalIntegral.norm_integral_le_integral_norm_uIoc
+      intervalIntegral.norm_integral_le_integral_norm_uIoc)
 
-/-- A traced Bastin energy integral with identically zero occupation derivative is carried entirely
-by the residual Fermi-sea term. -/
-theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_sea_of_derivative_zero
+/-- If the occupation derivative vanishes a.e. on the window, only conventional II remains.
+The endpoint condition is still required. -/
+theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_stredaII_of_derivative_ae_zero
     {hamiltonian current₁ current₂ : H →L[ℂ] H}
     {broadening lowerEnergy upperEnergy : ℝ}
     {occupation occupationDerivative : ℝ → ℂ}
     (data : TracedStredaAnalyticData hamiltonian current₁ current₂
       broadening lowerEnergy upperEnergy occupation occupationDerivative)
-    (hzero : occupationDerivative = fun _ => 0) :
+    (hzero : ∀ᵐ E ∂volume, E ∈ Set.uIoc lowerEnergy upperEnergy → occupationDerivative E = 0) :
     regularizedTracedBastinEnergyIntegral
         hamiltonian current₁ current₂ broadening lowerEnergy upperEnergy occupation =
       regularizedStredaFermiSea data.toRegularizedStredaIntegralData := by
   rw [← data.regularizedBastinEnergyIntegral_eq_traced]
-  exact regularizedBastinEnergyIntegral_eq_sea_of_occupationDerivative_eq_zero
+  exact regularizedBastinEnergyIntegral_eq_sea_of_occupationDerivative_ae_zero
     data.toRegularizedStredaIntegralData hzero
 
 /-- A chosen response becomes a concrete Středa representation once its equality with the

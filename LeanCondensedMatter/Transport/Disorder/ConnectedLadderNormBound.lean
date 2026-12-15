@@ -1,13 +1,12 @@
+import LeanCondensedMatter.Transport.Disorder.FirstRungNormBound
 import LeanCondensedMatter.Transport.Disorder.LadderNormBound
 import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.GCongr
 
 set_option linter.style.header false
 
 /-!
-# Exact disorder covariance against a genuinely resummed finite Born ladder
+# Connected disorder insertion versus the resummed ladder correction
 
 Combine the cubic first-rung error from `FirstRungNormBound` with the geometric
 bound on *all higher ladder rungs*. For a centered finite self-adjoint impurity
@@ -21,13 +20,16 @@ If `q < 1`, the clean finite-ensemble ladder admits a resummed fixed point.
 The exact connected two-Green covariance is within
 
 ```text
-[4 B_L³ B_R² + 2 B_L² B_R³] M³ ‖J‖
+[B_L³ B_R² + B_L² B_R³] M³ ‖J‖
     + B_L B_R [q²/(1-q)] ‖J‖
 ```
 
-of its dressed-vertex insertion, with **all higher ladder rungs** controlled.
-This does not identify the supplied continuum Born/SCBA dressed vertex with this
-finite-ensemble ladder or provide a vanishing broadening / DC Hall theorem.
+of `G₀(E_L,γL) (Υ - J) G₀(E_R,γR)`, not the full dressed insertion. The disconnected product
+is separate (compare [Pokorný and Janiš, Eq. (3)](https://arxiv.org/pdf/1209.6128#page=2)).
+The dressed vertex includes the bare source, `Υ = J + L(Υ)`, as in
+[Sinitsyn et al., Fig. 2 and Eq. (11)](https://arxiv.org/pdf/cond-mat/0602598#page=2).
+Only this decomposition is shared. This fixed-regulator bound uses clean propagators;
+it does not identify a continuum SCBA vertex, diffusion pole, or DC Hall limit.
 -/
 
 namespace QuantumTheory.Transport
@@ -42,9 +44,8 @@ namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-/-- The exact connected insertion is close to the first Born rung **plus all
-higher geometric ladder rungs**, with explicit microscopic smallness condition.
-The ladder inverse is derived from the microscopic smallness condition. -/
+/-- Compare the connected insertion to the ladder correction via the first Born rung.
+The microscopic smallness condition supplies the inverse and bounds the higher rungs. -/
 theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
     (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
     (hregLeft : regulatorLeft ≠ 0) (hregRight : regulatorRight ≠ 0)
@@ -66,10 +67,10 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
             hregLeft hregRight potentialBound hpotential hsmall)
           vertex - vertex) *
         ensemble.freeGreenOfRegulator energyRight regulatorRight‖ ≤
-      ((2 * (|regulatorLeft|⁻¹) ^ 3 * potentialBound ^ 2) *
-          ‖vertex‖ * (2 * (|regulatorRight|⁻¹) ^ 2 * potentialBound) +
+      (((|regulatorLeft|⁻¹) ^ 3 * potentialBound ^ 2) *
+          ‖vertex‖ * ((|regulatorRight|⁻¹) ^ 2 * potentialBound) +
         ((|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖vertex‖ *
-          (2 * (|regulatorRight|⁻¹) ^ 3 * potentialBound ^ 2)) +
+          ((|regulatorRight|⁻¹) ^ 3 * potentialBound ^ 2)) +
       (|regulatorLeft|⁻¹ * |regulatorRight|⁻¹) *
         ((potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹) ^ 2 /
           (1 - potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹) *
@@ -89,11 +90,6 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
   let leftBound : ℝ := |regulatorLeft|⁻¹
   let rightBound : ℝ := |regulatorRight|⁻¹
   let q : ℝ := potentialBound ^ 2 * leftBound * rightBound
-  let cubic : ℝ :=
-    (2 * leftBound ^ 3 * potentialBound ^ 2) * ‖vertex‖ *
-        (2 * rightBound ^ 2 * potentialBound) +
-      (leftBound ^ 2 * potentialBound) * ‖vertex‖ *
-        (2 * rightBound ^ 3 * potentialBound ^ 2)
   have hleft : ‖freeLeft‖ ≤ leftBound :=
     norm_resolvent_spectralParameterOfRegulator_le
       ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
@@ -102,10 +98,6 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
     norm_resolvent_spectralParameterOfRegulator_le
       ensemble.baseHamiltonian.1 ensemble.baseHamiltonian.2
       energyRight regulatorRight hregRight
-  have hleftNonneg : 0 ≤ leftBound :=
-    inv_nonneg.mpr (abs_nonneg regulatorLeft)
-  have hrightNonneg : 0 ≤ rightBound :=
-    inv_nonneg.mpr (abs_nonneg regulatorRight)
   have hq : ‖ladder‖ ≤ q :=
     ensemble.norm_freeGreenLadder_le_uniformPotential_sq
       energyLeft regulatorLeft energyRight regulatorRight
@@ -114,40 +106,23 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
   have htail : ‖truncated - dressed‖ ≤
       q ^ 2 / (1 - q) * ‖vertex‖ :=
     norm_finiteLadderVertex_sub_resummedLadderVertex_le ladder hinvertible vertex q hq hsmall 1
-  have htailNonneg : 0 ≤ q ^ 2 / (1 - q) * ‖vertex‖ := by
-    apply mul_nonneg
-    · exact div_nonneg (sq_nonneg q) (le_of_lt (sub_pos.mpr hsmall))
-    · exact norm_nonneg vertex
+  rw [← sub_add_sub_cancel connected firstRung (freeLeft * (dressed - vertex) * freeRight)]
+  refine (norm_add_le _ _).trans (add_le_add
+    (ensemble.norm_connectedTwoGreen_sub_firstBornRung_le_cubic
+      energyLeft regulatorLeft energyRight regulatorRight
+      hregLeft hregRight hcentered vertex potentialBound hpotential) ?_)
   have hdiff :
       firstRung - freeLeft * (dressed - vertex) * freeRight =
         freeLeft * (truncated - dressed) * freeRight := by
     change freeLeft * ladder vertex * freeRight -
       freeLeft * (dressed - vertex) * freeRight = _
-    simp only [truncated, finiteLadderVertex]
-    noncomm_ring
-  have htailSandwich :
-      ‖firstRung - freeLeft * (dressed - vertex) * freeRight‖ ≤
-        (leftBound * rightBound) * (q ^ 2 / (1 - q) * ‖vertex‖) := by
-    rw [hdiff]
-    calc
-      ‖freeLeft * (truncated - dressed) * freeRight‖ ≤
-          ‖freeLeft‖ * ‖truncated - dressed‖ * ‖freeRight‖ :=
-        norm_mul₃_le
-      _ ≤ leftBound * (q ^ 2 / (1 - q) * ‖vertex‖) * rightBound := by
-        gcongr
-      _ = (leftBound * rightBound) * (q ^ 2 / (1 - q) * ‖vertex‖) := by ring
-  have hcubic : ‖connected - firstRung‖ ≤ cubic :=
-    ensemble.norm_connectedTwoGreen_sub_firstBornRung_le_cubic
-      energyLeft regulatorLeft energyRight regulatorRight
-      hregLeft hregRight hcentered vertex potentialBound hpotential
-  have hsplit :
-      connected - freeLeft * (dressed - vertex) * freeRight =
-        (connected - firstRung) +
-          (firstRung - freeLeft * (dressed - vertex) * freeRight) := by abel
-  change ‖connected - freeLeft * (dressed - vertex) * freeRight‖ ≤
-    cubic + (leftBound * rightBound) * (q ^ 2 / (1 - q) * ‖vertex‖)
-  rw [hsplit]
-  exact (norm_add_le _ _).trans (add_le_add hcubic htailSandwich)
+    rw [← sub_mul, ← mul_sub, sub_sub_eq_add_sub, add_comm (ladder vertex)]
+    simp only [truncated, finiteLadderVertex, Function.iterate_succ_apply',
+      Function.iterate_zero_apply, map_zero, add_zero]
+  rw [hdiff]
+  refine norm_mul₃_le.trans ?_
+  rw [mul_right_comm]
+  gcongr
 
 end FiniteDisorderEnsemble
 

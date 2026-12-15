@@ -189,17 +189,18 @@ Convergence for basis-independent Hilbert--Schmidt operators is exposed by
 noncomputable def innerHS {ι : Type*} (d : HilbertBasis ι ℂ H) (S T : H →L[ℂ] H) : ℂ :=
   ∑' i, (inner ℂ (S (d i)) (T (d i)) : ℂ)
 
-/-- **`innerHS` is independent of the choice of Hilbert basis.** Applying
-`hasSum_inner_adjoint_apply` with the same basis for both arguments identifies
-`innerHS d S T` with `Σᵢ ⟪T† dᵢ, S† dᵢ⟫`; applying it again with `d` and `f` swapped identifies
-the latter with `innerHS f S T`. -/
+/-- Taking adjoints reverses the Hilbert–Schmidt pairing, even across different bases. -/
+private theorem innerHS_eq_adjoint {ι κ : Type*} (d : HilbertBasis ι ℂ H)
+    (f : HilbertBasis κ ℂ H) {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S)
+    (hT : IsHilbertSchmidt T) : innerHS d S T = innerHS f (star T) (star S) :=
+  (hasSum_inner_adjoint_apply d f (hS.hasSum_norm_sq_apply d).summable
+    (hT.hasSum_norm_sq_apply d).summable).tsum_eq.symm
+
+/-- The Hilbert–Schmidt pairing is independent of the choice of Hilbert basis. -/
 theorem innerHS_eq_of_isHilbertSchmidt {ι κ : Type*} (d : HilbertBasis ι ℂ H)
     (f : HilbertBasis κ ℂ H) {S T : H →L[ℂ] H} (hS : IsHilbertSchmidt S)
-    (hT : IsHilbertSchmidt T) : innerHS d S T = innerHS f S T := by
-  exact (hasSum_inner_adjoint_apply d d
-    ((hS.hasSum_norm_sq_apply d).summable) ((hT.hasSum_norm_sq_apply d).summable)).tsum_eq.symm.trans
-    (hasSum_inner_adjoint_apply f d
-      ((hS.hasSum_norm_sq_apply f).summable) ((hT.hasSum_norm_sq_apply f).summable)).tsum_eq
+    (hT : IsHilbertSchmidt T) : innerHS d S T = innerHS f S T :=
+  (innerHS_eq_adjoint d d hS hT).trans (innerHS_eq_adjoint f d hS hT).symm
 
 /-- Right composition can be transferred between the two Hilbert--Schmidt factors by taking the
 adjoint:
@@ -209,25 +210,10 @@ theorem innerHS_comp_right {ι : Type*} (d : HilbertBasis ι ℂ H)
     (W : H →L[ℂ] H) :
     innerHS d S (T * W) =
       innerHS d (S * star W) T := by
-  have hleft := hasSum_inner_adjoint_apply d d
-    ((hS.hasSum_norm_sq_apply d).summable)
-    (((isHilbertSchmidt_comp_right hT W).hasSum_norm_sq_apply d).summable)
-  have hright := hasSum_inner_adjoint_apply d d
-    (((isHilbertSchmidt_comp_right hS (star W)).hasSum_norm_sq_apply d).summable)
-    ((hT.hasSum_norm_sq_apply d).summable)
-  unfold innerHS
-  calc
-    (∑' i, (inner ℂ (S (d i)) ((T * W) (d i)) : ℂ)) =
-        ∑' i, (inner ℂ (star (T * W) (d i)) (star S (d i)) : ℂ) := hleft.tsum_eq.symm
-    _ = ∑' i, (inner ℂ (star T (d i)) (star (S * star W) (d i)) : ℂ) := by
-      apply tsum_congr
-      intro i
-      simpa only [← ContinuousLinearMap.star_eq_adjoint, star_mul, star_star,
-        mul_apply_eq_comp] using
-        (ContinuousLinearMap.adjoint_inner_left W
-          (ContinuousLinearMap.adjoint S (d i)) (ContinuousLinearMap.adjoint T (d i)))
-    _ = ∑' i, (inner ℂ ((S * star W) (d i)) (T (d i)) : ℂ) :=
-      hright.tsum_eq
+  rw [innerHS_eq_adjoint d d hS (isHilbertSchmidt_comp_right hT W),
+    innerHS_eq_adjoint d d (isHilbertSchmidt_comp_right hS (star W)) hT,
+    star_mul, star_mul, star_star]
+  exact tsum_congr fun i => adjoint_inner_left W (star S (d i)) (star T (d i))
 
 end ContinuousLinearMap
 
@@ -278,14 +264,9 @@ theorem normSq_comp_left_le (hT : IsHilbertSchmidt T) (B : H →L[ℂ] H) :
 the square of the operator norm. -/
 theorem normSq_comp_right_le (hT : IsHilbertSchmidt T) (B : H →L[ℂ] H) :
     (isHilbertSchmidt_comp_right hT B).normSq ≤ ‖B‖ ^ 2 * hT.normSq := by
-  have hnorm :
-      (isHilbertSchmidt_comp_left (star B) (isHilbertSchmidt_adjoint hT)).normSq =
-        (isHilbertSchmidt_comp_right hT B).normSq := by
-    simpa only [star_mul] using
-      (isHilbertSchmidt_comp_right hT B).normSq_adjoint
-  have h := (isHilbertSchmidt_adjoint hT).normSq_comp_left_le (star B)
-  rw [hnorm, hT.normSq_adjoint, norm_star] at h
-  exact h
+  rw [← (isHilbertSchmidt_comp_right hT B).normSq_adjoint]
+  simpa only [star_mul, hT.normSq_adjoint, norm_star] using
+    (isHilbertSchmidt_adjoint hT).normSq_comp_left_le (star B)
 
 /-- Right composition by a contraction does not increase the squared Hilbert--Schmidt norm. -/
 theorem normSq_comp_right_le_of_norm_le_one (hT : IsHilbertSchmidt T)
@@ -321,13 +302,6 @@ private noncomputable def finiteRangeApprox {ι : Type*} (d : HilbertBasis ι �
     (T : H →L[ℂ] H) (s : Finset ι) : H →L[ℂ] H :=
   ∑ i ∈ s, InnerProductSpace.rankOne ℂ (d i) ((ContinuousLinearMap.adjoint T) (d i))
 
-private theorem inner_finiteRangeApprox_apply {ι : Type*} [DecidableEq ι]
-    (d : HilbertBasis ι ℂ H) (T : H →L[ℂ] H) (s : Finset ι) (x : H) (j : ι) :
-    inner ℂ (d j) ((finiteRangeApprox d T s) x) =
-      if j ∈ s then inner ℂ (d j) (T x) else 0 := by
-  simp [finiteRangeApprox, InnerProductSpace.rankOne_apply, inner_sum, inner_smul_right,
-    orthonormal_iff_ite.mp d.orthonormal, ContinuousLinearMap.adjoint_inner_left]
-
 private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι ℂ H)
     {T : H →L[ℂ] H} (hd : Summable (fun i => ‖(ContinuousLinearMap.adjoint T) (d i)‖ ^ 2))
     (s : Finset ι) :
@@ -343,11 +317,10 @@ private theorem norm_sub_finiteRangeApprox_le {ι : Type*} (d : HilbertBasis ι 
   change ‖y‖ ^ 2 ≤ tail * ‖x‖ ^ 2
   have hentry (i : ι) : inner ℂ (d i) y =
       if i ∈ s then 0 else inner ℂ ((ContinuousLinearMap.adjoint T) (d i)) x := by
-    dsimp only [y]
-    rw [sub_apply, inner_sub_right, inner_finiteRangeApprox_apply]
-    split_ifs with hi
-    · exact sub_self _
-    · rw [sub_zero, ContinuousLinearMap.adjoint_inner_left]
+    by_cases hi : i ∈ s <;>
+      simp [y, sub_apply, inner_sub_right, finiteRangeApprox, InnerProductSpace.rankOne_apply,
+        inner_sum, inner_smul_right, orthonormal_iff_ite.mp d.orthonormal,
+        ContinuousLinearMap.adjoint_inner_left, hi]
   have hzero : ∑ i ∈ s, ‖(inner ℂ (d i) y : ℂ)‖ ^ 2 = 0 :=
     Finset.sum_eq_zero fun i hi => by rw [hentry, ite_eq_left hi, norm_zero, zero_pow (by decide)]
   have htail := s.hasSum_iff_compl.mp (d.hasSum_norm_sq_inner y)

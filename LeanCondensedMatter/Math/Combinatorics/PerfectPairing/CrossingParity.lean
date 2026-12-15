@@ -14,7 +14,7 @@ set_option linter.style.header false
 For two normalized pairs with disjoint endpoints, geometric crossing is equivalent to odd parity of
 the four cross-pair endpoint comparisons. The result depends only on the order of the endpoints,
 not on their representation as finite positions. This is the local form of the usual
-Pfaffian matching sign (see *Determinants and Perfect Matchings*, https://arxiv.org/abs/1106.1465).
+Pfaffian matching sign (Eisenkölbl, Ishikawa and Zeng, arXiv:1311.6691, Theorem 1 at λ = 1).
 
 A dependent family of normalized pairs splits the global crossing count into oriented component
 contributions. The same endpoint-inversion law controls residual inter-component crossing parity,
@@ -43,31 +43,17 @@ theorem pairEndpointInversionCount_eq_of_eq_or_swap {α : Type*} [LT α] [Decida
 theorem pairEndpointInversionCount_mod_two_eq_crossesIndicator {α : Type*} [LinearOrder α]
     (left right : α × α)
     (hleft : left.1 < left.2) (hright : right.1 < right.2)
-    (h11 : left.1 ≠ right.1) (h12 : left.1 ≠ right.2)
-    (h21 : left.2 ≠ right.1) (h22 : left.2 ≠ right.2) :
+    (hne : ∀ i j, pairEndpointAt left i ≠ pairEndpointAt right j) :
     pairEndpointInversionCount left right % 2 =
       if Crosses left right then 1 else 0 := by
-  rcases left with ⟨a, b⟩
-  rcases right with ⟨c, d⟩
-  simp only at hleft hright h11 h12 h21 h22 ⊢
+  have h11 : left.1 ≠ right.1 := hne 0 0
+  have h12 : left.1 ≠ right.2 := hne 0 1
+  have h21 : left.2 ≠ right.1 := hne 1 0
+  have h22 : left.2 ≠ right.2 := hne 1 1
   simp only [pairEndpointInversionCount, Fin.sum_univ_two, pairEndpointAt_zero,
     pairEndpointAt_one, Crosses, OrientedCrosses]
-  rcases lt_or_gt_of_ne h11 with hac | hca
-  · have hca' := lt_asymm hac
-    have hda' := lt_asymm (lt_trans hac hright)
-    rcases lt_or_gt_of_ne h21 with hbc | hcb
-    · simp [*, lt_asymm hbc, lt_asymm (lt_trans hbc hright)]
-    · rcases lt_or_gt_of_ne h22 with hbd | hdb
-      · simp [*, lt_asymm hbd]
-      · simp [*, lt_asymm hdb]
-  · have hac' := lt_asymm hca
-    have hcb := lt_trans hca hleft
-    rcases lt_or_gt_of_ne h12 with had | hda
-    · have hda' := lt_asymm had
-      rcases lt_or_gt_of_ne h22 with hbd | hdb
-      · simp [*, lt_asymm hbd]
-      · simp [*]
-    · simp [*, lt_asymm hda, lt_trans hda hleft]
+  -- The four endpoint comparisons distinguish the six possible interleavings.
+  grind only
 
 /-- Distinct normalized pairs have inversion parity equal to their geometric crossing indicator. -/
 theorem PairingOn.pairEndpointInversionCount_modEq_crossesIndicator
@@ -76,13 +62,9 @@ theorem PairingOn.pairEndpointInversionCount_modEq_crossesIndicator
     Nat.ModEq 2 (pairEndpointInversionCount p.1 q.1)
       (if Crosses p.1 q.1 then 1 else 0) := by
   have h := pairing.pairEndpoint_ne_of_normalizedPair_ne p q hne
-  refine (pairEndpointInversionCount_mod_two_eq_crossesIndicator p.1 q.1
+  exact (pairEndpointInversionCount_mod_two_eq_crossesIndicator p.1 q.1
     (pairing.pairs_normalized p.2) (pairing.pairs_normalized q.2)
-    ?_ ?_ ?_ ?_).trans (by split_ifs <;> decide)
-  · simpa only [pairEndpointAt_zero] using h 0 0
-  · simpa only [pairEndpointAt_zero, pairEndpointAt_one] using h 0 1
-  · simpa only [pairEndpointAt_zero, pairEndpointAt_one] using h 1 0
-  · simpa only [pairEndpointAt_one] using h 1 1
+    h).trans (by split_ifs <;> decide)
 
 /-- Geometric crossings between disjoint families of normalized pairs have the parity of the
 inversions between their endpoint positions. Each local pair may be presented in either endpoint
@@ -168,24 +150,6 @@ variable {α ι : Type*} [Fintype α] [LinearOrder α] [Fintype ι] [LinearOrder
 
 variable [LocallyFiniteOrderTop ι] [LocallyFiniteOrderBot ι]
 
-private theorem crossingCount_eq_sum_Ioi_crossesIndicator (pairing : PairingOn α)
-    (e : ι ≃ pairing.NormalizedPair) :
-    pairing.crossingCount =
-      ∑ k : ι, ∑ l ∈ Finset.Ioi k, if Crosses (e k).1 (e l).1 then 1 else 0 := by
-  classical
-  let f (k l : ι) : ℕ := if OrientedCrosses (e k).1 (e l).1 then 1 else 0
-  rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv e]
-  change (∑ k : ι, ∑ l : ι, f k l) = _
-  calc
-    _ = ∑ k : ι, ∑ l ∈ ({k} : Finset ι)ᶜ, f k l :=
-      Finset.sum_congr rfl fun k _ => by
-        rw [← Finset.sum_erase_add Finset.univ (f k) (Finset.mem_univ k),
-          show f k k = 0 from ite_eq_right (not_orientedCrosses_self _),
-          add_zero, ← Finset.compl_singleton]
-    _ = ∑ k : ι, ∑ l ∈ Finset.Ioi k, (f k l + f l k) :=
-      (Finset.sum_sum_Ioi_add_eq_sum_sum_off_diag (fun k l => f l k)).symm
-    _ = _ := by simp only [f, orientedCrossesIndicator_add]
-
 /-- The inversion sum over unordered pairs in any ordered presentation has the parity of
 the pairing's crossing count, regardless of each pair's endpoint orientation. -/
 theorem PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
@@ -194,12 +158,21 @@ theorem PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount
     (∑ k : ι, ∑ l ∈ Finset.Ioi k, pairEndpointInversionCount (present k) (present l)) % 2 =
       pairing.crossingCount % 2 := by
   classical
-  rw [crossingCount_eq_sum_Ioi_crossesIndicator pairing e]
-  refine Nat.ModEq.sum (n := 2) fun k _ => ?_
-  refine Nat.ModEq.sum (n := 2) fun l hl => ?_
-  rw [pairEndpointInversionCount_eq_of_eq_or_swap _ _ _ _ (hpres k) (hpres l)]
-  exact pairing.pairEndpointInversionCount_modEq_crossesIndicator (e k) (e l)
-    (fun h => (ne_of_lt (Finset.mem_Ioi.1 hl)) (e.injective h))
+  let f (k l : ι) : ℕ := if OrientedCrosses (e k).1 (e l).1 then 1 else 0
+  rw [pairing.crossingCount_eq_sum_sum_orientedCrosses_of_equiv e]
+  trans (∑ k : ι, ∑ l ∈ Finset.Ioi k, (f k l + f l k)) % 2
+  · refine Nat.ModEq.sum (n := 2) fun k _ => Nat.ModEq.sum fun l hl => ?_
+    dsimp only [f]
+    rw [orientedCrossesIndicator_add, pairEndpointInversionCount_eq_of_eq_or_swap _ _ _ _
+      (hpres k) (hpres l)]
+    exact pairing.pairEndpointInversionCount_modEq_crossesIndicator (e k) (e l)
+      (e.injective.ne (ne_of_lt (Finset.mem_Ioi.1 hl)))
+  · rw [Finset.sum_sum_Ioi_add_eq_sum_sum_off_diag (fun k l => f l k)]
+    apply congrArg (fun n : ℕ => n % 2)
+    refine Finset.sum_congr rfl fun k _ => ?_
+    exact Finset.sum_subset (Finset.subset_univ _) fun l _ hl => by
+      simp only [Finset.mem_compl, Finset.mem_singleton, not_not] at hl
+      simp [f, hl, not_orientedCrosses_self]
 
 end GeometricParity
 
@@ -316,7 +289,7 @@ theorem PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversio
   intro B _ C _ hBC
   change (pairing.orientedComponentCrossingCount e B C + pairing.orientedComponentCrossingCount e C B) % 2 = _
   exact pairing.symmetrizedComponentCrossingCount_mod_two_eq_endpointInversionCount
-    e endpointEquiv position hposition B C hBC
+    e endpointEquiv position hposition B C (fun h => hBC.ne (congrArg blockOrder h))
 
 /-- The crossing count of a pairing assembled from order-preserving local pairings is
 the sum of the local crossing counts and the residual crossings between components.
@@ -333,22 +306,14 @@ theorem PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter [Fintype ι]
     pairing.crossingCount =
       (∑ B : ι, (localPairing B).crossingCount) +
         pairing.interComponentCrossingCount e := by
-  calc
-    pairing.crossingCount =
-        (∑ B : ι, pairing.orientedComponentCrossingCount e B B) +
-          pairing.interComponentCrossingCount e := by
-      classical
-      rw [pairing.crossingCount_eq_sum_orientedComponentCrossingCount e]
-      exact finset_sum_sum_eq_sum_diag_add_sum_offDiag Finset.univ
-        (pairing.orientedComponentCrossingCount e)
-    _ = (∑ B : ι, (localPairing B).crossingCount) +
-        pairing.interComponentCrossingCount e := by
-      congr 1
-      apply Finset.sum_congr rfl
-      intro B _
-      rw [PairingOn.orientedComponentCrossingCount, Fintype.sum_prod_type]
-      exact (localPairing B).sum_sum_orientedCrosses_map_eq_crossingCount (position B) (hmono B)
-        (fun p => (e ⟨B, p⟩).1) (Equiv.refl _) (hpair B)
+  classical
+  rw [pairing.crossingCount_eq_sum_orientedComponentCrossingCount e,
+    finset_sum_sum_eq_sum_diag_add_sum_offDiag Finset.univ
+      (pairing.orientedComponentCrossingCount e)]
+  refine congrArg (· + pairing.interComponentCrossingCount e) (Finset.sum_congr rfl fun B _ => ?_)
+  rw [PairingOn.orientedComponentCrossingCount, Fintype.sum_prod_type]
+  exact (localPairing B).sum_sum_orientedCrosses_map_eq_crossingCount (position B) (hmono B)
+    (fun p => (e ⟨B, p⟩).1) (Equiv.refl _) (hpair B)
 
 /-- For an order-preserving component-pair decomposition, even local vertex fibers
 with uniform relative order across distinct components imply additive crossing parity.

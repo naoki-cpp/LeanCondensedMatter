@@ -43,8 +43,8 @@ theorem symmetrizedProduct_eq {A : Type*} [Ring A] [Algebra K A] (a b : A) :
 
 theorem symmetrizedProduct_apply {W : Type*} [AddCommGroup W] [Module K W]
     (A B : W →ₗ[K] W) (v : W) :
-    symmetrizedProduct (K := K) A B v = (1 / 2 : K) • (A (B v) + B (A v)) := by
-  rw [symmetrizedProduct_eq]; rfl
+    symmetrizedProduct (K := K) A B v = (1 / 2 : K) • (A (B v) + B (A v)) :=
+  rfl
 
 section Algebra
 
@@ -91,16 +91,9 @@ equivalently the symmetric product is ordinary multiplication minus half the com
 theorem symmetrizedProduct_eq_mul_sub_half_lie {A : Type*} [Ring A] [Algebra K A]
     (a b : A) :
     symmetrizedProduct (K := K) a b = a * b - (1 / 2 : K) • ⁅a, b⁆ := by
-  have hhalf : (1 / 2 : K) • (a * b + a * b) = a * b := by
-    rw [← two_smul K (a * b), smul_smul, one_div,
-      inv_mul_cancel₀ (NeZero.ne (2 : K)), one_smul]
-  calc
-    _ = (1 / 2 : K) • ((a * b + a * b) - (a * b - b * a)) := by
-      rw [symmetrizedProduct_eq]
-      congr 1
-      abel
-    _ = _ := by
-      rw [smul_sub, hhalf, LieRing.of_associative_ring_bracket]
+  rw [eq_sub_iff_add_eq, symmetrizedProduct_eq, LieRing.of_associative_ring_bracket,
+    ← smul_add, sub_eq_add_neg, add_add_add_comm, add_neg_cancel, add_zero, ← two_smul K, smul_smul,
+    one_div, inv_mul_cancel₀ (NeZero.ne (2 : K)), one_smul]
 
 /-- Commuting algebra elements have symmetric product equal to their ordinary product. -/
 theorem symmetrizedProduct_eq_mul_of_commutes {A : Type*} [Ring A] [Algebra K A]

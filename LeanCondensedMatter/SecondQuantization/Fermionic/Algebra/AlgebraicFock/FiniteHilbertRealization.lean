@@ -185,18 +185,10 @@ noncomputable section
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-private theorem finiteHilbertEquiv_one (b : Module.Basis Mode ℂ H) :
-    finiteHilbertEquiv b 1 = Common.finiteHilbertBasisState (∅ : Occupation Mode) := by
-  rw [← exteriorBasis_empty b, ← occupationEquiv_basisState]
-  change Common.finiteHilbertFockEquiv
-    ((occupationEquiv b).symm (occupationEquiv b
-      (Common.basisState (∅ : Occupation Mode)))) = _
-  rw [LinearEquiv.symm_apply_apply]
-  exact Common.finiteHilbertFockEquiv_basisState (∅ : Occupation Mode)
-
 private theorem norm_finiteHilbertEquiv_one (b : Module.Basis Mode ℂ H) :
     ‖finiteHilbertEquiv b 1‖ = 1 := by
-  rw [finiteHilbertEquiv_one]
+  rw [← exteriorBasis_empty b, finiteHilbertEquiv, LinearEquiv.trans_apply,
+    occupationEquiv_symm_exteriorBasis, Common.finiteHilbertFockEquiv_basisState]
   simpa only [Common.finiteHilbertOrthonormalBasis_apply] using
     (Common.finiteHilbertOrthonormalBasis (Config := Occupation Mode)).orthonormal.1
       (∅ : Occupation Mode)
@@ -403,21 +395,12 @@ theorem finiteHilbertMap_apply_of_basis
     (hf : e.toLinearEquiv.toLinearMap.comp j = j.comp f) (x : AlgebraicFock V) :
     finiteHilbertMap b b e (finiteHilbertEquiv b₀ x) =
       finiteHilbertEquiv b₀ (ExteriorAlgebra.map f x) := by
-  calc
-    _ = finiteHilbertMap b b e
-        (finiteHilbertEquiv b.toBasis (ExteriorAlgebra.map j x)) := by
-          rw [finiteHilbertEquiv_map_of_basis b₀ b.toBasis j hj]
-    _ = finiteHilbertEquiv b.toBasis
-        (ExteriorAlgebra.map e.toLinearEquiv.toLinearMap (ExteriorAlgebra.map j x)) :=
-          finiteHilbertMap_apply b b e _
-    _ = finiteHilbertEquiv b.toBasis
-        (ExteriorAlgebra.map j (ExteriorAlgebra.map f x)) := by
-          have h := congrArg
-            (fun L : V →ₗ[ℂ] H => finiteHilbertEquiv b.toBasis (ExteriorAlgebra.map L x)) hf
-          rw [← ExteriorAlgebra.map_comp_map j e.toLinearEquiv.toLinearMap,
-            ← ExteriorAlgebra.map_comp_map f j] at h
-          simpa only [AlgHom.comp_apply] using h
-    _ = _ := finiteHilbertEquiv_map_of_basis b₀ b.toBasis j hj _
+  rw [← finiteHilbertEquiv_map_of_basis b₀ b.toBasis j hj x, finiteHilbertMap_apply,
+    ← finiteHilbertEquiv_map_of_basis b₀ b.toBasis j hj (ExteriorAlgebra.map f x)]
+  have h := congrArg (fun L : V →ₗ[ℂ] H => ExteriorAlgebra.map L x) hf
+  rw [← ExteriorAlgebra.map_comp_map j e.toLinearEquiv.toLinearMap,
+    ← ExteriorAlgebra.map_comp_map f j] at h
+  exact congrArg (finiteHilbertEquiv b.toBasis) h
 
 /-- Conjugating a finite-Hilbert second quantization by the exterior unitary
 implements the corresponding one-particle intertwiner in algebraic coordinates.
@@ -433,17 +416,13 @@ theorem finiteHilbertMap_conj_dGamma_of_basis
         (finiteHilbertOperatorAlgEquiv b₀ (dGamma V T)) =
       finiteHilbertOperatorAlgEquiv b₀ (dGamma V S) := by
   let W := finiteHilbertMap b b e
-  change W.conjStarAlgEquiv (finiteHilbertOperatorAlgEquiv b₀ (dGamma V T)) =
-    finiteHilbertOperatorAlgEquiv b₀ (dGamma V S)
-  have hMap (v : AlgebraicFock V) :
-      W (finiteHilbertEquiv b₀ v) = finiteHilbertEquiv b₀ (ExteriorAlgebra.map f v) :=
-    finiteHilbertMap_apply_of_basis b₀ b j hj e f hf v
+  have hMap := finiteHilbertMap_apply_of_basis b₀ b j hj e f hf
   apply ContinuousLinearMap.ext
   intro v
   obtain ⟨z, hz⟩ := (finiteHilbertEquiv b₀).surjective (W.symm v)
   have hv : v = W (finiteHilbertEquiv b₀ z) := by
     rw [hz, W.apply_symm_apply]
-  rw [hv, LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, W.symm_apply_apply,
+  rw [hv, LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, LinearIsometryEquiv.symm_apply_apply,
     finiteHilbertOperator_apply, hMap, hMap, finiteHilbertOperator_apply]
   exact congrArg (finiteHilbertEquiv b₀) (map_dGamma f T S hTS z)
 
@@ -482,17 +461,12 @@ theorem boundedOneBodyMatrixUnit_apply_singleton (x y z : Site) :
     (AlgebraicFock.dGamma _ (Finsupp.matrixUnit x y))
     (AlgebraicFock.finiteHilbertEquiv b (AlgebraicFock.oneParticle _ (b z))) = _
   rw [AlgebraicFock.finiteHilbertOperator_dGamma_oneParticle]
-  by_cases h : z = y
-  · subst z
-    rw [ite_eq_left rfl, ← AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b x]
-    have he : Finsupp.matrixUnit (R := ℂ) x y (b y) = b x := by
-      change Finsupp.single x (Finsupp.single y (1 : ℂ) y) = Finsupp.single x 1
-      rw [Finsupp.single_eq_same]
-    rw [he]
-  · have he : Finsupp.matrixUnit (R := ℂ) x y (b z) = 0 := by
-      change Finsupp.single x (Finsupp.single z (1 : ℂ) y) = 0
-      rw [Finsupp.single_eq_of_ne (Ne.symm h), Finsupp.single_zero]
-    simp only [he, map_zero, ite_eq_right h]
+  change AlgebraicFock.finiteHilbertEquiv b
+    (AlgebraicFock.oneParticle _ (Finsupp.single x (Finsupp.single z (1 : ℂ) y))) = _
+  rw [Finsupp.single_apply]
+  split
+  · exact AlgebraicFock.finiteHilbertEquiv_oneParticle_basis b x
+  · rw [Finsupp.single_zero, map_zero, map_zero]
 
 /-- Taking the Hilbert-space adjoint reverses the oriented one-particle matrix unit. -/
 @[simp]
@@ -512,13 +486,10 @@ theorem isSelfAdjoint_sum_boundedOneBodyMatrixUnit
     (A : Matrix Label Label ℂ) (hA : A.IsHermitian) :
     IsSelfAdjoint
       (∑ i : Label, ∑ j : Label, A i j • boundedOneBodyOperator (Finsupp.matrixUnit (site i) (site j))) := by
-  have hentry (i j : Label) : star (A j i) = A i j := by
-    have h := congrArg (fun B : Matrix Label Label ℂ => B i j) hA.star_eq
-    simpa [Matrix.conjTranspose_apply] using h
   rw [isSelfAdjoint_iff]
   simp only [star_sum, star_smul, star_boundedOneBodyMatrixUnit]
   rw [Finset.sum_comm]
-  simp_rw [hentry]
+  simp_rw [hA.apply]
 
 end
 

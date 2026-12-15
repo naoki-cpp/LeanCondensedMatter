@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
@@ -49,65 +50,16 @@ open PolarRadialKernels
 open MeasureTheory
 open scoped Interval
 
-/-- An interval integral of a pointwise real complex-valued field is again real. Kept private because
-it is only proof infrastructure for the crossed `Psi` reality statements below. -/
-private theorem intervalIntegral_im_eq_zero_of_forall
-    {f : ℝ → ℂ} {a b : ℝ} (h : ∀ x, (f x).im = 0) :
-    (∫ x in a..b, f x).im = 0 := by
-  by_cases hf : IntervalIntegrable f volume a b
-  · change RCLike.im (∫ x in a..b, f x) = 0
-    rw [← intervalIntegral.intervalIntegral_im hf]
-    simp [h]
-  · rw [intervalIntegral.integral_undef hf]
-    simp
-
-/-- Finite-radius polar integral of a complex field over two-dimensional real space. The Jacobian
-`ρ` is explicit and there is no momentum-space normalization factor in this position-space measure. -/
-private noncomputable def finiteRadiusPolarRealSpaceIntegral
-    (rMax : ℝ) (field : (Fin 2 → ℝ) → ℂ) : ℂ :=
-  ∫ radius in (0 : ℝ)..rMax,
-    ∫ angle in (0 : ℝ)..(2 * Real.pi),
-      ((radius : ℂ) * field (polarPoint2D radius angle))
-
 /-- Finite-radius integral of the model-specific finite-cutoff finite-`η` Gaussian crossed trace
 kernel. This is the regulated real-space integral underlying Ado et al. Eq. (13), before the two
 crossed disorder correlators and the physical conductivity normalization are attached. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
     (diagram : GaussianCrossedDiagram)
     (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) : ℂ :=
-  finiteRadiusPolarRealSpaceIntegral rMax
-    (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-      diagram v m probeEnergy broadening disorderStrength hbar pMax)
-
-/-- Bilinear angular projection for the Cartesian `xy` response under a planar
-rotation. The constant angular coefficient is the antisymmetric part of the
-radial rank-two trace tensor, not its `xy` entry alone. -/
-private def gaussianCrossedAngularTensorCoefficients
-    (tensor : Fin 2 → Fin 2 → ℂ) : AngularHarmonicCoefficients ℂ :=
-  { constant := (tensor 0 1 - tensor 1 0) / 2
-    firstCosine := 0
-    firstSine := 0
-    secondCosine := (tensor 0 1 + tensor 1 0) / 2
-    secondMixed := tensor 0 0 - tensor 1 1 }
-
-/-- A rotated `xy` rank-two tensor contains only the constant and second
-angular harmonics. Its angular average projects onto the antisymmetric
-`xy-yx` sector. -/
-private theorem gaussianCrossedAngularTensorCoefficients_eval
-    (tensor : Fin 2 → Fin 2 → ℂ) (angle : ℝ) :
-    (gaussianCrossedAngularTensorCoefficients tensor).eval angle =
-      (((Real.cos angle : ℝ) : ℂ) ^ 2) * tensor 0 1 -
-        (((Real.sin angle : ℝ) : ℂ) ^ 2) * tensor 1 0 +
-        (((Real.cos angle : ℝ) : ℂ) * ((Real.sin angle : ℝ) : ℂ)) *
-          (tensor 0 0 - tensor 1 1) := by
-  have htrig :
-      (((Real.sin angle : ℝ) : ℂ) ^ 2) +
-        (((Real.cos angle : ℝ) : ℂ) ^ 2) = 1 := by
-    exact_mod_cast Real.sin_sq_add_cos_sq angle
-  simp only [gaussianCrossedAngularTensorCoefficients,
-    AngularHarmonicCoefficients.eval, smul_eq_mul, mul_zero,
-    add_zero]
-  linear_combination -((tensor 0 1 - tensor 1 0) / 2) * htrig
+  ∫ radius in (0 : ℝ)..rMax,
+    ∫ angle in (0 : ℝ)..(2 * Real.pi),
+      (radius : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+        diagram v m probeEnergy broadening disorderStrength hbar pMax (polarPoint2D radius angle)
 
 /-- Source-pair-indexed radial X/Psi trace tensor. The existing radial trace
 uses only the `xy` entry; the angular average also requires the `yx` entry.
@@ -129,34 +81,6 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
         (if axis = 0 then measured else source)
         v m probeEnergy broadening disorderStrength hbar pMax ρ)
     radius
-
-/-- Reduce source-pair reindexing before specializing the radial matrix fields. -/
-private theorem gaussianCrossedTraceKernel_sourcePair_sub
-    (diagram : GaussianCrossedDiagram) (greenR greenA : ℝ → Matrix2)
-    (current : Fin 2 → ℝ → Matrix2) (radius : ℝ) :
-    gaussianCrossedTraceKernel diagram greenR greenA
-        (fun axis ρ => current (if axis = 0 then 0 else 1) ρ) radius -
-      gaussianCrossedTraceKernel diagram greenR greenA
-        (fun axis ρ => current (if axis = 0 then 1 else 0) ρ) radius =
-      match diagram with
-      | .x =>
-          Matrix.trace
-            ((current 0 radius * greenR (-radius) * current 1 radius -
-                current 1 radius * greenR (-radius) * current 0 radius) *
-              greenA (-radius))
-      | .psi =>
-          let amplitude := Matrix.trace
-            (current 0 radius * greenR (-radius) * greenR radius * current 1 (-radius) -
-              current 1 radius * greenR (-radius) * greenR radius * current 0 (-radius))
-          amplitude + (starRingEnd ℂ) amplitude := by
-  have hxy : (fun axis : Fin 2 => fun ρ : ℝ =>
-      current (if axis = 0 then 0 else 1) ρ) = current := by
-    funext axis ρ
-    fin_cases axis <;> rfl
-  rw [hxy]
-  cases diagram with
-  | x => exact gaussianCrossedTraceKernel_x_sub_swapped greenR greenA current radius
-  | psi => exact gaussianCrossedTraceKernel_psi_sub_swapped greenR greenA current radius
 
 /-- The physically relevant antisymmetric radial source tensor reduces,
 without regulator assumptions, to one X trace of a difference or one Psi
@@ -199,7 +123,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymme
   let current : Fin 2 → ℝ → Matrix2 := fun source ρ =>
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
       source v m probeEnergy broadening disorderStrength hbar pMax ρ
-  exact gaussianCrossedTraceKernel_sourcePair_sub diagram greenR greenA current radius
+  exact gaussianCrossedTraceKernel_sub_swapped diagram greenR greenA current radius
 
 /-- Using the integrated transverse current relation, the antisymmetric
 X radial trace factors into three independent products of Pauli minors.
@@ -265,31 +189,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
   exact InternalSpace.trace_four_antisymmetric_eq_xz_plane_transverse_minors
     _ _ _ _ hret_y hadv_y htrans
 
-/-- Substitute radial parity at the matrix level, then use the transverse-minor identity. -/
-private theorem psi_trace_difference_eq_minors_of_parity
-    (Jx GR Jy JxNeg GRNeg JyNeg : Matrix2)
-    (hR : GRNeg = sigmaZ * GR * sigmaZ)
-    (hx : JxNeg = -(sigmaZ * Jx * sigmaZ))
-    (hy : JyNeg = -(sigmaZ * Jy * sigmaZ))
-    (hsym : GR 0 1 = GR 1 0)
-    (htrans : InternalSpace.pauliVectorCoefficient Jy .x =
-      -InternalSpace.pauliVectorCoefficient Jx .y) :
-    let amplitude := 8 * Complex.I * InternalSpace.pauliVectorCoefficient GR .z *
-      (InternalSpace.pauliVectorCoefficient GR .x *
-        (InternalSpace.pauliScalarCoefficient Jx * InternalSpace.pauliVectorCoefficient Jy .y -
-          InternalSpace.pauliScalarCoefficient Jy * InternalSpace.pauliVectorCoefficient Jx .y) -
-        InternalSpace.pauliScalarCoefficient GR *
-          ((InternalSpace.pauliVectorCoefficient Jx .y) ^ 2 +
-            InternalSpace.pauliVectorCoefficient Jx .x *
-              InternalSpace.pauliVectorCoefficient Jy .y))
-    let traceDiff := Matrix.trace (Jx * GRNeg * GR * JyNeg - Jy * GRNeg * GR * JxNeg)
-    traceDiff + (starRingEnd ℂ) traceDiff = amplitude + (starRingEnd ℂ) amplitude := by
-  dsimp only
-  rw [hR, hx, hy]
-  exact congrArg (fun z : ℂ => z + (starRingEnd ℂ) z)
-    ((Matrix.trace_sub _ _).trans
-      (InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors Jx GR Jy hsym htrans))
-
 /-- The finite-regulator Psi antisymmetric amplitude has only independent
 transverse crossed-current channels. The exact source symmetry eliminates the
 source-y Pauli-x coefficient. Its conjugate partner remains explicit; no Psi
@@ -342,67 +241,15 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
     apply intervalIntegral.integral_congr
     intro p _
     simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel]
-  let JxNeg := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-    0 v m probeEnergy broadening disorderStrength hbar pMax (-radius)
-  let JyNeg := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-    1 v m probeEnergy broadening disorderStrength hbar pMax (-radius)
-  let GRNeg := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
-    .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
-  exact (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq
-    .psi v m probeEnergy broadening disorderStrength hbar pMax radius).trans
-    (psi_trace_difference_eq_minors_of_parity Jx GR Jy JxNeg GRNeg JyNeg
-      (finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius
-        .retarded v m probeEnergy broadening disorderStrength hbar pMax radius)
-      (finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius
-        0 v m probeEnergy broadening disorderStrength hbar pMax radius)
-      (finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius
-        1 v m probeEnergy broadening disorderStrength hbar pMax radius)
-      hsym htrans)
-
-/-- A common in-plane spinor conjugation of the Green and current blocks
-cancels inside either Gaussian crossed trace topology, including the
-Hermitian-conjugate partner in the Psi diagram. -/
-private theorem gaussianCrossedTraceKernel_spinRotation_conjugate
-    (diagram : GaussianCrossedDiagram)
-    (greenRetarded greenAdvanced : ℝ → Matrix2)
-    (current : Fin 2 → ℝ → Matrix2)
-    (radius angle : ℝ) :
-    gaussianCrossedTraceKernel diagram
-        (fun ρ => inPlaneSpinRotation angle * greenRetarded ρ *
-          inPlaneSpinRotation (-angle))
-        (fun ρ => inPlaneSpinRotation angle * greenAdvanced ρ *
-          inPlaneSpinRotation (-angle))
-        (fun source ρ => inPlaneSpinRotation angle * current source ρ *
-          inPlaneSpinRotation (-angle)) radius =
-      gaussianCrossedTraceKernel diagram greenRetarded greenAdvanced current radius := by
-  have hInv : inPlaneSpinRotation (-angle) * inPlaneSpinRotation angle = 1 := by
-    simpa only [neg_neg] using inPlaneSpinRotation_mul_inverse (-angle)
-  have htrace (A B C D : Matrix2) :
-      Matrix.trace
-        ((inPlaneSpinRotation angle * A * inPlaneSpinRotation (-angle)) *
-          (inPlaneSpinRotation angle * B * inPlaneSpinRotation (-angle)) *
-          (inPlaneSpinRotation angle * C * inPlaneSpinRotation (-angle)) *
-          (inPlaneSpinRotation angle * D * inPlaneSpinRotation (-angle))) =
-        Matrix.trace (A * B * C * D) := by
-    calc
-      _ = Matrix.trace (inPlaneSpinRotation angle * (A * B * C * D) *
-          inPlaneSpinRotation (-angle)) := by
-        simp only [Matrix.mul_assoc]
-        repeat
-          rw [← Matrix.mul_assoc (inPlaneSpinRotation (-angle))
-            (inPlaneSpinRotation angle), hInv, Matrix.one_mul]
-      _ = _ := by
-        rw [Matrix.trace_mul_cycle, hInv, Matrix.one_mul]
-  cases diagram with
-  | x =>
-      simpa only [gaussianCrossedTraceKernel] using
-        htrace (current 0 radius) (greenRetarded (-radius))
-          (current 1 radius) (greenAdvanced (-radius))
-  | psi =>
-      have h := htrace (current 0 radius) (greenRetarded (-radius))
-        (greenRetarded radius) (current 1 (-radius))
-      simpa only [gaussianCrossedTraceKernel] using
-        congrArg (fun z : ℂ => z + (starRingEnd ℂ) z) h
+  refine (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq
+    .psi v m probeEnergy broadening disorderStrength hbar pMax radius).trans ?_
+  dsimp only
+  rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius,
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius,
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius]
+  exact congrArg (fun z : ℂ => z + (starRingEnd ℂ) z)
+    ((Matrix.trace_sub _ _).trans
+      (InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors Jx GR Jy hsym htrans))
 
 /-- Exact SO(2) rotation of the full Gaussian X/Psi trace, expressed in the
 canonical radial source-pair tensor. Both current insertions are rotated,
@@ -480,8 +327,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         (polarPoint2D radius angle) =
       gaussianCrossedTraceKernel diagram greenR greenA rotated radius := by
         rw [hbridge]
-        exact gaussianCrossedTraceKernel_spinRotation_conjugate
-          diagram greenR greenA rotated radius angle
+        apply gaussianCrossedTraceKernel_conjugate
+        simpa only [neg_neg] using inPlaneSpinRotation_mul_inverse (-angle)
     _ = _ := by
       have ht (a b : Fin 2) :
           finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
@@ -534,27 +381,18 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
               finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
                 diagram v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2) := by
   let coefficients : ℝ → AngularHarmonicCoefficients ℂ := fun radius =>
-    gaussianCrossedAngularTensorCoefficients
+    AngularHarmonicCoefficients.rotatedTensorXY
       (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
         diagram v m probeEnergy broadening disorderStrength hbar pMax radius)
-  have hangle (radius angle : ℝ) :
-      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-          diagram v m probeEnergy broadening disorderStrength hbar pMax
-          (polarPoint2D radius angle) = (coefficients radius).eval angle := by
-    rw [hrotation radius angle]
-    exact (gaussianCrossedAngularTensorCoefficients_eval
-      (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
-        diagram v m probeEnergy broadening disorderStrength hbar pMax radius) angle).symm
   unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-    finiteRadiusPolarRealSpaceIntegral
-  simp_rw [hangle]
-  simpa only [coefficients, gaussianCrossedAngularTensorCoefficients] using
+  simp_rw [hrotation, ← AngularHarmonicCoefficients.eval_rotatedTensorXY]
+  simpa only [coefficients, AngularHarmonicCoefficients.rotatedTensorXY] using
     (AngularHarmonicCoefficients.intervalIntegral_weighted_integral_eval
       0 rMax (fun radius => (radius : ℂ)) coefficients)
 
 /-- The regulated Gaussian X/Psi real-space integral reduces unconditionally to
 the antisymmetric radial source-pair tensor once the finite-broadening
-integrability assumptions are supplied. This discharges the former
+integrability assumptions are supplied. This discharges the
 model-specific angular-rotation hypothesis using the proved Green/current
 SO(2) covariance, without taking any regulator limit. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated
@@ -584,11 +422,15 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
     (finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
       .psi v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
   unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-    finiteRadiusPolarRealSpaceIntegral
-  apply intervalIntegral_im_eq_zero_of_forall
-  intro radius
-  apply intervalIntegral_im_eq_zero_of_forall
-  intro angle
+  rw [← Complex.conj_eq_iff_im, ← intervalIntegral.intervalIntegral_conj]
+  apply intervalIntegral.integral_congr
+  intro radius _
+  dsimp only
+  rw [← intervalIntegral.intervalIntegral_conj]
+  apply intervalIntegral.integral_congr
+  intro angle _
+  dsimp only
+  rw [Complex.conj_eq_iff_im]
   simp [Complex.mul_im, finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel]
 
 /-- Crossed real-space trace integral with the two Gaussian disorder correlators attached.

@@ -3,8 +3,7 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.RingTheory.PowerSeries.Log
 import Mathlib.RingTheory.PowerSeries.Order
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import LeanCondensedMatter.Math.RingTheory.PowerSeries.Moment
+import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Replica
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
@@ -15,9 +14,9 @@ set_option linter.style.header false
 /-!
 # Replica-count polynomials and finite-set connected expansions
 
-At fixed perturbation order, the coefficient of a normalized power series raised to an integer
-replica number is polynomial in that replica number.  The falling-factorial basis makes this
-polynomial finite without introducing an analytic continuation in the replica count.
+At fixed order, the exponential generating function (EGF) coefficient of a unit-constant
+series raised to a natural replica count is polynomial in that count. The falling-factorial
+basis gives a finite expression without analytic continuation.
 -/
 
 open scoped BigOperators
@@ -28,12 +27,11 @@ variable {R : Type*} [Field R]
 
 /-- Evaluated partial exponential Bell polynomial: when `Z` has constant coefficient one,
 its arguments are the positive-degree EGF coefficients of `Z` (Comtet, *Advanced Combinatorics*,
-§3.3). This is the coefficient of the divided power of `Z - 1`, not a multivariate polynomial. -/
+§3.3). This is the EGF coefficient of the divided power of `Z - 1`, not a multivariate polynomial. -/
 private noncomputable def partialBellCoeff (Z : PowerSeries R) (n k : ℕ) : R :=
   egfCoeff ((Z - 1) ^ k) n / (k.factorial : R)
 
-/-- At fixed perturbation order `m`, the polynomial dependence of the factorial-normalized
-coefficient of `Z^n` on the replica number `n`.
+/-- The order-`m` EGF coefficient of `Z^n` as a polynomial in the replica number `n`.
 
 The falling-factorial basis records the binomial expansion of `Z^n = (1 + (Z - 1))^n`. -/
 noncomputable def replicaCoeffPolynomial (Z : PowerSeries R) (m : ℕ) : Polynomial R :=
@@ -48,11 +46,10 @@ private theorem coeff_sub_one_pow_eq_zero_of_lt
     (le_order_pow_of_constantCoeff_eq_zero k (by simp [hZ]))
 
 /-- Evaluating the fixed-order replica polynomial at a natural replica number gives the
-factorial-normalized coefficient of the corresponding power of the series. -/
+EGF coefficient of the corresponding power of the series. -/
 theorem replicaCoeffPolynomial_eval_nat [CharZero R]
     {Z : PowerSeries R} (hZ : constantCoeff Z = 1) (m n : ℕ) :
-    (replicaCoeffPolynomial Z m).eval (n : R) =
-      (m.factorial : R) * coeff m (Z ^ n) := by
+    (replicaCoeffPolynomial Z m).eval (n : R) = egfCoeff (Z ^ n) m := by
   let U : PowerSeries R := Z - 1
   have hEval :
       (replicaCoeffPolynomial Z m).eval (n : R) =
@@ -81,8 +78,7 @@ theorem replicaCoeffPolynomial_eval_nat [CharZero R]
     intro k hk
     change coeff m (U ^ k * C (n.choose k : R)) =
       (n.choose k : R) * coeff m (U ^ k)
-    rw [coeff_mul_C]
-    ring
+    rw [coeff_mul_C, mul_comm]
   have hTruncate :
       (∑ k ∈ Finset.range (m + 1),
           (n.choose k : R) * coeff m (U ^ k)) =
@@ -104,8 +100,7 @@ theorem replicaCoeffPolynomial_eval_nat [CharZero R]
         exact Nat.lt_of_not_ge fun hk =>
           hkm (Nat.lt_succ_of_le hk)
       rw [coeff_sub_one_pow_eq_zero_of_lt hZ hmk, mul_zero]
-  rw [hEval, hTruncate, ← hPow]
-
+  rw [hEval, hTruncate, ← hPow, egfCoeff]
 
 private theorem inv_factorial_mul_coeff_one_descPochhammer [CharZero R] (k : ℕ) :
     (k.factorial : R)⁻¹ * (descPochhammer R k).coeff 1 =
@@ -123,13 +118,10 @@ private theorem inv_factorial_mul_coeff_one_descPochhammer [CharZero R] (k : ℕ
       rw [map_pow]
       simp
 
-/-- The coefficient linear in the formal replica count is the factorial-normalized coefficient
-of the formal logarithm. This is the algebraic replica identity, with no analytic continuation in
-the replica number. -/
+/-- The term linear in the replica count extracts the EGF coefficient of the formal logarithm. -/
 theorem replicaCoeffPolynomial_coeff_one [CharZero R]
     {Z : PowerSeries R} (hZ : constantCoeff Z = 1) (m : ℕ) :
-    (replicaCoeffPolynomial Z m).coeff 1 =
-      (m.factorial : R) * coeff m (logOf Z) := by
+    (replicaCoeffPolynomial Z m).coeff 1 = egfCoeff (logOf Z) m := by
   let U : PowerSeries R := Z - 1
   have hU : HasSubst U :=
     HasSubst.of_constantCoeff_zero' (by simp [U, hZ])
@@ -147,7 +139,7 @@ theorem replicaCoeffPolynomial_coeff_one [CharZero R]
       have hzero : coeff m (U ^ k) = 0 := by
         simpa [U] using coeff_sub_one_pow_eq_zero_of_lt hZ hmk
       exact hk (by simp [hzero])
-  rw [replicaCoeffPolynomial, Polynomial.finsetSum_coeff, hLog, Finset.mul_sum]
+  rw [replicaCoeffPolynomial, Polynomial.finsetSum_coeff, egfCoeff, hLog, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k hk
   rw [Polynomial.coeff_C_mul]
@@ -180,9 +172,7 @@ private theorem partialBellCoeff_succ_succ
     (Z : PowerSeries R) (n k : ℕ) :
     partialBellCoeff Z (n + 1) (k + 1) =
       ∑ j ∈ Finset.range (n + 1),
-        (n.choose j : R) *
-          (((j + 1).factorial : R) * coeff (j + 1) Z) *
-          partialBellCoeff Z (n - j) k := by
+        (n.choose j : R) * egfCoeff Z (j + 1) * partialBellCoeff Z (n - j) k := by
   let U : PowerSeries R := Z - 1
   have hderiv := congrArg (fun f : PowerSeries R => egfCoeff f n)
     (PowerSeries.derivative_pow U (k + 1))
@@ -205,10 +195,7 @@ private theorem partialBellCoeff_succ_succ
     field_simp [hk, hfac]
   change egfCoeff (U ^ (k + 1)) (n + 1) / ((k + 1).factorial : R) = _
   rw [hderiv, hcancel, div_eq_mul_inv, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro j hj
-  simp only [partialBellCoeff, egfCoeff, U, div_eq_mul_inv]
-  ring
+  simp only [partialBellCoeff, U, div_eq_mul_inv, mul_assoc]
 
 /-- Under the forward finite-set moment relation, the fixed-order power-series replica polynomial
 is exactly the finite-set replica polynomial.  This is the algebraic bridge between the two replica
@@ -216,9 +203,7 @@ constructions and uses no moment-cumulant inversion. -/
 theorem replicaCoeffPolynomial_eq_replicaPolynomial
     {Z : PowerSeries R} (hZ : constantCoeff Z = 1)
     (κ : Finset α → R) (s : Finset α)
-    (hMoment : ∀ T : Finset α,
-      (T.card.factorial : R) * coeff T.card Z =
-        Finpartition.momentFromCumulant κ T) :
+    (hMoment : ∀ T : Finset α, egfCoeff Z T.card = Finpartition.momentFromCumulant κ T) :
     PowerSeries.replicaCoeffPolynomial Z s.card =
       Finpartition.replicaPolynomial κ s := by
   classical
@@ -226,33 +211,20 @@ theorem replicaCoeffPolynomial_eq_replicaPolynomial
     Finpartition.replicaPolynomial_eq_sum_descPochhammer_stirling]
   apply Finset.sum_congr rfl
   intro k hk
-  have hmfun :
-      (fun T : Finset α => (T.card.factorial : R) * coeff T.card Z) =
-        Finpartition.momentFromCumulant κ :=
-    funext hMoment
-  have hcoeff :
-      partialBellCoeff Z s.card k =
-        ∑ ρ : Finpartition s,
-          (Nat.stirlingSecond ρ.parts.card k : R) *
-            Finpartition.partitionProduct κ ρ := by
-    rw [← Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq κ s k,
-      ← hmfun]
-    apply Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence
-      (fun n => (n.factorial : R) * coeff n Z) (partialBellCoeff Z)
-    · simp [partialBellCoeff, egfCoeff]
-    · intro j
-      simp [partialBellCoeff, egfCoeff, coeff_zero_eq_constantCoeff, hZ]
-    · intro n
-      simp [partialBellCoeff, egfCoeff]
-    · exact partialBellCoeff_succ_succ Z
-  rw [hcoeff]
+  congr 2
+  rw [← Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq κ s k,
+    ← funext hMoment]
+  apply Finpartition.sum_partitionProduct_partsCard_eq_of_recurrence
+    (egfCoeff Z) (partialBellCoeff Z)
+  · simp [partialBellCoeff, egfCoeff]
+  · intro j
+    simp [partialBellCoeff, egfCoeff, coeff_zero_eq_constantCoeff, hZ]
+  · intro n
+    simp [partialBellCoeff, egfCoeff]
+  · exact partialBellCoeff_succ_succ Z
 
-
-/-- Replica-method form of the generic formal linked-cluster theorem.  If the
-factorial-normalized coefficients of a unit-constant formal power series are the object moments of
-a multiplicative connected decomposition, then the factorial-normalized formal-log coefficient is
-the connected contribution.  The proof factors through the equality of the two replica
-polynomials, not through cumulant inversion. -/
+/-- For nonempty support the EGF coefficient of the formal logarithm is the labelled
+connected contribution, by replica counting without cumulant inversion. -/
 theorem factorial_mul_coeff_logOf_eq_connectedContribution_replica
     {Z : PowerSeries R} (hZ : constantCoeff Z = 1)
     {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
@@ -260,15 +232,9 @@ theorem factorial_mul_coeff_logOf_eq_connectedContribution_replica
     {s : Finset α} (hs : s ≠ ∅) :
     (s.card.factorial : R) * coeff s.card (logOf Z) =
       W.connectedContribution s := by
-  have hpoly := congrArg (fun p : Polynomial R => p.coeff 1)
-    (replicaCoeffPolynomial_eq_replicaPolynomial hZ W.connectedContribution s (fun T => by
-      calc
-        (T.card.factorial : R) * coeff T.card Z = W.objectMoment T := by
-          exact hMoment T
-        _ = Finpartition.momentFromCumulant W.connectedContribution T :=
-          W.objectMoment_eq_momentFromCumulant T))
-  rw [PowerSeries.replicaCoeffPolynomial_coeff_one hZ s.card,
-    Finpartition.replicaPolynomial_coeff_one W.connectedContribution hs] at hpoly
-  exact hpoly
+  refine (PowerSeries.replicaCoeffPolynomial_coeff_one hZ s.card).symm.trans ?_
+  rw [replicaCoeffPolynomial_eq_replicaPolynomial hZ W.connectedContribution s
+      (fun T => (hMoment T).trans (W.objectMoment_eq_momentFromCumulant T))]
+  exact Finpartition.replicaPolynomial_coeff_one W.connectedContribution hs
 
 end Combinatorics

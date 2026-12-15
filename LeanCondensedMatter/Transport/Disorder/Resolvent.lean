@@ -5,7 +5,6 @@ import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
 
 import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
 
@@ -105,30 +104,6 @@ theorem configurationGreenOfRegulator_isSelfEnergy
         (ensemble.impurityPotential ω).1
     rw [sub_add_eq_sub_sub, sub_add_cancel]
 
-/-- Exact left-oriented configuration Dyson identity at an arbitrary nonzero signed regulator,
-`Gω = G₀ + G₀ Vω Gω`. -/
-theorem configurationGreenOfRegulator_eq_free_add_dyson_left
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω) :
-    ensemble.configurationGreenOfRegulator energy regulator ω =
-      ensemble.freeGreenOfRegulator energy regulator +
-        ensemble.freeGreenOfRegulator energy regulator *
-          (ensemble.impurityPotential ω).1 *
-            ensemble.configurationGreenOfRegulator energy regulator ω := by
-  exact (ensemble.configurationGreenOfRegulator_isSelfEnergy
-    energy regulator hregulator ω).leftDyson
-
-/-- Exact right-oriented configuration Dyson identity at an arbitrary nonzero signed regulator,
-`Gω = G₀ + Gω Vω G₀`. -/
-theorem configurationGreenOfRegulator_eq_free_add_dyson_right
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω) :
-    ensemble.configurationGreenOfRegulator energy regulator ω =
-      ensemble.freeGreenOfRegulator energy regulator +
-        ensemble.configurationGreenOfRegulator energy regulator ω *
-          (ensemble.impurityPotential ω).1 *
-            ensemble.freeGreenOfRegulator energy regulator := by
-  exact (ensemble.configurationGreenOfRegulator_isSelfEnergy
-    energy regulator hregulator ω).rightDyson
-
 /-- Exact left-oriented second-order Dyson expansion at an arbitrary nonzero signed regulator. -/
 theorem configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω) :
@@ -142,8 +117,8 @@ theorem configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_left
             ensemble.freeGreenOfRegulator energy regulator *
               (ensemble.impurityPotential ω).1 *
                 ensemble.configurationGreenOfRegulator energy regulator ω := by
-  have hdyson := configurationGreenOfRegulator_eq_free_add_dyson_left
-    ensemble energy regulator hregulator ω
+  have hdyson := (ensemble.configurationGreenOfRegulator_isSelfEnergy
+    energy regulator hregulator ω).leftDyson
   nth_rw 1 [hdyson, hdyson]
   noncomm_ring
 
@@ -160,8 +135,8 @@ theorem configurationGreenOfRegulator_eq_secondOrder_add_exactRemainder_right
             ensemble.freeGreenOfRegulator energy regulator *
               (ensemble.impurityPotential ω).1 *
                 ensemble.freeGreenOfRegulator energy regulator := by
-  have hdyson := configurationGreenOfRegulator_eq_free_add_dyson_right
-    ensemble energy regulator hregulator ω
+  have hdyson := (ensemble.configurationGreenOfRegulator_isSelfEnergy
+    energy regulator hregulator ω).rightDyson
   nth_rw 1 [hdyson, hdyson]
   noncomm_ring
 
@@ -186,12 +161,9 @@ theorem norm_configurationGreen_sub_free_le
     norm_resolvent_spectralParameterOfRegulator_le
       (ensemble.configurationHamiltonian ω).1
       (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
-  have hdyson : Gω - G₀ = G₀ * V * Gω := by
-    have h := ensemble.configurationGreenOfRegulator_eq_free_add_dyson_left
-      energy regulator hregulator ω
-    change Gω = G₀ + G₀ * V * Gω at h
-    nth_rw 1 [h]
-    abel
+  have hdyson : Gω - G₀ = G₀ * V * Gω :=
+    sub_eq_iff_eq_add'.mpr (ensemble.configurationGreenOfRegulator_isSelfEnergy
+      energy regulator hregulator ω).leftDyson
   change ‖Gω - G₀‖ ≤ B ^ 2 * potentialBound
   rw [hdyson]
   calc

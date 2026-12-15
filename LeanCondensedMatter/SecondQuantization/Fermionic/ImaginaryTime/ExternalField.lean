@@ -35,18 +35,6 @@ theorem externalFieldOperator_creation (ε : Mode → ℝ) (τ : ℝ) (i : Mode)
     externalFieldOperator ε τ (.creation i) = imaginaryTimeEvolve ε τ (create i) :=
   rfl
 
-/-- Explicit free evolution of an annihilation external field. -/
-theorem externalFieldOperator_annihilation_eq_smul (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    externalFieldOperator ε τ (.annihilation i) =
-      Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i :=
-  imaginaryTimeEvolve_annihilate ε τ i
-
-/-- Explicit free evolution of a creation external field. -/
-theorem externalFieldOperator_creation_eq_smul (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
-    externalFieldOperator ε τ (.creation i) =
-      Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i :=
-  imaginaryTimeEvolve_create ε τ i
-
 /-- Scalar relating the physical dispersion to the dispersion shifted by μ for one
 charged external field. -/
 noncomputable def externalFieldChemicalPotentialFactor (μ τ : ℝ) :
@@ -65,29 +53,10 @@ theorem externalFieldOperator_eq_shiftedDispersion
     externalFieldOperator ε τ label =
       externalFieldChemicalPotentialFactor μ τ label •
         externalFieldOperator (fun k => ε k - μ) τ label := by
-  cases label with
-  | annihilation i =>
-      change externalFieldOperator ε τ (.annihilation i) =
-        Complex.exp (-(τ : ℂ) * (μ : ℂ)) •
-          externalFieldOperator (fun k => ε k - μ) τ (.annihilation i)
-      rw [externalFieldOperator_annihilation_eq_smul,
-        externalFieldOperator_annihilation_eq_smul, smul_smul, ← Complex.exp_add]
-      have h : -(τ : ℂ) * (μ : ℂ) +
-          -(τ : ℂ) * ((ε i - μ : ℝ) : ℂ) = -(τ : ℂ) * (ε i : ℂ) := by
-        rw [Complex.ofReal_sub]
-        ring
-      exact congrArg (fun z : ℂ => Complex.exp z • annihilate i) h.symm
-  | creation i =>
-      change externalFieldOperator ε τ (.creation i) =
-        Complex.exp ((τ : ℂ) * (μ : ℂ)) •
-          externalFieldOperator (fun k => ε k - μ) τ (.creation i)
-      rw [externalFieldOperator_creation_eq_smul,
-        externalFieldOperator_creation_eq_smul, smul_smul, ← Complex.exp_add]
-      have h : (τ : ℂ) * (μ : ℂ) +
-          (τ : ℂ) * ((ε i - μ : ℝ) : ℂ) = (τ : ℂ) * (ε i : ℂ) := by
-        rw [Complex.ofReal_sub]
-        ring
-      exact congrArg (fun z : ℂ => Complex.exp z • create i) h.symm
+  cases label <;>
+    simp only [externalFieldChemicalPotentialFactor, externalFieldOperator_annihilation,
+      externalFieldOperator_creation, imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
+      smul_smul, ← Complex.exp_add, Complex.ofReal_sub, mul_sub, add_sub_cancel]
 
 /-- One external field or one full quartic interaction-picture vertex. -/
 noncomputable def externalInsertionTimedEventOperator {E n : ℕ}

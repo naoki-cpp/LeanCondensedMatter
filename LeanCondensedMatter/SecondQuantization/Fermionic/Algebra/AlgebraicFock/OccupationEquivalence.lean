@@ -160,88 +160,31 @@ private theorem create_exteriorBasis
       have h := create_exteriorBasis_of_lt b i (∅ : Finset Mode) (by simp)
       simpa [fermionSign, insertOccupation] using h
   | insert a s hmin ih =>
-      have ha : a ∉ s := by
-        intro ha
-        exact (lt_irrefl a) (hmin a ha)
-      have hbase :
-          create 𝓗₁ (b a) (b.ExteriorAlgebra s) =
-            b.ExteriorAlgebra (insert a s) :=
-        create_exteriorBasis_of_lt b a s hmin
-      rw [← hbase]
-      by_cases hia : i = a
-      · subst i
-        rw [ite_eq_left (Finset.mem_insert_self a s)]
-        change
-          (create 𝓗₁ (b a) * create 𝓗₁ (b a))
-              (b.ExteriorAlgebra s) = 0
-        rw [create_comp_self, LinearMap.zero_apply]
-      by_cases his : i ∈ s
-      · rw [ite_eq_left (Finset.mem_insert_of_mem his)]
+      rcases lt_trichotomy i a with hlt | rfl | hgt
+      · have hfirst : ∀ x ∈ insert a s, i < x :=
+          (Finset.forall_mem_insert _ _ _).mpr ⟨hlt, fun x hx => lt_trans hlt (hmin x hx)⟩
+        have hi : i ∉ insert a s := fun h => (lt_irrefl i) (hfirst i h)
+        have hfilter : (insert a s).filter (· < i) = ∅ :=
+          Finset.filter_eq_empty_iff.mpr fun x hx => (hfirst x hx).not_gt
+        rw [create_exteriorBasis_of_lt b i _ hfirst, ite_eq_right hi]
+        simp [fermionSign, hfilter, insertOccupation]
+      · rw [← create_exteriorBasis_of_lt b i s hmin, ite_eq_left (Finset.mem_insert_self i s)]
+        exact LinearMap.congr_fun (create_comp_self 𝓗₁ (b i)) (b.ExteriorAlgebra s)
+      · rw [← create_exteriorBasis_of_lt b a s hmin]
         have hcar := LinearMap.congr_fun
           (create_comp_add_swap 𝓗₁ (b i) (b a)) (b.ExteriorAlgebra s)
-        have hiZero := ih i
-        rw [ite_eq_left his] at hiZero
         simp only [Module.End.mul_eq_comp, LinearMap.add_apply, LinearMap.comp_apply,
           LinearMap.zero_apply] at hcar
-        rw [hiZero, map_zero, add_zero] at hcar
-        exact hcar
-      · have hiInsert : i ∉ insert a s := by
-          simp [hia, his]
-        rw [ite_eq_right hiInsert]
-        rcases lt_or_gt_of_ne hia with hlt | hgt
-        · rw [hbase]
-          have hmin' : ∀ x ∈ insert a s, i < x := by
-            intro x hx
-            rcases Finset.mem_insert.mp hx with rfl | hx
-            · exact hlt
-            · exact lt_trans hlt (hmin x hx)
-          have hnew := create_exteriorBasis_of_lt b i (insert a s) hmin'
-          rw [hnew]
-          have hfilter : (insert a s).filter (fun x => x < i) = ∅ := by
-            ext x
-            simp only [Finset.mem_filter]
-            constructor
-            · intro hx
-              exact (lt_asymm hx.2 (hmin' x hx.1)).elim
-            · intro hx
-              have hfalse : False := by simpa using hx
-              exact hfalse.elim
-          simp [fermionSign, hfilter, insertOccupation]
-        · have hcar := LinearMap.congr_fun
-            (create_comp_add_swap 𝓗₁ (b i) (b a)) (b.ExteriorAlgebra s)
-          simp only [Module.End.mul_eq_comp, LinearMap.add_apply, LinearMap.comp_apply,
-            LinearMap.zero_apply] at hcar
-          have hswap := eq_neg_of_add_eq_zero_left hcar
-          rw [hswap]
-          have hiStep := ih i
-          rw [ite_eq_right his] at hiStep
-          rw [hiStep, map_smul]
-          have hamin : ∀ x ∈ insert i s, a < x := by
-            intro x hx
-            rcases Finset.mem_insert.mp hx with rfl | hx
-            · exact hgt
-            · exact hmin x hx
-          have haStep := create_exteriorBasis_of_lt b a (insert i s) hamin
-          change
-            -((fermionSign i s : ℂ) •
-                create 𝓗₁ (b a) (b.ExteriorAlgebra (insert i s))) =
-              (fermionSign i (insertOccupation a s) : ℂ) •
-                b.ExteriorAlgebra
-                  (insertOccupation i (insertOccupation a s))
-          rw [haStep, fermionSign_insertOccupation_of_lt ha hgt]
-          simp [insertOccupation, Finset.insert_comm]
-
-private theorem occupationEquiv_create_basisState
-    (b : Module.Basis Mode ℂ 𝓗₁) (i : Mode) (n : Occupation Mode) :
-    occupationEquiv b (SecondQuantization.Fermionic.create i (basisState n)) =
-      create 𝓗₁ (b i) (occupationEquiv b (basisState n)) := by
-  rw [occupationEquiv_basisState]
-  by_cases hi : i ∈ n
-  · rw [SecondQuantization.Fermionic.create_basisState_of_mem hi, map_zero]
-    simpa [hi] using (create_exteriorBasis b i n).symm
-  · rw [SecondQuantization.Fermionic.create_basisState_of_not_mem hi, map_smul,
-      occupationEquiv_basisState]
-    simpa [hi] using (create_exteriorBasis b i n).symm
+        rw [eq_neg_of_add_eq_zero_left hcar, ih i]
+        by_cases hi : i ∈ s
+        · simp [hi]
+        · have ha : a ∉ s := fun h => (lt_irrefl a) (hmin a h)
+          have hfirst : ∀ x ∈ insert i s, a < x :=
+            (Finset.forall_mem_insert _ _ _).mpr ⟨hgt, hmin⟩
+          have hsign : fermionSign i (insert a s) = -fermionSign i s :=
+            fermionSign_insertOccupation_of_lt ha hgt
+          rw [ite_eq_right hi, map_smul, insertOccupation, create_exteriorBasis_of_lt b a _ hfirst]
+          simp [hi, hgt.ne', hsign, insertOccupation, Finset.insert_comm]
 
 /-- The basis-induced equivalence intertwines occupation creation with exterior multiplication by
 the matching basis vector. -/
@@ -255,7 +198,9 @@ theorem occupationEquiv_create
   change
     occupationEquiv b (SecondQuantization.Fermionic.create i (basisState n)) =
       create 𝓗₁ (b i) (occupationEquiv b (basisState n))
-  exact occupationEquiv_create_basisState b i n
+  rw [SecondQuantization.Fermionic.create_basisState_eq, map_smul,
+    occupationEquiv_basisState, occupationEquiv_basisState, create_exteriorBasis]
+  split <;> simp
 
 /-- Exterior creation by a basis vector conjugates to occupation creation in the corresponding
 mode. -/
@@ -284,13 +229,8 @@ private theorem annihilateDual_exteriorBasis
       rw [← create_exteriorBasis_of_lt b a s hmin, annihilateDual_create_apply, ih]
       by_cases hia : i = a
       · subst i
-        have hf : s.filter (· < a) = ∅ := by
-          ext x
-          simp only [Finset.mem_filter]
-          constructor
-          · intro hx
-            exact (lt_asymm hx.2 (hmin x hx.1)).elim
-          · simp
+        have hf : s.filter (· < a) = ∅ :=
+          Finset.filter_eq_empty_iff.mpr fun x hx => (hmin x hx).not_gt
         have hs : fermionSign a (insert a s) = 1 := by
           rw [show insert a s = insertOccupation a s from rfl,
             fermionSign_insertOccupation_of_not_lt (lt_irrefl a)]
@@ -299,16 +239,8 @@ private theorem annihilateDual_exteriorBasis
       · by_cases hi : i ∈ s
         · have hs : fermionSign i (insert a s) = -fermionSign i s :=
             fermionSign_insertOccupation_of_lt ha (hmin i hi)
-          have hr : removeOccupation i (insert a s) = insert a (removeOccupation i s) := by
-            ext x
-            simp only [removeOccupation, Finset.mem_erase, Finset.mem_insert]
-            constructor
-            · rintro ⟨hxi, hxa | hx⟩
-              · exact Or.inl hxa
-              · exact Or.inr ⟨hxi, hx⟩
-            · rintro (rfl | ⟨hxi, hx⟩)
-              · exact ⟨Ne.symm hia, Or.inl rfl⟩
-              · exact ⟨hxi, Or.inr hx⟩
+          have hr : removeOccupation i (insert a s) = insert a (removeOccupation i s) :=
+            Finset.erase_insert_of_ne (Ne.symm hia)
           have hnew := create_exteriorBasis_of_lt b a (removeOccupation i s)
             (fun x hx => hmin x (Finset.mem_of_mem_erase hx))
           rw [ite_eq_left hi, map_smul, hnew]
@@ -325,12 +257,9 @@ theorem occupationConjugate_annihilateDual
   intro n
   apply (occupationEquiv b).injective
   rw [occupationEquiv_occupationConjugate_apply, occupationEquiv_basisState,
-    annihilateDual_exteriorBasis]
-  by_cases hi : i ∈ n
-  · rw [ite_eq_left hi, SecondQuantization.Fermionic.annihilate_basisState_of_mem hi,
-      map_smul, occupationEquiv_basisState]
-  · rw [ite_eq_right hi, SecondQuantization.Fermionic.annihilate_basisState_of_not_mem hi,
-      map_zero]
+    annihilateDual_exteriorBasis, SecondQuantization.Fermionic.annihilate_basisState_eq,
+    map_smul, occupationEquiv_basisState]
+  split <;> simp
 
 end
 

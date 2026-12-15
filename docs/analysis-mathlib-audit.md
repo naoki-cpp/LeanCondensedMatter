@@ -1,7 +1,10 @@
-# Analysis inventory against Mathlib 4.35
+# Analysis inventory against pinned Mathlib
 
 Current mapping between project analysis infrastructure and the repository-pinned Mathlib revision
-`v4.35.0`. This document describes the present API, not the sequence of refactors that produced it.
+`v4.36.0` ([pinned source](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842)). This document describes the present project API.
+The selected overlap assessment below is a source-level check against this revision.
+Other non-overlap classifications are provisional until their upstream counterparts and project consumers
+have been rechecked; absence of a known replacement is not an exhaustive Mathlib search.
 
 ## Classification
 
@@ -122,17 +125,13 @@ infinite product as a Fredholm determinant for explicit diagonal data:
 Fredholm.diagonalDet coeff = ∏' i, (1 + coeff i).
 ```
 
-The module reuses Mathlib for convergence, reindexing of `tprod`, finite-product reduction, and
-nonvanishing of absolutely convergent products. Project-specific theorems connect the coefficient
-family to `HilbertBasis.diagonalOp`, including the action of `1 + diagonalOp b coeff` on basis vectors
-and the nonzero kernel vector produced by a coefficient equal to `-1`.
+For absolutely summable `coeff` and `A = HilbertBasis.diagonalOp b coeff`, this is `det(I + A)`.
+The eigenvalue of `I + A` on `b i` is `1 + coeff i`, so `coeff i = -1` gives a nonzero kernel vector.
+On finite bases, `Matrix.det_diagonal` and `LinearMap.det_toLin` identify the product with
+`ContinuousLinearMap.det` by comparing the two maps on basis vectors.
 
-This is a genuine infinite-dimensional diagonal slice. It is not a determinant on arbitrary compact,
-normal, or trace-class operators and is not independent of unrelated diagonal presentations.
-
-`Mathlib.Topology.Algebra.Module.Determinant` provides `ContinuousLinearMap.det` as the determinant of
-the underlying linear endomorphism. It is used by `Fredholm.diagonalDet_eq_det_one_add_diagonalOp` to prove compatibility
-on finite Hilbert bases, not as the infinite-dimensional definition.
+Reindexing invariance is proved. Independence of the diagonalizing basis for the same operator
+is not proved here.
 
 A general Fredholm determinant still requires trace-class approximation/completeness and a
 convergent presentation-independent determinant construction. The scoped dependency graph is
@@ -169,13 +168,29 @@ These are analytic and algebraic results independent of physical momentum normal
 transport regulators. The Wronskian theorem does not itself establish a general second-kind
 Bessel differential equation or an outgoing Hankel transform.
 
+## Quadratic radial resolvent
+
+`Math/Analysis/Fourier/RadialResolvent.lean` uses Mathlib's `Complex.besselJ`, principal
+logarithm and `inv_sub_inv`. It owns the fixed-parameter cutoff limit, Fourier–Bessel
+representation and resolvent difference. These do not require a Hamiltonian, a momentum
+measure or a regulator prescription. The upper-half-plane outgoing identity at unit scale
+is an explicit hypothesis: Mathlib does not supply this singular Hankel transform.
+
 ## Continuous functional calculus applications
 
 The project-specific eigenvector and compactness lemmas support:
 
 - the entropy operator `-ρ log ρ`;
 - the Gibbs operator `exp (-βH)`;
-- the Peierls–Bogoliubov inequality.
+- the [spectral Jensen inequality](../LeanCondensedMatter/Math/Analysis/Inequalities/SpectralJensen.lean)
+  for a unit vector.
+
+The vector-state bound uses an affine minorant on the spectrum, giving the form of
+[Mond–Pečarić (MP), Theorem 31](https://rgmia.org/monographs/InFuncOp.pdf#page=25).
+For `exp (-β·)` in finite dimension with `β ≠ 0`, Mathlib's `StrictConvexOn.map_sum_eq_iff'`
+forces all nonzero spectral weights to have the same energy, allowing degeneracy.
+This is the pointwise step of [Carlen, (2.10)](https://www.ueltschi.org/AZschool/notes/EricCarlen.pdf#page=12),
+not the [Peierls–Bogoliubov log-trace bound (2.14)](https://www.ueltschi.org/AZschool/notes/EricCarlen.pdf#page=14).
 
 The base Mathlib continuous-functional-calculus instance may need to be enabled locally in consuming
 modules.
@@ -188,23 +203,26 @@ Current general-purpose candidates include:
 
 Each candidate must be rechecked against the then-current Mathlib API before submission.
 
-## Mathlib 4.35 API overlap assessment
+## Selected API overlap assessment
 
-The following checks distinguish genuinely new Mathlib APIs from older primitives already
-used in local proofs. A similarly named theorem is not enough to justify deleting a
+The following checks distinguish alternative Mathlib interfaces from primitives directly
+used in project proofs. A similarly named theorem is not enough to justify deleting a
 canonical project API; the statements, hypotheses, and in-repository consumers must agree.
 
-| Mathlib 4.35 API | Project area | Current disposition |
+| Mathlib API | Project area | Current disposition |
 |---|---|---|
 | `Finset.prod_extend`, `Finset.prod_extend_one_of_injective`, `Finset.prod_eq_prod_extend` | finite-product factorization clients | **Different interface**: extensions along injections with a unit default are not needed for equivalence reindexing; use `Equiv.prod_comp` with `Fintype.prod_sigma` directly. |
 | `List.Interleaves` and its order lemmas | `Math/Combinatorics/Order/ListFlatMap` and shuffle/order modules | **Different interface**: interleaving two lists with a relation is not automatically the ordering of arbitrary blocks of a duplicate-free `List.flatMap`. A reusable bridge would be needed before dropping the existing theorems. |
 | `lp.hasSum_norm`, `HilbertBasis.repr_apply_apply` | Hilbert-basis Parseval | **Reuse the shared bridge**: `HilbertBasis.hasSum_norm_sq_inner` specializes Mathlib's `lp.hasSum_norm` at `p = 2` through the Hilbert basis isometry. Consumers normalize inner-product orientation with `norm_inner_symm` as needed. |
 | `HasSum.prod_fiberwise`, `Equiv.hasSum_iff` | Hilbert–Schmidt and Born probability sums | **Use directly**: reindex the product sum with `Equiv.prodComm` and identify each fiber via `HasSum.prod_fiberwise`; consumers keep the sum witness rather than reconstruct it from summability and a total equality. |
-| Existing product-of-series primitives | `Math/Analysis/InfiniteSum/FinsuppProduct` | **Retain** `Finsupp.hasSum_prod`: no theorem with their finite-`Finsupp` multisum statement was found in the pinned Mathlib product/sum APIs surveyed. |
+| Existing product-of-series primitives | `Math/Analysis/InfiniteSum/FinsuppProduct` | **Retain pending a compiled replacement**: `HasSum.mul`, `HasSum.prod_fiberwise` and `Finsupp.optionEquiv` supply ingredients, but the surveyed interfaces do not directly state the finite-`Finsupp` multisum theorem `Finsupp.hasSum_prod`. |
 
-For the newly introduced candidates, see
-[Mathlib finite-product extension](https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean)
-and [list interleaving](https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Data/List/Interleave.lean).
+Relevant sources at the pinned revision include
+[Mathlib finite-product extension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean),
+[list interleaving](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/List/Interleave.lean),
+[Hilbert bases](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/l2Space.lean),
+[product sums](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/InfiniteSum/Constructions.lean), and
+[multiplication of sums](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/InfiniteSum/Ring.lean).
 These are **source-level assessments, not compiled replacement proofs**; do not remove
 a declaration without checking its current uses and compiling affected consumers.
 
@@ -265,7 +283,14 @@ These are future analysis targets rather than gaps to be hidden by compatibility
 ## Matrix characteristic polynomials and interval support
 
 - `Math/LinearAlgebra/Matrix/FinTwoCharpoly` already uses Mathlib's `Matrix.charpoly_fin_two` and `Matrix.aeval_self_charpoly` for the crystallographic finite-order identities. Keep the specialized conclusions used by the crystal classification; the fourth-power step can use a squared negative identity directly.
-- `Math/Analysis/Calculus/CompactSupportInterval` uses `Function.support_mul_subset_left` and `tsupport_deriv_subset` rather than reconstructing pointwise support arguments. The oriented full-line indicator construction and its integral laws are no longer complex-specific. Equality of total integrals does not itself imply integrability.
+- `Math/Analysis/Calculus/CompactSupportInterval` transfers strict cutoffs to `intervalIntegral.integral_indicator` via `Iio_ae_eq_Iic` for singleton-null measures. For any pairing with `B 0 y = 0`, support inclusion in `Ioc` suffices for `intervalIntegral.integral_eq_integral_of_support_subset`. The oriented full-line indicator construction and its integral laws are no longer complex-specific. Equality of total integrals does not itself imply integrability.
+
+## Composite midpoint quadrature
+
+`Math/Analysis/Calculus/MidpointRule` owns the strictly interior nodes of a uniform
+interval partition ([CLP-2, Eq. 1.11.2](https://personal.math.ubc.ca/~CLP/CLP2/combined_clp_2.pdf#page=242)).
+Mathlib's `trapezoidal_integral_one` averages endpoint values, and `BoxIntegral.unitPartition`
+tags boxes at an upper vertex. Neither evaluates the function at the cell midpoint.
 
 ## Finite Fourier character orthogonality
 

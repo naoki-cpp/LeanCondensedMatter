@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
+import LeanCondensedMatter.QuantumTheory.ConservationLaw
 
 set_option linter.style.header false
 
@@ -62,9 +63,9 @@ affine Hamiltonian perturbation `h - A B`. The source-profile factor is
 included in the contact at observation time; use one for frequency response. -/
 noncomputable def ofDisplacement (hbar : ℝ) (h D B : H →L[ℂ] H)
     (sourceValue : ℝ) : ResponseChannel H where
-  measured := (Complex.I / (hbar : ℂ)) • ⁅h, D⁆
+  measured := ConservationLaw.heisenbergDerivation hbar h D
   source := B
-  observableVariation := (sourceValue : ℂ) • ((Complex.I / (hbar : ℂ)) • ⁅-B, D⁆)
+  observableVariation := (sourceValue : ℂ) • ConservationLaw.heisenbergDerivation hbar (-B) D
 
 /-- Retarded kernel associated with the measured/source pair of a response channel. -/
 noncomputable def retardedKernel

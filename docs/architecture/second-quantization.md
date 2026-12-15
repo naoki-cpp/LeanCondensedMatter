@@ -81,12 +81,12 @@ fermionic bounded/Fock transports remain downstream.
 
 The algebraic one-particle space, matrix units, bond operators and finite-incident
 continuity identity are ordinary free-module linear algebra in `Math.LinearAlgebra.Finsupp`.
-`Math.Geometry.Lattice.Discrete` supplies only the coordinate-dependent position operator. The paired site/internal
-index and finite one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulLattice`.
+`Math.Geometry.SiteCoordinates` supplies only the coordinate-dependent position operator. The paired site/internal
+index and algebraic one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulModes`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
 
-Particle-statistics-independent site geometry and bond coordinates are owned by `Math.Geometry.Lattice.Discrete`, alongside its abstract one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
+Particle-statistics-independent site geometry and bond coordinates are owned by `Math.Geometry.SiteCoordinates`, independently of one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
 
 Particle-statistics-independent one-body current semantics are not second-quantization declarations.
 They live upstream under `Math` and `QuantumTheory.ConservationLaw`; second-quantized layers only
@@ -258,22 +258,24 @@ use these equivalences while retaining their separate leg and pairing representa
 Finite-partition sums of ordered-simplex integrals are owned by
 `Math.Analysis.OrderedSimplex.FamilyShuffle`. Its factorization theorem requires local
 measurable boundedness and equality of assembled integrands with shuffled local products.
-Fermionic and Bosonic quartic amplitude proofs supply their own integrands and consume that theorem;
-local-order-fixed external-insertion shuffle sums use `FamilyShuffle` directly.
-Bosonic `Quartic.Thermal.Amplitude` owns scalar thermal pairing values and amplitudes,
-including their fixed-order and total time-integrated Dyson amplitudes. Factorization consumes these primitive definitions directly.
-`DysonExpansion.Pairing` owns the concrete Gibbs expectation and Dyson-to-pairing expansion
-bridges. The Moment consumer imports that bridge explicitly for its physical Gibbs coefficient.
+`Common.Diagrammatics.VertexDysonAmplitude` owns the integrated amplitude and its component
+factorization for label-dependent even leg counts. The theorem assumes continuous vertex time
+factors and measurable locally bounded ordered pairing evaluations. The fermionic and bosonic
+realizations supply their own integrands; local-order-fixed external-insertion shuffle sums use
+`FamilyShuffle` directly. `Bosonic.Diagrammatics.DysonDiagramExpansion.Pairing` owns the concrete
+bosonic thermal amplitude and Gibbs coefficient-to-pairing expansion, consuming the shared
+amplitude directly.
 Fermionic modules should call those results directly instead of exposing parameter-substitution or
 proof-routing wrappers.
 
-`Common.ExternalInsertionDiagram` is the core syntax for higher-point paired diagrams. Its parameter
-`E` represents `2 * E` one-legged external insertions, which keeps the total leg count even and
-lets the existing ordered `Pairing` API carry fermionic crossing data without a separate parity
-witness. At `E = 1` it has the same external/interaction shape as the established two-point
-diagram data, but the mature two-point representation remains independent so its definitional
-normal forms are preserved. The fixed-leg equivalence transports the diagram data and vertex graph; the fermionic bridge
-also identifies the mixed-time pairings, field families and Dyson amplitudes. Odd external
+`Math.Combinatorics.VertexDiagram` is the general finite labelled pairing diagram.
+`Common.ExternalVertexDiagram` is its sector-compatible subtype with one leg per external
+vertex and arbitrary internal leg types. `Common.ExternalInsertionDiagram` is its quartic
+specialization, with `E` denoting `2 * E` external insertions. The only stored pairing is
+the intrinsic `VertexDiagram.pairing`; the canonical flattened pairing is a transported
+coordinate view for ordered evaluations and signs. The ordered-data equivalence uses the
+ordinary pairing transport and sector-labelled vertex functions. Two-point diagrams
+are the case `E = 1`, not a separate diagram structure. Odd external
 sectors are outside this paired-diagram representation and their subset moments and connected
 series vanish by fermion parity. Flattened leg order is explicit: external insertions come first,
 followed by interaction vertices in increasing ambient index and local legs in `0,1,2,3` order.
@@ -286,9 +288,8 @@ vertex graph of the form `External ⊕ Internal`. `ComponentMeetsExternal`,
 `externallySupportedComponentParts` and `vacuumComponentParts` classify the parts of
 `SimpleGraph.componentPartition` directly. Diagram families use the generic `SimpleGraph` component APIs directly: `componentPartition` and
 `componentBlock` for full finite vertex types, and `componentPartitionOn` and `componentBlockOn` for
-graphs whose vertex type is an ambient-finset subtype. No family-specific forwarding API is kept. For two-point diagrams, `IsExternallyConnected` remains a separate semantic
-condition and the parity of the two one-legged external vertices proves that their component blocks
-always coincide.
+graphs whose vertex type is an ambient-finset subtype. No family-specific forwarding API is kept. For two-point diagrams, the parity of the two one-legged external vertices proves that their
+component blocks always coincide.
 
 
 `PairingOn.IsBridgeFreeOn` owns the mathematical cut-connectivity predicate for any vertex
@@ -321,18 +322,15 @@ order for later sign-sensitive constructions. `ExternalInsertionDiagram.restrict
 combines that external-sector ordering with the extracted interaction sector and the
 partner-invariant restricted pairing to produce a standalone external-insertion diagram for any
 connected component.
-`Common.Diagrammatics.ExternalInsertion.SlotSplit.SlotLegSplitting` owns the timeless slot partition,
-diagram restriction/reassembly, and their inverse laws. External-support decomposition,
-connectivity, and fiber sums consume this structure without ordering dependencies.
-`Common.Diagrammatics.ExternalInsertion.Factorization.FixedSlotSplitOrder` owns the fixed-order
-monotonicity of support/vacuum leg embeddings and the even inter-sector inversion count.
-`Common.Diagrammatics.ExternalInsertion.Pairing.SlotSplitMixedOrder` owns the corresponding
-mixed-time position, local-order preservation, and ordered vacuum pairing coherence used by
-fermionic shuffle integrals.
-It also owns support-side mixed-position embeddings and reassembly after local pairing reindexing.
-Support mixed-to-fixed coordinates use the inverse of the standalone standard-to-mixed permutation.
-`Factorization.SlotSplitMixedSign` owns the permutation sign cancellation on explicitly ordered
-vacuum chambers, independently of diagram labels, thermal kernels, and particle statistics.
+`Common.Diagrammatics.ExternalInsertion.Components.SupportFiber` owns the external-support fiber equivalence, its complementary vertex/leg coordinates,
+and finite sums. Restriction, inverse proofs, and the graph-sum isomorphism are internal to the fiber.
+`Core.SlotCongr` owns vacuum-free and fixed-partition relabeling and increasing slot
+standardization; `Pairing.MixedOrder` owns the corresponding mixed-pairing transport.
+The fermionic amplitude factorization reindexes both sectors into their standalone mixed-time
+positions. The vacuum factor is a zero-external Wick diagram; the ordered vacuum integrand is
+recovered at the coefficient-comparison boundary. Its proof uses the general even-fiber sum lemma,
+order-preserving mixed-position embeddings, and `PairingOn.ofSplit_reindex`.
+The mixed atomic sign depends only on external times.
 
 `Common.Diagrammatics.ExternalInsertion.Components.MixedOrderData` owns the consecutive
 interaction-slot representation of each component (`componentOrderedDiagram`), its local times,
@@ -374,7 +372,7 @@ order to atomic legs, and exposes the permutation from fixed flattened legs to m
 Transport and locality lemmas are added only when a concrete higher-point amplitude proof needs them.
 The fermionic layer attaches `TimedField` semantics directly to canonical external-insertion legs
 and pulls that family to mixed positions through the Common-owned equivalence, avoiding a parallel
-mixed-field-list representation. The established two-point imaginary-time ordering representation remains independent.
+mixed-field-list representation. Two-point amplitudes use the same external-insertion ordering.
 
 `componentDiagramLeg` embeds its local flattened legs back into the ambient fixed enumeration, and
 its partner-transport theorem states that this embedding intertwines the restricted and ambient
@@ -389,18 +387,17 @@ residual `PairingOn.interComponentCrossingCount` exchange weight when factoring 
 component contributions. A vacuum component has no external legs, so Common also reindexes its
 surviving legs as ordinary quartic legs and exposes the induced four-leg `VertexDiagram`.
 
-Ordered vacuum legs and mixed pairing transport now belong to the general external-insertion
-`Pairing.SlotSplitMixedOrder` module. Its ordered-vacuum split identity handles arbitrary
-external arity, while `PairingOn.ofSplitNormalizedPairEquiv` and the general
-`componentMixedPairEquiv` provide normalized pair decomposition. Strict local order is only
-needed for orientation-sensitive embeddings and crossing comparisons, not for the split
-pairing identity itself. The graph-sum geometry and vacuum-component correspondence are also owned by the general
-external-support connectivity layer; the two-point specialization uses the fixed-leg bridge.
+The general `PairingOn.ofSplitNormalizedPairEquiv` and `componentMixedPairEquiv` provide
+normalized pair decomposition. The private ordered-vacuum pairing transport in
+`Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` handles arbitrary
+external arity; strict local order is only needed for orientation-sensitive embeddings and
+crossing comparisons. The graph-sum geometry and vacuum-component correspondence belong to
+the external-support connectivity layer; the two-point specialization uses the same data at `E = 1`.
 
 Fermionic two-point amplitudes and series use the arbitrary-external insertion layer directly.
-The two-point 1PI selection uses the Common external-insertion predicate through the leg equivalence.
+The two-point 1PI selection uses the Common external-insertion predicate directly.
 
-The Common imaginary-time quartic sequence is the ordered product of evolved vertex operators.
+The Common imaginary-time vertex sequence is the ordered product of evolved vertex operators.
 Its zero and successor equations remain available to recursive consumers; the fermionic flattened
 leg product reaches the sequence through the Common row-major product theorem and vertex evolution.
 ## Linked-cluster ownership
@@ -469,11 +466,25 @@ negative time-ordered Green-function convention. This is the finite-mode counter
 Chen and Zhang, [Phys. Rev. Lett. 114, 126602 (2015)](https://doi.org/10.1103/PhysRevLett.114.126602),
 Supplemental Eqs. (S5)–(S6). For positive imaginary-time difference, the diagonal free
 propagators reduce the bubble to the one-particle transition sum with weight
-`fᵢ (1-fⱼ) exp((εᵢ-εⱼ)τ)`. Its actual positive bosonic Matsubara Fourier integral equals the
-existing complex-energy Lehmann sum with the Fermi occupations, by
-`fᵢ (1-fⱼ) (exp(β(εᵢ-εⱼ))-1) = fⱼ-fᵢ`.
-The canonical `fermiDiracOccupation` now belongs to `Thermal.TimedFieldContraction` and
-is reused by entropy. The Fourier calculation reuses the Matsubara phase and exponential
+`fᵢ (1-fⱼ) exp((εᵢ-εⱼ)τ)`. For any periodic bosonic frequency the regular
+part of its Fourier integral is the complex-energy Lehmann sum with Fermi occupations,
+by `fᵢ (1-fⱼ) (exp(β(εᵢ-εⱼ))-1) = fⱼ-fᵢ`. Only at zero frequency, the integral
+also contains `β ∑_{εᵢ=εⱼ} Aᵢⱼ Bⱼᵢ fᵢ(1-fⱼ)`, including degenerate off-diagonal
+matrix elements. This is the free connected bubble specialization of
+[Watzenböck et al., Eqs. (30)–(31)](https://arxiv.org/pdf/2112.02903#page=9).
+The disconnected part has already been removed; the occupation weights are not
+a normalized one-particle Gibbs state to which a second mean subtraction applies.
+`SecondQuantization.Common.Thermal.Occupation` owns `thermalOccupation` and the
+statistics-indexed `freeThermalPairValue`, with weights `f = 1/(exp(βξ)-ζ)` and
+`1+ζf`. The fermionic `Thermal.TimedFieldContraction` identifies the `.fermion`
+specialization with the grand-canonical mean of the mode number operator through
+`grandCanonicalFiniteGibbsExpectation_create_comp_annihilate`. The reverse mean
+follows from the CAR as one minus this occupation. The time-ordered Green function,
+finite second-quantized observable expectation, and entropy use the same occupation.
+The bosonic Bloch–de Dominicis recursion uses the `.boson` specialization under its
+existing positive-exponent and summability hypotheses. Differentiation away from the
+zero denominator is also shared; the normalized Fermi derivative peak limit remains
+fermionic. The Fourier calculation reuses the periodic exponential
 integral in `LinearResponse.Lehmann.Matsubara`; it ignores equal-time endpoints only by
 interval-integral congruence. The one-particle occupations are not normalized Gibbs
 probabilities. This establishes the frequency response after evaluating the free bubble,

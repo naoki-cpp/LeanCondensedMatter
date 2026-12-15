@@ -1,3 +1,7 @@
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Basic
 
@@ -57,6 +61,25 @@ noncomputable def velocityOperator
     BandHilbert →L[ℂ] BandHilbert :=
   (((velocityComponent params direction px py : ℝ) : ℂ)) •
     (1 : BandHilbert →L[ℂ] BandHilbert)
+
+/-- The derivative along a physical momentum path is the velocity contracted with
+the tangent vector. No factor of ℏ is needed for momentum rather than wave vector. -/
+theorem hasDerivAt_hamiltonianOperator_momentum
+    (params : HamiltonianParameters) {x y : ℝ → ℝ} {dx dy t : ℝ}
+    (hx : HasDerivAt x dx t) (hy : HasDerivAt y dy t) :
+    HasDerivAt (fun u => hamiltonianOperator params (x u) (y u))
+      ((dx : ℂ) • velocityOperator params 0 (x t) (y t) +
+       (dy : ℂ) • velocityOperator params 1 (x t) (y t)) t := by
+  have h : HasDerivAt (fun u => bandEnergy params (x u) (y u))
+      (dx * velocityComponent params 0 (x t) (y t) +
+       dy * velocityComponent params 1 (x t) (y t)) t := by
+    convert ((hx.pow 2).add (hy.pow 2)).div_const (2 * params.effectiveMass) using 1
+    · rfl
+    simp [velocityComponent, momentumComponent]
+    ring
+  simpa only [hamiltonianOperator, velocityOperator, Complex.ofReal_add,
+    Complex.ofReal_mul, add_smul, mul_smul] using
+      h.ofReal_comp.smul_const (1 : BandHilbert →L[ℂ] BandHilbert)
 
 /-- The Hamiltonian operator is self-adjoint because its scalar coefficient is real. -/
 theorem hamiltonianOperator_isSelfAdjoint

@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.OperatorTheory.POVM.Basic
+import Mathlib.RingTheory.Idempotents
 import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.MeasureTheory.Measure.Module
@@ -108,55 +109,32 @@ end POVM
 
 namespace PVM
 
-variable [MeasurableSpace M]
+variable [MeasurableSpace M] (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
+    (hnorm : ∀ x : H, HasSum (fun m => F m x) x) (hproj : OrthogonalIdempotents F)
 
-/-- A strongly normalized family of orthogonal projections induces a general PVM. -/
-def ofEffects (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
-    (hnorm : ∀ x : H, HasSum (fun m => F m x) x)
-    (hidem : ∀ m, F m * F m = F m)
-    (horth : ∀ m n, m ≠ n → F m * F n = 0) : PVM H M := by
+/-- A strongly normalized family of mutually orthogonal projections induces a PVM. -/
+def ofEffects : PVM H M := by
   classical
-  let P := POVM.ofEffects F hF hnorm
-  refine { toPOVM := P, effect_inter := ?_ }
+  refine { toPOVM := POVM.ofEffects F hF hnorm, effect_inter := ?_ }
   intro s t hs ht
-  have hterm (m : M) (x : H) :
-      F m (P.effect t x) = t.indicator (fun n => F n x) m := by
-    have hsum : HasSum (fun n : t => F m (F n x)) (F m (∑' n : t, F n x)) :=
-      (F m).hasSum ((hnorm x).summable.subtype (· ∈ t)).hasSum
-    rw [show P.effect t x = ∑' n : t, F n x from POVM.ofEffects_effect_apply F hF hnorm t ht x]
-    rw [← hsum.tsum_eq, tsum_subtype t (fun n : M => F m (F n x))]
-    rw [tsum_eq_single m]
-    · by_cases hm : m ∈ t
-      · simpa [Set.indicator_apply, hm] using
-          congrArg (fun T : H →L[ℂ] H => T x) (hidem m)
-      · simp [hm]
-    · intro n hn
-      have hz : F m (F n x) = 0 := by
-        change (F m * F n) x = 0
-        simp [horth m n hn.symm]
-      simp [Set.indicator_apply, hz]
   ext x
-  change P.effect s (P.effect t x) = P.effect (s ∩ t) x
-  calc
-    _ = ∑' m : s, F m (P.effect t x) := POVM.ofEffects_effect_apply F hF hnorm s hs _
-    _ = ∑' m : s, t.indicator (fun n => F n x) m :=
-      tsum_congr (fun m => hterm m x)
-    _ = P.effect (s ∩ t) x := by
-      rw [show P.effect (s ∩ t) x = ∑' m : (s ∩ t : Set M), F m x from
-        POVM.ofEffects_effect_apply F hF hnorm _ (hs.inter ht) x]
-      rw [tsum_subtype s (fun m : M => t.indicator (fun n => F n x) m),
-        tsum_subtype (s ∩ t) (fun m : M => F m x)]
-      apply tsum_congr
-      intro m
-      by_cases hs : m ∈ s <;> by_cases ht : m ∈ t <;>
-        simp [Set.indicator_apply, Set.mem_inter_iff, hs, ht]
+  have hterm (m : M) :
+      F m (∑' n : t, F n x) = t.indicator (fun n => F n x) m := by
+    rw [(F m).map_tsum (f := fun n : t => F n x) ((hnorm x).summable.subtype (· ∈ t))]
+    change (∑' n : t, (F m * F n) x) = _
+    rw [tsum_subtype t (fun n : M => (F m * F n) x), tsum_eq_single m]
+    · simp only [Set.indicator_apply, hproj.mul_eq, ↓reduceIte]
+    · intro n hn
+      simp only [Set.indicator_apply, hproj.mul_eq, hn.symm, ↓reduceIte, zero_apply, ite_self]
+  rw [mul_apply_eq_comp, POVM.ofEffects_effect_apply F hF hnorm s hs,
+    POVM.ofEffects_effect_apply F hF hnorm t ht,
+    POVM.ofEffects_effect_apply F hF hnorm _ (hs.inter ht),
+    tsum_subtype s (fun m : M => F m (∑' n : t, F n x)), funext hterm,
+    Set.indicator_indicator, tsum_subtype (s ∩ t) (fun m : M => F m x)]
 
 @[simp]
-theorem ofEffects_E [MeasurableSingletonClass M] (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
-    (hnorm : ∀ x : H, HasSum (fun m => F m x) x)
-    (hidem : ∀ m, F m * F m = F m)
-    (horth : ∀ m n, m ≠ n → F m * F n = 0) (m : M) :
-    (ofEffects F hF hnorm hidem horth).toPOVM.E m = F m :=
+theorem ofEffects_E [MeasurableSingletonClass M] (m : M) :
+    (ofEffects F hF hnorm hproj).toPOVM.E m = F m :=
   POVM.ofEffects_E F hF hnorm m
 
 end PVM

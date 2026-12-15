@@ -20,16 +20,18 @@ export function readExplorerLocation(location, navigation, { hasImport, hasDecla
       returnBrowse: navigation?.returnBrowse ?? null, returnMap: navigation?.returnMap ?? null };
   }
   const requestedBrowse = params.get("browse");
+  const selection = params.get("declaration");
   const validBrowse = requestedBrowse && hasModule(requestedBrowse);
   return { ...settings, page: "overview",
     browse: validBrowse ? requestedBrowse : module !== "*" && hasModule(module) ? module : PROJECT_NAME,
-    mapSelection: navigation?.mapSelection, canonicalize: Boolean(requestedBrowse ? !validBrowse : module !== "*") };
+    mapSelection: selection && hasDeclaration(selection) ? selection : navigation?.mapSelection, canonicalize: Boolean(requestedBrowse ? !validBrowse : module !== "*") };
 }
 
 export function writeExplorerLocation(href, state, mapSelection = null) {
   const url = new URL(href);
   const imports = state.page === "imports";
   const values = {
+    declaration: state.page === "overview" ? mapSelection : null,
     view: imports ? "imports" : null,
     "import-module": imports ? state.root : null,
     "import-depth": imports && state.depth !== 1 ? state.depth : null,

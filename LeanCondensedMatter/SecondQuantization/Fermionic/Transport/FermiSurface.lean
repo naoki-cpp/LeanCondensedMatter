@@ -36,7 +36,7 @@ theorem tendsto_integral_neg_deriv_fermiDiracOccupation_RA
       twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening)
         Y (advancedResolvent hamiltonian E broadening))) :
     Filter.Tendsto (fun β : ℝ => ∫ E : ℝ,
-      ((-deriv (SecondQuantization.Fermionic.fermiDiracOccupation (fun x : ℝ => x) β) (E - μ) : ℝ) : ℂ) *
+      ((-deriv (SecondQuantization.Common.thermalOccupation .fermion (fun x : ℝ => x) β) (E - μ) : ℝ) : ℂ) *
         twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening)
           Y (advancedResolvent hamiltonian E broadening))
       Filter.atTop (𝓝 (twoGreenVertexTraceKernel X

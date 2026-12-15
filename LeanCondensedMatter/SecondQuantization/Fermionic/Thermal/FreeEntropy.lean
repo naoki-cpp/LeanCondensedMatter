@@ -1,6 +1,6 @@
-import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
+import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction
 import LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy
 
@@ -14,8 +14,8 @@ at the explicit grand-canonical energy `K(n) = E(n) - μ N(n)`, not a fixed-`N`
 canonical state or a new fermion-specific density constructor.
 The generic identity `S = β ⟨K⟩ + log Ξ`, together with the finite fermionic
 product factorization, reduces entropy to independent binary mode entropies.
-The finite one-body expectation is evaluated using the explicit-`μ` grand-canonical
-Gibbs state and finite-coordinate second quantization.
+The mode probabilities are the diagonal number-projector means. Each occupied
+mode contributes once to the energy, without any one-body coordinate transport.
 -/
 
 namespace SecondQuantization
@@ -27,40 +27,24 @@ noncomputable section
 
 variable {Mode : Type*}
 
-private theorem fermiDiracOccupation_eq_exp_neg_div
-    (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
-    fermiDiracOccupation ε β i =
-      Real.exp (-β * ε i) / (1 + Real.exp (-β * ε i)) := by
-  rw [fermiDiracOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
-  field_simp [Real.exp_ne_zero]
-
-private theorem one_sub_fermiDiracOccupation_eq_inv_one_add_exp_neg
-    (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
-    1 - fermiDiracOccupation ε β i =
-      (1 + Real.exp (-β * ε i))⁻¹ := by
-  rw [fermiDiracOccupation, show -β * ε i = -(β * ε i) by ring, Real.exp_neg]
-  field_simp [Real.exp_ne_zero]
-  ring
-
 private theorem binaryEntropy_fermiDiracOccupation
     (ε : Mode → ℝ) (β : ℝ) (i : Mode) :
-    Real.negMulLog (fermiDiracOccupation ε β i) +
-        Real.negMulLog (1 - fermiDiracOccupation ε β i) =
-      (β * ε i) * fermiDiracOccupation ε β i +
+    Real.negMulLog (Common.thermalOccupation .fermion ε β i) +
+        Real.negMulLog (1 - Common.thermalOccupation .fermion ε β i) =
+      (β * ε i) * Common.thermalOccupation .fermion ε β i +
         Real.log (1 + Real.exp (-β * ε i)) := by
-  have hqpos : 0 < Real.exp (-β * ε i) := Real.exp_pos _
-  have hdenpos : 0 < 1 + Real.exp (-β * ε i) := by positivity
-  have hlogf :
-      Real.log (fermiDiracOccupation ε β i) =
-        -β * ε i - Real.log (1 + Real.exp (-β * ε i)) := by
-    rw [fermiDiracOccupation_eq_exp_neg_div ε β i,
-      Real.log_div hqpos.ne' hdenpos.ne', Real.log_exp]
-  have hlog1mf :
-      Real.log (1 - fermiDiracOccupation ε β i) =
+  have hden : 1 + Real.exp (-β * ε i) ≠ 0 := by positivity
+  have hf : Common.thermalOccupation .fermion ε β i =
+      Real.exp (-β * ε i) / (1 + Real.exp (-β * ε i)) := by
+    simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
+      Int.cast_neg, Int.cast_one, sub_neg_eq_add, neg_mul, Real.exp_neg]
+    field_simp [Real.exp_ne_zero]
+  have hlog :
+      Real.log (1 - Common.thermalOccupation .fermion ε β i) =
         -Real.log (1 + Real.exp (-β * ε i)) := by
-    rw [one_sub_fermiDiracOccupation_eq_inv_one_add_exp_neg ε β i,
-      Real.log_inv]
-  rw [Real.negMulLog, Real.negMulLog, hlogf, hlog1mf]
+    rw [hf, one_sub_div hden, add_sub_cancel_right, one_div, Real.log_inv]
+  rw [Real.negMulLog, Real.negMulLog, hlog, hf,
+    Real.log_div (Real.exp_ne_zero _) hden, Real.log_exp]
   ring
 
 variable [Fintype Mode]
@@ -87,33 +71,24 @@ private theorem log_eigenbasisPartitionFunction_fermionEnergy_eq_sum
 theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
     (ε : Mode → ℝ) (β : ℝ) :
     eigenbasisGibbsEnergyExpectation (fermionEnergy ε) β =
-      ∑ i, ε i * fermiDiracOccupation ε β i := by
-  letI : LinearOrder Mode :=
+      ∑ i, ε i * Common.thermalOccupation .fermion ε β i := by
+  let : LinearOrder Mode :=
     LinearOrder.lift' (Fintype.equivFin Mode) (Fintype.equivFin Mode).injective
-  let D := Finsupp.diagonalOperator (fun i => (ε i : ℂ))
-  have h := finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization ε β 0
-    (Common.finiteHilbertOperatorAlgEquiv D)
-  have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε 0 =
-      fermionEnergy (fun i => ε i - 0) := by
-    funext n
-    exact Common.grandCanonicalEnergy_eq_shifted ε 0 n
-  rw [hE] at h
-  simp only [sub_zero] at h
-  rw [AlgebraicFock.finiteSecondQuantization_ofAlgebraic] at h
-  simp only [AlgEquiv.symm_apply_apply] at h
-  change Common.finiteGibbsExpectation (fermionEnergy ε) β
-    (AlgebraicFock.occupationConjugate
-      (Finsupp.basisSingleOne : Module.Basis Mode ℂ (Mode →₀ ℂ))
-      (AlgebraicFock.dGamma ((Mode →₀ ℂ)) D)) = _ at h
-  rw [AlgebraicFock.occupationConjugate_dGamma_eq_diagonalOperator
-    Finsupp.basisSingleOne D (fun i => (ε i : ℂ))
-    (fun i => Finsupp.diagonalOperator_single _ i),
-    Common.finiteGibbsExpectation_eq_sum] at h
-  apply Complex.ofReal_injective
+  have hmode (i : Mode) :
+      (∑ n : Occupation Mode, if i ∈ n then eigenbasisGibbsProbability (fermionEnergy ε) β n
+        else 0) = Common.thermalOccupation .fermion ε β i := by
+    apply Complex.ofReal_injective
+    have h := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β 0 i i
+    rw [← Module.End.mul_eq_comp, create_comp_annihilate_eq_numberOperator,
+      Common.finiteGibbsExpectation_eq_sum, funext (Common.grandCanonicalEnergy_eq_shifted
+        (Config := Occupation Mode) ε 0)] at h
+    simpa [apply_ite Complex.ofReal, numberOperator,
+      Common.matrixCoeff_diagonalOperator, mul_ite] using! h
   rw [eigenbasisGibbsEnergyExpectation, tsum_fintype]
-  push_cast [fermiDiracOccupation, Complex.ofReal_exp]
-  simpa [D, Common.matrixCoeff_diagonalOperator, Finsupp.diagonalOperator_apply,
-    Finsupp.single_apply, fermionEnergy_eq_sum, div_eq_mul_inv] using h
+  simp_rw [← hmode, Finset.mul_sum]
+  rw [Finset.sum_comm (s := Finset.univ (α := Mode))]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  simp [fermionEnergy_eq_sum, mul_ite, ← Finset.sum_mul, mul_comm]
 
 /-- The full-occupation-space finite fermionic grand-canonical Gibbs entropy is the
 sum of binary entropies for occupations at the effective energy `ε - μ`.
@@ -127,8 +102,8 @@ theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
         (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β
         (eigenbasisGibbsSummable_of_finite
           (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β))).toReal =
-      ∑ i, (Real.negMulLog (fermiDiracOccupation (fun j => ε j - μ) β i) +
-        Real.negMulLog (1 - fermiDiracOccupation (fun j => ε j - μ) β i)) := by
+      ∑ i, (Real.negMulLog (Common.thermalOccupation .fermion (fun j => ε j - μ) β i) +
+        Real.negMulLog (1 - Common.thermalOccupation .fermion (fun j => ε j - μ) β i)) := by
   let ξ : Mode → ℝ := fun i => ε i - μ
   have hE : Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ =
       fermionEnergy ξ := by
@@ -143,18 +118,8 @@ theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
     (eigenbasisGibbsSummable_of_finite (fermionEnergy ξ) β) hIntegrable).2,
     eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac,
     log_eigenbasisPartitionFunction_fermionEnergy_eq_sum]
-  calc
-    β * (∑ i, ξ i * fermiDiracOccupation ξ β i) +
-        ∑ i, Real.log (1 + Real.exp (-β * ξ i)) =
-      ∑ i, ((β * ξ i) * fermiDiracOccupation ξ β i +
-        Real.log (1 + Real.exp (-β * ξ i))) := by
-      rw [Finset.mul_sum, Finset.sum_add_distrib]
-      ring_nf
-    _ = ∑ i, (Real.negMulLog (fermiDiracOccupation ξ β i) +
-        Real.negMulLog (1 - fermiDiracOccupation ξ β i)) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      exact (binaryEntropy_fermiDiracOccupation ξ β i).symm
+  simp only [binaryEntropy_fermiDiracOccupation, Finset.sum_add_distrib, Finset.mul_sum,
+    mul_assoc, ξ]
 
 end
 end Fermionic

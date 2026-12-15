@@ -39,17 +39,11 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
-/-- The source-coupled perturbation `V(t) = -f(t) B`. -/
+/-- The source-coupled perturbation `V(t) = -f(t) B` (Kubo, JPSJ 12, 570
+(1957), Eq. (2.1), with `B` denoting the source operator here). -/
 noncomputable def sourceCoupledPerturbation
     (f : ℝ → ℝ) (B : H →L[ℂ] H) (t : ℝ) : H →L[ℂ] H :=
   (-(f t : ℂ)) • B
-
-/-- A real scalar source preserves self-adjointness of the coupling observable pointwise. -/
-theorem isSelfAdjoint_sourceCoupledPerturbation
-    (f : ℝ → ℝ) {B : H →L[ℂ] H} (hB : IsSelfAdjoint B) (t : ℝ) :
-    IsSelfAdjoint (sourceCoupledPerturbation f B t) := by
-  rw [isSelfAdjoint_iff]
-  simp [sourceCoupledPerturbation, hB.star_eq]
 
 /-- In the interaction picture, `-f(t) B` becomes `-f(t) B_I(t)`. -/
 @[simp]
@@ -68,18 +62,10 @@ theorem sourceCoupledInteractionPropagator_eq_positiveSourceDyson
       Dyson.evolution
         (fun s => (f s : ℂ) • heisenbergEvolution U s B)
         (-(timeDependentPhysicalDysonCoupling hbar lam)) t := by
-  let W : ℝ → (H →L[ℂ] H) :=
-    fun s => (f s : ℂ) • heisenbergEvolution U s B
-  have hinteraction :
-      timeDependentInteractionPerturbation U (sourceCoupledPerturbation f B) =
-        fun s => -W s := by
-    funext s
-    rw [timeDependentInteractionPerturbation_sourceCoupledPerturbation]
-    simp [W]
-  unfold timeDependentInteractionPropagator
-  rw [hinteraction]
-  simpa [W] using
-    (Dyson.evolution_neg_neg W (-(timeDependentPhysicalDysonCoupling hbar lam)) t)
+  rw [timeDependentInteractionPropagator, ← Dyson.evolution_neg_neg]
+  congr 1
+  funext s
+  rw [timeDependentInteractionPerturbation_sourceCoupledPerturbation, neg_smul, neg_neg]
 
 /-- The source substitution gives the causal susceptibility integral with the positive
 `i/ℏ` convention, for a nonnegative observation time. -/
@@ -97,20 +83,17 @@ theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
   rw [← intervalIntegral.integral_smul]
   apply intervalIntegral.integral_congr
   intro s hs
-  have hs' : s ∈ Icc (0 : ℝ) t := by
-    simpa [uIcc_of_le ht] using hs
-  dsimp only
-  rw [timeDependentInteractionPerturbation_sourceCoupledPerturbation, lie_smul]
-  change (-(Complex.I / (hbar : ℂ))) *
-    expectation.toContinuousLinearMap
-      ((-(f s : ℂ)) • ⁅heisenbergEvolution U t A, heisenbergEvolution U s B⁆) = _
-  simp [retardedSusceptibility, hs'.2, commutatorSusceptibility]
+  rw [uIcc_of_le ht] at hs
+  simp only [timeDependentInteractionPerturbation_sourceCoupledPerturbation,
+    lie_smul, map_smul, smul_eq_mul, retardedSusceptibility, ite_eq_left hs.2, commutatorSusceptibility]
   ring
 
 /-- The full causal response of a channel is the derivative of the actual source-dependent
 expectation. The observable need only be differentiable at zero source amplitude; its value and
 derivative must agree with the measured operator and explicit variation of the channel.
-The profile is not multiplied into the observable derivative a second time. -/
+The profile is not multiplied into the observable derivative a second time:
+for a probe `λ f(t)`, the explicit term already includes `f(t)`; compare
+Shimizu–Yuge, arXiv:1101.1585, Eqs. (16)–(18). -/
 theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retarded
     (channel : ResponseChannel H) (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
     (expectation : NormalizedFunctional (H →L[ℂ] H))
@@ -130,7 +113,9 @@ theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retard
         (sourceCoupledPerturbation f channel.source) lam t (A lam))
       (channel.causalResponse U hbar expectation f t) 0 := by
   have h := hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo
-    U hbar expectation (fun s => isSelfAdjoint_sourceCoupledPerturbation f hB s)
+    U hbar expectation (V := sourceCoupledPerturbation f channel.source)
+    (Filter.Eventually.of_forall fun s _ => by
+      simp [isSelfAdjoint_iff, sourceCoupledPerturbation, hB.star_eq])
     hA hM hV ht hInt
   rw [hA₀, sourceCoupled_responseIntegral_eq_retardedSusceptibility
     U hbar expectation f channel.source channel.measured ht.1] at h

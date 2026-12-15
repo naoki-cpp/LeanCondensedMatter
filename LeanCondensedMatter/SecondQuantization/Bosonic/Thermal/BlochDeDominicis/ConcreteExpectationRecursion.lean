@@ -1,3 +1,4 @@
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeFirstPair
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
 
@@ -39,34 +40,29 @@ private theorem grandCanonicalGibbsExpectation_firstPair_recursion
     (n : ℕ) (C : Fin (2 * (n + 1)) → FreeThermalField Mode) :
     grandCanonicalGibbsExpectation ε β μ (orderedProduct (List.ofFn C)) =
       ∑ j : Fin (2 * n + 1),
-        freeThermalPairValue (fun i => ε i - μ) β (C 0) (C j.succ) *
+        Common.freeThermalPairValue .boson (fun i => ε i - μ) β (C 0) (C j.succ) *
           grandCanonicalGibbsExpectation ε β μ
             (orderedProduct
               (List.ofFn fun i : Fin (2 * n) => C ((j.succAbove i).succ))) := by
-  rw [List.ofFn_succ]
-  set l : List (FreeThermalField Mode) :=
-    List.ofFn (fun i : Fin (2 * n + 1) => C i.succ) with hl
-  calc
-    grandCanonicalGibbsExpectation ε β μ (orderedProduct (C 0 :: l)) =
-        ((C 0).kmsFactor (fun i => ε i - μ) β / ((C 0).kmsFactor (fun i => ε i - μ) β - 1)) *
-          grandCanonicalGibbsExpectation ε β μ ((C 0).operatorPeelSum l) :=
-      grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum ε β μ hpos hsum (C 0) l
-    _ = ∑ j : Fin (2 * n + 1),
-        freeThermalPairValue (fun i => ε i - μ) β (C 0) (C j.succ) *
-          grandCanonicalGibbsExpectation ε β μ
-            (orderedProduct
-              (List.ofFn fun i : Fin (2 * n) => C ((j.succAbove i).succ))) := by
-      rw [grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum ε β μ hsum (C 0) l, hl]
-      simpa only [Statistics.zetaInt_boson, Int.cast_one, one_pow, one_mul] using
-        (Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair
-          (1 : ℂ)
-          ((C 0).kmsFactor (fun i => ε i - μ) β / ((C 0).kmsFactor (fun i => ε i - μ) β - 1))
-          (fun D => FieldLabel.exchangeValue .boson (C 0) D)
-          (fun D => freeThermalPairValue (fun i => ε i - μ) β (C 0) D)
-          (fun rest => grandCanonicalGibbsExpectation ε β μ (orderedProduct rest))
-          (fun i : Fin (2 * n + 1) => C i.succ)
-          (fun D => grandCanonicalKmsRatio_mul_exchangeValue_eq_freeThermalPairValue
-            ε β μ hpos (C 0) D))
+  have hne : (C 0).kmsFactor (fun i => ε i - μ) β ≠ 1 := by
+    have exp_ne_one {z : ℂ} (hz : z.re ≠ 0) : Complex.exp z ≠ 1 := fun heq =>
+      hz (by simpa using Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm))
+    cases C 0 with
+    | annihilation i => exact exp_ne_one (by simpa using (hpos i).ne')
+    | creation i => exact exp_ne_one (by simpa using neg_ne_zero.mpr (hpos i).ne')
+  rw [List.ofFn_succ, grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_operatorPeelSum
+    ε β μ _ _ hne (hsum _) (fun _ => hsum _),
+    grandCanonicalGibbsExpectation_operatorPeelSum_eq_sum ε β μ _ _ (fun _ => hsum _)]
+  simpa only [Statistics.zetaInt_boson, Int.cast_one, one_pow, one_mul] using!
+    (Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair
+      (1 : ℂ)
+      ((C 0).kmsFactor (fun i => ε i - μ) β / ((C 0).kmsFactor (fun i => ε i - μ) β - 1))
+      (fun D => FieldLabel.exchangeValue .boson (C 0) D)
+      (fun D => Common.freeThermalPairValue .boson (fun i => ε i - μ) β (C 0) D)
+      (fun rest => grandCanonicalGibbsExpectation ε β μ (orderedProduct rest))
+      (fun i : Fin (2 * n + 1) => C i.succ)
+      (fun j => Common.kmsRatio_mul_exchangeValue_eq_freeThermalPairValue .boson
+        (fun i => ε i - μ) β (fun _ => hpos) (C 0) (C j.succ)))
 
 end FreeThermalField
 
@@ -80,7 +76,7 @@ private noncomputable def concreteGrandCanonicalGibbsPairingRecursion
     (hZ : grandCanonicalAlgebraicPartition ε β μ ≠ 0) :
     Common.BlochDeDominicis.ExpectationPairingRecursion (FreeThermalField Mode) .boson where
   expectation := fun fields => grandCanonicalGibbsExpectation ε β μ (FreeThermalField.orderedProduct fields)
-  pairValue := freeThermalPairValue (fun i => ε i - μ) β
+  pairValue := Common.freeThermalPairValue .boson (fun i => ε i - μ) β
   admissible := fun _ _ => True
   expectation_nil := by
     rw [FreeThermalField.orderedProduct_nil]
@@ -92,20 +88,6 @@ private noncomputable def concreteGrandCanonicalGibbsPairingRecursion
     intro n C _
     simpa only [Statistics.zetaInt_boson, Int.cast_one, one_pow, one_mul] using
       FreeThermalField.grandCanonicalGibbsExpectation_firstPair_recursion ε β μ hpos hsum n C
-
-private theorem grandCanonicalGibbsExpectation_eq_sum_pairing_fin
-    (ε : Mode → ℝ) (β μ : ℝ) (hpos : ∀ i, 0 < β * (ε i - μ))
-    (hsum : ∀ fields : List (FreeThermalField Mode),
-      FreeThermalField.orderedProduct fields ∈ grandCanonicalGibbsDomain ε β μ)
-    (hZ : grandCanonicalAlgebraicPartition ε β μ ≠ 0)
-    (n : ℕ) (C : Fin (2 * n) → FreeThermalField Mode) :
-    grandCanonicalGibbsExpectation ε β μ (FreeThermalField.orderedProduct (List.ofFn C)) =
-      ∑ pairing : Pairing n,
-        pairing.weight .boson *
-          ∏ pr ∈ pairing.pairs,
-            freeThermalPairValue (fun i => ε i - μ) β (C pr.1) (C pr.2) := by
-  exact (concreteGrandCanonicalGibbsPairingRecursion ε β μ hpos hsum hZ).bloch_de_dominicis
-    n C trivial
 
 /-- Grand-canonical free-boson Wick/Bloch--de Dominicis factorization on arbitrary finite
 ordered positions. The contraction uses the effective thermal dispersion ε - μ. -/
@@ -120,15 +102,9 @@ theorem grandCanonicalGibbsExpectation_eq_sum_pairing_concrete
         (FreeThermalField.orderedProduct (List.ofFn fun i => C (e.toEquiv i))) =
       ∑ pairing : PairingOn α,
         pairing.evaluation (pairing.weight .boson)
-          (fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b)) := by
-  let K : α → α → ℂ := fun a b => freeThermalPairValue (fun i => ε i - μ) β (C a) (C b)
-  change _ = ∑ pairing : PairingOn α, pairing.evaluation (pairing.weight .boson) K
-  have htransport :=
-    Common.BlochDeDominicis.ExpectationPairingRecursion.sum_pairingEvaluation_orderIso .boson e K
-  refine Eq.trans ?_ htransport
-  unfold PairingOn.evaluation
-  exact grandCanonicalGibbsExpectation_eq_sum_pairing_fin ε β μ hpos hsum hZ n
-    (fun i => C (e.toEquiv i))
+          (fun a b => Common.freeThermalPairValue .boson (fun i => ε i - μ) β (C a) (C b)) := by
+  exact (concreteGrandCanonicalGibbsPairingRecursion ε β μ hpos hsum hZ).bloch_de_dominicis_orderIso
+    e C trivial
 
 end
 end Bosonic

@@ -82,9 +82,10 @@ theorem continuumMaximalLaplacian1D_domain :
     continuumMaximalLaplacian1D.domain = continuumMaximalLaplacianDomain1D :=
   rfl
 
-private theorem l2ToTemperedDistribution1D_continuumMaximalLaplacianOnDomain1D
+@[simp]
+theorem l2ToTemperedDistribution1D_continuumMaximalLaplacian1D
     (ψ : continuumMaximalLaplacianDomain1D) :
-    l2ToTemperedDistribution1D (continuumMaximalLaplacianOnDomain1D ψ) =
+    l2ToTemperedDistribution1D (continuumMaximalLaplacian1D ψ) =
       Δ (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) := by
   change l2ToTemperedDistribution1D.toLinearMap
     ((LinearEquiv.ofInjective l2ToTemperedDistribution1D.toLinearMap
@@ -96,14 +97,6 @@ private theorem l2ToTemperedDistribution1D_continuumMaximalLaplacianOnDomain1D
   rw [LinearEquiv.ofInjective_symm_apply]
   exact TemperedDistribution.laplacianCLM_apply _
 
-@[simp]
-theorem l2ToTemperedDistribution1D_continuumMaximalLaplacian1D
-    (ψ : continuumMaximalLaplacianDomain1D) :
-    l2ToTemperedDistribution1D (continuumMaximalLaplacian1D ψ) =
-      Δ (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) := by
-  change l2ToTemperedDistribution1D (continuumMaximalLaplacianOnDomain1D ψ) = _
-  exact l2ToTemperedDistribution1D_continuumMaximalLaplacianOnDomain1D ψ
-
 /-- The maximal distributional Laplacian agrees with the `H²` Laplacian on `H²`. -/
 theorem continuumMaximalLaplacian1D_agrees_on_H2 (ψ : continuumH2Domain1D) :
     continuumMaximalLaplacian1D
@@ -111,41 +104,24 @@ theorem continuumMaximalLaplacian1D_agrees_on_H2 (ψ : continuumH2Domain1D) :
           continuumH2Domain1D_le_continuumMaximalLaplacianDomain1D ψ.property⟩ =
       continuumH2Laplacian1D ψ := by
   apply l2ToTemperedDistribution1D_injective
-  change l2ToTemperedDistribution1D
-      (continuumMaximalLaplacianOnDomain1D
-        ⟨(ψ : ContinuumL2Wavefunction1D),
-          continuumH2Domain1D_le_continuumMaximalLaplacianDomain1D ψ.property⟩) =
-    l2ToTemperedDistribution1D (continuumH2Laplacian1D ψ)
-  rw [l2ToTemperedDistribution1D_continuumMaximalLaplacianOnDomain1D,
-    l2ToTemperedDistribution1D_continuumH2Laplacian1D]
+  exact (l2ToTemperedDistribution1D_continuumMaximalLaplacian1D
+    ⟨_, continuumH2Domain1D_le_continuumMaximalLaplacianDomain1D ψ.property⟩).trans
+      (l2ToTemperedDistribution1D_continuumH2Laplacian1D ψ).symm
 
 /-- Graph membership in the maximal Laplacian is exactly the distributional Laplacian equation. -/
 theorem mem_continuumMaximalLaplacian1D_graph_iff
     (z : ContinuumL2Wavefunction1D × ContinuumL2Wavefunction1D) :
     z ∈ continuumMaximalLaplacian1D.graph ↔
       l2ToTemperedDistribution1D z.2 = Δ (l2ToTemperedDistribution1D z.1) := by
+  rw [LinearPMap.mem_graph_iff']
   constructor
+  · rintro ⟨ψ, rfl⟩
+    exact l2ToTemperedDistribution1D_continuumMaximalLaplacian1D ψ
   · intro hz
-    rw [LinearPMap.mem_graph_iff] at hz
-    obtain ⟨ψ, hψ, hΔψ⟩ := hz
-    calc
-      l2ToTemperedDistribution1D z.2 =
-          l2ToTemperedDistribution1D (continuumMaximalLaplacian1D ψ) := by
-            rw [hΔψ]
-      _ = Δ (l2ToTemperedDistribution1D (ψ : ContinuumL2Wavefunction1D)) :=
-        l2ToTemperedDistribution1D_continuumMaximalLaplacian1D ψ
-      _ = Δ (l2ToTemperedDistribution1D z.1) := by rw [hψ]
-  · intro hz
-    have hdomain : z.1 ∈ continuumMaximalLaplacianDomain1D :=
-      (mem_continuumMaximalLaplacianDomain1D_iff z.1).mpr ⟨z.2, hz⟩
-    rw [LinearPMap.mem_graph_iff]
-    refine ⟨⟨z.1, hdomain⟩, rfl, ?_⟩
-    apply l2ToTemperedDistribution1D_injective
-    change l2ToTemperedDistribution1D
-        (continuumMaximalLaplacianOnDomain1D ⟨z.1, hdomain⟩) =
-      l2ToTemperedDistribution1D z.2
-    rw [l2ToTemperedDistribution1D_continuumMaximalLaplacianOnDomain1D]
-    exact hz.symm
+    have hdomain := (mem_continuumMaximalLaplacianDomain1D_iff z.1).mpr ⟨z.2, hz⟩
+    refine ⟨⟨z.1, hdomain⟩, Prod.ext rfl ?_⟩
+    exact l2ToTemperedDistribution1D_injective
+      ((l2ToTemperedDistribution1D_continuumMaximalLaplacian1D ⟨z.1, hdomain⟩).trans hz.symm)
 
 /-- The maximal distributional Laplacian is a closed unbounded operator on `L²(ℝ, ℂ)`. -/
 theorem continuumMaximalLaplacian1D_isClosed : continuumMaximalLaplacian1D.IsClosed := by

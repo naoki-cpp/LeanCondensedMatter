@@ -34,28 +34,14 @@ example
         (Finset.univ : Finset (Fin n)) // d.IsConnected},
         wickDiagramAmplitude legs ε β g d.1 := by
   let W := wickDiagramMultiplicativeWeight (N := n) heven legs ε β g
-  let Z :=
-    PowerSeries.normalizeByConstantCoeff
-      (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))
-  have hZ : PowerSeries.constantCoeff Z = 1 := by
-    dsimp [Z]
-    exact PowerSeries.constantCoeff_normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g))
-  have hMoment :
-      ∀ S : Finset (Fin n), PowerSeries.egfCoeff Z S.card = W.objectMoment S := by
-    intro S
-    exact dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment heven legs ε β g S
-  calc
-    (n.factorial : ℂ) *
-        PowerSeries.coeff n
-          (PowerSeries.logOf (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.fieldInteractionOn Finset.univ create annihilate legs g)))) =
-        W.connectedContribution (Finset.univ : Finset (Fin n)) := by
-      simpa [Z] using
-        (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
-          hZ W hMoment (s := (Finset.univ : Finset (Fin n))))
-    _ = ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
-        (Finset.univ : Finset (Fin n)) // d.IsConnected},
-          wickDiagramAmplitude legs ε β g d.1 := rfl
+  change _ = W.connectedContribution (Finset.univ : Finset (Fin n))
+  simpa only [Finset.card_univ, Fintype.card_fin] using
+    (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
+      (PowerSeries.constantCoeff_normalizeByConstantCoeff
+        (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
+          (Common.fieldInteractionOn Finset.univ create annihilate legs g)))
+      W (dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment heven legs ε β g)
+      (s := (Finset.univ : Finset (Fin n))))
 
 end Fermionic
 end SecondQuantization

@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.TwoGreen
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
-import Mathlib.Analysis.Normed.Operator.Mul
 
 set_option linter.style.header false
 
@@ -9,8 +8,9 @@ set_option linter.style.header false
 # Exact finite-disorder two-Green Středa trace bridge
 
 The two-Green trace kernel is averaged configuration by configuration before any product of
-disorder averages is formed. Its exact finite-ensemble decomposition follows from the canonical
-connected two-Green insertion and the ordinary finite-dimensional operator trace.
+disorder averages is formed. For fixed vertices the connected RA term is the trace of the
+product-average difference in [Šipr et al., Eq. (6)](https://arxiv.org/abs/1909.06066),
+not a derivation of the coherent potential approximation used there.
 
 This does not identify the connected term with a noncrossing vertex correction, nor does it
 supply the RR/AA remainder, sea term, contact term, conductivity normalization, or any limit.
@@ -44,7 +44,7 @@ theorem average_twoGreenVertexTraceKernel_eq_trace_insertion
     LinearMap.finiteWeightedAverage, mul_assoc] using
     (LinearMap.map_finiteWeightedSum (fun ω => (ensemble.probability ω : ℂ))
       ((ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)).toLinearMap.comp
-        ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H) measuredVertex 1).toLinearMap))
+        ((LinearMap.mul ℂ (H →L[ℂ] H)) measuredVertex))
       (fun ω => left ω * sourceVertex * right ω)).symm
 
 /-- Exact ensemble average of the supplied two-Green Středa trace block. It is not a
@@ -73,21 +73,13 @@ theorem averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected
       ContinuousLinearMap.finiteDimensionalOperatorTrace
         (measuredVertex * ensemble.connectedTwoGreenInsertionOfRegulators
           energyLeft regulatorLeft energyRight regulatorRight sourceVertex) := by
-  calc
-    ensemble.averagedTwoGreenVertexTraceKernelOfRegulators
-        energyLeft regulatorLeft energyRight regulatorRight measuredVertex sourceVertex =
-      ContinuousLinearMap.finiteDimensionalOperatorTrace
-        (measuredVertex * ensemble.averagedTwoGreenInsertionOfRegulators
-          energyLeft regulatorLeft energyRight regulatorRight sourceVertex) := by
-        simpa only [averagedTwoGreenVertexTraceKernelOfRegulators,
-          averagedTwoGreenInsertionOfRegulators] using
-          (ensemble.average_twoGreenVertexTraceKernel_eq_trace_insertion
-            measuredVertex sourceVertex
-            (fun ω => ensemble.configurationGreenOfRegulator energyLeft regulatorLeft ω)
-            (fun ω => ensemble.configurationGreenOfRegulator energyRight regulatorRight ω))
-    _ = _ := by
-      rw [ensemble.averagedTwoGreenInsertionOfRegulators_eq_mean_add_connected]
-      simp only [mul_add, map_add, twoGreenVertexTraceKernel, mul_assoc]
+  unfold averagedTwoGreenVertexTraceKernelOfRegulators
+  rw [ensemble.average_twoGreenVertexTraceKernel_eq_trace_insertion measuredVertex sourceVertex
+    (ensemble.configurationGreenOfRegulator energyLeft regulatorLeft)
+    (ensemble.configurationGreenOfRegulator energyRight regulatorRight),
+    ensemble.averagedOperatorInsertion_eq_mean_add_connected]
+  simp only [mul_add, map_add, twoGreenVertexTraceKernel, mul_assoc, averagedGreenOfRegulator,
+    connectedTwoGreenInsertionOfRegulators]
 
 /-- Exact deviation of an averaged two-Green trace from a supplied dressed-vertex RA trace.
 The three terms inside the trace respectively measure the left and right one-particle Green
@@ -114,25 +106,9 @@ theorem averagedTwoGreenVertexTraceKernelOfRegulators_sub_dressed_eq
               energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex -
             suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
               suppliedRightGreen)) := by
-  let meanLeft := ensemble.averagedGreenOfRegulator energyLeft regulatorLeft
-  let meanRight := ensemble.averagedGreenOfRegulator energyRight regulatorRight
-  let connected := ensemble.connectedTwoGreenInsertionOfRegulators
-    energyLeft regulatorLeft energyRight regulatorRight bareSourceVertex
-  let trace := ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)
-  have hoperator :
-      measuredVertex * meanLeft * bareSourceVertex * meanRight +
-          measuredVertex * connected -
-          measuredVertex * suppliedLeftGreen * dressedSourceVertex * suppliedRightGreen =
-        measuredVertex *
-          ((meanLeft - suppliedLeftGreen) * bareSourceVertex * meanRight +
-            suppliedLeftGreen * bareSourceVertex * (meanRight - suppliedRightGreen) +
-            connected -
-            suppliedLeftGreen * (dressedSourceVertex - bareSourceVertex) *
-              suppliedRightGreen) := by
-    noncomm_ring
   rw [ensemble.averagedTwoGreenVertexTraceKernelOfRegulators_eq_mean_add_connected]
-  simpa only [twoGreenVertexTraceKernel,
-    map_add, map_sub, mul_assoc] using congrArg trace hoperator
+  simp only [twoGreenVertexTraceKernel, mul_add, mul_sub, sub_mul, mul_assoc, map_add, map_sub]
+  abel
 
 end FiniteDisorderEnsemble
 

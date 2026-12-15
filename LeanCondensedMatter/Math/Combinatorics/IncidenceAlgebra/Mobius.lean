@@ -36,36 +36,43 @@ theorem eq_mu_of_sum_Icc {R α : Type*} [Ring R]
     rw [zeta_of_le (Finset.mem_Icc.1 ht).2, mul_one]
   exact left_inv_eq_right_inv hleft (zeta_mul_mu (𝕜 := R) (α := α))
 
+/-- An order embedding preserves Möbius values if its image contains every
+interval between image points. -/
+private theorem mu_embedding_apply {R α β : Type*} [Ring R]
+    [PartialOrder α] [PartialOrder β]
+    [LocallyFiniteOrder α] [LocallyFiniteOrder β] [DecidableEq α] [DecidableEq β]
+    (e : α ↪o β) (h : ∀ a b : α, ∀ t : β, e a ≤ t → t ≤ e b → t ∈ Set.range e)
+    (x y : α) : mu R (e x) (e y) = mu R x y := by
+  classical
+  letI : DecidableLE α := Classical.decRel _
+  letI : DecidableLE β := Classical.decRel _
+  let pulledMu : IncidenceAlgebra R α :=
+    { toFun := fun a b => mu R (e a) (e b)
+      eq_zero_of_not_le' := fun _ _ hab =>
+        apply_eq_zero_of_not_le (fun he => hab (e.le_iff_le.mp he)) (mu R) }
+  have hpulled : pulledMu = mu R := by
+    apply eq_mu_of_sum_Icc
+    intro a b _
+    have hmem (t : α) : e t ∈ Icc (e a) (e b) ↔ t ∈ Icc a b := by
+      simp only [mem_Icc, e.le_iff_le]
+    change (∑ t ∈ Icc a b, mu R (e a) (e t)) = _
+    trans ∑ u ∈ Icc (e a) (e b), mu R (e a) u
+    swap
+    · rw [sum_Icc_mu_right]; simp only [e.injective.eq_iff]
+    refine Finset.sum_bij (fun t _ => e t) (fun t ht => (hmem t).mpr ht)
+      (fun _ _ _ _ he => e.injective he) ?_ (fun _ _ => rfl)
+    intro t ht
+    obtain ⟨u, rfl⟩ := h a b t (mem_Icc.mp ht).1 (mem_Icc.mp ht).2
+    exact ⟨u, (hmem u).mp ht, rfl⟩
+  exact congrArg (fun f : IncidenceAlgebra R α => f x y) hpulled
+
 /-- The Möbius function is invariant under an order isomorphism. -/
 theorem mu_orderIso_apply {R α β : Type*} [Ring R]
     [PartialOrder α] [PartialOrder β]
     [LocallyFiniteOrder α] [LocallyFiniteOrder β] [DecidableEq α] [DecidableEq β]
     (e : α ≃o β) (x y : α) :
     mu R (e x) (e y) = mu R x y := by
-  classical
-  letI : DecidableLE α := Classical.decRel _
-  letI : DecidableLE β := Classical.decRel _
-  let pulledMu : IncidenceAlgebra R α :=
-    { toFun := fun a b => mu R (e a) (e b)
-      eq_zero_of_not_le' := by
-        intro a b hab
-        exact (mu R : IncidenceAlgebra R β).eq_zero_of_not_le'
-          (fun h => hab (e.le_iff_le.mp h)) }
-  have hpulled : pulledMu = mu R := by
-    apply eq_mu_of_sum_Icc
-    intro a b _
-    have hsum :
-        (∑ t ∈ Finset.Icc a b, mu R (e a) (e t)) =
-          ∑ u ∈ Finset.Icc (e a) (e b), mu R (e a) u := by
-      exact Finset.sum_equiv e.toEquiv
-        (fun t => by
-          change t ∈ Icc a b ↔ e t ∈ Icc (e a) (e b)
-          simp only [Finset.mem_Icc, e.le_iff_le])
-        (fun _ _ => rfl)
-    change (∑ t ∈ Icc a b, mu R (e a) (e t)) = _
-    rw [hsum, sum_Icc_mu_right]
-    simp only [e.injective.eq_iff]
-  exact congrArg (fun f : IncidenceAlgebra R α => f x y) hpulled
+  exact mu_embedding_apply e.toOrderEmbedding (fun _ _ t _ _ => e.surjective t) x y
 
 /-- Ring homomorphisms preserve the Möbius function. -/
 theorem map_mu_apply {R S α : Type*} [Ring R] [Ring S]
@@ -98,36 +105,8 @@ private theorem mu_subtype_apply_of_interval_closed {R α : Type*} [Ring R]
     (hclosed : ∀ {a b : {t : α // p t}} {t : α}, a.1 ≤ t → t ≤ b.1 → p t)
     (x y : {t : α // p t}) :
     mu R x y = mu R x.1 y.1 := by
-  classical
-  letI : DecidableLE {t : α // p t} := Classical.decRel _
-  let restrictedMu : IncidenceAlgebra R {t : α // p t} :=
-    { toFun := fun a b => (mu R : IncidenceAlgebra R α) a.1 b.1
-      eq_zero_of_not_le' := by
-        intro a b hab
-        exact (mu R : IncidenceAlgebra R α).eq_zero_of_not_le'
-          (fun h => hab (Subtype.coe_le_coe.2 h)) }
-  have hrestricted : restrictedMu = mu R := by
-    apply eq_mu_of_sum_Icc
-    intro a b _
-    have hsum :
-        (∑ w ∈ Finset.Icc a b, mu R a.1 w.1) =
-          ∑ t ∈ Finset.Icc a.1 b.1, mu R a.1 t := by
-      calc
-        _ = ∑ t ∈ (Icc a b).map (Function.Embedding.subtype p), mu R a.1 t := by
-          rw [Finset.sum_map]
-          rfl
-        _ = _ := by
-          rw [Finset.map_subtype_embedding_Icc p a b (by
-            intro u v t hu hv hpu hpv
-            exact hclosed (a := ⟨u, hpu⟩) (b := ⟨v, hpv⟩) (t := t) hu hv)]
-    change (∑ w ∈ Icc a b, mu R a.1 w.1) = _
-    rw [hsum, sum_Icc_mu_right]
-    by_cases h : a = b
-    · subst b
-      simp
-    · have hv : a.1 ≠ b.1 := fun hv => h (Subtype.ext hv)
-      simp [h, hv]
-  exact (congrArg (fun f : IncidenceAlgebra R {t : α // p t} => f x y) hrestricted).symm
+  exact (mu_embedding_apply (R := R) (OrderEmbedding.subtype p)
+    (fun _ _ t ha hb => ⟨⟨t, hclosed ha hb⟩, rfl⟩) x y).symm
 
 /-- The Möbius function computed in a principal lower interval agrees with the ambient
 Möbius function. -/

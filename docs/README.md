@@ -1,8 +1,7 @@
 # Documentation guide
 
-Use this guide to find the document for your task. Lean declarations are
-authoritative for mathematical meaning; notes describe assumptions, current
-design, and remaining work.
+Use this guide to find the document for your task. Lean declarations record implemented statements; notes describe assumptions, mathematical
+and physical justification, current design, and remaining work.
 
 ## Start here
 
@@ -42,6 +41,12 @@ Architecture notes describe subsystem ownership and dependencies. The
 
 ## Research targets and status
 
+Edit targets, tracks, and milestone scopes in [roadmap.json](../docs-site/roadmap.json).
+The Roadmap page reads it directly. Run `node scripts/render-roadmap.mjs` to refresh
+the Markdown index and the Explorer reference index after updating targets or their linked notes.
+The Explorer resolves code identifiers against the declaration catalog and skips ambiguous short names.
+Use separate milestones for proved and open parts of a target.
+
 Start with the [repository roadmap](roadmap.md) for status definitions
 and cross-track targets. Follow these topic documents for details.
 
@@ -49,12 +54,13 @@ and cross-track targets. Follow these topic documents for details.
 | --- | --- |
 | Cross-track structures | [Unifying mathematical structures (ideas)](roadmaps/unifying-structures.md) |
 | Quantum theory | [Foundations](roadmaps/quantum-theory-foundations.md), [atomic orbitals](roadmaps/atomic-orbitals.md) |
+| Crystal and lattice | [Crystal architecture](adr/0017-crystal-from-atomic-configurations.md), [orbital-to-band bridge](roadmaps/orbital-relaxation.md#missing-orbital-to-band-bridge) |
 | Magnetism | [Spin waves](roadmaps/spin-waves.md), [terminology](glossary/magnetism/CONTEXT.md), [model boundaries](adr/0022-spin-wave-model-boundaries.md) |
 | Combinatorics | [Combinatorics](roadmaps/combinatorics.md) |
 | Operator analysis | [Operator algebra](roadmaps/operator-algebra.md), [Fredholm determinant](roadmaps/fredholm-determinant.md) |
 | Second quantization | [Roadmap](roadmaps/second-quantization.md), [status](roadmaps/second-quantization-status.md), [completed-space and infinite-mode boundary](roadmaps/completed-space-and-infinite-mode.md) |
 | Thermal and diagrammatic theory | [Thermal expectation architecture](roadmaps/thermal-expectation-architecture.md), [linked-cluster theorem](roadmaps/linked-cluster-theorem.md) |
-| Transport and disorder | [Transport](roadmaps/transport.md), [impurity vertex correction](roadmaps/impurity-vertex-correction.md), [spin Hall](roadmaps/spin-hall.md), [orbital relaxation](roadmaps/orbital-relaxation.md) |
+| Transport and disorder | [Transport](roadmaps/transport.md), [scattering theory](roadmaps/scattering-theory.md), [spin pumping](architecture/linear-response.md#continuum-exchange-driven-spin-current-response), [impurity vertex correction](roadmaps/impurity-vertex-correction.md), [spin Hall](roadmaps/spin-hall.md), [orbital relaxation](roadmaps/orbital-relaxation.md) |
 
 ## Contributor and audit references
 

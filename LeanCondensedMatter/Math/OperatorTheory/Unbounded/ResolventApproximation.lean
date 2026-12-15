@@ -44,12 +44,9 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 private noncomputable def imaginaryParameter (r : ℝ) : ℂ :=
   (r : ℂ) * I
 
-private theorem imaginaryParameter_im (r : ℝ) : (imaginaryParameter r).im = r := by
-  simp [imaginaryParameter]
-
 private theorem imaginaryParameter_im_ne_zero {r : ℝ} (hr : 0 < r) :
     (imaginaryParameter r).im ≠ 0 := by
-  simpa [imaginaryParameter_im] using ne_of_gt hr
+  simpa [imaginaryParameter] using ne_of_gt hr
 
 private theorem star_imaginaryParameter_im_ne_zero {r : ℝ} (hr : 0 < r) :
     (star (imaginaryParameter r)).im ≠ 0 := by
@@ -231,51 +228,25 @@ theorem resolventRegularizer_strong_convergence
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (y : H) (ε : ℝ) (hε : 0 < ε) :
     ∃ R : ℝ, 0 < R ∧ ∀ r : ℝ, R ≤ r → ∀ hr : 0 < r,
       ‖resolventRegularizer A hA r hr y - y‖ < ε := by
-  have hquarter : 0 < ε / 4 := by positivity
-  obtain ⟨x0, hxball, hxdom⟩ :=
-    (Metric.dense_iff.mp hA.dense_domain y (ε / 4) hquarter)
+  obtain ⟨x0, hxball, hxdom⟩ := Metric.dense_iff.mp hA.dense_domain y (ε / 4) (by positivity)
   let x : A.domain := ⟨x0, hxdom⟩
   have hxy : ‖(x : H) - y‖ < ε / 4 := by
     simpa [x, dist_eq_norm, norm_sub_rev] using hxball
-  let R : ℝ := 1 + 2 * ‖A x‖ / ε
-  have hRpos : 0 < R := by
-    dsimp [R]
-    positivity
-  refine ⟨R, hRpos, ?_⟩
+  refine ⟨1 + 2 * ‖A x‖ / ε, by positivity, ?_⟩
   intro r hRr hr
-  have hratio : 2 * ‖A x‖ / ε < r := by
-    dsimp [R] at hRr
-    linarith
+  have hratio : 2 * ‖A x‖ < r * ε := (div_lt_iff₀ hε).mp (by linarith)
   have hmiddle : r⁻¹ * ‖A x‖ < ε / 2 := by
-    have hmul : 2 * ‖A x‖ < r * ε := by
-      exact (div_lt_iff₀ hε).mp (by simpa [mul_comm] using hratio)
-    rw [inv_mul_eq_div]
-    apply (div_lt_iff₀ hr).2
-    nlinarith
+    rw [inv_mul_eq_div, div_lt_iff₀ hr]
+    linarith
   let J := resolventRegularizer A hA r hr
-  have hdecomp :
-      J y - y = J (y - (x : H)) + (J (x : H) - (x : H)) + ((x : H) - y) := by
-    have hmap : J (y - (x : H)) = J y - J (x : H) := J.map_sub _ _
-    rw [hmap]
-    module
-  rw [hdecomp]
-  have hfirst : ‖J (y - (x : H))‖ < ε / 4 := by
-    calc
-      ‖J (y - (x : H))‖ ≤ ‖y - (x : H)‖ :=
-        norm_resolventRegularizer_le A hA r hr (y - (x : H))
-      _ = ‖(x : H) - y‖ := norm_sub_rev _ _
-      _ < ε / 4 := hxy
-  have hsecond : ‖J (x : H) - (x : H)‖ < ε / 2 := by
-    exact lt_of_le_of_lt (norm_resolventRegularizer_sub_le A hA r hr x) hmiddle
-  calc
-    ‖J (y - (x : H)) + (J (x : H) - (x : H)) + ((x : H) - y)‖
-        ≤ ‖J (y - (x : H)) + (J (x : H) - (x : H))‖ + ‖(x : H) - y‖ :=
-          norm_add_le _ _
-    _ ≤ (‖J (y - (x : H))‖ + ‖J (x : H) - (x : H)‖) + ‖(x : H) - y‖ := by
-      gcongr
-      exact norm_add_le _ _
-    _ < (ε / 4 + ε / 2) + ε / 4 := by gcongr
-    _ = ε := by ring
+  have hfirst : ‖J y - J (x : H)‖ < ε / 4 := by
+    rw [← J.map_sub]
+    exact (norm_resolventRegularizer_le A hA r hr _).trans_lt ((norm_sub_rev _ _).trans_lt hxy)
+  have hsecond := (norm_resolventRegularizer_sub_le A hA r hr x).trans_lt hmiddle
+  rw [← dist_eq_norm] at hfirst hsecond hxy ⊢
+  exact (dist_triangle4 (J y) (J (x : H)) (x : H) y).trans_lt (by
+    change dist (J (x : H)) (x : H) < ε / 2 at hsecond
+    linarith)
 
 /-- The bounded generator approximants converge to the original generator on its domain. -/
 theorem boundedSelfAdjointApproximation_strong_convergence

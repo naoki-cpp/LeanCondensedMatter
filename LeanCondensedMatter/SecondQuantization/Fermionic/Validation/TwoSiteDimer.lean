@@ -13,9 +13,9 @@ oriented bond current of the same Hermitian hopping model at `ℏ = q = 1`, whil
 first Peierls-source derivative of that current family.
 
 The resulting operators provide a finite tight-binding model to which the canonical pointwise
-Kubo–Bastin/Středa identity applies directly. Current-orientation reversal is recorded here, while
-simultaneous current-sign reversal is provided by the general Středa operator-kernel API. No disorder
-average, numerical approximation, or limiting procedure is used.
+Kubo–Bastin/Středa identity applies directly. Bond reversal follows from `boundedBondCurrent_swap`;
+simultaneous current-sign reversal follows from the Středa operator-kernel API. No disorder average,
+numerical approximation, or limiting procedure is used.
 
 Zero-hopping and zero-charge specializations are also checked here as finite-operator identities.
 -/
@@ -31,7 +31,7 @@ open QuantumTheory.LinearResponse QuantumTheory.Transport
 noncomputable section
 
 /-- Full finite-dimensional fermionic Fock space of the two-site dimer. -/
-abbrev TwoSiteHilbertFock := FiniteLatticeHilbertFock TwoSite
+abbrev TwoSiteHilbertFock := Common.FiniteHilbertFock (Occupation TwoSite)
 
 /-- The dimer hopping amplitudes form a Hermitian one-particle matrix. -/
 theorem twoSiteDimerHopping_hasHermitianAmplitudes (t : ℂ) :
@@ -80,18 +80,8 @@ noncomputable def twoSiteDimerContact (t : ℂ) :
 /-- Hermiticity of the hopping model makes the supplied dimer current self-adjoint. -/
 theorem twoSiteDimerCurrent_selfAdjoint (t : ℂ) :
     IsSelfAdjoint (twoSiteDimerCurrent t) := by
-  simpa [twoSiteDimerCurrent] using
-    isSelfAdjoint_boundedBondCurrent_ofReal
-      (twoSiteDimerHopping t)
-      (twoSiteDimerHopping_hasHermitianAmplitudes t)
-      (1 : ℝ) (1 : ℝ) 0 1
-
-/-- Reversing the oriented dimer bond negates its bounded current. -/
-theorem twoSiteDimerCurrent_reverse (t : ℂ) :
-    boundedBondCurrent (1 : ℂ) (1 : ℂ) (twoSiteDimerHopping t) 1 0 =
-      -twoSiteDimerCurrent t := by
-  simpa [twoSiteDimerCurrent] using
-    boundedBondCurrent_swap (1 : ℂ) (1 : ℂ) (twoSiteDimerHopping t) 0 1
+  simpa only [twoSiteDimerCurrent, Complex.ofReal_one] using isSelfAdjoint_boundedBondCurrent_ofReal
+    (twoSiteDimerHopping t) (twoSiteDimerHopping_hasHermitianAmplitudes t) 1 1 0 1
 
 /-! ## Zero-hopping and zero-charge checks
 
@@ -113,8 +103,8 @@ theorem twoSiteDimerHamiltonian_zero :
 @[simp]
 theorem twoSiteDimerCurrent_zero_hopping :
     twoSiteDimerCurrent 0 = 0 := by
-  rw [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit]
-  simp [twoSiteDimerHopping, LinearMap.ofFiniteAmplitudes_apply]
+  simp [twoSiteDimerCurrent, boundedBondCurrent_eq_matrixUnit, twoSiteDimerHopping,
+    LinearMap.ofFiniteAmplitudes_apply]
 
 /-- Turning off the hopping also removes the Peierls contact operator. -/
 @[simp]
@@ -128,15 +118,13 @@ theorem twoSiteDimerContact_zero_hopping :
 @[simp]
 theorem twoSiteDimerBondCurrent_zero_charge (t : ℂ) :
     boundedBondCurrent (1 : ℂ) 0 (twoSiteDimerHopping t) 0 1 = 0 := by
-  rw [boundedBondCurrent_eq_matrixUnit]
-  simp [peierlsCoupling]
+  simp [boundedBondCurrent_eq_matrixUnit, peierlsCoupling]
 
 /-- At zero charge, the source derivative of the Peierls current also vanishes. -/
 @[simp]
 theorem twoSiteDimerBondContact_zero_charge (t : ℂ) :
     boundedBondContact (twoSiteDimerHopping t) (1 : ℂ) 0 0 1 = 0 := by
-  unfold boundedBondContact
-  simp [LinearMap.oneParticleBondContact, peierlsCoupling]
+  simp [boundedBondContact_eq_neg_sq_smul_peierlsBondHamiltonian_zero, peierlsCoupling]
 
 end ZeroParameterChecks
 

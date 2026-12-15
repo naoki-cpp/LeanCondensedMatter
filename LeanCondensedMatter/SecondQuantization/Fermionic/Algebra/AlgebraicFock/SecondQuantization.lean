@@ -26,7 +26,8 @@ bracket of endomorphisms. The recursion uses the existing linear creation field,
 standard product projections. It implements the additive second quantization acting as the sum of
 one-particle operators on each particle sector; compare *Effective Dynamics of Extended Fermi
 Gases in the High-Density Regime*, https://doi.org/10.1007/s00220-023-04677-x. This is not the
-multiplicative lift `ExteriorAlgebra.map`.
+multiplicative lift `ExteriorAlgebra.map`. For the sector sum, commutator and graded product
+rules, see Dereziński, arXiv:math-ph/0511030, §§5.2, 5.5 (Theorem 15).
 -/
 
 namespace SecondQuantization
@@ -117,42 +118,24 @@ theorem dGamma_oneParticle_mul (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)
       (secondQuantizationStep 𝓗₁ T) (secondQuantizationStep_fold_condition 𝓗₁ T)
       (0 : AlgebraicFock 𝓗₁) f Ψ)
 
+/-- The scalar-sector action and the creation commutator uniquely determine the
+additive lift on the algebraic exterior space. -/
+theorem dGamma_eq_of_oneParticle_mul {T : 𝓗₁ →ₗ[ℂ] 𝓗₁}
+    {D : AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁}
+    (h0 : ∀ c, D (algebraMap ℂ (AlgebraicFock 𝓗₁) c) = 0)
+    (hm : ∀ f Ψ, D (oneParticle 𝓗₁ f * Ψ) =
+      oneParticle 𝓗₁ (T f) * Ψ + oneParticle 𝓗₁ f * D Ψ) :
+    dGamma 𝓗₁ T = D := by
+  apply LinearMap.ext
+  intro Ψ
+  induction Ψ using CliffordAlgebra.left_induction with
+  | algebraMap c => rw [dGamma_algebraMap, h0]
+  | add x y hx hy => rw [map_add, map_add, hx, hy]
+  | ι_mul x f hx =>
+      change dGamma 𝓗₁ T (oneParticle 𝓗₁ f * x) = D (oneParticle 𝓗₁ f * x)
+      rw [dGamma_oneParticle_mul, hm, hx]
+
 /-! ## Linearity and naturality -/
-
-/-- Second quantization is additive in the one-particle operator. -/
-private theorem dGamma_add (S T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
-    dGamma 𝓗₁ (S + T) = dGamma 𝓗₁ S + dGamma 𝓗₁ T := by
-  apply LinearMap.ext
-  intro Ψ
-  change dGamma 𝓗₁ (S + T) Ψ = dGamma 𝓗₁ S Ψ + dGamma 𝓗₁ T Ψ
-  induction Ψ using CliffordAlgebra.left_induction with
-  | algebraMap c => simp
-  | add x y hx hy =>
-      simp only [map_add]
-      rw [hx, hy]
-      abel
-  | ι_mul x f hx =>
-      change dGamma 𝓗₁ (S + T) (oneParticle 𝓗₁ f * x) =
-        dGamma 𝓗₁ S (oneParticle 𝓗₁ f * x) +
-          dGamma 𝓗₁ T (oneParticle 𝓗₁ f * x)
-      rw [dGamma_oneParticle_mul, dGamma_oneParticle_mul, dGamma_oneParticle_mul]
-      simp only [LinearMap.add_apply, map_add, add_mul, mul_add, hx]
-      abel
-
-/-- Second quantization commutes with complex scalar multiplication. -/
-private theorem dGamma_smul (c : ℂ) (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
-    dGamma 𝓗₁ (c • T) = c • dGamma 𝓗₁ T := by
-  apply LinearMap.ext
-  intro Ψ
-  change dGamma 𝓗₁ (c • T) Ψ = c • dGamma 𝓗₁ T Ψ
-  induction Ψ using CliffordAlgebra.left_induction with
-  | algebraMap r => simp
-  | add x y hx hy => simp [map_add, hx, hy, smul_add]
-  | ι_mul x f hx =>
-      change dGamma 𝓗₁ (c • T) (oneParticle 𝓗₁ f * x) =
-        c • dGamma 𝓗₁ T (oneParticle 𝓗₁ f * x)
-      rw [dGamma_oneParticle_mul, dGamma_oneParticle_mul]
-      simp [hx, smul_add]
 
 /-- The basis-independent second-quantization construction as a linear map between endomorphism
 spaces. -/
@@ -160,14 +143,20 @@ noncomputable def dGammaLinear :
     (𝓗₁ →ₗ[ℂ] 𝓗₁) →ₗ[ℂ]
       (AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) where
   toFun := dGamma 𝓗₁
-  map_add' := dGamma_add 𝓗₁
-  map_smul' := dGamma_smul 𝓗₁
+  map_add' S T := by
+    refine dGamma_eq_of_oneParticle_mul 𝓗₁ (fun c => by simp) ?_
+    intro f Ψ
+    simp only [LinearMap.add_apply, dGamma_oneParticle_mul, map_add, add_mul, mul_add]
+    abel
+  map_smul' c T := by
+    refine dGamma_eq_of_oneParticle_mul 𝓗₁ (fun z => by simp) ?_
+    intro f Ψ
+    simp [dGamma_oneParticle_mul, smul_add]
 
 @[simp]
 theorem dGammaLinear_apply (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
     dGammaLinear 𝓗₁ T = dGamma 𝓗₁ T :=
   rfl
-
 
 /-! ## Naturality under one-particle linear maps -/
 
@@ -192,50 +181,31 @@ section Lie
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-private theorem dGamma_lie_raw (S T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
+/-- Second quantization preserves ordinary commutators. -/
+theorem dGamma_lie (S T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
     ⁅dGamma 𝓗₁ S, dGamma 𝓗₁ T⁆ =
       dGamma 𝓗₁ (⁅S, T⁆) := by
-  apply LinearMap.ext
-  intro Ψ
-  change
-    dGamma 𝓗₁ S (dGamma 𝓗₁ T Ψ) - dGamma 𝓗₁ T (dGamma 𝓗₁ S Ψ) =
-      dGamma 𝓗₁ (⁅S, T⁆) Ψ
-  induction Ψ using CliffordAlgebra.left_induction with
-  | algebraMap c => simp
-  | add x y hx hy =>
-      simp only [map_add, ← hx, ← hy]
-      abel
-  | ι_mul x f hx =>
-      change
-        dGamma 𝓗₁ S (dGamma 𝓗₁ T (oneParticle 𝓗₁ f * x)) -
-            dGamma 𝓗₁ T (dGamma 𝓗₁ S (oneParticle 𝓗₁ f * x)) =
-          dGamma 𝓗₁ (⁅S, T⁆) (oneParticle 𝓗₁ f * x)
-      simp only [dGamma_oneParticle_mul, map_add, ← hx]
-      simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
-        LinearMap.sub_apply, LinearMap.comp_apply, map_sub, sub_mul, mul_sub]
-      abel
+  symm
+  refine dGamma_eq_of_oneParticle_mul 𝓗₁ ?_ ?_
+  · intro c
+    simp [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp]
+  · intro f Ψ
+    simp only [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp,
+      LinearMap.sub_apply, LinearMap.comp_apply, dGamma_oneParticle_mul, map_add,
+      map_sub, sub_mul, mul_sub]
+    abel
 
 /-- Fermionic second quantization as a Lie algebra homomorphism between endomorphism algebras. -/
 noncomputable def dGammaLieHom :
     (𝓗₁ →ₗ[ℂ] 𝓗₁) →ₗ⁅ℂ⁆
       (AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁) where
   toLinearMap := dGammaLinear 𝓗₁
-  map_lie' := by
-    intro S T
-    simpa [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp] using
-      (dGamma_lie_raw 𝓗₁ S T).symm
+  map_lie' {S T} := (dGamma_lie 𝓗₁ S T).symm
 
 @[simp]
 theorem dGammaLieHom_apply (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
     dGammaLieHom 𝓗₁ T = dGamma 𝓗₁ T :=
   rfl
-
-/-- Second quantization preserves ordinary commutators. -/
-theorem dGamma_lie (S T : 𝓗₁ →ₗ[ℂ] 𝓗₁) :
-    ⁅dGamma 𝓗₁ S, dGamma 𝓗₁ T⁆ =
-      dGamma 𝓗₁ (⁅S, T⁆) := by
-  simpa [LieRing.of_associative_ring_bracket, Module.End.mul_eq_comp] using
-    (LieHom.map_lie (dGammaLieHom 𝓗₁) S T).symm
 
 /-- The algebraic total particle-number operator, identified as `dGamma id`.
 

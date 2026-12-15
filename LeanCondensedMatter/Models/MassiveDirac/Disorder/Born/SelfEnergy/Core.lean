@@ -32,8 +32,9 @@ open MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
 
-/-- The two isotropic Pauli channels that survive angular reduction of the scalar-disorder Born
-self-energy: the identity/scalar channel and the `σ_z` channel. -/
+/-- The two isotropic Pauli channels that survive angular reduction of the momentum-independent scalar
+disorder: `I` and `σ_z`. For correlated disorder the vector channel can survive; see Ado et al.,
+arXiv:1710.09354, Eqs. (4)–(6), where the extra term is proportional to `α₁`. -/
 inductive BornSelfEnergyChannel where
   | scalar
   | z
@@ -58,11 +59,8 @@ regulator, including the `p dp` Jacobian. -/
 noncomputable def continuumBornRadialIntegrandOfRegulator
     (channel : BornSelfEnergyChannel)
     (v m probeEnergy regulator p : ℝ) : ℂ :=
-  match channel with
-  | .scalar =>
-      (p : ℂ) * pauliGreenScalarCoefficientOfRegulator v m p 0 probeEnergy regulator
-  | .z =>
-      (p : ℂ) * pauliGreenPauliCoefficientOfRegulator .z v m p 0 probeEnergy regulator
+  (p : ℂ) * ((pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator)⁻¹ *
+    bornSelfEnergyChannelWeightOfRegulator channel m probeEnergy regulator)
 
 /-- Operator-valued radial Green kernel at an arbitrary signed regulator before continuum disorder
 and measure prefactors are applied. -/
@@ -71,17 +69,20 @@ noncomputable def continuumBornRadialGreenKernelOfRegulator
   (p : ℂ) • inversionSymmetrizedPauliGreenOperatorOfRegulator
     v m p 0 probeEnergy regulator
 
-/-- Pointwise arbitrary-regulator radial kernel decomposition into the two surviving Pauli channels. -/
+/-- Radial kernel decomposition into the two surviving Pauli channels. -/
 private theorem continuumBornRadialGreenKernelOfRegulator_eq
-    (v m probeEnergy regulator p : ℝ) :
-    continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p =
-      continuumBornRadialIntegrandOfRegulator .scalar
-          v m probeEnergy regulator p • 1 +
-        continuumBornRadialIntegrandOfRegulator .z
-          v m probeEnergy regulator p • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+    (v m probeEnergy regulator : ℝ) :
+    continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator =
+      fun p : ℝ =>
+        continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy regulator p •
+            (1 : DiracHilbert →L[ℂ] DiracHilbert) +
+          continuumBornRadialIntegrandOfRegulator .z v m probeEnergy regulator p •
+            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+  funext p
   rw [continuumBornRadialGreenKernelOfRegulator,
     inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels]
-  simp [continuumBornRadialIntegrandOfRegulator, smul_add, smul_smul]
+  rw [smul_add, smul_smul, smul_smul]
+  rfl
 
 private theorem star_continuumBornRadialGreenKernelOfRegulator
     (v m probeEnergy regulator p : ℝ) (hregulator : regulator ≠ 0) :
@@ -97,30 +98,15 @@ theorem continuous_continuumBornRadialIntegrandOfRegulator
     (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     Continuous (continuumBornRadialIntegrandOfRegulator
       channel v m probeEnergy regulator) := by
-  have hcommon (coeff : ℂ) :
-      Continuous (fun p : ℝ => (p : ℂ) *
-        ((pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator)⁻¹ * coeff)) :=
-    (Complex.continuous_ofReal.comp continuous_id).mul
-      ((continuous_inv_pauliGreenDenominatorOfRegulator_radial
-        v m probeEnergy regulator hregulator).mul continuous_const)
-  cases channel with
-  | scalar =>
-      exact hcommon (spectralParameterOfRegulator probeEnergy regulator)
-  | z =>
-      exact hcommon (m : ℂ)
+  exact (Complex.continuous_ofReal.comp continuous_id).mul
+    ((continuous_inv_pauliGreenDenominatorOfRegulator_radial
+      v m probeEnergy regulator hregulator).mul continuous_const)
 
 /-- The operator-valued radial Born Green kernel is continuous away from zero regulator. -/
 theorem continuous_continuumBornRadialGreenKernelOfRegulator
     (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     Continuous (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator) := by
-  rw [show continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator =
-      fun p : ℝ =>
-        continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy regulator p •
-            (1 : DiracHilbert →L[ℂ] DiracHilbert) +
-          continuumBornRadialIntegrandOfRegulator .z v m probeEnergy regulator p •
-            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ by
-    funext p
-    exact continuumBornRadialGreenKernelOfRegulator_eq v m probeEnergy regulator p]
+  rw [continuumBornRadialGreenKernelOfRegulator_eq]
   exact
     ((continuous_continuumBornRadialIntegrandOfRegulator
       .scalar v m probeEnergy regulator hregulator).smul continuous_const).add
@@ -166,16 +152,7 @@ theorem finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
       channel v m probeEnergy regulator hregulator).smul continuous_const).intervalIntegrable
         0 pMax
   unfold finiteCutoffContinuumBornGreenIntegralOfRegulator
-  have hkernel :
-      (fun p : ℝ => continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p) =
-        fun p : ℝ =>
-          continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy regulator p •
-              (1 : DiracHilbert →L[ℂ] DiracHilbert) +
-            continuumBornRadialIntegrandOfRegulator .z v m probeEnergy regulator p •
-              (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
-    funext p
-    exact continuumBornRadialGreenKernelOfRegulator_eq v m probeEnergy regulator p
-  rw [hkernel]
+  rw [continuumBornRadialGreenKernelOfRegulator_eq]
   rw [intervalIntegral.integral_add (hchannelOp .scalar 1)
     (hchannelOp .z ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ))]
   rw [intervalIntegral.integral_smul_const, intervalIntegral.integral_smul_const]
@@ -191,28 +168,11 @@ private theorem star_finiteCutoffContinuumBornGreenIntegralOfRegulator
       (DiracHilbert →L[ℂ] DiracHilbert) →L[ℝ]
         (DiracHilbert →L[ℂ] DiracHilbert) :=
     (starL' ℝ).toContinuousLinearMap
-  have hint :
-      IntervalIntegrable
-        (continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator)
-        volume 0 pMax :=
-    (continuous_continuumBornRadialGreenKernelOfRegulator
-      v m probeEnergy regulator hregulator).intervalIntegrable 0 pMax
+  have hint := (continuous_continuumBornRadialGreenKernelOfRegulator
+    v m probeEnergy regulator hregulator).intervalIntegrable (μ := volume) 0 pMax
   unfold finiteCutoffContinuumBornGreenIntegralOfRegulator
-  calc
-    star (∫ p in (0 : ℝ)..pMax,
-        continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator p) =
-        ∫ p in (0 : ℝ)..pMax,
-          star (continuumBornRadialGreenKernelOfRegulator
-            v m probeEnergy regulator p) := by
-      symm
-      simpa [adjointL] using
-        (adjointL.intervalIntegral_comp_comm hint)
-    _ = ∫ p in (0 : ℝ)..pMax,
-        continuumBornRadialGreenKernelOfRegulator v m probeEnergy (-regulator) p := by
-      apply intervalIntegral.integral_congr
-      intro p hp
-      exact star_continuumBornRadialGreenKernelOfRegulator
-        v m probeEnergy regulator p hregulator
+  simpa [adjointL, star_continuumBornRadialGreenKernelOfRegulator, hregulator] using
+    (adjointL.intervalIntegral_comp_comm hint).symm
 
 /-- Finite-cutoff coefficient of either surviving Born self-energy channel at arbitrary signed
 regulator. -/
@@ -255,21 +215,6 @@ noncomputable def finiteCutoffContinuumBornSelfEnergy
   finiteCutoffContinuumBornSelfEnergyOfRegulator
     v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
 
-/-- The arbitrary-regulator continuum Born self-energy contains only scalar and `σ_z` channels. -/
-private theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_eq
-    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ)
-    (hregulator : regulator ≠ 0) :
-    finiteCutoffContinuumBornSelfEnergyOfRegulator
-        v m probeEnergy regulator disorderStrength hbar pMax =
-      finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator .scalar
-          v m probeEnergy regulator disorderStrength hbar pMax • 1 +
-        finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator .z
-          v m probeEnergy regulator disorderStrength hbar pMax • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
-  rw [finiteCutoffContinuumBornSelfEnergyOfRegulator,
-    finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
-      v m probeEnergy regulator pMax hregulator]
-  simp [finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator, smul_add, smul_smul]
-
 /-- Physical-side channel decomposition, retained because it is consumed by downstream transport
 calculations. -/
 theorem finiteCutoffContinuumBornSelfEnergy_eq
@@ -281,25 +226,10 @@ theorem finiteCutoffContinuumBornSelfEnergy_eq
           side v m probeEnergy broadening disorderStrength hbar pMax • 1 +
         finiteCutoffContinuumBornSelfEnergyCoefficient .z
           side v m probeEnergy broadening disorderStrength hbar pMax • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
-  simpa [finiteCutoffContinuumBornSelfEnergy,
-    finiteCutoffContinuumBornSelfEnergyCoefficient,
-    finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator] using
-    finiteCutoffContinuumBornSelfEnergyOfRegulator_eq
-      v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
-      (side.regulator_ne_zero hbroadening)
-
-/-- Adjointing the arbitrary-regulator continuum Born self-energy reverses the regulator. -/
-private theorem star_finiteCutoffContinuumBornSelfEnergyOfRegulator
-    (v m probeEnergy regulator disorderStrength hbar pMax : ℝ)
-    (hregulator : regulator ≠ 0) :
-    star (finiteCutoffContinuumBornSelfEnergyOfRegulator
-      v m probeEnergy regulator disorderStrength hbar pMax) =
-      finiteCutoffContinuumBornSelfEnergyOfRegulator
-        v m probeEnergy (-regulator) disorderStrength hbar pMax := by
-  unfold finiteCutoffContinuumBornSelfEnergyOfRegulator
-  rw [star_smul, star_finiteCutoffContinuumBornGreenIntegralOfRegulator
-    v m probeEnergy regulator pMax hregulator]
-  simp
+  unfold finiteCutoffContinuumBornSelfEnergy finiteCutoffContinuumBornSelfEnergyOfRegulator
+  rw [finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
+    v m probeEnergy _ pMax (side.regulator_ne_zero hbroadening), smul_add, smul_smul, smul_smul]
+  rfl
 
 /-- Physical-side adjunction, retained for downstream Born-Dyson consumers. -/
 theorem star_finiteCutoffContinuumBornSelfEnergy
@@ -310,10 +240,10 @@ theorem star_finiteCutoffContinuumBornSelfEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax) =
       finiteCutoffContinuumBornSelfEnergy
         side.opposite v m probeEnergy broadening disorderStrength hbar pMax := by
-  simpa [finiteCutoffContinuumBornSelfEnergy] using
-    star_finiteCutoffContinuumBornSelfEnergyOfRegulator
-      v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
-      (side.regulator_ne_zero hbroadening)
+  unfold finiteCutoffContinuumBornSelfEnergy finiteCutoffContinuumBornSelfEnergyOfRegulator
+  rw [star_smul, star_finiteCutoffContinuumBornGreenIntegralOfRegulator
+    v m probeEnergy _ pMax (side.regulator_ne_zero hbroadening)]
+  simp
 
 
 /-- Explicit full-angle reduction produces exactly the factor `2π` in the finite radial

@@ -39,19 +39,8 @@ theorem finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral
       bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
       finiteCutoffContinuumBornDenominatorIntegral
         side v m probeEnergy broadening pMax := by
-  unfold finiteCutoffContinuumBornSelfEnergyCoefficient
-    finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator
-  rw [show finiteCutoffContinuumBornIntegralOfRegulator channel v m probeEnergy
-      (side.regulator broadening) pMax =
-      bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
-        finiteCutoffContinuumBornDenominatorIntegral
-          side v m probeEnergy broadening pMax from by
-    simpa only [finiteCutoffContinuumBornIntegral,
-      finiteCutoffContinuumBornSelfEnergyCoefficient,
-      bornSelfEnergyChannelWeight, finiteCutoffContinuumBornDenominatorIntegral]
-      using finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral
-        channel side v m probeEnergy broadening pMax]
-  ring
+  rw [mul_assoc, ← finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral]
+  rfl
 
 /-- The real part of each channel coefficient, divided by its *nonzero*
 physical disorder/measure/numerator factor, tends to negative infinity as
@@ -75,19 +64,10 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atB
     tendsto_finiteCutoffContinuumBornDenominatorIntegralOfRegulator_re_atTop
       v m probeEnergy (side.regulator broadening)
       hv henergy (side.regulator_ne_zero hbroadening)
-  have hident (pMax : ℝ) :
-      finiteCutoffContinuumBornSelfEnergyCoefficient channel side
-          v m probeEnergy broadening disorderStrength hbar pMax /
-          (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
-            bornSelfEnergyChannelWeight channel side m probeEnergy broadening) =
-      finiteCutoffContinuumBornDenominatorIntegral
-        side v m probeEnergy broadening pMax := by
-    rw [finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral]
-    apply (div_eq_iff hfactor).2
-    ring
   convert hJ using 1
   funext pMax
-  rw [hident]
+  rw [finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral,
+    mul_div_cancel_left₀ _ hfactor]
   rfl
 
 /-- The scalar Born shift of the Dyson effective energy inherits the
@@ -165,24 +145,9 @@ theorem finiteCutoffContinuumBornEffectiveEnergyMass_cutoff_invariant
         finiteCutoffContinuumBornEffectiveMass
           side v m probeEnergy broadening disorderStrength hbar pMax =
       2 * (m : ℂ) * spectralParameter side probeEnergy broadening := by
-  have hbalance := finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_z_balance
-    side v m probeEnergy broadening disorderStrength hbar pMax
-  unfold finiteCutoffContinuumBornEffectiveEnergy
-    finiteCutoffContinuumBornEffectiveMass
-  linear_combination -hbalance
-
-/-- The scalar Born-channel numerator cannot vanish at nonzero
-external broadening, for either causal spectral side. -/
-private theorem bornSelfEnergyScalarWeight_ne_zero
-    (side : SpectralSide) (m probeEnergy broadening : ℝ)
-    (hbroadening : broadening ≠ 0) :
-    bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening ≠ 0 := by
-  intro hz
-  have him := congrArg Complex.im hz
-  have hzero : side.regulator broadening = 0 := by
-    simpa [bornSelfEnergyChannelWeight, bornSelfEnergyChannelWeightOfRegulator,
-      spectralParameterOfRegulator_im] using him
-  exact side.regulator_ne_zero hbroadening hzero
+  unfold finiteCutoffContinuumBornEffectiveEnergy finiteCutoffContinuumBornEffectiveMass
+  rw [mul_sub, mul_add, finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_z_balance]
+  ring
 
 /-- In the physical regime of positive disorder strength and Planck
 constant, the scalar Born self-energy has an ultraviolet-divergent
@@ -201,17 +166,14 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized
           (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
             bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening)).re))
       atTop atBot := by
-  have hmeasure : 0 < fullAngleMomentumMeasurePrefactor hbar :=
-    fullAngleMomentumMeasurePrefactor_pos hbar (ne_of_gt hhbar)
-  have hfactor :
-      ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
-        bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening ≠ 0 :=
-    mul_ne_zero
-      (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder hmeasure).ne')
-      (bornSelfEnergyScalarWeight_ne_zero side m probeEnergy broadening hbroadening)
-  exact tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
-    .scalar side v m probeEnergy broadening disorderStrength hbar
-    hv henergy hbroadening hfactor
+  apply tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
+    .scalar side v m probeEnergy broadening disorderStrength hbar hv henergy hbroadening
+  refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
+    (fullAngleMomentumMeasurePrefactor_pos hbar hhbar.ne')).ne') ?_
+  simpa only [bornSelfEnergyChannelWeight, bornSelfEnergyChannelWeightOfRegulator,
+    Complex.ofReal_zero, sub_zero] using
+    spectralParameterOfRegulator_sub_real_ne_zero probeEnergy (side.regulator broadening) 0
+      (side.regulator_ne_zero hbroadening)
 
 /-- The z-Pauli Born coefficient also has a divergent normalized real
 projection when the bare mass is nonzero. -/
@@ -228,22 +190,10 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_z_normalized_re_a
           (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
             bornSelfEnergyChannelWeight .z side m probeEnergy broadening)).re))
       atTop atBot := by
-  have hmeasure : 0 < fullAngleMomentumMeasurePrefactor hbar :=
-    fullAngleMomentumMeasurePrefactor_pos hbar (ne_of_gt hhbar)
-  have hweight :
-      bornSelfEnergyChannelWeight .z side m probeEnergy broadening ≠ 0 := by
-    simpa [bornSelfEnergyChannelWeight,
-      bornSelfEnergyChannelWeightOfRegulator] using
-      (Complex.ofReal_ne_zero.mpr hm)
-  have hfactor :
-      ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
-        bornSelfEnergyChannelWeight .z side m probeEnergy broadening ≠ 0 :=
-    mul_ne_zero
-      (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder hmeasure).ne')
-      hweight
-  exact tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
-    .z side v m probeEnergy broadening disorderStrength hbar
-    hv henergy hbroadening hfactor
+  apply tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
+    .z side v m probeEnergy broadening disorderStrength hbar hv henergy hbroadening
+  exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
+    (fullAngleMomentumMeasurePrefactor_pos hbar hhbar.ne')).ne') (Complex.ofReal_ne_zero.mpr hm)
 
 /-- At fixed nonzero normalization, no complex finite ultraviolet limit
 exists for a channel's continuum Born self-energy coefficient. The proof
@@ -264,30 +214,11 @@ theorem finiteCutoffContinuumBornSelfEnergyCoefficient_no_finite_uv_limit
   let factor : ℂ :=
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       bornSelfEnergyChannelWeight channel side m probeEnergy broadening
-  let sigma : ℝ → ℂ := fun pMax =>
-    finiteCutoffContinuumBornSelfEnergyCoefficient channel side
-      v m probeEnergy broadening disorderStrength hbar pMax
-  have hdiv : Tendsto
-      (fun pMax : ℝ => (sigma pMax / factor).re) atTop atBot :=
-    tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
-      channel side v m probeEnergy broadening disorderStrength hbar
-      hv henergy hbroadening hfactor
   rintro ⟨limit, hlimit⟩
-  have hfinite : Tendsto
-      (fun pMax : ℝ => (sigma pMax / factor).re)
-      atTop (nhds (limit / factor).re) := by
-    exact (Complex.continuous_re.tendsto (limit / factor)).comp
-      (hlimit.div_const factor)
-  let a : ℝ := (limit / factor).re
-  have hupper : ∀ᶠ pMax in atTop,
-      (sigma pMax / factor).re ≤ a - 2 :=
-    hdiv.eventually (Filter.eventually_le_atBot (a - 2))
-  have hlower : ∀ᶠ pMax in atTop,
-      a - 1 < (sigma pMax / factor).re :=
-    hfinite.eventually (Ioi_mem_nhds (by linarith : a - 1 < a))
-  obtain ⟨pMax, hpUpper, hpLower⟩ := (hupper.and hlower).exists
-  linarith
-
+  have hdiv := tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
+    channel side v m probeEnergy broadening disorderStrength hbar hv henergy hbroadening hfactor
+  exact not_tendsto_nhds_of_tendsto_atBot hdiv (limit / factor).re
+    ((Complex.continuous_re.tendsto (limit / factor)).comp (hlimit.div_const factor))
 
 /-- In the massless Dirac model the Born z-Pauli self-energy is identically
 zero at every finite momentum cutoff and for either causal spectral side.

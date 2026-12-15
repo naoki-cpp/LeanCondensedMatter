@@ -258,34 +258,14 @@ theorem IsTraceClass.hasSum_trace_comp_right_eigenvector
   classical
   obtain ⟨u, b, j, hj, hb_j, hker⟩ :=
     exists_hilbertBasis_extension_eigenvectorFamily hT.isCompact hself.isSymmetric
-  let w : u → ℂ := fun i => inner ℂ (b i) (T (b i))
-  have hw (a : EigenvectorIndex T) : w (j a) = (a.1.1 : ℂ) := by
-    have hev : T (b (j a)) = (a.1.1 : ℂ) • b (j a) := by
-      rw [hb_j]
-      exact apply_eigenvectorFamily hT.isCompact a
-    change inner ℂ (b (j a)) (T (b (j a))) = _
-    rw [hev, inner_smul_right, inner_self_eq_norm_sq_to_K, b.orthonormal.1 (j a)]
-    simp
-  have hwzero (i : u) (hi : i ∉ Set.range j) : w i = 0 := by
-    change inner ℂ (b i) (T (b i)) = 0
-    rw [hker i hi, inner_zero_right]
-  have hdiag (i : u) : T (b i) = w i • b i := by
-    by_cases hi : i ∈ Set.range j
-    · obtain ⟨a, rfl⟩ := hi
-      rw [hw, hb_j]
-      exact apply_eigenvectorFamily hT.isCompact a
-    · rw [hwzero i hi, zero_smul, hker i hi]
-  let g : u → ℂ := fun i => w i * inner ℂ (b i) (A (b i))
-  have hzero (i : u) (hi : i ∉ Set.range j) : g i = 0 := by
-    change w i * inner ℂ (b i) (A (b i)) = 0
-    rw [hwzero i hi, zero_mul]
-  have hfull : HasSum g (hT.comp_right A).trace :=
-    hT.hasSum_trace_comp_right_diagonal A b w hdiag
-  refine HasSum.congr_fun ((hj.hasSum_iff hzero).mpr hfull) fun a => ?_
-  change (a.1.1 : ℂ) *
-      inner ℂ (eigenvectorFamily hT.isCompact a) (A (eigenvectorFamily hT.isCompact a)) =
-    w (j a) * inner ℂ (b (j a)) (A (b (j a)))
-  rw [hw, hb_j]
+  rw [hT.trace_comp_comm A]
+  have hzero (i : u) (hi : i ∉ Set.range j) : inner ℂ (b i) ((A * T) (b i)) = 0 := by
+    rw [mul_apply_eq_comp, hker i hi, map_zero, inner_zero_right]
+  refine HasSum.congr_fun ((hj.hasSum_iff hzero).mpr ((hT.comp_left A).hasSum_trace b))
+    fun a => ?_
+  have hev : T (eigenvectorFamily hT.isCompact a) = (a.1.1 : ℂ) • eigenvectorFamily hT.isCompact a :=
+    apply_eigenvectorFamily hT.isCompact a
+  simp only [Function.comp_apply, hb_j, mul_apply_eq_comp, hev, map_smul, inner_smul_right]
 
 end ContinuousLinearMap
 

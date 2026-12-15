@@ -44,9 +44,12 @@ It fixes the vacuum, intertwines the creation fields, and respects identity and 
 to joint continuity of its Fock action. On the dense exterior realization this follows by creation
 and addition; Mathlib's dense-continuity theorem extends it to all vectors using the common
 Lipschitz constant one. No operator-norm continuity is assumed.
-`completedFockUnitaryGroup` packages a supplied one-parameter unitary group in the bounded-operator
-unitary type used by linear response. `completedFockUnitaryGroup_apply_continuous` supplies the
-orbit-continuity hypothesis of
+`completedFockUnitaryGroup` lifts any unitary representation of a group, preserving the order
+of multiplication even for noncommuting elements. This uses the multiplicative lift
+`Γ(UV) = Γ(U)Γ(V)`, not the additive generator `dΓ`; see [Dereziński, Theorem 13(1)
+and §5.5](https://arxiv.org/pdf/math-ph/0511030#page=19).
+`completedFockUnitaryGroup_apply_continuous` transfers continuity of each orbit. For
+`G = Multiplicative ℝ` it supplies the orbit-continuity hypothesis of
 `QuantumTheory.LinearResponse.continuous_commutatorSusceptibility_of_diagonal_density` directly;
 the density, its diagonal realization, and bounded observables remain explicit inputs to that
 general theorem. For an unbounded self-adjoint one-particle generator, the existing
@@ -60,15 +63,15 @@ expressions from an explicitly invariant one-particle subspace. More generally, 
 it does not prove that the chosen subspace is an operator core, identify a maximal Fock domain,
 or identify the closure with a self-adjoint second-quantized generator.
 
-`completedFockHamiltonianOn` packages this action as a complex-linear partial operator with
-domain the realized image of `AlgebraicFock D`. If an exterior expression realizes to zero, its
-`dΓ(T)` image also realizes to zero by uniqueness of the lifted Stone derivative. Mathlib's
-kernel quotient and range equivalence therefore descend the algebraic action to actual Fock
-vectors without choosing a representative. Every vector in this partial domain has derivative
-`-i Hψ`. `completedExterior_map_denseRange` transfers density of a one-particle realization to its
-finite exterior realization, so `completedFockHamiltonianOn_dense_domain` gives a dense domain
-whenever `D` is dense. `completedFockHamiltonianOn_isFormalAdjoint` proves symmetry by
-differentiating preservation of the inner product under the lifted unitary group. Density and
+`completedFockHamiltonianOn` restricts the lifted unitary group's strong generator to
+the realized image of `AlgebraicFock D`. The same domain inclusion gives the derivative
+`-i Hψ` at zero and symmetry (`completedFockHamiltonianOn_isFormalAdjoint`), even when
+`D` is not dense. Uniqueness of the derivative identifies the action on each realized
+expression with `dΓ(T)`, independently of its representative. Compare [Dereziński,
+§5.2, Eq. (35) and §5.5](https://arxiv.org/pdf/math-ph/0511030#page=19) with `h = -t A`;
+the restriction is not an identification of the full generator domain.
+`completedExterior_map_denseRange` gives `completedFockHamiltonianOn_dense_domain`
+when the one-particle subspace is dense. Under that extra hypothesis, density and
 symmetry allow Mathlib's `LinearPMap.IsFormalAdjoint.le_adjoint` and `adjoint_isClosed` to supply
 a closed adjoint extension. Identification of the closure as self-adjoint, maximal-domain
 identification and the operator-core property remain separate obligations.
@@ -105,11 +108,11 @@ The completed free-fermion route includes:
   `exp(±β(εᵢ - μ))`, CAR peel, and the completed Bloch--de Dominicis recursion;
 - finite mode-supported sums of bounded creation-annihilation bilinears with their
   Fermi-weighted diagonal Gibbs means, owned by `Fermionic.Thermal.OneBodyExpectation`;
-- finite-mode Gibbs truncations at explicit `μ` and convergence of bounded-observable expectations
-  to the completed grand-canonical Gibbs expectation.
+- finite-mode Gibbs truncations at explicit `μ` and dual-norm convergence of expectation
+  functionals to the completed grand-canonical Gibbs expectation.
 
-The last item is weak convergence against bounded observables, not a thermodynamic limit or a general
-trace-norm convergence theorem. For finite fermionic mode sets, the completed grand-canonical density
+This convergence is uniform over the operator unit ball on one fixed Fock space. It is not a
+thermodynamic limit or a general trace-norm convergence theorem. For finite fermionic mode sets, the completed grand-canonical density
 is intertwined with the finite Gibbs density under `Common.completedFiniteHilbertEquiv`;
 the finite density expectation is the `Finsupp.summableDiagonalTraceRatioLinear`.
 This finite bridge does not extend to a trace-ratio identification for arbitrary completed operators.
@@ -126,23 +129,27 @@ observables and unbounded `dΓ(A)` still require their own realization and integ
 `SecondQuantization.Bosonic.CompletedFockSpace Mode := ℓ²(Bosonic.Occupation Mode, ℂ)` specializes
 the same Common completed occupation-space infrastructure. For **`β > 0`** and
 nonnegative one-particle energies, the free heat operator `exp (-βH₀)` is
-bounded for arbitrary mode types.
-For arbitrary `Mode`, an explicit `EigenbasisGibbsSummable (freeEigenvalue ε) β` hypothesis
-supplies:
+bounded with norm exactly one: the vacuum attains the bound, even if there are no modes.
+The common Hilbert-basis diagonal trace-class criterion gives
+`completedFreeHeatOperator_isTraceClass_iff`: trace class is **equivalent** to
+`EigenbasisGibbsSummable (freeEigenvalue ε) β`. The latter condition supplies:
 
-- trace-classness of the physical completed free heat operator `exp(-βH)`;
 - equality of its trace with the explicit grand-canonical partition function at `μ = 0`;
 - normalization to `Common.grandCanonicalGibbsDensityOperator ε β 0`. General `μ`
   is supplied directly by the Common API, not a bosonic zero-μ constructor.
 
-For finite `Mode`, the geometric-series theorem `eigenbasisGibbsSummable_freeEigenvalue`
-supplies occupation summability under explicit **`β > 0`** and **`ε i > 0`**
-for every mode. For arbitrary `Mode`, the theorem
-`eigenbasisGibbsSummable_freeEigenvalue_of_mode` derives the same conclusion from strict
-positive mode gaps and the one-particle `EigenbasisGibbsSummable ε β` condition. It uses
-`Finsupp.graph` and Mathlib's summability of finite-subset products, without finiteness or
-countability typeclass assumptions on `Mode`. The infinite partition-product identity has
-not yet been formalized.
+For arbitrary `Mode`, `eigenbasisGibbsSummable_freeEigenvalue_iff` characterizes
+occupation summability by **both** `0 < β * ε i` for every mode and one-particle
+`EigenbasisGibbsSummable ε β`. Restriction to each occupation ray and to the one-particle
+sector gives necessity. For sufficiency, `Finsupp.graph` and Mathlib's summability of
+finite-subset products require no countability typeclass. This is the diagonal case
+of [Dereziński, §11 (95)–(96) and §11.1](https://arxiv.org/pdf/math-ph/0511030#page=53);
+it does not prove the infinite partition-product identity.
+
+The grand-canonical criterion `eigenbasisGibbsSummable_grandCanonicalEnergy_iff`
+uses `ε i - μ`. For finite `Mode` and `β > 0`, the one-particle sum is automatic:
+the free and grand-canonical conditions reduce respectively to `∀ i, 0 < ε i`
+and `∀ i, μ < ε i`. An empty mode set contributes only the vacuum.
 
 This does not make bosonic creation, annihilation, number, or interacting Hamiltonians bounded.
 The single-mode number operator and free Hamiltonian are now represented separately as maximal
@@ -185,8 +192,9 @@ energy `E` evolves by the phase `exp(-i t E)`. It follows from the existing stro
 Mathlib's exponential derivative, and derivative-zero constancy using an integrating factor.
 Eigenvector expectation invariance now follows from cancellation of this phase with its conjugate.
 For completed diagonal generators, `completedDiagonalOperator_basisState` supplies the eigenvector
-hypothesis directly. This identifies occupation-basis time evolution without a finite-mode
-assumption; it does not construct the Fock lift of a general unitary mixing one-particle modes.
+hypothesis directly. This identifies occupation-basis time evolution without a finite-mode assumption. It uses diagonal
+Stone dynamics; the general fermionic unitary lift described above is a separate construction.
+Stationarity of a Gibbs density under mode-mixing dynamics would require its own invariance hypothesis.
 
 `Common.Thermal.CompletedResponse` supplies positive-switching-rate integrability of the existing
 adiabatic scalar kernel for this completed Gibbs density under real diagonal Stone dynamics.

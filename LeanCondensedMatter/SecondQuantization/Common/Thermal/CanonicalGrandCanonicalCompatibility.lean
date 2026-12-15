@@ -48,23 +48,12 @@ theorem grandCanonicalGibbsDensityOperator_compress_sector
   by_cases hc : particleNumber (Mode := Mode) c = N
   · let n : ParticleNumberSector Mode Config N := ⟨c, hc⟩
     simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
-      completedCoordinateProjection_basisState]
-    simp only [hc, ↓reduceIte]
-    rw [grandCanonicalGibbsDensityOperator_apply_basis, map_smul,
-      completedCoordinateProjection_basisState]
-    simp only [hc, ↓reduceIte]
-    rw [smul_apply]
-    change
-      (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β n.val : ℂ) •
-        completedBasisState n.val =
-      (grandCanonicalSectorProbability ε β μ N : ℂ) •
-        (canonicalFullGibbsDensityOperator (Config := Config) ε β N
-          (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum)).op
-          (completedBasisState n.val)
-    rw [canonicalFullGibbsDensityOperator_apply_basis_of_sector, smul_smul]
-    simpa only [Complex.ofReal_mul] using
-      congrArg (fun z : ℝ => (z : ℂ) • completedBasisState n.val)
-        (grandCanonicalGibbsProbability_of_sector ε β μ N hsum n)
+      completedCoordinateProjection_basisState, hc, ↓reduceIte,
+      grandCanonicalGibbsDensityOperator_apply_basis, map_smul, smul_apply]
+    rw [grandCanonicalGibbsProbability_of_sector ε β μ N hsum n,
+      canonicalFullGibbsDensityOperator_apply_basis_of_sector ε β N
+        (canonicalGibbsSummable_of_grandCanonical ε β μ N hsum) n,
+      smul_smul, Complex.ofReal_mul]
   · simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
       completedCoordinateProjection_basisState,
       hc, ↓reduceIte, map_zero, smul_apply,
@@ -118,14 +107,14 @@ theorem grandCanonicalGibbsDensityOperator_op_eq_tsum_canonical
       apply tsum_congr
       intro N
       by_cases hN : Nonempty (ParticleNumberSector Mode Config N)
-      · letI : Nonempty (ParticleNumberSector Mode Config N) := hN
+      · let : Nonempty (ParticleNumberSector Mode Config N) := hN
         simp only [dite_eq_left hN]
         rw [completedCoordinateProjection_tsum_diagonalTerm
           (Config := Config)
           (P := fun c : Config => particleNumber (Mode := Mode) c = N)
           a ρ.op hfull]
         exact grandCanonicalGibbsDensityOperator_compress_sector ε β μ N hsum
-      · letI : IsEmpty (ParticleNumberSector Mode Config N) :=
+      · let : IsEmpty (ParticleNumberSector Mode Config N) :=
           ⟨fun n => hN ⟨n⟩⟩
         simp only [dite_eq_right hN]
         simp
@@ -154,17 +143,12 @@ theorem grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical
   let f : Config → ℂ := fun c =>
     (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c : ℂ) *
       inner ℂ (completedBasisState c) (A (completedBasisState c))
-  have hdiag : ∀ c : Config,
-      ρ.op ((completedHilbertBasis (Config := Config)) c) =
-        (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β c : ℂ) •
-          (completedHilbertBasis (Config := Config)) c := by
-    intro c
-    simpa only [ρ, completedHilbertBasis_apply] using
-      (grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum c)
   have hfull : HasSum f (ρ.expectation A) := by
     simpa only [f, completedHilbertBasis_apply] using
       ρ.hasSum_expectation_diagonal A (completedHilbertBasis (Config := Config))
-        (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β) hdiag
+        (eigenbasisGibbsProbability (grandCanonicalEnergy ε μ) β) (fun c => by
+          simpa only [ρ, completedHilbertBasis_apply] using
+            grandCanonicalGibbsDensityOperator_apply_basis ε β μ hsum c)
   calc
     ρ.expectation A = ∑' N : ℕ, ∑' n : ParticleNumberSector Mode Config N,
         f n.val :=
@@ -174,19 +158,16 @@ theorem grandCanonicalGibbsDensityOperator_expectation_eq_tsum_canonical
       apply tsum_congr
       intro N
       by_cases hN : Nonempty (ParticleNumberSector Mode Config N)
-      · letI : Nonempty (ParticleNumberSector Mode Config N) := hN
+      · let : Nonempty (ParticleNumberSector Mode Config N) := hN
         simp only [dite_eq_left hN]
         let hcan := canonicalGibbsSummable_of_grandCanonical ε β μ N hsum
         rw [canonicalFullGibbsDensityOperator_expectation_eq_tsum_sector ε β N hcan A,
           ← tsum_mul_left]
         apply tsum_congr
         intro n
-        simpa only [f, Complex.ofReal_mul, mul_assoc] using
-          congrArg
-            (fun z : ℝ => (z : ℂ) *
-              inner ℂ (completedBasisState n.val) (A (completedBasisState n.val)))
-            (grandCanonicalGibbsProbability_of_sector ε β μ N hsum n)
-      · letI : IsEmpty (ParticleNumberSector Mode Config N) :=
+        simp only [f, grandCanonicalGibbsProbability_of_sector ε β μ N hsum n,
+          Complex.ofReal_mul, mul_assoc]
+      · let : IsEmpty (ParticleNumberSector Mode Config N) :=
           ⟨fun n => hN ⟨n⟩⟩
         simp only [dite_eq_right hN]
         simp

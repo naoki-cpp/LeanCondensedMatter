@@ -39,11 +39,11 @@ The finite-spin representation uses Mathlib's `EuclideanSpace`, coordinate permu
 through `LinearIsometryEquiv.piLpCongrLeft`, `LinearMap.isometryOfInner`, and the existing
 symmetric/positive operator APIs. The representation therefore uses canonical finite
 function Hilbert spaces rather than introducing a custom inner product or tensor API.
-The spectrum proofs reuse `ZMod.stdAddChar`, its primitive-character sum, and
-`basisOfOrthonormalOfCardEqFinrank` to construct the normalized Fourier basis in
-[FiniteCyclic](../../LeanCondensedMatter/Math/Analysis/Fourier/FiniteCyclic.lean).
-With pinned Mathlib v4.35.0, the shared operator and spectrum reuse cyclic characters and the finite
-Fourier basis; no spin representation is imported by their mathematical owner.
+[FiniteCyclic](../../LeanCondensedMatter/Math/Analysis/Fourier/FiniteCyclic.lean) uses
+primitivity of `ZMod.stdAddChar` to index distinct orthogonal characters and
+`basisOfOrthonormalOfCardEqFinrank` for completeness. The eigenvalue is
+`w |χ(q) − 1|²`, so strict positivity for `w > 0` and `q ≠ 0` follows from
+injectivity of the standard character. No spin representation enters the proof.
 The small-wavevector limit uses Mathlib's continuous `Real.sinc` and the double-angle
 identity. No custom Fourier transform, inner product, or differentiation theory is needed.
 
@@ -65,25 +65,28 @@ H=-\frac{2J}{\hbar^2}\sum_j \mathbf S_j\cdot\mathbf S_{j+1},\qquad
 E_0=-JN/2,\qquad H-E_0I=J\sum_j(I-P_{j,j+1}).
 \]
 
-Here P exchanges the two site labels in a spin configuration. Prove the equality of
-the spin-product and permutation forms, with nonzero hbar where division is used.
-Prove self-adjointness, nonnegativity of the shifted operator, and that the normalized
-fully polarized state attains E0. Do not claim uniqueness of the zero-field ground state.
-
-Completion of the first implementation unit requires an isometric embedding U of site
-amplitudes into the full spin space and the intertwining identity
+Here \(P\) exchanges the two site labels in a spin configuration.
+`hamiltonian_eq_spinSum` identifies the spin-product and permutation forms for
+\(\hbar \ne 0\); `hamiltonian_isSelfAdjoint` gives self-adjointness.
+The isometric embedding \(U\) of site amplitudes into the full spin space satisfies
 
 \[
 (H-E_0I)U=U L_J,\qquad
 (L_J\psi)_j=J(2\psi_j-\psi_{j-1}-\psi_{j+1}).
 \]
 
-The theorem `Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding` proves
-this intertwining identity for N >= 3. Together with
-`hamiltonian_eq_excitation_add_ground` it identifies the shifted full-spin action.
-`hamiltonian_eq_spinSum`, `hamiltonian_isSelfAdjoint`, `excitationHamiltonian_isPositive`,
-and `hamiltonian_polarized` establish the representation and energy claims. Positivity
-is proved under the weaker condition J >= 0; no ground-state uniqueness is claimed.
+`Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding` proves the
+intertwining for \(N \ge 3\). The energy shift in
+`hamiltonian_eq_excitation_add_polarizedEnergy` is the eigenvalue of the fully
+polarized state for either sign of \(J\) (`hamiltonian_polarized`).
+For \(J \ge 0\), `excitationHamiltonian_isPositive` makes this a ground-state
+energy without implying uniqueness.
+
+[Karbach and Müller, Eq. (1), text before (3), and Eq. (7)](https://arxiv.org/pdf/cond-mat/9809162)
+use exchange coefficient \(2J\) in our notation, giving the same reference
+energy and one-spin-flip equation. For \(J < 0\) in our convention, the polarized
+state instead has the highest energy
+([Karbach, Hu and Müller, p. 1 after Eq. (1)](https://arxiv.org/pdf/cond-mat/9809163)).
 
 ### SW2: Finite Fourier spectrum and long-wavelength behavior (`proved`)
 
@@ -166,7 +169,14 @@ owns the comparison with the HP representation; the quadratic operators depend d
 bosonic algebra. Its `transverseReplacedBond_eq` and `sum_transverseReplacedBond` separate the quadratic
 terms from the longitudinal remainder -2J sum n_i n_(i+1), after replacing the
 transverse square-root factors by sqrt(2s). These identities do not estimate the
-error of that replacement. The vacuum eigenvalue equals the reference energy.
+error of that replacement. On the embedded one-boson sector,
+`exchangeBond_oneParticleEmbedding` proves that the exact HP exchange bond on
+distinct sites equals the polarized bond energy plus the quadratic excitation.
+Both transverse square roots act on the vacuum and the longitudinal product
+vanishes. This gives the one-boson case of [Liu–Xiong–Wang, Eqs. (1) and (6)](https://arxiv.org/html/2509.26607v1#S3)
+for isotropic exchange Jz = J⊥ = 2J and no field or single-ion anisotropy.
+The physical interpretation requires 2s ≥ 1, and this is not an estimate for
+states with two or more bosons. The vacuum eigenvalue equals the reference energy.
 The physical ring requires N >= 3, although the algebraic formulas make sense for
 any nonzero N. The directed-neighbor sum of Section 2.7 must be converted to this
 bond-once convention before transferring its coefficients.

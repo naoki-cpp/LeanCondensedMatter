@@ -34,14 +34,8 @@ theorem mem_sitesOfSpecies {X : AtomicConfiguration E Species} {s : Species} {x 
 theorem occupied_eq_iUnion_sitesOfSpecies (X : AtomicConfiguration E Species) :
     X.occupied = ⋃ s, X.sitesOfSpecies s := by
   ext x
-  constructor
-  · intro hx
-    refine Set.mem_iUnion.2 ⟨X.species ⟨x, hx⟩, ?_⟩
-    exact ⟨hx, rfl⟩
-  · intro hx
-    rcases Set.mem_iUnion.1 hx with ⟨s, hx⟩
-    rcases hx with ⟨hoccupied, _⟩
-    exact hoccupied
+  simp only [Set.mem_iUnion, mem_sitesOfSpecies]
+  exact ⟨fun hx => ⟨_, hx, rfl⟩, fun ⟨_, hx, _⟩ => hx⟩
 
 section Symmetry
 
@@ -69,24 +63,15 @@ theorem mem_symmetryGroup {X : AtomicConfiguration E Species} {g : E ≃ᵢ E} :
 /-- Every species-preserving symmetry preserves the total occupied set. -/
 theorem image_occupied_eq {X : AtomicConfiguration E Species} {g : E ≃ᵢ E}
     (hg : g ∈ X.symmetryGroup) : g '' X.occupied = X.occupied := by
-  have hspecies : ∀ s, g '' X.sitesOfSpecies s = X.sitesOfSpecies s :=
-    mem_symmetryGroup.1 hg
   rw [X.occupied_eq_iUnion_sitesOfSpecies, Set.image_iUnion]
-  simp_rw [hspecies]
+  exact congrArg Set.iUnion (funext (mem_symmetryGroup.mp hg))
 
 /-- Configuration symmetries act canonically on occupied sites. -/
 instance siteMulAction (X : AtomicConfiguration E Species) : MulAction X.symmetryGroup X.Site where
-  smul g x :=
-    ⟨(g : E ≃ᵢ E) x, by
-      have hx : (g : E ≃ᵢ E) x ∈ (g : E ≃ᵢ E) '' X.occupied :=
-        ⟨x, x.property, rfl⟩
-      rwa [X.image_occupied_eq g.property] at hx⟩
-  one_smul x := by
-    apply Subtype.ext
-    rfl
-  mul_smul g h x := by
-    apply Subtype.ext
-    rfl
+  smul g x := ⟨(g : E ≃ᵢ E) x, Set.mapsTo_iff_image_subset.mpr
+    (X.image_occupied_eq g.property).subset x.property⟩
+  one_smul _ := rfl
+  mul_smul _ _ _ := rfl
 
 @[simp]
 theorem coe_smul_site (X : AtomicConfiguration E Species) (g : X.symmetryGroup) (x : X.Site) :
@@ -97,11 +82,9 @@ theorem coe_smul_site (X : AtomicConfiguration E Species) (g : X.symmetryGroup) 
 @[simp]
 theorem species_smul (X : AtomicConfiguration E Species) (g : X.symmetryGroup) (x : X.Site) :
     X.species (g • x) = X.species x := by
-  have hx : (x : E) ∈ X.sitesOfSpecies (X.species x) := ⟨x.property, rfl⟩
-  have hgx : (g : E ≃ᵢ E) x ∈ X.sitesOfSpecies (X.species x) := by
-    rw [← (mem_symmetryGroup.mp g.property) (X.species x)]
-    exact ⟨x, hx, rfl⟩
-  obtain ⟨_, hs⟩ := hgx
+  obtain ⟨_, hs⟩ := Set.mapsTo_iff_image_subset.mpr
+    ((mem_symmetryGroup.mp g.property) (X.species x)).subset
+    (show (x : E) ∈ X.sitesOfSpecies (X.species x) from ⟨x.property, rfl⟩)
   exact hs
 
 /-- Sites in the same symmetry orbit have the same species label. -/

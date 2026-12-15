@@ -1,4 +1,5 @@
 import Mathlib.Analysis.InnerProductSpace.LinearPMap
+import Mathlib.LinearAlgebra.LinearPMap
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
 set_option linter.style.header false
@@ -25,49 +26,30 @@ private theorem Submodule.adjoint_adjoint_eq_of_isClosed
     g.adjoint.adjoint = g := by
   let gw : Submodule 𝕜 (WithLp 2 (E × F)) :=
     g.comap (WithLp.linearEquiv 2 𝕜 (E × F)).toLinearMap
-  have hchar (u : F) (v : E) :
-      (u, v) ∈ g.adjoint ↔ toLp 2 (-v, u) ∈ gwᗮ := by
-    rw [Submodule.mem_adjoint_iff, Submodule.mem_orthogonal]
-    constructor
-    · intro h w hw
-      have hwg : (ofLp w : E × F) ∈ g := hw
-      have hh := h (ofLp w).1 (ofLp w).2 hwg
-      change inner 𝕜 (ofLp w).1 (-v) + inner 𝕜 (ofLp w).2 u = 0
-      simpa only [inner_neg_right, sub_eq_add_neg, add_comm] using hh
-    · intro h a b hab
-      have hw : toLp 2 (a, b) ∈ gw := hab
-      have hh := h (toLp 2 (a, b)) hw
-      change inner 𝕜 a (-v) + inner 𝕜 b u = 0 at hh
-      simpa only [inner_neg_right, sub_eq_add_neg, add_comm] using hh
-  have hdouble (z : E × F) :
-      z ∈ g.adjoint.adjoint ↔ toLp 2 z ∈ gwᗮᗮ := by
-    rw [Submodule.mem_adjoint_iff, Submodule.mem_orthogonal]
-    constructor
-    · intro h w hw
-      let q : F × E := ((ofLp w).2, -(ofLp w).1)
-      have hq : q ∈ g.adjoint := (hchar q.1 q.2).2 (by
-        change toLp 2 (-(-(ofLp w).1), (ofLp w).2) ∈ gwᗮ
-        simpa only [neg_neg, toLp_ofLp] using hw)
-      have hh := h q.1 q.2 hq
-      change inner 𝕜 (ofLp w).1 z.1 + inner 𝕜 (ofLp w).2 z.2 = 0
-      simpa only [q, inner_neg_left, sub_eq_add_neg, add_comm, neg_add_rev, neg_neg,
-        neg_zero] using
-        congrArg Neg.neg hh
-    · intro h u v huv
-      have hw := (hchar u v).1 huv
-      have hh := h (toLp 2 (-v, u)) hw
-      change inner 𝕜 (-v) z.1 + inner 𝕜 u z.2 = 0 at hh
-      simpa only [inner_neg_left, sub_eq_add_neg, neg_add_rev, neg_neg, neg_zero,
-        add_comm] using
-        congrArg Neg.neg hh
-  have hclosedW : IsClosed (gw : Set (WithLp 2 (E × F))) := by
-    exact hg.preimage (WithLp.prod_continuous_ofLp 2 E F)
-  have hperp : gwᗮᗮ = gw := by
-    rw [Submodule.orthogonal_orthogonal_eq_closure]
-    exact hclosedW.submodule_topologicalClosure_eq
   ext z
-  rw [hdouble, hperp]
-  rfl
+  constructor
+  · intro hz
+    have hclosed : IsClosed (gw : Set (WithLp 2 (E × F))) :=
+      hg.preimage (WithLp.prod_continuous_ofLp 2 E F)
+    change toLp 2 z ∈ gw
+    rw [← hclosed.submodule_topologicalClosure_eq, ← Submodule.orthogonal_orthogonal_eq_closure,
+      Submodule.mem_orthogonal]
+    intro w hw
+    have hrot : ((ofLp w).2, -(ofLp w).1) ∈ g.adjoint := by
+      rw [Submodule.mem_adjoint_iff]
+      intro a b hab
+      have h := (gw.mem_orthogonal w).mp hw (toLp 2 (a, b)) hab
+      simpa only [prod_inner_apply, ofLp_toLp, inner_neg_right, sub_eq_add_neg, neg_neg,
+        add_comm] using h
+    have h := (g.adjoint.mem_adjoint_iff z).mp hz _ _ hrot
+    simpa only [prod_inner_apply, ofLp_toLp, inner_neg_left, sub_eq_add_neg, neg_add_rev,
+      neg_neg, neg_zero, add_comm] using congrArg Neg.neg h
+  · intro hz
+    rw [Submodule.mem_adjoint_iff]
+    intro u v huv
+    have h := (g.mem_adjoint_iff _).mp huv z.1 z.2 hz
+    rw [sub_eq_zero] at h ⊢
+    simpa only [inner_conj_symm] using congrArg (starRingEnd 𝕜) h.symm
 
 namespace LinearPMap
 
@@ -91,9 +73,7 @@ theorem adjoint_denseDomain_of_isClosed
         (A.adjoint.domain.mem_orthogonal y).1 hy u (LinearPMap.mem_domain_of_mem_graph hmem)
       simpa using horth
     rw [hgraph] at hy0
-    obtain ⟨q, hq0, hqy⟩ := A.mem_graph_iff.mp hy0
-    have hqzero : q = 0 := Subtype.ext hq0
-    simpa [hqzero] using hqy.symm
+    exact A.graph_fst_eq_zero_snd hy0 rfl
   rw [dense_iff_closure_eq, ← Submodule.topologicalClosure_coe]
   rw [(Submodule.topologicalClosure_eq_top_iff).2 hbot]
   rfl
@@ -104,11 +84,8 @@ theorem adjoint_adjoint_eq_of_isClosed
     A.adjoint.adjoint = A := by
   have hAdjDense := A.adjoint_denseDomain_of_isClosed hDense hClosed
   apply LinearPMap.eq_of_eq_graph
-  calc
-    A.adjoint.adjoint.graph = A.graph.adjoint.adjoint := by
-      rw [A.adjoint.adjoint_graph_eq_graph_adjoint hAdjDense,
-        A.adjoint_graph_eq_graph_adjoint hDense]
-    _ = A.graph := Submodule.adjoint_adjoint_eq_of_isClosed A.graph hClosed
+  rw [A.adjoint.adjoint_graph_eq_graph_adjoint hAdjDense,
+    A.adjoint_graph_eq_graph_adjoint hDense, Submodule.adjoint_adjoint_eq_of_isClosed _ hClosed]
 
 end LinearPMap
 

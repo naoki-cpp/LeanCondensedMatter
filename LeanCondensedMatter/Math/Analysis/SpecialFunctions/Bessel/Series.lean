@@ -178,40 +178,22 @@ theorem regularizedHGFun_zero_singleton_nat_hasDerivAt (k : ℕ) (w : ℂ) :
   let p := Complex.regularizedHGFunSeries 0 {((k + 1 : ℕ) : ℂ)}
   have hradius : ‖w‖ₑ < p.radius := by
     simp [p]
-  have hderivRadius : p.derivSeries.radius = ⊤ := by
-    apply top_unique
-    simpa [p] using p.radius_le_radius_derivSeries
   have hsummable : Summable (fun n : ℕ => p.derivSeries n (fun _ => w)) :=
-    p.derivSeries.summable (by simp [hderivRadius])
-  have hsum :
-      (p.derivSeries.sum w) (1 : ℂ) =
-        Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} w := by
-    calc
-      (p.derivSeries.sum w) (1 : ℂ) =
-          ∑' n : ℕ, (p.derivSeries n (fun _ => w)) (1 : ℂ) := by
-        exact tsum_apply hsummable 1
-      _ = ∑' n : ℕ,
-          (((n + 1 : ℕ) : ℂ) *
-            Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)} (n + 1)) * w ^ n := by
-        apply tsum_congr
-        intro n
-        simp only [FormalMultilinearSeries.apply_eq_pow_smul_coeff,
-          smul_apply, FormalMultilinearSeries.derivSeries_coeff_one,
-          smul_eq_mul, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
-        simp only [p, Complex.regularizedHGFunSeries_coeff, Nat.cast_add, Nat.cast_one]
-        ring_nf
-      _ = ∑' n : ℕ, Complex.regularizedHGFunCoeff 0 {((k + 2 : ℕ) : ℂ)} n * w ^ n := by
-        apply tsum_congr
-        intro n
-        rw [regularizedHGFunCoeff_index_shift]
-      _ = Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} w :=
-        (regularizedHGFun_zero_eq_tsum {((k + 2 : ℕ) : ℂ)} w).symm
-  have hderiv : HasDerivAt (Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)})
-      ((p.derivSeries.sum w) 1) w := by
-    change HasDerivAt p.sum ((p.derivSeries.sum w) 1) w
-    exact (p.hasFDerivAt_sum hradius).hasDerivAt
-  rw [hsum] at hderiv
-  exact hderiv
+    p.derivSeries.summable (by simpa using hradius.trans_le p.radius_le_radius_derivSeries)
+  have hsum : (p.derivSeries.sum w) (1 : ℂ) =
+      Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} w := by
+    refine (tsum_apply hsummable 1).trans ?_
+    rw [regularizedHGFun_zero_eq_tsum]
+    apply tsum_congr
+    intro n
+    rw [← regularizedHGFunCoeff_index_shift]
+    simp only [FormalMultilinearSeries.apply_eq_pow_smul_coeff,
+      smul_apply, FormalMultilinearSeries.derivSeries_coeff_one,
+      smul_eq_mul, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
+    simp only [p, Complex.regularizedHGFunSeries_coeff, Nat.cast_add, Nat.cast_one]
+    ring_nf
+  rw [← hsum]
+  exact (p.hasFDerivAt_sum hradius).hasDerivAt
 
 /-- Derivative of the complex Bessel function at every nonnegative integer order.
 The expression avoids division by the argument and is valid at zero. -/
@@ -235,29 +217,9 @@ theorem besselJ_nat_hasDerivAt (k : ℕ) (w : ℂ) :
     HasDerivAt.comp (h := fun t : ℂ => -(t / 2) ^ 2)
       (h₂ := Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)}) w
       (regularizedHGFun_zero_singleton_nat_hasDerivAt k (-(w / 2) ^ 2)) harg
-  let H : ℂ → ℂ := fun t =>
-    Complex.regularizedHGFun 0 {((k + 1 : ℕ) : ℂ)} (-(t / 2) ^ 2)
-  let Hnext : ℂ := Complex.regularizedHGFun 0 {((k + 2 : ℕ) : ℂ)} (-(w / 2) ^ 2)
-  let P : ℂ → ℂ := fun t => (t / 2) ^ k
-  let D : ℂ := (k : ℂ) * (w / 2) ^ (k - 1) * (1 / 2 : ℂ)
-  have hfun : Complex.besselJ (k : ℂ) = fun t => P t * H t :=
-    funext (besselJ_nat_eq k)
-  have hnext : Complex.besselJ ((k + 1 : ℕ) : ℂ) w = P w * (w / 2) * Hnext := by
-    rw [besselJ_nat_eq (k + 1) w, pow_succ]
-  have hvalue : D * H w + P w * (Hnext * (-(w / 2))) =
-      D * H w - Complex.besselJ ((k + 1 : ℕ) : ℂ) w := by
-    rw [hnext]
-    generalize H w = a
-    generalize Hnext = b
-    generalize P w = c
-    ring
-  have hprod : HasDerivAt (fun t => P t * H t)
-      (D * H w + P w * (Hnext * (-(w / 2)))) w := by
-    exact HasDerivAt.mul (c := P) (d := H) hp hh
-  rw [hvalue] at hprod
-  rw [hfun]
-  exact hprod
-
+  rw [funext (besselJ_nat_eq k), besselJ_nat_eq (k + 1), pow_succ]
+  convert hp.mul hh using 1
+  ring_nf
 
 /-- Natural-order Bessel functions take real values on the real axis. -/
 theorem besselJ_nat_ofReal_re (k : ℕ) (r : ℝ) :
@@ -335,27 +297,16 @@ viewed as a real number. Used to give the logarithmic Y₀ correction
 a direct exponential majorant independent of any Bessel-Y axioms. -/
 theorem harmonic_real_nonneg_le (n : ℕ) :
     0 ≤ (harmonic n : ℝ) ∧ (harmonic n : ℝ) ≤ (n : ℝ) := by
-  induction n with
-  | zero =>
-      simp
-  | succ n ih =>
-      have hfrac : (0 : ℝ) ≤ ((n + 1 : ℕ) : ℝ)⁻¹ := by positivity
-      have hfrac_le : (((n + 1 : ℕ) : ℝ)⁻¹) ≤ 1 := by
-        have hp : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by positivity
-        have hn : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by
-          exact_mod_cast Nat.succ_le_succ (Nat.zero_le n)
-        rw [← one_div]
-        exact (div_le_iff₀ hp).2 (by simpa only [one_mul] using hn)
-      have hcast : (harmonic (n + 1) : ℝ) =
-          (harmonic n : ℝ) + (((n + 1 : ℕ) : ℝ)⁻¹) := by
-        rw [harmonic_succ]
-        push_cast
-        rfl
-      rw [hcast]
-      constructor
-      · exact add_nonneg ih.1 hfrac
-      · simpa only [Nat.cast_add, Nat.cast_one] using
-          (add_le_add ih.2 hfrac_le)
+  rw [harmonic, Rat.cast_sum]
+  constructor
+  · exact Finset.sum_nonneg fun i _ => by push_cast; positivity
+  · calc
+      _ ≤ ∑ _i ∈ Finset.range n, (1 : ℝ) := by
+        apply Finset.sum_le_sum
+        intro i _
+        rw [Rat.cast_inv, Rat.cast_natCast]
+        exact inv_le_one_of_one_le₀ (by exact_mod_cast Nat.succ_pos i)
+      _ = _ := by simp
 
 /-- The analytic correction coefficient appearing in the DLMF
 order-zero second-kind Bessel series, with sign chosen so the Y₀
@@ -388,16 +339,12 @@ theorem norm_besselY0HarmonicTerm_le_expTerm (z : ℂ) (n : ℕ) :
     ‖besselY0HarmonicTerm z n‖ ≤
       (‖z / 2‖ ^ 2) ^ n / (n.factorial : ℝ) := by
   have hH := harmonic_real_nonneg_le n
-  have hHfac : (harmonic n : ℝ) ≤ (n.factorial : ℝ) :=
-    hH.2.trans (by exact_mod_cast Nat.self_le_factorial n)
   have hb : (harmonic n : ℝ) ≤ 1 * (n.factorial : ℝ) := by
     rw [one_mul]
-    exact hHfac
-  have h := norm_factorial_normalized_term_le (harmonic n : ℝ) 1 (-(z / 2) ^ 2) n n hH.1 hb
-  rw [norm_neg, norm_pow, one_mul] at h
-  unfold besselY0HarmonicTerm
-  rw [pow_two (n.factorial : ℂ)]
-  exact h
+    exact hH.2.trans (by exact_mod_cast Nat.self_le_factorial n)
+  rw [← norm_pow (z / 2) 2, ← norm_neg ((z / 2) ^ 2),
+    besselY0HarmonicTerm, pow_two (n.factorial : ℂ)]
+  simpa only [one_mul] using norm_factorial_normalized_term_le _ 1 (-(z / 2) ^ 2) n n hH.1 hb
 
 /-- The DLMF harmonic-number correction is absolutely summable for
 **every** complex argument, including the origin. No informal
@@ -418,12 +365,9 @@ noncomputable def besselY0HarmonicCorrection (z : ℂ) : ℂ :=
 part of the physical Y₀ comes solely from its logarithm. -/
 @[simp] theorem besselY0HarmonicCorrection_zero :
     besselY0HarmonicCorrection 0 = 0 := by
-  unfold besselY0HarmonicCorrection
   have hterm (n : ℕ) : besselY0HarmonicTerm 0 n = 0 := by
-    cases n with
-    | zero => simp [besselY0HarmonicTerm]
-    | succ n => simp [besselY0HarmonicTerm]
-  simp only [hterm, tsum_zero]
+    cases n <;> simp [besselY0HarmonicTerm]
+  simp only [besselY0HarmonicCorrection, hterm, tsum_zero]
 
 /-- DLMF 10.8.2, with Mathlib's canonical Euler–Mascheroni constant.
 The function is interpreted on nonzero complex arguments in the
@@ -490,11 +434,9 @@ theorem norm_besselY1HarmonicTerm_le_two_expTerm (z : ℂ) (n : ℕ) :
     ‖besselY1HarmonicTerm z n‖ ≤
       2 * ((‖z / 2‖ ^ 2) ^ n / (n.factorial : ℝ)) := by
   have hH := besselY1Harmonic_nonneg_le_factorial n
-  have h := norm_factorial_normalized_term_le
-    ((harmonic n : ℝ) + (harmonic (n + 1) : ℝ)) 2 (-(z / 2) ^ 2) n (n + 1)
-    hH.1 hH.2
-  rw [norm_neg, norm_pow] at h
-  simpa only [besselY1HarmonicTerm, Complex.ofReal_add] using h
+  rw [← norm_pow (z / 2) 2, ← norm_neg ((z / 2) ^ 2)]
+  simpa only [besselY1HarmonicTerm, Complex.ofReal_add] using
+    norm_factorial_normalized_term_le _ 2 (-(z / 2) ^ 2) n (n + 1) hH.1 hH.2
 
 /-- The order-one second-kind Bessel harmonic correction converges
 absolutely everywhere in the complex plane. -/

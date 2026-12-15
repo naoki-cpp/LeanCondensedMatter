@@ -87,9 +87,7 @@ theorem vectorMeasure_apply (P : POVM H M) (x : H) (s : Set M) (hs : MeasurableS
     ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
 theorem effect_univ (P : POVM H M) : P.effect Set.univ = ContinuousLinearMap.id ℂ H := by
-  apply ContinuousLinearMap.coe_injective
-  apply (ext_inner_map _ _).mp
-  intro x
+  refine ContinuousLinearMap.coe_injective ((ext_inner_map _ _).mp fun x => ?_)
   change inner ℂ (P.effect Set.univ x) x = inner ℂ x x
   rw [P.effect_diagonal x _ MeasurableSet.univ, measureReal_def, P.vectorMeasure_univ,
     ENNReal.toReal_ofReal (by positivity)]
@@ -103,12 +101,9 @@ def E (P : POVM H M) (m : M) : H →L[ℂ] H :=
 /-- The empty event has zero effect. -/
 @[simp]
 theorem effect_empty (P : POVM H M) : P.effect ∅ = 0 := by
-  apply ContinuousLinearMap.coe_injective
-  apply (inner_map_self_eq_zero _).mp
-  intro x
+  refine ContinuousLinearMap.coe_injective ((inner_map_self_eq_zero _).mp fun x => ?_)
   change inner ℂ (P.effect ∅ x) x = 0
-  rw [P.effect_diagonal x ∅ MeasurableSet.empty]
-  simp [measureReal_def]
+  simp [P.effect_diagonal x ∅ MeasurableSet.empty, measureReal_def]
 
 /-- Relabel outcomes by a measurable function. Nonmeasurable events have zero effect. -/
 def map {N : Type*} [MeasurableSpace N] (P : POVM H M)
@@ -134,16 +129,11 @@ theorem hasSum_inner_apply [Countable M] [MeasurableSingletonClass M] (P : POVM 
   let μ := P.vectorMeasure x
   have hu : (∑' m : M, μ {m}) = μ Set.univ := by
     simpa using μ.tsum_indicator_apply_singleton Set.univ MeasurableSet.univ
-  have hfin : (∑' m : M, μ {m}) ≠ ∞ := hu.trans_ne (measure_ne_top μ _)
-  have hr := ENNReal.hasSum_toReal hfin
-  have hm : μ Set.univ = ENNReal.ofReal (‖x‖ ^ 2) := P.vectorMeasure_univ x
-  rw [← ENNReal.tsum_toReal_eq (fun m => measure_ne_top μ {m}), hu,
-    hm, ENNReal.toReal_ofReal (by positivity)] at hr
+  have hr := ENNReal.hasSum_toReal (hu.trans_ne (measure_ne_top μ _))
+  rw [← ENNReal.tsum_toReal_eq (fun m => measure_ne_top μ {m}), hu] at hr
   have hc := Complex.hasSum_ofReal.mpr hr
-  have hnorm : Complex.ofReal (‖x‖ ^ 2) = inner ℂ x x := by
-    rw [← inner_self_eq_norm_sq (𝕜 := ℂ) x]
-    exact inner_self_ofReal_re x
-  rw [hnorm] at hc
+  change HasSum _ (Complex.ofReal ((P.vectorMeasure x).real Set.univ)) at hc
+  rw [← P.effect_diagonal x _ MeasurableSet.univ, P.effect_univ, ContinuousLinearMap.id_apply] at hc
   apply HasSum.congr_fun hc
   intro m
   change inner ℂ x (P.E m x) = Complex.ofReal ((P.vectorMeasure x).real {m})
@@ -155,27 +145,15 @@ theorem hasSum_inner_apply [Countable M] [MeasurableSingletonClass M] (P : POVM 
 theorem effect_eq_of_vectorMeasure_eq (P Q : POVM H M)
     (h : ∀ x, P.vectorMeasure x = Q.vectorMeasure x) (s : Set M) :
     P.effect s = Q.effect s := by
-  classical
   by_cases hs : MeasurableSet s
-  · apply ContinuousLinearMap.coe_injective
-    apply (ext_inner_map _ _).mp
-    intro x
+  · refine ContinuousLinearMap.coe_injective ((ext_inner_map _ _).mp fun x => ?_)
     change inner ℂ (P.effect s x) x = inner ℂ (Q.effect s x) x
     rw [P.effect_diagonal x s hs, Q.effect_diagonal x s hs, h x]
   · rw [P.effect_nonmeasurable s hs, Q.effect_nonmeasurable s hs]
 
 end POVM
 
-end
-
 /-! ## Projection-valued measures -/
-
-noncomputable section
-
-open ContinuousLinearMap
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable {M : Type*} [MeasurableSpace M]
 
 /-- A normalized projection-valued measure on an arbitrary measurable space. -/
 structure PVM (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]

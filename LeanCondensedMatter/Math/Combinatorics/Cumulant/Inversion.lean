@@ -55,11 +55,19 @@ theorem momentFromCumulant_cumulantFromMoment (m : Finset α → R)
     {S : Finset α} (hS : S ≠ ⊥) :
     momentFromCumulant (cumulantFromMoment m) S = m S := by
   refine eq_on_nonempty_of_weightedPartitionSum_eq
-    (fun _ π => mu R π ⊤) (fun _ _ => by rw [mu_self])
-    (momentFromCumulant (cumulantFromMoment m)) m ?_ hS
+    (fun _ π => mu R π ⊤) (momentFromCumulant (cumulantFromMoment m)) m
+    (fun _ _ _ => by rw [mu_self]; exact isRegular_one.left) ?_ hS
   intro T _ hT
   simpa only [cumulantFromMoment, ite_eq_right (show T ≠ ∅ from hT)] using
     (cumulantFromMoment_momentFromCumulant (cumulantFromMoment m) hT)
+
+/-- Refinement sums of cumulant products recover moment products. Only nonempty
+blocks occur, even for the empty partition, so no normalization of `m ∅` is needed. -/
+theorem sum_Iic_partitionProduct_cumulantFromMoment (m : Finset α → R)
+    {S : Finset α} (π : Finpartition S) :
+    (∑ ρ ∈ Finset.Iic π, partitionProduct (cumulantFromMoment m) ρ) = partitionProduct m π := by
+  rw [sum_Iic_partitionProduct_eq]
+  exact Finset.prod_congr rfl fun _ h => momentFromCumulant_cumulantFromMoment m (π.ne_bot h)
 
 /-- Möbius-weighted refinement sums factor into blockwise cumulants. -/
 theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
@@ -67,12 +75,8 @@ theorem sum_Iic_mu_partitionProduct_eq (m : Finset α → R)
     (∑ ρ ∈ Finset.Iic π, mu R ρ π * partitionProduct m ρ) =
       partitionProduct (cumulantFromMoment m) π := by
   classical
-  refine (moebius_inversion_bot (α := Finpartition S)
-    (partitionProduct (cumulantFromMoment m)) (partitionProduct m) ?_ π).symm
-  intro σ
-  rw [sum_Iic_partitionProduct_eq]
-  exact Finset.prod_congr rfl fun B hB =>
-    (momentFromCumulant_cumulantFromMoment m (σ.ne_bot hB)).symm
+  exact (moebius_inversion_bot (partitionProduct (cumulantFromMoment m)) (partitionProduct m)
+    (fun σ => (sum_Iic_partitionProduct_cumulantFromMoment m σ).symm) π).symm
 
 /-- The ordinary Möbius formula is the unit-weight specialization of the recursive inverse,
 including its zero value on empty support. -/
@@ -105,6 +109,14 @@ noncomputable def momentCumulantEquiv :
       rw [momentFromCumulant_empty, m.property]
     · exact momentFromCumulant_cumulantFromMoment m.val hS
 
+/-- A moment decomposition determines its classical cumulants on every support once the
+empty cumulant is fixed to zero. -/
+theorem cumulantFromMoment_eq_of_moment_eq {m κ : Finset α → R} (hκ : κ ∅ = 0)
+    (hm : ∀ S, m S = momentFromCumulant κ S) :
+    cumulantFromMoment m = κ := by
+  rw [funext hm]
+  exact congrArg Subtype.val (momentCumulantEquiv.symm_apply_apply ⟨κ, hκ⟩)
+
 end Finpartition
 
 namespace Combinatorics
@@ -117,14 +129,9 @@ variable {D : ConnectedDecomposition α} (W : MultiplicativeWeight D R)
 including zero on the empty set. -/
 theorem cumulantFromMoment_objectMoment_eq_connectedContribution
     {S : Finset α} :
-    Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S := by
-  by_cases hS : S = ∅
-  · subst S
-    simp
-  rw [show W.objectMoment = Finpartition.momentFromCumulant W.connectedContribution from
-    funext fun T => W.objectMoment_eq_momentFromCumulant T]
-  exact Finpartition.cumulantFromMoment_momentFromCumulant W.connectedContribution
-    (S := S) hS
+    Finpartition.cumulantFromMoment W.objectMoment S = W.connectedContribution S :=
+  congrFun (Finpartition.cumulantFromMoment_eq_of_moment_eq W.connectedContribution_empty
+    W.objectMoment_eq_momentFromCumulant) S
 
 end MultiplicativeWeight
 end Combinatorics

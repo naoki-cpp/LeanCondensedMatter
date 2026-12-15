@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Trace
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.Antiunitary
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
@@ -9,7 +9,7 @@ set_option linter.style.header false
 # Antiunitary conjugation of bounded operators
 
 The induced conjugation on bounded operators preserves multiplication and exponentiation,
-is conjugate-linear, and conjugates the ordinary finite-dimensional trace.
+is conjugate-linear, and conjugates traces of trace-class pairs.
 -/
 
 noncomputable section
@@ -48,33 +48,34 @@ theorem conjugateOperator_exp [CompleteSpace H]
 
 open ContinuousLinearMap
 
-variable [FiniteDimensional ℂ H]
-
-/-- The ordinary finite-dimensional trace is conjugated by the induced
-operator action of any antiunitary on the Hilbert space. -/
-theorem conjugateOperator_trace (A : H →L[ℂ] H) :
-    finiteDimensionalOperatorTrace (Θ.conjugateOperator A) =
-      star (finiteDimensionalOperatorTrace A) := by
+/-- Antiunitary conjugation complex-conjugates the trace whenever both operators are
+trace class. The basis of the second diagonal sum is the image of the first. -/
+theorem conjugateOperator_trace [CompleteSpace H] {A B : H →L[ℂ] H}
+    (hA : IsTraceClass A) (hB : IsTraceClass B) (h : Θ.conjugateOperator A = B) :
+    hB.trace = star hA.trace := by
   classical
-  let b := stdOrthonormalBasis ℂ H
+  subst B
+  obtain ⟨w, b, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
   have horth : Orthonormal ℂ (fun i => Θ (b i)) := by
-    apply (orthonormal_iff_ite).2
+    rw [orthonormal_iff_ite]
     intro i j
-    rw [Θ.inner_map_star, (orthonormal_iff_ite).1 b.orthonormal i j]
+    rw [SemilinearIsometryClass.inner_map_map_eq_star Θ, (orthonormal_iff_ite).1 b.orthonormal i j]
     split_ifs <;> simp
-  have hsp : ⊤ ≤ Submodule.span ℂ (Set.range (fun i => Θ (b i))) := by
-    rw [horth.linearIndependent.span_eq_top_of_card_eq_finrank' (by simp)]
-  let b' := OrthonormalBasis.mk horth hsp
-  rw [finiteDimensionalOperatorTrace_apply, finiteDimensionalOperatorTrace_apply,
-    LinearMap.trace_eq_sum_inner _ b', LinearMap.trace_eq_sum_inner _ b, star_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [show b' i = Θ (b i) from congrFun (OrthonormalBasis.coe_mk horth hsp) i]
-  change inner ℂ (Θ (b i))
-      (Θ (A (Θ.symm (Θ (b i))))) =
-    (starRingEnd ℂ) (inner ℂ (b i) (A (b i)))
-  rw [Θ.symm_apply_apply]
-  exact Θ.inner_map_star (b i) (A (b i))
+  have hsp : (Submodule.span ℂ (Set.range (fun i => Θ (b i)))).orthogonal = ⊥ := by
+    refine eq_bot_iff.mpr ?_
+    intro x hx
+    obtain ⟨y, rfl⟩ := Θ.surjective x
+    have hy : y = 0 := by
+      apply b.repr.injective
+      refine lp.ext (funext fun i => ?_)
+      have hi := hx (Θ (b i)) (Submodule.subset_span ⟨i, rfl⟩)
+      rw [SemilinearIsometryClass.inner_map_map_eq_star Θ] at hi
+      simpa [HilbertBasis.repr_apply_apply] using (star_eq_zero.mp hi)
+    simp [hy]
+  refine (hB.hasSum_trace (HilbertBasis.mkOfOrthogonalEqBot horth hsp)).unique ?_
+  simpa only [HilbertBasis.coe_mkOfOrthogonalEqBot, show ∀ x, Θ.conjugateOperator A (Θ x) =
+      Θ (A x) from fun x => congrArg (Θ ∘ A) (Θ.symm_apply_apply x),
+    SemilinearIsometryClass.inner_map_map_eq_star Θ] using (hA.hasSum_trace b).star
 
 end LinearIsometryEquiv
 

@@ -7,7 +7,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Normed.MulAction
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -40,27 +40,13 @@ theorem eq_exp_smul_initial_of_hasDerivAt {𝕜 E : Type*} [RCLike 𝕜]
     [IsScalarTower ℝ 𝕜 E] (c : 𝕜) (f : ℝ → E)
     (hf : ∀ t, HasDerivAt f (c • f t) t) (t : ℝ) :
     f t = NormedSpace.exp (t • c) • f 0 := by
-  let g (s : ℝ) := NormedSpace.exp (s • (-c)) • f s
-  have hg (s : ℝ) : HasDerivAt g 0 s := by
-    have hp : HasDerivAt (fun r : ℝ => NormedSpace.exp (r • (-c)))
-        ((-c) * NormedSpace.exp (s • (-c))) s :=
-      hasDerivAt_exp_smul_const' (-c) s
-    have h := hp.smul (hf s)
-    have hz : NormedSpace.exp (s • (-c)) • (c • f s) +
-        ((-c) * NormedSpace.exp (s • (-c))) • f s = 0 := by
-      rw [smul_smul, ← add_smul]
-      have hscalar : NormedSpace.exp (s • (-c)) * c +
-          (-c) * NormedSpace.exp (s • (-c)) = 0 := by ring
-      rw [hscalar, zero_smul]
-    exact h.congr_deriv hz
-  have hconst := is_const_of_deriv_eq_zero
-    (fun s => (hg s).differentiableAt) (fun s => (hg s).deriv) t 0
-  have heq : NormedSpace.exp (-(t • c)) • f t = f 0 := by
-    simpa only [g, smul_neg, zero_smul, neg_zero, NormedSpace.exp_zero, one_smul] using hconst
-  let +nondep : NormedAlgebra ℚ 𝕜 := .restrictScalars ℚ ℝ 𝕜
-  have hunit : NormedSpace.exp (t • c) * NormedSpace.exp (-(t • c)) = 1 := by
-    rw [← NormedSpace.exp_add, add_neg_cancel, NormedSpace.exp_zero]
-  rw [← heq, smul_smul, hunit, one_smul]
+  have heq : f = fun s : ℝ => exp (s • c) • f 0 := by
+    refine ODE_solution_unique_univ (v := fun _ x => c • x) (s := fun _ => Set.univ)
+      (t₀ := 0) (fun _ => (lipschitzWith_smul c).lipschitzOnWith)
+      (fun s => ⟨hf s, Set.mem_univ _⟩) (fun s => ⟨?_, Set.mem_univ _⟩) ?_
+    · simpa only [smul_smul] using (hasDerivAt_exp_smul_const' c s).smul_const (f 0)
+    · simp
+  exact congrFun heq t
 
 /-- The integrated interaction-picture equation for a bounded linear generator.
 Only the transformed source must be integrable on the selected interval. -/
@@ -168,19 +154,14 @@ theorem exp_complex_smul_of_mul_cube_eq_neg {A : Type*} [NormedRing A]
       G * ((1 + (Real.sin s : ℂ) • G) + (1 - (Real.cos s : ℂ)) • (G * G))
     rw [mul_add, mul_add, mul_one, mul_smul_comm, mul_smul_comm, hG, smul_neg]
     module
-  let L := ContinuousLinearMap.mul ℝ A G
-  have hU' (s : ℝ) : HasDerivAt U (L (U s) + 0) s := by
-    simpa only [L, ContinuousLinearMap.mul_apply', add_zero] using hU s
-  have h := (hasDerivAt_apply_add_iff_exp_add_integral L (1 : A) U
-    (fun _ => 0) 0 continuous_const).mp ⟨by simp [U], hU'⟩ t
-  have hExp (s : ℝ) : HasDerivAt (fun r : ℝ => exp (r • G))
-      (L (exp (s • G)) + 0) s := by
-    simpa only [L, ContinuousLinearMap.mul_apply', add_zero] using
-      (hasDerivAt_exp_smul_const' G s)
-  have he := (hasDerivAt_apply_add_iff_exp_add_integral L (1 : A)
-    (fun s : ℝ => exp (s • G)) (fun _ => 0) 0 continuous_const).mp
-    ⟨by simp, hExp⟩ t
-  simpa [U, Complex.coe_smul] using he.trans h.symm
+  have heq : (fun s : ℝ => exp (s • G)) = U := by
+    apply ODE_solution_unique_univ (v := fun _ x => G * x)
+      (s := fun _ => Set.univ) (t₀ := 0)
+      (fun _ => (ContinuousLinearMap.mul ℝ A G).lipschitzWith.lipschitzOnWith)
+    · exact fun s => ⟨hasDerivAt_exp_smul_const' G s, Set.mem_univ _⟩
+    · exact fun s => ⟨hU s, Set.mem_univ _⟩
+    · simp [U]
+  simpa [U, Complex.coe_smul] using congrFun heq t
 
 
 section Laplace
@@ -300,15 +281,13 @@ theorem energy_tendsto_zero_of_firstOrderSystem
     · dsimp [E, H]
       field_simp [hrne]
       ring
-  have hinterior (r : ℝ) (hr : r ∈ interior (Set.Ici (2 : ℝ))) : 2 ≤ r :=
-    le_of_lt (by simpa only [interior_Ici, Set.mem_Ioi] using hr)
   have hanti : AntitoneOn H (Set.Ici (2 : ℝ)) := by
     apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici (2 : ℝ))
       (f' := fun r => -(x r ^ 2 / (2 * r ^ 2)))
     · intro r hr
       exact (hH_hasDerivAt r hr).continuousAt.continuousWithinAt
     · intro r hr
-      exact (hH_hasDerivAt r (hinterior r hr)).hasDerivWithinAt
+      exact (hH_hasDerivAt r (interior_subset hr)).hasDerivWithinAt
     · intro r _
       exact neg_nonpos.mpr (div_nonneg (sq_nonneg _) (by positivity))
   have hbound (r : ℝ) (hr : 2 ≤ r) : E r ≤ 2 * H 2 / r := by
@@ -323,13 +302,9 @@ theorem energy_tendsto_zero_of_firstOrderSystem
       dsimp only [H]
       nlinarith [hxy, hmul, hterm]
     apply (le_div_iff₀ (by linarith : 0 < r)).2
-    calc
-      E r * r = r * E r := mul_comm _ _
-      _ ≤ 2 * H r := hlower
-      _ ≤ 2 * H 2 := by
-        have h := hanti (show (2 : ℝ) ∈ Set.Ici 2 by norm_num)
-          (Set.mem_Ici.mpr hr) hr
-        linarith
+    rw [mul_comm]
+    exact hlower.trans (mul_le_mul_of_nonneg_left
+      (hanti Set.self_mem_Ici hr hr) (by norm_num))
   have hlim : Filter.Tendsto (fun r : ℝ => 2 * H 2 / r)
       Filter.atTop (nhds 0) := by
     simpa only [id_eq] using

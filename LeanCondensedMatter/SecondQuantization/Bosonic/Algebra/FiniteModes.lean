@@ -28,33 +28,24 @@ def createVector : EuclideanSpace ℂ Mode →ₗ[ℂ] Module.End ℂ (FockSpace
   map_smul' c v := by simp [Finset.smul_sum, smul_smul]
 
 /-- Annihilation in a one-particle vector, conjugate-linear in that vector. -/
-def annihilateVector (v : EuclideanSpace ℂ Mode) : Module.End ℂ (FockSpace Mode) :=
-  ∑ i, star (v i) • annihilate i
+def annihilateVector : EuclideanSpace ℂ Mode →ₗ⋆[ℂ] Module.End ℂ (FockSpace Mode) where
+  toFun v := ∑ i, star (v i) • annihilate i
+  map_add' v w := by simp [add_smul, Finset.sum_add_distrib]
+  map_smul' c v := by simp [Finset.smul_sum, smul_smul]
 
 theorem comm_annihilateVector_createVector (v w : EuclideanSpace ℂ Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (annihilateVector v) (createVector w) =
       inner ℂ v w • LinearMap.id := by
-  classical
-  change ScalarExchange.qCommutator (1 : ℂ)
-    (∑ i, star (v i) • annihilate i) (∑ j, w j • create j) = _
-  simp_rw [LinearMap.map_sum₂, map_sum]
-  simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_annihilate_create]
-  simp [PiLp.inner_apply, RCLike.inner_apply, mul_comm, Finset.sum_smul]
+  simp [annihilateVector, createVector, smul_smul, comm_annihilate_create,
+    PiLp.inner_apply, RCLike.inner_apply, Finset.sum_smul]
 
 theorem comm_createVector_createVector (v w : EuclideanSpace ℂ Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (createVector v) (createVector w) = 0 := by
-  change ScalarExchange.qCommutator (1 : ℂ)
-    (∑ i, v i • create i) (∑ j, w j • create j) = 0
-  simp_rw [LinearMap.map_sum₂, map_sum]
-  simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_create_create]
-  simp
+  simp [createVector, comm_create_create]
 
 theorem comm_annihilateVector_annihilateVector (v w : EuclideanSpace ℂ Mode) :
     ScalarExchange.qCommutator (1 : ℂ) (annihilateVector v) (annihilateVector w) = 0 := by
-  rw [annihilateVector, annihilateVector]
-  simp_rw [LinearMap.map_sum₂, map_sum]
-  simp_rw [LinearMap.map_smul₂, map_smul, smul_smul, comm_annihilate_annihilate]
-  simp
+  simp [annihilateVector, comm_annihilate_annihilate]
 
 /-- Additive second quantization `dΓ(T) = ∑ᵢⱼ Tᵢⱼ aᵢ† aⱼ` on algebraic Fock space.
 This is not the multiplicative lift `Γ(T)` acting by tensor powers. -/
@@ -88,24 +79,9 @@ theorem dGamma_rankOne (v w : EuclideanSpace ℂ Mode) :
     simp [EuclideanSpace.inner_single_right, mul_comm]
   change (∑ i, ∑ j,
     ((InnerProductSpace.rankOne ℂ v w).toLinearMap (EuclideanSpace.single j 1) i) •
-      (create i).comp (annihilate j)) =
-    (∑ i, v i • create i).comp (∑ j, star (w j) • annihilate j)
-  simp_rw [hc]
-  apply LinearMap.ext
-  intro ψ
-  apply Finsupp.ext
-  intro n
-  suffices h :
-      (∑ i, ∑ j, (v i * star (w j)) * ((create i) ((annihilate j) ψ)) n) =
-        ∑ j, ∑ i, star (w j) * (v i * ((create i) ((annihilate j) ψ)) n) by
-    simpa [LinearMap.sum_apply, LinearMap.comp_apply, map_sum, map_smul,
-      Finset.sum_apply, Finset.mul_sum] using h
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
+      (create i * annihilate j)) =
+    (∑ i, v i • create i) * (∑ j, star (w j) • annihilate j)
+  simp_rw [hc, Finset.sum_mul, Finset.mul_sum, smul_mul_assoc, mul_smul_comm, smul_smul]
 
 /-- Every finite orthonormal basis gives the same number-conserving quadratic operator. -/
 theorem dGamma_eq_sum_of_basis {ι : Type*} [Fintype ι]
@@ -120,6 +96,23 @@ theorem dGamma_eq_sum_of_basis {ι : Type*} [Fintype ι]
     simpa [map_sum, map_smul, LinearMap.sum_apply] using h.symm
   conv_lhs => rw [hT, map_sum]
   simp_rw [dGamma_rankOne]
+
+/-- On algebraic Fock space the commutator with an additive lift acts on the
+created vector (Dereziński, arXiv:math-ph/0511030, §5.7, Theorem 18(4)). -/
+theorem comm_dGamma_createVector (T : Module.End ℂ (EuclideanSpace ℂ Mode))
+    (v : EuclideanSpace ℂ Mode) :
+    ScalarExchange.qCommutator (1 : ℂ) (dGamma T) (createVector v) = createVector (T v) := by
+  let b := EuclideanSpace.basisFun Mode ℂ
+  have h := congrArg (fun x => createVector (T x)) (b.sum_repr' v)
+  simp only [map_sum, map_smul] at h
+  rw [dGamma_eq_sum_of_basis b, ScalarExchange.qCommutator_eq, one_smul,
+    Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib, ← h]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hmix := comm_annihilateVector_createVector (b i) v
+  have hcre := comm_createVector_createVector (T (b i)) v
+  simp only [ScalarExchange.qCommutator_eq, one_smul, sub_eq_zero] at hmix hcre
+  rw [mul_assoc, sub_eq_iff_eq_add.mp hmix, mul_add, ← mul_assoc, hcre, mul_assoc,
+    add_sub_cancel_right, mul_smul_comm, Module.End.mul_eq_comp, LinearMap.comp_id]
 
 /-- The additive lift of the identity counts particles on every occupation basis state. -/
 theorem dGamma_one_basisState (n : Occupation Mode) :

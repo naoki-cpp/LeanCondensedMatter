@@ -24,8 +24,6 @@ theorem normalizedTsumTrace_comp_eq_div_of_qCommutator
       Complex.exp ((q * (-β) : ℝ) : ℂ) • C₁)
     (hcomm : ScalarExchange.qCommutator ζ C₁ C₂ =
       c • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
-    (hpartition : Summable (fun n =>
-      matrixCoeff (diagonalEvolution energy (-β)) n n))
     (hrotate : Summable (Function.uncurry (fun n k =>
       matrixCoeff (diagonalEvolution energy (-β) * C₂) n k * matrixCoeff C₁ k n)))
     (hZ : Finsupp.tsumTrace (diagonalEvolution energy (-β)) ≠ 0)
@@ -36,11 +34,8 @@ theorem normalizedTsumTrace_comp_eq_div_of_qCommutator
   have hsingle : ScalarExchange.peelSum Prod.fst Prod.snd ζ [(C₂, c)] =
       c • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) := by
     simp [ScalarExchange.peelSum]
-  have hpeel := hpartition.mul_left c
   have h := tsumTrace_diagonalEvolution_comp_peel energy β q ζ C₁ [(C₂, c)] hC₁
     (by simpa using hcomm)
-    (by simpa only [hsingle, mul_smul_comm,
-      mul_one, ← matrixCoeffLinear_apply, map_smul, smul_eq_mul] using hpeel)
     (by simpa only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
       using hrotate)
   simp only [List.length_cons, List.length_nil, List.map_cons, List.map_nil,

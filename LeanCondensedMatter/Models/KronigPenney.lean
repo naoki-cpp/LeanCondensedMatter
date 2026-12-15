@@ -5,10 +5,10 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -20,7 +20,9 @@ set_option linter.style.header false
 This module fixes one finite one-dimensional square-potential benchmark. One cell has a well of
 width `wellWidth` at zero potential followed by a barrier of width `barrierWidth` and height
 `barrierHeight`; their sum is the lattice period. Energies are restricted to a finite closed
-interval lying strictly above the barrier, so both local wave numbers are real.
+interval lying strictly above the barrier, so both local wave numbers are real and positive.
+See [Marsiglio and Pavelich](https://doi.org/10.1038/s41598-017-17223-2), Eq. (1) and the
+above-barrier substitution `κ₂ → i k₂` immediately below it.
 
 Transfer matrices act on the column state `(ψ, ∂ₓψ)` from left to right. With the cell starting at
 the well, the one-cell matrix is therefore `M_barrier * M_well`. The discriminant is explicitly
@@ -104,59 +106,45 @@ def wellWaveNumber (params : Parameters) (energy : ℝ) : ℝ :=
 def barrierWaveNumber (params : Parameters) (energy : ℝ) : ℝ :=
   waveNumber params (barrierPotential params) energy
 
-private theorem waveNumber_pos
-    (params : Parameters) (potential energy : ℝ)
-    (hmass : 0 < params.particleMass) (hhbar : 0 < params.hbar)
-    (henergy : potential < energy) :
+/-- All constant potentials up to the barrier admit propagating modes in the regular window. -/
+theorem waveNumber_pos_of_le_barrier
+    (params : Parameters) (hregular : params.IsRegular) {energy : ℝ}
+    (henergy : inEnergyDomain params energy) {potential : ℝ}
+    (hpotential : potential ≤ params.barrierHeight) :
     0 < waveNumber params potential energy := by
-  unfold waveNumber
-  exact div_pos
-    (Real.sqrt_pos.2
-      (mul_pos (mul_pos (by norm_num) hmass) (sub_pos.mpr henergy)))
-    hhbar
+  have h := hpotential.trans_lt (hregular.barrier_below_energyMin.trans_le henergy.1)
+  exact div_pos (Real.sqrt_pos.2
+    (mul_pos (mul_pos (by norm_num) hregular.particleMass_pos) (sub_pos.mpr h)))
+    hregular.hbar_pos
 
-/-- The well wave number is nonzero throughout the regular finite energy domain. -/
-theorem wellWaveNumber_ne_zero
-    (params : Parameters) (hregular : params.IsRegular) {energy : ℝ}
-    (henergy : inEnergyDomain params energy) :
-    wellWaveNumber params energy ≠ 0 := by
-  have hbarrier_lt_energy : params.barrierHeight < energy :=
-    lt_of_lt_of_le hregular.barrier_below_energyMin henergy.1
-  have hzero_lt_energy : 0 < energy :=
-    lt_of_le_of_lt hregular.barrierHeight_nonneg hbarrier_lt_energy
-  exact ne_of_gt
-    (by
-      simpa [wellWaveNumber, wellPotential] using
-        waveNumber_pos params 0 energy hregular.particleMass_pos hregular.hbar_pos
-          hzero_lt_energy)
-
-/-- The barrier wave number is nonzero throughout the regular finite energy domain. -/
-theorem barrierWaveNumber_ne_zero
-    (params : Parameters) (hregular : params.IsRegular) {energy : ℝ}
-    (henergy : inEnergyDomain params energy) :
-    barrierWaveNumber params energy ≠ 0 := by
-  have hbarrier_lt_energy : params.barrierHeight < energy :=
-    lt_of_lt_of_le hregular.barrier_below_energyMin henergy.1
-  exact ne_of_gt
-    (by
-      simpa [barrierWaveNumber, barrierPotential] using
-        waveNumber_pos params params.barrierHeight energy hregular.particleMass_pos
-          hregular.hbar_pos hbarrier_lt_energy)
-
-/-- Transfer matrix through a constant-potential region of width `width` with nonzero real wave
-number `q`, acting on `(ψ, ∂ₓψ)`. The totalized formula is defined for every `q`; determinant
-statements below state the required nonzero hypothesis explicitly. -/
+/-- Left-to-right propagation of `(ψ, ∂ₓψ)` through a constant region with real wave number `q`.
+Inverting the right-to-left map in [Torres del Castillo and Rubalcava García](https://arxiv.org/abs/0706.1036),
+Eqs. (12)–(13), gives `+width` in the upper right at threshold, where the solution is linear. -/
 def regionTransfer (q width : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![Real.cos (q * width), Real.sin (q * width) / q;
+  !![Real.cos (q * width), width * Real.sinc (q * width);
     -(q * Real.sin (q * width)), Real.cos (q * width)]
 
-/-- A constant-region transfer matrix is unimodular whenever its wave number is nonzero. -/
-theorem regionTransfer_det (q width : ℝ) (hq : q ≠ 0) :
-    (regionTransfer q width).det = 1 := by
-  rw [Matrix.det_fin_two]
+/-- At threshold the derivative is constant, so the wave function advances linearly. -/
+theorem regionTransfer_zero (width : ℝ) :
+    regionTransfer 0 width = !![1, width; 0, 1] := by
   simp [regionTransfer]
+
+private theorem mul_sinc_eq_sin_div {q : ℝ} (hq : q ≠ 0) (width : ℝ) :
+    width * Real.sinc (q * width) = Real.sin (q * width) / q := by
+  by_cases hw : width = 0
+  · simp [hw]
+  rw [Real.sinc_of_ne_zero (mul_ne_zero hq hw)]
+  field_simp
+
+/-- Constant-region propagation is unimodular, including at threshold. -/
+theorem regionTransfer_det (q width : ℝ) :
+    (regionTransfer q width).det = 1 := by
+  by_cases hq : q = 0
+  · simp [hq, regionTransfer_zero, Matrix.det_fin_two]
+  rw [Matrix.det_fin_two]
+  simp [regionTransfer, mul_sinc_eq_sin_div hq]
   field_simp [hq]
-  nlinarith [Real.sin_sq_add_cos_sq (q * width)]
+  exact Real.cos_sq_add_sin_sq _
 
 /-- Transfer through the well part of one cell. -/
 def wellTransfer (params : Parameters) (energy : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -170,26 +158,11 @@ def barrierTransfer (params : Parameters) (energy : ℝ) : Matrix (Fin 2) (Fin 2
 def oneCellTransfer (params : Parameters) (energy : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   barrierTransfer params energy * wellTransfer params energy
 
-/-- The one-cell transfer matrix is unimodular when both local wave numbers are nonzero. -/
-theorem oneCellTransfer_det
-    (params : Parameters) (energy : ℝ)
-    (hwell : wellWaveNumber params energy ≠ 0)
-    (hbarrier : barrierWaveNumber params energy ≠ 0) :
+/-- Unimodularity is algebraic. Real wave numbers do not model evanescent waves below a barrier. -/
+theorem oneCellTransfer_det (params : Parameters) (energy : ℝ) :
     (oneCellTransfer params energy).det = 1 := by
-  rw [oneCellTransfer, Matrix.det_mul]
-  rw [barrierTransfer, wellTransfer]
-  rw [regionTransfer_det _ _ hbarrier, regionTransfer_det _ _ hwell]
-  norm_num
-
-/-- In the regular finite energy domain, one-cell unimodularity follows from the parameter
-assumptions. -/
-theorem oneCellTransfer_det_of_mem
-    (params : Parameters) (hregular : params.IsRegular) {energy : ℝ}
-    (henergy : inEnergyDomain params energy) :
-    (oneCellTransfer params energy).det = 1 :=
-  oneCellTransfer_det params energy
-    (wellWaveNumber_ne_zero params hregular henergy)
-    (barrierWaveNumber_ne_zero params hregular henergy)
+  rw [oneCellTransfer, Matrix.det_mul, barrierTransfer, wellTransfer,
+    regionTransfer_det, regionTransfer_det, one_mul]
 
 /-- Kronig–Penney discriminant with the normalization exposed explicitly as
 `Δ(E) = tr M(E) / 2`. -/
@@ -205,27 +178,23 @@ theorem discriminant_eq_closedForm
     discriminant params energy =
       Real.cos (barrierWaveNumber params energy * params.barrierWidth) *
           Real.cos (wellWaveNumber params energy * params.wellWidth) -
-        ((barrierWaveNumber params energy / wellWaveNumber params energy +
-              wellWaveNumber params energy / barrierWaveNumber params energy) / 2) *
+        ((wellWaveNumber params energy ^ 2 + barrierWaveNumber params energy ^ 2) /
+          (2 * wellWaveNumber params energy * barrierWaveNumber params energy)) *
           Real.sin (barrierWaveNumber params energy * params.barrierWidth) *
           Real.sin (wellWaveNumber params energy * params.wellWidth) := by
-  have _hwell := wellWaveNumber_ne_zero params hregular henergy
-  have _hbarrier := barrierWaveNumber_ne_zero params hregular henergy
+  have hw : wellWaveNumber params energy ≠ 0 :=
+    (waveNumber_pos_of_le_barrier params hregular henergy hregular.barrierHeight_nonneg).ne'
+  have hb : barrierWaveNumber params energy ≠ 0 :=
+    (waveNumber_pos_of_le_barrier params hregular henergy le_rfl).ne'
   simp [discriminant, oneCellTransfer, barrierTransfer, wellTransfer, regionTransfer,
-    Matrix.trace_fin_two]
+    Matrix.trace_fin_two, mul_sinc_eq_sin_div hw, mul_sinc_eq_sin_div hb]
+  field_simp [hw, hb]
   ring
 
 /-- Bloch phase across one real-space period, using the canonical `Crystal.blochPhase`
 normalization and orientation. -/
 def cellBlochPhase (params : Parameters) (k : ℝ) : ℂ :=
   blochPhase k params.period
-
-/-- The model-local one-cell phase/cosine bridge inherited from `Crystal.blochPhase`. -/
-theorem cellBlochPhase_add_inv_eq_two_cos (params : Parameters) (k : ℝ) :
-    cellBlochPhase params k + (cellBlochPhase params k)⁻¹ =
-      ((2 * Real.cos (k * params.period) : ℝ) : ℂ) := by
-  simpa [cellBlochPhase, mul_comm] using
-    (blochPhase_add_inv_eq_two_cos k params.period)
 
 /-- Reciprocal-lattice shifts preserve the one-cell Bloch phase whenever the model period is a
 translation in the ambient real-space lattice. This is the bridge from the model coordinate to the
@@ -251,9 +220,9 @@ theorem BlochCondition.phase_form
     {params : Parameters} {energy k : ℝ} (h : BlochCondition params energy k) :
     (((2 * discriminant params energy : ℝ) : ℂ) =
       cellBlochPhase params k + (cellBlochPhase params k)⁻¹) := by
-  rw [cellBlochPhase_add_inv_eq_two_cos]
-  norm_cast
   rw [h]
+  simpa [cellBlochPhase, mul_comm] using
+    (blochPhase_add_inv_eq_two_cos k params.period).symm
 
 /-- An energy in the finite model lies in an allowed band exactly when the normalized
 discriminant has absolute value at most one. -/
@@ -261,32 +230,23 @@ def AllowedBandEnergy (params : Parameters) (energy : ℝ) : Prop :=
   inEnergyDomain params energy ∧ |discriminant params energy| ≤ 1
 
 /-- For positive lattice period, the discriminant criterion is exactly existence of a Bloch
-coordinate in the chosen first-Brillouin representative. -/
+coordinate in the chosen first-Brillouin representative. The arccos witness has `0 ≤ kℓ ≤ π`,
+so it also respects the half-open zone in [Marsiglio and Pavelich](https://arxiv.org/abs/1706.09437),
+Eq. (13), despite our closed interval. -/
 theorem allowedBandEnergy_iff_exists_bloch
     (params : Parameters) (hperiod : 0 < params.period) {energy : ℝ} :
     AllowedBandEnergy params energy ↔
       inEnergyDomain params energy ∧
         ∃ k, inBlochDomain params k ∧ BlochCondition params energy k := by
-  constructor
-  · rintro ⟨henergy, hallowed⟩
-    obtain ⟨hlower, hupper⟩ := abs_le.mp hallowed
-    let k := Real.arccos (discriminant params energy) / params.period
-    refine ⟨henergy, k, ?_, ?_⟩
-    · constructor
-      · have hk_nonneg : 0 ≤ k := by
-          exact div_nonneg (Real.arccos_nonneg _) hperiod.le
-        have hleft_nonpos : -Real.pi / params.period ≤ 0 := by
-          exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr Real.pi_pos.le)
-            hperiod.le
-        exact hleft_nonpos.trans hk_nonneg
-      · exact div_le_div_of_nonneg_right (Real.arccos_le_pi _) hperiod.le
-    · unfold BlochCondition k
-      have hperiod_ne : params.period ≠ 0 := ne_of_gt hperiod
-      rw [div_mul_cancel₀ _ hperiod_ne]
-      exact (Real.cos_arccos hlower hupper).symm
-  · rintro ⟨henergy, k, _hk, hbloch⟩
-    refine ⟨henergy, ?_⟩
-    rw [hbloch]
+  refine and_congr_right fun _ => ⟨fun h => ?_, ?_⟩
+  · obtain ⟨hlower, hupper⟩ := abs_le.mp h
+    refine ⟨Real.arccos (discriminant params energy) / params.period, ⟨?_, ?_⟩, ?_⟩
+    · exact div_le_div_of_nonneg_right
+        ((neg_nonpos.mpr Real.pi_pos.le).trans (Real.arccos_nonneg _)) hperiod.le
+    · exact div_le_div_of_nonneg_right (Real.arccos_le_pi _) hperiod.le
+    · rw [BlochCondition, div_mul_cancel₀ _ hperiod.ne', Real.cos_arccos hlower hupper]
+  · rintro ⟨k, _, hk⟩
+    rw [hk]
     exact Real.abs_cos_le_one _
 
 /-- An energy in the finite model lies in a forbidden gap exactly when the normalized
@@ -363,36 +323,14 @@ private theorem BandEdgeData.composite_second_derivative
     HasDerivAt
       (fun k => deriv (fun q => discriminant params (edge.branchEnergy q)) k)
       (edge.discriminantSlope * edge.curvature) edge.blochCoordinate := by
-  have hderiv_comp :
-      (fun k => deriv (fun q => discriminant params (edge.branchEnergy q)) k) =ᶠ[
-        𝓝 edge.blochCoordinate]
-        ((fun k => deriv (discriminant params) (edge.branchEnergy k)) *
-          fun k => deriv edge.branchEnergy k) := by
-    filter_upwards [edge.branchDifferentiable, edge.discriminantDifferentiable] with k hbranch hdisc
-    simpa [Function.comp_def] using
-      (deriv_comp k hdisc hbranch)
   have hdiscSecond := edge.discriminantDerivativeDifferentiable.hasDerivAt
   rw [← edge.energy_eq] at hdiscSecond
-  have hleft :
-      HasDerivAt
-        (fun k => deriv (discriminant params) (edge.branchEnergy k)) 0
-        edge.blochCoordinate := by
-    simpa [Function.comp_def] using
-      hdiscSecond.comp edge.blochCoordinate edge.stationary
-  have hbranchDeriv : deriv edge.branchEnergy edge.blochCoordinate = 0 :=
-    edge.stationary.deriv
-  have hdiscDeriv :
-      deriv (discriminant params) (edge.branchEnergy edge.blochCoordinate) =
-        edge.discriminantSlope := by
-    rw [edge.energy_eq]
-    exact edge.discriminantDerivative.deriv
-  have hproduct :
-      HasDerivAt
-        ((fun k => deriv (discriminant params) (edge.branchEnergy k)) *
-          fun k => deriv edge.branchEnergy k)
-        (edge.discriminantSlope * edge.curvature) edge.blochCoordinate := by
-    simpa [hbranchDeriv, hdiscDeriv] using hleft.mul edge.secondDerivative
-  exact hproduct.congr_of_eventuallyEq hderiv_comp
+  have hproduct := (hdiscSecond.comp edge.blochCoordinate edge.stationary).mul edge.secondDerivative
+  simp only [Function.comp_apply, mul_zero, zero_mul, zero_add, edge.energy_eq,
+    edge.discriminantDerivative.deriv] at hproduct
+  apply hproduct.congr_of_eventuallyEq
+  filter_upwards [edge.branchDifferentiable, edge.discriminantDifferentiable] with k hbranch hdisc
+  exact deriv_comp k hdisc hbranch
 
 private theorem cosine_second_derivative (period k : ℝ) :
     HasDerivAt

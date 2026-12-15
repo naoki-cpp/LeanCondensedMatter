@@ -35,16 +35,12 @@ def zeroTemperatureOccupation (fermiEnergy energy : ℝ) : ℝ :=
 /-- Unit occupation is equivalent to lying strictly below the Fermi energy. -/
 @[simp] theorem zeroTemperatureOccupation_eq_one_iff (fermiEnergy energy : ℝ) :
     zeroTemperatureOccupation fermiEnergy energy = 1 ↔ energy < fermiEnergy := by
-  by_cases h : energy < fermiEnergy <;> simp [zeroTemperatureOccupation, h]
+  simp [zeroTemperatureOccupation]
 
 /-- Zero occupation is equivalent to lying at or above the Fermi energy. -/
 @[simp] theorem zeroTemperatureOccupation_eq_zero_iff (fermiEnergy energy : ℝ) :
     zeroTemperatureOccupation fermiEnergy energy = 0 ↔ fermiEnergy ≤ energy := by
-  by_cases h : energy < fermiEnergy
-  · have hnot : ¬ fermiEnergy ≤ energy := not_le_of_gt h
-    simp [zeroTemperatureOccupation, h, hnot]
-  · have hle : fermiEnergy ≤ energy := le_of_not_gt h
-    simp [zeroTemperatureOccupation, h, hle]
+  simp [zeroTemperatureOccupation]
 
 /-- The complex norm of the zero-temperature occupation is at most one. -/
 theorem norm_zeroTemperatureOccupation_complex_le_one
@@ -103,12 +99,9 @@ theorem fermiSurface_inter_eq_singleton_of_injOn
     fermiSurface energy fermiEnergy band ∩ s = {kF} := by
   ext k
   simp only [Set.mem_inter_iff, mem_fermiSurface_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨h, hk⟩
-    exact hinj hk hkF (h.trans hF.symm)
-  · intro h
-    subst k
-    exact ⟨hF, hkF⟩
+  rw [← hF]
+  exact (and_congr_left fun hk => hinj.eq_iff hk hkF).trans
+    (and_iff_left_of_imp fun h => h.symm ▸ hkF)
 
 /-- On an ordered region with strictly increasing dispersion, the occupied region
 is the lower interval cut off at any known Fermi-level state. -/
@@ -120,11 +113,8 @@ theorem occupiedRegion_inter_eq_Iio_inter_of_strictMonoOn
     occupiedRegion energy fermiEnergy band ∩ s = Set.Iio kF ∩ s := by
   ext k
   simp only [Set.mem_inter_iff, mem_occupiedRegion_iff, Set.mem_Iio]
-  constructor
-  · rintro ⟨h, hk⟩
-    exact ⟨(hmono.lt_iff_lt hk hkF).1 (h.trans_eq hF.symm), hk⟩
-  · rintro ⟨h, hk⟩
-    exact ⟨(hmono hk hkF h).trans_eq hF, hk⟩
+  rw [← hF]
+  exact and_congr_left fun hk => hmono.lt_iff_lt hk hkF
 
 /-- Every state of a filled band has unit occupation under the strict zero-temperature Fermi step. -/
 theorem zeroTemperatureOccupation_eq_one_of_isFilledBand

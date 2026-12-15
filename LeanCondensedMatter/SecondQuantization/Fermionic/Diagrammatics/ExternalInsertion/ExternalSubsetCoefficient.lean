@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.SlotCongr
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ComponentSign
@@ -6,6 +7,7 @@ import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Algebra.Order.Antidiag.Pi
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetAssembly
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.Finset.BooleanAlgebra
 
 set_option linter.style.header false
@@ -90,8 +92,8 @@ theorem vacuumFreeExternalInsertionDysonCoefficient_eq_sum_evenPartitionFibers
           π B hodd ε β g labels times
 
 open Classical in
-/-- Impose the physical external-component partition on a fixed-label sum
-before transporting it to the unrestricted vacuum-free diagram domain. -/
+/-- Transfer the external-label restriction to the weight and sum over the
+vacuum-free diagrams in the specified external-partition fiber. -/
 private theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_partition
     {K n : ℕ} {M : Type*} [AddCommMonoid M]
     (π : Finpartition (Finset.univ : Finset (Fin (2 * K))))
@@ -100,17 +102,23 @@ private theorem sum_vacuumFreeFixedExternalInsertionWickDiagram_partition
     (∑ d : VacuumFreeFixedExternalInsertionWickDiagram Mode K n labels,
       if externalComponentPartition d.1.1.vertexGraph = π then
         weight d.1.1 else 0) =
-      ∑ d : {d : ExternalInsertionWickDiagram Mode K n //
-          HasNoVacuumComponent d.vertexGraph},
-        if externalComponentPartition d.1.vertexGraph = π then
-          if d.1.externalLabel = labels then weight d.1 else 0
-        else 0 := by
+      ∑ d : {d : {d : ExternalInsertionWickDiagram Mode K n //
+          HasNoVacuumComponent d.vertexGraph} //
+          externalComponentPartition d.1.vertexGraph = π},
+        if d.1.1.externalLabel = labels then weight d.1.1 else 0 := by
   classical
   rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_eq_sum_if
     (Mode := Mode) labels
       (fun d : ExternalInsertionWickDiagram Mode K n =>
         if externalComponentPartition d.vertexGraph = π then weight d else 0)]
-  exact Finset.sum_congr rfl (by intros; split_ifs <;> simp_all)
+  calc
+    _ = ∑ d : {d : ExternalInsertionWickDiagram Mode K n //
+          HasNoVacuumComponent d.vertexGraph},
+        if externalComponentPartition d.1.vertexGraph = π then
+          if d.1.externalLabel = labels then weight d.1 else 0
+        else 0 := Finset.sum_congr rfl (by intros; split_ifs <;> simp_all)
+    _ = _ := by
+      rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
 
 open Classical in
 /-- On a fixed external-partition fiber the sum of all labelled interaction-order
@@ -143,27 +151,6 @@ theorem sum_fixedExternalPartition_orderedDysonAmplitude_eq_factorial_mul
       ∑ order : Fin S.card ≃ ↥S, d.orderedDysonAmplitude ε β g times order),
     sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels
       (fun d : ExternalInsertionWickDiagram Mode K n => d.dysonAmplitude ε β g times)]
-  have hleft :
-      (∑ d : {d : ExternalInsertionWickDiagram Mode K n //
-          HasNoVacuumComponent d.vertexGraph},
-        if externalComponentPartition d.1.vertexGraph = π then
-          if d.1.externalLabel = labels then
-            ∑ order : Fin S.card ≃ ↥S,
-              d.1.orderedDysonAmplitude ε β g times order else 0
-        else 0) = ∑ d : P,
-          if d.1.1.externalLabel = labels then
-            ∑ order : Fin S.card ≃ ↥S, d.1.1.orderedDysonAmplitude ε β g times order
-          else 0 := by
-    rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
-  have hright :
-      (∑ d : {d : ExternalInsertionWickDiagram Mode K n //
-          HasNoVacuumComponent d.vertexGraph},
-        if externalComponentPartition d.1.vertexGraph = π then
-          if d.1.externalLabel = labels then d.1.dysonAmplitude ε β g times else 0
-        else 0) = ∑ d : P, if d.1.1.externalLabel = labels then
-          d.1.1.dysonAmplitude ε β g times else 0 := by
-    rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
-  rw [hleft, hright]
   exact sum_orderedDysonAmplitude_eq_factorial_mul_of_slotCongr
     (fun d : P => d.1.1)
     (fun e => ExternalInsertionDiagram.fixedPartitionVacuumFreeSlotCongrEquiv e π)
@@ -236,10 +223,8 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
             (Finset.restrictEvenOrder times B.1 (heven B)) order
         else 0
   calc
-    _ = ∑ d : P, weight d := by
-      rw [sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels amplitude]
-      change (∑ d : V, if Q d then w d else 0) = ∑ d : P, weight d
-      rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
+    _ = ∑ d : P, weight d :=
+      sum_vacuumFreeFixedExternalInsertionWickDiagram_partition π labels amplitude
     _ = ∑ z : Y, localWeight z.2.1 z.2.2 := by
       refine Fintype.sum_equiv (e.trans f) _ _ (fun d => ?_)
       have hd := congrArg (fun z => z.1.1) (e.symm_apply_apply d)
@@ -252,20 +237,26 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduc
         localWeight τ F
       change (ExternalInsertion.assembleDiagram π heven τ) S (fun B => (F B).1) = d.1.1 at hd
       rw [← hd]
-      dsimp only [amplitude, localWeight]
-      have hlabels := (ExternalInsertion.assembleDiagram_externalLabel_eq_iff π heven τ) S (fun B => (F B).1) labels
-      by_cases h : ∀ B : π.parts,
-          (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B)
-      · rw [ite_eq_left (hlabels.mpr h),
-          ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
-            π heven τ (fun B => (F B).1) (fun B => (F B).2) ε β g times]
-        apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
-        apply Finset.prod_congr rfl
-        intro B _
-        rw [ite_eq_left (h B)]
-      · rw [ite_eq_right (fun hl => h (hlabels.mp hl))]
-        obtain ⟨B, hB⟩ := not_forall.mp h
-        rw [Finset.prod_eq_zero (Finset.mem_univ B) (ite_eq_right hB), mul_zero]
+      let q : Prop :=
+        ((ExternalInsertion.assembleDiagram π heven τ) S (fun B => (F B).1)).externalLabel = labels
+      let L (B : π.parts) : Prop :=
+        (F B).1.externalLabel = Finset.restrictEvenOrder labels B.1 (heven B)
+      let A (B : π.parts) : ℂ :=
+        ∑ order, ExternalInsertionWickDiagram.orderedDysonAmplitude
+          ((F B).1.slotCongr (Combinatorics.standardSlotEquiv
+            ((ExternalInsertion.interactionBlock τ) S B))) ε β g
+          (Finset.restrictEvenOrder times B.1 (heven B)) order
+      let U := amplitude ((ExternalInsertion.assembleDiagram π heven τ) S (fun B => (F B).1))
+      change (if q then U else 0) =
+        externalPartitionSourceSign π * ∏ B : π.parts, if L B then A B else 0
+      have hlabels : q ↔ ∀ B : π.parts, L B :=
+        (ExternalInsertion.assembleDiagram_externalLabel_eq_iff π heven τ) S
+          (fun B => (F B).1) labels
+      have hfactor : U = externalPartitionSourceSign π * ∏ B : π.parts, A B :=
+        ExternalInsertion.assembleConnectedBlocks_orderedSum_eq_subsetTimes
+          π heven τ (fun B => (F B).1) (fun B => (F B).2) ε β g times
+      rw [hfactor, Fintype.prod_ite_zero (p := L) (f := A), mul_ite, mul_zero]
+      exact if_congr hlabels rfl rfl
     _ = ∑ s : ↥sizes, ∑ τ : Combinatorics.FamilySlotShuffleTo s.1 n,
           ∑ F : family τ, localWeight τ F := by
       rw [Fintype.sum_sigma]
@@ -394,50 +385,18 @@ theorem sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
       Finset.card_pos.mpr (π.nonempty_of_mem_parts B.2)
     obtain ⟨k, hk⟩ := heven B
     omega
-  let blockCoeff (B : π.parts) (m : ℕ) : ℂ :=
-    ∑ d : {d : ExternalInsertionWickDiagram Mode
-        ((B : Finset (Fin (2 * K))).card / 2) m // d.vertexGraph.Preconnected},
-      if d.1.externalLabel =
-          Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B)
-      then d.1.dysonAmplitude ε β g
-        (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
-      else 0
-  let preSeries (B : π.parts) : PowerSeries ℂ := PowerSeries.mk (blockCoeff B)
-  let connSeries (B : π.parts) : PowerSeries ℂ :=
-    connectedExternalInsertionDysonSeries ε β g
-      (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
-      (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
-  have hblock : preSeries = connSeries := by
-    funext B
-    apply PowerSeries.ext
-    intro m
-    simpa only [preSeries, blockCoeff, connSeries, connectedExternalInsertionDysonSeries,
-      PowerSeries.coeff_mk] using
-      (sum_preconnectedDyson_eq_connectedCoefficient
-        (n := m) (hpositive B) ε β g
-        (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
-        (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B)))
-  change _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, connSeries B)
-  let sizes := (Finset.univ : Finset π.parts).piAntidiag n
-  have hfactor :
-      (∑ size ∈ sizes, ∏ B : π.parts, blockCoeff B (size B)) =
-        PowerSeries.coeff n (∏ B : π.parts, preSeries B) := by
-    have hs : sizes = ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
+  rw [sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
+    π heven ε β hβ g labels times, ← Finset.mul_sum, PowerSeries.coeff_prod]
+  apply congrArg (fun z : ℂ => externalPartitionSourceSign π * z)
+  have hs : (Finset.univ : Finset π.parts).piAntidiag n =
+      ((Finset.univ : Finset π.parts).finsuppAntidiag n).map
         (Finsupp.equivFunOnFinite : (π.parts →₀ ℕ) ≃ (π.parts → ℕ)).toEmbedding := by
-      ext size
-      simp [sizes, Finset.mem_piAntidiag, Finset.mem_map_equiv,
-        Finset.mem_finsuppAntidiag]
-    rw [hs, Finset.sum_map]
-    simpa only [preSeries, PowerSeries.coeff_mk, Equiv.toEmbedding_apply,
-      Finsupp.equivFunOnFinite_apply] using
-      (PowerSeries.coeff_prod preSeries n Finset.univ).symm
-  calc
-    _ = ∑ size ∈ sizes, externalPartitionSourceSign π * ∏ B : π.parts, blockCoeff B (size B) :=
-      sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_signedProduct
-        π heven ε β hβ g labels times
-    _ = externalPartitionSourceSign π * PowerSeries.coeff n (∏ B : π.parts, preSeries B) := by
-      rw [← Finset.mul_sum, hfactor]
-    _ = _ := by rw [hblock]
+    ext size
+    simp [Finset.mem_piAntidiag, Finset.mem_map_equiv, Finset.mem_finsuppAntidiag]
+  rw [hs, Finset.sum_map]
+  refine Finset.sum_congr rfl fun size _ => Finset.prod_congr rfl fun B _ => ?_
+  rw [connectedExternalInsertionDysonSeries, PowerSeries.coeff_mk]
+  exact sum_preconnectedDyson_eq_connectedCoefficient (hpositive B) ε β g _ _
 
 open Classical in
 /-- The full genuine vacuum-free physical Dyson coefficient is the sum

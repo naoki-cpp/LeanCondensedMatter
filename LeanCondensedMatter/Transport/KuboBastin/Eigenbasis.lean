@@ -75,7 +75,8 @@ noncomputable def eigenbasisKuboBastinSpectralVertexTerm
       system data measured source omega eta mn
 
 /-- At positive switching rate, one eigenbasis Lehmann transition equals its retarded-resolvent
-Kubo–Bastin form. -/
+Kubo–Bastin form. This is a single retarded pole at width `ℏη`, not the static current trace
+with both resolvent derivatives in Bonbien–Manchon (arXiv:2005.04678, Eq. (5)). -/
 theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
     (measured source : H →L[ℂ] H)
     (omega eta : ℝ) (heta : 0 < eta) (mn : ι × ι) :
@@ -85,44 +86,22 @@ theorem eigenbasisLehmannVertexTerm_eq_bastinSpectral
   have hhbar : system.hbar ≠ 0 := ne_of_gt system.hbar_pos
   have hregulator : kuboBastinEnergyBroadening system.hbar eta ≠ 0 :=
     ne_of_gt (kuboBastinEnergyBroadening_pos system.hbar eta system.hbar_pos heta)
-  have hres :
-      retardedResolvent system.hamiltonian.1
-          (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
-          (kuboBastinEnergyBroadening system.hbar eta)
-          (data.basis mn.2) =
-        (spectralParameter .retarded
-            (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
-            (kuboBastinEnergyBroadening system.hbar eta) -
-          (data.energy mn.2 : ℂ))⁻¹ • data.basis mn.2 := by
-    simpa only [retardedResolvent, spectralResolvent_retarded_ofRegulator,
-      spectralParameter_retarded_ofRegulator] using
-      resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
-        system data
-        (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
-        (kuboBastinEnergyBroadening system.hbar eta) hregulator mn.2
-  have hinner :
-      inner ℂ (data.basis mn.2)
-          (retardedResolvent system.hamiltonian.1
-            (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
-            (kuboBastinEnergyBroadening system.hbar eta)
-            (data.basis mn.2)) =
-        (spectralParameter .retarded
-            (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
-            (kuboBastinEnergyBroadening system.hbar eta) -
-          (data.energy mn.2 : ℂ))⁻¹ := by
-    rw [hres, inner_smul_right]
-    simp [inner_self_eq_norm_sq_to_K, data.basis.orthonormal.norm_eq_one]
   rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
     _ _ _ _ _ _ _ _ _ hhbar]
   unfold eigenbasisKuboBastinSpectralVertexTerm eigenbasisKuboBastinVertexTransitionFactor
-  rw [hinner, show ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
+  rw [retardedResolvent, spectralResolvent_retarded_ofRegulator,
+    resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
+      system data _ _ hregulator mn.2, inner_smul_right,
+    show ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) +
       (system.hbar : ℂ) * (omega : ℂ) + Complex.I * ((system.hbar : ℂ) * (eta : ℂ)) =
-      spectralParameter .retarded
+      spectralParameterOfRegulator
         (kuboBastinRetardedEnergy system.hbar omega (data.energy mn.1))
         (kuboBastinEnergyBroadening system.hbar eta) - (data.energy mn.2 : ℂ) by
     apply Complex.ext <;>
       simp [kuboBastinRetardedEnergy,
         kuboBastinEnergyBroadening]; ring]
+  simp only [inner_self_eq_norm_sq_to_K, data.basis.orthonormal.norm_eq_one, one_pow,
+    RCLike.ofReal_one, mul_one]
   push_cast
   ring
 

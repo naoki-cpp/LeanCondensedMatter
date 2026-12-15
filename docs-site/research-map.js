@@ -1,3 +1,5 @@
+import { catalogData } from "./catalog-data.js";
+import { appendRoadmapLinks } from "./roadmap-links.js";
 import { DEFINITION_KINDS } from "./declaration-model.js";
 import { MAP_NODE_COLORS } from "./graph-style.js";
 import { createMapNavigation } from "./map-navigation.js";
@@ -28,7 +30,8 @@ function button(text, action, className = "") {
   return control;
 }
 
-export function renderResearchMap(children, onOpenDeclaration, onRegionChange, overviewHeader, rootName, hierarchy, mapCounts, selectedName, initialModule, onMapStateChange) {
+export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrumb, header: overviewHeader, catalog }, hierarchy, selectedName, initialModule, onMapStateChange) {
+  const rootName = hierarchy.root.name;
   let width = defaultWidth;
   const section = element("section", "research-map explorer-map-theme explorer-map-frame");
   const { header, heading, status: declarationCount } = createMapHeader(rootName);
@@ -55,18 +58,18 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   canvas.width = width * 2;
   canvas.height = height * 2;
   canvas.tabIndex = 0;
-  canvas.setAttribute("aria-label", "Declaration map. Arrow keys pan, plus and minus zoom, zero resets. Use the declaration picker to open a point.");
+  canvas.setAttribute("aria-label", "Declaration map. Arrow keys pan, plus and minus zoom, zero resets. Use [ and ] to preview visible points, Enter to open, Escape to dismiss.");
   const ctx = canvas.getContext("2d");
   const detail = element("section", "research-map-detail");
   detail.hidden = true;
-  const hint = "Choose a region to zoom in.";
+  const hint = "Choose a module label to zoom in, or a dot to inspect a declaration.";
   const preview = element("p", "research-map-preview", hint);
   preview.setAttribute("aria-live", "off");
   const picker = element("label", "research-map-picker");
   const caption = element("span", "", "Declaration");
   const select = element("select", "");
   picker.append(caption, select);
-  let scene = createMapScene(children, hierarchy, width, height);
+  let scene = createMapScene(hierarchy, width, height);
   let labels = sceneLabels();
   const colors = new Map(scene.points.map(({ entry }) => [entry, categories.find(([, , matches]) => matches(entry))[1]]));
 
@@ -91,10 +94,9 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     }
     declarationCount.textContent = totals.join(" · ");
   }
-  showDeclarationCount(mapCounts);
   const connectionDetails = element("details", "research-map-connections");
   let shownBundles;
-  function showConnectionCounts(connections, title) {
+  function showConnectionCounts(connections) {
     if (shownBundles === connections) return;
     shownBundles = connections;
     connectionDetails.hidden = connections.length === 0;
@@ -105,22 +107,54 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
       if (ba) directions.push(`${b.name} → ${a.name}: ${ba.toLocaleString("en")}`);
       list.append(element("li", "", directions.join(" · ")));
     }
-    connectionDetails.replaceChildren(element("summary", "", title), list);
+    connectionDetails.replaceChildren(element("summary", "", "Dependencies between submodules"), list);
   }
   let navigation = createMapNavigation(width, height);
   const screen = (x, y) => navigation.screen(x, y);
   const pointOnScreen = (point) => navigation.pointOnScreen(point);
+  let emptyModule = null;
   const parentControl = button("↶", () => {
+    if (emptyModule) return browseMap(emptyModule.split(".").slice(0, -1).join(".") || rootName);
     if (navigation.active?.parent) openRegion(navigation.active.parent);
     else returnToWholeMap();
   }, "map-zoom-button");
-  parentControl.disabled = true;
-  parentControl.setAttribute("aria-label", "Back to parent region");
-  parentControl.title = "Already at the whole map";
   let hovered = null;
-  const hoverLabel = element("div", "research-map-hover");
+  const hoverLabel = button("", () => openPoint(hovered, true), "research-map-hover");
   hoverLabel.hidden = true;
-  hoverLabel.setAttribute("aria-hidden", "true");
+  function dismissPreview(event) {
+    if (event.key !== "Escape" || !hovered) return;
+    event.preventDefault();
+    if (document.activeElement === hoverLabel) canvas.focus({ preventScroll: true });
+    hovered = null;
+    draw();
+  }
+  hoverLabel.setAttribute("aria-live", "polite");
+  hoverLabel.title = "Open declaration";
+  let previewTimer;
+  let previewPoint;
+  function updatePreview(point) {
+    if (previewPoint === point) return;
+    previewPoint = point;
+    clearTimeout(previewTimer);
+    hoverLabel.hidden = !point;
+    if (!point) return;
+    const entry = point.entry;
+    function show(statement) {
+      const result = statement?.conclusion?.text ?? entry.statement ?? "";
+      hoverLabel.textContent = entry.kind + " · " + entry.name +
+        (result ? "\n" + result.slice(0, 150) + (result.length > 150 ? "…" : "") : "");
+    }
+    show(entry.structuredStatement);
+    if (catalogData.hasDeferredStatement(entry)) {
+      previewTimer = setTimeout(async () => {
+        const statement = await catalogData.statement(entry).catch(() => null);
+        if (hovered === point && statement && hoverLabel.isConnected) {
+          show(statement);
+          draw();
+        }
+      }, 250);
+    }
+  }
   let drag = null;
   const camera = createCameraFrames();
 
@@ -191,22 +225,23 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
 
   function draw() {
-    const { selected, view, overview } = navigation;
+    const { selected, view } = navigation;
     const frame = scene.frame(navigation);
-    hoverLabel.hidden = !hovered;
+    updatePreview(hovered);
     if (hovered) {
       const [x, y] = pointOnScreen(hovered);
-      hoverLabel.textContent = hovered.entry.name;
       const halfLabel = hoverLabel.offsetWidth / 2 + 6;
       const left = x / width * stage.clientWidth;
-      const top = y / height * stage.clientHeight + 12;
+      const anchor = y / height * stage.clientHeight;
+      const top = anchor + 12 + hoverLabel.offsetHeight > stage.clientHeight
+        ? anchor - 12 - hoverLabel.offsetHeight : anchor + 12;
       hoverLabel.style.left = `${Math.max(halfLabel, Math.min(stage.clientWidth - halfLabel, left))}px`;
       hoverLabel.style.top = `${Math.max(4, Math.min(stage.clientHeight - hoverLabel.offsetHeight - 4, top))}px`;
     }
-    canvas.style.touchAction = view.zoom > 1.5 ? "none" : "pan-y";
+    canvas.style.touchAction = navigation.canPanTouch ? "none" : "pan-y";
     placeLabels(frame);
     const visibleBundles = frame.bundles;
-    showConnectionCounts(visibleBundles, overview ? "Dependencies between regions" : "Dependencies between submodules");
+    showConnectionCounts(visibleBundles);
     if (!ctx) return;
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -227,10 +262,15 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
       ctx.lineCap = "butt";
       ctx.lineWidth = 1;
     }
-    for (const region of frame.outlines) {
+    for (const region of frame.labels) {
       ctx.strokeStyle = "#42605a";
       ctx.beginPath();
       ctx.arc(...screen(region.x, region.y), region.radius * view.zoom + 5, 0, 2 * Math.PI);
+      // Clear crossing bundles under unrelated clusters before drawing their dots.
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "#000";
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
       ctx.stroke();
     }
     const nearby = new Set();
@@ -250,13 +290,21 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     for (const [, color] of categories) {
       ctx.fillStyle = color;
       ctx.beginPath();
-      for (const point of scene.points) {
+      for (const point of frame.points) {
         if (colors.get(point.entry) !== color || (selected && point === selected)) continue;
         const [x, y] = pointOnScreen(point);
         if (x < -8 || x > width + 8 || y < -8 || y > height + 8) continue;
         const r = nearby.has(point) ? 4 : Math.min(3, 1.35 + view.zoom * .15);
-        ctx.moveTo(x + r, y);
-        ctx.arc(x, y, r, 0, 2 * Math.PI);
+        if (color === MAP_NODE_COLORS.green) ctx.rect(x - r, y - r, r * 2, r * 2);
+        else if (color === MAP_NODE_COLORS.blue) {
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, 2 * Math.PI);
+        } else {
+          ctx.moveTo(x, y - r);
+          ctx.lineTo(x + r, y + r);
+          ctx.lineTo(x - r, y + r);
+          ctx.closePath();
+        }
       }
       ctx.globalAlpha = selected ? .55 : .92;
       ctx.fill();
@@ -277,8 +325,8 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
 
   function populatePicker(region) {
-    const candidates = region?.points ?? sortedPoints;
-    caption.textContent = region ? `Declaration in ${region.name}` : "Declaration across all regions";
+    const candidates = [...(region?.points ?? scene.points)].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
+    caption.textContent = `Declaration in ${region?.name ?? rootName}`;
     select.disabled = candidates.length === 0;
     const placeholder = element("option", "", candidates.length ? "Choose a declaration" : "No matching declarations");
     placeholder.value = "";
@@ -293,15 +341,23 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
 
   function updateRegion(previous) {
     const region = navigation.active;
-    if (previous === region) return;
+    if (previous === region && !emptyModule) return;
+    emptyModule = null;
     heading.textContent = region?.name ?? rootName;
-    showDeclarationCount(region?.module.visibleCounts ?? mapCounts);
+    showDeclarationCount(region?.module.visibleCounts ?? hierarchy.root.visibleCounts);
     onRegionChange(region?.moduleName ?? null, browseMap);
     parentControl.disabled = !region;
-    const backLabel = region && !region.parent ? "Back to whole map" : "Back to parent region";
+    const backLabel = region?.parent ? "Back to parent region" : "Back to whole map";
     parentControl.setAttribute("aria-label", backLabel);
     parentControl.title = region ? backLabel : "Already at the whole map";
     populatePicker(region);
+    const single = Boolean(region && region.points.length === 1 && !region.children.length);
+    setCompact(single || !scene.points.length);
+  }
+
+  function setCompact(compact) {
+    section.classList.toggle("is-compact", compact);
+    for (const node of [stage, zoomIn, zoomOut, legend, preview, picker]) node.hidden = compact;
   }
 
   function publishSelection() {
@@ -317,9 +373,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     navigation.reset(animate);
     animateCamera();
     updateRegion(previous);
-    detail.hidden = true;
-    select.value = "";
-    preview.textContent = hint;
+    clearSelection();
     draw();
   }
 
@@ -329,21 +383,28 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
 
   function browseMap(moduleName) {
-    if (moduleName === "LeanCondensedMatter") {
+    if (moduleName === rootName) {
       reset();
       publishSelection();
       return;
     }
     const region = scene.region(moduleName);
     if (region) openRegion(region);
+    else returnToWholeMap();
   }
 
   function clearSelection() {
+    if (stage.hidden && navigation.active) {
+      openPoint(navigation.active.points[0]);
+      return;
+    }
     detail.hidden = true;
     select.value = "";
-    const region = navigation.active;
-    preview.textContent = !region ? hint : region.children.length
-      ? "Choose a submodule or select a declaration." : "Select a dot or choose a declaration.";
+    preview.textContent = scene.frame(navigation).labels.length ? hint : "Select a dot or choose a declaration.";
+    if (!scene.points.length) {
+      preview.hidden = false;
+      preview.textContent = "No matching declarations. Change the filters above.";
+    }
   }
 
   function openRegion(region, initial = false) {
@@ -355,7 +416,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     clearSelection();
     animateCamera();
     draw();
-    if (!initial) canvas.focus?.({ preventScroll: true });
+    if (!initial) (stage.hidden ? parentControl : canvas).focus({ preventScroll: true });
     if (!initial) publishSelection();
   }
 
@@ -391,15 +452,21 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     updateRegion(previous);
     select.value = point.entry.name;
     const head = element("header", "research-map-detail-header");
-    const title = element("h3", "research-map-detail-title", point.entry.name);
+    const { name, kind } = point.entry;
+    const parts = name.split(".");
+    const shortName = parts.pop();
+    const title = element("h3", "research-map-detail-title", shortName);
+    title.title = name;
+    title.setAttribute("aria-label", name);
     title.tabIndex = -1;
     const graph = button("View dependency graph", () => onOpenDeclaration(point.entry.name, { fromMap: true }),
       "focus-button research-map-open-graph");
-    head.append(title);
+    head.append(element("small", "", [kind, parts.join(".")].filter(Boolean).join(" · ")), title);
     const actions = element("div", "declaration-detail-actions");
     actions.append(graph);
+    appendRoadmapLinks(actions, name, catalog);
     const source = declarationSourceLink(point.entry);
-    if (source) actions.append(source);
+    if (source) head.prepend(source);
     detail.replaceChildren(head, ...declarationStatement(point.entry), actions,
       relation("Depends on", point.entry.dependencies),
       relation("Used by", point.entry.dependents));
@@ -431,7 +498,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || event.button !== 0 || (event.pointerType === "touch" && navigation.overview)) return;
+    if (!event.isPrimary || event.button !== 0 || (event.pointerType === "touch" && !navigation.canPanTouch)) return;
     stopCamera();
     if (hovered) {
       hovered = null;
@@ -451,15 +518,20 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
       navigation.pan(-dx, -dy, drag.view);
       draw();
     } else if (event.pointerType !== "touch" && !camera.running) {
-      const point = scene.frame(navigation).hoverPoint(x, y);
+      const point = scene.frame(navigation).target(x, y).point ?? null;
+      if (!point && hovered && !hoverLabel.hidden) {
+        const box = hoverLabel.getBoundingClientRect();
+        if (event.clientX >= box.left && event.clientX <= box.right &&
+            event.clientY >= box.top - 12 && event.clientY <= box.bottom + 12) return;
+      }
       if (point !== hovered) {
         hovered = point;
         draw();
       }
     }
   });
-  canvas.addEventListener("pointerleave", () => {
-    if (!hovered) return;
+  stage.addEventListener("pointerleave", (event) => {
+    if (!hovered || event.pointerType === "touch" || document.activeElement === hoverLabel) return;
     hovered = null;
     draw();
   });
@@ -476,7 +548,10 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     const [x, y] = coords(event);
     const target = scene.frame(navigation).target(x, y);
     if (target?.region) openRegion(target.region);
-    else if (target?.point) openPoint(target.point, true);
+    else if (event.pointerType === "touch") {
+      hovered = target.point ?? null;
+      draw();
+    } else if (target.point) openPoint(target.point, true);
   });
   canvas.addEventListener("wheel", (event) => {
     const factor = zoomFactorForWheel(event);
@@ -485,6 +560,25 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
     zoomBy(factor, ...coords(event));
   }, { passive: false });
   canvas.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented) return;
+    if (event.key === "Enter" && hovered) {
+      event.preventDefault();
+      openPoint(hovered, true);
+      return;
+    }
+    if (event.key === "[" || event.key === "]") {
+      event.preventDefault();
+      const points = scene.frame(navigation).points.filter(point => {
+        const [x, y] = pointOnScreen(point);
+        return x >= 0 && x <= width && y >= 0 && y <= height;
+      });
+      if (!points.length) return;
+      const step = event.key === "]" ? 1 : -1;
+      const index = hovered ? points.indexOf(hovered) : step > 0 ? -1 : 0;
+      hovered = points[(index + step + points.length) % points.length];
+      draw();
+      return;
+    }
     const shift = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
     if (shift) {
       stopCamera();
@@ -513,18 +607,27 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   controls.append(parentControl, zoomOut, zoomIn, home);
   stage.append(canvas, ...labels.values(), hoverLabel);
   const overviewFooter = element("div", "research-map-overview");
-  overviewFooter.append(...overviewHeader);
-  section.append(header, toolbar, stage, controlsSlot, legend, preview, picker, detail, connectionDetails, overviewFooter);
-  const sortedPoints = [...scene.points].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
-  populatePicker(null);
-  reset(false);
-  onRegionChange(null, browseMap);
+  overviewFooter.append(overviewHeader);
+  section.append(breadcrumb, header, toolbar, stage, controlsSlot, legend, preview, picker, detail, connectionDetails, overviewFooter);
   const initialRegion = initialModule && scene.region(initialModule);
   if (initialRegion) openRegion(initialRegion, true);
-  else if (initialModule && initialModule !== rootName) {
-    preview.textContent = `No declarations in ${initialModule} match the current filters. Showing the whole map.`;
+  else {
+    updateRegion(undefined);
+    reset(false);
+    if (initialModule && initialModule !== rootName) {
+      emptyModule = initialModule.replace(/^LeanCondensedMatter\./, "");
+      setCompact(true);
+      heading.textContent = emptyModule.split(".").at(-1);
+      showDeclarationCount({ definitions: 0, proved: 0, missingAxiomData: 0 });
+      onRegionChange(emptyModule, browseMap);
+      parentControl.disabled = false;
+      parentControl.title = "Back to parent region";
+      parentControl.setAttribute("aria-label", parentControl.title);
+      preview.hidden = false;
+      preview.textContent = "No visible declarations here. Change the filters or explore a parent module.";
+    }
   }
-  if (selectedName) openPoint(scene.point(selectedName));
+  if (selectedName && selectedName !== navigation.selected?.entry.name) openPoint(scene.point(selectedName));
   let resizeObserver;
   function resize() {
     const { clientWidth, clientHeight } = stage;
@@ -537,7 +640,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
       drag = null;
       width = nextWidth;
       canvas.width = width * 2;
-      scene = createMapScene(children, hierarchy, width, height);
+      scene = createMapScene(hierarchy, width, height);
       navigation = createMapNavigation(width, height);
       const region = moduleName && scene.region(moduleName);
       const point = name && scene.point(name);
@@ -552,6 +655,7 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
   return {
     element: section,
     mount() {
+      document.addEventListener("keydown", dismissPreview, true);
       resize();
       if (typeof ResizeObserver === "function") {
         resizeObserver = new ResizeObserver(resize);
@@ -559,6 +663,8 @@ export function renderResearchMap(children, onOpenDeclaration, onRegionChange, o
       } else window.addEventListener?.("resize", resize);
     },
     dispose() {
+      clearTimeout(previewTimer);
+      document.removeEventListener("keydown", dismissPreview, true);
       stopCamera();
       resizeObserver?.disconnect();
       window.removeEventListener?.("resize", resize);

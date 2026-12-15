@@ -9,13 +9,14 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalFi
 set_option linter.style.header false
 
 /-!
-# Finite grand-canonical free Gibbs Green function
+# Free fermion Green function with grand-canonical weights and H evolution
 
 The grand-canonical finite-fermion Green function uses Gibbs weights of `H - μ N`
 while its imaginary-time fields evolve under the physical Hamiltonian `H`.
-The contractions use the explicit-μ finite Gibbs mean and are proven through
-the finite/completed bounded-operator Gibbs bridge.
-At equal times, `θ(0) = 1/2` gives a value distinct from both one-sided limits.
+Thus `G₀ᴴ` differs from the antiperiodic Matsubara propagator `G₀ᴷ` generated
+by `K = H - μ N`: `G₀ᴴ(Δτ) = exp(-μ Δτ) G₀ᴷ(Δτ)`. See Sasagawa and Tanaka,
+arXiv:1105.1423, Eqs. (14)–(15), (25), with the overall minus sign below.
+The symmetric prescription `θ(0) = 1/2` is not a one-sided limit.
 -/
 
 namespace SecondQuantization
@@ -26,7 +27,7 @@ open QuantumTheory
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- The free grand-canonical Gibbs Green function
-`G₀,ᵢⱼ(τ, τ') = -Tr(ρβ,μ Tτ cᵢ(τ)cⱼ†(τ'))`. -/
+`G₀ᴴ,ᵢⱼ(τ, τ') = -Tr(ρβ,μ Tτ cᵢ(τ)cⱼ†(τ'))`. -/
 noncomputable def grandCanonicalFreeGreenFunction (ε : Mode → ℝ) (β μ : ℝ)
     (i j : Mode) (τ τ' : ℝ) : ℂ :=
   - Common.finiteGibbsExpectation
@@ -35,107 +36,60 @@ noncomputable def grandCanonicalFreeGreenFunction (ε : Mode → ℝ) (β μ : �
 
 /-! ## Closed forms of the free thermal Green function -/
 
-/-- `G₀,ᵢᵢ(τ, τ')` for `τ' < τ`. -/
+/-- The free propagator in the H-picture is δᵢⱼ exp(−εᵢ Δτ) [fᵢ − θ(Δτ)]. -/
+private theorem grandCanonicalFreeGreenFunction_eq
+    (ε : Mode → ℝ) (β μ : ℝ) (i j : Mode) (τ τ' : ℝ) :
+    grandCanonicalFreeGreenFunction ε β μ i j τ τ' =
+      if i = j then
+        Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) *
+          ((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) -
+            (if τ' < τ then 1 else if τ < τ' then 0 else (2 : ℂ)⁻¹))
+      else 0 := by
+  have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i j
+  have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i j
+  simp only [Common.finiteGibbsExpectation] at hAC hCA
+  have hphase : Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) =
+      Complex.exp (-(τ : ℂ) * (ε i : ℂ)) * Complex.exp ((τ' : ℂ) * (ε i : ℂ)) := by
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
+    externalFieldOperator_annihilation, externalFieldOperator_creation,
+    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
+    Common.timeOrderedProduct, hphase]
+  split_ifs <;> simp_all only [Common.finiteGibbsExpectation, Common.Statistics.zetaInt_fermion,
+    Int.cast_neg, Int.cast_one, Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul,
+    map_smul, map_add, smul_eq_mul, ite_true, ite_false] <;> ring
+
+/-- `G₀ᴴ,ᵢᵢ(τ, τ')` for `τ' < τ`. -/
 theorem grandCanonicalFreeGreenFunction_of_gt_self (ε : Mode → ℝ) (β μ : ℝ) (i : Mode) {τ τ' : ℝ}
     (h : τ' < τ) :
     grandCanonicalFreeGreenFunction ε β μ i i τ τ' =
       - (Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) *
-        (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1))) := by
-  rw [grandCanonicalFreeGreenFunction]
-  change -(Common.finiteGibbsExpectationLinearMap
-    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (timeOrderedExternalFields ε (.annihilation i) (.creation i) τ τ') = _
-  have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i i
-  simp only [Common.finiteGibbsExpectation] at hAC
-  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
-    externalFieldOperator_creation, Common.timeOrderedProduct_of_gt _ _ _ h,
-    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, Module.End.mul_eq_comp, LinearMap.smul_comp,
-    LinearMap.comp_smul, smul_smul,
-    map_smul, smul_eq_mul,
-    hAC, ite_true]
-  rw [show Complex.exp (-(τ : ℂ) * (ε i : ℂ)) * Complex.exp ((τ' : ℂ) * (ε i : ℂ)) =
-      Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) by
-    rw [← Complex.exp_add]; congr 1; push_cast; ring]
+        (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ))) := by
+  rw [grandCanonicalFreeGreenFunction_eq, ite_eq_left rfl, ite_eq_left h]
+  ring
 
-/-- `G₀,ᵢᵢ(τ, τ')` for `τ < τ'`. -/
+/-- `G₀ᴴ,ᵢᵢ(τ, τ')` for `τ < τ'`. -/
 theorem grandCanonicalFreeGreenFunction_of_lt_self (ε : Mode → ℝ) (β μ : ℝ) (i : Mode) {τ τ' : ℝ}
     (h : τ < τ') :
     grandCanonicalFreeGreenFunction ε β μ i i τ τ' =
       Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) *
-        (1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)) := by
-  rw [grandCanonicalFreeGreenFunction]
-  change -(Common.finiteGibbsExpectationLinearMap
-    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (timeOrderedExternalFields ε (.annihilation i) (.creation i) τ τ') = _
-  have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i i
-  simp only [Common.finiteGibbsExpectation] at hAC
-  have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i i
-  simp only [Common.finiteGibbsExpectation] at hCA
-  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
-    externalFieldOperator_creation, Common.timeOrderedProduct_of_lt _ _ _ h, Common.Statistics.zetaInt_fermion,
-    Int.cast_neg, Int.cast_one, neg_one_smul,
-    map_neg, neg_neg,
-    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create, Module.End.mul_eq_comp, LinearMap.smul_comp,
-    LinearMap.comp_smul, smul_smul,
-    map_smul, smul_eq_mul,
-    hCA, ite_true]
-  rw [show Complex.exp ((τ' : ℂ) * (ε i : ℂ)) * Complex.exp (-(τ : ℂ) * (ε i : ℂ)) =
-      Complex.exp (-(τ - τ' : ℝ) * (ε i : ℂ)) by
-    rw [← Complex.exp_add]; congr 1; push_cast; ring]
+        (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) := by
+  rw [grandCanonicalFreeGreenFunction_eq, ite_eq_left rfl, ite_eq_right (not_lt_of_ge h.le),
+    ite_eq_left h, sub_zero]
 
-/-- `G₀,ᵢᵢ(τ, τ)` with the symmetric equal-time convention `θ(0) = 1/2`. -/
+/-- `G₀ᴴ,ᵢᵢ(τ, τ)` with the symmetric equal-time convention `θ(0) = 1/2`. -/
 theorem grandCanonicalFreeGreenFunction_self_time_self (ε : Mode → ℝ) (β μ : ℝ) (i : Mode) (τ : ℝ) :
     grandCanonicalFreeGreenFunction ε β μ i i τ τ =
-      1 / (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1) - (2 : ℂ)⁻¹ := by
-  rw [grandCanonicalFreeGreenFunction]
-  change -(Common.finiteGibbsExpectationLinearMap
-    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (timeOrderedExternalFields ε (.annihilation i) (.creation i) τ τ) = _
-  have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i i
-  simp only [Common.finiteGibbsExpectation] at hAC
-  have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i i
-  simp only [Common.finiteGibbsExpectation] at hCA
-  rw [timeOrderedExternalFields, externalFieldOperator_annihilation,
-    externalFieldOperator_creation, Common.timeOrderedProduct_self_time, Common.Statistics.zetaInt_fermion,
-    Int.cast_neg, Int.cast_one,
-    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create]
-  simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, ← Complex.exp_add,
-    show -(τ : ℂ) * (ε i : ℂ) + (τ : ℂ) * (ε i : ℂ) = 0 by ring,
-    show (τ : ℂ) * (ε i : ℂ) + -(τ : ℂ) * (ε i : ℂ) = 0 by ring, Complex.exp_zero, one_smul]
-  simp only [map_smul, map_add]
-  rw [hAC, hCA]
-  simp only [smul_eq_mul, one_mul, neg_mul]
-  have hE : Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1 ≠ 0 := by
-    simpa [Complex.ofReal_mul, add_comm] using
-      (Complex.one_add_exp_ofReal_ne_zero (β * (ε i - μ)))
-  simp only [ite_true]
-  field_simp
-  ring
+      (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) - (2 : ℂ)⁻¹ := by
+  simp [grandCanonicalFreeGreenFunction_eq]
 
-/-- `G₀,ᵢⱼ(τ, τ') = 0` for `i ≠ j`, at arbitrary imaginary times. -/
+/-- `G₀ᴴ,ᵢⱼ(τ, τ') = 0` for `i ≠ j`, at arbitrary imaginary times. -/
 theorem grandCanonicalFreeGreenFunction_of_ne (ε : Mode → ℝ) (β μ : ℝ) {i j : Mode} (hij : i ≠ j)
     (τ τ' : ℝ) : grandCanonicalFreeGreenFunction ε β μ i j τ τ' = 0 := by
-  rw [grandCanonicalFreeGreenFunction]
-  change -(Common.finiteGibbsExpectationLinearMap
-    (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β)
-    (timeOrderedExternalFields ε (.annihilation i) (.creation j) τ τ') = _
-  have hAC := grandCanonicalFiniteGibbsExpectation_annihilate_comp_create ε β μ i j
-  simp only [Common.finiteGibbsExpectation] at hAC
-  have hCA := grandCanonicalFiniteGibbsExpectation_create_comp_annihilate ε β μ i j
-  simp only [Common.finiteGibbsExpectation] at hCA
-  unfold timeOrderedExternalFields Common.timeOrderedProduct
-  rw [externalFieldOperator_annihilation, externalFieldOperator_creation,
-    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create]
-  split_ifs with hτ hτ'
-  · simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul]
-    rw [hAC, ite_eq_right hij]
-    simp
-  · simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul]
-    rw [hCA, ite_eq_right hij]
-    simp
-  · simp only [Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul, map_smul, map_add]
-    rw [hAC, hCA]
-    simp [hij]
+  rw [grandCanonicalFreeGreenFunction_eq, ite_eq_right hij]
 
 /-- For strictly ordered times, the disconnected product of two creation-annihilation
 vertices cancels the adjacent Wick pairing. The crossing pairing vanishes by number
@@ -191,7 +145,7 @@ private theorem connected_four_fields_eq_green_product
     change _ * _ * w ((bareExternalFieldOperator a.label).comp
       (bareExternalFieldOperator c.label)) = 0
     rw [hz]
-    simp [a, c, Common.FieldLabel.exchangeValue]
+    simp [a, c, Common.freeThermalPairValue]
   have hg1 : grandCanonicalFreeGreenFunction ε β μ j k τ τ' =
       -w (op b * op c) := by
     rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
@@ -202,7 +156,7 @@ private theorem connected_four_fields_eq_green_product
     rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
       Common.timeOrderedProduct_of_lt _ _ _ h, hE]
     simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one,
-      neg_one_smul, Common.finiteGibbsExpectation, map_neg, neg_neg]
+      Common.finiteGibbsExpectation, map_smul, smul_eq_mul, neg_one_mul, neg_neg]
     rfl
   change w ((op a * op b) * (op c * op d)) -
     w (op a * op b) * w (op c * op d) = _
@@ -216,7 +170,7 @@ private theorem connected_four_fields_eq_green_product
   ring
 
 /-- Finite free-fermion connected Euclidean bubble for two arbitrary number-conserving
-one-body observables at strictly ordered imaginary times. With the canonical
+one-body observables at strictly ordered imaginary times. With the sign
 convention `G = -⟨T c c†⟩`, the connected expectation is the negative of
 the ordered two-Green contraction (the entrywise trace expansion).
 This is the finite-mode version of Chen and Zhang, Phys. Rev. Lett. 114,
@@ -247,39 +201,15 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
   exact congrArg (fun z : ℂ => (leftKernel i j * rightKernel k l) * z)
     (connected_four_fields_eq_green_product ε β μ i j k l h)
 
-
-omit [LinearOrder Mode] [Fintype Mode] in
-private theorem ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
-    (β μ : ℝ) (i : Mode) :
-    (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) =
-      (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1)⁻¹ := by
-  simp only [fermiDiracOccupation, Complex.ofReal_inv, Complex.ofReal_add,
-    Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
-
-omit [LinearOrder Mode] [Fintype Mode] in
-private theorem one_sub_ofReal_fermiDiracOccupation_shifted (ε : Mode → ℝ)
-    (β μ : ℝ) (i : Mode) :
-    1 - (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) =
-      Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) /
-        (Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1) := by
-  rw [ofReal_fermiDiracOccupation_shifted]
-  have hn : Complex.exp ((β : ℂ) * ((ε i - μ : ℝ) : ℂ)) + 1 ≠ 0 := by
-    simpa [Complex.ofReal_mul, add_comm] using
-      Complex.one_add_exp_ofReal_ne_zero (β * (ε i - μ))
-  apply (eq_div_iff hn).2
-  rw [sub_mul, one_mul, inv_mul_cancel₀ hn, add_sub_cancel_right]
-
 private theorem neg_diagonal_green_product (ε : Mode → ℝ) (β μ : ℝ)
     (i j : Mode) {τ : ℝ} (hτ : 0 < τ) :
     -(grandCanonicalFreeGreenFunction ε β μ j j τ 0 *
       grandCanonicalFreeGreenFunction ε β μ i i 0 τ) =
-      ((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
-        (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
+      ((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
+        (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
         Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ)) := by
   rw [grandCanonicalFreeGreenFunction_of_gt_self ε β μ j hτ,
-    grandCanonicalFreeGreenFunction_of_lt_self ε β μ i hτ,
-    ofReal_fermiDiracOccupation_shifted ε β μ i,
-    one_sub_ofReal_fermiDiracOccupation_shifted ε β μ j]
+    grandCanonicalFreeGreenFunction_of_lt_self ε β μ i hτ]
   simp only [sub_zero, zero_sub, neg_neg, Complex.ofReal_neg]
   have hphase : Complex.exp (-(τ : ℂ) * (ε j : ℂ)) *
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) =
@@ -289,7 +219,6 @@ private theorem neg_diagonal_green_product (ε : Mode → ℝ) (β μ : ℝ)
     push_cast
     ring
   rw [← hphase]
-  simp only [one_div]
   ring
 
 /-- Diagonal free propagators collapse the connected four-index bubble to the
@@ -304,8 +233,8 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
         (bilinearObservableInsertion ε τ leftKernel)
         (bilinearObservableInsertion ε 0 rightKernel) =
       ∑ i : Mode, ∑ j : Mode, (leftKernel i j * rightKernel j i) *
-        (((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
-          (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
+        (((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
+          (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
           Complex.exp (((ε i - ε j : ℝ) : ℂ) * (τ : ℂ))) := by
   rw [connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt
     ε β μ leftKernel rightKernel hτ]
@@ -331,96 +260,99 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
 omit [LinearOrder Mode] [Fintype Mode] in
 private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ : ℝ)
     (i j : Mode) :
-    ((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
-      (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
+    ((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
+      (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
         (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) =
-      ((fermiDiracOccupation (fun k => ε k - μ) β j : ℂ) -
-        (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ)) := by
+      ((Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ) -
+        (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ)) := by
+  let f (k : Mode) : ℂ := Common.thermalOccupation .fermion (fun l => ε l - μ) β k
   let q (k : Mode) := Complex.exp ((β : ℂ) * ((ε k - μ : ℝ) : ℂ))
-  have hq (k : Mode) : q k + 1 ≠ 0 := by
-    simpa [q, Complex.ofReal_mul, add_comm] using
-      Complex.one_add_exp_ofReal_ne_zero (β * (ε k - μ))
+  have hcomp (k : Mode) : 1 - f k = q k * f k := by
+    have hq : q k + 1 ≠ 0 := by
+      simpa [q, Complex.ofReal_mul, add_comm] using
+        Complex.one_add_exp_ofReal_ne_zero (β * (ε k - μ))
+    have hk : (q k + 1) * f k = 1 := by
+      simp only [f, Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
+        Int.cast_neg, Int.cast_one, sub_neg_eq_add, Complex.ofReal_inv, Complex.ofReal_add,
+        Complex.ofReal_one, Complex.ofReal_exp, Complex.ofReal_mul]
+      exact mul_inv_cancel₀ hq
+    rw [add_mul, one_mul] at hk
+    exact sub_eq_of_eq_add hk.symm
   have he : Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) * q j = q i := by
     unfold q
     rw [← Complex.exp_add]
     congr 1
     push_cast
     ring
-  rw [one_sub_ofReal_fermiDiracOccupation_shifted]
-  simp only [ofReal_fermiDiracOccupation_shifted]
-  change (q i + 1)⁻¹ * (q j / (q j + 1)) *
-      (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) - 1) =
-      (q j + 1)⁻¹ - (q i + 1)⁻¹
+  change f i * (1 - f j) * _ = f j - f i
   calc
-    _ = (Complex.exp (((ε i - ε j : ℝ) : ℂ) * (β : ℂ)) * q j - q j) /
-        ((q i + 1) * (q j + 1)) := by
-      simp only [div_eq_mul_inv, mul_inv_rev]
-      ring
-    _ = _ := by
-      rw [he, ← one_div (q j + 1), ← one_div (q i + 1),
-        div_sub_div 1 1 (hq j) (hq i), mul_comm (q j + 1) (q i + 1)]
-      congr 1
-      ring
+    _ = (q i * f i) * f j - f i * (1 - f j) := by rw [← he, hcomp j]; ring
+    _ = _ := by rw [← hcomp i]; ring
+
+/-- The equal-energy part of the connected free-fermion bubble. Wick subtraction leaves
+the particle-hole weight `fᵢ (1 - fⱼ)`, not the covariance of a normalized one-particle
+Gibbs table. The sum includes off-diagonal entries inside degenerate energy blocks. -/
+noncomputable def freeBilinearZeroModeCovariance
+    (ε : Mode → ℝ) (β μ : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) : ℂ :=
+  let f (i : Mode) : ℂ := Common.thermalOccupation .fermion (fun k => ε k - μ) β i
+  ∑ i, ∑ j, if ε i = ε j then
+    (leftKernel i j * rightKernel j i) * (f i * (1 - f j)) else 0
 
 omit [LinearOrder Mode] in
 /-- Scalar Fourier evaluation of the free transition sum, kept separate from
 Fock operators so elaboration need not unfold the Gibbs functional. -/
-private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
-    (ε : Mode → ℝ) (β μ ν : ℝ) (hν : ν ≠ 0)
+private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
+    (ε : Mode → ℝ) (β μ ν : ℝ)
     (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1)
     (leftKernel rightKernel : Mode → Mode → ℂ) :
     (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
       (leftKernel i j * rightKernel j i) *
-        (((fermiDiracOccupation (fun k => ε k - μ) β i : ℂ) *
-          (1 - (fermiDiracOccupation (fun k => ε k - μ) β j : ℂ))) *
+        (((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
+          (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
           Complex.exp ((((ε i - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) =
       QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse
         { energy := ε
-          probability := fermiDiracOccupation (fun k => ε k - μ) β
+          probability := Common.thermalOccupation .fermion (fun k => ε k - μ) β
           matrixA := leftKernel
-          matrixB := rightKernel } (Complex.I * (ν : ℂ)) := by
+          matrixB := rightKernel } (Complex.I * (ν : ℂ)) +
+        (if ν = 0 then (β : ℂ) else 0) * freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel := by
   classical
-  let f (i : Mode) : ℂ := (fermiDiracOccupation (fun k => ε k - μ) β i : ℂ)
+  let f (i : Mode) : ℂ := (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ)
   let w (i j : Mode) := (leftKernel i j * rightKernel j i) * (f i * (1 - f j))
   let d (i j : Mode) := ε i - ε j
   let g (i j : Mode) (τ : ℝ) :=
     w i j * Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))
   have hg (i j : Mode) : Continuous (g i j) := by unfold g; fun_prop
-  have hfun (τ : ℝ) : (∑ i : Mode, ∑ j : Mode,
-      (leftKernel i j * rightKernel j i) *
-        ((f i * (1 - f j)) *
-          Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) =
-      ∑ i : Mode, ∑ j : Mode, g i j τ := by
-    simp only [g, w, mul_assoc]
-  have heq : (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
-      (leftKernel i j * rightKernel j i) *
-        ((f i * (1 - f j)) *
-          Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) =
-      ∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode, g i j τ :=
-    intervalIntegral.integral_congr (fun τ _ => hfun τ)
-  change (∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode,
-      (leftKernel i j * rightKernel j i) *
-        ((f i * (1 - f j)) *
-          Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ)))) = _
-  rw [heq, intervalIntegral.integral_finsetSum (fun i _ =>
+  refine Eq.trans (b := ∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode, g i j τ) ?_ ?_
+  · simp only [g, w, f, d, mul_assoc]
+  rw [intervalIntegral.integral_finsetSum (fun i _ =>
     (continuous_finsetSum _ fun j _ => hg i j).intervalIntegrable _ _),
     QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse,
-    Fintype.sum_prod_type]
+    Fintype.sum_prod_type, freeBilinearZeroModeCovariance, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  rw [intervalIntegral.integral_finsetSum (fun j _ => (hg i j).intervalIntegrable _ _)]
+  rw [intervalIntegral.integral_finsetSum (fun j _ => (hg i j).intervalIntegrable _ _),
+    Finset.mul_sum, ← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j _
   unfold g
   rw [intervalIntegral.integral_const_mul,
-    QuantumTheory.LinearResponse.integral_matsubara_mode β ν (d i j) hν hphase]
+    QuantumTheory.LinearResponse.integral_matsubara_mode β ν (d i j) hphase,
+    mul_add]
+  apply congrArg₂ (· + ·)
+  swap
+  · by_cases he : ε i = ε j
+    · simp only [d, sub_eq_zero.mpr he, ite_eq_left he, ite_true, mul_one]
+      exact mul_comm _ _
+    · simp [d, sub_eq_zero, he]
   change w i j * ((Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) /
       ((d i j : ℂ) + Complex.I * (ν : ℂ))) =
-      ((fermiDiracOccupation (fun k => ε k - μ) β j -
-        fermiDiracOccupation (fun k => ε k - μ) β i : ℝ) : ℂ) *
+      ((Common.thermalOccupation .fermion (fun k => ε k - μ) β j -
+        Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℝ) : ℂ) *
           leftKernel i j * rightKernel j i / ((d i j : ℂ) + Complex.I * (ν : ℂ))
-  rw [show ((fermiDiracOccupation (fun k => ε k - μ) β j -
-      fermiDiracOccupation (fun k => ε k - μ) β i : ℝ) : ℂ) = f j - f i by
+  rw [show ((Common.thermalOccupation .fermion (fun k => ε k - μ) β j -
+      Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℝ) : ℂ) = f j - f i by
     simp only [f, Complex.ofReal_sub]]
   have hbal : f i * (1 - f j) *
       (Complex.exp ((d i j : ℂ) * (β : ℂ)) - 1) = f j - f i :=
@@ -429,17 +361,15 @@ private theorem integral_fermiDirac_sum_eq_complexEnergyResponse
   rw [← hbal]
   ring
 
-/-- Positive bosonic Matsubara coefficient of the actual connected free-fermion
-bilinear response, evaluated directly by integrating the imaginary-time bubble.
-The resulting one-particle Lehmann table uses Fermi occupations (not normalized
-one-particle Gibbs probabilities). The two oppositely oriented charged
-propagators have cancelling chemical-potential phases. Endpoint values do not
-affect the integral. No zero Matsubara mode, fermionic frequency-convolution
-theorem, thermodynamic limit or metallic RA-only approximation is asserted. -/
-theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEnergyResponse
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 < β) (n : ℕ) (hn : 0 < n)
+/-- Every periodic bosonic Fourier mode of the connected free-fermion bubble gives the
+complex-energy Lehmann response plus `β C` only at zero frequency. The static term is
+the free bilinear specialization of Watzenböck et al., arXiv:2112.02903, Eqs. (30)–(31).
+The opposite charged phases cancel. This is a finite-mode identity, not a retarded
+boundary limit or a metallic RA-only approximation. -/
+theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode
+    (ε : Mode → ℝ) (β μ ν : ℝ) (hβ : 0 < β)
+    (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1)
     (leftKernel rightKernel : Mode → Mode → ℂ) :
-    let ν := 2 * Real.pi * (n : ℝ) / β
     (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
       connectedCorrelation
         (Common.finiteGibbsExpectationLinearMap (fermionEnergy (fun x => ε x - μ)) β)
@@ -447,17 +377,12 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_complexEner
         (bilinearObservableInsertion ε 0 rightKernel)) =
       QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse
         { energy := ε
-          probability := fermiDiracOccupation (fun k => ε k - μ) β
+          probability := Common.thermalOccupation .fermion (fun k => ε k - μ) β
           matrixA := leftKernel
-          matrixB := rightKernel } (Complex.I * (ν : ℂ)) := by
-  dsimp only
-  let ν := 2 * Real.pi * (n : ℝ) / β
-  have hν : 0 < ν := div_pos (mul_pos (mul_pos (by norm_num) Real.pi_pos)
-    (by exact_mod_cast hn)) hβ
-  have hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1 :=
-    QuantumTheory.LinearResponse.exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' n
-  refine Eq.trans ?_ (integral_fermiDirac_sum_eq_complexEnergyResponse
-    ε β μ ν hν.ne' hphase leftKernel rightKernel)
+          matrixB := rightKernel } (Complex.I * (ν : ℂ)) +
+        (if ν = 0 then (β : ℂ) else 0) * freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel := by
+  refine Eq.trans ?_ (integral_fermiDirac_sum_eq_response_add_zeroMode
+    ε β μ ν hphase leftKernel rightKernel)
   apply intervalIntegral.integral_congr_Ioo_of_le hβ.le
   intro τ hτ
   dsimp only

@@ -87,13 +87,9 @@ theorem spectralL2_inner (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (x : H)
   refine (spectralDense A x).induction_on₂
     (p := fun a b => inner ℂ (spectralL2 A x a) (spectralL2 A x b) =
       Complex.ofReal (inner ℝ a b)) ?_ ?_ u v
-  · apply isClosed_eq
-    · exact ((spectralL2 A x).continuous.comp continuous_fst).inner
-        ((spectralL2 A x).continuous.comp continuous_snd)
-    · exact Complex.continuous_ofReal.comp (continuous_fst.inner continuous_snd)
+  · apply isClosed_eq <;> fun_prop
   · intro f g
     rw [spectralL2_toLp, spectralL2_toLp]
-    change inner ℂ (spectralEval A x f) (spectralEval A x g) = _
     exact spectralEval_inner A x f g
 
 /-- The same scalar function can be restricted from a dominating measure. -/
@@ -101,24 +97,12 @@ private def restrictL2 {X : Type*} [MeasurableSpace X] {μ ν : Measure X} (h : 
     Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 μ :=
   Lp.LpToLpOfMeasureLeSMul (c := 1) (by simp) (by simpa using h)
 
-private theorem restrictL2_eq {X : Type*} [MeasurableSpace X] {μ ν : Measure X}
-    (h : μ ≤ ν) {u : Lp ℝ 2 ν} {v : Lp ℝ 2 μ} (huv : (u : X → ℝ) =ᵐ[μ] v) :
-    restrictL2 h u = v :=
-  Lp.ext ((Lp.coeFn_LpToLpOfMeasureLeSMul (c := 1) (by simp)
-    (by simpa using h) u).trans huv)
-
 private theorem restrictL2_toLp {X : Type*} [MeasurableSpace X] {μ ν : Measure X}
     (h : μ ≤ ν) {f : X → ℝ} (hν : MemLp f 2 ν) (hμ : MemLp f 2 μ) :
     restrictL2 h (hν.toLp f) = hμ.toLp f :=
-  restrictL2_eq h ((h.absolutelyContinuous.ae_eq hν.coeFn_toLp).trans hμ.coeFn_toLp.symm)
-
-private theorem restrictL2_continuous {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
-    [BorelSpace X] [CompactSpace X] {μ ν : Measure X}
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν] (h : μ ≤ ν) (f : C(X, ℝ)) :
-    restrictL2 h (f.toLp 2 ν ℝ) = f.toLp 2 μ ℝ := by
-  let hν : MemLp f 2 ν := f.continuous.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  let hμ : MemLp f 2 μ := f.continuous.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  exact restrictL2_toLp h hν hμ
+  Lp.ext ((Lp.coeFn_LpToLpOfMeasureLeSMul (c := 1) (by simp)
+    (by simpa using h) (hν.toLp f)).trans
+      ((h.absolutelyContinuous.ae_eq hν.coeFn_toLp).trans hμ.coeFn_toLp.symm))
 
 /-- Evaluate a measurable spectral function on a vector, assuming square integrability. -/
 private def spectralFunctionVector (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (f : spectrum ℝ A.1 → ℝ)
@@ -148,7 +132,12 @@ private theorem spectralFunctionVector_smul_add (A : { T : H →L[ℂ] H // IsSe
         ((((spectralL2 A x).continuous.comp (restrictL2 hx).continuous).const_smul c).add
           ((spectralL2 A y).continuous.comp (restrictL2 hy).continuous))
     · intro g
-      simp only [restrictL2_continuous, spectralL2_toLp, map_add, map_smul]
+      have hmem : MemLp g 2 μ :=
+        g.continuous.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+      have hg {ν : Measure (spectrum ℝ A.1)} [IsFiniteMeasure ν] (hν : ν ≤ μ) :
+          restrictL2 hν (g.toLp 2 μ ℝ) = g.toLp 2 ν ℝ :=
+        restrictL2_toLp hν hmem (hmem.mono_measure hν)
+      simp only [hg, spectralL2_toLp, map_add, map_smul]
   have hμ : MemLp f 2 μ := ((hf x).add_measure (hf y)).add_measure (hf (c • x + y))
   simpa only [spectralFunctionVector, restrictL2_toLp hx hμ (hf x),
     restrictL2_toLp hy hμ (hf y), restrictL2_toLp hz hμ (hf (c • x + y))] using h (hμ.toLp f)
@@ -184,10 +173,8 @@ private def spectralFunctionLinear (A : { T : H →L[ℂ] H // IsSelfAdjoint T }
   map_add' x y := by
     simpa only [one_smul] using spectralFunctionVector_smul_add A f hf (1 : ℂ) x y
   map_smul' c x := by
-    have h := spectralFunctionVector_smul_add A f hf (1 : ℂ) 0 0
-    simp only [one_smul, zero_add] at h
-    have hzero : spectralFunctionVector A f hf 0 = 0 :=
-      add_left_cancel (h.symm.trans (add_zero _).symm)
+    have hzero : spectralFunctionVector A f hf 0 = 0 := by
+      simpa using (spectralFunctionVector_smul_add A f hf 1 0 0).symm
     simpa only [add_zero, hzero, RingHom.id_apply] using
       spectralFunctionVector_smul_add A f hf c x 0
 
@@ -216,15 +203,11 @@ theorem spectralOperatorIntegral_diagonal (A : { T : H →L[ℂ] H // IsSelfAdjo
   rw [coe_diagonalExpectationValue]
   exact spectralFunctionVector_inner A f hf x
 
-private theorem spectralIndicator_memLp (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (s : Set (spectrum ℝ A.1))
-    (hs : MeasurableSet s) (x : H) :
-    MemLp (s.indicator (1 : spectrum ℝ A.1 → ℝ)) 2 (vectorSpectralMeasure A x) :=
-  memLp_indicator_const 2 hs.nullMeasurableSet 1 (Or.inr (measure_ne_top _ _))
-
 /-- The spectral projection associated with a measurable set. -/
 def spectralEvent (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (s : Set (spectrum ℝ A.1))
     (hs : MeasurableSet s) : { T : H →L[ℂ] H // IsSelfAdjoint T } :=
-  spectralOperatorIntegral A (s.indicator 1) (spectralIndicator_memLp A s hs)
+  spectralOperatorIntegral A (s.indicator 1) fun _ =>
+    memLp_indicator_const 2 hs.nullMeasurableSet 1 (Or.inr (measure_ne_top _ _))
 
 /-- Its diagonal matrix elements are scalar spectral masses. -/
 theorem spectralEvent_diagonal (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (s : Set (spectrum ℝ A.1))

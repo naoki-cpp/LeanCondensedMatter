@@ -86,48 +86,6 @@ theorem completedDiagonalOperator_denseDomain (w : Config → ℂ) :
   rintro _ ⟨x, rfl⟩
   exact algebraicToCompleted_mem_completedDiagonalDomain w x
 
-/-- A maximal diagonal multiplication operator is closed for an arbitrary complex weight. -/
-theorem completedDiagonalOperator_isClosed (w : Config → ℂ) :
-    (completedDiagonalOperator w).IsClosed := by
-  rw [LinearPMap.IsClosed]
-  have hgraph :
-      ((completedDiagonalOperator w).graph :
-        Set (CompletedFock Config × CompletedFock Config)) =
-        ⋂ c : Config,
-          {z : CompletedFock Config × CompletedFock Config |
-            z.2 c = w c * z.1 c} := by
-    ext z
-    rw [Set.mem_iInter]
-    change z ∈ (completedDiagonalOperator w).graph ↔
-      ∀ c : Config, z.2 c = w c * z.1 c
-    constructor
-    · intro hz c
-      rw [LinearPMap.mem_graph_iff] at hz
-      obtain ⟨x, hx, hfx⟩ := hz
-      calc
-        z.2 c = (completedDiagonalOperator w x) c :=
-          (congrArg (fun ψ : CompletedFock Config => ψ c) hfx).symm
-        _ = w c * (x : CompletedFock Config) c := completedDiagonalOperator_apply w x c
-        _ = w c * z.1 c := by rw [hx]
-    · intro hz
-      have hdomain : z.1 ∈ completedDiagonalDomain w := by
-        rw [mem_completedDiagonalDomain_iff]
-        convert (lp.memℓp z.2) using 1
-        funext c
-        exact (hz c).symm
-      rw [LinearPMap.mem_graph_iff]
-      refine ⟨⟨z.1, hdomain⟩, rfl, ?_⟩
-      ext c
-      rw [completedDiagonalOperator_apply]
-      exact (hz c).symm
-  rw [hgraph]
-  apply isClosed_iInter
-  intro c
-  apply isClosed_eq
-  · exact (lp.evalCLM ℂ (fun _ : Config => ℂ) 2 c).continuous.comp continuous_snd
-  · exact continuous_const.mul
-      ((lp.evalCLM ℂ (fun _ : Config => ℂ) 2 c).continuous.comp continuous_fst)
-
 private theorem completedDiagonalOperator_isFormalAdjoint_conj (w : Config → ℂ) :
     (completedDiagonalOperator w).IsFormalAdjoint
       (completedDiagonalOperator fun c => star (w c)) := by
@@ -176,6 +134,14 @@ theorem completedDiagonalOperator_adjoint_eq (w : Config → ℂ) :
       rw [hxy]
   · exact (completedDiagonalOperator_isFormalAdjoint_conj w).le_adjoint
       (completedDiagonalOperator_denseDomain w)
+
+/-- A maximal diagonal multiplication operator is closed for an arbitrary complex weight. -/
+theorem completedDiagonalOperator_isClosed (w : Config → ℂ) :
+    (completedDiagonalOperator w).IsClosed := by
+  have h := LinearPMap.adjoint_isClosed
+    (T := completedDiagonalOperator (fun c => star (w c)))
+    (completedDiagonalOperator_denseDomain _)
+  simpa only [completedDiagonalOperator_adjoint_eq, star_star] using h
 
 /-- A diagonal operator whose weights are fixed by complex conjugation is formally symmetric. -/
 theorem completedDiagonalOperator_isFormalAdjoint_self (w : Config → ℂ)

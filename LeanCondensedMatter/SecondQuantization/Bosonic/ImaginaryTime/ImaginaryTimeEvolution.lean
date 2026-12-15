@@ -11,7 +11,7 @@ set_option linter.style.header false
 
 This module contains the bosonic imaginary-time layer:
 
-- the free-energy eigenvalue and diagonal free Hamiltonian;
+- the diagonal free Hamiltonian and its occupation eigenvalues;
 - algebraic free and Heisenberg imaginary-time evolution;
 - fixed energy shifts, evolved creation/annihilation operators, and their two-field diagonal coefficients;
 - the algebraic interaction-picture operator.
@@ -19,12 +19,8 @@ This module contains the bosonic imaginary-time layer:
 All constructions are algebraic. No operator exponential, Hilbert-space completion, positivity
 assumption on the dispersion, or convergence theorem is used.
 
-Generic semigroup, inverse, zero-time, and composition laws for diagonal/Heisenberg evolution are
-owned by `SecondQuantization.Common.ImaginaryTime.DiagonalEvolution`. Fixed energy-shift
-eigenoperator laws are owned by `SecondQuantization.Common.ImaginaryTime.EnergyShift`. Generic
-interaction-picture matrix-coefficient, continuity, and interval-integrability facts are owned by
-`SecondQuantization.Common.ImaginaryTime.InteractionPicture`; Bosonic keeps only the physical
-`freeEigenvalue` specialization and statistics-specific operator statements.
+The algebraic evolution and energy-shift laws are defined in
+`SecondQuantization.Common.ImaginaryTime.DiagonalEvolution`.
 -/
 
 namespace SecondQuantization
@@ -41,26 +37,23 @@ local instance instDecidableEqImaginaryTimeEvolution : DecidableEq Mode := Class
 noncomputable def freeEigenvalue (ε : Mode → ℝ) (n : Occupation Mode) : ℝ :=
   Common.occupationEnergy ε n
 
-/-- Bosonic free energy in its native finitely-supported sum representation. -/
+/-- The bosonic configuration energy as a finitely supported sum. -/
 theorem freeEigenvalue_eq_finsupp_sum (ε : Mode → ℝ) (n : Occupation Mode) :
     freeEigenvalue ε n = n.sum fun i k => (k : ℝ) * ε i := by
   rfl
 
-/-- Nonnegative one-particle energies give a nonnegative many-boson free energy. -/
+/-- Nonnegative one-particle energies give nonnegative configuration energies. -/
 theorem freeEigenvalue_nonneg (ε : Mode → ℝ) (hε : ∀ i, 0 ≤ ε i)
     (n : Occupation Mode) :
     0 ≤ freeEigenvalue ε n := by
-  classical
   rw [freeEigenvalue_eq_finsupp_sum]
-  unfold Finsupp.sum
-  exact Finset.sum_nonneg fun i _ => mul_nonneg (by positivity) (hε i)
+  exact Finset.sum_nonneg fun i _ => mul_nonneg (Nat.cast_nonneg _) (hε i)
 
 theorem freeEigenvalue_add (ε : Mode → ℝ) (m n : Occupation Mode) :
     freeEigenvalue ε (m + n) = freeEigenvalue ε m + freeEigenvalue ε n := by
-  rw [freeEigenvalue_eq_finsupp_sum, freeEigenvalue_eq_finsupp_sum,
-    freeEigenvalue_eq_finsupp_sum]
+  simp only [freeEigenvalue_eq_finsupp_sum]
   exact Finsupp.sum_add_index' (fun i => by simp)
-    (fun i k1 k2 => by push_cast; ring)
+    (fun _ _ _ => by rw [Nat.cast_add, add_mul])
 
 theorem freeEigenvalue_singleOccupation (ε : Mode → ℝ) (i : Mode) :
     freeEigenvalue ε (singleOccupation i) = ε i := by
@@ -73,9 +66,7 @@ theorem freeEigenvalue_createOccupation (ε : Mode → ℝ) (i : Mode) (n : Occu
 theorem freeEigenvalue_removeOccupation_of_pos {ε : Mode → ℝ} {i : Mode} {n : Occupation Mode}
     (h : n i ≠ 0) :
     freeEigenvalue ε (removeOccupation i n) = freeEigenvalue ε n - ε i := by
-  have heq := freeEigenvalue_createOccupation ε i (removeOccupation i n)
-  rw [createOccupation_removeOccupation_of_pos h] at heq
-  linarith
+  rw [eq_sub_iff_add_eq, ← freeEigenvalue_createOccupation, createOccupation_removeOccupation_of_pos h]
 
 /-- The free bosonic Hamiltonian, diagonal in the occupation basis. -/
 noncomputable def freeHamiltonian (ε : Mode → ℝ) :
@@ -93,9 +84,8 @@ noncomputable def imaginaryTimeEvolveFree (ε : Mode → ℝ) (τ : ℝ) :
 
 theorem imaginaryTimeEvolveFree_basisState (ε : Mode → ℝ) (τ : ℝ) (n : Occupation Mode) :
     imaginaryTimeEvolveFree ε τ (basisState n) =
-      Complex.exp ((τ * freeEigenvalue ε n : ℝ) : ℂ) • basisState n := by
-  simp only [imaginaryTimeEvolveFree, basisState]
-  exact Common.diagonalEvolution_basisState (freeEigenvalue ε) τ n
+      Complex.exp ((τ * freeEigenvalue ε n : ℝ) : ℂ) • basisState n :=
+  Common.diagonalEvolution_basisState (freeEigenvalue ε) τ n
 
 /-- Conjugation by the free diagonal evolution. -/
 noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
@@ -105,47 +95,34 @@ noncomputable def imaginaryTimeEvolve (ε : Mode → ℝ) (τ : ℝ)
 
 /-! ## Energy shifts of creation and annihilation -/
 
-/-- Annihilation at mode `i` carries free-energy shift `-ε i`. -/
+/-- Annihilation at mode `i` carries energy shift `-ε i`. -/
 theorem carriesEnergyShift_annihilate (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (freeEigenvalue ε) (annihilate i) (-ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul
-    (target := removeOccupation i)
-    (coeff := fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))
-    (annihilate_basisState_eq i) ?_
+  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
   intro n hn
-  have hi : n i ≠ 0 := by
-    intro h
-    simp [h] at hn
-  rw [freeEigenvalue_removeOccupation_of_pos hi]
-  ring
+  have hi : n i ≠ 0 := fun h => hn (by simp [h])
+  rw [freeEigenvalue_removeOccupation_of_pos hi, sub_eq_add_neg]
 
-/-- Creation at mode `i` carries free-energy shift `+ε i`. -/
+/-- Creation at mode `i` carries energy shift `+ε i`. -/
 theorem carriesEnergyShift_create (ε : Mode → ℝ) (i : Mode) :
     Finsupp.CarriesShift (freeEigenvalue ε) (create i) (ε i) := by
-  refine Finsupp.CarriesShift.of_single_smul
-    (target := createOccupation i)
-    (coeff := fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ))
-    (create_basisState_eq i) ?_
-  intro n _
-  exact freeEigenvalue_createOccupation ε i n
+  exact Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) fun n _ =>
+    freeEigenvalue_createOccupation ε i n
 
 /-- The annihilation operator evolves with energy shift `-ε i`. -/
 theorem imaginaryTimeEvolve_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolve ε τ (annihilate i) =
       Complex.exp (-(τ : ℂ) * (ε i : ℂ)) • annihilate i := by
-  change Common.heisenbergEvolve (freeEigenvalue ε) τ (annihilate i) = _
-  simpa [mul_neg, neg_mul] using
+  simpa [imaginaryTimeEvolve, mul_neg, neg_mul] using
     Common.heisenbergEvolve_eq_smul_of_carriesShift
       (freeEigenvalue ε) (-ε i) τ (annihilate i) (carriesEnergyShift_annihilate ε i)
 
 /-- The creation operator evolves with energy shift `ε i`. -/
 theorem imaginaryTimeEvolve_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolve ε τ (create i) =
-      Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i := by
-  change Common.heisenbergEvolve (freeEigenvalue ε) τ (create i) = _
-  simpa using
-    Common.heisenbergEvolve_eq_smul_of_carriesShift
-      (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
+      Complex.exp ((τ : ℂ) * (ε i : ℂ)) • create i :=
+  Common.heisenbergEvolve_eq_smul_of_carriesShift
+    (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
 
 /-- The occupation-diagonal coefficient of an evolved annihilator followed by a creator.
 This is an algebraic coordinate evaluation, not a thermal expectation or operator trace. -/
@@ -153,27 +130,17 @@ theorem diagonalCoeff_evolve_annihilate_comp_create
     (ε : Mode → ℝ) (τ : ℝ) (i j : Mode) (n : Occupation Mode) :
     Common.matrixCoeff ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create j)) n n =
       if i = j then Complex.exp (-(τ : ℂ) * (ε i : ℂ)) * ((n i : ℂ) + 1) else 0 := by
+  rw [imaginaryTimeEvolve_annihilate]
   by_cases hij : i = j
   · subst j
-    rw [ite_eq_left rfl]
-    change ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create i)) (basisState n) n = _
-    rw [LinearMap.comp_apply, imaginaryTimeEvolve_annihilate,
-      LinearMap.smul_apply, annihilate_create_basisState_same, smul_smul, basisState]
-    simp
+    rw [ite_eq_left rfl, Common.matrixCoeff, LinearMap.comp_apply, LinearMap.smul_apply,
+      annihilate_create_basisState_same, smul_smul]
+    simp [basisState]
   · rw [ite_eq_right hij]
-    change ((imaginaryTimeEvolve ε τ (annihilate i)).comp (create j)) (basisState n) n = 0
-    rw [LinearMap.comp_apply, imaginaryTimeEvolve_annihilate,
-      LinearMap.smul_apply, create_basisState_eq, map_smul, Finsupp.smul_apply, smul_eq_mul]
-    change Complex.exp (-(τ : ℂ) * (ε i : ℂ)) *
-      ((Real.sqrt (n j + 1 : ℝ) : ℂ) *
-        Common.matrixCoeff (annihilate i) n (createOccupation j n)) = 0
-    rw [matrixCoeff_annihilate]
-    have hne : n ≠ removeOccupation i (createOccupation j n) := by
-      intro h
-      have hj := congrArg (fun x : Occupation Mode => x j) h
-      rw [removeOccupation_apply_ne (Ne.symm hij), createOccupation_apply_same] at hj
-      omega
-    rw [ite_eq_right hne, mul_zero, mul_zero]
+    -- Grade by occupation of j, not physical energy: ε i and ε j may coincide.
+    let p : Mode → ℝ := fun k => if k = j then 1 else 0
+    exact (((carriesEnergyShift_annihilate p i).smul _).comp
+      (carriesEnergyShift_create p j)).diagonal_eq_zero (by simp [p, hij]) n
 
 /-- Move an annihilation operator through the free diagonal evolution. -/
 theorem imaginaryTimeEvolveFree_comp_annihilate (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
@@ -188,10 +155,9 @@ theorem imaginaryTimeEvolveFree_comp_annihilate (ε : Mode → ℝ) (τ : ℝ) (
 theorem imaginaryTimeEvolveFree_comp_create (ε : Mode → ℝ) (τ : ℝ) (i : Mode) :
     imaginaryTimeEvolveFree ε τ * create i =
       Complex.exp ((τ : ℂ) * (ε i : ℂ)) •
-        (create i * imaginaryTimeEvolveFree ε τ) := by
-  simpa [imaginaryTimeEvolveFree] using
-    Common.diagonalEvolution_comp_of_carriesShift
-      (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
+        (create i * imaginaryTimeEvolveFree ε τ) :=
+  Common.diagonalEvolution_comp_of_carriesShift
+    (freeEigenvalue ε) (ε i) τ (create i) (carriesEnergyShift_create ε i)
 
 /-- The interaction-picture operator `V_I(τ) = e^{τH₀} V e^{-τH₀}`. -/
 noncomputable def interactionPicture (ε : Mode → ℝ)
