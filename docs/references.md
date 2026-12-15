@@ -607,6 +607,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** The square-barrier relation continues κ→ik above the barrier, converting hyperbolic terms to trigonometric terms and fixing the coefficient sign.
   - **Scope and assumptions:** At κ=0 a limiting or separate formula is necessary; division by zero wave number is invalid.
 
+- **Pasek, Zhao, Delande and Orso.** [Phase diagram of the 3D Anderson model for uncorrelated speckle potentials](https://arxiv.org/abs/1509.05650).
+  - **Basis and significance:** [Eq. (9)](https://arxiv.org/pdf/1509.05650#page=3) retains momentum in the exact self-energy. Eqs. (10)–(12) contrast the momentum-independent Born and self-consistent Born approximations with the coherent potential approximation.
+  - **Scope and assumptions:** Translation invariance of the average makes it diagonal in momentum, not momentum-independent. The vanishing mean single-site T-matrix in Eq. (12) is an effective-medium closure, not general finite-ensemble Dyson algebra.
+
 - **Piraud, Pezzé and Sanchez-Palencia.** [Quantum transport of atomic matter waves in anisotropic two-dimensional and three-dimensional disorder](https://doi.org/10.1088/1367-2630/15/7/075007). *New Journal of Physics* **15**, 075007 (2013). [arXiv:1211.5872](https://arxiv.org/abs/1211.5872).
   - **Basis and significance:** Sections 2.2–2.3, Eqs. (2), (3), (5), distinguish configuration-wise resolvents from their average and introduce the averaged Dyson self-energy.
   - **Scope and assumptions:** Averaging does not commute with inversion or products; exact finite identities do not justify Born or on-shell closure.

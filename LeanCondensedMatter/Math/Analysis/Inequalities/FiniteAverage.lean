@@ -97,12 +97,14 @@ theorem sum_mul_norm_sub_finiteWeightedAverage_sq_add {E : Type*}
   calc
     _ = ∑ ω, w ω * (‖μ - center‖ ^ 2 + 2 * (inner ℂ (μ - center) (d ω)).re +
         ‖d ω‖ ^ 2) := by
+      change (∑ ω, w ω * ‖d ω‖ ^ 2) + ‖μ - center‖ ^ 2 = _
       simp only [mul_add, Finset.sum_add_distrib, mul_left_comm _ (2 : ℝ),
-        ← Finset.mul_sum, hcross, hmean, mul_zero, add_zero, add_comm]
+        ← Finset.mul_sum, hcross, hmean, mul_zero, add_zero]
+      exact add_comm _ _
     _ = _ := by
       refine Finset.sum_congr rfl fun ω _ => ?_
-      rw [← norm_add_sq (𝕜 := ℂ), show μ - center + d ω = response ω - center by
-        unfold d; abel]
+      rw [show response ω - center = μ - center + d ω by unfold d; abel,
+        norm_add_sq (𝕜 := ℂ)]
 
 /-- In a complex inner product space the mean distance from the mean is at most
 the radius of any enclosing ball. Individual centered distances can be larger. -/
