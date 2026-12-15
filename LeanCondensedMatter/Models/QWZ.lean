@@ -138,8 +138,9 @@ def bandProjector (hgap : (blochHamiltonian m).IsFermiGapped 0) (band : TwoBand)
     have hs : ContDiff ℝ ⊤ (energySq m) := by unfold energySq; fun_prop
     have he := hs.sqrt fun k => (sqrt_pos.mp (energy_pos hgap k)).ne'
     simp only [Complex.coe_smul]
-    exact contDiff_const.smul (contDiff_const.add
-      ((contDiff_const.div he fun k => (energy_pos hgap k).ne').smul (blochHamiltonian m).smooth))
+    have hratio := (contDiff_const (c := band.bandSign)).div he fun k => (energy_pos hgap k).ne'
+    exact (contDiff_const (c := (1 / 2 : ℂ))).smul
+      (contDiff_const.add (hratio.smul (blochHamiltonian m).smooth))
 
 variable (hgap : (blochHamiltonian m).IsFermiGapped 0)
 
@@ -172,21 +173,21 @@ def gappedBlochSystem : GappedBlochSystem (H := EuclideanSpace ℂ (Fin 2)) reci
     by_cases hx0 : x = 0
     · simp [hx0]
     have h := DFunLike.congr_fun (hamiltonian_sq m k) x
-    rw [sq, ContinuousLinearMap.mul_apply, hx, map_smul, hx, smul_smul,
-      ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply, ← Complex.ofReal_mul] at h
+    rw [sq, mul_apply_eq_comp, hx, map_smul, hx, smul_smul,
+      smul_apply, one_apply_eq_self, ← Complex.ofReal_mul] at h
     have he : E ^ 2 = energySq m k := by
       rw [sq]
       exact Complex.ofReal_injective (smul_left_injective ℂ hx0 h)
-    simp only [bandProjector, TwoBand.bandSign_lower, ContinuousLinearMap.smul_apply,
-      ContinuousLinearMap.add_apply, ContinuousLinearMap.one_apply, hx, smul_smul,
+    simp only [bandProjector, TwoBand.bandSign_lower, smul_apply,
+      add_apply, one_apply_eq_self, hx, smul_smul,
       ← Complex.ofReal_mul, ← he, Real.sqrt_sq_eq_abs]
     by_cases hneg : E < 0
-    · rw [if_pos hneg, abs_of_neg hneg, neg_div_neg_eq, div_mul_cancel₀ _ hneg.ne,
+    · rw [ite_eq_left hneg, abs_of_neg hneg, neg_div_neg_eq, div_mul_cancel₀ _ hneg.ne,
         Complex.ofReal_one, one_smul, ← two_smul ℂ x, smul_smul]
       norm_num
     · have hpos := energy_pos hgap k
       rw [← he, Real.sqrt_sq_eq_abs, abs_of_nonneg (not_lt.mp hneg)] at hpos
-      rw [if_neg hneg, abs_of_nonneg hpos.le, div_mul_cancel₀ _ hpos.ne']
+      rw [ite_eq_right hneg, abs_of_nonneg hpos.le, div_mul_cancel₀ _ hpos.ne']
       simp
 
 open MeasureTheory
