@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Models.HolsteinPrimakoff.MultiSite
+import LeanCondensedMatter.Models.Hopping.Scaling
 import LeanCondensedMatter.Models.KronigPenney
 import LeanCondensedMatter.Models.Heisenberg.SpinWaveSpectrum
 import LeanCondensedMatter.Models.Heisenberg.QuadraticMagnonFourier
@@ -22,7 +23,7 @@ set_option linter.style.header false
 /-!
 # Concrete physical models
 
-Kronig–Penney, Holstein–Primakoff and Heisenberg spin-wave models, massive Dirac, Qi–Wu–Zhang, a Weyl node,
+Kronig–Penney, hopping Hall scaling, Holstein–Primakoff and Heisenberg spin-wave models, massive Dirac, Qi–Wu–Zhang, a Weyl node,
 parabolic two-dimensional electron gas, Rashba exchange, continuum spin pumping, and finite orbital relaxation
 and transport models.
 -/

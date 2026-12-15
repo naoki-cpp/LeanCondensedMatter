@@ -105,7 +105,10 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    finite-width skew term, then test `sₓᵧ/sₓₓ → S(u)` as `n → 0⁺` at fixed
    `u` and cutoff with `sₓₓ > 0`. Bound deviations from the intrinsic response
    on specified resonance and scattering windows.
-5. **Hopping.** In a separate localized-state model specify transition rates,
-   Hall observable and control parameter. Bound `|sₓᵧ|` above and below by
-   positive multiples of `sₓₓ^α` as `sₓₓ → 0⁺`. The numerical trend near `α = 1.6`
-   does not establish a hopping mechanism or an exact exponent.
+5. **Hopping.** A separate localized network uses the [activated form of Liu, Liu and Sinova](https://arxiv.org/pdf/1104.1473#page=10):
+   `sₓₓ = P exp(−t)`, `sᴬᴴ = H sₓₓ² exp(c t)`, with `t = βξc → ∞` and fixed conductivity units.
+   For eventually positive `P` and nonzero signed `H` with both log magnitudes sublinear in `t`,
+   `sₓₓ → 0⁺` and `log |sᴬᴴ| / log sₓₓ → 2 − c`. Mathlib's real powers give a sharper criterion:
+   `ActivationLaw.power_bounds_iff` requires the amplitude `|H| P^c` to stay between positive
+   constants for two-sided power bounds. Deriving these inputs from hopping rates and triad
+   statistics remains open; a fit near 1.6 does not identify the mechanism.

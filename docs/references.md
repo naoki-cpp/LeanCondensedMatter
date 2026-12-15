@@ -278,6 +278,13 @@ Annotated reference list. One entry per source: full citation, what it is used f
   - **Caveat:** This is a secondary review. Primary papers remain the provenance for individual
     formulas, and the mechanism split is regime- and convention-dependent.
 
+- **Xiong-Jun Liu, Xin Liu and Jairo Sinova.** [Scaling of the anomalous Hall effect in the insulating regime](https://doi.org/10.1103/PhysRevB.84.165304). *Phys. Rev. B* **84**, 165304 (2011).
+  - **Basis and significance:** [Eqs. (40)–(41) of the preprint](https://arxiv.org/pdf/1104.1473#page=10)
+    combine activated longitudinal transport with a triad contribution proportional to its square
+    times an exponential enhancement. The effective model leaves the enhancement coefficient free.
+  - **Scope and assumptions:** The network estimates use approximate configuration averages.
+    Neither their numerical values nor a microscopic hopping mechanism follow from the log ratio.
+
 - **Di Xiao, Ming-Che Chang, and Qian Niu.** “Berry Phase Effects on Electronic Properties.”
   *Reviews of Modern Physics* **82**(3), 1959–2007 (2010). DOI:
   [10.1103/RevModPhys.82.1959](https://doi.org/10.1103/RevModPhys.82.1959).
