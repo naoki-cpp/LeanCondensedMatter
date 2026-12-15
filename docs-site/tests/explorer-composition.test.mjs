@@ -41,6 +41,7 @@ test("only the current overview mounts shared controls after asynchronous prepar
   composition.show("overview");
   let resolveOld;
   const old = composition.renderOverview({
+    transition: { capture() { assert.fail("Superseded transition captured"); } },
     render: () => new Promise((resolve) => { resolveOld = resolve; }), unavailable, failed,
   });
   composition.show("imports", "Example");
@@ -58,9 +59,20 @@ test("only the current overview mounts shared controls after asynchronous prepar
   const tabSlot = { ...container(), selector: ".map-tabs-slot" };
   const controlSlot = { ...container(), selector: ".map-controls-slot" };
   const searchSlot = { ...container(), selector: ".map-search-slot" };
+  let animated = false;
   let mounts = 0;
   let disposals = 0;
   await composition.renderOverview({
+    transition: {
+      capture() {
+        assert.equal(mounts, 0);
+        return (overview) => {
+          assert.equal(overview, ui.overview);
+          assert.equal(mounts, 1);
+          animated = true;
+        };
+      },
+    },
     render: () => () => ({
       nodes: [tabSlot, controlSlot, searchSlot],
       mount() { mounts += 1; },
@@ -69,6 +81,7 @@ test("only the current overview mounts shared controls after asynchronous prepar
   });
   resolveOld(() => assert.fail("Superseded content was built"));
   await old;
+  assert.equal(animated, true);
   assert.equal(ui.tabs.parentElement, tabSlot);
   assert.equal(ui.controls.parentElement, controlSlot);
   assert.equal(ui.searchForm.parentElement, searchSlot);

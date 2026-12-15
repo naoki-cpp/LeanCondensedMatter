@@ -69,7 +69,7 @@ export function createExplorerComposition(ui) {
       ui.graphToolbar.hidden = overview;
       if (focused && document.activeElement === document.body) focused.focus({ preventScroll: true });
     },
-    async renderOverview({ render, unavailable, failed, mounted }) {
+    async renderOverview({ render, unavailable, failed, mounted, transition }) {
       const request = ++revision;
       try {
         const build = await render();
@@ -77,9 +77,11 @@ export function createExplorerComposition(ui) {
         if (!build) unavailable();
         else {
           const view = build();
+          const animate = transition?.capture();
           replaceOverview(...view.nodes);
           overviewView = view;
           view.mount();
+          animate?.(ui.overview);
           mounted?.();
         }
       } catch (error) {

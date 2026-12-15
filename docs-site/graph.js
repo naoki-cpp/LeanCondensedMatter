@@ -821,24 +821,25 @@ function openRegionDeclaration(name, options) {
   return focusRoot(name, options);
 }
 
-function renderOverviewContent(focusSelection, forceFull = false) {
+function renderOverviewContent(focusSelection, forceFull = false, transition) {
   const requestedBrowse = state.browse ?? "LeanCondensedMatter";
   const mapSelection = state.mapSelection;
   const showSummary = !forceFull && moduleSummary &&
     requestedBrowse === "LeanCondensedMatter" && !mapSelection;
   const group = !moduleOverview && regionGroup(requestedBrowse);
-  if (!moduleOverview && !showSummary) {
+  if (!moduleOverview && !showSummary && !transition) {
     const status = element("p", "muted", "Loading declaration map…");
     status.setAttribute("role", "status");
     composition.replaceOverview(status);
   }
   composition.renderOverview({
+    transition,
     async render() {
       if (!moduleSummary) throw moduleSummaryError;
       if (showSummary) {
         return () => renderModuleSummary(moduleSummary, {
           kind: state.kind, generated: state.generated,
-          onOpen: (moduleName) => showOverview({ browse: moduleName, forceFull: true }),
+          onOpen: (moduleName, transition) => showOverview({ browse: moduleName, forceFull: true, transition }),
         });
       }
       if (group?.path) {
@@ -873,7 +874,7 @@ function renderOverviewContent(focusSelection, forceFull = false) {
   });
 }
 
-function showOverview({ historyEntry = true, browse = null, focusFilter = null, mapSelection = null, forceFull = false } = {}) {
+function showOverview({ historyEntry = true, browse = null, focusFilter = null, mapSelection = null, forceFull = false, transition } = {}) {
   graphRevision += 1;
   locationRevision += 1;
   stopGraphCamera();
@@ -903,7 +904,7 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
   setGraphModeChrome(focusFilter);
   ui.graphStatus.textContent = "";
   ui.detail.replaceChildren();
-  renderOverviewContent(mapSelection && !focusFilter, forceFull);
+  renderOverviewContent(mapSelection && !focusFilter, forceFull, transition);
   if (historyEntry) writeLocation(true);
 }
 

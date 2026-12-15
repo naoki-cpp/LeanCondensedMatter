@@ -1,3 +1,4 @@
+import { beginModuleTransition } from "./map-transition.js";
 import { catalogData } from "./catalog-data.js";
 import { appendRoadmapLinks } from "./roadmap-links.js";
 import { DEFINITION_KINDS } from "./declaration-model.js";
@@ -85,6 +86,7 @@ export function renderResearchMap(hierarchy, {
   picker.append(caption, select);
   let pickerPopulated = false;
   let scene = createMapScene(hierarchy, width, height);
+  let pendingModule;
   const marks = new Map();
   const labels = new Map();
   const colors = new Map(scene.points.map(({ entry }) => [entry, categories.find(([, , matches]) => matches(entry))[1]]));
@@ -472,7 +474,16 @@ export function renderResearchMap(hierarchy, {
   }
 
   function openRegion(region, initial = false) {
-    if (aggregate) return onOpenModule(region.moduleName);
+    if (aggregate) {
+      pendingModule?.cancel();
+      stopCamera();
+      pendingModule = beginModuleTransition(stage, marks.get(region));
+      preview.setAttribute("role", "status");
+      preview.setAttribute("aria-live", "polite");
+      preview.textContent = "Loading " + region.name + "…";
+      onOpenModule(region.moduleName, pendingModule);
+      return;
+    }
     if (!region.points.length) return;
     hovered = null;
     const previous = navigation.active;
@@ -739,6 +750,7 @@ export function renderResearchMap(hierarchy, {
       } else window.addEventListener?.("resize", resize);
     },
     dispose() {
+      pendingModule?.cancel();
       clearTimeout(previewTimer);
       document.removeEventListener("keydown", dismissPreview, true);
       stopCamera();
