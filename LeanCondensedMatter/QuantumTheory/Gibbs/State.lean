@@ -9,6 +9,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 
 attribute [local instance] IsStarNormal.instContinuousFunctionalCalculus
 
@@ -40,6 +41,7 @@ theorem gibbsOp_eq_exp (hamiltonian : Observable H) (β : ℝ) :
 their inverse-temperature parameters, including signed parameters. -/
 theorem gibbsOp_mul (hamiltonian : Observable H) (a b : ℝ) :
     gibbsOp hamiltonian a * gibbsOp hamiltonian b = gibbsOp hamiltonian (a + b) := by
+  letI : NormedAlgebra ℚ (H →L[ℂ] H) := NormedAlgebra.restrictScalars ℚ ℂ _
   simp only [gibbsOp_eq_exp, neg_add, add_smul]
   exact (NormedSpace.exp_add_of_commute
     (((Commute.refl hamiltonian.1).smul_left (-a)).smul_right (-b))).symm
@@ -156,7 +158,7 @@ theorem gibbsState_expectation_eq_trace_mul_inv [Nontrivial H] [FiniteDimensiona
   rw [DensityOperator.expectation_eq_linearMap_trace]
   change finiteDimensionalOperatorTrace ((gibbsState hamiltonian β).op * A) = _
   rw [gibbsState_op, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_mul_assoc,
-    map_smul, smul_eq_mul, finiteDimensionalOperatorTrace_gibbsOp, Complex.ofReal_inv,
-    mul_comm]
+    map_smul, smul_eq_mul, finiteDimensionalOperatorTrace_gibbsOp]
+  exact mul_comm _ _
 
 end QuantumTheory
