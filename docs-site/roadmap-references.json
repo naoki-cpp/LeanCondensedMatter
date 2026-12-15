@@ -529,18 +529,14 @@
     "ChargeSymmetry",
     "resummedLadderVertex_charge_ward_consistency",
     "tendsto_norm_charge_insertion_atTop_of_green_jump",
-    "Transport.Disorder.Finite",
     "Transport.Disorder.Moments",
-    "Transport.Disorder.Born",
     "Transport.Disorder.SCBA",
     "Transport.Disorder.Ladder",
     "Transport.Disorder.LadderNormBound",
     "Transport.Disorder.ConnectedLadderNormBound",
     "Transport.Disorder.Ward",
     "Transport.Disorder.DressedTraceNormBound",
-    "Transport.Disorder.GaussianCrossed",
-    "Models.MassiveDirac.Conductivity.Hall.GaussianCrossed",
-    "Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark"
+    "Transport.Disorder.GaussianCrossed"
   ],
   "docs/roadmaps/impurity-vertex-correction.md#conservation-bridge": [
     "ChargeSymmetry",
@@ -551,6 +547,8 @@
   "docs/roadmaps/scattering-theory.md": [
     "norm_staticTransitionFirstVariation_sq",
     "tendsto_scaled_spectralProfile_of_mass",
+    "regularizedBornTransitionRate_pos_iff",
+    "finiteCollision",
     "tendsto_integral_regularizedBornRate",
     "tendsto_radial_integral_regularizedBornRate",
     "QuantumTheory.LinearResponse.Perturbation.TransitionProbability",
@@ -558,8 +556,11 @@
     "QuantumTheory.LinearResponse.Perturbation.StaticTransition",
     "Math.Analysis.Fourier.OscillatoryIntegral",
     "Transport.Disorder.Dynamics",
+    "Math.LinearAlgebra.FiniteCollision",
     "QuantumTheory.ScatteringRate",
-    "Models.MassiveDirac.Disorder.SingleParticleRate"
+    "Models.MassiveDirac.Disorder.Born.Damping",
+    "Models.MassiveDirac.Disorder.SingleParticleRate",
+    "Models.MassiveDirac.Disorder.TransportRate"
   ],
   "docs/architecture/linear-response.md": [
     "QuantumTheory.LinearResponse",
