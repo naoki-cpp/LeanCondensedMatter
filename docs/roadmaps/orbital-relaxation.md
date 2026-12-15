@@ -1,10 +1,8 @@
 # Orbital and spin relaxation in centrosymmetric models
 
-The [Sohn–Lee–Lee benchmark](https://arxiv.org/pdf/2404.11780#page=2)
-concerns a perturbative orbital rate at fixed momentum magnitude. The
-[Manchon et al. benchmark](https://arxiv.org/pdf/2512.06355v1#page=2)
-concerns a disorder crossover in a spherical `t₂g` model. Neither the orbital
-basis nor the scattering times are identified across the two models.
+[Sohn et al.](https://arxiv.org/pdf/2404.11780#page=2) treat a perturbative
+`p`-orbital rate at fixed momentum magnitude. The spherical `t₂g` crossover
+below assumes a different orbital basis and scattering model.
 
 ## Target and boundary
 
@@ -16,12 +14,16 @@ term that drops out of commutators:
 Hₒₘ(k) = c₁ ∑ᵢ kᵢ² Lᵢ² + c₂ ∑_{i < j} kᵢ kⱼ {Lᵢ, Lⱼ}.
 ```
 
-Each unordered pair occurs once. [The real matrix](../../LeanCondensedMatter/Models/OrbitalRelaxation/Finite.lean)
+Here `{A,B} = AB + BA` and each pair occurs once: `c₁ = c₂` gives `c₁(k·L)²`.
+Counting ordered pairs as in [Sohn et al., Eqs. (2), (5)](https://arxiv.org/pdf/2404.11780#page=2)
+would double the mixed term at fixed `c₂`; their `c₁ = 2c₂` must not be
+imposed on this matrix. [The real matrix](../../LeanCondensedMatter/Models/OrbitalRelaxation/Finite.lean)
 is symmetric and even in momentum. `orbitalDoubleCommutator_eq_polynomial`
 reduces its double-commutator coefficient to a quartic. For **this integrand**,
 [`orbitalRate_eq_sphericalAverage`](../../LeanCondensedMatter/Models/OrbitalRelaxation/SphereMoments.lean)
 equates the finite cubature and normalized continuous spherical average.
-It does not equate the scattering kernels or supply a Fermi-surface measure.
+The cubature is not a probability measure on that sphere: its weights sum
+to `7/15` and one node is `(k,k,k)`, off the radius-`k` sphere for `k > 0`.
 
 **Conditional dynamics.** On a finite grid, [`AngularKernelMoments`](../../LeanCondensedMatter/Math/Geometry/FiniteAngularKernel.lean)
 assumes unit directions, nonnegative weights and specific zeroth, first and
@@ -85,22 +87,28 @@ with `c₁ = c₂ = 1`; `t2gHamiltonian_spectral_decomposition` is the **scaled*
 identity above. Normalizing by `|k|²` for `k ≠ 0` and proving the two-pole
 resolvent formula off the spectrum remain separate targets.
 
-[Manchon et al., Eqs. (9)–(11)](https://arxiv.org/pdf/2512.06355v1#page=3)
-use a short-range scalar impurity model and Born/ladder kinetics. Their
-three-dimensional rates are **targets**, not consequences of the projectors:
+[Manchon et al., Eqs. (5), (9)–(11)](https://arxiv.org/pdf/2512.06355v1#page=2)
+use short-range scalar impurities and Born/ladder kinetics. For positive
+`ℏ, ε, Γ, t, t+r`, the 3D **target**, not a projector identity, is
 
 ```text
-1/τ_Lz = (1/(2τ)) [(Nₜ/N) ξₜ²/(1+ξₜ²) + (Nᵣ/N) ξᵣ²/(1+ξᵣ²)],
-ξₐ = τ/τₐ,   τ = ℏ/(2Γ),   1/τ(Q_{z²}) = 1/τ(Q_{xy}) = (3/5)(1/τ_Lz).
+1/τ_Lz = [Nₜ ξₜ²/(1+ξₜ²) + Nᵣ ξᵣ²/(1+ξᵣ²)] / (2τ N),    τ = ℏ/(2Γ),
+N = Nₜ + 2 Nᵣ,    1/τ(Q_{z²}) = 1/τ(Q_{xy}) = (3/5)(1/τ_Lz).
 ```
 
-Here `Nₜ,Nᵣ` are density-of-states weights, not projector numerators.
-For fixed nonzero crystal-field time scales and positive weights the dipole
-**rate** scales as `τ` for short scattering times and `1/τ` for long ones;
-the lifetime scales oppositely. The clean-side EY-like scaling does not
-imply a spin-flip mechanism. In the [cylindrical model](https://arxiv.org/pdf/2512.06355v1#page=4)
-the self-energy is not scalar and `L_x, L_y` couple to `Q_yz, Q_zx`, respectively;
-the reported `1/τ(Q_{xy})` is **half** the out-of-plane dipole rate, not three fifths.
+This target follows [App. A, Eqs. (A14)–(A16)](https://arxiv.org/pdf/2512.06355v1#page=7):
+for `u = t, t+r` respectively, the single-branch DOS is `√ε/(4π² u^(3/2))`
+and `ξ = (ε/2Γ)(r/u)`. The times printed after Eq. (10) give the reciprocal
+**band factor** `u/r` in `τ/τₐ`. The appendix choice agrees with splitting
+`r k²` at `k² = ε/u` and gives zero rate for `r = 0`.
+
+The appendix takes `Ω = ω + 2iΓ ≈ 2iΓ`; the series needs `|ξ| < 1` on both
+branches. The authors report a direct solution beyond this range.
+For fixed nonzero splitting the rational **rate** scales as `τ` for short and
+`1/τ` for long scattering times. The latter does not imply spin flips.
+In the [cylindrical model](https://arxiv.org/pdf/2512.06355v1#page=4) the self-energy
+is not scalar, `L_x, L_y` couple to `Q_yz, Q_zx`, and `1/τ(Q_{xy})` is **half**
+the out-of-plane dipole rate, not three fifths.
 
 ### Missing orbital-to-band bridge
 
@@ -112,39 +120,26 @@ suffices for Hermiticity. For [embedded phases](https://arxiv.org/pdf/2106.03595
 `embeddedBlochEntry_add` gives the entrywise shift `exp(i G·(δ_b − δ_a))`,
 not a completed unitary decomposition or an identification of Berry observables.
 
-Deriving this particular Hamiltonian from a crystal still needs the
-[local orbital construction](atomic-orbitals.md) and these model-specific steps:
+Deriving this model from a crystal requires the [local orbital construction](atomic-orbitals.md):
 
-1. An explicitly labeled local orbital fiber (`d_xy, d_yz, d_zx`) at each
-   crystal site and a specified inner product. State whether these are atomic
-   functions, symmetry-adapted Wannier functions, or abstract local basis
-   vectors; an orbital label alone does not identify a continuum wavefunction.
-2. A derivation or stated projection of the physical `l = 2` angular-momentum
-   operators onto that fiber. Fix phases, basis order, units, and the sign of
-   the effective `l = 1` representation. Its matrix similarity to a `p`-orbital
-   representation does not identify the underlying atomic orbitals.
-3. Model-specific hopping blocks for the existing orbital Bloch transform,
-   and a proof that its three-by-three fiber Hamiltonian has the chosen
-   symmetry. Crystal symmetry alone constrains allowed terms; it does not
-   determine the coefficients `t` and `r`.
-4. An explicit near-Γ, quadratic, spherical-approximation hypothesis or a
-   derived expansion with a controlled remainder that identifies the Bloch
-   fiber with `t |k|² I + r (k · L)²` up to an energy shift. Track which
-   conclusions concern the truncated model and which survive a remainder.
+1. Specify the inner product and ordered `d_xy, d_yz, d_zx` fiber at each site.
+   Distinguish atomic states, Wannier functions and abstract labels.
+2. Project physical `l = 2` onto that fiber with explicit phases, units and
+   effective `l = 1` sign. Similar matrices do not identify atomic orbitals.
+3. Supply hopping blocks and prove the Bloch symmetry; it does not fix `t,r`.
+4. Assume the spherical quadratic expansion near Γ or bound its remainder.
+   Track which conclusions survive beyond the truncation and an energy shift.
 
 ## Open kinetic work
 
-1. Prove the continuous all-directions degree-two collision law (Funk–Hecke)
-   and derive the closure from specified microscopic dynamics with a controlled
-   error. Check positivity if a linearized density matrix is used as a state.
-   Fermi-surface averaging and finite temperature are separate steps.
-2. Construct the physical traceless quadrupoles and invariant blocks of a
-   specified kinetic generator, then derive the rational rates, their asymptotes
-   and the component ratio. Treat cylindrical coupled modes separately.
-3. Specialize [R047, R048 and R052](transport.md#open-targets) to orbital
-   disorder. A 2D first-harmonic result does not determine 3D quadrupole
-   lifetimes. Diffusion lengths, interfaces and Pt data require additional
-   spatial dynamics, material parameters and boundary conditions.
-4. Add spin-½, spin-orbit coupling and an orbital band or projector, resolving
-   degeneracy and the source coefficient conventions before a spin-rate claim.
-   Strong coupling and total-angular-momentum relaxation are distinct targets.
+1. Prove the all-directions degree-two law (Funk–Hecke) and derive the
+   closure with controlled error. Check state positivity, Fermi-surface
+   averaging and finite temperature separately.
+2. Construct the physical quadrupoles and invariant kinetic blocks. Derive
+   the rational rates, asymptotes and component ratio, separating cylindrical modes.
+3. Specialize [R047, R048 and R052](transport.md#open-targets) to orbital disorder.
+   A 2D first harmonic does not fix 3D quadrupole lifetimes. Diffusion lengths
+   and Pt interfaces need spatial dynamics, material data and boundary conditions.
+4. Add spin-½, spin-orbit coupling and an orbital band or projector. Resolve
+   degeneracies before deriving spin rates. Strong coupling and total-angular-momentum
+   relaxation are distinct targets.
