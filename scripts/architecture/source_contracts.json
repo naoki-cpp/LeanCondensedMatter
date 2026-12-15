@@ -50,7 +50,7 @@
         "LeanCondensedMatter.Transport.Core",
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
         "LeanCondensedMatter.Transport.Resolvent",
-        "LeanCondensedMatter.Transport.KuboBastin",
+        "LeanCondensedMatter.Transport.LehmannResolvent",
         "LeanCondensedMatter.Transport.Streda",
         "LeanCondensedMatter.Transport.Disorder"
       ]
@@ -113,11 +113,11 @@
       "modules": ["LeanCondensedMatter.Transport.Resolvent.Basic"]
     },
     {
-      "id": "transportKuboBastinUmbrella",
-      "path": "LeanCondensedMatter/Transport/KuboBastin.lean",
+      "id": "transportLehmannResolventUmbrella",
+      "path": "LeanCondensedMatter/Transport/LehmannResolvent.lean",
       "modules": [
-        "LeanCondensedMatter.Transport.KuboBastin.Eigenbasis",
-        "LeanCondensedMatter.Transport.KuboBastin.Finite"
+        "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
+        "LeanCondensedMatter.Transport.LehmannResolvent.Finite"
       ]
     },
     {
@@ -217,9 +217,9 @@
       "modules": ["LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel"]
     },
     {
-      "id": "transportKuboBastinEigenbasisBoundary",
-      "path": "LeanCondensedMatter/Transport/KuboBastin/Eigenbasis.lean",
-      "modules": ["LeanCondensedMatter.Transport.KuboBastin.Finite"]
+      "id": "transportLehmannResolventEigenbasisBoundary",
+      "path": "LeanCondensedMatter/Transport/LehmannResolvent/Eigenbasis.lean",
+      "modules": ["LeanCondensedMatter.Transport.LehmannResolvent.Finite"]
     },
     {
       "id": "transportStredaPermutationDecompositionBoundary",

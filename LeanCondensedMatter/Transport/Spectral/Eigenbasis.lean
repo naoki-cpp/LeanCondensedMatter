@@ -7,7 +7,7 @@ set_option linter.style.header false
 # Eigenbasis spectral adapter for regulated resolvents
 
 This module is the neutral seam between generic signed-regulator resolvent algebra and supplied
-eigenbasis Lehmann response data. It is shared by Kubo–Bastin and Středa consumers so neither
+eigenbasis Lehmann response data. It is shared by Lehmann and Středa consumers so neither
 response representation owns or duplicates the basis-action proof.
 
 The arbitrary-regulator eigenvector action remains in `Transport.Resolvent.Spectral`; only results

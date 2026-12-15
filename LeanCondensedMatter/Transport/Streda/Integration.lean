@@ -5,9 +5,8 @@ set_option linter.style.header false
 /-!
 # Analytic boundary for the regularized Středa decomposition
 
-The finite Kubo–Bastin theorem supplies an exact regularized response, but a Středa split requires
-an additional energy representation and an integration-by-parts argument. This module records that
-analytic boundary without pretending that the energy representation follows by definition.
+A finite Lehmann response admits a Středa split only after identification with a
+Bastin energy integral and verification of the integration-by-parts hypotheses.
 
 For an occupation factor `f`, a surface primitive `P`, and a residual sea kernel `S`, write
 

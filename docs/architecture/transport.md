@@ -30,7 +30,7 @@ Transport/
 ├── Resolvent/     signed spectral regulator, physical spectral sides, self-energy algebra
 ├── Spectral/      response-neutral adapters from supplied spectral data to resolvent algebra
 ├── Analysis/      continuum measure, radial DOS, polar Fourier, Born rates, relaxation time
-├── KuboBastin/    Lehmann-to-resolvent response algebra and finite spectral sums
+├── LehmannResolvent/  one retarded pole per transition and finite spectral sums
 ├── Streda/        static response kernels, traces, integration, permutation decomposition
 └── Disorder/      exact finite disorder, Green operators, Born, SCBA, ladder algebra
 ```
@@ -66,10 +66,10 @@ independent of operator data and channel construction.
 `infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable` identifies the normalized causal
 response with that finite Kubo–Greenwood table at positive switching rate.
 
-`Transport.KuboBastin.Finite.infiniteTimeAdiabaticResponse_eq_bastinSpectral` identifies the
-same unnormalized channel response with its spectral resolvent representation.
-The existing generic occupation-resolved and common-energy response equalities then apply
-without any lattice, spin, charge or Fock-specific conductivity wrapper. Apply
+`infiniteTimeAdiabaticResponse_eq_lehmannResolvent` expresses the unnormalized response as
+a finite sum of retarded poles plus contact. With an occupation interpolant,
+`finiteLehmannResolventResponse_eq_integral_add_contact` localizes the transition intervals on
+a common energy axis. Neither result identifies this integral with the static Bastin trace. Apply
 `finiteVolumeConductivityFromVectorPotential` to either side of a response equality.
 Setting the driving frequency to zero at positive switching is not a zero-switching or DC limit.
 The normalization is a totalized inverse: at `ω = η = 0` it is zero by Lean's inverse convention,
@@ -146,14 +146,14 @@ specializations.
 Generic bounded-resolvent facts belong upstream in `OperatorTheory.Spectral.Resolvent`.
 `Resolvent.Spectral` specializes those facts to the arbitrary signed-regulator transport parameter
 without importing response data. `Spectral.Eigenbasis` is the neutral adapter that combines this
-generic resolvent action with `EnergyEigenbasisLehmannData`; Kubo–Bastin and Středa both consume that
+generic resolvent action with `EnergyEigenbasisLehmannData`; Lehmann and Středa representations consume that
 adapter rather than owning duplicate pure-point spectral proofs.
 
 `Resolvent.SelfEnergy` owns the representation-independent two-sided Dyson relation
 `IsSelfEnergy G₀ G Σ` and its inverse-difference characterization when compatible inverses are
 available.
 
-`KuboBastin` owns the finite/pure-point response algebra built on that spectral adapter. `Streda` owns the static
+`LehmannResolvent` uses the adapter for diagonal-state response. `Streda` owns the static Bastin kernel,
 conventional I operator primitive, conventional II trace kernel, and traced response representation.
 The [permutation decomposition](../../LeanCondensedMatter/Transport/Streda/PermutationDecomposition.lean)
 exchanges the two operators in the traced Bastin integral,

@@ -13,9 +13,10 @@ exists at fixed `η > 0` for bounded free dynamics and a stationary expectation.
 
 For a diagonal state in a finite energy eigenbasis:
 
-- [`infiniteTimeAdiabaticResponse_eq_bastinSpectral`](../../LeanCondensedMatter/Transport/KuboBastin/Finite.lean)
-  gives a spectral vertex sum plus contact. The [common-energy integral](../../LeanCondensedMatter/Transport/KuboBastin/CommonEnergy.lean)
-  also needs an [occupation interpolation](../../LeanCondensedMatter/Transport/KuboBastin/Occupation.lean):
+- [`infiniteTimeAdiabaticResponse_eq_lehmannResolvent`](../../LeanCondensedMatter/Transport/LehmannResolvent/Finite.lean)
+  gives a sum of retarded poles at width `ℏη` plus contact. The
+  [occupation integral](../../LeanCondensedMatter/Transport/LehmannResolvent/Occupation.lean)
+  needs an additional assumption:
   one interpolant must be continuous on every transition interval with an
   integrable right derivative in the interior. Probabilities must agree at
   equal energies.
