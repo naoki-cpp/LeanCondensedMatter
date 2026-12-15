@@ -14,7 +14,7 @@ set_option linter.style.header false
 For two normalized pairs with disjoint endpoints, geometric crossing is equivalent to odd parity of
 the four cross-pair endpoint comparisons. The result depends only on the order of the endpoints,
 not on their representation as finite positions. This is the local form of the usual
-Pfaffian matching sign (see *Determinants and Perfect Matchings*, https://arxiv.org/abs/1106.1465).
+Pfaffian matching sign (Eisenkölbl, Ishikawa and Zeng, arXiv:1311.6691, Theorem 1 at λ = 1).
 
 A dependent family of normalized pairs splits the global crossing count into oriented component
 contributions. The same endpoint-inversion law controls residual inter-component crossing parity,
@@ -43,31 +43,17 @@ theorem pairEndpointInversionCount_eq_of_eq_or_swap {α : Type*} [LT α] [Decida
 theorem pairEndpointInversionCount_mod_two_eq_crossesIndicator {α : Type*} [LinearOrder α]
     (left right : α × α)
     (hleft : left.1 < left.2) (hright : right.1 < right.2)
-    (h11 : left.1 ≠ right.1) (h12 : left.1 ≠ right.2)
-    (h21 : left.2 ≠ right.1) (h22 : left.2 ≠ right.2) :
+    (hne : ∀ i j, pairEndpointAt left i ≠ pairEndpointAt right j) :
     pairEndpointInversionCount left right % 2 =
       if Crosses left right then 1 else 0 := by
-  rcases left with ⟨a, b⟩
-  rcases right with ⟨c, d⟩
-  simp only at hleft hright h11 h12 h21 h22 ⊢
+  have h11 : left.1 ≠ right.1 := hne 0 0
+  have h12 : left.1 ≠ right.2 := hne 0 1
+  have h21 : left.2 ≠ right.1 := hne 1 0
+  have h22 : left.2 ≠ right.2 := hne 1 1
   simp only [pairEndpointInversionCount, Fin.sum_univ_two, pairEndpointAt_zero,
     pairEndpointAt_one, Crosses, OrientedCrosses]
-  rcases lt_or_gt_of_ne h11 with hac | hca
-  · have hca' := lt_asymm hac
-    have hda' := lt_asymm (lt_trans hac hright)
-    rcases lt_or_gt_of_ne h21 with hbc | hcb
-    · simp [*, lt_asymm hbc, lt_asymm (lt_trans hbc hright)]
-    · rcases lt_or_gt_of_ne h22 with hbd | hdb
-      · simp [*, lt_asymm hbd]
-      · simp [*, lt_asymm hdb]
-  · have hac' := lt_asymm hca
-    have hcb := lt_trans hca hleft
-    rcases lt_or_gt_of_ne h12 with had | hda
-    · have hda' := lt_asymm had
-      rcases lt_or_gt_of_ne h22 with hbd | hdb
-      · simp [*, lt_asymm hbd]
-      · simp [*]
-    · simp [*, lt_asymm hda, lt_trans hda hleft]
+  -- The four endpoint comparisons distinguish the six possible interleavings.
+  grind only
 
 /-- Distinct normalized pairs have inversion parity equal to their geometric crossing indicator. -/
 theorem PairingOn.pairEndpointInversionCount_modEq_crossesIndicator
@@ -78,7 +64,7 @@ theorem PairingOn.pairEndpointInversionCount_modEq_crossesIndicator
   have h := pairing.pairEndpoint_ne_of_normalizedPair_ne p q hne
   exact (pairEndpointInversionCount_mod_two_eq_crossesIndicator p.1 q.1
     (pairing.pairs_normalized p.2) (pairing.pairs_normalized q.2)
-    (h 0 0) (h 0 1) (h 1 0) (h 1 1)).trans (by split_ifs <;> decide)
+    h).trans (by split_ifs <;> decide)
 
 /-- Geometric crossings between disjoint families of normalized pairs have the parity of the
 inversions between their endpoint positions. Each local pair may be presented in either endpoint
