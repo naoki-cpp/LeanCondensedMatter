@@ -42,7 +42,8 @@ theorem continuumBornDampingScale_eq_selfEnergyPrefactor
         (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) := by
   have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
   unfold continuumBornDampingScale fullAngleMomentumMeasurePrefactor momentumMeasurePrefactor
-  field_simp [hhbar, hvelocity, hpi] <;> ring
+  field_simp [hhbar, hvelocity, hpi]
+  ring
 
 /-- The physical continuum prefactor rescales the metallic imaginary limit of either
 surviving Pauli channel. -/
@@ -132,7 +133,7 @@ theorem continuumBornUpperBandDampingEnergy_eq
   unfold continuumBornUpperBandDampingEnergy continuumBornRADenominatorWidth
   by_cases h : fermiEnergy = 0
   · simp [h]
-  field_simp <;> ring
+  field_simp
 
 /-- The upper-band Born damping energy is strictly positive for positive disorder strength in the
 strict metallic regime `|m| < εF`. -/
