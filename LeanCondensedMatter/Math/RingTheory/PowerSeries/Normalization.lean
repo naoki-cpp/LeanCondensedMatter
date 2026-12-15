@@ -36,15 +36,15 @@ theorem mul_inv_normalizeByConstantCoeff {Z D T : PowerSeries R}
   have hnorm : constantCoeff (normalizeByConstantCoeff Z) ≠ 0 := by
     rw [constantCoeff_normalizeByConstantCoeff hZ]
     exact one_ne_zero
-  have hD := (eq_mul_inv_iff_mul_eq hnorm).1
-    (rfl : D * (normalizeByConstantCoeff Z)⁻¹ = D * (normalizeByConstantCoeff Z)⁻¹)
+  have hD : (D * (normalizeByConstantCoeff Z)⁻¹) * normalizeByConstantCoeff Z = D := by
+    rw [mul_assoc, PowerSeries.inv_mul_cancel _ hnorm, mul_one]
   have hscale : C (constantCoeff Z) * normalizeByConstantCoeff Z = Z := by
     rw [normalizeByConstantCoeff, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hZ, map_one, one_mul]
   calc
     _ = (D * (normalizeByConstantCoeff Z)⁻¹) *
         (C (constantCoeff Z) * normalizeByConstantCoeff Z) := by rw [hscale]
     _ = C (constantCoeff Z) *
-        ((D * (normalizeByConstantCoeff Z)⁻¹) * normalizeByConstantCoeff Z) := by ring
+        ((D * (normalizeByConstantCoeff Z)⁻¹) * normalizeByConstantCoeff Z) := by ac_rfl
     _ = T := by rw [hD, hT]
 
 end ConstantCoeff
