@@ -1,83 +1,50 @@
 # Second Quantization roadmap
 
-Second quantization is the many-body, thermal, perturbative, and diagrammatic layer under
-`LeanCondensedMatter/SecondQuantization/`.
-
-See also:
-
-- [`second-quantization-status.md`](second-quantization-status.md) for current ownership and proved endpoints;
-- [`linked-cluster-theorem.md`](linked-cluster-theorem.md) for connected-diagram results;
-- [`completed-space-and-infinite-mode.md`](completed-space-and-infinite-mode.md) for completed-space boundaries.
+See [current status](second-quantization-status.md) for proved endpoints and
+[architecture](../architecture/second-quantization.md) for module ownership.
 
 ## Mathematical scope
 
-The algebraic foundations use finite-support occupation states over arbitrary mode types.
-A finite-mode assumption is introduced where a theorem enumerates configurations or performs
-finite-dimensional trace/operator integration or finite diagram sums. The shared total-number
-grade is owned by `Common.OccupationBasis`, with statistics-specific realizations.
-
-Canonical layer direction and import rules are documented in the
-[architecture](../architecture/second-quantization.md); proved status is summarized in
-[current status](second-quantization-status.md).
+`Common.particleNumber` sums occupations over the finite support of each configuration.
+This does not require finitely many modes or imply finitely many configurations.
+Fermionic configurations are finite subsets; the concrete CAR signs use a linear
+order on modes. Bosonic configurations are finitely supported natural multiplicities:
+even one mode gives infinitely many configurations, while no modes give only the vacuum.
 
 ## Fermionic line
 
-Fermionic CAR/Fock and free Gibbs/KMS machinery supports the finite-temperature
-Bloch–de Dominicis theorem. The finite-mode diagrammatic line proves formal and analytic
-log-partition linked-cluster identities for finite label families of even-leg vertices
-(formal at arbitrary real `β`, analytic at `0 ≤ β`), the normalized two-point series identity, and
-arbitrary-external vacuum-normalized signed moments and connected source cumulants as
-formal Dyson series (`0 ≤ β`, arbitrary real `μ`). The direct two-external cumulant theorem
-requires no sign restriction on `β`. Finite-configuration unnormalized one- and two-insertion
-thermal traces already have entire coupling expansions and Taylor coefficients. Their identification
-with mixed external-insertion coefficients, normalization, and the connected analytic source
-functional remain separate tasks; see the [analytic insertion boundary](linked-cluster-theorem.md#analytic-thermal-insertion-traces).
+For finite modes, distinguish two [linked-cluster results](linked-cluster-theorem.md):
 
-The theorem statements and exact hypotheses belong to the
-[linked-cluster roadmap](linked-cluster-theorem.md). Completed free-fermion fields,
-explicit diagonal operator domains, and the summability-controlled Gibbs/KMS theory
-are covered by the [completed-space boundary](completed-space-and-infinite-mode.md).
+- **Vacuum.** A finite label family of even, possibly different vertex widths gives the
+  scaled coefficients `n! [λⁿ]` of the formal normalized logarithm (`n > 0`, real `β`),
+  and its local analytic derivatives at zero coupling for `β ≥ 0`. Even width alone
+  implies neither number conservation nor Hermiticity.
+- **External fields.** The formal signed subset moments and connected source cumulants use
+  **number-conserving quartic vertices**, arbitrary real `μ`, `β ≥ 0`, and subsets of
+  `2E` external positions, including odd and empty subsets. Vacuum normalization removes
+  vacuum bubbles, not all disconnected diagrams. The normalized two-point quotient uses
+  `β ≥ 0`; the direct two-label source cumulant identity holds for any real `β`.
 
-## Diagrammatics assumptions
-
-Connected formal power-series identities require normalized moments and
-component factorization. Concrete fermionic amplitudes supply the statistics-dependent
-sign and pairing data; the generic connected-decomposition machinery does not
-imply a source-functional higher-point identity. See the
-[linked-cluster boundary](linked-cluster-theorem.md#statistics-independent-moment-boundary).
-
-## Completed fermionic line
-
-Bounded completed creation/annihilation fields, CAR, domain-aware diagonal generators,
-and summable free Gibbs/KMS results are proved. Interacting completed-space Dyson
-theory and thermodynamic limits remain open; see the
-[completed-space boundary](completed-space-and-infinite-mode.md).
+For finite configurations, the [one- and two-insertion trace expansions](linked-cluster-theorem.md#analytic-thermal-insertion-traces)
+are entire in the coupling for nonnegative interval lengths. These are **unnormalized**
+traces, not an analytic source functional. For strictly decreasing interaction times,
+`orderedExternalInsertionTimedEvents_two_eq_cut` gives the stable event order at two
+ordered cuts, including ties with an external event.
 
 ## Bosonic line
 
-A finite **nonempty** bosonic mode type still has infinitely many occupation configurations; the
-empty-mode space has only the vacuum configuration.
-Algebraic CCR and convergence-aware free thermal states therefore retain explicit
-summability assumptions. The completed representation has self-adjoint free number
-and Hamiltonian operators, closed mutually adjoint ladder operators on their
-weighted domains, and finite quartic interactions on a dense common domain.
-
-For finite modes under the explicit condition `0 < β * (ε i - μ)` for every mode,
-every fixed-order Dyson coefficient of a finite field-interaction family is Gibbs-summable.
-For label-dependent even vertex widths, its **formal** logarithm has a connected-diagram
-expansion (including quartic interactions as a specialization). This does not establish an analytic interacting partition function.
-Remaining tasks include explicit mixed-mode/quartic weighted-domain formulas,
-interacting-Hamiltonian control, and all-order Dyson convergence. See the
-[completed-space boundary](completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation)
-and [linked-cluster roadmap](linked-cluster-theorem.md#statistics-independent-moment-boundary).
+For finite modes with `β(εᵢ − μ) > 0` for every mode, each fixed-order Dyson coefficient
+of a finite sum of field vertices has a summable Gibbs numerator. The
+[formal connected logarithm](linked-cluster-theorem.md#statistics-independent-moment-boundary)
+additionally takes a finite label type with even, label-dependent widths. Neither result
+proves convergence in the coupling or constructs an interacting Hamiltonian.
 
 ## Research directions
 
-- [analytic thermal insertion and source-functional bridges](linked-cluster-theorem.md#analytic-thermal-insertion-traces),
-  including normalized correlations and arbitrary insertion counts;
-- [two-point chain and self-energy identification](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants);
-- bosonic interacting Dyson convergence and analytic linked-cluster theory;
-- explicit bosonic mixed-mode/quartic weighted domains and interacting-Hamiltonian control;
-- interacting completed-space fermionic perturbation theory;
-- infinite-mode and thermodynamic limits under explicit topological and uniform-estimate hypotheses;
-- low-order examples only where they clarify the general theorem rather than create wrapper APIs.
+- [Analytic insertions](linked-cluster-theorem.md#analytic-thermal-insertion-traces): turn the
+  event order into a signed fermionic trace identity, justify division by the partition
+  function, and extend to arbitrary insertion counts and a connected analytic source functional.
+- [Two-point chains](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants):
+  factor through bridge components and amputate the external propagators to identify the self-energy.
+- [Completed Fock theory](completed-space-and-infinite-mode.md#open-work): control interacting
+  domains and Dyson convergence, then address thermodynamic limits with uniform estimates.

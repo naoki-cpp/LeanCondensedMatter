@@ -60,6 +60,8 @@ The complete generated declaration and theorem audit catalogs remain independent
 
 The data and Pages workflows publish independently. The reader prefers version 3 and falls back to the earlier index snapshots if it is not yet published. The publisher supplies the older formats during independent data and site rollout.
 
+The root overview loads a separate `module-summary.json` containing aggregate counts by top-level module, declaration kind, and generated status. It does not fetch the global declaration index or build declaration point geometry until a module or the full map is opened, a declaration search is made, or a deep declaration link requires it. The import graph uses its independent module data. The existing interactive declaration map and dependency graphs are available after loading the shared declaration index.
+
 ## Browser integration
 
 `docs-site/graph.js` owns browser state, data loading, navigation, DOM rendering, selection, and viewport interaction. It supplies the filter predicate and renders the results from the layout and presentation modules.

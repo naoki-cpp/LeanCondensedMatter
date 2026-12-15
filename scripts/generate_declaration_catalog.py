@@ -192,6 +192,30 @@ def write_statement_shards(declarations, destination):
     return modules
 
 
+def explorer_module_summary(declarations):
+    """Aggregate root module regions without exporting declaration identifiers."""
+    groups = {}
+    for row in declarations:
+        module = row["module"]
+        parts = module.split(".")
+        group = ".".join(parts[:2])
+        bucket = (row["kind"], bool(row.get("generated")))
+        counts = groups.setdefault(group, {})
+        value = counts.setdefault(bucket, {"kind": bucket[0], "generated": bucket[1],
+                                          "total": 0, "proved": 0, "missingAxiomData": 0})
+        value["total"] += 1
+        if row["kind"] == "theorem":
+            axioms = row.get("axioms")
+            if not isinstance(axioms, list):
+                value["missingAxiomData"] += 1
+            elif "sorryAx" not in axioms:
+                value["proved"] += 1
+    return {"version": 1, "groups": [
+        {"module": module, "counts": [counts[key] for key in sorted(counts)]}
+        for module, counts in sorted(groups.items())
+    ]}
+
+
 def export_explorer_data(declarations, destination):
     """Keep searchable metadata in the index and structured statements in module shards."""
     details = {}
@@ -224,6 +248,8 @@ def export_explorer_data(declarations, destination):
     for row in compact["declarations"]:
         row.pop("statement", None)
     (destination / "declaration-index-v3.json").write_bytes(compact_json(compact))
+    (destination / "module-summary.json").write_bytes(
+        compact_json(explorer_module_summary(declarations)))
 
 
 if __name__ == "__main__":

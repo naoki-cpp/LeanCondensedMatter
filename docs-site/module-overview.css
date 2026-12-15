@@ -257,3 +257,24 @@
 .roadmap-references { margin-top: 16px; overflow-wrap: anywhere; }
 .roadmap-references summary { cursor: pointer; color: var(--cyan); }
 .roadmap-references a { display: block; padding-block: 4px; font-family: var(--code-font); }
+
+/* Root summary: no declaration list or point geometry is needed for this view. */
+.module-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.module-summary-group {
+  display: grid;
+  gap: 7px;
+  text-align: left;
+  padding: 16px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.module-summary-group:hover { background: var(--hover); border-color: var(--line-strong); }
+.module-summary-group small { color: var(--muted); }
