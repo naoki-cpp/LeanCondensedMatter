@@ -92,10 +92,10 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
 
   async function prepare(moduleName, selectedName) {
     if (!tree.find(moduleName)) return null;
-    return () => buildContent(moduleName, selectedName);
+    return (frame) => buildContent(moduleName, selectedName, frame);
   }
 
-  function buildContent(moduleName, selectedName) {
+  function buildContent(moduleName, selectedName, frame) {
     const breadcrumb = element("div", "");
 
     const header = element("div", "overview-header module-overview-header");
@@ -127,9 +127,12 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
         descriptionField.hidden = !text;
       });
     }
-    const map = renderResearchMap(onOpenDeclaration, updateMapHeader,
-      { breadcrumb, header, catalog, onReturnToOverview }, visibleTree, selectedName, moduleName, onMapStateChange);
+    const map = renderResearchMap(visibleTree, {
+      frame, onOpenDeclaration, onRegionChange: updateMapHeader, breadcrumb, header, catalog,
+      onReturnToOverview, selectedName, initialModule: moduleName, onMapStateChange,
+    });
     return {
+      frame: map.frame,
       nodes: [map.element],
       mount: map.mount,
       dispose() {

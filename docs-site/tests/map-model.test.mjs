@@ -29,6 +29,22 @@ test("map labels and hit tests use the same visible child regions", () => {
   assert.equal(leaf.target(...leaf.pointOnScreen(scene.point("left"))).point.entry.name, "left");
 });
 
+test("touch uses a 24 CSS pixel radius and ranks nearby declarations by distance", () => {
+  const hierarchy = buildDeclarationHierarchy(["a", "b", "c"].map(name =>
+    ({ name, module: "Example", kind: "theorem" })));
+  const scene = createMapScene(hierarchy, 960, 670);
+  const nav = createMapNavigation(960, 670);
+  nav.open(scene.region("Example"), false);
+  const frame = scene.frame(nav);
+  const [x, y] = frame.pointOnScreen(scene.point("a"));
+  assert.equal(frame.nearby(x + 60, y, .4, .4)[0], scene.point("a"));
+  assert.ok(!frame.nearby(x + 61, y, .4, .4).includes(scene.point("a")));
+  const [bx, by] = frame.pointOnScreen(scene.point("b"));
+  const dense = frame.nearby(bx, by, .05, .05);
+  assert.equal(dense.length, 3);
+  assert.equal(dense[0], scene.point("b"));
+});
+
 test("catalog visibility agrees across search, module filtering, and map hierarchy", () => {
   const catalog = [
     { name: "a", module: "A", kind: "theorem" },
@@ -222,4 +238,37 @@ test("direct declarations are selectable only in their own scope including home"
     assert.equal(nav.active, point.region);
   }
   assert.ok(!scene.frame(nav).points.includes(scene.point("root")));
+});
+
+test("whole map defers nested point clouds until their scopes are viewed", () => {
+  const hierarchy = buildDeclarationHierarchy([
+    { name: "a", module: "A.Child.Deep.Leaf" },
+    { name: "b", module: "A.Child.Deep.Leaf" },
+    { name: "c", module: "A.Other" },
+    { name: "d", module: "B" },
+  ]);
+  const scene = createMapScene(hierarchy, 960, 670);
+  const nav = createMapNavigation(960, 670);
+  const point = scene.point("a");
+  const a = scene.region("A");
+  const child = scene.region("A.Child");
+  const deep = scene.region("A.Child.Deep");
+  assert.equal(point.positions.size, 2);
+  assert.ok(point.positions.has(null));
+  assert.ok(point.positions.has(point.region));
+  assert.ok(!point.positions.has(a));
+  assert.ok(!point.positions.has(child));
+  const home = nav.pointOnScreen(point);
+  nav.open(a, false);
+  assert.ok(scene.frame(nav).points.includes(point));
+  assert.ok(point.positions.has(a));
+  assert.ok(!point.positions.has(child));
+  nav.open(deep, false);
+  assert.ok(nav.pointOnScreen(point).every(Number.isFinite));
+  assert.ok(point.positions.has(deep));
+  assert.ok(!point.positions.has(child));
+  nav.reset(false);
+  assert.deepEqual(nav.pointOnScreen(point), home);
+  nav.select(point);
+  assert.deepEqual(nav.pointOnScreen(point), [480, 335]);
 });

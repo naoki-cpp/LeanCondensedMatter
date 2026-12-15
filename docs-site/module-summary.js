@@ -1,5 +1,6 @@
+import { renderResearchMap } from "./research-map.js";
 import { declarationAllowed, DEFINITION_KINDS } from "./declaration-model.js";
-import { PROJECT_NAME } from "./declaration-hierarchy.js";
+import { PROJECT_NAME, modulePath } from "./declaration-hierarchy.js";
 
 export function summaryCounts(buckets, kind = "*", generated = false) {
   const result = { total: 0, definitions: 0, theorems: 0, proved: 0, missingAxiomData: 0 };
@@ -14,40 +15,21 @@ export function summaryCounts(buckets, kind = "*", generated = false) {
   return result;
 }
 
-function element(tag, className, text = "") {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
+// Summary leaves carry counts only. Opening one delegates to the region loader.
+export function summaryHierarchy(groups, kind = "*", generated = false) {
+  const children = new Map();
+  for (const { module, counts } of groups) {
+    const visibleCounts = summaryCounts(counts, kind, generated);
+    if (!visibleCounts.total) continue;
+    const name = module === PROJECT_NAME ? "Project root" : modulePath(module).join(".");
+    children.set(module, { name, path: module, visibleCounts, aggregate: true });
+  }
+  const visibleCounts = summaryCounts(groups.flatMap(group => group.counts), kind, generated);
+  const root = { name: PROJECT_NAME, children, declarations: [], visibleCounts };
+  return { root, find: name => children.get(name), bundles: () => [] };
 }
 
-export function renderModuleSummary(groups, { kind, generated, onOpen }) {
-  const section = element("section", "module-summary");
-  section.append(element("h2", "", "Declaration overview"));
-  const totals = summaryCounts(groups.flatMap((group) => group.counts), kind, generated);
-  const description = element("p", "module-description",
-    totals.total + " declarations · " + totals.definitions + " definitions · " +
-    totals.theorems + " theorems · " + totals.proved + " proved");
-  if (totals.missingAxiomData) description.append(" · " + totals.missingAxiomData + " without axiom data");
-  section.append(description, element("p", "control-help",
-    "Open a module to explore its declarations, or search by declaration name."));
-  const grid = element("div", "module-summary-grid");
-  for (const group of groups) {
-    const counts = summaryCounts(group.counts, kind, generated);
-    if (!counts.total) continue;
-    const button = element("button", "module-summary-group");
-    button.type = "button";
-    const label = group.module.startsWith(PROJECT_NAME + ".")
-      ? group.module.slice(PROJECT_NAME.length + 1) : group.module;
-    button.append(element("strong", "", label),
-      element("small", "", counts.total + " declarations · " + counts.theorems + " theorems"));
-    button.addEventListener("click", () => onOpen(group.module));
-    grid.append(button);
-  }
-  if (!grid.childElementCount) grid.append(element("p", "muted", "No declarations match these filters."));
-  const full = element("button", "focus-button", "Open full declaration map");
-  full.type = "button";
-  full.addEventListener("click", () => onOpen(PROJECT_NAME));
-  section.append(grid, full);
-  return { nodes: [section], mount() {}, dispose() {} };
+export function renderModuleSummary(groups, { kind, generated, onOpen, frame }) {
+  const map = renderResearchMap(summaryHierarchy(groups, kind, generated), { onOpenModule: onOpen, frame });
+  return { frame: map.frame, nodes: [map.element], mount: map.mount, dispose: map.dispose };
 }

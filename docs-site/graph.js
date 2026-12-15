@@ -806,7 +806,7 @@ async function loadRegionOverview(group) {
           state.mapSelection = selectedName;
           writeLocation(false);
         },
-        onReturnToOverview: () => showOverview({ browse: "LeanCondensedMatter" }),
+        onReturnToOverview: () => showOverview({ preserveSearch: true }),
       });
     }).catch((error) => {
       regionRequests.delete(group.path);
@@ -821,24 +821,26 @@ function openRegionDeclaration(name, options) {
   return focusRoot(name, options);
 }
 
-function renderOverviewContent(focusSelection, forceFull = false) {
+function renderOverviewContent(focusSelection, forceFull = false, transition) {
   const requestedBrowse = state.browse ?? "LeanCondensedMatter";
   const mapSelection = state.mapSelection;
   const showSummary = !forceFull && moduleSummary &&
     requestedBrowse === "LeanCondensedMatter" && !mapSelection;
   const group = !moduleOverview && regionGroup(requestedBrowse);
-  if (!moduleOverview && !showSummary) {
+  if (!moduleOverview && !showSummary && !transition && !forceFull) {
     const status = element("p", "muted", "Loading declaration map…");
     status.setAttribute("role", "status");
     composition.replaceOverview(status);
   }
   composition.renderOverview({
+    transition,
     async render() {
       if (!moduleSummary) throw moduleSummaryError;
       if (showSummary) {
-        return () => renderModuleSummary(moduleSummary, {
+        return (frame) => renderModuleSummary(moduleSummary, {
+            frame,
           kind: state.kind, generated: state.generated,
-          onOpen: (moduleName) => showOverview({ browse: moduleName, forceFull: true }),
+          onOpen: (moduleName, transition) => showOverview({ browse: moduleName, forceFull: true, preserveSearch: true, transition }),
         });
       }
       if (group?.path) {
@@ -873,7 +875,7 @@ function renderOverviewContent(focusSelection, forceFull = false) {
   });
 }
 
-function showOverview({ historyEntry = true, browse = null, focusFilter = null, mapSelection = null, forceFull = false } = {}) {
+function showOverview({ historyEntry = true, browse = null, focusFilter = null, mapSelection = null, forceFull = false, preserveSearch = false, transition } = {}) {
   graphRevision += 1;
   locationRevision += 1;
   stopGraphCamera();
@@ -898,12 +900,12 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
       regionGroup(requestedBrowse))
     ? shortModule(requestedBrowse)
     : "LeanCondensedMatter";
-  ui.search.value = "";
+  if (!preserveSearch) ui.search.value = "";
   hideSearchResults();
   setGraphModeChrome(focusFilter);
   ui.graphStatus.textContent = "";
   ui.detail.replaceChildren();
-  renderOverviewContent(mapSelection && !focusFilter, forceFull);
+  renderOverviewContent(mapSelection && !focusFilter, forceFull, transition);
   if (historyEntry) writeLocation(true);
 }
 

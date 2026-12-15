@@ -48,8 +48,9 @@ async function json(file) {
 
 let roadmap;
 export function loadRoadmap() {
-  return roadmap ??= Promise.all([json("./roadmap.json"), json("./roadmap-references.json").catch(() => ({}))])
-    .then(([data, index]) => ({ ...data, references: targetReferences(data.targets, index) }));
+  return roadmap ??= Promise.all([json("./roadmap.json"), json("./roadmap-references.json").catch(() => ({})),
+    json("./roadmap-summaries.json").catch(() => ({}))])
+    .then(([data, index, summaries]) => ({ ...data, summaries, references: targetReferences(data.targets, index) }));
 }
 
 const catalogs = new WeakMap();

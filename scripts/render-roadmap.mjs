@@ -41,8 +41,31 @@ export function references(data) {
   }));
 }
 
+export function summaries(data) {
+  return Object.fromEntries(data.targets.map(({ id, details }) => {
+    const source = readFileSync(new URL("../" + documentPath(details.path), import.meta.url), "utf8");
+    const path = details.summaryAnchor
+      ? documentPath(details.path) + "#" + details.summaryAnchor
+      : details.path;
+    const relevant = readSection(source, path)?.text;
+    if (!relevant) throw new Error("Missing roadmap summary for " + id + " at " + path);
+    const bullet = relevant.split(/\n(?=- )/).find(line => line.startsWith("- **" + id));
+    const paragraph = bullet?.replace(/^- .*?\*\*.*?\*\*\s*/, "") || relevant.split(/\n\s*\n/).find(block => !/^(#|\||~~~|[-*] |[\x60]{3})/.test(block)) || relevant.split(/\n- /)[0].replace(/^- /, "");
+    const plain = paragraph.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\x60/g, "")
+      .replace(/\s+/g, " ").trim();
+    const limit = 195;
+    if (plain.length <= limit) return [id, plain];
+    let excerpt = plain.slice(0, limit).replace(/\s+\S*$/, "");
+    // Keep inline math intact for the same renderer used by the detail page.
+    const start = excerpt.lastIndexOf("\\(");
+    if (start > excerpt.lastIndexOf("\\)")) excerpt = excerpt.slice(0, start).trimEnd();
+    return [id, excerpt + "…"];
+  }));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = JSON.parse(readFileSync(new URL("../docs-site/roadmap.json", import.meta.url), "utf8"));
+  writeFileSync(new URL("../docs-site/roadmap-summaries.json", import.meta.url), JSON.stringify(summaries(data), null, 2) + "\n");
   writeFileSync(new URL("../docs-site/roadmap-references.json", import.meta.url), JSON.stringify(references(data), null, 2) + "\n");
   writeFileSync(new URL("../docs/roadmap.md", import.meta.url), markdown(data));
 }

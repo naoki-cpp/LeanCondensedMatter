@@ -69,17 +69,21 @@ export function createExplorerComposition(ui) {
       ui.graphToolbar.hidden = overview;
       if (focused && document.activeElement === document.body) focused.focus({ preventScroll: true });
     },
-    async renderOverview({ render, unavailable, failed, mounted }) {
+    async renderOverview({ render, unavailable, failed, mounted, transition }) {
       const request = ++revision;
       try {
         const build = await render();
         if (request !== revision || page !== "overview") return;
         if (!build) unavailable();
         else {
-          const view = build();
-          replaceOverview(...view.nodes);
+          const animate = transition?.capture();
+          const frame = overviewView?.frame;
+          const view = build(frame);
+          if (frame && frame === view.frame) disposeOverview();
+          else replaceOverview(...view.nodes);
           overviewView = view;
           view.mount();
+          animate?.(ui.overview);
           mounted?.();
         }
       } catch (error) {

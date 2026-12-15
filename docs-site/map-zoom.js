@@ -1,5 +1,5 @@
 export const ZOOM_STEP = 1.25;
-const CAMERA_DURATION = 420;
+export const CAMERA_DURATION = 420;
 
 export function canAnimateCamera() {
   return typeof requestAnimationFrame === "function" &&

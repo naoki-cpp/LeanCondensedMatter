@@ -89,7 +89,8 @@
       ],
       "details": {
         "label": "spin waves",
-        "path": "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria"
+        "path": "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria",
+        "summaryAnchor": "sw1-exact-spin-12-ferromagnetic-ring-proved"
       }
     },
     {
@@ -112,7 +113,8 @@
       ],
       "details": {
         "label": "spin waves",
-        "path": "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria"
+        "path": "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria",
+        "summaryAnchor": "sw4-free-magnon-equilibrium-and-interactions"
       }
     },
     {

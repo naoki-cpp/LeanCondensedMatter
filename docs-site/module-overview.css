@@ -109,6 +109,34 @@
   max-height: 45%;
   overflow: auto;
 }
+.research-map-choices {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 8px;
+  max-height: 48%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--map-surface);
+  border: 1px solid var(--map-border);
+  border-radius: 8px;
+}
+.research-map-choices button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--map-border);
+  background: var(--map-surface);
+  color: var(--map-ink);
+  overflow-wrap: anywhere;
+  font: 500 1rem/1.35 var(--ui-font);
+}
+.research-map-choices small { display: block; color: var(--map-muted); }
+@media (any-pointer: coarse) {
+  .research-map-hover { min-height: 48px; max-width: 94%; padding: 12px; }
+}
 .research-map-preview {
   min-height: 1.5em;
   margin: 10px 0 0;
@@ -134,7 +162,10 @@
 }
 .research-map-region:hover { background: #203630; }
 .research-map-region:disabled { opacity: .55; cursor: default; }
-.research-map-picker { display: grid; gap: 6px; margin-top: 20px; color: inherit; }
+.research-map-picker { margin-top: 20px; color: inherit; }
+.research-map-picker summary { cursor: pointer; }
+.research-map-picker[open] select { margin-top: 6px; }
+.research-map-picker[hidden] { display: none; }
 .research-map-picker select { width: 100%; min-width: 0; }
 .research-map-region:focus-visible { outline: 2px solid #90bed2; outline-offset: 0; }
 .research-map-detail {
@@ -166,6 +197,7 @@
 }
 
 .roadmap {
+  --ui-font: var(--reading-font);
   max-width: 1140px;
   margin: clamp(36px, 6vw, 80px) auto;
   padding-inline: clamp(4px, 2vw, 24px);
@@ -191,6 +223,97 @@
   overflow-wrap: anywhere;
 }
 .roadmap-targets { margin-bottom: 52px; border-top: 2px solid var(--text); padding-top: 14px; }
+
+.field-diagram { display: grid; grid-template-rows: auto minmax(4.5rem, auto); gap: 6px; }
+.ring-preview:not([hidden]) {
+  display: flex; align-items: center;
+  min-height: 4.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+}
+.ring-preview :is(a, span) { padding: 10px; flex: 1; overflow-wrap: anywhere; line-height: 1.3; }
+.ring-preview button { min-width: 44px; min-height: 44px; text-align: center; font-size: 1.3rem; margin: 0; }
+.area-chart .ring-target[aria-current=true] path { fill: var(--text); opacity: 1; }
+.area-index > div + div .show-targets { grid-column: 1 / -1; color: var(--cyan); border: 0; padding-left: 0; }
+.area-index:not([hidden]) {
+  display: grid;
+  grid-template-columns: clamp(300px, 34vw, 380px) 1fr;
+  align-items: center;
+  gap: clamp(20px, 5vw, 64px);
+  padding: 16px 0 24px;
+}
+.area-chart {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.area-chart button {
+  position: absolute;
+  inset: 30%;
+  padding: 0;
+  text-align: center;
+  width: 40%;
+  height: 40%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface, white);
+  color: var(--text);
+  font: 600 clamp(1.6rem, 3vw, 2.5rem)/1 var(--heading-font);
+}
+.area-chart svg { display: block; width: 100%; }
+.area-chart path { stroke: var(--surface, white); stroke-width: 1; }
+.area-chart .field-label { pointer-events: none; fill: white; font: 600 12px var(--ui-font); }
+.area-chart .field-muted path { opacity: .22; }
+.area-chart .field-muted .field-label { fill: var(--text); }
+.area-chart path:hover { fill: var(--text); }
+.area-index button small { color: var(--muted); font-size: .76rem; }
+.area-chart small { font: 400 .8rem var(--ui-font); }
+.area-index > div + div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 8px 18px; }
+.area-index :is(h3, small) { grid-column: 1 / -1; margin: 0; }
+.area-index h3 { font: 600 1.45rem var(--heading-font); }
+.area-index > div + div button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border: 0;
+  border-left: 5px solid;
+  padding: 8px 12px;
+  gap: 8px;
+  min-height: 44px;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  font: 600 .95rem var(--ui-font);
+}
+.area-index > div + div button:is(:hover, [aria-pressed=true]) { background: var(--surface-soft); }
+.area-index button strong { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.area-index button[aria-pressed=true] { text-decoration: underline; }
+.roadmap-progress { border-block: 1px solid var(--line); padding: 14px 0; font-variant-numeric: tabular-nums; }
+.roadmap-progress progress { display: block; width: 100%; height: 10px; accent-color: var(--cyan); margin: 9px 0; }
+.roadmap-targets h3[tabindex] { scroll-margin-top: 16px; font: 600 1.5rem var(--heading-font); }
+.roadmap-targets h3 span { margin-left: 12px; color: var(--muted); font: 400 .9rem var(--ui-font); }
+.roadmap-states, .roadmap-chips:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px; }
+.roadmap-states button, .roadmap-chips button {
+  min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--text); background: var(--surface); font: 500 .88rem var(--ui-font); overflow-wrap: anywhere;
+}
+.roadmap-states button[aria-pressed=true] { background: #185843; color: white; }
+.roadmap-filters details { min-width: 0; max-width: 100%; }
+.roadmap-filters details[open], .roadmap-chips { flex-basis: 100%; }
+.roadmap-filters summary { cursor: pointer; padding: 12px 0; }
+.roadmap-filters select { margin-block: 4px; }
+.roadmap-targets li > div:first-child p { color: var(--muted); margin: 8px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
+.roadmap-loaded { text-align: center; color: var(--muted); }
+.roadmap-targets li > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .area-index:not([hidden]) { grid-template-columns: 1fr; }
+  .field-diagram { width: min(100%, 340px); justify-self: center; }
+  .area-index > div + div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .area-index > div + div button { overflow-wrap: anywhere; padding: 5px; }
+}
+@media (max-width: 359px) {
+  .area-index > div + div { grid-template-columns: minmax(0, 1fr); }
+}
 .roadmap-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .roadmap-filters select { width: auto; max-width: 100%; }
 .roadmap-filters span { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -204,7 +327,7 @@
   padding: 22px 0;
 }
 .roadmap-targets small { display: block; margin-top: 4px; }
-.roadmap-targets b { display: inline-block; margin-right: 8px; font: 500 .85rem var(--code-font); }
+.roadmap-targets b { display: inline-block; margin-right: 8px; font: 600 .9rem var(--ui-font); }
 .roadmap-targets li > div + div { font-size: .92rem; }
 .roadmap-targets li > div + div > div + div { margin-top: 6px; }
 .roadmap-proved { color: var(--cyan); }
@@ -240,23 +363,21 @@
 .roadmap-references summary { cursor: pointer; color: var(--cyan); }
 .roadmap-references a { display: block; padding-block: 4px; font-family: var(--code-font); }
 
-/* Root summary: no declaration list or point geometry is needed for this view. */
-.module-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-  gap: 12px;
-  margin: 18px 0;
+@media (min-width: 900px) and (min-height: 500px) {
+  .research-map-stage { border-top: 62px solid var(--graph-bg); min-block-size: 400px; }
 }
-.module-summary-group {
-  display: grid;
-  gap: 7px;
-  text-align: left;
-  padding: 16px;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow-wrap: anywhere;
+@container (max-width: 460px) {
+  .research-map-stage { min-block-size: 480px; }
+  .research-map-region:has(small) { max-width: 46%; }
 }
-.module-summary-group:hover { background: var(--hover); border-color: var(--line-strong); }
-.module-summary-group small { color: var(--muted); }
+.research-map-share {
+  position: absolute;
+  pointer-events: none;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  outline: 1px solid #42605a;
+  outline-offset: 3px;
+}
+.research-map-region { z-index: 1; }
+.research-map-region small { color: var(--map-muted); font: 400 .76rem/1.3 var(--ui-font); }
