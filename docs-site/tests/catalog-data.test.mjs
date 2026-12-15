@@ -203,3 +203,43 @@ test("invalid module summary does not masquerade as an empty catalog", async () 
   }), base);
   await assert.rejects(data.overview(), /invalid module summary/);
 });
+
+test("search loads only its own index and shares concurrent requests", async () => {
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    return response({ version: 1, moduleNames: ["M", "N"], entries: [
+      ["A", 0, "theorem", true, "response"],
+      ["B", 1, "def", false],
+    ] });
+  }, base);
+  const [first, second] = await Promise.all([data.search(), data.search()]);
+  assert.equal(first, second);
+  assert.deepEqual(first, [
+    { name: "A", module: "M", kind: "theorem", generated: true, docString: "response" },
+    { name: "B", module: "N", kind: "def", generated: false },
+  ]);
+  assert.deepEqual(calls, [base + "declaration-search.json"]);
+});
+
+test("search 404 signals rollout fallback without loading graph data", async () => {
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    return response(null, 404);
+  }, base);
+  assert.equal(await data.search(), null);
+  assert.deepEqual(calls, [base + "declaration-search.json"]);
+});
+
+test("invalid search rows reject and allow retry", async () => {
+  let calls = 0;
+  const data = createCatalogData(async () => response({
+    version: 1, moduleNames: ["M"], entries: [
+      ["A", ++calls === 1 ? 9 : 0, "theorem", false],
+    ],
+  }), base);
+  await assert.rejects(data.search(), /invalid declaration search row/);
+  assert.equal((await data.search())[0].module, "M");
+  assert.equal(calls, 2);
+});

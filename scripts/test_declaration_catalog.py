@@ -208,6 +208,29 @@ class CatalogTests(unittest.TestCase):
                 ]},
             ])
 
+    def test_search_index_contains_only_search_fields(self):
+        rows = fixture()
+        rows[0].update(docString="nonlocal response", generated=True, axioms=[])
+        rows[1]["module"] = "LeanCondensedMatter.Other"
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory)
+            export_explorer_data(rows, destination)
+            path = destination / "declaration-search.json"
+            original = path.read_bytes()
+            search = json.loads(original)
+            self.assertEqual(search, {
+                "version": 1,
+                "moduleNames": ["LeanCondensedMatter.Fixture", "LeanCondensedMatter.Other"],
+                "entries": [
+                    ["a", 0, "theorem", True, "nonlocal response"],
+                    ["b", 1, "def", False],
+                    ["c", 0, "theorem", False],
+                    ["d", 0, "def", False],
+                ],
+            })
+            export_explorer_data(list(reversed(rows)), destination)
+            self.assertEqual(path.read_bytes(), original)
+
     def test_completed_catalog_checks_exact_names_and_owners(self):
         document = (
             "| Target | Track | Lean declaration(s) | Source |\n"
