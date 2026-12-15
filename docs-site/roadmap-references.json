@@ -1,5 +1,9 @@
 {
   "docs/roadmaps/atomic-orbitals.md": [
+    "cartesianOrbitalFunction",
+    "cartesianAngularMomentum",
+    "cellFourier_comp_orbitalHopping",
+    "t2gHamiltonian",
     "MvPolynomial.homogeneousSubmodule",
     "mem_homogeneousSubmodule",
     "RingTheory.MvPolynomial.Homogeneous",
@@ -8,9 +12,12 @@
     "Algebra.MvPolynomial.PDeriv",
     "Analysis.InnerProductSpace.Laplacian",
     "QuantumTheory.AngularMomentum",
-    "Crystal.OrbitalBloch"
+    "Crystal.OrbitalBloch",
+    "Models.OrbitalRelaxation.Finite"
   ],
-  "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory": [],
+  "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory": [
+    "QuantumTheory.Postulates"
+  ],
   "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria": [
     "hamiltonian_eq_spinSum",
     "hamiltonian_isSelfAdjoint",
@@ -103,16 +110,24 @@
     "SecondQuantization.Common.Thermal"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#density-operators-physical-pure-states-expectations-and-purity": [
-    "QuantumTheory.pure"
+    "DensityOperator.expectation",
+    "QuantumTheory.pure",
+    "QuantumTheory.DensityOperator.Expectation",
+    "QuantumTheory.DensityOperator.Pure",
+    "QuantumTheory.DensityOperator.Purity"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#discrete-povms-and-born-probabilities": [
-    "POVM.measurementExpectation",
-    "POVM.firstMoment"
+    "bornPMF",
+    "QuantumTheory.measurementExpectation",
+    "POVM.firstMoment",
+    "Math.OperatorTheory.POVM.DiscreteMeasure",
+    "QuantumTheory.POVM.Discrete",
+    "Math.OperatorTheory.POVM.Moment"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#von-neumann-entropy": [
     "QuantumTheory.vonNeumannEntropy",
     "IsTraceClass.realTrace",
-    "k_B"
+    "QuantumTheory.Entropy"
   ],
   "docs/examples/free-fermion-entropy.md": [
     "QuantumTheory.eigenbasisGibbsDensityOperator",
@@ -127,32 +142,70 @@
     "gibbsState",
     "Real.summable_one_div_nat_rpow",
     "isTraceClass_heat_of_eventually_log_le",
-    "heatTrace_eq_eigenbasisPartitionFunction_of_basis_action"
+    "heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
+    "QuantumTheory.Gibbs.State",
+    "QuantumTheory.Gibbs.Variational",
+    "QuantumTheory.Gibbs.FreeEnergy",
+    "QuantumTheory.Gibbs.Eigenbasis",
+    "QuantumTheory.Gibbs.EigenbasisEntropy",
+    "QuantumTheory.Gibbs.DistributionVariational",
+    "QuantumTheory.Gibbs.Boltzmann",
+    "QuantumTheory.Gibbs.HeatOperator"
   ],
   "docs/roadmaps/operator-algebra.md": [
     "Algebra.involution_half_sums_completeOrthogonalIdempotents",
     "ScalarExchange.qCommutator",
     "Statistics.zetaInt",
-    "FinsuppProduct.lean",
-    "Normalization.lean",
     "ContinuousLinearMap.exists_polarPartialIsometry",
+    "ContinuousLinearMap.IsTraceClass",
     "IsTraceClass.hasSum_eigenvalues_realTrace",
-    "hT.traceNorm",
-    "HasSum",
+    "traceClassSubmodule",
+    "traceNorm_comp_right_le",
     "innerHS",
+    "traceNorm_le_sqrt_normSq_mul_of_factorization",
     "Dyson.BoundedInteraction",
     "Dyson.ContinuousBoundedInteraction",
-    "LinearPMap",
-    "LinearPMap.comp",
     "LinearPMap.compOnNaturalDomain",
-    "BoundedResolvent.lean",
-    "ResolventApproximation.lean",
-    "ResolventEvolution.lean",
+    "LinearPMap.comp",
+    "unitaryGroupGenerator_isSelfAdjoint",
+    "unitaryGroupGenerator_stoneEvolutionUnitaryGroup",
+    "stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+    "nonrealResolvent_apply_eq_laplace_integral",
+    "nonrealResolvent_apply_eq_laplace_integral_neg_time",
     "DensityOperator.normalizePositive",
     "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
     "heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
     "inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op",
-    "EigenbasisGibbsEnergyIntegrable"
+    "EigenbasisGibbsEnergyIntegrable",
+    "Math.RingTheory.Idempotents.Involution",
+    "Math.Algebra.QCommutator",
+    "SecondQuantization.Common.Algebra.ExchangeAlgebra",
+    "Math.Analysis.InfiniteSum.FinsuppProduct",
+    "Math.Analysis.InfiniteSum.Normalization",
+    "Math.OperatorTheory.Spectral.EigenvectorFamily",
+    "Math.OperatorAlgebra.Polar",
+    "Math.OperatorAlgebra.TraceClass.General",
+    "Math.OperatorAlgebra.TraceClass.Spectral",
+    "Math.OperatorAlgebra.TraceClass.Ops",
+    "Math.OperatorAlgebra.Ideals.HilbertSchmidt",
+    "Math.OperatorAlgebra.TraceClass.Trace",
+    "Math.OperatorTheory.Spectral.FunctionalCalculus",
+    "Math.OperatorAlgebra.Ideals.Compact",
+    "Math.Analysis.Dyson.Series",
+    "Math.Analysis.Dyson.Volterra",
+    "Math.Analysis.Dyson.EvolutionProperties",
+    "Math.LinearAlgebra.LinearPMap.Composition",
+    "SecondQuantization.Common.CompletedSpace.DiagonalAnalytic",
+    "SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic",
+    "SecondQuantization.Bosonic.CompletedSpace.ProductDomain",
+    "SecondQuantization.Bosonic.CompletedSpace.Quartic",
+    "Math.OperatorTheory.Unbounded",
+    "Math.OperatorTheory.Unbounded.BoundedResolvent",
+    "Math.OperatorTheory.Unbounded.ResolventApproximation",
+    "Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "QuantumTheory.DensityOperator.Basic",
+    "QuantumTheory.Gibbs.HeatOperator"
   ],
   "docs/roadmaps/combinatorics.md#partition-lattice-möbius-theory": [
     "Finpartition.mu_eq_prod_restrict",
@@ -216,23 +269,33 @@
   ],
   "docs/roadmaps/linked-cluster-theorem.md#open-work": [],
   "docs/roadmaps/operator-algebra.md#infinite-sums-and-spectral-analysis": [
-    "FinsuppProduct.lean",
-    "Normalization.lean"
+    "Math.Analysis.InfiniteSum.FinsuppProduct",
+    "Math.Analysis.InfiniteSum.Normalization",
+    "Math.OperatorTheory.Spectral.EigenvectorFamily"
   ],
   "docs/roadmaps/operator-algebra.md#trace-class": [
     "ContinuousLinearMap.exists_polarPartialIsometry",
+    "ContinuousLinearMap.IsTraceClass",
     "IsTraceClass.hasSum_eigenvalues_realTrace",
-    "hT.traceNorm"
+    "traceClassSubmodule",
+    "traceNorm_comp_right_le",
+    "Math.OperatorAlgebra.Polar",
+    "Math.OperatorAlgebra.TraceClass.General",
+    "Math.OperatorAlgebra.TraceClass.Spectral",
+    "Math.OperatorAlgebra.TraceClass.Ops"
   ],
   "docs/roadmaps/operator-algebra.md#hilbert--schmidt-operators": [
-    "HasSum",
-    "innerHS"
+    "innerHS",
+    "traceNorm_le_sqrt_normSq_mul_of_factorization",
+    "Math.OperatorAlgebra.Ideals.HilbertSchmidt",
+    "Math.OperatorAlgebra.TraceClass.Trace"
   ],
   "docs/roadmaps/fredholm-determinant.md": [
-    "multipliable_one_add_of_summable",
+    "Fredholm.diagonalDet",
     "ContinuousLinearMap.det",
-    "innerHS",
-    "diagonalDet"
+    "multipliable_one_add_of_summable",
+    "Math.OperatorAlgebra.Fredholm",
+    "Math.OperatorTheory.Diagonal"
   ],
   "docs/roadmaps/fredholm-determinant.md#requirements-for-a-general-fredholm-determinant": [],
   "LeanCondensedMatter/Math/Analysis/Dyson/": [
@@ -638,6 +701,32 @@
     "Models.Parabolic2DEG.Response",
     "Transport.Streda.ConductivityNormalization",
     "Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime"
+  ],
+  "docs/roadmaps/operator-algebra.md#domain-aware-and-completed-space-analysis": [
+    "LinearPMap.compOnNaturalDomain",
+    "LinearPMap.comp",
+    "unitaryGroupGenerator_isSelfAdjoint",
+    "unitaryGroupGenerator_stoneEvolutionUnitaryGroup",
+    "stoneEvolutionUnitaryGroup_unitaryGroupGenerator",
+    "nonrealResolvent_apply_eq_laplace_integral",
+    "nonrealResolvent_apply_eq_laplace_integral_neg_time",
+    "DensityOperator.normalizePositive",
+    "ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights",
+    "heatTrace_eq_eigenbasisPartitionFunction_of_basis_action",
+    "inv_partition_smul_heat_eq_eigenbasisGibbsDensityOperator_op",
+    "EigenbasisGibbsEnergyIntegrable",
+    "Math.LinearAlgebra.LinearPMap.Composition",
+    "SecondQuantization.Common.CompletedSpace.DiagonalAnalytic",
+    "SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic",
+    "SecondQuantization.Bosonic.CompletedSpace.ProductDomain",
+    "SecondQuantization.Bosonic.CompletedSpace.Quartic",
+    "Math.OperatorTheory.Unbounded",
+    "Math.OperatorTheory.Unbounded.BoundedResolvent",
+    "Math.OperatorTheory.Unbounded.ResolventApproximation",
+    "Math.OperatorTheory.Unbounded.UnitaryGenerator",
+    "Math.OperatorTheory.Unbounded.ResolventEvolution",
+    "QuantumTheory.DensityOperator.Basic",
+    "QuantumTheory.Gibbs.HeatOperator"
   ],
   "docs/roadmaps/combinatorics.md#ordered-simplex-shuffle-identities": [
     "FamilySlotShuffleTo.sum_integral_eq_mul_prod",

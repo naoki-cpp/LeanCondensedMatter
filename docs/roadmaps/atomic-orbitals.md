@@ -1,13 +1,12 @@
 # Atomic orbitals
 
-The first target is a five-dimensional space of angular functions with a
-specified action of rotations. This supplies the local states needed by
-[orbital relaxation](orbital-relaxation.md#missing-orbital-to-band-bridge).
-All new results below have status `idea`.
+Status: `idea` for the cubic d-orbital basis and its
+[orbital-to-band bridge](orbital-relaxation.md#missing-orbital-to-band-bridge).
+The existing Cartesian rotation and finite-support hopping results are inputs.
 
 ## First theorem and dependencies
 
-In three real coordinates use complex coefficients and write
+In `Math`, use complex polynomials in three real coordinates:
 
 ```text
 Δalg P = ∑ i, ∂ᵢ(∂ᵢ P)
@@ -15,67 +14,56 @@ Hₗ = homogeneous polynomials of degree l ∩ ker Δalg
 B = (yz, zx, xy, x² − y², 2z² − x² − y²)
 ```
 
-Start in `Math`. Prove that every element of H₂ has a **unique** expansion
-in B. For a quadratic with diagonal coefficients a, b, c the Laplacian is
-2(a+b+c). Compare the six monomial coefficients to prove both spanning and
-independence. Check that x²+y²+z² is excluded. This gives dimension five
-without requiring an all-degree dimension theorem. Include H₀ and H₁ as
-checks and identify degree one with the linear factor in
-[cartesianOrbitalFunction](../../LeanCondensedMatter/QuantumTheory/AngularMomentum.lean).
-
-Next prove that pullback P(x) ↦ P(g⁻¹x) preserves Hₗ for orthogonal g.
-For general l, prove surjectivity of Δalg from degree l to l−2 for l ≥ 2
-before using rank-nullity to obtain 2l+1. Restrict to the unit sphere,
-prove injectivity by homogeneity, and specify the normalized surface measure.
-Compute the Gram matrix before calling any basis orthonormal. The displayed
-quadratics have different norms. A later complex spherical-harmonic basis
-requires a phase convention and an explicit change of basis.
+Prove that B is a basis of H₂ by comparing six coefficients: the diagonal
+coefficients obey a+b+c=0, excluding x²+y²+z². Check H₀ and identify H₁ with
+the linear factor in [`cartesianOrbitalFunction`](../../LeanCondensedMatter/QuantumTheory/AngularMomentum.lean).
+For general l ≥ 2, prove surjectivity of Δalg onto degree l−2 before deriving
+dimension 2l+1. Prove orthogonal pullback `P(x) ↦ P(g⁻¹x)` preserves Hₗ and
+restriction to the unit sphere is injective. Compute the Gram matrix before
+normalizing B; a complex spherical-harmonic basis needs explicit phases
+and a change of basis.
 
 ## Ownership and physical interpretation
 
-- **QuantumTheory** owns the rotation-generator convention. Differentiate
-  the pullback using the existing convention U(θ) = exp(−iθJ/ℏ). Check
-  J² = 6ℏ²I on H₂ and match the degree-one Cartesian generators.
-- **QuantumMechanics/SingleParticle** owns spatial wavefunctions. For r > 0
-  write ψ(x) = R(r)Y(x/r). Multiplying P(x) directly requires R(r)/rˡ.
-  Specify the value at zero or work almost everywhere. With unit angular norm
-  in ordinary surface measure, require ∫₀^∞ |R(r)|²r² dr = 1. Convert the
-  angular normalization explicitly if using probability measure. Central
-  potentials, radial eigenvalue equations, and hydrogenic solutions require
-  separate domain and boundary hypotheses.
-- **Crystal** owns the site symmetry and its action on local functions.
-  Restrict the degree-two action to the full octahedral group in aligned
-  axes. Prove invariance of the first three and last two spans separately,
-  then establish irreducibility and identify T₂g and E_g. Site symmetry
-  must be supplied or derived for the chosen site.
-- **Models** owns crystal-field energies and the choice of retained states.
-  For an invariant Hermitian field prove scalar action on each inequivalent
-  irreducible summand. Energy ordering and a nonzero gap require hypotheses.
-  In the ordered, normalized (yz,zx,xy) basis compare each compressed Jᵢ
-  with the negative Cartesian l = 1 generator, matching units. Check leakage
-  into E_g before taking products. In general P Jᵢ² P differs from
-  (P Jᵢ P)² by P Jᵢ (I−P) Jᵢ P.
+- **QuantumTheory:** Differentiate rotations with `U(θ) = exp(−iθJ/ℏ)`,
+  `ℏ > 0`. Recover `cartesianAngularMomentum` on H₁ and prove `J² = 6ℏ² I` on H₂.
+- **QuantumMechanics/SingleParticle:** For `r > 0` and `Y = P|S²`, write
+  `ψ(x) = R(r)Y(x/r) = R(r)P(x)/rˡ`. Specify the origin or work almost everywhere.
+  For unit spatial norm in `d³x`, require `∫₀^∞ |R(r)|²r² dr = 1` if Y is
+  normalized in `dΩ`, or `1/(4π)` if Y is normalized in `dΩ/(4π)`. Central
+  potentials and hydrogenic radial equations need separate domains and boundary data.
+- **Crystal:** For a site with full octahedral symmetry in aligned axes, prove
+  the first three and last two elements of B span irreducible T₂g and E_g
+  representations, respectively.
+- **Models:** On this multiplicity-free H₂, an invariant Hermitian field must
+  act by a scalar on each summand. Symmetry alone fixes neither the ordering
+  nor a nonzero splitting. Equivalent copies in a larger space can mix.
+
+For the orthogonal projection Q onto the normalized, ordered `(yz,zx,xy)`
+triplet, verify that `Q Jᵢ Q` on the triplet is the negative Cartesian
+l = 1 generator. **Compression need not preserve products**:
+`Q Jᵢ² Q − (Q Jᵢ Q)² = Q Jᵢ (I−Q) Jᵢ Q`. Test on `xy`:
+`J_z(xy) = iℏ(y²−x²)` lies in E_g, so `Q J_z Q` kills `xy` whereas
+`Q J_z² Q` gives `4ℏ² xy`.
 
 ## Connection to bands
 
-[OrbitalBloch](../../LeanCondensedMatter/Crystal/OrbitalBloch.lean) already
-intertwines finite-range hopping and Fourier evaluation on finite-support
-states. Use one retained triplet per primitive cell for a three-component
-example. Multiple sites require additional labels. Supply an orthonormal
-local basis and hopping blocks, verify reverse adjoint pairing and symmetry
-covariance, then identify the quadratic expansion at Γ. The spherical
-coefficient relation is an extra restriction. Constructing localized Wannier
-functions from continuum bands remains independent of this example. Full
-space-group classification (R045) and completed unitary Bloch decomposition
-(R046) are not prerequisites for the finite-support hopping benchmark.
+[`cellFourier_comp_orbitalHopping`](../../LeanCondensedMatter/Crystal/OrbitalBloch.lean)
+intertwines finite-range hopping with the periodic Bloch matrix on finitely
+supported states. Supply an orthonormal triplet per cell (site labels if needed)
+and hopping blocks with reverse adjoint pairing and symmetry covariance.
+Derive the quadratic expansion at Γ with a controlled remainder, or assume
+a truncation. The spherical form of [Manchon et al., Eq. (1)](https://arxiv.org/pdf/2512.06355v1#page=2)
+is an extra restriction: [`t2gHamiltonian`](../../LeanCondensedMatter/Models/OrbitalRelaxation/Finite.lean)
+assumes that form rather than deriving it from site symmetry. Wannier construction, full
+space-group classification (R045) and completed Bloch decomposition (R046)
+are separate problems.
 
 ## Pinned Mathlib survey
 
 At [v4.36.0](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib),
 reuse `MvPolynomial.homogeneousSubmodule` and `mem_homogeneousSubmodule`
-from `RingTheory.MvPolynomial.Homogeneous`, and `MvPolynomial.pderiv`
-with `pderiv_monomial` from `Algebra.MvPolynomial.PDeriv`. Use the underlying
-linear maps for the kernel. The analytic Laplacian in
-`Analysis.InnerProductSpace.Laplacian` acts on functions. Prove compatibility
-after evaluation on real coordinates before using analytic harmonicity.
-The source survey did not locate a ready-made cubic d-orbital basis theorem.
+from `RingTheory.MvPolynomial.Homogeneous`, and `MvPolynomial.pderiv` with
+`pderiv_monomial` from `Algebra.MvPolynomial.PDeriv`. Use the underlying linear
+maps for the kernel. Prove compatibility with `Analysis.InnerProductSpace.Laplacian`
+after evaluation on real coordinates. No ready-made cubic basis theorem was found.
