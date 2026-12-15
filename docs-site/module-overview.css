@@ -197,6 +197,7 @@
 }
 
 .roadmap {
+  --ui-font: var(--reading-font);
   max-width: 1140px;
   margin: clamp(36px, 6vw, 80px) auto;
   padding-inline: clamp(4px, 2vw, 24px);
@@ -272,7 +273,7 @@
   text-align: left;
   background: transparent;
   color: var(--text);
-  font: 500 .95rem var(--ui-font);
+  font: 600 .95rem var(--ui-font);
 }
 .area-index > div + div button:is(:hover, [aria-pressed=true]) { background: var(--surface-soft); }
 .area-index button strong { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -316,7 +317,7 @@
   padding: 22px 0;
 }
 .roadmap-targets small { display: block; margin-top: 4px; }
-.roadmap-targets b { display: inline-block; margin-right: 8px; font: 500 .85rem var(--code-font); }
+.roadmap-targets b { display: inline-block; margin-right: 8px; font: 600 .9rem var(--ui-font); }
 .roadmap-targets li > div + div { font-size: .92rem; }
 .roadmap-targets li > div + div > div + div { margin-top: 6px; }
 .roadmap-proved { color: var(--cyan); }
