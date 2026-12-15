@@ -605,6 +605,7 @@
   "docs/roadmaps/model-transport.md#band-benchmarks": [
     "isFermiGapped_iff",
     "Models.QWZ",
+    "Models.Weyl",
     "Models.RashbaExchange.Bastin.Bands",
     "Models.RashbaExchange.Bastin.Pole"
   ],

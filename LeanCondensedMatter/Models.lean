@@ -8,6 +8,7 @@ import LeanCondensedMatter.Models.Parabolic2DEG
 import LeanCondensedMatter.Models.QWZ
 import LeanCondensedMatter.Models.RashbaExchange
 import LeanCondensedMatter.Models.SpinPumping
+import LeanCondensedMatter.Models.Weyl
 import LeanCondensedMatter.Models.OrbitalRelaxation.Finite
 import LeanCondensedMatter.Models.OrbitalRelaxation.KineticClosure
 import LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering
@@ -21,7 +22,7 @@ set_option linter.style.header false
 /-!
 # Concrete physical models
 
-Kronig–Penney, Holstein–Primakoff and Heisenberg spin-wave models, massive Dirac, Qi–Wu–Zhang,
+Kronig–Penney, Holstein–Primakoff and Heisenberg spin-wave models, massive Dirac, Qi–Wu–Zhang, a Weyl node,
 parabolic two-dimensional electron gas, Rashba exchange, continuum spin pumping, and finite orbital relaxation
 and transport models.
 -/

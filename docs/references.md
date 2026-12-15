@@ -288,6 +288,20 @@ Annotated reference list. One entry per source: full citation, what it is used f
     Degeneracies, global gauge patching, and the project's totalized definitions require separate
     hypotheses.
 
+- **Shengyuan A. Yang, Hui Pan and Fan Zhang.** [Chirality Hall Effect in Weyl Semimetals](https://doi.org/10.1103/PhysRevLett.115.156603), *Phys. Rev. Lett.* **115**, 156603 (2015).
+  - **Basis and significance:** [Eq. (1)](https://arxiv.org/pdf/1504.00732#page=1) gives the anisotropic cone. The curvature
+    [after Eq. (6)](https://arxiv.org/pdf/1504.00732#page=3) uses signed band energy.
+    With positive energy magnitude instead, the band sign multiplies the numerator.
+  - **Scope and assumptions:** The local calculation selects one node and sets the energy
+    offset to zero. Abelian band curvature excludes the crossing.
+
+- **J. F. Steiner, A. V. Andreev and D. A. Pesin.** [Anomalous Hall Effect in Type-I Weyl Metals](https://doi.org/10.1103/PhysRevLett.119.036601), *Phys. Rev. Lett.* **119**, 036601 (2017).
+  - **Basis and significance:** [Eq. (3) and p. 2](https://arxiv.org/pdf/1704.04258#page=1) identify
+    chirality with the sign of the velocity determinant. With positive ℏ and diagonal
+    velocities this is the sign of the product of the three wave-vector slopes.
+  - **Scope and assumptions:** The benchmark has no tilt. Its finite-width box regulator
+    is a model choice, not the paper’s optical Hall calculation.
+
 ### Spin Hall scattering and boundaries
 
 - **H.-A. Engel, B. I. Halperin and E. I. Rashba.** [Theory of Spin Hall Conductivity in n-Doped GaAs](https://doi.org/10.1103/PhysRevLett.95.166605). *Phys. Rev. Lett.* **95**, 166605 (2005).
