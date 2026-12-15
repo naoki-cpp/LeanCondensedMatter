@@ -65,17 +65,17 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
   const hint = "Choose a module label to zoom in, or a dot to inspect a declaration.";
   const preview = element("p", "research-map-preview", hint);
   preview.setAttribute("aria-live", "off");
-  const picker = element("label", "research-map-picker");
-  const caption = element("span", "", "Declaration");
+  const picker = element("details", "research-map-picker");
+  const caption = element("summary", "", "Choose a declaration");
   const select = element("select", "");
+  select.setAttribute("aria-label", "Choose a declaration in the current map");
   picker.append(caption, select);
+  let pickerRegion;
+  let pickerPopulated = false;
+  let pickerSelection = "";
   let scene = createMapScene(hierarchy, width, height);
-  let labels = sceneLabels();
+  const labels = new Map();
   const colors = new Map(scene.points.map(({ entry }) => [entry, categories.find(([, , matches]) => matches(entry))[1]]));
-
-  function sceneLabels() {
-    return new Map(scene.allRegions.map((region) => [region, makeLabel(region)]));
-  }
 
   function makeLabel(region) {
     const { name } = region;
@@ -197,7 +197,20 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
 
   function placeLabels(frame) {
     const visible = new Set(frame.labels);
-    for (const [region, label] of labels) label.hidden = !visible.has(region);
+    for (const [region, label] of labels) {
+      if (!visible.has(region)) {
+        label.remove();
+        labels.delete(region);
+      }
+    }
+    for (const region of frame.labels) {
+      if (!labels.has(region)) {
+        const label = makeLabel(region);
+        labels.set(region, label);
+        hoverLabel.before(label);
+      }
+      labels.get(region).hidden = false;
+    }
     const stageWidth = stage.clientWidth;
     const stageHeight = stage.clientHeight;
     const measured = frame.labels.map((region) => {
@@ -325,20 +338,47 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
     }
   }
 
-  function populatePicker(region) {
-    const candidates = [...(region?.points ?? scene.points)].sort((a, b) => a.entry.name.localeCompare(b.entry.name));
-    caption.textContent = `Declaration in ${region?.name ?? rootName}`;
+  function populatePicker() {
+    if (pickerPopulated || !picker.open) return;
+    const candidates = [...(pickerRegion?.points ?? scene.points)]
+      .sort((a, b) => a.entry.name.localeCompare(b.entry.name));
     select.disabled = candidates.length === 0;
     const placeholder = element("option", "", candidates.length ? "Choose a declaration" : "No matching declarations");
     placeholder.value = "";
     placeholder.disabled = true;
-    select.replaceChildren(placeholder, ...candidates.map(({ entry }) => {
+    const options = document.createDocumentFragment();
+    options.append(placeholder);
+    for (const { entry } of candidates) {
       const option = element("option", "", entry.name);
       option.value = entry.name;
-      return option;
-    }));
-    select.value = "";
+      options.append(option);
+    }
+    select.replaceChildren(options);
+    pickerPopulated = true;
+    select.value = pickerSelection;
   }
+
+  function resetPicker(region) {
+    pickerRegion = region;
+    pickerPopulated = false;
+    pickerSelection = "";
+    caption.textContent = `Choose a declaration in ${region?.name ?? rootName}`;
+    select.replaceChildren();
+    populatePicker();
+  }
+
+  function selectDeclaration(name) {
+    pickerSelection = name;
+    if (pickerPopulated) select.value = name;
+  }
+
+  picker.addEventListener("toggle", () => {
+    if (picker.open) populatePicker();
+    else {
+      select.replaceChildren();
+      pickerPopulated = false;
+    }
+  });
 
   function updateRegion(previous) {
     const region = navigation.active;
@@ -352,7 +392,7 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
       onReturnToOverview ? "Back to module overview" : "Back to whole map";
     parentControl.setAttribute("aria-label", backLabel);
     parentControl.title = region ? backLabel : "Already at the whole map";
-    populatePicker(region);
+    resetPicker(region);
     const single = Boolean(region && region.points.length === 1 && !region.children.length);
     setCompact(single || !scene.points.length);
   }
@@ -401,7 +441,7 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
       return;
     }
     detail.hidden = true;
-    select.value = "";
+    selectDeclaration("");
     preview.textContent = scene.frame(navigation).labels.length ? hint : "Select a dot or choose a declaration.";
     if (!scene.points.length) {
       preview.hidden = false;
@@ -452,7 +492,7 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
     navigation.select(point);
     animateCamera();
     updateRegion(previous);
-    select.value = point.entry.name;
+    selectDeclaration(point.entry.name);
     const head = element("header", "research-map-detail-header");
     const { name, kind } = point.entry;
     const parts = name.split(".");
@@ -606,7 +646,7 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
   home.title = onReturnToOverview ? "Module overview" : "Whole map";
   home.setAttribute("aria-label", home.title);
   controls.append(parentControl, zoomOut, zoomIn, home);
-  stage.append(canvas, ...labels.values(), hoverLabel);
+  stage.append(canvas, hoverLabel);
   const overviewFooter = element("div", "research-map-overview");
   overviewFooter.append(overviewHeader);
   section.append(breadcrumb, header, toolbar, stage, controlsSlot, legend, preview, picker, detail, connectionDetails, overviewFooter);
@@ -648,8 +688,9 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
       if (region) navigation.open(region, false);
       if (point) navigation.select(point);
       for (const label of labels.values()) label.remove();
-      labels = sceneLabels();
-      hoverLabel.before(...labels.values());
+      labels.clear();
+      resetPicker(navigation.active);
+      selectDeclaration(navigation.selected?.entry.name ?? "");
     }
     draw();
   }

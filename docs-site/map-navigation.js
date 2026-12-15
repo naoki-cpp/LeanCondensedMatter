@@ -10,11 +10,13 @@ export function createMapNavigation(width, height) {
   let blend = 1;
 
   function positionInScope(point, scope) {
+    const position = (candidate) => point.positionForScope
+      ? point.positionForScope(candidate) : point.positions.get(candidate);
     for (let candidate = scope; candidate; candidate = candidate.parent) {
-      const position = point.positions.get(candidate);
-      if (position) return position;
+      const located = position(candidate);
+      if (located) return located;
     }
-    return point.positions.get(null);
+    return position(null);
   }
 
   function screen(x, y) {
