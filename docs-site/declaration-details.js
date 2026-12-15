@@ -2,7 +2,7 @@ import { renderLeanMath, renderLeanSourceFallback } from "./lean-math.js";
 import { catalogData } from "./catalog-data.js";
 import { renderStatement, renderStructuredDefinition } from "./statement-view.js";
 
-const SOURCE_BASE_URL = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/main/";
+const SOURCE_BASE_URL = "https://raw.githubusercontent.com/naoki-cpp/LeanCondensedMatter/";
 const definitionSourceRequests = new Map();
 
 function element(tag, className = "", text = "") {
@@ -12,29 +12,33 @@ function element(tag, className = "", text = "") {
   return node;
 }
 
+function sourcePath(entry) {
+  const path = entry.sourceFile.split("/").map(encodeURIComponent).join("/");
+  return `${entry.sourceCommit ?? "main"}/${path}`;
+}
+
 function sourceHref(entry) {
   if (entry.sourceUrl) return entry.sourceUrl;
   if (!entry.sourceFile) return null;
-  const path = entry.sourceFile.split("/").map(encodeURIComponent).join("/");
   const line = entry.sourceLine ? `#L${entry.sourceLine}` : "";
-  return `https://github.com/naoki-cpp/LeanCondensedMatter/blob/main/${path}${line}`;
+  return `https://github.com/naoki-cpp/LeanCondensedMatter/blob/${sourcePath(entry)}${line}`;
 }
 
-function loadDefinitionSource(sourceFile) {
-  if (!definitionSourceRequests.has(sourceFile)) {
-    const path = sourceFile.split("/").map(encodeURIComponent).join("/");
+function loadDefinitionSource(entry) {
+  const path = sourcePath(entry);
+  if (!definitionSourceRequests.has(path)) {
     const request = fetch(SOURCE_BASE_URL + path, { cache: "no-store" })
       .then((response) => {
         if (!response.ok) throw new Error("failed to load Lean source: " + response.status);
         return response.text();
       })
       .catch((error) => {
-        definitionSourceRequests.delete(sourceFile);
+        definitionSourceRequests.delete(path);
         throw error;
       });
-    definitionSourceRequests.set(sourceFile, request);
+    definitionSourceRequests.set(path, request);
   }
-  return definitionSourceRequests.get(sourceFile);
+  return definitionSourceRequests.get(path);
 }
 
 function findDefinitionAssignment(source) {
@@ -124,7 +128,7 @@ function definitionBody(entry) {
       }
       if (!hasSourceRange) throw new Error("definition source range is unavailable");
       content.textContent = "Loading definition body…";
-      const source = await loadDefinitionSource(entry.sourceFile);
+      const source = await loadDefinitionSource(entry);
       const sourceRange = declarationSourceRange(entry, source);
       if (!sourceRange) throw new Error("definition source range is unavailable");
       const body = extractDefinitionBody(sourceRange);

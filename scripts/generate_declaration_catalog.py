@@ -9,6 +9,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -244,8 +245,10 @@ def write_region_indexes(declarations, destination, structured_modules, statemen
     return paths
 
 
-def export_explorer_data(declarations, destination):
+def export_explorer_data(declarations, destination, *, source_commit=None):
     """Keep searchable metadata in the index and structured statements in module shards."""
+    if source_commit is not None and not re.fullmatch("[0-9a-f]{40}", source_commit):
+        raise ValueError("invalid catalog source commit")
     details = {}
     for row in declarations:
         statement = row.get("structuredStatement")
@@ -265,6 +268,9 @@ def export_explorer_data(declarations, destination):
     # instead of accidentally combining incompatible declaration snapshots.
     statement_modules = write_statement_shards(declarations, destination)
     summary = explorer_module_summary(declarations)
+    # Bind Lean source ranges to the published checkout without re-keying unchanged shards.
+    if source_commit is not None:
+        summary["sourceCommit"] = source_commit
     paths = write_region_indexes(declarations, destination, modules, statement_modules)
     for group in summary["groups"]:
         group["path"] = paths[group["module"]]
@@ -293,7 +299,8 @@ if __name__ == "__main__":
         else:
             declarations = json.loads((ROOT / "docs/generated/declarations.json").read_text(
                 encoding="utf-8"))
-            export_explorer_data(declarations, args.export_explorer)
+            export_explorer_data(declarations, args.export_explorer,
+                                 source_commit=os.environ.get("TARGET_SHA"))
     except subprocess.CalledProcessError as error:
         # The child already prints its diagnostics; avoid repeating every module argument.
         raise SystemExit(error.returncode) from None

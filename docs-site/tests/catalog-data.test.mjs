@@ -113,7 +113,7 @@ test("root overview requests no declaration index", async () => {
     calls.push(url);
     return response({ version: 1, directoryPath, groups });
   }, base);
-  assert.deepEqual(await data.overview(), groups.map((group) => ({ ...group, directoryPath })));
+  assert.deepEqual(await data.overview(), groups.map((group) => ({ ...group, directoryPath, sourceCommit: undefined })));
   assert.deepEqual(calls, [base + "module-summary.json"]);
 });
 
@@ -226,10 +226,12 @@ test("region loads one shard with cross-region names and snapshot-local statemen
 test("graph directory is pinned by the overview and contains no graph edges", async () => {
   const directoryPath = "declaration-directories/" + "d".repeat(64) + ".json";
   const calls = [];
+  const sourceCommit = "a".repeat(40);
   const data = createCatalogData(async (url) => {
     calls.push(url);
+    if (url.endsWith(regionPath)) return response(split);
     return url.endsWith("module-summary.json")
-      ? response({ version: 1, directoryPath, groups: [{ module: "M", path: "declaration-regions/" + "c".repeat(64) + ".json", counts: [] }] })
+      ? response({ version: 1, sourceCommit, directoryPath, groups: [{ module: "M", path: regionPath, counts: [] }] })
       : response({ version: 1, moduleNames: ["M"], entries: [["A", 0, "theorem", false]] });
   }, base);
   const [group] = await data.overview();
@@ -237,6 +239,7 @@ test("graph directory is pinned by the overview and contains no graph edges", as
   assert.deepEqual(await data.directory(group.directoryPath),
     [{ name: "A", module: "M", kind: "theorem", generated: false }]);
   assert.deepEqual(calls, [base + "module-summary.json", base + directoryPath]);
+  assert.equal((await data.region(group))[0].sourceCommit, sourceCommit);
 });
 
 test("structured shard failures are not permanently cached", async () => {
@@ -262,4 +265,8 @@ test("summary requires region and directory paths instead of falling back", asyn
     version: 1, directoryPath, groups: [group],
   }), base);
   await assert.rejects(missingRegion.overview(), /invalid declaration region paths/);
+  const movingRef = createCatalogData(async () => response({
+    version: 1, directoryPath, groups: [{ ...group, path: regionPath }], sourceCommit: "main",
+  }), base);
+  await assert.rejects(movingRef.overview(), /invalid catalog source commit/);
 });

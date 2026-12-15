@@ -118,10 +118,11 @@ class CatalogTests(unittest.TestCase):
         rows[2].update(module="LeanCondensedMatter.Other", structuredStatement={"version": 1})
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory)
-            export_explorer_data(rows, destination)
+            export_explorer_data(rows, destination, source_commit="a" * 40)
             summary_path = destination / "module-summary.json"
             original = summary_path.read_bytes()
             summary = json.loads(original)
+            self.assertEqual(summary["sourceCommit"], "a" * 40)
             rebuilt = {}
             for group in summary["groups"]:
                 region = json.loads((destination / group["path"]).read_bytes())
@@ -148,8 +149,12 @@ class CatalogTests(unittest.TestCase):
             for row in rows:
                 self.assertEqual(rebuilt[row["name"]][1:],
                                  (row["statement"], row.get("structuredStatement")))
-            export_explorer_data(list(reversed(rows)), destination)
+            export_explorer_data(list(reversed(rows)), destination, source_commit="a" * 40)
             self.assertEqual(summary_path.read_bytes(), original)
+            export_explorer_data(rows, destination, source_commit="b" * 40)
+            self.assertEqual(json.loads(summary_path.read_bytes()), dict(summary, sourceCommit="b" * 40))
+            with self.assertRaisesRegex(ValueError, "source commit"):
+                export_explorer_data(rows, destination, source_commit="main")
 
     def test_root_module_summary_aggregates_without_declaration_names(self):
         rows = fixture()
