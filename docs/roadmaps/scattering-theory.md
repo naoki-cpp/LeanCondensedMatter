@@ -78,6 +78,25 @@ For positive disorder strength the [single-particle rate](../../LeanCondensedMat
 is positive and uses the [unweighted overlap mean](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/TransportRate.lean);
 transport inserts `1 − cos θ` under the average ([Ado et al., Eqs. (18)–(20)](https://arxiv.org/pdf/1710.09354#page=4)).
 
-**Open:** match the integrated transition rate to `−2 Im ⟨i,Σᴿ(Eᵢ)i⟩/ℏ` for a normalized
-initial state and second-order self-energy with the same spectral measure. The
-[kinetic and DC limits](transport.md#open-targets) require separate arguments.
+**Finite spectral measure.** Fix a finite orthonormal energy basis, `ℏ, η > 0`,
+`Wₘₙ = regularizedBornTransitionRate m n` and `A|m⟩ = fₘ|m⟩`. Evaluate the
+clean resolvents `G₀ᴿ,ᴬ` at `Eₙ ± iℏη`. The [same raw second moment](../../LeanCondensedMatter/Transport/Disorder/Moments.lean)
+`C₂(X) = E[V X V]` enters both [identities](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean):
+
+```text
+∑ₘ Wₘₙ    = −(2/ℏ) Im ⟨n|C₂(G₀ᴿ)|n⟩,
+∑ₘ Wₘₙ fₘ = 2η ⟨n|C₂(G₀ᴿ A G₀ᴬ)|n⟩.
+```
+
+The first identity uses the [Born self-energy](../../LeanCondensedMatter/Transport/Disorder/Born.lean);
+the second uses one [clean rung](../../LeanCondensedMatter/Transport/Disorder/Ladder.lean).
+Compare [Piraud et al., Eq. (11)](https://arxiv.org/pdf/1211.5872#page=8),
+[Eqs. (38)–(41)](https://arxiv.org/pdf/1211.5872#page=14) and
+[Eqs. (48)–(49)](https://arxiv.org/pdf/1211.5872#page=18), not the continuum diffusion pole.
+The total includes `m = n`, which cancels in loss minus gain. For `f ≡ 1`
+the two sums coincide, even for a single level with a nonzero total.
+This is not a transport rate or a proof that diagonal inputs stay diagonal.
+
+**Open:** match the continuum on-shell rate to the self-energy using the
+same limiting spectral measure. The [kinetic and DC limits](transport.md#open-targets)
+require separate arguments.

@@ -1,3 +1,8 @@
+import LeanCondensedMatter.Transport.Disorder.Born
+import LeanCondensedMatter.Transport.Disorder.Ladder
+import LeanCondensedMatter.Transport.Disorder.Resolvent
+import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.Transport.Resolvent.Spectral
 import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Analysis.BornTransitionRate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
@@ -646,6 +651,107 @@ theorem regularizedBornTransitionRate_symm
     rw [← hc, starRingEnd_apply, norm_star]
   simp only [regularizedBornTransitionRate, regularizedBornRate, hgap,
     Lorentzian.spectralKernel, neg_sq, hnorm]
+
+private theorem inner_secondMoment_of_diagonal
+    {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℂ H) (X : Op) (d : ι → ℂ)
+    (hdiag : ∀ i, X (b i) = d i • b i) (v : H) :
+    inner ℂ v (ensemble.secondMoment X v) =
+      ∑ m, d m * ((∑ ω, ensemble.probability ω *
+        ‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 v)‖ ^ 2 : ℝ) : ℂ) := by
+  have h (ω : Ω) :
+      inner ℂ v (((ensemble.impurityPotential ω).1 * X * (ensemble.impurityPotential ω).1) v) =
+        ∑ m, d m * ((‖inner ℂ (b m) ((ensemble.impurityPotential ω).1 v)‖ ^ 2 : ℝ) : ℂ) := by
+    let V := (ensemble.impurityPotential ω).1
+    change inner ℂ v (V (X (V v))) = _
+    rw [← (ensemble.impurityPotential ω).2.isSymmetric.apply_clm]
+    have hX (w : H) : X w = ∑ m, inner ℂ (b m) w • (d m • b m) := by
+      conv_lhs => rw [← b.sum_repr' w]
+      simp only [map_sum, map_smul, hdiag]
+    rw [hX, inner_sum]
+    simp only [inner_smul_right]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [mul_left_comm, ← inner_conj_symm (V v) (b m), Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  rw [ensemble.secondMoment_eq_average]
+  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
+    sum_apply, smul_apply, inner_sum, inner_smul_right, h, Complex.ofReal_sum,
+    Complex.ofReal_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
+
+private theorem regularizedBornRate_eq_inv_normSq
+    (hbar η E E' w : ℝ) (hhbar : 0 < hbar) (hη : 0 < η) :
+    regularizedBornRate hbar η (E' - E) w =
+      2 * η * (Complex.normSq (spectralParameterOfRegulator E (hbar * η) - (E' : ℂ)))⁻¹ * w := by
+  rw [regularizedBornRate_eq_energyWidth _ _ _ _ hhbar hη]
+  simp only [Lorentzian.spectralKernel, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+    spectralParameterOfRegulator_re, spectralParameterOfRegulator_im, Complex.ofReal_re,
+    Complex.ofReal_im, sub_zero, ← pow_two]
+  rw [sub_sq_comm E E', add_comm ((E' - E) ^ 2), div_eq_mul_inv (hbar * η), ← mul_assoc,
+    show 2 / hbar * (hbar * η) = 2 * η by field_simp]
+
+/-- At fixed switching rate the total Born weight is `−2/ℏ` times the imaginary
+part of the Born self-energy at energy half-width `ℏη`. Compare Piraud, Pezzé and
+Sanchez-Palencia, arXiv:1211.5872, Eqs. (11), (38)–(41). This finite sum
+includes the initial state; it is not a transport rate or a decay law. -/
+theorem sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator
+    {ι : Type*} [Fintype ι] (hbar η : ℝ) (hhbar : 0 < hbar) (hη : 0 < η)
+    (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
+    (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i) (n : ι) :
+    ∑ m, ensemble.regularizedBornTransitionRate hbar η b energy m n =
+      -(2 / hbar) * (inner ℂ (b n)
+        (ensemble.bornSelfEnergyOfRegulator (energy n) (hbar * η) (b n))).im := by
+  have hG (m : ι) := resolvent_spectralParameterOfRegulator_apply_eigenvector
+    _ ensemble.baseHamiltonian.2 (heigen m) (energy n) (hbar * η) (mul_pos hhbar hη).ne'
+  rw [bornSelfEnergyOfRegulator, freeGreenOfRegulator,
+    ensemble.inner_secondMoment_of_diagonal b _ _ hG, Complex.im_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [regularizedBornTransitionRate, regularizedBornRate_eq_inv_normSq _ _ _ _ _ hhbar hη,
+    Complex.im_mul_ofReal, Complex.inv_im, Complex.sub_im, spectralParameterOfRegulator_im,
+    Complex.ofReal_im, sub_zero, div_eq_mul_inv (-(hbar * η)), ← mul_assoc (-(2 / hbar)),
+    ← mul_assoc (-(2 / hbar)), neg_mul_neg, show 2 / hbar * (hbar * η) = 2 * η by field_simp]
+
+/-- Gain from a diagonal input is one clean retarded–advanced rung of the
+same second moment, with both resolvents evaluated at `Eₙ`. Compare the
+Born vertex in Piraud et al., arXiv:1211.5872, Eqs. (48)–(49), and the
+on-shell gain in Culcer et al., arXiv:1612.06865, Eq. (27). No resummation
+or diagonal closure is assumed. -/
+theorem sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM
+    {ι : Type*} [Fintype ι] (hbar η : ℝ) (hhbar : 0 < hbar) (hη : 0 < η)
+    (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ)
+    (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
+    (A : Op) (f : ι → ℂ) (hdiag : ∀ i, A (b i) = f i • b i) (n : ι) :
+    ∑ m, (ensemble.regularizedBornTransitionRate hbar η b energy m n : ℂ) * f m =
+      2 * (η : ℂ) * inner ℂ (b n) (ensemble.retardedAdvancedLadderCLM
+        (ensemble.freeGreenOfRegulator (energy n) (hbar * η))
+        (ensemble.freeGreenOfRegulator (energy n) (-(hbar * η))) A (b n)) := by
+  let z := spectralParameterOfRegulator (energy n) (hbar * η)
+  have hwidth := (mul_pos hhbar hη).ne'
+  have hX (m : ι) :
+      (ensemble.freeGreenOfRegulator (energy n) (hbar * η) * A *
+        ensemble.freeGreenOfRegulator (energy n) (-(hbar * η))) (b m) =
+      ((((Complex.normSq (z - (energy m : ℂ)))⁻¹ : ℝ) : ℂ) * f m) • b m := by
+    let d := (z - (energy m : ℂ))⁻¹
+    have hR : ensemble.freeGreenOfRegulator (energy n) (hbar * η) (b m) = d • b m :=
+      resolvent_spectralParameterOfRegulator_apply_eigenvector _ ensemble.baseHamiltonian.2
+        (heigen m) _ _ hwidth
+    have hA : ensemble.freeGreenOfRegulator (energy n) (-(hbar * η)) (b m) =
+        starRingEnd ℂ d • b m := by
+      simp only [d, z, map_inv₀, map_sub, starRingEnd_apply,
+        star_spectralParameterOfRegulator]
+      exact resolvent_spectralParameterOfRegulator_apply_eigenvector _ ensemble.baseHamiltonian.2
+        (heigen m) _ _ (neg_ne_zero.mpr hwidth)
+    simp only [mul_apply_eq_comp, hA, map_smul, hdiag, hR, smul_smul]
+    rw [← Complex.normSq_inv, ← Complex.mul_conj]
+    change (starRingEnd ℂ d * (f m * d)) • b m = (d * starRingEnd ℂ d * f m) • b m
+    congr 1
+    ring
+  rw [retardedAdvancedLadderCLM_apply, ensemble.inner_secondMoment_of_diagonal b _ _ hX,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [regularizedBornTransitionRate, regularizedBornRate_eq_inv_normSq _ _ _ _ _ hhbar hη]
+  dsimp only [z]
+  push_cast
+  ring
 
 /-- Energy-basis matrix elements of the regularized Born collision integral
 for arbitrary bounded input. The inner commutator is a matrix product
