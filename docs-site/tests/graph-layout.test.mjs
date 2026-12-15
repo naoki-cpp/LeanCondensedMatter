@@ -64,3 +64,17 @@ test("lazy traversal preserves full scene, including cap, cycles and filters", a
     }
   }
 });
+
+test("lazy graph does not request filtered or capped neighbors", async () => {
+  const entries = catalog([["root", "a"], ["root", "b"], ["root", "c"], ["a", "d"]]);
+  const calls = [];
+  const options = { root: "root", direction: "dependencies", depth: 1,
+    maxNodes: 2, accepts: (name) => name !== "a" };
+  const { rows, neighborhood } = await loadGraphNeighborhood(entries, async (name) => {
+    calls.push(name);
+    return entries.get(name);
+  }, options);
+  assert.deepEqual(calls, ["root", "b"]);
+  assert.equal(neighborhood.truncated, true);
+  assert.equal(rows.size, 2);
+});

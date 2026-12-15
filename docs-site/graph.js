@@ -373,6 +373,7 @@ function setGraphModeChrome(focusTarget) {
 
 function renderGraph({ preserveView = false } = {}) {
   const revision = ++graphRevision;
+  ui.detail.querySelector(".graph-load-retry")?.remove();
   if (state.graphKind === "modules" || moduleOverview || !graphDirectory) {
     if (state.graphKind === "theorems" && moduleOverview) state.byName = state.theoremByName;
     drawGraph({ preserveView });
@@ -391,6 +392,7 @@ function renderGraph({ preserveView = false } = {}) {
     show(graphNeighborhoodCache.result);
     return;
   }
+  stopGraphCamera();
   ui.graph.replaceChildren();
   ui.graphStatus.textContent = "Loading graph neighborhood…";
   loadGraphNeighborhood(graphDirectory, getRegionalEntry, {
@@ -404,7 +406,7 @@ function renderGraph({ preserveView = false } = {}) {
     if (revision !== graphRevision || state.page !== "theorem") return;
     console.error(error);
     ui.graphStatus.textContent = "Graph neighborhood could not be loaded.";
-    const retry = element("button", "focus-button", "Retry graph");
+    const retry = element("button", "focus-button graph-load-retry", "Retry graph");
     retry.type = "button";
     retry.addEventListener("click", () => { retry.remove(); renderGraph(); });
     ui.detail.append(retry);
@@ -679,9 +681,14 @@ function writeLocation(push) {
 
 async function focusRoot(name, options = {}) {
   if (state.graphKind === "modules" || moduleOverview) {
+    locationRevision += 1;
     if (state.graphKind === "theorems") state.byName = state.theoremByName;
+    if (!state.byName.has(name)) {
+      ui.searchStatus.textContent = "Declaration is not in the current graph snapshot.";
+      return false;
+    }
     commitRoot(name, options);
-    return;
+    return true;
   }
   const revision = ++locationRevision;
   const search = searchRevision;
@@ -694,14 +701,16 @@ async function focusRoot(name, options = {}) {
         state.graphKind === "modules") return;
     if (!entry) {
       ui.searchStatus.textContent = "Declaration is not in the current graph snapshot.";
-      return;
+      return false;
     }
     state.byName = moduleOverview ? state.theoremByName : new Map([[name, entry]]);
     commitRoot(name, options);
+    return true;
   } catch (error) {
     if (revision === locationRevision && search === searchRevision) {
       console.error(error);
       ui.searchStatus.textContent = "Declaration graph could not be loaded. Try again.";
+      return false;
     }
   }
 }
@@ -777,7 +786,12 @@ async function getRegionalEntry(name) {
   const group = moduleSummary.find((item) => item.module ===
     meta.module.split(".").slice(0, 2).join("."));
   if (!group?.path) throw new Error("Missing declaration region: " + meta.module);
-  return (await loadRegionRows(group)).get(name);
+  const row = (await loadRegionRows(group)).get(name);
+  if (!row || row.module !== meta.module || row.kind !== meta.kind ||
+      Boolean(row.generated) !== meta.generated) {
+    throw new Error("Declaration directory and region disagree: " + name);
+  }
+  return row;
 }
 
 async function loadRegionOverview(group) {
@@ -1099,7 +1113,11 @@ async function restoreLocation() {
     ui.direction.value = state.direction;
     ui.depth.value = String(state.depth);
     ui.module.value = state.module;
-    await focusRoot(route.root, { historyEntry: false, returnMap: route.returnMap, returnBrowse: route.returnBrowse });
+    const opened = await focusRoot(route.root, { historyEntry: false, returnMap: route.returnMap, returnBrowse: route.returnBrowse });
+    if (opened === false && state.page !== "theorem") {
+      showOverview({ historyEntry: false });
+      ui.searchStatus.textContent = "Declaration link could not be loaded. Reload to retry.";
+    }
   } else {
     showOverview({ historyEntry: false, browse: route.browse, mapSelection: route.mapSelection });
   }
