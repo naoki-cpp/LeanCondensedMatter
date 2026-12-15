@@ -61,10 +61,18 @@ records the reciprocal ratio printed in supplemental Eqs. (18), (36) and
   are visible. `octahedral_polarization_eq_exp` needs the supplied diagonal
   closure, hence `W(0) > 0`; backward scattering alone does not relax that mode.
 - [Continuous zonal profiles](../../LeanCondensedMatter/Models/OrbitalRelaxation/ContinuousZonalScattering.lean).
-  At the north pole use `Iₗ = (1/2) ∫_{−1}¹ W(u)(1 − Pₗ(u)) du`.
-  `continuousZonalCollisionAtNorth_P2` evaluates the collision on `P₂`
-  there; `continuousDegreeTwoRate_eq_sphericalAverage` gives the sphere
-  integral for continuous `W`. This is not an all-directions eigenfunction theorem.
+  For incoming direction `p = R e_z` and outgoing `q = R k` in an orthogonal
+  frame, integrate `W(p·q)(f(q) − f(p))` over the normalized unit-sphere chart
+  of `k`. This models elastic isotropic scattering in [Sohn et al., Eq. (3)](https://arxiv.org/pdf/2404.11780#page=2).
+  `continuousCollision_coordinate` and `continuousCollision_quadrupole` give
+  `−I₁ pᵢ` and `−I₂ (pᵢ pⱼ − δᵢⱼ/3)` in every such frame, including `i ≠ j`,
+  with `Iₗ = (1/2) ∫_{−1}¹ W(u)(1 − Pₗ(u)) du`. The [latitude moments](../../LeanCondensedMatter/Math/Geometry/SphericalMoments.lean)
+  use Mathlib’s trigonometric integrals; monotone substitution gives the polar
+  integral without a general Funk–Hecke theorem.
+  For a nonnegative integrable density with support of positive measure in
+  `(−1,1)`, `continuousRates_pos_and_angularRateRatio_mem_Ioo` gives
+  `I₁, I₂ > 0` and `0 < γₒ < 3`. The integral identities alone do not imply
+  positivity: Lean assigns zero to a nonintegrable integral.
   Scaling a fixed profile by a positive constant preserves the ratio for
   positive rates. In the specific family `W(u) = a + c u²` with
   `a,c ≥ 0`, `a+c > 0`, the formulas `I₁ = a + c/3`, `I₂ = a + c/5`
@@ -143,11 +151,10 @@ Cubic symmetry alone fixes neither that form nor its coefficients.
 
 ## Open kinetic work
 
-1. Identify the angular average with normalized sphere measure. For an
-   integrable nonnegative zonal kernel, derive the degree-one and degree-two
-   rates in every direction (Funk–Hecke), including off-diagonal quadrupoles.
-   Bound the error of eliminating the fast mode in a specified kinetic
-   equation. At fixed positive `γₒ` and fixed nonzero matrix coefficient, test
+1. Identify the frame chart with normalized geometric sphere measure and
+   establish frame independence for general observables. Derive the closure
+   from a specified kinetic equation and bound the fast-mode elimination error.
+   At fixed positive `γₒ` and fixed nonzero matrix coefficient, test
    `1/Γₒ ∝ 1/τₘ` only within that regime. Check state positivity, Fermi-surface
    weighting and finite temperature separately.
 2. Construct the physical quadrupoles and invariant kinetic blocks. Derive

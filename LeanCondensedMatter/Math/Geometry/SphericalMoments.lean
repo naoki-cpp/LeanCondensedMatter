@@ -1,3 +1,5 @@
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Matrix.Mul
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -9,11 +11,11 @@ import Mathlib.Tactic.FieldSimp
 set_option linter.style.header false
 
 /-!
-# Continuous fourth moments of a spherical momentum shell
+# Latitude and fourth moments of a spherical momentum shell
 
 We define the normalized sphere average using the usual polar chart
 `(θ, φ) ↦ r (sin θ cos φ, sin θ sin φ, cos θ)` and the area-element weight
-`sin θ dθ dφ / (4π)`. Exact integrals of fourth-order monomials are computed
+`sin θ dθ dφ / (4π)`. Cartesian latitude moments and exact fourth-order monomial integrals follow
 from Mathlib's trigonometric integral identities.
 
 This is a continuous spherical-coordinate average of generic real-valued functions,
@@ -24,7 +26,7 @@ comparison with Hausdorff surface measure on the sphere.
 namespace SphericalMoments
 
 open MeasureTheory
-open scoped Interval
+open scoped Interval Matrix
 
 /-- Spherical coordinates at fixed (possibly signed) radial parameter. -/
 noncomputable def sphericalMomentum (r θ φ : ℝ) : Fin 3 → ℝ :=
@@ -37,6 +39,45 @@ noncomputable def sphericalAverage (r : ℝ) (f : (Fin 3 → ℝ) → ℝ) : ℝ
   (∫ θ in (0 : ℝ)..Real.pi,
     (∫ φ in (0 : ℝ)..(2 * Real.pi), f (sphericalMomentum r θ φ)) *
       Real.sin θ) / (4 * Real.pi)
+
+/-- The first Cartesian moment of a latitude circle, paired against any direction. -/
+theorem integral_dotProduct_sphericalMomentum (x : Fin 3 → ℝ) (r θ : ℝ) :
+    (∫ φ in (0 : ℝ)..(2 * Real.pi), x ⬝ᵥ sphericalMomentum r θ φ) =
+      2 * Real.pi * r * Real.cos θ * x 2 := by
+  have h (φ : ℝ) : x ⬝ᵥ sphericalMomentum r θ φ =
+      (x 0 * r * Real.sin θ) * Real.cos φ +
+      (x 1 * r * Real.sin θ) * Real.sin φ + x 2 * r * Real.cos θ := by
+    simp [dotProduct, Fin.sum_univ_three, sphericalMomentum, mul_assoc]
+  simp_rw [h]
+  simp (disch := exact Continuous.intervalIntegrable (by fun_prop) _ _)
+    [intervalIntegral.integral_add, intervalIntegral.integral_const_mul]
+  ring
+
+/-- The second Cartesian moment on a latitude circle. The transverse part is isotropic,
+and the longitudinal part depends only on the projections onto the polar axis. -/
+theorem integral_dotProduct_sphericalMomentum_mul (x y : Fin 3 → ℝ) (r θ : ℝ) :
+    (∫ φ in (0 : ℝ)..(2 * Real.pi),
+        (x ⬝ᵥ sphericalMomentum r θ φ) * (y ⬝ᵥ sphericalMomentum r θ φ)) =
+      Real.pi * r ^ 2 * ((1 - Real.cos θ ^ 2) * (x ⬝ᵥ y) +
+        (3 * Real.cos θ ^ 2 - 1) * x 2 * y 2) := by
+  let s := r * Real.sin θ
+  let c := r * Real.cos θ
+  have h (φ : ℝ) :
+      (x ⬝ᵥ sphericalMomentum r θ φ) * (y ⬝ᵥ sphericalMomentum r θ φ) =
+        (x 0 * y 0 * s ^ 2) * Real.cos φ ^ 2 +
+        (x 1 * y 1 * s ^ 2) * Real.sin φ ^ 2 +
+        ((x 0 * y 1 + x 1 * y 0) * s ^ 2) * (Real.sin φ * Real.cos φ) +
+        ((x 0 * y 2 + x 2 * y 0) * s * c) * Real.cos φ +
+        ((x 1 * y 2 + x 2 * y 1) * s * c) * Real.sin φ + x 2 * y 2 * c ^ 2 := by
+    simp [dotProduct, Fin.sum_univ_three, sphericalMomentum, s, c]
+    ring
+  simp_rw [h]
+  simp (disch := exact Continuous.intervalIntegrable (by fun_prop) _ _) only
+    [intervalIntegral.integral_add, intervalIntegral.integral_const_mul,
+     integral_cos_sq, integral_sin_sq, integral_sin_mul_cos₁, integral_cos,
+     integral_sin, intervalIntegral.integral_const]
+  simp [s, c, mul_pow, Real.sin_sq, dotProduct, Fin.sum_univ_three]
+  ring
 
 private theorem integral_sin_five :
     (∫ θ in (0 : ℝ)..Real.pi, Real.sin θ ^ 5) = 16 / 15 := by

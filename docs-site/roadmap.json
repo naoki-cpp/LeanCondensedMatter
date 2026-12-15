@@ -757,7 +757,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Finite matrix identities and spherical averages"
+          "scope": "Finite matrix identities; spherical-coordinate averages; dipole and quadrupole modes of continuous zonal scattering in any orthogonal frame"
         },
         {
           "status": "proved",
@@ -765,7 +765,7 @@
         },
         {
           "status": "idea",
-          "scope": "Derive crystal-to-band identification and continuous angular collision modes, control the microscopic closure, and extend to multipolar crossover and spin–orbit coupling"
+          "scope": "Relate the chart to normalized sphere measure and establish frame independence for general observables; derive crystal bands, control the closure and add multipolar and spin–orbit dynamics"
         }
       ],
       "details": {
