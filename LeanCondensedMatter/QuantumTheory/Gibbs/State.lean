@@ -159,6 +159,11 @@ theorem gibbsState_expectation_eq_trace_mul_inv [Nontrivial H] [FiniteDimensiona
   change finiteDimensionalOperatorTrace ((gibbsState hamiltonian β).op * A) = _
   rw [gibbsState_op, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_mul_assoc,
     map_smul, smul_eq_mul, finiteDimensionalOperatorTrace_gibbsOp]
-  exact mul_comm _ _
+  change ((gibbsPartitionFunction hamiltonian β)⁻¹ : ℝ) •
+      finiteDimensionalOperatorTrace (gibbsOp hamiltonian β * A) = _
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ), smul_eq_mul]
+  push_cast
+  exact mul_comm ((gibbsPartitionFunction hamiltonian β : ℂ)⁻¹)
+    (finiteDimensionalOperatorTrace (gibbsOp hamiltonian β * A))
 
 end QuantumTheory
