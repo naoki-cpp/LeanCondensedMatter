@@ -110,7 +110,7 @@ theorem bilinearObservableDysonCoefficient_mul_partition_eq_trace
     rw [hcut]
     simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
       Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, ext,
-      if_pos rfl, if_neg (show (1 : Fin 2) ≠ 0 by decide),
+      if_pos (show (0 : Fin 2) = 0 from rfl), if_neg (show (1 : Fin 2) ≠ 0 by decide),
       interactionPicture_bilinearObservableInsertion_zero, A, B, energy]
 
 private theorem constantCoeff_bilinearObservableDysonSeries
