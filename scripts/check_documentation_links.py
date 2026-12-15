@@ -65,10 +65,7 @@ def tracked_documents(root):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--report-only", action="store_true",
-                        help="report missing paths without failing the command")
-    args = parser.parse_args()
+    argparse.ArgumentParser(description=__doc__).parse_args()
     root = Path(__file__).resolve().parents[1]
     count = 0
     missing = 0
@@ -81,7 +78,7 @@ def main():
             print(f"{path}:{number}: missing local link: {target}")
             missing += 1
     print(f"Checked {count} tracked Markdown documents; {missing} missing local links.")
-    return int(missing > 0 and not args.report_only)
+    return int(missing > 0)
 
 
 if __name__ == "__main__":
