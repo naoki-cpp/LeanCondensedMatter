@@ -56,9 +56,9 @@ This is the policy for custom notation, not a claim that every existing renderer
 
 ## Catalog delivery
 
-The complete generated declaration and theorem audit catalogs remain independent of the browser projection. `scripts/generate_declaration_catalog.py` exports a compact versioned Explorer index containing only presentation, search, and graph metadata. Module names are interned; project references use declaration row IDs. The browser reconstructs the dependency union and reverse edges from the type and value references, while external audit consumer names remain strings. Structured statements are fetched on demand from content-addressed module shards. The index retains the original Lean statement and documentation for fallback rendering and search.
+The complete generated declaration and theorem audit catalogs remain independent of the browser projection. `scripts/generate_declaration_catalog.py` exports a compact versioned Explorer index containing only presentation, search, and graph metadata. Module names are interned; project references use declaration row IDs. The browser reconstructs the dependency union and reverse edges from the type and value references, while external audit consumer names remain strings. Both structured presentations and original Lean statements are fetched on demand from separate content-addressed module shards. They are requested concurrently; if the structured presentation fails, the original Lean statement remains available. The index retains documentation for search.
 
-The data and Pages workflows publish independently. The reader prefers the compact index and falls back to the version 1 snapshot when the compact index is not published; the publisher supplies both formats during rollout.
+The data and Pages workflows publish independently. The reader prefers version 3 and falls back to the earlier index snapshots if it is not yet published. The publisher supplies the older formats during independent data and site rollout.
 
 ## Browser integration
 

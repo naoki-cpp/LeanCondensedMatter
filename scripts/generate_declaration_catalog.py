@@ -176,6 +176,22 @@ def compact_explorer_index(declarations, shards):
             "modules": shards, "declarations": rows}
 
 
+def write_statement_shards(declarations, destination):
+    """Store the original Lean types separately from structured presentations."""
+    directory = destination / "declaration-statements"
+    directory.mkdir(parents=True, exist_ok=True)
+    statements = {}
+    for row in declarations:
+        statements.setdefault(row["module"], {})[row["name"]] = row["statement"]
+    modules = {}
+    for module, rows in sorted(statements.items()):
+        payload = compact_json(dict(sorted(rows.items())))
+        filename = sha256(payload).hexdigest() + ".json"
+        (directory / filename).write_bytes(payload)
+        modules[module] = "declaration-statements/" + filename
+    return modules
+
+
 def export_explorer_data(declarations, destination):
     """Keep searchable metadata in the index and structured statements in module shards."""
     details = {}
@@ -201,8 +217,13 @@ def export_explorer_data(declarations, destination):
     (destination / "declaration-index.json").write_bytes(compact_json({
         "version": 1, "modules": modules, "declarations": index,
     }))
-    (destination / "declaration-index-v2.json").write_bytes(
-        compact_json(compact_explorer_index(index, modules)))
+    compact = compact_explorer_index(index, modules)
+    (destination / "declaration-index-v2.json").write_bytes(compact_json(compact))
+    compact["version"] = 3
+    compact["statementModules"] = write_statement_shards(declarations, destination)
+    for row in compact["declarations"]:
+        row.pop("statement", None)
+    (destination / "declaration-index-v3.json").write_bytes(compact_json(compact))
 
 
 if __name__ == "__main__":

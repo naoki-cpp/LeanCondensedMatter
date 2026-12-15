@@ -17,21 +17,21 @@ test("loads only the index initially and shares one module request", async () =>
   const calls = [];
   const data = createCatalogData(async (url) => {
     calls.push(url);
-    return response(url.endsWith("declaration-index-v2.json") ? index : { A: structure });
+    return response(url.endsWith("declaration-index-v3.json") ? index : { A: structure });
   }, base);
   assert.deepEqual(await data.load(), [a, b, c]);
-  assert.deepEqual(calls, [base + "declaration-index-v2.json"]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json"]);
   assert.equal(data.hasDeferredStatement(c), false);
   assert.equal(await data.statement(c), null);
   assert.deepEqual(await Promise.all([data.statement(a), data.statement(b)]), [structure, null]);
   assert.deepEqual(await data.statement(a), structure);
-  assert.deepEqual(calls, [base + "declaration-index-v2.json", base + path]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + path]);
 });
 
 test("failed shard requests are not permanently cached", async () => {
   let attempts = 0;
   const data = createCatalogData(async (url) => {
-    if (url.endsWith("declaration-index-v2.json")) return response(index);
+    if (url.endsWith("declaration-index-v3.json")) return response(index);
     return ++attempts === 1 ? response(null, 404) : response({ A: structure });
   }, base);
   await data.load();
@@ -50,7 +50,7 @@ test("uses legacy declarations only if the split index has not been published", 
   assert.deepEqual(await data.load(), legacy);
   assert.equal(data.hasDeferredStatement(legacy[0]), false);
   assert.deepEqual(await data.statement(legacy[0]), structure);
-  assert.deepEqual(calls, [base + "declaration-index-v2.json", base + "declaration-index.json", base + "declarations.json"]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index-v2.json", base + "declaration-index.json", base + "declarations.json"]);
 });
 
 test("rejects unsupported index schemas and invalid shard paths", async () => {
@@ -75,7 +75,7 @@ test("decodes compact references, reconstructs reverse edges and preserves audit
   const calls = [];
   const data = createCatalogData(async (url) => {
     calls.push(url);
-    return response(url.endsWith("declaration-index-v2.json") ? compact : { A: structure });
+    return response(url.endsWith("declaration-index-v3.json") ? compact : { A: structure });
   }, base);
   const [first, second, third] = await data.load();
   assert.deepEqual(first, {
@@ -88,7 +88,7 @@ test("decodes compact references, reconstructs reverse edges and preserves audit
   assert.deepEqual(third.dependents, ["A"]);
   assert.equal(third.sourceFile, "custom.lean");
   assert.equal(third.axioms, undefined);
-  assert.deepEqual(calls, [base + "declaration-index-v2.json"]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json"]);
   assert.deepEqual(await data.statement(first), structure);
 });
 
@@ -96,10 +96,10 @@ test("falls back to v1 during independent data and site publication", async () =
   const calls = [];
   const data = createCatalogData(async (url) => {
     calls.push(url);
-    return url.endsWith("declaration-index-v2.json") ? response(null, 404) : response(index);
+    return url.endsWith("declaration-index.json") ? response(index) : response(null, 404);
   }, base);
   assert.deepEqual(await data.load(), [a, b, c]);
-  assert.deepEqual(calls, [base + "declaration-index-v2.json", base + "declaration-index.json"]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index-v2.json", base + "declaration-index.json"]);
 });
 
 test("rejects out-of-range compact references", async () => {
@@ -108,4 +108,68 @@ test("rejects out-of-range compact references", async () => {
     declarations: [{ name: "A", module: 0, typeDependencies: [1] }],
   }), base);
   await assert.rejects(data.load(), /invalid declaration reference/);
+});
+
+const textPath = "declaration-statements/" + "b".repeat(64) + ".json";
+const split = {
+  version: 3, modules: { M: path }, statementModules: { M: textPath },
+  moduleNames: ["M"], declarations: [{ name: "A", module: 0 }, { name: "B", module: 0 }],
+};
+
+test("v3 defers both original and structured statements, sharing module requests", async () => {
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    if (url.endsWith("declaration-index-v3.json")) return response(split);
+    if (url.endsWith(textPath)) return response({ A: "∀ x, x = x", B: "Nat" });
+    return response({ A: structure });
+  }, base);
+  const [first, second] = await data.load();
+  assert.equal(first.statement, undefined);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json"]);
+  const presentations = await Promise.all([data.presentation(first), data.presentation(second)]);
+  assert.deepEqual(presentations, [
+    { statement: "∀ x, x = x", structuredStatement: structure, structuredUnavailable: false },
+    { statement: "Nat", structuredStatement: null, structuredUnavailable: false },
+  ]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + textPath, base + path]);
+});
+
+test("v3 preserves the original Lean type when a structured shard fails", async () => {
+  const data = createCatalogData(async (url) => {
+    if (url.endsWith("declaration-index-v3.json")) return response(split);
+    if (url.endsWith(textPath)) return response({ A: "Nat" });
+    return response(null, 404);
+  }, base);
+  const [entry] = await data.load();
+  assert.deepEqual(await data.presentation(entry), {
+    statement: "Nat", structuredStatement: null, structuredUnavailable: true,
+  });
+});
+
+test("v3 original statement failures can be retried", async () => {
+  let attempts = 0;
+  const data = createCatalogData(async (url) => {
+    if (url.endsWith("declaration-index-v3.json")) return response({ ...split, modules: {} });
+    return ++attempts === 1 ? response(null, 404) : response({ A: "Nat" });
+  }, base);
+  const [entry] = await data.load();
+  assert.equal(data.hasDeferredStatement(entry), true);
+  await assert.rejects(data.presentation(entry), /404/);
+  assert.deepEqual(await data.presentation(entry), {
+    statement: "Nat", structuredStatement: null, structuredUnavailable: false,
+  });
+});
+
+test("prefers a published v2 index to the legacy v1 during rollout", async () => {
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    return url.endsWith("declaration-index-v3.json") ? response(null, 404) :
+      response({ version: 2, modules: {}, moduleNames: ["M"],
+        declarations: [{ name: "A", module: 0, statement: "Nat" }] });
+  }, base);
+  const [entry] = await data.load();
+  assert.equal(entry.statement, "Nat");
+  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index-v2.json"]);
 });

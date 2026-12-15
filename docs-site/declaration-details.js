@@ -166,15 +166,21 @@ export function declarationStatement(entry) {
   // original selection, never the details of a subsequently selected declaration.
   const container = element("div", "declaration-statement");
   container.setAttribute("aria-busy", "true");
-  container.append(element("p", "muted", "Loading structured statement…"));
-  catalogData.statement(entry).then((structuredStatement) => {
-    container.replaceChildren(...render({ ...entry, structuredStatement }));
+  container.append(element("p", "muted", "Loading statement…"));
+  catalogData.presentation(entry).then((presentation) => {
+    const content = render({ ...entry, ...presentation });
+    if (presentation.structuredUnavailable) {
+      content.unshift(element("p", "math-fallback-note",
+        "Structured statement unavailable. Showing the original Lean statement."));
+    }
+    container.replaceChildren(...content);
   }).catch((error) => {
     console.error(error);
-    container.replaceChildren(
-      element("p", "math-fallback-note",
-        "Structured statement unavailable. Showing the original statement; reload the page to refresh catalog data."),
-      ...render(entry));
+    const retry = element("button", "focus-button", "Retry statement");
+    retry.type = "button";
+    retry.addEventListener("click", () => container.replaceWith(...declarationStatement(entry)));
+    container.replaceChildren(element("p", "error-message",
+      "Original Lean statement could not be loaded."), retry);
   }).finally(() => container.removeAttribute("aria-busy"));
   return [container];
 }

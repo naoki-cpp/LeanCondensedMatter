@@ -163,6 +163,30 @@ class CatalogTests(unittest.TestCase):
                 self.assertNotIn(key, first)
             self.assertIn("LeanCondensedMatter.Fixture", data["modules"])
 
+    def test_original_statements_are_deferred_in_v3(self):
+        rows = fixture()
+        rows[0]["statement"] = "∀ x, x = x"
+        rows[0]["structuredStatement"] = {"version": 1}
+        rows[2]["module"] = "LeanCondensedMatter.Other"
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory)
+            export_explorer_data(rows, destination)
+            path = destination / "declaration-index-v3.json"
+            original = path.read_bytes()
+            data = json.loads(original)
+            self.assertEqual(data["version"], 3)
+            self.assertTrue(all("statement" not in row for row in data["declarations"]))
+            self.assertEqual(set(data["statementModules"]), {row["module"] for row in rows})
+            for module, shard in data["statementModules"].items():
+                payload = (destination / shard).read_bytes()
+                self.assertEqual(Path(shard).stem, sha256(payload).hexdigest())
+                self.assertEqual(json.loads(payload), {row["name"]: row["statement"]
+                                                      for row in rows if row["module"] == module})
+            self.assertEqual(len(data["modules"]), 1)
+            export_explorer_data(list(reversed(rows)), destination)
+            # Compare the semantic snapshot; structured shard order is unchanged here.
+            self.assertEqual(path.read_bytes(), original)
+
     def test_completed_catalog_checks_exact_names_and_owners(self):
         document = (
             "| Target | Track | Lean declaration(s) | Source |\n"

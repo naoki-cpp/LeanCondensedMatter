@@ -139,17 +139,18 @@ export function renderResearchMap(onOpenDeclaration, onRegionChange, { breadcrum
     hoverLabel.hidden = !point;
     if (!point) return;
     const entry = point.entry;
-    function show(statement) {
-      const result = statement?.conclusion?.text ?? entry.statement ?? "";
+    function show(presentation) {
+      const result = presentation?.structuredStatement?.conclusion?.text ??
+        presentation?.statement ?? entry.statement ?? "";
       hoverLabel.textContent = entry.kind + " · " + entry.name +
         (result ? "\n" + result.slice(0, 150) + (result.length > 150 ? "…" : "") : "");
     }
-    show(entry.structuredStatement);
+    show(entry);
     if (catalogData.hasDeferredStatement(entry)) {
       previewTimer = setTimeout(async () => {
-        const statement = await catalogData.statement(entry).catch(() => null);
-        if (hovered === point && statement && hoverLabel.isConnected) {
-          show(statement);
+        const presentation = await catalogData.presentation(entry).catch(() => null);
+        if (hovered === point && presentation && hoverLabel.isConnected) {
+          show(presentation);
           draw();
         }
       }, 250);
