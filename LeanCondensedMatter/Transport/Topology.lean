@@ -65,7 +65,7 @@ theorem exists_uniform_fermi_gap {Lstar : Submodule ℤ K}
     (data : PeriodicBlochHamiltonian (H := H) Lstar) {fermiLevel : ℝ}
     (hgap : data.IsFermiGapped fermiLevel) {S : Set K} (hS : IsCompact S) :
     ∃ δ > 0, ∀ k ∈ S, Metric.ball (fermiLevel : ℂ) δ ⊆
-      spectrum.resolventSet ℂ (data.hamiltonian k) :=
+      resolventSet ℂ (data.hamiltonian k) :=
   spectrum.exists_ball_subset_resolventSet_of_isCompact hS data.smooth.continuous _
     (fun k _ => hgap k)
 
@@ -178,7 +178,7 @@ theorem berryCurvature_complement {Lstar : Submodule ℤ K}
     data.complement.berryCurvature k u v = -data.berryCurvature k u v := by
   have h (w : K) :
       data.complement.directionalDerivative k w = -data.directionalDerivative k w := by
-    simp only [directionalDerivative, complement, fderiv_const_sub, ContinuousLinearMap.neg_apply]
+    simp only [directionalDerivative, complement, fderiv_const_sub, neg_apply]
   apply Complex.ofReal_injective
   rw [Complex.ofReal_neg, coe_berryCurvature, coe_berryCurvature, h u, h v]
   exact BerryGeometry.projectorCurvatureComplex_one_sub _ _ _
