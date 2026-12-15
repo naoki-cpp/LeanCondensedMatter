@@ -49,7 +49,7 @@ private theorem binaryEntropy_fermiDiracOccupation
 
 variable [Fintype Mode]
 
-open scoped Classical
+local instance instDecidableEqGrandCanonicalEntropy : DecidableEq Mode := Classical.decEq Mode
 
 /-- The free-fermion Gibbs mean energy is the mode-energy sum weighted by Fermi–Dirac occupations. -/
 theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
