@@ -26,16 +26,17 @@ or a single energy pole requires a different benchmark.
   At fixed chemical potential and positive broadening the conventional Smrčka–Středa I
   kernel is continuous at the crossing and integrable on a finite cube with measure
   \(d^3 k/(2\pi)^3\). Treat II separately. This is not a periodic lattice model.
-- **Rashba–exchange.** At fixed nondegenerate momentum the [diagonal pairs](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Bands.lean)
-  cancel pointwise under current antisymmetrization. For a window of positive
-  radius smaller than the band separation and centered on band `b`, the real
-  [unweighted ordered pair](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean)
-  with target `b` tends to `−2π q² Ω_b` as broadening tends to zero from above
-  (`q` is charge and \(\Omega_b\) the band curvature). This is not a conductivity.
-  For smooth real occupation `f`, justify combining the two weighted integrals,
-  extract `f(E_b)` at the target pole and prove that the reversed pair's resonant
-  double pole contributes zero in the integrated Hall limit. Treat Fermi
-  steps, endpoint poles and windows containing both bands separately.
+- **Rashba–exchange.** At fixed nondegenerate momentum and positive broadening,
+  [interval-integrable occupation](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/ResponseBridge.lean)
+  suffices to combine the two ordered energy integrals; diagonal band pairs cancel
+  identically. On a window of positive radius smaller than the band separation
+  and centered on band `b`, the real
+  [ordered pair](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/Pole.lean)
+  with target `b` tends to `−2π q² Ω_b f(E_b)` for a real occupation `f`
+  continuous on the window. This is not a conductivity. The reversed pair
+  has a resonant source double pole: prove its integrated contribution tends
+  to zero before taking the full Hall limit. Treat Fermi steps, endpoint poles
+  and windows containing both bands separately.
 
 ## Massive Dirac response
 

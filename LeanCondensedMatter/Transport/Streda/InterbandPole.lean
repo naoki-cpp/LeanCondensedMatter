@@ -28,8 +28,8 @@ current blocks `forward` and `reverse`.  This module owns the resulting scalar d
 algebra, fixed-window regularity, Lorentzian pole extraction, and the corresponding `-2 i` Bastin
 pole limit.
 
-No band type, Hamiltonian, current operator, Berry curvature, occupation, momentum variable, or
-conductivity normalization appears here.
+An energy weight is an ordinary scalar function on the window. No band type, Hamiltonian,
+current operator, Berry curvature, momentum variable, or conductivity normalization appears here.
 -/
 
 namespace QuantumTheory
@@ -265,6 +265,53 @@ theorem continuousAt_interbandPoleRegularFactor
   exact (((hside .retarded).pow 2).mul continuousAt_const).sub
     (((hside .advanced).pow 2).mul continuousAt_const)
 
+/-- A target-centered window of radius smaller than the gap avoids the source pole,
+even at zero broadening. -/
+private theorem continuousOn_interbandPoleRegularFactor
+    (gap : ℝ) (forward reverse : ℂ) {radius etaMax : ℝ} (hradius : radius < |gap|) :
+    ContinuousOn (interbandPoleRegularFactor gap forward reverse)
+      (Set.Icc (-radius) radius ×ˢ Set.Icc 0 etaMax) := by
+  intro p hp
+  apply (continuousAt_interbandPoleRegularFactor gap forward reverse p ?_).continuousWithinAt
+  left
+  exact abs_pos.mp ((sub_pos.mpr hradius).trans_le
+    (abs_gap_sub_radius_le_abs_gap_add_offset gap p.1 radius (abs_le.mpr hp.1)))
+
+/-- A continuous complex weight on a fixed, target-centered window multiplies the ordered
+Bastin pole limit by its value at the target. This treats only the pair whose source energy
+lies outside the integration window. See [Bonbien–Manchon, Eq. (5)](https://arxiv.org/pdf/2005.04678#page=2)
+for the ordered occupation-weighted kernel. The hypotheses concern the finite window only;
+no differentiability of the weight or uniform momentum limit is assumed. -/
+theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered
+    (sourceEnergy targetEnergy radius : ℝ) (forward reverse : ℂ) (weight : ℝ → ℂ)
+    (hradiusPos : 0 < radius) (hradius : radius < |targetEnergy - sourceEnergy|)
+    (hweight : ContinuousOn weight (Set.Icc (-radius) radius)) :
+    Tendsto
+      (fun broadening : ℝ =>
+        ∫ offset in -radius..radius, weight offset *
+          scalarBastinBandPairContribution sourceEnergy targetEnergy
+            (targetEnergy + offset) broadening forward reverse)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds ((-2 * Complex.I) *
+        (Real.pi • (weight 0 *
+          interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse (0, 0))))) := by
+  let factor := fun p : ℝ × ℝ => weight p.1 *
+    interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse p
+  have hw : ContinuousOn (fun p : ℝ × ℝ => weight p.1)
+      (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) 1) := by
+    refine hweight.comp continuous_fst.continuousOn ?_
+    intro p hp
+    exact hp.1
+  have hfactor : ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) 1) :=
+    hw.mul (continuousOn_interbandPoleRegularFactor _ _ _ hradius)
+  have hlimit := Lorentzian.tendsto_integral_spectralKernel_mul factor radius hradiusPos
+    ⟨1, zero_lt_one, hfactor⟩
+  have hc : Tendsto (fun _ : ℝ => (-2 * Complex.I : ℂ))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (-2 * Complex.I)) := tendsto_const_nhds
+  simp_rw [integral_weighted_scalarBastinBandPairContribution_targetCentered,
+    mul_left_comm (weight _)]
+  exact hc.mul hlimit
+
 /-- Lorentzian-weighted fixed-window integral of the regular interband factor. -/
 noncomputable def interbandPoleRegularFactorIntegral
     (gap : ℝ) (forward reverse : ℂ) (radius broadening : ℝ) : ℂ :=
@@ -285,14 +332,9 @@ theorem tendsto_interbandPoleRegularFactorIntegral
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
         (Real.pi • interbandPoleRegularFactor gap forward reverse (0, 0))) := by
-  refine Lorentzian.tendsto_integral_spectralKernel_mul
-    (interbandPoleRegularFactor gap forward reverse) radius hradiusPos ⟨1, zero_lt_one, ?_⟩
-  intro p hp
-  apply ContinuousAt.continuousWithinAt
-  apply continuousAt_interbandPoleRegularFactor
-  left
-  exact abs_pos.mp ((sub_pos.mpr hradius).trans_le
-    (abs_gap_sub_radius_le_abs_gap_add_offset gap p.1 radius (abs_le.mpr hp.1)))
+  exact Lorentzian.tendsto_integral_spectralKernel_mul
+    (interbandPoleRegularFactor gap forward reverse) radius hradiusPos
+    ⟨1, zero_lt_one, continuousOn_interbandPoleRegularFactor gap forward reverse hradius⟩
 
 /-- Canonical isolated interband Bastin pole integral after exact factorization of the target-band
 retarded-minus-advanced coefficient. -/

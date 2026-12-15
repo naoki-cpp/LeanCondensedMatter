@@ -616,7 +616,7 @@
     "QWZ.chernIntegral",
     "Models.QWZ",
     "Models.Weyl",
-    "Models.RashbaExchange.Bastin.Bands",
+    "Models.RashbaExchange.Bastin.ResponseBridge",
     "Models.RashbaExchange.Bastin.Pole"
   ],
   "docs/roadmaps/model-transport.md#massive-dirac-response": [
