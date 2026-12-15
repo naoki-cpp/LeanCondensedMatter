@@ -92,7 +92,7 @@ theorem tsum_modeOccupation_mul_canonicalBoltzmannWeight [Finite Mode]
       ∑ r ∈ Finset.range N,
         Real.exp (-(β * ε i) * ((r + 1 : ℕ) : ℝ)) * Z ε β (N - (r + 1)) := by
   classical
-  letI : Fintype (Sector N) := Fintype.ofFinite _
+  let : Fintype (Sector N) := Fintype.ofFinite _
   let w (n : Sector N) := eigenbasisBoltzmannWeight (freeEigenvalue ε) β n.val
   rw [tsum_fintype]
   change (∑ n : Sector N, (n.val i : ℝ) * w n) = _
@@ -110,10 +110,14 @@ theorem tsum_modeOccupation_mul_canonicalBoltzmannWeight [Finite Mode]
     _ = _ := by
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun r hr => ?_
-      rw [← tsum_fintype (fun n : Sector N => if r + 1 ≤ n.val i then w n else 0)]
-      simpa only [tsum_subtype, Set.indicator_apply, Set.mem_setOf_eq, w] using
-        (tsum_canonicalBoltzmannWeight_modeOccupation_ge ε β i
-          (Nat.succ_le_of_lt (Finset.mem_range.mp hr)))
+      let s : Set (Sector N) := {n | r + 1 ≤ n.val i}
+      calc
+        _ = ∑' n : Sector N, s.indicator w n := by
+          rw [tsum_fintype]
+          simp only [Set.indicator_apply, s, Set.mem_ofPred_eq]
+        _ = ∑' n : s, w n := (tsum_subtype s w).symm
+        _ = _ := tsum_canonicalBoltzmannWeight_modeOccupation_ge ε β i
+          (Nat.succ_le_of_lt (Finset.mem_range.mp hr))
 
 /-- The canonical mean occupation of mode `i` is the normalized sum of its
 occupation tails. The mode `i` witnesses nonemptiness of the sector. -/
@@ -139,7 +143,7 @@ theorem mul_canonicalPartitionFunction_eq_sum_cycleWeights [Fintype Mode]
       ∑ r ∈ Finset.range N,
         (∑ i, Real.exp (-(β * ε i) * ((r + 1 : ℕ) : ℝ))) * Z ε β (N - (r + 1)) := by
   classical
-  letI : Fintype (Sector N) := Fintype.ofFinite _
+  let : Fintype (Sector N) := Fintype.ofFinite _
   let w (n : Sector N) := eigenbasisBoltzmannWeight (freeEigenvalue ε) β n.val
   have hZ : Z ε β N = ∑ n : Sector N, w n := tsum_fintype _
   calc
@@ -155,8 +159,9 @@ theorem mul_canonicalPartitionFunction_eq_sum_cycleWeights [Fintype Mode]
     _ = ∑ i, ∑ r ∈ Finset.range N,
         Real.exp (-(β * ε i) * ((r + 1 : ℕ) : ℝ)) * Z ε β (N - (r + 1)) := by
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← tsum_fintype (fun n : Sector N => (n.val i : ℝ) * w n)]
-      exact tsum_modeOccupation_mul_canonicalBoltzmannWeight ε β N i
+      calc
+        _ = ∑' n : Sector N, (n.val i : ℝ) * w n := by symm; exact tsum_fintype _
+        _ = _ := tsum_modeOccupation_mul_canonicalBoltzmannWeight ε β N i
     _ = _ := by rw [Finset.sum_comm]; simp_rw [Finset.sum_mul]
 
 end
