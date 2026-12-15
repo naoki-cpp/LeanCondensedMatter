@@ -273,12 +273,11 @@
     "Transport.Disorder.Born",
     "Transport.Disorder.BornNormBound",
     "Transport.Disorder.TwoGreen",
-    "Transport.Disorder.FirstRungNormBound",
-    "Transport.Disorder.ConnectedLadderNormBound",
-    "Transport.Disorder.TraceNormBound"
+    "Transport.Disorder.BornLadder",
+    "Transport.Disorder.TwoGreenTrace"
   ],
   "docs/roadmaps/transport.md#dressed-traces-and-conductivity": [
-    "Transport.Disorder.DressedTraceNormBound",
+    "Transport.Disorder.TwoGreenTrace",
     "Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
     "Transport.Streda.ConductivityNormalization"
   ],
@@ -496,8 +495,8 @@
     "Transport.Disorder.Moments",
     "Transport.Disorder.SCBA",
     "Transport.Disorder.Ladder",
-    "Transport.Disorder.LadderNormBound",
-    "Transport.Disorder.ConnectedLadderNormBound",
+    "Transport.Disorder.LadderConvergence",
+    "Transport.Disorder.BornLadder",
     "Transport.Disorder.Ward",
     "Transport.Disorder.GaussianCrossed"
   ],

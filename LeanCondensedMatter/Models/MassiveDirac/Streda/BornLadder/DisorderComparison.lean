@@ -1,7 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge
-import LeanCondensedMatter.Transport.Disorder.TraceBridge
-import LeanCondensedMatter.Transport.Disorder.TraceNormBound
-import LeanCondensedMatter.Transport.Disorder.DressedTraceNormBound
+import LeanCondensedMatter.Transport.Disorder.TwoGreenTrace
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false

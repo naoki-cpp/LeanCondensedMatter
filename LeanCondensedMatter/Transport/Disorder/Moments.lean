@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Finite
 import Mathlib.Algebra.Algebra.Bilinear
@@ -55,6 +56,16 @@ theorem secondMoment_eq_average
           (ensemble.impurityPotential ω).1) := by
   simp [secondMoment, average, LinearMap.finiteWeightedAverage,
     LinearMap.finiteWeightedSum_apply]
+
+/-- The raw second-moment map is bounded by the mean squared potential norm.
+Neither centering nor a uniform potential bound is needed. -/
+theorem norm_secondMoment_le :
+    ‖ensemble.secondMoment‖ ≤
+      ∑ ω, ensemble.probability ω * ‖(ensemble.impurityPotential ω).1‖ ^ 2 := by
+  refine LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
+    ensemble.probability_nonneg _ _ fun ω => ?_
+  rw [sq]
+  exact ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le ℂ _ _ _
 
 /-- The second-moment map preserves signed imaginary quadratic-form nonpositivity. -/
 theorem secondMoment_dissipative

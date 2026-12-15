@@ -1,5 +1,5 @@
-import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.Ladder
+import LeanCondensedMatter.Transport.Disorder.Moments
 import LeanCondensedMatter.Transport.Disorder.Resolvent
 import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.Analysis.Normed.Ring.Basic
@@ -12,9 +12,8 @@ set_option linter.style.header false
 /-!
 # Microscopic operator norm and geometric tail of a finite-disorder ladder
 
-The exact finite second moment `C₂(X)=E[Vω X Vω]` and the associated linear
-ladder `L(X)=C₂(Gᴸ X Gᴿ)` are bounded in terms of the uniform microscopic
-potential norm `M`. In particular, for clean signed-regulator propagators,
+For `L(X)=C₂(Gᴸ X Gᴿ)`, the raw second-moment bound and `‖Vω‖ ≤ M` give,
+with clean propagators and nonzero signed regulators,
 
 ```text
 ‖L‖ ≤ M² / (|γL| |γR|).
@@ -22,8 +21,8 @@ potential norm `M`. In particular, for clean signed-regulator propagators,
 
 When the right-hand side is strictly below one, the bounded ladder has a
 Neumann-invertible shift `I-L`. Finite ladder iterates converge to the
-resummed vertex with a geometric error bound at every truncation order. No diagrammatic identification with exact disorder
-averaging or vanishing-regulator limit is implied.
+resummed vertex with a geometric error bound at every truncation order. Invertibility
+alone does not imply convergence; no vanishing-regulator limit is taken.
 -/
 
 namespace QuantumTheory.Transport
@@ -84,16 +83,6 @@ variable [Fintype Ω]
 namespace FiniteDisorderEnsemble
 
 variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-
-/-- The raw second-moment map is bounded by the mean squared potential norm.
-Neither centering nor a uniform potential bound is needed. -/
-theorem norm_secondMoment_le :
-    ‖ensemble.secondMoment‖ ≤
-      ∑ ω, ensemble.probability ω * ‖(ensemble.impurityPotential ω).1‖ ^ 2 := by
-  refine LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.probability
-    ensemble.probability_nonneg _ _ fun ω => ?_
-  rw [sq]
-  exact ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le ℂ _ _ _
 
 /-- Retain the actual second-moment norm for the supplied-Green ladder.
 The RA order is that of Sinitsyn et al., arXiv:cond-mat/0602598, Eq. (11);
