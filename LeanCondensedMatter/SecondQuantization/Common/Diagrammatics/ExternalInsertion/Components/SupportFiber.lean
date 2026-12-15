@@ -85,8 +85,7 @@ noncomputable def ExternalInsertionDiagram.assembleExternalVacuum
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T)) :
     ExternalInsertionDiagram ExternalLabel InternalLabel E N S :=
   ExternalInsertionDiagram.ofData ext.externalLabel
-    (fun v => if hv : (v : Fin N) ∈ T then ext.vertexLabel ⟨v, hv⟩
-      else vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩)
+    (Sum.elim ext.vertexLabel vac.vertexLabel ∘ (subsetSumSdiffEquiv h).symm)
     (PairingOn.ofSplit (externalInsertionSupportLegEquiv (E := E) h)
       ext.pairing vac.pairing)
 
@@ -107,7 +106,12 @@ theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∈ T) :
     (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel v =
-      ext.vertexLabel ⟨v, hv⟩ := dite_eq_left hv
+      ext.vertexLabel ⟨v, hv⟩ := by
+  change Sum.elim ext.vertexLabel vac.vertexLabel ((subsetSumSdiffEquiv h).symm v) = _
+  have he : (subsetSumSdiffEquiv h).symm v = Sum.inl ⟨v, hv⟩ :=
+    (subsetSumSdiffEquiv h).injective (by rw [Equiv.apply_symm_apply, subsetSumSdiffEquiv_inl_apply])
+  rw [he]
+  rfl
 
 theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
@@ -115,7 +119,13 @@ theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
     (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin 4) (S \ T))
     (v : ↥S) (hv : (v : Fin N) ∉ T) :
     (ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel v =
-      vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ := dite_eq_right hv
+      vac.vertexLabel ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ := by
+  change Sum.elim ext.vertexLabel vac.vertexLabel ((subsetSumSdiffEquiv h).symm v) = _
+  have he : (subsetSumSdiffEquiv h).symm v =
+      Sum.inr ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ :=
+    (subsetSumSdiffEquiv h).injective (by rw [Equiv.apply_symm_apply, subsetSumSdiffEquiv_inr_apply])
+  rw [he]
+  rfl
 
 
 /-- Reassembling disjoint external-support and vacuum diagrams multiplies their local
@@ -130,28 +140,10 @@ theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexWeight
       ext.vertexWeight w * vac.vertexWeight w := by
   classical
   unfold ExternalInsertionDiagram.vertexWeight VertexDiagram.vertexWeight
-  calc
-    (∏ v : ↥S, w ((ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel v)) =
-        ∏ v : ↥T ⊕ ↥(S \ T),
-          w ((ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel
-            (subsetSumSdiffEquiv h v)) :=
-      (Equiv.prod_comp (subsetSumSdiffEquiv h)
-        (fun v : ↥S =>
-          w ((ExternalInsertionDiagram.assembleExternalVacuum h ext vac).vertexLabel v))).symm
-    _ = (∏ v : ↥T, w (ext.vertexLabel v)) *
-        ∏ v : ↥(S \ T), w (vac.vertexLabel v) := by
-      simp only [Fintype.prod_sum_type, Finset.univ_eq_attach,
-        subsetSumSdiffEquiv_inl_apply, subsetSumSdiffEquiv_inr_apply]
-      congr 1
-      · apply Finset.prod_congr rfl
-        intro v _
-        rw [ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem
-          h ext vac ⟨v.1, h v.2⟩ v.2]
-      · apply Finset.prod_congr rfl
-        intro v _
-        rw [ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
-          h ext vac ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩
-            (Finset.mem_sdiff.mp v.2).2]
+  change (∏ v : ↥S, w (Sum.elim ext.vertexLabel vac.vertexLabel
+      ((subsetSumSdiffEquiv h).symm v))) = _
+  rw [← Equiv.prod_comp (subsetSumSdiffEquiv h)]
+  simp only [Equiv.symm_apply_apply, Fintype.prod_sum_type, Sum.elim_inl, Sum.elim_inr]
 
 section Decompose
 

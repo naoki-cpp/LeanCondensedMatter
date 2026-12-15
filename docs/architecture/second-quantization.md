@@ -353,7 +353,7 @@ decomposition. The Fermionic component modules attach the concrete exchange sign
 pair values.
 `Fermionic.Diagrammatics.ExternalInsertion.ExternalVacuumFactorization` owns thermal pair locality,
 normalized-endpoint transport, crossing signs, and pairing factorization for the external-support
-and vacuum slot split. `ExternalVacuumFiberShuffleIntegral` owns the binary ordered-simplex
+and vacuum slot split. `CauchySeries` owns the binary ordered-simplex
 integral product identity. `Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum`
 owns the vacuum-only ordered quartic Dyson integrand and its sum-to-normalized-partition
 coefficient identity, shared directly by TwoPoint and ExternalInsertion fiber consumers.
