@@ -27,7 +27,7 @@ At zero coupling this is the ordinary expectation composed with free Heisenberg 
 reduces to `ω(A)` whenever `ω` is stationary. The measured observable may be a differentiable path
 `A(λ)`; only its value and derivative at zero enter the linear response.
 
-For a pointwise self-adjoint perturbation, the derivative at zero coupling is
+For a perturbation self-adjoint almost everywhere on `[0,t]`, the derivative at zero coupling is
 
 `ω([A(0)_I(t), K_V(t)]) + ω(A'(0)_I(t))`,
 
@@ -39,8 +39,9 @@ When `V_I` is interval-integrable, continuity and linearity of `ω` give the gen
 
 `-(i / ℏ) ∫₀ᵗ ω([A(0)_I(t), V_I(s)]) ds + ω(A'(0)_I(t))`.
 
-The second term is the explicit observable variation (contact term). It vanishes for a constant
-observable and does not require the path to be affine.
+Compare Panhans–Ortmann (arXiv:2104.08608, Eqs. (1)–(3)) with `V = −f B`.
+The second term is the explicit observable variation (Shimizu–Yuge, arXiv:1101.1585,
+Eqs. (16)–(18)). It vanishes for a constant observable; the path need not be affine.
 
 The linear-response principle used here is due to Kubo, *J. Phys. Soc. Jpn.* **12**, 570–586
 (1957), [doi:10.1143/JPSJ.12.570](https://doi.org/10.1143/JPSJ.12.570). The bounded-perturbation,
@@ -174,9 +175,9 @@ private theorem firstVariation_eq_commutator_add
 of the measured observable. -/
 theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_of_isSelfAdjoint
     (expectation : NormalizedFunctional (H →L[ℂ] H))
-    {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0)
-    {β M t : ℝ} (hM : 0 ≤ M)
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
+    (hVself : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Ioc 0 t → IsSelfAdjoint (V s))
+    {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0) (hM : 0 ≤ M)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β) :
@@ -195,7 +196,7 @@ theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bou
   rw [hasDerivAt_iff_tendsto]
   rw [hasDerivAt_iff_tendsto] at h
   have hK := star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint
-    U hbar V hVself t
+    U hbar V t (by rwa [uIoc_of_le ht.1])
   have harg := firstVariation_eq_commutator_add
     (heisenbergEvolution U t (A 0))
     (timeDependentPropagatorFirstVariation U hbar V t)
@@ -222,24 +223,18 @@ theorem expectation_commutator_firstVariation_eq_integral
     expectation.toContinuousLinearMap.comp
       ((ContinuousLinearMap.mul ℂ (H →L[ℂ] H) (heisenbergEvolution U t A)) -
         (ContinuousLinearMap.mul ℂ (H →L[ℂ] H)).flip (heisenbergEvolution U t A))
-  have hL (X : H →L[ℂ] H) : L X = expectation ⁅heisenbergEvolution U t A, X⁆ := by
-    simp [L, LieRing.of_associative_ring_bracket]
-  have h : L (timeDependentPropagatorFirstVariation U hbar V t) =
-      (-(Complex.I / (hbar : ℂ))) •
-        ∫ s in (0 : ℝ)..t, L (timeDependentInteractionPerturbation U V s) := by
-    change L ((-(Complex.I / (hbar : ℂ))) •
-      ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s) = _
-    rw [map_smul, ContinuousLinearMap.intervalIntegral_comp_comm L hInt]
-  simpa only [hL] using h
+  change L (timeDependentPropagatorFirstVariation U hbar V t) =
+    (-(Complex.I / (hbar : ℂ))) • ∫ s in (0 : ℝ)..t, L (timeDependentInteractionPerturbation U V s)
+  rw [timeDependentPropagatorFirstVariation, map_smul, L.intervalIntegral_comp_comm hInt]
 
 /-- General bounded Kubo formula for a Hermitian interval-integrable perturbation and an
 arbitrary differentiable measured observable. The contact is its explicit first derivative,
 not an independent response assumption. -/
 theorem hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo
     (expectation : NormalizedFunctional (H →L[ℂ] H))
-    {V : ℝ → (H →L[ℂ] H)} (hVself : ∀ s, IsSelfAdjoint (V s))
-    {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0)
-    {β M t : ℝ} (hM : 0 ≤ M)
+    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
+    (hVself : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Ioc 0 t → IsSelfAdjoint (V s))
+    {A : ℝ → H →L[ℂ] H} {A' : H →L[ℂ] H} (hA : HasDerivAt A A' 0) (hM : 0 ≤ M)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
     (ht : t ∈ Icc (0 : ℝ) β)

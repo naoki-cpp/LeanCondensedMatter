@@ -116,15 +116,15 @@ theorem trace_densityOperatorFirstVariation_comp_right
   apply ContinuousLinearMap.IsTraceClass.trace_congr
   simp only [densityOperatorFirstVariation, add_mul, mul_assoc, K]
 
-/-- For a Hermitian perturbation, the trace of the density variation paired with an observable
+/-- For a perturbation Hermitian almost everywhere on the window, the paired density variation
 equals the expectation of the observable commutator with the first propagator variation. -/
 theorem trace_densityOperatorFirstVariation_comp_right_of_isSelfAdjoint
     (ρ : DensityOperator H) (V : ℝ → (H →L[ℂ] H)) (t : ℝ) (A : H →L[ℂ] H)
-    (hV : ∀ s, IsSelfAdjoint (V s)) :
+    (hV : ∀ᵐ s ∂MeasureTheory.volume, s ∈ Set.uIoc 0 t → IsSelfAdjoint (V s)) :
     ((isTraceClass_densityOperatorFirstVariation U hbar ρ V t).comp_right A).trace =
       ρ.expectation ⁅A, timeDependentPropagatorFirstVariation U hbar V t⁆ := by
   rw [trace_densityOperatorFirstVariation_comp_right,
-    star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint U hbar V hV t,
+    star_timeDependentPropagatorFirstVariation_eq_neg_of_isSelfAdjoint U hbar V t hV,
     neg_mul, LieRing.of_associative_ring_bracket, sub_eq_add_neg]
 
 end

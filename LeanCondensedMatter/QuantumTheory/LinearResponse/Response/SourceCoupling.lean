@@ -114,7 +114,8 @@ theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retard
       (channel.causalResponse U hbar expectation f t) 0 := by
   have h := hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo
     U hbar expectation (V := sourceCoupledPerturbation f channel.source)
-    (fun s => by simp [isSelfAdjoint_iff, sourceCoupledPerturbation, hB.star_eq])
+    (Filter.Eventually.of_forall fun s _ => by
+      simp [isSelfAdjoint_iff, sourceCoupledPerturbation, hB.star_eq])
     hA hM hV ht hInt
   rw [hA₀, sourceCoupled_responseIntegral_eq_retardedSusceptibility
     U hbar expectation f channel.source channel.measured ht.1] at h
