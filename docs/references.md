@@ -467,6 +467,14 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Eqs. (9), (25), (27), (30)–(32) distinguish equal-energy contributions to the zero Matsubara mode from the continued dynamical susceptibility. The connected correction subtracts β⟨A⟩⟨B⟩.
   - **Scope and assumptions:** The whole degenerate energy block matters, not only diagonal entries. Continuation of the regular part cannot recover the static term.
 
+- **Aaron Welters, Yehuda Avniel and Steven G. Johnson.** [Speed-of-light limitations in passive linear media](https://doi.org/10.1103/PhysRevA.90.023847). [arXiv:1405.0238](https://arxiv.org/abs/1405.0238).
+  - **Basis and significance:** Section II.B, Eqs. (6)–(8), gives the Herglotz sign for frequency times susceptibility, not for the susceptibility itself.
+  - **Scope and assumptions:** The source treats passive electromagnetic convolution operators. The scalar Lehmann inequality uses an adjoint probe pair and ordered populations on addressed transitions; it does not establish electromagnetic passivity or physical linewidths.
+
+- **A. E. Allahverdyan, R. Balian and Th. M. Nieuwenhuizen.** [Maximal work extraction from finite quantum systems](https://doi.org/10.1209/epl/i2004-10101-2). [arXiv:cond-mat/0401574](https://arxiv.org/abs/cond-mat/0401574).
+  - **Basis and significance:** Eqs. (5)–(6) order finite-system populations oppositely to energies in a passive state. This orders the signed Lehmann weights for a probe and its adjoint.
+  - **Scope and assumptions:** The probe-specific inequality only tests nonzero matrix elements and does not characterize passivity with respect to all cyclic perturbations.
+
 - **Nourafkan and Tremblay.** [Hall and Faraday effects in interacting multi-band systems with arbitrary band topology and spin-orbit coupling](https://doi.org/10.1103/PhysRevB.98.165130).
   - **Basis and significance:** Eqs. (11), (12), (14) relate bare current to the negative source derivative of the Hamiltonian and contact response to its second derivative. This fixes the relative signs.
   - **Scope and assumptions:** A general parameter-dependent Hamiltonian is not automatically electromagnetic minimal coupling; the source convention must be specified.
