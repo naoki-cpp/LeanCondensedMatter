@@ -128,7 +128,8 @@ theorem resonanceEnergy_eq :
     ring
   · have hpos : 0 < L := s.halfGap_pos.trans (lt_of_not_ge hL)
     rw [ite_eq_right hL, ite_eq_right hL]
-    field_simp [hpos.ne'] <;> ring
+    field_simp [hpos.ne']
+    ring
 
 /-- The upper band has a state strictly below the Fermi level exactly above E_res,
 with energies measured from the lower-band bottom. -/
