@@ -687,8 +687,8 @@
         }
       ],
       "details": {
-        "label": "transport architecture",
-        "path": "docs/architecture/transport.md#resolvent-and-response-boundary"
+        "label": "dressed traces and conductivity",
+        "path": "docs/roadmaps/transport.md#dressed-traces-and-conductivity"
       }
     },
     {
@@ -1055,7 +1055,7 @@
         },
         {
           "status": "idea",
-          "scope": "SCBA beyond contraction, dressed-ladder convergence outside the norm criterion and microscopic continuum-disorder matching"
+          "scope": "Extend dissipative SCBA beyond contraction, justify ladder iteration under weaker hypotheses and bound continuum-disorder matching errors"
         }
       ],
       "details": {
@@ -1080,7 +1080,7 @@
         },
         {
           "status": "idea",
-          "scope": "Construct a finite-momentum family and derive the frequency dependence and diffusion coefficient; see R031 for conductivity and R052 for kinetic transport"
+          "scope": "Derive the finite-momentum charge mode with its residue and diffusion coefficient under explicit limiting assumptions"
         }
       ],
       "details": {

@@ -332,31 +332,15 @@
     "Transport.Disorder.TwoGreen",
     "Transport.Disorder.FirstRungNormBound",
     "Transport.Disorder.ConnectedLadderNormBound",
-    "Transport.Disorder.TraceNormBound",
-    "Transport.Disorder.DressedTraceNormBound",
-    "Models.MassiveDirac.Streda.BornLadder.DisorderComparison"
+    "Transport.Disorder.TraceNormBound"
   ],
-  "docs/architecture/transport.md#resolvent-and-response-boundary": [
-    "QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
-    "ResponseChannel",
-    "KuboFormula",
-    "SourceCoupling",
-    "Resolvent.Basic",
-    "SpectralSide",
-    "SpectralSide.regulator",
-    "spectralParameter",
-    "spectralResolvent",
-    "OperatorTheory.Spectral.Resolvent",
-    "Resolvent.Spectral",
-    "Spectral.Eigenbasis",
-    "EnergyEigenbasisLehmannData",
-    "Resolvent.SelfEnergy",
-    "KuboBastin",
-    "Core.ConductivityTensor",
-    "Transport.Streda.PermutationDecomposition"
+  "docs/roadmaps/transport.md#dressed-traces-and-conductivity": [
+    "Transport.Disorder.DressedTraceNormBound",
+    "Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
+    "Transport.Streda.ConductivityNormalization"
   ],
   "docs/roadmaps/transport.md#open-targets": [
-    "Transport.Disorder.QuantumKinetics"
+    "QuantumTheory.LinearResponse.Frequency.LimitOrder"
   ],
   "docs/roadmaps/spin-hall.md": [
     "conventionalSpinCurrentMatrix_eq",
@@ -540,7 +524,6 @@
     "Transport.Disorder.LadderNormBound",
     "Transport.Disorder.ConnectedLadderNormBound",
     "Transport.Disorder.Ward",
-    "Transport.Disorder.DressedTraceNormBound",
     "Transport.Disorder.GaussianCrossed"
   ],
   "docs/roadmaps/impurity-vertex-correction.md#conservation-bridge": [
@@ -551,6 +534,7 @@
   ],
   "docs/roadmaps/scattering-theory.md": [
     "norm_staticTransitionFirstVariation_sq",
+    "norm_deriv_average_add_collisionIntegral_le",
     "tendsto_scaled_spectralProfile_of_mass",
     "regularizedBornTransitionRate_pos_iff",
     "finiteCollision",
@@ -559,8 +543,8 @@
     "QuantumTheory.LinearResponse.Perturbation.TransitionProbability",
     "QuantumTheory.LinearResponse.Perturbation.Unitary",
     "QuantumTheory.LinearResponse.Perturbation.StaticTransition",
-    "Math.Analysis.Fourier.OscillatoryIntegral",
     "Transport.Disorder.QuantumKinetics",
+    "Math.Analysis.Fourier.OscillatoryIntegral",
     "Math.LinearAlgebra.FiniteCollision",
     "Transport.Analysis.BornTransitionRate",
     "QuantumTheory.ScatteringRate",
@@ -625,6 +609,7 @@
     "Math.LinearAlgebra.FiniteCollision",
     "Transport.Analysis.FermiSurface",
     "Models.MassiveDirac.Disorder.TransportRate",
+    "Models.MassiveDirac.Disorder.Vertex.Born.WeakDisorder",
     "Models.MassiveDirac.Conductivity.Longitudinal.Drude"
   ],
   "docs/roadmaps/operator-algebra.md#domain-aware-and-completed-space-analysis": [
