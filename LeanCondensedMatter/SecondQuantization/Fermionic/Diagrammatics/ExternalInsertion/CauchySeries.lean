@@ -45,6 +45,7 @@ open Common
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
+open Combinatorics in
 /-- A fixed standardized support fiber is the corresponding binary shuffle
 integral, with the vacuum factor evaluated at correctly oriented pair endpoints.
 This is the bridge from fixed-support integration to the shuffle sum. -/
