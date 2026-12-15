@@ -659,10 +659,16 @@ function summaryChip(text) {
 function renderOverviewContent(focusSelection, forceFull = false) {
   const requestedBrowse = state.browse ?? "LeanCondensedMatter";
   const mapSelection = state.mapSelection;
+  const showSummary = !forceFull && !moduleOverview && moduleSummary &&
+    requestedBrowse === "LeanCondensedMatter" && !mapSelection;
+  if (!moduleOverview && !showSummary) {
+    const status = element("p", "muted", "Loading declaration map…");
+    status.setAttribute("role", "status");
+    composition.replaceOverview(status);
+  }
   composition.renderOverview({
     async render() {
-      if (!forceFull && !moduleOverview && moduleSummary &&
-          requestedBrowse === "LeanCondensedMatter" && !mapSelection) {
+      if (showSummary) {
         return () => renderModuleSummary(moduleSummary, {
           kind: state.kind, generated: state.generated,
           onOpen: (moduleName) => showOverview({ browse: moduleName, forceFull: true }),
@@ -685,7 +691,10 @@ function renderOverviewContent(focusSelection, forceFull = false) {
     },
     failed(error) {
       console.error(error);
-      composition.replaceOverview(element("p", "error-message", error instanceof Error ? error.message : String(error)));
+      const retry = element("button", "focus-button", "Retry loading declaration map");
+      retry.type = "button";
+      retry.addEventListener("click", () => renderOverviewContent(focusSelection, true));
+      composition.replaceOverview(element("p", "error-message", error instanceof Error ? error.message : String(error)), retry);
     },
   });
 }
@@ -710,7 +719,8 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
   const requestedBrowse = browse ?? "LeanCondensedMatter";
   state.browse = requestedBrowse !== "LeanCondensedMatter" &&
     (moduleOverview?.hasModule(requestedBrowse) ||
-      moduleSummary?.some((group) => group.module === requestedBrowse))
+      moduleSummary?.some((group) => group.module === requestedBrowse ||
+        shortModule(group.module) === requestedBrowse))
     ? shortModule(requestedBrowse)
     : "LeanCondensedMatter";
   ui.search.value = "";
@@ -858,9 +868,9 @@ async function restoreLocation() {
       await ensureDeclarations();
     } catch (error) {
       if (revision === locationRevision) {
-        setGraphModeChrome();
-        composition.replaceOverview(element("p", "error-message", "Declaration catalog could not be loaded. Reload to retry."));
         console.error(error);
+        showOverview({ historyEntry: false });
+        ui.searchStatus.textContent = "Declaration link could not be loaded. Reload to retry.";
       }
       return;
     }
@@ -1101,9 +1111,6 @@ async function main() {
     loadModuleImports(),
   ]);
   moduleSummary = summary;
-  if (!moduleSummary && new URLSearchParams(location.search).get("view") !== "imports") {
-    await ensureDeclarations();
-  }
   bindEvents();
   await restoreLocation();
 }

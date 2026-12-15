@@ -54,9 +54,9 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     if (!response.ok) throw new Error("failed to load module summary: " + response.status);
     const data = await response.json();
     if (data.version !== 1 || !Array.isArray(data.groups) ||
-        !data.groups.every((group) => typeof group.module === "string" &&
+        !data.groups.every((group) => group && typeof group.module === "string" &&
           Array.isArray(group.counts) && group.counts.every((row) =>
-            typeof row.kind === "string" && typeof row.generated === "boolean" &&
+            row && typeof row.kind === "string" && typeof row.generated === "boolean" &&
             ["total", "proved", "missingAxiomData"].every((key) =>
               Number.isSafeInteger(row[key]) && row[key] >= 0)))) {
       throw new Error("invalid module summary");

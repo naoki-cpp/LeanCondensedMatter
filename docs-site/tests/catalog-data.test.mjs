@@ -196,3 +196,10 @@ test("missing overview falls back without implicitly fetching declarations", asy
   assert.equal(await data.overview(), null);
   assert.deepEqual(calls, [base + "module-summary.json"]);
 });
+
+test("invalid module summary does not masquerade as an empty catalog", async () => {
+  const data = createCatalogData(async () => response({
+    version: 1, groups: [null],
+  }), base);
+  await assert.rejects(data.overview(), /invalid module summary/);
+});

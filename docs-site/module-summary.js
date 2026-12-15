@@ -37,8 +37,9 @@ export function renderModuleSummary(groups, { kind, generated, onOpen }) {
     if (!counts.total) continue;
     const button = element("button", "module-summary-group");
     button.type = "button";
-    button.append(element("strong", "", group.module === PROJECT_NAME ? PROJECT_NAME :
-      group.module.slice(PROJECT_NAME.length + 1)),
+    const label = group.module.startsWith(PROJECT_NAME + ".")
+      ? group.module.slice(PROJECT_NAME.length + 1) : group.module;
+    button.append(element("strong", "", label),
       element("small", "", counts.total + " declarations · " + counts.theorems + " theorems"));
     button.addEventListener("click", () => onOpen(group.module));
     grid.append(button);
