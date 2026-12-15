@@ -1,6 +1,9 @@
+import LeanCondensedMatter.Math.Geometry.FiniteAngularKernel
+import LeanCondensedMatter.Math.Geometry.SphericalMoments
 import LeanCondensedMatter.Models.OrbitalRelaxation.SphereMoments
 import LeanCondensedMatter.Models.OrbitalRelaxation.OctahedralScattering
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -10,18 +13,15 @@ import Mathlib.Tactic.Positivity
 set_option linter.style.header false
 
 /-!
-# Continuous polar-angle scattering integrals
+# Continuous angular collision modes
 
-For a fixed incoming north-pole direction, a rotation-invariant differential
-scattering rate has the form `W(cos θ)`. The normalized spherical-coordinate
-measure reduces to `dμ / 2`, where `μ = cos θ ∈ [-1, 1]`.
-We prove this change of variables against the already formalized 2D sphere
-average and then derive the Legendre-weighted polar collision rates.
+An orthogonal incoming frame reduces the zonal scattering integral to latitude
+moments and the polar integral `dμ / 2`, with `μ = cos θ`. These give the
+coordinate and traceless quadratic modes, not a general spherical-harmonic
+decomposition or a microscopic kinetic closure.
 
-These theorems address the *zonal integral at a reference direction*. They
-do not establish the all-directions Funk–Hecke eigenfunction theorem or an
-SO(3)-equivariant scattering operator, nor do they derive a microscopic
-second-order kinetic closure.
+Integral identities use totalized integrals. A physical loss rate requires an
+integrable nonnegative angular density.
 -/
 
 namespace QuantumTheory.Models.OrbitalRelaxation
@@ -36,8 +36,8 @@ noncomputable def polarCosineAverage (f : ℝ → ℝ) : ℝ :=
   (∫ μ in (-1 : ℝ)..1, f μ) / 2
 
 /-- The polar-angle reduction is genuinely the existing normalized continuous
-spherical-coordinate average, for continuous functions of `k_z`. -/
-theorem sphericalAverage_zonal (f : ℝ → ℝ) (hf : Continuous f) :
+spherical-coordinate average for functions of `k_z`. -/
+theorem sphericalAverage_zonal (f : ℝ → ℝ) :
     sphericalAverage 1 (fun k => f (k 2)) = polarCosineAverage f := by
   unfold sphericalAverage polarCosineAverage
   have hφ (θ : ℝ) :
@@ -54,11 +54,13 @@ theorem sphericalAverage_zonal (f : ℝ → ℝ) (hf : Continuous f) :
   have hsubst :
       (∫ θ in (0 : ℝ)..Real.pi, f (Real.cos θ) * (-Real.sin θ)) =
         ∫ μ in (1 : ℝ)..(-1), f μ := by
-    have hs := intervalIntegral.integral_comp_mul_deriv
+    have hs := intervalIntegral.integral_comp_mul_deriv_of_deriv_nonpos
       (a := (0 : ℝ)) (b := Real.pi)
       (f := Real.cos) (f' := fun θ => -Real.sin θ) (g := f)
-      (fun θ _ => Real.hasDerivAt_cos θ)
-      (Real.continuous_sin.neg.continuousOn) hf
+      Real.continuous_cos.continuousOn (fun θ _ => Real.hasDerivAt_cos θ)
+      (fun θ hθ => neg_nonpos.mpr (Real.sin_nonneg_of_mem_Icc (by
+        rw [min_eq_left Real.pi_pos.le, max_eq_right Real.pi_pos.le] at hθ
+        exact Set.Ioo_subset_Icc_self hθ)))
     simpa only [Function.comp_apply, Real.cos_zero, Real.cos_pi] using hs
   rw [hsubst, intervalIntegral.integral_symm]
   have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
@@ -75,8 +77,7 @@ noncomputable def continuousMomentumRate (W : ℝ → ℝ) : ℝ :=
   polarCosineAverage (fun μ => W μ * (1 - μ))
 
 /-- Gain-minus-loss operator on zonal observables evaluated at the reference
-incoming direction `+e_z`. This is not yet an operator on *all* incoming
-directions. -/
+incoming direction `+e_z`, in the single polar variable. -/
 noncomputable def continuousZonalCollisionAtNorth (W f : ℝ → ℝ) : ℝ :=
   polarCosineAverage (fun μ => W μ * (f μ - f 1))
 
@@ -93,12 +94,132 @@ theorem continuousZonalCollisionAtNorth_P2 (W : ℝ → ℝ) :
 
 /-- The same degree-two loss rate is a genuine continuous spherical-coordinate
 integral, rather than the six-direction cubature. -/
-theorem continuousDegreeTwoRate_eq_sphericalAverage (W : ℝ → ℝ)
-    (hW : Continuous W) :
+theorem continuousDegreeTwoRate_eq_sphericalAverage (W : ℝ → ℝ) :
     continuousDegreeTwoRate W =
       sphericalAverage 1 (fun q => W (q 2) * (1 - legendreP2 (q 2))) := by
-  exact (sphericalAverage_zonal (fun μ => W μ * (1 - legendreP2 μ))
-    (by unfold legendreP2; fun_prop)).symm
+  exact (sphericalAverage_zonal (fun μ => W μ * (1 - legendreP2 μ))).symm
+
+open Matrix FiniteAngularKernel
+
+/-- Elastic, isotropic gain minus loss (Sohn, Lee & Lee, PRL 132, 246301 (2024),
+Eq. (3), supplemental Sec. I). The orthogonal frame `R` sends the pole to the
+incoming direction `p = R.col 2`; outgoing directions are `q = R k`. Here `W`
+is a rate density relative to normalized solid angle, not an absolute cross section. -/
+noncomputable def continuousCollision (W : ℝ → ℝ) (R : orthogonalGroup (Fin 3) ℝ)
+    (f : (Fin 3 → ℝ) → ℝ) : ℝ :=
+  sphericalAverage 1 fun k =>
+    W (R.1.col 2 ⬝ᵥ (R.1 *ᵥ k)) * (f (R.1 *ᵥ k) - f (R.1.col 2))
+
+private theorem continuousCollision_eq (W : ℝ → ℝ) (R : orthogonalGroup (Fin 3) ℝ)
+    (f : (Fin 3 → ℝ) → ℝ) (P : ℝ → ℝ)
+    (hφ : ∀ θ, (∫ φ in (0 : ℝ)..(2 * Real.pi),
+      f (R.1 *ᵥ sphericalMomentum 1 θ φ) - f (R.1.col 2)) =
+        2 * Real.pi * (P (Real.cos θ) - 1) * f (R.1.col 2)) :
+    continuousCollision W R f =
+      -polarCosineAverage (fun μ => W μ * (1 - P μ)) * f (R.1.col 2) := by
+  have hp (k : Fin 3 → ℝ) : R.1.col 2 ⬝ᵥ (R.1 *ᵥ k) = k 2 := by
+    change (R.1ᵀ *ᵥ (R.1 *ᵥ k)) 2 = k 2
+    rw [mulVec_mulVec, (mem_orthogonalGroup_iff' (Fin 3) ℝ).mp R.2, one_mulVec]
+  have hz (θ φ : ℝ) : sphericalMomentum 1 θ φ 2 = Real.cos θ := by
+    simp [sphericalMomentum]
+  calc
+    _ = sphericalAverage 1 (fun k => -(W (k 2) * (1 - P (k 2))) * f (R.1.col 2)) := by
+      unfold continuousCollision sphericalAverage
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro θ _
+      simp only [hp, hz]
+      rw [intervalIntegral.integral_const_mul, hφ, intervalIntegral.integral_const]
+      simp only [smul_eq_mul, sub_zero]
+      ring
+    _ = _ := by
+      rw [sphericalAverage_zonal (fun μ => -(W μ * (1 - P μ)) * f (R.1.col 2))]
+      unfold polarCosineAverage
+      rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_neg]
+      ring
+
+private theorem continuous_latitude (R : orthogonalGroup (Fin 3) ℝ) (θ : ℝ) (i : Fin 3) :
+    Continuous fun φ => (R.1 *ᵥ sphericalMomentum 1 θ φ) i := by
+  simp only [mulVec, dotProduct, Fin.sum_univ_three]
+  change Continuous fun φ => R.1 i 0 * (1 * Real.sin θ * Real.cos φ) +
+    R.1 i 1 * (1 * Real.sin θ * Real.sin φ) + R.1 i 2 * (1 * Real.cos θ)
+  fun_prop
+
+/-- The degree-one mode loses momentum at rate `I₁`, independently of the transverse frame. -/
+theorem continuousCollision_coordinate (W : ℝ → ℝ) (R : orthogonalGroup (Fin 3) ℝ)
+    (i : Fin 3) :
+    continuousCollision W R (fun q => q i) = -continuousMomentumRate W * R.1 i 2 := by
+  refine continuousCollision_eq W R (fun q => q i) id ?_
+  intro θ
+  rw [intervalIntegral.integral_sub ((continuous_latitude R θ i).intervalIntegrable _ _)
+    (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_const]
+  simp only [mulVec, integral_dotProduct_sphericalMomentum, col_apply,
+    id_eq, sub_zero, smul_eq_mul]
+  ring
+
+/-- All traceless second moments, including off-diagonal components, lose amplitude
+at the same Legendre rate `I₂` in any incoming frame. -/
+theorem continuousCollision_quadrupole (W : ℝ → ℝ) (R : orthogonalGroup (Fin 3) ℝ)
+    (i j : Fin 3) :
+    continuousCollision W R (quadrupoleMode id i j) =
+      -continuousDegreeTwoRate W * quadrupoleMode id i j (R.1.col 2) := by
+  refine continuousCollision_eq W R _ legendreP2 ?_
+  intro θ
+  have hR : R.1 i ⬝ᵥ R.1 j = if i = j then 1 else 0 := by
+    change (R.1 * R.1ᵀ) i j = _
+    rw [(mem_orthogonalGroup_iff (Fin 3) ℝ).mp R.2, one_apply]
+  simp only [quadrupoleMode, id_eq, sub_sub_sub_cancel_right]
+  rw [intervalIntegral.integral_sub
+    (f := fun φ => (R.1 *ᵥ sphericalMomentum 1 θ φ) i * (R.1 *ᵥ sphericalMomentum 1 θ φ) j)
+    (((continuous_latitude R θ i).mul (continuous_latitude R θ j)).intervalIntegrable _ _)
+    (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_const]
+  simp only [mulVec, integral_dotProduct_sphericalMomentum_mul, hR, col_apply,
+    sub_zero, smul_eq_mul, legendreP2]
+  split_ifs <;> ring
+
+/-- A nonnegative integrable density with nonzero support in the open scattering
+interval produces two strictly positive rates. Neither endpoint can saturate the
+angular rate ratio; singular measures concentrated at the poles are not densities. -/
+theorem continuousRates_pos_and_angularRateRatio_mem_Ioo (W : ℝ → ℝ)
+    (hint : IntervalIntegrable W volume (-1) 1)
+    (hn : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 ≤ W μ)
+    (hs : 0 < volume (Function.support W ∩ Set.Ioo (-1 : ℝ) 1)) :
+    0 < continuousMomentumRate W ∧ 0 < continuousDegreeTwoRate W ∧
+      angularRateRatio (continuousMomentumRate W) (continuousDegreeTwoRate W) ∈ Set.Ioo 0 3 := by
+  have pos (f : ℝ → ℝ) (hf : Continuous f)
+      (hp : ∀ μ ∈ Set.Ioo (-1 : ℝ) 1, 0 < f μ) :
+      0 < polarCosineAverage (fun μ => W μ * f μ) := by
+    have h : 0 ≤ᵐ[volume.restrict (Ι (-1 : ℝ) 1)] fun μ => W μ * f μ := by
+      rw [Filter.EventuallyLE, Set.uIoc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
+      refine ae_restrict_of_ae_eq_of_ae_restrict Ioo_ae_eq_Ioc ?_
+      rw [ae_restrict_iff' measurableSet_Ioo]
+      filter_upwards with μ hμ using mul_nonneg (hn μ hμ) (hp μ hμ).le
+    apply div_pos _ (by norm_num : (0 : ℝ) < 2)
+    refine (intervalIntegral.integral_pos_iff_support_of_nonneg_ae' h
+      (hint.mul_continuousOn hf.continuousOn)).mpr ⟨by norm_num, hs.trans_le (measure_mono ?_)⟩
+    rintro μ ⟨hμ, hi⟩
+    exact ⟨mul_ne_zero hμ (hp μ hi).ne', Set.Ioo_subset_Ioc_self hi⟩
+  have h₂ : 0 < continuousDegreeTwoRate W :=
+    pos (fun μ => 1 - legendreP2 μ) (by unfold legendreP2; fun_prop) fun μ hμ => by
+      unfold legendreP2
+      nlinarith [mul_pos (sub_pos.mpr hμ.1) (sub_pos.mpr hμ.2)]
+  have gap := pos (fun μ => 3 * (1 - μ) - (1 - legendreP2 μ))
+    (by unfold legendreP2; fun_prop) fun μ hμ => by
+      unfold legendreP2
+      nlinarith [sq_pos_of_pos (sub_pos.mpr hμ.2)]
+  have bound : continuousDegreeTwoRate W < 3 * continuousMomentumRate W := by
+    have h (μ : ℝ) : W μ * (3 * (1 - μ) - (1 - legendreP2 μ)) =
+        3 * (W μ * (1 - μ)) - W μ * (1 - legendreP2 μ) := by ring
+    unfold polarCosineAverage at gap
+    simp_rw [h] at gap
+    rw [intervalIntegral.integral_sub
+      ((hint.mul_continuousOn (g := fun μ => 1 - μ) (by fun_prop)).const_mul 3)
+      (hint.mul_continuousOn (g := fun μ => 1 - legendreP2 μ)
+        (by unfold legendreP2; fun_prop)), intervalIntegral.integral_const_mul] at gap
+    unfold continuousDegreeTwoRate continuousMomentumRate polarCosineAverage
+    linarith
+  have h₁ : 0 < continuousMomentumRate W := by linarith
+  exact ⟨h₁, h₂, div_pos h₂ h₁, (div_lt_iff₀ h₁).mpr bound⟩
 
 /-- For the angular-rate interpretation of the factor in Sohn, Lee & Lee,
 PRL 132, 246301 (2024), Eq. (4), the ratio is independent of scattering
