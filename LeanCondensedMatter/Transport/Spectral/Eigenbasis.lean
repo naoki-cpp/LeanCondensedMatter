@@ -6,12 +6,8 @@ set_option linter.style.header false
 /-!
 # Eigenbasis spectral adapter for regulated resolvents
 
-This module is the neutral seam between generic signed-regulator resolvent algebra and supplied
-eigenbasis Lehmann response data. It is shared by Lehmann and Středa consumers so neither
-response representation owns or duplicates the basis-action proof.
-
-The arbitrary-regulator eigenvector action remains in `Transport.Resolvent.Spectral`; only results
-whose statements require `EnergyEigenbasisLehmannData` live here.
+This specializes `Transport.Resolvent.Spectral` to a normalized diagonal Lehmann state.
+The static Bastin trace uses the eigenvector action directly without state weights.
 -/
 
 namespace QuantumTheory
@@ -28,8 +24,7 @@ variable
   (system : BoundedFreeSystem H)
   (data : EnergyEigenbasisLehmannData system ι)
 
-/-- A resolvent with arbitrary nonzero signed regulator acts diagonally on the supplied eigenbasis
-energy basis. -/
+/-- A resolvent with arbitrary nonzero signed regulator acts diagonally on the supplied energy basis. -/
 theorem resolvent_spectralParameterOfRegulator_apply_energyEigenbasis_at_energy
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) (n : ι) :
     resolvent system.hamiltonian.1 (spectralParameterOfRegulator energy regulator)

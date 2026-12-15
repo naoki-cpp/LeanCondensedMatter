@@ -102,7 +102,7 @@
         {"upstream": "lehmann", "downstream": "eigenbasisAdapter"},
         {"upstream": "resolventSpectral", "downstream": "eigenbasisAdapter"},
         {"upstream": "eigenbasisAdapter", "downstream": "lehmannResolventEigenbasis"},
-        {"upstream": "eigenbasisAdapter", "downstream": "stredaTraceSpectral"}
+        {"upstream": "resolventSpectral", "downstream": "stredaTraceSpectral"}
       ]
     },
     {

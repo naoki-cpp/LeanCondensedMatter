@@ -59,6 +59,18 @@ Annotated reference list. One entry per source: full citation, what it is used f
     finite-system normalization and general vertex data are extensions rather than a verbatim
     formalization of that model.
 
+- **J. H. García, L. Covaci, and T. G. Rappoport.** “Real-Space Calculation of the Conductivity
+  Tensor for Disordered Topological Matter.” *Physical Review Letters* **114**, 116602 (2015).
+  [DOI:10.1103/PhysRevLett.114.116602](https://doi.org/10.1103/PhysRevLett.114.116602).
+  - **Project use:** [Eq. (1)](https://arxiv.org/pdf/1410.8140v2#page=1) puts the occupation
+    outside the ordinary trace. The [supplement, Eq. (8)](https://arxiv.org/pdf/1410.8140v2#page=6)
+    resolves spectral functions along eigenvectors. `Streda.TraceSpectral` uses this resolution
+    directly, with multiplicity, not a normalized state or a truncated Chebyshev expansion.
+  - **Convention:** With the explicit denominators `G± = (E−H±i0)⁻¹`, set `G+ = R`, `G− = A`
+    and `δ = (A−R)/(2πi)`. By cyclicity the order in (1) corresponds to the project's
+    `(vβ,vα)`, not `(vα,vβ)`. The Lean trace has fixed positive broadening and does not include
+    the paper's volume factor, configuration average or boundary-value limit.
+
 - **P. Středa.** “Theory of Quantised Hall Conductivity in Two Dimensions.” *Journal of Physics C:
   Solid State Physics* **15**(22), L717–L721 (1982). DOI:
   [10.1088/0022-3719/15/22/005](https://doi.org/10.1088/0022-3719/15/22/005).
