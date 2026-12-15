@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Math.RingTheory.Idempotents.Involution
 import LeanCondensedMatter.QuantumTheory.TwoBand
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Real.Sqrt
