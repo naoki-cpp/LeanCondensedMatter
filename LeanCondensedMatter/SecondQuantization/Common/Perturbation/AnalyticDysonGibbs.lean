@@ -34,6 +34,42 @@ private theorem trace_hilbert_transport (X : FiniteContinuousOperator Config) :
       ((finiteHilbertFockEquiv (Config := Config)).conjAlgEquiv ℂ Y) = _
   exact LinearMap.trace_map ((finiteHilbertFockEquiv (Config := Config)).conjAlgEquiv ℂ) Y
 
+/-- At a self-adjoint interacting Hamiltonian, the normalized one-insertion
+trace is the canonical Gibbs expectation of the same Hilbert operator. -/
+theorem analyticNormalizedOneInsertionTrace_eq_gibbs_expectation
+    [Nonempty Config] (energy : Config → ℝ)
+    (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (β : ℝ) (lam : ℂ)
+    (H : Observable (FiniteHilbertFock Config))
+    (hH : H.1 = finiteHilbertOperatorAlgEquiv
+      (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) :
+    analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv A) β lam =
+      (gibbsState H β).expectation (finiteHilbertOperatorAlgEquiv A) := by
+  let e := (finiteContinuousOperatorAlgEquiv (Config := Config)).symm.trans
+    (finiteHilbertOperatorAlgEquiv (Config := Config))
+  let K := continuousInteractingHamiltonian energy V lam
+  have he : Continuous e := e.toLinearMap.continuous_of_finiteDimensional
+  have hK : e K = H.1 := by
+    dsimp only [K, continuousInteractingHamiltonian, continuousDiagonalHamiltonian]
+    rw [hH]
+    simp [e]
+  letI : NormedAlgebra ℚ (FiniteContinuousOperator Config) := NormedAlgebra.restrictScalars ℚ ℂ _
+  letI : NormedAlgebra ℚ (FiniteHilbertFock Config →L[ℂ] FiniteHilbertFock Config) :=
+    NormedAlgebra.restrictScalars ℚ ℂ _
+  have hheat : e (NormedSpace.exp ((-β) • K)) = gibbsOp H β := by
+    rw [NormedSpace.map_exp e he, gibbsOp_eq_exp]
+    simp only [RCLike.real_smul_eq_coe_smul (K := ℂ), map_smul, hK]
+  have hA : e (finiteContinuousOperatorAlgEquiv A) = finiteHilbertOperatorAlgEquiv A := by simp [e]
+  have htrace (T : FiniteContinuousOperator Config) :
+      finiteDimensionalOperatorTrace T = finiteDimensionalOperatorTrace (e T) :=
+    (trace_hilbert_transport T).symm
+  rw [analyticNormalizedOneInsertionTrace, analyticDysonPartitionFunction,
+    gibbsState_expectation_eq_trace_mul_inv]
+  change finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K) *
+      finiteContinuousOperatorAlgEquiv A) *
+      (finiteDimensionalOperatorTrace (NormedSpace.exp ((-β) • K)))⁻¹ = _
+  rw [htrace (_ * _), htrace (NormedSpace.exp ((-β) • K)), map_mul, hheat, hA]
+
 /-- The connected thermal trace with the source at zero time is the
 canonical Gibbs connected correlation of the corresponding Hilbert operators.
 Self-adjointness is required of the supplied interacting Hamiltonian;
