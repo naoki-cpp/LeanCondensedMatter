@@ -357,7 +357,7 @@ and vacuum slot split. `CauchySeries` owns the binary ordered-simplex
 integral product identity. `Fermionic.Diagrammatics.DysonDiagramExpansion.OrderedVacuum`
 owns the vacuum-only ordered quartic Dyson integrand and its sum-to-normalized-partition
 coefficient identity, shared directly by TwoPoint and ExternalInsertion fiber consumers.
-The binary shuffle-integral module consumes these vacuum data, fixed-time factorization,
+The Cauchy coefficient proof consumes these vacuum data, fixed-time factorization,
 and regularity.
 `Fermionic.Diagrammatics.ExternalInsertion.Integral` owns the basic ordered-simplex and Dyson
 amplitudes of one diagram, including explicitly ordered interaction slots. `ComponentIntegral`

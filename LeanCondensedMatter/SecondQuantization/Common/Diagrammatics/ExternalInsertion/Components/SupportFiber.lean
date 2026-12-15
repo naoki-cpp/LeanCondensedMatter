@@ -110,8 +110,7 @@ theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_mem
   change Sum.elim ext.vertexLabel vac.vertexLabel ((subsetSumSdiffEquiv h).symm v) = _
   have he : (subsetSumSdiffEquiv h).symm v = Sum.inl ⟨v, hv⟩ :=
     (subsetSumSdiffEquiv h).injective (by rw [Equiv.apply_symm_apply, subsetSumSdiffEquiv_inl_apply])
-  rw [he]
-  rfl
+  exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel) he
 
 theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
     {S T : Finset (Fin N)} (h : T ⊆ S)
@@ -124,8 +123,7 @@ theorem ExternalInsertionDiagram.assembleExternalVacuum_vertexLabel_of_not_mem
   have he : (subsetSumSdiffEquiv h).symm v =
       Sum.inr ⟨v, Finset.mem_sdiff.mpr ⟨v.2, hv⟩⟩ :=
     (subsetSumSdiffEquiv h).injective (by rw [Equiv.apply_symm_apply, subsetSumSdiffEquiv_inr_apply])
-  rw [he]
-  rfl
+  exact congrArg (Sum.elim ext.vertexLabel vac.vertexLabel) he
 
 
 /-- Reassembling disjoint external-support and vacuum diagrams multiplies their local
