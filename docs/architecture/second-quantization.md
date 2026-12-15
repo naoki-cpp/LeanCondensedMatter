@@ -461,11 +461,11 @@ concrete state realizations remain separate.
 `Fermionic.Thermal.GrandCanonicalFreeGreenFunction` gives one formula for both time orders, the
 symmetric equal-time value and distinct modes. `Fermionic.Thermal.ParticleHoleBubble` uses the
 four-point Bloch–de Dominicis theorem for free grand-canonical Gibbs states at strictly
-ordered imaginary times. The surviving mixed contractions give the entrywise
-form of `-Tr(A G(τ,τ') B G(τ',τ))`, with independent one-body vertices and the canonical
-negative time-ordered Green-function convention. This is the finite-mode counterpart of
-Chen and Zhang, [Phys. Rev. Lett. 114, 126602 (2015)](https://doi.org/10.1103/PhysRevLett.114.126602),
-Supplemental Eqs. (S5)–(S6). For positive imaginary-time difference, the diagonal free
+ordered imaginary times. With `G = −⟨Tcc†⟩` the connected contraction is
+`−Tr(A G(τ,τ') B G(τ',τ))`. [Chen and Zhang, supplement (S3)–(S6)](https://doi.org/10.1103/PhysRevLett.114.126602)
+use `G_CZ = −i⟨Tcc†⟩ = iG` and `U = −⟨T J S⟩`. Compare only the connected part after
+accounting for both conventions; the spatial current vertex is not derived here.
+For positive imaginary-time difference, the diagonal free
 propagators reduce the bubble to the one-particle transition sum with weight
 `fᵢ (1-fⱼ) exp((εᵢ-εⱼ)τ)`. For any periodic bosonic frequency the regular
 part of its Fourier integral is the complex-energy Lehmann sum with Fermi occupations,
