@@ -190,7 +190,7 @@ theorem regularizedStredaSurfacePrimitiveTrace_self_eq_sum_norm_sq [CompleteSpac
   simp only [twoGreenVertexTraceKernel, mul_smul_comm, smul_mul_assoc, map_smul, smul_eq_mul]
   rw [htrace, Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_pow]
   ring_nf
-  simp [Complex.I_sq]
+  simp [Complex.I_sq, K, A, R]
 
 end
 end Transport
