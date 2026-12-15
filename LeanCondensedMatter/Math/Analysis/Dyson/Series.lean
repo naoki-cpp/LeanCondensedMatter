@@ -280,6 +280,37 @@ theorem continuous_term {V : ℝ → A} (hV : Continuous V) (lam : ℂ) (n : ℕ
 
 variable [CompleteSpace A]
 
+/-- A fixed similarity transformation commutes with every Dyson
+coefficient of a continuous interaction. The two factors are mutual
+inverses; no self-adjointness or unitarity is required. -/
+theorem coeff_conj (V : ℝ → A) (hV : Continuous V) (x y : A)
+    (hxy : x * y = 1) (hyx : y * x = 1) (n : ℕ) (τ : ℝ) :
+    coeff (fun t => x * V t * y) n τ = x * coeff V n τ * y := by
+  let Q : A →L[ℂ] A := (ContinuousLinearMap.mulLeftRight ℂ A) x y
+  have hQ (z : A) : Q z = x * z * y := by
+    simp [Q, ContinuousLinearMap.mulLeftRight_apply, mul_assoc]
+  have hcancel (z : A) : y * (x * z) = z := by
+    rw [← mul_assoc, hyx, one_mul]
+  induction n generalizing τ with
+  | zero => simp [hxy]
+  | succ n ih =>
+      have hInt : IntervalIntegrable (fun t => V t * coeff V n t)
+          MeasureTheory.volume 0 τ :=
+        (hV.mul (continuous_coeff hV n)).intervalIntegrable 0 τ
+      calc
+        _ = -∫ t in (0 : ℝ)..τ, Q (V t * coeff V n t) := by
+          rw [coeff_succ]
+          apply congrArg Neg.neg
+          apply intervalIntegral.integral_congr
+          intro t _
+          change (x * V t * y) * coeff (fun s => x * V s * y) n t =
+            Q (V t * coeff V n t)
+          rw [ih t, hQ]
+          simp only [mul_assoc, hcancel]
+        _ = Q (coeff V (n + 1) τ) := by
+          rw [coeff_succ, map_neg, ← Q.intervalIntegral_comp_comm hInt]
+        _ = _ := hQ _
+
 /-- On a bounded nonnegative interval, the generic Dyson series converges uniformly in norm. -/
 theorem hasSumUniformlyOn_evolution_of_bound {V : ℝ → A} {β M : ℝ}
     (h : BoundedInteraction V β M) (lam : ℂ) :

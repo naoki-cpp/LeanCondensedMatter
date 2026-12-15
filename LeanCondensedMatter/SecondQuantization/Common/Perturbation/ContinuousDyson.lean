@@ -101,6 +101,35 @@ theorem continuousInteractionPicture_eq_conj (energy : Config → ℝ)
   simp only [continuousInteractionPicture, interactionPicture, heisenbergEvolve_eq_comp,
     continuousDiagonalEvolution, map_mul]
 
+/-- Translating the interaction-picture time conjugates the interaction by
+the free evolution at the shift. -/
+theorem continuousInteractionPicture_add (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (s t : ℝ) :
+    continuousInteractionPicture energy V (s + t) =
+      continuousDiagonalEvolution energy s * continuousInteractionPicture energy V t *
+        continuousDiagonalEvolution energy (-s) := by
+  simp only [continuousInteractionPicture_eq_conj]
+  rw [← continuousDiagonalEvolution_add energy s t,
+    show -(s + t) = -t + -s by ring,
+    ← continuousDiagonalEvolution_add energy (-t) (-s)]
+  simp only [mul_assoc]
+
+/-- The Dyson coefficient on a translated interval is the free
+similarity transform of the coefficient on an interval starting at zero. -/
+theorem dysonCoeff_continuousInteractionPicture_add (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) (s t : ℝ) (n : ℕ) :
+    Dyson.coeff (fun u => continuousInteractionPicture energy V (s + u)) n t =
+      continuousDiagonalEvolution energy s *
+        Dyson.coeff (continuousInteractionPicture energy V) n t *
+        continuousDiagonalEvolution energy (-s) := by
+  rw [show (fun u => continuousInteractionPicture energy V (s + u)) =
+      (fun u => continuousDiagonalEvolution energy s * continuousInteractionPicture energy V u *
+        continuousDiagonalEvolution energy (-s)) from
+          funext (continuousInteractionPicture_add energy V s)]
+  exact Dyson.coeff_conj _ (continuous_continuousInteractionPicture energy V)
+    _ _ (continuousDiagonalEvolution_comp_neg energy s)
+    (continuousDiagonalEvolution_neg_comp energy s) n t
+
 /-! ## Finite-configuration Dyson coefficient bridge -/
 
 /-- On finite configurations, the algebraic Dyson coefficient transported to the

@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
+import LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 
 set_option linter.style.header false
@@ -13,9 +14,10 @@ intervals with fixed observables between them gives the unnormalized
 thermal insertion traces and their Taylor series at zero coupling. The ordered interval lengths are arbitrary;
 for two times in `[0, β]` they are `β - τ, τ - τ', τ'`.
 
-The convolution is independent of particle statistics. Its identification
-with globally time-ordered mixed external-insertion integrals and division
-by the partition function are separate steps.
+The convolution is independent of particle statistics. Fixed-time sectors
+of the unnormalized interaction-picture trace factor into these propagator
+coefficients. The identification of the global mixed-event integrand and
+partition-function normalization are separate steps.
 -/
 
 namespace SecondQuantization.Common
@@ -206,6 +208,82 @@ theorem hasFPowerSeriesAt_dysonTwoInsertionTrace
   · intro lam _
     simpa [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using
       hasSum_dysonTwoInsertionTraceCoeff energy V A B ha hb hc lam
+
+private theorem continuousDiagonalEvolution_mul_assoc (energy : Config → ℝ)
+    (s t : ℝ) (X : FiniteContinuousOperator Config) :
+    continuousDiagonalEvolution energy s * (continuousDiagonalEvolution energy t * X) =
+      continuousDiagonalEvolution energy (s + t) * X := by
+  rw [← mul_assoc, continuousDiagonalEvolution_add]
+
+/-- A one-insertion time-order sector of the unnormalized free-weighted
+interaction-picture trace is the corresponding ordered product of the
+interacting propagator coefficients. The fixed observable is transported
+to its insertion time, not evolved by the interacting Hamiltonian. -/
+theorem orderedSimplexCutIntegral_interactionPicture_trace
+    (energy : Config → ℝ)
+    (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (n k : ℕ) (hk : k ≤ n) (c β : ℝ) :
+    intervalIntegral.orderedSimplexCutIntegral n k c β (fun σ =>
+      let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+      ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (continuousDiagonalEvolution energy (-β) *
+          ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod))) =
+      ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (dysonPropagatorCoeff energy V (β - c) k * finiteContinuousOperatorAlgEquiv A *
+          dysonPropagatorCoeff energy V c (n - k)) := by
+  let L : FiniteContinuousOperator Config →L[ℂ] ℂ :=
+    ContinuousLinearMap.finiteDimensionalOperatorTrace.comp
+      ((ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config))
+        (continuousDiagonalEvolution energy (-β)))
+  change intervalIntegral.orderedSimplexCutIntegral n k c β (fun σ =>
+      let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+      L ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod)) = _
+  rw [Dyson.orderedSimplexCutIntegral_map_prod _
+    (continuous_continuousInteractionPicture energy V) L _ n k hk c β]
+  simp only [dysonCoeff_continuousInteractionPicture_add]
+  simp only [L, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
+    continuousInteractionPicture_eq_conj,
+    dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc,
+    continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
+    one_mul]
+  rw [show -β + c = -(β - c) by ring]
+
+/-- A two-insertion time-order sector gives the unnormalized thermal
+trace of three propagator coefficients separated by the fixed observables,
+in precisely the same noncommutative order. -/
+theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
+    (energy : Config → ℝ)
+    (V A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (n k m : ℕ) (hkm : k + m ≤ n) (c d β : ℝ) :
+    intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β (fun σ =>
+      let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+      ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (continuousDiagonalEvolution energy (-β) *
+          ((xs.take k).prod * continuousInteractionPicture energy A d *
+            (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
+              (xs.drop (k + m)).prod)))) =
+      ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (dysonPropagatorCoeff energy V (β - d) k * finiteContinuousOperatorAlgEquiv A *
+          (dysonPropagatorCoeff energy V (d - c) m * finiteContinuousOperatorAlgEquiv B *
+            dysonPropagatorCoeff energy V c (n - k - m))) := by
+  let L : FiniteContinuousOperator Config →L[ℂ] ℂ :=
+    ContinuousLinearMap.finiteDimensionalOperatorTrace.comp
+      ((ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config))
+        (continuousDiagonalEvolution energy (-β)))
+  change intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β (fun σ =>
+      let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+      L ((xs.take k).prod * continuousInteractionPicture energy A d *
+        (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
+          (xs.drop (k + m)).prod))) = _
+  rw [Dyson.orderedSimplexTwoCutIntegral_map_prod _
+    (continuous_continuousInteractionPicture energy V) L _ _ n k m hkm c d β]
+  simp only [dysonCoeff_continuousInteractionPicture_add]
+  simp only [L, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
+    continuousInteractionPicture_eq_conj,
+    dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc,
+    continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
+    one_mul]
+  rw [show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
 
 end
 end SecondQuantization.Common
