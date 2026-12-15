@@ -41,4 +41,8 @@ test("whole-map geometry contains one proportional circle per matching module, n
   assert.equal(layoutModuleSummary(groups, "definition", true).nodes.length, 1);
   assert.equal(layoutModuleSummary(groups, "definition", false).nodes.length, 0);
   assert.deepEqual(layoutModuleSummary([...groups].reverse()), map);
+  const narrow = layoutModuleSummary(groups, "*", true, 2);
+  assert.equal(narrow.width, 440);
+  assert.equal(narrow.nodes.length, 3);
+  assert.ok(narrow.nodes[2].y > narrow.nodes[0].y);
 });
