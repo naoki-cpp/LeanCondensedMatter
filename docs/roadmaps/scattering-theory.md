@@ -1,75 +1,53 @@
 # Model-independent scattering theory
 
-## Current construction
+## Finite-time transitions
 
-The bounded Dyson development supplies the operator first variation
-K_V(t) = -(i/ℏ) ∫₀ᵗ V_I(s) ds.
-The transition-amplitude theorem differentiates its matrix element at zero real coupling.
-For orthogonal initial and final vectors, at each fixed finite t,
+For fixed `t ≥ 0` and a bounded interaction-picture perturbation on `[0,t]`, the
+[exact Dyson amplitude](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/TransitionProbability.lean)
+has derivative `⟨f,K_V(t)i⟩` at zero real coupling, where `K_V(t) = −(i/ℏ) ∫₀ᵗ V_I(s) ds`.
+For orthogonal vectors,
 
     lim_(λ→0, λ≠0) |⟨f,U_I,λ(t)i⟩|² / λ² = |⟨f,K_V(t)i⟩|².
 
-This is a statement about exact Dyson amplitudes, not a first-order amplitude substituted into
-a probability without error control. Its squared-amplitude interpretation as a probability
-requires normalized states and unitary evolution. The existing Hermitian-continuous bounded
-perturbation construction supplies unitarity; the algebraic limit itself needs only the stated
-bounds and orthogonality.
+The probability interpretation requires normalized states and
+[unitary evolution](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/Unitary.lean).
 
-The model-independent scalar pole convention is rate = 2Γ/ℏ with reciprocal lifetime.
-For the damped-pole ansatz, the squared modulus equals exp(-(2Γ/ℏ)t); this does not show that a
-general self-adjoint Hamiltonian has exponential survival at all times. Functions remain total,
-so inverse zero is zero, not an encoding of infinite lifetime. Physical finite-lifetime use
-requires positive Γ and ℏ.
-
-Massive Dirac owns the concrete Born self-energy, Fermi projector, metallic/cutoff hypotheses,
-and angular overlap calculations. It supplies its damping to the common rate/lifetime laws.
-Transport lifetime and single-particle lifetime remain distinct quantities.
-
-## Eigenstate reduction
-
-`inner_timeDependentPropagatorFirstVariation_of_eigenvectors` uses two free eigenvector
-equations and interval integrability of the interaction-picture perturbation. For
-ΔE = E_f − E_i the first variation is −(i/ℏ) ∫₀ᵗ exp(i ΔE s/ℏ) V_fi(s) ds
-([Kruczenski, QMII §9.2, Eq. (9.28)](https://web.ics.purdue.edu/~markru/courses/QMII/qmii_lecv0c.pdf#page=65)).
-For a static bounded perturbation, continuity supplies integrability and V_fi factors out.
-`OscillatoryIntegral.norm_timeIntegral_sq` uses Mathlib’s unnormalized `Real.sinc`,
-so `norm_staticTransitionFirstVariation_sq` gives a single finite-time kernel:
+For two [free eigenvectors](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/StaticTransition.lean)
+with `ΔE = E_f − E_i` and interval-integrable `V_I(s)`, the derivative is
+`−(i/ℏ) ∫₀ᵗ exp(i ΔE s/ℏ) V_fi(s) ds`
+([Kruczenski, Eq. (9.28)](https://web.ics.purdue.edu/~markru/courses/QMII/qmii_lecv0c.pdf#page=65)).
+For static `V`, `norm_staticTransitionFirstVariation_sq` gives the squared modulus
 
     |V_fi|² t²/ℏ² · sinc²(ΔE t/(2ℏ)).
 
-This is the continuous extension of one summand in [Zhang and Liu, §2, Eqs. (7)–(8)](https://arxiv.org/pdf/1604.06916#page=3).
-For ΔE ≠ 0 it equals 4 |V_fi|² sin²(ΔE t/(2ℏ)) / ΔE². At resonance it equals
-|V_fi|² t²/ℏ² because sinc(0) = 1, not because a zero denominator can be canceled.
-For orthogonal initial and final states, the kernel is the coefficient of λ² in the exact
-finite-time transition weight. Its probability interpretation requires normalized states and
-unitary dynamics, not merely the existence of this coefficient.
-No long-time transition rate is asserted, especially not for a finite discrete spectrum.
+This identity needs no orthogonality. It includes resonance via `sinc(0) = 1`
+([Zhang and Liu, Eqs. (7)–(8)](https://arxiv.org/pdf/1604.06916#page=3)).
 
-## Next mathematical and physical steps
+## Two routes to an on-shell rate
 
-1. Prove the unit-mass identity needed by `tendsto_scaled_spectralProfile_of_mass`
-   and connect its approximate-identity limit to a final-energy density. Discrete levels alone do not
-   yield a universal delta-function transition rate. Keep weak-coupling, long-time, and
-   continuum limits distinct; state any order of limits and uniform estimates.
-2. Connect the resulting integrated golden-rule rate to the on-shell imaginary part of a
-   second-order self-energy under matching spectral-measure and integrability hypotheses.
-   Existing Lorentzian finite-window mass results are reusable ingredients, not the complete
-   spectral/dynamical bridge. Avoid introducing a Dirac delta as an ordinary real-valued function.
-3. Instantiate that shared result with the Massive Dirac density, scalar-impurity covariance,
-   physical-momentum normalization, and projector overlap. Remove duplicated generic proof
-   routes from the model as each bridge becomes available.
-4. Use the existing [collision and relaxation-time boundary](transport.md#collision-and-relaxation-time-boundary)
-   (R052): the first-harmonic Fermi-circle transport eigenvalue and driven Born-RTA current are
-   proved in the supplied shell model. The remaining microscopic kinetic/vertex identification
-   and comparison with full Kubo response belong to that target, not to the scalar golden-rule
-   bridge. None of the preceding steps alone establishes the limits in R032.
+- **Finite-time kernel.** For `φ(x) = sinc²(x/2)/(2π)`,
+  [`tendsto_scaled_spectralProfile_of_mass`](../../LeanCondensedMatter/Math/Analysis/Fourier/OscillatoryIntegral.lean)
+  gives `∫ a φ(a x) ρ(x) dx → ρ(0)` as `a → ∞` for integrable `ρ` continuous at zero,
+  **assuming** `∫ φ = 1`. Prove this normalization and apply it to the squared variation
+  per unit time: the energy kernel is `(2π/ℏ) a φ(a ΔE)` with `a = t/ℏ` for `t > 0`.
+  The fixed-time limit does not justify exchanging weak coupling, long time and continuum limits.
+- **Lorentzian regulator.** [`tendsto_integral_regularizedBornRate`](../../LeanCondensedMatter/Transport/Disorder/Dynamics.lean)
+  already gives `(2π/ℏ) w(0)` as `η → 0⁺` for a supplied continuous weight on a fixed
+  energy window `[−R,R]` with `R, ℏ > 0`. The energy half-width is `ℏη`.
+  `tendsto_radial_integral_regularizedBornRate` uses a regular increasing branch with
+  positive continuous slope and a continuous inverse over that window. Neither theorem
+  derives a continuum density from discrete levels.
 
-## Ownership
+## Single-particle versus transport lifetime
 
-- Analysis owns oscillatory kernels, approximate identities, measures, and limit arguments.
-- QuantumTheory owns transition amplitudes, state interpretation, pole-width conventions, and
-  the spectral/dynamical scattering bridge.
-- Transport owns current relaxation and conductivity constructions.
-- Models own concrete Hamiltonians, spectral data, impurity laws, and normalization choices.
+For the [damped-pole ansatz](../../LeanCondensedMatter/QuantumTheory/ScatteringRate.lean)
+with half-width `Γ > 0` and `ℏ > 0`, the probability decays at `1/τ_q = 2Γ/ℏ`
+([Das Sarma and Hwang, Fig. 11 discussion](https://arxiv.org/pdf/1403.4256#page=13)).
+This is not a general survival law. Lean's reciprocal at zero is not an infinite lifetime.
 
-Concrete consumers use the general theorem at its semantic owner directly.
+**Open:** match the integrated rate to `−2 Im ⟨i,Σᴿ(Eᵢ)i⟩/ℏ` for a normalized initial
+state and second-order self-energy with the same spectral measure. Specialize to the
+[Massive Dirac Born width](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/SingleParticleRate.lean).
+The [isotropic Fermi-circle model](transport.md#collision-and-relaxation-time-boundary)
+weights transport by `1 − cos θ`. Its microscopic derivation (R052) and the
+[DC limits](transport.md#open-targets) (R032) do not follow from the pole convention.
