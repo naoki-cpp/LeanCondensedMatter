@@ -29,6 +29,24 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 noncomputable def gibbsOp (hamiltonian : Observable H) (β : ℝ) : H →L[ℂ] H :=
   cfc (fun x : ℝ => Real.exp (-β * x)) hamiltonian.1
 
+/-- The Gibbs functional calculus agrees with the Banach-algebra exponential. -/
+theorem gibbsOp_eq_exp (hamiltonian : Observable H) (β : ℝ) :
+    gibbsOp hamiltonian β = NormedSpace.exp ((-β) • hamiltonian.1) := by
+  rw [gibbsOp, cfc_comp_const_mul (-β) Real.exp hamiltonian.1 (ha := hamiltonian.2),
+    CFC.real_exp_eq_normedSpace_exp (IsSelfAdjoint.smul (show IsSelfAdjoint (-β) from rfl) hamiltonian.2)]
+
+/-- The two heat factors of the same Hamiltonian compose by addition of
+their inverse-temperature parameters, including signed parameters. -/
+theorem gibbsOp_mul (hamiltonian : Observable H) (a b : ℝ) :
+    gibbsOp hamiltonian a * gibbsOp hamiltonian b = gibbsOp hamiltonian (a + b) := by
+  simp only [gibbsOp_eq_exp, neg_add, add_smul]
+  exact (NormedSpace.exp_add_of_commute
+    (((Commute.refl hamiltonian.1).smul_left (-a)).smul_right (-b))).symm
+
+@[simp]
+theorem gibbsOp_zero (hamiltonian : Observable H) : gibbsOp hamiltonian 0 = 1 := by
+  simp [gibbsOp_eq_exp]
+
 private noncomputable def gibbsOpUnit (hamiltonian : Observable H) (β : ℝ) : (H →L[ℂ] H)ˣ :=
   cfcUnits (fun x : ℝ => Real.exp (-β * x)) hamiltonian.1
     (fun x _ => (Real.exp_pos _).ne') (hf := by fun_prop) (ha := hamiltonian.2)
