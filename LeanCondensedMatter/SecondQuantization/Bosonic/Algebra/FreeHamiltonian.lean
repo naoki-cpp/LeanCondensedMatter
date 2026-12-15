@@ -56,8 +56,4 @@ noncomputable def freeHamiltonian (ε : Mode → ℝ) :
     FockSpace Mode →ₗ[ℂ] FockSpace Mode :=
   Finsupp.diagonalOperator fun n : Occupation Mode => (freeEigenvalue ε n : ℂ)
 
-theorem freeHamiltonian_basisState (ε : Mode → ℝ) (n : Occupation Mode) :
-    freeHamiltonian ε (basisState n) = (freeEigenvalue ε n : ℂ) • basisState n :=
-  Finsupp.diagonalOperator_single _ n
-
 end SecondQuantization.Bosonic
