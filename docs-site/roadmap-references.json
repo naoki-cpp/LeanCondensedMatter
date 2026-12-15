@@ -318,7 +318,7 @@
     "QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Limits",
     "Transport.Streda.Integration",
     "Transport.Streda.TraceRepresentation",
-    "Transport.Streda.ResponseMatrixRepresentation",
+    "Transport.Streda.PermutationDecomposition",
     "QuantumTheory.LinearResponse.Response.Channel"
   ],
   "docs/roadmaps/transport.md#proved-disorder-chain": [
@@ -351,7 +351,8 @@
     "EnergyEigenbasisLehmannData",
     "Resolvent.SelfEnergy",
     "KuboBastin",
-    "Core.ConductivityTensor"
+    "Core.ConductivityTensor",
+    "Transport.Streda.PermutationDecomposition"
   ],
   "docs/roadmaps/transport.md#open-targets": [],
   "docs/roadmaps/spin-hall.md": [
@@ -447,7 +448,7 @@
     "grandCanonicalFreeGreenFunction_self_time_self",
     "mixedTimeOrderedVertexComp_zero_of_ne",
     "integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode",
-    "Bosonic.Thermal.ConvergenceAwareGibbs",
+    "Bosonic.Thermal.GrandCanonicalGibbs",
     "grandCanonicalGibbsDomain",
     "Bosonic.Thermal.FreeThermalField",
     "diagonalCoeff_evolve_annihilate_comp_create",

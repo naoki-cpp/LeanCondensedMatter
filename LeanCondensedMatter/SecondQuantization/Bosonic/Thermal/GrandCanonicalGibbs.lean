@@ -1,47 +1,22 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
+import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable
 
 set_option linter.style.header false
-set_option linter.unusedFintypeInType false
 
 /-!
-# Convergence-aware bosonic Gibbs functionals
+# Grand-canonical Gibbs expectation for free bosons
 
-A bosonic occupation space is infinite even when the mode type is finite.  A Gibbs expectation on
-algebraic Fock-space endomorphisms therefore cannot be presented as an unrestricted finite weighted
-sum.  This module records the smallest partial-linear interface needed by the perturbative thermal
-line:
-
-- the canonical submodule of observables with a summable Gibbs numerator;
-- a linear expectation on that submodule;
-- normalization on the identity observable;
-- the explicit-μ free-boson realization under `0 < β(ε i - μ)`.
-
-Callers must still provide the relevant summability witness.  A composition or integral belongs to
-the domain only when its own analytic theorem proves that fact; the adapter does not manufacture
-product or integral closure.  The positive one-mode Boltzmann hypothesis is likewise kept explicit
-where the normalized functional needs a nonzero partition series.
-
-No boundedness, trace-class, or completed-Fock-space claim is made here.  Those analytic upgrades
-belong to the completed representation and domain program.
+The algebraic trace ratio for `K = H₀ - μN` (Tsutsui–Kita, arXiv:1610.03617,
+after Eq. (8)) is totalized. Its expectation semantics require a summable
+numerator and nonzero partition sum. Products and integrals require their
+own summability proofs; no completed-space trace is assumed.
 -/
 
-namespace SecondQuantization
-namespace Bosonic
+namespace SecondQuantization.Bosonic
 
-noncomputable section
-
-variable {Mode : Type*} [Fintype Mode]
-
-omit [Fintype Mode] in
-/-- The diagonal matrix coefficient of `e^{τH₀}` is its basis eigenvalue. -/
-theorem matrixCoeff_imaginaryTimeEvolveFree_self (ε : Mode → ℝ) (τ : ℝ) (n : Occupation Mode) :
-    Common.matrixCoeff (imaginaryTimeEvolveFree ε τ) n n =
-      Complex.exp ((τ * freeEigenvalue ε n : ℝ) : ℂ) := by
-  simpa using
-    (Common.matrixCoeff_eq_ite_of_basisState_smul
-      (m := n) (imaginaryTimeEvolveFree_basisState ε τ n))
+variable {Mode : Type*}
 
 /-- The free-boson Gibbs numerator domain as a specialization of the common diagonal trace domain. -/
 noncomputable def grandCanonicalGibbsDomain (ε : Mode → ℝ) (β μ : ℝ) :
@@ -56,18 +31,13 @@ noncomputable def grandCanonicalAlgebraicPartition
     (ε : Mode → ℝ) (β μ : ℝ) : ℂ :=
   Finsupp.tsumTrace (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))
 
-/-- The normalized grand-canonical free bosonic Gibbs expectation whenever its numerator is summable and the
-partition series is nonzero.  Positivity hypotheses proving the latter are supplied by subsequent
-theorems rather than hidden in the definition. -/
+/-- Grand-canonical trace ratio for an algebraic observable. -/
 noncomputable def grandCanonicalGibbsExpectation (ε : Mode → ℝ) (β μ : ℝ)
     (A : FockSpace Mode →ₗ[ℂ] FockSpace Mode) : ℂ :=
   Finsupp.tsumTrace ((imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)).comp A) /
     grandCanonicalAlgebraicPartition ε β μ
 
-omit [Fintype Mode] in
-/-- The normalized free-Gibbs expectation commutes with a finite sum when every summand carries an
-explicit summability witness.  The subtype construction and linear-map evaluation stay inside this
-analytic adapter. -/
+/-- Linearity over finite sums of observables with summable numerators. -/
 theorem grandCanonicalGibbsExpectation_sum_of_summable
     {ι : Type*} [Fintype ι]
     (ε : Mode → ℝ) (β μ : ℝ)
@@ -83,7 +53,6 @@ theorem grandCanonicalGibbsExpectation_sum_of_summable
   exact map_sum (Finsupp.summableDiagonalTraceRatioLinear
     (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β))) terms Finset.univ
 
-omit [Fintype Mode] in
 /-- The algebraic trace is the complex embedding of the shifted occupation sum.
 This is an identity of totalized sums, not a convergence or normalization claim. -/
 theorem grandCanonicalAlgebraicPartition_eq_tsum (ε : Mode → ℝ) (β μ : ℝ) :
@@ -92,15 +61,17 @@ theorem grandCanonicalAlgebraicPartition_eq_tsum (ε : Mode → ℝ) (β μ : �
         boltzmannWeight (fun i => ε i - μ) β n : ℝ) : ℂ) := by
   change (∑' n, Common.matrixCoeff (imaginaryTimeEvolveFree (fun i => ε i - μ) (-β)) n n) = _
   rw [Complex.ofReal_tsum]
-  exact tsum_congr fun n => by
-    rw [matrixCoeff_imaginaryTimeEvolveFree_self, boltzmannWeight, Complex.ofReal_exp]
+  simp only [imaginaryTimeEvolveFree, Common.matrixCoeff_diagonalEvolution_eq_ite, ite_true,
+    boltzmannWeight, Complex.ofReal_exp]
 
-/-- The free bosonic partition series is nonzero under the explicit positive-energy/temperature
-hypothesis. -/
+variable [Finite Mode]
+
+/-- For finitely many modes, positive scaled gaps give a nonzero grand partition sum. -/
 theorem grandCanonicalAlgebraicPartition_ne_zero
     (ε : Mode → ℝ) (β μ : ℝ)
     (hpos : ∀ i, 0 < β * (ε i - μ)) :
     grandCanonicalAlgebraicPartition ε β μ ≠ 0 := by
+  letI := Fintype.ofFinite Mode
   rw [grandCanonicalAlgebraicPartition_eq_tsum ε β μ]
   exact Complex.ofReal_ne_zero.2
     (ne_of_gt (tsum_boltzmannWeight_pos (fun i => ε i - μ) β hpos))
@@ -113,6 +84,4 @@ theorem grandCanonicalGibbsExpectation_id (ε : Mode → ℝ) (β μ : ℝ)
   rw [grandCanonicalGibbsExpectation, LinearMap.comp_id]
   exact div_self (grandCanonicalAlgebraicPartition_ne_zero ε β μ hpos)
 
-end
-end Bosonic
-end SecondQuantization
+end SecondQuantization.Bosonic

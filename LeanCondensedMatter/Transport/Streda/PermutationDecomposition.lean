@@ -1,0 +1,119 @@
+import LeanCondensedMatter.Transport.Streda.TraceRepresentation
+import Mathlib.Tactic.Ring
+
+set_option linter.style.header false
+
+/-!
+# Permutation decomposition of the traced Kubo–Bastin integral
+
+Exchange the two operators, not just their Cartesian indices (Bonbien–Manchon,
+arXiv:2005.04678, §III, Eqs. (14)–(17)). These projections of the complete finite-window
+integral are not the conventional Smrčka–Středa I and II terms separately.
+-/
+
+namespace QuantumTheory.Transport
+
+open MeasureTheory ContinuousLinearMap
+
+noncomputable section
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+  [CompleteSpace H] [FiniteDimensional ℂ H]
+
+variable (hamiltonian J K : H →L[ℂ] H) (broadening lowerEnergy upperEnergy : ℝ)
+
+/-- The antisymmetric projection gives the overlap-free sea integral (Bonbien–Manchon,
+arXiv:2005.04678, Eq. (10)). An integrable occupation, including a step, suffices:
+neither its derivative nor an integration-by-parts boundary term enters. -/
+theorem regularizedTracedBastinEnergyIntegral_antisymm
+    (occupation : ℝ → ℂ)
+    (hself : IsSelfAdjoint hamiltonian) (hη : 0 < broadening)
+    (hocc : IntervalIntegrable occupation volume lowerEnergy upperEnergy) :
+    (regularizedTracedBastinEnergyIntegral hamiltonian J K broadening lowerEnergy upperEnergy occupation -
+      regularizedTracedBastinEnergyIntegral hamiltonian K J broadening lowerEnergy upperEnergy occupation) / 2 =
+      ∫ energy in lowerEnergy..upperEnergy,
+        occupation energy * ((1 / 2 : ℂ) * finiteDimensionalOperatorTrace
+          ((J * ((retardedResolvent hamiltonian energy broadening) ^ 2 +
+            (advancedResolvent hamiltonian energy broadening) ^ 2) * K -
+            K * ((retardedResolvent hamiltonian energy broadening) ^ 2 +
+              (advancedResolvent hamiltonian energy broadening) ^ 2) * J) *
+            retardedAdvancedResolventDifference hamiltonian energy broadening)) := by
+  let B (k l : H →L[ℂ] H) (energy : ℝ) :=
+    regularizedBastinTraceIntegrand hamiltonian k l energy broadening
+  have hi (k l : H →L[ℂ] H) : IntervalIntegrable (fun energy => occupation energy * B k l energy)
+      volume lowerEnergy upperEnergy :=
+    hocc.mul_continuousOn ((finiteDimensionalOperatorTrace (H := H)).continuous.comp
+      (continuous_regularizedBastinOperatorIntegrand_energy hamiltonian hself
+        k l broadening hη)).continuousOn
+  change ((∫ energy in lowerEnergy..upperEnergy, occupation energy * B J K energy) -
+    (∫ energy in lowerEnergy..upperEnergy, occupation energy * B K J energy)) / 2 = _
+  rw [← intervalIntegral.integral_sub (hi J K) (hi K J), div_eq_mul_inv,
+    ← intervalIntegral.integral_mul_const]
+  apply intervalIntegral.integral_congr
+  intro energy _
+  dsimp only [B]
+  rw [← mul_sub, mul_assoc, ← div_eq_mul_inv, regularizedBastinTraceIntegrand_antisymm]
+
+/-- The symmetric projection gives the overlap-free surface integral (Eq. (9)).
+Only the two orderings being combined need integration-by-parts data. -/
+theorem regularizedTracedBastinEnergyIntegral_symm
+    {occupation occupationDerivative : ℝ → ℂ}
+    (forward : TracedStredaAnalyticData hamiltonian J K broadening lowerEnergy upperEnergy
+      occupation occupationDerivative)
+    (reverse : TracedStredaAnalyticData hamiltonian K J broadening lowerEnergy upperEnergy
+      occupation occupationDerivative) :
+    (regularizedTracedBastinEnergyIntegral hamiltonian J K broadening lowerEnergy upperEnergy occupation +
+      regularizedTracedBastinEnergyIntegral hamiltonian K J broadening lowerEnergy upperEnergy occupation) / 2 =
+      -(∫ energy in lowerEnergy..upperEnergy,
+        occupationDerivative energy * (-(1 / 2 : ℂ) * finiteDimensionalOperatorTrace
+          (J * retardedAdvancedResolventDifference hamiltonian energy broadening *
+            K * retardedAdvancedResolventDifference hamiltonian energy broadening))) := by
+  let P (k l : H →L[ℂ] H) (energy : ℝ) :=
+    regularizedStredaSurfacePrimitiveTrace hamiltonian k l energy broadening
+  let Q (k l : H →L[ℂ] H) (energy : ℝ) :=
+    regularizedStredaIITraceKernel hamiltonian k l energy broadening
+  have hsplit {k l : H →L[ℂ] H} (d : TracedStredaAnalyticData hamiltonian k l broadening
+      lowerEnergy upperEnergy occupation occupationDerivative) :
+      regularizedTracedBastinEnergyIntegral hamiltonian k l broadening lowerEnergy upperEnergy occupation =
+        -(∫ energy in lowerEnergy..upperEnergy, occupationDerivative energy * P k l energy) +
+          ∫ energy in lowerEnergy..upperEnergy, occupation energy * Q k l energy :=
+    d.regularizedBastinEnergyIntegral_eq_traced.symm.trans
+      (regularizedBastinEnergyIntegral_eq_surface_add_sea d.toRegularizedStredaIntegralData)
+  have hq : (∫ energy in lowerEnergy..upperEnergy, occupation energy * Q K J energy) =
+      -(∫ energy in lowerEnergy..upperEnergy, occupation energy * Q J K energy) := by
+    rw [← intervalIntegral.integral_neg]
+    apply intervalIntegral.integral_congr
+    intro energy _
+    dsimp only [Q]
+    rw [regularizedStredaIITraceKernel_swap, mul_neg]
+  have hp {k l : H →L[ℂ] H} (d : TracedStredaAnalyticData hamiltonian k l broadening
+      lowerEnergy upperEnergy occupation occupationDerivative) :
+      IntervalIntegrable (fun energy => occupationDerivative energy * P k l energy)
+        volume lowerEnergy upperEnergy :=
+    d.occupationDerivative_intervalIntegrable.mul_continuousOn
+      d.toRegularizedStredaIntegralData.surfacePrimitive_continuous
+  rw [hsplit forward, hsplit reverse, hq]
+  calc
+    _ = -(1 / 2 : ℂ) * ((∫ energy in lowerEnergy..upperEnergy,
+        occupationDerivative energy * P J K energy) +
+      ∫ energy in lowerEnergy..upperEnergy, occupationDerivative energy * P K J energy) := by ring
+    _ = -(∫ energy in lowerEnergy..upperEnergy, (1 / 2 : ℂ) *
+        (occupationDerivative energy * P J K energy +
+          occupationDerivative energy * P K J energy)) := by
+      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add (hp forward) (hp reverse)]
+      ring
+    _ = _ := by
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro energy _
+      calc
+        _ = occupationDerivative energy * ((P J K energy + P K J energy) / 2) := by ring
+        _ = _ := by
+          dsimp only [P]
+          rw [regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen,
+            regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen,
+            suppliedGreenStredaIPrimitiveTraceKernel_symm]
+          rfl
+
+end
+end QuantumTheory.Transport

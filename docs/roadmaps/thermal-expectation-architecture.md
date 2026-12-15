@@ -113,7 +113,7 @@ not a retarded boundary limit.
 
 ## Bosonic boundary
 
-`Bosonic.Thermal.ConvergenceAwareGibbs` uses linearity on `grandCanonicalGibbsDomain`,
+`Bosonic.Thermal.GrandCanonicalGibbs` uses linearity on `grandCanonicalGibbsDomain`,
 the submodule of summable numerators. Products and integrals need their own
 witnesses. The [completed heat trace](completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation)
 has separate trace-class hypotheses.
