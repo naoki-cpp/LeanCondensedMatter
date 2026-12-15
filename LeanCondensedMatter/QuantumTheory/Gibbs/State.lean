@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Basic
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.Hom
@@ -135,5 +136,27 @@ theorem gibbsState_apply_eigenvector [Nontrivial H] [FiniteDimensional ℂ H]
         (Real.exp (-β * E) : ℂ)) • v := by
   rw [gibbsState_op hamiltonian β, smul_apply, gibbsOp_apply_eigenvector hamiltonian β hv]
   exact (smul_assoc _ _ _).symm
+
+/-- The ordinary finite trace of the heat operator is the Gibbs partition
+function embedded in the complex field. -/
+theorem finiteDimensionalOperatorTrace_gibbsOp [FiniteDimensional ℂ H]
+    (hamiltonian : Observable H) (β : ℝ) :
+    finiteDimensionalOperatorTrace (gibbsOp hamiltonian β) =
+      (gibbsPartitionFunction hamiltonian β : ℂ) := by
+  rw [gibbsPartitionFunction, IsTraceClass.coe_realTrace,
+    IsTraceClass.trace_eq_linearMap_trace, finiteDimensionalOperatorTrace_apply]
+
+/-- Gibbs expectations in a finite Hilbert space are the normalized ordinary
+trace with the heat operator on the left. -/
+theorem gibbsState_expectation_eq_trace_mul_inv [Nontrivial H] [FiniteDimensional ℂ H]
+    (hamiltonian : Observable H) (β : ℝ) (A : H →L[ℂ] H) :
+    (gibbsState hamiltonian β).expectation A =
+      finiteDimensionalOperatorTrace (gibbsOp hamiltonian β * A) *
+        (finiteDimensionalOperatorTrace (gibbsOp hamiltonian β))⁻¹ := by
+  rw [DensityOperator.expectation_eq_linearMap_trace]
+  change finiteDimensionalOperatorTrace ((gibbsState hamiltonian β).op * A) = _
+  rw [gibbsState_op, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_mul_assoc,
+    map_smul, smul_eq_mul, finiteDimensionalOperatorTrace_gibbsOp, Complex.ofReal_inv,
+    mul_comm]
 
 end QuantumTheory
