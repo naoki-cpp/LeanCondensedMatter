@@ -45,7 +45,7 @@ Transport/
 ├── FiniteConductivityTable/Eigenbasis.lean
 │                  statistics-independent eigenbasis/channel-to-scalar adapter
 ├── OnsagerCasimir.lean   signed reciprocity of normalized transport coefficients
-├── Scattering/    physical angular scattering weights
+├── KuboSymmetry/  unitary spatial covariance of finite-time conductivity
 ├── Resolvent/     signed spectral regulator, physical spectral sides, self-energy algebra
 ├── Spectral/      response-neutral adapters from supplied spectral data to resolvent algebra
 ├── Analysis/      occupations, 2D continuum measure, polar Fourier, relaxation time
