@@ -29,7 +29,7 @@ export function summaryHierarchy(groups, kind = "*", generated = false) {
   return { root, find: name => children.get(name), bundles: () => [] };
 }
 
-export function renderModuleSummary(groups, { kind, generated, onOpen }) {
-  const map = renderResearchMap(summaryHierarchy(groups, kind, generated), { onOpenModule: onOpen });
-  return { nodes: [map.element], mount: map.mount, dispose: map.dispose };
+export function renderModuleSummary(groups, { kind, generated, onOpen, frame }) {
+  const map = renderResearchMap(summaryHierarchy(groups, kind, generated), { onOpenModule: onOpen, frame });
+  return { frame: map.frame, nodes: [map.element], mount: map.mount, dispose: map.dispose };
 }

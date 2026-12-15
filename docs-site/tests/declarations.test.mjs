@@ -238,7 +238,7 @@ test("the root uses the shared map slots and opens only the requested region", (
     { kind: "theorem", generated: false, total: 100000, proved: 99999, missingAxiomData: 1 },
   ] }];
   const options = { kind: "*", generated: false, onOpen: name => opened.push(name) };
-  const [root] = renderModuleSummary(groups, options).nodes;
+  const { nodes: [root], frame } = renderModuleSummary(groups, options);
   assert.equal(root.find("canvas").length, 1);
   assert.equal(root.find("select").length, 0);
   assert.equal(root.find("i").filter(node => node.className === "research-map-share").length, 1);
@@ -249,7 +249,12 @@ test("the root uses the shared map slots and opens only the requested region", (
   assert.deepEqual(opened, []);
   root.find("button").find(button => button.className === "research-map-region").click();
   assert.deepEqual(opened, [groups[0].module]);
-  const [empty] = renderModuleSummary(groups, { ...options, kind: "definition" }).nodes;
+  const zoom = frame.zoomIn;
+  const search = root.find("div").find(node => node.className === "map-search-slot");
+  const [empty] = renderModuleSummary(groups, { ...options, frame, kind: "definition" }).nodes;
+  assert.equal(empty, root);
+  assert.ok(empty.find("button").includes(zoom));
+  assert.ok(empty.find("div").includes(search));
   assert.match(empty.text(), /No matching declarations/);
   assert.ok(empty.find("div").some(node => node.className?.includes("research-map-stage") && node.hidden));
 });

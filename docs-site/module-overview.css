@@ -244,10 +244,10 @@
 .roadmap-references a { display: block; padding-block: 4px; font-family: var(--code-font); }
 
 @media (min-width: 900px) and (min-height: 500px) {
-  .research-map-stage:has(.research-map-region small) { border-top: 62px solid var(--graph-bg); min-block-size: 400px; }
+  .research-map-stage { border-top: 62px solid var(--graph-bg); min-block-size: 400px; }
 }
 @container (max-width: 460px) {
-  .research-map-stage:has(.research-map-region small) { min-block-size: 480px; }
+  .research-map-stage { min-block-size: 480px; }
   .research-map-region:has(small) { max-width: 46%; }
 }
 .research-map-share {

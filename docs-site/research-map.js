@@ -31,16 +31,9 @@ function button(text, action, className = "") {
   return control;
 }
 
-export function renderResearchMap(hierarchy, {
-  onOpenDeclaration, onRegionChange, breadcrumb, header: overviewHeader, catalog,
-  onReturnToOverview, selectedName, initialModule, onMapStateChange, onOpenModule,
-}) {
-  const aggregate = Boolean(onOpenModule);
-  const empty = !hierarchy.root.visibleCounts.total;
-  const rootName = hierarchy.root.name;
-  let width = defaultWidth;
+function createMapFrame() {
   const section = element("section", "research-map explorer-map-theme explorer-map-frame");
-  const { header, heading, status: declarationCount } = createMapHeader(rootName);
+  const { header, heading, status: declarationCount } = createMapHeader();
   const controlsSlot = element("div", "map-controls-slot");
   heading.id = "research-map-title";
   section.setAttribute("aria-labelledby", heading.id);
@@ -58,7 +51,32 @@ export function renderResearchMap(hierarchy, {
   const controls = element("div", "graph-view-controls");
   controls.setAttribute("role", "group");
   controls.setAttribute("aria-label", "Map view");
+  const actions = {};
+  const parentControl = button("↶", () => actions.back(), "map-zoom-button");
+  const zoomOut = button("−", () => actions.zoom(1 / ZOOM_STEP), "map-zoom-button");
+  zoomOut.setAttribute("aria-label", "Zoom out");
+  const zoomIn = button("+", () => actions.zoom(ZOOM_STEP), "map-zoom-button");
+  zoomIn.setAttribute("aria-label", "Zoom in");
+  const home = button("⌂", () => actions.home(), "map-zoom-button");
+  controls.append(parentControl, zoomOut, zoomIn, home);
   toolbar.append(controls);
+  const surface = element("div", "map-surface");
+  const footer = element("div", "map-footer");
+  section.append(header, toolbar, surface, controlsSlot, legend, footer);
+  return { section, heading, declarationCount, legend, surface, footer,
+    actions, parentControl, zoomOut, zoomIn, home };
+}
+
+export function renderResearchMap(hierarchy, {
+  onOpenDeclaration, onRegionChange, breadcrumb, header: overviewHeader, catalog,
+  onReturnToOverview, selectedName, initialModule, onMapStateChange, onOpenModule, frame = createMapFrame(),
+}) {
+  const aggregate = Boolean(onOpenModule);
+  const empty = !hierarchy.root.visibleCounts.total;
+  const rootName = hierarchy.root.name;
+  let width = defaultWidth;
+  const { section, heading, declarationCount, legend, surface, footer,
+    actions, parentControl, zoomOut, zoomIn, home } = frame;
   const stage = element("div", "research-map-stage explorer-map-stage");
   const canvas = element("canvas", "");
   canvas.tabIndex = 0;
@@ -138,11 +156,11 @@ export function renderResearchMap(hierarchy, {
   const screen = (x, y) => navigation.screen(x, y);
   const pointOnScreen = (point) => navigation.pointOnScreen(point);
   let emptyModule = null;
-  const parentControl = button("↶", () => {
+  actions.back = () => {
     if (emptyModule) return browseMap(emptyModule.split(".").slice(0, -1).join(".") || rootName);
     if (navigation.active?.parent) openRegion(navigation.active.parent);
     else returnToWholeMap();
-  }, "map-zoom-button");
+  };
   let hovered = null;
   const hoverLabel = button("", () => openPoint(hovered, true), "research-map-hover");
   hoverLabel.hidden = true;
@@ -679,21 +697,17 @@ export function renderResearchMap(hierarchy, {
     event.preventDefault();
   });
   select.addEventListener("change", () => openPoint(scene.point(select.value), true));
-  const zoomOut = button("−", () => zoomBy(1 / ZOOM_STEP), "map-zoom-button");
-  zoomOut.setAttribute("aria-label", "Zoom out");
-  const zoomIn = button("+", () => zoomBy(ZOOM_STEP), "map-zoom-button");
-  zoomIn.setAttribute("aria-label", "Zoom in");
-  const home = button("⌂", returnToWholeMap, "map-zoom-button");
+  actions.zoom = zoomBy;
+  actions.home = returnToWholeMap;
   home.title = onReturnToOverview ? "Module overview" : "Whole map";
   home.setAttribute("aria-label", home.title);
-  controls.append(parentControl, zoomOut, zoomIn, home);
   stage.append(canvas, hoverLabel);
-  if (breadcrumb) section.append(breadcrumb);
-  section.append(header, toolbar, stage, controlsSlot, legend, preview);
+  surface.replaceChildren(stage);
+  footer.replaceChildren(preview);
   if (!aggregate) {
     const overviewFooter = element("div", "research-map-overview");
-    overviewFooter.append(overviewHeader);
-    section.append(picker, detail, connectionDetails, overviewFooter);
+    overviewFooter.append(breadcrumb, overviewHeader);
+    footer.append(picker, detail, connectionDetails, overviewFooter);
   }
   const initialRegion = initialModule && scene.region(initialModule);
   if (initialRegion) openRegion(initialRegion, true);
@@ -740,6 +754,7 @@ export function renderResearchMap(hierarchy, {
     draw();
   }
   return {
+    frame,
     element: section,
     mount() {
       document.addEventListener("keydown", dismissPreview, true);

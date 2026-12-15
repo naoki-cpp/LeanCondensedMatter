@@ -806,7 +806,7 @@ async function loadRegionOverview(group) {
           state.mapSelection = selectedName;
           writeLocation(false);
         },
-        onReturnToOverview: () => showOverview({ browse: "LeanCondensedMatter" }),
+        onReturnToOverview: () => showOverview({ preserveSearch: true }),
       });
     }).catch((error) => {
       regionRequests.delete(group.path);
@@ -827,7 +827,7 @@ function renderOverviewContent(focusSelection, forceFull = false, transition) {
   const showSummary = !forceFull && moduleSummary &&
     requestedBrowse === "LeanCondensedMatter" && !mapSelection;
   const group = !moduleOverview && regionGroup(requestedBrowse);
-  if (!moduleOverview && !showSummary && !transition) {
+  if (!moduleOverview && !showSummary && !transition && !forceFull) {
     const status = element("p", "muted", "Loading declaration map…");
     status.setAttribute("role", "status");
     composition.replaceOverview(status);
@@ -837,9 +837,10 @@ function renderOverviewContent(focusSelection, forceFull = false, transition) {
     async render() {
       if (!moduleSummary) throw moduleSummaryError;
       if (showSummary) {
-        return () => renderModuleSummary(moduleSummary, {
+        return (frame) => renderModuleSummary(moduleSummary, {
+            frame,
           kind: state.kind, generated: state.generated,
-          onOpen: (moduleName, transition) => showOverview({ browse: moduleName, forceFull: true, transition }),
+          onOpen: (moduleName, transition) => showOverview({ browse: moduleName, forceFull: true, preserveSearch: true, transition }),
         });
       }
       if (group?.path) {
@@ -874,7 +875,7 @@ function renderOverviewContent(focusSelection, forceFull = false, transition) {
   });
 }
 
-function showOverview({ historyEntry = true, browse = null, focusFilter = null, mapSelection = null, forceFull = false, transition } = {}) {
+function showOverview({ historyEntry = true, browse = null, focusFilter = null, mapSelection = null, forceFull = false, preserveSearch = false, transition } = {}) {
   graphRevision += 1;
   locationRevision += 1;
   stopGraphCamera();
@@ -899,7 +900,7 @@ function showOverview({ historyEntry = true, browse = null, focusFilter = null, 
       regionGroup(requestedBrowse))
     ? shortModule(requestedBrowse)
     : "LeanCondensedMatter";
-  ui.search.value = "";
+  if (!preserveSearch) ui.search.value = "";
   hideSearchResults();
   setGraphModeChrome(focusFilter);
   ui.graphStatus.textContent = "";

@@ -76,9 +76,11 @@ export function createExplorerComposition(ui) {
         if (request !== revision || page !== "overview") return;
         if (!build) unavailable();
         else {
-          const view = build();
           const animate = transition?.capture();
-          replaceOverview(...view.nodes);
+          const frame = overviewView?.frame;
+          const view = build(frame);
+          if (frame && frame === view.frame) disposeOverview();
+          else replaceOverview(...view.nodes);
           overviewView = view;
           view.mount();
           animate?.(ui.overview);
