@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
+import LeanCondensedMatter.QuantumTheory.Dynamics.Unitary
 
 set_option linter.style.header false
 

@@ -45,7 +45,7 @@ for the current group-based response scope and its remaining conditions.
 
 Implementation anchors:
 
-- [reference group and bounded Hamiltonian realization](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean);
+- [reference group and bounded Hamiltonian realization](../../LeanCondensedMatter/QuantumTheory/Dynamics/Free.lean);
 - [normalized functional](../../LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean);
 - [bounded response channel](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean);
 - [bounded time-dependent perturbation](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/TimeDependent.lean);

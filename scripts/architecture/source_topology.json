@@ -7,6 +7,7 @@
         "LeanCondensedMatter/QuantumTheory/POVM",
         "LeanCondensedMatter/QuantumTheory/Entropy.lean",
         "LeanCondensedMatter/QuantumTheory/Gibbs",
+        "LeanCondensedMatter/QuantumTheory/Dynamics",
         "LeanCondensedMatter/QuantumTheory/LinearResponse",
         "LeanCondensedMatter/SecondQuantization/Common/Thermal"
       ],
@@ -15,6 +16,7 @@
         "LeanCondensedMatter.QuantumTheory.POVM",
         "LeanCondensedMatter.QuantumTheory.Entropy",
         "LeanCondensedMatter.QuantumTheory.Gibbs",
+        "LeanCondensedMatter.QuantumTheory.Dynamics",
         "LeanCondensedMatter.QuantumTheory.LinearResponse",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal"
       ],
@@ -23,6 +25,7 @@
         {"id": "povm", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.POVM"]},
         {"id": "entropy", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.Entropy"]},
         {"id": "gibbs", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.Gibbs"]},
+        {"id": "dynamics", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.Dynamics"]},
         {"id": "response", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.LinearResponse"]},
         {"id": "manyBodyThermal", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Common.Thermal"]}
       ],
@@ -31,6 +34,8 @@
         {"upstream": "density", "downstream": "entropy"},
         {"upstream": "entropy", "downstream": "gibbs"},
         {"upstream": "povm", "downstream": "gibbs"},
+        {"upstream": "density", "downstream": "dynamics"},
+        {"upstream": "dynamics", "downstream": "response"},
         {"upstream": "gibbs", "downstream": "response"},
         {"upstream": "povm", "downstream": "response"},
         {"upstream": "response", "downstream": "manyBodyThermal"}
@@ -129,12 +134,13 @@
       "sourceRoots": [
         "LeanCondensedMatter/Math/FunctionalAnalysis/NormalizedFunctional.lean",
         "LeanCondensedMatter/QuantumTheory/DensityOperator/Expectation.lean",
+        "LeanCondensedMatter/QuantumTheory/Dynamics",
         "LeanCondensedMatter/QuantumTheory/LinearResponse"
       ],
       "coveragePrefixes": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics"
+        "LeanCondensedMatter.QuantumTheory.Dynamics"
       ],
       "layers": [
         {
@@ -152,7 +158,7 @@
         {
           "id": "dynamics",
           "modulePrefixes": [
-            "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics"
+            "LeanCondensedMatter.QuantumTheory.Dynamics"
           ]
         }
       ],

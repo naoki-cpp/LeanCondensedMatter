@@ -14,9 +14,9 @@ the probability and evolution rules themselves are inputs.
 
 ## Bounded one-particle dynamics
 
-For bounded self-adjoint `H₀` and `ℏ > 0`, [`U₀(t) = exp(−itH₀/ℏ)`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Free.lean)
+For bounded self-adjoint `H₀` and `ℏ > 0`, [`U₀(t) = exp(−itH₀/ℏ)`](../../LeanCondensedMatter/QuantumTheory/Dynamics/Free.lean)
 gives equivalent Schrödinger and Heisenberg expectations and the
-[Schrödinger, Heisenberg and von Neumann equations](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/EquationsOfMotion.lean)
+[Schrödinger, Heisenberg and von Neumann equations](../../LeanCondensedMatter/QuantumTheory/Dynamics/EquationsOfMotion.lean)
 in any dimension. Observables and densities commuting with `H₀` are stationary.
 
 For any one-parameter unitary group, `heisenbergEvolution U t` sends `X` to
@@ -49,7 +49,7 @@ with real `f` and self-adjoint `B`, the expectation's derivative at `λ = 0` is
 ∫₀ᵗ f(s) χ_{A(0),B}(t,s) ds + ⟨A′ₜ(0)⟩,   χ_{A,B}(t,s) = (i/ℏ)⟨[Aₜ,Bₛ]⟩  (s ≤ t).
 ```
 
-[Stationarity](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Dynamics/Stationarity.lean)
+[Stationarity](../../LeanCondensedMatter/QuantumTheory/Dynamics/Stationarity.lean)
 reduces the two-time integral to a convolution. The contact term is not fixed by
 the measured kernel. For the [time derivative of a bounded displacement D](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/FiniteTime.lean)
 with `A(0) = (i/ℏ)[H₀,D]` and `A′(0) = f(t)(i/ℏ)[−B,D]`, it equals `f(t) χ_{D,B}(t,t)`:

@@ -225,7 +225,7 @@ private def densityOwnerRequirements : Array OwnerRequirement := #[
 
 private def freeDynamicsOwnerRequirements : Array OwnerRequirement := #[
   { declaration := `QuantumTheory.LinearResponse.norm_freePropagator_apply,
-    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free },
+    moduleName := `LeanCondensedMatter.QuantumTheory.Dynamics.Free },
 ]
 
 private def normalizedFunctionalOwnerRequirements : Array OwnerRequirement := #[
@@ -236,15 +236,15 @@ private def normalizedFunctionalOwnerRequirements : Array OwnerRequirement := #[
   { declaration := `NormalizedFunctional.pullback_apply,
     moduleName := `LeanCondensedMatter.Math.FunctionalAnalysis.NormalizedFunctional },
   { declaration := `QuantumTheory.LinearResponse.IsStationary,
-    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity },
+    moduleName := `LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity },
   { declaration := `QuantumTheory.LinearResponse.expectation_heisenbergEvolution_zero,
-    moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity },
+    moduleName := `LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity },
   { declaration := `QuantumTheory.LinearResponse.timeDependentPerturbedObservableMap_one_of_isSelfAdjoint,
     moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.Unitary },
 ]
 
 private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
-  let freeModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
+  let freeModule := `LeanCondensedMatter.QuantumTheory.Dynamics.Free
   let adjointConjugationModule := `LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
   let traceClassOpsModule :=
     `LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops
@@ -270,7 +270,7 @@ private def pictureEquivalenceOwnerRequirements : Array OwnerRequirement :=
   ]
 
 private def equationsOfMotionOwnerRequirements : Array OwnerRequirement :=
-  let moduleName := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
+  let moduleName := `LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion
   #[
     { declaration := `QuantumTheory.LinearResponse.hasDerivAt_freePropagator, moduleName },
     { declaration := `QuantumTheory.LinearResponse.hasDerivAt_freePropagator_neg, moduleName },
@@ -281,7 +281,7 @@ private def equationsOfMotionOwnerRequirements : Array OwnerRequirement :=
   ]
 
 private def conservationOwnerRequirements : Array OwnerRequirement :=
-  let conservationModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
+  let conservationModule := `LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
   let densityExpectationModule := `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
   #[
     { declaration := `QuantumTheory.LinearResponse.commute_freePropagator_of_commute_hamiltonian, moduleName := conservationModule },
@@ -385,7 +385,7 @@ private def checkTypedRoutingContracts (snapshot : Snapshot) : Array String := I
   errors := appendErrors errors <| checkTypeUsesConstants snapshot
     `QuantumTheory.LinearResponse.BoundedFreeSystem.hamiltonian #[`QuantumTheory.Observable]
   errors := appendErrors errors <| checkModuleDeclarationTypesDoNotUseConstants snapshot
-    #[`LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws] #[`HasDerivAt]
+    #[`LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws] #[`HasDerivAt]
   return errors
 
 def runChecks (snapshot : Snapshot) (checks : Array NamedCheck) : Array String := Id.run do

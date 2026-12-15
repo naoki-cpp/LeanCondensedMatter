@@ -1,7 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
 import LeanCondensedMatter.Models.RashbaExchange.Current
 import LeanCondensedMatter.QuantumTheory.SpinHalf
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
+import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Module

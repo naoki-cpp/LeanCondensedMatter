@@ -59,13 +59,13 @@ def Snapshot.declarationType? (snapshot : Snapshot) (declName : Name) : Option E
 
 private def boundedDimensionIndependentModules : Array Name := #[
   `LeanCondensedMatter.QuantumTheory.Postulates,
-  `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
+  `LeanCondensedMatter.QuantumTheory.Dynamics.Free,
   `LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation,
   `LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Ops,
   `LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.Spectral.Unitary,
-  `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion,
-  `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws,
-  `LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free,
+  `LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion,
+  `LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws,
+  `LeanCondensedMatter.QuantumTheory.Dynamics.Free,
   `LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation,
   `LeanCondensedMatter.QuantumTheory.DensityOperator.Basic,
   `LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal,

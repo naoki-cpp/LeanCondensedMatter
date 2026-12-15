@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
+import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
+import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator

@@ -173,6 +173,7 @@ the right may use the layer on the left:
 
 ```text
 DensityOperator → Entropy → Gibbs → LinearResponse → SecondQuantization.Common.Thermal
+DensityOperator → Dynamics → LinearResponse
 DensityOperator → POVM → Gibbs
 POVM → LinearResponse
 ```

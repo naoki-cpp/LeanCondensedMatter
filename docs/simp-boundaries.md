@@ -110,7 +110,7 @@ The remaining reviewed declarations are also Green:
 The following declaration families are deliberate API normalization boundaries:
 
 - `QuantumTheory.isPureDensity_pure`
-- all current simp rules in `LinearResponse/Dynamics/Free`
+- all current simp rules in `Dynamics/Free`
 - `LinearPMap.stoneEvolutionUnitaryGroup_apply`
 - `DensityOperator.normalizePositive_op`
 - all current simp rules in `LinearResponse/Frequency/AdiabaticSwitching`

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Unitary
+import LeanCondensedMatter.QuantumTheory.Dynamics.Unitary
 import LeanCondensedMatter.QuantumTheory.Postulates
 import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
 import Mathlib.Analysis.SpecialFunctions.Exponential

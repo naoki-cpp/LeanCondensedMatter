@@ -2,7 +2,7 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitc
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.LimitOrder
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Symmetry
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
+import LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.RepresentationTheory.Intertwining
 

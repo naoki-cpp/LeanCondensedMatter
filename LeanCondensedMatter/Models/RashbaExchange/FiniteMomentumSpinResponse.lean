@@ -4,7 +4,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Fi
 import LeanCondensedMatter.QuantumTheory.SpinfulModes
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 import LeanCondensedMatter.QuantumTheory.ConservationLaw
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
+import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 
 set_option linter.style.header false
 

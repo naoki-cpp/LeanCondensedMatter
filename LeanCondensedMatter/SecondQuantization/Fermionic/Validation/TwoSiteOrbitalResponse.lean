@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.OrbitalTransport.TwoSite
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
+import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel
 import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Tactic.NormNum

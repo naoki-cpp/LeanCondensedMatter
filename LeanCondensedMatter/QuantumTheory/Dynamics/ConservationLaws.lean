@@ -1,7 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Stationarity
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
+import LeanCondensedMatter.QuantumTheory.Dynamics.Free
+import LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity
+import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 
 set_option linter.style.header false
 

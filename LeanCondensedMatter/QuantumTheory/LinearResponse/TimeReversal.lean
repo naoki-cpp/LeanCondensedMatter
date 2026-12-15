@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
+import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary
 
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
