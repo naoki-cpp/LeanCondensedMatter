@@ -278,15 +278,21 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
       ∃ i : Fin n, x = Sum.inr i ∧ k ≤ i.val ∧ i.val < k + m := by
     obtain ⟨p, hp, he⟩ := List.mem_iff_getElem.mp hx
     have hp' : p < m ∧ p < n - k := by simpa [mid, l, Nat.lt_min] using hp
-    refine ⟨⟨k + p, by omega⟩, ?_, by omega, by omega⟩
-    simpa only [mid, l, List.getElem_take, List.getElem_drop, List.getElem_ofFn] using he.symm
+    refine ⟨⟨k + p, by omega⟩, ?_, ?_, ?_⟩
+    · simpa only [mid, l, List.getElem_take, List.getElem_drop, List.getElem_ofFn] using he.symm
+    · change k ≤ k + p
+      omega
+    · change k + p < k + m
+      exact Nat.add_lt_add_left hp'.1 k
   have hrest (x : ExternalInsertionTimedEvent 1 n) (hx : x ∈ rest) :
       ∃ i : Fin n, x = Sum.inr i ∧ k + m ≤ i.val := by
     have hx' : x ∈ l.drop (k + m) := by simpa [rest] using hx
     obtain ⟨p, hp, he⟩ := List.mem_iff_getElem.mp hx'
     have hp' : p < n - (k + m) := by simpa [l] using hp
-    refine ⟨⟨k + m + p, by omega⟩, ?_, by omega⟩
-    simpa only [l, List.getElem_drop, List.getElem_ofFn] using he.symm
+    refine ⟨⟨k + m + p, by omega⟩, ?_, ?_⟩
+    · simpa only [l, List.getElem_drop, List.getElem_ofFn] using he.symm
+    · change k + m ≤ k + m + p
+      omega
   have hrel (i j : Fin n) (hij : i.val < j.val) : R (Sum.inr i) (Sum.inr j) := by
     apply (externalInsertionTimedEventBeforeOrEqual_iff _ σ _ _).2
     exact Or.inl (hσ (Fin.lt_def.mpr hij))
@@ -313,7 +319,8 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
     rw [hsum]
     exact intervalIntegral.lt_orderedSimplexAboveCutCount_iff c σ hσ i
   have hl : l.Pairwise R := by
-    rw [l, List.pairwise_ofFn]
+    change (List.ofFn (fun i : Fin n => (Sum.inr i : ExternalInsertionTimedEvent 1 n))).Pairwise R
+    rw [List.pairwise_ofFn]
     intro i j hij
     exact hrel i j hij
   have htail : (mid ++ b :: rest).Pairwise R := by
@@ -368,7 +375,10 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
     List.nodup_ofFn_ofInjective (fun _ _ h => Sum.inr.inj h)
   have ha : a ∉ l := by simp [a, l, List.mem_ofFn]
   have hb : b ∉ l := by simp [b, l, List.mem_ofFn]
-  have hab' : a ≠ b := by decide
+  have hab' : a ≠ b := by
+    intro h
+    have h' : (0 : Fin 2) = 1 := Sum.inl.inj h
+    exact (by decide : (0 : Fin 2) ≠ 1) h'
   have hbaseN : (a :: b :: l).Nodup := by simp [hab', ha, hb, hln]
   have htargetN := hperm.nodup_iff.mpr hbaseN
   have hall (x : ExternalInsertionTimedEvent 1 n) : x ∈ target := by
