@@ -31285,6 +31285,8 @@
       "InternalSpace.pauliCombination_mul_pauliCombination",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "InternalSpace.trace_inPlanePauliOperator",
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandProjector_eq_dirac",
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.hamiltonian_eq_parabolic_add_dirac",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
@@ -31302,6 +31304,8 @@
       "InternalSpace.pauliCombination_mul_pauliCombination",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "InternalSpace.trace_inPlanePauliOperator",
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandProjector_eq_dirac",
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.hamiltonian_eq_parabolic_add_dirac",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
@@ -31310,7 +31314,7 @@
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
       "QuantumTheory.SpinHalf.spinMatrix_cartesianBasisVector"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -67771,6 +67775,288 @@
     "mathlibReplacementCandidateCount": 0
   },
   {
+    "terminal": true,
+    "statement": "∀ (s : QuantumTheory.Models.MassiveDirac.Onoda.Slice) (b : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.bandEnergy s.toRashba b px py =\n    QuantumTheory.Models.RashbaExchange.kineticEnergy s.toRashba px py +\n      QuantumTheory.Models.MassiveDirac.bandEnergy b s.velocity (-s.halfGap) (-py) px",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandEnergy_eq_parabolic_add_dirac",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
+    "externalAxioms": [],
+    "docString": "The scalar term shifts the two pure-Dirac energies by the same amount.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.Onoda.0.QuantumTheory.Models.MassiveDirac.Onoda.Slice.spinOrbitEnergy_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (s : QuantumTheory.Models.MassiveDirac.Onoda.Slice) (b : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.bandProjector s.toRashba b px py =\n    QuantumTheory.Models.MassiveDirac.bandProjector b s.velocity (-s.halfGap) (-py) px",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandProjector_eq_dirac",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
+    "externalAxioms": [],
+    "docString": "The eigenprojectors of the full quadratic model are those of the rotated cone.\nThe scalar term does not enter the spectral projector at any momentum.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "InternalSpace.pauliCombination_eq_components",
+      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.Onoda.0.QuantumTheory.Models.MassiveDirac.Onoda.Slice.spinOrbitEnergy_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (s : QuantumTheory.Models.MassiveDirac.Onoda.Slice) (fermiEnergy : ℝ),\n  (∃ px py,\n      QuantumTheory.Models.RashbaExchange.bandEnergy s.toRashba QuantumTheory.TwoBand.upper px py -\n          QuantumTheory.Models.RashbaExchange.lowerBandMinimum s.toRashba <\n        fermiEnergy) ↔\n    s.resonanceEnergy < fermiEnergy",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.Onoda.Slice.exists_upperBandEnergy_lt_iff",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
+    "externalAxioms": [],
+    "docString": "The upper band has a state strictly below the Fermi level exactly above E_res,\nwith energies measured from the lower-band bottom.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.RashbaExchange.isLeast_upperBandEnergy"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (s : QuantumTheory.Models.MassiveDirac.Onoda.Slice) (b : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature s.toRashba b px py =\n    QuantumTheory.Models.MassiveDirac.berryCurvature b s.velocity (-s.halfGap) (-py) px",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.Onoda.Slice.forceMatrixBerryCurvature_eq_dirac",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
+    "externalAxioms": [],
+    "docString": "The scalar identity velocity terms drop out of the interband force trace.\nThe rotation preserves the orientation; the mass to use is −Δ₀, not Δ₀.\nWith the paper's reversed band index this gives the sign of\n[Eq. (11)](https://arxiv.org/pdf/0712.0210#page=4).",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.energy_pos_of_mass_ne_zero",
+      "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.Onoda.0.QuantumTheory.Models.MassiveDirac.Onoda.Slice.spinOrbitEnergy_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (s : QuantumTheory.Models.MassiveDirac.Onoda.Slice) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.hamiltonian s.toRashba px py =\n    ↑((px ^ 2 + py ^ 2) / (2 * s.effectiveMass)) • 1 +\n      QuantumTheory.Models.MassiveDirac.hamiltonian s.velocity (-s.halfGap) (-py) px",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.Onoda.Slice.hamiltonian_eq_parabolic_add_dirac",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
+    "externalAxioms": [],
+    "docString": "The clean paper Hamiltonian is the scalar parabolic term plus the existing Dirac\nmatrix. The in-plane Pauli coefficients rotate by +π/2, giving\nv (pₓ σᵧ − pᵧ σₓ) with no change of momentum orientation.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "InternalSpace.pauliCombination_eq_components"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (s : QuantumTheory.Models.MassiveDirac.Onoda.Slice),\n  QuantumTheory.Models.RashbaExchange.bandEnergy s.toRashba QuantumTheory.TwoBand.lower 0 0 -\n      QuantumTheory.Models.RashbaExchange.lowerBandMinimum s.toRashba =\n    s.resonanceEnergy - 2 * s.halfGap",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.Onoda.Slice.lowerBandEnergy_zero_sub_minimum",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
+    "externalAxioms": [],
+    "docString": "With the lower-band bottom as energy zero, the lower energy at the avoided crossing\nis E_res − 2Δ₀, the lower endpoint of the paper's resonance window.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_zero_zero"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (s : QuantumTheory.Models.MassiveDirac.Onoda.Slice),\n  s.resonanceEnergy =\n    have L := s.effectiveMass * s.velocity ^ 2;\n    if L ≤ s.halfGap then 2 * s.halfGap else (L + s.halfGap) ^ 2 / (2 * L)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.Onoda.Slice.resonanceEnergy_eq",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
+    "externalAxioms": [],
+    "docString": "The two exact resonance energies depend on whether the lower minimum is at the\ncrossing momentum or at finite radius. The equality case uses the first branch.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
     "terminal": false,
     "statement": "∀ (v m px py : ℝ), |m| ≤ QuantumTheory.Models.MassiveDirac.energy v m px py",
     "standardAxioms": [
@@ -71011,6 +71297,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.forceMatrixBerryCurvature_eq_dirac",
       "QuantumTheory.Models.MassiveDirac.continuous_radialEnergyDerivative",
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le",
       "QuantumTheory.Models.MassiveDirac.radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv",
@@ -71024,6 +71311,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.forceMatrixBerryCurvature_eq_dirac",
       "QuantumTheory.Models.MassiveDirac.continuous_radialEnergyDerivative",
       "QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le",
       "QuantumTheory.Models.MassiveDirac.radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv",
@@ -71031,7 +71319,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit.0.QuantumTheory.Models.MassiveDirac.stronglyMeasurable_radialInterbandPoleIntegrand",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialCleanLimit.0.QuantumTheory.Models.MassiveDirac.tendsto_radialInterbandBastinPairDensity"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -78875,6 +79163,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandProjector_eq_dirac",
       "QuantumTheory.Models.MassiveDirac.bandProjector_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_isHermitian",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
@@ -78886,12 +79175,13 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandProjector_eq_dirac",
       "QuantumTheory.Models.MassiveDirac.bandProjector_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_isHermitian",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -89419,6 +89709,47 @@
   },
   {
     "terminal": true,
+    "statement": "∀ (p : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (b : QuantumTheory.TwoBand) (px py μ : ℝ),\n  QuantumTheory.Models.RashbaExchange.bandEnergy p b px py = μ ↔\n    (μ - QuantumTheory.Models.RashbaExchange.kineticEnergy p px py) ^ 2 =\n        QuantumTheory.Models.RashbaExchange.spinOrbitEnergySq p px py ∧\n      0 ≤ b.bandSign * (μ - QuantumTheory.Models.RashbaExchange.kineticEnergy p px py)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.bandEnergy_eq_iff",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
+    "externalAxioms": [],
+    "docString": "The Fermi contour is a quadratic equation in p² with a band sign condition.\nSquaring the band equation without the sign condition would include roots from the\nopposite band. The scalar energy and band splitting must use the same momentum.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq",
+      "QuantumTheory.TwoBand.bandSign_sq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
     "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.HamiltonianParameters) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy params px py ≠ 0 →\n    Function.Injective fun band => QuantumTheory.Models.RashbaExchange.bandEnergy params band px py",
     "standardAxioms": [
       "Classical.choice",
@@ -90443,9 +90774,9 @@
       "propext"
     ],
     "soleCompiledConsumerPrivate": false,
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "retainedNeedsReview": true,
+    "retainedNeedsReview": false,
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
@@ -90455,6 +90786,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.forceMatrixBerryCurvature_eq_dirac",
       "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
     ],
     "dependencies": [
@@ -90468,9 +90800,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.forceMatrixBerryCurvature_eq_dirac",
       "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -90747,6 +91080,94 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": true,
+    "statement": "∀ (p : QuantumTheory.Models.RashbaExchange.HamiltonianParameters),\n  0 < p.effectiveMass →\n    IsLeast (Set.range fun xy => QuantumTheory.Models.RashbaExchange.bandEnergy p QuantumTheory.TwoBand.lower xy.1 xy.2)\n      (QuantumTheory.Models.RashbaExchange.lowerBandMinimum p)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
+    "externalAxioms": [],
+    "docString": "The minimum is attained: at zero momentum if m α_R² ≤ |Δ|, otherwise at a radius\nwhere the spin-orbit energy equals m α_R². This uses the full continuum plane.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq",
+      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_zero_zero",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion.0.QuantumTheory.Models.RashbaExchange.kineticEnergy_nonneg",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion.0.QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (p : QuantumTheory.Models.RashbaExchange.HamiltonianParameters),\n  0 < p.effectiveMass →\n    IsLeast (Set.range fun xy => QuantumTheory.Models.RashbaExchange.bandEnergy p QuantumTheory.TwoBand.upper xy.1 xy.2)\n      |p.exchangeSplitting|",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.isLeast_upperBandEnergy",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
+    "externalAxioms": [],
+    "docString": "For positive effective mass the upper band attains its minimum at zero momentum.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.exists_upperBandEnergy_lt_iff"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_zero_zero",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion.0.QuantumTheory.Models.RashbaExchange.kineticEnergy_nonneg"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.exists_upperBandEnergy_lt_iff"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -91231,17 +91652,69 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "QuantumTheory.Models.RashbaExchange.bandEnergy_eq_iff",
       "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents",
-      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
+      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion.0.QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.bandEnergy_eq_iff",
       "QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents",
-      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector"
+      "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy",
+      "_private.LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion.0.QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq_eq"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (p : QuantumTheory.Models.RashbaExchange.HamiltonianParameters),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy p 0 0 = |p.exchangeSplitting|",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_zero_zero",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
+    "externalAxioms": [],
+    "docString": "At the origin the magnitude of the Pauli field is the absolute exchange coefficient.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.lowerBandEnergy_zero_sub_minimum",
+      "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy",
+      "QuantumTheory.Models.RashbaExchange.isLeast_upperBandEnergy"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.lowerBandEnergy_zero_sub_minimum",
+      "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy",
+      "QuantumTheory.Models.RashbaExchange.isLeast_upperBandEnergy"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -106011,6 +106484,7 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.RashbaExchange.bandEnergy_eq_iff",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
@@ -106025,13 +106499,14 @@
       "QuantumTheory.Models.MassiveDirac.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.QWZ.hamiltonian_mul_bandProjector",
+      "QuantumTheory.Models.RashbaExchange.bandEnergy_eq_iff",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector",
       "QuantumTheory.Models.Weyl.Node.berryCurvature_eq",
       "QuantumTheory.Models.Weyl.Node.hamiltonian_mul_bandProjector",
       "QuantumTheory.TwoBand.quadraticProjector_completeOrthogonalIdempotents"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -175329,6 +175804,52 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (s : QuantumTheory.Models.MassiveDirac.Onoda.Slice) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.spinOrbitEnergy s.toRashba px py =\n    QuantumTheory.Models.MassiveDirac.energy s.velocity (-s.halfGap) (-py) px",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Model.Onoda.0.QuantumTheory.Models.MassiveDirac.Onoda.Slice.spinOrbitEnergy_eq",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Onoda",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandEnergy_eq_parabolic_add_dirac",
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandProjector_eq_dirac",
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.forceMatrixBerryCurvature_eq_dirac"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandEnergy_eq_parabolic_add_dirac",
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.bandProjector_eq_dirac",
+      "QuantumTheory.Models.MassiveDirac.Onoda.Slice.forceMatrixBerryCurvature_eq_dirac"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
     "statement": "∀ (band : QuantumTheory.TwoBand) (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0 →\n    Module.End.HasEigenvalue ↑(QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py)\n      ↑(QuantumTheory.Models.MassiveDirac.bandEnergy band v m px py)",
     "standardAxioms": [
       "Classical.choice",
@@ -176752,6 +177273,94 @@
       "QuantumTheory.Models.QWZ.zero_mem_spectrum_iff"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (p : QuantumTheory.Models.RashbaExchange.HamiltonianParameters),\n  0 < p.effectiveMass → ∀ (px py : ℝ), 0 ≤ QuantumTheory.Models.RashbaExchange.kineticEnergy p px py",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion.0.QuantumTheory.Models.RashbaExchange.kineticEnergy_nonneg",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy",
+      "QuantumTheory.Models.RashbaExchange.isLeast_upperBandEnergy"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy",
+      "QuantumTheory.Models.RashbaExchange.isLeast_upperBandEnergy"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (p : QuantumTheory.Models.RashbaExchange.HamiltonianParameters),\n  0 < p.effectiveMass →\n    ∀ (px py : ℝ),\n      QuantumTheory.Models.RashbaExchange.spinOrbitEnergy p px py ^ 2 =\n        2 * (p.effectiveMass * p.rashbaVelocity ^ 2) * QuantumTheory.Models.RashbaExchange.kineticEnergy p px py +\n          |p.exchangeSplitting| ^ 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion.0.QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq_eq",
+    "module": "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.RashbaExchange.spinOrbitEnergy_sq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.RashbaExchange.isLeast_lowerBandEnergy"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
