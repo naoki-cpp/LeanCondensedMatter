@@ -1,3 +1,5 @@
+import { loadRoadmap, resolveReferences } from "./roadmap-links.js";
+import { catalogData } from "./catalog-data.js";
 import { mathJaxReady } from "./lean-math.js";
 import { loadSection } from "./roadmap-source.js";
 const repository = "https://github.com/naoki-cpp/LeanCondensedMatter/";
@@ -79,7 +81,7 @@ function selector(label, options) {
   return select;
 }
 
-export function renderRoadmap(section, { tracks, statuses, targets }) {
+export function renderRoadmap(section, { tracks, statuses, targets, references = {} }) {
   const filters = element("div");
   filters.className = "roadmap-filters";
   const track = selector("All tracks", Object.entries(tracks).map(([key, item]) => [key, key + " · " + item.name]));
@@ -92,7 +94,7 @@ export function renderRoadmap(section, { tracks, statuses, targets }) {
   count.setAttribute("role", "status");
   const search = element("input");
   search.type = "search";
-  search.placeholder = "Search research targets…";
+  search.placeholder = "Search by ID, topic, module or declaration…";
   search.setAttribute("aria-label", "Search research targets");
   filters.append(search, track, status, area, count);
   search.addEventListener("input", () => update());
@@ -104,7 +106,9 @@ export function renderRoadmap(section, { tracks, statuses, targets }) {
   function update(expanded = false) {
     const query = (search.value ?? "").trim().toLowerCase();
     const matches = filterTargets(targets, { area: area.value, track: track.value, status: status.value }).filter(target =>
-      [target.title, ...target.milestones.map(step => step.scope ?? "")].join(" ").toLowerCase().includes(query));
+      [target.id, target.title, target.details.label, target.details.path, ...target.areas,
+        ...target.tracks.map(key => tracks[key].name), ...target.milestones.flatMap(step => [step.status, step.scope]),
+        ...(references[target.id] ?? [])].join(" ").toLowerCase().includes(query));
     count.textContent = matches.length + (matches.length === 1 ? " target" : " targets");
     description.textContent = [track.value && tracks[track.value].scope,
       status.value && statuses[status.value]].filter(Boolean).join(" · ");
@@ -146,14 +150,42 @@ export function roadmapSection() {
   const section = element("section");
   section.className = "roadmap-targets";
   section.append(element("p", "Loading research targets…"));
-  fetch(new URL("./roadmap.json", import.meta.url), { cache: "no-cache" })
-    .then(response => {
-      if (!response.ok) throw new Error("Roadmap unavailable");
-      return response.json();
-    })
-    .then(data => mountRoadmap(section, data))
+  loadRoadmap().then(data => mountRoadmap(section, data))
     .catch(() => section.replaceChildren(sourceLink({ path: "docs/roadmap.md", label: "Read the roadmap on GitHub" })));
   return section;
+}
+
+let catalog;
+function showReferences(container, tokens) {
+  if (!tokens?.length) return;
+  const summary = element("summary", "Explore references from these notes");
+  container.append(summary);
+  container.hidden = false;
+  container.addEventListener("toggle", async () => {
+    if (!container.open || container.childElementCount > 1) return;
+    const content = element("div", "Finding declarations…");
+    container.append(content);
+    try {
+      catalog ??= catalogData.load();
+      const { declarations, regions } = resolveReferences(await catalog, { notes: tokens }).byTarget.get("notes");
+      if (!container.isConnected) return;
+      content.replaceChildren();
+      function link(text, params) {
+        const anchor = element("a", text);
+        anchor.href = "?" + new URLSearchParams(params);
+        content.append(anchor);
+      }
+      if (regions.size) content.append(element("h4", "Modules"));
+      for (const browse of regions) link(browse, { browse });
+      if (declarations.size) content.append(element("h4", "Declarations"));
+      for (const entry of declarations) link(entry.name, { browse: entry.module, declaration: entry.name });
+      if (!content.childElementCount) content.textContent = "No matching references in the current catalog.";
+    } catch {
+      catalog = null;
+      content.textContent = "Catalog unavailable. Close and reopen to retry.";
+      container.addEventListener("toggle", () => content.remove(), { once: true });
+    }
+  });
 }
 
 function mountRoadmap(section, data) {
@@ -193,6 +225,11 @@ function mountRoadmap(section, data) {
       const notes = element("article");
       detail.append(element("small", [id, ...target.tracks.map(key => data.tracks[key].name)].join(" · ")),
         milestones(target), notes);
+      const links = element("details");
+      links.className = "roadmap-references";
+      links.hidden = true;
+      detail.insertBefore(links, notes);
+      showReferences(links, data.references[target.id]);
       readNotes(notes, target);
     }
     title.focus({ preventScroll: true });

@@ -42,6 +42,20 @@ theorem scalarImpurityTMatrix_fixedPoint
   rw [← smul_mul_assoc, ← one_sub_mul, scalarImpurityTMatrix, mul_smul_comm,
     hinvertible.mul_val_inv]
 
+/-- T-matrix difference at two Green loops. For real strength and conjugate retarded/advanced
+loops this gives the optical theorem of Špička, Lipavský and Morawetz,
+arXiv:cond-mat/9803076, Eq. (41) and the text after (59), before division by `2i`.
+The ordered difference itself needs neither conjugacy nor commuting loops. -/
+theorem scalarImpurityTMatrix_sub
+    (strength : ℂ) (G₁ G₂ : R)
+    (h₁ : IsUnit (1 - strength • G₁)) (h₂ : IsUnit (1 - strength • G₂)) :
+    scalarImpurityTMatrix strength G₁ h₁ - scalarImpurityTMatrix strength G₂ h₂ =
+      scalarImpurityTMatrix strength G₁ h₁ * (G₁ - G₂) * scalarImpurityTMatrix strength G₂ h₂ := by
+  unfold scalarImpurityTMatrix
+  rw [← Ring.inverse_of_isUnit h₁, ← Ring.inverse_of_isUnit h₂, ← smul_sub,
+    Ring.inverse_sub_inverse (iff_of_true h₁ h₂), sub_sub_sub_cancel_left, ← smul_sub]
+  simp only [smul_mul_assoc, mul_smul_comm]
+
 /-- Density-linear approximation `Σ_T = n_imp T` (Onoda–Sugimoto–Nagaosa,
 arXiv:cond-mat/0605580, Eqs. (12)–(13)). The subscript 0 there means zero electric
 field, not zero disorder. The loop is supplied, not solved from their Dyson equation (5). -/

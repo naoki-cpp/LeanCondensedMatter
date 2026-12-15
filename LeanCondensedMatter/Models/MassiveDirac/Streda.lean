@@ -8,7 +8,6 @@ import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalZer
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.HallZeroBroadeningProvenance
-import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.Trace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent

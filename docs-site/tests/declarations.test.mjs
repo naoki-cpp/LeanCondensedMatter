@@ -28,8 +28,9 @@ class Element {
     this.textContent = "";
     this.style = {};
     this.dataset = {};
-    this.classList = { add() {} };
+    this.classList = { add() {}, toggle() {} };
   }
+  focus() {}
   getContext() { return null; }
   append(...children) { this.children.push(...children); }
   prepend(...children) { this.children.unshift(...children); }
@@ -91,13 +92,19 @@ test("MixedOrderData overview counts and opens both definitions", async () => {
   region.click();
   assert.equal(overview.find("canvas").length, 1);
   const canvas = overview.find("canvas")[0];
-  const hover = overview.find("div").find((item) => item.className === "research-map-hover");
+  const hover = overview.find("button").find((item) => item.className === "research-map-hover");
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 960, height: 670 });
   canvas.pointermove({ clientX: 480, clientY: 335, pointerType: "mouse", pointerId: 1 });
   assert.equal(hover.hidden, false);
-  assert.equal(hover.text(), names[0]);
-  canvas.pointerleave();
+  assert.ok(hover.text().includes("def · " + names[0]));
+  overview.find("div").find(item => item.className?.includes("research-map-stage")).pointerleave({ pointerType: "mouse" });
   assert.equal(hover.hidden, true);
+  canvas.keydown({ key: "]", preventDefault() {} });
+  assert.ok(hover.text().includes(names[0]));
+  canvas.keydown({ key: "]", preventDefault() {} });
+  assert.ok(hover.text().includes(names[1]));
+  canvas.keydown({ key: "Enter", preventDefault() {} });
+  assert.equal(overview.find("select")[0].value, names[1]);
   const picker = overview.find("select")[0];
   picker.value = names[0];
   picker.change();
@@ -108,13 +115,13 @@ test("MixedOrderData overview counts and opens both definitions", async () => {
   picker.change();
   assert.match(overview.text(), /Used by \(1\)/);
   overview.find("button").find((item) => item.text() === names[0]).click();
-  assert.equal(overview.find("h3").find((item) => item.className === "research-map-detail-title").text(), names[0]);
+  assert.equal(overview.find("h3").find((item) => item.className === "research-map-detail-title").title, names[0]);
   assert.match(overview.text(), /Definitions 2/);
   assert.match(overview.text(), /Theorems 0/);
   assert.match(overview.text(), /Total 2/);
   overview.replaceChildren(...(await explorer.prepare("LeanCondensedMatter", names[1]))().nodes);
   assert.equal(overview.find("select")[0].value, names[1]);
-  assert.equal(overview.find("h3").find((item) => item.className === "research-map-detail-title").text(), names[1]);
+  assert.equal(overview.find("h3").find((item) => item.className === "research-map-detail-title").title, names[1]);
 });
 
 test("map filters points and picker while preserving the total dependency count", async () => {
@@ -138,6 +145,13 @@ test("map filters points and picker while preserving the total dependency count"
   picker.value = "result";
   picker.change();
   assert.match(overview.text(), /Depends on \(2 total, 0 on map\)/);
+  overview.replaceChildren(...(await explorer.prepare("Example"))().nodes);
+  assert.ok(overview.find("div").some(node => node.className?.includes("research-map-stage") && node.hidden));
+  assert.equal(overview.find("select")[0].value, "result");
+  const empty = createModuleOverview({ catalog, modules: ["LeanCondensedMatter.Empty"] });
+  overview.replaceChildren(...(await empty.prepare("Empty"))().nodes);
+  assert.match(overview.text(), /No visible declarations/);
+  assert.ok(overview.find("div").some(node => node.className?.includes("research-map-stage") && node.hidden));
   generated = true;
   overview.replaceChildren(...(await explorer.prepare("LeanCondensedMatter"))().nodes);
   picker = overview.find("select")[0];
@@ -159,6 +173,13 @@ test("roadmap renders progress scopes, expands results and refreshes filters", (
   assert.equal(section.find("li").length, 5);
   section.find("button")[0].click();
   assert.equal(section.find("li").length, 6);
+  const search = section.find("input")[0];
+  search.value = "r4";
+  search.input();
+  assert.equal(section.find("li").length, 1);
+  assert.match(section.text(), /Goal 4/);
+  search.value = "";
+  search.input();
   const [track, status] = section.find("select");
   status.value = "proved";
   status.change();

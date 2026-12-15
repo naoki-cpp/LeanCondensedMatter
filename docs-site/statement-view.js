@@ -46,13 +46,13 @@ export function renderStatement(container, entry) {
       container.append(leanDetails("Underlying typeclass assumptions", setting.evidence.map((binder) => binder.typeText).join("\n")));
     }
   }
-  if (model.variables.length) {
-    section("Variables");
-    for (const variable of model.variables) row(variable);
-  }
   if (model.assumptions.length) {
     section("Assumptions");
     for (const assumption of model.assumptions) row(assumption, { named: assumption.role !== "instance" });
+  }
+  if (model.variables.length) {
+    section("Variables");
+    for (const variable of model.variables) row(variable);
   }
   if (!hasConclusion) result("Result type");
   if (model.fields.length) {

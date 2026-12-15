@@ -16,6 +16,11 @@ test("home and explorer have separate URLs and deep links keep working", () => {
     page: "overview", browse: "LeanCondensedMatter", depth: 2, direction: "both", module: "*",
   });
   assert.equal(path, "/project/?view=explorer");
+  const selection = writeExplorerLocation(url(path).href, {
+    page: "overview", browse: "LeanCondensedMatter", depth: 2, direction: "both", module: "*",
+  }, "Example.result");
+  assert.equal(url(selection.path).searchParams.get("declaration"), "Example.result");
+  assert.equal(url(selection.path).searchParams.get("view"), "explorer");
 });
 
 test("mixed progress counts milestones once even when a target spans tracks", () => {

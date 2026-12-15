@@ -167,33 +167,21 @@ theorem mem_completedNumberOperatorDomain_iff_create_mem_completedAnnihilateDoma
       Common.mem_completedDiagonalDomain_add_const
         (fun n : Occupation Mode => (n i : ℂ) + 1) (-1) hplus
 
-private noncomputable def completedAnnihilateIntoCreateDomain (i : Mode) :
-    completedNumberOperatorDomain i →ₗ[ℂ] (completedCreate i).domain :=
-  LinearMap.codRestrict
-    (completedCreate i).domain
-    ((completedAnnihilate i).toFun.comp
-      (Submodule.inclusion (completedNumberOperatorDomain_le_completedAnnihilateDomain i)))
-    (fun ψ =>
-      completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i ψ)
-
-private noncomputable def completedCreateIntoAnnihilateDomain (i : Mode) :
-    completedNumberOperatorDomain i →ₗ[ℂ] (completedAnnihilate i).domain :=
-  LinearMap.codRestrict
-    (completedAnnihilate i).domain
-    ((completedCreate i).toFun.comp
-      (Submodule.inclusion (completedNumberOperatorDomain_le_completedCreateDomain i)))
-    (fun ψ =>
-      completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i ψ)
-
 /-- The product `aᵢ† aᵢ` as an honest linear map on `Dom(Nᵢ)`. -/
 noncomputable def completedCreateAfterAnnihilate (i : Mode) :
     completedNumberOperatorDomain i →ₗ[ℂ] CompletedFockSpace Mode :=
-  (completedCreate i).toFun.comp (completedAnnihilateIntoCreateDomain i)
+  (completedCreate i).toFun.comp <| LinearMap.codRestrict _
+    ((completedAnnihilate i).toFun.comp
+      (Submodule.inclusion (completedNumberOperatorDomain_le_completedAnnihilateDomain i)))
+    (completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain i)
 
 /-- The product `aᵢ aᵢ†` as an honest linear map on `Dom(Nᵢ)`. -/
 noncomputable def completedAnnihilateAfterCreate (i : Mode) :
     completedNumberOperatorDomain i →ₗ[ℂ] CompletedFockSpace Mode :=
-  (completedAnnihilate i).toFun.comp (completedCreateIntoAnnihilateDomain i)
+  (completedAnnihilate i).toFun.comp <| LinearMap.codRestrict _
+    ((completedCreate i).toFun.comp
+      (Submodule.inclusion (completedNumberOperatorDomain_le_completedCreateDomain i)))
+    (completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i)
 
 /-- On its product domain, `aᵢ† aᵢ = Nᵢ`. -/
 theorem completedCreateAfterAnnihilate_eq_numberOperator (i : Mode) :
@@ -216,12 +204,10 @@ theorem completedAnnihilateAfterCreate_eq_id_add_numberOperator (i : Mode) :
   intro ψ
   apply lp.ext
   funext n
-  change completedAnnihilate i
-      ⟨completedCreate i
-        ⟨(ψ : CompletedFockSpace Mode), completedNumberOperatorDomain_le_completedCreateDomain i ψ.2⟩,
-        completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i ψ⟩ n =
-    (ψ : CompletedFockSpace Mode) n + (n i : ℂ) * (ψ : CompletedFockSpace Mode) n
-  rw [annihilate_create_apply, add_mul, one_mul, add_comm]
+  exact (annihilate_create_apply i ψ
+    (completedNumberOperatorDomain_le_completedCreateDomain i ψ.2)
+    (completedCreate_mem_completedAnnihilateDomain_of_mem_completedNumberOperatorDomain i ψ) n).trans
+    (by rw [add_mul, one_mul, add_comm]; rfl)
 
 /-- Equal-mode completed bosonic CCR on the explicit common product domain `Dom(Nᵢ)`. -/
 theorem completedComm_annihilate_create_self (i : Mode) :

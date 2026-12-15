@@ -31,12 +31,6 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
     pairing.crossingCount =
       pairing.eraseZeroPair.crossingCount + pairing.crossingsWithFirstPair := by
   classical
-  have hsplit (f : Fin (2 * (n + 1)) × Fin (2 * (n + 1)) → ℕ) :
-      (∑ p ∈ pairing.pairs, f p) =
-        f pairing.firstPair + ∑ p ∈ pairing.eraseZeroPair.pairs,
-          f (pairing.eraseZeroPairEmbedding p) := by
-    rw [← Finset.sum_erase_add pairing.pairs f pairing.firstPair_mem_pairs,
-      pairing.pairs_erase_firstPair_eq_map, Finset.sum_map, add_comm]
   have hnot (p : Fin (2 * (n + 1)) × Fin (2 * (n + 1))) :
       ¬ OrientedCrosses p pairing.firstPair := by
     rintro ⟨h, -, -⟩
@@ -50,10 +44,11 @@ theorem Pairing.crossingCount_eraseZeroPair {n : ℕ} (pairing : Pairing (n + 1)
       (fun p q => if OrientedCrosses p q then (1 : ℕ) else 0),
     Finset.sum_product' pairing.eraseZeroPair.pairs pairing.eraseZeroPair.pairs
       (fun p q => if OrientedCrosses p q then (1 : ℕ) else 0),
-    hsplit (fun p => ∑ q ∈ pairing.pairs, if OrientedCrosses p q then 1 else 0), Nat.add_comm]
+    pairing.sum_pairs_eq_firstPair_add
+      (fun p => ∑ q ∈ pairing.pairs, if OrientedCrosses p q then 1 else 0), Nat.add_comm]
   congr 1
   refine Finset.sum_congr rfl fun p _ => ?_
-  rw [hsplit (fun q => if OrientedCrosses (pairing.eraseZeroPairEmbedding p) q then 1 else 0),
+  rw [pairing.sum_pairs_eq_firstPair_add,
     ite_eq_right (hnot _), zero_add]
   refine Finset.sum_congr rfl fun q _ => ?_
   exact if_congr (orientedCrosses_map_iff
@@ -128,14 +123,11 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
   induction n with
   | zero =>
     intro C _
-    have p0 : Pairing 0 :=
-      PairingOn.ofPartner (Equiv.refl (Fin 0)) ⟨fun i => i.elim0, fun i => i.elim0⟩
-    have hUniq : ∀ pairing : Pairing 0, pairing = p0 := fun pairing =>
-      PairingOn.ext (Equiv.ext fun i => i.elim0)
-    have hpairs0 : p0.pairs = (∅ : Finset (Fin 0 × Fin 0)) := by simp [PairingOn.pairs]
-    have hcc0 : p0.crossingCount = 0 := by simp [PairingOn.crossingCount, hpairs0]
-    rw [moment_zero, Fintype.sum_eq_single p0 (fun pairing hne => absurd (hUniq pairing) hne)]
-    simp [hpairs0, hcc0]
+    letI : Unique (Pairing 0) := {
+      default := PairingOn.ofPartner (Equiv.refl (Fin 0)) ⟨fun i => i.elim0, fun i => i.elim0⟩
+      uniq := fun _ => PairingOn.ext (Equiv.ext fun i => i.elim0) }
+    rw [moment_zero, Fintype.sum_unique]
+    simp [PairingOn.crossingCount, PairingOn.pairs]
   | succ m ih =>
     intro C hAdm
     rw [moment_succ m C hAdm]
@@ -162,15 +154,8 @@ theorem moment_eq_pairing_sum_of_first_pair_recursion {α R : Type*} [CommSemiri
         (j.succAbove pr).succ := by
       intro pr
       rw [Pairing.eraseZeroOrderIso, deletedPositionsOrderIso_apply, hpred]
-    have hprod : ∏ pr ∈ P.pairs, pairValue (C pr.1) (C pr.2) =
-        pairValue (C 0) (C j.succ) *
-          ∏ pr ∈ Q.pairs, pairValue (C (j.succAbove pr.1).succ) (C (j.succAbove pr.2).succ) := by
-      rw [P.prod_pairs_eq_firstPair_mul]
-      congr 1
-      rw [hPe]
-      refine Finset.prod_congr rfl fun pr _ => ?_
-      rw [heraseiso pr.1, heraseiso pr.2]
-    rw [hweight, hprod]
-    ring
+    rw [hweight, P.prod_pairs_eq_firstPair_mul, hPe]
+    simp only [heraseiso, Pairing.firstPair, hP0]
+    exact mul_mul_mul_comm _ _ _ _
 
 end Combinatorics

@@ -139,6 +139,8 @@ noncomputable def Pairing.equivSigma (n : ℕ) :
 
 /-- A product over `pairing.pairs` splits into the `firstPair` factor times a product over the
 smaller pairing's own pairs. -/
+@[to_additive /-- A sum over normalized pairs splits into the first summand
+and the sum over the remaining pairs in their inherited order. -/]
 theorem Pairing.prod_pairs_eq_firstPair_mul {n : ℕ} {M : Type*} [CommMonoid M]
     (pairing : Pairing (n + 1)) (f : Fin (2 * (n + 1)) × Fin (2 * (n + 1)) → M) :
     ∏ pr ∈ pairing.pairs, f pr =

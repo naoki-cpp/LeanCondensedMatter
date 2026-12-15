@@ -763,6 +763,22 @@ theorem regularizedBornTransitionRate_nonneg
   exact mul_nonneg (mul_nonneg (by positivity) (Lorentzian.spectralKernel_nonneg _ _ hη))
     (Finset.sum_nonneg fun ω _ => mul_nonneg (ensemble.probability_nonneg ω) (sq_nonneg _))
 
+/-- At positive width the support of the Born kernel is determined by impurity
+matrix elements on configurations of positive probability, not energy matching.
+Compare the diagonal part of Culcer, Sekine and MacDonald, arXiv:1612.06865,
+Eq. (27): their on-shell delta is replaced here by a strictly positive Lorentzian. -/
+theorem regularizedBornTransitionRate_pos_iff
+    {ι : Type*} [Fintype ι] (hbar η : ℝ) (hhbar : 0 < hbar) (hη : 0 < η)
+    (b : OrthonormalBasis ι ℂ H) (energy : ι → ℝ) (m n : ι) :
+    0 < ensemble.regularizedBornTransitionRate hbar η b energy m n ↔
+      ∃ ω, 0 < ensemble.probability ω ∧
+        inner ℂ (b m) ((ensemble.impurityPotential ω).1 (b n)) ≠ 0 := by
+  unfold regularizedBornTransitionRate regularizedBornRate Lorentzian.spectralKernel
+  rw [mul_pos_iff_of_pos_left (by positivity), Finset.sum_pos_iff_of_nonneg
+    (fun ω _ => mul_nonneg (ensemble.probability_nonneg ω) (sq_nonneg _))]
+  simp only [Finset.mem_univ, true_and, mul_pos_iff, not_lt_of_ge
+    (sq_nonneg (_ : ℝ)), and_false, or_false, sq_pos_iff, norm_ne_zero_iff]
+
 /-- Self-adjoint impurity potentials and even Lorentzian detuning give
 symmetric transition rates, including degenerate energies. -/
 theorem regularizedBornTransitionRate_symm

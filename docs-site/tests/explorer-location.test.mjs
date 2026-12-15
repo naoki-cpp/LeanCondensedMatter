@@ -21,7 +21,7 @@ test("dependency graph history preserves the module and map selection across res
   const back = writeExplorerLocation(origin + entry.path, {
     page: "overview", browse: restored.returnBrowse, direction: restored.direction, depth: restored.depth, module: "*",
   }, "Example.result");
-  const overview = readExplorerLocation(new URL(back.path, origin), back.navigation, catalog);
+  const overview = readExplorerLocation(new URL(back.path, origin), null, catalog);
   assert.equal(overview.browse, "Example");
   assert.equal(overview.mapSelection, "Example.result");
 });
