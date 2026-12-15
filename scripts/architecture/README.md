@@ -17,10 +17,10 @@ files / direct imports / DAGs / reachability             ↓
                                                / sorryAx audit / lake lint
 ```
 
-Ordinary Lean library changes normally exercise both branches. Source-audit-only tooling does not
-force a library build, while advisory theorem-catalog tooling remains outside the pull-request gate.
-On `main`, advisory-tooling changes may request a build cache so the separate Lean Insights workflow
-can run against the merged commit.
+Lean library changes exercise both branches. Source-only tooling does not force a build.
+Changes to the catalog collector, module exporter or shared import parser trigger a build and
+catalog validation. Audit findings remain advisory. On `main`, a successful build lets Lean
+Insights refresh the published graphs.
 
 Run the source audit with:
 
