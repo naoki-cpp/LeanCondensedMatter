@@ -30,16 +30,18 @@ For a diagonal state in a finite energy eigenbasis:
   conductivity, which still involves division by `V(iω − η)`.
 
 **Static Středa representation.** [Integration by parts](../../LeanCondensedMatter/Transport/Streda/Integration.lean)
-gives conventional I and II. [`TracedStredaAnalyticData`](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean)
-requires a finite-dimensional self-adjoint Hamiltonian, positive broadening, an
-occupation continuous on the window and differentiable inside with integrable
-derivative, and cancellation of the two weighted endpoints for the current pair.
-The [permutation decomposition](../../LeanCondensedMatter/Transport/Streda/PermutationDecomposition.lean)
-exchanges the two operators. The symmetric part uses the boundary condition in
-both orders. The antisymmetric part generally differs from conventional II and
-allows any integrable occupation, even a step.
+gives `[f P]ₐᵇ + I + II`, with `P` the conventional I primitive.
+[`TracedStredaKernelFacts`](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean)
+requires a finite-dimensional self-adjoint Hamiltonian, positive broadening and
+a continuous occupation with an integrable derivative on the interior.
+The [symmetric projection](../../LeanCondensedMatter/Transport/Streda/PermutationDecomposition.lean)
+retains the **average** cutoff term under vertex exchange; the two terms may
+cancel without vanishing separately. The antisymmetric projection generally
+differs from II and allows any integrable occupation. A strict Fermi step
+inside the window gives `P(μ) − P(a) + ∫[a,μ] II` by cutting at `μ`, without
+differentiating the jump.
 
-`RegularizedStredaRepresentation.response_eq_energyIntegral` is an **input**.
+Identifying a response with the static energy integral requires a separate argument.
 For a [channel](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean) with
 zero vertices and identity observable variation, the response is one but the integral is zero.
 Matching the two requires a physical source and contact; the switching rate is

@@ -150,14 +150,15 @@ At fixed positive spectral broadening the separate finite-dimensional
 on a finite energy window reads
 
 ```text
-Bastin = −∫ f′ RA + ∫ f′ (RR + AA)/2 + ∫ f II.
+P = RA − (RR + AA)/2
+Bastin = [f P]ₐᵇ − ∫ f′ RA + ∫ f′ (RR + AA)/2 + ∫ f II.
 ```
 
 The common prefactor is omitted. `RA = Tr(X Gᴿ Y Gᴬ)` for measured and source
 vertices `X,Y`, `RR` and `AA` use the same side twice, and
 `II` is the conventional Středa sea kernel. The identity needs occupation
-regularity and cancellation of the weighted endpoint term. Integrating the
-norms of the last two integrands bounds the RA-only error. Antisymmetrizing the vertices
+regularity. The RA-only error is bounded by the norm of the endpoint difference
+plus the integrals of the norms of the last two integrands. Antisymmetrizing the vertices
 cancels the same-side half-sum, not the sea term. Separately, the
 [full-line RA integral](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/FermiSurface.lean)
 weighted by `−f′` tends to the kernel at the chemical potential as

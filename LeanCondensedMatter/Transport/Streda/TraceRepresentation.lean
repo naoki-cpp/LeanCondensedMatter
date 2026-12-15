@@ -1,25 +1,20 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval
+import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
 import LeanCondensedMatter.Transport.Streda.Integration
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 
 set_option linter.style.header false
 
 /-!
-# Traced finite-dimensional data for the regularized Středa split
+# Finite-window Středa trace formula
 
-The transport layer supplies a smooth operator-valued surface primitive, its exact real-energy
-derivative, a canonical static Bastin integrand, and the conventional II trace kernel. In finite dimension the
-ordinary trace turns these into scalar energy kernels. This module inserts those traced kernels into
-`RegularizedStredaIntegralData`.
+At fixed positive broadening the traced primitive and its derivative are continuous.
+Only the occupation needs separate regularity assumptions. The weighted endpoint
+term is retained, not assumed zero for every ordered pair. A constant occupation
+can therefore give a nonzero integral even with vanishing conventional II.
 
-`TracedStredaKernelFacts` owns the Hamiltonian, broadening, and occupation regularity shared by every
-current pair in one traced Středa calculation. The pair-specific adapter adds only the
-integration-by-parts boundary condition. Integrability of the canonical traced surface derivative
-and occupied conventional I/II products is derived once from the shared facts and the trace-kernel
-continuity theorems.
-
-A chosen response still becomes a representation only after an explicit equality with the canonical
-traced Bastin energy integral is supplied. No zero-broadening, DC, disorder, trace-per-unit-volume,
-magnetic-density derivative, or thermodynamic-limit statement is made.
+An identification with a dynamical response, a DC or zero-broadening limit, and
+a trace per unit volume would require separate arguments.
 -/
 
 namespace QuantumTheory
@@ -32,14 +27,11 @@ noncomputable section
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H] [FiniteDimensional ℂ H]
 
-/-- Shared analytic provenance for canonical finite-dimensional traced Středa kernels.
-
-These facts are independent of the ordered current pair. Pair-dependent boundary conditions are
-attached only when constructing concrete integral data. -/
+/-- Regularity shared by all vertex pairs on the same energy window. -/
 structure TracedStredaKernelFacts
     (hamiltonian : H →L[ℂ] H)
     (broadening lowerEnergy upperEnergy : ℝ)
-    (occupation occupationDerivative : ℝ → ℂ) where
+    (occupation occupationDerivative : ℝ → ℂ) : Prop where
   /-- The Hamiltonian used in the resolvents is self-adjoint. -/
   hamiltonian_selfAdjoint : IsSelfAdjoint hamiltonian
   /-- The resolvent broadening is strictly positive. -/
@@ -52,23 +44,6 @@ structure TracedStredaKernelFacts
   occupationDerivative_intervalIntegrable :
     IntervalIntegrable occupationDerivative volume lowerEnergy upperEnergy
 
-/-- Analytic hypotheses for one ordered current pair. Shared traced-kernel provenance is inherited
-from `TracedStredaKernelFacts`; only the boundary condition depends on the pair. -/
-structure TracedStredaAnalyticData
-    (hamiltonian current₁ current₂ : H →L[ℂ] H)
-    (broadening lowerEnergy upperEnergy : ℝ)
-    (occupation occupationDerivative : ℝ → ℂ)
-    extends TracedStredaKernelFacts hamiltonian broadening lowerEnergy upperEnergy
-      occupation occupationDerivative where
-  /-- Explicit vanishing of the finite-interval integration-by-parts boundary term. -/
-  boundary_vanishes :
-    occupation upperEnergy *
-        regularizedStredaSurfacePrimitiveTrace
-          hamiltonian current₁ current₂ upperEnergy broadening -
-      occupation lowerEnergy *
-        regularizedStredaSurfacePrimitiveTrace
-          hamiltonian current₁ current₂ lowerEnergy broadening = 0
-
 /-- The canonical finite-interval traced Bastin energy integral associated with the supplied
 occupation. -/
 noncomputable def regularizedTracedBastinEnergyIntegral
@@ -80,101 +55,79 @@ noncomputable def regularizedTracedBastinEnergyIntegral
       regularizedBastinTraceIntegrand
         hamiltonian current₁ current₂ energy broadening
 
-/-- Instantiate the abstract Středa integration data for an ordered current pair from one shared set
-of traced-kernel facts and that pair's boundary condition. -/
-noncomputable def TracedStredaKernelFacts.toRegularizedStredaIntegralData
-    {hamiltonian : H →L[ℂ] H}
-    {broadening lowerEnergy upperEnergy : ℝ}
-    {occupation occupationDerivative : ℝ → ℂ}
-    (facts : TracedStredaKernelFacts hamiltonian broadening lowerEnergy upperEnergy
-      occupation occupationDerivative)
-    (current₁ current₂ : H →L[ℂ] H)
-    (boundary_vanishes :
-      occupation upperEnergy *
-          regularizedStredaSurfacePrimitiveTrace
-            hamiltonian current₁ current₂ upperEnergy broadening -
-        occupation lowerEnergy *
-          regularizedStredaSurfacePrimitiveTrace
-            hamiltonian current₁ current₂ lowerEnergy broadening = 0) :
-    RegularizedStredaIntegralData where
-  lowerEnergy := lowerEnergy
-  upperEnergy := upperEnergy
+/-- The cutoff contribution `[f P]ₐᵇ`, with the same orientation as the integral. -/
+def regularizedTracedStredaBoundaryTerm
+    (hamiltonian X Y : H →L[ℂ] H) (broadening a b : ℝ) (occupation : ℝ → ℂ) : ℂ :=
+  occupation b * regularizedStredaSurfacePrimitiveTrace hamiltonian X Y b broadening -
+    occupation a * regularizedStredaSurfacePrimitiveTrace hamiltonian X Y a broadening
+
+namespace TracedStredaKernelFacts
+
+variable {hamiltonian : H →L[ℂ] H} {broadening a b : ℝ}
+  {occupation occupationDerivative : ℝ → ℂ}
+  (data : TracedStredaKernelFacts hamiltonian broadening a b occupation occupationDerivative)
+  (X Y : H →L[ℂ] H)
+
+/-- Obtain integrability and the primitive derivative for any ordered pair. -/
+noncomputable def toRegularizedStredaIntegralData (data : TracedStredaKernelFacts hamiltonian broadening a b
+    occupation occupationDerivative) (X Y : H →L[ℂ] H) : RegularizedStredaIntegralData where
+  lowerEnergy := a
+  upperEnergy := b
   occupation := occupation
   occupationDerivative := occupationDerivative
   surfacePrimitive := fun energy =>
     regularizedStredaSurfacePrimitiveTrace
-      hamiltonian current₁ current₂ energy broadening
+      hamiltonian X Y energy broadening
   surfacePrimitiveDerivative := fun energy =>
     regularizedStredaSurfacePrimitiveTraceDerivative
-      hamiltonian current₁ current₂ energy broadening
+      hamiltonian X Y energy broadening
   seaKernel := fun energy =>
     regularizedStredaIITraceKernel
-      hamiltonian current₁ current₂ energy broadening
-  occupation_continuous := facts.occupation_continuous
+      hamiltonian X Y energy broadening
+  occupation_continuous := data.occupation_continuous
   surfacePrimitive_continuous := fun energy _ =>
     (hasDerivAt_regularizedStredaSurfacePrimitiveTrace
-      hamiltonian facts.hamiltonian_selfAdjoint current₁ current₂
-      energy broadening facts.broadening_pos).continuousAt.continuousWithinAt
-  occupation_hasDerivAt := facts.occupation_hasDerivAt
+      hamiltonian data.hamiltonian_selfAdjoint X Y
+      energy broadening data.broadening_pos).continuousAt.continuousWithinAt
+  occupation_hasDerivAt := data.occupation_hasDerivAt
   surfacePrimitive_hasDerivAt := fun energy _ =>
     hasDerivAt_regularizedStredaSurfacePrimitiveTrace
-      hamiltonian facts.hamiltonian_selfAdjoint current₁ current₂
-      energy broadening facts.broadening_pos
+      hamiltonian data.hamiltonian_selfAdjoint X Y
+      energy broadening data.broadening_pos
   occupationDerivative_intervalIntegrable :=
-    facts.occupationDerivative_intervalIntegrable
+    data.occupationDerivative_intervalIntegrable
   surfacePrimitiveDerivative_intervalIntegrable :=
     ContinuousOn.intervalIntegrable
       (continuous_regularizedStredaSurfacePrimitiveTraceDerivative_energy
-        hamiltonian facts.hamiltonian_selfAdjoint current₁ current₂
-        broadening facts.broadening_pos).continuousOn
+        hamiltonian data.hamiltonian_selfAdjoint X Y
+        broadening data.broadening_pos).continuousOn
   seaProduct_intervalIntegrable :=
     ContinuousOn.intervalIntegrable
-      (facts.occupation_continuous.mul
+      (data.occupation_continuous.mul
         (continuous_regularizedStredaIITraceKernel_energy
-          hamiltonian facts.hamiltonian_selfAdjoint current₁ current₂
-          broadening facts.broadening_pos).continuousOn)
-  boundary_vanishes := boundary_vanishes
+          hamiltonian data.hamiltonian_selfAdjoint X Y
+          broadening data.broadening_pos).continuousOn)
 
-/-- Insert the canonical traced resolvent primitive and residual kernel into the abstract analytic
-Středa integration data. -/
-noncomputable def TracedStredaAnalyticData.toRegularizedStredaIntegralData
-    {hamiltonian current₁ current₂ : H →L[ℂ] H}
-    {broadening lowerEnergy upperEnergy : ℝ}
-    {occupation occupationDerivative : ℝ → ℂ}
-    (data : TracedStredaAnalyticData hamiltonian current₁ current₂
-      broadening lowerEnergy upperEnergy occupation occupationDerivative) :
-    RegularizedStredaIntegralData :=
-  data.toTracedStredaKernelFacts.toRegularizedStredaIntegralData
-    current₁ current₂ data.boundary_vanishes
+include data
 
-/-- The abstract Bastin integral of the instantiated data is exactly the canonical traced Bastin
-energy integral. -/
-theorem TracedStredaAnalyticData.regularizedBastinEnergyIntegral_eq_traced
-    {hamiltonian current₁ current₂ : H →L[ℂ] H}
-    {broadening lowerEnergy upperEnergy : ℝ}
-    {occupation occupationDerivative : ℝ → ℂ}
-    (data : TracedStredaAnalyticData hamiltonian current₁ current₂
-      broadening lowerEnergy upperEnergy occupation occupationDerivative) :
-    regularizedBastinEnergyIntegral data.toRegularizedStredaIntegralData =
-      regularizedTracedBastinEnergyIntegral
-        hamiltonian current₁ current₂ broadening
-          lowerEnergy upperEnergy occupation := by
-  unfold regularizedBastinEnergyIntegral regularizedTracedBastinEnergyIntegral
-    TracedStredaAnalyticData.toRegularizedStredaIntegralData
-    TracedStredaKernelFacts.toRegularizedStredaIntegralData
-  simp_rw [regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
-
-/-- Exact RA, same-side, and conventional II contributions to the regularized
-Bastin energy integral. The existing integration-by-parts boundary supplies
-the equality; positive broadening gives integrability of the two-Green
-kernels. No term has been discarded and no identification with a finite
-closed-system static Lehmann derivative is assumed. -/
-theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
-    {hamiltonian X Y : H →L[ℂ] H}
-    {broadening a b : ℝ} {occupation occupationDerivative : ℝ → ℂ}
-    (data : TracedStredaAnalyticData hamiltonian X Y broadening a b
-      occupation occupationDerivative) :
+/-- The finite-cutoff counterpart of the conventional I/II decomposition.
+Neither endpoint of the weighted primitive is discarded. -/
+theorem regularizedTracedBastinEnergyIntegral_eq_boundary_add_surface_add_sea :
     regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation =
+      regularizedTracedStredaBoundaryTerm hamiltonian X Y broadening a b occupation +
+      -(∫ E in a..b, occupationDerivative E *
+        regularizedStredaSurfacePrimitiveTrace hamiltonian X Y E broadening) +
+      (∫ E in a..b, occupation E * regularizedStredaIITraceKernel hamiltonian X Y E broadening) := by
+  unfold regularizedTracedBastinEnergyIntegral
+  simp_rw [regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII]
+  exact regularizedBastinEnergyIntegral_eq_boundary_add_surface_add_sea
+    (data.toRegularizedStredaIntegralData X Y)
+
+/-- The RA, same-side and conventional II integrals together with the cutoff term.
+Positive broadening ensures integrability of the two-Green kernels. -/
+theorem regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders :
+    regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation =
+      regularizedTracedStredaBoundaryTerm hamiltonian X Y broadening a b occupation +
       -(∫ E in a..b, occupationDerivative E *
         twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening)
           Y (advancedResolvent hamiltonian E broadening)) +
@@ -187,7 +140,6 @@ theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add
   let A (E : ℝ) := advancedResolvent hamiltonian E broadening
   let ra (E : ℝ) := occupationDerivative E * twoGreenVertexTraceKernel X (R E) Y (A E)
   let ss (E : ℝ) := occupationDerivative E * sameSideVertexTraceRemainder X Y (R E) (A E)
-  let sea (E : ℝ) := occupation E * regularizedStredaIITraceKernel hamiltonian X Y E broadening
   have hR : Continuous R := by
     simpa [R, retardedResolvent] using
       continuous_resolvent_spectralParameterOfRegulator_energy hamiltonian
@@ -210,81 +162,80 @@ theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_RA_add
     data.occupationDerivative_intervalIntegrable.mul_continuousOn (htrace X Y hR hA).continuousOn
   have hssInt : IntervalIntegrable ss volume a b :=
     data.occupationDerivative_intervalIntegrable.mul_continuousOn hss.continuousOn
-  have hsplit := regularizedBastinEnergyIntegral_eq_surface_add_sea
-    data.toRegularizedStredaIntegralData
-  rw [data.regularizedBastinEnergyIntegral_eq_traced] at hsplit
-  change regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation =
-    -(∫ E in a..b, occupationDerivative E *
-      regularizedStredaSurfacePrimitiveTrace hamiltonian X Y E broadening) +
-      (∫ E in a..b, sea E) at hsplit
   have hpoint : (fun E => occupationDerivative E *
       regularizedStredaSurfacePrimitiveTrace hamiltonian X Y E broadening) =
       fun E => ra E - ss E := by
     funext E
     rw [regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen]
     simp only [suppliedGreenStredaIPrimitiveTraceKernel, ra, ss, R, A, mul_sub]
-  rw [hpoint, intervalIntegral.integral_sub hraInt hssInt] at hsplit
-  change regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation =
-    -(∫ E in a..b, ra E) + (∫ E in a..b, ss E) + (∫ E in a..b, sea E)
-  rw [hsplit, neg_sub, neg_add_eq_sub]
+  rw [data.regularizedTracedBastinEnergyIntegral_eq_boundary_add_surface_add_sea X Y,
+    hpoint, intervalIntegral.integral_sub hraInt hssInt, neg_sub]
+  ring
 
-/-- The RA truncation error is controlled by the same-side and conventional II weights on
-the unoriented window. Their smallness requires additional model input; compare the assumptions
-before Crépieux–Bruno, arXiv:cond-mat/0101376, Eq. (29), with the full Eq. (A10). -/
-theorem TracedStredaAnalyticData.norm_regularizedTracedBastinEnergyIntegral_sub_RA_le
-    {hamiltonian X Y : H →L[ℂ] H}
-    {broadening a b : ℝ} {occupation occupationDerivative : ℝ → ℂ}
-    (data : TracedStredaAnalyticData hamiltonian X Y broadening a b
-      occupation occupationDerivative) :
+/-- Dropping everything but RA costs the endpoint mismatch as well as the same-side
+and conventional II terms. Their smallness needs model input; compare Crépieux–Bruno,
+arXiv:cond-mat/0101376, the assumptions before Eq. (29) and the full Eq. (A10). -/
+theorem norm_regularizedTracedBastinEnergyIntegral_sub_RA_le :
     ‖regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation -
       (-(∫ E in a..b, occupationDerivative E *
         twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening)
           Y (advancedResolvent hamiltonian E broadening)))‖ ≤
+      ‖regularizedTracedStredaBoundaryTerm hamiltonian X Y broadening a b occupation‖ +
       (∫ E in Set.uIoc a b, ‖occupationDerivative E *
         sameSideVertexTraceRemainder X Y (retardedResolvent hamiltonian E broadening)
           (advancedResolvent hamiltonian E broadening)‖) +
       (∫ E in Set.uIoc a b, ‖occupation E *
         regularizedStredaIITraceKernel hamiltonian X Y E broadening‖) := by
-  rw [data.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders,
-    add_assoc, add_sub_cancel_left]
+  rw [data.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders X Y,
+    add_sub_right_comm, add_sub_right_comm, add_sub_cancel_right]
   exact (norm_add_le _ _).trans
-    (add_le_add intervalIntegral.norm_integral_le_integral_norm_uIoc
-      intervalIntegral.norm_integral_le_integral_norm_uIoc)
+    (add_le_add ((norm_add_le _ _).trans
+      (add_le_add le_rfl intervalIntegral.norm_integral_le_integral_norm_uIoc))
+        intervalIntegral.norm_integral_le_integral_norm_uIoc)
 
-/-- If the occupation derivative vanishes a.e. on the window, only conventional II remains.
-The endpoint condition is still required. -/
-theorem TracedStredaAnalyticData.regularizedTracedBastinEnergyIntegral_eq_stredaII_of_derivative_ae_zero
-    {hamiltonian current₁ current₂ : H →L[ℂ] H}
-    {broadening lowerEnergy upperEnergy : ℝ}
-    {occupation occupationDerivative : ℝ → ℂ}
-    (data : TracedStredaAnalyticData hamiltonian current₁ current₂
-      broadening lowerEnergy upperEnergy occupation occupationDerivative)
-    (hzero : ∀ᵐ E ∂volume, E ∈ Set.uIoc lowerEnergy upperEnergy → occupationDerivative E = 0) :
-    regularizedTracedBastinEnergyIntegral
-        hamiltonian current₁ current₂ broadening lowerEnergy upperEnergy occupation =
-      regularizedStredaFermiSea data.toRegularizedStredaIntegralData := by
-  rw [← data.regularizedBastinEnergyIntegral_eq_traced]
-  exact regularizedBastinEnergyIntegral_eq_sea_of_occupationDerivative_ae_zero
-    data.toRegularizedStredaIntegralData hzero
+/-- A vanishing occupation slope removes the surface integral but not the cutoff.
+A step inside the interval does not satisfy the occupation hypotheses. -/
+theorem regularizedTracedBastinEnergyIntegral_eq_boundary_add_stredaII_of_derivative_ae_zero
+    (hzero : ∀ᵐ E ∂volume, E ∈ Set.uIoc a b → occupationDerivative E = 0) :
+    regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b occupation =
+      regularizedTracedStredaBoundaryTerm hamiltonian X Y broadening a b occupation +
+      (∫ E in a..b, occupation E * regularizedStredaIITraceKernel hamiltonian X Y E broadening) := by
+  have hs : -(∫ E in a..b, occupationDerivative E *
+      regularizedStredaSurfacePrimitiveTrace hamiltonian X Y E broadening) = 0 :=
+    regularizedStredaFermiSurface_eq_zero_of_occupationDerivative_ae_zero
+      (data.toRegularizedStredaIntegralData X Y) hzero
+  rw [data.regularizedTracedBastinEnergyIntegral_eq_boundary_add_surface_add_sea X Y, hs, add_zero]
 
-/-- A chosen response becomes a concrete Středa representation once its equality with the
-canonical traced Bastin energy integral is supplied explicitly. -/
-noncomputable def TracedStredaAnalyticData.toRegularizedStredaRepresentation
-    {hamiltonian current₁ current₂ : H →L[ℂ] H}
-    {broadening lowerEnergy upperEnergy : ℝ}
-    {occupation occupationDerivative : ℝ → ℂ}
-    (data : TracedStredaAnalyticData hamiltonian current₁ current₂
-      broadening lowerEnergy upperEnergy occupation occupationDerivative)
-    (response : ℂ)
-    (response_eq_tracedBastin :
-      response = regularizedTracedBastinEnergyIntegral
-        hamiltonian current₁ current₂ broadening
-          lowerEnergy upperEnergy occupation) :
-    RegularizedStredaRepresentation response where
-  toRegularizedStredaIntegralData := data.toRegularizedStredaIntegralData
-  response_eq_energyIntegral :=
-    response_eq_tracedBastin.trans
-      data.regularizedBastinEnergyIntegral_eq_traced.symm
+end TracedStredaKernelFacts
+
+/-- For the strict Fermi step, cut the interval at `μ` before integrating by parts.
+The upper contribution is the primitive at the Fermi energy (compare Crépieux–Bruno,
+arXiv:cond-mat/0101376, Eq. (A14)); the lower cutoff survives at fixed broadening.
+This does not differentiate a discontinuous occupation or take a temperature limit. -/
+theorem regularizedTracedBastinEnergyIntegral_zeroTemperatureOccupation
+    {hamiltonian : H →L[ℂ] H} {broadening a b μ : ℝ}
+    (hself : IsSelfAdjoint hamiltonian) (hη : 0 < broadening) (hμ : μ ∈ Set.Icc a b)
+    (X Y : H →L[ℂ] H) :
+    regularizedTracedBastinEnergyIntegral hamiltonian X Y broadening a b
+      (fun E => (zeroTemperatureOccupation μ E : ℂ)) =
+      regularizedStredaSurfacePrimitiveTrace hamiltonian X Y μ broadening -
+        regularizedStredaSurfacePrimitiveTrace hamiltonian X Y a broadening +
+      (∫ E in a..μ, regularizedStredaIITraceKernel hamiltonian X Y E broadening) := by
+  let B (E : ℝ) := regularizedBastinTraceIntegrand hamiltonian X Y E broadening
+  have data : TracedStredaKernelFacts hamiltonian broadening a μ (fun _ => 1) (fun _ => 0) :=
+    ⟨hself, hη, continuousOn_const, fun E _ => hasDerivAt_const E (1 : ℂ), intervalIntegrable_const⟩
+  unfold regularizedTracedBastinEnergyIntegral
+  calc
+    _ = ∫ E in a..b, (Set.Iio μ).indicator B E := by
+      apply intervalIntegral.integral_congr
+      intro E _
+      by_cases h : E < μ <;> simp [B, zeroTemperatureOccupation, Set.indicator, h]
+    _ = ∫ E in a..μ, B E := integral_indicator_Iio B hμ.1 hμ.2
+    _ = _ := by
+      simpa only [regularizedTracedBastinEnergyIntegral, regularizedTracedStredaBoundaryTerm,
+        one_mul, B] using
+        data.regularizedTracedBastinEnergyIntegral_eq_boundary_add_stredaII_of_derivative_ae_zero
+          X Y (Filter.Eventually.of_forall fun _ _ => rfl)
 
 end
 end Transport
