@@ -32,8 +32,9 @@ def bastinStredaTraceConductivityPrefactor (hbar : ℝ) : ℝ :=
 
 /-- The pole lifetime times the Lorentzian numerator recovers the static trace prefactor.
 For positive ℏ and a physical half-width `η`, `lifetimeOfDamping` gives the quantum lifetime `τ_q`,
-not in general the transport time `τ_t`: see Das Sarma and Hwang,
-[pp. 3, 5, Eq. (11)](https://arxiv.org/pdf/1403.4256). A regulator alone implies neither. -/
+not in general the transport time `τ_t`: Das Sarma and Hwang distinguish their rates
+in [Eq. (11)](https://arxiv.org/pdf/1403.4256#page=5) and give `Γ = ℏ/(2τ_q)` in the
+[discussion of Fig. 11](https://arxiv.org/pdf/1403.4256#page=13). A regulator alone implies neither. -/
 theorem lifetimeOfDamping_mul_lorentzianNumerator (hbar η : ℝ) (hη : η ≠ 0) :
     lifetimeOfDamping hbar η * (η / Real.pi) = bastinStredaTraceConductivityPrefactor hbar := by
   rw [lifetimeOfDamping, scatteringRateOfDamping, inv_div, div_mul_eq_div_div,

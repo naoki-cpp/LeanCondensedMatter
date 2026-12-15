@@ -96,7 +96,8 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   unfold regularizedBastinSpectralTraceSum
   apply Finset.sum_congr rfl
   intro m _
-  rw [regularizedBastinOperatorIntegrand_eq_squared_resolvents, sub_mul, sub_apply, inner_sub_right]
+  rw [regularizedBastinOperatorIntegrand, bastinOperatorKernelFromPropagators,
+    ← retardedAdvancedResolventDifference, sub_mul, sub_apply, inner_sub_right]
   have hside (side : SpectralSide) (n : ι) :
       spectralResolvent side system.hamiltonian.1 energy broadening (data.basis n) =
         scalarResolventCoefficient (spectralParameter side energy broadening) (data.energy n) • data.basis n := by

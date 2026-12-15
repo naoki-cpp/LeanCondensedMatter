@@ -115,21 +115,6 @@ private theorem continuous_retardedAdvancedResolvents_energy
       continuous_resolvent_spectralParameterOfRegulator_energy
         hamiltonian hself (-broadening) (neg_ne_zero.mpr (ne_of_gt hbroadening))
 
-/-- Shared continuity of the derivative-bearing vertex factor in the Středa surface
-primitive and the Bastin operator kernel. -/
-private theorem continuous_stredaVertexDerivativeFactor_energy
-    (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
-    (current₁ current₂ : H →L[ℂ] H)
-    (broadening : ℝ) (hbroadening : 0 < broadening) :
-    Continuous (fun energy : ℝ =>
-      current₁ * (-(retardedResolvent hamiltonian energy broadening) ^ 2) * current₂ -
-        current₂ * (-(advancedResolvent hamiltonian energy broadening) ^ 2) * current₁) := by
-  obtain ⟨hretarded, hadvanced⟩ :=
-    continuous_retardedAdvancedResolvents_energy hamiltonian hself broadening hbroadening
-  exact
-    ((continuous_const.mul (hretarded.pow 2).neg).mul continuous_const).sub
-      ((continuous_const.mul (hadvanced.pow 2).neg).mul continuous_const)
-
 /-- At fixed positive broadening, the exact surface-primitive derivative is continuous in energy. -/
 theorem continuous_regularizedStredaSurfacePrimitiveOperatorDerivative_energy
     (hamiltonian : H →L[ℂ] H) (hself : IsSelfAdjoint hamiltonian)
@@ -142,9 +127,12 @@ theorem continuous_regularizedStredaSurfacePrimitiveOperatorDerivative_energy
     continuous_retardedAdvancedResolvents_energy hamiltonian hself broadening hbroadening
   have hdifference := hretarded.sub hadvanced
   have hdifferenceDerivative := (hretarded.pow 2).neg.sub ((hadvanced.pow 2).neg)
-  have hleftDerivative :=
-    continuous_stredaVertexDerivativeFactor_energy
-      hamiltonian hself current₁ current₂ broadening hbroadening
+  have hleftDerivative :
+      Continuous (fun energy : ℝ =>
+        current₁ * (-(retardedResolvent hamiltonian energy broadening) ^ 2) * current₂ -
+          current₂ * (-(advancedResolvent hamiltonian energy broadening) ^ 2) * current₁) :=
+    ((continuous_const.mul (hretarded.pow 2).neg).mul continuous_const).sub
+      ((continuous_const.mul (hadvanced.pow 2).neg).mul continuous_const)
   have hleft :
       Continuous (fun energy : ℝ =>
         current₁ * retardedResolvent hamiltonian energy broadening * current₂ -
@@ -155,30 +143,21 @@ theorem continuous_regularizedStredaSurfacePrimitiveOperatorDerivative_energy
   exact ((hleftDerivative.mul hdifference).add (hleft.mul hdifferenceDerivative)).const_smul
     (-(1 / 2 : ℂ))
 
-/-- Canonical static Kubo–Bastin operator integrand at fixed finite broadening, with the overall
-physical prefactor omitted. The Green-function conductivity kernel is sourced to Bastin et al.,
-*J. Phys. Chem. Solids* **32**, 1811–1824 (1971),
-[doi:10.1016/S0022-3697(71)80147-6](https://doi.org/10.1016/S0022-3697(71)80147-6); the physical
-prefactor and trace realization remain external to this operator definition. -/
+/-- Bonbien–Manchon, arXiv:2005.04678, Eq. (5), in squared-resolvent form
+with the prefactor omitted. Substituting `G′ = −G²` cancels the overall minus.
+The advanced term reverses the current order. No adjoint or trace is needed. -/
+def bastinOperatorKernelFromPropagators {A : Type*} [Ring A] (J K retarded advanced : A) : A :=
+  (J * retarded ^ 2 * K - K * advanced ^ 2 * J) * (retarded - advanced)
+
+/-- Static Kubo–Bastin kernel at fixed broadening, before applying the physical
+prefactor and trace (Bastin et al., [1971](https://doi.org/10.1016/S0022-3697(71)80147-6)).
+This is the same polynomial used with finite spectral projectors. -/
 noncomputable def regularizedBastinOperatorIntegrand
     (hamiltonian current₁ current₂ : H →L[ℂ] H)
     (energy broadening : ℝ) : H →L[ℂ] H :=
-  -((current₁ * (-(retardedResolvent hamiltonian energy broadening) ^ 2) * current₂ -
-      current₂ * (-(advancedResolvent hamiltonian energy broadening) ^ 2) * current₁) *
-    retardedAdvancedResolventDifference hamiltonian energy broadening)
-
-omit [CompleteSpace H] in
-/-- Squared-resolvent form of Bonbien–Manchon (arXiv:2005.04678, Eq. (5)).
-The two derivative signs cancel the overall minus; the advanced term has
-the reversed current order. This algebraic identity takes no regulator limit. -/
-theorem regularizedBastinOperatorIntegrand_eq_squared_resolvents
-    (hamiltonian X Y : H →L[ℂ] H) (energy broadening : ℝ) :
-    regularizedBastinOperatorIntegrand hamiltonian X Y energy broadening =
-      (X * (retardedResolvent hamiltonian energy broadening) ^ 2 * Y -
-        Y * (advancedResolvent hamiltonian energy broadening) ^ 2 * X) *
-      retardedAdvancedResolventDifference hamiltonian energy broadening := by
-  simp only [regularizedBastinOperatorIntegrand, mul_neg, neg_mul, neg_sub_neg]
-  rw [← neg_mul, neg_sub]
+  bastinOperatorKernelFromPropagators current₁ current₂
+    (retardedResolvent hamiltonian energy broadening)
+    (advancedResolvent hamiltonian energy broadening)
 
 omit [CompleteSpace H] in
 /-- Simultaneously reversing both current vertices leaves the canonical Bastin operator
@@ -190,8 +169,8 @@ theorem regularizedBastinOperatorIntegrand_neg_neg
         hamiltonian (-current₁) (-current₂) energy broadening =
       regularizedBastinOperatorIntegrand
         hamiltonian current₁ current₂ energy broadening := by
-  unfold regularizedBastinOperatorIntegrand
-  noncomm_ring
+  simp only [regularizedBastinOperatorIntegrand, bastinOperatorKernelFromPropagators,
+    neg_mul, mul_neg, neg_neg]
 
 /-- At fixed positive broadening, the canonical static Bastin operator integrand is continuous in
 real energy. -/
@@ -204,11 +183,9 @@ theorem continuous_regularizedBastinOperatorIntegrand_energy
         hamiltonian current₁ current₂ energy broadening) := by
   obtain ⟨hretarded, hadvanced⟩ :=
     continuous_retardedAdvancedResolvents_energy hamiltonian hself broadening hbroadening
-  have hleftDerivative :=
-    continuous_stredaVertexDerivativeFactor_energy
-      hamiltonian hself current₁ current₂ broadening hbroadening
-  unfold regularizedBastinOperatorIntegrand
-  exact (hleftDerivative.mul (hretarded.sub hadvanced)).neg
+  unfold regularizedBastinOperatorIntegrand bastinOperatorKernelFromPropagators
+  exact (((continuous_const.mul (hretarded.pow 2)).mul continuous_const).sub
+    ((continuous_const.mul (hadvanced.pow 2)).mul continuous_const)).mul (hretarded.sub hadvanced)
 
 end
 
