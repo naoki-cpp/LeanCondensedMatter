@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.OccupationMoments
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.CanonicalOccupation
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannSummability

@@ -114,6 +114,14 @@ not a retarded boundary limit.
 
 ## Bosonic boundary
 
+The [fixed-number bosonic occupation formulas](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/CanonicalOccupation.lean)
+remove k particles in a selected mode, relating the weight of nᵢ ≥ k to Zₙ₋ₖ
+times the weight of those particles. The finite-mode mean and the Landsberg
+partition recurrence follow by summing the tails; the zero-particle sector has
+Z₀ = 1. No grand-canonical gap or Wick factorization is assumed. Distinct
+occupations need not be independent at fixed N: for a distinguished ground
+mode n₀ = N − Nₑₓ, so their variances coincide ([Holthaus et al., (4)–(6)](https://arxiv.org/pdf/cond-mat/9804171#page=4)). The Lean endpoint here is the mean, not the fluctuation law.
+
 `Bosonic.Thermal.GrandCanonicalGibbs` uses linearity on `grandCanonicalGibbsDomain`,
 the submodule of summable numerators. Products and integrals need their own
 witnesses. The [completed heat trace](completed-space-and-infinite-mode.md#completed-bosonic-free-thermal-representation)

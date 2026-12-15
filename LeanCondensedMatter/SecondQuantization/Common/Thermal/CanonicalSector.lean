@@ -28,13 +28,6 @@ noncomputable section
 
 variable {Mode Config : Type*} [OccupationBasis Mode Config]
 
-/-- The free canonical partition function over configurations with exactly `N` particles.
-Finiteness of this sum is a separate hypothesis when constructing a state. -/
-noncomputable def canonicalPartitionFunction
-    (ε : Mode → ℝ) (β : ℝ) (N : ℕ) : ℝ :=
-  eigenbasisPartitionFunction
-    (fun n : ParticleNumberSector Mode Config N => occupationEnergy ε n.val) β
-
 /-- The canonical Gibbs state on the completed fixed-number sector. -/
 noncomputable def canonicalGibbsDensityOperator
     (ε : Mode → ℝ) (β : ℝ) (N : ℕ)
@@ -44,17 +37,6 @@ noncomputable def canonicalGibbsDensityOperator
     DensityOperator (CompletedFock (ParticleNumberSector Mode Config N)) :=
   eigenbasisGibbsDensityOperator
     (completedHilbertBasis (Config := ParticleNumberSector Mode Config N))
-    (fun n : ParticleNumberSector Mode Config N => occupationEnergy ε n.val) β hsum
-
-/-- Summable canonical Boltzmann weights give a strictly positive partition function
-whenever the fixed-number sector is nonempty. -/
-theorem canonicalPartitionFunction_pos
-    (ε : Mode → ℝ) (β : ℝ) (N : ℕ)
-    [Nonempty (ParticleNumberSector Mode Config N)]
-    (hsum : EigenbasisGibbsSummable
-      (fun n : ParticleNumberSector Mode Config N => occupationEnergy ε n.val) β) :
-    0 < canonicalPartitionFunction (Config := Config) ε β N := by
-  exact eigenbasisPartitionFunction_pos
     (fun n : ParticleNumberSector Mode Config N => occupationEnergy ε n.val) β hsum
 
 /-- The canonical density acts by normalized Boltzmann probabilities in its own sector. -/

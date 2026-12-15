@@ -405,7 +405,8 @@
     "Common.interactionPicture_numberConservingVertex_sub_chemicalPotential",
     "SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
     "SecondQuantization.Fermionic.ImaginaryTime.BilinearObservable",
-    "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering"
+    "SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering",
+    "SecondQuantization.Bosonic.Thermal.CanonicalOccupation"
   ],
   "docs/roadmaps/second-quantization-status.md#bosonic-fields-and-wick-factorization": [
     "Bosonic.comm_annihilate_create",
