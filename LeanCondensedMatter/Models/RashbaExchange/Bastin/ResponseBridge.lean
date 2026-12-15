@@ -1,5 +1,7 @@
 import LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands
+import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.QuantumTheory.TwoBand
+import LeanCondensedMatter.Transport.Streda.OperatorKernel
 import LeanCondensedMatter.Models.RashbaExchange.Response
 
 set_option linter.style.header false
@@ -12,9 +14,9 @@ existing clean finite-energy-window response and its antisymmetric Hall
 projection. This module depends on both the algebraic `Bastin/Bands` layer
 and the physical `Response` layer; neither layer imports this bridge.
 
-The equalities rewrite the integrands on fixed energy windows. They do not
-assert integrability of separately isolated terms, interchange limits with
-integration, or identify the value at zero broadening with a clean limit.
+For interval-integrable occupation and positive broadening, diagonal
+cancellation is transported through the finite-window Hall integral. No
+zero-broadening limit or momentum integration is asserted.
 -/
 
 namespace QuantumTheory.Models.RashbaExchange
@@ -88,6 +90,41 @@ theorem antisymmetricCleanBastinPointResponse_eq_integral_band_sum
       params μ ν px py lowerEnergy upperEnergy occupation hE hbroadening,
     cleanBastinPointResponse_eq_integral_band_sum
       params ν μ px py lowerEnergy upperEnergy occupation hE hbroadening]
+
+/-- For a positive broadening and interval-integrable occupation, the Hall projection is
+one energy integral of the antisymmetrized interband sector. Diagonal pairs cancel exactly
+before integration. Compare the finite-width antisymmetrization of
+[Bonbien–Manchon, Eq. (10)](https://arxiv.org/pdf/2005.04678#page=3).
+No derivative of the occupation or zero-width limit is used. -/
+theorem antisymmetricCleanBastinPointResponse_eq_integral_interband_sub
+    (params : Parameters) (μ ν : Fin 2)
+    (px py lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ)
+    (hE : spinOrbitEnergy params px py ≠ 0) (hη : 0 < params.broadening)
+    (hocc : IntervalIntegrable occupation MeasureTheory.volume lowerEnergy upperEnergy) :
+    antisymmetricCleanBastinPointResponse params μ ν px py lowerEnergy upperEnergy occupation =
+      (1 / 2 : ℂ) * (∫ energy in lowerEnergy..upperEnergy,
+        occupation energy *
+          (interbandBastinTraceContribution params μ ν px py energy params.broadening -
+           interbandBastinTraceContribution params ν μ px py energy params.broadening)) := by
+  let kernel (i j : Fin 2) (energy : ℝ) := ∑ source : TwoBand, ∑ target : TwoBand,
+    bastinBandPairContribution params i j source target px py energy params.broadening
+  have hi (i j : Fin 2) : IntervalIntegrable
+      (fun energy => occupation energy * kernel i j energy)
+      MeasureTheory.volume lowerEnergy upperEnergy := by
+    apply hocc.mul_continuousOn
+    have h (energy : ℝ) := regularizedBastinTraceIntegrand_eq_band_sum
+      params i j px py energy params.broadening hE hη.ne'
+    simp_rw [kernel, ← h]
+    exact ((finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2))).continuous.comp
+      (continuous_regularizedBastinOperatorIntegrand_energy _ (hamiltonianOperator_isSelfAdjoint
+        params px py) _ _ _ hη)).continuousOn
+  rw [antisymmetricCleanBastinPointResponse_eq_integral_band_sum
+    params μ ν px py lowerEnergy upperEnergy occupation hE hη.ne',
+    ← intervalIntegral.integral_sub (hi μ ν) (hi ν μ)]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro energy _
+  simp only [kernel, ← mul_sub, antisymmetricBastinBandPairSum_eq_interband]
 
 end
 

@@ -19,8 +19,8 @@ fixed target-centered energy window and positive-broadening limit.
 This proves a pointwise-in-momentum *isolated pair* limit, not a limit of
 the complete Bastin response. The trace-cyclicity and Berry-current-block
 identities are upstream in `Current` and `Bastin/Berry`, respectively.
-No diagonal/spectator limit cancellation, occupation integration, momentum
-integration, or limit interchange is claimed.
+A real occupation continuous on the fixed energy window may be included in
+the target-pole limit. The source-resonant pair is not treated.
 -/
 
 namespace QuantumTheory.Models.RashbaExchange
@@ -91,6 +91,53 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
       params band px py hE,
     ← interbandPoleRegularFactor_zero_im]
   exact tendsto_interbandBastinPoleIntegral_re _ _ _ _ hradiusPos hradius
+
+/-- Continuous real occupation multiplies the isolated ordered-pair limit by
+`occupation (E_target)`. The compact energy window is centered on the target and excludes
+the opposite band. This does not control the reversed, source-resonant pair or any Fermi
+edge crossing the window. -/
+theorem tendsto_integral_weighted_targetCenteredBastinBandPairContribution_re_berryCurvature
+    (params : Parameters) (band : TwoBand) (px py radius : ℝ) (occupation : ℝ → ℝ)
+    (hE : spinOrbitEnergy params px py ≠ 0)
+    (hradiusPos : 0 < radius)
+    (hradius : radius < |interbandEnergyGap params band px py|)
+    (hoccupation : ContinuousOn occupation
+      (Set.Icc (bandEnergy params band px py - radius) (bandEnergy params band px py + radius))) :
+    Tendsto
+      (fun broadening : ℝ =>
+        (∫ offset in -radius..radius,
+          (occupation (bandEnergy params band px py + offset) : ℂ) *
+            bastinBandPairContribution params 0 1 (oppositeBand band) band
+              px py (bandEnergy params band px py + offset) broadening).re)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (-2 * Real.pi * (params.signedCharge ^ 2 * berryCurvature params band px py) *
+        occupation (bandEnergy params band px py))) := by
+  let target := bandEnergy params band px py
+  let source := bandEnergy params (oppositeBand band) px py
+  let weight (offset : ℝ) : ℂ := (occupation (target + offset) : ℂ)
+  have hweight : ContinuousOn weight (Set.Icc (-radius) radius) := by
+    apply Complex.continuous_ofReal.comp_continuousOn
+    exact hoccupation.comp (continuous_const.add continuous_id).continuousOn
+      (fun _ hx => ⟨by dsimp [target]; linarith [hx.1], by dsimp [target]; linarith [hx.2]⟩)
+  let block (μ ν : Fin 2) := Algebra.projectorBlockTrace
+    (finiteDimensionalOperatorTrace (H := EuclideanSpace ℂ (Fin 2)))
+    (bandProjectorOperator params band px py) (currentBoundedOperator params μ px py)
+    (bandProjectorOperator params (oppositeBand band) px py)
+    (currentBoundedOperator params ν px py)
+  have hlimit := tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentered
+    source target radius (block 0 1) (block 1 0) weight hradiusPos hradius hweight
+  have hre := Complex.continuous_re.continuousAt.tendsto.comp hlimit
+  have hfactor :=
+    (interbandPoleRegularFactor_zero_im (target - source) (block 0 1) (block 1 0)).trans
+      (interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature params band px py hE)
+  have hpole :
+      (((-2 * Complex.I) * (Real.pi • (weight 0 *
+        interbandPoleRegularFactor (target - source) (block 0 1) (block 1 0) (0, 0)))).re) =
+        -2 * Real.pi * (params.signedCharge ^ 2 * berryCurvature params band px py) *
+          occupation target := by
+    simp [weight, Complex.mul_re, Complex.mul_im, hfactor] <;> ring
+  rw [hpole] at hre
+  simpa only [Function.comp_def, weight, block, target, source, bastinBandPairContribution] using hre
 
 end
 
