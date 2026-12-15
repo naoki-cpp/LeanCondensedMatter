@@ -447,7 +447,7 @@
     "grandCanonicalFreeGreenFunction_self_time_self",
     "mixedTimeOrderedVertexComp_zero_of_ne",
     "integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode",
-    "Bosonic.Thermal.ConvergenceAwareGibbs",
+    "Bosonic.Thermal.GrandCanonicalGibbs",
     "grandCanonicalGibbsDomain",
     "Bosonic.Thermal.FreeThermalField",
     "diagonalCoeff_evolve_annihilate_comp_create",
