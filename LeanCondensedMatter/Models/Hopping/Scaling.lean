@@ -113,7 +113,7 @@ theorem tendsto_log_anomalousHall_div_log_longitudinal
   have lx : 0 < A.longitudinal x := mul_pos px (exp_pos _)
   have pm := Real.rpow_pos_of_pos px A.enhancement
   have lm := Real.rpow_pos_of_pos lx (2 - A.enhancement)
-  simp only [log_abs]
+  simp only [Pi.div_apply, log_abs]
   rw [A.anomalousHall_eq_rpow px, log_mul (mul_ne_zero hx' pm.ne') lm.ne',
     log_mul hx' pm.ne', Real.log_rpow px, Real.log_rpow lx,
     ← mul_div_assoc, ← add_div, ← mul_div_assoc, ← add_div, div_div_div_cancel_right₀ tx.ne']
