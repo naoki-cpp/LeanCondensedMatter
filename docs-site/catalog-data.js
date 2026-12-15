@@ -45,10 +45,14 @@ function decodeCompactIndex(index) {
 
 export function createCatalogData(fetchData = (...args) => fetch(...args), base = BASE_URL) {
   let modules = {};
+  let statementModules = {};
   const requests = new Map();
 
   async function load() {
-    let response = await fetchData(base + "declaration-index-v2.json", { cache: "no-cache" });
+    let response = await fetchData(base + "declaration-index-v3.json", { cache: "no-cache" });
+    if (response.status === 404) {
+      response = await fetchData(base + "declaration-index-v2.json", { cache: "no-cache" });
+    }
     if (response.status === 404) {
       response = await fetchData(base + "declaration-index.json", { cache: "no-cache" });
     }
@@ -57,16 +61,27 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
       const legacy = await fetchData(base + "declarations.json", { cache: "no-cache" });
       if (!legacy.ok) throw new Error("failed to load declaration catalog: " + legacy.status);
       modules = {};
+      statementModules = {};
       return legacy.json();
     }
     if (!response.ok) throw new Error("failed to load declaration index: " + response.status);
     const index = await response.json();
-    if (![1, 2].includes(index.version) || !Array.isArray(index.declarations) ||
+    if (![1, 2, 3].includes(index.version) || !Array.isArray(index.declarations) ||
         !index.modules || typeof index.modules !== "object" || Array.isArray(index.modules)) {
       throw new Error("unsupported declaration index");
     }
-    const declarations = index.version === 2 ? decodeCompactIndex(index) : index.declarations;
+    if (index.version === 3 && (!index.statementModules ||
+        typeof index.statementModules !== "object" || Array.isArray(index.statementModules))) {
+      throw new Error("invalid declaration statement index");
+    }
+    const declarations = index.version >= 2 ? decodeCompactIndex(index) : index.declarations;
+    if (index.version === 3 && declarations.some((entry) =>
+        !Object.hasOwn(index.statementModules, entry.module) ||
+        !/^declaration-statements\/[a-f0-9]{64}\.json$/u.test(index.statementModules[entry.module]))) {
+      throw new Error("missing declaration statement module");
+    }
     modules = index.modules;
+    statementModules = index.version === 3 ? index.statementModules : {};
     return declarations;
   }
 
@@ -74,14 +89,18 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     return Object.hasOwn(modules, entry.module) ? modules[entry.module] : null;
   }
 
-  function hasDeferredStatement(entry) {
-    return !Object.hasOwn(entry, "structuredStatement") && Boolean(shardPath(entry));
+  function textShardPath(entry) {
+    return Object.hasOwn(statementModules, entry.module) ? statementModules[entry.module] : null;
   }
 
-  async function statement(entry) {
-    if (!hasDeferredStatement(entry)) return entry.structuredStatement ?? null;
-    const path = shardPath(entry);
-    if (!/^declaration-details\/[a-f0-9]{64}\.json$/u.test(path)) {
+  function hasDeferredStatement(entry) {
+    return Boolean(textShardPath(entry)) ||
+      (!Object.hasOwn(entry, "structuredStatement") && Boolean(shardPath(entry)));
+  }
+
+  async function loadShard(path, directory) {
+    if (typeof path !== "string" || !path.startsWith(directory + "/") ||
+        !/^[a-f0-9]{64}\.json$/u.test(path.slice(directory.length + 1))) {
       throw new Error("invalid declaration detail path");
     }
     if (!requests.has(path)) {
@@ -102,11 +121,39 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
         });
       requests.set(path, request);
     }
-    const rows = await requests.get(path);
+    return requests.get(path);
+  }
+
+  async function statement(entry) {
+    if (Object.hasOwn(entry, "structuredStatement") || !shardPath(entry)) {
+      return entry.structuredStatement ?? null;
+    }
+    const rows = await loadShard(shardPath(entry), "declaration-details");
     return Object.hasOwn(rows, entry.name) ? rows[entry.name] : null;
   }
 
-  return { load, hasDeferredStatement, statement };
+  async function originalStatement(entry) {
+    if (!textShardPath(entry)) return entry.statement;
+    const path = textShardPath(entry);
+    const rows = await loadShard(path, "declaration-statements");
+    if (!Object.hasOwn(rows, entry.name) || typeof rows[entry.name] !== "string") {
+      requests.delete(path);
+      throw new Error("original Lean statement is missing");
+    }
+    return rows[entry.name];
+  }
+
+  async function presentation(entry) {
+    const [original, structured] = await Promise.all([
+      originalStatement(entry),
+      statement(entry).then((value) => ({ value, unavailable: false }),
+        () => ({ value: null, unavailable: true })),
+    ]);
+    return { statement: original, structuredStatement: structured.value,
+      structuredUnavailable: structured.unavailable };
+  }
+
+  return { load, hasDeferredStatement, statement, presentation };
 }
 
 export const catalogData = createCatalogData();
