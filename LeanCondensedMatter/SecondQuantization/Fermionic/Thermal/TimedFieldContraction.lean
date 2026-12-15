@@ -2,7 +2,6 @@ import LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField
 import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
-import Mathlib.Tactic.FieldSimp
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion
 
 set_option linter.style.header false
@@ -24,7 +23,8 @@ open Common
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- The finite Gibbs contraction of any two bare ladder fields follows directly from
-the statistics-independent two-point CAR/KMS identity and common occupation kernel. -/
+the statistics-independent CAR/KMS identity. For creation then annihilation this is
+Schönhammer, arXiv:1707.05111, Eqs. (25)–(28), with the fermionic plus denominator. -/
 theorem grandCanonicalFiniteGibbsExpectation_pair
     (ε : Mode → ℝ) (β μ : ℝ) (C D : Common.FieldLabel Mode) :
     Common.finiteGibbsExpectation
@@ -65,8 +65,6 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
   rw [← hk]
   let q := Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ))
   have hq : q ≠ 0 := Complex.exp_ne_zero _
-  have hden : 1 + q ≠ 0 := by
-    exact Complex.one_add_exp_ofReal_ne_zero _
   have hki : C.kmsFactor ξ β = q⁻¹ := by
     change C.kmsFactor ξ β = (Complex.exp (((C.energyShift ξ * β : ℝ) : ℂ)))⁻¹
     rw [← Complex.exp_neg]
@@ -77,12 +75,7 @@ theorem grandCanonicalFiniteGibbsExpectation_pair
   simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, sub_neg_eq_add]
   change Common.FieldLabel.exchangeValue .fermion C D / (1 + q) =
     q⁻¹ / (q⁻¹ + 1) * Common.FieldLabel.exchangeValue .fermion C D
-  have hdi : q⁻¹ + 1 ≠ 0 := by
-    intro he
-    have he' := congrArg (fun z : ℂ => z * q) he
-    simp only [add_mul, inv_mul_cancel₀ hq, one_mul, zero_mul] at he'
-    exact hden he'
-  field_simp [hq, hden, hdi]
+  rw [← mul_div_mul_right q⁻¹ (q⁻¹ + 1) hq, add_mul, inv_mul_cancel₀ hq, one_mul, one_div, div_eq_inv_mul]
 
 /-- The Fermi–Dirac occupation is the normalized grand-canonical mean of the mode
 number operator. The off-diagonal creation-annihilation mean vanishes. -/
