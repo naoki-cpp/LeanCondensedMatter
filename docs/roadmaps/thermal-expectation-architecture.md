@@ -125,12 +125,12 @@ algebraic ladder products. The diagonal coefficient in
 even at equal energies, without any Gibbs assumption.
 
 For arbitrary modes, `grandCanonicalGibbsExpectation_eq_sum_pairing_concrete`
-factors even lists given `β(εᵢ − μ) > 0` at every mode, summable numerators for
-**all** finite field products and a nonzero partition trace. For finite modes
-the gap condition supplies the latter two via
-`FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain` and
-`grandCanonicalAlgebraicPartition_ne_zero`. Infinitely many identical positive
-gaps already give a divergent one-particle sum.
+factors even lists given summable Gibbs numerators for **all** finite field words.
+The empty word gives a summable partition trace, positive by the vacuum. Restriction to
+each occupation ray forces `β(εᵢ − μ) > 0`, so the KMS denominators cannot vanish.
+For finite modes these gaps suffice by
+`FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain`; infinitely many
+identical positive gaps already violate one-particle summability.
 
 ## Ensemble-parameter dependencies
 

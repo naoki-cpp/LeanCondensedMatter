@@ -129,10 +129,9 @@ theorem grandCanonicalGibbsDysonCoeff_fieldInteractionOn_eq_sum_pairingEvaluatio
     Finset.dvd_sum fun i _ => heven (q i)
   let e := FiniteIndex.dependentBlockOrderIso (fun i => width (q i : Label)) hm
   rw [← FiniteIndex.ofFn_dependentBlockOrderIso e (fun i => legs (q i : Label))]
-  have hwick := grandCanonicalGibbsExpectation_eq_sum_pairing_concrete ε β μ hpos
-    (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos)
-    (grandCanonicalAlgebraicPartition_ne_zero ε β μ hpos) e
-      (fun a => legs (q (ofLex a).1 : Label) (ofLex a).2)
+  have hwick := grandCanonicalGibbsExpectation_eq_sum_pairing_concrete ε β μ
+    (FreeThermalField.orderedProduct_mem_grandCanonicalGibbsDomain ε β μ hpos) e
+    (fun a => legs (q (ofLex a).1 : Label) (ofLex a).2)
   change Common.dysonSequenceCoeff (Common.vertexTimeFactor ε legs) g
       (fun i => (q i : Label)) t *
       grandCanonicalGibbsExpectation ε β μ

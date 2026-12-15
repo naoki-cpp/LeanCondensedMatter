@@ -870,7 +870,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Algebraic CCR for arbitrary modes; Wick factorization of even products for β(εᵢ − μ) > 0, Z ≠ 0 and Gibbs-summable ordered products of all lengths"
+          "scope": "Algebraic CCR for arbitrary modes; free grand-canonical Wick factorization of even products when Gibbs numerators are summable for every finite field word"
         }
       ],
       "details": {
@@ -891,7 +891,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Domain-aware free operators; occupation weights summable iff all β(εᵢ − μ) > 0 and one-particle weights summable. For β > 0, μ = 0 and εᵢ ≥ 0: unit heat-operator norm, trace-class criterion and trace formula when summable"
+          "scope": "Domain-aware free operators; occupation weights summable iff all β(εᵢ − μ) > 0 and one-particle weights summable. For β > 0: unit heat-operator norm at nonnegative energies, trace-class criterion and grand-canonical trace formula under summability"
         }
       ],
       "details": {

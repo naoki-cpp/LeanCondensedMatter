@@ -156,12 +156,11 @@ Annotated reference list. One entry per source: full citation, what it is used f
 - **Michel Gaudin.** “Une démonstration simplifiée du théorème de Wick en mécanique statistique.”
   *Nuclear Physics* **15**, 89–91 (1960). DOI:
   [10.1016/0029-5582(60)90285-6](https://doi.org/10.1016/0029-5582(60)90285-6).
-  - **Project use:** Primary source motivating the common bosonic/fermionic thermal Wick induction
-    specialized to finite configurations by `finiteGibbsExpectation_prod_eq_sum_pairing`.
-  - **Caveat:** The argument assumes a Gaussian noninteracting equilibrium state with the required
-    mode factorization. The current theorem uses `[Fintype Config]`; a full bosonic expectation needs
-    a summability-aware implementation, and this is not an interacting-state Wick theorem without
-    further hypotheses.
+  - **Project use:** Thermal Wick induction by cyclicity and exchange. The finite-configuration
+    theorem is `finiteGibbsExpectation_prod_eq_sum_pairing`; free bosons use
+    `grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` with summable ordered products.
+  - **Scope:** Cyclicity must be justified for unbounded fields. Neither an arbitrary interacting
+    Gibbs state nor projection to fixed particle number preserves this factorization in general.
 
 - **Donald H. Kobe.** “Linked Cluster Theorem and the Green's Function Equations of Motion for a
   Many-Fermion System.” *Journal of Mathematical Physics* **7**(10), 1806–1820 (1966). DOI:

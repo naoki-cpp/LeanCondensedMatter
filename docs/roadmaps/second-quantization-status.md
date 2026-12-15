@@ -23,8 +23,8 @@ mode set, independently of a state. On the completion, the [equal-mode products]
 have the domain of the mode number operator.
 
 For the [even-list Wick expansion](../../LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/ConcreteExpectationRecursion.lean)
-`grandCanonicalGibbsExpectation_eq_sum_pairing_concrete`, require
-`β(εᵢ − μ) > 0` for each mode, a nonzero partition trace and summable
-Gibbs numerators for all finite field lists. With finite modes the gaps
-suffice; infinitely many equal positive gaps violate
+`grandCanonicalGibbsExpectation_eq_sum_pairing_concrete`, require summable Gibbs
+numerators for all finite field lists. The empty list forces positive scaled gaps
+and a nonzero partition trace. For finite modes the gaps suffice; infinitely many
+equal positive gaps violate
 [one-particle summability](thermal-expectation-architecture.md#bosonic-boundary).
