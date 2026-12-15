@@ -80,11 +80,12 @@ consider a slice at fixed \(p_z\). The comparison requires the following steps:
    Derive the Fermi contours and measure the upper-band minimum relative
    to the lower-band minimum; the latter need not occur at zero momentum.
 2. **Impurities.** The [scalar T-matrix self-energy](../../LeanCondensedMatter/Transport/Disorder/TMatrix.lean)
-   separates the mean potential `n u I` for impurity density `n` and strength
-   `u`. Check the scalar and \(\sigma_z\) channels of `Σ = n u (I − u G_loc)⁻¹`
-   with an invertible shift and a self-consistent zero-field local Green
-   function at finite cutoff. The clean-loop Born coefficient `n u²` alone
-   does not close this equation.
+   is `Σ = n u (I − u G_loc)⁻¹` for impurity density `n` and strength `u`.
+   At a **fixed** loop, Mathlib's `NormedRing.inverse_add_norm_diff_nth_order`
+   gives the expansion to any finite order, starting with `n u I + n u² G_loc`.
+   Still needed: check the scalar and \(\sigma_z\) channels with an invertible
+   shift and a self-consistent zero-field loop at finite cutoff. A fixed-loop
+   expansion does not control that feedback.
 3. **Keldysh response.** For occupation `f`, derive the linear-field lesser
    response `δG^< = f′ G_I + f (δGᴬ − δGᴿ)` and its surface vertex equation.
    Match the sum of surface and sea conductivities to the Středa calculation
