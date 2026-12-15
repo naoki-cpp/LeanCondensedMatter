@@ -195,10 +195,11 @@ jobs:
           echo "### Explorer index size" >> "$GITHUB_STEP_SUMMARY"
           echo "Compact v2 index: $(wc -c < "$graph_data_dir/declaration-index-v2.json") bytes" >> "$GITHUB_STEP_SUMMARY"
           echo "Compact v3 index: $(wc -c < "$graph_data_dir/declaration-index-v3.json") bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo "Root module summary: $(wc -c < "$graph_data_dir/module-summary.json") bytes" >> "$GITHUB_STEP_SUMMARY"
 
           git -C "$graph_data_dir" config user.name "github-actions[bot]"
           git -C "$graph_data_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C "$graph_data_dir" add theorems.json module-imports.json declaration-index.json declaration-index-v2.json declaration-index-v3.json declaration-details/ declaration-statements/
+          git -C "$graph_data_dir" add theorems.json module-imports.json declaration-index.json declaration-index-v2.json declaration-index-v3.json module-summary.json declaration-details/ declaration-statements/
 
           if git -C "$graph_data_dir" diff --cached --quiet; then
             echo "Graph data is unchanged."

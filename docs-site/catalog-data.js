@@ -48,6 +48,22 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   let statementModules = {};
   const requests = new Map();
 
+  async function overview() {
+    const response = await fetchData(base + "module-summary.json", { cache: "no-cache" });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error("failed to load module summary: " + response.status);
+    const data = await response.json();
+    if (data.version !== 1 || !Array.isArray(data.groups) ||
+        !data.groups.every((group) => group && typeof group.module === "string" &&
+          Array.isArray(group.counts) && group.counts.every((row) =>
+            row && typeof row.kind === "string" && typeof row.generated === "boolean" &&
+            ["total", "proved", "missingAxiomData"].every((key) =>
+              Number.isSafeInteger(row[key]) && row[key] >= 0)))) {
+      throw new Error("invalid module summary");
+    }
+    return data.groups;
+  }
+
   async function load() {
     let response = await fetchData(base + "declaration-index-v3.json", { cache: "no-cache" });
     if (response.status === 404) {
@@ -153,7 +169,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
       structuredUnavailable: structured.unavailable };
   }
 
-  return { load, hasDeferredStatement, statement, presentation };
+  return { overview, load, hasDeferredStatement, statement, presentation };
 }
 
 export const catalogData = createCatalogData();
