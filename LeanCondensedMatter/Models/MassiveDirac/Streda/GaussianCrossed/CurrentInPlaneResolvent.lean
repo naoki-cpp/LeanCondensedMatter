@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics
@@ -22,7 +23,7 @@ For the *physical* source/Pauli in-plane crossed-current coefficients,
 the transverse Pauli channel and the sum of the diagonal Pauli channels
 have only the zeroth Fourier harmonic. Their RA two-propagator kernels
 are therefore exact multiples of F_R(r) - F_A(r), after multiplication
-by the physical spectral gap.
+by the physical spectral-center difference.
 
 The traceless diagonal combination has an independent second-harmonic
 K2 kernel, already evaluated to a resolvent-difference moment in
@@ -84,7 +85,7 @@ private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
     (hpMax : 0 ≤ pMax)
     (coeff : ℂ) (kernel : ℝ → ℂ)
     (hpoint : ∀ p : ℝ,
-      finiteCutoffContinuumBornDysonRASpectralGap
+      finiteCutoffContinuumBornDysonRACenterDifference
           v m probeEnergy broadening disorderStrength hbar pMax * kernel p =
         coeff * ((p : ℂ) *
           polarFourierZerothAngularKernel (p * radius / hbar) *
@@ -92,7 +93,7 @@ private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
             .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
            (finiteCutoffContinuumBornDysonDenominator
             .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹))) :
-    finiteCutoffContinuumBornDysonRASpectralGap
+    finiteCutoffContinuumBornDysonRACenterDifference
         v m probeEnergy broadening disorderStrength hbar pMax *
       ((((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax, kernel p) =
@@ -107,7 +108,7 @@ private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
   calc
     _ = (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
-          finiteCutoffContinuumBornDysonRASpectralGap
+          finiteCutoffContinuumBornDysonRACenterDifference
             v m probeEnergy broadening disorderStrength hbar pMax * kernel p := by
       rw [intervalIntegral.integral_const_mul]
       ring
@@ -133,7 +134,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
       .advanced v m probeEnergy broadening disorderStrength hbar pMax
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
-    finiteCutoffContinuumBornDysonRASpectralGap
+    finiteCutoffContinuumBornDysonRACenterDifference
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .x 1 v m probeEnergy broadening disorderStrength hbar pMax radius =
@@ -150,7 +151,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
     v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax
   intro p
-  have hgap := finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product
+  have hgap := finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
     v m probeEnergy broadening disorderStrength hbar pMax p
     hbroadening hdisorder hpMax
   simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
@@ -184,7 +185,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
       .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
     let jyy := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
       .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
-    finiteCutoffContinuumBornDysonRASpectralGap
+    finiteCutoffContinuumBornDysonRACenterDifference
         v m probeEnergy broadening disorderStrength hbar pMax * (jxx + jyy) =
       (2 * (eA * eR - mA * mR) * factor) *
         (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
@@ -209,7 +210,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
     v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax
   intro p
-  have hgap := finiteCutoffContinuumBornDysonRASpectralGap_mul_inv_product
+  have hgap := finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
     v m probeEnergy broadening disorderStrength hbar pMax p
     hbroadening hdisorder hpMax
   dsimp [factor, advanced, retarded, finiteCutoffContinuumBornDysonRadialPauliData,
@@ -249,7 +250,7 @@ private theorem current_gap_eq_hessian_of_moments
 
 /-- **Physical traceless K2 current = radial Green Hessian.**
 At any finite momentum cutoff and nonzero external broadening, the
-retarded/advanced spectral-gap-multiplied difference of the two
+retarded/advanced center-difference-weighted difference of the two
 diagonal Gaussian-crossed current components is exactly the traceless
 Hessian of the actual scalar Dyson Green generators. The radius is
 multiplied rather than divided, so this also holds at the origin.
@@ -261,7 +262,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    let gap := finiteCutoffContinuumBornDysonRASpectralGap
+    let gap := finiteCutoffContinuumBornDysonRACenterDifference
       v m probeEnergy broadening disorderStrength hbar pMax
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
@@ -281,7 +282,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
-  let gap := finiteCutoffContinuumBornDysonRASpectralGap
+  let gap := finiteCutoffContinuumBornDysonRACenterDifference
     v m probeEnergy broadening disorderStrength hbar pMax
   let j := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
       .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius -

@@ -10,16 +10,13 @@ import Mathlib.Tactic.GCongr
 set_option linter.style.header false
 
 /-!
-# Ultraviolet lower bounds for the massive-Dirac radial denominator
+# Large-momentum estimates for the quadratic radial resolvent
 
-At momenta larger than the explicit scale fixed by the complex spectral
-center, the quadratic dispersion dominates the center in norm. The bounds
-are uniform in the angular variable and independent of the Born
-approximation, supplying the elementary large-momentum resolvent estimate
-required by the real-space Gaussian-crossed sector.
+Quadratic dominance gives a vanishing boundary term and an integrable remainder
+after integration by parts.
 -/
 
-namespace QuantumTheory.Models.MassiveDirac
+namespace RadialResolvent
 
 noncomputable section
 
@@ -27,7 +24,7 @@ open PolarRadialKernels
 
 /-- The reciprocal quadratic resolvent norm is bounded by the
 inverse half-dispersion beyond the center-dependent UV threshold. -/
-theorem massiveDiracRadialCenter_inv_norm_le_half_quadratic_inv
+theorem norm_inv_le_inv_half_sq
     (v p : ℝ) (center : ℂ) (hv : v ≠ 0)
     (hp : max (1 : ℝ)
         (2 * ‖center‖ / v ^ 2) ≤ p) :
@@ -69,7 +66,7 @@ theorem massiveDiracRadialCenter_inv_norm_le_half_quadratic_inv
 identity vanishes for a quadratic spectral-center denominator with nonzero
 velocity. The proof uses only the explicit quadratic resolvent bound and
 the uniform `2π` bound on the first angular harmonic, not Bessel asymptotics. -/
-theorem massiveDiracRadialCenter_firstHarmonicBoundary_tendsto_zero
+theorem tendsto_firstHarmonicBoundary_zero
     (v c : ℝ) (center : ℂ) (hv : v ≠ 0) :
     Filter.Tendsto
       (fun p : ℝ => (p : ℂ) *
@@ -86,7 +83,7 @@ theorem massiveDiracRadialCenter_firstHarmonicBoundary_tendsto_zero
     have hp1 : 1 ≤ p := (le_max_left _ _).trans hp
     have hp0 : 0 < p := by linarith
     have hK := polarFourierFirstCosineAngularKernel_norm_le (p * c)
-    have hD := massiveDiracRadialCenter_inv_norm_le_half_quadratic_inv
+    have hD := norm_inv_le_inv_half_sq
       v p (center) hv hp
     calc
       ‖(p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
@@ -122,33 +119,11 @@ theorem massiveDiracRadialCenter_firstHarmonicBoundary_tendsto_zero
     · exact hlimit
   exact (tendsto_zero_iff_norm_tendsto_zero).2 hnorm
 
-
-end
-
-end QuantumTheory.Models.MassiveDirac
-
-set_option linter.style.header false
-
-/-!
-# Integrability of the massive-Dirac radial Fourier remainder
-
-At a fixed complex energy and mass with nonvanishing quadratic
-denominator, integration by parts produces a residual integrand with
-two inverse denominators. The radial polynomial prefactor and the
-bounded first angular harmonic leave an integrable `p⁻²` majorant
-on the ultraviolet half-line.
--/
-
-namespace QuantumTheory.Models.MassiveDirac
-
-noncomputable section
-
-open PolarRadialKernels
 open MeasureTheory
 
-/-- The differentiated massive-Dirac resolvent remainder is at most
+/-- The differentiated resolvent remainder is at most
 `16π/(v²p²)` beyond the explicit quadratic-dominance threshold. -/
-theorem massiveDiracRadialFourierRemainder_norm_le_center
+theorem norm_fourierRemainder_le
     (v c p : ℝ) (center : ℂ) (hv : v ≠ 0)
     (hp : max (1 : ℝ)
         (2 * ‖center‖ / v ^ 2) ≤ p) :
@@ -160,7 +135,7 @@ theorem massiveDiracRadialFourierRemainder_norm_le_center
   have hp0 : 0 < p := by linarith
   have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hv
   have hK := polarFourierFirstCosineAngularKernel_norm_le (p * c)
-  have hD := massiveDiracRadialCenter_inv_norm_le_half_quadratic_inv
+  have hD := norm_inv_le_inv_half_sq
     v p (center) hv hp
   have hnorm :
       ‖(p : ℂ) * polarFourierFirstCosineAngularKernel (p * c) *
@@ -188,7 +163,7 @@ theorem massiveDiracRadialFourierRemainder_norm_le_center
 
 /-- Integrability on any ultraviolet half-line beyond the explicit
 quadratic-dominance threshold. The complex spectral center is held fixed. -/
-theorem massiveDiracRadialFourierRemainder_integrableOn_uv_center
+theorem integrableOn_fourierRemainder
     (v c a : ℝ) (center : ℂ) (hv : v ≠ 0)
     (hden : ∀ p : ℝ, (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0)
     (ha : max (1 : ℝ)
@@ -226,11 +201,9 @@ theorem massiveDiracRadialFourierRemainder_integrableOn_uv_center
         (hInvCont.pow 2))
   apply hmajor.mono' hf.aestronglyMeasurable
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with p hp
-  exact massiveDiracRadialFourierRemainder_norm_le_center v c p center hv
+  exact norm_fourierRemainder_le v c p center hv
     (ha.trans hp.le)
-
-
 
 end
 
-end QuantumTheory.Models.MassiveDirac
+end RadialResolvent

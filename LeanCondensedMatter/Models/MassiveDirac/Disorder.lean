@@ -8,11 +8,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Rad
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarTail
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.FinitePart
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.FrozenCutoffUV
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelScaling
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.HankelReduction
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.ResolventDifference
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGrid
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent

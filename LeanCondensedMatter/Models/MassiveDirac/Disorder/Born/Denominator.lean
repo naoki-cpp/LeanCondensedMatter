@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.DenominatorIntegral
-import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialFourier.LogIntegral
+import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
@@ -116,11 +116,12 @@ private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_eq_log_s
     unfold massiveDiracRadialDenominator
     push_cast
     ring
-  have h := integral_massiveDiracRadialDenominatorKernel_eq_log
-    v pMax (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ)
+  have h := RadialResolvent.integral_eq_log
+    v pMax (spectralParameterOfRegulator probeEnergy regulator ^ 2 - (m : ℂ) ^ 2)
     hvelocity hcenter
   simpa only [finiteCutoffContinuumBornDenominatorIntegralOfRegulator,
-    continuumBornRadialDenominatorIntegrandOfRegulator, hden] using h
+    continuumBornRadialDenominatorIntegrandOfRegulator, massiveDiracRadialDenominatorKernel,
+    ← hden, massiveDiracRadialDenominator] using h
 
 /-- Exact arbitrary-regulator finite-cutoff real part of the shared denominator integral. -/
 private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_re_eq
