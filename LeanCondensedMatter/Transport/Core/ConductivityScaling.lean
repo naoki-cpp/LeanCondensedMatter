@@ -20,7 +20,9 @@ def dimensionlessSheetConductivity (e hbar : ℝ) (σ : ℂ) : ℂ :=
 
 /-- Dimensionless longitudinal and antisymmetric Hall coordinates. -/
 structure DimensionlessConductivityPair where
+  /-- Longitudinal sheet conductivity in units of `e²/h`. -/
   sxx : ℂ
+  /-- Antisymmetric Hall projection in units of `e²/h`. -/
   sxy : ℂ
 
 /-- Extract `σxx` and `(σxy − σyx)/2`, not the unprojected off-diagonal entry. -/
@@ -32,6 +34,7 @@ def ConductivityTensor.dimensionlessPair (e hbar : ℝ) (σ : ConductivityTensor
 /-- Relative scattering width, independent of any spectral regulator or specific lifetime. -/
 def relativeScatteringWidth (γ referenceEnergy : ℝ) : ℝ := γ / referenceEnergy
 
+/-- A positive reference energy preserves the sign test for the scattering width. -/
 theorem relativeScatteringWidth_pos_iff {γ referenceEnergy : ℝ} (h : 0 < referenceEnergy) :
     0 < relativeScatteringWidth γ referenceEnergy ↔ 0 < γ :=
   div_pos_iff_of_pos_right h
