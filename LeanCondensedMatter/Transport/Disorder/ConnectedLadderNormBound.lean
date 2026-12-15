@@ -20,7 +20,7 @@ If `q < 1`, the clean finite-ensemble ladder admits a resummed fixed point.
 The exact connected two-Green covariance is within
 
 ```text
-[4 B_L³ B_R² + 2 B_L² B_R³] M³ ‖J‖
+[B_L³ B_R² + B_L² B_R³] M³ ‖J‖
     + B_L B_R [q²/(1-q)] ‖J‖
 ```
 
@@ -67,10 +67,10 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
             hregLeft hregRight potentialBound hpotential hsmall)
           vertex - vertex) *
         ensemble.freeGreenOfRegulator energyRight regulatorRight‖ ≤
-      ((2 * (|regulatorLeft|⁻¹) ^ 3 * potentialBound ^ 2) *
-          ‖vertex‖ * (2 * (|regulatorRight|⁻¹) ^ 2 * potentialBound) +
+      (((|regulatorLeft|⁻¹) ^ 3 * potentialBound ^ 2) *
+          ‖vertex‖ * ((|regulatorRight|⁻¹) ^ 2 * potentialBound) +
         ((|regulatorLeft|⁻¹) ^ 2 * potentialBound) * ‖vertex‖ *
-          (2 * (|regulatorRight|⁻¹) ^ 3 * potentialBound ^ 2)) +
+          ((|regulatorRight|⁻¹) ^ 3 * potentialBound ^ 2)) +
       (|regulatorLeft|⁻¹ * |regulatorRight|⁻¹) *
         ((potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹) ^ 2 /
           (1 - potentialBound ^ 2 * |regulatorLeft|⁻¹ * |regulatorRight|⁻¹) *

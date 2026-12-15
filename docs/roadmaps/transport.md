@@ -166,7 +166,11 @@ by at most `2 |γ|⁻³ M²`. The canonical first-rung insertion
 `G₀ᴸ C₂(G₀ᴸ J G₀ᴿ) G₀ᴿ` is the average of products of first Dyson insertions.
 `Disorder.FirstRungNormBound` controls the exact connected two-Green insertion minus
 this first rung by
-`[(4 |γᴸ|⁻³ |γᴿ|⁻²) + (2 |γᴸ|⁻² |γᴿ|⁻³)] M³ ‖J‖`.
+`[|γᴸ|⁻³ |γᴿ|⁻² + |γᴸ|⁻² |γᴿ|⁻³] M³ ‖J‖`.
+The covariance splits into two ordered errors, one for each replaced leg.
+`norm_connectedOperatorInsertion_le` uses the Hilbert-space variance about deterministic
+reference operators, not the worst pointwise fluctuation. The first Dyson remainder
+about the clean propagator is bounded by `|γ|⁻³ M²` before centering.
 The next finite-ensemble resummation step is in `Disorder.LadderNormBound` and
 `Disorder.ConnectedLadderNormBound`. At fixed nonzero signed regulators and `‖Vω‖≤M`,
 the exact finite second moment and clean-operator ladder obey
@@ -176,7 +180,7 @@ fixed point with error at most `q^(n+1) ‖J‖/(1-q)`. For centered disorder, c
 the `n = 1` bound with
 the cubic first-rung comparison yields a bound on
 `‖C_LR(J)-G₀ᴸ(Γ_res-J)G₀ᴿ‖` by
-`[4 B_L³ B_R²+2 B_L² B_R³] M³ ‖J‖ + B_L B_R q² ‖J‖/(1-q)`.
+`[B_L³ B_R² + B_L² B_R³] M³ ‖J‖ + B_L B_R q² ‖J‖/(1-q)`.
 This controls **all finite-ensemble clean-ladder iterations** under an explicit
 microscopic smallness condition, without identifying the result with the
 continuum massive-Dirac Born–Dyson/SCBA ladder or a physical DC conductivity.
