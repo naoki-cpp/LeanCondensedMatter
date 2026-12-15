@@ -1,0 +1,1 @@
+{"Combinatorics.X_pow_eq_sum_stirlingSecond_descPochhammer":"∀ {F : Type u_1} [inst : CommRing F] (b : ℕ),\n  Polynomial.X ^ b = ∑ k ∈ Finset.range (b + 1), Polynomial.C ↑(b.stirlingSecond k) * descPochhammer F k","Combinatorics.descPochhammer_coeff_one_succ":"∀ {F : Type u_1} [inst : CommRing F] (n : ℕ), (descPochhammer F (n + 1)).coeff 1 = (-1) ^ n * ↑n.factorial"}

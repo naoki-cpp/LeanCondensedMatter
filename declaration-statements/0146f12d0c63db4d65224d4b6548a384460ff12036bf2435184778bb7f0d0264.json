@@ -1,0 +1,1 @@
+{"SecondQuantization.Common.stoneEvolution_completedDiagonalOperator_apply":"∀ {Config : Type u_1} (w : Config → ℝ) (t : ℝ) (ψ : ↥(SecondQuantization.Common.CompletedFock Config)) (n : Config),\n  ↑(((SecondQuantization.Common.completedDiagonalOperator fun c => ↑(w c)).stoneEvolution ⋯ t) ψ) n =\n    Complex.exp (t • (-Complex.I * ↑(w n))) * ↑ψ n"}

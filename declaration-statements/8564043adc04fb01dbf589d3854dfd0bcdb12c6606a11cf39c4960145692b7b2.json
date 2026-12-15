@@ -1,0 +1,1 @@
+{"Lorentzian.integral_radialCubic_mul_spectralKernel":"∀ (v A B pMax : ℝ) (w : ℝ → ℂ),\n  Continuous w →\n    v ≠ 0 →\n      0 ≤ pMax →\n        B ≠ 0 →\n          ↑(2 * v ^ 4) * ↑B * ∫ (p : ℝ) in 0..pMax, ↑p ^ 3 * w p * (↑((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2))⁻¹ =\n            ∫ (u : ℝ) in -A..v ^ 2 * pMax ^ 2 - A, ↑(Lorentzian.spectralKernel u B) * ↑(A + u) * w √((A + u) / v ^ 2)"}
