@@ -1683,6 +1683,23 @@
       "externalImportCount": 15
     },
     {
+      "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/Heat.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent"
+      ],
+      "externalImportCount": 5
+    },
+    {
+      "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.LowerResolvent",
+      "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/LowerResolvent.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation",
       "sourceFile": "LeanCondensedMatter/Math/OperatorTheory/Unbounded/ResolventApproximation.lean",
       "imports": [
@@ -1716,6 +1733,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent",
+        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution",
         "LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator"
@@ -3193,9 +3211,12 @@
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/Bastin/ResponseBridge.lean",
       "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Bands",
+        "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.Response",
-        "LeanCondensedMatter.QuantumTheory.TwoBand"
+        "LeanCondensedMatter.QuantumTheory.TwoBand",
+        "LeanCondensedMatter.Transport.Streda.OperatorKernel"
       ],
       "externalImportCount": 0
     },
@@ -3912,9 +3933,10 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Gibbs/State.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic"
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Basic",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Gibbs.Variational",
@@ -5370,6 +5392,18 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonGibbs.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation/AnalyticDysonInsertion.lean",
       "imports": [
@@ -5468,6 +5502,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Common.Perturbation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Common/Perturbation.lean",
       "imports": [
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction",
         "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticLinkedCluster",
@@ -6286,6 +6321,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/BilinearObservable.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.ConnectedCorrelation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ExternalField"
       ],
@@ -6542,7 +6578,7 @@
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
@@ -6564,6 +6600,28 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticGibbsResponse",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticGibbsResponse.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
+        "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
+        "LeanCondensedMatter.Transport.FiniteConductivityTable"
+      ],
+      "externalImportCount": 1
+    },
+    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/TwoModeResponse.lean",
       "imports": [
@@ -6580,7 +6638,8 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.ConductivityNormalization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticGibbsResponse"
       ],
       "externalImportCount": 0
     },
@@ -6787,7 +6846,7 @@
       "name": "LeanCondensedMatter.Transport.Core.ConductivityTensor",
       "sourceFile": "LeanCondensedMatter/Transport/Core/ConductivityTensor.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Transport.Core.FiniteResponseParameters",
