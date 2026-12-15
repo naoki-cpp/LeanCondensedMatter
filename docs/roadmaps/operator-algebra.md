@@ -79,15 +79,21 @@ The [functional calculus](../../LeanCondensedMatter/Math/OperatorTheory/Spectral
 acts on eigenvectors. For compact self-adjoint operators, continuous functions
 vanishing at zero [preserve compactness](../../LeanCondensedMatter/Math/OperatorAlgebra/Ideals/Compact.lean).
 
+### Bounded Dyson series
+
 In a complex Banach algebra, [`Dyson.BoundedInteraction`](../../LeanCondensedMatter/Math/Analysis/Dyson/Series.lean)
 assumes `‖1‖ ≤ 1`, `M ≥ 0` and `‖V(t)‖ ≤ M` on `[0,β]`.
-For `0 ≤ t ≤ β`, the term bound `(‖λ‖Mt)ⁿ/n!` gives uniform convergence.
-It does not imply measurability of `V`: Lean assigns zero to nonintegrable
-interval integrals.
-`Dyson.ContinuousBoundedInteraction` adds global continuity. Then
-[`U(t) = I − λ ∫₀ᵗ V(s)U(s) ds`](../../LeanCondensedMatter/Math/Analysis/Dyson/Volterra.lean)
-has a unique continuous solution on that window, [`exp(−tλK)`](../../LeanCondensedMatter/Math/Analysis/Dyson/EvolutionProperties.lean)
-for constant `V = K`.
+For fixed `λ ∈ ℂ` and `0 ≤ t ≤ β`, the term bound `(‖λ‖Mt)ⁿ/n!` gives uniform convergence.
+
+Boundedness alone does not ensure measurability. Lean assigns zero to
+nonintegrable interval integrals.
+
+`Dyson.ContinuousBoundedInteraction` adds global continuity of `V`. The series
+then solves [`U(t) = I − λ ∫₀ᵗ V(s)U(s) ds`](../../LeanCondensedMatter/Math/Analysis/Dyson/Volterra.lean)
+and equals [`exp(−tλK)`](../../LeanCondensedMatter/Math/Analysis/Dyson/EvolutionProperties.lean)
+for constant `V = K`. For `β ≥ 0`, any two continuous solutions on `[0,β]`
+agree: subtracting their equations cancels `I`, so uniqueness alone uses
+the continuity and bound on `V` but not the estimate on `‖1‖`.
 
 ## Domain-aware and completed-space analysis
 
