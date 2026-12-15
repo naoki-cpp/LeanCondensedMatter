@@ -1,6 +1,8 @@
+import { createMapScene } from "../map-scene.js";
+import { createMapNavigation } from "../map-navigation.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { layoutModuleSummary, summaryCounts } from "../module-summary.js";
+import { summaryHierarchy, summaryCounts } from "../module-summary.js";
 import { declarationCounts, declarationAllowed } from "../declaration-model.js";
 
 test("summary buckets obey the same filtering and proof-count semantics as declarations", () => {
@@ -32,17 +34,20 @@ test("whole-map geometry contains one proportional circle per matching module, n
     { module: "LeanCondensedMatter.B", counts: [bucket("theorem", false, 10000)] },
     { module: "LeanCondensedMatter.C", counts: [bucket("def", true, 200000)] },
   ];
-  const map = layoutModuleSummary(groups);
-  assert.equal(map.nodes.length, 2);
-  assert.deepEqual(map.nodes.map((node) => node.label), ["A", "B"]);
-  assert.equal(map.nodes[0].radius, 2 * map.nodes[1].radius);
-  assert.ok(map.nodes.every(({ x, y, radius }) => x - radius >= 0 && x + radius <= map.width &&
-    y - radius >= 0 && y + radius <= map.height));
-  assert.equal(layoutModuleSummary(groups, "definition", true).nodes.length, 1);
-  assert.equal(layoutModuleSummary(groups, "definition", false).nodes.length, 0);
-  assert.deepEqual(layoutModuleSummary([...groups].reverse()), map);
-  const narrow = layoutModuleSummary(groups, "*", true, 2);
-  assert.equal(narrow.width, 440);
-  assert.equal(narrow.nodes.length, 3);
-  assert.ok(narrow.nodes[2].y > narrow.nodes[0].y);
+  for (const width of [360, 960, 1440]) {
+    const scene = createMapScene(summaryHierarchy(groups), width, 670);
+    assert.equal(scene.points.length, 0);
+    const frame = scene.frame(createMapNavigation(width, 670));
+    assert.deepEqual(frame.labels.map(region => region.name), ["A", "B"]);
+    assert.equal(frame.labels[0].radius, 2 * frame.labels[1].radius);
+    for (const region of frame.labels) {
+      const { x, y, radius } = region;
+      assert.ok(x >= radius && x + radius <= width && y >= radius && y + radius <= 670);
+      assert.equal(frame.target(x, y).region, region);
+      assert.equal(region.points.length, 0);
+    }
+    assert.deepEqual(frame.bundles, []);
+  }
+  assert.equal(summaryHierarchy(groups, "definition", true).root.visibleCounts.total, 200000);
+  assert.equal(summaryHierarchy(groups, "definition", false).root.children.size, 0);
 });

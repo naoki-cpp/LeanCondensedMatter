@@ -127,8 +127,10 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
         descriptionField.hidden = !text;
       });
     }
-    const map = renderResearchMap(onOpenDeclaration, updateMapHeader,
-      { breadcrumb, header, catalog, onReturnToOverview }, visibleTree, selectedName, moduleName, onMapStateChange);
+    const map = renderResearchMap(visibleTree, {
+      onOpenDeclaration, onRegionChange: updateMapHeader, breadcrumb, header, catalog,
+      onReturnToOverview, selectedName, initialModule: moduleName, onMapStateChange,
+    });
     return {
       nodes: [map.element],
       mount: map.mount,

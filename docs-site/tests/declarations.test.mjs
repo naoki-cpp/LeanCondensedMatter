@@ -1,3 +1,4 @@
+import { renderModuleSummary } from "../module-summary.js";
 import { renderRoadmap } from "../roadmap.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -212,4 +213,28 @@ test("roadmap renders progress scopes, expands results and refreshes filters", (
   track.value = "A";
   track.change();
   assert.equal(section.find("li").length, 0);
+});
+
+test("the root uses the shared map slots and opens only the requested region", () => {
+  globalThis.document = { createElement: tag => new Element(tag), createTextNode: text => text };
+  globalThis.window = { devicePixelRatio: 1 };
+  const opened = [];
+  const groups = [{ module: "LeanCondensedMatter.QuantumTheory", counts: [
+    { kind: "theorem", generated: false, total: 100000, proved: 99999, missingAxiomData: 1 },
+  ] }];
+  const options = { kind: "*", generated: false, onOpen: name => opened.push(name) };
+  const [root] = renderModuleSummary(groups, options).nodes;
+  assert.equal(root.find("canvas").length, 1);
+  assert.equal(root.find("select").length, 0);
+  assert.equal(root.find("i").filter(node => node.className === "research-map-share").length, 1);
+  for (const slot of ["map-tabs-slot", "map-search-slot", "map-controls-slot"]) {
+    assert.equal(root.find("div").filter(node => node.className === slot).length, 1);
+  }
+  assert.match(root.text(), /99,999 proved theorems/);
+  assert.deepEqual(opened, []);
+  root.find("button").find(button => button.className === "research-map-region").click();
+  assert.deepEqual(opened, [groups[0].module]);
+  const [empty] = renderModuleSummary(groups, { ...options, kind: "definition" }).nodes;
+  assert.match(empty.text(), /No matching declarations/);
+  assert.ok(empty.find("div").some(node => node.className?.includes("research-map-stage") && node.hidden));
 });
