@@ -103,8 +103,10 @@ theorem taylorSeries_finiteWeightedSum {Ω : Type*} [Fintype Ω]
   intro n
   rw [egfCoeff_taylorSeries]
   simp only [LinearMap.finiteWeightedSum_apply, smul_eq_mul]
-  rw [iteratedDeriv_fun_sum (fun ω _ =>
-    ((analyticAt_const (v := w ω)).mul (hf ω)).contDiffAt)]
+  have hderiv := iteratedDeriv_fun_sum (n := n) (x := (0 : ℂ))
+    (I := Finset.univ) (f := fun ω z => w ω * f ω z)
+    (fun ω _ => ((analyticAt_const (v := w ω)).mul (hf ω)).contDiffAt)
+  rw [hderiv]
   simp only [iteratedDeriv_const_mul_field, egfCoeff, map_sum, map_smul,
     smul_eq_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
