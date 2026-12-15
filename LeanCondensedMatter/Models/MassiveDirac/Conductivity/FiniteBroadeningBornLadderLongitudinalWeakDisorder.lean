@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.Drude
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -22,8 +22,6 @@ introduced.
 namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
-
-open QuantumTheory.Transport
 
 open Filter QuantumTheory.Transport
 

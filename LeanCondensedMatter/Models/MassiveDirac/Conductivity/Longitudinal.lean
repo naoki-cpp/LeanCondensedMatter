@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalWeakDisorder
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime
-import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.Drude
 
 set_option linter.style.header false
 

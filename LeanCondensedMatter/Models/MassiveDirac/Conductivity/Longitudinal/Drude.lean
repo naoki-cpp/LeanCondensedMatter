@@ -8,37 +8,28 @@ import Mathlib.Tactic.FunProp
 set_option linter.style.header false
 
 /-!
-# Microscopic Born specialization of the longitudinal RTA benchmark
+# Drude conductivity of the massive Dirac model
 
-This module is the conductivity-level bridge from the microscopic scalar-disorder Born transport
-lifetime to the already-owned zero-temperature relaxation-time benchmark.  It introduces no second
-conductivity definition: the existing `zeroTemperatureRelaxationTimeLongitudinalConductivity` is
-evaluated directly on `continuumBornUpperBandPositiveTransportLifetime`.
-
-For fixed positive disorder strength `W`, the resulting benchmark is
+The stationary first harmonic of the on-shell Born collision equation gives the
+transport lifetime, not the single-particle lifetime. In the metallic regime,
+the zero-temperature relaxation-time formula then gives
 
 ```text
-σxx^(Born-RTA) = e² ℏ v² (εF² - m²) / [π W (εF² + 3 m²)].
+σxx = e² ℏ v² (εF² - m²) / [π W (εF² + 3 m²)].
 ```
 
-For [Ado et al., Eqs. (17)–(22)](https://arxiv.org/pdf/1710.09354#page=4), take ℏ = v = 1
-and white noise in Eq. (2): W = 2π α₀ and α₁ = α₂ = 0. The `1/2` angular mean and
-Eq. (20) give the `e²/(2π²)` prefactor of the last line in Eq. (22). The shell identity is
-exact; the paper gives the leading longitudinal term at weak disorder.
-
-Thus the raw weak-disorder conductivity has the expected `1/W` Drude scaling.  The finite quantity
-for comparison with a later controlled Středa weak-disorder theorem is `W * σxx`, not a finite
-`W → 0⁺` limit of `σxx` itself.
-
-No Kubo/Středa broadening limit, exact disorder average, SCBA/Ward statement, crossed diagram, or
-ultraviolet/thermodynamic limit is introduced here.
+[Ado et al., §II.B, Eqs. (20), (22)](https://arxiv.org/pdf/1710.09354#page=5)
+call this leading weak-disorder result the Drude approximation. For white noise
+in Eqs. (2)–(3), take ℏ = v = 1, W = 2π α₀ and α₁ = α₂ = 0. The paper uses
+εF > m > 0; the shell identity here holds for εF > |m|, v ≠ 0, ℏ > 0 and W > 0.
+For nonzero charge it is W σxx, not σxx, that has a finite limit as W → 0⁺.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
+open Filter QuantumTheory.Transport
 
 /-- The Born collision on the upper-band Fermi circle admits the driven
 stationary first-harmonic solution, and its current is the existing Born-RTA
@@ -128,6 +119,23 @@ theorem disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivi
   rw [zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq
     e hbar v m fermiEnergy disorderStrength hvelocity hhbar hdisorder hmF]
   exact mul_div_cancel₀ _ hdisorder.ne'
+
+/-- Pure scaling of the totalized expression; metallicity is needed for its physical
+interpretation, not for cancellation along the positive-disorder filter. -/
+theorem tendsto_disorderStrength_mul_bornRtaLongitudinalConductivityClosedForm
+    (e hbar v m fermiEnergy : ℝ) :
+    Tendsto
+      (fun disorderStrength : ℝ =>
+        disorderStrength *
+          bornRtaLongitudinalConductivityClosedForm
+            e hbar v m fermiEnergy disorderStrength)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds
+        (e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
+          (Real.pi * (fermiEnergy ^ 2 + 3 * m ^ 2)))) := by
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with w hw
+  exact (mul_div_cancel₀ _ (show 0 < w from hw).ne').symm
 
 end
 
