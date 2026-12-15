@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createCatalogData } from "../catalog-data.js";
+import { searchCatalog } from "../catalog-search.js";
+import { declarationAllowed } from "../declaration-model.js";
 
 const base = "https://example.invalid/";
 const path = "declaration-details/" + "a".repeat(64) + ".json";
@@ -242,4 +244,29 @@ test("invalid search rows reject and allow retry", async () => {
   await assert.rejects(data.search(), /invalid declaration search row/);
   assert.equal((await data.search())[0].module, "M");
   assert.equal(calls, 2);
+});
+
+test("search projection preserves declaration rankings and visibility", async () => {
+  const full = [
+    { name: "Math.response", module: "M", kind: "theorem", generated: false, dependencies: ["X"] },
+    { name: "X", module: "N", kind: "def", generated: false, docString: "nonlocal response" },
+    { name: "_private.response", module: "M", kind: "theorem", generated: true },
+  ];
+  const data = createCatalogData(async () => response({
+    version: 1, moduleNames: ["M", "N"], entries: full.map((entry) => [
+      entry.name, entry.module === "M" ? 0 : 1, entry.kind, entry.generated,
+      ...(entry.docString ? [entry.docString] : []),
+    ]),
+  }), base);
+  const search = await data.search();
+  for (const kind of ["*", "definition", "theorem"]) {
+    for (const generated of [false, true]) {
+      for (const query of ["response", "nonlocal", "M response", "_private.response"]) {
+        const matches = (entries) => searchCatalog(
+          entries.filter((entry) => declarationAllowed(entry, kind, generated)),
+          query, 10).map((entry) => entry.name);
+        assert.deepEqual(matches(search), matches(full));
+      }
+    }
+  }
 });

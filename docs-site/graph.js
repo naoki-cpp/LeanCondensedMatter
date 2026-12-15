@@ -868,8 +868,16 @@ function hideSearchResults({ keepStatus = false } = {}) {
 }
 
 async function openSearchResult(name) {
-  if (state.graphKind === "modules" || moduleOverview) {
+  if (state.graphKind === "modules") {
     focusRoot(name);
+    return;
+  }
+  if (moduleOverview) {
+    if (state.theoremByName.has(name)) focusRoot(name);
+    else {
+      hideSearchResults();
+      ui.searchStatus.textContent = "This declaration is not in the current graph snapshot. Search again.";
+    }
     return;
   }
   const revision = ++searchRevision;
