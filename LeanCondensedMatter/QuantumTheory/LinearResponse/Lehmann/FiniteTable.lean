@@ -15,7 +15,7 @@ This module is the calculation boundary between the operator-level Kubo/Lehmann 
 small finite benchmark models.  A finite response calculation only needs the scalar spectral data
 
 ```text
-Eₙ, pₙ, Aₘₙ = ⟨m|A|n⟩, Bₘₙ = ⟨m|B|n⟩.
+Eₙ, wₙ, Aₘₙ = ⟨m|A|n⟩, Bₘₙ = ⟨m|B|n⟩.
 ```
 
 `FiniteLehmannTable` stores exactly these quantities.  `finiteLehmannTableTransitionData` is the
@@ -41,7 +41,8 @@ noncomputable section
 structure FiniteLehmannTable (ι : Type*) where
   /-- Energy eigenvalue `Eₙ` associated with each finite spectral index. -/
   energy : ι → ℝ
-  /-- Diagonal state probability `pₙ` associated with each finite spectral index. -/
+  /-- Diagonal spectral weight: a many-body state probability, or a mean mode
+  occupation after reduction to one-particle data. No normalization is imposed here. -/
   probability : ι → ℝ
   /-- Matrix element table `Aₘₙ = ⟨m|A|n⟩` for the measured observable. -/
   matrixA : ι → ι → ℂ
