@@ -110,7 +110,7 @@ theorem bilinearObservableDysonCoefficient_mul_partition_eq_trace
     rw [hcut]
     simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
       Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, ext,
-      if_pos (show (0 : Fin 2) = 0 from rfl), if_neg (show (1 : Fin 2) ≠ 0 by decide),
+      ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide),
       interactionPicture_bilinearObservableInsertion_zero, A, B, energy]
 
 private theorem constantCoeff_bilinearObservableDysonSeries
@@ -123,9 +123,9 @@ private theorem constantCoeff_bilinearObservableDysonSeries
   classical
   letI : Unique (Fin 0 → Common.QuarticVertexLabel Mode) := Pi.uniqueOfIsEmpty _
   rw [bilinearObservableDysonSeries, PowerSeries.constantCoeff_mk,
-    bilinearObservableDysonCoefficient, bilinearObservableDysonIntegrand,
-    intervalIntegral.orderedSimplexIntegral_zero,
-    Fintype.sum_unique]
+    bilinearObservableDysonCoefficient, intervalIntegral.orderedSimplexIntegral_zero]
+  unfold bilinearObservableDysonIntegrand
+  rw [Fintype.sum_unique]
   simp only [pow_zero, Finset.univ_eq_empty, Finset.prod_empty, one_mul]
   rw [Common.orderedExternalInsertionTimedEvents_two_zero]
   by_cases h : τ < τ' <;> simp [h, bilinearObservableTimedEventOperator]
