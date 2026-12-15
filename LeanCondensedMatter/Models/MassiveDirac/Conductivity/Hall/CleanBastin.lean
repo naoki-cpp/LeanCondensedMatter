@@ -2,6 +2,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Transport.Analysis.IntrinsicHall
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import Mathlib.Tactic.FieldSimp
 
@@ -23,8 +24,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
-
 open Filter QuantumTheory.Transport
 
 /-- Finite-cutoff Hall response obtained from the canonical occupation-weighted clean Bastin-pair
@@ -44,11 +43,11 @@ theorem bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff
   unfold bastinCleanHallConductivityCutoff
   rw [zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq]
   unfold bastinStredaConductivityNormalization
-      bastinStredaTraceConductivityPrefactor
-    intrinsicHallConductivityCutoff intrinsicHallPrefactorFromMomentumMeasure
+    bastinStredaTraceConductivityPrefactor intrinsicHallConductivityCutoff
+    intrinsicHallPrefactor fullAngleMomentumMeasurePrefactor
   field_simp [Real.pi_ne_zero]
 
-/-- Removing the finite radial UV cutoff from the integrated occupation-weighted clean Bastin-pair
+/-- Removing the common positive-energy cutoff from the integrated occupation-weighted clean Bastin-pair
 profile reproduces the clean metallic intrinsic Hall conductivity. This uses the already-proved
 cutoff limit; it is not a finite-broadening/momentum limit interchange. -/
 theorem tendsto_bastinCleanHallConductivityCutoff_atTop
