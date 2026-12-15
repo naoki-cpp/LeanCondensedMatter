@@ -106,33 +106,22 @@ end Trace
 
 variable [CompleteSpace R]
 
-/-- The diagonal series of a composite is invariant under swapping the two factors
-when the double series is summable. -/
-theorem tsum_diagonal_comp_comm (A B : (ι →₀ R) →ₗ[R] (ι →₀ R))
+/-- A summable double series gives both summable diagonals and the cyclic trace identity.
+The two coordinate spaces can have different index types. -/
+theorem hasSum_diagonal_comp_comm (A : (κ →₀ R) →ₗ[R] (ι →₀ R))
+    (B : (ι →₀ R) →ₗ[R] (κ →₀ R))
     (h : Summable (Function.uncurry
       (fun n k => A (Finsupp.single k 1) n * B (Finsupp.single n 1) k))) :
-    tsumTrace (A * B) = tsumTrace (B * A) := by
+    HasSum (fun n => (A.comp B) (Finsupp.single n 1) n) (tsumTrace (B.comp A)) ∧
+      Summable (fun k => (B.comp A) (Finsupp.single k 1) k) := by
+  have hcol : (fun k => (B.comp A) (Finsupp.single k 1) k) =
+      fun k => ∑' n, A (Finsupp.single k 1) n * B (Finsupp.single n 1) k := by
+    funext k
+    rw [LinearMap.comp_apply, linearMap_apply_eq_tsum]
+    exact tsum_congr fun _ => mul_comm _ _
   unfold tsumTrace
-  calc
-    _ = ∑' n, ∑' k, A (Finsupp.single k 1) n * B (Finsupp.single n 1) k :=
-      tsum_congr fun n => linearMap_apply_eq_tsum A (B (Finsupp.single n 1)) n
-    _ = ∑' k, ∑' n, A (Finsupp.single k 1) n * B (Finsupp.single n 1) k :=
-      h.tsum_comm.symm
-    _ = _ := tsum_congr fun k => by
-      change _ = B (A (Finsupp.single k 1)) k
-      rw [linearMap_apply_eq_tsum]
-      exact tsum_congr fun n => mul_comm _ _
-
-/-- Summability of the double series implies summability of the composite's diagonal. -/
-theorem summable_diagonal_comp_of_summable_uncurry
-    (A B : (ι →₀ R) →ₗ[R] (ι →₀ R))
-    (h : Summable (Function.uncurry
-      (fun n k => A (Finsupp.single k 1) n * B (Finsupp.single n 1) k))) :
-    Summable (fun n => (A * B) (Finsupp.single n 1) n) := by
-  have hrow : (fun n => (A * B) (Finsupp.single n 1) n) =
-      fun n => ∑' k, A (Finsupp.single k 1) n * B (Finsupp.single n 1) k :=
-    funext fun n => linearMap_apply_eq_tsum A (B (Finsupp.single n 1)) n
-  rw [hrow]
-  exact h.prod
+  rw [hcol, h.tsum_comm]
+  exact ⟨h.prod.hasSum.congr_fun fun n => linearMap_apply_eq_tsum A (B (Finsupp.single n 1)) n,
+    h.prod_symm.prod⟩
 
 end Finsupp
