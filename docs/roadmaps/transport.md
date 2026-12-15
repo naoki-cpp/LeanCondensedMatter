@@ -68,11 +68,12 @@ No choice of paired eigenvectors or restriction on the antiunitary square is req
 The [signed exchange laws](../../LeanCondensedMatter/Transport/OnsagerCasimir.lean)
 distinguish two source conventions:
 
-- `conductivityFamily_reverse` needs signed covariance of the independent
-  Hermitian contacts. At finite duration the reversed transpose carries the
-  product of the observable parities. `conductivityFamily_isOnsagerReciprocal_iff`
-  gives unsigned reciprocity exactly when all opposite-parity blocks vanish
-  throughout the family. Compare [Jacquod et al., Table IV](https://arxiv.org/pdf/1207.1629#page=8)
+- For `(ω,η) ≠ (0,0)`, `conductivityFamily_reverse_iff` gives signed exchange
+  exactly when the [contact means](https://arxiv.org/pdf/1101.1585#page=3)
+  have the same parity product under reversed transposition. Operator covariance
+  suffices but is not necessary. At the origin the totalized normalization is
+  zero, not a DC limit. With matching means, `conductivityFamily_isOnsagerReciprocal_iff`
+  equates unsigned reciprocity with vanishing opposite-parity blocks. Compare [Jacquod et al., Table IV](https://arxiv.org/pdf/1207.1629#page=8)
   for the signs, not an identification with scattering conductances.
 - `displacementForceResponse_reverse` uses perturbation `−F D_j` and measured
   derivative of `Dᵢ`. Its contact cancels the lower boundary at infinite

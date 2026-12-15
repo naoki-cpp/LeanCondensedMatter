@@ -11,7 +11,7 @@ set_option linter.style.header false
 /-!
 # Onsager–Casimir reciprocity for transport
 
-Finite-time reciprocity uses signed covariance of a supplied contact.
+Finite-time reciprocity tests the expectation of the supplied contact.
 For displacement-conjugate forces the induced contact cancels the
 equal-time term at infinite observation time and positive switching
 rate. Neither identity asserts a DC or thermodynamic limit.
@@ -80,8 +80,8 @@ theorem displacementForceResponse_reverse
 
 variable (contact : M → d → d → Observable H)
 
-/-- Contact reciprocity requires the matching operator covariance, rather
-than following from the measured/source parity alone. -/
+/-- Microscopic covariance suffices for signed contact expectations.
+The converse can fail: a nonzero operator may have zero expectation. -/
 theorem contact_expectation_reverse
     (hcontact : ∀ m i j, data.timeReversal.conjugateOperator (contact m i j).1 =
       ((data.parity i * data.parity j : ℝ) : ℂ) • (contact (data.reverse m) j i).1)
@@ -112,23 +112,33 @@ noncomputable def conductivityFamily
           (data.density m).expectation (contact m i j).1) *
         finiteVolumeConductivityNormalization volume omega eta }
 
-/-- Finite-time mixed transport coefficients satisfy the signed exchange
-law, including the explicit contact. No DC or bulk limit is used. -/
-theorem conductivityFamily_reverse
-    (hcontact : ∀ m i j, data.timeReversal.conjugateOperator (contact m i j).1 =
-      ((data.parity i * data.parity j : ℝ) : ℂ) • (contact (data.reverse m) j i).1)
-    (volume : PositiveVolume) (omega eta duration : ℝ) (m : M) (i j : d) :
-    (data.conductivityFamily contact volume omega eta duration m).component i j =
+/-- At a nonzero field normalization, signed Onsager–Casimir exchange holds
+exactly when the contact expectations transform with the same parity product.
+The instantaneous term is a mean, not the operator itself (Shimizu–Yuge,
+arXiv:1101.1585, Eqs. (16)–(18)). At `ω = η = 0` the totalized inverse
+sets both coefficients to zero; that branch is not a DC limit. -/
+theorem conductivityFamily_reverse_iff
+    (volume : PositiveVolume) (ω η T : ℝ) (m : M) (i j : d) :
+    (data.conductivityFamily contact volume ω η T m).component i j =
       ((data.parity i * data.parity j : ℝ) : ℂ) *
-        (data.conductivityFamily contact volume omega eta duration (data.reverse m)).component j i := by
-  simp only [conductivityFamily, finiteTimeAdiabaticTransform]
-  rw [data.contact_expectation_reverse contact hcontact m i j, ← mul_assoc, mul_add,
-    ← intervalIntegral.integral_const_mul]
-  congr 2
-  apply intervalIntegral.integral_congr
-  intro t _
-  dsimp only
-  rw [data.commutatorSusceptibility_reverse m i j t, mul_left_comm]
+        (data.conductivityFamily contact volume ω η T (data.reverse m)).component j i ↔
+      (data.density m).expectation (contact m i j).1 =
+        ((data.parity i * data.parity j : ℝ) : ℂ) *
+          (data.density (data.reverse m)).expectation (contact (data.reverse m) j i).1 ∨
+      ω = 0 ∧ η = 0 := by
+  by_cases h : ω = 0 ∧ η = 0
+  · rcases h with ⟨rfl, rfl⟩
+    simp [conductivityFamily, finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor]
+  have hN : finiteVolumeConductivityNormalization volume ω η ≠ 0 :=
+    inv_ne_zero (finiteVolumeConductivityDenominator_ne_zero volume ω η (not_and_or.mp h))
+  have hphase (t : ℝ) (z : ℂ) : adiabaticFrequencyPhase ω η t *
+      (((data.parity i * data.parity j : ℝ) : ℂ) * z) =
+      ((data.parity i * data.parity j : ℝ) : ℂ) * (adiabaticFrequencyPhase ω η t * z) :=
+    mul_left_comm ..
+  simp only [conductivityFamily, finiteTimeAdiabaticTransform,
+    data.commutatorSusceptibility_reverse m i j, hphase]
+  rw [intervalIntegral.integral_const_mul, ← mul_assoc, mul_add, mul_left_inj' hN,
+    add_right_inj, or_iff_left h]
 
 /-- Under signed Onsager–Casimir exchange, the *unsigned* tensor law holds
 exactly when every nonzero response couples observables of equal parity.
@@ -137,8 +147,9 @@ reciprocity alone permits a nonzero opposite-parity coefficient: its reversed
 transpose has the opposite sign. Compare the spin/charge signs of Jacquod et al.,
 Phys. Rev. B 86, 155118 (2012), Table IV. -/
 theorem conductivityFamily_isOnsagerReciprocal_iff
-    (hcontact : ∀ m i j, data.timeReversal.conjugateOperator (contact m i j).1 =
-      ((data.parity i * data.parity j : ℝ) : ℂ) • (contact (data.reverse m) j i).1)
+    (hcontact : ∀ m i j, (data.density m).expectation (contact m i j).1 =
+      ((data.parity i * data.parity j : ℝ) : ℂ) *
+        (data.density (data.reverse m)).expectation (contact (data.reverse m) j i).1)
     (volume : PositiveVolume) (omega eta duration : ℝ) :
     let σ := data.conductivityFamily contact volume omega eta duration
     ConductivityTensor.IsOnsagerReciprocal σ data.reverse ↔
@@ -148,7 +159,9 @@ theorem conductivityFamily_isOnsagerReciprocal_iff
       ((data.parity i * data.parity j : ℝ) : ℂ) = 1 ↔ data.parity i = data.parity j := by
     rw [Complex.ofReal_eq_one]
     rcases data.parity_sign j with hj | hj <;> simp [hj, neg_eq_iff_eq_neg]
-  have hsigned := data.conductivityFamily_reverse contact hcontact volume omega eta duration
+  have hsigned (m i j) :=
+    (data.conductivityFamily_reverse_iff contact volume omega eta duration m i j).mpr
+      (.inl (hcontact m i j))
   constructor
   · intro h m i j hne
     have heq := hsigned m i j
