@@ -118,7 +118,9 @@ theorem dGamma_oneParticle_mul (T : 𝓗₁ →ₗ[ℂ] 𝓗₁) (f : 𝓗₁)
       (secondQuantizationStep 𝓗₁ T) (secondQuantizationStep_fold_condition 𝓗₁ T)
       (0 : AlgebraicFock 𝓗₁) f Ψ)
 
-private theorem dGamma_eq_of_oneParticle_mul {T : 𝓗₁ →ₗ[ℂ] 𝓗₁}
+/-- The scalar-sector action and the creation commutator uniquely determine the
+additive lift on the algebraic exterior space. -/
+theorem dGamma_eq_of_oneParticle_mul {T : 𝓗₁ →ₗ[ℂ] 𝓗₁}
     {D : AlgebraicFock 𝓗₁ →ₗ[ℂ] AlgebraicFock 𝓗₁}
     (h0 : ∀ c, D (algebraMap ℂ (AlgebraicFock 𝓗₁) c) = 0)
     (hm : ∀ f Ψ, D (oneParticle 𝓗₁ f * Ψ) =
