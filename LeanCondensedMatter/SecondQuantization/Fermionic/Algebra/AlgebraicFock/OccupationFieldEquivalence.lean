@@ -1,9 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationEquivalence
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.RankOne
-import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
+import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
-import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 
 set_option linter.style.header false
 
@@ -15,9 +14,7 @@ The occupation/exterior equivalence intertwines the ladder operators in
 general finite-dimensional, and diagonal one-particle operators.
 -/
 
-namespace SecondQuantization
-namespace Fermionic
-namespace AlgebraicFock
+namespace SecondQuantization.Fermionic.AlgebraicFock
 
 noncomputable section
 
@@ -60,22 +57,14 @@ theorem occupationConjugate_dGamma_eq_sum [Fintype Mode]
       b.repr (A (b j)) i • (b.coord j).smulRight (b i) := by
     apply b.ext
     intro k
-    calc
-      A (b k) = ∑ i : Mode, b.repr (A (b k)) i • b i := (b.sum_repr _).symm
-      _ = _ := by
-        simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.smulRight_apply]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [Finset.sum_eq_single k]
-        · simp [Module.Basis.coord_apply, Module.Basis.repr_self]
-        · intro j _ hj
-          simp [Module.Basis.coord_apply, Module.Basis.repr_self, hj]
-        · simp
+    conv_lhs => rw [← b.sum_repr (A (b k))]
+    simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.smulRight_apply,
+      Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, ite_smul,
+      one_smul, zero_smul, smul_ite, smul_zero, Fintype.sum_ite_eq]
   conv_lhs => rw [hA]
   change occupationConjugate b (dGammaLinear 𝓗₁ _) = _
   simp only [map_sum, map_smul, dGammaLinear_apply,
     occupationConjugate_dGamma_dualRankOne]
-
 
 /-- A diagonal one-particle operator lifts to the sum of its eigenvalues over the occupied modes.
 Only the occupied set is finite; the one-particle basis can be infinite. -/
@@ -106,19 +95,9 @@ theorem occupationConjugate_totalNumberOperator
     (b : Module.Basis Mode ℂ 𝓗₁) :
     occupationConjugate b (totalNumberOperator 𝓗₁) =
       SecondQuantization.Fermionic.totalNumberOperator (Mode := Mode) := by
-  apply Common.linearMap_ext_basisState
-  intro n
-  apply (occupationEquiv b).injective
-  rw [occupationEquiv_occupationConjugate_apply,
-    SecondQuantization.Fermionic.totalNumberOperator_basisState, map_smul,
-    occupationEquiv_basisState, particleNumber_eq_card]
-  apply Module.End.mem_eigenspace_iff.mp
-  rw [eigenspace_totalNumberOperator_eq_exteriorPower]
-  exact (ExteriorAlgebra.basis_eq_coe_basis b
-    (Set.powersetCard.ofCard (rfl : n.card = n.card))).symm ▸
-      (b.exteriorPower n.card (Set.powersetCard.ofCard rfl : Set.powersetCard Mode n.card)).property
+  simpa [totalNumberOperator, SecondQuantization.Fermionic.totalNumberOperator,
+    particleNumber_eq_card] using
+    occupationConjugate_dGamma_eq_diagonalOperator b LinearMap.id (fun _ => 1) (by simp)
 
 end
-end AlgebraicFock
-end Fermionic
-end SecondQuantization
+end SecondQuantization.Fermionic.AlgebraicFock

@@ -22,12 +22,10 @@ dΓ(T) (f ∧ Ψ) = Tf ∧ Ψ + f ∧ dΓ(T) Ψ.
 The construction uses `CliffordAlgebra.foldr'` at the zero quadratic form, so it is independent of
 a basis and requires no finite-dimensionality, inner product, completion, or boundedness assumption.
 The construction is complex-linear, natural under one-particle intertwiners, and preserves the Lie
-bracket of endomorphisms. The recursion uses the existing linear creation field, precomposed with
-standard product projections. It implements the additive second quantization acting as the sum of
-one-particle operators on each particle sector; compare *Effective Dynamics of Extended Fermi
-Gases in the High-Density Regime*, https://doi.org/10.1007/s00220-023-04677-x. This is not the
-multiplicative lift `ExteriorAlgebra.map`. For the sector sum, commutator and graded product
-rules, see Dereziński, arXiv:math-ph/0511030, §§5.2, 5.5 (Theorem 15).
+bracket of endomorphisms. For the sector sum see Fresta, Porta and Schlein, §3.1,
+https://doi.org/10.1007/s00220-023-04677-x. Dereziński, arXiv:math-ph/0511030,
+Theorem 13(1) gives the commutator identity; §5.5 restricts the lifts to Fock sectors
+and Theorem 15 distinguishes the Leibniz rule for dΓ from the multiplicative lift Γ.
 -/
 
 namespace SecondQuantization
