@@ -45,7 +45,7 @@ SecondQuantization.Fermionic.
   vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
 ```
 
-The theorem is defined in [`Fermionic.Thermal.FreeEntropy`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/FreeEntropy.lean)
+The theorem is defined in [`Fermionic.Thermal.GrandCanonicalEntropy`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/GrandCanonicalEntropy.lean)
 for real `β` and `μ`; the physical positive-temperature interpretation selects positive `β`.
 The left-hand side is the `toReal` of the finite von Neumann entropy, with no `k_B` factor.
 The result is finite-mode and finite-dimensional. It does not claim

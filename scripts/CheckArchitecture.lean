@@ -3,7 +3,7 @@ import LeanCondensedMatter
 import LeanCondensedMatter.QuantumTheory.POVM.Discrete
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
-import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalEntropy
 import Lean.Elab.Command
 import Lean.Util.FoldConsts
 
@@ -333,7 +333,7 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
   let eigenbasisDynamicsModule := `LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
   let gibbsEigenbasisModule := `LeanCondensedMatter.QuantumTheory.Gibbs.Eigenbasis
   let finiteGibbsModule := `LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge
-  let freeEntropyModule := `LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy
+  let grandCanonicalEntropyModule := `LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalEntropy
   let recursionModule := `LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion
   #[
     { declaration := `QuantumTheory.coe_bornProbability,
@@ -350,7 +350,7 @@ private def semanticOwnerRequirements : Array OwnerRequirement :=
     { declaration := `SecondQuantization.Common.finiteGibbsExpectation, moduleName := finiteGibbsModule },
     { declaration := `SecondQuantization.Common.finiteGibbsExpectation_eq_sum, moduleName := finiteGibbsModule },
     { declaration := `SecondQuantization.Fermionic.vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac,
-      moduleName := freeEntropyModule },
+      moduleName := grandCanonicalEntropyModule },
     { declaration := `SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion,
       moduleName := recursionModule },
     { declaration := `SecondQuantization.Common.BlochDeDominicis.ExpectationPairingRecursion.bloch_de_dominicis,
