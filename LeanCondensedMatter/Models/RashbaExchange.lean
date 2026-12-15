@@ -3,6 +3,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Model.Spectral
 import LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion
 import LeanCondensedMatter.Models.RashbaExchange.Model.Interband
 import LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral
+import LeanCondensedMatter.Models.RashbaExchange.TMatrix
 import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.Models.RashbaExchange.Current
 import LeanCondensedMatter.Models.RashbaExchange.SpinCurrent
@@ -22,6 +23,6 @@ set_option linter.style.header false
 # Finite Rashba-exchange transport model
 
 Two-band Rashba-exchange Hamiltonians, Fermi contours, band edges, spectral projectors and Berry curvature, finite-cutoff
-Kubo–Bastin charge response and interband pole identities, and finite momentum-grid and
+axial self-consistent T-matrix equations, Kubo–Bastin charge response and interband pole identities, and finite momentum-grid and
 real-space spin-current and displacement response.
 -/

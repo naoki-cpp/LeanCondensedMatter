@@ -662,8 +662,12 @@ The sources below identify mathematical results, physical modeling choices and n
     give the quadratic avoided crossing and its momentum-space curvature. In the
     [connection convention of Eq. (3)](https://arxiv.org/pdf/0712.0210#page=2),
     compare the band sign in Eq. (11) only after translating the reversed branch labels.
-  - **Scope and assumptions:** The clean slice checks the band geometry; impurity and
-    thermal response require their own derivations.
+    [Eqs. (17), (25)–(26)](https://arxiv.org/pdf/0712.0210#page=6) couple the zero-field
+    Dyson loop to the impurity T-matrix. [Eqs. (A4), (B1a–c)](https://arxiv.org/pdf/0712.0210#page=17)
+    fix the momentum measure and scalar and axial self-energy numerators.
+  - **Scope and assumptions:** Zero field does not mean a clean loop. The finite-cutoff
+    channel equations assume an axial trial self-energy; they establish neither a solution
+    nor a Hall response.
 
 - **Marsiglio and Pavelich.** [The tight-binding formulation of the Kronig-Penney model](https://doi.org/10.1038/s41598-017-17223-2).
   - **Basis and significance:** The square-barrier relation continues κ→ik above the barrier, converting hyperbolic terms to trigonometric terms and fixing the coefficient sign.
