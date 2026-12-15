@@ -187,7 +187,6 @@ jobs:
           git fetch origin graph-data
           git worktree add "$graph_data_dir" origin/graph-data
           cp docs/generated/theorems.json "$graph_data_dir/theorems.json"
-          git -C "$graph_data_dir" rm --ignore-unmatch -- declarations.json declaration-index.json declaration-index-v2.json declaration-index-v3.json
           cp docs/generated/module-imports.json "$graph_data_dir/module-imports.json"
           # Replace the previous shard set; unchanged content-addressed files retain their names.
           git -C "$graph_data_dir" rm -r --ignore-unmatch -- declaration-details declaration-statements declaration-regions declaration-directories
