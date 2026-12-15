@@ -26,46 +26,25 @@ noncomputable section
 
 variable {Mode : Type*}
 
-private theorem norm_sqrt_natCast_add_one_le_norm_natCast_add_one (k : ℕ) :
-    ‖(Real.sqrt ((k : ℝ) + 1) : ℂ)‖ ≤ ‖(k : ℂ) + 1‖ := by
-  rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-  have hcast : (k : ℂ) + 1 = (((k : ℝ) + 1 : ℝ) : ℂ) := by
-    norm_num
-  rw [hcast, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  exact Real.sqrt_le_self_iff.mpr (.inr (le_add_of_nonneg_left (Nat.cast_nonneg k)))
-
-/-- A pointwise majorization of diagonal weights transfers the number-operator domain into
-any weighted diagonal domain. Both bosonic ladder domains are special cases. -/
-private theorem completedNumberOperatorDomain_le_weightDomain
-    (i : Mode) (w : Occupation Mode → ℂ)
-    (hw : ∀ n, ‖w n‖ ≤ ‖(n i : ℂ) + 1‖) :
-    completedNumberOperatorDomain i ≤ Common.completedDiagonalDomain w := by
-  intro ψ hψ
-  rw [Common.mem_completedDiagonalDomain_iff]
-  have hshift :=
-    Common.mem_completedDiagonalDomain_add_const
-      (fun n : Occupation Mode => (n i : ℂ)) 1 hψ
-  rw [Common.mem_completedDiagonalDomain_iff] at hshift
-  exact hshift.mono' fun n => by
-    simp only [norm_mul]
-    exact mul_le_mul_of_nonneg_right (hw n) (norm_nonneg _)
-
 /-- The number-operator domain lies in the annihilation domain. -/
 theorem completedNumberOperatorDomain_le_completedAnnihilateDomain (i : Mode) :
     completedNumberOperatorDomain i ≤ completedAnnihilateDomain i := by
-  exact completedNumberOperatorDomain_le_weightDomain i
-    (fun n : Occupation Mode => (Real.sqrt (n i : ℝ) : ℂ))
-    (fun n => by
-      refine le_trans ?_ (norm_sqrt_natCast_add_one_le_norm_natCast_add_one (n i))
-      simp only [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-      exact Real.sqrt_le_sqrt (le_add_of_nonneg_right zero_le_one))
+  intro ψ hψ
+  rw [Common.mem_completedDiagonalDomain_iff]
+  rw [completedNumberOperatorDomain, Common.mem_completedDiagonalDomain_iff] at hψ
+  refine hψ.mono' fun n => ?_
+  rw [Complex.norm_mul, Complex.norm_mul, Complex.norm_real, Complex.norm_natCast,
+    Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+  refine mul_le_mul_of_nonneg_right (Real.sqrt_le_self_iff.mpr ?_) (norm_nonneg _)
+  rcases Nat.eq_zero_or_pos (n i) with h | h
+  · exact Or.inl (by exact_mod_cast h)
+  · exact Or.inr (by exact_mod_cast Nat.succ_le_of_lt h)
 
 /-- The number-operator domain lies in the creation domain. -/
 theorem completedNumberOperatorDomain_le_completedCreateDomain (i : Mode) :
     completedNumberOperatorDomain i ≤ completedCreateDomain i := by
-  exact completedNumberOperatorDomain_le_weightDomain i
-    (fun n : Occupation Mode => (Real.sqrt (n i + 1 : ℝ) : ℂ))
-    (fun n => norm_sqrt_natCast_add_one_le_norm_natCast_add_one (n i))
+  rw [completedCreateDomain_eq_completedAnnihilateDomain]
+  exact completedNumberOperatorDomain_le_completedAnnihilateDomain i
 
 /-- On `Dom(Nᵢ)`, annihilation lands in the creation domain. -/
 theorem completedAnnihilate_mem_completedCreateDomain_of_mem_completedNumberOperatorDomain
