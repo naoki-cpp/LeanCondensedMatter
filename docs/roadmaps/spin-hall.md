@@ -66,10 +66,12 @@ case. The model-specific finite Rashba momentum-grid response and the finite rea
 spin-displacement conductivity and Lehmann representation are also implemented, as detailed below.
 They do not prove a bulk spin Hall value or a locally conserved proper current.
 
-The transport roadmap already lists vertex-corrected Kubo--Bastin/Streda
-response, thermodynamic limits, DC limits, and crossed/side-jump/skew work.
-This roadmap specifies spin-Hall model and observable choices; the generic
-current/source architecture remains in the transport and linear-response layers.
+The [transport roadmap](transport.md#open-targets) owns generic vertex and
+conductivity identification (R047, R031), diffusion (R048), and physical
+limits (R032). R033 specializes them to the Rashba/spin-current observables;
+it does not duplicate those general endpoints. The finite nonzero benchmark
+can proceed without the bulk disorder or device limit. The generic current/source
+architecture remains in the transport and linear-response layers.
 
 ## First finite Rashba momentum-sector benchmark (partial R1)
 

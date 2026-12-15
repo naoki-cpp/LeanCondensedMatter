@@ -65,7 +65,9 @@ example. Multiple sites require additional labels. Supply an orthonormal
 local basis and hopping blocks, verify reverse adjoint pairing and symmetry
 covariance, then identify the quadratic expansion at Γ. The spherical
 coefficient relation is an extra restriction. Constructing localized Wannier
-functions from continuum bands remains independent of this example.
+functions from continuum bands remains independent of this example. Full
+space-group classification (R045) and completed unitary Bloch decomposition
+(R046) are not prerequisites for the finite-support hopping benchmark.
 
 ## Pinned Mathlib survey
 
