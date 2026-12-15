@@ -582,7 +582,7 @@
     "ConductivityTensor",
     "IsOnsagerReciprocal",
     "KuboTimeReversalData",
-    "conductivityFamily_reverse",
+    "conductivityFamily_reverse_iff",
     "conductivityFamily_isOnsagerReciprocal_iff",
     "displacementForceResponse_reverse",
     "eventually_hallComponent_ne_zero",
