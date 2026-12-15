@@ -69,6 +69,8 @@
 }
 .research-map-declaration-count { margin: 12px 0; color: #c0d3c9; font: 400 .9rem/1.4 var(--ui-font); }
 .research-map-overview { margin-top: 20px; padding-top: 14px; border-top: 1px solid #42605a; }
+.research-map .module-breadcrumb[hidden] { display: none; }
+.research-map .module-crumb { overflow-wrap: anywhere; min-width: 0; }
 .research-map .module-breadcrumb { margin: 0 0 10px; color: #c0d3c9; }
 .research-map .module-crumb { color: #edf5ee; border-color: #617a71; }
 .research-map .module-crumb:hover:not(:disabled),
@@ -94,6 +96,11 @@
   margin-right: 6px;
   border-radius: 50%;
 }
+.research-map-legend li:nth-child(2) i { border-radius: 0; }
+.research-map-legend li:nth-child(3) i { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.research-map.is-compact .map-toolbar:not([hidden]) { block-size: auto; inset-block-start: auto; padding-inline: 0; margin-block: 12px; }
+.research-map-detail-header small { display: block; color: var(--muted); margin-bottom: 6px; }
+.research-map-detail-header .source-link { float: right; width: auto; min-height: 0; padding: 3px 8px; margin: 0 0 4px 8px; font: 500 .8rem/1.4 var(--ui-font); }
 .research-map-stage { position: relative; overflow: hidden; background: var(--graph-bg); }
 .research-map-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: default; touch-action: pan-y; }
 .research-map-stage canvas.is-dragging { cursor: grabbing; }
@@ -111,7 +118,11 @@
   color: var(--map-ink);
   font: 500 .82rem/1.35 var(--ui-font);
   overflow-wrap: anywhere;
-  pointer-events: none;
+  white-space: pre-line;
+  text-align: left;
+  cursor: pointer;
+  max-height: 45%;
+  overflow: auto;
 }
 .research-map-preview {
   min-height: 1.5em;
@@ -153,6 +164,7 @@
 }
 .research-map-detail-header { padding-block-end: 12px; border-bottom: 1px solid var(--line); }
 .research-map-detail-title {
+  clear: both;
   margin: 0;
   font: 500 clamp(.875rem, 1.8vw, 1.125rem)/1.5 var(--code-font);
   scroll-margin-block-start: 20px;
@@ -241,3 +253,7 @@
 .roadmap-targets article pre { overflow: auto; padding: 12px; background: var(--surface-soft); }
 
 .roadmap-targets article mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: .4em; }
+
+.roadmap-references { margin-top: 16px; overflow-wrap: anywhere; }
+.roadmap-references summary { cursor: pointer; color: var(--cyan); }
+.roadmap-references a { display: block; padding-block: 4px; font-family: var(--code-font); }

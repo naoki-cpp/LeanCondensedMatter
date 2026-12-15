@@ -1,3 +1,4 @@
+import { readSection, documentPath } from "../docs-site/roadmap-source.js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -23,7 +24,25 @@ export function markdown({ tracks, statuses, targets }) {
   return lines.join("\n") + "\n";
 }
 
+// Index explicit code references and module links without loading the Lean environment.
+export function references(data) {
+  return Object.fromEntries(data.targets.map(({ details }) => {
+    const path = documentPath(details.path);
+    const source = readFileSync(new URL("../" + path, import.meta.url), "utf8");
+    const text = readSection(source, details.path)?.text ?? "";
+    const names = new Set();
+    for (const [, name] of text.matchAll(/`([\p{L}_][\p{L}\p{N}_'.!?]*)`/gu)) {
+      if (name.includes(".") || name.includes("_") || /[a-z][A-Z]/.test(name)) names.add(name);
+    }
+    for (const [, file] of (path + "\n" + text).matchAll(/LeanCondensedMatter\/([\w/]+)\.lean/g)) {
+      names.add(file.replaceAll("/", "."));
+    }
+    return [details.path, [...names]];
+  }));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = JSON.parse(readFileSync(new URL("../docs-site/roadmap.json", import.meta.url), "utf8"));
+  writeFileSync(new URL("../docs-site/roadmap-references.json", import.meta.url), JSON.stringify(references(data), null, 2) + "\n");
   writeFileSync(new URL("../docs/roadmap.md", import.meta.url), markdown(data));
 }

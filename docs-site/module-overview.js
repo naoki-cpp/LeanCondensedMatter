@@ -68,15 +68,25 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
     project.addEventListener("click", () => browse(PROJECT_NAME));
     breadcrumb.append(project);
 
-    path.forEach((segment, index) => {
-      breadcrumb.append(element("span", "module-crumb-separator", "/"));
+    if (!path.length) breadcrumb.hidden = true;
+    const parents = path.slice(0, -1).map((segment, index) => {
       const crumb = element("button", "module-crumb", segment);
       crumb.type = "button";
-      crumb.disabled = index === path.length - 1;
-      const target = path.slice(0, index + 1).join(".");
-      crumb.addEventListener("click", () => browse(target));
-      breadcrumb.append(crumb);
+      crumb.addEventListener("click", () => browse(path.slice(0, index + 1).join(".")));
+      return [element("span", "module-crumb-separator", "/"), crumb];
     });
+    if (parents.length > 2) {
+      const middle = parents.splice(0, parents.length - 1).flat();
+      const expand = element("button", "module-crumb", "…");
+      expand.type = "button";
+      expand.setAttribute("aria-label", "Show all parent modules");
+      expand.addEventListener("click", () => {
+        expand.replaceWith(...middle);
+        middle[1].focus();
+      });
+      breadcrumb.append(expand);
+    }
+    breadcrumb.append(...parents.flat());
     return breadcrumb;
   }
 
@@ -106,9 +116,10 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
     let descriptionRequest = 0;
     function updateMapHeader(moduleName, browseMap) {
       const request = ++descriptionRequest;
-      const current = visibleTree.find(moduleName ?? PROJECT_NAME);
+      const visible = visibleTree.find(moduleName ?? PROJECT_NAME);
+      const current = visible ?? tree.find(moduleName);
       breadcrumb.replaceChildren(renderBreadcrumb(modulePath(current.fullName), browseMap));
-      showSummary(tree.find(current.fullName), current.visibleCounts);
+      showSummary(tree.find(current.fullName), visible?.visibleCounts ?? { definitions: 0, theorems: 0, total: 0 });
       descriptionField.hidden = true;
       loadModuleDescription(current.fullName).then((text) => {
         if (request !== descriptionRequest) return;
@@ -117,7 +128,7 @@ export function createModuleOverview({ catalog, modules = [], onOpenDeclaration,
       });
     }
     const map = renderResearchMap(onOpenDeclaration, updateMapHeader,
-      [breadcrumb, header], visibleTree, selectedName, moduleName, onMapStateChange);
+      { breadcrumb, header, catalog }, visibleTree, selectedName, moduleName, onMapStateChange);
     return {
       nodes: [map.element],
       mount: map.mount,

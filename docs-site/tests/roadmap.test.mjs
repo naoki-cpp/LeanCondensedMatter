@@ -1,8 +1,9 @@
+import { resolveReferences, targetReferences } from "../roadmap-links.js";
 import { readSection, documentPath } from "../roadmap-source.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { markdown } from "../../scripts/render-roadmap.mjs";
+import { markdown, references } from "../../scripts/render-roadmap.mjs";
 import { filterTargets } from "../roadmap.js";
 
 const data = JSON.parse(readFileSync(new URL("../roadmap.json", import.meta.url), "utf8"));
@@ -52,4 +53,22 @@ test("notes include subsections and exclude the next sibling", () => {
   const source = "# Main\n## Selected\nA\n### Child\nB\n## Next\nC";
   assert.equal(readSection(source, "a.md#selected").text, "A\n### Child\nB");
   assert.equal(readSection(source, "a.md#missing"), null);
+});
+
+test("references link unique names in both directions and skip ambiguous or generated entries", () => {
+  const catalog = ["A.result", "B.result", "A.unique", "A.auto"].map(name => ({
+    name, module: "LeanCondensedMatter.Example", generated: name === "A.auto",
+  }));
+  const { byTarget, byDeclaration } = resolveReferences(catalog, { R001: ["result", "auto", "unique", "B.result"] });
+  assert.deepEqual([...byTarget.get("R001").declarations], [catalog[2], catalog[1]]);
+  assert.deepEqual(byDeclaration.get("A.unique"), ["R001"]);
+  assert.deepEqual([...byTarget.get("R001").regions], ["Example"]);
+});
+
+test("the reference index follows source sections even when roadmap IDs change", () => {
+  const target = data.targets.find(item => item.id === "R003");
+  const index = references({ targets: [target] });
+  const refs = targetReferences([{ ...target, id: "R900" }, { id: "R003", details: { path: "new" } }], index);
+  assert.ok(refs.R900.includes("hamiltonian_eq_spinSum"));
+  assert.deepEqual(refs.R003, []);
 });

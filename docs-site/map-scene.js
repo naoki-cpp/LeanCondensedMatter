@@ -64,9 +64,9 @@ export function createMapScene(hierarchy, width, height) {
     }
     return bundleCache.get(module);
   }
-  function pointAt(x, y, pointOnScreen, candidates, active) {
+  function pointAt(x, y, pointOnScreen, candidates, active, radius = 10) {
     let nearest = null;
-    let best = 10;
+    let best = radius;
     for (const point of candidates) {
       if (active !== undefined && point.region !== active) continue;
       const [px, py] = pointOnScreen(point);
@@ -92,19 +92,18 @@ export function createMapScene(hierarchy, width, height) {
           return Math.hypot(x - px, y - py) <= hitRadius;
         });
       }
+      function target(x, y) {
+        const region = regionAt(x, y);
+        // Reserve the gaps between clustered dots for opening the region.
+        if (region) {
+          const point = pointAt(x, y, pointOnScreen, region.points, undefined, 4);
+          return point ? { point } : { region };
+        }
+        return { point: pointAt(x, y, pointOnScreen, visiblePoints, active) };
+      }
       return {
-        labels, points: visiblePoints, screen, pointOnScreen,
+        labels, points: visiblePoints, screen, pointOnScreen, target,
         bundles: bundlesFor(active?.module ?? hierarchy.root),
-        hoverPoint(x, y) {
-          const region = regionAt(x, y);
-          return region ? pointAt(x, y, pointOnScreen, region.points)
-            : pointAt(x, y, pointOnScreen, visiblePoints, active);
-        },
-        target(x, y) {
-          const region = regionAt(x, y);
-          if (region) return { region };
-          return { point: pointAt(x, y, pointOnScreen, visiblePoints, active) };
-        },
       };
     },
   };
