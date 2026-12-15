@@ -50,8 +50,8 @@ theorem bastinInterbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvat
         -(e ^ 2 * (bandSign b * m * v ^ 2 / energy v m px py)) := by
     rw [currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator,
       forceMatrixTraceNumerator_xy_eq b v m px py hE]
-    rw [Complex.im_ofReal_mul, Complex.sub_im, Complex.ofReal_im, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_im, Complex.I_re]
+    rw [Complex.im_ofReal_mul, Complex.sub_im, Complex.neg_im, Complex.ofReal_im,
+      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_im, Complex.I_re]
     ring
   have hop := him (oppositeBand band)
   rw [oppositeBand_oppositeBand, bandSign_oppositeBand] at hop
