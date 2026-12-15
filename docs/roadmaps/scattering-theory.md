@@ -25,7 +25,7 @@ For static `V`, `norm_staticTransitionFirstVariation_sq` gives
   **assuming** `∫ φ = 1`. Prove this normalization and apply it to the energy kernel
   `(2π/ℏ) a φ(a ΔE)` of `|a₁|²/t` with `a = t/ℏ > 0`. Exchanging `t → ∞` and `λ → 0`
   remains unjustified.
-- **Exponential switching.** For `η, ℏ > 0`, the [finite-ensemble Born collision integral](../../LeanCondensedMatter/Transport/Disorder/Dynamics.lean)
+- **Exponential switching.** For `η, ℏ > 0`, the [finite-ensemble Born collision integral](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
   converges in operator norm as `t → ∞` at fixed `η`. In a finite energy basis the
   Lorentzian half-width is `ℏη`. A rate is positive iff the impurity matrix element is
   nonzero on some configuration of positive probability (`regularizedBornTransitionRate_pos_iff`).
@@ -34,7 +34,7 @@ For static `V`, `norm_staticTransitionFirstVariation_sq` gives
   (compare [Culcer et al., Eq. (27)](https://arxiv.org/pdf/1612.06865#page=6) with an on-shell delta).
   For `‖Vω‖ ≤ M`, replacing `X` by `A` costs at most `4 M² ‖X − A‖/(ℏ²η)` per diagonal
   entry. The bound is not uniform as `η → 0⁺`.
-- **Removing the regulator.** `tendsto_integral_regularizedBornRate` gives `(2π/ℏ) w(0)`
+- **Removing the regulator.** [`tendsto_integral_regularizedBornRate`](../../LeanCondensedMatter/Transport/Analysis/BornTransitionRate.lean) gives `(2π/ℏ) w(0)`
   as `η → 0⁺` for a supplied continuous weight on `[−R,R]`, `R, ℏ > 0`.
   `tendsto_radial_integral_regularizedBornRate` uses an increasing branch with positive
   continuous slope and continuous inverse. Neither derives the continuum density.

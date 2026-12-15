@@ -1,8 +1,8 @@
 import LeanCondensedMatter.Transport.Disorder.Moments
-import LeanCondensedMatter.Transport.Analysis.FermiSurface
+import LeanCondensedMatter.Transport.Analysis.BornTransitionRate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
-import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
+import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FieldSimp
@@ -17,164 +17,13 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Exact disorder-averaged von Neumann dynamics
+# Quantum kinetics of a finite disorder ensemble
 
-The normalized configuration average and its fluctuation obey coupled
-equations before any Born or Markov approximation. This is the bounded,
-finite-ensemble version of the density-matrix decomposition in Culcer,
-Sekine and MacDonald, Phys. Rev. B 96, 035106 (2017), Sec. IV,
-doi:10.1103/PhysRevB.96.035106.
-
-The impurity mean is assumed zero relative to the supplied base Hamiltonian.
-No continuum, kinetic closure, or long-time limit is taken.
+For centered impurities the mean and fluctuation obey the coupled von Neumann
+equations of Culcer, Sekine and MacDonald, arXiv:1612.06865, Eq. (20).
+The Born collision integral follows the sign of Eqs. (23)–(24). Its infinite-time
+limit is proved at fixed positive switching rate, not as a Markov closure.
 -/
-
-namespace QuantumTheory.Transport
-
-open Filter MeasureTheory
-open scoped Interval
-
-/-- Lorentzian-broadened Born transition rate for a supplied squared matrix
-element (or spectral weight), with energy detuning and inverse-time regulator.
-This scalar rate does not assume a discrete or continuous spectrum. -/
-noncomputable def regularizedBornRate (hbar η gap weight : ℝ) : ℝ :=
-  (2 / hbar ^ 2) * Lorentzian.spectralKernel (gap / hbar) η * weight
-
-/-- The inverse-time regulator corresponds to energy half-width `hbar * η`.
-In energy units the scalar prefactor is `2 / hbar`. -/
-theorem regularizedBornRate_eq_energyWidth
-    (hbar η gap weight : ℝ) (hhbar : 0 < hbar) (hη : 0 < η) :
-    regularizedBornRate hbar η gap weight =
-      (2 / hbar) * Lorentzian.spectralKernel gap (hbar * η) * weight := by
-  have hd : η ^ 2 + (gap / hbar) ^ 2 ≠ 0 := by positivity
-  have hd' : (hbar * η) ^ 2 + gap ^ 2 ≠ 0 := by positivity
-  unfold regularizedBornRate Lorentzian.spectralKernel
-  field_simp [hhbar.ne', hd, hd']
-
-/-- The energy-integrated positive-rate Born kernel converges to the
-on-shell weight times the golden-rule prefactor. The weight is supplied
-as a continuous energy density on a fixed window around the shell.
-This is a distributional test against an energy density, not a
-thermodynamic limit of finite ensembles or a kinetic approximation. -/
-theorem tendsto_integral_regularizedBornRate
-    (hbar radius : ℝ) (hhbar : 0 < hbar) (hradius : 0 < radius)
-    (weight : ℝ → ℝ) (hweight : ContinuousOn weight (Set.Icc (-radius) radius)) :
-    Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
-      regularizedBornRate hbar η gap (weight gap))
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds ((2 * Real.pi / hbar) * weight 0)) := by
-  let factor : ℝ × ℝ → ℂ := fun p => (weight p.1 : ℂ)
-  have hrect : ∃ etaMax : ℝ, 0 < etaMax ∧ ContinuousOn factor
-      (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) etaMax) := by
-    refine ⟨1, by norm_num, ?_⟩
-    exact Complex.continuous_ofReal.continuousOn.comp
-      (hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1))
-      (fun _ _ => Set.mem_univ _)
-  have h := Lorentzian.tendsto_integral_spectralKernel_mul factor radius hradius hrect
-  have hwidth : Tendsto (fun η : ℝ => hbar * η)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) := by
-    rw [tendsto_nhdsWithin_iff]
-    refine ⟨?_, ?_⟩
-    · have hcont : Continuous (fun η : ℝ => hbar * η) := continuous_const.mul continuous_id
-      simpa using (hcont.tendsto 0).mono_left
-        (show nhdsWithin (0 : ℝ) (Set.Ioi 0) ≤ nhds 0 from inf_le_left)
-    · filter_upwards [self_mem_nhdsWithin] with η hη
-      exact mul_pos hhbar hη
-  have hreal := (Complex.continuous_re.tendsto (Real.pi • factor (0, 0))).comp (h.comp hwidth)
-  have hbase : Tendsto (fun η : ℝ => ∫ gap in -radius..radius,
-      Lorentzian.spectralKernel gap (hbar * η) * weight gap)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi * weight 0)) := by
-    simpa only [Function.comp_def, factor, ← Complex.ofReal_mul,
-      intervalIntegral.integral_ofReal, Complex.ofReal_re, Complex.real_smul] using hreal
-  have hscaled := hbase.const_mul (2 / hbar)
-  rw [show (2 / hbar) * (Real.pi * weight 0) =
-    (2 * Real.pi / hbar) * weight 0 by ring] at hscaled
-  apply hscaled.congr'
-  filter_upwards [self_mem_nhdsWithin] with η hη
-  rw [← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro gap _
-  change (2 / hbar) * (Lorentzian.spectralKernel gap (hbar * η) * weight gap) =
-    regularizedBornRate hbar η gap (weight gap)
-  rw [regularizedBornRate_eq_energyWidth hbar η gap (weight gap) hhbar hη, mul_assoc]
-
-/-- On a regular increasing radial dispersion branch, the golden-rule
-limit of the angle-reduced momentum integral is the on-shell angular weight
-times the radial density of states. The coefficient is the normalized
-unit-ball volume, and the radial measure is its derivative. The supplied
-continuous inverse branch identifies the shell at zero detuning.
-
-The endpoints are chosen at symmetric energy offsets. No coarea theorem,
-angular integration, or continuum limit of a finite ensemble is asserted. -/
-theorem tendsto_radial_integral_regularizedBornRate
-    (d : ℕ) (coefficient hbar a b radius : ℝ)
-    (hhbar : 0 < hbar) (hab : a ≤ b) (hradius : 0 < radius)
-    (gap slope inverse weight : ℝ → ℝ)
-    (hderiv : ∀ p ∈ Set.Icc a b, HasDerivAt gap (slope p) p)
-    (hslope : ContinuousOn slope (Set.Icc a b))
-    (hslopePos : ∀ p ∈ Set.Icc a b, 0 < slope p)
-    (hleft : gap a = -radius) (hright : gap b = radius)
-    (hgap : Set.MapsTo gap (Set.Icc a b) (Set.Icc (-radius) radius))
-    (hinverse : ContinuousOn inverse (Set.Icc (-radius) radius))
-    (hinverseMap : Set.MapsTo inverse (Set.Icc (-radius) radius) (Set.Icc a b))
-    (hinverseLeft : ∀ p ∈ Set.Icc a b, inverse (gap p) = p)
-    (hweight : ContinuousOn weight (Set.Icc a b)) :
-    Tendsto (fun η : ℝ => ∫ p in a..b,
-      regularizedBornRate hbar η (gap p) (weight p) *
-        (coefficient * ((d : ℝ) * p ^ (d - 1))))
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds ((2 * Real.pi / hbar) *
-        (radialDensityOfStates d coefficient (inverse 0) (slope (inverse 0)) *
-          weight (inverse 0)))) := by
-  let g : ℝ → ℝ := fun p =>
-    coefficient * ((d : ℝ) * p ^ (d - 1) / slope p) * weight p
-  let density : ℝ → ℝ := g ∘ inverse
-  have hg : ContinuousOn g (Set.Icc a b) := by
-    dsimp only [g]
-    exact (continuousOn_const.mul
-      ((continuousOn_const.mul (continuousOn_id.pow _)).div hslope
-        (fun p hp => (hslopePos p hp).ne'))).mul hweight
-  have hdensity : ContinuousOn density (Set.Icc (-radius) radius) :=
-    hg.comp hinverse hinverseMap
-  have hzero : (0 : ℝ) ∈ Set.Icc (-radius) radius :=
-    ⟨by linarith, hradius.le⟩
-  have hlimit := tendsto_integral_regularizedBornRate hbar radius hhbar hradius
-    density hdensity
-  have hvalue : density 0 =
-      radialDensityOfStates d coefficient (inverse 0) (slope (inverse 0)) *
-        weight (inverse 0) := by
-    simp only [density, Function.comp_apply, g, radialDensityOfStates,
-      abs_of_pos (hslopePos (inverse 0) (hinverseMap hzero))]
-  rw [hvalue] at hlimit
-  apply hlimit.congr'
-  filter_upwards [self_mem_nhdsWithin] with η hη
-  let F : ℝ → ℝ := fun x => regularizedBornRate hbar η x (density x)
-  have hF : ContinuousOn F (Set.Icc (-radius) radius) := by
-    dsimp only [F, regularizedBornRate]
-    exact (continuousOn_const.mul
-      ((Lorentzian.continuous_spectralKernel_fixed_broadening η
-        (ne_of_gt hη)).comp (continuous_id.div_const hbar)).continuousOn).mul hdensity
-  have himage : Set.MapsTo id (gap '' Set.uIcc a b)
-      (Set.Icc (-radius) radius) := by
-    rw [Set.uIcc_of_le hab]
-    rintro x ⟨p, hp, rfl⟩
-    exact hgap hp
-  have hsub := intervalIntegral.integral_comp_mul_deriv'
-    (a := a) (b := b) (f := gap) (f' := slope) (g := F)
-    (fun p hp => hderiv p (by simpa only [Set.uIcc_of_le hab] using hp))
-    (by simpa only [Set.uIcc_of_le hab] using hslope)
-    (hF.mono fun x hx => himage hx)
-  change (∫ x in -radius..radius, F x) = _
-  rw [← hleft, ← hright, ← hsub]
-  apply intervalIntegral.integral_congr
-  intro p hp
-  have hp' : p ∈ Set.Icc a b := by simpa only [Set.uIcc_of_le hab] using hp
-  change F (gap p) * slope p =
-    regularizedBornRate hbar η (gap p) (weight p) *
-      (coefficient * ((d : ℝ) * p ^ (d - 1)))
-  simp only [F, density, Function.comp_apply, hinverseLeft p hp', g, regularizedBornRate]
-  field_simp [(hslopePos p hp').ne']
-
-end QuantumTheory.Transport
 
 namespace QuantumTheory.Transport.FiniteDisorderEnsemble
 
@@ -745,8 +594,8 @@ theorem regularizedBornCollisionIntegral_eq_laplaceTransform
       bornCollisionKernel, backwardHeisenbergLaplaceTransform, system, V] using heq
   simp only [regularizedBornCollisionIntegral, h, c]
 
-/-- Positive-rate Born transition kernel in a finite energy basis. The
-disorder average of the squared impurity matrix element is real. -/
+/-- Born transition rate with a disorder-averaged squared matrix element.
+Its physical interpretation assumes positive `ℏ` and switching rate. -/
 noncomputable def regularizedBornTransitionRate
     {ι : Type*} [Fintype ι] (hbar η : ℝ) (b : OrthonormalBasis ι ℂ H)
     (energy : ι → ℝ) (m n : ι) : ℝ :=
