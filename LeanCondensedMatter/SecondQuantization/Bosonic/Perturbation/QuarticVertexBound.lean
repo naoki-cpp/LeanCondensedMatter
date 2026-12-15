@@ -31,113 +31,64 @@ private theorem quarticVertexOperator_eq_comp
     NumberConservingVertexLabel.localLeg_two, List.ofFn_succ, Module.End.mul_eq_comp,
     Module.End.one_eq_id]
 
-
-/-- Four square-root ladder factors bounded by the same nonnegative number have product bounded by
-its square. -/
-private theorem sqrt_four_mul_le_sq {a b c d R : ℝ}
-    (hR0 : 0 ≤ R) (ha : a ≤ R) (hb : b ≤ R) (hc : c ≤ R) (hd : d ≤ R) :
-    Real.sqrt a * Real.sqrt b * Real.sqrt c * Real.sqrt d ≤ R ^ 2 := by
-  calc
-    Real.sqrt a * Real.sqrt b * Real.sqrt c * Real.sqrt d ≤
-        Real.sqrt R * Real.sqrt R * Real.sqrt R * Real.sqrt R := by
-      gcongr
-    _ = R ^ 2 := by
-      calc
-        Real.sqrt R * Real.sqrt R * Real.sqrt R * Real.sqrt R =
-            (Real.sqrt R ^ 2) ^ 2 := by ring
-        _ = R ^ 2 := by rw [Real.sq_sqrt hR0]
-
-/-- The diagonal coefficient of a single ordered bosonic quartic vertex is bounded uniformly by
-`(N + 2)^2`, where `N` is the total occupation of the input basis state. -/
+/-- A normal-ordered two-body vertex has every matrix coefficient bounded by
+`N (N - 1)` on inputs of total occupation `N`. This is sharp when the four modes
+coincide and all particles occupy that mode. Compare the falling factorial
+in Lewin–Nam–Rougerie, arXiv:1410.0335, Appendix A, for repeated equal modes. -/
 theorem norm_matrixCoeff_quarticVertexOperator_le (q : QuarticVertexLabel Mode)
-    (n : Occupation Mode) :
-    ‖Common.matrixCoeff (fieldVertexOperator create annihilate quarticLocalLeg q) n n‖ ≤
-      ((particleNumber n : ℝ) + 2) ^ 2 := by
+    (m n : Occupation Mode) :
+    ‖Common.matrixCoeff (fieldVertexOperator create annihilate quarticLocalLeg q) m n‖ ≤
+      (particleNumber n : ℝ) * ((particleNumber n - 1 : ℕ) : ℝ) := by
   classical
-  by_cases h1 : n (q.annihilationModes 0) = 0
-  · simp only [Common.matrixCoeff, quarticVertexOperator_eq_comp, LinearMap.comp_apply]
-    rw [annihilate_basisState_of_zero h1]
+  let i := q.annihilationModes 0
+  let j := q.annihilationModes 1
+  let k := q.creationModes 1
+  let l := q.creationModes 0
+  let u := removeOccupation i n
+  let v := removeOccupation j u
+  let w := createOccupation k v
+  let N := particleNumber n
+  change _ ≤ (N : ℝ) * ((N - 1 : ℕ) : ℝ)
+  rw [quarticVertexOperator_eq_comp, Common.matrixCoeff, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.comp_apply]
+  change ‖(create l (create k (annihilate j (annihilate i (basisState n))))) m‖ ≤ _
+  by_cases hi : n i = 0
+  · rw [annihilate_basisState_of_zero hi]
     simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
     positivity
-  · let n1 := removeOccupation (q.annihilationModes 0) n
-    have hN1 : particleNumber n1 + 1 = particleNumber n := by
-      simpa [n1] using particleNumber_removeOccupation_of_pos h1
-    by_cases h2 : n1 (q.annihilationModes 1) = 0
-    · simp only [Common.matrixCoeff, quarticVertexOperator_eq_comp, LinearMap.comp_apply]
-      rw [annihilate_basisState_eq, map_smul]
-      change ‖(create (q.creationModes 0)
-        (create (q.creationModes 1) ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) •
-          annihilate (q.annihilationModes 1) (basisState n1)))) n‖ ≤ _
-      rw [annihilate_basisState_of_zero h2]
-      simp only [smul_zero, map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
-      positivity
-    · let n2 := removeOccupation (q.annihilationModes 1) n1
-      let n3 := createOccupation (q.creationModes 1) n2
-      let n4 := createOccupation (q.creationModes 0) n3
-      have hN2 : particleNumber n2 + 1 = particleNumber n1 := by
-        simpa [n2] using particleNumber_removeOccupation_of_pos h2
-      have hN3 : particleNumber n3 = particleNumber n2 + 1 := by
-        simp [n3]
-      have ha1N : n (q.annihilationModes 0) ≤ particleNumber n := occupation_le_particleNumber n _
-      have ha2N : n1 (q.annihilationModes 1) ≤ particleNumber n1 := occupation_le_particleNumber n1 _
-      have hc2N : n2 (q.creationModes 1) ≤ particleNumber n2 := occupation_le_particleNumber n2 _
-      have hc1N : n3 (q.creationModes 0) ≤ particleNumber n3 := occupation_le_particleNumber n3 _
-      have ha1 : (n (q.annihilationModes 0) : ℝ) ≤ (particleNumber n : ℝ) + 2 := by
-        exact_mod_cast (show n (q.annihilationModes 0) ≤ particleNumber n + 2 by omega)
-      have ha2 : (n1 (q.annihilationModes 1) : ℝ) ≤ (particleNumber n : ℝ) + 2 := by
-        exact_mod_cast (show n1 (q.annihilationModes 1) ≤ particleNumber n + 2 by omega)
-      have hc2 : (n2 (q.creationModes 1) : ℝ) + 1 ≤ (particleNumber n : ℝ) + 2 := by
-        exact_mod_cast (show n2 (q.creationModes 1) + 1 ≤ particleNumber n + 2 by omega)
-      have hc1 : (n3 (q.creationModes 0) : ℝ) + 1 ≤ (particleNumber n : ℝ) + 2 := by
-        exact_mod_cast (show n3 (q.creationModes 0) + 1 ≤ particleNumber n + 2 by omega)
-      have hR0 : 0 ≤ (particleNumber n : ℝ) + 2 := by positivity
-      have hsqrt := sqrt_four_mul_le_sq hR0 ha1 ha2 hc2 hc1
-      let r : ℝ :=
-        Real.sqrt (n (q.annihilationModes 0) : ℝ) *
-          (Real.sqrt (n1 (q.annihilationModes 1) : ℝ) *
-            (Real.sqrt (n2 (q.creationModes 1) + 1 : ℝ) *
-              Real.sqrt (n3 (q.creationModes 0) + 1 : ℝ)))
-      have hr0 : 0 ≤ r := by
-        dsimp [r]
-        positivity
-      have hscalar :
-          (Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) *
-              ((Real.sqrt (n1 (q.annihilationModes 1) : ℝ) : ℂ) *
-                ((Real.sqrt (n2 (q.creationModes 1) + 1 : ℝ) : ℂ) *
-                  (Real.sqrt (n3 (q.creationModes 0) + 1 : ℝ) : ℂ))) = (r : ℂ) := by
-        norm_cast
-        simp [r]
-      have haction : fieldVertexOperator create annihilate quarticLocalLeg q (basisState n) =
-          (r : ℂ) • basisState n4 := by
-        simp only [quarticVertexOperator_eq_comp, LinearMap.comp_apply]
-        rw [annihilate_basisState_eq, map_smul]
-        change create (q.creationModes 0)
-          (create (q.creationModes 1) ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) •
-            annihilate (q.annihilationModes 1) (basisState n1))) = _
-        rw [annihilate_basisState_eq]
-        simp only [map_smul]
-        rw [create_basisState_eq]
-        simp only [map_smul]
-        rw [create_basisState_eq]
-        simp only [smul_smul]
-        change ((Real.sqrt (n (q.annihilationModes 0) : ℝ) : ℂ) *
-            ((Real.sqrt (n1 (q.annihilationModes 1) : ℝ) : ℂ) *
-              ((Real.sqrt (n2 (q.creationModes 1) + 1 : ℝ) : ℂ) *
-                (Real.sqrt (n3 (q.creationModes 0) + 1 : ℝ) : ℂ)))) • basisState n4 = _
-        rw [hscalar]
-      rw [Common.matrixCoeff_eq_ite_of_basisState_smul haction]
-      split_ifs
-      · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr0]
-        calc
-          r = Real.sqrt (n (q.annihilationModes 0) : ℝ) *
-              Real.sqrt (n1 (q.annihilationModes 1) : ℝ) *
-              Real.sqrt (n2 (q.creationModes 1) + 1 : ℝ) *
-              Real.sqrt (n3 (q.creationModes 0) + 1 : ℝ) := by
-                dsimp [r]
-                ring
-          _ ≤ ((particleNumber n : ℝ) + 2) ^ 2 := hsqrt
-      · rw [norm_zero]
-        positivity
+  rw [annihilate_basisState_eq, map_smul]
+  by_cases hj : u j = 0
+  · rw [annihilate_basisState_of_zero hj]
+    simp only [smul_zero, map_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]
+    positivity
+  have hu : particleNumber u + 1 = N := particleNumber_removeOccupation_of_pos hi
+  have hv : particleNumber v + 1 = particleNumber u := particleNumber_removeOccupation_of_pos hj
+  have hw : particleNumber w = particleNumber v + 1 := particleNumber_createOccupation k v
+  have ha : (n i : ℝ) ≤ N := by exact_mod_cast occupation_le_particleNumber n i
+  have hb : (u j : ℝ) ≤ ((N - 1 : ℕ) : ℝ) := by
+    exact_mod_cast (show u j ≤ N - 1 from (occupation_le_particleNumber u j).trans (by omega))
+  have hc : (v k : ℝ) + 1 ≤ ((N - 1 : ℕ) : ℝ) := by
+    have := occupation_le_particleNumber v k
+    exact_mod_cast (show v k + 1 ≤ N - 1 by omega)
+  have hd : (w l : ℝ) + 1 ≤ N := by
+    have := occupation_le_particleNumber w l
+    exact_mod_cast (show w l + 1 ≤ N by omega)
+  simp only [annihilate_basisState_eq, map_smul, create_basisState_eq, smul_smul,
+    Finsupp.smul_apply, smul_eq_mul, basisState, Finsupp.single_apply]
+  split
+  · simp only [mul_one, mul_assoc, Complex.norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+    calc
+      _ ≤ Real.sqrt N * (Real.sqrt ((N - 1 : ℕ) : ℝ) *
+          (Real.sqrt ((N - 1 : ℕ) : ℝ) * Real.sqrt N)) := by
+        apply mul_le_mul (Real.sqrt_le_sqrt ha) _ (by positivity) (by positivity)
+        exact mul_le_mul (Real.sqrt_le_sqrt hb)
+          (mul_le_mul (Real.sqrt_le_sqrt hc) (Real.sqrt_le_sqrt hd)
+            (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by positivity) (by positivity)
+      _ = _ := by
+        rw [← mul_assoc (Real.sqrt ((N - 1 : ℕ) : ℝ)), Real.mul_self_sqrt (by positivity),
+          mul_left_comm, Real.mul_self_sqrt (by positivity), mul_comm]
+  · rw [mul_zero, norm_zero]
+    positivity
 
 end
 end Bosonic
