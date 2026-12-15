@@ -58,9 +58,11 @@ No long-time transition rate is asserted, especially not for a finite discrete s
 3. Instantiate that shared result with the Massive Dirac density, scalar-impurity covariance,
    physical-momentum normalization, and projector overlap. Remove duplicated generic proof
    routes from the model as each bridge becomes available.
-4. Separately relate current relaxation to a collision operator or conserving vertex problem.
-   An angularly weighted rate does not by itself prove full Kubo equivalence, and none of the
-   preceding steps alone proves a thermodynamic, DC, or zero-broadening conductivity limit.
+4. Use the existing [collision and relaxation-time boundary](transport.md#collision-and-relaxation-time-boundary)
+   (R052): the first-harmonic Fermi-circle transport eigenvalue and driven Born-RTA current are
+   proved in the supplied shell model. The remaining microscopic kinetic/vertex identification
+   and comparison with full Kubo response belong to that target, not to the scalar golden-rule
+   bridge. None of the preceding steps alone establishes the limits in R032.
 
 ## Ownership
 

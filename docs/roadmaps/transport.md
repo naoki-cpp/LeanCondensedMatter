@@ -17,8 +17,7 @@ time-dependent perturbation
 ```
 
 The bounded resolvent layer is dimension-independent. Finite spectral sums require a finite index;
-ordinary operator traces require finite-dimensional Hilbert space. These assumptions are kept
-separate.
+the unrestricted traces of bounded operator products in the finite spectral/Středa chain require finite dimension. Trace-class density expectations and bounded reciprocity do not. These assumptions are kept separate.
 
 Středa response matrices are not physical conductivity tensors. Physical prefactors, volume or
 continuum normalization, and required limits remain explicit before constructing
@@ -264,7 +263,7 @@ together with finite iteration and conditional resummation/uniqueness under the 
 not public APIs. For the clean finite-ensemble ladder, `Disorder.LadderNormBound` proves
 Neumann invertibility under `q = M²/(|γL||γR|) < 1` and bounds the resummed tail;
 `Disorder.ConnectedLadderNormBound` controls the exact covariance comparison for centered disorder.
-General dressed-ladder convergence and SCBA well-posedness outside the contraction regime remain open.
+For supplied propagators the sharper second-moment norm bound in the [ladder boundary](impurity-vertex-correction.md#ladder-boundary) already gives a contraction criterion when its product is below one. SCBA well-posedness and physical dressed-ladder convergence outside the proved norm regimes remain open.
 The [conditional charge-vertex Ward identity](impurity-vertex-correction.md#conservation-bridge)
 in `Disorder.Ward` uses two supplied SCBA solutions for the same ensemble, a charge symmetry,
 and an invertible RA ladder shift. The homogeneous insertion norm diverges as the complex
@@ -327,21 +326,71 @@ thermodynamic/DC limit.
   These are Born-lifetime **RTA benchmark** identities, not an equality with
   exact disorder-averaged Kubo–Středa conductivity.
 
+## Collision and relaxation-time boundary
+
+The collision equation is a kinetic model, distinct from an exact quantum
+disorder average. [FiniteCollision](../../LeanCondensedMatter/Math/LinearAlgebra/FiniteCollision.lean)
+proves that the finite gain-minus-loss operator conserves the unweighted sum
+for every input exactly when the total incoming and outgoing weights agree
+at each state (`sum_finiteCollision_eq_zero_iff`). Symmetry is sufficient,
+not necessary. This is not the SCBA charge Ward identity.
+
+[Transport.Analysis.FermiSurface](../../LeanCondensedMatter/Transport/Analysis/FermiSurface.lean)
+uses the normalized full-circle angular mean and a supplied kernel W:
+
+```text
+C_W f(φ) = mean_θ W(θ) [f(φ + θ) - f(φ)]
+r_tr = mean_θ W(θ) (1 - cos θ).
+```
+
+For continuous W with reflection symmetry, `circleCollision_firstHarmonic`
+proves that a cos φ + b sin φ is an eigenmode of C_W with eigenvalue −r_tr.
+The total loss rate is the unweighted mean of W; it need not equal r_tr.
+`circleCollision_stationary_electricField` gives the stationary first-harmonic
+solution with lifetime τ when prefactor × r_tr × τ = 1, and
+`circle_electricField_current_eq` evaluates its current as
+E q² ν v² τ/2. This is a derived solution of the supplied stationary shell
+equation, not a relaxation-time ansatz for an arbitrary distribution.
+
+The [Massive Dirac transport rate](../../LeanCondensedMatter/Models/MassiveDirac/Disorder/TransportRate.lean)
+specializes the scalar-disorder projector overlap to that collision eigenmode.
+For nonzero Fermi energy the rate ratio is
+r_tr/r_sp = (ε_F² + 3m²)/(2(ε_F² + m²)) when r_sp is nonzero;
+the proved multiplicative identity also holds at zero disorder.
+`stationaryBornFermiCircle_current_eq` in
+[BornRelaxationTime](../../LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/BornRelaxationTime.lean)
+establishes the driven equation and the Born-RTA current for positive ℏ,
+positive disorder, nonzero velocity and |m| < ε_F. This supplies the transport
+lifetime inside the kinetic model; a generic supplied lifetime in
+`Transport.Analysis.RelaxationTime` remains phenomenological unless so identified.
+The weak-disorder comparison quantity at fixed metallic parameters is W σxx,
+not a finite limit of σxx at W = 0.
+
 ## Open targets
 
-- bridge response-level Středa data to a physical conductivity tensor with explicit normalization;
-- vertex-corrected Kubo–Bastin/Středa conductivity with stated source/contact assumptions;
-- trace per unit volume and controlled thermodynamic limits;
-- justified conductivity DC and zero-broadening limits, beyond the conditional homogeneous charge-insertion divergence;
-- SCBA well-posedness beyond the contraction regime and dressed-ladder convergence beyond
-  the fixed-regulator clean-ladder bound;
-- controlled two-particle vertex and error-to-Hall-response estimates, including physical
-  continuum-disorder matching and noncommuting regulator/DC limits;
-- exact two-Green connected insertion to diagrammatic non-crossing / diffuson and full Kubo
-  response channels, with explicit approximation hypotheses, charge-conservation constraints,
-  and same-side/sea/contact terms;
-- crossed-diagram, weak-localization, skew-scattering, and side-jump extensions;
-- unbounded Hamiltonian/current/position operators and gauge-equivalence results.
+The following targets have distinct mathematical endpoints; the detailed
+[impurity roadmap](impurity-vertex-correction.md) owns the disorder/vertex
+assumptions.
+
+- **R047 — disorder approximation:** extend SCBA and dressed-ladder control
+  beyond the contraction regimes, and match microscopic continuum disorder.
+- **R048 — diffuson:** construct a suitable limiting Green/vertex family and
+  obtain the finite-momentum and frequency dependence and diffusion coefficient.
+  A homogeneous Ward divergence alone is insufficient.
+- **R052 — kinetic bridge:** derive the stationary shell collision equation from
+  microscopic dynamics or Kubo vertices; relate its transport lifetime and
+  Born-RTA current to the microscopic response. A diffuson derivation is one
+  possible route, not an assumption of the existing shell theorem.
+- **R031 — conductivity identification:** justify the broadened spectral
+  representation of microscopic Kubo response, control the dressed-trace
+  residuals and same-side/sea/contact terms with explicit normalization, and
+  connect the resulting full response to a physical conductivity tensor.
+- **R032 — limits:** trace per unit volume and controlled thermodynamic,
+  frequency, switching-rate, broadening and weak-disorder limits. Keep their
+  ordering explicit, and compare the scaled microscopic longitudinal
+  coefficient with R052 when appropriate.
+- Crossed-diagram, weak-localization, skew-scattering, and side-jump extensions;
+  unbounded Hamiltonian/current/position operators and gauge equivalence.
 
 ## Spin Hall specialization
 
