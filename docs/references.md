@@ -405,6 +405,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Orbital pumping distinguishes orbital angular momentum from orbital-position degrees of freedom. This motivates separate local orbital multipoles rather than one spin-like vector.
   - **Scope and assumptions:** A local operator normalization alone does not establish a pumped current or device conversion coefficient.
 
+- **Andrei Tokmakoff.** [Time-Dependent Quantum Mechanics and Spectroscopy, §14.1](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Time-Dependent_Quantum_Mechanics_and_Spectroscopy_2025e_%28Tokmakoff%29/14%3A_Linear_Response_Theory/14.01%3A_Classical_Linear_Response_Theory).
+  - **Basis and significance:** The causal impulse response gives a one-sided Fourier transform in the time lag.
+  - **Scope and assumptions:** In the [quantum derivation](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Time-Dependent_Quantum_Mechanics_and_Spectroscopy_2025e_%28Tokmakoff%29/14%3A_Linear_Response_Theory/14.04%3A_Quantum_Linear_Response_Functions), use the time shift under the stationary average. The unaveraged two-time commutator generally retains a unitary conjugation.
+
 - **Allen.** [Electron Self-Energy and Generalized Drude Formula for Infrared Conductivity of Metals](https://arxiv.org/abs/cond-mat/0407777).
   - **Basis and significance:** Section II, Eq. (5), uses the Fourier weight exp(iωt−ηt), fixing the retarded regulator sign and the generalized Drude convention.
   - **Scope and assumptions:** A finite observation window is not the infinite-time boundary value; a frequency-dependent memory function is not a constant relaxation time.

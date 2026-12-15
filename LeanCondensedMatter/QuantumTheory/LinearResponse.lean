@@ -14,7 +14,6 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.Unitary
 
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response
 
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Susceptibility
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.FiniteTime
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Susceptibility
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
 
 set_option linter.style.header false
 
@@ -17,7 +17,8 @@ No equality between evaluation at zero rate and the limit `η → 0⁺` is assum
 Real cosine and sine source profiles are the quadratures of the same complex phase.
 
 See Tokmakoff, *Time-Dependent Quantum Mechanics and Spectroscopy*, §14.1,
-for the Fourier–Laplace representation of the causal response function.
+for the one-sided transform and Allen, arXiv:cond-mat/0407777, Eq. (5), for its damping.
+Fixing the source time to zero does not impose stationarity on a two-time response.
 -/
 
 namespace QuantumTheory
@@ -83,7 +84,7 @@ variable (expectation : NormalizedFunctional (H →L[ℂ] H)) (A B : H →L[ℂ]
 /-- The switched oscillatory integrand `exp ((i ω - η) τ) χᴿ_AB(τ)`. -/
 noncomputable def adiabaticFrequencySusceptibilityIntegrand (ω η τ : ℝ) : ℂ :=
   adiabaticFrequencyPhase ω η τ *
-    retardedTimeDifferenceKernel U hbar expectation A B τ
+    retardedSusceptibility U hbar expectation A B τ 0
 
 @[simp]
 theorem adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg (ω η : ℝ) {τ : ℝ} (hτ : τ < 0) :
@@ -94,7 +95,7 @@ theorem adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg (ω η : ℝ) {
 theorem adiabaticFrequencySusceptibilityIntegrand_zero_frequency (η τ : ℝ) :
     adiabaticFrequencySusceptibilityIntegrand U hbar expectation A B 0 η τ =
       Complex.exp (-(η : ℂ) * (τ : ℂ)) *
-        retardedTimeDifferenceKernel U hbar expectation A B τ := by
+        retardedSusceptibility U hbar expectation A B τ 0 := by
   simp [adiabaticFrequencySusceptibilityIntegrand]
 
 /-- Explicit assumptions for a physically adiabatic fixed-rate transform. -/
@@ -127,7 +128,7 @@ theorem adiabaticFrequencyDomainSusceptibility_zero_frequency (η : ℝ) :
     adiabaticFrequencyDomainSusceptibility U hbar expectation A B 0 η =
       ∫ τ : ℝ,
         Complex.exp (-(η : ℂ) * (τ : ℂ)) *
-          retardedTimeDifferenceKernel U hbar expectation A B τ := by
+          retardedSusceptibility U hbar expectation A B τ 0 := by
   simp only [adiabaticFrequencyDomainSusceptibility,
     adiabaticFrequencySusceptibilityIntegrand_zero_frequency]
 

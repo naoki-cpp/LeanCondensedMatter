@@ -63,7 +63,10 @@ prefactor: `f_AB(τ) = (i/ℏ) ⟨[A(τ), B(0)]⟩`. This matches the response f
 in [Panhans and Ortmann, Eqs. (2)–(3)](https://arxiv.org/pdf/2104.08608#page=1)
 after reversing their commutator. It is not the bare `χᶜ` of
 [Watzenböck et al., Eq. (9)](https://arxiv.org/pdf/2112.02903#page=6), who set `ℏ = 1`.
-`retardedTimeDifferenceKernel` multiplies `f_AB` by the indicator of `[0, ∞)`. The point
+`retardedSusceptibility` at `(τ, 0)` multiplies `f_AB` by the indicator of `[0, ∞)`.
+For general source time `s`, simultaneous translation conjugates the commutator by the
+free evolution. Stationarity removes this conjugation **inside the expectation**;
+the operators need not agree before averaging. The point
 `τ = 0` has zero Lebesgue measure, so switching to `(0, ∞)` in the integral does not
 change the result. An explicit observable-variation contact term remains separate.
 

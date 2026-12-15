@@ -26,14 +26,6 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 variable (U : Multiplicative ℝ →* unitary (H →L[ℂ] H)) (hbar : ℝ)
 
-/-- A uniform scalar bound for the causal bounded-operator kernel. -/
-noncomputable def retardedTimeDifferenceKernelNormBound
-    (expectation : NormalizedFunctional (H →L[ℂ] H))
-    (A B : H →L[ℂ] H) : ℝ :=
-  ‖Complex.I / (hbar : ℂ)‖ *
-    ‖expectation.toContinuousLinearMap‖ *
-      (2 * ‖A‖ * ‖B‖)
-
 /-- The exponentially damped complex phase is integrable on every right half-line when `η > 0`. -/
 theorem integrableOn_adiabaticFrequencyPhase_Ioi
     (ω η c : ℝ) (hη : 0 < η) :
@@ -49,7 +41,7 @@ theorem adiabaticFrequencySusceptibilityIntegrand_eqOn_Ioi
       (Ioi (0 : ℝ)) := by
   intro τ hτ
   rw [adiabaticFrequencySusceptibilityIntegrand,
-    retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
+    retardedSusceptibility_eq_commutatorSusceptibility_of_le
       U hbar expectation A B (le_of_lt hτ)]
 
 /-- At fixed positive switching rate, integrability is equivalent to almost everywhere
