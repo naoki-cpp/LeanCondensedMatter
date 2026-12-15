@@ -92,11 +92,10 @@ criterion; compare [Dereziński, §11, (95)–(96) and §11.1](https://arxiv.org
 For `β > 0` and nonnegative energies, `exp(−βH₀)` has norm one by the vacuum.
 It is trace class exactly when the occupation weights are summable
 (`completedFreeHeatOperator_isTraceClass_iff`); its trace then equals the
-partition function at `μ = 0`. With nonnegative shifted energies and summable
-grand-canonical weights,
-`grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace` instead uses
-the heat operator of `H₀ − μN`. Equality of the algebraic and scalar partition
-sums alone proves neither convergence nor normalization.
+partition function at `μ = 0`. For `H₀ − μN`, grand-canonical summability forces
+positive shifted energies and gives
+`grandCanonicalAlgebraicPartition_eq_completedFreeHeatOperator_trace`.
+Equality of totalized sums alone proves neither convergence nor normalization.
 
 The free Hamiltonian and each `Nᵢ` are self-adjoint on their maximal diagonal
 domains. The ladders are closed, densely defined mutual adjoints with the same
