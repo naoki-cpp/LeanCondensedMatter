@@ -106,8 +106,10 @@ infinite sums.
 The **bounded-observable** grand-canonical expectation decomposes into a weighted sum over
 canonical particle-number sectors, including empty sectors. This mixture satisfies the
 completed fermionic Wick pairing theorem; an individual sharp-`N` state need not.
-The first particle-number moment is identified under explicit integrability hypotheses,
-without applying a bounded-observable result to an unbounded number operator.
+The common particle-number moment theorem requires explicit integrability, not a
+bounded-observable result for an unbounded number operator. For free fermions this
+condition follows from Gibbs summability: Mathlib's `summable_finsetProd_of_summable_norm`
+applied to twice each mode weight gives a summable majorant with factor `2^N ≥ N`.
 
 Trace-norm convergence of the sector mixture, sector-probability conservation
 under specified open-system dynamics, and relative-entropy/thermalization results
