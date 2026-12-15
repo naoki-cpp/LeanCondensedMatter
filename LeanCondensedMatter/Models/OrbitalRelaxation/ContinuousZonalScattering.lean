@@ -167,7 +167,7 @@ theorem continuousCollision_quadrupole (W : ℝ → ℝ) (R : orthogonalGroup (F
   intro θ
   have hR : R.1 i ⬝ᵥ R.1 j = if i = j then 1 else 0 := by
     change (R.1 * R.1ᵀ) i j = _
-    rw [(mem_orthogonalGroup_iff (Fin 3) ℝ).mp R.2, one_apply]
+    rw [(mem_orthogonalGroup_iff (Fin 3) ℝ).mp R.2, Matrix.one_apply]
   simp only [quadrupoleMode, id_eq, sub_sub_sub_cancel_right]
   rw [intervalIntegral.integral_sub
     (f := fun φ => (R.1 *ᵥ sphericalMomentum 1 θ φ) i * (R.1 *ᵥ sphericalMomentum 1 θ φ) j)
