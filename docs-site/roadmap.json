@@ -42,7 +42,8 @@
       ],
       "milestones": [
         {
-          "status": "idea"
+          "status": "idea",
+          "scope": "Construct the harmonic d orbitals, split them under octahedral symmetry and compute the angular momentum compressed to the cubic triplet"
         }
       ],
       "details": {
@@ -108,7 +109,7 @@
       "milestones": [
         {
           "status": "idea",
-          "scope": "SW4–SW6"
+          "scope": "Derive gapped magnon occupations and quartic corrections; independently linearize Gilbert dynamics and solve the film boundary problem"
         }
       ],
       "details": {
@@ -760,7 +761,7 @@
         },
         {
           "status": "proved",
-          "scope": "Finite quasistationary decay under a supplied kinetic closure"
+          "scope": "Finite quasistationary decay with assumed quadrupole balance and polarization dynamics"
         },
         {
           "status": "idea",
@@ -1002,7 +1003,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Point group as symmetries modulo translations. Full periodicity gives a faithful lattice action and, in finite dimension, a finite point group. Planar element orders, Gram criterion and Gauss reduction and reduced-metric reflection criterion"
+          "scope": "Point group as symmetries modulo translations, faithful lattice action under full periodicity and finiteness in finite dimension. Planar element orders, Gram criterion, Gauss reduction and reflection test"
         },
         {
           "status": "idea",
@@ -1034,7 +1035,7 @@
         },
         {
           "status": "idea",
-          "scope": "Unitary completed Fourier/direct-integral decomposition, Brillouin-cell geometry and embedded-matrix covariance"
+          "scope": "Extend the cell transform unitarily, derive the embedded basis change for observables and construct the reciprocal Wigner–Seitz cell"
         }
       ],
       "details": {
@@ -1361,6 +1362,10 @@
       ],
       "milestones": [
         {
+          "status": "proved",
+          "scope": "Square-lattice gap criterion; pointwise Rashba–exchange diagonal Hall cancellation and isolated unweighted interband limit"
+        },
+        {
           "status": "idea",
           "scope": "Derive square-lattice Chern responses and time-reversed block cancellation; separate regulated Weyl-node and Rashba–exchange pole calculations"
         }
@@ -1383,6 +1388,10 @@
       ],
       "milestones": [
         {
+          "status": "proved",
+          "scope": "Clean two-mode Fock Hall limit at a fixed nondegenerate momentum; radial reduction of regulated crossed diagrams"
+        },
+        {
           "status": "idea",
           "scope": "Reduce finite disordered Fock response to one-particle transitions and independently control the weak-disorder Hall limit including crossed diagrams"
         }
@@ -1404,6 +1413,10 @@
         "Transport"
       ],
       "milestones": [
+        {
+          "status": "proved",
+          "scope": "Normalized Born–ladder surface response of the pure Dirac cone: conditional zero-broadening limit, then non-crossing weak-disorder Hall limit"
+        },
         {
           "status": "idea",
           "scope": "Match Keldysh and Středa response for fixed longitudinal momentum; separate extended-state skew and intrinsic regimes from a localized hopping model"
