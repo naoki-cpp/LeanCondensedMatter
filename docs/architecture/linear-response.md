@@ -77,10 +77,12 @@ The finite complex-energy response in `Lehmann.FiniteTable` is a finite sum of s
 spectral fractions with real energy gaps. Mathlib's analytic finite sums and quotients
 (`Mathlib.Analysis.Analytic.Constructions`) establish its analyticity on the upper half-plane
 and at regular real points, including terms with identically zero occupation difference.
-`Lehmann.Matsubara` uses Mathlib’s `integral_exp_mul_complex` for nonconstant modes
-and integrates the constant mode separately. At every nonzero bosonic Matsubara energy,
-the connected Euclidean Gibbs Fourier coefficient is the response at `z = iν`; for
-`ν > 0` it agrees with the retarded fixed-rate response at `ω = 0`, `η = ν / ℏ`.
+`Lehmann.Matsubara` uses Mathlib’s `Complex.exp_int_mul_two_pi_mul_I` on the
+[integer bosonic grid](https://arxiv.org/pdf/cond-mat/0407777#page=2) and
+`integral_exp_mul_complex` away from the constant mode. The connected Gibbs operator
+coefficient at nonzero `ν = 2π n / β` is the response at `z = iν`. Only `ν > 0`
+gives a retarded fixed-rate integral at `ω = 0`, `η = ν / ℏ`; the lower half-plane
+is a spectral evaluation, not that integral with antidamping.
 At `ν = 0` the Fourier coefficient also contains `β` times
 `FiniteLehmannTable.zeroModeCovariance`: the equal-energy sum (including off-diagonal
 terms within degenerate blocks) minus the product of the one-point means. See
