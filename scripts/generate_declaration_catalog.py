@@ -216,6 +216,20 @@ def explorer_module_summary(declarations):
     ]}
 
 
+def explorer_search_index(declarations):
+    """Project only the fields used for search, with interned module names."""
+    modules = sorted({row["module"] for row in declarations})
+    module_ids = {name: i for i, name in enumerate(modules)}
+    entries = []
+    for row in sorted(declarations, key=lambda row: row["name"]):
+        entry = [row["name"], module_ids[row["module"]], row["kind"],
+                 bool(row.get("generated"))]
+        if row.get("docString"):
+            entry.append(row["docString"])
+        entries.append(entry)
+    return {"version": 1, "moduleNames": modules, "entries": entries}
+
+
 def export_explorer_data(declarations, destination):
     """Keep searchable metadata in the index and structured statements in module shards."""
     details = {}
@@ -250,6 +264,8 @@ def export_explorer_data(declarations, destination):
     (destination / "declaration-index-v3.json").write_bytes(compact_json(compact))
     (destination / "module-summary.json").write_bytes(
         compact_json(explorer_module_summary(declarations)))
+    (destination / "declaration-search.json").write_bytes(
+        compact_json(explorer_search_index(declarations)))
 
 
 if __name__ == "__main__":

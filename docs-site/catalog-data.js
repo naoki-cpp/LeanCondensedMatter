@@ -47,6 +47,43 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   let modules = {};
   let statementModules = {};
   const requests = new Map();
+  let searchRequest;
+
+  function search() {
+    if (!searchRequest) {
+      searchRequest = fetchData(base + "declaration-search.json", { cache: "no-cache" })
+        .then(async (response) => {
+          if (response.status === 404) return null;
+          if (!response.ok) throw new Error("failed to load declaration search: " + response.status);
+          const index = await response.json();
+          if (!index || index.version !== 1 || !Array.isArray(index.moduleNames) ||
+              !index.moduleNames.every((name) => typeof name === "string") ||
+              !Array.isArray(index.entries)) {
+            throw new Error("invalid declaration search index");
+          }
+          const names = new Set();
+          return index.entries.map((row) => {
+            if (!Array.isArray(row) || (row.length !== 4 && row.length !== 5)) {
+              throw new Error("invalid declaration search row");
+            }
+            const [name, moduleId, kind, generated, docString] = row;
+            if (typeof name !== "string" || names.has(name) ||
+                !Number.isInteger(moduleId) || moduleId < 0 || moduleId >= index.moduleNames.length ||
+                typeof kind !== "string" || typeof generated !== "boolean" ||
+                (row.length === 5 && typeof docString !== "string")) {
+              throw new Error("invalid declaration search row");
+            }
+            names.add(name);
+            return { name, module: index.moduleNames[moduleId], kind, generated,
+              ...(docString === undefined ? {} : { docString }) };
+          });
+        }).catch((error) => {
+          searchRequest = undefined;
+          throw error;
+        });
+    }
+    return searchRequest;
+  }
 
   async function overview() {
     const response = await fetchData(base + "module-summary.json", { cache: "no-cache" });
@@ -169,7 +206,7 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
       structuredUnavailable: structured.unavailable };
   }
 
-  return { overview, load, hasDeferredStatement, statement, presentation };
+  return { overview, search, load, hasDeferredStatement, statement, presentation };
 }
 
 export const catalogData = createCatalogData();

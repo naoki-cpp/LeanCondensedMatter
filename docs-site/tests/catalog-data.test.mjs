@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createCatalogData } from "../catalog-data.js";
+import { searchCatalog } from "../catalog-search.js";
+import { declarationAllowed } from "../declaration-model.js";
 
 const base = "https://example.invalid/";
 const path = "declaration-details/" + "a".repeat(64) + ".json";
@@ -202,4 +204,69 @@ test("invalid module summary does not masquerade as an empty catalog", async () 
     version: 1, groups: [null],
   }), base);
   await assert.rejects(data.overview(), /invalid module summary/);
+});
+
+test("search loads only its own index and shares concurrent requests", async () => {
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    return response({ version: 1, moduleNames: ["M", "N"], entries: [
+      ["A", 0, "theorem", true, "response"],
+      ["B", 1, "def", false],
+    ] });
+  }, base);
+  const [first, second] = await Promise.all([data.search(), data.search()]);
+  assert.equal(first, second);
+  assert.deepEqual(first, [
+    { name: "A", module: "M", kind: "theorem", generated: true, docString: "response" },
+    { name: "B", module: "N", kind: "def", generated: false },
+  ]);
+  assert.deepEqual(calls, [base + "declaration-search.json"]);
+});
+
+test("search 404 signals rollout fallback without loading graph data", async () => {
+  const calls = [];
+  const data = createCatalogData(async (url) => {
+    calls.push(url);
+    return response(null, 404);
+  }, base);
+  assert.equal(await data.search(), null);
+  assert.deepEqual(calls, [base + "declaration-search.json"]);
+});
+
+test("invalid search rows reject and allow retry", async () => {
+  let calls = 0;
+  const data = createCatalogData(async () => response({
+    version: 1, moduleNames: ["M"], entries: [
+      ["A", ++calls === 1 ? 9 : 0, "theorem", false],
+    ],
+  }), base);
+  await assert.rejects(data.search(), /invalid declaration search row/);
+  assert.equal((await data.search())[0].module, "M");
+  assert.equal(calls, 2);
+});
+
+test("search projection preserves declaration rankings and visibility", async () => {
+  const full = [
+    { name: "Math.response", module: "M", kind: "theorem", generated: false, dependencies: ["X"] },
+    { name: "X", module: "N", kind: "def", generated: false, docString: "nonlocal response" },
+    { name: "_private.response", module: "M", kind: "theorem", generated: true },
+  ];
+  const data = createCatalogData(async () => response({
+    version: 1, moduleNames: ["M", "N"], entries: full.map((entry) => [
+      entry.name, entry.module === "M" ? 0 : 1, entry.kind, entry.generated,
+      ...(entry.docString ? [entry.docString] : []),
+    ]),
+  }), base);
+  const search = await data.search();
+  for (const kind of ["*", "definition", "theorem"]) {
+    for (const generated of [false, true]) {
+      for (const query of ["response", "nonlocal", "M response", "_private.response"]) {
+        const matches = (entries) => searchCatalog(
+          entries.filter((entry) => declarationAllowed(entry, kind, generated)),
+          query, 10).map((entry) => entry.name);
+        assert.deepEqual(matches(search), matches(full));
+      }
+    }
+  }
 });

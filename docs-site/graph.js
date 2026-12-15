@@ -8,6 +8,7 @@ import { addMapSearchSlot, createMapHeader } from "./map-header.js";
 import { ZOOM_STEP, cameraProgress, canAnimateCamera, createCameraFrames, zoomFactorForKey, zoomFactorForWheel } from "./map-zoom.js";
 import { createModuleOverview } from "./module-overview.js";
 import { createDeclarationVisibility } from "./declaration-visibility.js";
+import { declarationAllowed } from "./declaration-model.js";
 import { renderModuleSummary } from "./module-summary.js";
 import { curvedEdgePath } from "./graph-edge.js";
 import { buildModuleGraphCatalog } from "./module-import-map.js";
@@ -788,21 +789,35 @@ function updateSearchActive(reveal = false) {
 async function renderSearchResults() {
   const revision = ++searchRevision;
   const query = ui.search.value.trim();
-  if (query && state.graphKind !== "modules" && !moduleOverview) {
+  if (!query) {
+    hideSearchResults();
+    return;
+  }
+  let entries;
+  if (state.graphKind !== "modules" && !moduleOverview) {
     ui.searchStatus.textContent = "Loading declaration search…";
+    ui.searchResults.hidden = true;
+    ui.search.setAttribute("aria-expanded", "false");
+    ui.search.removeAttribute("aria-activedescendant");
+    state.searchResults = [];
+    state.searchIndex = -1;
     try {
-      await ensureDeclarations();
+      const searchEntries = await catalogData.search();
+      // The site can be published before the new data snapshot.
+      if (searchEntries === null) await ensureDeclarations();
+      if (revision !== searchRevision || state.graphKind === "modules" ||
+          ui.search.value.trim() !== query) return;
+      if (!moduleOverview) entries = searchEntries.filter((entry) =>
+        declarationAllowed(entry, state.kind, state.generated));
     } catch (error) {
       if (revision === searchRevision) {
-        ui.searchStatus.textContent = "Declaration catalog could not be loaded. Try again.";
+        ui.searchStatus.textContent = "Declaration search could not be loaded. Try again.";
         console.error(error);
       }
       return;
     }
-    if (revision !== searchRevision || state.graphKind === "modules" ||
-        ui.search.value.trim() !== query) return;
   }
-  const entries = state.graphKind === "modules" ? state.catalog : visibleDeclarations().entries;
+  entries ??= state.graphKind === "modules" ? state.catalog : visibleDeclarations().entries;
   state.searchResults = searchCatalog(entries, query, SEARCH_LIMIT);
   ui.searchStatus.textContent = query && state.searchResults.length === 0
     ? state.graphKind === "modules" ? "No matching modules." : "No matches. Try a declaration name, module, or another keyword."
@@ -829,7 +844,7 @@ async function renderSearchResults() {
     const context = state.graphKind === "modules" ? "" : shortModule(entry.module);
     const description = [context, entry.docString?.trim()].filter(Boolean).join(" · ");
     if (description) button.append(element("small", "", description));
-    button.addEventListener("click", () => focusRoot(entry.name));
+    button.addEventListener("click", () => openSearchResult(entry.name));
     button.addEventListener("mousemove", () => {
       state.searchIndex = index;
       updateSearchActive();
@@ -852,9 +867,43 @@ function hideSearchResults({ keepStatus = false } = {}) {
   state.searchIndex = -1;
 }
 
+async function openSearchResult(name) {
+  if (state.graphKind === "modules") {
+    focusRoot(name);
+    return;
+  }
+  if (moduleOverview) {
+    if (state.theoremByName.has(name)) focusRoot(name);
+    else {
+      hideSearchResults();
+      ui.searchStatus.textContent = "This declaration is not in the current graph snapshot. Search again.";
+    }
+    return;
+  }
+  const revision = ++searchRevision;
+  const navigation = locationRevision;
+  ui.searchStatus.textContent = "Loading declaration graph…";
+  try {
+    await ensureDeclarations();
+    if (revision !== searchRevision || navigation !== locationRevision ||
+        state.graphKind === "modules") return;
+    if (!state.theoremByName.has(name)) {
+      hideSearchResults();
+      ui.searchStatus.textContent = "This declaration is not in the current graph snapshot. Search again.";
+      return;
+    }
+    focusRoot(name);
+  } catch (error) {
+    if (revision === searchRevision && navigation === locationRevision) {
+      ui.searchStatus.textContent = "Declaration graph could not be loaded. Try again.";
+      console.error(error);
+    }
+  }
+}
+
 function openActiveSearchResult() {
   const entry = state.searchResults[state.searchIndex] ?? state.searchResults[0];
-  if (entry) focusRoot(entry.name);
+  if (entry) openSearchResult(entry.name);
 }
 
 async function restoreLocation() {
@@ -999,6 +1048,10 @@ function bindEvents() {
   ui.search.addEventListener("keydown", (event) => {
     if (event.isComposing) return;
     if (ui.searchResults.hidden) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        hideSearchResults();
+      }
       if (event.key === "ArrowDown" && ui.search.value.trim()) {
         event.preventDefault();
         renderSearchResults();
