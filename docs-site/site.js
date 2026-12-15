@@ -10,6 +10,13 @@ if (page !== "explorer") {
   const skip = document.querySelector(".skip-link");
   skip.href = "#" + page;
   skip.textContent = "Skip to " + page;
+  // Fragment navigation would add a history entry without the roadmap's return state.
+  if (page === "roadmap") skip.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    main.focus({ preventScroll: true });
+    main.scrollIntoView();
+  });
 }
 
 if (page === "home") {
