@@ -91,7 +91,6 @@ basis, and involution rules.
 All current `@[simp]` declarations in the following modules are Green:
 
 - `SingleParticle/Continuum/Hamiltonian/Basic1D`
-- `SingleParticle/Continuum/Hamiltonian/MaximalLaplacian1D`
 - `SingleParticle/Continuum/Hamiltonian/Closed1D`
 - `SingleParticle/Continuum/L2/Multiplication1D`
 - `SingleParticle/Continuum/L2/Probability1D`

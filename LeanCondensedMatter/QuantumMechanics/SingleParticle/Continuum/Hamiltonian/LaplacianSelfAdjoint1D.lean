@@ -73,8 +73,7 @@ theorem continuumH2LaplacianPMap1D_adjoint_domain_le :
   intro u hu
   let uAdj : continuumH2LaplacianPMap1D.adjoint.domain := ⟨u, hu⟩
   let w : ContinuumL2Wavefunction1D := continuumH2LaplacianPMap1D.adjoint uAdj
-  apply continuumMaximalLaplacianDomain1D_le_continuumH2Domain1D
-  refine (mem_continuumMaximalLaplacianDomain1D_iff u).mpr ⟨w, ?_⟩
+  refine (mem_continuumH2Domain1D_iff_exists_laplacian u).mpr ⟨w, ?_⟩
   ext1 g
   rw [TemperedDistribution.laplacian_apply_apply,
     l2ToTemperedDistribution1D_apply_eq_inner_schwartzConj1D,
