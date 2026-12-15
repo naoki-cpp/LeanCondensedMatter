@@ -12,27 +12,13 @@ set_option linter.style.header false
 /-!
 # General bounded time-dependent perturbations
 
-This module owns the bounded interaction-picture time evolution for a general time-dependent
-perturbation
-
-`H_λ(t) = H₀ + λ V(t)`
-
-without assuming a separated source form such as `f(t) B`. Its interaction-picture representative is
-
-`V_I(t) = U₀(-t) V(t) U₀(t)`.
-
-The generic Dyson recursion uses `Dₙ₊₁(t) = -∫₀ᵗ V_I(s) Dₙ(s) ds`, so the physical scalar coupling
-is `λ i / ℏ`. Consequently the propagator solves the corresponding Volterra equation and its first
-variation is
-
-`K_V(t) = -(i / ℏ) ∫₀ᵗ V_I(s) ds`.
-
-Source-coupled perturbations are downstream specializations obtained by choosing, for example,
-`V(t) = -f(t) B`.
+For `H_λ(t) = H₀ + λ V(t)`, set `V_I(t) = U₀(-t) V(t) U₀(t)`. The minus sign in the
+Dyson recursion leaves physical scalar coupling `λ i / ℏ` and first variation
+`K_V(t) = -(i / ℏ) ∫₀ᵗ V_I(s) ds`. The source form `V(t) = -f(t) B` is a specialization.
 
 The unperturbed dynamics are supplied as a one-parameter unitary group, without assuming a bounded
-generator. All perturbations are bounded operators. Continuity, interval integrability, and compact
-interval norm bounds on `V_I` are explicit at the theorems that use them. Physical applications
+generator. The Volterra equation only needs norm continuity of `V_I` on `[0,t]`; quantitative
+remainder estimates instead take an explicit uniform bound. Physical applications
 supply positive `hbar` and consistently scaled propagators; the algebraic definitions also allow
 other real parameters, and scalar norm estimates therefore use `|hbar|`.
 The Dyson construction is in the interaction picture. Identifying the full propagator with an
@@ -83,13 +69,8 @@ private theorem timeDependentDysonBoundedInteraction
     {V : ℝ → (H →L[ℂ] H)} {β M : ℝ} (hM : 0 ≤ M)
     (hV : ∀ s ∈ Icc (0 : ℝ) β,
       ‖timeDependentInteractionPerturbation U V s‖ ≤ M) :
-    Dyson.BoundedInteraction (timeDependentInteractionPerturbation U V) β M := by
-  exact
-    { norm_one_le := by
-        change ‖ContinuousLinearMap.id ℂ H‖ ≤ 1
-        exact ContinuousLinearMap.norm_id_le
-      bound_nonneg := hM
-      interaction_norm_le := hV }
+    Dyson.BoundedInteraction (timeDependentInteractionPerturbation U V) β M :=
+  ⟨ContinuousLinearMap.norm_id_le, hM, hV⟩
 
 @[simp]
 theorem timeDependentInteractionPropagator_zero_coupling
@@ -103,23 +84,28 @@ theorem timeDependentInteractionPropagator_zero_time
     timeDependentInteractionPropagator U hbar V lam 0 = 1 := by
   simp [timeDependentInteractionPropagator]
 
-/-- Under explicit continuity and uniform boundedness hypotheses, the general interaction-picture
-propagator satisfies the Volterra equation with the sign dictated by `H_λ(t) = H₀ + λ V(t)`. -/
-theorem timeDependentInteractionPropagator_eq_one_sub_integral_of_bound
-    {V : ℝ → (H →L[ℂ] H)}
-    (hVcont : Continuous (timeDependentInteractionPerturbation U V))
-    {β M t : ℝ} (hM : 0 ≤ M)
-    (hV : ∀ s ∈ Icc (0 : ℝ) β,
-      ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ) :
+/-- Norm continuity on the observation interval suffices for the interaction-picture Volterra
+equation; later times multiply on the left. -/
+theorem timeDependentInteractionPropagator_eq_one_sub_integral_of_continuousOn
+    {V : ℝ → (H →L[ℂ] H)} {t : ℝ}
+    (hVcont : ContinuousOn (timeDependentInteractionPerturbation U V) (Icc 0 t))
+    (ht : 0 ≤ t) (lam : ℝ) :
     timeDependentInteractionPropagator U hbar V lam t =
       1 - ((lam : ℂ) * (Complex.I / (hbar : ℂ))) •
         ∫ s in (0 : ℝ)..t,
           timeDependentInteractionPerturbation U V s *
             timeDependentInteractionPropagator U hbar V lam s := by
-  exact Dyson.evolution_eq_one_sub_integral_of_bound
-    ⟨timeDependentDysonBoundedInteraction U hM hV, hVcont⟩ ht
-    (timeDependentPhysicalDysonCoupling hbar lam)
+  obtain ⟨W, M, hW, hM⟩ := Dyson.exists_continuousBoundedInteraction_extension ht hVcont
+    ContinuousLinearMap.norm_id_le
+  have hU := Dyson.evolution_congr hW (timeDependentPhysicalDysonCoupling hbar lam)
+  unfold timeDependentInteractionPropagator
+  rw [hU (right_mem_Icc.mpr ht), Dyson.evolution_eq_one_sub_integral_of_bound hM
+    (right_mem_Icc.mpr ht)]
+  refine congrArg (fun x : H →L[ℂ] H => 1 - timeDependentPhysicalDysonCoupling hbar lam • x) ?_
+  apply intervalIntegral.integral_congr
+  rw [uIcc_of_le ht]
+  intro s hs
+  exact (congrArg₂ (· * ·) (hW hs) (hU hs)).symm
 
 /-- The physical interaction-picture propagator has the generic Dyson remainder bound
 after retaining degrees less than `p`. -/

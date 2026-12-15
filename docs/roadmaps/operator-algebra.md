@@ -106,6 +106,10 @@ for constant `V = K`. For `β ≥ 0`, any two continuous solutions on `[0,β]`
 agree: subtracting their equations cancels `I`, so uniqueness alone uses
 the continuity and bound on `V` but not the estimate on `‖1‖`.
 
+For the [interaction picture](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Perturbation/TimeDependent.lean),
+operator-norm continuity on `[0,t]` suffices: Mathlib's `IccExtend` supplies an extension
+and `Dyson.evolution_congr` makes the evolution independent of values outside that interval.
+
 ## Domain-aware and completed-space analysis
 
 **Products.** [`LinearPMap.compOnNaturalDomain`](../../LeanCondensedMatter/Math/LinearAlgebra/LinearPMap/Composition.lean)
