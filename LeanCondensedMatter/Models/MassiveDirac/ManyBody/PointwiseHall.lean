@@ -2,6 +2,8 @@ import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Bastin.Interband
+import LeanCondensedMatter.Models.MassiveDirac.Bastin.CleanLimit
+import LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
@@ -16,6 +18,8 @@ states supply the full-Fock Kubo response. Normalized diagonal states contribute
 mean band occupations. Pure filled configurations and grand-canonical Gibbs probabilities use
 this same response; the latter yield Fermi--Dirac occupations. This does not construct a global
 infinite-volume density operator or interchange the pointwise limit with momentum integration.
+The occupation difference of the two-band Hall expression is the one in
+Qi, Wu and Zhang, arXiv:cond-mat/0505308, Eq. (4), not their gapped Bloch-torus integral (6).
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -248,6 +252,53 @@ theorem cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature
         (ContinuousLinearMap.finiteDimensionalOperatorTrace (H := DiracHilbert))
         ContinuousLinearMap.finiteDimensionalOperatorTrace_mul_comm])
   ring
+
+private theorem twoPi_mul_cleanBandFockHallDensity_eq_bastin
+    (band : TwoBand) (e v m px py : ℝ) :
+    (2 * Real.pi) * cleanBandFockHallDensity band e v m px py =
+      cleanInterbandBastinPairLimitDensity band e v m px py := by
+  rw [cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature]
+  unfold cleanInterbandBastinPairLimitDensity
+  ring
+
+/-- Filling the two Fock modes below the Fermi energy gives the occupation-weighted clean
+Bastin density used by the existing momentum integrals. The occupied configuration is one
+normalized many-body state, including the vacuum and doubly occupied cases. -/
+theorem tendsto_zeroTemperaturePointwiseFockHallResponse_re
+    (e v m px py fermiEnergy hbar : ℝ) (hhbar : 0 < hbar)
+    (hE : energy v m px py ≠ 0) :
+    Filter.Tendsto (fun eta => (2 * Real.pi / hbar) *
+      (pointwiseFockHallResponse
+        (Finset.univ.filter (fun band => bandEnergy band v m px py < fermiEnergy))
+        e v m px py hbar hhbar eta hE).re)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (∑ band : TwoBand, zeroTemperatureOccupation fermiEnergy (bandEnergy band v m px py) *
+        cleanInterbandBastinPairLimitDensity band e v m px py)) := by
+  classical
+  have h := tendsto_pointwiseFockHallResponse_re
+    (Finset.univ.filter (fun band => bandEnergy band v m px py < fermiEnergy))
+    e v m px py hbar hhbar hE
+  have hscaled := (tendsto_const_nhds (x := 2 * Real.pi / hbar)).mul h
+  simp only [← mul_assoc, div_mul_cancel₀ _ hhbar.ne'] at hscaled
+  simpa [Finset.sum_filter, Finset.mul_sum, zeroTemperatureOccupation,
+    ← twoPi_mul_cleanBandFockHallDensity_eq_bastin, mul_assoc] using hscaled
+
+/-- The grand-canonical many-body response gives the Fermi--Dirac weighted clean Bastin
+density with the same physical normalization as the zero-temperature expression. This is a
+pointwise clean-limit statement, not an interchange of temperature, momentum, and rate limits. -/
+theorem tendsto_grandCanonicalPointwiseFockHallResponse_re
+    (beta mu e v m px py hbar : ℝ) (hhbar : 0 < hbar)
+    (hE : energy v m px py ≠ 0) :
+    Filter.Tendsto (fun eta => (2 * Real.pi / hbar) *
+      (pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta hE).re)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (nhds (∑ band : TwoBand,
+        (Real.exp (beta * (bandEnergy band v m px py - mu)) + 1)⁻¹ *
+          cleanInterbandBastinPairLimitDensity band e v m px py)) := by
+  have h := tendsto_pointwiseGrandCanonicalFockHallResponse_re beta mu e v m px py hbar hhbar hE
+  have hscaled := (tendsto_const_nhds (x := 2 * Real.pi / hbar)).mul h
+  simp only [← mul_assoc, div_mul_cancel₀ _ hhbar.ne'] at hscaled
+  simpa [Finset.mul_sum, ← twoPi_mul_cleanBandFockHallDensity_eq_bastin, mul_assoc, mul_left_comm] using hscaled
 
 end
 end QuantumTheory.Models.MassiveDirac
