@@ -2,6 +2,8 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearOb
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion
+import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 
 set_option linter.style.header false
 
@@ -348,6 +350,73 @@ theorem taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObse
       connectedBilinearObservableDysonSeries ε β μ τ τ' g leftKernel rightKernel := by
   rw [Common.taylorSeries_analyticConnectedTwoInsertionTrace _ _ _ _ h0 horder hβ,
     connectedBilinearObservableDysonSeries_eq_traceSeries ε β μ τ τ' h0 horder hβ]
+
+/-- Finite configuration averaging commutes with the Taylor series of the
+actual connected thermal correlation. Both the partition denominator and
+the disconnected subtraction are evaluated at each configuration before
+averaging. The coupling is the quartic perturbation parameter, not the
+strength of the static configuration disorder. -/
+theorem taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace
+    {Ω : Type*} [Fintype Ω] (w : Ω → ℂ)
+    (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ)
+    (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
+    (g : Ω → Common.QuarticVertexLabel Mode → ℂ)
+    (leftKernel rightKernel : Ω → Mode → Mode → ℂ) :
+    PowerSeries.taylorSeries (fun lam => LinearMap.finiteWeightedSum w (fun ω =>
+      Common.analyticConnectedTwoInsertionTrace
+        (fermionEnergy (fun k => ε ω k - μ))
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg (g ω))
+        (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion (ε ω) 0 (leftKernel ω)))
+        (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion (ε ω) 0 (rightKernel ω)))
+        β τ τ' lam)) =
+      LinearMap.finiteWeightedSum w (fun ω =>
+        connectedBilinearObservableDysonSeries (ε ω) β μ τ τ' (g ω)
+          (leftKernel ω) (rightKernel ω)) := by
+  let F (ω : Ω) := Common.analyticConnectedTwoInsertionTrace
+    (fermionEnergy (fun k => ε ω k - μ))
+    (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg (g ω))
+    (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion (ε ω) 0 (leftKernel ω)))
+    (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion (ε ω) 0 (rightKernel ω)))
+    β τ τ'
+  change PowerSeries.taylorSeries (fun lam => LinearMap.finiteWeightedSum w (fun ω => F ω lam)) = _
+  rw [PowerSeries.taylorSeries_finiteWeightedSum w F
+    (fun ω => Common.analyticAt_analyticConnectedTwoInsertionTrace _ _ _ _ h0 horder hβ)]
+  apply congrArg (LinearMap.finiteWeightedSum w (E := PowerSeries ℂ))
+  funext ω
+  exact taylorSeries_analyticConnectedTwoInsertionTrace_eq_connectedBilinearObservableDysonSeries
+    (ε ω) β μ τ τ' h0 horder hβ (g ω) (leftKernel ω) (rightKernel ω)
+
+open Classical in
+/-- Every Taylor coefficient of the configuration-wise normalized connected
+thermal average is the finite weighted signed external-component sum.
+The separated observable partition is excluded before configuration
+averaging; no impurity Wick factorization is invoked. -/
+theorem coeff_taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace_eq_partitionSum
+    {Ω : Type*} [Fintype Ω] (w : Ω → ℂ)
+    (ε : Ω → Mode → ℝ) (β μ τ τ' : ℝ)
+    (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β)
+    (g : Ω → Common.QuarticVertexLabel Mode → ℂ)
+    (leftKernel rightKernel : Ω → Mode → Mode → ℂ) (n : ℕ) :
+    PowerSeries.coeff n (PowerSeries.taylorSeries (fun lam =>
+      LinearMap.finiteWeightedSum w (fun ω =>
+        Common.analyticConnectedTwoInsertionTrace
+          (fermionEnergy (fun k => ε ω k - μ))
+          (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg (g ω))
+          (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion (ε ω) 0 (leftKernel ω)))
+          (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion (ε ω) 0 (rightKernel ω)))
+          β τ τ' lam))) =
+      LinearMap.finiteWeightedSum w (fun ω =>
+        ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
+          (leftKernel ω i j * rightKernel ω k l) *
+            (∑ π ∈ (Finset.univ : Finset (Finpartition (Finset.univ : Finset (Fin 4)))).erase
+              observablePairPartition,
+              externalPartitionSourceSign (E := 2) π *
+                PowerSeries.coeff n (Finpartition.partitionProduct
+                  (externalSubsetConnectedDiagramSeries (E := 2) (fun m => ε ω m - μ) β (g ω)
+                    (pairedObservableExternalLabels i j k l) (Common.pairedExternalTimes τ τ')) π))) := by
+  rw [taylorSeries_finiteWeightedSum_analyticConnectedTwoInsertionTrace w ε β μ τ τ' h0 horder hβ]
+  exact coeff_finiteWeightedSum_connectedBilinearObservableDysonSeries_eq_partitionSum
+    w ε β μ τ τ' (h0.trans (horder.trans hβ)) g leftKernel rightKernel n
 
 private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
