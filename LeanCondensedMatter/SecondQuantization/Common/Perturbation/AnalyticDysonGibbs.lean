@@ -168,6 +168,50 @@ theorem integral_analyticConnectedTwoInsertionTrace_eq_channelResponse
     ResponseChannel.infiniteTimeAdiabaticResponse,
     infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
 
+/-- The same positive Matsubara channel identity with the contact expressed
+as its normalized one-insertion thermal trace. Both traces use the same
+interacting Hamiltonian and partition function. -/
+theorem integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_channelResponse
+    [Nonempty Config] {ι : Type*} [Finite ι] [Nonempty ι]
+    (energy : Config → ℝ) (V A B C : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (β : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n) (lam : ℂ)
+    (system : BoundedFreeSystem (FiniteHilbertFock Config))
+    (hH : system.hamiltonian.1 = finiteHilbertOperatorAlgEquiv
+      (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V))
+    (data : EnergyEigenbasisLehmannData system ι)
+    (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m)
+    (channel : ResponseChannel (FiniteHilbertFock Config))
+    (hA : channel.measured = finiteHilbertOperatorAlgEquiv A)
+    (hB : channel.source = finiteHilbertOperatorAlgEquiv B)
+    (hC : channel.observableVariation = finiteHilbertOperatorAlgEquiv C) :
+    let ν := 2 * Real.pi * (n : ℝ) / β
+    (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      analyticConnectedTwoInsertionTrace energy V (finiteContinuousOperatorAlgEquiv A)
+        (finiteContinuousOperatorAlgEquiv B) β τ 0 lam) +
+      analyticNormalizedOneInsertionTrace energy V (finiteContinuousOperatorAlgEquiv C) β lam =
+      channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
+        (eigenbasisNormalizedFunctional system data) 0 (ν / system.hbar) := by
+  dsimp only
+  have hρ : eigenbasisDensityOperator system data =
+      eigenbasisGibbsDensityOperator data.basis data.energy β
+        (eigenbasisGibbsSummable_of_finite data.energy β) := by
+    apply DensityOperator.ext
+    apply ContinuousLinearMap.ext_on
+      (Submodule.dense_iff_topologicalClosure_eq_top.mpr data.basis.dense_span)
+    rintro _ ⟨i, rfl⟩
+    rw [eigenbasisDensityOperator_apply_basis, eigenbasisGibbsDensityOperator_apply_basis, hp]
+  have hcontact : analyticNormalizedOneInsertionTrace energy V
+      (finiteContinuousOperatorAlgEquiv C) β lam =
+      eigenbasisNormalizedFunctional system data channel.observableVariation := by
+    rw [analyticNormalizedOneInsertionTrace_eq_gibbs_expectation energy V C β lam
+      system.hamiltonian hH, ← hC, gibbsState_eq_eigenbasisGibbsDensityOperator
+      system.hamiltonian β data.basis data.energy (eigenbasisGibbsSummable_of_finite data.energy β)
+      data.hamiltonian_apply_basis, ← hρ]
+    rfl
+  rw [hcontact]
+  exact integral_analyticConnectedTwoInsertionTrace_eq_channelResponse
+    energy V A B β hβ n hn lam system hH data hp channel hA hB
+
 end
 
 end SecondQuantization.Common
