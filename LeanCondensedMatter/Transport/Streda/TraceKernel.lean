@@ -60,6 +60,48 @@ noncomputable def regularizedBastinTraceIntegrand
     (regularizedBastinOperatorIntegrand
       hamiltonian current₁ current₂ energy broadening)
 
+/-- The adjoint of the ordered Bastin trace adjoints each vertex and exchanges the
+adjointed propagators. Cyclicity restores the product order after taking adjoints. -/
+theorem star_trace_bastinOperatorKernelFromPropagators [CompleteSpace H]
+    (X Y R A : H →L[ℂ] H) :
+    star (finiteDimensionalOperatorTrace (bastinOperatorKernelFromPropagators X Y R A)) =
+      finiteDimensionalOperatorTrace
+        (bastinOperatorKernelFromPropagators (star X) (star Y) (star A) (star R)) := by
+  rw [← finiteDimensionalOperatorTrace_star,
+    bastinOperatorKernelFromPropagators_swap (star Y) (star X) (star R) (star A)]
+  simp only [bastinOperatorKernelFromPropagators, star_mul, star_sub, star_pow]
+  rw [finiteDimensionalOperatorTrace_mul_comm (star R - star A)]
+  simp only [mul_assoc]
+
+/-- At self-adjoint H, conjugation of the trace acts only on the two vertices.
+See [Bonbien–Manchon, Eq. (5)](https://arxiv.org/pdf/2005.04678#page=2) and
+[Appendix E after Eq. (E5)](https://arxiv.org/pdf/2202.05379#page=43) for the adjoint pairing.
+This uses actual adjoint retarded/advanced sides, not independent propagators. -/
+theorem star_regularizedBastinTraceIntegrand [CompleteSpace H]
+    (hamiltonian : H →L[ℂ] H) (hH : IsSelfAdjoint hamiltonian)
+    (J K : H →L[ℂ] H) (E η : ℝ) :
+    star (regularizedBastinTraceIntegrand hamiltonian J K E η) =
+      regularizedBastinTraceIntegrand hamiltonian (star J) (star K) E η := by
+  unfold regularizedBastinTraceIntegrand regularizedBastinOperatorIntegrand
+  rw [star_trace_bastinOperatorKernelFromPropagators]
+  simp only [retardedResolvent, advancedResolvent, spectralResolvent_retarded_ofRegulator,
+    spectralResolvent_advanced_ofRegulator, star_resolvent_spectralParameterOfRegulator _ hH,
+    neg_neg]
+
+/-- Flipping the sign of the regulator transposes the ordered vertices.
+Consequently the permutation-symmetric and permutation-antisymmetric traces
+are even and odd respectively. This is not reversal of a magnetic field. -/
+theorem regularizedBastinTraceIntegrand_neg_broadening
+    (hamiltonian J K : H →L[ℂ] H) (E η : ℝ) :
+    regularizedBastinTraceIntegrand hamiltonian J K E (-η) =
+      regularizedBastinTraceIntegrand hamiltonian K J E η := by
+  have hr : retardedResolvent hamiltonian E (-η) = advancedResolvent hamiltonian E η := by
+    simp [retardedResolvent, advancedResolvent]
+  have ha : advancedResolvent hamiltonian E (-η) = retardedResolvent hamiltonian E η := by
+    simp [retardedResolvent, advancedResolvent]
+  unfold regularizedBastinTraceIntegrand regularizedBastinOperatorIntegrand
+  rw [hr, ha, bastinOperatorKernelFromPropagators_swap K J]
+
 /-- Conventional Smrčka–Středa II trace kernel at fixed broadening, with the common
 `ℏ/(2π)` prefactor omitted. The current order follows the second integral of
 Crépieux–Bruno, arXiv:cond-mat/0101376, Eq. (A10), with `R′ = -R²`, `A′ = -A²`.
