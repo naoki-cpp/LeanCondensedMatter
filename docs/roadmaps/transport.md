@@ -28,9 +28,10 @@ gives conventional I and II. [`TracedStredaAnalyticData`](../../LeanCondensedMat
 requires a finite-dimensional self-adjoint Hamiltonian, positive broadening, an
 occupation continuous on the window and differentiable inside with integrable
 derivative, and cancellation of the two weighted endpoints for the current pair.
-The [antisymmetric projection](../../LeanCondensedMatter/Transport/Streda/ResponseMatrixRepresentation.lean)
-of the full integral differs in general from conventional II; for the same
-Hamiltonian and broadening it allows any integrable occupation, even a step.
+The [permutation decomposition](../../LeanCondensedMatter/Transport/Streda/PermutationDecomposition.lean)
+exchanges the two operators. The symmetric part uses the boundary condition in
+both orders. The antisymmetric part generally differs from conventional II and
+allows any integrable occupation, even a step.
 
 `RegularizedStredaRepresentation.response_eq_energyIntegral` is an **input**.
 For a [channel](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean) with

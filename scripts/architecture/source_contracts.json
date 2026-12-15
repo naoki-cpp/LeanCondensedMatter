@@ -124,7 +124,7 @@
       "id": "transportStredaUmbrella",
       "path": "LeanCondensedMatter/Transport/Streda.lean",
       "modules": [
-        "LeanCondensedMatter.Transport.Streda.ResponseMatrixRepresentation",
+        "LeanCondensedMatter.Transport.Streda.PermutationDecomposition",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization"
       ]
     },
@@ -222,8 +222,8 @@
       "modules": ["LeanCondensedMatter.Transport.KuboBastin.Finite"]
     },
     {
-      "id": "transportStredaResponseMatrixRepresentationBoundary",
-      "path": "LeanCondensedMatter/Transport/Streda/ResponseMatrixRepresentation.lean",
+      "id": "transportStredaPermutationDecompositionBoundary",
+      "path": "LeanCondensedMatter/Transport/Streda/PermutationDecomposition.lean",
       "modules": ["LeanCondensedMatter.Transport.Core.ConductivityTensor"]
     },
     {
