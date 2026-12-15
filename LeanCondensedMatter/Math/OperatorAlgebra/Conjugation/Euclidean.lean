@@ -25,8 +25,8 @@ noncomputable def coordinateConjugation (ι : Type*) [Fintype ι] :
 /-- Conjugation of an operator is entrywise conjugation, without transposition. -/
 theorem coordinateConjugation_toEuclideanCLM [DecidableEq ι] (A B : Matrix ι ι ℂ)
     (h : ∀ i j, star (A i j) = B i j) :
-    (coordinateConjugation ι).conjugateOperator (Matrix.toEuclideanCLM A) =
-      Matrix.toEuclideanCLM B := by
+    (coordinateConjugation ι).conjugateOperator ((Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ)) A) =
+      (Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ)) B := by
   apply ContinuousLinearMap.ext
   intro x
   apply PiLp.ext

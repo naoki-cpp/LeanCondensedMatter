@@ -93,10 +93,11 @@ distinguish two source conventions:
 **Magnetic triangle.** The [spinless three-site model](../../LeanCondensedMatter/Models/MagneticTriangle.lean)
 uses positions (0,0), (1,0), (0,1) and cyclic hopping −z. In units q = ℏ = 1,
 the currents are i[H,Xᵢ] and the contacts i[−Jⱼ,Xᵢ]. In the stationary pure
-state (1,1,1)/√3, the mean current commutator is z² − conj(z)², not the
-zero trace of a maximally mixed state. For z = (√3 ± i)/2 it is ±i√3.
-The Hall component is odd under conjugation of z and nonzero for all
-sufficiently short positive windows at these phases when (ω,η) ≠ (0,0).
+state (1,1,1)/√3, the mean current commutator is z² − conj(z)², hence
+±i√3 at z = (√3 ± i)/2. The same commutator has zero expectation in
+the maximally mixed state. The Hall component is odd under conjugation of z
+and nonzero for all sufficiently short positive windows at these two phases
+when (ω,η) ≠ (0,0).
 This is not a DC limit. Mathlib's matrix/Euclidean equivalence realizes
 operators; antiunitary conjugation here acts entrywise, without transposition.
 A spin-½ example with Θ² = −I and a resistivity model remain open.
