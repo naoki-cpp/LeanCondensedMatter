@@ -368,7 +368,7 @@ theorem chernIntegral_eq_of_isAddFundamentalDomain [Countable Lstar]
     (hG : IsAddFundamentalDomain Lstar G volume) : P.chernIntegral F = P.chernIntegral G := by
   unfold chernIntegral
   have : VAddInvariantMeasure Lstar (ℝ × ℝ) volume :=
-    inferInstanceAs (VAddInvariantMeasure Lstar.toAddSubgroup (ℝ × ℝ) volume)
+    ⟨fun g s _ => measure_preimage_add ((volume : Measure ℝ).prod (volume : Measure ℝ)) (g : ℝ × ℝ) s⟩
   rw [hF.setIntegral_eq hG (f := fun k => P.berryCurvature k (1, 0) (0, 1))
     (fun g k => P.berryCurvature_periodic g k (1, 0) (0, 1))]
 
