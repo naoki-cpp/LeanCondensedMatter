@@ -14,26 +14,31 @@
   "docs/roadmaps/spin-waves.md#implementation-order-and-acceptance-criteria": [
     "hamiltonian_eq_spinSum",
     "hamiltonian_isSelfAdjoint",
-    "Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding",
     "hamiltonian_eq_excitation_add_polarizedEnergy",
     "hamiltonian_polarized",
     "excitationHamiltonian_isPositive",
+    "Models.Heisenberg.excitationHamiltonian_comp_oneMagnonEmbedding",
     "ZMod.fourierBasis",
+    "ZMod.stdAddChar",
+    "basisOfOrthonormalOfCardEqFinrank",
     "ZMod.cyclicLaplacian_fourierBasis",
-    "dispersion_wavevector",
     "excitationHamiltonian_fourierMode",
     "ZMod.cyclicLaplacianEigenvalue_zero",
     "ZMod.cyclicLaplacianEigenvalue_pos",
+    "dispersion_wavevector",
     "dispersion_eq_sinc_sq",
+    "Real.sinc",
     "tendsto_dispersion_div_sq",
     "spinPlus",
     "spinMinus",
     "spinZ",
     "Finsupp.diagonalOperator",
+    "comm_spinPlus_spinMinus",
+    "physicalSubspace",
     "simultaneousSubspace",
+    "twiceSpin",
     "spinStateEquiv",
     "LocalizedSpin.State",
-    "twiceSpin",
     "spinAlgebra",
     "spinRepresentation",
     "spinRepresentation_intertwines",
@@ -42,22 +47,29 @@
     "transverseReplacedBond_eq",
     "sum_transverseReplacedBond",
     "exchangeBond_oneParticleEmbedding",
-    "excitationHamiltonian_eq_sum_fourier",
     "Bosonic.dGamma",
     "dGamma_one_basisState",
+    "comm_fourier_annihilate_create",
+    "excitationHamiltonian_eq_sum_fourier",
     "dGamma_comp_oneParticleEmbedding",
-    "Finsupp.supported",
     "excitationHamiltonian_comp_oneParticleEmbedding",
     "excitationHamiltonian_oneParticle_fourierBasis",
+    "completedFreeHeatOperator_isTraceClass_iff",
+    "eigenbasisGibbsSummable_freeEigenvalue_iff",
+    "Models.Heisenberg",
     "Math.Analysis.Fourier.FiniteCyclic",
+    "Models.Heisenberg.SpinWaveSpectrum",
     "Models.HolsteinPrimakoff",
     "Models.HolsteinPrimakoff.MultiSite",
     "Math.Algebra.SubalgebraRestriction",
     "Models.Heisenberg.QuadraticMagnon",
     "Models.Heisenberg.QuadraticMagnon.TransverseReplacement",
-    "Models.Heisenberg.QuadraticMagnonFourier",
     "SecondQuantization.Bosonic.Algebra.FiniteModes",
-    "SecondQuantization.Bosonic.Algebra.OneParticle"
+    "Models.Heisenberg.QuadraticMagnonFourier",
+    "SecondQuantization.Bosonic.Algebra.OneParticle",
+    "SecondQuantization.Bosonic.Thermal.Completed.FreeGibbs",
+    "SecondQuantization.Bosonic.Thermal.BoltzmannSummability",
+    "QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
   ],
   "docs/architecture/quantum-density-theory.md": [
     "purity_pure",
@@ -143,39 +155,64 @@
     "EigenbasisGibbsEnergyIntegrable"
   ],
   "docs/roadmaps/combinatorics.md#partition-lattice-möbius-theory": [
-    "RingTheory.PowerSeries.Cumulant"
+    "Finpartition.mu_eq_prod_restrict",
+    "Finpartition.mu_bot_top_eq_factorial",
+    "IncidenceAlgebra.moebius_inversion_top",
+    "mu_bot_top_eq_factorial_ite",
+    "mu_to_top_eq_factorial",
+    "mu_eq_prod_factorial",
+    "Math.Combinatorics.SetPartition.Refinement",
+    "Math.Combinatorics.SetPartition.Coarsening",
+    "Math.Combinatorics.SetPartition.Mobius",
+    "Math.Combinatorics.IncidenceAlgebra.Mobius",
+    "Math.Combinatorics.SetPartition.MobiusFormula",
+    "Math.Combinatorics.StirlingPolynomial"
   ],
   "docs/roadmaps/combinatorics.md#moment--cumulant-inversion": [
+    "Finpartition.momentFromCumulant",
+    "Finpartition.cumulantFromMoment",
+    "Finpartition.momentCumulantEquiv",
     "Finpartition.weightedPartitionSum",
-    "weightedCumulantFromMoment_one"
+    "eq_on_nonempty_of_weightedPartitionSum_eq",
+    "weightedPartitionSum_weightedCumulantFromMoment",
+    "weightedCumulantFromMoment_one",
+    "Math.Combinatorics.Cumulant.Moment",
+    "Math.Combinatorics.Cumulant.Inversion",
+    "Math.Combinatorics.SetPartition.WeightedSum"
   ],
   "docs/roadmaps/combinatorics.md#cumulants-and-independence": [
-    "IncidenceAlgebra.moebius_inversion_bot"
+    "partitionProduct_inf_eq_iff_cumulant_support",
+    "Finpartition.IsIndependentAcross",
+    "cumulantFromMoment_eq_zero_of_straddles",
+    "Math.Combinatorics.Cumulant.Independence"
   ],
   "LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean": [
     "Math.RingTheory.PowerSeries.Cumulant"
   ],
   "docs/roadmaps/linked-cluster-theorem.md#replica-method-proof-track": [
-    "Finpartition.replicaPolynomial",
-    "Finpartition.replicaPolynomial_coeff_one",
     "PowerSeries.replicaCoeffPolynomial",
     "PowerSeries.replicaCoeffPolynomial_coeff_one",
     "Combinatorics.replicaCoeffPolynomial_eq_replicaPolynomial",
+    "Finpartition.replicaPolynomial",
+    "Finpartition.replicaPolynomial_coeff_one",
     "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
-    "factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude",
-    "replicaLinkedClusterIndependence",
-    "Combinatorics.Cumulant.Inversion",
-    "RingTheory.PowerSeries.Cumulant",
-    "inversionLinkedClusterIndependence"
+    "Math.RingTheory.PowerSeries.Replica",
+    "Math.Combinatorics.Cumulant.Replica"
   ],
   "docs/roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants": [
-    "ExternalInsertionDiagram",
     "externalSubsetMomentSeries_eq_signedConnected",
     "externalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-    "vacuumFreeExternalInsertionDysonSeries_eq_connected_two",
-    "partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries",
     "grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries",
-    "unamputatedOneParticleIrreducibleTwoPointDysonSeries"
+    "grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries",
+    "vacuumFreeExternalInsertionDysonSeries_eq_connected_two",
+    "connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant",
+    "partitionFunctionNormalizedTwoPointDysonSeries_eq_connectedTwoPointDysonSeries",
+    "unamputatedOneParticleIrreducibleTwoPointDysonSeries",
+    "PairingOn.preconnected_withoutPair_iff_marked_connected",
+    "SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment",
+    "SecondQuantization.Fermionic.ImaginaryTime.ExternalField",
+    "SecondQuantization.Common.Diagrammatics.ExternalInsertion.Core.Diagram",
+    "Math.Combinatorics.PerfectPairing.VertexGraph"
   ],
   "docs/roadmaps/linked-cluster-theorem.md#open-work": [],
   "docs/roadmaps/operator-algebra.md#infinite-sums-and-spectral-analysis": [
@@ -383,18 +420,13 @@
   ],
   "docs/roadmaps/second-quantization-status.md": [],
   "docs/roadmaps/linked-cluster-theorem.md#formal-log-partition-theorem": [
-    "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
-    "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica",
+    "Common.dysonTraceSeries",
+    "factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude",
     "dysonPartitionSeriesMoment_eq_wickDiagramObjectMoment",
-    "Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing",
-    "Common.Perturbation.DysonTraceSeries",
-    "PowerSeries.normalizeByConstantCoeff",
-    "PowerSeries.egfCoeff",
-    "PowerSeries.logOf",
-    "Common.finiteGibbsExpectation"
-  ],
-  "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean": [
-    "SecondQuantization.Fermionic.Diagrammatics.ExternalInsertion.ExternalSubsetMoment"
+    "SecondQuantization.Common.Perturbation.DysonTraceSeries",
+    "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Theorem",
+    "SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Reindexing",
+    "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion"
   ],
   "docs/roadmaps/thermal-expectation-architecture.md": [
     "QuantumTheory.Gibbs.Eigenbasis",
@@ -478,7 +510,23 @@
     "completedBoundedDiagonalOperator_comp_algebraicToCompleted"
   ],
   "docs/roadmaps/completed-space-and-infinite-mode.md#open-work": [],
-  "docs/roadmaps/second-quantization.md#research-directions": [],
+  "docs/roadmaps/linked-cluster-theorem.md#analytic-thermal-insertion-traces": [
+    "hasSum_dysonOneInsertionTraceCoeff",
+    "hasSum_dysonTwoInsertionTraceCoeff",
+    "hasFPowerSeriesAt_dysonOneInsertionTrace",
+    "hasFPowerSeriesAt_dysonTwoInsertionTrace",
+    "orderedSimplexCutIntegral_interactionPicture_trace",
+    "orderedSimplexTwoCutIntegral_interactionPicture_trace",
+    "orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
+    "orderedExternalInsertionTimedEvents_two_eq_cut",
+    "connectedBilinearObservableDysonSeries_eq_partitionSum",
+    "constantCoeff_connectedBilinearObservableDysonSeries_eq_gibbs",
+    "SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "Math.Analysis.Dyson.OrderedSimplex",
+    "SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
+    "SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
+    "SecondQuantization.Fermionic.Diagrammatics.BilinearObservableThermal"
+  ],
   "docs/adr/0017-crystal-from-atomic-configurations.md": [
     "Metric.IsSeparated",
     "MulAction.stabilizer",
@@ -606,5 +654,9 @@
     "Models.Parabolic2DEG.Response",
     "Transport.Streda.ConductivityNormalization",
     "Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime"
+  ],
+  "docs/roadmaps/combinatorics.md#ordered-simplex-shuffle-identities": [
+    "FamilySlotShuffleTo.sum_integral_eq_mul_prod",
+    "Math.Analysis.OrderedSimplex.FamilyShuffle"
   ]
 }
