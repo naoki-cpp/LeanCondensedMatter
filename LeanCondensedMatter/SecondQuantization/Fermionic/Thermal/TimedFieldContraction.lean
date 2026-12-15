@@ -23,7 +23,7 @@ open Common
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
 /-- The finite Gibbs contraction of any two bare ladder fields follows directly from
-the statistics-independent CAR/KMS identity. For creation then annihilation this is
+the statistics-independent CAR/KMS identity. For the ordered product `cⱼ† cᵢ` this is
 Schönhammer, arXiv:1707.05111, Eqs. (25)–(28), with the fermionic plus denominator. -/
 theorem grandCanonicalFiniteGibbsExpectation_pair
     (ε : Mode → ℝ) (β μ : ℝ) (C D : Common.FieldLabel Mode) :
@@ -98,7 +98,7 @@ theorem grandCanonicalFiniteGibbsExpectation_annihilate_comp_create
   simpa [bareExternalFieldOperator, Common.freeThermalPairValue, sub_eq_add_neg] using
     grandCanonicalFiniteGibbsExpectation_pair ε β μ (.annihilation i) (.creation j)
 
-/-- Grand-canonical two-point contraction with physical-time fields at ε and Gibbs weights
+/-- Grand-canonical two-point contraction with imaginary-time fields evolved by H and Gibbs weights
 at ε - μ. -/
 noncomputable def grandCanonicalTimedFieldPairContraction
     (ε : Mode → ℝ) (β μ : ℝ) (A B : TimedField Mode) : ℂ :=
