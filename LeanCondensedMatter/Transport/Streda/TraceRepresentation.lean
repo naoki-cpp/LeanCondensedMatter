@@ -55,6 +55,13 @@ noncomputable def regularizedTracedBastinEnergyIntegral
       regularizedBastinTraceIntegrand
         hamiltonian current₁ current₂ energy broadening
 
+private theorem regularizedBastinTraceIntegrand_mem_selfAdjoint
+    (hamiltonian J K : H →L[ℂ] H) (hH : IsSelfAdjoint hamiltonian)
+    (hJ : IsSelfAdjoint J) (hK : IsSelfAdjoint K) (E η : ℝ) :
+    regularizedBastinTraceIntegrand hamiltonian J K E η ∈ selfAdjoint ℂ :=
+  selfAdjoint.mem_iff.mpr (by simpa only [hJ.star_eq, hK.star_eq] using
+    star_regularizedBastinTraceIntegrand hamiltonian hH J K E η)
+
 /-- For real occupation and Hermitian vertices the finite-window Bastin integral
 is the complex embedding of an ordinary real integral. The real value is extracted
 from the proved self-adjoint trace, not by discarding an imaginary part. -/
@@ -63,15 +70,11 @@ theorem regularizedTracedBastinEnergyIntegral_eq_realIntegral
     (hJ : IsSelfAdjoint J) (hK : IsSelfAdjoint K)
     (η a b : ℝ) (occupation : ℝ → ℝ) :
     regularizedTracedBastinEnergyIntegral hamiltonian J K η a b (fun E => (occupation E : ℂ)) =
-      ((∫ E in a..b, occupation E * Complex.selfAdjointEquiv
-        ⟨regularizedBastinTraceIntegrand hamiltonian J K E η, by
-          change star (regularizedBastinTraceIntegrand hamiltonian J K E η) =
-            regularizedBastinTraceIntegrand hamiltonian J K E η
-          simpa only [hJ.star_eq, hK.star_eq] using
-            star_regularizedBastinTraceIntegrand hamiltonian hH J K E η⟩) : ℂ) := by
-  unfold regularizedTracedBastinEnergyIntegral
-  rw [← intervalIntegral.integral_ofReal]
-  simp only [Complex.ofReal_mul, Complex.coe_selfAdjointEquiv]
+      Complex.ofReal (∫ E in a..b, occupation E * Complex.selfAdjointEquiv
+        ⟨regularizedBastinTraceIntegrand hamiltonian J K E η,
+          regularizedBastinTraceIntegrand_mem_selfAdjoint hamiltonian J K hH hJ hK E η⟩) := by
+  refine Eq.trans ?_ intervalIntegral.integral_ofReal
+  simp only [regularizedTracedBastinEnergyIntegral, Complex.ofReal_mul, Complex.coe_selfAdjointEquiv]
 
 /-- The cutoff contribution `[f P]ₐᵇ`, with the same orientation as the integral. -/
 def regularizedTracedStredaBoundaryTerm
