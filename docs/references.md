@@ -615,6 +615,10 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Basis and significance:** Section 9.2, Eqs. (9.18)–(9.22), (9.28), gives −(i/ℏ)∫exp(i(Ef−Ei)t/ℏ)Vfi(t)dt and its squared norm as leading transition probability.
   - **Scope and assumptions:** The first coefficient is not exact evolution; a rate requires an additional spectral/time limit.
 
+- **Fresta, Porta and Schlein.** [Effective Dynamics of Extended Fermi Gases in the High-Density Regime](https://doi.org/10.1007/s00220-023-04677-x).
+  - **Basis and significance:** [Section 3.1, before Lemma 3.1](https://arxiv.org/pdf/2204.07222#page=10), gives dΓ(J) as a sum over particles and, for an integral kernel, as the bilinear with creation at x and annihilation at y. Taking J=I counts particles.
+  - **Scope and assumptions:** The finite matrix formula needs no continuum operator distributions. The algebraic lift alone supplies neither completed operator domains nor a high-density limit.
+
 - **Dereziński.** [Introduction to Representations of the CCR and CAR](https://arxiv.org/abs/math-ph/0511030).
   - **Basis and significance:** Section 5.7, Theorems 17–18, gives the CAR and [dΓ(T),a†(v)]=a†(Tv). Sections 11–11.1, (95)–(96), normalize Γ(γ) by its trace, det(1+γ) for fermions.
   - **Scope and assumptions:** The commutator assumes bounded T; unbounded ladders need domains. Unlike dΓ, Γ is multiplicative. For γ≥0, normalizing Γ(γ) requires Tr γ<∞; only bosons also need ‖γ‖<1.
