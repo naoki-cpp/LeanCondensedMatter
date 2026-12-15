@@ -202,7 +202,7 @@ theorem finiteLehmannTableResponse_sub_static
   intro mn _
   by_cases h : table.energy mn.1 = table.energy mn.2
   · simp [h]
-  · rw [if_neg h, zero_div, add_zero]
+  · rw [ite_eq_right h, zero_div, add_zero]
     let d : ℂ := ((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ)
     let z : ℂ := (hbar : ℂ) * ω + Complex.I * ((hbar : ℂ) * η)
     have hd : d ≠ 0 := by simpa [d, sub_eq_zero] using h
