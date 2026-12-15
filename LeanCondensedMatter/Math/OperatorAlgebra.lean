@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation
 import LeanCondensedMatter.Math.OperatorAlgebra.Polar
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.Ideals
 import LeanCondensedMatter.Math.OperatorAlgebra.TraceClass
 import LeanCondensedMatter.Math.OperatorAlgebra.Fredholm

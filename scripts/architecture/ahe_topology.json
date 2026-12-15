@@ -49,13 +49,13 @@
     {
       "id": "massiveDiracTransportBoundaries",
       "sourceRoots": [
-        "LeanCondensedMatter/Models/MassiveDirac/Vertex",
+        "LeanCondensedMatter/Transport/Disorder/PauliRung.lean",
         "LeanCondensedMatter/Models/MassiveDirac/Disorder",
         "LeanCondensedMatter/Models/MassiveDirac/Streda",
         "LeanCondensedMatter/Models/MassiveDirac/Conductivity"
       ],
       "coveragePrefixes": [
-        "LeanCondensedMatter.Models.MassiveDirac.Vertex",
+        "LeanCondensedMatter.Transport.Disorder.PauliRung",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity"
@@ -64,7 +64,7 @@
         {
           "id": "vertex",
           "modulePrefixes": [
-            "LeanCondensedMatter.Models.MassiveDirac.Vertex"
+            "LeanCondensedMatter.Transport.Disorder.PauliRung"
           ]
         },
         {

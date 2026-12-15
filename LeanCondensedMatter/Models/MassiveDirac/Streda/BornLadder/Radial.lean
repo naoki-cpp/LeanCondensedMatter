@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
+import LeanCondensedMatter.Transport.Disorder.PauliRung
 import LeanCondensedMatter.Transport.Disorder.InPlaneLadder
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
@@ -26,90 +27,15 @@ removal, mechanism label, or exact-disorder-average claim is introduced here.
 
 namespace QuantumTheory.Models.MassiveDirac
 
-open InternalSpace
-
 noncomputable section
 
-open QuantumTheory.Transport
+open InternalSpace QuantumTheory.Transport
 
 open MeasureTheory
 open ContinuousLinearMap
 open scoped Interval
 
 private abbrev DiracOperator := DiracHilbert →L[ℂ] DiracHilbert
-
-/-- Continuity of the shared polar Pauli operator as a function of its angle. -/
-private theorem continuous_polarPauliOperator (a b d : ℂ) :
-    Continuous (fun θ : ℝ => polarPauliOperator a b d θ) := by
-  let L := (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] DiracOperator).toAlgEquiv.toLinearEquiv.toLinearMap
-  change Continuous (fun θ : ℝ => L (polarPauliMatrix a b d θ))
-  apply L.continuous_of_finiteDimensional.comp
-  unfold polarPauliMatrix
-  fun_prop
-
-/-- Hilbert--Schmidt orthogonality of the Hermitian Pauli basis projects an in-plane
-operator onto its measured coefficient; the scalar `q` multiplies the trace rather
-than occupying the conjugate-linear slot of the Hilbert--Schmidt pairing. -/
-private theorem trace_directionPauli_inPlane_eq
-    (measured : Fin 2) (q : ℂ) (coefficients : InPlaneCoefficientVector) :
-    finiteDimensionalOperatorTrace
-        ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (directionPauli measured)) *
-          inPlanePauliVertexOperator coefficients) =
-      2 * q * coefficients measured := by
-  let u : PauliAxis → ℂ
-    | .x => coefficients 0
-    | .y => coefficients 1
-    | .z => 0
-  have hmatrix :
-      inPlanePauliVertexOperator coefficients =
-        (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (InternalSpace.pauliCombination u) := by
-    rw [inPlanePauliVertexOperator_eq_matrixOperator]
-    simp [InternalSpace.pauliCombination_eq_components, sigmaX, sigmaY, u]
-  rw [hmatrix, ← map_smul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM,
-    smul_mul_assoc, Matrix.trace_smul]
-  change
-    q * Matrix.trace
-        (InternalSpace.pauliBasis (inPlanePauliAxis measured) *
-          InternalSpace.pauliCombination u) = _
-  rw [InternalSpace.trace_pauliBasis_mul_pauliCombination]
-  have hcomponent : u (inPlanePauliAxis measured) = coefficients measured := by
-    fin_cases measured <;> simp [u, inPlanePauliAxis]
-  rw [hcomponent]
-  ring
-
-/-- Full-angle trace of a polar Pauli rung with a measured in-plane Pauli vertex. -/
-private theorem integral_polarPauli_directionTrace_eq
-    (measured : Fin 2) (q aL aR bL bR dL dR : ℂ)
-    (coefficients : InPlaneCoefficientVector) :
-    (∫ θ in (0 : ℝ)..(2 * Real.pi),
-      finiteDimensionalOperatorTrace
-        ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (directionPauli measured)) *
-          polarPauliOperator aL bL dL θ *
-          inPlanePauliVertexOperator coefficients *
-          polarPauliOperator aR bR dR θ)) =
-      2 * q *
-        inPlaneLadderAction
-          (pauliRungAngularCoefficient aL aR dL dR) coefficients measured := by
-  let rung : ℝ → DiracOperator := fun θ =>
-    polarPauliOperator aL bL dL θ *
-      inPlanePauliVertexOperator coefficients *
-      polarPauliOperator aR bR dR θ
-  have hrungIntegrable : IntervalIntegrable rung volume 0 (2 * Real.pi) := by
-    apply Continuous.intervalIntegrable
-    exact ((continuous_polarPauliOperator aL bL dL).mul continuous_const).mul
-      (continuous_polarPauliOperator aR bR dR)
-  let L : DiracOperator →L[ℂ] ℂ :=
-    finiteDimensionalOperatorTrace.comp
-      (ContinuousLinearMap.mul ℂ DiracOperator (q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (directionPauli measured)))
-  trans (∫ θ in (0 : ℝ)..(2 * Real.pi), L (rung θ))
-  · apply intervalIntegral.integral_congr
-    intro θ _
-    simp only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
-  rw [L.intervalIntegral_comp_comm hrungIntegrable]
-  dsimp only [rung]
-  rw [integral_polarPauliOperator_inPlane_eq]
-  exact trace_directionPauli_inPlane_eq measured q
-    (inPlaneLadderAction (pauliRungAngularCoefficient aL aR dL dR) coefficients)
 
 /-- Explicit pair-indexed radial coefficient of the finite-`η` RA-dressed Středa angular trace. The
 RA and same-side rungs act on complete dressed and bare in-plane source vectors; the requested
@@ -166,14 +92,14 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
   let dA := finiteCutoffContinuumBornDysonPauliCoefficient .z
     .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
   have hmeasured : currentOperator measured e v =
-      q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (directionPauli measured) := by
+      q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured) := by
     simp only [currentOperator_eq_charge_smul_velocityOperator, velocityOperator,
       velocity, map_smul, smul_smul, q]
   have hcurrent (coefficients : InPlaneCoefficientVector) :
       inPlaneCurrentOperator e v coefficients =
-        inPlanePauliVertexOperator (q • coefficients) := by
-    rw [inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliVertexOperator]
-    exact (inPlanePauliVertexCLM.map_smul q coefficients).symm
+        inPlanePauliOperator (q • coefficients) := by
+    rw [inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator]
+    exact (inPlanePauliOperator.map_smul q coefficients).symm
   have hbareInPlane :
       currentOperator source e v = inPlaneCurrentOperator e v bare := by
     fin_cases source <;>
@@ -183,9 +109,9 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
       (coefficients : InPlaneCoefficientVector) : ℝ → ℂ :=
     fun θ =>
       finiteDimensionalOperatorTrace
-        ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (directionPauli measured)) *
+        ((q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured)) *
           polarPauliOperator aL bL dL θ *
-          inPlanePauliVertexOperator coefficients *
+          inPlanePauliOperator coefficients *
           polarPauliOperator aR bR dR θ)
   have hIntegrable (aL aR bL bR dL dR : ℂ) (c : InPlaneCoefficientVector) :
       IntervalIntegrable (angularTrace aL aR bL bR dL dR c) volume 0 (2 * Real.pi) := by
@@ -216,8 +142,8 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
       simpa only [mul_assoc] using
         (finiteDimensionalOperatorTrace_mul_comm (B * A) (J * A))
     rw [hcyclic
-      (q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (directionPauli measured))
-      (inPlanePauliVertexOperator (q • bare))
+      (q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured))
+      (inPlanePauliOperator (q • bare))
       (polarPauliOperator aA bA dA θ)]
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceIntegral
   have hrr := hIntegrable aR aR bR bR dR dR (q • bare)
@@ -226,7 +152,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTrace
     ((hrr.add haa).const_mul (1 / 2 : ℂ)), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_add hrr haa]
   dsimp only [ra, rr, aa, angularTrace]
-  simp only [integral_polarPauli_directionTrace_eq]
+  simp only [integral_trace_inPlanePauliRung]
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceAngularTraceRadialCoefficient
   dsimp only
   simp only [← inPlaneLadderCLM_apply, map_smul, Pi.smul_apply, smul_eq_mul]

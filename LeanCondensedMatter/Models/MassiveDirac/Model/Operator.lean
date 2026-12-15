@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
-import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Hermitian
@@ -13,8 +13,8 @@ set_option linter.style.header false
 The clean massive-Dirac model is defined first by explicit `2 × 2` matrices. This module owns the
 model-level passage from those matrices to bounded operators on the canonical two-level Hilbert
 space. It supplies the bounded Hamiltonian, velocity and current vertices, their self-adjointness,
-and the in-plane current-combination API. The polar Pauli matrices use the generic algebra in
-`LinearAlgebra.Matrix.PauliRotation`. The finite-dimensional matrix/operator trace transport is
+and the in-plane current-combination API. The common Pauli operators belong to
+`Math.OperatorAlgebra.Pauli`. The finite-dimensional matrix/operator trace transport is
 provided by `OperatorAlgebra.FiniteTrace`.
 
 No Kubo–Bastin or Středa kernel is defined here. Response-specific trace identities and energy
@@ -31,31 +31,6 @@ open QuantumTheory
 
 /-- Canonical two-level Hilbert space on which the massive-Dirac matrices act. -/
 abbrev DiracHilbert := EuclideanSpace ℂ (Fin 2)
-
-/-- Bounded-operator realization of `polarPauliMatrix`. -/
-noncomputable def polarPauliOperator (a b d : ℂ) (θ : ℝ) :
-    DiracHilbert →L[ℂ] DiracHilbert :=
-  (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (polarPauliMatrix a b d θ)
-
-/-- A Cartesian Pauli operator with one common denominator, angle-independent scalar and mass
-numerators, and isotropic linear in-plane numerator reduces to `polarPauliOperator` after the polar
-substitution `pₓ = p cos θ`, `pᵧ = p sin θ`. -/
-theorem commonDenominatorPauliOperator_polar_eq
-    (denominator energy mass : ℂ) (v p θ : ℝ) :
-    (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
-        ((denominator⁻¹ * energy) • (1 : Matrix2) +
-          (denominator⁻¹ * ((v * (p * Real.cos θ) : ℝ) : ℂ)) • sigmaX +
-          (denominator⁻¹ * ((v * (p * Real.sin θ) : ℝ) : ℂ)) • sigmaY +
-          (denominator⁻¹ * mass) • sigmaZ) =
-      polarPauliOperator
-        (denominator⁻¹ * energy)
-        (denominator⁻¹ * ((v * p : ℝ) : ℂ))
-        (denominator⁻¹ * mass) θ := by
-  unfold polarPauliOperator
-  apply congrArg (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
-  unfold polarPauliMatrix
-  push_cast
-  module
 
 /-- The clean massive-Dirac Hamiltonian as a bounded operator. -/
 noncomputable def hamiltonianOperator (v m px py : ℝ) : DiracHilbert →L[ℂ] DiracHilbert :=
@@ -79,56 +54,6 @@ theorem currentOperator_eq_charge_smul_velocityOperator
   unfold currentOperator velocityOperator current
   rw [map_smul]
 
-/-- Dimensionless in-plane Pauli vertex with direction-indexed coefficients. -/
-noncomputable def inPlanePauliVertexOperator
-    (coefficients : Fin 2 → ℂ) : DiracHilbert →L[ℂ] DiracHilbert :=
-  coefficients 0 • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX + coefficients 1 • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY
-
-/-- The in-plane Pauli operator is the operator realization of the corresponding matrix sum. -/
-theorem inPlanePauliVertexOperator_eq_matrixOperator (coefficients : Fin 2 → ℂ) :
-    inPlanePauliVertexOperator coefficients =
-      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (coefficients 0 • sigmaX + coefficients 1 • sigmaY) := by
-  simp [inPlanePauliVertexOperator, map_add, map_smul]
-
-/-- Canonical complex-linear embedding of in-plane coefficients into the Pauli-operator subspace. -/
-noncomputable def inPlanePauliVertexCLM :
-    (Fin 2 → ℂ) →L[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) :=
-  LinearMap.toContinuousLinearMap
-    ((LinearMap.proj 0 : (Fin 2 → ℂ) →ₗ[ℂ] ℂ).smulRight ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX) +
-      (LinearMap.proj 1 : (Fin 2 → ℂ) →ₗ[ℂ] ℂ).smulRight ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY))
-
-@[simp]
-theorem inPlanePauliVertexCLM_apply (coefficients : Fin 2 → ℂ) :
-    inPlanePauliVertexCLM coefficients = inPlanePauliVertexOperator coefficients := by
-  rfl
-
-/-- The in-plane Pauli realization is faithful: its two coefficients are recovered uniquely from
-the represented bounded operator. -/
-theorem inPlanePauliVertexCLM_injective :
-    Function.Injective inPlanePauliVertexCLM := by
-  intro left right h
-  have hmatrix :
-      left 0 • sigmaX + left 1 • sigmaY =
-        right 0 • sigmaX + right 1 • sigmaY := by
-    apply (Matrix.toEuclideanCLM :
-      Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).injective
-    change (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (left 0 • sigmaX + left 1 • sigmaY) =
-      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (right 0 • sigmaX + right 1 • sigmaY)
-    simpa only [inPlanePauliVertexCLM_apply,
-      inPlanePauliVertexOperator_eq_matrixOperator] using h
-  have hAxis : Function.Injective inPlanePauliAxis := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp [inPlanePauliAxis] at hij ⊢
-  have hDirection : LinearIndependent ℂ directionPauli := by
-    change LinearIndependent ℂ (InternalSpace.pauliBasis ∘ inPlanePauliAxis)
-    exact InternalSpace.pauliBasis_linearIndependent.comp inPlanePauliAxis hAxis
-  have hcoeff :=
-    (Fintype.linearIndependent_iffₛ.mp hDirection) left right
-      (by
-        simpa [Fin.sum_univ_two, directionPauli, inPlanePauliAxis,
-          InternalSpace.pauliBasis] using hmatrix)
-  exact funext hcoeff
-
 /-- Physical in-plane current vertex with direction-indexed coefficients. -/
 noncomputable def inPlaneCurrentOperator
     (e v : ℝ) (coefficients : Fin 2 → ℂ) : DiracHilbert →L[ℂ] DiracHilbert :=
@@ -141,16 +66,17 @@ theorem continuous_inPlaneCurrentOperator (e v : ℝ) : Continuous (inPlaneCurre
 
 /-- The physical in-plane current is the charge-velocity scale multiplying the corresponding
 in-plane Pauli vertex. -/
-theorem inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliVertexOperator
+theorem inPlaneCurrentOperator_eq_chargeVelocity_smul_inPlanePauliOperator
     (e v : ℝ) (coefficients : Fin 2 → ℂ) :
     inPlaneCurrentOperator e v coefficients =
-      ((((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))) • inPlanePauliVertexOperator coefficients := by
+      ((((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))) • inPlanePauliOperator coefficients := by
   rw [inPlaneCurrentOperator,
     currentOperator_eq_charge_smul_velocityOperator,
     currentOperator_eq_charge_smul_velocityOperator]
-  unfold velocityOperator velocity inPlanePauliVertexOperator
+  unfold velocityOperator velocity
+  rw [inPlanePauliOperator_apply]
   rw [map_smul, map_smul]
-  simp [directionPauli, inPlanePauliAxis, InternalSpace.pauliBasis]
+  simp [inPlanePauli, inPlanePauliAxis, InternalSpace.pauliBasis]
   module
 
 /-- The explicit massive-Dirac Hamiltonian matrix is Hermitian. -/

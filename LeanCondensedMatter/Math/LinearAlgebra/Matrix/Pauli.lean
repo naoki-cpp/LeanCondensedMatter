@@ -73,6 +73,13 @@ def pauliBasis : PauliAxis → PauliMatrix
   | .y => pauliY
   | .z => pauliZ
 
+/-- Embed an in-plane Cartesian direction into the model-independent Pauli axes. -/
+def inPlanePauliAxis : Fin 2 → PauliAxis := ![.x, .y]
+
+/-- Pauli matrix associated with an in-plane Cartesian direction. -/
+def inPlanePauli (direction : Fin 2) : PauliMatrix :=
+  pauliBasis (inPlanePauliAxis direction)
+
 /-- Every matrix in the Pauli basis is Hermitian. -/
 theorem pauliBasis_isHermitian (axis : PauliAxis) :
     (pauliBasis axis).IsHermitian := by
