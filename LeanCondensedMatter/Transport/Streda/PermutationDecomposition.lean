@@ -6,9 +6,10 @@ set_option linter.style.header false
 /-!
 # Permutation decomposition of the traced Kubo–Bastin integral
 
-Exchange the two operators, not just their Cartesian indices (Bonbien–Manchon,
-arXiv:2005.04678, §III, Eqs. (14)–(17)). These projections of the complete finite-window
-integral are not the conventional Smrčka–Středa I and II terms separately.
+Exchange the operators, not just their Cartesian labels (Bonbien–Manchon,
+arXiv:2005.04678v1, Eqs. (9)–(10), (14)–(16)). These projections are not conventional I and II.
+With vanishing boundary term, `∫ f U′ = −∫ f′ U` for `U = Tr[J(R−A)K(R−A)]`.
+The printed Eq. (17) omits this minus; the result here agrees with Eq. (9).
 -/
 
 namespace QuantumTheory.Transport

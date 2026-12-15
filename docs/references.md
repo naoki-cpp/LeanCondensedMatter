@@ -87,6 +87,12 @@ Annotated reference list. One entry per source: full citation, what it is used f
     the advanced pair reads `Tr[Y A′ X A − Y A X A′]`, the negative of the pair in Eq. (A10)
     above by trace cyclicity. The latter agrees with the residual of Eqs. (5)–(6) and the
     [last line of Eq. (A.2)](https://arxiv.org/pdf/2005.04678#page=7).
+  - **Surface sign:** For `U = Tr[J(R−A)K(R−A)]`, cyclicity makes the left side of
+    [arXiv:2005.04678v1, Eq. (17)](https://arxiv.org/pdf/2005.04678v1#page=4) equal to
+    `∫ f U′ = [f U] − ∫ f′ U`. The printed right side misses the minus even for zero
+    boundary term. With `H = 0` and scalar `J = K = γ = 1`, take `f = E(1−E)(1+E²)³/2`
+    on `[0,1]`. Then `U = −4/(1+E²)²`, so `∫ f U′ = 2/3` but `∫ f′ U = −2/3`.
+    The symmetric projection in `Streda.PermutationDecomposition` agrees with Eq. (9).
   - **Caveat:** The conventional I/II integrals are not the overlap-free surface/sea integrals.
     No magnetic-density derivative or zero-broadening limit follows from these trace identities.
 
