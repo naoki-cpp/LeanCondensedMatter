@@ -388,9 +388,9 @@ The clean Hall density is constructed in
 `MassiveDirac.ManyBody.PointwiseHall`: at each momentum the two energy bands form a four-state
 fermionic Fock system. Its normalized occupied configuration enters the existing causal Kubo
 theory. The antisymmetric electric-field response has a clean switching-rate limit, whose band
-coefficients equal the canonical Berry density. `Bastin.CleanLimit` uses these coefficients as
-the clean local density; radial change-of-variables and dominated-convergence consumers use its
-proved Berry representation. This connects local Fock responses to the existing clean integrals,
+coefficients agree with the independent Berry density in `Bastin.CleanLimit`. The radial
+change of variables and dominated convergence do not require any Fock-space inputs. The pointwise
+correspondence connects local Fock responses to the existing clean integrals,
 without constructing a single global infinite-volume density operator. The same pointwise
 response accepts any normalized occupation-diagonal state; pure occupied configurations and
 grand-canonical Gibbs states are realizations of that API. Summing the Gibbs probabilities over
