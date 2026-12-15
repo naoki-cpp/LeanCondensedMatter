@@ -30,6 +30,7 @@ open Filter QuantumTheory.Transport
 The fixed-cutoff Born regime supplies the shell and disorder conditions;
 normalization in units of `e²/h` additionally requires nonzero charge and positive ℏ. -/
 structure AheScalingParameters extends FixedCutoffMetallicBornRegime where
+  /-- Electric charge in the sheet conductance unit `e²/h`. -/
   e : ℝ
   charge_ne_zero : e ≠ 0
   hbar_pos : 0 < hbar
