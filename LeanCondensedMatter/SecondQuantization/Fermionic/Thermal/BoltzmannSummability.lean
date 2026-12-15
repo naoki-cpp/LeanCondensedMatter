@@ -7,19 +7,10 @@ set_option linter.style.header false
 /-!
 # Infinite-mode fermionic grand-canonical Gibbs summability and partition product
 
-For an arbitrary mode type and explicit chemical potential `μ`, write the effective one-particle
-energy as `ξ i = ε i - μ`. One-particle Gibbs summability
-`EigenbasisGibbsSummable ξ β` implies summability of the grand-canonical occupation
-weights for `K(n) = E(n) - μ N(n)`, and the grand partition function factorizes as
-
-```text
-Ξ(β, μ) = ∏' i, (1 + exp (-β * (ε i - μ))).
-```
-
-The product ranges over **all** modes, not a finite subset. The proof uses the generic
-occupation energy shift and a summable product over finite occupied subsets. There is no
-`[Fintype Mode]` or countability typeclass: the analytic summability condition is
-explicit and nontrivial in an infinite-mode system. The finite product is a direct specialization of the arbitrary-mode identity.
+For free fermions with diagonal dispersion, summability of the one-particle Gibbs weights
+at `ε - μ` is equivalent to full occupation summability. Compare Dereziński,
+*Introduction to Representations of the CCR and CAR*, §11 (95)–(96).
+No sign condition on `β (εᵢ - μ)` or countability instance is needed.
 -/
 
 namespace SecondQuantization
@@ -39,27 +30,19 @@ theorem eigenbasisBoltzmannWeight_fermionEnergy_eq_prod
       ∏ i ∈ n, eigenbasisBoltzmannWeight ε β i := by
   simp only [eigenbasisBoltzmannWeight, fermionEnergy_eq_sum, Finset.mul_sum, Real.exp_sum]
 
-private theorem summable_occupationWeightProduct
-    (ε : Mode → ℝ) (β : ℝ) (hmode : EigenbasisGibbsSummable ε β) :
-    Summable (fun n : Finset Mode => ∏ i ∈ n, eigenbasisBoltzmannWeight ε β i) :=
-  summable_finsetProd_of_summable_nonneg
-    (eigenbasisBoltzmannWeight_nonneg ε β)
-    (eigenbasisBoltzmannWeight_summable ε β hmode)
-
-/-- For any (possibly infinite) mode type, summability of the one-particle weights
-`exp (-β * (ε i - μ))` ensures existence of the full-Fock grand-canonical
-Gibbs density operator through the common constructor. -/
-theorem grandCanonicalGibbsSummable_of_mode
-    (ε : Mode → ℝ) (β μ : ℝ)
-    (hmode : EigenbasisGibbsSummable (fun i => ε i - μ) β) :
-    EigenbasisGibbsSummable
-      (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β := by
-  apply (Common.grandCanonicalGibbsSummable_iff_shifted
-    (Config := Occupation Mode) ε β μ).2
-  change EigenbasisGibbsSummable (fermionEnergy (fun i => ε i - μ)) β
+/-- Singletons recover necessity; the sum over all finite subsets gives sufficiency. -/
+theorem grandCanonicalGibbsSummable_iff_mode
+    (ε : Mode → ℝ) (β μ : ℝ) :
+    EigenbasisGibbsSummable (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β ↔
+      EigenbasisGibbsSummable (fun i => ε i - μ) β := by
+  rw [Common.grandCanonicalGibbsSummable_iff_shifted]
+  change EigenbasisGibbsSummable (fermionEnergy (fun i => ε i - μ)) β ↔ _
   simp only [EigenbasisGibbsSummable, eigenbasisBoltzmannWeight_fermionEnergy_eq_prod]
-  exact (summable_occupationWeightProduct (fun i => ε i - μ) β hmode).norm
-
+  constructor
+  · intro h
+    simpa only [Function.comp_def, Finset.prod_singleton] using
+      h.comp_injective (Finset.singleton_injective (α := Mode))
+  · exact fun h => (summable_finsetProd_of_summable_norm h).norm
 
 /-- The full-Fock grand partition function of free fermions on arbitrary modes
 factorizes into the infinite product of one-mode contributions at explicit `μ`.
@@ -74,7 +57,7 @@ theorem grandCanonicalPartitionFunction_eq_tprod_one_add
   change eigenbasisPartitionFunction (fermionEnergy (fun i => ε i - μ)) β = _
   simp only [eigenbasisPartitionFunction, eigenbasisBoltzmannWeight_fermionEnergy_eq_prod]
   exact (tprod_one_add
-    (summable_occupationWeightProduct (fun i => ε i - μ) β hmode)).symm
+    (summable_finsetProd_of_summable_norm hmode)).symm
 
 /-- On a finite mode type the grand partition function is the ordinary product of
 the one-mode partition functions, as a specialization of the arbitrary-mode result. -/
