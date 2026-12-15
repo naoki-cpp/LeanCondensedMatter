@@ -109,7 +109,7 @@ structure GappedBlochSystem (Lstar : Submodule ℤ K) [FiniteDimensional ℂ H] 
 
 namespace PeriodicBlochProjector
 
-/-- The unoccupied projector of a supplied occupied projector. -/
+/-- The orthogonal complement in the same Bloch space. -/
 def complement {Lstar : Submodule ℤ K}
     (data : PeriodicBlochProjector (H := H) Lstar) : PeriodicBlochProjector (H := H) Lstar where
   projector k := 1 - data.projector k

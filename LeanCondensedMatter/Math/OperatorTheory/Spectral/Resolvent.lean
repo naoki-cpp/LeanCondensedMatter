@@ -272,6 +272,10 @@ theorem exists_ball_subset_resolventSet_of_isCompact
     exact spectrum.notMem_iff.mp (hz x hx)
   obtain ⟨u, v, _, hv, hSu, hzv, huv⟩ := generalized_tube_lemma hS isCompact_singleton hU hprod
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hv z (hzv rfl)
-  exact ⟨δ, hδ, fun x hx _ hw => huv ⟨hSu hx, hball hw⟩⟩
+  refine ⟨δ, hδ, ?_⟩
+  intro x hx w hw
+  have hmem : (x, w) ∈ {p : X × 𝕜 | IsUnit (algebraMap 𝕜 A p.2 - f p.1)} :=
+    huv (show (x, w) ∈ u ×ˢ v from ⟨hSu hx, hball hw⟩)
+  exact hmem
 
 end spectrum

@@ -520,8 +520,8 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Project use:** [Eq. (3.10), Prop. 3.3](https://arxiv.org/pdf/1612.09552#page=16)
     distinguish an isolated band cluster and its projector from individual eigenvectors.
     A common Fermi energy in the resolvent at every momentum gives a uniform gap on a compact cell.
-    [Assumption 4.3 and Lemma 5.2](https://arxiv.org/pdf/1612.09552#page=22) use a strictly periodic
-    projector and its complement; the code does not assume a global periodic frame or derive
+    [Assumption 4.3](https://arxiv.org/pdf/1612.09552#page=20) uses a strictly periodic projector
+    and [Lemma 5.2](https://arxiv.org/pdf/1612.09552#page=22) uses its complement; the code does not assume a global periodic frame or derive
     the projector by a Riesz contour.
   - **Basis and significance:** Assumption 4.3 and §7 distinguish periodic projectors on the covering space from the topology of Bloch frames, motivating separate periodicity and covariance hypotheses.
   - **Scope and assumptions:** A smooth periodic projector need not admit a globally smooth periodic frame; Wannier localization needs additional regularity and topology.
