@@ -348,6 +348,10 @@ The following sources support specific mathematical identities, physical convent
 
 ### Response, transport and orbital currents
 
+- **Seungyun Han, Hye-Won Ko, Jung Hyun Oh, Hyun-Woo Lee, Kyung-Jin Lee, and Kyoung-Whan Kim.** [Orbital Pumping Incorporating Both Orbital Angular Momentum and Position](https://doi.org/10.1103/PhysRevLett.134.036305). *Physical Review Letters* **134**, 036305 (2025).
+  - **Project use:** Orbital pumping and dimensionless orbital multipole conventions. ([PR #6269](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6269)).
+  - **Caveat:** The source motivates the orbital variables; it does not establish every identity for the repository's finite operators.
+
 - **Allen.** [Electron Self-Energy and Generalized Drude Formula for Infrared Conductivity of Metals](https://arxiv.org/abs/cond-mat/0407777).
   - **Project use:** Fourier and regulator convention ([PR #7123](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7123)).
   - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
@@ -470,15 +474,23 @@ The following sources support specific mathematical identities, physical convent
   - **Project use:** Above-barrier continuation and sign of the transfer relation ([PR #6910](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6910)).
   - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
 
-- **Piraud, Pezzé and Sanchez-Palencia.** [Disorder transport reference (arXiv:1211.5872)](https://arxiv.org/abs/1211.5872).
+- **Piraud, Pezzé and Sanchez-Palencia.** [Quantum transport of atomic matter waves in anisotropic two-dimensional and three-dimensional disorder](https://doi.org/10.1088/1367-2630/15/7/075007). *New Journal of Physics* **15**, 075007 (2013). [arXiv:1211.5872](https://arxiv.org/abs/1211.5872).
   - **Project use:** Configuration resolvent versus disorder average ([PR #6981](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6981), [PR #7138](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7138)).
   - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
 
-- **Grimaldi, Cappelluti and Marsiglio.** [Rashba transport reference (arXiv:cond-mat/0512210)](https://arxiv.org/abs/cond-mat/0512210).
+- **Grimaldi, Cappelluti and Marsiglio.** [Off-Fermi surface cancellation effects in spin-Hall conductivity of a two-dimensional Rashba electron gas](https://doi.org/10.1103/PhysRevB.73.081303). *Physical Review B* **73**, 081303(R) (2006). [arXiv:cond-mat/0512210](https://arxiv.org/abs/cond-mat/0512210).
   - **Project use:** Bare versus dressed current vertex ([PR #7059](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7059)).
   - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
 
 ### Quantum statistics, Fock spaces and quantum information
+
+- **van Dongen.** [1976 dissertation, Ch. I §8](https://www.ilorentz.org/IL-publications/dissertations/sources/vanDongen_1976.pdf#page=53).
+  - **Project use:** First-pair contraction in thermodynamic fermionic Wick expansion. ([PR #7180](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7180)).
+  - **Caveat:** The bibliographic title is not independently verified; the cited equations (8.10)–(8.12) identify the relevant passage.
+
+- **Marcos Kruczenski.** [Quantum Mechanics II lecture notes, §9.2](https://web.ics.purdue.edu/~markru/courses/QMII/qmii_lecv0c.pdf#page=65).
+  - **Project use:** First-order interaction-picture amplitude and transition probability. ([PR #7124](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7124)).
+  - **Caveat:** Finite-time perturbation coefficients do not by themselves establish an infinite-time golden-rule limit.
 
 - **Dereziński.** [Introduction to Representations of the CCR and CAR](https://arxiv.org/abs/math-ph/0511030).
   - **Project use:** CAR, CCR, additive second quantization and creation commutators ([PR #7170](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7170), [PR #7139](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7139), [PR #6508](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6508), [PR #7176](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7176), [PR #7181](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7181), [PR #7182](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7182)).
@@ -504,7 +516,7 @@ The following sources support specific mathematical identities, physical convent
   - **Project use:** Occupation-sector bounds and falling factorials ([PR #7143](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7143), [PR #7175](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7175), [PR #7184](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7184), [PR #7181](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7181), [PR #7182](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7182)).
   - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
 
-- **Robinson.** [Bosonic Fock-space reference (arXiv:1204.0712)](https://arxiv.org/abs/1204.0712).
+- **Robinson.** [Creator-annihilator domains and the number operator](https://arxiv.org/abs/1204.0712) (2012).
   - **Project use:** Creation norms and particle-number cutoff ([PR #7146](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7146), [PR #7175](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7175), [PR #7176](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7176), [PR #7184](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7184)).
   - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
 
@@ -565,6 +577,58 @@ The following sources support specific mathematical identities, physical convent
   - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
 
 ### Combinatorics, diagrams and mathematical foundations
+
+- **Louis Comtet.** *Advanced Combinatorics: The Art of Finite and Infinite Expansions*. Reidel (1974), §3.3.
+  - **Project use:** Partial exponential Bell polynomials and block-size weights. ([PR #6401](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6401)).
+  - **Caveat:** Distinguish weighted set partitions from ordered block lists.
+
+- **Encyclopedia of Mathematics.** [Bell polynomial](https://encyclopediaofmath.org/wiki/Bell_polynomial).
+  - **Project use:** Standard partial Bell polynomial terminology. ([PR #6401](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6401)).
+  - **Caveat:** Secondary reference; the partition-sum normalization is fixed in Lean.
+
+- **Eric W. Weisstein.** [Partial Bell Polynomial](https://mathworld.wolfram.com/PartialBellPolynomial.html), MathWorld.
+  - **Project use:** Partial Bell polynomial normalization. ([PR #6401](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6401)).
+  - **Caveat:** Secondary reference; distinguish ordinary and exponential conventions.
+
+- **Peter McCullagh and John Kolassa.** [Cumulants](https://www.scholarpedia.org/article/Cumulants), *Scholarpedia* (2009).
+  - **Project use:** Moment–cumulant relations and partition inversion. ([PR #6379](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6379)).
+  - **Caveat:** The audit addresses finite algebra, not probabilistic existence of arbitrary moments.
+
+- **Philippe Flajolet and Robert Sedgewick.** [Analytic Combinatorics](https://ac.cs.princeton.edu/home/). Cambridge University Press (2009), Chapter II.
+  - **Project use:** Labelled SET construction and exponential formula. ([PR #6370](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6370)).
+  - **Caveat:** Formal counting does not require analytic convergence.
+
+- **T. Kyle Petersen and Bridget Eileen Tenner.** [The depth of a permutation](https://arxiv.org/abs/1202.4765). *Journal of Combinatorics* **6** (2015).
+  - **Project use:** Reflection length and cycle count, including fixed points. ([PR #6282](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6282)).
+  - **Caveat:** Distinguish reflection length from inversion length and depth.
+
+- **Brian C. Hall.** [Lie Groups, Lie Algebras, and Representations: An Elementary Introduction](https://arxiv.org/abs/math-ph/0005032).
+  - **Project use:** Differential representations and exponential map. ([PR #6320](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6320)).
+  - **Caveat:** The finite-dimensional representation setting is not an unrestricted unbounded-operator theorem.
+
+- **Eric W. Weisstein.** [Graph Bridge](https://mathworld.wolfram.com/GraphBridge.html), MathWorld.
+  - **Project use:** Graph bridge and endpoint connectivity after deletion. ([PR #6361](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6361)).
+  - **Caveat:** Projected simple graphs can lose multiplicity; the pairing graph requires line-level deletion.
+
+- **PlanetMath.** [(p,q)-shuffle](https://planetmath.org/pqshuffle).
+  - **Project use:** Monotone order within consecutive shuffle blocks. ([PR #6354](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6354)).
+  - **Caveat:** The sign convention is separately determined by inversion parity.
+
+- **Graph theory lecture notes.** [Lemma 2.1.3](https://mathweb.ucsd.edu/~jverstra/342.pdf#page=8).
+  - **Project use:** Cut parity from the handshaking identity. ([PR #6500](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6500)).
+  - **Caveat:** The repository counts edges with their original multiplicities.
+
+- **Angus Alexander.** [Topological Levinson's theorem via index pairings and spectral flow](https://angusalexander.me/pdf/thesis.pdf). PhD thesis, University of Wollongong (2024), Cor. 2.2.13.
+  - **Project use:** Free resolvent Fourier-transform conventions and two-dimensional kernel. ([PR #7152](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7152)).
+  - **Caveat:** The resolvent sign and Fourier normalization must be matched; no general boundary-value theorem is imported.
+
+- **University of Chicago, STAT 244.** [Chapter 3, §3.8](https://www.stat.uchicago.edu/~stigler/Stat244/ch3withfigs.pdf#page=16).
+  - **Project use:** Scalar covariance identity as a comparison for a bilinear weighted pairing. ([PR #7090](https://github.com/naoki-cpp/LeanCondensedMatter/pull/7090)).
+  - **Caveat:** The project's pairing need not be a positive or sesquilinear covariance.
+
+- **Eric W. Weisstein.** [Companion Matrix](https://mathworld.wolfram.com/CompanionMatrix.html), MathWorld.
+  - **Project use:** Companion-matrix terminology for the lattice rotation normal form. ([PR #6399](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6399)).
+  - **Caveat:** The metric-preserving property is an additional hypothesis.
 
 - **Rota.** [On the Foundations of Combinatorial Theory I. Theory of Möbius Functions](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/rota1.pdf).
   - **Project use:** Möbius inversion and interval transport ([PR #6965](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6965), [PR #6402](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6402)).
@@ -691,6 +755,30 @@ The following sources support specific mathematical identities, physical convent
   - **Caveat:** The cited audit uses the specified identity or convention; it does not by itself establish broader analytic, physical, or limit claims.
 
 ### Crystallography, lattice models and magnetism
+
+- [From symmetry operations to dimensional restrictions: a mathematical formalization of unit-cell constraints for the seven crystal systems in crystallography](https://journals.iucr.org/j/issues/2026/01/00/dv5028/). *Journal of Applied Crystallography* (2026).
+  - **Project use:** Unit-cell metric invariance and crystallographic constraints. ([PR #6399](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6399)).
+  - **Caveat:** The seven-system classification requires the relevant crystallographic setting.
+
+- **Michael Baake and John A. G. Roberts.** [Reversing symmetry group of Gl(2, Z) and PGl(2, Z) matrices](https://web.maths.unsw.edu.au/~jagr/BR97.pdf). *Journal of Physics A* **30**, 1549–1573 (1997).
+  - **Project use:** Integral conjugacy of determinant-minus-one trace-zero involutions. ([PR #6455](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6455)).
+  - **Caveat:** Integral conjugacy is stronger than real diagonalization.
+
+- **Magma Handbook.** [Reduction of Matrices and Lattices](https://docs.magma-maths.org/v2.30-1/LatticesQuadraticForms/Lattices/reduction.html).
+  - **Project use:** Lattice reduction and reduced Gram matrices. ([PR #6415](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6415)).
+  - **Caveat:** Algorithm documentation is not an independent proof of termination of the Lean construction.
+
+- [Gauss Lattice Reduction in Two Dimensions](https://www.lattices.io/guides/gauss-reduction).
+  - **Project use:** Two-dimensional size reduction and length ordering. ([PR #6415](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6415)).
+  - **Caveat:** Secondary explanatory reference; exact inequalities and termination are separate.
+
+- **KU Leuven COSIC.** [Lattice reduction](https://www.esat.kuleuven.be/cosic/blog/lattice-reduction/).
+  - **Project use:** Nearest-integer size reduction. ([PR #6419](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6419)).
+  - **Caveat:** Rounding conventions and integral basis changes are explicit in the project.
+
+- [CP2 skyrmions and skyrmion crystals in realistic quantum magnets](https://doi.org/10.1038/s41467-023-39232-8). *Nature Communications* **14**, 3626 (2023).
+  - **Project use:** Spin-1 multipole and quadrupole conventions. ([PR #6269](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6269)).
+  - **Caveat:** The skyrmion model is not itself formalized by a local operator normalization identity.
 
 - **Ashcroft and Mermin.** [Solid State Physics (1976), Chapter 5](https://www.eg.bucknell.edu/~phys310/experiments/xray/ASHCROFT.pdf).
   - **Project use:** Reciprocal lattice pairing convention ([PR #6499](https://github.com/naoki-cpp/LeanCondensedMatter/pull/6499)).
