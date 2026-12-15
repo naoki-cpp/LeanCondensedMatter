@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonPartitionFunction
 import LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex
+import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 
 set_option linter.style.header false
@@ -284,6 +285,112 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
     continuousDiagonalEvolution_mul_assoc, neg_add_cancel, continuousDiagonalEvolution_zero,
     one_mul]
   rw [show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
+
+private theorem continuous_prod_interactionPicture_list (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    {n : ℕ} (l : List (Fin n)) :
+    Continuous (fun σ : Fin n → ℝ =>
+      (l.map (fun i => -continuousInteractionPicture energy V (σ i))).prod) := by
+  induction l with
+  | nil => simpa using (continuous_const : Continuous (fun _ : Fin n → ℝ => (1 : FiniteContinuousOperator Config)))
+  | cons i l ih =>
+      simpa only [List.map_cons, List.prod_cons] using
+        ((continuous_continuousInteractionPicture energy V).comp
+          (continuous_apply i)).neg.mul ih
+
+private theorem continuous_prod_interactionPicture_take_drop (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (n k m : ℕ) :
+    Continuous (fun σ : Fin n → ℝ =>
+      ((((List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))).drop k).take m).prod)) ∧
+    Continuous (fun σ : Fin n → ℝ =>
+      (((List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))).drop k).prod)) := by
+  let l := List.ofFn (fun i : Fin n => i)
+  have hmap (σ : Fin n → ℝ) :
+      List.ofFn (fun i => -continuousInteractionPicture energy V (σ i)) =
+        l.map (fun i => -continuousInteractionPicture energy V (σ i)) := by
+    simp [l, List.map_ofFn]
+  have htake (l : List (Fin n)) (g : Fin n → FiniteContinuousOperator Config) (m : ℕ) :
+      (l.map g).take m = (l.take m).map g := by
+    induction l generalizing m with
+    | nil => simp
+    | cons i l ih => cases m <;> simp [ih]
+  have hdrop (l : List (Fin n)) (g : Fin n → FiniteContinuousOperator Config) (k : ℕ) :
+      (l.map g).drop k = (l.drop k).map g := by
+    induction l generalizing k with
+    | nil => simp
+    | cons i l ih => cases k <;> simp [ih]
+  constructor
+  · simp only [hmap, hdrop, htake]
+    exact continuous_prod_interactionPicture_list energy V ((l.drop k).take m)
+  · simp only [hmap, hdrop]
+    exact continuous_prod_interactionPicture_list energy V (l.drop k)
+
+/-- A measurable locally bounded integrand agreeing with the ordered
+two-insertion product on the strict time chamber has the full thermal
+trace coefficient. Its branch is selected by the two cumulative cut
+counts, so no continuity of the global integrand at the cuts is needed.
+The free weight is unnormalized. -/
+theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
+    (energy : Config → ℝ)
+    (V A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (n : ℕ) {c d β : ℝ} (hc : 0 ≤ c) (hcd : c ≤ d) (hdβ : d ≤ β)
+    (f : (Fin n → ℝ) → ℂ) (hf : intervalIntegral.MeasurableLocallyBounded f)
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i < β) →
+      let k := intervalIntegral.orderedSimplexAboveCutCount d σ
+      let m := intervalIntegral.orderedSimplexAboveCutCount c σ - k
+      let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+      f σ = ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (continuousDiagonalEvolution energy (-β) *
+          ((xs.take k).prod * continuousInteractionPicture energy A d *
+            (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
+              (xs.drop (k + m)).prod)))) :
+    intervalIntegral.orderedSimplexIntegral n β f =
+      dysonTwoInsertionTraceCoeff energy V (finiteContinuousOperatorAlgEquiv A)
+        (finiteContinuousOperatorAlgEquiv B) (β - d) (d - c) c n := by
+  let branch (k m : ℕ) (σ : Fin n → ℝ) :=
+    let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
+    ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (continuousDiagonalEvolution energy (-β) *
+        ((xs.take k).prod * continuousInteractionPicture energy A d *
+          (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
+            (xs.drop (k + m)).prod)))
+  have hbranch (k m : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k m) := by
+    have h1 := (continuous_prod_interactionPicture_take_drop energy V n 0 k).1
+    have h2 := (continuous_prod_interactionPicture_take_drop energy V n k m).1
+    have h3 := (continuous_prod_interactionPicture_take_drop energy V n (k + m) 0).2
+    simp only [List.drop_zero] at h1
+    apply intervalIntegral.Continuous.measurableLocallyBounded
+    exact ContinuousLinearMap.finiteDimensionalOperatorTrace.continuous.comp
+      (continuous_const.mul ((h1.mul continuous_const).mul ((h2.mul continuous_const).mul h3)))
+  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f hf
+    branch (fun k m _ => hbranch k m) h]
+  calc
+    _ = ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n - k + 1),
+        ContinuousLinearMap.finiteDimensionalOperatorTrace
+          (dysonPropagatorCoeff energy V (β - d) k * finiteContinuousOperatorAlgEquiv A *
+            (dysonPropagatorCoeff energy V (d - c) m * finiteContinuousOperatorAlgEquiv B *
+              dysonPropagatorCoeff energy V c (n - k - m))) := by
+      apply Finset.sum_congr rfl
+      intro k hk
+      apply Finset.sum_congr rfl
+      intro m hm
+      have hk' := Finset.mem_range.mp hk
+      have hm' := Finset.mem_range.mp hm
+      have hkm : k + m ≤ n := by omega
+      exact orderedSimplexTwoCutIntegral_interactionPicture_trace energy V A B n k m hkm c d β
+    _ = _ := by
+      rw [Combinatorics.sum_range_sum_range_sub_eq_sum_range_sum_range_total]
+      unfold dysonTwoInsertionTraceCoeff
+      simp only [Finset.sum_mul, map_sum]
+      apply Finset.sum_congr rfl
+      intro s hs
+      apply Finset.sum_congr rfl
+      intro k hk
+      have hk' := Finset.mem_range.mp hk
+      have hsub : n - k - (s - k) = n - s := by omega
+      rw [hsub]
+      simp only [mul_assoc]
 
 end
 end SecondQuantization.Common
