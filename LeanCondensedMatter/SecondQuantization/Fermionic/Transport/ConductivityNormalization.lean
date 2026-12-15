@@ -239,14 +239,18 @@ theorem finiteTimeCrystalConductivity_hallComponent_eq_zero_of_reflection
       ∀ x y : X.Site, K.amplitude (s • x) (s • y) = K.amplitude x y) :
     let geometry : X.Site → V := Subtype.val
     let direction := b.toBasis.coord
-    let R : Matrix (Fin 2) (Fin 2) ℝ := fun i k => direction i ((g : V ≃ₗᵢ[ℝ] V) (b k))
     let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T
     ∀ i j, σ.hallComponent i j = 0 := by
-  intro geometry direction R σ
+  intro geometry direction σ
+  let L := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
+  let R : Matrix (Fin 2) (Fin 2) ℝ := fun i k => direction i (L (b k))
+  have hR : R = LinearMap.toMatrix b.toBasis b.toBasis L := by
+    ext i k
+    change b.toBasis.coord i (L (b.toBasis k)) = _
+    rw [Module.Basis.coord_apply, LinearMap.toMatrix_apply]
   have hdet : R.det = -1 := by
-    change (LinearMap.toMatrix b.toBasis b.toBasis
-      (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap).det = -1
-    rw [LinearMap.det_toMatrix, hReflection]
+    rw [hR, LinearMap.det_toMatrix]
+    exact hReflection
   exact σ.hallComponent_eq_zero_of_planar_congruence R
     (by rw [hdet]; norm_num)
     (finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T hT hHamiltonian hLift)
