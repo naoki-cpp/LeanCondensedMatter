@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.InfiniteSum.FinsuppTrace
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.DiagonalEvolution
-import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution
-import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable
+import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.FreeEvolution
+import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.PartitionFunction
 
 set_option linter.style.header false
 

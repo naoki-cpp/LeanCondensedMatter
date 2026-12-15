@@ -162,7 +162,7 @@ SecondQuantization
     ├── Algebra
     ├── CompletedSpace
     ├── Diagrammatics
-    ├── ImaginaryTime.ImaginaryTimeEvolution (leaf)
+    ├── ImaginaryTime.FreeEvolution (leaf)
     ├── Perturbation
     └── Thermal
 ```
@@ -548,9 +548,9 @@ they are finite-dimensional.
 
 ## Thermal partition ownership
 
-For finite-mode bosonic thermodynamics, the one-particle Boltzmann kernel is represented directly
-using Mathlib's `Matrix.diagonal` on the exponential mode weights. The partition-function
-determinant identity is owned by `SecondQuantization.Bosonic.Thermal.BoltzmannWeightSummable`.
+`Bosonic.Algebra.FreeHamiltonian` supplies the diagonal energies without imaginary-time
+evolution or CCR. `Bosonic.Thermal.PartitionFunction` uses `Matrix.diagonal` for the finite-mode
+inverse determinant. `Bosonic.Thermal.OccupationMoments` separates mode and total occupations.
 The abstract exchange-weighted connected-cycle combinatorics stays in `Math.Combinatorics.Permutation.TraceLog`.
 
 Particle-number ensembles and Bose/Fermi partition functions belong to `SecondQuantization`.

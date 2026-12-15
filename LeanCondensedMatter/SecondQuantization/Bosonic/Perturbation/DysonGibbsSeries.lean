@@ -1,6 +1,6 @@
 import Mathlib.RingTheory.PowerSeries.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion
-import LeanCondensedMatter.SecondQuantization.Bosonic.ImaginaryTime.ImaginaryTimeEvolution
+import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.FreeHamiltonian
 import LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs
 
 set_option linter.style.header false
@@ -13,14 +13,15 @@ physical-H bosonic Dyson coefficients into a formal power series. The trace rati
 for a general interaction, the series definition alone does not prove summability of its
 individual Gibbs numerators.
 
-For quartic interactions, downstream diagrammatic theorems prove Gibbs-domain membership at every
-finite Dyson order by expanding each coefficient into a finite sum of thermal-field products. No
-interchange of an infinite Gibbs sum with the recursive operator-valued Dyson integral is built into
-this definition.
+Finite field-vertex interactions admit a coefficientwise argument: expand each order into
+finitely many static field words with scalar ordered integrals. No exchange of an infinite
+trace with an integral is required. Compare the ordered Duhamel terms of Fröhlich et al.
+(arXiv:1605.07095, (2.10)–(2.11)); their remainder estimate is not part of this formal series.
 
-Physical Dyson time evolution continues to use H, while the thermal weighting uses K = H - μN.
-Unlike finite-dimensional fermionic trace series, no interacting bosonic partition function or
-analytic convergence statement is asserted here.
+Time evolution uses H, while the Gibbs weight uses K = H − μN. These evolutions agree on
+number-conserving vertices, not on arbitrary fields. Even a word of zero total charge can
+carry a chemical-potential factor when charged fields occur at different times. No interacting
+partition function or analytic convergence is asserted here.
 -/
 
 namespace SecondQuantization
