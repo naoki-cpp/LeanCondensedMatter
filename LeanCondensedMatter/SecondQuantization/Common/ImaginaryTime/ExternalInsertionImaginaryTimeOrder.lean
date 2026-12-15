@@ -321,13 +321,12 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
     refine ⟨hl.drop.take, ⟨?_, hl.drop.drop⟩, ?_⟩
     · intro x hx
       obtain ⟨i, rfl, hi⟩ := hrest x hx
-      apply hafter
-      simpa using le_of_not_gt (fun ht => (not_lt_of_ge hi) ((hlower i).2 ht))
+      have ht : σ i ≤ c := le_of_not_gt (fun ht => (not_lt_of_ge hi) ((hlower i).2 ht))
+      exact hafter i 1 (by simpa using ht)
     · intro x hx y hy
       obtain ⟨i, rfl, _, hi⟩ := hmid x hx
       rcases List.mem_cons.mp hy with rfl | hy
-      · apply hbefore
-        simpa using (hlower i).1 hi
+      · exact hbefore i 1 (by simpa using (hlower i).1 hi)
       · obtain ⟨j, rfl, hj⟩ := hrest y hy
         exact hrel i j (hi.trans_le hj)
   have hsorted : target.Pairwise R := by
@@ -337,25 +336,23 @@ theorem orderedExternalInsertionTimedEvents_two_eq_cut {n : ℕ}
     · intro x hx
       rcases List.mem_append.mp hx with hx | hx
       · obtain ⟨i, rfl, hi, _⟩ := hmid x hx
-        apply hafter
-        simpa using le_of_not_gt (fun ht => (not_lt_of_ge hi) ((hupper i).2 ht))
+        have ht : σ i ≤ d := le_of_not_gt (fun ht => (not_lt_of_ge hi) ((hupper i).2 ht))
+        exact hafter i 0 (by simpa using ht)
       · rcases List.mem_cons.mp hx with rfl | hx
         · exact hab
         · obtain ⟨i, rfl, hi⟩ := hrest x hx
           have hik : k ≤ i.val := by omega
-          apply hafter
-          simpa using le_of_not_gt (fun ht => (not_lt_of_ge hik) ((hupper i).2 ht))
+          have ht : σ i ≤ d := le_of_not_gt (fun ht => (not_lt_of_ge hik) ((hupper i).2 ht))
+          exact hafter i 0 (by simpa using ht)
     · intro x hx y hy
       obtain ⟨i, rfl, hi⟩ := htake x hx
       rcases List.mem_cons.mp hy with rfl | hy
-      · apply hbefore
-        simpa using (hupper i).1 hi
+      · exact hbefore i 0 (by simpa using (hupper i).1 hi)
       · rcases List.mem_append.mp hy with hy | hy
         · obtain ⟨j, rfl, hj, _⟩ := hmid y hy
           exact hrel i j (hi.trans_le hj)
         · rcases List.mem_cons.mp hy with rfl | hy
-          · apply hbefore
-            simpa using hcd.trans_lt ((hupper i).1 hi)
+          · exact hbefore i 1 (by simpa using hcd.trans_lt ((hupper i).1 hi))
           · obtain ⟨j, rfl, hj⟩ := hrest y hy
             exact hrel i j (by omega)
   have htailperm : List.Perm (mid ++ b :: rest) (b :: l.drop k) := by
