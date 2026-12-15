@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.DenominatorIntegral
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy
 import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
@@ -15,15 +15,10 @@ set_option linter.style.header false
 /-!
 # Continuum Born denominator analysis
 
-This module owns the exact finite-cutoff evaluation of the common massive-Dirac Born denominator,
-its fixed-regulator ultraviolet behavior. The positive-broadening boundary is owned by
-`Born.Boundary`. The analytic
-calculation is stated at arbitrary signed regulator where possible; physical spectral-side limits
-are introduced only where the branch orientation matters.
-
-The exact finite-cutoff integral is expressed through the principal complex logarithm. At fixed
-nonzero regulator its real part has the logarithmic ultraviolet divergence, The retarded/advanced `η → 0⁺` boundary value at fixed cutoff is established in
-`Born.Boundary`.
+The principal logarithm evaluates the common radial integral at nonzero probe energy
+and signed regulator. The finite-cutoff boundary values in `Born.Boundary` distinguish the
+retarded and advanced sides of the cut. Fixed-center ultraviolet divergence belongs to
+`RadialResolvent`, applied to normalized coefficients in `Born.UltravioletSelfEnergy`.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -101,13 +96,10 @@ private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_eq_log_s
             (pauliGreenDenominatorOfRegulator v m 0 0 probeEnergy regulator)) := by
   have hcenter :
       (spectralParameterOfRegulator probeEnergy regulator ^ 2 - (m : ℂ) ^ 2).im ≠ 0 := by
-    have him :
-        (spectralParameterOfRegulator probeEnergy regulator ^ 2 - (m : ℂ) ^ 2).im =
-          2 * probeEnergy * regulator := by
-      simp [spectralParameterOfRegulator, pow_two]
-      ring
-    rw [him]
-    exact mul_ne_zero (mul_ne_zero (by norm_num) hprobeEnergy) hregulator
+    simpa [pauliGreenDenominatorOfRegulator_radial_eq] using
+      (show (pauliGreenDenominatorOfRegulator v m 0 0 probeEnergy regulator).im ≠ 0 by
+        rw [pauliGreenDenominatorOfRegulator_radial_im]
+        exact mul_ne_zero (mul_ne_zero (by norm_num) hprobeEnergy) hregulator)
   have hden (p : ℝ) :
       massiveDiracRadialDenominator v p
           (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ) =
@@ -206,80 +198,6 @@ theorem finiteCutoffContinuumBornDenominatorIntegral_im_eq
     finiteCutoffContinuumBornDenominatorIntegralOfRegulator_im_eq
       v m probeEnergy (side.regulator broadening) pMax hvelocity hprobeEnergy
         (side.regulator_ne_zero hbroadening)
-
-open Filter
-
-private theorem tendsto_continuumBornRadialNormPolynomial_atTop
-    (v m probeEnergy regulator : ℝ) (hvelocity : v ≠ 0) :
-    Tendsto
-      (fun p : ℝ =>
-        (probeEnergy ^ 2 - regulator ^ 2 - m ^ 2 - v ^ 2 * p ^ 2) ^ 2 +
-          (2 * probeEnergy * regulator) ^ 2)
-      atTop atTop := by
-  have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hvelocity
-  have hlead : Tendsto (fun p : ℝ => v ^ 2 * p ^ 2) atTop atTop :=
-    (tendsto_pow_atTop (by norm_num)).const_mul_atTop hv2
-  have hshift :
-      Tendsto
-        (fun p : ℝ => v ^ 2 * p ^ 2 -
-          (probeEnergy ^ 2 - regulator ^ 2 - m ^ 2))
-        atTop atTop := by
-    convert tendsto_atTop_add_const_right atTop
-      (-(probeEnergy ^ 2 - regulator ^ 2 - m ^ 2)) hlead using 1
-  convert tendsto_atTop_add_const_right atTop
-    ((2 * probeEnergy * regulator) ^ 2)
-    (show Tendsto
-      (fun p : ℝ => (v ^ 2 * p ^ 2 -
-        (probeEnergy ^ 2 - regulator ^ 2 - m ^ 2)) ^ 2)
-      atTop atTop from by
-        simpa [pow_two] using hshift.atTop_mul_atTop₀ hshift) using 1
-  funext p
-  ring
-
-/-- At fixed finite nonzero signed regulator, the exact continuum Born denominator real part has a
-logarithmic ultraviolet divergence to `-∞`. -/
-theorem tendsto_finiteCutoffContinuumBornDenominatorIntegralOfRegulator_re_atTop
-    (v m probeEnergy regulator : ℝ)
-    (hvelocity : v ≠ 0) (hprobeEnergy : probeEnergy ≠ 0) (hregulator : regulator ≠ 0) :
-    Tendsto
-      (fun pMax : ℝ =>
-        (finiteCutoffContinuumBornDenominatorIntegralOfRegulator
-          v m probeEnergy regulator pMax).re)
-      atTop atBot := by
-  have hnorm :
-      Tendsto
-        (fun p : ℝ =>
-          ‖pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator‖)
-        atTop atTop := by
-    simpa [Function.comp_def, pauliGreenDenominatorOfRegulator_radial_norm_eq_sqrt] using
-      Real.tendsto_sqrt_atTop.comp
-        (tendsto_continuumBornRadialNormPolynomial_atTop
-          v m probeEnergy regulator hvelocity)
-  have hlog :
-      Tendsto
-        (fun p : ℝ => Real.log
-          ‖pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator‖)
-        atTop atTop := by
-    simpa [Function.comp_def] using Real.tendsto_log_atTop.comp hnorm
-  have hdiff :
-      Tendsto
-        (fun pMax : ℝ =>
-          Real.log
-              ‖pauliGreenDenominatorOfRegulator v m pMax 0 probeEnergy regulator‖ -
-            Real.log
-              ‖pauliGreenDenominatorOfRegulator v m 0 0 probeEnergy regulator‖)
-        atTop atTop := by
-    simpa [sub_eq_add_neg] using
-      tendsto_atTop_add_const_right atTop
-        (-Real.log
-          ‖pauliGreenDenominatorOfRegulator v m 0 0 probeEnergy regulator‖) hlog
-  have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hvelocity
-  have hcoeff : -(((2 : ℝ) * v ^ 2)⁻¹) < 0 := by
-    exact neg_lt_zero.mpr (inv_pos.mpr (mul_pos (by norm_num) hv2))
-  refine ((tendsto_const_mul_atBot_of_neg hcoeff).2 hdiff).congr'
-    (Eventually.of_forall fun pMax => ?_)
-  exact (finiteCutoffContinuumBornDenominatorIntegralOfRegulator_re_eq
-    v m probeEnergy regulator pMax hvelocity hprobeEnergy hregulator).symm
 
 end
 
