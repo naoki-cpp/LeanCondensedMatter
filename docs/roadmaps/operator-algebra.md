@@ -150,6 +150,23 @@ For `R(z) = (zI − A)⁻¹`, the vectorwise Laplace formulas are
 
 ## Heat operators and Gibbs states
 
+For a self-adjoint partial operator with
+`Re ⟪x, Hx⟫ ≥ m ‖x‖²` on its original domain, the
+[positive resolvent](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/LowerResolvent.lean)
+`R = (H − aI)⁻¹` for `a < m` satisfies `‖R‖ ≤ (m − a)⁻¹`.
+[Leautaud, *Introduction to Spectral Theory*, Prop. 2.2.19 and Eq. (4.3.9)](https://leautaud.perso.math.cnrs.fr/files/spectral-theory-2025.pdf)
+give the self-adjoint range argument. With `a = m − 1`, the
+[heat operator](../../LeanCondensedMatter/Math/OperatorTheory/Unbounded/Heat.lean)
+`LinearPMap.heatOperator` uses bounded real continuous functional calculus on
+`R`. Its function is `exp(−β(a + 1/r))` for `r > 0` and zero at
+`r = 0`, using Mathlib's smooth extension of `exp(−1/r)`. For `β > 0`,
+`0 ≤ Kβ ≤ exp(−βm) I`; `Kβ` is nonzero on a nontrivial space, acts by
+`exp(−βE)` on each domain eigenvector, and `Kβ Kγ = K(β+γ)` at positive
+times. A Hilbert eigenbasis is not assumed. The pinned Mathlib has bounded
+continuous functional calculus but no general calculus for `LinearPMap`;
+this construction only needs the bounded one and does not invoke Stone
+evolution, a spectral measure for `H`, or an unbounded exponential series.
+
 A supplied bounded operator `Kβ` acting on a Hilbert basis by `exp(−β Eᵢ)`
 for real `β,Eᵢ` is trace class exactly when the Boltzmann weights are summable
 (`ContinuousLinearMap.isTraceClass_iff_summable_diagonal_weights`).
@@ -168,13 +185,10 @@ a finite partition sum for every `β > 0`.
 
 **Open work.**
 
-- **Functional calculus.** For self-adjoint `H ≥ m I` on `D(H)`, construct
-  `f(H)` for bounded continuous functions on the spectrum, preserving
-  self-adjointness for real `f` and positivity for `f ≥ 0`. Alternatively, construct the
-  heat semigroup directly, not by formal substitution in real time.
-- **Heat operator.** For `β > 0`, prove `0 ≤ Kβ = exp(−βH) ≤ exp(−βm) I`
-  and `Kβ ≠ 0` on a nonzero space. Show `Kβ v = exp(−βE) v` for `v ∈ D(H)`
-  with `Hv = Ev`, and agreement with `gibbsOp` when `H` is bounded.
+- **Functional calculus.** Prove independence of the lower shift, agreement
+  with the bounded exponential, and strong continuity at time zero. The
+  positive-time law does not by itself give these properties or a general
+  calculus for bounded continuous functions without a limit at infinity.
 - **Heat trace.** If `(H − aI)⁻¹` is compact for `a < m`, use its zero kernel
   and self-adjointness to obtain a Hilbert eigenbasis of `H`. Each eigenvalue
   `r` of the inverse gives energy `a + 1/r` with the same finite multiplicity.

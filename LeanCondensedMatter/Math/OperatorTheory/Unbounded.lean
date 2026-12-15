@@ -3,6 +3,7 @@ import LeanCondensedMatter.Math.OperatorTheory.Unbounded.BoundedResolvent
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventApproximation
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.ResolventEvolution
+import LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat
 
 set_option linter.style.header false
 
