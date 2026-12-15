@@ -1,4 +1,7 @@
+import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Disorder.BornNormBound
+import LeanCondensedMatter.Transport.Disorder.Moments
+import LeanCondensedMatter.Transport.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
 import Mathlib.Topology.MetricSpace.Contracting
@@ -9,39 +12,18 @@ set_option linter.style.header false
 /-!
 # Bounded self-consistent Born data
 
-This module provides bounded one-particle SCBA data built from the canonical exact finite
-second-moment bounded complex-linear map from the finite-disorder moment layer. It records supplied
-algebraic self-consistent Born approximation (SCBA) data, while the opposite spectral side is derived by adjoint
-through the common `SpectralSide` interface.
+The self-consistent Born approximation (SCBA) uses a single unknown Green operator:
+`(zI - H₀ - C₂(G)) G = 1`. Compare Ajanki, Erdős and Krüger, *Stability of the matrix
+Dyson equation and random matrices with correlations*, Eqs. (1.2)–(1.3), with `M = -G`.
+Their centered map agrees with `C₂(X) = E[V X V]` when `E[V] = 0`. Here the finite
+ensemble need not be centered, and the Hilbert space need not be finite-dimensional.
 
-SCBA is not identified with the exact finite disorder average. The second-moment map is a centered
-covariance map only for a centered impurity ensemble. A solution stores only its retarded-side
-self-energy fixed-point equation and a two-sided inverse identity for the retarded Green operator.
-The advanced Green operator and self-energy are derived by adjoint compatibility, while side-indexed
-fixed-point and inverse equations are proved from that supplied retarded data. Both spectral sides use
-the same canonical second-moment action, whose complex linearity and adjoint compatibility are proved
-upstream from the finite ensemble. The module derives
-
-`Σᴿ - Σᴬ = C₂(Ḡᴿ - Ḡᴬ)`
-
-and exposes side-indexed fixed-point, inverse, and unit APIs without separate retarded/advanced
-routing definitions. The bounded algebraic foundation is dimension-independent;
-finite-dimensionality is added only at ordinary-trace and finite-matrix vertex boundaries.
-
-The SCBA update preserves dissipativity and satisfies a conditional norm Lipschitz bound.
-At a fixed spectral parameter the Green and self-energy dissipativity conditions are equivalent
-for algebraic fixed points. Neither is built into the algebraic solution type. In particular, the
-positive broadening and inverse identities alone do not select the retarded branch.
-Alt, Erdős and Krüger, *The Dyson equation with linear self-energy: spectral bands, edges and
-cusps*, Documenta Math. 25 (2020), Eq. (1.1), doi:10.4171/dm/780, use the convention `m = -G` and
-select the solution by its imaginary part. Their Stieltjes-transform representation is not proved
-here; neither the sign alone nor the fixed-point equation identifies an approximation to the exact
-microscopic time evolution.
-At fixed positive broadening a sufficiently small second-moment norm gives a unique
-dissipative fixed point by contraction from zero self-energy. For centered disorder every dissipative
-fixed point differs from the exact averaged resolvent by the cubic Born remainder plus a
-fourth-order bound. Neither assertion is uniform as broadening tends to zero; no continuum,
-thermodynamic or transport limit is asserted.
+The self-energy is `C₂(G)` on both spectral sides since the map preserves adjoints.
+The algebraic equation alone does not select the retarded sign; compare Alt, Erdős
+and Krüger, *The Dyson equation with linear self-energy*, Eq. (1.1). We prove
+uniqueness among dissipative solutions by contraction for `‖C₂‖ < η²`.
+For centered disorder we bound the difference from the exact average by a cubic Born
+remainder and a fourth-order correction at fixed `η > 0`, not uniformly as `η → 0`.
 -/
 
 namespace QuantumTheory
@@ -147,30 +129,22 @@ private theorem star_scbaShift_retarded
   simp [Algebra.algebraMap_eq_smul_one, spectralParameter, spectralParameterOfRegulator,
     SpectralSide.regulator, SpectralSide.sign, sub_eq_add_neg]
 
-/-- Supplied bounded algebraic SCBA solution at fixed real energy and positive broadening.
-The structure records approximation equations rather than identifying these operators with the
-exact ensemble average. The self-energy map is the canonical exact second-moment action `C₂`; no
-separate covariance object or compatibility proof is supplied. Advanced Green and self-energy data
-are derived by adjoint, so only the independent retarded fixed-point and two-sided inverse identities
-are stored. The spectral-side labels specify the regulator and adjoint convention, not a proof
-of the retarded spectral sign or a time-domain representation. -/
+/-- An algebraic SCBA Green operator at positive broadening. We require both inverse
+identities because the space may be infinite-dimensional and dissipativity is not assumed. -/
 structure FiniteSCBASolution
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω)) (energy broadening : ℝ) where
   /-- The SCBA regulator remains strictly positive. -/
   broadening_pos : 0 < broadening
-  /-- Retarded SCBA self-energy. -/
-  retardedSelfEnergy : H →L[ℂ] H
   /-- Retarded SCBA Green operator. -/
   retardedGreen : H →L[ℂ] H
-  /-- Retarded self-energy fixed-point equation `Σᴿ = C₂(Ḡᴿ)`. -/
-  retardedSelfEnergy_eq_secondMoment :
-    retardedSelfEnergy = ensemble.secondMoment retardedGreen
   /-- The retarded shift is a left inverse of the supplied retarded Green operator. -/
   retardedShift_mul_green :
-    ensemble.scbaShift .retarded energy broadening retardedSelfEnergy * retardedGreen = 1
+    ensemble.scbaShift .retarded energy broadening (ensemble.secondMoment retardedGreen) *
+      retardedGreen = 1
   /-- The retarded shift is a right inverse of the supplied retarded Green operator. -/
   green_mul_retardedShift :
-    retardedGreen * ensemble.scbaShift .retarded energy broadening retardedSelfEnergy = 1
+    retardedGreen *
+      ensemble.scbaShift .retarded energy broadening (ensemble.secondMoment retardedGreen) = 1
 
 namespace FiniteSCBASolution
 
@@ -185,29 +159,9 @@ noncomputable def green (side : SpectralSide) : H →L[ℂ] H :=
   | .retarded => solution.retardedGreen
   | .advanced => star solution.retardedGreen
 
-/-- SCBA self-energy on either spectral side. The advanced branch is the adjoint of the supplied
-retarded branch. -/
+/-- The linear SCBA self-energy evaluated at the Green operator on the chosen side. -/
 noncomputable def selfEnergy (side : SpectralSide) : H →L[ℂ] H :=
-  match side with
-  | .retarded => solution.retardedSelfEnergy
-  | .advanced => star solution.retardedSelfEnergy
-
-/-- The SCBA self-energy satisfies the same canonical second-moment fixed-point equation on either
-spectral side. The advanced case is derived from retarded data by adjoint compatibility. -/
-theorem selfEnergy_eq_secondMoment (side : SpectralSide) :
-    solution.selfEnergy side = ensemble.secondMoment (solution.green side) := by
-  cases side with
-  | retarded =>
-      exact solution.retardedSelfEnergy_eq_secondMoment
-  | advanced =>
-      change star solution.retardedSelfEnergy =
-        ensemble.secondMoment (star solution.retardedGreen)
-      calc
-        star solution.retardedSelfEnergy =
-            star (ensemble.secondMoment solution.retardedGreen) :=
-          congrArg star solution.retardedSelfEnergy_eq_secondMoment
-        _ = ensemble.secondMoment (star solution.retardedGreen) :=
-          (ensemble.secondMoment_star solution.retardedGreen).symm
+  ensemble.secondMoment (solution.green side)
 
 /-- The side-indexed SCBA shift is a left inverse of the side-indexed Green operator. -/
 theorem shift_mul_green (side : SpectralSide) :
@@ -217,9 +171,8 @@ theorem shift_mul_green (side : SpectralSide) :
   | retarded =>
       exact solution.retardedShift_mul_green
   | advanced =>
-      change ensemble.scbaShift .advanced energy broadening (star solution.retardedSelfEnergy) *
-        star solution.retardedGreen = 1
-      simpa only [star_mul, star_one, ensemble.star_scbaShift_retarded] using
+      simpa only [selfEnergy, green, ensemble.secondMoment_star, star_mul, star_one,
+        ensemble.star_scbaShift_retarded] using
         congrArg star solution.green_mul_retardedShift
 
 /-- The side-indexed Green operator is a left inverse of its side-indexed SCBA shift. -/
@@ -230,9 +183,8 @@ theorem green_mul_shift (side : SpectralSide) :
   | retarded =>
       exact solution.green_mul_retardedShift
   | advanced =>
-      change star solution.retardedGreen *
-        ensemble.scbaShift .advanced energy broadening (star solution.retardedSelfEnergy) = 1
-      simpa only [star_mul, star_one, ensemble.star_scbaShift_retarded] using
+      simpa only [selfEnergy, green, ensemble.secondMoment_star, star_mul, star_one,
+        ensemble.star_scbaShift_retarded] using
         congrArg star solution.retardedShift_mul_green
 
 /-- At an algebraic SCBA fixed point the signed imaginary quadratic-form conditions for the
@@ -244,7 +196,6 @@ theorem green_dissipative_iff_selfEnergy_dissipative (side : SpectralSide) :
         (inner ℂ ψ (solution.selfEnergy side ψ)).im ≤ 0) := by
   constructor
   · intro h ψ
-    rw [solution.selfEnergy_eq_secondMoment side]
     exact ensemble.secondMoment_dissipative _ _ h ψ
   · intro h ψ
     simpa only [spectralParameter_im] using
@@ -282,8 +233,7 @@ theorem selfEnergy_sub_eq_secondMoment_green_sub
     {eA ηA : ℝ} (sA : FiniteSCBASolution ensemble eA ηA) :
     solution.selfEnergy .retarded - sA.selfEnergy .advanced =
       ensemble.secondMoment (solution.green .retarded - sA.green .advanced) := by
-  rw [solution.selfEnergy_eq_secondMoment .retarded, sA.selfEnergy_eq_secondMoment .advanced,
-    map_sub]
+  simp only [selfEnergy, map_sub]
 
 /-- The side-indexed SCBA Green operator is a unit whose inverse is its side-indexed shift. -/
 theorem green_isUnit (side : SpectralSide) :
@@ -323,9 +273,7 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
       (solution.shift_mul_green side)
   have hdiff : G - G₀ = G₀ * C G * G := by
     apply sub_eq_iff_eq_add'.mpr
-    have h := (solution.isSelfEnergy side).leftDyson
-    rw [solution.selfEnergy_eq_secondMoment side] at h
-    exact h
+    exact (solution.isSelfEnergy side).leftDyson
   have hinsert {X Y : H →L[ℂ] H} {x y : ℝ} (hx : ‖X‖ ≤ x) (hy : ‖Y‖ ≤ y) :
       ‖G₀ * C X * Y‖ ≤ B * (‖C‖ * x) * y :=
     norm_mul_le_of_le (norm_mul_le_of_le hfree (C.le_opNorm_of_le hx)) hy
@@ -399,24 +347,20 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
     change step sigma = sigma at hfixed
     exact (congrArg Subtype.val hfixed).symm
   let solution : FiniteSCBASolution ensemble energy broadening :=
-    ⟨hη, sigma.1, G sigma, heq, hleft sigma, hright sigma⟩
+    ⟨hη, G sigma, by rw [← heq]; exact hleft sigma, by rw [← heq]; exact hright sigma⟩
   refine ⟨solution, ?_, ?_⟩
-  · exact (solution.green_dissipative_iff_selfEnergy_dissipative .retarded).mpr sigma.2
+  · exact (solution.green_dissipative_iff_selfEnergy_dissipative .retarded).mpr (step sigma).2
   intro other hdiss
-  let tau : D := ⟨other.retardedSelfEnergy,
+  let tau : D := ⟨other.selfEnergy .retarded,
     (other.green_dissipative_iff_selfEnergy_dissipative .retarded).mp hdiss⟩
   have hG : other.retardedGreen = G tau :=
     left_inv_eq_right_inv other.green_mul_retardedShift (hleft tau)
-  have htau : step tau = tau := by
-    apply Subtype.ext
-    change ensemble.secondMoment (G tau) = other.retardedSelfEnergy
-    rw [← hG, other.retardedSelfEnergy_eq_secondMoment]
+  have htau : step tau = tau := Subtype.ext (congrArg ensemble.secondMoment hG.symm)
   have heqD : tau = sigma := hc.fixedPoint_unique' htau hfixed
-  have hself : other.retardedSelfEnergy = sigma.1 := congrArg Subtype.val heqD
   have hgreen : other.retardedGreen = G sigma := hG.trans (congrArg G heqD)
   cases other
   rw [FiniteSCBASolution.mk.injEq]
-  exact ⟨hself, hgreen⟩
+  exact hgreen
 
 end FiniteDisorderEnsemble
 

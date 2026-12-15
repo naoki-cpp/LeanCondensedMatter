@@ -110,9 +110,8 @@ theorem resummedLadderVertex_charge_ward_consistency
   have hfixed : dressed = scale • charge + ladder dressed := by
     dsimp only [ladder, scale]
     rw [retardedAdvancedLadderCLM_apply, hinsertion, map_sub,
-      ← symmetry.secondMoment_mul_charge, ← symmetry.charge_mul_secondMoment,
-      ← sR.selfEnergy_eq_secondMoment .retarded, ← sA.selfEnergy_eq_secondMoment .advanced]
-    simp only [dressed, scbaShift, mul_sub, sub_mul, symmetry.baseHamiltonian_commute.eq,
+      ← symmetry.secondMoment_mul_charge, ← symmetry.charge_mul_secondMoment]
+    simp only [dressed, scbaShift, selfEnergy, mul_sub, sub_mul, symmetry.baseHamiltonian_commute.eq,
       Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, one_mul, mul_one, sub_smul]
     abel
   rw [eq_resummedLadderVertex_of_fixedPoint ladder hinvertible _ _ hfixed,

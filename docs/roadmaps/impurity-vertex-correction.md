@@ -5,13 +5,15 @@ The [finite ensemble](transport.md#proved-disorder-chain) supplies the [raw seco
 
 ## SCBA boundary
 
-In the self-consistent Born approximation (SCBA), `η` denotes an energy width.
-[`FiniteSCBASolution`](../../LeanCondensedMatter/Transport/Disorder/SCBA.lean) supplies
-`Σᴿ = C₂(Gᴿ)` and `Gᴿ = (E + iη − H₀ − Σᴿ)⁻¹` at `η > 0`; adjoints give the advanced
-branch at the same energy and width. Dissipativity is additional: `Im Gᴿ ≤ 0` iff `Im Σᴿ ≤ 0`.
-For `‖C₂‖ < η²`, `existsUnique_dissipative_scbaSolution_of_contracting` gives exactly one
-**dissipative** solution. Compare
-`m = −Gᴿ`, `a = H₀`, `S = C₂` in [Alt, Erdős and Krüger, Eq. (1.1)](https://arxiv.org/pdf/1804.07752#page=2).
+In the self-consistent Born approximation (SCBA),
+[`FiniteSCBASolution`](../../LeanCondensedMatter/Transport/Disorder/SCBA.lean) stores only
+`Gᴿ` with `(Gᴿ)⁻¹ = (E + iη)I − H₀ − C₂(Gᴿ)` at energy width `η > 0`.
+Set `Gᴬ = (Gᴿ)†` and `Σˢ = C₂(Gˢ)`. Compare [Ajanki, Erdős and Krüger,
+Eqs. (1.2)–(1.3)](https://arxiv.org/pdf/1604.08188#page=2) with `M = −Gᴿ` for centered disorder.
+
+Dissipativity is additional: `Im Gᴿ ≤ 0` iff `Im Σᴿ ≤ 0`. For `‖C₂‖ < η²`,
+`existsUnique_dissipative_scbaSolution_of_contracting` gives a unique **dissipative**
+solution by contraction. This sufficient condition is not a physical threshold.
 
 For centered disorder and `Im Gᴿ ≤ 0` or `Im Gᴬ ≥ 0` on the chosen side,
 `norm_averagedGreen_sub_green_le_of_centered` needs no contraction:
