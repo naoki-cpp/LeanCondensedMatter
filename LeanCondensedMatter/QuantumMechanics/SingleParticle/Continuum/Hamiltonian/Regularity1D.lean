@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Hamiltonian.Basic1D
+import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.NormNum
@@ -153,6 +154,10 @@ theorem continuumH2LaplacianPMap1D_eq_compOnNaturalDomain :
         distribution_laplacian_eq_lineDeriv_one_twice]
   apply LinearPMap.ext hdomain
   intro x hx hy
+  have h₁ : x ∈ continuumSobolevDomain1D 1 := continuumH2Domain1D_le_H1 hx
+  have h₂ := continuumH1Derivative1D_mem_H1_of_H2 ⟨x, hx⟩
+  rw [LinearPMap.compOnNaturalDomain_apply continuumH1Derivative1D
+    continuumH1Derivative1D hy h₁ h₂]
   rfl
 
 end

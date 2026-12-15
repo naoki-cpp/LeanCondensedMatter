@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D
 import Mathlib.Analysis.Distribution.Sobolev
-import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
+import Mathlib.LinearAlgebra.LinearPMap
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FunProp
@@ -100,7 +100,7 @@ private theorem continuumH1Derivative_memSobolev_zero
 
 /-- The first distributional derivative on the Sobolev domain of order one, with its unique
 `L²` representative. The derivative along the unit real direction is the spatial derivative. -/
-noncomputable def continuumH1Derivative1D :
+noncomputable abbrev continuumH1Derivative1D :
     ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D where
   domain := continuumSobolevDomain1D 1
   toFun :=
@@ -214,18 +214,16 @@ theorem distribution_laplacian_eq_lineDeriv_one_twice
       _ = _ := by rw [Complex.I_mul_I]; ring
   rw [← Complex.coe_smul (-((2 * Real.pi) ^ 2)), hc]
 
-/-- The Laplacian on the explicit `H²` domain is the natural-domain product of the
-first weak derivative, restricted using first-derivative regularity.
-The reverse domain inclusion is proved in the regularity layer. -/
-noncomputable def continuumH2LaplacianPMap1D :
+/-- The Laplacian is the iterated weak derivative on the explicit `H²` domain.
+The regularity layer proves that this domain is exactly the natural product domain.
+The reducible structure exposes the domain without unfolding the derivative construction. -/
+noncomputable abbrev continuumH2LaplacianPMap1D :
     ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D where
   domain := continuumH2Domain1D
-  toFun := (continuumH1Derivative1D.compOnNaturalDomain continuumH1Derivative1D).toFun.comp
-    (Submodule.inclusion (by
-      intro ψ hψ
-      exact (LinearPMap.mem_compOnNaturalDomain_domain_iff
-        continuumH1Derivative1D continuumH1Derivative1D ψ).mpr
-        ⟨continuumH2Domain1D_le_H1 hψ, continuumH1Derivative1D_mem_H1_of_H2 ⟨ψ, hψ⟩⟩))
+  toFun := continuumH1Derivative1D.toFun.comp
+    ((continuumH1Derivative1D.toFun.comp
+      (Submodule.inclusion continuumH2Domain1D_le_H1)).codRestrict
+        (continuumSobolevDomain1D 1) continuumH1Derivative1D_mem_H1_of_H2)
 
 @[simp]
 theorem continuumH2LaplacianPMap1D_domain :
