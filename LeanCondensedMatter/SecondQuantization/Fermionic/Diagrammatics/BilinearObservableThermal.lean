@@ -222,6 +222,52 @@ theorem externalInsertionVertexDysonCoefficient_mul_partition_eq_oneInsertionTra
     simp only [map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
       Function.comp_def, vertex, map_neg, Common.continuousInteractionPicture, mul_assoc]
 
+private theorem dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero
+    (ε : Mode → ℝ) (energy : Occupation Mode → ℝ)
+    (V : Module.End ℂ (OccupationFock Mode)) (kernel : Mode → Mode → ℂ)
+    (a b : ℝ) (n : ℕ) :
+    Common.dysonOneInsertionTraceCoeff energy V
+      (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 kernel)) a b n =
+      ∑ i : Mode, ∑ j : Mode, kernel i j *
+        Common.dysonOneInsertionTraceCoeff energy V
+          (Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j)) a b n := by
+  simp only [Common.dysonOneInsertionTraceCoeff, bilinearObservableInsertion,
+    externalFieldOperator_creation, externalFieldOperator_annihilation,
+    imaginaryTimeEvolve_create, imaginaryTimeEvolve_annihilate, Complex.ofReal_zero,
+    zero_mul, neg_zero, Complex.exp_zero, one_smul, map_sum, map_smul, Finset.mul_sum,
+    Finset.sum_mul, smul_mul_assoc, mul_smul_comm, smul_eq_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.sum_comm]
+
+/-- The kernel-weighted one-observable Dyson series, before vacuum
+normalization, has the actual one-insertion trace coefficients divided by
+the nonzero free partition function. -/
+theorem singleObservableVertexDysonSeries_mul_partition_eq_traceSeries
+    (ε : Mode → ℝ) (β μ τ : ℝ) (h0 : 0 ≤ τ) (hβ : τ ≤ β)
+    (g : Common.QuarticVertexLabel Mode → ℂ) (kernel : Mode → Mode → ℂ) :
+    PowerSeries.C (QuantumTheory.eigenbasisPartitionFunction
+        (fermionEnergy (fun k => ε k - μ)) β : ℂ) *
+      (∑ i : Mode, ∑ j : Mode, PowerSeries.C (kernel i j) *
+        externalInsertionVertexDysonSeries (E := 1) ε β μ g
+          (fun e => if e = 0 then .creation i else .annihilation j) (fun _ => τ)) =
+      PowerSeries.mk (Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
+        (Common.fieldInteractionOn Finset.univ create annihilate Common.quarticLocalLeg g)
+        (Common.finiteContinuousOperatorAlgEquiv (bilinearObservableInsertion ε 0 kernel))
+        (β - τ) τ) := by
+  ext n
+  simp only [PowerSeries.coeff_C_mul, map_sum, PowerSeries.coeff_mk,
+    externalInsertionVertexDysonSeries]
+  rw [dysonOneInsertionTraceCoeff_bilinearObservableInsertion_zero]
+  simp only [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [mul_left_comm, externalInsertionVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
+    ε β μ τ h0 hβ g i j n]
+
 private theorem constantCoeff_bilinearObservableDysonSeries
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.QuarticVertexLabel Mode → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) :
