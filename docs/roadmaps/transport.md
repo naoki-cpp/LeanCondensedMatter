@@ -45,7 +45,16 @@ splits an ordered component into symmetric and antisymmetric (Hall) parts.
 Unsigned `IsOnsagerReciprocal` makes the symmetric part even and the Hall part
 odd under control reversal. Neither tensor projection supplies physical normalization.
 
-[`KuboTimeReversalData`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/TimeReversal.lean)
+**Spatial symmetry.** At finite observation time, invariant dynamics and state,
+covariant operators and contact, and interval integrability give the
+[intertwiner](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/FiniteTime.lean)
+`ρ_out(g) χ = χ ρ_in(g)`. For [Gibbs charge transport](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/ConductivityNormalization.lean)
+use symmetries preserving the actual finite sample and hopping, not just the
+Bravais lattice. A quarter-turn then forces `σₓₓ = σᵧᵧ` and `σᵧₓ = −σₓᵧ`, not
+zero Hall response. For spin or orbital currents, derive the transformation
+of the axial polarization as well as the flow direction before applying this law.
+
+**Time reversal.** [`KuboTimeReversalData`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/TimeReversal.lean)
 uses bounded Hamiltonians, stationary trace-class densities, and an antiunitary
 transforming both families and each observable with its prescribed parity.
 No choice of paired eigenvectors or restriction on the antiunitary square is required.
@@ -66,10 +75,38 @@ distinguish two source conventions:
   The [two-site orbital example](../../LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean)
   realizes that parity product, not a transverse Hall coefficient.
 
-Open: realize single-particle spin-½ reversal (`Θ² = −I`), derive magnetic
-Peierls contact covariance and take the conductivity-family limit. To study
-anisotropic magnetoresistance, model the magnetization and invert the tensor:
-planar Hall resistivity is not the antisymmetric conductivity projection.
+**Open magnetic benchmark.** Derive the charge currents and Peierls contacts
+of a finite magnetic Hamiltonian and prove that reversing the control reverses
+a **nonzero** Hall component. One route is `eventually_hallComponent_ne_zero`:
+for `(ω,η) ≠ (0,0)`, a nonzero equal-time current commutator expectation
+suffices for short positive observation times, not DC. A spin-½ realization
+must implement `Θ² = −I` on the one-particle space. Planar Hall resistivity
+instead requires a magnetization model and tensor inversion.
+
+## Orbital currents and local balance
+
+With the source fixed, a local balance determines the flux on test-function
+differentials, not a unique current density. A localizer may commute with an
+internal moment but not with continuum angular momentum.
+
+- **Internal orbitals.** In the [two-site model](../../LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean),
+  hopping conserves the total internal moment, so the outgoing bond flux
+  is the conventional current.
+  The crystal field can still exert a local torque. The [fermionic channel](../../LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean)
+  pairs that fixed flux with a charge source. Prove a spectral or symmetry
+  identity for its retarded response using site localizers that commute with
+  the internal moment. A field-dependent flux also needs its own contact.
+- **Continuum angular momentum.** For [`L_z = X P_y − Y P_x`](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/OrbitalAngularMomentum.lean)
+  and a multiplication localizer `M = N(df)` commuting with both positions on a common
+  invariant domain, `[M,L_z] = X[M,P_y] − Y[M,P_x]`. Given a velocity
+  representation of localizer evolution and `P_j = −iℏ ∂_j`, insert the
+  multiplication rule `[M,P_j] = iℏ (∂_j M)` into the [flux correction](../../LeanCondensedMatter/Math/Analysis/ConservationLaw/SymmetricLocalizationAlgebra.lean)
+  `[v,[M,L_z]]/4`. Prove when this vanishes on all exact differentials:
+  `[M,L_z] ≠ 0` alone does not rule out the conventional representative.
+
+For [spin pumping](../architecture/linear-response.md#continuum-exchange-driven-spin-current-response),
+derive the interface flux from regional balance with boundary conditions;
+a local exchange torque is not itself the transferred current.
 
 ## Proved disorder chain
 
@@ -140,16 +177,34 @@ The [2D measure](../../LeanCondensedMatter/Transport/Analysis/ContinuumMeasure.l
 The crossed real-space blocks already contain the momentum measures; their
 conductivity prefactor restores only the two current scales and `ℏ/(2π)`.
 
+## Clean TKNN target
+
+For a clean 2D band insulator, derive the quantized Hall conductivity
+from the occupied subspace without choosing a global eigenbasis.
+
+The [periodic Bloch model](../../LeanCondensedMatter/Transport/Topology.lean)
+takes a smooth occupied projector `P` as input. In finite dimension
+`QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic`
+gives reciprocal periodicity of `Ω = i Tr(P [∂ₓP, ∂ᵧP])`.
+`QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne`
+uses local eigenvector derivative identities.
+
+For a smooth, strictly periodic finite-band Hamiltonian with the Fermi
+level in a gap, construct `P` by spectral calculus. Two proofs are then needed:
+
+1. For fixed oriented axes and a reciprocal fundamental cell `F`, prove that
+   `C = −∫_F Ω d²k / (2π)` is cell-independent and integer-valued, for example
+   by winding of the transition determinant. The sign follows
+   [Monaco et al., Eq. (2.2)](https://arxiv.org/pdf/1612.09552#page=7).
+2. Derive `(σₓᵧ − σᵧₓ)/2 = (e²/h) C` from the zero-temperature Kubo response
+   with measured index first. For wave vector `k`, use `vᵢ = ∂ᵢH/ℏ`,
+   `d²k/(2π)²` and `h = 2πℏ`.
+
+Check that swapping the axes flips both signs on a lattice model with
+`C ≠ 0` on the Brillouin torus. An isolated continuum Dirac cone is not such a model.
+
 ## Proved model-specific checkpoints
 
-- **Periodic projector topology** ([source](../../LeanCondensedMatter/Transport/Topology.lean)).
-  For a smooth reciprocal-lattice-periodic orthogonal projector in finite dimension,
-  `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_periodic`
-  gives `Ω(k + G; u, v) = Ω(k; u, v)`.
-  `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne`
-  identifies `i Tr(P [∂ᵤP, ∂ᵥP])` with eigenvector curvature given a local
-  rank-one representation and both derivative identities. No global gauge,
-  construction from a gap or Chern-number integrality follows.
 - **Massive Dirac Berry curvature**
   ([symmetries](../../LeanCondensedMatter/Models/MassiveDirac/Model/Basic.lean),
   [eigenbasis bridge](../../LeanCondensedMatter/Models/MassiveDirac/Model/Berry/Bridge.lean)).
@@ -234,18 +289,27 @@ unscaled conductivity grows as `1/W`.
 ## Open targets
 
 - **R047 — disorder approximation:** extend [SCBA](impurity-vertex-correction.md) and dressed-ladder
-  control beyond contraction and match microscopic continuum disorder.
+  control beyond contraction. Bound the error of continuum matching under
+  stated impurity density and potential scaling.
 - **R048 — diffuson:** construct the limiting Green/vertex family and derive
-  the finite-momentum and frequency dependence and diffusion coefficient.
-- **R052 — kinetic bridge:** derive the shell equation, transport lifetime and
-  Born-RTA current from microscopic dynamics or Kubo vertices.
+  the charge pole `(D|q|² − iω)⁻¹` with its residue, continuity law and order
+  of small-momentum and low-frequency limits.
+- **R052 — kinetic bridge:** the [finite Born bound](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
+  for `‖Vω‖ ≤ M`, `ℏ, η > 0` limits each diagonal collision error to
+  `4 M² ‖X−A‖/(ℏ² η)` when replacing `X` by its energy-basis diagonal `A`.
+  Control coherences on kinetic time scales and account for principal-value terms.
+  Derive the driven shell equation and match the scaled longitudinal Kubo
+  conductivity to the same scaling of the Born-RTA result. In an isotropic
+  metal, test `σ = e² ν_F D` with the shell density of states and the
+  diffusion coefficient `D` from the charge mode.
 - **R031 — conductivity identification:** justify the static representation for
   a specified physical response, controlling dressed-trace residuals, same-side,
   sea and contact terms and normalization.
-- **R032 — limits:** define the trace per unit volume and justify the order of
-  thermodynamic, frequency, switching, broadening and weak-disorder limits.
-  Compare the scaled microscopic longitudinal coefficient with R052.
-- Match the regulated crossed diagrams to the reference integrals, separate
-  skew scattering and side jump microscopically, and address weak localization.
-  Treat unbounded observables, unbounded Hamiltonians and gauge equivalence
-  separately.
+- **R032 — limits:** identify the [covariant trace per unit volume](../references.md#analytic-foundations-and-roadmap-boundaries)
+  with a spatial average under explicit ergodicity and integrability assumptions.
+  Justify the order of volume, frequency, switching, broadening and weak-disorder
+  limits. Gauge equivalence requires transporting the Hamiltonian, position
+  and current domains, not just the formal operators.
+- Match the regulated crossed diagrams to the reference integrals and separate
+  skew scattering from side jump. For weak localization, construct the
+  time-reversed scattering channel (Cooperon) separately.

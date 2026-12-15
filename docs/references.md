@@ -248,6 +248,29 @@ Annotated reference list. One entry per source: full citation, what it is used f
     Degeneracies, global gauge patching, and the project's totalized definitions require separate
     hypotheses.
 
+### Spin Hall scattering and boundaries
+
+- **H.-A. Engel, B. I. Halperin and E. I. Rashba.** [Theory of Spin Hall Conductivity in n-Doped GaAs](https://doi.org/10.1103/PhysRevLett.95.166605). *Phys. Rev. Lett.* **95**, 166605 (2005).
+  - [Eqs. (8) and (10)](https://arxiv.org/pdf/cond-mat/0505535#page=3) distinguish
+    skew scattering from a transverse displacement at charged impurities.
+    Their bulk semiconductor coefficients do not fix a finite Rashba response.
+
+- **A. Khaetskii.** [Intrinsic spin current for an arbitrary Hamiltonian and scattering potential](https://doi.org/10.1103/PhysRevB.73.115323). *Phys. Rev. B* **73**, 115323 (2006).
+  - [Eqs. (24), (25) and (30)](https://arxiv.org/pdf/cond-mat/0510815#page=5)
+    compare short-range and smooth disorder in the ballistic generalized
+    Rashba model. The cubic response depends on the potential range;
+    the linear case retains cancellation.
+
+- **S. Y. Liu and X. L. Lei.** [Spin Hall effect in infinitely large and finite-size diffusive Rashba two-dimensional electron systems: A helicity-basis nonequilibrium Green's function approach](https://doi.org/10.1103/PhysRevB.73.205327). *Phys. Rev. B* **73**, 205327 (2006).
+  - [Sec. III.B](https://arxiv.org/pdf/cond-mat/0605687#page=7) compares a
+    discrete momentum sum with bulk cancellation in a diffusive model.
+    This is not an open-boundary spin-density calculation.
+
+- **E. B. Sonin.** [Edge spin accumulation: Spin Hall effect without bulk spin current](https://doi.org/10.1103/PhysRevB.81.113304). *Phys. Rev. B* **81**, 113304 (2010).
+  - [Eqs. (15)–(17)](https://arxiv.org/pdf/0909.3156#page=3) use a
+    Boltzmann distribution and interfering incident and reflected waves.
+    Edge polarization in this model does not establish bulk spin flow.
+
 ### Spin Hall conversion and validation boundaries
 
 - **Y. K. Kato, R. C. Myers, A. C. Gossard, and D. D. Awschalom.** “Observation

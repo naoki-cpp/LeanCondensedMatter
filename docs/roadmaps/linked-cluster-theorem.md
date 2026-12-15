@@ -144,6 +144,27 @@ internal pair, keeping other parallel pairs. For a preconnected finite-leg pairi
 unmarked arities, [`PairingOn.preconnected_withoutPair_iff_marked_connected`](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean)
 reduces this test to reachability among marked vertices.
 
+### Formal source targets
+
+These two problems use the normalized formal moments above. Neither requires
+convergence in the interaction strength or a path integral.
+
+- **Elementary fields.** In the exterior algebra on finitely many ordered
+  sources over `ℂ[[λ]]`, let `M` and `C` have the subset moments and cumulants
+  as coefficients of increasing monomials, with `M(∅) = 1`, `C(∅) = 0` and odd
+  coefficients zero. Prove `M = exp C` and `C = log M`; the expansions terminate
+  because `C` and `M − 1` are nilpotent. Products with repeated sources vanish.
+  For disjoint supports match the shuffle sign to the partition sign. Check
+  `C₁₂ = M₁₂` and `C₁₂₃₄ = M₁₂₃₄ − M₁₂ M₃₄ + M₁₃ M₂₄ − M₁₄ M₂₃`.
+- **Composite observables.** Let `ρ` group external slots into contiguous blocks
+  of even size, one time per block. Keep slot order at ties. For commuting sources
+  coupled to these products, prove that the ordinary joint cumulant keeps
+  exactly the signed elementary partitions `π` for which `π ∨ ρ = ⊤`: joining
+  the slots of each observable connects all blocks. Even parity removes a
+  block-exchange sign, not operator ordering. Recover the two-bilinear formula:
+  exclude only the partition separating the bilinears. In the free case both
+  cross pairings retain their fermionic signs.
+
 ## Higher-point diagram-selection boundary
 
 For `2E > 0` fields, [`vacuumFreeExternalComponentPolynomial_coeff_one`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/DysonSeries.lean)
