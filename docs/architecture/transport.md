@@ -274,7 +274,12 @@ covariance from a hopping-preserving configuration symmetry. For a planar rotati
 with nonzero sine, `ConductivityTensor.planarRotationInvariant_iff_isPlanarIsotropic`
 identifies that constraint with equal longitudinal and opposite off-diagonal
 components. This covers three-, four- and sixfold rotations. A half-turn alone
-imposes no constraint, and no proper rotation excludes Hall response.
+imposes no constraint, and no proper rotation excludes Hall response. For two
+polar slots in the same planar frame, the Hall part is an alternating form and
+congruence scales its single coefficient by the determinant. A hopping-preserving
+unitary reflection therefore forces it to vanish at finite observation time,
+including the mixed contact. This is not a rule for different representations
+or for antiunitary symmetries.
 
 ## Static response and regularization boundary
 

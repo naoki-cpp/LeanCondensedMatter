@@ -3,6 +3,7 @@ import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.GeometricCurrent
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
+import Mathlib.LinearAlgebra.Determinant
 
 set_option linter.style.header false
 
@@ -76,6 +77,23 @@ theorem boundedChargeResponseData_eq_properCurrent
   exact congrArg₂ (fun J C : Common.FiniteHilbertFock (Occupation Site) →L[ℂ] Common.FiniteHilbertFock (Occupation Site) =>
     ResponseChannel.mk J (boundedDirectionalCurrent geometry (hbar : ℂ) (q : ℂ) K source) C) (hJ K) hC
 
+/-- The normalized finite-time Gibbs charge conductivity in the coordinates
+of the direction families. The Peierls contact is the actual mixed variation
+for this hopping and geometry. Physical electric-field conversion requires
+nonzero driving frequency or switching rate. -/
+noncomputable def finiteTimeGeometricConductivity
+    {I : Type*} (volume : PositiveVolume)
+    (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
+    (geometry : Site → E) (direction : I → E →ₗ[ℝ] ℝ)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (q β ω η T : ℝ) :
+    ConductivityTensor I :=
+  finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
+    (fun i => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction i))
+    (fun j => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction j))
+    (fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j))
+    volume system.hbar ω η T
+    (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional
+
 /-- A finite affine site symmetry preserving the hopping amplitudes constrains
 the physically normalized Gibbs Kubo conductivity, including the mixed Peierls
 contact. The real matrix R describes pullback on the chosen directional
@@ -95,12 +113,7 @@ theorem finiteTimeGeometricConductivity_linearMixing
     (hK : ∀ x y, K.amplitude (p x) (p y) = K.amplitude x y)
     (R : I → I → ℝ)
     (hDirection : ∀ i, (direction i).comp L = ∑ k, R i k • direction k) :
-    let σ := finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
-      (fun i => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction i))
-      (fun j => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction j))
-      (fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j))
-      volume system.hbar ω η T
-      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional
+    let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T
     ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
       σ.component i j := by
   classical
@@ -172,12 +185,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
     let geometry : X.Site → V := Subtype.val
     let direction := b.toBasis.coord
     let R : Matrix I I ℝ := fun i k => direction i ((g : V ≃ₗᵢ[ℝ] V) (b k))
-    let σ := finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
-      (fun i => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction i))
-      (fun j => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction j))
-      (fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j))
-      volume system.hbar ω η T
-      (QuantumTheory.gibbsState system.hamiltonian β).toNormalizedFunctional
+    let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T
     ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
       σ.component i j := by
   classical
@@ -208,6 +216,40 @@ theorem finiteTimeCrystalConductivity_pointGroup
   exact finiteTimeGeometricConductivity_linearMixing volume system geometry direction
     K q β ω η T hT hHamiltonian p L (e 0) hposition hK R hDirection
 
+/-- An orientation-reversing symmetry of the actual planar sample that
+preserves its complex hopping amplitudes forces the antisymmetric part of
+the physically normalized finite-time Gibbs charge conductivity to vanish.
+This is a unitary spatial mirror, not a mirror composed with time reversal.
+Only the Hall projection is forced to zero in an arbitrary orthonormal frame;
+a symmetric off-diagonal component can survive. The Kubo response retains
+the mixed Peierls contact. -/
+theorem finiteTimeCrystalConductivity_hallComponent_eq_zero_of_reflection
+    {V Species : Type*}
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    (X : LeanCondensedMatter.Crystal.AtomicConfiguration V Species)
+    [LinearOrder X.Site] [Fintype X.Site]
+    (g : X.pointGroup (V := V)) (b : OrthonormalBasis (Fin 2) ℝ V)
+    (volume : PositiveVolume)
+    (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation X.Site)))
+    (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
+    (hReflection : LinearMap.det (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = -1)
+    (hLift : ∃ s : X.symmetryGroup,
+      X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
+      ∀ x y : X.Site, K.amplitude (s • x) (s • y) = K.amplitude x y) :
+    let geometry : X.Site → V := Subtype.val
+    let direction := b.toBasis.coord
+    let R : Matrix (Fin 2) (Fin 2) ℝ := fun i k => direction i ((g : V ≃ₗᵢ[ℝ] V) (b k))
+    let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T
+    ∀ i j, σ.hallComponent i j = 0 := by
+  intro geometry direction R σ
+  have hdet : R.det = -1 := by
+    change (LinearMap.toMatrix b.toBasis b.toBasis
+      (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap).det = -1
+    rw [LinearMap.det_toMatrix, hReflection]
+  exact σ.hallComponent_eq_zero_of_planar_congruence R
+    (by rw [hdet]; norm_num)
+    (finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T hT hHamiltonian hLift)
 
 end
 end Transport
