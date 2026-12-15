@@ -77,7 +77,6 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
     if (!searchRequest) {
       searchRequest = fetchData(base + "declaration-search.json", { cache: "no-cache" })
         .then(async (response) => {
-          if (response.status === 404) return null;
           if (!response.ok) throw new Error("failed to load declaration search: " + response.status);
           const index = await response.json();
           return decodeSearchIndex(index);
@@ -91,10 +90,9 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
 
   async function overview() {
     const response = await fetchData(base + "module-summary.json", { cache: "no-cache" });
-    if (response.status === 404) return null;
     if (!response.ok) throw new Error("failed to load module summary: " + response.status);
     const data = await response.json();
-    if (data.version !== 1 || !Array.isArray(data.groups) ||
+    if (!data || data.version !== 1 || !Array.isArray(data.groups) ||
         !data.groups.every((group) => group && typeof group.module === "string" &&
           Array.isArray(group.counts) && group.counts.every((row) =>
             row && typeof row.kind === "string" && typeof row.generated === "boolean" &&
@@ -102,13 +100,15 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
               Number.isSafeInteger(row[key]) && row[key] >= 0)))) {
       throw new Error("invalid module summary");
     }
-    if (data.directoryPath !== undefined &&
-        (typeof data.directoryPath !== "string" ||
-          !/^declaration-directories\/[a-f0-9]{64}\.json$/u.test(data.directoryPath))) {
+    if (typeof data.directoryPath !== "string" ||
+        !/^declaration-directories\/[a-f0-9]{64}\.json$/u.test(data.directoryPath)) {
       throw new Error("invalid declaration directory path");
     }
-    return data.groups.map((group) => data.directoryPath
-      ? { ...group, directoryPath: data.directoryPath } : group);
+    if (!data.groups.length || !data.groups.every((group) =>
+        typeof group.path === "string" && /^declaration-regions\/[a-f0-9]{64}\.json$/u.test(group.path))) {
+      throw new Error("invalid declaration region paths");
+    }
+    return data.groups.map((group) => ({ ...group, directoryPath: data.directoryPath }));
   }
 
   async function directory(path) {
@@ -116,7 +116,6 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   }
 
   async function region(group) {
-    if (!group?.path) return null;
     const index = await loadShard(group.path, "declaration-regions");
     if (index.version !== 1 || index.region !== group.module ||
         !Array.isArray(index.names) || !index.names.every((name) => typeof name === "string") ||
@@ -158,29 +157,25 @@ export function createCatalogData(fetchData = (...args) => fetch(...args), base 
   }
 
   async function load() {
-    let response = await fetchData(base + "declaration-index-v3.json", { cache: "no-cache" });
-    if (response.status === 404) {
-      // The currently published snapshot is v1 until the next successful data publication.
-      response = await fetchData(base + "declaration-index.json", { cache: "no-cache" });
-    }
+    const response = await fetchData(base + "declaration-index-v3.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("failed to load declaration index: " + response.status);
     const index = await response.json();
-    if (![1, 3].includes(index.version) || !Array.isArray(index.declarations) ||
+    if (!index || index.version !== 3 || !Array.isArray(index.declarations) ||
         !index.modules || typeof index.modules !== "object" || Array.isArray(index.modules)) {
       throw new Error("unsupported declaration index");
     }
-    if (index.version === 3 && (!index.statementModules ||
-        typeof index.statementModules !== "object" || Array.isArray(index.statementModules))) {
+    if (!index.statementModules ||
+        typeof index.statementModules !== "object" || Array.isArray(index.statementModules)) {
       throw new Error("invalid declaration statement index");
     }
-    const declarations = index.version === 3 ? decodeCompactIndex(index) : index.declarations;
-    if (index.version === 3 && declarations.some((entry) =>
+    const declarations = decodeCompactIndex(index);
+    if (declarations.some((entry) =>
         !Object.hasOwn(index.statementModules, entry.module) ||
         !/^declaration-statements\/[a-f0-9]{64}\.json$/u.test(index.statementModules[entry.module]))) {
       throw new Error("missing declaration statement module");
     }
     modules = index.modules;
-    statementModules = index.version === 3 ? index.statementModules : {};
+    statementModules = index.statementModules;
     return declarations;
   }
 

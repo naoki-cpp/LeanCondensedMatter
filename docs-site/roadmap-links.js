@@ -56,7 +56,7 @@ const catalogs = new WeakMap();
 let globalReferences;
 export async function appendRoadmapLinks(container, name, catalog, scoped = false) {
   if (scoped) {
-    globalReferences ??= Promise.all([loadRoadmap(), catalogData.search().then((entries) => entries ?? catalogData.load())])
+    globalReferences ??= Promise.all([loadRoadmap(), catalogData.search()])
       .then(([data, entries]) => resolveReferences(entries, data.references).byDeclaration)
       .catch(() => { globalReferences = undefined; return new Map(); });
   } else if (!catalogs.has(catalog)) {

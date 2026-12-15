@@ -6,60 +6,27 @@ import { declarationAllowed } from "../declaration-model.js";
 
 const base = "https://example.invalid/";
 const path = "declaration-details/" + "a".repeat(64) + ".json";
-const a = { name: "A", module: "M" };
-const b = { name: "B", module: "M" };
-const c = { name: "C", module: "N" };
 const structure = { version: 1, binders: [] };
-const index = { version: 1, modules: { M: path }, declarations: [a, b, c] };
 const response = (value, status = 200) => ({
   status, ok: status === 200, json: async () => value,
 });
 
-test("loads only the index initially and shares one module request", async () => {
-  const calls = [];
-  const data = createCatalogData(async (url) => {
-    calls.push(url);
-    if (url.endsWith("declaration-index-v3.json")) return response(null, 404);
-    return response(url.endsWith("declaration-index.json") ? index : { A: structure });
-  }, base);
-  assert.deepEqual(await data.load(), [a, b, c]);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index.json"]);
-  assert.equal(data.hasDeferredStatement(c), false);
-  assert.equal(await data.statement(c), null);
-  assert.deepEqual(await Promise.all([data.statement(a), data.statement(b)]), [structure, null]);
-  assert.deepEqual(await data.statement(a), structure);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index.json", base + path]);
-});
-
-test("failed shard requests are not permanently cached", async () => {
-  let attempts = 0;
-  const data = createCatalogData(async (url) => {
-    if (url.endsWith("declaration-index-v3.json")) return response(null, 404);
-    if (url.endsWith("declaration-index.json")) return response(index);
-    return ++attempts === 1 ? response(null, 404) : response({ A: structure });
-  }, base);
-  await data.load();
-  await assert.rejects(data.statement(a), /404/);
-  assert.deepEqual(await data.statement(a), structure);
-  assert.equal(attempts, 2);
-});
-
-test("reports missing catalog if neither current nor published rollout snapshot exists", async () => {
+test("missing full index does not request a legacy format", async () => {
   const calls = [];
   const data = createCatalogData(async (url) => {
     calls.push(url);
     return response(null, 404);
   }, base);
   await assert.rejects(data.load(), /failed to load declaration index: 404/);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index.json"]);
+  assert.deepEqual(calls, [base + "declaration-index-v3.json"]);
 });
 
 test("rejects unsupported index schemas and invalid shard paths", async () => {
-  const invalid = createCatalogData(async () => response({ ...index, version: 99 }), base);
+  const invalid = createCatalogData(async () => response({ ...split, version: 1 }), base);
   await assert.rejects(invalid.load(), /unsupported/);
-  const unsafe = createCatalogData(async () => response({ ...index, modules: { M: "../x" } }), base);
-  await unsafe.load();
-  await assert.rejects(unsafe.statement(a), /invalid declaration detail path/);
+  const unsafe = createCatalogData(async () => response({ ...split, modules: { M: "../x" } }), base);
+  const [entry] = await unsafe.load();
+  await assert.rejects(unsafe.statement(entry), /invalid declaration detail path/);
 });
 
 test("decodes compact references, reconstructs reverse edges and preserves audit status", async () => {
@@ -93,16 +60,6 @@ test("decodes compact references, reconstructs reverse edges and preserves audit
   assert.equal(third.axioms, undefined);
   assert.deepEqual(calls, [base + "declaration-index-v3.json"]);
   assert.deepEqual(await data.statement(first), structure);
-});
-
-test("falls back to v1 during independent data and site publication", async () => {
-  const calls = [];
-  const data = createCatalogData(async (url) => {
-    calls.push(url);
-    return url.endsWith("declaration-index.json") ? response(index) : response(null, 404);
-  }, base);
-  assert.deepEqual(await data.load(), [a, b, c]);
-  assert.deepEqual(calls, [base + "declaration-index-v3.json", base + "declaration-index.json"]);
 });
 
 test("rejects out-of-range compact references", async () => {
@@ -166,24 +123,25 @@ test("v3 original statement failures can be retried", async () => {
 
 test("root overview requests no declaration index", async () => {
   const calls = [];
-  const groups = [{ module: "LeanCondensedMatter.Math", counts: [
+  const directoryPath = "declaration-directories/" + "d".repeat(64) + ".json";
+  const groups = [{ module: "LeanCondensedMatter.Math", path: "declaration-regions/" + "c".repeat(64) + ".json", counts: [
     { kind: "theorem", generated: false, total: 10, proved: 9, missingAxiomData: 1 },
   ] }];
   const data = createCatalogData(async (url) => {
     calls.push(url);
-    return response({ version: 1, groups });
+    return response({ version: 1, directoryPath, groups });
   }, base);
-  assert.deepEqual(await data.overview(), groups);
+  assert.deepEqual(await data.overview(), groups.map((group) => ({ ...group, directoryPath })));
   assert.deepEqual(calls, [base + "module-summary.json"]);
 });
 
-test("missing overview falls back without implicitly fetching declarations", async () => {
+test("missing overview rejects without implicitly fetching declarations", async () => {
   const calls = [];
   const data = createCatalogData(async (url) => {
     calls.push(url);
     return response(null, 404);
   }, base);
-  assert.equal(await data.overview(), null);
+  await assert.rejects(data.overview(), /failed to load module summary: 404/);
   assert.deepEqual(calls, [base + "module-summary.json"]);
 });
 
@@ -212,13 +170,13 @@ test("search loads only its own index and shares concurrent requests", async () 
   assert.deepEqual(calls, [base + "declaration-search.json"]);
 });
 
-test("search 404 signals rollout fallback without loading graph data", async () => {
+test("search 404 rejects without loading graph data", async () => {
   const calls = [];
   const data = createCatalogData(async (url) => {
     calls.push(url);
     return response(null, 404);
   }, base);
-  assert.equal(await data.search(), null);
+  await assert.rejects(data.search(), /failed to load declaration search: 404/);
   assert.deepEqual(calls, [base + "declaration-search.json"]);
 });
 
@@ -289,7 +247,7 @@ test("graph directory is pinned by the overview and contains no graph edges", as
   const data = createCatalogData(async (url) => {
     calls.push(url);
     return url.endsWith("module-summary.json")
-      ? response({ version: 1, directoryPath, groups: [{ module: "M", counts: [] }] })
+      ? response({ version: 1, directoryPath, groups: [{ module: "M", path: "declaration-regions/" + "c".repeat(64) + ".json", counts: [] }] })
       : response({ version: 1, moduleNames: ["M"], entries: [["A", 0, "theorem", false]] });
   }, base);
   const [group] = await data.overview();
@@ -297,4 +255,29 @@ test("graph directory is pinned by the overview and contains no graph edges", as
   assert.deepEqual(await data.directory(group.directoryPath),
     [{ name: "A", module: "M", kind: "theorem", generated: false }]);
   assert.deepEqual(calls, [base + "module-summary.json", base + directoryPath]);
+});
+
+test("structured shard failures are not permanently cached", async () => {
+  let attempts = 0;
+  const data = createCatalogData(async (url) => {
+    if (url.endsWith("declaration-index-v3.json")) return response(split);
+    return ++attempts === 1 ? response(null, 404) : response({ A: structure });
+  }, base);
+  const [entry] = await data.load();
+  await assert.rejects(data.statement(entry), /404/);
+  assert.deepEqual(await data.statement(entry), structure);
+  assert.equal(attempts, 2);
+});
+
+test("summary requires region and directory paths instead of falling back", async () => {
+  const group = { module: "M", counts: [] };
+  const directoryPath = "declaration-directories/" + "d".repeat(64) + ".json";
+  const missingDirectory = createCatalogData(async () => response({
+    version: 1, groups: [group],
+  }), base);
+  await assert.rejects(missingDirectory.overview(), /invalid declaration directory path/);
+  const missingRegion = createCatalogData(async () => response({
+    version: 1, directoryPath, groups: [group],
+  }), base);
+  await assert.rejects(missingRegion.overview(), /invalid declaration region paths/);
 });

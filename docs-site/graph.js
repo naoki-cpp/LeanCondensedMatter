@@ -91,6 +91,7 @@ const ui = {
 const composition = createExplorerComposition(ui);
 let moduleOverview = null;
 let moduleSummary = null;
+let moduleSummaryError;
 const regionRequests = new Map();
 const regionRows = new Map();
 let graphDirectory;
@@ -763,16 +764,11 @@ function loadRegionRows(group) {
   return regionRows.get(group.path);
 }
 
-function graphDirectoryPath() {
-  return moduleSummary?.length && moduleSummary.every((group) => group.path)
-    ? moduleSummary[0].directoryPath : null;
-}
-
 function ensureGraphDirectory() {
   if (moduleOverview) return Promise.resolve();
-  if (!graphDirectoryPath()) return ensureDeclarations();
+  if (!moduleSummary) return Promise.reject(moduleSummaryError);
   if (!directoryRequest) {
-    directoryRequest = catalogData.directory(graphDirectoryPath()).then((entries) => {
+    directoryRequest = catalogData.directory(moduleSummary[0].directoryPath).then((entries) => {
       graphDirectory = new Map(entries.map((entry) => [entry.name, entry]));
       populateControls(entries);
     }).catch((error) => { directoryRequest = undefined; throw error; });
@@ -838,6 +834,7 @@ function renderOverviewContent(focusSelection, forceFull = false) {
   }
   composition.renderOverview({
     async render() {
+      if (!moduleSummary) throw moduleSummaryError;
       if (showSummary) {
         return () => renderModuleSummary(moduleSummary, {
           kind: state.kind, generated: state.generated,
@@ -867,7 +864,10 @@ function renderOverviewContent(focusSelection, forceFull = false) {
       console.error(error);
       const retry = element("button", "focus-button", "Retry loading declaration map");
       retry.type = "button";
-      retry.addEventListener("click", () => renderOverviewContent(focusSelection, true));
+      retry.addEventListener("click", () => {
+        if (!moduleSummary) location.reload();
+        else renderOverviewContent(focusSelection, true);
+      });
       composition.replaceOverview(element("p", "error-message", error instanceof Error ? error.message : String(error)), retry);
     },
   });
@@ -982,8 +982,6 @@ async function renderSearchResults() {
     state.searchIndex = -1;
     try {
       const searchEntries = await catalogData.search();
-      // The site can be published before the new data snapshot.
-      if (searchEntries === null) await ensureDeclarations();
       if (revision !== searchRevision || state.graphKind === "modules" ||
           ui.search.value.trim() !== query) return;
       if (!moduleOverview) entries = searchEntries.filter((entry) =>
@@ -1079,6 +1077,7 @@ async function restoreLocation() {
   }
   if (needsDeclarations && !moduleOverview) {
     try {
+      if (!moduleSummary) throw moduleSummaryError;
       if (location.hash) await ensureGraphDirectory();
       else await ensureDeclarations();
     } catch (error) {
@@ -1333,7 +1332,11 @@ async function loadModuleImports() {
 
 async function main() {
   const [summary] = await Promise.all([
-    catalogData.overview().catch((error) => { console.error(error); return null; }),
+    catalogData.overview().catch((error) => {
+      moduleSummaryError = error;
+      console.error(error);
+      return null;
+    }),
     loadModuleImports(),
   ]);
   moduleSummary = summary;
@@ -1345,5 +1348,9 @@ main().catch((error) => {
   console.error(error);
   ui.graphStatus.textContent = "Failed to load declaration graph.";
   const message = element("p", "error-message", error instanceof Error ? error.message : String(error));
-  ui.detail.replaceChildren(message);
+  composition.show("overview");
+  const retry = element("button", "focus-button", "Reload Explorer");
+  retry.type = "button";
+  retry.addEventListener("click", () => location.reload());
+  composition.replaceOverview(message, retry);
 });
