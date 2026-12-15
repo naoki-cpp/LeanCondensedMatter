@@ -196,7 +196,10 @@ measured current and the mixed contact, respectively.
 -/
 
 /-- Uniform-direction Peierls Hamiltonian, obtained by diagonal conjugation
-before the bounded one-body realization. The source is an exact coordinate difference. -/
+before the bounded one-body realization. Its source is an exact coordinate
+difference, so the edge phases multiply to one around any closed path. For
+real physical parameters the diagonal conjugation is unitary. This is not a
+ring flux with nontrivial holonomy (Berkolaiko, arXiv:1110.5373, Eqs. (6)–(7)). -/
 noncomputable def boundedDirectionalPeierlsHamiltonian
     (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (A : ℂ) :
@@ -211,9 +214,8 @@ theorem boundedDirectionalPeierlsHamiltonian_zero
     (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ)
     (ℏ q : ℂ) (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     boundedDirectionalPeierlsHamiltonian geometry direction ℏ q K 0 =
-      boundedHoppingHamiltonian K := by
-  simp only [boundedDirectionalPeierlsHamiltonian, LinearMap.peierlsDiagonalHamiltonian_zero,
-    boundedHoppingHamiltonian]
+      boundedOneBodyOperator K := by
+  simp only [boundedDirectionalPeierlsHamiltonian, LinearMap.peierlsDiagonalHamiltonian_zero]
 
 /-- Source-dependent current measured in one direction while the uniform Peierls
 source couples along another direction. -/

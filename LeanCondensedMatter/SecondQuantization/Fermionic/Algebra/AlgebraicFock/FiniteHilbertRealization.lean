@@ -447,6 +447,13 @@ abbrev boundedOneBodyOperator :
         Common.FiniteHilbertFock (Occupation Site)) :=
   AlgebraicFock.finiteHilbertDgamma Finsupp.basisSingleOne
 
+/-- A Hermitian one-particle matrix lifts to a self-adjoint finite-Fock operator. -/
+theorem isSelfAdjoint_boundedOneBodyOperator
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (hK : K.HasHermitianAmplitudes) :
+    IsSelfAdjoint (boundedOneBodyOperator K) := by
+  rw [isSelfAdjoint_iff]
+  exact AlgebraicFock.star_finiteHilbertOperator_dGamma_of_matrix _ _ _ hK
+
 /-! ## Matrix units and adjoints -/
 
 /-- On singleton occupations the bounded lift acts as the original matrix unit. -/

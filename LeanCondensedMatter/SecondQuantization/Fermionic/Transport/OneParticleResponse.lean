@@ -1,4 +1,4 @@
-import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
 
@@ -18,7 +18,6 @@ No diagonalization or thermodynamic limit is assumed.
 namespace SecondQuantization.Fermionic.Transport
 
 open QuantumTheory QuantumTheory.LinearResponse
-open _root_.SecondQuantization.Fermionic.Lattice
 open _root_.SecondQuantization.Fermionic.AlgebraicFock (finiteSecondQuantization
   finiteSecondQuantization_ofAlgebraic finiteSecondQuantization_lie
   finiteSecondQuantization_apply_oneParticle inner_finiteSecondQuantization_oneParticle
@@ -33,10 +32,10 @@ variable {Site : Type*} [LinearOrder Site] [Fintype Site]
 /-- Free dynamics of a self-adjoint finite hopping Hamiltonian in Fock space. -/
 noncomputable def finiteHoppingFreeSystem
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (hK : IsSelfAdjoint (boundedHoppingHamiltonian K))
+    (hK : IsSelfAdjoint (boundedOneBodyOperator K))
     (hbar : ℝ) (hhbar : 0 < hbar) :
     BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)) where
-  hamiltonian := ⟨boundedHoppingHamiltonian K, hK⟩
+  hamiltonian := ⟨boundedOneBodyOperator K, hK⟩
   hbar := hbar
   hbar_pos := hhbar
 
@@ -44,14 +43,14 @@ noncomputable def finiteHoppingFreeSystem
 Self-adjointness follows by restricting the Fock Hamiltonian to degree one. -/
 noncomputable def finiteHoppingOneParticleFreeSystem
     (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ))
-    (hK : IsSelfAdjoint (boundedHoppingHamiltonian K))
+    (hK : IsSelfAdjoint (boundedOneBodyOperator K))
     (hbar : ℝ) (hhbar : 0 < hbar) :
     BoundedFreeSystem (EuclideanSpace ℂ Site) where
   hamiltonian := ⟨Common.finiteHilbertOperatorAlgEquiv K, by
     let A := Common.finiteHilbertOperatorAlgEquiv K
     change IsSelfAdjoint A
     have hA : IsSelfAdjoint (finiteSecondQuantization A) := by
-      rw [show finiteSecondQuantization A = boundedHoppingHamiltonian K from
+      rw [show finiteSecondQuantization A = boundedOneBodyOperator K from
         finiteSecondQuantization_ofAlgebraic K]
       exact hK
     apply ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr

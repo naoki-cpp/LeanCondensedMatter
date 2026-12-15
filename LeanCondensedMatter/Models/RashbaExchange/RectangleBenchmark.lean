@@ -45,7 +45,7 @@ def hopping : (SpinfulMode Site →₀ ℂ) →ₗ[ℂ] (SpinfulMode Site →₀
   realSpaceRashbaHopping geometry (rectangularRashbaBonds params 1 1)
     (fun _ => 4) (fun _ => 1 / 2)
 
-theorem hopping_isSelfAdjoint : IsSelfAdjoint (boundedHoppingHamiltonian hopping) :=
+theorem hopping_isSelfAdjoint : IsSelfAdjoint (boundedOneBodyOperator hopping) :=
   realSpaceRashbaHamiltonian_isSelfAdjoint geometry (rectangularRashbaBonds params 1 1)
     (fun _ => 4) (fun _ => 1 / 2)
 
