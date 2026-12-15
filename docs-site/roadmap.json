@@ -1316,8 +1316,8 @@
           "scope": "Finite-time point-group constraints for hopping-preserving samples and signed exchange under antiunitary reversal, with covariant contacts"
         },
         {
-          "status": "idea",
-          "scope": "Prove a nonzero reversal-odd Hall response in a magnetic triangle at short observation times"
+          "status": "proved",
+          "scope": "Nonzero reversal-odd Hall response of a coherent magnetic triangle for short positive observation times"
         }
       ],
       "details": {
