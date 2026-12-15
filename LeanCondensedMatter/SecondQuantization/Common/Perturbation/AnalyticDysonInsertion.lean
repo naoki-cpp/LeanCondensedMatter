@@ -230,6 +230,43 @@ def analyticConnectedTwoInsertionTrace (energy : Config → ℝ)
     (ContinuousLinearMap.finiteDimensionalOperatorTrace
       (NormedSpace.exp ((-(β - τ')) • H) * B * NormedSpace.exp ((-τ') • H)) * Z⁻¹)
 
+/-- The finite connected thermal trace is analytic at zero coupling for
+ordered imaginary times. The free partition function is nonzero. -/
+theorem analyticAt_analyticConnectedTwoInsertionTrace [Nonempty Config]
+    (energy : Config → ℝ)
+    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (A B : FiniteContinuousOperator Config) {β τ τ' : ℝ}
+    (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β) :
+    AnalyticAt ℂ (analyticConnectedTwoInsertionTrace energy V A B β τ τ') 0 := by
+  let F := analyticDysonPartitionFunction energy β V
+  let H (lam : ℂ) := continuousInteractingHamiltonian energy V lam
+  let FA (lam : ℂ) := ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (NormedSpace.exp ((-(β - τ)) • H lam) * A * NormedSpace.exp ((-τ) • H lam))
+  let FB (lam : ℂ) := ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (NormedSpace.exp ((-(β - τ')) • H lam) * B * NormedSpace.exp ((-τ') • H lam))
+  let FAB (lam : ℂ) := ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (NormedSpace.exp ((-(β - τ)) • H lam) * A *
+      (NormedSpace.exp ((-(τ - τ')) • H lam) * B) * NormedSpace.exp ((-τ') • H lam))
+  have hF := hasFPowerSeriesAt_analyticDysonPartitionFunction energy
+    (h0.trans (horder.trans hβ)) V
+  have hA := hasFPowerSeriesAt_dysonOneInsertionTrace energy V A
+    (sub_nonneg.mpr hβ) (h0.trans horder)
+  have hB := hasFPowerSeriesAt_dysonOneInsertionTrace energy V B
+    (sub_nonneg.mpr (horder.trans hβ)) h0
+  have hAB := hasFPowerSeriesAt_dysonTwoInsertionTrace energy V A B
+    (sub_nonneg.mpr hβ) (sub_nonneg.mpr horder) h0
+  have hF0 : F 0 ≠ 0 := by
+    change analyticDysonPartitionFunction energy β V 0 ≠ 0
+    rw [analyticDysonPartitionFunction_zero, ← constantCoeff_dysonTraceSeries energy β V]
+    exact constantCoeff_dysonTraceSeries_ne_zero energy β V
+  have hf : AnalyticAt ℂ F 0 := hF.analyticAt
+  have ha : AnalyticAt ℂ FA 0 := hA.analyticAt
+  have hb : AnalyticAt ℂ FB 0 := hB.analyticAt
+  have hab : AnalyticAt ℂ FAB 0 := hAB.analyticAt
+  have hi := hf.inv hF0
+  change AnalyticAt ℂ (FAB * F⁻¹ - (FA * F⁻¹) * (FB * F⁻¹)) 0
+  exact (hab.mul hi).sub ((ha.mul hi).mul (hb.mul hi))
+
 /-- The Taylor series of the connected thermal trace is the formal
 quotient and connected subtraction of the insertion trace coefficients.
 Nonempty finite configurations guarantee a nonzero partition function
