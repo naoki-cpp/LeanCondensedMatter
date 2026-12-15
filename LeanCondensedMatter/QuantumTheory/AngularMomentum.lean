@@ -256,13 +256,21 @@ theorem cartesianOrbitalQuadrupole_eq_angularMomentum (i j : Fin 3) :
       (crossProduct (Pi.single v 1) (Pi.single b 1)) a) = _
     simp only [cross_cross_eq_smul_sub_smul', dotProduct_single_one,
       Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  have hδ (u v a b : Fin 3) :
+      (Pi.single u (1 : ℂ) : Fin 3 → ℂ) b *
+        (Pi.single v (1 : ℂ) : Fin 3 → ℂ) a =
+      (if a = v ∧ b = u then 1 else 0) := by
+    by_cases ha : a = v <;> by_cases hb : b = u <;>
+      simp [ha, hb]
   ext a b
   simp only [cartesianOrbitalQuadrupole, cartesianQuadrupoleDirection,
     Complex.ofReal_one, mul_one, Matrix.smul_apply, smul_eq_mul,
     Matrix.sub_apply, Matrix.add_apply, hprod, Matrix.one_apply,
-    ← mul_assoc, Complex.I_mul_I, neg_one_mul]
-  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-    norm_num [Pi.single_apply]
+    ← mul_assoc, Complex.I_mul_I, neg_one_mul, hδ]
+  have hji : j = i ↔ i = j := eq_comm
+  by_cases hij : i = j <;> by_cases hab : a = b <;>
+    simp [hji, hij, hab]
+  all_goals ring
 
 /-- Entrywise real/imaginary decomposition of a traceless skew-Hermitian
 Cartesian generator into the rotation and quadrupole sectors. This
