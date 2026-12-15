@@ -65,7 +65,8 @@ theorem regularizedTracedBastinEnergyIntegral_eq_realIntegral
     regularizedTracedBastinEnergyIntegral hamiltonian J K η a b (fun E => (occupation E : ℂ)) =
       ((∫ E in a..b, occupation E * Complex.selfAdjointEquiv
         ⟨regularizedBastinTraceIntegrand hamiltonian J K E η, by
-          change IsSelfAdjoint (regularizedBastinTraceIntegrand hamiltonian J K E η)
+          change star (regularizedBastinTraceIntegrand hamiltonian J K E η) =
+            regularizedBastinTraceIntegrand hamiltonian J K E η
           simpa only [hJ.star_eq, hK.star_eq] using
             star_regularizedBastinTraceIntegrand hamiltonian hH J K E η⟩) : ℂ) := by
   unfold regularizedTracedBastinEnergyIntegral
