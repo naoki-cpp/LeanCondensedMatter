@@ -1,6 +1,9 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal
 import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
+import LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann
+import LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization
 import Mathlib.Order.Filter.AtTopBot.Finset
 
 set_option linter.style.header false
@@ -8,9 +11,9 @@ set_option linter.style.header false
 /-!
 # Finite-mode truncation of the completed grand-canonical free-fermion Gibbs state
 
-This module owns finite-mode truncations of the completed free-Gibbs state together with their
-partition-function, probability, and expectation-functional norm convergence to the full
-`Common.grandCanonicalGibbsDensityOperator` at explicit chemical potential `μ`.
+Occupations outside the cutoff have zero weight. Normalize on the retained modes,
+not by the full partition function. The vacuum survives even an empty cutoff;
+only convergence to the full state requires Gibbs summability (Dereziński, §11, (95)–(96)).
 -/
 
 namespace SecondQuantization
@@ -33,24 +36,17 @@ noncomputable def completedFreeModeTruncatedWeight (ε : Mode → ℝ) (β μ : 
 private theorem completedFreeModeTruncatedWeight_nonneg (ε : Mode → ℝ) (β μ : ℝ)
     (S : Finset Mode) (n : Occupation Mode) :
     0 ≤ completedFreeModeTruncatedWeight ε β μ S n := by
-  by_cases h : n ⊆ S
-  · simp [completedFreeModeTruncatedWeight, h,
-      eigenbasisBoltzmannWeight_nonneg]
-  · simp [completedFreeModeTruncatedWeight, h]
+  unfold completedFreeModeTruncatedWeight
+  split
+  · exact eigenbasisBoltzmannWeight_nonneg _ _ _
+  · exact le_rfl
 
 private theorem completedFreeModeTruncatedWeight_norm_summable (ε : Mode → ℝ) (β μ : ℝ)
     (S : Finset Mode) :
     Summable fun n : Occupation Mode => ‖completedFreeModeTruncatedWeight ε β μ S n‖ := by
   apply summable_of_ne_finset_zero (s := S.powerset)
   intro n hn
-  have hnot : ¬ n ⊆ S := by
-    simpa using hn
-  simp [completedFreeModeTruncatedWeight, hnot]
-
-private theorem completedFreeModeTruncatedWeight_summable (ε : Mode → ℝ) (β μ : ℝ)
-    (S : Finset Mode) :
-    Summable (completedFreeModeTruncatedWeight ε β μ S) :=
-  Summable.of_norm (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
+  rw [completedFreeModeTruncatedWeight, ite_eq_right (mt Finset.mem_powerset.mpr hn), norm_zero]
 
 /-- Partition function of the Gibbs state restricted to the finite mode set `S`. -/
 noncomputable def completedFreeModeTruncatedPartitionFunction (ε : Mode → ℝ) (β μ : ℝ)
@@ -62,14 +58,10 @@ all truncations. -/
 theorem completedFreeModeTruncatedPartitionFunction_pos (ε : Mode → ℝ) (β μ : ℝ)
     (S : Finset Mode) :
     0 < completedFreeModeTruncatedPartitionFunction ε β μ S := by
-  rw [completedFreeModeTruncatedPartitionFunction]
-  exact (completedFreeModeTruncatedWeight_summable ε β μ S).tsum_pos
-    (completedFreeModeTruncatedWeight_nonneg ε β μ S) vacuum
-    (by
-      have hvac : (vacuum : Occupation Mode) ⊆ S := by
-        simpa [vacuum] using (Finset.empty_subset S)
-      simpa [completedFreeModeTruncatedWeight, hvac] using
-        eigenbasisBoltzmannWeight_pos (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β (vacuum : Occupation Mode))
+  refine (Summable.of_norm (completedFreeModeTruncatedWeight_norm_summable ε β μ S)).tsum_pos
+    (completedFreeModeTruncatedWeight_nonneg ε β μ S) vacuum ?_
+  rw [completedFreeModeTruncatedWeight, vacuum, ite_eq_left (Finset.empty_subset S)]
+  exact eigenbasisBoltzmannWeight_pos _ _ _
 
 /-- For each fixed occupation configuration, the finite-mode truncated Boltzmann weight is
 eventually exactly the full pure-point Boltzmann weight. -/
@@ -103,8 +95,7 @@ theorem tendsto_completedFreeModeTruncatedPartitionFunction
 /-- Normalized Gibbs probability in the finite-mode truncated state. -/
 noncomputable def completedFreeModeTruncatedGibbsProbability (ε : Mode → ℝ) (β μ : ℝ)
     (S : Finset Mode) (n : Occupation Mode) : ℝ :=
-  (completedFreeModeTruncatedPartitionFunction ε β μ S)⁻¹ *
-    completedFreeModeTruncatedWeight ε β μ S n
+  Real.normalizedWeight (completedFreeModeTruncatedWeight ε β μ S) n
 
 /-- Finite-mode truncated free Gibbs density operator, embedded in the full completed Fock space.
 Its existence is unconditional: the truncated weight is supported on the finite powerset of `S`. -/
@@ -115,24 +106,19 @@ noncomputable def completedFreeModeTruncatedGibbsDensityOperator
     (completedFreeModeTruncatedWeight ε β μ S)
     (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
     (completedFreeModeTruncatedWeight_nonneg ε β μ S)
-    (by simpa [completedFreeModeTruncatedPartitionFunction] using
-      completedFreeModeTruncatedPartitionFunction_pos ε β μ S)
+    (completedFreeModeTruncatedPartitionFunction_pos ε β μ S)
 
 /-- The truncated density operator is diagonal with the normalized truncated Gibbs probability. -/
 theorem completedFreeModeTruncatedGibbsDensityOperator_apply_basis
     (ε : Mode → ℝ) (β μ : ℝ) (S : Finset Mode) (n : Occupation Mode) :
     (completedFreeModeTruncatedGibbsDensityOperator ε β μ S).op (completedBasisState n) =
       (completedFreeModeTruncatedGibbsProbability ε β μ S n : ℂ) • completedBasisState n := by
-  have hZ : 0 < ∑' m : Occupation Mode, completedFreeModeTruncatedWeight ε β μ S m := by
-    simpa [completedFreeModeTruncatedPartitionFunction] using
-      completedFreeModeTruncatedPartitionFunction_pos ε β μ S
-  simpa [completedFreeModeTruncatedGibbsDensityOperator,
-    completedFreeModeTruncatedGibbsProbability, completedFreeModeTruncatedPartitionFunction,
-    Real.normalizedWeight] using
-    diagonalDensityOperator_apply_basis completedOccupationHilbertBasis
-      (completedFreeModeTruncatedWeight ε β μ S)
-      (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
-      (completedFreeModeTruncatedWeight_nonneg ε β μ S) hZ n
+  rw [← completedOccupationHilbertBasis_apply]
+  exact diagonalDensityOperator_apply_basis completedOccupationHilbertBasis
+    (completedFreeModeTruncatedWeight ε β μ S)
+    (completedFreeModeTruncatedWeight_norm_summable ε β μ S)
+    (completedFreeModeTruncatedWeight_nonneg ε β μ S)
+    (completedFreeModeTruncatedPartitionFunction_pos ε β μ S) n
 
 /-- For every fixed occupation configuration, the normalized truncated Gibbs probability converges
 to the full pure-point Gibbs probability. -/
@@ -143,11 +129,8 @@ theorem tendsto_completedFreeModeTruncatedGibbsProbability
     Tendsto (fun S : Finset Mode => completedFreeModeTruncatedGibbsProbability ε β μ S n)
       atTop (𝓝 (eigenbasisGibbsProbability (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β n)) := by
   have hZ := tendsto_completedFreeModeTruncatedPartitionFunction ε β μ hsum
-  have hZne : eigenbasisPartitionFunction (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β ≠ 0 :=
-    ne_of_gt (eigenbasisPartitionFunction_pos (Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ) β hsum)
-  have hw := tendsto_completedFreeModeTruncatedWeight ε β μ n
-  simpa [completedFreeModeTruncatedGibbsProbability, eigenbasisGibbsProbability] using
-    (hZ.inv₀ hZne).mul hw
+  exact (hZ.inv₀ (eigenbasisPartitionFunction_pos _ _ hsum).ne').mul
+    (tendsto_completedFreeModeTruncatedWeight ε β μ n)
 
 /-- Finite-mode Gibbs expectations converge in dual norm, uniformly over the entire operator
 unit ball. The ambient Fock space stays fixed; this is not a thermodynamic limit. -/
