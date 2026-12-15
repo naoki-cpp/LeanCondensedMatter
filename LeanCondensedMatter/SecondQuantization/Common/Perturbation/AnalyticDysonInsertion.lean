@@ -2,6 +2,8 @@ import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonP
 import LeanCondensedMatter.Math.Analysis.Dyson.OrderedSimplex
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import Mathlib.Data.List.FinRange
+import Mathlib.Topology.Algebra.Monoid
 
 set_option linter.style.header false
 
@@ -286,46 +288,6 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
     one_mul]
   rw [show -β + d = -(β - d) by ring, show -d + c = -(d - c) by ring]
 
-private theorem continuous_prod_interactionPicture_list (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    {n : ℕ} (l : List (Fin n)) :
-    Continuous (fun σ : Fin n → ℝ =>
-      (l.map (fun i => -continuousInteractionPicture energy V (σ i))).prod) := by
-  induction l with
-  | nil => simpa using (continuous_const : Continuous (fun _ : Fin n → ℝ => (1 : FiniteContinuousOperator Config)))
-  | cons i l ih =>
-      simpa only [List.map_cons, List.prod_cons] using
-        ((continuous_continuousInteractionPicture energy V).comp
-          (continuous_apply i)).neg.mul ih
-
-private theorem continuous_prod_interactionPicture_take_drop (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (n k m : ℕ) :
-    Continuous (fun σ : Fin n → ℝ =>
-      ((((List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))).drop k).take m).prod)) ∧
-    Continuous (fun σ : Fin n → ℝ =>
-      (((List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))).drop k).prod)) := by
-  let l := List.ofFn (fun i : Fin n => i)
-  have hmap (σ : Fin n → ℝ) :
-      List.ofFn (fun i => -continuousInteractionPicture energy V (σ i)) =
-        l.map (fun i => -continuousInteractionPicture energy V (σ i)) := by
-    simp [l, List.map_ofFn]
-  have htake (l : List (Fin n)) (g : Fin n → FiniteContinuousOperator Config) (m : ℕ) :
-      (l.map g).take m = (l.take m).map g := by
-    induction l generalizing m with
-    | nil => simp
-    | cons i l ih => cases m <;> simp [ih]
-  have hdrop (l : List (Fin n)) (g : Fin n → FiniteContinuousOperator Config) (k : ℕ) :
-      (l.map g).drop k = (l.drop k).map g := by
-    induction l generalizing k with
-    | nil => simp
-    | cons i l ih => cases k <;> simp [ih]
-  constructor
-  · simp only [hmap, hdrop, htake]
-    exact continuous_prod_interactionPicture_list energy V ((l.drop k).take m)
-  · simp only [hmap, hdrop]
-    exact continuous_prod_interactionPicture_list energy V (l.drop k)
-
 /-- A measurable locally bounded integrand agreeing with the ordered
 two-insertion product on the strict time chamber has the full thermal
 trace coefficient. Its branch is selected by the two cumulative cut
@@ -356,13 +318,17 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
           (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
             (xs.drop (k + m)).prod)))
   have hbranch (k m : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k m) := by
-    have h1 := (continuous_prod_interactionPicture_take_drop energy V n 0 k).1
-    have h2 := (continuous_prod_interactionPicture_take_drop energy V n k m).1
-    have h3 := (continuous_prod_interactionPicture_take_drop energy V n (k + m) 0).2
-    simp only [List.drop_zero] at h1
+    let g (i : Fin n) (σ : Fin n → ℝ) := -continuousInteractionPicture energy V (σ i)
+    have hprod (l : List (Fin n)) : Continuous (fun σ => (l.map (fun i => g i σ)).prod) := by
+      refine continuous_list_prod (f := g) l fun i _ => ?_
+      exact ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
     apply intervalIntegral.Continuous.measurableLocallyBounded
+    unfold branch
+    simp only [List.ofFn_eq_map, ← List.map_drop, ← List.map_take]
+    let l := List.finRange n
     exact ContinuousLinearMap.finiteDimensionalOperatorTrace.continuous.comp
-      (continuous_const.mul ((h1.mul continuous_const).mul ((h2.mul continuous_const).mul h3)))
+      (continuous_const.mul (((hprod (l.take k)).mul continuous_const).mul
+        (((hprod ((l.drop k).take m)).mul continuous_const).mul (hprod (l.drop (k + m))))))
   rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f hf
     branch (fun k m _ => hbranch k m) h]
   calc

@@ -75,7 +75,7 @@ theorem sum_range_sum_range_sub_eq_sum_range_sum_range_total
         (fun k => ∑ m ∈ Finset.range (n + 1 - k + 1), f k m) (n + 1),
         Finset.sum_range_succ'
           (fun s => ∑ k ∈ Finset.range (s + 1), f k (s - k)) (n + 1)]
-      simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, Finset.sum_range_one, Nat.zero_sub]
+      simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, Nat.zero_add, Finset.sum_range_one, Nat.zero_sub]
       rw [ih (fun k m => f (k + 1) m)]
       have hrow (s : ℕ) :
           (∑ k ∈ Finset.range (s + 1 + 1), f k (s + 1 - k)) =
