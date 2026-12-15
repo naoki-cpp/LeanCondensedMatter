@@ -1,5 +1,4 @@
-import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.QuantumTheory.DensityOperator.Finite
+import LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary
 
@@ -15,7 +14,7 @@ no same-label pairing of energy eigenvectors. The induced action on
 observables can be involutive even if the antiunitary on state vectors
 has square minus the identity.
 
-The ordinary finite trace gives the equilibrium expectation. These data
+The trace-class pairing gives the equilibrium expectation. These data
 impose no observation-time or DC limit. The Kubo results distinguish
 finite-time conductivity with an independent contact from infinite-time
 displacement response at positive switching rate.
@@ -28,7 +27,7 @@ open ContinuousLinearMap
 
 noncomputable section
 
-/-- Finite-dimensional data for microscopic time reversal.
+/-- Microscopic time reversal for bounded dynamics on a Hilbert space.
 
 The operator action is constructed from an actual Hilbert-space
 antiunitary. Its multiplicativity, conjugate-linearity, exponential
@@ -41,7 +40,7 @@ of observables as well as directions. Contact data are only needed for the
 response theorems that actually use independently supplied contacts. -/
 structure KuboTimeReversalData (M d H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [CompleteSpace H] [FiniteDimensional ℂ H] where
+    [CompleteSpace H] where
   /-- Reversal of the time-reversal-odd control parameters. -/
   reverse : M → M
   /-- Bounded Hamiltonian and free evolution at each control parameter. -/
@@ -72,21 +71,18 @@ namespace KuboTimeReversalData
 
 variable {M d H : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-variable [CompleteSpace H] [FiniteDimensional ℂ H]
+variable [CompleteSpace H]
 variable (data : KuboTimeReversalData M d H)
 
 /-- Microscopic density covariance and the conjugate-linearity of the
-finite trace imply the transformation law for arbitrary expectations. -/
+trace-class pairing imply the transformation law for arbitrary expectations. -/
 theorem expectation_reverse (m : M) (A : H →L[ℂ] H) :
     (data.density (data.reverse m)).expectation (data.timeReversal.conjugateOperator A) =
       star ((data.density m).expectation A) := by
-  rw [(data.density (data.reverse m)).expectation_eq_linearMap_trace,
-    (data.density m).expectation_eq_linearMap_trace]
-  change finiteDimensionalOperatorTrace
-      ((data.density (data.reverse m)).op * data.timeReversal.conjugateOperator A) =
-    star (finiteDimensionalOperatorTrace ((data.density m).op * A))
-  rw [← data.density_reverse m, ← data.timeReversal.conjugateOperator_mul]
-  exact data.timeReversal.conjugateOperator_trace _
+  exact data.timeReversal.conjugateOperator_trace
+    ((data.density m).isTraceClass.comp_right A)
+    ((data.density (data.reverse m)).isTraceClass.comp_right _)
+    (by rw [data.timeReversal.conjugateOperator_mul, data.density_reverse])
 
 end KuboTimeReversalData
 

@@ -38,7 +38,7 @@ reversal, and the Hall projection is odd. These are algebraic consequences, not 
 derivation of microscopic reciprocity.
 
 The `Transport.Reciprocity.Data` module defines
-`KuboTimeReversalData` on a finite-dimensional Hilbert space. It uses a
+`KuboTimeReversalData` on a complex Hilbert space with bounded Hamiltonians. It uses a
 positive normalized density operator commuting with the Hamiltonian, a
 Hilbert-space antiunitary inducing conjugation on bounded operators,
 and the transformation laws of the Hamiltonian, density, independently selected
@@ -79,14 +79,12 @@ current chosen independently of its force. Model-specific identifications are
 still required. The two-site theorem `orbitalChargeForceResponse_eq_neg_reverse`
 tests the same parity product, not a transverse Hall coefficient.
 
-The `OperatorAlgebra.Conjugation.Antiunitary` module constructs the bounded-operator action `A ↦ Θ A Θ⁻¹` directly from
-a Mathlib conjugate-linear isometric equivalence and proves the algebraic,
-and finite-dimensional exponential transformation laws without imposing a
-constraint on the square of the state-space antiunitary.
-The `OperatorAlgebra.Conjugation.Antiunitary` module
-proves finite-dimensional trace conjugation. `KuboTimeReversalData` now uses
-these derived laws directly, retaining only the model-dependent operator
-covariance and equilibrium assumptions.
+The `OperatorAlgebra.Conjugation.Antiunitary` module constructs the action
+`A ↦ Θ A Θ⁻¹` from a conjugate-linear isometric equivalence. It preserves
+multiplication and exponentiation. Trace conjugation uses the two absolutely
+summable diagonal series in antiunitarily related Hilbert bases. Here the
+density operators on both sides are trace class, hence so are their products
+with bounded observables. No trace per volume or limit of finite systems is involved.
 
 The next targets are to instantiate the induced operator action in a
 spin-half model with time reversal squared equal to minus identity,
