@@ -1,6 +1,8 @@
 import LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara
+import LeanCondensedMatter.QuantumTheory.Gibbs.HeatOperator
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime
 
 set_option linter.style.header false
 
@@ -89,6 +91,42 @@ theorem analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
   have hcompose : gibbsOp H β * gibbsOp H (-τ) = gibbsOp H (β - τ) := by
     rw [gibbsOp_mul, sub_eq_add_neg]
   simp only [← mul_assoc, hcompose]
+
+/-- At positive bosonic Matsubara index the Fourier transform of the
+interacting connected trace plus the explicit channel contact is the
+fixed-rate channel response. The supplied eigenbasis and Gibbs weights
+must describe the same interacting Hamiltonian. No zero-mode or
+real-frequency boundary limit is inferred. -/
+theorem integral_analyticConnectedTwoInsertionTrace_eq_channelResponse
+    [Nonempty Config] {ι : Type*} [Fintype ι] [Nonempty ι]
+    (energy : Config → ℝ) (V A B : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
+    (β : ℝ) (hβ : 0 < β) (n : ℤ) (hn : 0 < n) (lam : ℂ)
+    (system : BoundedFreeSystem (FiniteHilbertFock Config))
+    (hH : system.hamiltonian.1 = finiteHilbertOperatorAlgEquiv
+      (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V))
+    (data : EnergyEigenbasisLehmannData system ι)
+    (hp : ∀ m, data.probability m = eigenbasisGibbsProbability data.energy β m)
+    (channel : ResponseChannel (FiniteHilbertFock Config))
+    (hA : channel.measured = finiteHilbertOperatorAlgEquiv A)
+    (hB : channel.source = finiteHilbertOperatorAlgEquiv B) :
+    let ν := 2 * Real.pi * (n : ℝ) / β
+    (∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      analyticConnectedTwoInsertionTrace energy V (finiteContinuousOperatorAlgEquiv A)
+        (finiteContinuousOperatorAlgEquiv B) β τ 0 lam) +
+      eigenbasisNormalizedFunctional system data channel.observableVariation =
+      channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
+        (eigenbasisNormalizedFunctional system data) 0 (ν / system.hbar) := by
+  dsimp only
+  simp_rw [analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
+    energy V A B β _ lam system.hamiltonian hH]
+  rw [gibbsState_eq_eigenbasisGibbsDensityOperator system.hamiltonian β
+    data.basis data.energy (eigenbasisGibbsSummable_of_finite data.energy β)
+    data.hamiltonian_apply_basis]
+  rw [← hA, ← hB,
+    integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
+      system data channel.measured channel.source β hβ n hn hp,
+    ResponseChannel.infiniteTimeAdiabaticResponse,
+    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility]
 
 end
 
