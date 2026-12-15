@@ -14,7 +14,8 @@ The causal kernel vanishes for negative lag. The transform at `η = 0` is the un
 Fourier integral, while `η > 0` supplies exponential damping at positive lag.
 The integral is totalized; `AdiabaticIntegrable` requires both positive rate and integrability.
 No equality between evaluation at zero rate and the limit `η → 0⁺` is assumed.
-Real cosine and sine source profiles are the quadratures of the same complex phase.
+The real cosine and sine drives are the real and imaginary parts at lag `T - s`.
+Mathlib's `Complex.exp_re` and `Complex.exp_im` give their damped trigonometric forms.
 
 See Tokmakoff, *Time-Dependent Quantum Mechanics and Spectroscopy*, §14.1,
 for the one-sided transform and Allen, arXiv:cond-mat/0407777, Eq. (5), for its damping.
@@ -45,29 +46,13 @@ theorem adiabaticFrequencyPhase_zero_frequency (η τ : ℝ) :
       Complex.exp (-(η : ℂ) * (τ : ℂ)) := by
   simp [adiabaticFrequencyPhase]
 
-/-!
-### Real harmonic quadratures of the adiabatic phase
-
-At observation time `T`, the complex phase separates into real cosine and sine source
-profiles. These representation-independent definitions also fix their observation-time values.
--/
-
-/-- Real cosine quadrature of the normalized adiabatic harmonic source. -/
+/-- Cosine quadrature of the normalized drive at source time `s` and observation time `T`. -/
 def adiabaticCosineSource (ω η T s : ℝ) : ℝ :=
-  Real.exp (-η * (T - s)) * Real.cos (ω * (T - s))
+  (adiabaticFrequencyPhase ω η (T - s)).re
 
-/-- Real sine quadrature of the normalized adiabatic harmonic source. -/
+/-- Sine quadrature of the same drive. The lag `T - s` fixes its relative sign. -/
 def adiabaticSineSource (ω η T s : ℝ) : ℝ :=
-  Real.exp (-η * (T - s)) * Real.sin (ω * (T - s))
-
-/-- The canonical complex adiabatic phase is the complexification of its two real quadratures. -/
-theorem adiabaticFrequencyPhase_eq_cosine_add_I_sine
-    (ω η T s : ℝ) :
-    adiabaticFrequencyPhase ω η (T - s) =
-      (adiabaticCosineSource ω η T s : ℂ) +
-        Complex.I * (adiabaticSineSource ω η T s : ℂ) := by
-  apply Complex.ext <;> simp [adiabaticFrequencyPhase, Complex.exp_re, Complex.exp_im,
-    adiabaticCosineSource, adiabaticSineSource, -Complex.ofReal_mul, -Complex.ofReal_sub]
+  (adiabaticFrequencyPhase ω η (T - s)).im
 
 @[simp]
 theorem adiabaticCosineSource_at_observation (ω η T : ℝ) :

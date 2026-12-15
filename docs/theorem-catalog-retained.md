@@ -803,7 +803,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.ConservationLaw.sum_bondTransport_eq_neg_influx` — Fixes the outgoing sign relative to current influx using only a resolution of the identity.
 - `QuantumTheory.LinearResponse.adiabaticCosineSource_at_observation` — The cosine quadrature is normalized to unit drive at the observation time.
 - `QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_zero_frequency` — The zero-frequency transform identifies the damped causal integral without assuming a limit as the switching rate vanishes.
-- `QuantumTheory.LinearResponse.adiabaticFrequencyPhase_eq_cosine_add_I_sine` — The complex phase determines both real source quadratures with their relative sign and delayed time argument.
 - `QuantumTheory.LinearResponse.adiabaticFrequencyPhase_zero_frequency` — The zero-frequency phase normalizes to pure exponential damping, not a zero-rate phase.
 - `QuantumTheory.LinearResponse.adiabaticFrequencyPhase_zero_time` — At zero lag the phase is one independently of damping, fixing the initial term in the derivative transform.
 - `QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg` — Negative lag annihilates the entire switched integrand for all frequencies and rates by causality.
