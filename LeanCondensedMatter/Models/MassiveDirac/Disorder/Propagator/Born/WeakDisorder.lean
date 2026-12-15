@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Damping
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.RadialKernel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -21,10 +21,9 @@ with `s = +1` for retarded and `s = -1` for advanced. The opposite signs of the 
 damping channels are retained explicitly; this is not replaced by a single phenomenological
 broadening.
 
-The shared radial denominator pair and its real retarded-advanced product live upstream in
-`Disorder.Born.RadialKernel`. This module only realizes the Cartesian propagator coefficients and
-records the self-energy-prefactor and Cartesian-to-radial denominator bridges. No radial
-integration, ladder resummation, Ward claim, or conductivity theorem occurs here.
+In the units of Ado et al., arXiv:1504.03658, Eq. (8), `γ = πα/2`.
+Squaring the shifted parameters here retains the real correction `−γ²(ε²−m²)`
+omitted in that leading-order denominator. This is not a second-order self-energy.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -71,16 +70,6 @@ def continuumBornPauliGreenPauliCoefficient
       (((v * px : ℝ) : ℂ))
       (((v * py : ℝ) : ℂ))
       (continuumBornEffectiveMass side v m disorderStrength hbar)
-
-/-- The damping scale is exactly the physical-momentum prefactor already extracted from the Born
-self-energy. -/
-theorem continuumBornDampingScale_eq_selfEnergyPrefactor
-    (v disorderStrength hbar : ℝ) (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
-    continuumBornDampingScale v disorderStrength hbar =
-      (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
-        (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) := by
-  rw [continuumBornDampingPrefactor_eq disorderStrength hbar v hhbar hvelocity]
-  rfl
 
 /-- Closed side-indexed form of the Born-dressed denominator used by the radial retarded-advanced
 rung. Its real part is even in the spectral side, while its imaginary part changes sign. -/

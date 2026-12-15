@@ -37,8 +37,9 @@ theorem continuumBornUpperBandSingleParticleScatteringRate_eq
         v m fermiEnergy disorderStrength hbar =
       disorderStrength / (2 * hbar ^ 3 * v ^ 2) *
         (fermiEnergy + m ^ 2 / fermiEnergy) := by
-  unfold continuumBornUpperBandSingleParticleScatteringRate
-    continuumBornUpperBandDampingEnergy scatteringRateOfDamping
+  unfold continuumBornUpperBandSingleParticleScatteringRate scatteringRateOfDamping
+  rw [continuumBornUpperBandDampingEnergy_eq]
+  unfold continuumBornDampingScale
   simp only [div_eq_mul_inv, mul_inv]
   ring
 

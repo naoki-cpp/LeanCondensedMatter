@@ -10,7 +10,7 @@ set_option linter.style.header false
 This module owns the weak-Born retarded/advanced denominator parametrization and its
 real nonnegative product. The disorder-independent complex radial denominator,
 retarded/advanced product, and polar-Jacobian kernel live in
-`Propagator.RadialDenominator`, which this module imports.
+`Propagator.Basic`, which this module imports.
 
 No self-energy, disorder/measure prefactor, radial integral, ladder conclusion, or conductivity
 statement lives here.
@@ -49,7 +49,7 @@ def continuumBornRADenominatorCenter
       (probeEnergy ^ 2 - m ^ 2) -
     v ^ 2 * p ^ 2
 
-/-- Signed width parameter multiplying `i` in the weak-Born retarded denominator. -/
+/-- Imaginary part of the quadratic retarded denominator, in units of energy squared. -/
 def continuumBornRADenominatorWidth
     (v m probeEnergy disorderStrength hbar : ℝ) : ℝ :=
   2 * continuumBornDampingScale v disorderStrength hbar *
