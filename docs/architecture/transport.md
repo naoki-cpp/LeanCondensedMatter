@@ -48,7 +48,7 @@ Transport/
 ├── KuboSymmetry/  unitary spatial covariance of finite-time conductivity
 ├── Resolvent/     signed spectral regulator, physical spectral sides, self-energy algebra
 ├── Spectral/      response-neutral adapters from supplied spectral data to resolvent algebra
-├── Analysis/      occupations, 2D continuum measure, polar Fourier, relaxation time
+├── Analysis/      continuum measure, radial DOS, polar Fourier, Born rates, relaxation time
 ├── KuboBastin/    Lehmann-to-resolvent response algebra and finite spectral sums
 ├── Streda/        static response kernels, traces, integration, permutation decomposition
 └── Disorder/      exact finite disorder, Green operators, Born, SCBA, ladder algebra
@@ -381,6 +381,10 @@ charge-vertex consistency and a homogeneous charge-insertion norm divergence alo
 SCBA families; see the [conservation bridge](../roadmaps/impurity-vertex-correction.md#conservation-bridge). Neither result supplies a momentum-dependent diffuson or DC conductivity.
 
 ## Model-independent scattering foundations
+
+`Transport.Analysis.BornTransitionRate` gives the Lorentzian transition kernel and
+its on-shell limits for supplied continuous weights. `Disorder.QuantumKinetics` supplies
+finite-ensemble matrix elements, not a continuum density.
 
 `QuantumTheory.ScatteringRate` owns the scalar half-width/rate/lifetime convention and the
 squared scalar damped-pole amplitude law. These facts do not require a Dirac band or an impurity

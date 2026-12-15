@@ -12,7 +12,7 @@ import LeanCondensedMatter.Transport.Disorder.TraceNormBound
 import LeanCondensedMatter.Transport.Disorder.DressedTraceNormBound
 import LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy
 import LeanCondensedMatter.Transport.Disorder.Moments
-import LeanCondensedMatter.Transport.Disorder.Dynamics
+import LeanCondensedMatter.Transport.Disorder.QuantumKinetics
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Disorder.BornNormBound

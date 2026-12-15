@@ -457,8 +457,8 @@ The sources below identify mathematical results, physical modeling choices and n
   - **Scope and assumptions:** The Fermi-circle reduction assumes metallic on-shell kinematics and a disorder approximation, not an exact finite-cutoff identity.
 
 - **Culcer, Sekine and MacDonald.** [Inter-band coherence response to electric fields in crystals](https://doi.org/10.1103/PhysRevB.96.035106).
-  - **Basis and significance:** Section IV.B, Eqs. (24), (27)–(28), separates diagonal and off-diagonal collision terms. Gain-minus-loss conserves total occupation when row and column sums balance; symmetry is stronger than necessary.
-  - **Scope and assumptions:** The finite criterion does not establish detailed balance or the continuum Born/Boltzmann limit.
+  - **Basis and significance:** [Sections IV.A–B](https://arxiv.org/pdf/1612.06865#page=5) give the Born double commutator (24) and resolve the switched integral (26) into on-shell (27) and principal-value (28) terms.
+  - **Scope and assumptions:** The finite gain-minus-loss sum conserves occupation for balanced row and column sums. This does not imply detailed balance or a continuum Boltzmann limit.
 
 - **Alt, Erdős and Krüger.** [The Dyson equation with linear self-energy: spectral bands, edges and cusps](https://arxiv.org/abs/1804.07752).
   - **Basis and significance:** Eq. (1.1) writes −m⁻¹=zI−a+S[m]. With m=−G this becomes G⁻¹=zI−H₀−S[G], separating the linear self-energy map from the nonlinear fixed point.
