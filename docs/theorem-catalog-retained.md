@@ -679,9 +679,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.vonNeumannEntropy_gibbsState` — The entropy identity includes finiteness and covers zero inverse temperature, where division by inverse temperature is unavailable.
 - `SecondQuantization.Bosonic.FreeThermalField.norm_matrixCoeff_orderedProduct_le` — The polynomial growth estimate bounds arbitrary ordered diagonal coefficients independently of temperature, chemical potential or Gibbs summability.
 - `SecondQuantization.Bosonic.comm_create_annihilate` — The reverse mixed CCR supplies the negative Kronecker delta directly for creation-first exchanges in the thermal operator peel.
-- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue` — Positive energies and positive inverse temperature suffice for a finite mode set even though the occupation space is infinite.
-- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy` — The finite-mode grand-canonical criterion needs only positive inverse temperature and a chemical potential below every mode energy.
-- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_of_mode` — For arbitrary mode sets this lifts shifted one-particle summability and positive scaled gaps to the full grand-canonical occupation sum.
+- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_iff_of_finite` — For finite modes and positive inverse temperature, every energy must be strictly positive, and this suffices.
+- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff` — For arbitrary modes this characterizes convergence by strict scaled gaps and shifted one-particle summability.
+- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff_of_finite` — For finite modes and positive inverse temperature, convergence is equivalent to the chemical potential lying below every energy.
 - `SecondQuantization.Bosonic.grandCanonicalAlgebraicPartition_eq_coe_grandCanonicalPartitionFunction` — Identifies the algebraic diagonal sum with the real grand partition function without assuming convergence; used in the completed heat trace proof.
 - `SecondQuantization.Bosonic.tsumTrace_annihilate_comp` — Moves annihilation across the algebraic Fock diagonal trace by occupation reindexing, independently of Gibbs weights.
 - `SecondQuantization.Bosonic.tsumTrace_create_comp` — Moves creation across the algebraic Fock diagonal trace without a Gibbs assumption, as used by the creation case of KMS rotation.

@@ -138,14 +138,18 @@ supplies:
 - normalization to `Common.grandCanonicalGibbsDensityOperator ε β 0`. General `μ`
   is supplied directly by the Common API, not a bosonic zero-μ constructor.
 
-For finite `Mode`, the geometric-series theorem `eigenbasisGibbsSummable_freeEigenvalue`
-supplies occupation summability under explicit **`β > 0`** and **`ε i > 0`**
-for every mode. For arbitrary `Mode`, the theorem
-`eigenbasisGibbsSummable_freeEigenvalue_of_mode` derives the same conclusion from strict
-positive mode gaps and the one-particle `EigenbasisGibbsSummable ε β` condition. It uses
-`Finsupp.graph` and Mathlib's summability of finite-subset products, without finiteness or
-countability typeclass assumptions on `Mode`. The infinite partition-product identity has
-not yet been formalized.
+For arbitrary `Mode`, `eigenbasisGibbsSummable_freeEigenvalue_iff` characterizes
+occupation summability by **both** `0 < β * ε i` for every mode and one-particle
+`EigenbasisGibbsSummable ε β`. Restriction to each occupation ray and to the one-particle
+sector gives necessity. For sufficiency, `Finsupp.graph` and Mathlib's summability of
+finite-subset products require no countability typeclass. This is the diagonal case
+of [Dereziński, §11 (95)–(96) and §11.1](https://arxiv.org/pdf/math-ph/0511030#page=53);
+it does not prove the infinite partition-product identity.
+
+The grand-canonical criterion `eigenbasisGibbsSummable_grandCanonicalEnergy_iff`
+uses `ε i - μ`. For finite `Mode` and `β > 0`, the one-particle sum is automatic:
+the free and grand-canonical conditions reduce respectively to `∀ i, 0 < ε i`
+and `∀ i, μ < ε i`. An empty mode set contributes only the vacuum.
 
 This does not make bosonic creation, annihilation, number, or interacting Hamiltonians bounded.
 The single-mode number operator and free Hamiltonian are now represented separately as maximal
