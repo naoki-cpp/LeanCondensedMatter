@@ -1997,6 +1997,19 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.AnomalousHallScaling",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/AnomalousHallScaling.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderZeroBroadening",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
+        "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
+        "LeanCondensedMatter.Transport.Core.ConductivityScaling"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadder",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadder.lean",
       "imports": [
@@ -2012,7 +2025,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/FiniteBroadeningBornLadderLongitudinalWeakDisorder.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening",
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.Drude",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
@@ -2048,6 +2061,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
+        "LeanCondensedMatter.Transport.Analysis.IntrinsicHall",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization"
       ],
       "externalImportCount": 1
@@ -2077,10 +2091,10 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossed",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossed.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.MasslessX",
-        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
+        "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
+        "LeanCondensedMatter.Transport.Streda.ConductivityNormalization"
       ],
       "externalImportCount": 0
     },
@@ -2088,7 +2102,9 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianCrossedBenchmark.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.AnalyticWronskian",
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.RadialMoments",
+        "LeanCondensedMatter.Math.Analysis.SpecialFunctions.Bessel.Series",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingDecomposition",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant"
       ],
@@ -2100,7 +2116,7 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Model.Berry.Occupation",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant",
-        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
+        "LeanCondensedMatter.Transport.Analysis.IntrinsicHall"
       ],
       "externalImportCount": 1
     },
@@ -2156,6 +2172,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderProjection",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.FiniteBroadeningBornLadderZeroBroadening",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossed",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossingDecomposition",
@@ -2164,12 +2181,13 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/BornRelaxationTime.lean",
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.Drude",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Longitudinal/Drude.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
+        "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
         "LeanCondensedMatter.Transport.Analysis.FermiSurface"
       ],
       "externalImportCount": 2
@@ -2190,7 +2208,7 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.FiniteBroadeningBornLadderLongitudinalZeroBroadening",
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.Drude",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.RelaxationTime"
       ],
       "externalImportCount": 0
@@ -2460,10 +2478,10 @@
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung",
-        "LeanCondensedMatter.QuantumTheory.ScatteringRate",
-        "LeanCondensedMatter.Transport.Analysis.FermiSurface"
+        "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
+        "LeanCondensedMatter.QuantumTheory.ScatteringRate"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.CurrentVertex",
@@ -2758,38 +2776,11 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Scaling.Domain",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Scaling/Domain.lean",
-      "imports": [],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Scaling.Longitudinal",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Scaling/Longitudinal.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal.BornRelaxationTime"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Scaling.Pair",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Scaling/Pair.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
-        "LeanCondensedMatter.Models.MassiveDirac.Scaling.Domain",
-        "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
-        "LeanCondensedMatter.Transport.Core.ConductivityScaling"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.DisorderComparison",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/DisorderComparison.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
-        "LeanCondensedMatter.Transport.Disorder.DressedTraceNormBound",
-        "LeanCondensedMatter.Transport.Disorder.TraceBridge",
-        "LeanCondensedMatter.Transport.Disorder.TraceNormBound"
+        "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace"
       ],
       "externalImportCount": 1
     },
@@ -3030,14 +3021,13 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Bastin",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.AnomalousHallScaling",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Longitudinal",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder",
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.PointwiseHall",
         "LeanCondensedMatter.Models.MassiveDirac.Model",
         "LeanCondensedMatter.Models.MassiveDirac.Propagator",
-        "LeanCondensedMatter.Models.MassiveDirac.Scaling.Longitudinal",
-        "LeanCondensedMatter.Models.MassiveDirac.Scaling.Pair",
         "LeanCondensedMatter.Models.MassiveDirac.Streda"
       ],
       "externalImportCount": 0
@@ -3105,7 +3095,8 @@
         "LeanCondensedMatter.QuantumTheory.AngularMomentum",
         "LeanCondensedMatter.QuantumTheory.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.Gibbs.State",
-        "LeanCondensedMatter.Transport.Reciprocity.Kubo"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
+        "LeanCondensedMatter.Transport.OnsagerCasimir"
       ],
       "externalImportCount": 10
     },
@@ -3992,7 +3983,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/AdiabaticSwitching.lean",
       "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Susceptibility"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
       ],
       "externalImportCount": 0
     },
@@ -4030,14 +4021,6 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/LimitOrder.lean",
       "imports": [],
       "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Susceptibility",
-      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/Susceptibility.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
-      ],
-      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data",
@@ -4094,8 +4077,8 @@
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/TimeDomain.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Susceptibility",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
       ],
       "externalImportCount": 2
     },
@@ -4105,7 +4088,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Limits",
@@ -4271,6 +4254,18 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/TimeReversal.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
+      ],
+      "externalImportCount": 2
+    },
+    {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse.lean",
       "imports": [
@@ -4285,14 +4280,14 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.LimitOrder",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Susceptibility",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.DensityFirstVariation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.StaticTransition",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TransitionProbability",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.Unitary",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal"
       ],
       "externalImportCount": 0
     },
@@ -4593,7 +4588,6 @@
       "name": "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.LadderAnalytic",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/CompletedSpace/LadderAnalytic.lean",
       "imports": [
-        "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Adjoint",
         "LeanCondensedMatter.SecondQuantization.Bosonic.CompletedSpace.Ladder",
         "LeanCondensedMatter.SecondQuantization.Common.CompletedSpace.DiagonalAnalytic"
       ],
@@ -4738,7 +4732,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Bosonic/Thermal/BlochDeDominicis/ConcreteExpectationRecursion.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BlochDeDominicis.FreeFirstPair",
-        "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.GrandCanonicalGibbs",
+        "LeanCondensedMatter.SecondQuantization.Bosonic.Thermal.BoltzmannSummability",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.ExpectationRecursion"
       ],
       "externalImportCount": 0
@@ -5861,6 +5855,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.ProductDomain",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/ProductDomain.lean",
       "imports": [
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Diagonal",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators"
       ],
@@ -5879,6 +5874,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/CompletedSpace/UnitaryLift.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.SmearedField"
       ],
       "externalImportCount": 4
@@ -5916,7 +5912,8 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/BilinearObservableThermal.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.ExternalInsertionImaginaryTimeOrder",
-        "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
+        "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsCoordinate",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable"
       ],
       "externalImportCount": 0
@@ -6345,6 +6342,7 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Completed/Gibbs.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators"
       ],
@@ -6354,7 +6352,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed.ModeTruncation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Completed/ModeTruncation.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.InfiniteSum.Normalization",
+        "LeanCondensedMatter.QuantumTheory.DensityOperator.Diagonal",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
+        "LeanCondensedMatter.QuantumTheory.Gibbs.Boltzmann",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
         "LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Basic"
       ],
@@ -6391,12 +6392,16 @@
       "externalImportCount": 7
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/FreeEntropy.lean",
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalEntropy",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/GrandCanonicalEntropy.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Gibbs.EigenbasisEntropy",
+        "LeanCondensedMatter.SecondQuantization.Common.Algebra.FiniteHilbertOperator",
         "LeanCondensedMatter.SecondQuantization.Common.Thermal.FiniteGibbsExpectationBridge",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical",
+        "LeanCondensedMatter.SecondQuantization.Common.Thermal.Occupation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction"
       ],
@@ -6446,7 +6451,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.BoltzmannSummability",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Completed",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FreeEntropy",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalEntropy",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.TimedFieldContraction"
@@ -6478,6 +6483,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/OneParticleResponse.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded",
         "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis"
       ],
@@ -6621,6 +6627,15 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
+      "sourceFile": "LeanCondensedMatter/Transport/Analysis/BornTransitionRate.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
+        "LeanCondensedMatter.Transport.Analysis.FermiSurface"
+      ],
+      "externalImportCount": 4
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
       "sourceFile": "LeanCondensedMatter/Transport/Analysis/ContinuumMeasure.lean",
       "imports": [],
@@ -6635,6 +6650,15 @@
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
       "externalImportCount": 6
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.Analysis.IntrinsicHall",
+      "sourceFile": "LeanCondensedMatter/Transport/Analysis/IntrinsicHall.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.PlanckConstant",
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.PolarFourier",
@@ -6655,8 +6679,10 @@
       "name": "LeanCondensedMatter.Transport.Analysis",
       "sourceFile": "LeanCondensedMatter/Transport/Analysis.lean",
       "imports": [
+        "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Analysis.FermiSurface",
+        "LeanCondensedMatter.Transport.Analysis.IntrinsicHall",
         "LeanCondensedMatter.Transport.Analysis.PolarFourier",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
@@ -6724,6 +6750,20 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.Transport.Disorder.BornLadder",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornLadder.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
+        "LeanCondensedMatter.Transport.Disorder.Ladder",
+        "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
+        "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
+        "LeanCondensedMatter.Transport.Disorder.Moments",
+        "LeanCondensedMatter.Transport.Disorder.Resolvent",
+        "LeanCondensedMatter.Transport.Disorder.TwoGreen"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Disorder.BornNormBound",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornNormBound.lean",
       "imports": [
@@ -6742,40 +6782,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.ConnectedLadderNormBound",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/ConnectedLadderNormBound.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.Disorder.FirstRungNormBound",
-        "LeanCondensedMatter.Transport.Disorder.LadderNormBound"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.DressedTraceNormBound",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/DressedTraceNormBound.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Transport.Disorder.TraceBridge",
-        "LeanCondensedMatter.Transport.Disorder.TwoGreen"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.Dynamics",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/Dynamics.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
-        "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
-        "LeanCondensedMatter.Transport.Analysis.FermiSurface",
-        "LeanCondensedMatter.Transport.Disorder.Moments"
-      ],
-      "externalImportCount": 8
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Disorder.Finite",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Finite.lean",
       "imports": [
@@ -6783,18 +6789,6 @@
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Free"
       ],
       "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.FirstRungNormBound",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/FirstRungNormBound.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
-        "LeanCondensedMatter.Transport.Disorder.Moments",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent",
-        "LeanCondensedMatter.Transport.Disorder.TwoGreen"
-      ],
-      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
@@ -6819,11 +6813,11 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.LadderNormBound",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/LadderNormBound.lean",
+      "name": "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/LadderConvergence.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
+        "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.Resolvent"
       ],
       "externalImportCount": 5
@@ -6842,6 +6836,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.Moments",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Moments.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.Finite"
       ],
@@ -6856,6 +6851,20 @@
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialConjugation",
+        "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.EquationsOfMotion",
+        "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
+        "LeanCondensedMatter.Transport.Disorder.Moments"
+      ],
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.Resolvent",
@@ -6886,32 +6895,25 @@
       "externalImportCount": 8
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.TraceBridge",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/TraceBridge.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.TwoGreen",
-        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Disorder.TraceNormBound",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/TraceNormBound.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Transport.Disorder.TraceBridge",
-        "LeanCondensedMatter.Transport.Disorder.TwoGreen"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Disorder.TwoGreen",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/TwoGreen.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.Resolvent"
+      ],
+      "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/TwoGreenTrace.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
+        "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Transport.Disorder.Resolvent",
+        "LeanCondensedMatter.Transport.Disorder.TwoGreen",
+        "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
       "externalImportCount": 2
     },
@@ -6930,26 +6932,23 @@
       "imports": [
         "LeanCondensedMatter.Transport.Disorder.AveragedSelfEnergy",
         "LeanCondensedMatter.Transport.Disorder.Born",
+        "LeanCondensedMatter.Transport.Disorder.BornLadder",
         "LeanCondensedMatter.Transport.Disorder.BornNormBound",
         "LeanCondensedMatter.Transport.Disorder.ConnectedCorrelation",
-        "LeanCondensedMatter.Transport.Disorder.ConnectedLadderNormBound",
-        "LeanCondensedMatter.Transport.Disorder.DressedTraceNormBound",
-        "LeanCondensedMatter.Transport.Disorder.Dynamics",
         "LeanCondensedMatter.Transport.Disorder.Finite",
-        "LeanCondensedMatter.Transport.Disorder.FirstRungNormBound",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.LadderNormBound",
+        "LeanCondensedMatter.Transport.Disorder.LadderConvergence",
         "LeanCondensedMatter.Transport.Disorder.LinearizedFluctuation",
         "LeanCondensedMatter.Transport.Disorder.Moments",
         "LeanCondensedMatter.Transport.Disorder.PauliRung",
+        "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.SCBA",
         "LeanCondensedMatter.Transport.Disorder.TMatrix",
-        "LeanCondensedMatter.Transport.Disorder.TraceBridge",
-        "LeanCondensedMatter.Transport.Disorder.TraceNormBound",
         "LeanCondensedMatter.Transport.Disorder.TwoGreen",
+        "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
         "LeanCondensedMatter.Transport.Disorder.Ward"
       ],
       "externalImportCount": 0
@@ -6978,55 +6977,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Transport.KuboBastin.CommonEnergy",
-      "sourceFile": "LeanCondensedMatter/Transport/KuboBastin/CommonEnergy.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval",
-        "LeanCondensedMatter.Transport.KuboBastin.Eigenbasis",
-        "LeanCondensedMatter.Transport.KuboBastin.Occupation"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.KuboBastin.Eigenbasis",
-      "sourceFile": "LeanCondensedMatter/Transport/KuboBastin/Eigenbasis.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
-        "LeanCondensedMatter.Transport.Spectral.Eigenbasis"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.KuboBastin.Finite",
-      "sourceFile": "LeanCondensedMatter/Transport/KuboBastin/Finite.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
-        "LeanCondensedMatter.Transport.KuboBastin.Eigenbasis"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.KuboBastin.Occupation",
-      "sourceFile": "LeanCondensedMatter/Transport/KuboBastin/Occupation.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data",
-        "LeanCondensedMatter.Transport.KuboBastin.Eigenbasis",
-        "LeanCondensedMatter.Transport.KuboBastin.Finite"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.KuboBastin",
-      "sourceFile": "LeanCondensedMatter/Transport/KuboBastin.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.KuboBastin.CommonEnergy",
-        "LeanCondensedMatter.Transport.KuboBastin.Eigenbasis",
-        "LeanCondensedMatter.Transport.KuboBastin.Finite",
-        "LeanCondensedMatter.Transport.KuboBastin.Occupation"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
       "sourceFile": "LeanCondensedMatter/Transport/KuboSymmetry/FiniteTime.lean",
       "imports": [
@@ -7041,25 +6991,54 @@
       "externalImportCount": 1
     },
     {
-      "name": "LeanCondensedMatter.Transport.Reciprocity.Data",
-      "sourceFile": "LeanCondensedMatter/Transport/Reciprocity/Data.lean",
+      "name": "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
+      "sourceFile": "LeanCondensedMatter/Transport/LehmannResolvent/Eigenbasis.lean",
       "imports": [
-        "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.ConservationLaws"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
+        "LeanCondensedMatter.Transport.Spectral.Eigenbasis"
       ],
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Transport.Reciprocity.Kubo",
-      "sourceFile": "LeanCondensedMatter/Transport/Reciprocity/Kubo.lean",
+      "name": "LeanCondensedMatter.Transport.LehmannResolvent.Finite",
+      "sourceFile": "LeanCondensedMatter/Transport/LehmannResolvent/Finite.lean",
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
-        "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
-        "LeanCondensedMatter.Transport.Core.ConductivityTensor",
-        "LeanCondensedMatter.Transport.Reciprocity.Data"
+        "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.LehmannResolvent.Occupation",
+      "sourceFile": "LeanCondensedMatter/Transport/LehmannResolvent/Occupation.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.CompactSupportInterval",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data",
+        "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
+        "LeanCondensedMatter.Transport.LehmannResolvent.Finite"
+      ],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.LehmannResolvent",
+      "sourceFile": "LeanCondensedMatter/Transport/LehmannResolvent.lean",
+      "imports": [
+        "LeanCondensedMatter.Transport.LehmannResolvent.Eigenbasis",
+        "LeanCondensedMatter.Transport.LehmannResolvent.Finite",
+        "LeanCondensedMatter.Transport.LehmannResolvent.Occupation"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.OnsagerCasimir",
+      "sourceFile": "LeanCondensedMatter/Transport/OnsagerCasimir.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal",
+        "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
+        "LeanCondensedMatter.Transport.Core.ConductivityTensor"
+      ],
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Transport.Resolvent.Basic",
@@ -7238,10 +7217,9 @@
         "LeanCondensedMatter.Transport.Disorder",
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
         "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis",
-        "LeanCondensedMatter.Transport.KuboBastin",
         "LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime",
-        "LeanCondensedMatter.Transport.Reciprocity.Data",
-        "LeanCondensedMatter.Transport.Reciprocity.Kubo",
+        "LeanCondensedMatter.Transport.LehmannResolvent",
+        "LeanCondensedMatter.Transport.OnsagerCasimir",
         "LeanCondensedMatter.Transport.Resolvent",
         "LeanCondensedMatter.Transport.Streda",
         "LeanCondensedMatter.Transport.Topology"
