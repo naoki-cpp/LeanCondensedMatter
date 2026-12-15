@@ -1,5 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel
+import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics
 import Mathlib.Tactic.Ring
 
