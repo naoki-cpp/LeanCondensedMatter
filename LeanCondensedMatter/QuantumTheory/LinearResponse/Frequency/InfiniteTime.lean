@@ -232,8 +232,7 @@ theorem infiniteTimeAdiabaticResponse_eq_of_displacement_boundary
   let z := Complex.I * (ω : ℂ) - (η : ℂ)
   have hboundary : Tendsto (fun T : ℝ => adiabaticFrequencyPhase ω η T * K T)
       atTop (𝓝 0) :=
-    tendsto_adiabaticFrequencyPhase_mul_of_bounded K ω η hη
-      (retardedTimeDifferenceKernelNormBound system.hbar expectation D channel.source)
+    tendsto_adiabaticFrequencyPhase_mul_of_bounded K ω η hη _
       (fun T => norm_commutatorSusceptibility_le U system.hbar expectation D channel.source T 0)
   have htransform := hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform K ω η
     (adiabaticIntegrable_of_bounded_pos system expectation D channel.source ω η hη).lag

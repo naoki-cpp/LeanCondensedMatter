@@ -204,7 +204,7 @@ theorem adiabaticFrequencyDomainSusceptibility_reverse
   rcases lt_or_ge t 0 with ht | ht
   · simp [ht]
   · simp only [adiabaticFrequencySusceptibilityIntegrand,
-      retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg _ _ _ _ _ ht,
+      retardedSusceptibility_eq_commutatorSusceptibility_of_le _ _ _ _ _ ht,
       data.commutatorSusceptibility_reverse m i j t]
     rw [mul_left_comm]
 

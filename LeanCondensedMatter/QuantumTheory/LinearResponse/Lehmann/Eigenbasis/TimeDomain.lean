@@ -1,6 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Susceptibility
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 import Mathlib.Algebra.Lie.OfAssociative
 
@@ -9,11 +9,10 @@ set_option linter.style.header false
 /-!
 # Time-domain eigenbasis Lehmann representation
 
-This module identifies the causal commutator susceptibility of the diagonal eigenbasis expectation
-with its countable transition series.  Each physical term projects its weight from the canonical
-`LehmannTransitionData` adapter defined in `Lehmann.lean`; the corresponding energy gap is the same
-record field used by the frequency-domain path.  Absolute summability of the ordered products follows from bounded observables and
-normalized nonnegative probabilities.
+The time and frequency representations use the same ordered transitions.
+Absolute summability follows from bounded observables and normalized nonnegative
+probabilities. Stationarity of a diagonal state reduces the two-time kernel to a lag;
+no assumption of equal populations at degeneracy is needed.
 
 On the causal half-line the result is
 
@@ -23,8 +22,8 @@ where
 
 `Wₘₙ = (i / ℏ) (pₘ - pₙ) Aₘₙ Bₙₘ`.
 
-The exchange of this
-transition series with the fixed-rate Bochner time integral is left to the next module.
+Rostami et al., arXiv:2102.04425, Eqs. (5), (7), (12), (39)–(41), use `+F B`.
+Here `−F B` reverses the overall sign, not the order of the matrix elements.
 -/
 
 namespace QuantumTheory
@@ -91,31 +90,18 @@ theorem commutatorSusceptibility_eigenbasis_eq_timeDomainSeries
   push_cast
   ring
 
-/-- On the causal half-line, the retarded kernel equals the countable eigenbasis transition
-series. -/
-theorem retardedTimeDifferenceKernel_eigenbasis_eq_timeDomainSeries_of_nonneg
+/-- In a stationary diagonal ensemble the retarded susceptibility at two
+ordered times has the Lehmann expansion at their difference. -/
+theorem retardedSusceptibility_eigenbasis_eq_timeDomainSeries_of_le
     (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) {τ : ℝ} (hτ : 0 ≤ τ) :
-    retardedTimeDifferenceKernel (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) A B τ =
-      eigenbasisTimeDomainSeries system data A B τ := by
-  rw [retardedTimeDifferenceKernel_eq_commutatorSusceptibility_of_nonneg
-    (freePropagatorGroup system) system.hbar (eigenbasisNormalizedFunctional system data) A B hτ]
-  exact commutatorSusceptibility_eigenbasis_eq_timeDomainSeries
-    system data A B τ
-
-/-- For a finite spectral index, the physical retarded kernel is the usual finite double
-transition sum. -/
-theorem retardedTimeDifferenceKernel_eigenbasis_eq_finite_sum_of_nonneg
-    [Fintype ι] (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) {τ : ℝ} (hτ : 0 ≤ τ) :
-    retardedTimeDifferenceKernel (freePropagatorGroup system) system.hbar
-        (eigenbasisNormalizedFunctional system data) A B τ =
-      ∑ mn : ι × ι,
-        eigenbasisTimeDomainTerm system data A B τ mn := by
-  rw [retardedTimeDifferenceKernel_eigenbasis_eq_timeDomainSeries_of_nonneg
-    system data A B hτ]
-  simp [eigenbasisTimeDomainSeries]
+    (A B : H →L[ℂ] H) {t s : ℝ} (hst : s ≤ t) :
+    retardedSusceptibility (freePropagatorGroup system) system.hbar
+        (eigenbasisNormalizedFunctional system data) A B t s =
+      eigenbasisTimeDomainSeries system data A B (t - s) := by
+  rw [retardedSusceptibility_eq_timeDifference_of_stationary _ _ _
+      (isStationary_eigenbasisNormalizedFunctional system data),
+    retardedSusceptibility_eq_commutatorSusceptibility_of_le _ _ _ _ _ (sub_nonneg.mpr hst)]
+  exact commutatorSusceptibility_eigenbasis_eq_timeDomainSeries system data A B (t - s)
 
 end
 end LinearResponse

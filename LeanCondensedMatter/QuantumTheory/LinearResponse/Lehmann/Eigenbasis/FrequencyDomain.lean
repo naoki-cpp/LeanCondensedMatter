@@ -52,8 +52,8 @@ theorem adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
   apply setIntegral_congr_fun measurableSet_Ioi
   intro τ hτ
   rw [adiabaticFrequencySusceptibilityIntegrand,
-    retardedTimeDifferenceKernel_eigenbasis_eq_timeDomainSeries_of_nonneg
-      system data A B (le_of_lt hτ), eigenbasisTimeDomainSeries, ← tsum_mul_left]
+    retardedSusceptibility_eigenbasis_eq_timeDomainSeries_of_le
+      system data A B (le_of_lt hτ), sub_zero, eigenbasisTimeDomainSeries, ← tsum_mul_left]
   rfl
 
 /-- In finite dimension, the physical susceptibility is the conventional finite double Lehmann

@@ -155,9 +155,7 @@ theorem retardedSusceptibility_eq_timeDifference_of_stationary
     (hstationary : IsStationary U expectation)
     (A B : H →L[ℂ] H) (t s : ℝ) :
     retardedSusceptibility U hbar expectation A B t s =
-      if 0 ≤ t - s then
-        commutatorSusceptibility U hbar expectation A B (t - s) 0
-      else 0 := by
+      retardedSusceptibility U hbar expectation A B (t - s) 0 := by
   simp only [retardedSusceptibility, sub_nonneg,
     commutatorSusceptibility_eq_timeDifference_of_stationary U hbar expectation hstationary A B t s]
 

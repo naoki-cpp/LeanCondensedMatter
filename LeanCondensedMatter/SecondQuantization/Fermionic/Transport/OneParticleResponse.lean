@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.Bounded
 import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
 
 set_option linter.style.header false
 
@@ -151,10 +152,10 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     rw [DensityOperator.expectation_pure ψmany, DensityOperator.expectation_pure ψ]
     exact inner_finiteSecondQuantization_oneParticle (b := Common.finiteHilbertOrthonormalBasis (Config := Site)) C ψ.1 ψ.1
   have hkernel (t : ℝ) :
-      retardedTimeDifferenceKernel (freePropagatorGroup many) many.hbar
-        ρmany (finiteSecondQuantization (Mode := Site) A) (finiteSecondQuantization (Mode := Site) B) t =
-      retardedTimeDifferenceKernel (freePropagatorGroup one) one.hbar ρone A B t := by
-    simp only [retardedTimeDifferenceKernel, retardedSusceptibility,
+      retardedSusceptibility (freePropagatorGroup many) many.hbar
+        ρmany (finiteSecondQuantization (Mode := Site) A) (finiteSecondQuantization (Mode := Site) B) t 0 =
+      retardedSusceptibility (freePropagatorGroup one) one.hbar ρone A B t 0 := by
+    simp only [retardedSusceptibility,
       commutatorSusceptibility, heisenbergEvolution_zero, hhbar]
     rw [← finiteSecondQuantization_heisenbergEvolution (Site := Site) one many hH hhbar A t,
       ← finiteSecondQuantization_lie (b := Common.finiteHilbertOrthonormalBasis (Config := Site))]
