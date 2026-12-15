@@ -25,7 +25,7 @@ invertibility in an arbitrary Hilbert space and hence defines the canonical exac
 
 The exact self-energy has the retarded dissipative sign and the opposite sign on the
 advanced side. The imaginary part is a weighted squared fluctuation of the configuration
-resolvents, evaluated on the range of the mean resolvent. This gives the finite scalar-argument
+resolvents, evaluated on the range of the mean resolvent. This gives the finite-ensemble
 version of the reciprocal Cauchy transform inequality in Belinschi, Mai and Speicher,
 arXiv:1303.3196, Eqs. (2)–(4), without assuming centering, a Born approximation or a limit.
 -/
@@ -160,15 +160,15 @@ theorem im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
       -regulator * ∑ ω, ensemble.probability ω *
         ‖ensemble.configurationGreenOfRegulator energy regulator ω v - G v‖ ^ 2 := by
   intro G
-  let Σ := ensemble.exactSelfEnergyOfRegulator energy regulator hregulator
+  let selfEnergy := ensemble.exactSelfEnergyOfRegulator energy regulator hregulator
   let z := spectralParameterOfRegulator energy regulator
   have hG : IsUnit G := ensemble.averagedGreenOfRegulator_isUnit energy regulator hregulator
-  have hshift : (algebraMap ℂ (H →L[ℂ] H) z - ensemble.baseHamiltonian.1 - Σ) * G = 1 := by
-    dsimp only [Σ, z, exactSelfEnergyOfRegulator]
+  have hshift : (algebraMap ℂ (H →L[ℂ] H) z - ensemble.baseHamiltonian.1 - selfEnergy) * G = 1 := by
+    dsimp only [selfEnergy, z, exactSelfEnergyOfRegulator]
     rw [sub_sub_cancel]
     exact hG.val_inv_mul
   have him := QuantumTheory.im_inner_self_rightInverse_apply
-    ensemble.baseHamiltonian.1 Σ G ensemble.baseHamiltonian.2 z hshift v
+    ensemble.baseHamiltonian.1 selfEnergy G ensemble.baseHamiltonian.2 z hshift v
   dsimp only [G, z] at him
   rw [spectralParameterOfRegulator_im,
     ensemble.im_inner_self_averagedGreenOfRegulator_apply energy regulator hregulator v] at him
@@ -180,9 +180,9 @@ theorem im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen
     ensemble.probability_sum F (0 : H)
   simp only [hmean, sub_zero] at hvar
   change -regulator * (∑ ω, ensemble.probability ω * ‖F ω‖ ^ 2) =
-    (inner ℂ (G v) (Σ (G v))).im - regulator * ‖G v‖ ^ 2 at him
+    (inner ℂ (G v) (selfEnergy (G v))).im - regulator * ‖G v‖ ^ 2 at him
   rw [← hvar, mul_add] at him
-  change (inner ℂ (G v) (Σ (G v))).im =
+  change (inner ℂ (G v) (selfEnergy (G v))).im =
     -regulator * ∑ ω, ensemble.probability ω * ‖F ω - G v‖ ^ 2
   linarith only [him]
 
