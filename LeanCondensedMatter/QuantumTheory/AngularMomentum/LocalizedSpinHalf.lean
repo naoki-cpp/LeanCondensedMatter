@@ -1,5 +1,5 @@
-import LeanCondensedMatter.QuantumTheory.SpinHalf
-import LeanCondensedMatter.QuantumTheory.LocalizedSpin
+import LeanCondensedMatter.QuantumTheory.AngularMomentum.SpinHalf
+import LeanCondensedMatter.QuantumTheory.AngularMomentum.LocalizedSpin
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Tactic.Ring
 

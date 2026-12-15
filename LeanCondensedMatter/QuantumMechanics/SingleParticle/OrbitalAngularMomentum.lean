@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
-import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.LinearAlgebra.Alternating.Basic
 import Mathlib.Basic.Complex.Basic

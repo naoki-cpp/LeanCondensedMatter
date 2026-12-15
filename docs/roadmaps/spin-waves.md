@@ -10,9 +10,9 @@ Unless stated otherwise, numbering follows Stancil and Prabhakar,
 
 ## Existing infrastructure
 
-- [LocalizedSpin](../../LeanCondensedMatter/QuantumTheory/LocalizedSpin.lean), [SpinHalf](../../LeanCondensedMatter/QuantumTheory/SpinHalf.lean)
+- [LocalizedSpin](../../LeanCondensedMatter/QuantumTheory/AngularMomentum/LocalizedSpin.lean), [SpinHalf](../../LeanCondensedMatter/QuantumTheory/AngularMomentum/SpinHalf.lean)
   and [Pauli matrices](../../LeanCondensedMatter/Math/LinearAlgebra/Matrix/Pauli.lean) underlie the
-  [site exchange and one-flip embedding](../../LeanCondensedMatter/QuantumTheory/SpinHalf/Finite.lean)
+  [site exchange and one-flip embedding](../../LeanCondensedMatter/QuantumTheory/AngularMomentum/LocalizedSpinHalf.lean)
   via `LinearIsometryEquiv.piLpCongrLeft` and `isometryOfOrthonormal` respectively.
 - [Ladders](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CreationAnnihilation.lean),
   [CCR](../../LeanCondensedMatter/SecondQuantization/Bosonic/Algebra/CCR.lean) and

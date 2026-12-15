@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Transport.Core.ScatteringRate
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
 import LeanCondensedMatter.Transport.Core.ConductivityScaling

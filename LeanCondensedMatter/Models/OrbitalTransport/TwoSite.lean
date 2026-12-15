@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
-import LeanCondensedMatter.QuantumTheory.AngularMomentum
-import LeanCondensedMatter.QuantumTheory.ConservationLaw
+import LeanCondensedMatter.QuantumTheory.AngularMomentum.Rotation
+import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.Gibbs.State
 import LeanCondensedMatter.QuantumTheory.LinearResponse.TimeReversal
 import LeanCondensedMatter.Transport.OnsagerCasimir

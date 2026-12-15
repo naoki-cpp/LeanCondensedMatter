@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
 import LeanCondensedMatter.QuantumTheory.Dynamics.Unitary
 import LeanCondensedMatter.QuantumTheory.Postulates
-import LeanCondensedMatter.QuantumTheory.InfinitesimalGenerator
+import LeanCondensedMatter.QuantumTheory.Dynamics.InfinitesimalGenerator
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap

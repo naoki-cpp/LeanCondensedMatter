@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.AngularMomentum
+import LeanCondensedMatter.QuantumTheory.AngularMomentum.Rotation
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
 import Mathlib.Tactic.Module
 import Mathlib.Basic.Real.Basic

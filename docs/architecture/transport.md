@@ -338,7 +338,7 @@ between these regularizations.
 matrix element at fixed time. `Disorder.QuantumKinetics` controls the
 finite-time mean equation and the separately switched collision integral.
 `Transport.Analysis.BornTransitionRate` takes an on-shell limit against a
-supplied weight, not a discrete spectrum. `QuantumTheory.ScatteringRate`
+supplied weight, not a discrete spectrum. `Transport.Core.ScatteringRate`
 translates a damped pole's half-width into a single-particle lifetime;
 `MassiveDirac.Disorder.SingleParticleRate` supplies one such Born width.
 The [scattering roadmap](../roadmaps/scattering-theory.md) separates these

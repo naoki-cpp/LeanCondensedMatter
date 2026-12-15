@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.SpinHalf.Finite
+import LeanCondensedMatter.QuantumTheory.AngularMomentum.LocalizedSpinHalf
 import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
 
 set_option linter.style.header false

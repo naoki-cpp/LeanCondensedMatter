@@ -95,14 +95,14 @@ Algebra.SymmetrizedProduct
         ↓
 Analysis.ConservationLaw (representation and balance)
         ↓
-QuantumTheory.ConservationLaw
+QuantumTheory.Dynamics.ConservationLaw
         ↓
 First- and second-quantized current realizations
 ```
 
 `Analysis` owns representation-independent commutator/balance/current interfaces.
 The operator-level generalized current `1/2 {v,m}` uses `LinearMap.symmetrizedProduct`
-directly, independently of localization. `QuantumTheory.ConservationLaw`
+directly, independently of localization. `QuantumTheory.Dynamics.ConservationLaw`
 supplies algebraic Heisenberg transport. `Analysis.ConservationLaw.FluxBalanceLaw` owns the
 abstract differential-current and local-density representation subtypes, their uniqueness and
 extension ambiguity. The symmetric pairing, corrected current, and commuting-localizer
@@ -132,7 +132,7 @@ are respectively `A_x = sym(P_x,A)`, `T_x = sym(P_x,δ(A))`, and
 `Φ_x = sym(δ(P_x),A)` (with spin as the example observable).
 
 The implementation in
-[`QuantumTheory.ConservationLaw`](../../LeanCondensedMatter/QuantumTheory/ConservationLaw.lean)
+[`QuantumTheory.Dynamics.ConservationLaw`](../../LeanCondensedMatter/QuantumTheory/Dynamics/ConservationLaw.lean)
 takes a finite identity resolution and chooses the oriented bond decomposition
 
 ```text
@@ -201,7 +201,7 @@ Fermionic.Transport
 Fermionic.Validation
 ```
 
-`QuantumTheory.PeierlsLattice` owns the one-particle current laws.
+`QuantumMechanics.SingleParticle.Lattice.Peierls` owns the one-particle current laws.
 `Fermionic.Lattice` lifts them to the finite occupation Fock space.
 The complex-linear Lie homomorphism `Fermionic.boundedOneBodyOperator`, defined in
 `AlgebraicFock.FiniteHilbertRealization`, sends a hopping matrix directly to its

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.HolsteinPrimakoff
-import LeanCondensedMatter.QuantumTheory.LocalizedSpin
+import LeanCondensedMatter.QuantumTheory.AngularMomentum.LocalizedSpin
 import LeanCondensedMatter.SecondQuantization.Bosonic.Algebra.Occupation
 import LeanCondensedMatter.SecondQuantization.Common.Algebra.AlgebraicFock
 import LeanCondensedMatter.Math.Algebra.SubalgebraRestriction

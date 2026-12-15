@@ -75,21 +75,21 @@ finite analytic Fock adapter owns the occupation-basis formula and algebraic-tra
 while the analytic Dyson partition function uses this mathematical trace directly.
 
 The statistics-independent signed complex Peierls phase and its scalar derivative are owned by
-`QuantumTheory.PeierlsPhase`. One-particle Peierls hopping, link current, and contact operators
-with their algebraic source derivatives are owned by `QuantumTheory.PeierlsLattice`;
+`QuantumMechanics.SingleParticle.Lattice.PeierlsPhase`. One-particle Peierls hopping, link current, and contact operators
+with their algebraic source derivatives are owned by `QuantumMechanics.SingleParticle.Lattice.Peierls`;
 fermionic bounded/Fock transports remain downstream.
 
 The algebraic one-particle space, matrix units, bond operators and finite-incident
 continuity identity are ordinary free-module linear algebra in `Math.LinearAlgebra.Finsupp`.
 `Math.Geometry.SiteCoordinates` supplies only the coordinate-dependent position operator. The paired site/internal
-index and algebraic one-particle spin-1/2 observables are owned by `QuantumTheory.SpinfulModes`.
+index and algebraic one-particle spin-1/2 observables are owned by `QuantumMechanics.SingleParticle.SpinfulModes`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
 
 Particle-statistics-independent site geometry and bond coordinates are owned by `Math.Geometry.SiteCoordinates`, independently of one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
 
 Particle-statistics-independent one-body current semantics are not second-quantization declarations.
-They live upstream under `Math` and `QuantumTheory.ConservationLaw`; second-quantized layers only
+They live upstream under `Math` and `QuantumTheory.Dynamics.ConservationLaw`; second-quantized layers only
 supply `dGamma`, bounded-realization, lattice, and response adapters where those are genuinely needed.
 
 ## Repository-level dependency direction
@@ -228,7 +228,7 @@ A future genuinely narrower public thermal package should be driven by
 a documented consumer need, not by an import-count target.
 
 One-body generalized current work that does not use second quantization should instead import the
-appropriate `Math` leaf or `QuantumTheory.ConservationLaw` module.
+appropriate `Math` leaf or `QuantumTheory.Dynamics.ConservationLaw` module.
 
 Leaf implementation files are not a compatibility surface. A routing module without reusable
 semantics should be removed in favor of the canonical declaration owner.
@@ -435,7 +435,7 @@ Mathlib.Algebra.Lie.OfAssociative (`⁅A,B⁆`)
         ↓
 Math.Analysis.ConservationLaw.FluxBalanceLaw
         ↓
-QuantumTheory.ConservationLaw
+QuantumTheory.Dynamics.ConservationLaw
         ↓
 QuantumMechanics.SingleParticle
         ↓

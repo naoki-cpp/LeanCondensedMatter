@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.RashbaExchange.Model
-import LeanCondensedMatter.QuantumTheory.SpinfulModes
+import LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 
 set_option linter.style.header false

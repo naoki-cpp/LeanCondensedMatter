@@ -10,7 +10,7 @@
     "pderiv_monomial",
     "Algebra.MvPolynomial.PDeriv",
     "Analysis.InnerProductSpace.Laplacian",
-    "QuantumTheory.AngularMomentum",
+    "QuantumTheory.AngularMomentum.Rotation",
     "Models.OrbitalRelaxation.Finite"
   ],
   "docs/roadmaps/quantum-theory-foundations.md#minimal-bounded-theory": [
@@ -307,8 +307,8 @@
     "Models.RashbaExchange.FiniteMomentumSpinResponse",
     "Models.RashbaExchange.VelocityPositionObstruction",
     "Models.RashbaExchange.RealSpaceHopping",
-    "QuantumTheory.ConservationLaw",
-    "QuantumTheory.PeierlsLattice",
+    "QuantumTheory.Dynamics.ConservationLaw",
+    "QuantumMechanics.SingleParticle.Lattice.Peierls",
     "SecondQuantization.Fermionic.Lattice.GeometricCurrent",
     "QuantumTheory.LinearResponse.Frequency.FiniteTime",
     "QuantumTheory.LinearResponse.Frequency.InfiniteTime",
@@ -528,7 +528,7 @@
     "Math.Analysis.Fourier.OscillatoryIntegral",
     "Math.LinearAlgebra.FiniteCollision",
     "Transport.Analysis.BornTransitionRate",
-    "QuantumTheory.ScatteringRate",
+    "Transport.Core.ScatteringRate",
     "Models.MassiveDirac.Disorder.Born.Damping",
     "Models.MassiveDirac.Disorder.SingleParticleRate",
     "Models.MassiveDirac.Disorder.TransportRate",

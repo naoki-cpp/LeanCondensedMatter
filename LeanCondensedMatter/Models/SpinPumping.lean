@@ -3,7 +3,7 @@ import Mathlib.Algebra.Ring.Commute
 import Mathlib.Tactic.Module
 import LeanCondensedMatter.Models.SpinPumping.Interface
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.SchwartzCurrent1D
-import LeanCondensedMatter.QuantumTheory.SpinHalf
+import LeanCondensedMatter.QuantumTheory.AngularMomentum.SpinHalf
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization
 
 set_option linter.style.header false

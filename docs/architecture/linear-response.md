@@ -7,7 +7,7 @@ directory layout.
 
 ```text
 QuantumTheory/
-├── Dynamics/       bounded free evolution, pictures, stationarity, equations and conservation
+├── Dynamics/       unitary evolution, generators, stationarity, equations and conservation
 └── LinearResponse/
     ├── Perturbation/   time-dependent Dyson evolution, Hermitian laws and first density variation
     ├── Response.lean   focused public response-formula package
