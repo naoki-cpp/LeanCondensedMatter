@@ -78,13 +78,16 @@ def FiniteLehmannTable.zeroModeCovariance (table : FiniteLehmannTable ι) : ℂ 
       (∑ n, (table.probability n : ℂ) * table.matrixB n n)
 
 /-- Finite connected Matsubara decomposition for every periodic bosonic mode.
+Only transitions with nonzero vertex product need detailed balance.
 The scalar Lehmann response alone omits the static covariance at zero frequency.
 This is a finite sum, not a real-frequency boundary limit. See Watzenböck et al.,
 arXiv:2112.02903, Eqs. (25), (30)–(31). -/
 theorem integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
     (table : FiniteLehmannTable ι) (β ν : ℝ)
     (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1)
-    (hp : ∀ m, table.probability m = eigenbasisGibbsProbability table.energy β m) :
+    (hp : ∀ m n, table.matrixA m n * table.matrixB n m ≠ 0 →
+      table.probability n = Real.exp ((table.energy m - table.energy n) * β) *
+        table.probability m) :
     (∫ τ in (0 : ℝ)..β,
       Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
         finiteLehmannTableConnectedEuclidean table τ) =
@@ -133,17 +136,13 @@ theorem integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
   · by_cases he : table.energy mn.1 = table.energy mn.2
     · simp [d, he, w, mul_comm]
     · simp [d, sub_eq_zero, he]
-  have hbalance : (table.probability mn.1 : ℂ) *
-      Complex.exp ((d mn : ℂ) * (β : ℂ)) = (table.probability mn.2 : ℂ) := by
-    rw [hp mn.1, hp mn.2]
-    have h := (eigenbasisGibbsProbability_eq_exp_gap_mul table.energy β mn.1 mn.2).symm
-    simpa only [d, Complex.ofReal_mul, Complex.ofReal_exp, mul_comm] using
-      congrArg (fun x : ℝ => (x : ℂ)) h
   change _ = ((table.probability mn.2 - table.probability mn.1 : ℝ) : ℂ) *
     table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 /
       ((d mn : ℂ) + Complex.I * (ν : ℂ))
-  unfold w
-  rw [Complex.ofReal_sub (table.probability mn.2) (table.probability mn.1), ← hbalance]
+  by_cases hzero : table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1 = 0
+  · simp [w, mul_assoc, hzero]
+  rw [hp mn.1 mn.2 hzero]
+  simp only [w, d, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_exp]
   ring
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -175,15 +174,10 @@ theorem inner_imaginaryTimeEvolution_of_eigenvectors
   simp only [starRingEnd_apply]
   rw [show star (Real.exp (-(-τ) * energyFinal) : ℂ) =
       (Real.exp (-(-τ) * energyFinal) : ℂ) from Complex.conj_ofReal _]
-  have hphase :
-      (Real.exp (-τ * energyInitial) : ℂ) *
-        (Real.exp (-(-τ) * energyFinal) : ℂ) =
-      Complex.exp ((energyFinal - energyInitial : ℝ) * (τ : ℂ)) := by
-    rw [← Complex.ofReal_mul, ← Real.exp_add, Complex.ofReal_exp]
-    congr 1
-    push_cast
-    ring
-  rw [← mul_assoc, hphase]
+  rw [← mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, Complex.ofReal_exp]
+  congr 2
+  push_cast
+  ring
 
 /-- The connected expectation of the actual imaginary-time operator product
 equals the finite Euclidean Lehmann table, for any diagonal normalized state.
@@ -255,7 +249,9 @@ theorem integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility
   have hν : 0 < ν := by unfold ν; positivity
   rw [integral_finiteLehmannTableConnectedEuclidean_eq_response_add_zeroMode
     (finiteLehmannTableOfEigenbasis system data A B) β ν
-    (exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' n) hp,
+    (exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' n) (fun i j _ => by
+      change data.probability j = Real.exp ((data.energy i - data.energy j) * β) * data.probability i
+      rw [hp, hp, eigenbasisGibbsProbability_eq_exp_gap_mul data.energy β i j]),
     ite_eq_right hν.ne', zero_mul, add_zero]
   have hresponse := finiteLehmannTableResponse_eq_complexEnergyResponse
     system.hbar 0 (ν / system.hbar) (finiteLehmannTableOfEigenbasis system data A B)
