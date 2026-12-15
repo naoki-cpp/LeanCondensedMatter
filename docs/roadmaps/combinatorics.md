@@ -5,19 +5,25 @@ diagrammatic layers without postulating a quantum state.
 
 ## Partition-lattice Möbius theory
 
-For `π ≤ σ`, [refinements of σ](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Refinement.lean)
+Write `π ≤ σ` when each block of `π` lies in a block of `σ`.
+The [refinements of σ](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Refinement.lean)
 factor over its blocks. [Incidence-algebra transport and products](../../LeanCondensedMatter/Math/Combinatorics/IncidenceAlgebra/Mobius.lean)
 give [`Finpartition.mu_eq_prod_restrict`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Mobius.lean)
 over a commutative ring. In contrast, [coarsenings of π](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/Coarsening.lean)
 partition its block set, giving `mu_to_top_eq_mu_bot_top_parts`.
 
+## Explicit Möbius coefficients
+
+For `π ≤ σ` in refinement order, count the blocks of `π` inside each block of `σ`.
+Each count `k` contributes `(-1)^(k-1) (k-1)!` to the product for `μ(π, σ)` over ℤ.
+On empty support the product is one.
+
 For a nonempty `n`-element set, [`Finpartition.mu_bot_top_eq_factorial`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/MobiusFormula.lean)
-proves `μ(⊥, ⊤) = (-1)^(n-1) (n-1)!` over ℤ. The proof groups coarsenings
+proves `μ(⊥, ⊤) = (-1)^(n-1) (n-1)!`. It groups coarsenings
 by block count and takes the linear coefficient of the
 [Stirling expansion in falling factorials](../../LeanCondensedMatter/Math/Combinatorics/StirlingPolynomial.lean).
-It uses `IncidenceAlgebra.moebius_inversion_top`, not cumulant inversion.
-`mu_bot_top_eq_factorial_ite` gives one on empty support; `mu_to_top_eq_factorial`
-uses the block count, and `mu_eq_prod_factorial` gives the product for `π ≤ σ`.
+`mu_bot_top_eq_factorial_ite` includes the empty case, `mu_to_top_eq_factorial`
+uses the block count of `π` and `mu_eq_prod_factorial` treats the general interval.
 
 ## Moment--cumulant inversion
 
@@ -37,9 +43,10 @@ equivalence to all supports by requiring `κ(∅) = 0` and `m(∅) = 1`.
 [`Finpartition.weightedPartitionSum`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/WeightedSum.lean)
 assigns each partition a coefficient `w S π`. Two hypotheses serve different purposes:
 
-- **Uniqueness.** `eq_on_nonempty_of_weightedPartitionSum_eq` needs additive
-  cancellation and left-cancellable top coefficients on every nonempty subset
-  of the support. They need not be units (e.g. 2 over ℕ).
+- **Uniqueness.** Over an additively cancellative commutative semiring,
+  `eq_on_nonempty_of_weightedPartitionSum_eq` gives `κ(S) = κ′(S)` for nonempty `S`
+  if the weighted sums agree on **every nonempty subset** `T ⊆ S`. Each `w T ⊤`
+  must be left-cancellable, not necessarily a unit (e.g. 2 over ℕ).
 - **Reconstruction.** Over a commutative ring,
   `weightedPartitionSum_weightedCumulantFromMoment` assumes `w S ⊤ = 1` for
   nonempty `S`, not just invertibility. At `∅` the result is `w ∅ ⊤` regardless
@@ -48,15 +55,18 @@ assigns each partition a coefficient `w S π`. Two hypotheses serve different pu
 
 ## Cumulants and independence
 
-Over a commutative ring, [`partitionProduct_inf_eq_iff_cumulant_support`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean)
+For disjoint `A, B`, `Finpartition.IsIndependentAcross` means `m(∅) = 1` and
+`m(T) = m(T ∩ A) m(T ∩ B)` for every `T ⊆ A ∪ B`. This needs only a commutative monoid.
+
+Over a commutative ring, `cumulantFromMoment_eq_zero_of_straddles` then gives
+`κ(T) = 0` whenever such a `T` meets both regions. Checking only the union
+would not suffice: take `A = {a,b}`, `B = {c}` and all moments one except
+`m({a,c}) = 2` over ℤ. The union factors, but `κ({a,c}) = 1`.
+
+The underlying [`partitionProduct_inf_eq_iff_cumulant_support`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Independence.lean)
 equates invariance of moment products under `π ↦ π ⊓ σ` with vanishing of cumulant
 products for `π ≰ σ`. Compare [Zwiernik, Theorem 5.2 (i) ↔ (iii)](https://arxiv.org/pdf/1011.1722#page=17):
 Lean uses the full partition lattice and allows `σ = ⊤`.
-
-`Finpartition.IsIndependentAcross` needs only a commutative monoid: disjoint regions,
-`m(∅) = 1` and factorization on every subset of their union. Given this input over a
-commutative ring, `cumulantFromMoment_eq_zero_of_straddles` gives zero for any
-cumulant supported in the union and meeting both regions.
 
 ## Connected decompositions
 
@@ -68,12 +78,17 @@ cumulant inversion requires a commutative ring.
 
 ## Formal-log bridge
 
-For a unit-constant series `Z` over a commutative ℚ-algebra,
+For a formal series `Z` over a commutative ℚ-algebra with `Z(0) = 1`, the
+classical cumulant of order `n` is `n! [Xⁿ] log Z` for moments `mₙ = n! [Xⁿ] Z`.
+
 [`Combinatorics.egfCoeff_logOf_eq_cumulantFromMoment`](../../LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean)
-identifies `n! [Xⁿ] log Z` on a support of size `n` with the cumulant of
-moments `m(S) = |S|! [X^|S|] Z`.
-The [linked-cluster roadmap](linked-cluster-theorem.md#statistics-independent-moment-boundary)
-records the additional moment hypothesis for diagram weights.
+uses [all set partitions](https://arxiv.org/pdf/1408.2977#page=6), not just noncrossing ones. The constant cumulant is zero.
+To read the same coefficient as a connected contribution,
+`Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution` assumes
+multiplicative component weights with object moment `mₙ` for **every** finite
+label set of size `n`, at every size. Matching only the target order misses
+lower moments: `κ₂ = m₂ − m₁²`. [Diagram applications](linked-cluster-theorem.md#statistics-independent-moment-boundary)
+supply the weight factorization separately.
 
 ## Fixed-width blocks and Stirling enumeration
 
@@ -92,9 +107,12 @@ Mathlib's `Nat.stirlingSecond` recurrence ([NIST DLMF §26.8(i)](https://dlmf.ni
 
 ## Ordered-simplex shuffle identities
 
-The [binary](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/BinarySlotShuffle.lean)
+Multiply scalar integrals by summing over all interleavings that preserve
+the order within each factor. Both the [binary](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/BinarySlotShuffle.lean)
 and [finite-family](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/FamilyShuffle.lean)
-shuffle identities (R054) hold for real `β`. For `β < 0`,
+identities hold for real `β`.
+
+For `β < 0`,
 [`orderedSimplexIntegral`](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/Integral.lean)
 uses oriented intervals: integrating one over one slot gives `β`, not zero.
 
