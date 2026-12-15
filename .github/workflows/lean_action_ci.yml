@@ -69,6 +69,8 @@ jobs:
               - 'scripts/check_declaration_catalog.py'
               - 'scripts/test_declaration_catalog.py'
               - 'scripts/generate_declaration_catalog.py'
+              - 'scripts/export_module_import_graph.py'
+              - 'scripts/architecture_audit_common.py'
               - 'scripts/CheckUnusedHypotheses.lean'
               - 'scripts/TheoremCatalog.lean'
               - 'scripts/TheoremReplacementAudit.lean'
