@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore theorem dependencies and Lean module imports in LeanCondensedMatter.">
+  <meta name="description" content="Explore condensed matter physics formalized in Lean 4, from quantum states to transport in disordered systems.">
   <meta name="theme-color" content="#f8f7f2">
-  <title>LeanCondensedMatter Explorer</title>
+  <title>LeanCondensedMatter</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Source+Serif+4:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./module-overview.css">
+  <link rel="stylesheet" href="./home.css">
   <script>
     window.MathJax = {
       tex: {
@@ -43,14 +44,15 @@
   </svg>
 
   <header class="site-header">
-    <a class="brand" href="./" aria-label="LeanCondensedMatter explorer home">
+    <a class="brand" href="./" aria-label="LeanCondensedMatter home">
       <span>
         <h1 translate="no">LeanCondensedMatter</h1>
         <small>Formalizing condensed matter physics in Lean 4</small>
       </span>
     </a>
     <nav aria-label="Site navigation">
-      <a id="explorer-link" href="./">Explorer</a>
+      <a id="home-link" href="./">Home</a>
+      <a id="explorer-link" href="?view=explorer">Explorer</a>
       <a id="roadmap-link" href="?view=roadmap">Roadmap</a>
       <a href="https://github.com/naoki-cpp/LeanCondensedMatter" class="github-link" aria-label="GitHub" title="GitHub">
         <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -60,7 +62,38 @@
     </nav>
   </header>
 
-  <main>
+  <template id="home-page">
+    <section class="home-intro" aria-labelledby="home-title">
+      <div class="home-width">
+        <div class="home-copy">
+          <p class="home-kicker">A formal physics library in Lean 4</p>
+          <h2 id="home-title">Condensed matter<br>physics, <em>formalized.</em></h2>
+          <p>Explore the mathematical foundations of quantum materials. Follow a result from its physical assumptions to its machine-checked proof.</p>
+          <div class="home-actions">
+            <a href="?view=explorer">Explore the library <span aria-hidden="true">→</span></a>
+            <a href="?view=roadmap">View roadmap</a>
+          </div>
+        </div>
+        <figure>
+          <svg viewBox="0 0 540 340" role="img" aria-label="Illustration of a periodic energy surface with a highlighted one-dimensional cosine dispersion curve"></svg>
+          <figcaption>
+            <a href="?view=roadmap&amp;target=R003">Spin-wave dispersion <span aria-hidden="true">↗</span></a>
+            <span>E(k) = 2J(1 − cos ka)</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="home-width home-research" aria-labelledby="tracks-title">
+      <div class="home-heading">
+        <h2 id="tracks-title">Research tracks</h2>
+        <a href="?view=roadmap">All research targets →</a>
+      </div>
+      <p class="home-summary" role="status">Loading research progress…</p>
+      <div class="home-tracks"></div>
+    </section>
+  </template>
+
+  <main hidden>
     <div id="declarations-panel" role="tabpanel" aria-labelledby="overview-link">
       <div class="app-shell">
     <section id="explorer-content" class="graph-panel" tabindex="-1" aria-label="Declaration and module exploration panel">
