@@ -48,7 +48,9 @@ The Explorer resolves code identifiers against the declaration catalog and skips
 Use separate milestones for proved and open parts of a target.
 
 Start with the [repository roadmap](roadmap.md) for status definitions
-and cross-track targets. Follow these topic documents for details.
+and cross-track targets. The [research dependency guide](roadmaps/research-dependencies.md)
+records which results actually block other targets and the suggested implementation order.
+Follow these topic documents for details.
 
 | Area | Topic documents |
 | --- | --- |

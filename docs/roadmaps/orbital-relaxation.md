@@ -146,9 +146,10 @@ and transport-normalization assumptions.
 
 ## Work sequence
 
-1. **Orbital-to-band foundations.** Specify the local three-orbital fiber and
-   projected orbital-angular-momentum convention, then connect
-   translation-covariant orbital hopping to a Bloch fiber. Record the
+1. **Orbital-to-band foundations.** Reuse the local representation in
+   [atomic orbitals](atomic-orbitals.md) (R001) and the lattice/Fourier bridge
+   (R046). Specialize the local three-orbital fiber, projected angular momentum
+   and hopping to this model; full crystal classification is not required. Record the
    near-Γ spherical reduction as an explicit hypothesis or prove it with a
    remainder bound. Until this is available, label model-specific matrix
    results as conditional.
@@ -174,11 +175,13 @@ and transport-normalization assumptions.
    identify invariant
    dipole/quadrupole blocks of a specified kinetic generator; and prove the
    rational rate, both limiting scalings, and the three-dimensional rate ratio.
-6. **Disorder-to-kinetics bridge.** Specify the short-range impurity ensemble,
-   self-energy, integration, and kinetic/ladder closure. Relate its lifetime to
-   angular collision times only with an identification theorem. Track
-   approximation and convergence hypotheses. Then address cylindrical coupled
-   modes and spatial diffusion as separate targets.
+6. **Disorder-to-kinetics bridge.** Specialize the shared [disorder and kinetic
+   targets](transport.md#open-targets) (R047, R048, R052) to the orbital
+   Hamiltonian and impurity ensemble. Identify its angular collision times
+   with the microscopic lifetime under explicit measure, approximation and
+   convergence hypotheses. The two-dimensional first-harmonic theorem is not
+   the three-dimensional degree-two closure. Cylindrical coupled modes and
+   spatial diffusion require their own model-specific statements.
 7. **Spin extension.** Add spin-1/2 on the tensor product, spin-orbit coupling,
    and a specified orbital band or projector. Treat the degenerate orbital
    subspace explicitly before deriving a spin rate. Strong spin-orbit coupling

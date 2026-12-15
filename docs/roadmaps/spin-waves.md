@@ -223,7 +223,11 @@ Low mean occupation alone is not a substitute for such a theorem.
 
 ### SW4: Free-magnon equilibrium and interactions
 
-Dependency: SW3. Source: Section 2.7.2, pp. 60-63, for the interaction expansion.
+Dependency: SW3 for the microscopic branch. Reuse the completed free-boson
+Gibbs results (R040) when their hypotheses hold; an interacting bosonic Gibbs
+construction (R043) is needed only for the interacting equilibrium extension,
+not for the gapped quadratic benchmark. Source: Section 2.7.2, pp. 60-63, for
+the interaction expansion.
 
 First use a strictly positive Zeeman gap, positive inverse temperature, and finitely
 many modes to connect the diagonal quadratic model to existing free-boson Gibbs
