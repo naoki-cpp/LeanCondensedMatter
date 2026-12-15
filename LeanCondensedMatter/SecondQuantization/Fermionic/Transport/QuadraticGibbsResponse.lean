@@ -72,11 +72,11 @@ private theorem finiteQuadraticGibbsState_mean
     finiteGrandCanonicalGibbsDensityOperator_expectation_finiteSecondQuantization]
   refine Finset.sum_congr rfl fun i _ => ?_
   congr 1
-  change ((Common.finiteHilbertOperatorAlgEquiv.symm A) (Finsupp.single i 1)) i =
-    inner ℂ (EuclideanSpace.single i 1) (A (Common.finiteHilbertBasisState i))
-  rw [EuclideanSpace.inner_single_left, map_one, one_mul]
-  simpa only [AlgEquiv.apply_symm_apply, Common.matrixCoeff, Common.basisState] using
-    (Common.finiteHilbertOperator_basis_apply (Common.finiteHilbertOperatorAlgEquiv.symm A) i i).symm
+  have h := Common.finiteHilbertOperator_basis_apply
+    (Common.finiteHilbertOperatorAlgEquiv.symm A) i i
+  simpa only [AlgEquiv.apply_symm_apply, Common.matrixCoeff, Common.basisState,
+    Common.finiteHilbertOrthonormalBasis_apply, Common.finiteHilbertBasisState,
+    EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left, map_one, one_mul] using h.symm
 
 /-- The full-Fock grand-canonical state is stationary under the unshifted
 quadratic Hamiltonian in the same energy mode basis. -/
@@ -167,9 +167,10 @@ theorem commutatorSusceptibility_finiteQuadraticGibbs_eq_lehmann
   simp only [hsub, hmul, sub_mul, Finset.sum_sub_distrib, Finset.sum_mul]
   rw [Finset.sum_comm (f := fun i j => c B i j * c C j i * f i)]
   rw [← Finset.sum_sub_distrib]
-  simp only [Finset.mul_sum, Fintype.sum_prod_type]
-  simp_rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.mul_sum, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
   simp only [hphase, finiteLehmannTableTransitionData, finiteQuadraticGibbsLehmannTable,
     LehmannTransitionData.timeTerm, orderedLehmannTransitionData_weight,
     orderedLehmannTransitionData_energyGap, orderedLehmannTransitionWeight,
