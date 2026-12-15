@@ -55,7 +55,8 @@ private theorem grandCanonicalFreeGreenFunction_eq
     push_cast
     ring
   rw [grandCanonicalFreeGreenFunction, timeOrderedExternalFields,
-    externalFieldOperator_annihilation_eq_smul, externalFieldOperator_creation_eq_smul,
+    externalFieldOperator_annihilation, externalFieldOperator_creation,
+    imaginaryTimeEvolve_annihilate, imaginaryTimeEvolve_create,
     Common.timeOrderedProduct, hphase]
   split_ifs <;> simp_all only [Common.finiteGibbsExpectation, Common.Statistics.zetaInt_fermion,
     Int.cast_neg, Int.cast_one, Module.End.mul_eq_comp, LinearMap.smul_comp, LinearMap.comp_smul,

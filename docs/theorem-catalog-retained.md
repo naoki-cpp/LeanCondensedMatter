@@ -225,10 +225,6 @@ using a zero-consumer signal as grounds for changing its retention.
   incident vertex in the corresponding component part.
 - `SecondQuantization.Common.interactionPicture_zero` — canonical `[simp]` normalization that the named
   interaction-picture operator equals the original operator at zero imaginary time.
-- `SecondQuantization.Fermionic.externalFieldOperator_annihilation_eq_smul` — physical evaluation rule
-  for an annihilation-labelled external field under free imaginary-time evolution.
-- `SecondQuantization.Fermionic.externalFieldOperator_creation_eq_smul` — physical evaluation rule for
-  a creation-labelled external field under free imaginary-time evolution.
 - `MeasureTheory.integral_orientedIntervalIntegrand` — canonical full-line localization theorem for an
   oriented interval integral: the indicator-difference integrand on `ℝ` integrates to Mathlib's
   oriented `intervalIntegral`. This representation is the reusable bridge that lets downstream
