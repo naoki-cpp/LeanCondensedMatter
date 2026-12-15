@@ -1,4 +1,4 @@
-import LeanCondensedMatter.QuantumTheory.PlanckConstant
+import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Models.MassiveDirac.Scaling.Domain
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing
 import LeanCondensedMatter.Models.MassiveDirac.TransportDomain
@@ -16,7 +16,7 @@ physical conductivity by `h / e²`.
 The longitudinal coordinate is the ordered `xx` component. The transverse coordinate is the
 antisymmetric Hall projection `hallComponent 0 1`; rotational closure proves that it equals the
 ordered `xy` component for the finite-broadening tensor. Broadening and weak-disorder limits remain
-sequential. Scaling-only coordinates are owned by `AheScalingCoordinate` and are not required here.
+sequential. A separate dimensionless scattering width is not required here.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
@@ -25,35 +25,12 @@ noncomputable section
 
 open Filter QuantumTheory.Transport
 
-/-- Complex-valued conductivity normalization used before zero-broadening or other reality
-statements have been proved for a physical conductivity component. -/
-def AheScalingParameters.normalizedComplexConductivity
-    (params : AheScalingParameters) (sigma : ℂ) : ℂ :=
-  (((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)) * sigma
-
-/-- Dimensionless longitudinal/Hall conductivity coordinates. Finite-broadening values remain
-complex until a separate reality theorem is available. -/
-structure AheScalingPair where
-  /-- Dimensionless longitudinal conductivity, `sxx = (h/e²) σxx`. -/
-  sxx : ℂ
-  /-- Dimensionless Hall conductivity, `sxy = (h/e²) σHall`. -/
-  sxy : ℂ
-
-/-- Extract the normalized `xx` and Hall coordinates from a completed physical conductivity
-tensor. The input tensor is already physically normalized; this map does not attach a second
-Bastin/Středa prefactor. -/
-def AheScalingParameters.normalizedPairOfTensor
-    (params : AheScalingParameters) (conductivity : ConductivityTensor (Fin 2)) :
-    AheScalingPair where
-  sxx := params.normalizedComplexConductivity (conductivity.longitudinal 0)
-  sxy := params.normalizedComplexConductivity (conductivity.hallComponent 0 1)
-
 /-- Finite-cutoff, finite-broadening normalized conductivity pair at the disorder strength stored in
 `params`. The explicit `broadening` argument is the spectral regulator and is not identified with
 the scaling coordinate. -/
 def AheScalingParameters.finiteBroadeningPair
-    (params : AheScalingParameters) (broadening : ℝ) : AheScalingPair :=
-  params.normalizedPairOfTensor
+    (params : AheScalingParameters) (broadening : ℝ) : DimensionlessConductivityPair :=
+  ConductivityTensor.dimensionlessPair params.e params.hbar
     (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
       params.e params.v params.m params.fermiEnergy broadening params.disorderStrength
       params.hbar params.pMax)
@@ -61,8 +38,8 @@ def AheScalingParameters.finiteBroadeningPair
 /-- Zero-broadening normalized pair as a function of disorder strength. This totalized family is the
 boundary used for the subsequent one-sided weak-disorder limit. -/
 def AheScalingParameters.zeroBroadeningPairAtDisorder
-    (params : AheScalingParameters) (disorderStrength : ℝ) : AheScalingPair :=
-  params.normalizedPairOfTensor
+    (params : AheScalingParameters) (disorderStrength : ℝ) : DimensionlessConductivityPair :=
+  ConductivityTensor.dimensionlessPair params.e params.hbar
     (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
       params.e params.v params.m params.fermiEnergy disorderStrength params.hbar params.pMax)
 
@@ -72,7 +49,7 @@ conductivity component. -/
 theorem AheScalingParameters.finiteBroadeningPair_sxx
     (params : AheScalingParameters) (broadening : ℝ) :
     (params.finiteBroadeningPair broadening).sxx =
-      params.normalizedComplexConductivity
+      dimensionlessSheetConductivity params.e params.hbar
         ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
           params.e params.v params.m params.fermiEnergy broadening params.disorderStrength
           params.hbar params.pMax).component 0 0) :=
@@ -83,12 +60,12 @@ scaling coordinate has an explicit component orientation. -/
 theorem AheScalingParameters.finiteBroadeningPair_sxy
     (params : AheScalingParameters) (broadening : ℝ) :
     (params.finiteBroadeningPair broadening).sxy =
-      params.normalizedComplexConductivity
+      dimensionlessSheetConductivity params.e params.hbar
         ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor
           params.e params.v params.m params.fermiEnergy broadening params.disorderStrength
           params.hbar params.pMax).component 0 1) := by
   unfold AheScalingParameters.finiteBroadeningPair
-    AheScalingParameters.normalizedPairOfTensor
+    ConductivityTensor.dimensionlessPair
   rw [ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic
     _ (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_isPlanarIsotropic
       params.e params.v params.m params.fermiEnergy broadening params.disorderStrength
@@ -100,7 +77,7 @@ normalized ordered `xx` boundary component. -/
 theorem AheScalingParameters.zeroBroadeningPairAtDisorder_sxx
     (params : AheScalingParameters) (disorderStrength : ℝ) :
     (params.zeroBroadeningPairAtDisorder disorderStrength).sxx =
-      params.normalizedComplexConductivity
+      dimensionlessSheetConductivity params.e params.hbar
         ((finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary
           params.e params.v params.m params.fermiEnergy disorderStrength params.hbar
           params.pMax).component 0 0) :=
@@ -111,12 +88,12 @@ ordered `xy` boundary, using the proved Hall projection identity. -/
 theorem AheScalingParameters.zeroBroadeningPairAtDisorder_sxy
     (params : AheScalingParameters) (disorderStrength : ℝ) :
     (params.zeroBroadeningPairAtDisorder disorderStrength).sxy =
-      params.normalizedComplexConductivity
+      dimensionlessSheetConductivity params.e params.hbar
         (finiteCutoffContinuumBornDysonOrderedXYRetardedAdvancedDressedSurfaceConductivityZeroBroadeningBoundary
           params.e params.v params.m params.fermiEnergy disorderStrength params.hbar
           params.pMax) := by
   unfold AheScalingParameters.zeroBroadeningPairAtDisorder
-    AheScalingParameters.normalizedPairOfTensor
+    ConductivityTensor.dimensionlessPair
   rw [ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic
     _ (by constructor <;> simp [
       finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensorZeroBroadeningBoundary])]
@@ -143,10 +120,7 @@ theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxx_broadening_zero
       (nhds (params.zeroBroadeningPairAtDisorder params.disorderStrength).sxx) := by
   have h :=
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
-      (0 : Fin 2) (0 : Fin 2)
-      params.e
-      params.toBornRegime
-      hrenorm hdet
+      0 0 params.e params.toBornRegime hrenorm hdet
   exact h.const_mul ((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)
 
 /-- At fixed positive disorder, the normalized Hall coordinate converges to the Hall projection of
@@ -163,10 +137,7 @@ theorem AheScalingParameters.tendsto_finiteBroadeningPair_sxy_broadening_zero
       (nhds (params.zeroBroadeningPairAtDisorder params.disorderStrength).sxy) := by
   have h :=
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSurfaceConductivityTensor_component_broadening_zero
-      (0 : Fin 2) (1 : Fin 2)
-      params.e
-      params.toBornRegime
-      hrenorm hdet
+      0 1 params.e params.toBornRegime hrenorm hdet
   simp only [AheScalingParameters.finiteBroadeningPair_sxy,
     AheScalingParameters.zeroBroadeningPairAtDisorder_sxy]
   exact h.const_mul ((planckConstantFromReduced params.hbar / params.e ^ 2 : ℝ) : ℂ)
@@ -180,7 +151,7 @@ theorem AheScalingParameters.tendsto_zeroBroadeningPairAtDisorder_sxy_disorder_z
         (params.zeroBroadeningPairAtDisorder disorderStrength).sxy)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds
-        (params.normalizedComplexConductivity
+        (dimensionlessSheetConductivity params.e params.hbar
           (((nonCrossingHallConductivity
             params.e params.hbar params.m params.fermiEnergy : ℝ) : ℂ)))) := by
   have h :=
