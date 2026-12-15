@@ -16,12 +16,17 @@ For a diagonal state in a finite energy eigenbasis:
 - [`infiniteTimeAdiabaticResponse_eq_bastinSpectral`](../../LeanCondensedMatter/Transport/KuboBastin/Finite.lean)
   gives a spectral vertex sum plus contact. The [common-energy integral](../../LeanCondensedMatter/Transport/KuboBastin/CommonEnergy.lean)
   also needs an [occupation interpolation](../../LeanCondensedMatter/Transport/KuboBastin/Occupation.lean):
-  probabilities must agree within each degenerate energy level.
+  one interpolant must be continuous on every transition interval with an
+  integrable right derivative in the interior. Probabilities must agree at
+  equal energies.
 - [`infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable`](../../LeanCondensedMatter/Transport/FiniteConductivityTable/Eigenbasis.lean)
   divides the Lehmann sum plus contact by `V(iω − η)`, `V > 0`.
 - After the long-time limit, [both local orders of `ω → 0` and `η → 0⁺`](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Limits.lean)
   give the static **susceptibility** iff the zero-gap weights sum to zero.
-  Individual weights need not vanish. This is not a conductivity limit.
+  Individual weights need not vanish. For example, take `H = 0` on two levels,
+  populations `(1,0)` and `A = B = σₓ`: the opposite transition weights cancel,
+  but no occupation function fits both populations. The limit does not give
+  conductivity, which still involves division by `V(iω − η)`.
 
 **Static Středa representation.** [Integration by parts](../../LeanCondensedMatter/Transport/Streda/Integration.lean)
 gives conventional I and II. [`TracedStredaAnalyticData`](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean)
@@ -36,7 +41,8 @@ allows any integrable occupation, even a step.
 `RegularizedStredaRepresentation.response_eq_energyIntegral` is an **input**.
 For a [channel](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Response/Channel.lean) with
 zero vertices and identity observable variation, the response is one but the integral is zero.
-R031 must specify the source and contact; switching is not spectral broadening.
+Matching the two requires a physical source and contact; the switching rate is
+not the energy broadening of a one-particle resolvent.
 
 ## Tensor symmetry and magnetic reciprocity
 
@@ -75,13 +81,16 @@ distinguish two source conventions:
   The [two-site orbital example](../../LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean)
   realizes that parity product, not a transverse Hall coefficient.
 
-**Open magnetic benchmark.** Derive the charge currents and Peierls contacts
-of a finite magnetic Hamiltonian and prove that reversing the control reverses
-a **nonzero** Hall component. One route is `eventually_hallComponent_ne_zero`:
-for `(ω,η) ≠ (0,0)`, a nonzero equal-time current commutator expectation
-suffices for short positive observation times, not DC. A spin-½ realization
-must implement `Θ² = −I` on the one-particle space. Planar Hall resistivity
-instead requires a magnetization model and tensor inversion.
+**Open magnetic benchmark.** Use a spinless triangle at `(0,0),(1,0),(0,1)`,
+with cyclic shift `U|j⟩ = |j+1 mod 3⟩`. In units `q = ℏ = 1` take
+`H = −(exp(iφ)U + exp(−iφ)U†)` at `φ = ±π/6`. Complex conjugation reverses
+the loop phase `3φ`. With diagonal coordinates `Xᵢ`, derive `Jᵢ = i[H,Xᵢ]`
+and the Peierls contacts `i[−Jⱼ,Xᵢ]`; verify their reversal laws. In the
+normalized uniform state prove `⟨[Jₓ,Jᵧ]⟩ = ±i√3` with the sign of `φ`.
+Then apply `eventually_hallComponent_ne_zero` and signed exchange to obtain
+a nonzero, reversal-odd Hall component for short positive observation times
+with `(ω,η) ≠ (0,0)`, not a DC coefficient. A spin-½ extension must implement
+`Θ² = −I`; planar Hall resistivity needs a magnetization model and tensor inversion.
 
 ## Orbital currents and local balance
 
@@ -90,12 +99,18 @@ differentials, not a unique current density. A localizer may commute with an
 internal moment but not with continuum angular momentum.
 
 - **Internal orbitals.** In the [two-site model](../../LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean),
-  hopping conserves the total internal moment, so the outgoing bond flux
-  is the conventional current.
-  The crystal field can still exert a local torque. The [fermionic channel](../../LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean)
-  pairs that fixed flux with a charge source. Prove a spectral or symmetry
-  identity for its retarded response using site localizers that commute with
-  the internal moment. A field-dependent flux also needs its own contact.
+  hopping conserves total internal angular momentum. For a coordinate equal to
+  one at site zero and zero at site one, the orbital displacement derivative
+  is the crystal-field torque **minus** the conventional outgoing flux.
+  The negative transpose law concerns the one-particle Gibbs **displacement**
+  responses, not the [fixed bond-flux channel](../../LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean)
+  on the full fermionic Fock space.
+- **Open selection rule.** In the basis `(0pₓ,0pᵧ,1pₓ,1pᵧ)`, lift
+  `diag(1,−1,1,−1)` to Fock space by changing the sign of each occupied
+  `pᵧ` orbital. Show that it preserves the Hamiltonian and charge source
+  but negates the orbital flux. Prove the mixed retarded kernel vanishes
+  at every lag in invariant states. For a field-dependent flux also check
+  the contact; reciprocity alone does not prove a nonzero response.
 - **Continuum angular momentum.** For [`L_z = X P_y − Y P_x`](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/OrbitalAngularMomentum.lean)
   and a multiplication localizer `M = N(df)` commuting with both positions on a common
   invariant domain, `[M,L_z] = X[M,P_y] − Y[M,P_x]`. Given a velocity
@@ -189,8 +204,12 @@ gives reciprocal periodicity of `Ω = i Tr(P [∂ₓP, ∂ᵧP])`.
 `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne`
 uses local eigenvector derivative identities.
 
-For a smooth, strictly periodic finite-band Hamiltonian with the Fermi
-level in a gap, construct `P` by spectral calculus. Two proofs are then needed:
+The [gapped system](../../LeanCondensedMatter/Transport/Topology.lean) requires the
+Fermi energy to avoid the spectrum at each momentum and **supplies** the
+projector with its action on eigenvectors. For a smooth, strictly periodic
+finite-band Hamiltonian on a compact Brillouin torus, derive a uniform gap
+and construct the smooth projector by spectral calculus. Internal degeneracies
+within the occupied subspace need not close the gap. Then:
 
 1. For fixed oriented axes and a reciprocal fundamental cell `F`, prove that
    `C = −∫_F Ω d²k / (2π)` is cell-independent and integer-valued, for example

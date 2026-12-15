@@ -11,7 +11,8 @@ LinearResponse/
 ├── Response.lean   focused public response-formula package
 ├── Response/       Kubo formulas, source substitution, retarded kernels and response channels
 ├── Frequency/      adiabatic transforms, integrability, observation windows and limit orders
-├── Lehmann.lean    coherent scalar/eigenbasis representation package
+├── TimeReversal.lean   antiunitary transformation of stationary susceptibilities
+├── Lehmann.lean    scalar and eigenbasis representations
 └── Lehmann/
     ├── Transition.lean
     ├── FiniteTable.lean
@@ -26,9 +27,7 @@ LinearResponse/
         └── Limits.lean
 ```
 
-The full entry `QuantumTheory.LinearResponse` continues to expose the complete
-framework. Two focused public entry points are available without removing that
-compatibility surface:
+For focused imports use:
 
 ```lean
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response
@@ -38,11 +37,9 @@ import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann
 -- scalar and eigenbasis Lehmann/limit representations
 ```
 
-The `Response.lean` package imports the six `Response/*` implementation
-owners without relocating any declaration. These packages may still import
-their shared upstream dynamics, density-state, or perturbation prerequisites:
-a smaller project-local closure is **not** proof of a smaller elaboration time
-or full Mathlib dependency graph.
+`Response.Symmetry` handles spatial transformations. Antiunitary exchange of
+observable slots belongs to `TimeReversal`; the [transport laws](../roadmaps/transport.md#tensor-symmetry-and-magnetic-reciprocity)
+add source conventions, contacts and normalization.
 
 `Math.FunctionalAnalysis.NormalizedFunctional` is independent of quantum theory. `QuantumTheory.DensityOperator.Expectation` realizes that interface
 from a physical density operator. `Dynamics` owns the free system and its action on states and
@@ -93,100 +90,78 @@ does not ensure uniqueness from the discrete Matsubara values; no rational-funct
 uniqueness, distributional boundary value, thermodynamic limit or Baym–Mermin uniqueness
 is asserted.
 
-`Lehmann.FiniteTable` owns the exact static subtraction for arbitrary measured and source
-vertices (`finiteLehmannTableResponse_sub_static`). For a harmonic source with rate `η - iω`,
-the subtraction factors into the negative of that rate times a finite spectral sum. Electrical
-conductivity consumes the same identity, with its own contact and volume normalization.
-This is also a starting point for spin or orbital pumping driven by a changing exchange field:
-choose the measured current and exchange source in the existing `ResponseChannel`, rather than
-introducing a parallel response formalism. See Chen and Zhang, [Phys. Rev. Lett. 114, 126602 (2015)](https://doi.org/10.1103/PhysRevLett.114.126602),
-Eqs. (1)–(3), for the spin-current application. The algebraic static value is not the unswitched
-Bochner integral; removal of the regulator for the source-velocity coefficient, identification
-of the physical exchange/current vertices, and the paper's Fermi-surface Green-function
-representation require separate proofs. A fixed-reference linear response alone does not
-establish a cycle-averaged DC pumped current.
+## Exchange-driven spin pumping
 
-At a regular static point the derivative of the complex-energy response is the finite sum
-of the negative transition numerators divided by squared energy gaps. The static source-velocity
-coefficient for the harmonic convention above is `iℏ χ'(0)`; this finite closed-system derivative
-must not be identified with the dissipative metallic Fermi-surface term of Chen–Zhang S8.
-Separately, `InternalSpace.trace_pauliAffine_transverse` gives the exact transverse Pauli trace
-for two propagators diagonal along a common axis, reducing the spin dependence in S10–S11
-to a direct projection and a cross product. Identifying the physical current and exchange vertices,
-the spatial derivative, and the retarded/advanced Fermi-surface approximation remains a separate
-spin-pumping target. The two results do not assume the standard mixing-conductance formula.
-
-### Spin-pumping Fermi-surface reduction
-
-Chen and Zhang's supplemental Eqs. (S7)–(S8) go from a thermal bubble to a
-Fermi-energy retarded/advanced product without displaying the intermediate
-frequency and energy limits. The finite free-fermion Matsubara identity in
-`Fermionic.Thermal.GrandCanonicalFreeGreenFunction` supplies a complex-energy
-Lehmann response, but its static derivative is not a metallic broadened
-Bastin integral. The identification needs an independently justified
-spectral/continuum response representation.
-
-At fixed positive single-particle broadening, `Transport.Streda.RetardedAdvanced`
-and `Transport.Streda.TraceRepresentation` supply a separate exact statement
-for arbitrary measured/source vertices. The regularized traced Bastin
-energy integral equals the occupation-derivative-weighted RA trace plus
-the weighted RR/AA half-sum and the occupied conventional II integral
-(with signs as in the code). The norm of the difference from the RA-only
-integral is bounded by the sum of the integral norms of those two
-remainders. Antisymmetrizing the ordered vertices cancels the same-side
-half-sum exactly, but does not cancel the conventional II term.
-These statements use the existing Středa integration-by-parts assumptions;
-they do not assume a spin-current normalization or an exchange vertex.
-The actual smallness of the discarded terms and the derivation of the broadened integral
-from a microscopic retarded response are distinct open obligations before
-identifying the result with (S8)–(S9).
-
-The thermal localization step is supplied by `SecondQuantization.Fermionic.Thermal.FermiDirac`,
-using the existing occupation in `Thermal.TimedFieldContraction` with identity dispersion.
-The negative energy derivative of the Fermi–Dirac occupation is a scaled
-unit-mass logistic profile. Mathlib's peak-function theorem gives its weak
-limit against any integrable real- or complex-valued kernel continuous at the
-chemical potential. `SecondQuantization.Fermionic.Transport.FermiSurface` applies this result to the
-full-line RA energy integral using the statistics-independent Středa trace kernel.
-Its fixed-broadening continuity follows from the canonical resolvents; full-line
-integrability remains explicit. No simultaneous zero-broadening
-limit or uniform-in-broadening estimate follows from this statement.
+The exchange drive, its localized spin flux and the static interface
+resolvent are separate results. Deriving a pumped current requires a state,
+a response calculation and an interface observable with a fixed orientation.
 
 ### Continuum exchange-driven spin-current response
 
-`Models.SpinPumping` combines the existing one-dimensional Schwartz spinor
-domain with the basis-independent fermionic algebraic Fock lift. In the
-continuous coordinate normal to the layers, the exchange vertex of
-Chen–Zhang supplement (S1) is the sum of scalar multiplication by the
-magnetization components times the corresponding `spinMatrix (2 * Jex)`
-realization. Its negative enters the Hamiltonian. Complex Schwartz
-profiles are used for linearity; physical magnetization is real.
-The finite sum runs over three internal spin components, not spatial sites.
+The [one-dimensional model](../../LeanCondensedMatter/Models/SpinPumping.lean)
+uses Schwartz spinors in the direction normal to the layers. The perturbation
+is `−Jex δm·σ`, summed over three spin axes, not sites. Complex profiles
+allow linearity; physical magnetization is real. For a rotating perturbation
+`x cos φ + y sin φ`, `dGamma_exchangeHamiltonian_harmonics` lifts the
+coefficients `(x ∓ i y)/2` of `exp(±iφ)` to algebraic Fock space.
+These are [drive harmonics](https://arxiv.org/pdf/2112.14685#page=2),
+not a truncation of the current or a prediction of its cycle average.
 
-The signed time-dependent exchange perturbation follows by linearity of
-`AlgebraicFock.dGammaLinear`. The exchange multiplier commutes with scalar
-spatial localization even when its magnetization varies with position.
-The intrinsic localized spin transport therefore agrees with that of the
-reference Hamiltonian, while the exchange torque need not vanish.
-The componentwise localization identity
-`schwartzComponentVelocityLocalizationFlux_eq_comp1D` holds for any commuting local perturbation.
-The general algebraic theorem `localizedQuantityFunctional_eq_symmetrizedCurrentFlux_comp`
-identifies that transport with `ConservationLaw.conventionalCurrent` paired
-with the differentiated test function, using `SpinHalf.spinMatrix` as the
-internal observable. The equality is lifted by `dGamma` directly. No
-spin-specific current or representation wrapper is needed.
+Exchange commutes with scalar localization even for nonuniform magnetization.
+It can produce a spin torque without a direct contribution to velocity.
+`dGamma_exchangeTransport_eq_spinCurrent` identifies the transport part on
+derivatives of test functions with the localized conventional current
+`{v,S}/2`. It neither equates this flux with the full spin-displacement
+derivative nor constructs self-adjoint many-body dynamics.
 
-The smooth exchange-drive model works on a common invariant algebraic domain
-without a finite mode cutoff. Separately, `Models.SpinPumping.Interface`
-uses the spin-resolved step potential of (S16) on the full real line.
-`interfacePotential_memLp` establishes essential boundedness, allowing the
-existing scalar self-adjoint Schrödinger Hamiltonian on the Sobolev H² domain
-and `LinearPMap.nonrealResolvent` to be used directly.
-`interfaceResolvent_eq_solution` characterizes the resolvent by the
-inhomogeneous longitudinal equation (S12) with an L² source and the
-existing distributional Laplacian. No delta-source kernel or outgoing
-real-energy limit is asserted. The general nonreal-resolvent adjoint theorem
-supplies the operator counterpart of (S18).
-The connection of the step model to completed Fock dynamics, the interface
-kernel and boundary matching, transverse momentum integration, infinite-volume
-thermal response and metallic RA reduction (S8)–(S9) remain separate targets.
+The separate [collinear step model](../../LeanCondensedMatter/Models/SpinPumping/Interface.lean)
+uses `V₀ − s Jex` for negative coordinate and zero for positive coordinate
+(physical spin channels `s = ±1`). It has no interfacial spin-orbit term.
+For `κ ≠ 0` and nonreal `z`, `interfaceResolvent_eq_solution` characterizes
+`(z − H)⁻¹ f` by the equation for `H = −κ ∂² + V` on the Sobolev domain
+`H²(ℝ)`. The source is in `L²`, not a delta distribution; the step is not a smooth
+Schwartz profile.
+
+**Open interface calculation.** Construct a Green kernel whose integral
+against those sources recovers the resolvent. Away from a source, match
+value and derivative across the finite step for common `κ`; at the source
+check the derivative jump `1/κ` for `z − H`. Justify the outgoing boundary
+value and transverse momentum integral separately. To obtain the physical
+spin flux, match completed dynamics and thermal state to the drive and
+derive a regional balance including exchange torque and boundary terms.
+
+### Spin-pumping Fermi-surface reduction
+
+For a source `exp((η − iω)t)`, [static subtraction](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/FiniteTable.lean)
+factors out `iω − η` when `ℏ,η > 0` and **each** zero-gap numerator vanishes.
+The regular complex-energy derivative gives the finite source-velocity
+coefficient `iℏ χ′(0)`. In the [free bilinear Matsubara bubble](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/GrandCanonicalFreeGreenFunction.lean)
+the zero frequency also carries `β` times the equal-energy covariance.
+Neither statement supplies a metallic retarded–advanced (RA) approximation.
+
+At fixed positive spectral broadening the separate finite-dimensional
+[Středa identity](../../LeanCondensedMatter/Transport/Streda/TraceRepresentation.lean)
+on a finite energy window reads
+
+```text
+Bastin = −∫ f′ RA + ∫ f′ (RR + AA)/2 + ∫ f II.
+```
+
+The common prefactor is omitted. `RA = Tr(X Gᴿ Y Gᴬ)` for measured and source
+vertices `X,Y`, `RR` and `AA` use the same side twice, and
+`II` is the conventional Středa sea kernel. The identity needs occupation
+regularity and cancellation of the weighted endpoint term. Integrating the
+norms of the last two integrands bounds the RA-only error. Antisymmetrizing the vertices
+cancels the same-side half-sum, not the sea term. Separately, the
+[full-line RA integral](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/FermiSurface.lean)
+weighted by `−f′` tends to the kernel at the chemical potential as
+`β → ∞` for integrable kernels at fixed broadening. This does not give a
+uniform zero-width estimate.
+
+**Open response calculation.** For the [Chen–Zhang](https://doi.org/10.1103/PhysRevLett.114.126602)
+spin-pumping setup, derive the broadened response with the correct current,
+exchange vertices and spatial derivative. Control both remainders and the
+energy-window tails before replacing the bubble by a Fermi-surface term
+(supplement S7–S9). The transverse Pauli trace
+`InternalSpace.trace_pauliAffine_transverse` assumes a common spin axis
+for both propagators; it fixes neither this reduction nor the DC signal.
