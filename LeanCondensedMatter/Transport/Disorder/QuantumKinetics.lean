@@ -740,7 +740,8 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
     split <;> simp
   have hk (ω : Ω) (i j : ι) :
       k ω i j = ((occupation j : ℂ) - (occupation i : ℂ)) * (r i j * v ω i j) := by
-    simp [k, ha, Finset.sum_sub_distrib, mul_ite, ite_mul] <;> ring
+    simp [k, ha, Finset.sum_sub_distrib, mul_ite, ite_mul]
+    ring
   have h := ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη
     b energy heigen A m l
   change inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) =
