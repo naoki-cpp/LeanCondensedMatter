@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.SmearedField
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.Annihilation
 import Mathlib.Analysis.Normed.Operator.Extend
@@ -109,11 +110,11 @@ private theorem completedExterior_denseRange :
       simp only [completedExterior_algebraMap, one_smul, vacuum]
   | @insert i n hi hn =>
       obtain ⟨x, hx⟩ := hn
-      refine ⟨fermionPhase i n •
+      refine ⟨(fermionSign i n : ℂ) •
         AlgebraicFock.create _ (Common.completedBasisState i) x, ?_⟩
       rw [map_smul, completedExterior_create, hx, completedCreateField_basisState,
         completedCreate_basisState_of_not_mem hi, smul_smul]
-      simp only [fermionPhase, fermionSign_sq_complex, one_smul, insertOccupation]
+      simp only [fermionSign_sq_complex, one_smul, insertOccupation]
 
 variable {Target Last : Type*} [LinearOrder Target] [LinearOrder Last]
 

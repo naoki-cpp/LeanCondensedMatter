@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihilation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Common.Thermal.GrandCanonical
 import LeanCondensedMatter.SecondQuantization.Fermionic.CompletedSpace.Operators
@@ -40,7 +41,7 @@ theorem grandCanonicalGibbsDensityOperator_comp_create
   simp only [Common.completedHilbertBasis_apply]
   by_cases hi : i ∈ n
   · exact Or.inl (completedCreate_basisState_of_mem hi)
-  · refine Or.inr ⟨insertOccupation i n, fermionPhase i n,
+  · refine Or.inr ⟨insertOccupation i n, (fermionSign i n : ℂ),
       completedCreate_basisState_of_not_mem hi, ?_⟩
     simp only [Common.grandCanonicalEnergy_eq_shifted]
     change fermionEnergy (fun k => ε k - μ) n -
