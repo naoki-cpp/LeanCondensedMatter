@@ -50,6 +50,26 @@ def freeThermalPairValue {Mode : Type*} [DecidableEq Mode]
   | .annihilation _, .annihilation _ => 0
   | .creation _, .creation _ => 0
 
+/-- The KMS factor hits the exchange sign only for a boson at zero scaled shift.
+This is a scalar criterion, not a criterion for convergence of the Gibbs trace. -/
+theorem FieldLabel.kmsFactor_ne_zetaInt_iff {Mode : Type*} (s : Statistics) (ε : Mode → ℝ)
+    (β : ℝ) (C : FieldLabel Mode) :
+    C.kmsFactor ε β ≠ (s.zetaInt : ℂ) ↔ (s = .boson → β * C.energyShift ε ≠ 0) := by
+  have hq : C.kmsFactor ε β = Complex.exp ((-(β * C.energyShift ε) : ℝ) : ℂ) := by
+    cases C <;> simp [FieldLabel.kmsFactor]
+  rw [hq]
+  cases s with
+  | fermion =>
+    simp only [Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, reduceCtorEq,
+      false_implies, iff_true]
+    apply sub_ne_zero.mp
+    simpa only [sub_neg_eq_add, add_comm] using
+      Complex.one_add_exp_ofReal_ne_zero (-(β * C.energyShift ε))
+  | boson =>
+    simp only [Statistics.zetaInt_boson, Int.cast_one, eq_self, true_implies]
+    refine not_congr ⟨fun h => ?_, fun h => by rw [h]; simp⟩
+    simpa using Complex.re_eq_re_of_cexp_eq_cexp (h.trans Complex.exp_zero.symm)
+
 /-- The common KMS ratio gives the same occupation kernel in either statistics.
 The denominator condition excludes the singular Bose factor. -/
 theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
@@ -59,16 +79,8 @@ theorem kmsRatio_mul_exchangeValue_eq_freeThermalPairValue
       FieldLabel.exchangeValue s C D = freeThermalPairValue s ε β C D := by
   have hden (i : Mode) : Complex.exp ((β : ℂ) * (ε i : ℂ)) -
       (s.zetaInt : ℂ) ≠ 0 := by
-    cases s with
-    | fermion =>
-      simpa [Complex.ofReal_mul, add_comm] using
-        Complex.one_add_exp_ofReal_ne_zero (β * ε i)
-    | boson =>
-      simp only [Statistics.zetaInt_boson, Int.cast_one]
-      apply sub_ne_zero.mpr
-      intro heq
-      have hre := Complex.re_eq_re_of_cexp_eq_cexp (heq.trans Complex.exp_zero.symm)
-      exact (ne_of_gt (hpos rfl i)) (by simpa using hre)
+    exact sub_ne_zero.mpr ((FieldLabel.kmsFactor_ne_zetaInt_iff s ε β (.annihilation i)).mpr
+      fun h => by simpa using (hpos h i).ne')
   cases C with
   | annihilation i =>
     cases D with
