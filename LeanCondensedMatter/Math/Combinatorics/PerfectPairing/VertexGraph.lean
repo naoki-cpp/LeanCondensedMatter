@@ -379,30 +379,18 @@ theorem PairingOn.odd_card_legs_componentBlock_withoutPair
   let G := P.vertexGraphWithoutPair vertex cut
   let B := G.componentBlock root
   let p : Leg → Prop := fun leg => vertex leg ∈ B
-  have hm (leg : Leg) (hl : leg ≠ cut) (hp : P.partner leg ≠ cut) :
-      p leg ↔ p (P.partner leg) := by
-    exact G.mem_componentBlock_iff_of_reachable root
-      (P.reachable_partner_withoutPair vertex cut leg hl hp)
-  let x : {leg // p leg ∧ ¬ p (P.partner leg)} :=
-    ⟨P.facingLeg p cut, P.facingLeg_mem_and_partner_not_mem p cut hends⟩
-  have hx (i : {leg // p leg ∧ ¬ p (P.partner leg)}) : i = x := by
-    apply Subtype.ext
-    apply P.eq_facingLeg_of_mem p cut i.1 hends _ i.2.1
-    by_cases hi : i.1 = cut
-    · exact Or.inl hi
-    · right
-      by_contra hj
-      exact i.2.2 ((hm i.1 hi (mt P.partner_involutive.eq_iff.mp hj)).1 i.2.1)
-  letI : Unique {leg // p leg ∧ ¬ p (P.partner leg)} :=
-    { default := x, uniq := hx }
-  have hboundary : Fintype.card {i : Leg // p i ∧ ¬ p (P.partner i)} = 1 :=
-    Fintype.card_unique
+  letI : Unique {leg // p leg ∧ ¬ p (P.partner leg)} := {
+    default := ⟨P.facingLeg p cut, P.facingLeg_mem_and_partner_not_mem p cut hends⟩
+    uniq := by
+      intro i
+      refine Subtype.ext (P.eq_facingLeg_of_mem p cut i.1 hends ?_ i.2.1)
+      by_contra! h
+      exact i.2.2 ((G.mem_componentBlock_iff_of_reachable root
+        (P.reachable_partner_withoutPair vertex cut i.1 h.1
+          (mt P.partner_involutive.eq_iff.mp h.2))).mp i.2.1) }
   have hcard := P.card_mod_two_eq_card_boundary p
-  -- Use intrinsic cardinalities, independent of the decidable predicates
-  -- chosen by the two subtype enumerations.
-  simp only [← Nat.card_eq_fintype_card] at hboundary hcard ⊢
-  change Odd (Nat.card {i : Leg // p i})
-  exact ⟨Nat.card {i : Leg // p i} / 2, by omega⟩
+  simp only [← Nat.card_eq_fintype_card] at hcard ⊢
+  exact Nat.odd_iff.mpr (hcard.trans (by rw [Nat.card_unique]))
 
 open Classical in
 /-- If every unmarked vertex has an even number of incident legs, a component
@@ -434,15 +422,23 @@ open Classical in
 /-- In a preconnected pairing graph whose unmarked vertices have even leg
 counts, a single-pair cut preserves preconnectedness exactly when all marked
 vertices remain mutually reachable. Marking the external vertices recovers
-the external-connectivity criterion for arbitrary even internal arities. -/
+the external-connectivity criterion for arbitrary even internal arities.
+The finite leg set already covers every vertex by preconnectedness and the given cut. -/
 theorem PairingOn.preconnected_withoutPair_iff_marked_connected
-    {Leg Vertex : Type*} [Fintype Leg] [Finite Vertex]
+    {Leg Vertex : Type*} [Fintype Leg]
     (P : PairingOn Leg) (vertex : Leg → Vertex) (marked : Vertex → Prop)
     (heven : ∀ v, ¬ marked v → Even (Fintype.card {leg : Leg // vertex leg = v}))
     (hconnected : (P.vertexGraph vertex).Preconnected) (cut : Leg) :
     (P.vertexGraphWithoutPair vertex cut).Preconnected ↔
       ∀ u v, marked u → marked v → (P.vertexGraphWithoutPair vertex cut).Reachable u v := by
   classical
+  have : Finite Vertex := by
+    refine Finite.of_surjective vertex fun v => ?_
+    by_cases h : v = vertex cut
+    · exact ⟨cut, h.symm⟩
+    obtain ⟨w⟩ := hconnected v (vertex cut)
+    obtain ⟨-, l, hl, -⟩ := w.adj_snd (w.not_nil_of_ne h)
+    exact ⟨l, hl⟩
   letI := Fintype.ofFinite Vertex
   constructor
   · intro h u v _ _
