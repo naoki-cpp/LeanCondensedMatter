@@ -422,7 +422,7 @@
     },
     {
       "id": "R020",
-      "title": "Finite-mode fermionic arbitrary-external signed moments and connected source cumulants (formal Dyson series, 0 ≤ β, arbitrary real μ)",
+      "title": "Finite-mode fermionic quartic Dyson moments and connected source cumulants with arbitrary external insertions",
       "tracks": [
         "B",
         "D"
@@ -432,7 +432,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Formal series for even external field families including odd and empty subsets; physical-H grand-canonical form at 0 ≤ β and arbitrary real μ"
         }
       ],
       "details": {
@@ -442,7 +443,7 @@
     },
     {
       "id": "R021",
-      "title": "Analytic higher-point generating-functional realization beyond formal Dyson series",
+      "title": "Connected analytic fermionic source generating functional",
       "tracks": [
         "B",
         "D"
@@ -452,7 +453,8 @@
       ],
       "milestones": [
         {
-          "status": "idea"
+          "status": "idea",
+          "scope": "After normalized analytic moment identification (R044), construct the signed source functional and identify its connected coefficients with source cumulants"
         }
       ],
       "details": {
@@ -763,7 +765,7 @@
     },
     {
       "id": "R036",
-      "title": "Finite-mode fermionic thermal, Dyson, and partition-function linked-cluster line",
+      "title": "Finite-mode fermionic even-leg Dyson partition-function linked-cluster theorem",
       "tracks": [
         "D"
       ],
@@ -772,7 +774,8 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Formal normalized log at arbitrary real β; analytic local normalized log at 0 ≤ β for finite label families with label-dependent even widths"
         }
       ],
       "details": {
@@ -782,7 +785,7 @@
     },
     {
       "id": "R037",
-      "title": "Finite-mode fermionic two-point linked-cluster theorem with external legs",
+      "title": "Finite-mode fermionic two-point connected expansion and Dyson self-energy",
       "tracks": [
         "D"
       ],
@@ -791,12 +794,17 @@
       ],
       "milestones": [
         {
-          "status": "proved"
+          "status": "proved",
+          "scope": "Vacuum-normalized connected two-point formal series; unamputated 1PI diagram selection (retaining external propagators) is defined"
+        },
+        {
+          "status": "idea",
+          "scope": "Bridge-component chain factorization, amputation and identification with the Dyson self-energy"
         }
       ],
       "details": {
-        "label": "SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean",
-        "path": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ExternalInsertion/ExternalSubsetMoment.lean"
+        "label": "two-point and 1PI boundary",
+        "path": "docs/roadmaps/linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants"
       }
     },
     {
@@ -852,7 +860,7 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "for the domain-aware free operators and summable Gibbs weights; finite modes with β > 0 and strictly positive energies imply summability"
+          "scope": "Domain-aware free operators; occupation Gibbs summability iff positive β(εᵢ − μ) and summable one-particle weights; physical free heat-operator trace for β > 0 at μ = 0"
         }
       ],
       "details": {
@@ -903,7 +911,7 @@
     },
     {
       "id": "R043",
-      "title": "Bosonic interacting analytic Dyson theory, completed interacting-Hamiltonian control, and thermodynamic limits",
+      "title": "Interacting completed Fock theory and bosonic analytic Dyson convergence",
       "tracks": [
         "C",
         "D"
@@ -913,7 +921,12 @@
       ],
       "milestones": [
         {
-          "status": "idea"
+          "status": "proved",
+          "scope": "Finite bosonic quartic ladder compositions on a dense common domain, with algebraic-core agreement"
+        },
+        {
+          "status": "idea",
+          "scope": "Control of interacting Hamiltonians and product domains, completed interacting Dyson evolution, analytic bosonic Gibbs expansion under stability and convergence hypotheses, and controlled infinite-mode or thermodynamic limits"
         }
       ],
       "details": {
@@ -923,7 +936,7 @@
     },
     {
       "id": "R044",
-      "title": "Analytic higher time-ordered correlation functions from finite-mode Dyson insertions",
+      "title": "Analytic thermal insertion traces and normalized time-ordered correlations",
       "tracks": [
         "D"
       ],
@@ -932,13 +945,17 @@
       ],
       "milestones": [
         {
+          "status": "proved",
+          "scope": "Finite configuration type; entire unnormalized one- and two-insertion trace expansions for nonnegative intervals; ordered one- and two-cut sector factorization"
+        },
+        {
           "status": "idea",
-          "scope": "Identify the formal coefficients with derivatives of analytic interacting operator correlations; source-functional realization is tracked in R021"
+          "scope": "Identify globally time-ordered external-insertion coefficients with interval convolutions, normalize by the nonzero partition function near zero coupling, and extend to arbitrary insertion counts"
         }
       ],
       "details": {
-        "label": "second quantization",
-        "path": "docs/roadmaps/second-quantization.md#research-directions"
+        "label": "analytic insertion boundary",
+        "path": "docs/roadmaps/linked-cluster-theorem.md#analytic-thermal-insertion-traces"
       }
     },
     {

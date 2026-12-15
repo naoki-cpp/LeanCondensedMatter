@@ -28,8 +28,10 @@ log-partition linked-cluster identities for finite label families of even-leg ve
 (formal at arbitrary real `β`, analytic at `0 ≤ β`), the normalized two-point series identity, and
 arbitrary-external vacuum-normalized signed moments and connected source cumulants as
 formal Dyson series (`0 ≤ β`, arbitrary real `μ`). The direct two-external cumulant theorem
-requires no sign restriction on `β`. Analytic higher-point generating-functional realization
-remains open.
+requires no sign restriction on `β`. Finite-configuration unnormalized one- and two-insertion
+thermal traces already have entire coupling expansions and Taylor coefficients. Their identification
+with mixed external-insertion coefficients, normalization, and the connected analytic source
+functional remain separate tasks; see the [analytic insertion boundary](linked-cluster-theorem.md#analytic-thermal-insertion-traces).
 
 The theorem statements and exact hypotheses belong to the
 [linked-cluster roadmap](linked-cluster-theorem.md). Completed free-fermion fields,
@@ -71,8 +73,9 @@ and [linked-cluster roadmap](linked-cluster-theorem.md#statistics-independent-mo
 
 ## Research directions
 
-- analytic higher time-ordered Green functions and source derivatives beyond the proved
-  finite-mode formal external-insertion moment and cumulant identities;
+- [analytic thermal insertion and source-functional bridges](linked-cluster-theorem.md#analytic-thermal-insertion-traces),
+  including normalized correlations and arbitrary insertion counts;
+- [two-point chain and self-energy identification](linked-cluster-theorem.md#arbitrary-finite-external-insertions-and-source-cumulants);
 - bosonic interacting Dyson convergence and analytic linked-cluster theory;
 - explicit bosonic mixed-mode/quartic weighted domains and interacting-Hamiltonian control;
 - interacting completed-space fermionic perturbation theory;
