@@ -65,7 +65,9 @@ theorem lt_orderedSimplexAboveCutCount_iff {n : ℕ} (c : ℝ)
         induction i using Fin.cases with
         | zero => simp [h0]
         | succ i =>
-            simpa using ih (Fin.tail σ) htail i
+            change i.val + 1 < orderedSimplexAboveCutCount c (Fin.tail σ) + 1 ↔
+              c < Fin.tail σ i
+            exact Nat.add_lt_add_iff_right 1 |>.trans (ih (Fin.tail σ) htail i)
       · have hall (j : Fin (n + 1)) : σ j ≤ c :=
           (hσ.antitone (Fin.zero_le j)).trans (le_of_not_gt h0)
         rw [aboveCutCount_eq_zero hall]
