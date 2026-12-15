@@ -49,28 +49,35 @@ theorem bilinearObservableInsertion_comp_eq_four_fields
   simp_rw [Finset.mul_sum]
   simp only [smul_mul_assoc, mul_smul_comm, smul_smul, mul_comm]
 
-/-- Time ordering of two even-parity composite observables. The positive
-exchange sign here is not the negative exchange sign of individual
-fermionic external fields. -/
-noncomputable def timeOrderedBilinearObservables
+/-- Time ordering distributes over the two bilinears in both strict chambers and
+at equal time. Exchanging two pairs of odd fields is even (Kugler, Lee and von Delft,
+arXiv:2101.00707, Eqs. (17), (32), (34a)); the symmetric tie is the convention of
+`Common.timeOrderedProduct`. The order inside each pair stays fixed. -/
+theorem timeOrderedProduct_bilinearObservableInsertion_eq_four_fields
     (ε : Mode → ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) (τ τ' : ℝ) :
-    OccupationFock Mode →ₗ[ℂ] OccupationFock Mode :=
-  Common.timeOrderedProduct Common.Statistics.boson
-    (bilinearObservableInsertion ε τ leftKernel)
-    (bilinearObservableInsertion ε τ' rightKernel) τ τ'
-
-/-- In the strictly ordered time chamber `τ' < τ`, the two-observable
-time-ordered product is exactly the four-field operator sum. -/
-theorem timeOrderedBilinearObservables_eq_four_fields_of_gt
-    (ε : Mode → ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
-    {τ τ' : ℝ} (h : τ' < τ) :
-    timeOrderedBilinearObservables ε leftKernel rightKernel τ τ' =
-      ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
-        (leftKernel i j * rightKernel k l) •
-          (((externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)) * (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)))) := by
-  rw [timeOrderedBilinearObservables,
-    Common.timeOrderedProduct_of_gt Common.Statistics.boson _ _ h]
-  exact bilinearObservableInsertion_comp_eq_four_fields ε τ τ' leftKernel rightKernel
+    Common.timeOrderedProduct .boson (bilinearObservableInsertion ε τ leftKernel)
+        (bilinearObservableInsertion ε τ' rightKernel) τ τ' =
+      ∑ i, ∑ j, ∑ k, ∑ l, (leftKernel i j * rightKernel k l) •
+        Common.timeOrderedProduct .boson
+          (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))
+          (externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l))
+          τ τ' := by
+  have rev : bilinearObservableInsertion ε τ' rightKernel * bilinearObservableInsertion ε τ leftKernel =
+      ∑ i, ∑ j, ∑ k, ∑ l, (leftKernel i j * rightKernel k l) •
+        ((externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)) *
+          (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j))) := by
+    unfold bilinearObservableInsertion
+    simp_rw [Finset.mul_sum]
+    simp_rw [Finset.sum_mul]
+    simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
+  rcases lt_trichotomy τ τ' with h | rfl | h
+  · simp only [Common.timeOrderedProduct_of_lt .boson _ _ h, Common.Statistics.zetaInt_boson,
+      Int.cast_one, one_smul, rev]
+  · rw [Common.timeOrderedProduct_self_time, rev, bilinearObservableInsertion_comp_eq_four_fields]
+    simp only [Common.timeOrderedProduct_self_time, Common.Statistics.zetaInt_boson, Int.cast_one,
+      one_smul, ← Finset.sum_add_distrib, Finset.smul_sum, smul_add, smul_smul, mul_one, mul_comm]
+  · simp only [Common.timeOrderedProduct_of_gt .boson _ _ h,
+      bilinearObservableInsertion_comp_eq_four_fields]
 
 /-- The expectation of two observable insertions expands into the weighted sum of four-field
 expectations for any complex-linear functional, independently of the statistical ensemble. -/
@@ -87,35 +94,7 @@ theorem bilinearObservablePair_expectation_eq_four_fields
   rw [bilinearObservableInsertion_comp_eq_four_fields]
   simp only [map_sum, map_smul, smul_eq_mul]
 
-
-/-- The reversed imaginary-time chamber contains the opposite ordering of
-the two **even** observable vertices. No extra fermionic minus sign is attached
-to exchanging two composite observable operators. -/
-theorem timeOrderedBilinearObservables_eq_four_fields_of_lt
-    (ε : Mode → ℝ) (leftKernel rightKernel : Mode → Mode → ℂ)
-    {τ τ' : ℝ} (h : τ < τ') :
-    timeOrderedBilinearObservables ε leftKernel rightKernel τ τ' =
-      ∑ k : Mode, ∑ l : Mode, ∑ i : Mode, ∑ j : Mode,
-        (rightKernel k l * leftKernel i j) •
-          (((externalFieldOperator ε τ' (.creation k) * externalFieldOperator ε τ' (.annihilation l)) * (externalFieldOperator ε τ (.creation i) * externalFieldOperator ε τ (.annihilation j)))) := by
-  rw [timeOrderedBilinearObservables,
-    Common.timeOrderedProduct_of_lt Common.Statistics.boson _ _ h]
-  simp only [Common.Statistics.zetaInt_boson, Int.cast_one, one_smul]
-  exact bilinearObservableInsertion_comp_eq_four_fields ε τ' τ rightKernel leftKernel
-
-/-- Equal-time observable ordering uses the symmetric convention for **even**
-composite insertions, not the antisymmetric elementary-fermion rule. -/
-theorem timeOrderedBilinearObservables_self_time
-    (ε : Mode → ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) (τ : ℝ) :
-    timeOrderedBilinearObservables ε leftKernel rightKernel τ τ =
-      (2⁻¹ : ℂ) •
-        (bilinearObservableInsertion ε τ leftKernel * bilinearObservableInsertion ε τ rightKernel +
-          bilinearObservableInsertion ε τ rightKernel * bilinearObservableInsertion ε τ leftKernel) := by
-  rw [timeOrderedBilinearObservables,
-    Common.timeOrderedProduct_self_time Common.Statistics.boson]
-  simp only [Common.Statistics.zetaInt_boson, Int.cast_one, one_smul]
-
-/-- Any complex-linear expectation of a observable insertion is the finite weighted sum of
+/-- Any complex-linear expectation of an observable insertion is the finite weighted sum of
 two elementary fermionic fields. -/
 theorem bilinearObservable_expectation_eq_two_fields
     (ε : Mode → ℝ) (τ : ℝ)
