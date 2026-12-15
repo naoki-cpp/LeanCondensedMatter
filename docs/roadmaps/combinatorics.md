@@ -59,7 +59,8 @@ The two constructions are mutual inverses on nonempty sets. The empty moment is 
 and the empty cumulant is zero. The bundled equivalence between these two domains in
 `Math/Combinatorics/Cumulant/Inversion.lean` removes the pointwise nonemptiness condition;
 the zero convention agrees with normalized formal logarithms and the weighted cumulant inverse.
-The triangular uniqueness theorem requires only additive cancellation in a commutative semiring.
+Triangular uniqueness on a nonempty support requires additive cancellation and cancellable top
+coefficients on its nonempty subsets. They need not be units (e.g. a constant 2 over the naturals).
 The recursive inverse over a commutative ring requires unit top coefficients on nonempty supports
 only; reconstruction at empty support returns its partition coefficient. With all partition
 weights equal to one, `weightedCumulantFromMoment_one`
