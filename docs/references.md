@@ -71,6 +71,15 @@ Annotated reference list. One entry per source: full citation, what it is used f
     `(vβ,vα)`, not `(vα,vβ)`. The Lean trace has fixed positive broadening and does not include
     the paper's volume factor, configuration average or boundary-value limit.
 
+- **E. Cappelluti, C. Grimaldi, and F. Marsiglio.** “Topological Change of the Fermi Surface in
+  Low-Density Rashba Gases: Application to Superconductivity.” *Physical Review Letters* **98**,
+  167002 (2007). [DOI:10.1103/PhysRevLett.98.167002](https://doi.org/10.1103/PhysRevLett.98.167002).
+  - **Project use:** [Eqs. (4), (6)](https://arxiv.org/pdf/cond-mat/0612107#page=2) distinguish the
+    density-of-states factor of a regular radial shell from the sum over all Fermi circles.
+    The inner boundary of the occupied annulus has negative radial velocity but contributes with
+    its absolute speed. The project’s radial Jacobian is per shell and in physical momentum
+    `p = ℏk`; it assumes nonzero slope and does not derive the Rashba dispersion or pairing.
+
 - **P. Středa.** “Theory of Quantised Hall Conductivity in Two Dimensions.” *Journal of Physics C:
   Solid State Physics* **15**(22), L717–L721 (1982). DOI:
   [10.1088/0022-3719/15/22/005](https://doi.org/10.1088/0022-3719/15/22/005).
